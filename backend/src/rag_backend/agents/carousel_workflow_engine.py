@@ -268,6 +268,12 @@ class CarouselWorkflowEngine:
         resumability (the documented ``as_node`` footgun). Returns ``True`` when
         a parked checkpoint existed and was patched; ``False`` for END-state or
         absent threads (the legacy projection-only fallback).
+
+        The write starts a new checkpoint, and the open interrupt (a pending
+        write of the old one) does not carry over: a carousel waiting at the
+        final review would then report ``phase_status=approved`` and lose its
+        publish-now button. A gate that was open is re-opened by replaying its
+        node, which calls ``interrupt()`` before anything else.
         """
         await ensure_checkpoint_commit_allowed(project_id)
         config = self._run_config(project_id)
@@ -275,7 +281,12 @@ class CarouselWorkflowEngine:
         pending_next = (getattr(snapshot, "next", ()) or ()) if snapshot else ()
         if not pending_next:
             return False
+        reopen_gate = _has_open_interrupt(snapshot) and (
+            str(pending_next[0]) in _INTERRUPT_FIRST_GATES
+        )
         await self._app.aupdate_state(config, values, as_node=None)
+        if reopen_gate:
+            await self._app.ainvoke(None, config=config)
         return True
 
     async def reopen_final_review(self, project_id: str) -> bool:
@@ -342,6 +353,21 @@ class CarouselWorkflowEngine:
         return state
 
 
+_INTERRUPT_FIRST_GATES: frozenset[str] = frozenset({
+    PHASE_FINAL_REVIEW,
+    PHASE_APPROVED_HOLD,
+})
+"""Gate nodes whose first statement is ``interrupt()``: a replay has no side effect."""
+
+
+def _has_open_interrupt(snapshot: object) -> bool:
+    """True when the snapshot holds an interrupt waiting for a human."""
+    if getattr(snapshot, "interrupts", ()) or ():
+        return True
+    tasks = getattr(snapshot, "tasks", ()) or ()
+    return any(getattr(task, "interrupts", ()) for task in tasks)
+
+
 def is_parked_before_node(snapshot: object) -> bool:
     """True when a node is pending and no interrupt waits for a human.
 
@@ -352,10 +378,7 @@ def is_parked_before_node(snapshot: object) -> bool:
     pending_next = getattr(snapshot, "next", ()) or ()
     if not pending_next or str(pending_next[0]) == PHASE_APPROVED_HOLD:
         return False
-    if getattr(snapshot, "interrupts", ()) or ():
-        return False
-    tasks = getattr(snapshot, "tasks", ()) or ()
-    return not any(getattr(task, "interrupts", ()) for task in tasks)
+    return not _has_open_interrupt(snapshot)
 
 
 __all__ = ["CarouselWorkflowEngine", "is_parked_before_node"]
