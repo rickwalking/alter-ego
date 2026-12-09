@@ -97,7 +97,7 @@ export function HorizontalCarouselViewer({
                   className="object-cover"
                   sizes="(min-width: 1024px) 50vw, 100vw"
                   unoptimized
-                  priority={i === 0}
+                  preload={i === 0}
                   onError={() => markMissing(url)}
                 />
               )}
