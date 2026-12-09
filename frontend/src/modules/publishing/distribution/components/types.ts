@@ -18,6 +18,8 @@ import type {
   CapReason,
   CoverGenerateForm,
   CoverPhotoUpload,
+  InstagramScheduleControls,
+  ScheduleSlotDay,
   UploadLibraryPhoto,
 } from "@/modules/publishing/distribution/hooks/types";
 import type { usePickCover } from "@/modules/publishing/distribution/hooks/use-cover-picker";
@@ -67,6 +69,8 @@ export interface PublishPanelProps {
   onSaveCopy?: SaveCopy;
   /** The caption / LinkedIn version history shown under the editors. */
   copyHistory?: CopyHistory;
+  /** The Instagram schedule; present when "Publicar agora" is offered. */
+  instagramSchedule?: InstagramScheduleControls;
 }
 
 /** Save button + state line of one publish-panel text. */
@@ -270,7 +274,10 @@ export interface LanguageTabsProps {
 /** Instagram tab of the publish panel. */
 export interface InstagramTabProps extends Pick<
   PublishPanelProps,
-  "onPublishInstagram" | "isPublishingInstagram" | "publishResult"
+  | "onPublishInstagram"
+  | "isPublishingInstagram"
+  | "publishResult"
+  | "instagramSchedule"
 > {
   caption: string;
   onCaptionChange: (caption: string) => void;
@@ -318,4 +325,44 @@ export interface CopyVersionListProps {
 export interface CopyVersionEntriesProps extends CopyVersionListProps {
   history: CopyHistory;
   current: Readonly<Record<string, string>>;
+}
+
+/** The Instagram schedule section of the publish panel. */
+export interface InstagramScheduleSectionProps {
+  controls: InstagramScheduleControls;
+  /** Unsaved or invalid caption, or a publish running: no schedule action. */
+  blocked?: boolean;
+}
+
+/** The picker of the schedule section: days, their times, and another time. */
+export interface SchedulePickerProps {
+  controls: InstagramScheduleControls;
+  onDone: () => void;
+}
+
+/** One picker day's recommended times. */
+export interface ScheduleTimesProps {
+  day: ScheduleSlotDay;
+  disabled: boolean;
+  onPick: (at: string) => void;
+}
+
+/** The "another time" date + time inputs (Brasília). */
+export interface ScheduleOtherTimeProps {
+  disabled: boolean;
+  onPick: (at: string) => void;
+}
+
+/** The refusal message of the last schedule action (null: none). */
+export interface ScheduleErrorProps {
+  code: string | null;
+}
+
+/** The Instagram tab's action row: copy, publish now and the schedule. */
+export interface InstagramActionsProps extends Pick<
+  InstagramTabProps,
+  "onPublishInstagram" | "isPublishingInstagram" | "instagramSchedule"
+> {
+  caption: string;
+  unsaved: boolean;
 }

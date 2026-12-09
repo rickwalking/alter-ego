@@ -1635,6 +1635,27 @@
         "confirm": "Descartar e sair",
         "cancel": "Continuar editando"
       }
+    },
+    "schedule": {
+      "schedule": "🗓 Agendar",
+      "change": "🗓 Mudar horário",
+      "cancel": "❌ Cancelar agendamento",
+      "scheduledFor": "🗓 Agendado para {when} (horário de Brasília)",
+      "chooseDay": "Escolha o dia (horário de Brasília). ⭐ = melhores dias pelo seu público.",
+      "daysLabel": "Dias",
+      "timesLabel": "Horários de {day}",
+      "timeLine": "{time} — {reason}",
+      "loading": "Carregando horários…",
+      "otherDate": "Outra data",
+      "otherTime": "Outro horário",
+      "confirmOther": "Agendar neste horário",
+      "close": "Fechar",
+      "errorPast": "Esse horário já passou. Escolha um horário futuro.",
+      "errorTooFar": "No máximo 30 dias à frente. Escolha uma data mais próxima.",
+      "errorNotAllowed": "Este carrossel não pode ser agendado agora.",
+      "errorApproveRefused": "A revisão final não pôde ser aprovada. Atualize a página e tente de novo.",
+      "errorNotScheduled": "Não há agendamento para cancelar.",
+      "errorGeneric": "Não foi possível agendar. Tente de novo."
     }
   },
   "auth": {

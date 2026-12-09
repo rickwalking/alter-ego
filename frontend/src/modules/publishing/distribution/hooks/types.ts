@@ -225,3 +225,34 @@ export interface GenerateGate {
   running: boolean;
   blocked: CapReason;
 }
+
+/** One recommended time of the schedule picker (UTC ISO, Brasília ``HH:MM``). */
+export interface ScheduleSlot {
+  at: string;
+  time: string;
+  reason: string;
+}
+
+/** One picker day: its label, whether it is among the best, and its times. */
+export interface ScheduleSlotDay {
+  day: string;
+  label: string;
+  starred: boolean;
+  times: readonly ScheduleSlot[];
+}
+
+/**
+ * The Instagram schedule of one carousel: its time (from the site or Telegram),
+ * the picker's days (loaded once the picker opens), and the actions. ``errorCode``
+ * is the server's refusal code of the last action, or null.
+ */
+export interface InstagramScheduleControls {
+  scheduledAt: string | null;
+  days: readonly ScheduleSlotDay[];
+  loadingDays: boolean;
+  pending: boolean;
+  errorCode: string | null;
+  openPicker: () => void;
+  schedule: (at: string) => Promise<boolean>;
+  unschedule: () => Promise<void>;
+}

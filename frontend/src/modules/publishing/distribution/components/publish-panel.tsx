@@ -82,6 +82,7 @@ export function PublishPanel({
   slideNumbers,
   onSaveCopy,
   copyHistory,
+  instagramSchedule,
 }: Readonly<PublishPanelProps>) {
   const t = useTranslations("publish");
   const [activeTab, setActiveTab] = useState<ActiveTab>("instagram");
@@ -162,6 +163,7 @@ export function PublishPanel({
             onPublishInstagram={onPublishInstagram}
             isPublishingInstagram={isPublishingInstagram}
             publishResult={publishResult}
+            instagramSchedule={instagramSchedule}
             history={copyHistory}
             savedTexts={apiTexts(editor.saved)}
           />

@@ -61,6 +61,12 @@ export const API_ENDPOINTS = {
     `/api/carousels/${id}/publish/instagram`,
   CAROUSEL_PUBLISH_INSTAGRAM_STATUS: (id: string) =>
     `/api/carousels/${id}/publish/instagram/status`,
+  /** PUT a time to schedule the Instagram publish, DELETE to cancel it. */
+  CAROUSEL_PUBLISH_INSTAGRAM_SCHEDULE: (id: string) =>
+    `/api/carousels/${id}/publish/instagram/schedule`,
+  /** The schedule picker's recommended days and times. */
+  CAROUSEL_PUBLISH_INSTAGRAM_SLOTS: (id: string) =>
+    `/api/carousels/${id}/publish/instagram/slots`,
   CAROUSEL_PUBLISH: (id: string) => `/api/carousels/${id}/publish`,
   CAROUSEL_REPAIR: (id: string) => `/api/carousels/${id}/repair`,
   CAROUSEL_REPUBLISH: (id: string) => `/api/carousels/${id}/republish`,

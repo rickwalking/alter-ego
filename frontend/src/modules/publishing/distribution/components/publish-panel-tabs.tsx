@@ -4,12 +4,17 @@ import { useTranslations } from "next-intl";
 import { CaptionEditor, countHashtags } from "./caption-editor";
 import { CopySaveBar } from "./copy-save-bar";
 import { CopyVersionList } from "./copy-version-list";
+import { InstagramScheduleSection } from "./instagram-schedule-section";
 import {
   CopyTextButton,
   LanguageTabs,
   PublishResultLine,
 } from "./publish-panel-parts";
-import type { InstagramTabProps, LinkedInTabProps } from "./types";
+import type {
+  InstagramActionsProps,
+  InstagramTabProps,
+  LinkedInTabProps,
+} from "./types";
 import {
   IG_MAX_CHARS,
   IG_MAX_HASHTAGS,
@@ -26,6 +31,53 @@ const LINKEDIN_FIELDS: readonly string[] = [
   DISTRIBUTION_FIELDS.LINKEDIN_EN,
 ];
 
+/** Copy, "Publicar agora" and the schedule, all blocked by unsaved edits. */
+function InstagramActions({
+  caption,
+  unsaved,
+  onPublishInstagram,
+  isPublishingInstagram,
+  instagramSchedule,
+}: Readonly<InstagramActionsProps>): React.ReactElement {
+  const t = useTranslations("publish");
+  const publishBlocked =
+    isPublishingInstagram === true ||
+    unsaved ||
+    caption.length === 0 ||
+    captionInvalid(caption);
+  return (
+    <>
+      <div className="flex flex-wrap gap-2">
+        <CopyTextButton
+          text={caption}
+          label={t("instagram.copyCaption")}
+          disabled={unsaved}
+        />
+        {onPublishInstagram && (
+          <button
+            type="button"
+            onClick={() => {
+              void onPublishInstagram(caption);
+            }}
+            disabled={publishBlocked}
+            className="rounded-md bg-[var(--color-primary)] px-4 py-1.5 font-medium text-sm text-[var(--color-text)] disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {isPublishingInstagram
+              ? t("instagram.publishing")
+              : t("instagram.publishNow")}
+          </button>
+        )}
+      </div>
+      {instagramSchedule && (
+        <InstagramScheduleSection
+          controls={instagramSchedule}
+          blocked={publishBlocked}
+        />
+      )}
+    </>
+  );
+}
+
 /**
  * Caption editor, copy and (when wired) publish-now for Instagram.
  *
@@ -40,6 +92,7 @@ export function InstagramTab({
   onPublishInstagram,
   isPublishingInstagram,
   publishResult,
+  instagramSchedule,
   save,
   history,
   savedTexts,
@@ -48,11 +101,6 @@ export function InstagramTab({
   const hashtagCount = countHashtags(caption);
   const hashtagsOver = hashtagCount > IG_MAX_HASHTAGS;
   const unsaved = save?.dirty === true;
-  const publishBlocked =
-    isPublishingInstagram === true ||
-    unsaved ||
-    caption.length === 0 ||
-    captionInvalid(caption);
   return (
     <div className="space-y-3">
       {language === "en" && (
@@ -78,27 +126,13 @@ export function InstagramTab({
         <p className="text-destructive text-xs">{t("instagram.hashtagOver")}</p>
       )}
       {save && <CopySaveBar {...save} invalid={captionInvalid(caption)} />}
-      <div className="flex flex-wrap gap-2">
-        <CopyTextButton
-          text={caption}
-          label={t("instagram.copyCaption")}
-          disabled={unsaved}
-        />
-        {onPublishInstagram && (
-          <button
-            type="button"
-            onClick={() => {
-              void onPublishInstagram(caption);
-            }}
-            disabled={publishBlocked}
-            className="rounded-md bg-[var(--color-primary)] px-4 py-1.5 font-medium text-sm text-[var(--color-text)] disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            {isPublishingInstagram
-              ? t("instagram.publishing")
-              : t("instagram.publishNow")}
-          </button>
-        )}
-      </div>
+      <InstagramActions
+        caption={caption}
+        unsaved={unsaved}
+        onPublishInstagram={onPublishInstagram}
+        isPublishingInstagram={isPublishingInstagram}
+        instagramSchedule={instagramSchedule}
+      />
       <PublishResultLine result={publishResult} />
       <CopyVersionList
         history={history}

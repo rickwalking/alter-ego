@@ -6,6 +6,7 @@ import { apiCall } from "@/lib/api-client";
 import { API_ENDPOINTS } from "@/constants/api";
 import { carouselKeys } from "@/modules/carousel-presentation";
 import type { InstagramPublishPayload } from "./types";
+import { instagramScheduleKeys } from "./use-instagram-schedule";
 
 const instagramPublishResponseSchema = z.object({
   status: z.enum(["queued", "published", "failed"]),
@@ -36,6 +37,9 @@ export function usePublishInstagram() {
     onSuccess: (_data, variables) => {
       void queryClient.invalidateQueries({
         queryKey: carouselKeys.detail(variables.projectId),
+      });
+      void queryClient.invalidateQueries({
+        queryKey: instagramScheduleKeys.status(variables.projectId),
       });
     },
     onError: (error) => {
