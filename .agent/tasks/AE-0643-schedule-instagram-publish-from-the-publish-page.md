@@ -1,16 +1,16 @@
 # AE-0643 — Schedule an Instagram publish from the publish page
 
-Status: Intake
+Status: Ready
 Tier: T2
 Priority: High
 Type: Feature
 Area: Cross-cutting
 Owner: Pedro
 Agent Lane: architect → developer → qa → release
-Branch: TBD
+Branch: feat/ae-0643-dashboard-schedule
 Kanban Card: TBD
 Created: 2026-12-08
-Updated: 2026-12-08
+Updated: 2026-12-09
 
 ## Goal
 
@@ -115,15 +115,33 @@ Feature: Schedule an Instagram publish from the publish page
 
 ## Implementation Plan
 
-1. Architect: run vs. separate schedule record for carousels without an autopilot run.
-2. Backend endpoints reusing the AE-0370 transitions and due tick.
-3. Publish page picker reusing the AE-0404 slot logic.
+See `.agent/reports/AE-0643.arch-plan.md`.
+
+1. Backend: `SiteSchedule` service, `autopilot_site_publish_schedules` table + store, run-less due sweep on the worker tick.
+2. Telegram parity: site schedule/unschedule notices with the scheduled/review keyboards; status read returns `scheduled_at`.
+3. API: slots read, PUT/DELETE schedule, status `scheduled_at`; OpenAPI regenerated.
+4. Frontend: schedule panel on the Instagram tab (days, times, other time, scheduled state).
+
+## Decision Log
+
+- 2026-12-09 — Carousel without an autopilot run: a separate schedule record (new table
+  `autopilot_site_publish_schedules`), not a synthetic run. A run needs a scout topic candidate, and a fake one would leak
+  into caps, queue board and insights. A new table reaches prod through `create_all`, so no deploy one-shot is needed.
+  No ADR: same rules as ADR-020 scheduling (own queue, nothing sent to Graph while waiting, a missed slot expires).
+- 2026-12-09 — Scheduling approves the final review at schedule time and releases nothing, as on Telegram; the due
+  sweep publishes only a carousel still `approved_for_publish`.
+- 2026-12-09 — Site transitions use their own reasons (`site_scheduled`, `site_rescheduled`, `site_unscheduled`) so the
+  Telegram card can say the change came from the site.
 
 ## Progress Log
 
 ### 2026-12-08
 
 Ticket created from the owner's request; split from the AE-0642 hotfix.
+
+### 2026-12-09
+
+Architect plan written (`.agent/reports/AE-0643.arch-plan.md`); ticket moved to Ready.
 
 ## Blockers
 
