@@ -7,7 +7,9 @@ subpackages.
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from dataclasses import dataclass
+from datetime import datetime
+from typing import TYPE_CHECKING, cast
 
 from rag_backend.modules.autopilot.api.views import (
     AutopilotRunView,
@@ -50,6 +52,15 @@ from rag_backend.modules.autopilot.domain.models import (
     TransitionCommand,
 )
 from rag_backend.modules.autopilot.domain.publish import ManualPublishOutcome
+from rag_backend.modules.autopilot.domain.site_schedule_ports import SiteScheduleResult
+from rag_backend.modules.autopilot.domain.site_slots import SiteSlot, SiteSlotDay
+from rag_backend.modules.autopilot.site_schedule_constants import (
+    STATUS_APPROVE_REFUSED,
+    STATUS_NOT_ALLOWED,
+    STATUS_NOT_SCHEDULED,
+    STATUS_TIME_PAST,
+    STATUS_TIME_TOO_FAR,
+)
 
 if TYPE_CHECKING:
     from uuid import UUID
@@ -59,6 +70,7 @@ if TYPE_CHECKING:
     from rag_backend.domain.models.carousel_creator_asset import (
         CreatorAssetTopicUsage,
     )
+    from rag_backend.modules.autopilot.bootstrap_site_publish import EditorialBuild
     from rag_backend.modules.autopilot.infrastructure.cover_offers import (
         ProjectCoverOffer,
     )
@@ -67,6 +79,11 @@ if TYPE_CHECKING:
     )
 
 __all__ = [
+    "STATUS_APPROVE_REFUSED",
+    "STATUS_NOT_ALLOWED",
+    "STATUS_NOT_SCHEDULED",
+    "STATUS_TIME_PAST",
+    "STATUS_TIME_TOO_FAR",
     "AutopilotBootstrapDeps",
     "AutopilotRunState",
     "AutopilotRunView",
@@ -82,6 +99,10 @@ __all__ = [
     "ManualInstagramPublishRequest",
     "ManualPublishOutcome",
     "ManualPublishRefusedError",
+    "SiteScheduleRequest",
+    "SiteScheduleResult",
+    "SiteSlot",
+    "SiteSlotDay",
     "TelegramNotifyTickAdapter",
     "TelegramTickConfig",
     "TransitionCommand",
@@ -95,12 +116,18 @@ __all__ = [
     "cover_review_hold",
     "cover_topics_using",
     "credential_tick_config",
+    "drop_site_schedule",
     "encryption_key_usable",
     "manual_instagram_publish",
     "notifier_is_configured",
     "prepare_instagram_credentials",
     "project_cover_offer",
     "register_persistence_models",
+    "schedule_site_publish",
+    "site_publish_schedulable",
+    "site_publish_scheduled_at",
+    "site_publish_slots",
+    "unschedule_site_publish",
 ]
 
 
@@ -113,13 +140,109 @@ async def approve_for_site_publish(
     holds the editorial engine factory). False when the approve was refused or the
     engine is not wired; the caller publishes only after True.
     """
-    from typing import cast
-
-    from rag_backend.infrastructure.config.settings import get_settings
     from rag_backend.modules.autopilot.bootstrap_site_publish import (
-        EditorialBuild,
         build_site_publish_approval,
     )
+
+    build = _editorial_build(session, app_state)
+    if build is None:
+        return False
+    return await build_site_publish_approval(build).approve_for_publish(project_id)
+
+
+@dataclass(frozen=True, kw_only=True)
+class SiteScheduleRequest:
+    """One publish-page schedule action: the request session, the app state that
+    holds the editorial engine factory, the carousel and (to schedule) the time."""
+
+    session: AsyncSession
+    app_state: object
+    project_id: str
+    at: datetime | None = None
+
+
+async def schedule_site_publish(request: SiteScheduleRequest) -> SiteScheduleResult:
+    """Schedule or move the carousel's Instagram publish to ``request.at``."""
+    from rag_backend.modules.autopilot.application.site_schedule import (
+        SiteScheduleCommand,
+    )
+    from rag_backend.modules.autopilot.bootstrap_site_schedule import (
+        build_site_schedule,
+    )
+
+    build = _editorial_build(request.session, request.app_state)
+    if build is None or request.at is None:
+        return SiteScheduleResult(status=STATUS_APPROVE_REFUSED)
+    command = SiteScheduleCommand(project_id=request.project_id, at=request.at)
+    return await build_site_schedule(build).schedule(command)
+
+
+async def unschedule_site_publish(request: SiteScheduleRequest) -> SiteScheduleResult:
+    """Cancel the carousel's scheduled Instagram publish."""
+    from rag_backend.modules.autopilot.bootstrap_site_schedule import (
+        build_site_schedule,
+    )
+
+    build = _editorial_build(request.session, request.app_state)
+    if build is None:
+        return SiteScheduleResult(status=STATUS_NOT_SCHEDULED)
+    return await build_site_schedule(build).unschedule(request.project_id)
+
+
+async def site_publish_scheduled_at(
+    session: AsyncSession, project_id: str
+) -> datetime | None:
+    """When the carousel is scheduled (from Telegram or the site), or None."""
+    from rag_backend.modules.autopilot.application.site_schedule_reads import (
+        scheduled_time,
+    )
+    from rag_backend.modules.autopilot.bootstrap_site_schedule import (
+        schedule_read_deps,
+    )
+
+    return await scheduled_time(schedule_read_deps(session), project_id)
+
+
+async def site_publish_schedulable(session: AsyncSession, project_id: str) -> bool:
+    """The carousel is approved for publish or waits at its final review."""
+    from rag_backend.infrastructure.config.settings import get_settings
+    from rag_backend.modules.autopilot.application.site_schedule_reads import (
+        schedulable,
+    )
+    from rag_backend.modules.autopilot.bootstrap_site_schedule import (
+        stage_read_deps,
+    )
+
+    base_url = get_settings().carousel_public_base_url
+    return await schedulable(stage_read_deps(session, base_url), project_id)
+
+
+async def drop_site_schedule(session: AsyncSession, project_id: str) -> None:
+    """Forget a run-less carousel's site schedule ("Publicar agora" publishes now)."""
+    from rag_backend.modules.autopilot.infrastructure.site_schedule_store import (
+        SqlSiteScheduleStore,
+    )
+
+    await SqlSiteScheduleStore(session).delete(project_id)
+
+
+async def site_publish_slots(
+    session: AsyncSession, project_id: str
+) -> tuple[SiteSlotDay, ...]:
+    """The schedule picker's seven days with their recommended times."""
+    from rag_backend.infrastructure.config.settings import get_settings
+    from rag_backend.modules.autopilot.application.site_schedule_reads import (
+        slot_days,
+    )
+    from rag_backend.modules.autopilot.bootstrap_site_schedule import slot_read_deps
+
+    return await slot_days(slot_read_deps(session, get_settings()), project_id)
+
+
+def _editorial_build(session: AsyncSession, app_state: object) -> EditorialBuild | None:
+    """The editorial build of one request, or None when no engine is wired."""
+    from rag_backend.infrastructure.config.settings import get_settings
+    from rag_backend.modules.autopilot.bootstrap_site_publish import EditorialBuild
     from rag_backend.modules.autopilot.infrastructure.editorial_driver import (
         EngineFactory,
     )
@@ -127,13 +250,12 @@ async def approve_for_site_publish(
 
     factory = getattr(app_state, APP_STATE_ENGINE, None)
     if not callable(factory):
-        return False
-    build = EditorialBuild(
+        return None
+    return EditorialBuild(
         session=session,
         settings=get_settings(),
         engine_factory=cast(EngineFactory, factory),
     )
-    return await build_site_publish_approval(build).approve_for_publish(project_id)
 
 
 def project_cover_offer(session: AsyncSession) -> ProjectCoverOffer:
@@ -201,6 +323,9 @@ def register_persistence_models() -> tuple[str, ...]:
     from rag_backend.modules.autopilot.infrastructure.repost_source_models import (
         RepostSourceModel,
     )
+    from rag_backend.modules.autopilot.infrastructure.site_schedule_models import (
+        SitePublishScheduleModel,
+    )
 
     return (
         AutopilotRunModel.__tablename__,
@@ -220,4 +345,5 @@ def register_persistence_models() -> tuple[str, ...]:
         RepostModel.__tablename__,
         ReelFactsModel.__tablename__,
         RepostSourceModel.__tablename__,
+        SitePublishScheduleModel.__tablename__,
     )

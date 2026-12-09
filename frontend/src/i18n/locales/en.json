@@ -1635,6 +1635,27 @@
         "confirm": "Discard and leave",
         "cancel": "Keep editing"
       }
+    },
+    "schedule": {
+      "schedule": "🗓 Schedule",
+      "change": "🗓 Change time",
+      "cancel": "❌ Cancel schedule",
+      "scheduledFor": "🗓 Scheduled for {when} (Brasília time)",
+      "chooseDay": "Pick the day (Brasília time). ⭐ = best days for your audience.",
+      "daysLabel": "Days",
+      "timesLabel": "Times on {day}",
+      "timeLine": "{time} — {reason}",
+      "loading": "Loading times…",
+      "otherDate": "Another date",
+      "otherTime": "Another time",
+      "confirmOther": "Schedule at this time",
+      "close": "Close",
+      "errorPast": "That time has passed. Pick a future time.",
+      "errorTooFar": "At most 30 days ahead. Pick a closer date.",
+      "errorNotAllowed": "This carousel cannot be scheduled right now.",
+      "errorApproveRefused": "The final review could not be approved. Refresh the page and try again.",
+      "errorNotScheduled": "There is no schedule to cancel.",
+      "errorGeneric": "Could not schedule. Try again."
     }
   },
   "auth": {

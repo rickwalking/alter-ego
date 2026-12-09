@@ -362,6 +362,7 @@ class TestInstagramPublishRoute:
             "ig_post_id": None,
             "permalink": None,
             "error": None,
+            "scheduled_at": None,
         }
 
     @pytest.mark.asyncio

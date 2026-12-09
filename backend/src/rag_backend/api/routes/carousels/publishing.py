@@ -26,10 +26,6 @@ from rag_backend.api.schemas import (
     InstagramPublishResponse,
     InstagramPublishStatusResponse,
 )
-from rag_backend.domain.constants.carousel_copy_edit import (
-    ERR_CAPTION_MISSING,
-    ERR_CAPTION_NOT_SAVED,
-)
 from rag_backend.domain.constants.carousel_workflow import (
     ERR_CAROUSEL_NOT_COMPLETED,
     ERR_FINAL_REVIEW_APPROVE_REFUSED,
@@ -42,7 +38,7 @@ from rag_backend.domain.constants.rate_limits import (
     RATE_LIMIT_AI_ENDPOINTS,
     RATE_LIMIT_CAROUSEL_PUBLISH,
 )
-from rag_backend.domain.models import CarouselProject, CarouselStatus, User
+from rag_backend.domain.models import CarouselStatus, User
 from rag_backend.domain.protocols import (
     CarouselRepository,
     SocialPublisher,
@@ -54,7 +50,9 @@ from rag_backend.modules.autopilot import (
     ManualPublishRefusedError,
     approve_for_site_publish,
     bootstrap_module,
+    drop_site_schedule,
     manual_instagram_publish,
+    site_publish_scheduled_at,
 )
 from rag_backend.modules.publishing import Publication, PublishingModule
 
@@ -64,6 +62,7 @@ from .helpers import (
     assert_carousel_artifacts_healthy,
     configured_public_base_url,
 )
+from .publish_checks import caption_to_publish
 
 router = APIRouter()
 
@@ -108,20 +107,6 @@ def get_publishing_module_for_distribution(
             social_publisher=publisher,
         ),
     )
-
-
-def _caption_to_publish(project: CarouselProject, sent: str | None) -> str:
-    """The saved caption; 409 when it is empty or the page sent other text.
-
-    The caption saved through ``PATCH /copy`` is the only text published, so an
-    edit the page has not saved can never reach Instagram.
-    """
-    saved = project.caption or ""
-    if sent is not None and sent != saved:
-        raise HTTPException(status_code=409, detail=ERR_CAPTION_NOT_SAVED)
-    if not saved.strip():
-        raise HTTPException(status_code=409, detail=ERR_CAPTION_MISSING)
-    return saved
 
 
 @router.post(
@@ -205,7 +190,7 @@ async def publish_to_instagram(
             status_code=409,
             detail=ERR_CAROUSEL_NOT_COMPLETED,
         )
-    caption = _caption_to_publish(project, body.caption)
+    caption = caption_to_publish(project, body.caption)
     slides = await repo.get_slides_by_project(project_id)
     assert_carousel_artifacts_healthy(project, slides)
     slide_numbers = [slide.slide_number for slide in slides]
@@ -227,6 +212,7 @@ async def publish_to_instagram(
         db, request.app.state, str(project_id)
     ):
         raise HTTPException(status_code=409, detail=ERR_FINAL_REVIEW_APPROVE_REFUSED)
+    await drop_site_schedule(db, str(project_id))
 
     try:
         outcome = await manual_instagram_publish(
@@ -285,4 +271,5 @@ async def instagram_publish_status(
         ig_post_id=view.ig_post_id,
         permalink=view.permalink,
         error=view.error,
+        scheduled_at=await site_publish_scheduled_at(deps.db, str(project_id)),
     )

@@ -20,6 +20,7 @@ const m = vi.hoisted(() => ({
   workflowState: null as EditorialWorkflowState | null,
   fetch: vi.fn<(...args: unknown[]) => unknown>(),
   publishInstagram: vi.fn(),
+  schedule: { scheduledAt: null },
   saveCopy: vi.fn(() => Promise.resolve({ lock_version: 8 })),
   republish: vi.fn(),
   ready: true,
@@ -130,6 +131,7 @@ vi.mock("@/modules/publishing", async () => ({
     >("@/modules/publishing/distribution/hooks/use-copy-save")
   ).useCopySave,
   mergePublishProjectWithWorkflow: (project: unknown) => project,
+  useInstagramSchedule: () => m.schedule,
   usePublishInstagram: () => ({
     mutateAsync: m.publishInstagram,
     isPending: false,
@@ -145,7 +147,9 @@ vi.mock("@/modules/publishing", async () => ({
     cacheBustToken,
     slideNumbers,
     onSaveCopy,
+    instagramSchedule,
   }: {
+    instagramSchedule?: unknown;
     onPublishInstagram?: (caption: string) => Promise<void>;
     onSaveCopy?: (texts: { caption: string }) => Promise<void>;
     publishResult: { status: string; message?: string };
@@ -157,6 +161,7 @@ vi.mock("@/modules/publishing", async () => ({
         result:{publishResult.status}:{publishResult.message ?? ""}
       </span>
       <span>bust:{cacheBustToken ?? "none"}</span>
+      <span>schedule:{instagramSchedule === m.schedule ? "on" : "off"}</span>
       <span>slides:{slideNumbers.join(",")}</span>
       {onSaveCopy ? (
         <button type="button" onClick={() => void onSaveCopy({ caption: "c" })}>
@@ -321,6 +326,20 @@ describe("DashboardCreatePublishPage", () => {
     expect(screen.getByText("slides:1,2")).toBeInTheDocument();
     expect(screen.getByText("AI topic")).toBeInTheDocument();
     expect(screen.getByText("blog-from-carousel:true")).toBeInTheDocument();
+  });
+
+  /** Scenario: No schedule without the publish button */
+  it("offers the schedule only with the Instagram publish", async () => {
+    await renderLoaded();
+    expect(screen.getByText("schedule:on")).toBeInTheDocument();
+  });
+
+  /** Scenario: No schedule without the publish button */
+  it("offers no schedule before the final review", async () => {
+    m.workflowState = state({ current_phase: "content" });
+    await renderLoaded();
+    expect(screen.queryByText("publish-instagram")).not.toBeInTheDocument();
+    expect(screen.getByText("schedule:off")).toBeInTheDocument();
   });
 
   /** Scenario: Publish breadcrumb and heading agree when the title is set */

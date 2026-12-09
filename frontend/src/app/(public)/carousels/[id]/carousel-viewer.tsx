@@ -116,7 +116,7 @@ export function CarouselViewer({
             sizes={SLIDE_IMAGE_SIZES}
             className="animate-fade-in object-contain motion-reduce:animate-none"
             unoptimized
-            priority={safeIndex === 0}
+            preload={safeIndex === 0}
           />
         </div>
 

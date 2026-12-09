@@ -16,6 +16,11 @@ from rag_backend.modules.autopilot.application.scheduled_publish import (
     ScheduledPublishDependencies,
     ScheduledPublishSweep,
 )
+from rag_backend.modules.autopilot.application.site_scheduled_publish import (
+    SiteScheduledPublishDeps,
+    SiteScheduledPublishSweep,
+)
+from rag_backend.modules.autopilot.domain.site_schedule_ports import ManualPublisher
 from rag_backend.modules.autopilot.infrastructure.carousel_release import (
     PublishingCarouselReleaser,
 )
@@ -32,6 +37,9 @@ from rag_backend.modules.autopilot.infrastructure.schedule_store import (
     EditorialCarouselRowLock,
     EditorialReopenedReviews,
     SqlScheduledRuns,
+)
+from rag_backend.modules.autopilot.infrastructure.site_schedule_store import (
+    SqlSiteScheduleStore,
 )
 
 
@@ -61,5 +69,21 @@ def scheduled_publish_sweep(
             clock=SystemClock(),
             lock=EditorialCarouselRowLock(session),
             recovery=recovery,
+        )
+    )
+
+
+def site_scheduled_publish_sweep(
+    session: AsyncSession, publisher: ManualPublisher, public_base_url: str
+) -> SiteScheduledPublishSweep:
+    """The due sweep of site schedules (carousels without a run)."""
+    return SiteScheduledPublishSweep(
+        SiteScheduledPublishDeps(
+            store=SqlSiteScheduleStore(session),
+            source=PublishingCarouselSource(session, public_base_url),
+            lock=EditorialCarouselRowLock(session),
+            publisher=publisher,
+            checkpoint=SqlAlchemyAutopilotRepository(session),
+            clock=SystemClock(),
         )
     )

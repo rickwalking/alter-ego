@@ -112,6 +112,7 @@ export {
   type InstagramPublishResponse,
 } from "./distribution/hooks/use-publish";
 export { usePublishChat } from "./distribution/hooks/use-publish-chat";
+export { useInstagramSchedule } from "./distribution/hooks/use-instagram-schedule";
 export type { UsePublishChatReturn } from "./distribution/hooks/types";
 export {
   useRepublishCarousel,

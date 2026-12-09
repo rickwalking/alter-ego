@@ -7,6 +7,7 @@ import { DASHBOARD_ROUTES } from "@/constants/dashboard-routes";
 import {
   PublishPanel,
   mergePublishProjectWithWorkflow,
+  useInstagramSchedule,
 } from "@/modules/publishing";
 import { usePublishCopy } from "./use-publish-copy";
 import { isPublishReady } from "@/app/dashboard/create/[id]/publish/publish-readiness";
@@ -56,6 +57,7 @@ export default function DashboardCreatePublishPage(): React.ReactElement {
   const { projectId, projectQuery, workflowState } = data;
   const site = usePublishToSite(projectId, data.refreshAll);
   const instagram = useInstagramPublish(projectId, data.refreshAll);
+  const schedule = useInstagramSchedule(projectId);
   const { saveCopy, copyHistory } = usePublishCopy(
     projectId,
     workflowState,
@@ -128,6 +130,9 @@ export default function DashboardCreatePublishPage(): React.ReactElement {
                 slideNumbers={localizedSlides.map((slide) => slide.slide_index)}
                 onSaveCopy={saveCopy}
                 copyHistory={copyHistory}
+                instagramSchedule={
+                  data.canPublishInstagram ? schedule : undefined
+                }
               />
             </div>
             <PublishArtifactTools

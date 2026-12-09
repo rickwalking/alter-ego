@@ -431,6 +431,13 @@ Instagram's Graph API has no native scheduling (`media_publish` posts at once) a
 
 **Migration.** Revision `a9b0c1d2e3f4` adds the nullable `autopilot_runs.scheduled_at` TIMESTAMPTZ and the index `idx_autopilot_runs_state_scheduled_at (state, scheduled_at)` (additive). Prod deploys do not run Alembic, so it is applied by hand before the deploy.
 
+**From the publish page (AE-0643).** The dashboard publish page's Instagram tab offers `🗓 Agendar` next to "Publicar agora" with the same rules: the time is refused when past or more than 30 days ahead (422 `schedule_time_past` / `schedule_time_too_far`), scheduling approves the final review now and releases nothing, and a carousel no longer `approved_for_publish` at its time expires with nothing published. The picker reads `GET /api/carousels/{id}/publish/instagram/slots` (the seven days and each day's best times from `domain/recommend.py`); `PUT …/schedule {scheduled_at}` schedules or moves, `DELETE …/schedule` cancels (409 `not_scheduled`), and `GET …/status` returns `scheduled_at` whichever side scheduled it.
+
+- *Carousel with a run.* The run moves `awaiting_owner → scheduled` (reason `site_scheduled`, then the approve; a refused approve reopens the review) or `scheduled → scheduled` (`site_rescheduled`); a cancel is `scheduled → awaiting_owner` (`site_unscheduled`). The state-changed event of a site move becomes a Telegram card: `🗓 Agendado pelo site para <when>` with the scheduled buttons, or the cancel text with the review buttons. The existing due tick publishes the run.
+- *Carousel without a run* (created on the dashboard). The time is a row in `autopilot_site_publish_schedules` (one per carousel). After the run publish job, the worker's Instagram step runs `SiteScheduledPublishSweep`: each due row is locked, deleted and committed (the claim: a second tick finds nothing), then the carousel is published through the manual publish path with its saved caption, or expires (`schedule_withdrawn`, log `autopilot_site_schedule_expired`) when no longer approved. "Publicar agora" deletes the row before publishing.
+
+Revision `e5f6a7b8c9d1` creates `autopilot_site_publish_schedules` (additive; the app's `create_all` creates it in prod).
+
 ### 5.6 Ponto de Vista topics and the thesis gate (AE-0377, ADR-0021)
 
 The routine pack is `ops/grokbot/grok-bot/v3/`. A v3 topic carries `mode`

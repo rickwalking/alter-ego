@@ -6,6 +6,7 @@
   "DELETE /api/blog-posts/{post_id}/sections/{section_id}/image",
   "DELETE /api/carousels/creator-assets/{asset_id}",
   "DELETE /api/carousels/{project_id}",
+  "DELETE /api/carousels/{project_id}/publish/instagram/schedule",
   "DELETE /api/content/{content_id}/lock",
   "DELETE /api/conversations/{conversation_id}",
   "DELETE /api/documents/{document_id}",
@@ -50,6 +51,7 @@
   "GET /api/carousels/{project_id}/preview/design/{lang}",
   "GET /api/carousels/{project_id}/preview/images/{filename}",
   "GET /api/carousels/{project_id}/public",
+  "GET /api/carousels/{project_id}/publish/instagram/slots",
   "GET /api/carousels/{project_id}/publish/instagram/status",
   "GET /api/carousels/{project_id}/slide-images/{lang}/{filename}",
   "GET /api/carousels/{project_id}/slides",
@@ -181,6 +183,7 @@
   "PUT /api/carousels/{project_id}/creator-asset",
   "PUT /api/carousels/{project_id}/hook",
   "PUT /api/carousels/{project_id}/hook-photo",
+  "PUT /api/carousels/{project_id}/publish/instagram/schedule",
   "PUT /api/carousels/{project_id}/strategy",
   "PUT /api/personas/{persona_id}",
   "PUT /api/rubrics/{rubric_id}"
