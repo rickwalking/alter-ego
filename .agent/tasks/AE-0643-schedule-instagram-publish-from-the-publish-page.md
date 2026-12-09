@@ -1,6 +1,6 @@
 # AE-0643 — Schedule an Instagram publish from the publish page
 
-Status: QA Running
+Status: Review
 Tier: T2
 Priority: High
 Type: Feature
@@ -146,6 +146,8 @@ Ticket created from the owner's request; split from the AE-0642 hotfix.
 Architect plan written (`.agent/reports/AE-0643.arch-plan.md`); ticket moved to Ready.
 Implemented backend (site schedule service, run-less table + due sweep, Telegram site notices, routes) and the
 publish-page schedule section; gates green except mutation (CI only). See `.agent/reports/AE-0643.dev-summary.md`.
+PR #381 opened; CI green including backend mutation. External QA round 1 WARN (auth-variant tests missing);
+fixed in 69b5c5164; confirmation round PASS. Ticket to Review.
 
 ## Test Evidence
 
@@ -159,7 +161,12 @@ Run 2026-12-09 against a throwaway `postgres:16` (`DATABASE_URL` set), each gate
   duplication-tests, dead-files, legacy-guard, legacy-inventory, test, security, format, integrity, schema-drift.
 - New tests: 37 backend unit, 12 backend integration (routes, run path with the real repository and outbox, due
   sweep on its session), 18 frontend unit + 2 page tests.
-- Mutation: CI only (AE-0448).
+- Mutation: CI only (AE-0448); `backend / Mutation (blocking ≥75%)` green on PR #381.
+- QA fixes: 3 integration tests (401, 403, due order) and 1 relabeled test; 15/15 schedule integration tests pass.
+
+## QA Report
+
+- `.agent/reports/AE-0643.qa.md` (mode: external, PASS).
 
 ## Blockers
 
