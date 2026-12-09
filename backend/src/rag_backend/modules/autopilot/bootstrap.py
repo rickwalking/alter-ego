@@ -46,7 +46,10 @@ from rag_backend.modules.autopilot.application.story_step import (
     InstagramStoryStep,
     StoryDependencies,
 )
-from rag_backend.modules.autopilot.bootstrap_schedule import scheduled_publish_sweep
+from rag_backend.modules.autopilot.bootstrap_schedule import (
+    scheduled_publish_sweep,
+    site_scheduled_publish_sweep,
+)
 from rag_backend.modules.autopilot.constants import (
     COLLECTOR_TIMEOUT_SECONDS,
     DEFAULT_DAILY_CAP,
@@ -143,14 +146,18 @@ class InstagramPublishTickAdapter:
         self._config = config
 
     async def tick(self, db: AsyncSession) -> int:
-        """Release due scheduled runs, then publish or resume at most one run.
+        """Release due scheduled runs, publish or resume at most one run, then
+        publish the due site schedules (carousels without a run).
 
         The due runs become ``publishing`` first, so the publish job
         posts them on this same tick.
         """
-        due = await scheduled_publish_sweep(db, self._config.public_base_url).tick()
-        job = _job(db, self._config.publisher, self._config.public_base_url)
-        return due + await job.tick()
+        base_url = self._config.public_base_url
+        due = await scheduled_publish_sweep(db, base_url).tick()
+        published = await _job(db, self._config.publisher, base_url).tick()
+        manual = ManualInstagramPublish(_job_deps(db, self._config.publisher, base_url))
+        site = await site_scheduled_publish_sweep(db, manual, base_url).tick()
+        return due + published + site
 
 
 def build_instagram_publish_tick(

@@ -20,6 +20,7 @@ from rag_backend.modules.autopilot.domain.messages import (
     StatusCopy,
     status_text,
 )
+from rag_backend.modules.autopilot.domain.site_notice import site_status_text
 from rag_backend.modules.autopilot.notify_constants import KIND_ESCALATED, KIND_FAILED
 from rag_backend.modules.autopilot.queue_constants import (
     BUTTON_DEAD_DISCARD,
@@ -96,9 +97,12 @@ def is_parked_notice(kind: str, reason: str) -> bool:
 
 
 def status_body(kind: str, copy: StatusCopy) -> str:
-    """The status text; a queue dead letter gets its own explanation."""
+    """The status text; a queue dead letter and a site schedule get their own."""
     if is_parked_notice(kind, copy.reason):
         return dead_letter_text(copy.reason)
+    site = site_status_text(kind, copy)
+    if site is not None:
+        return site
     return status_text(kind, copy)
 
 

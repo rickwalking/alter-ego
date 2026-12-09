@@ -236,12 +236,16 @@ class InstagramPublishResponse(BaseModel):
 
 
 class InstagramPublishStatusResponse(BaseModel):
-    """Persisted Instagram publish state. Matches the frontend status path."""
+    """Persisted Instagram publish state. Matches the frontend status path.
+
+    ``scheduled_at`` is set while the carousel waits for a scheduled publish.
+    """
 
     state: str
     ig_post_id: str | None = None
     permalink: str | None = None
     error: str | None = None
+    scheduled_at: datetime | None = None
 
 
 class CarouselCaptionResponse(BaseModel):

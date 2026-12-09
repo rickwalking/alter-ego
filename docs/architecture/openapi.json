@@ -1771,27 +1771,6 @@
         "title": "CarouselBlogResponse",
         "type": "object"
       },
-      "CarouselCaptionResponse": {
-        "properties": {
-          "caption": {
-            "title": "Caption",
-            "type": "string"
-          },
-          "hashtags": {
-            "items": {
-              "type": "string"
-            },
-            "title": "Hashtags",
-            "type": "array"
-          }
-        },
-        "required": [
-          "caption",
-          "hashtags"
-        ],
-        "title": "CarouselCaptionResponse",
-        "type": "object"
-      },
       "CarouselConflictDetail": {
         "description": "Structured conflict payload served alongside the legacy detail.",
         "properties": {
@@ -7129,7 +7108,7 @@
         "type": "object"
       },
       "InstagramPublishStatusResponse": {
-        "description": "Persisted Instagram publish state. Matches the frontend status path.",
+        "description": "Persisted Instagram publish state. Matches the frontend status path.\n\n``scheduled_at`` is set while the carousel waits for a scheduled publish.",
         "properties": {
           "error": {
             "anyOf": [
@@ -7164,6 +7143,18 @@
             ],
             "title": "Permalink"
           },
+          "scheduled_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scheduled At"
+          },
           "state": {
             "title": "State",
             "type": "string"
@@ -7173,6 +7164,111 @@
           "state"
         ],
         "title": "InstagramPublishStatusResponse",
+        "type": "object"
+      },
+      "InstagramScheduleRequest": {
+        "description": "The publish time; it must carry its UTC offset.",
+        "properties": {
+          "scheduled_at": {
+            "format": "date-time",
+            "title": "Scheduled At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "scheduled_at"
+        ],
+        "title": "InstagramScheduleRequest",
+        "type": "object"
+      },
+      "InstagramScheduleResponse": {
+        "description": "The time the carousel is now scheduled for (UTC).",
+        "properties": {
+          "scheduled_at": {
+            "format": "date-time",
+            "title": "Scheduled At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "scheduled_at"
+        ],
+        "title": "InstagramScheduleResponse",
+        "type": "object"
+      },
+      "InstagramSlotDayResponse": {
+        "description": "One picker day, starred when it is among the best, with its times.",
+        "properties": {
+          "day": {
+            "format": "date",
+            "title": "Day",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "starred": {
+            "title": "Starred",
+            "type": "boolean"
+          },
+          "times": {
+            "items": {
+              "$ref": "#/components/schemas/InstagramSlotResponse"
+            },
+            "title": "Times",
+            "type": "array"
+          }
+        },
+        "required": [
+          "day",
+          "label",
+          "starred",
+          "times"
+        ],
+        "title": "InstagramSlotDayResponse",
+        "type": "object"
+      },
+      "InstagramSlotResponse": {
+        "description": "One recommended time: UTC instant, Bras\u00edlia ``HH:MM`` and the reason.",
+        "properties": {
+          "at": {
+            "format": "date-time",
+            "title": "At",
+            "type": "string"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "time": {
+            "title": "Time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "at",
+          "time",
+          "reason"
+        ],
+        "title": "InstagramSlotResponse",
+        "type": "object"
+      },
+      "InstagramSlotsResponse": {
+        "description": "The schedule picker's days.",
+        "properties": {
+          "days": {
+            "items": {
+              "$ref": "#/components/schemas/InstagramSlotDayResponse"
+            },
+            "title": "Days",
+            "type": "array"
+          }
+        },
+        "required": [
+          "days"
+        ],
+        "title": "InstagramSlotsResponse",
         "type": "object"
       },
       "KanbanCardResponse": {
@@ -16228,64 +16324,6 @@
         ]
       }
     },
-    "/api/carousels/{project_id}/caption": {
-      "post": {
-        "description": "Return caption from project state; does not run legacy pipeline.",
-        "operationId": "generate_caption_api_carousels__project_id__caption_post",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "project_id",
-            "required": true,
-            "schema": {
-              "format": "uuid",
-              "title": "Project Id",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CarouselCaptionResponse"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "401": {
-            "description": "Not authenticated"
-          },
-          "403": {
-            "description": "Forbidden"
-          },
-          "404": {
-            "description": "Not found"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "summary": "Generate Caption",
-        "tags": [
-          "carousels"
-        ]
-      }
-    },
     "/api/carousels/{project_id}/copy": {
       "patch": {
         "description": "Persist the edited texts; unsent texts keep their saved value.",
@@ -17778,6 +17816,180 @@
           }
         ],
         "summary": "Publish To Instagram",
+        "tags": [
+          "carousels"
+        ]
+      }
+    },
+    "/api/carousels/{project_id}/publish/instagram/schedule": {
+      "delete": {
+        "description": "Cancel the scheduled publish; the carousel stays approved.",
+        "operationId": "unschedule_instagram_publish_api_carousels__project_id__publish_instagram_schedule_delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Not authenticated"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "not_scheduled"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Unschedule Instagram Publish",
+        "tags": [
+          "carousels"
+        ]
+      },
+      "put": {
+        "description": "Schedule or move the carousel's Instagram publish to ``scheduled_at``.",
+        "operationId": "schedule_instagram_publish_api_carousels__project_id__publish_instagram_schedule_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InstagramScheduleRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InstagramScheduleResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Not authenticated"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Caption, render, run state or approve refused"
+          },
+          "422": {
+            "description": "The time is past or more than 30 days ahead"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Schedule Instagram Publish",
+        "tags": [
+          "carousels"
+        ]
+      }
+    },
+    "/api/carousels/{project_id}/publish/instagram/slots": {
+      "get": {
+        "description": "The picker's seven days (best ones starred) with their recommended times.",
+        "operationId": "instagram_schedule_slots_api_carousels__project_id__publish_instagram_slots_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InstagramSlotsResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Not authenticated"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Instagram Schedule Slots",
         "tags": [
           "carousels"
         ]

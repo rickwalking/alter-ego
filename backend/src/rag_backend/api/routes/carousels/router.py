@@ -22,6 +22,7 @@ from .hook import router as hook_router
 from .media import router as media_router
 from .preview import router as preview_router
 from .public_view import router as public_view_router
+from .publish_schedule import router as publish_schedule_router
 from .publishing import router as publishing_router
 from .repair import router as repair_router
 from .republish import router as republish_router
@@ -49,6 +50,7 @@ router.include_router(media_router, prefix=PREFIX)
 router.include_router(public_view_router, prefix=PREFIX)
 router.include_router(preview_router, prefix=PREFIX)
 router.include_router(publishing_router, prefix=PREFIX)
+router.include_router(publish_schedule_router, prefix=PREFIX)
 router.include_router(repair_router, prefix=PREFIX)
 router.include_router(republish_router, prefix=PREFIX)
 router.include_router(slide_edit_router, prefix=PREFIX)
