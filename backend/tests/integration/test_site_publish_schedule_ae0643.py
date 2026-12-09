@@ -12,10 +12,12 @@ from collections.abc import AsyncIterator
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from unittest.mock import AsyncMock
+from uuid import UUID, uuid4
 
 import pytest
 import pytest_asyncio
 from httpx import ASGITransport, AsyncClient
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from rag_backend.domain.constants.carousel_workflow import (
@@ -25,12 +27,27 @@ from rag_backend.domain.constants.carousel_workflow import (
 from rag_backend.domain.models import UserRole
 from rag_backend.domain.protocols import PublishResult
 from rag_backend.infrastructure.container import Container
+from rag_backend.infrastructure.database.models.event_outbox import EventOutboxModel
 from rag_backend.modules.autopilot.bootstrap_schedule import (
     site_scheduled_publish_sweep,
+)
+from rag_backend.modules.autopilot.constants import (
+    EVENT_TYPE_STATE_CHANGED,
+    PAYLOAD_DETAIL,
+    PAYLOAD_REASON,
+)
+from rag_backend.modules.autopilot.domain.models import (
+    AutopilotRun,
+    AutopilotRunState,
+    TopicCandidate,
 )
 from rag_backend.modules.autopilot.domain.publish import (
     ManualPublishCommand,
     ManualPublishOutcome,
+)
+from rag_backend.modules.autopilot.domain.schedule import when_label
+from rag_backend.modules.autopilot.infrastructure.repository import (
+    SqlAlchemyAutopilotRepository,
 )
 from rag_backend.modules.autopilot.infrastructure.site_schedule_store import (
     SqlSiteScheduleStore,
@@ -276,3 +293,105 @@ class TestScheduleRoutes:
             "/publish/instagram/schedule"
         )
         assert resp.status_code == 404
+
+
+async def _awaiting_run(project_id: str) -> UUID:
+    """An autopilot run waiting for the owner on the seeded (approved) carousel."""
+    async with _session() as session:
+        repo = SqlAlchemyAutopilotRepository(session)
+        topic = TopicCandidate(
+            candidate_id=uuid4(),
+            title="Agents that ship",
+            angle="a",
+            why_viral="w",
+            audience="builders",
+            niche="ai",
+            brief="b",
+            sources=(),
+            score=80,
+            signal_hash=uuid4().hex,
+            status="queued",
+        )
+        await repo.add_topic(topic)
+        run = AutopilotRun(
+            run_id=uuid4(),
+            topic_candidate_id=topic.candidate_id,
+            carousel_project_id=project_id,
+            state=AutopilotRunState.AWAITING_OWNER,
+            state_reason=None,
+            publish_attempts=0,
+            telegram_message_ids=(),
+            ig_container_id=None,
+            ig_post_id=None,
+            ig_permalink=None,
+        )
+        await repo.add(run)
+        await session.commit()
+        return run.run_id
+
+
+async def _run_state(run_id: UUID) -> tuple[str, datetime | None]:
+    async with _session() as session:
+        run = await SqlAlchemyAutopilotRepository(session).get(run_id)
+        assert run is not None
+        return run.state.value, run.scheduled_at
+
+
+async def _state_events(run_id: UUID) -> list[dict[str, object]]:
+    async with _session() as session:
+        rows = await session.scalars(
+            select(EventOutboxModel.payload)
+            .where(
+                EventOutboxModel.aggregate_id == str(run_id),
+                EventOutboxModel.event_type == EVENT_TYPE_STATE_CHANGED,
+            )
+            .order_by(EventOutboxModel.created_at)
+        )
+        return [dict(row) for row in rows.all()]
+
+
+@pytest.mark.integration
+class TestScheduleThroughTheRun:
+    # Scenario: Schedule a carousel that has an autopilot run
+    @pytest.mark.asyncio
+    async def test_site_schedule_moves_the_run_and_tells_telegram(
+        self, api: _Api
+    ) -> None:
+        project_id = await _seed_completed_project(api.client)
+        run_id = await _awaiting_run(project_id)
+        at = _tomorrow()
+
+        resp = await _schedule(api, project_id, at)
+
+        assert resp.status_code == 200
+        state, scheduled_at = await _run_state(run_id)
+        assert state == "scheduled"
+        assert scheduled_at is not None
+        assert scheduled_at.replace(tzinfo=UTC) == at
+        (event,) = await _state_events(run_id)
+        assert event[PAYLOAD_REASON] == "site_scheduled"
+        assert event[PAYLOAD_DETAIL] == when_label(at)
+        assert await _stored(project_id) is None
+        status = await api.client.get(
+            f"/api/carousels/{project_id}/publish/instagram/status"
+        )
+        assert (
+            datetime.fromisoformat(status.json()["scheduled_at"]).replace(tzinfo=UTC)
+            == at
+        )
+
+    # Scenario: Cancel a run's schedule from the site
+    @pytest.mark.asyncio
+    async def test_site_cancel_puts_the_run_back(self, api: _Api) -> None:
+        project_id = await _seed_completed_project(api.client)
+        run_id = await _awaiting_run(project_id)
+        await _schedule(api, project_id, _tomorrow())
+
+        resp = await api.client.delete(
+            f"/api/carousels/{project_id}/publish/instagram/schedule"
+        )
+
+        assert resp.status_code == 204
+        assert await _run_state(run_id) == ("awaiting_owner", None)
+        reasons = [event[PAYLOAD_REASON] for event in await _state_events(run_id)]
+        assert reasons == ["site_scheduled", "site_unscheduled"]
