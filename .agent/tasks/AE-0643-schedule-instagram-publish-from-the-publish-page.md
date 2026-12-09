@@ -1,6 +1,6 @@
 # AE-0643 — Schedule an Instagram publish from the publish page
 
-Status: Ready
+Status: Dev Complete
 Tier: T2
 Priority: High
 Type: Feature
@@ -46,13 +46,13 @@ carousel a5166221.
 
 ## Acceptance Criteria
 
-- [ ] The owner schedules an approved, or final-review-waiting, carousel from the publish page; it publishes at the
+- [x] The owner schedules an approved, or final-review-waiting, carousel from the publish page; it publishes at the
       chosen time through the existing publish job.
-- [ ] A carousel scheduled from the dashboard shows as scheduled on its Telegram card, and the reverse.
-- [ ] Cancel returns the carousel to unscheduled; "Publicar agora" while scheduled publishes at once and clears the
+- [x] A carousel scheduled from the dashboard shows as scheduled on its Telegram card, and the reverse.
+- [x] Cancel returns the carousel to unscheduled; "Publicar agora" while scheduled publishes at once and clears the
       schedule.
-- [ ] Past and more-than-30-days times are refused with a clear message.
-- [ ] A carousel created on the dashboard (no autopilot run) can be scheduled.
+- [x] Past and more-than-30-days times are refused with a clear message.
+- [x] A carousel created on the dashboard (no autopilot run) can be scheduled.
 
 ## Gherkin Scenarios
 
@@ -142,6 +142,22 @@ Ticket created from the owner's request; split from the AE-0642 hotfix.
 ### 2026-12-09
 
 Architect plan written (`.agent/reports/AE-0643.arch-plan.md`); ticket moved to Ready.
+Implemented backend (site schedule service, run-less table + due sweep, Telegram site notices, routes) and the
+publish-page schedule section; gates green except mutation (CI only). See `.agent/reports/AE-0643.dev-summary.md`.
+
+## Test Evidence
+
+Run 2026-12-09 against a throwaway `postgres:16` (`DATABASE_URL` set), each gate on its own:
+
+- Backend pass: format, lint, lint-diff, blanket-ignore, strict-diff, type, imports, arch-ratchet, docstrings,
+  dead-code, inline-prompts, gherkin-refs, comments, redis-factory, autopilot-env, healthcheck-loopback, openapi-fresh,
+  integrity, duplication, bandit, pip-audit, migrations, schema-drift, diff-cover (93% of 528 changed lines).
+- backend:test: 9604 passed, 2 skipped. `GATES_JSON: {"pass":1,"fail":0,"skip":0,"results":[{"gate":"backend:test","status":"PASS"}]}`
+- Frontend pass: gherkin-refs, lint, lint-changed, component-types, typecheck, build, duplication, dead-code,
+  duplication-tests, dead-files, legacy-guard, legacy-inventory, test, security, format, integrity, schema-drift.
+- New tests: 37 backend unit, 12 backend integration (routes, run path with the real repository and outbox, due
+  sweep on its session), 18 frontend unit + 2 page tests.
+- Mutation: CI only (AE-0448).
 
 ## Blockers
 
