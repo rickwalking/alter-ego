@@ -94,19 +94,33 @@ class ScheduleRouteDeps:
         )
 
 
-def get_schedule_route_deps(
-    request: Request,
-    project_id: UUID,
+@dataclass(frozen=True)
+class _Caller:
+    user: User
+    repo: CarouselRepository
+    db: AsyncSession
+
+
+def get_schedule_caller(
     user: Annotated[User, Depends(require_editor_or_admin)],
     repo: Annotated[CarouselRepository, Depends(get_carousel_repo)],
     db: Annotated[AsyncSession, Depends(get_db)],
+) -> _Caller:
+    """The caller, the carousel repository and the request session."""
+    return _Caller(user=user, repo=repo, db=db)
+
+
+def get_schedule_route_deps(
+    request: Request,
+    project_id: UUID,
+    caller: Annotated[_Caller, Depends(get_schedule_caller)],
 ) -> ScheduleRouteDeps:
     """Bundle the schedule routes' dependencies so each handler stays small."""
     return ScheduleRouteDeps(
-        user=user,
+        user=caller.user,
         project_id=project_id,
-        repo=repo,
-        db=db,
+        repo=caller.repo,
+        db=caller.db,
         app_state=request.app.state,
     )
 
