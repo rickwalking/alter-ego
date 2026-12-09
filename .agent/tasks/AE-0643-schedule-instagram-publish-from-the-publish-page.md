@@ -1,6 +1,6 @@
 # AE-0643 — Schedule an Instagram publish from the publish page
 
-Status: Dev Complete
+Status: QA Running
 Tier: T2
 Priority: High
 Type: Feature
@@ -126,7 +126,9 @@ See `.agent/reports/AE-0643.arch-plan.md`.
 
 - 2026-12-09 — Carousel without an autopilot run: a separate schedule record (new table
   `autopilot_site_publish_schedules`), not a synthetic run. A run needs a scout topic candidate, and a fake one would leak
-  into caps, queue board and insights. A new table reaches prod through `create_all`, so no deploy one-shot is needed.
+  into caps, queue board and insights. The PR ships an idempotent Alembic migration (skips when the table exists); prod also creates
+  missing tables with `create_all` at startup, so no deploy one-shot is needed (that is only for a new column on an
+  existing table).
   No ADR: same rules as ADR-020 scheduling (own queue, nothing sent to Graph while waiting, a missed slot expires).
 - 2026-12-09 — Scheduling approves the final review at schedule time and releases nothing, as on Telegram; the due
   sweep publishes only a carousel still `approved_for_publish`.

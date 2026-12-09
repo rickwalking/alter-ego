@@ -85,3 +85,23 @@ Feature: Schedule an Instagram publish from the publish page
   Scenario: The publish page offers recommended days and times
     Given the owner opens the schedule picker
     Then seven days are offered, the best ones starred, each with its recommended times
+
+  Scenario: Refuse a time without a UTC offset
+    Given an approved carousel
+    When a schedule arrives with a time that has no offset
+    Then the request is rejected as invalid and nothing is stored
+
+  Scenario: An anonymous caller cannot schedule
+    Given an approved carousel
+    When a caller without a session asks for slots, schedules or cancels
+    Then every request is refused as unauthenticated and nothing is stored
+
+  Scenario: Another editor cannot schedule someone else's carousel
+    Given an approved carousel owned by one editor
+    When another editor asks for slots, schedules or cancels
+    Then every request is forbidden and nothing is stored
+
+  Scenario: Due schedules fire earliest first
+    Given two carousels without a run whose times have come
+    When the worker reads the due schedules
+    Then the earlier one comes first

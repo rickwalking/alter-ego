@@ -212,7 +212,7 @@ class TestScheduleRoutes:
         assert resp.status_code == 422
         assert resp.json()["detail"] == "schedule_time_too_far"
 
-    # Scenario: Refuse a time in the past
+    # Scenario: Refuse a time without a UTC offset
     @pytest.mark.asyncio
     async def test_a_time_without_offset_is_rejected(self, api: _Api) -> None:
         project_id = await _seed_completed_project(api.client)
@@ -221,6 +221,7 @@ class TestScheduleRoutes:
             json={"scheduled_at": "2030-01-01T18:00:00"},
         )
         assert resp.status_code == 422
+        assert await _stored(project_id) is None
 
     # Scenario: Refuse a run that is not waiting for the owner
     @pytest.mark.asyncio
