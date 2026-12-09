@@ -15,6 +15,8 @@ import pytest
 from rag_backend.modules.autopilot.application.site_schedule_reads import (
     ScheduleReadDeps,
     SlotReadDeps,
+    StageReadDeps,
+    schedulable,
     scheduled_time,
     slot_days,
 )
@@ -287,6 +289,48 @@ class _Signals:
     async def load(self) -> ScheduleSignals:
         self.loads += 1
         return ScheduleSignals()
+
+
+@dataclass
+class _Reviews:
+    open_review: bool
+
+    async def reopened(self, project_id: str) -> bool:
+        del project_id
+        return self.open_review
+
+
+def _stage(
+    snapshot: CarouselPublishSnapshot | None, *, reopened: bool
+) -> StageReadDeps:
+    return StageReadDeps(
+        carousels=_Source({_PROJECT: snapshot}), reviews=_Reviews(reopened)
+    )
+
+
+@pytest.mark.unit
+class TestSchedulable:
+    # Scenario: Schedule an approved carousel for a recommended slot
+    @pytest.mark.asyncio
+    async def test_approved(self) -> None:
+        assert await schedulable(_stage(_snapshot(), reopened=False), _PROJECT)
+
+    # Scenario: Schedule a carousel waiting at final review
+    @pytest.mark.asyncio
+    async def test_waiting_at_final_review(self) -> None:
+        deps = _stage(_snapshot(workflow_status="draft"), reopened=True)
+        assert await schedulable(deps, _PROJECT)
+
+    # Scenario: Refuse a run that is not waiting for the owner
+    @pytest.mark.asyncio
+    async def test_before_final_review(self) -> None:
+        deps = _stage(_snapshot(workflow_status="draft"), reopened=False)
+        assert not await schedulable(deps, _PROJECT)
+
+    # Scenario: Refuse a run that is not waiting for the owner
+    @pytest.mark.asyncio
+    async def test_missing_carousel(self) -> None:
+        assert not await schedulable(_stage(None, reopened=True), _PROJECT)
 
 
 @pytest.mark.unit

@@ -124,6 +124,7 @@ __all__ = [
     "project_cover_offer",
     "register_persistence_models",
     "schedule_site_publish",
+    "site_publish_schedulable",
     "site_publish_scheduled_at",
     "site_publish_slots",
     "unschedule_site_publish",
@@ -200,6 +201,20 @@ async def site_publish_scheduled_at(
     )
 
     return await scheduled_time(schedule_read_deps(session), project_id)
+
+
+async def site_publish_schedulable(session: AsyncSession, project_id: str) -> bool:
+    """The carousel is approved for publish or waits at its final review."""
+    from rag_backend.infrastructure.config.settings import get_settings
+    from rag_backend.modules.autopilot.application.site_schedule_reads import (
+        schedulable,
+    )
+    from rag_backend.modules.autopilot.bootstrap_site_schedule import (
+        stage_read_deps,
+    )
+
+    base_url = get_settings().carousel_public_base_url
+    return await schedulable(stage_read_deps(session, base_url), project_id)
 
 
 async def drop_site_schedule(session: AsyncSession, project_id: str) -> None:

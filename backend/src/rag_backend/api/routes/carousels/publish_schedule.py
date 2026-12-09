@@ -6,6 +6,7 @@ scheduled through the run, so Telegram and the site show one schedule.
 """
 
 from dataclasses import dataclass
+from datetime import datetime
 from typing import Annotated
 from uuid import UUID
 
@@ -29,10 +30,13 @@ from rag_backend.api.schemas.publish_schedule import (
     InstagramSlotResponse,
     InstagramSlotsResponse,
 )
+from rag_backend.domain.constants.carousel_workflow import (
+    ERR_CAROUSEL_NOT_COMPLETED,
+    ERR_WORKFLOW_NOT_APPROVED_FOR_PUBLISH,
+)
 from rag_backend.domain.constants.rate_limits import RATE_LIMIT_CAROUSEL_PUBLISH
-from rag_backend.domain.models import CarouselProject, User
+from rag_backend.domain.models import CarouselProject, CarouselStatus, User
 from rag_backend.domain.protocols import CarouselRepository
-from rag_backend.infrastructure.database.models.carousel import CarouselProjectModel
 from rag_backend.modules.autopilot import (
     STATUS_APPROVE_REFUSED,
     STATUS_NOT_ALLOWED,
@@ -43,13 +47,14 @@ from rag_backend.modules.autopilot import (
     SiteScheduleResult,
     SiteSlotDay,
     schedule_site_publish,
+    site_publish_schedulable,
     site_publish_slots,
     unschedule_site_publish,
 )
 
 from .deps import get_carousel_repo
 from .helpers import assert_carousel_artifacts_healthy
-from .publish_checks import assert_publish_stage, caption_to_publish
+from .publish_checks import caption_to_publish
 
 router = APIRouter()
 
@@ -71,20 +76,39 @@ _OWNER_RESPONSES: dict[int | str, dict[str, object]] = {
 
 @dataclass(frozen=True)
 class ScheduleRouteDeps:
-    """Caller, repository, and session for the schedule routes."""
+    """Caller, carousel id, repository, session and app state of one request."""
 
     user: User
+    project_id: UUID
     repo: CarouselRepository
     db: AsyncSession
+    app_state: object
+
+    def action(self, at: datetime | None = None) -> SiteScheduleRequest:
+        """The facade request for this carousel."""
+        return SiteScheduleRequest(
+            session=self.db,
+            app_state=self.app_state,
+            project_id=str(self.project_id),
+            at=at,
+        )
 
 
 def get_schedule_route_deps(
+    request: Request,
+    project_id: UUID,
     user: Annotated[User, Depends(require_editor_or_admin)],
     repo: Annotated[CarouselRepository, Depends(get_carousel_repo)],
     db: Annotated[AsyncSession, Depends(get_db)],
 ) -> ScheduleRouteDeps:
     """Bundle the schedule routes' dependencies so each handler stays small."""
-    return ScheduleRouteDeps(user=user, repo=repo, db=db)
+    return ScheduleRouteDeps(
+        user=user,
+        project_id=project_id,
+        repo=repo,
+        db=db,
+        app_state=request.app.state,
+    )
 
 
 _Deps = Annotated[ScheduleRouteDeps, Depends(get_schedule_route_deps)]
@@ -93,11 +117,11 @@ _Deps = Annotated[ScheduleRouteDeps, Depends(get_schedule_route_deps)]
 @router.get(_SLOTS_PATH, responses=_OWNER_RESPONSES)
 @limiter.limit(RATE_LIMIT_CAROUSEL_PUBLISH)
 async def instagram_schedule_slots(
-    request: Request, project_id: UUID, deps: _Deps
+    request: Request, deps: _Deps
 ) -> InstagramSlotsResponse:
     """The picker's seven days (best ones starred) with their recommended times."""
-    await _owned_project(deps, project_id)
-    days = await site_publish_slots(deps.db, str(project_id))
+    await _owned_project(deps)
+    days = await site_publish_slots(deps.db, str(deps.project_id))
     return InstagramSlotsResponse(days=[_day_response(day) for day in days])
 
 
@@ -111,28 +135,24 @@ async def instagram_schedule_slots(
 )
 @limiter.limit(RATE_LIMIT_CAROUSEL_PUBLISH)
 async def schedule_instagram_publish(
-    request: Request,
-    project_id: UUID,
-    body: InstagramScheduleRequest,
-    deps: _Deps,
+    request: Request, body: InstagramScheduleRequest, deps: _Deps
 ) -> InstagramScheduleResponse:
-    """Schedule or move the carousel's Instagram publish to ``scheduled_at``."""
-    project = await _owned_project(deps, project_id)
-    model = await deps.db.get(CarouselProjectModel, str(project_id))
-    if model is None:
-        raise HTTPException(status_code=404, detail=ERR_CAROUSEL_NOT_FOUND)
-    assert_publish_stage(project, model)
-    caption_to_publish(project, None)
-    slides = await deps.repo.get_slides_by_project(project_id)
-    assert_carousel_artifacts_healthy(project, slides)
-    result = await schedule_site_publish(
-        SiteScheduleRequest(
-            session=deps.db,
-            app_state=request.app.state,
-            project_id=str(project_id),
-            at=body.scheduled_at,
+    """Schedule or move the carousel's Instagram publish to ``scheduled_at``.
+
+    The same checks as "Publicar agora": approved or at final review (403), the
+    render completed and healthy, the saved caption not empty (409).
+    """
+    project = await _owned_project(deps)
+    if not await site_publish_schedulable(deps.db, str(deps.project_id)):
+        raise HTTPException(
+            status_code=403, detail=ERR_WORKFLOW_NOT_APPROVED_FOR_PUBLISH
         )
-    )
+    if project.status != CarouselStatus.COMPLETED:
+        raise HTTPException(status_code=409, detail=ERR_CAROUSEL_NOT_COMPLETED)
+    caption_to_publish(project, None)
+    slides = await deps.repo.get_slides_by_project(deps.project_id)
+    assert_carousel_artifacts_healthy(project, slides)
+    result = await schedule_site_publish(deps.action(body.scheduled_at))
     await deps.db.commit()
     _raise_refused(result)
     return InstagramScheduleResponse(
@@ -146,23 +166,17 @@ async def schedule_instagram_publish(
     responses={**_OWNER_RESPONSES, 409: {"description": STATUS_NOT_SCHEDULED}},
 )
 @limiter.limit(RATE_LIMIT_CAROUSEL_PUBLISH)
-async def unschedule_instagram_publish(
-    request: Request, project_id: UUID, deps: _Deps
-) -> Response:
+async def unschedule_instagram_publish(request: Request, deps: _Deps) -> Response:
     """Cancel the scheduled publish; the carousel stays approved."""
-    await _owned_project(deps, project_id)
-    result = await unschedule_site_publish(
-        SiteScheduleRequest(
-            session=deps.db, app_state=request.app.state, project_id=str(project_id)
-        )
-    )
+    await _owned_project(deps)
+    result = await unschedule_site_publish(deps.action())
     await deps.db.commit()
     _raise_refused(result)
     return Response(status_code=204)
 
 
-async def _owned_project(deps: ScheduleRouteDeps, project_id: UUID) -> CarouselProject:
-    project = await deps.repo.get_project_by_id(project_id)
+async def _owned_project(deps: ScheduleRouteDeps) -> CarouselProject:
+    project = await deps.repo.get_project_by_id(deps.project_id)
     if project is None:
         raise HTTPException(status_code=404, detail=ERR_CAROUSEL_NOT_FOUND)
     assert_domain_owner_or_admin(project.owner_id, deps.user)

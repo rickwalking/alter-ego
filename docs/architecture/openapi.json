@@ -1771,6 +1771,27 @@
         "title": "CarouselBlogResponse",
         "type": "object"
       },
+      "CarouselCaptionResponse": {
+        "properties": {
+          "caption": {
+            "title": "Caption",
+            "type": "string"
+          },
+          "hashtags": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Hashtags",
+            "type": "array"
+          }
+        },
+        "required": [
+          "caption",
+          "hashtags"
+        ],
+        "title": "CarouselCaptionResponse",
+        "type": "object"
+      },
       "CarouselConflictDetail": {
         "description": "Structured conflict payload served alongside the legacy detail.",
         "properties": {
@@ -16324,6 +16345,64 @@
         ]
       }
     },
+    "/api/carousels/{project_id}/caption": {
+      "post": {
+        "description": "Return caption from project state; does not run legacy pipeline.",
+        "operationId": "generate_caption_api_carousels__project_id__caption_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CarouselCaptionResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Not authenticated"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Generate Caption",
+        "tags": [
+          "carousels"
+        ]
+      }
+    },
     "/api/carousels/{project_id}/copy": {
       "patch": {
         "description": "Persist the edited texts; unsent texts keep their saved value.",
@@ -17875,7 +17954,7 @@
         ]
       },
       "put": {
-        "description": "Schedule or move the carousel's Instagram publish to ``scheduled_at``.",
+        "description": "Schedule or move the carousel's Instagram publish to ``scheduled_at``.\n\nThe same checks as \"Publicar agora\": approved or at final review (403), the\nrender completed and healthy, the saved caption not empty (409).",
         "operationId": "schedule_instagram_publish_api_carousels__project_id__publish_instagram_schedule_put",
         "parameters": [
           {

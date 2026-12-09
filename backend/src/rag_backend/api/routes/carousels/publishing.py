@@ -21,18 +21,24 @@ from rag_backend.api.dependencies.publishing import (
 from rag_backend.api.dependencies.resource_access import assert_domain_owner_or_admin
 from rag_backend.api.middleware.rate_limiting import limiter
 from rag_backend.api.schemas import (
+    CarouselCaptionResponse,
     InstagramPublishRequest,
     InstagramPublishResponse,
     InstagramPublishStatusResponse,
 )
 from rag_backend.domain.constants.carousel_workflow import (
+    ERR_CAROUSEL_NOT_COMPLETED,
     ERR_FINAL_REVIEW_APPROVE_REFUSED,
+    ERR_WORKFLOW_NOT_APPROVED_FOR_PUBLISH,
+    PHASE_FINAL_REVIEW,
+    PHASE_STATUS_AWAITING_HUMAN,
+    WORKFLOW_STATUS_APPROVED_FOR_PUBLISH,
 )
 from rag_backend.domain.constants.rate_limits import (
     RATE_LIMIT_AI_ENDPOINTS,
     RATE_LIMIT_CAROUSEL_PUBLISH,
 )
-from rag_backend.domain.models import User
+from rag_backend.domain.models import CarouselStatus, User
 from rag_backend.domain.protocols import (
     CarouselRepository,
     SocialPublisher,
@@ -48,7 +54,7 @@ from rag_backend.modules.autopilot import (
     manual_instagram_publish,
     site_publish_scheduled_at,
 )
-from rag_backend.modules.publishing import PublishingModule
+from rag_backend.modules.publishing import Publication, PublishingModule
 
 from .deps import get_carousel_repo, get_instagram_publisher
 from .helpers import (
@@ -56,7 +62,7 @@ from .helpers import (
     assert_carousel_artifacts_healthy,
     configured_public_base_url,
 )
-from .publish_checks import assert_publish_stage, caption_to_publish, is_approved
+from .publish_checks import caption_to_publish
 
 router = APIRouter()
 
@@ -104,6 +110,36 @@ def get_publishing_module_for_distribution(
 
 
 @router.post(
+    "/{project_id}/caption",
+    responses={
+        401: {"description": ERR_NOT_AUTHENTICATED},
+        403: {"description": ERR_FORBIDDEN},
+        404: {"description": ERR_NOT_FOUND},
+    },
+)
+@limiter.limit(RATE_LIMIT_CAROUSEL_PUBLISH)
+async def generate_caption(
+    request: Request,
+    project_id: UUID,
+    user: Annotated[User, Depends(require_editor_or_admin)],
+    repo: Annotated[CarouselRepository, Depends(get_carousel_repo)],
+    publishing: Annotated[
+        PublishingModule, Depends(get_publishing_module_for_distribution)
+    ],
+) -> CarouselCaptionResponse:
+    """Return caption from project state; does not run legacy pipeline."""
+    project = await repo.get_project_by_id(project_id)
+    if project is None:
+        raise HTTPException(status_code=404, detail=ERR_CAROUSEL_NOT_FOUND)
+    assert_domain_owner_or_admin(project.owner_id, user)
+    caption = await publishing.service.read_caption(Publication(project=project))
+    return CarouselCaptionResponse(
+        caption=caption,
+        hashtags=[],
+    )
+
+
+@router.post(
     "/{project_id}/publish/instagram",
     responses={
         401: {"description": ERR_NOT_AUTHENTICATED},
@@ -143,8 +179,17 @@ async def publish_to_instagram(
     model = await db.get(CarouselProjectModel, str(project_id))
     if model is None:
         raise HTTPException(status_code=404, detail=ERR_CAROUSEL_NOT_FOUND)
-    assert_publish_stage(project, model)
-    approved = is_approved(model)
+    approved = model.workflow_status == WORKFLOW_STATUS_APPROVED_FOR_PUBLISH
+    if not approved and not _at_final_review(model):
+        raise HTTPException(
+            status_code=403,
+            detail=ERR_WORKFLOW_NOT_APPROVED_FOR_PUBLISH,
+        )
+    if project.status != CarouselStatus.COMPLETED:
+        raise HTTPException(
+            status_code=409,
+            detail=ERR_CAROUSEL_NOT_COMPLETED,
+        )
     caption = caption_to_publish(project, body.caption)
     slides = await repo.get_slides_by_project(project_id)
     assert_carousel_artifacts_healthy(project, slides)
@@ -186,6 +231,14 @@ async def publish_to_instagram(
         status=outcome.status,
         ig_post_id=outcome.ig_post_id,
         error_message=outcome.error_message,
+    )
+
+
+def _at_final_review(model: CarouselProjectModel) -> bool:
+    """The carousel waits for the owner's final review."""
+    return (
+        model.current_phase == PHASE_FINAL_REVIEW
+        and model.phase_status == PHASE_STATUS_AWAITING_HUMAN
     )
 
 

@@ -16,6 +16,7 @@ from rag_backend.modules.autopilot.application.site_schedule import (
 from rag_backend.modules.autopilot.application.site_schedule_reads import (
     ScheduleReadDeps,
     SlotReadDeps,
+    StageReadDeps,
 )
 from rag_backend.modules.autopilot.bootstrap_site_publish import (
     EditorialBuild,
@@ -36,6 +37,9 @@ from rag_backend.modules.autopilot.infrastructure.repository import (
 from rag_backend.modules.autopilot.infrastructure.schedule_signals import (
     ScheduleSignalsConfig,
     SqlScheduleSignals,
+)
+from rag_backend.modules.autopilot.infrastructure.schedule_store import (
+    EditorialReopenedReviews,
 )
 from rag_backend.modules.autopilot.infrastructure.site_schedule_store import (
     SqlSiteScheduleStore,
@@ -69,6 +73,14 @@ def schedule_read_deps(session: AsyncSession) -> ScheduleReadDeps:
     )
 
 
+def stage_read_deps(session: AsyncSession, public_base_url: str) -> StageReadDeps:
+    """The carousel source and the final-review read of the stage check."""
+    return StageReadDeps(
+        carousels=PublishingCarouselSource(session, public_base_url),
+        reviews=EditorialReopenedReviews(session),
+    )
+
+
 def slot_read_deps(session: AsyncSession, settings: Settings) -> SlotReadDeps:
     """The runs, the recommender's signals (Graph audience, cached) and the clock."""
     clock = SystemClock()
@@ -86,4 +98,9 @@ def slot_read_deps(session: AsyncSession, settings: Settings) -> SlotReadDeps:
     )
 
 
-__all__ = ["build_site_schedule", "schedule_read_deps", "slot_read_deps"]
+__all__ = [
+    "build_site_schedule",
+    "schedule_read_deps",
+    "slot_read_deps",
+    "stage_read_deps",
+]
