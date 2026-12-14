@@ -251,10 +251,10 @@ class TestPromptVersions:
 
     def test_new_versions_are_the_defaults_and_old_ones_stay(self) -> None:
         """Scenario: The default prompt versions are the new ones."""
-        assert POV_PROMPT_CONTENT_VERSION == "v4"
+        assert POV_PROMPT_CONTENT_VERSION == "v5"
         assert COPY_BUDGET_LIMITS_PROMPT_VERSION == "v2"
         for domain in (POV_PROMPT_DOMAIN, POV_NEWS_PROMPT_DOMAIN):
-            for version in ("v1", "v3", "v4"):
+            for version in ("v1", "v3", "v4", "v5"):
                 assert (
                     PROMPTS / domain / version / f"{POV_PROMPT_CONTENT}.yaml"
                 ).is_file()

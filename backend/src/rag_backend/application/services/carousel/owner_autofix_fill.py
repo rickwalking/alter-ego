@@ -63,13 +63,21 @@ class FillSource:
 _COMMA = ", "
 
 
+def _drop_dangling(words: list[str]) -> list[str]:
+    """Drop trailing connector words ("Registre tempo gasto em" -> "...gasto")."""
+    kept = list(words)
+    while kept and ends_on_connector(kept[-1]):
+        kept.pop()
+    return kept
+
+
 def _cut(text: str, limit: int) -> str:
-    """At most ``limit`` characters, cut at the last word boundary."""
+    """At most ``limit`` characters, cut at a word boundary, never on a connector."""
     clean = " ".join(text.split())
     if len(clean) <= limit:
         return clean
-    head = clean[: limit + 1].rsplit(" ", 1)[0]
-    return head.rstrip(" ,;:.-\u2013\u2014")
+    head = clean[: limit + 1].rsplit(" ", 1)[0].rstrip(" ,;:.-\u2013\u2014")
+    return " ".join(_drop_dangling(head.split())) or head
 
 
 def _split_on_separator(point: str) -> tuple[str, str] | None:
@@ -88,8 +96,7 @@ def _split_on_words(point: str, title_limit: int) -> tuple[str, str] | None:
         if len(" ".join([*title_words, word])) > title_limit:
             break
         title_words.append(word)
-    while title_words and ends_on_connector(title_words[-1]):
-        title_words.pop()
+    title_words = _drop_dangling(title_words)
     rest = words[len(title_words) :]
     if not title_words or not rest:
         return None

@@ -26,7 +26,7 @@ from rag_backend.domain.constants.pov_prompts import (
     POV_PROMPT_HOOK,
     POV_PROMPT_HOOK_VERSION,
     POV_PROMPT_OUTLINE,
-    POV_PROMPT_VERSION,
+    POV_PROMPT_OUTLINE_VERSION,
     RADAR_PROMPT_DOMAIN,
     RADAR_PROMPT_HOOK,
     RADAR_PROMPT_VERSION,
@@ -119,7 +119,7 @@ class PovOutlineMixin:
                 "persona_context": pov_persona_context(request.persona),
                 "revision_notes": "",
             },
-            version=POV_PROMPT_VERSION,
+            version=POV_PROMPT_OUTLINE_VERSION,
         )
         outline, _raw = await ainvoke_json(
             self.llm,

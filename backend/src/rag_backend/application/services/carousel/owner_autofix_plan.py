@@ -60,6 +60,7 @@ from rag_backend.application.services.carousel.structure_fill import (
     StructureFillContext,
     fill_missing_items,
     mirror_missing_items,
+    summary_budget_of,
 )
 from rag_backend.domain.constants.carousel import LANGUAGE_EN, LANGUAGE_PT
 from rag_backend.domain.constants.carousel_autofix import AUTOFIX_TARGET_ID
@@ -123,7 +124,9 @@ def _slide_of(record: Mapping[str, object], payload: Mapping[str, object]) -> Sl
 
 def _fill_context(context: AutofixContext) -> StructureFillContext:
     return StructureFillContext(
-        icons=context.policy.lucide_icon_allowlist, outline=context.outline
+        icons=context.policy.lucide_icon_allowlist,
+        outline=context.outline,
+        summary_budget=summary_budget_of(context.policy.copy_budgets),
     )
 
 
