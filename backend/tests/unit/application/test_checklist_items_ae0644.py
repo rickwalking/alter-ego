@@ -1,4 +1,4 @@
-"""Whole checklist items and specific POV headings (AE-0644).
+"""Whole checklist items and specific POV headings.
 
 Gherkin: tests/features/carousel_checklist_items_and_pov_headings_ae0644.feature
 """
@@ -51,7 +51,6 @@ _ICONS = ("chart-column", "book-open", "newspaper")
 _PROMPTS = Path(__file__).parents[3] / "src" / "rag_backend" / "agents" / "prompts"
 _BANNED_HEADINGS = ("Por que eu digo isso", "Minha leitura", "O fato em uma frase")
 
-# The prod slide 8 body of carousel 8a380e59, shortened.
 _LEAD_BODY = (
     "**Mapeie objetivo e sinal de desvio.**\n"
     "Não é sobre confiar no agente, é sobre saber quando ele sai do trilho. "
@@ -178,9 +177,10 @@ class TestFallbackToKeyPoints:
 
 @pytest.mark.unit
 class TestLeadEdges:
-    """Scenarios: an over-budget lead is skipped; a lead alone yields nothing."""
+    """Bold-lead parsing edges."""
 
     def test_a_lead_over_the_title_budget_is_skipped(self) -> None:
+        """Scenario: A bold lead longer than the title budget is skipped, never cut"""
         long_lead = "Registre " + "muito " * 10 + "tempo."
         body = f"**{long_lead}**\nPorque sim."
 
@@ -188,6 +188,7 @@ class TestLeadEdges:
         assert bold_lead_pairs(body, SUMMARY_BUDGET.title) == ()
 
     def test_a_lead_without_a_following_sentence_is_skipped(self) -> None:
+        """Scenario: A paragraph with a bold lead but nothing after it yields no item"""
         assert bold_lead_pairs("**Só o título.**", SUMMARY_BUDGET.title) == ()
 
     def test_a_paragraph_without_a_lead_is_skipped(self) -> None:
@@ -213,7 +214,7 @@ class TestWordSplitTitles:
 
 @pytest.mark.unit
 class TestItemSplitDetail:
-    """Scenarios: connector endings are splits; a capital letter is a label."""
+    """The title-split detector."""
 
     @pytest.mark.parametrize(
         ("title", "word"),
@@ -225,12 +226,14 @@ class TestItemSplitDetail:
         ],
     )
     def test_a_connector_ending_is_reported(self, title: str, word: str) -> None:
+        """Scenario: A title cut on a connector is reported as a split"""
         assert item_split_detail(title) == f'title ends on "{word}"'
 
     @pytest.mark.parametrize(
         "title", ["Plano A", "Mapeie objetivos do agente", "**Use a lentidão**", ""]
     )
     def test_whole_titles_are_not_reported(self, title: str) -> None:
+        """Scenario: A capital single letter is a label, not a cut"""
         assert item_split_detail(title) == ""
 
 

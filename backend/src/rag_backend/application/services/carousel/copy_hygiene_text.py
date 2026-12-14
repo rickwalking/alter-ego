@@ -16,7 +16,9 @@ emphasis_markup_invalid checks; every other tag is a leak. The placeholder-marke
 is case-sensitive because the lowercase word is Portuguese ("o dia todo").
 DOUBLED_WORD_ALLOWLIST holds grammatical doubles ("what it had had", "the fact that
 that"). An item title never ends on a _TITLE_CONNECTORS word (as in "Comece com dois
-ou"), and a finished sentence never ends on a _DANGLING_CONNECTORS word (as in "isso
+ou"); the set includes prepositions and articles because a title cut by word count
+ends on them ("Registre tempo gasto em", prod carousel 8a380e59 slide 8), and only a
+lowercase connector counts ("Plano A" is a label). A finished sentence never ends on a _DANGLING_CONNECTORS word (as in "isso
 muda tudo e.").
 """
 
@@ -100,8 +102,6 @@ _TITLE_CONNECTORS: frozenset[str] = frozenset({
     "and",
     "of",
     "with",
-    # Prepositions and articles: a title cut by word count ends on them
-    # ("Registre tempo gasto em", prod carousel 8a380e59 slide 8, 2026-12).
     "a",
     "o",
     "as",
