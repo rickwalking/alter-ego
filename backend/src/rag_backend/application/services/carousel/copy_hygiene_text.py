@@ -16,7 +16,9 @@ emphasis_markup_invalid checks; every other tag is a leak. The placeholder-marke
 is case-sensitive because the lowercase word is Portuguese ("o dia todo").
 DOUBLED_WORD_ALLOWLIST holds grammatical doubles ("what it had had", "the fact that
 that"). An item title never ends on a _TITLE_CONNECTORS word (as in "Comece com dois
-ou"), and a finished sentence never ends on a _DANGLING_CONNECTORS word (as in "isso
+ou"); the set includes prepositions and articles because a title cut by word count
+ends on them ("Registre tempo gasto em", prod carousel 8a380e59 slide 8), and only a
+lowercase connector counts ("Plano A" is a label). A finished sentence never ends on a _DANGLING_CONNECTORS word (as in "isso
 muda tudo e.").
 """
 
@@ -100,6 +102,35 @@ _TITLE_CONNECTORS: frozenset[str] = frozenset({
     "and",
     "of",
     "with",
+    "a",
+    "o",
+    "as",
+    "os",
+    "um",
+    "uma",
+    "da",
+    "do",
+    "das",
+    "dos",
+    "em",
+    "no",
+    "na",
+    "nos",
+    "nas",
+    "para",
+    "por",
+    "sem",
+    "que",
+    "the",
+    "an",
+    "to",
+    "for",
+    "in",
+    "on",
+    "at",
+    "by",
+    "from",
+    "that",
 })
 _TERMINAL_PUNCTUATION = ".!?"
 _TRAILING_CLOSERS = "\"'\u201d\u2019\u00bb)]*"
@@ -285,18 +316,24 @@ def doubled_word_detail(text: str) -> str:
     return ""
 
 
+def _connector_ending(text: str) -> str:
+    """The lowercase connector the text ends on, or "" ("Plano A" is a label)."""
+    words = _LETTER_WORD_PATTERN.findall(plain_text(text))
+    if not words:
+        return ""
+    last = words[-1]
+    return last if last == last.casefold() and last in _TITLE_CONNECTORS else ""
+
+
 def ends_on_connector(text: str) -> bool:
-    """True when the text's last word is a connector ("ou", "and", "with")."""
-    words = _LETTER_WORD_PATTERN.findall(plain_text(text).casefold())
-    return bool(words) and words[-1] in _TITLE_CONNECTORS
+    """True when the text's last word is a lowercase connector ("ou", "em", "to")."""
+    return bool(_connector_ending(text))
 
 
 def item_split_detail(text: str) -> str:
     """An item title cut mid-phrase: it ends on a connector word."""
-    if not ends_on_connector(text):
-        return ""
-    words = _LETTER_WORD_PATTERN.findall(plain_text(text).casefold())
-    return f'title ends on "{words[-1]}"'
+    word = _connector_ending(text)
+    return f'title ends on "{word}"' if word else ""
 
 
 def sentence_keys(text: str) -> list[str]:

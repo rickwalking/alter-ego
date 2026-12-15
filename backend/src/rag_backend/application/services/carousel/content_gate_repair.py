@@ -60,6 +60,7 @@ from rag_backend.application.services.carousel.presentation_review_pipeline impo
 from rag_backend.application.services.carousel.structure_fill import (
     SlideOutline,
     StructureFillContext,
+    summary_budget_of,
 )
 from rag_backend.application.services.carousel_template.prompts import (
     build_gate_field_repair_prompt,
@@ -214,8 +215,13 @@ def _policy(command: GateRepairCommand) -> CarouselPresentationPolicy:
 
 
 def _fill_context(command: GateRepairCommand) -> StructureFillContext:
-    icons = _policy(command).lucide_icon_allowlist
-    return StructureFillContext(icons=icons, outline=command.outline)
+    policy = _policy(command)
+    icons = policy.lucide_icon_allowlist
+    return StructureFillContext(
+        icons=icons,
+        outline=command.outline,
+        summary_budget=summary_budget_of(policy.copy_budgets),
+    )
 
 
 def _fill_structure(

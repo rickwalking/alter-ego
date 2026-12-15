@@ -4,8 +4,10 @@ Pure: no DB, no LLM. Shared by the owner autofix and the content
 gate repair, so both fix the same structural gaps the same way:
 
 - a content slide without a body gets 3-4 features from its outline key points;
-- a summary slide without 3 complete points gets them from its key points, or
-  else from the titles and first key points of the content slides;
+- a summary slide without 3 complete points gets them from its own body when
+  the model wrote the checklist there as bold-lead paragraphs, else from its
+  key points, or else from the titles and first key points of the content
+  slides, within the contract's summary-point budgets;
 - a closing slide without 3 complete actions (prod carousel 7acaf967:
   ``closing_actions_missing`` survived generation, repair and one revision)
   first gets its own complete ``features`` moved under ``actions`` (the key a
@@ -22,16 +24,23 @@ import copy
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 
+from rag_backend.application.services.carousel.checklist_leads import (
+    bold_lead_pairs,
+)
 from rag_backend.application.services.carousel.owner_autofix_fill import (
     CLOSING_BUDGET,
     FEATURE_BUDGET,
     SUMMARY_BUDGET,
     FillSource,
+    ItemBudget,
     build_items,
     key_point_pairs,
 )
 from rag_backend.application.services.carousel.owner_autofix_paths import (
     complete_items,
+)
+from rag_backend.application.services.carousel.presentation_policy_types import (
+    TextBudget,
 )
 from rag_backend.application.services.carousel.state_values import strings_of
 from rag_backend.domain.constants.carousel import (
@@ -53,6 +62,8 @@ _ACTIONS = "actions"
 _BODY = "body"
 _TITLE = "title"
 _KEY_POINTS = "key_points"
+_SUMMARY_TITLE_BUDGET_KEY = "summary_point_title"
+_SUMMARY_BODY_BUDGET_KEY = "summary_point_body"
 
 
 @dataclass(frozen=True)
@@ -70,6 +81,20 @@ class StructureFillContext:
 
     icons: tuple[str, ...] = ()
     outline: Mapping[int, SlideOutline] = field(default_factory=dict)
+    summary_budget: ItemBudget = SUMMARY_BUDGET
+
+
+def summary_budget_of(copy_budgets: Mapping[str, TextBudget]) -> ItemBudget:
+    """The contract's summary-point budgets (a save checklist allows 60/90).
+
+    Falls back to the strictest default for a contract without them.
+    """
+    title = copy_budgets.get(_SUMMARY_TITLE_BUDGET_KEY)
+    body = copy_budgets.get(_SUMMARY_BODY_BUDGET_KEY)
+    return ItemBudget(
+        title=title.max_characters if title else SUMMARY_BUDGET.title,
+        body=body.max_characters if body else SUMMARY_BUDGET.body,
+    )
 
 
 @dataclass(frozen=True)
@@ -100,10 +125,19 @@ def outline_from_state(state: Mapping[str, object] | None) -> dict[int, SlideOut
 
 
 def _summary_pairs(
-    index: int, context: StructureFillContext
+    payload: Mapping[str, object], index: int, context: StructureFillContext
 ) -> tuple[tuple[str, str], ...]:
+    """The slide's own bold-lead body paragraphs, else its outline key points.
+
+    The leads are whole sentences written for this slide; a key point that
+    splits only by word count is a fragment, so it comes second.
+    """
+    title_limit = context.summary_budget.title
+    leads = bold_lead_pairs(str(payload.get(_BODY) or ""), title_limit)
+    if len(leads) >= FILL_MIN_ITEMS:
+        return leads
     own = context.outline.get(index, SlideOutline())
-    pairs = key_point_pairs(own.key_points, SUMMARY_BUDGET.title)
+    pairs = key_point_pairs(own.key_points, title_limit)
     if len(pairs) >= FILL_MIN_ITEMS:
         return pairs
     return tuple(
@@ -148,13 +182,13 @@ def _feature_items(
 
 
 def _summary_items(
-    slide: SlideRef, context: StructureFillContext
+    payload: Mapping[str, object], slide: SlideRef, context: StructureFillContext
 ) -> list[dict[str, object]] | None:
     return build_items(
         FillSource(
-            pairs=_summary_pairs(slide.index, context),
+            pairs=_summary_pairs(payload, slide.index, context),
             icons=context.icons,
-            budget=SUMMARY_BUDGET,
+            budget=context.summary_budget,
         )
     )
 
@@ -204,7 +238,7 @@ def fill_missing_items(
         if features is not None:
             payload[_FEATURES] = features
     if needs_summary(payload, slide.slide_type):
-        points = _summary_items(slide, context)
+        points = _summary_items(payload, slide, context)
         if points is not None:
             payload[_SUMMARY_POINTS] = points
     _fill_actions(payload, slide, context)
@@ -244,4 +278,5 @@ __all__ = [
     "needs_features",
     "needs_summary",
     "outline_from_state",
+    "summary_budget_of",
 ]
