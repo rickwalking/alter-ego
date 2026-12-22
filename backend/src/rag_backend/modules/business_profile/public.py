@@ -10,6 +10,7 @@ from rag_backend.modules.business_profile.application.resolver import (
 from rag_backend.modules.business_profile.bootstrap import (
     build_business_profile_resolver,
     carousel_profile,
+    deployed_profile,
     stamp_deployed_profile,
     validate_business_profile,
 )
@@ -20,10 +21,12 @@ from rag_backend.modules.business_profile.domain.errors import (
     BusinessProfileError,
     CarouselProfileError,
     ForeignProfileError,
+    MissingAvatarError,
     ModeNotOfferedError,
 )
 from rag_backend.modules.business_profile.domain.models import (
     BusinessProfile,
+    LocalizedCta,
     ProfileStatus,
 )
 
@@ -34,10 +37,13 @@ __all__ = [
     "BusinessProfileResolver",
     "CarouselProfileError",
     "ForeignProfileError",
+    "LocalizedCta",
+    "MissingAvatarError",
     "ModeNotOfferedError",
     "ProfileStatus",
     "build_business_profile_resolver",
     "carousel_profile",
+    "deployed_profile",
     "stamp_deployed_profile",
     "validate_business_profile",
 ]

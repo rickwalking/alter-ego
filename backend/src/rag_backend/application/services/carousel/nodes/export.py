@@ -116,7 +116,9 @@ async def render_language(
     lang_dir = config.output_dir / config.language
     lang_dir.mkdir(parents=True, exist_ok=True)
     if config.language == LANGUAGE_PT:
-        await asyncio.to_thread(prepare_carousel_export_assets, config.output_dir)
+        await asyncio.to_thread(
+            prepare_carousel_export_assets, config.output_dir, config.project
+        )
 
     standard_html = rewrite_asset_paths(config.html_content, _UP_ONE)
     hd_html = rewrite_asset_paths(config.html_content, _UP_TWO)

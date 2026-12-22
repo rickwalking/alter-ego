@@ -10,6 +10,7 @@ from rag_backend.application.services.carousel_template.css.styles import (
 from rag_backend.application.services.carousel_template.helpers import (
     _build_watermark_html,
 )
+from rag_backend.application.services.carousel_template.identity import slide_identity
 from rag_backend.application.services.carousel_template.role_layouts import (
     deck_artwork_slides,
     pov_slide_strategies,
@@ -127,6 +128,7 @@ def _build_caption_html(
     if not caption:
         return ""
     esc = html_module.escape
+    author = project.creator_name or slide_identity(project).handle
     hashtags = ""
     words = caption.split()
     hashtag_words = [w for w in words if w.startswith("#")]
@@ -134,7 +136,7 @@ def _build_caption_html(
         hashtags = f'<div class="caption-hashtags">{" ".join(hashtag_words)}</div>'
     return (
         f'<div class="caption">'
-        f"<strong>{esc(project.creator_name or 'pedromarins.ai', quote=True)}</strong> "
+        f"<strong>{esc(author, quote=True)}</strong> "
         f"{esc(caption, quote=True)}{hashtags}"
         f"</div>"
     )

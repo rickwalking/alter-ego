@@ -71,7 +71,7 @@ All under `agents/skills/`. The instruction loader puts parts of them in front o
 
 ## Identity written in the renderer
 
-Every row is class **profile** and moves in AE-0649.
+Every row is class **profile**. AE-0649 moved them all to the profile stored on the carousel.
 
 | Where | Value |
 |---|---|

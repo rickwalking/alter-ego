@@ -3,18 +3,14 @@
 import html
 
 from rag_backend.application.services.carousel.types import SlideDict
-from rag_backend.application.services.carousel_template.cta_copy import cta_copy
 from rag_backend.application.services.carousel_template.helpers import (
     _render_inline,
 )
+from rag_backend.application.services.carousel_template.identity import slide_identity
 from rag_backend.application.services.carousel_template.slide_number import (
     format_slide_counter,
 )
 from rag_backend.domain.constants import SWIPE_TEXT_PT
-from rag_backend.domain.constants.carousel_cta import (
-    DEFAULT_CTA_GOAL,
-    DEFAULT_CTA_HANDLE,
-)
 from rag_backend.domain.models import CarouselProject
 
 
@@ -112,12 +108,13 @@ def _render_cta_slide(
     _theme: dict[str, str],
     language: str = "pt",
     total_slides: int = 6,
-    project: CarouselProject | None = None,
+    *,
+    project: CarouselProject,
 ) -> str:
     """Render closing/CTA slide with centered avatar layout."""
-    name = html.escape(project.creator_name or "", quote=True) if project else ""
-    handle = project.creator_handle or "" if project else ""
-    avatar = project.creator_avatar_url or "" if project else ""
+    name = html.escape(project.creator_name or "", quote=True)
+    handle = project.creator_handle or ""
+    avatar = project.creator_avatar_url or ""
     handle_text = f"@{handle}" if handle else ""
     handle_html = (
         f'<div class="closing-handle">{html.escape(handle_text, quote=True)}</div>'
@@ -134,11 +131,7 @@ def _render_cta_slide(
     )
 
     cta_text = html.escape(
-        cta_copy(
-            project.cta_goal if project else DEFAULT_CTA_GOAL,
-            language,
-            handle or DEFAULT_CTA_HANDLE,
-        ),
+        slide_identity(project).cta_sentence(project.cta_goal, language),
         quote=True,
     )
 

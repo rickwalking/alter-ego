@@ -1,13 +1,13 @@
 # AE-0649 — Take creator identity and CTA copy from the profile
 
-Status: Intake
+Status: In Development
 Tier: T2
 Priority: High
 Type: Bug
 Area: Backend
-Owner: Unassigned
+Owner: Claude
 Agent Lane: planner → architect → developer → qa → release
-Branch: TBD
+Branch: feat/ae-0649-profile-identity
 Kanban Card: TBD
 Parent: AE-0645
 Phase: Beta
@@ -37,10 +37,10 @@ The CTA prints `marinssolutions.com` and the AI tagline even when a project has 
 
 ## Acceptance Criteria
 
-- [ ] WHEN a `pedro` deck is rendered THE HTML SHALL equal the baseline golden.
-- [ ] WHEN a `seguros-de-vida` deck is rendered THE denylist scanner SHALL find zero matches in HTML, caption, alt text and file metadata, in PT and EN.
-- [ ] WHEN the profile has no website THE CTA SHALL contain no link element or empty gap.
-- [ ] WHEN the required avatar is missing THE final review SHALL be blocked with a typed reason.
+- [x] WHEN a `pedro` deck is rendered THE HTML SHALL equal the baseline golden.
+- [x] WHEN a `seguros-de-vida` deck is rendered THE denylist scanner SHALL find zero matches in HTML, caption, alt text and file metadata, in PT and EN.
+- [x] WHEN the profile has no website THE CTA SHALL contain no link element or empty gap.
+- [x] WHEN the required avatar is missing THE final review SHALL be blocked with a typed reason.
 
 ## Gherkin Scenarios
 
@@ -94,13 +94,22 @@ Feature: Profile identity on slides
 
 Ticket created from the generalization plan, narrowed for the presentation beta.
 
+Implemented. The slides read one `SlideIdentity` built from the project's own creator fields and the profile stored on the carousel; the module-level defaults are gone. The export copies only that profile's avatar. Approving the final review of a carousel whose profile needs an avatar the release does not ship fails with 409 `carousel_avatar_missing`.
+
 ## Files Touched
 
-Pending.
+- `backend/src/rag_backend/application/services/carousel_template/identity.py` and the CTA, POV and page templates that use it
+- `backend/src/rag_backend/application/services/carousel/carousel_export_assets.py`, `final_review_avatar.py`, `editorial_workflow_service.py`
+- `backend/src/rag_backend/domain/constants/carousel_cta.py` (defaults removed)
+- `backend/src/rag_backend/modules/autopilot/` (persona fallback), `backend/src/rag_backend/modules/business_profile/` (facade, avatar error)
+- `backend/tests/features/profile_slide_identity.feature` and its tests
 
 ## Test Evidence
 
-Pending.
+- Full backend suite in nine shards with their own databases: 9,767 passed, 2 skipped.
+- Personal baseline: 20 tests pass and no golden changed.
+- The denylist scan finds nothing in the insurance deck in PT and EN, and does find the personal deck.
+- Mutation runs in CI only.
 
 ## QA Report
 
@@ -108,7 +117,9 @@ Pending.
 
 ## Decision Log
 
-Pending.
+- The project's own creator name, handle and avatar win over the profile; the website and the CTA sentence always come from the profile. This matches what the personal deck already printed.
+- The dashboard's default persona (`frontend/src/constants/create.ts`) moves with the other studio defaults in AE-0657, and the blog's default persona in AE-0663, as the inventory lists them.
+- The insurance mark file is not in the repository yet, so an insurance carousel cannot pass final review until AE-0653 adds it. That is the intended block.
 
 ## Blockers
 

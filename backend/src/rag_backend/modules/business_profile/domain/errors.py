@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from rag_backend.modules.business_profile.constants import (
+    ERR_AVATAR_MISSING,
     ERR_FOREIGN_PROFILE,
     ERR_MODE_NOT_OFFERED,
 )
@@ -36,6 +37,12 @@ class ForeignProfileError(CarouselProfileError):
     code = ERR_FOREIGN_PROFILE
 
 
+class MissingAvatarError(CarouselProfileError):
+    """The last slide needs an avatar and neither project nor profile has one."""
+
+    code = ERR_AVATAR_MISSING
+
+
 class ModeNotOfferedError(CarouselProfileError):
     """The deployment's profile does not publish this content mode."""
 
@@ -46,5 +53,6 @@ __all__ = [
     "BusinessProfileError",
     "CarouselProfileError",
     "ForeignProfileError",
+    "MissingAvatarError",
     "ModeNotOfferedError",
 ]

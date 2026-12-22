@@ -8,8 +8,7 @@ from pathlib import Path
 import pytest
 
 from rag_backend.agents.prompts import registry
-from rag_backend.application.services.carousel_template import html_template
-from rag_backend.domain.constants.carousel_cta import CTA_COPY_PT
+from rag_backend.application.services.carousel_template import html_template, identity
 from tests.support.identity_scan import PEDRO_IDENTITY, IdentityMarker, find_identity
 from tests.support.personal_baseline import store
 from tests.support.personal_baseline.inputs import MODES
@@ -53,7 +52,12 @@ async def test_one_changed_prompt_word_fails(monkeypatch: pytest.MonkeyPatch) ->
 
 
 async def test_changed_cta_copy_fails(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setitem(CTA_COPY_PT, "follow", "Siga {handle}: IA em decisões reais.")
+    original = identity.cta_copy
+    monkeypatch.setattr(
+        identity,
+        "cta_copy",
+        lambda cta, goal, language: original(cta, goal, language).replace("eu ", ""),
+    )
     changed = await _changed_files()
     assert {f"html/{mode}.pt.html" for mode in MODES} <= changed
     assert "prompts/pov/content.txt" in changed

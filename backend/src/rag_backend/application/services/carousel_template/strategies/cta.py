@@ -5,21 +5,18 @@ from collections.abc import Mapping
 
 from typing_extensions import override
 
-from rag_backend.application.services.carousel_template.cta_copy import (
-    cta_copy,
+from rag_backend.application.services.carousel_template.identity import (
+    SlideIdentity,
     handle_with_at,
+    slide_identity,
 )
 from rag_backend.application.services.carousel_template.slide_number import (
     format_slide_counter,
 )
-from rag_backend.domain.constants.carousel_cta import DEFAULT_CTA_HANDLE
 from rag_backend.domain.models import CarouselProject
 from rag_backend.domain.protocols.carousel import _RenderOptions
 
 _SLIDE_TYPE_CTA = "cta"
-_DEFAULT_CREATOR_NAME = "Pedro Marins"
-_DEFAULT_CREATOR_AVATAR = "images/about-pedro.jpg"
-_CREATOR_WEBSITE = "marinssolutions.com"
 _LINK_ICON = (
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" '
     'stroke-width="2" stroke-linecap="round" stroke-linejoin="round" '
@@ -48,38 +45,42 @@ class CtaCenteredStrategy:
         opts = options or {}
         total_slides: int = opts.get("total_slides", 0)  # type: ignore[assignment]
         language: str = opts.get("language", "pt")  # type: ignore[assignment]
-        name = html.escape(
-            project.creator_name or _DEFAULT_CREATOR_NAME,
-            quote=True,
+        identity = slide_identity(project)
+        handle_html = html.escape(handle_with_at(identity.handle), quote=True)
+        cta_text = html.escape(
+            identity.cta_sentence(project.cta_goal, language), quote=True
         )
-        handle = project.creator_handle or DEFAULT_CTA_HANDLE
-        avatar = resolve_creator_avatar_src(project)
-        handle_html = html.escape(handle_with_at(handle), quote=True)
-        avatar_url = html.escape(avatar, quote=True)
-        cta_text = html.escape(cta_copy(project.cta_goal, language, handle), quote=True)
         counter = format_slide_counter(str(slide.get("number", "")), total_slides)
         return f"""\
   <div class="slide-content slide-closing">
     <div class="closing-card">
-      <div class="slide-number">{counter}</div>
-      <div class="closing-avatar">
-        <img src="{avatar_url}" alt="{name}" />
-      </div>
-      <div class="closing-name">{name}</div>
-      <div class="closing-handle">{handle_html}</div>
-      <div class="closing-website">{_LINK_ICON}{_CREATOR_WEBSITE}</div>
+      <div class="slide-number">{counter}</div>{_avatar_html(identity)}
+      <div class="closing-name">{html.escape(identity.name, quote=True)}</div>
+      <div class="closing-handle">{handle_html}</div>{_website_html(identity)}
       <p class="closing-cta">{cta_text}</p>
     </div>
   </div>"""
 
 
-def resolve_creator_avatar_src(project: CarouselProject) -> str:
-    """Prefer staged managed creator asset over legacy avatar URLs."""
-    if project.creator_asset_id is not None and project.creator_asset_staged_path:
-        return project.creator_asset_staged_path
-    if project.creator_avatar_url:
-        return project.creator_avatar_url
-    return _DEFAULT_CREATOR_AVATAR
+def _avatar_html(identity: SlideIdentity) -> str:
+    """The avatar block with its leading line break, or nothing."""
+    if identity.avatar_src is None:
+        return ""
+    src = html.escape(identity.avatar_src, quote=True)
+    name = html.escape(identity.name, quote=True)
+    return f"""
+      <div class="closing-avatar">
+        <img src="{src}" alt="{name}" />
+      </div>"""
 
 
-__all__ = ["CtaCenteredStrategy", "resolve_creator_avatar_src"]
+def _website_html(identity: SlideIdentity) -> str:
+    """The website line with its leading line break, or nothing."""
+    if identity.website is None:
+        return ""
+    site = html.escape(identity.website, quote=True)
+    return f"""
+      <div class="closing-website">{_LINK_ICON}{site}</div>"""
+
+
+__all__ = ["CtaCenteredStrategy"]
