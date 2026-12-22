@@ -108,7 +108,7 @@ Starter kit file, seed, approval text, approval check and the persona default at
 
 ## Test Evidence
 
-Pending.
+- Full backend suite: 10,467 passed, 2 skipped. 24 of 24 gates other than mutation pass. Mutation: CI only.
 
 ## QA Report
 
