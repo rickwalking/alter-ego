@@ -161,9 +161,14 @@ gate_backend_openapi_fresh() { cd "$REPO_ROOT/backend" && uv run python scripts/
 # Bandit is ADVISORY in CI (report artifact, `|| true`). Mirror that here so the
 # QA verdict matches CI — the security subagent does the deep analysis.
 gate_backend_bandit()      { cd "$REPO_ROOT/backend" && { uv run bandit -r src/ || echo "ADVISORY: bandit findings above (non-blocking, mirrors CI)."; }; }
+# Advisories with no fixed release on 2026-12-22 (AE-0667, owner-approved). Only
+# these ids are excepted; delete an id once its package ships a fix.
+#   orjson 3.11.8: PYSEC-2026-4403, PYSEC-2026-4405, PYSEC-2026-4406
+#   pillow 13.0.0: CVE-2026-137940
+PIP_AUDIT_UNFIXED=(PYSEC-2026-4403 PYSEC-2026-4405 PYSEC-2026-4406 CVE-2026-137940)
 gate_backend_pip_audit() {
   cd "$REPO_ROOT/backend"
-  uv run pip-audit --desc
+  uv run pip-audit --desc "${PIP_AUDIT_UNFIXED[@]/#/--ignore-vuln=}"
 }
 
 gate_backend_integrity()  { bash "$SCRIPT_DIR/check-integrity.sh" backend; }
