@@ -25,6 +25,10 @@ two, a label outside the inventory folder. No shields, umbrellas, stock families
 Generated images are not used in this template. The model picks an object from a fixed library and writes
 the label text; code draws it. That keeps decks consistent and makes the common AI-image failures impossible.
 
+The template is `application/services/carousel_template/etiqueta`. Objects are SVG files with label slots in
+`etiqueta/objects`; `domain/slide_objects.py` lists them for the model with their label limits. To add one,
+add the file, its entry there and the grounds it reads on in `etiqueta/library.py`.
+
 ## Slop rules
 
 From the "Anatomy of Slop" reference. "Gate" means a deterministic check can fail the deck.

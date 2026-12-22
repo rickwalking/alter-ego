@@ -74,6 +74,31 @@ template: |
   outra regra. Nunca cite uma fonte que não está na lista.
   {% endif %}
 
+  {% if objects %}
+
+  visual: o desenho do slide. O código desenha; você só escolhe o objeto e escreve o que
+  está nas etiquetas: {"object": "...", "labels": [{"pt": "...", "en": "..."}]}.
+  Objetos disponíveis (object = o nome antes dos dois pontos; labels na ordem indicada):
+  {% for object_choice in objects %}
+  - {{ object_choice }}
+  {% endfor %}
+  Como escolher:
+  - O objeto mostra a ideia do slide. Se trocar o objeto não muda nada, escolha outro.
+  - Não repita objeto no carrossel.
+  - Etiqueta é o que uma pessoa escreveria à mão: um nome, um lugar, uma palavra. Nunca
+    uma frase, um slogan, o título do slide, uma pessoa famosa ou uma empresa real.
+  - Conte os caracteres. Uma etiqueta acima do limite sai em branco.
+  {% if 'overview' in roles %}
+  - Em overview, object é "tags" e labels são 3, uma por ponto, de até 14 caracteres.
+  {% endif %}
+  {% if 'save' in roles %}
+  - Em save não há visual.
+  {% endif %}
+  {% if 'cta' in roles %}
+  - Em cta, object é "label" e labels são 2 linhas que dizem para quem mandar.
+  {% endif %}
+  {% endif %}
+
   Regras (todas obrigatórias):
   - Só fatos, nomes, prazos e números das fontes. Se a fonte tem uma condição ou exceção,
     ela aparece no slide.
@@ -88,7 +113,7 @@ template: |
   {{ presentation_policy_context }}
 
   Responda SOMENTE com um JSON array de EXATAMENTE {{ slide_count }} objetos:
-  {slide_index, role, title, key_points{% if 'rule' in roles %}, citation{% endif %}}
+  {slide_index, role, title, key_points{% if 'rule' in roles %}, citation{% endif %}{% if objects %}, visual{% endif %}}
 
 model:
   temperature: 0.4

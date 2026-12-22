@@ -1,13 +1,13 @@
 # AE-0653 — Build the Etiqueta slide template with an object library
 
-Status: Intake
+Status: In Development
 Tier: T2
 Priority: High
 Type: Feature
 Area: Backend
-Owner: Unassigned
+Owner: Claude
 Agent Lane: planner → architect → developer → qa → release
-Branch: TBD
+Branch: feat/ae-0653-etiqueta-template
 Kanban Card: TBD
 Parent: AE-0645
 Phase: Beta
@@ -98,9 +98,16 @@ Feature: Etiqueta template
 
 Ticket created from the generalization plan, narrowed for the presentation beta.
 
+Template, object library, export checks and the outline's object choice built. The export
+tests run in a real browser, so the backend test job now installs it.
+
 ## Files Touched
 
-Pending.
+- `backend/src/rag_backend/application/services/carousel_template/etiqueta/` (template, objects, fonts)
+- `backend/src/rag_backend/domain/slide_objects.py`, `domain/constants/visual_templates.py`
+- `backend/src/rag_backend/infrastructure/external/playwright_etiqueta.py`
+- `backend/src/rag_backend/agents/prompts/business/v1/outline.yaml`
+- `backend/Dockerfile`, `frontend/public/seguros-de-vida-mark.svg`
 
 ## Test Evidence
 
@@ -112,7 +119,11 @@ Pending.
 
 ## Decision Log
 
-Pending.
+- A profile that selects `etiqueta` must state every color it draws with; a missing one is refused at validation.
+- The last slide's heading is the profile's CTA sentence, as in Neon Shell, not the reference's shorter line.
+- Gochi Hand has a reserved font name, so both fonts ship unmodified, with their licenses.
+- Each object has its own label limit (8 to 18 characters). A longer text leaves the label blank.
+- News carousels on this template also use the library, so no image is generated for them.
 
 ## Blockers
 

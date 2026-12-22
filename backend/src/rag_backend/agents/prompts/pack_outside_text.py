@@ -16,6 +16,8 @@ _FROM_THE_APPLICATION = frozenset({
     "cta_goal",
     "heading_max_characters",
     "locale",
+    "object_choice",
+    "objects",
     "phase",
     "presentation_policy_context",
     "quality_rubric",

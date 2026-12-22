@@ -42,11 +42,13 @@ class PromptScope:
     """The carousel's pack and voice (from its business profile) and content mode.
 
     The legacy pack has no ``voice``: its prompts name their author themselves.
+    ``draws_objects`` is true when the slide template draws from the object library.
     """
 
     pack: str = PROMPT_PACK_LEGACY
     mode: str = DEFAULT_CONTENT_MODE
     voice: PackVoice | None = None
+    draws_objects: bool = False
 
     def speaks_as(self, persona_name: str) -> bool:
         """Whether that persona's texts and corrections belong in these prompts.

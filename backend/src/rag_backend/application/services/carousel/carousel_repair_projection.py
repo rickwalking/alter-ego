@@ -37,6 +37,7 @@ from rag_backend.application.services.carousel.types import pack_extras
 from rag_backend.domain.citations import with_citation
 from rag_backend.domain.models.carousel import CarouselSlide
 from rag_backend.domain.protocols.repositories import CarouselRepository
+from rag_backend.domain.slide_objects import with_visual
 
 _SLIDE_TYPE_KEY = "slide_type"
 _HEADING_KEY = "heading"
@@ -81,7 +82,7 @@ def _localized_record_from_slide(slide: CarouselSlide) -> dict[str, object]:
             translation_en,
         ),
     }
-    return with_citation(record, extras)
+    return with_visual(with_citation(record, extras), extras)
 
 
 def localized_from_slides(slides: list[CarouselSlide]) -> list[dict[str, object]]:

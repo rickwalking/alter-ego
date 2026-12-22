@@ -1,0 +1,189 @@
+"""The whole ``etiqueta`` page: one ground, one composition and one footer per slide."""
+
+from __future__ import annotations
+
+import html
+from collections.abc import Sequence
+from dataclasses import dataclass, replace
+
+from rag_backend.application.services.carousel.presentation_policy_types import (
+    PresentationPolicyError,
+)
+from rag_backend.application.services.carousel.project_policy import project_policy
+from rag_backend.application.services.carousel.types import SlideDict
+from rag_backend.application.services.carousel_template.etiqueta import (
+    compositions,
+    library,
+)
+from rag_backend.application.services.carousel_template.etiqueta.styles import (
+    GRAIN,
+    SHARED_FILTERS,
+    stylesheet,
+)
+from rag_backend.application.services.carousel_template.identity import slide_identity
+from rag_backend.domain.citations import CITATION_KEY, CITATION_LABEL, clean_citation
+from rag_backend.domain.constants import (
+    SLIDE_TYPE_CLOSING,
+    SLIDE_TYPE_CTA,
+    SLIDE_TYPE_SUMMARY,
+)
+from rag_backend.domain.constants.carousel import LANGUAGE_EN
+from rag_backend.domain.constants.presentation_roles import ROLE_SAVE
+from rag_backend.domain.models import CarouselProject
+from rag_backend.domain.slide_objects import VISUAL_KEY
+from rag_backend.modules.business_profile import BusinessProfile, carousel_profile
+
+_OBJECT, _OBJECT_BELOW, _TAGS, _CHECKLIST, _CTA = (
+    "object",
+    "object_below",
+    "tags",
+    "checklist",
+    "cta",
+)
+_FIXED_GROUNDS = {_TAGS: library.LOUCA, _CHECKLIST: library.CEU, _CTA: library.MATA}
+_SAME_IN_A_ROW = 2
+_COUNTER = {True: "{} of {}", False: "{} de {}"}
+
+
+@dataclass(frozen=True)
+class _Plan:
+    """What one slide shows, before it is drawn."""
+
+    slide: SlideDict
+    number: int
+    role: str
+    composition: str
+    item: library.DrawnObject
+    ground: str
+
+
+@dataclass(frozen=True)
+class _Deck:
+    """What every slide of the deck shares."""
+
+    project: CarouselProject
+    profile: BusinessProfile
+    language: str
+    total: int
+
+
+def _roles(project: CarouselProject, total: int) -> dict[int, str]:
+    """Slide number to role, from the project's contract sized to this deck."""
+    try:
+        policy = project_policy(replace(project, slide_count=total))
+    except PresentationPolicyError:
+        return {}
+    return {slide.slide_number: slide.role or "" for slide in policy.slides}
+
+
+def _composition(slide: SlideDict, role: str, previous: Sequence[_Plan]) -> str:
+    """The slide's composition; a third object in a row puts its copy on top."""
+    slide_type = slide["type"]
+    if slide_type == SLIDE_TYPE_CTA:
+        return _CTA
+    has_points = bool(compositions.copy_of(slide).points)
+    if has_points and (role == ROLE_SAVE or slide_type == SLIDE_TYPE_CLOSING):
+        return _CHECKLIST
+    if has_points and slide_type == SLIDE_TYPE_SUMMARY:
+        return _TAGS
+    recent = [plan.composition for plan in previous[-_SAME_IN_A_ROW:]]
+    return _OBJECT_BELOW if recent == [_OBJECT] * _SAME_IN_A_ROW else _OBJECT
+
+
+def _ground(composition: str, key: str, neighbors: tuple[str, str]) -> str:
+    """A ground the object reads on, unlike the slides next to it when possible."""
+    if composition in _FIXED_GROUNDS:
+        return _FIXED_GROUNDS[composition]
+    grounds = library.OBJECT_GROUNDS[key]
+    previous, following = neighbors
+    apart = [ground for ground in grounds if ground != previous]
+    best = [ground for ground in apart if ground != following]
+    return (best or apart or grounds)[0]
+
+
+def _plan(deck: _Deck, slides: Sequence[SlideDict]) -> list[_Plan]:
+    """The slides in order, each one aware of the ones before and after it."""
+    roles = _roles(deck.project, deck.total)
+    plans: list[_Plan] = []
+    for index, slide in enumerate(slides):
+        number = int(slide["number"])
+        role = roles.get(number, "")
+        composition = _composition(slide, role, plans)
+        item = library.DrawnObject("")
+        if composition in {_OBJECT, _OBJECT_BELOW}:
+            request = library.ObjectRequest(role, number, deck.language)
+            item = library.chosen_object(slide.get(VISUAL_KEY), request)
+        following = ""
+        if index + 1 < len(slides):
+            after = slides[index + 1]
+            next_kind = _composition(after, roles.get(number + 1, ""), ())
+            following = _FIXED_GROUNDS.get(next_kind, "")
+        previous = plans[-1].ground if plans else ""
+        ground = _ground(composition, item.key, (previous, following))
+        plans.append(_Plan(slide, number, role, composition, item, ground))
+    return plans
+
+
+def _source_line(deck: _Deck, plan: _Plan) -> str:
+    """The citation of the slide's rule, the disclaimer at the end, else the company."""
+    citation = clean_citation(plan.slide.get(CITATION_KEY))
+    if citation is not None:
+        return citation[CITATION_LABEL]
+    disclaimer = deck.profile.gates.footer_disclaimer
+    if plan.composition == _CTA and disclaimer is not None:
+        return disclaimer.en if deck.language == LANGUAGE_EN else disclaimer.pt
+    return slide_identity(deck.project).name
+
+
+def _inner(deck: _Deck, plan: _Plan) -> str:
+    copy = compositions.copy_of(plan.slide)
+    labels = library.label_texts(plan.slide.get(VISUAL_KEY), deck.language)
+    if plan.composition == _TAGS:
+        return compositions.tags_slide(copy, labels)
+    if plan.composition == _CHECKLIST:
+        return compositions.checklist_slide(copy)
+    if plan.composition == _CTA:
+        identity = slide_identity(deck.project)
+        return compositions.cta_slide(
+            compositions.SignOff(
+                sentence=identity.cta_sentence(deck.project.cta_goal, deck.language),
+                identity=identity,
+                labels=labels,
+                language=deck.language,
+            )
+        )
+    return compositions.object_slide(
+        copy, plan.item, (deck.language, plan.composition == _OBJECT_BELOW)
+    )
+
+
+def _slide_html(deck: _Deck, plan: _Plan) -> str:
+    source = html.escape(_source_line(deck, plan))
+    counter = _COUNTER[deck.language == LANGUAGE_EN].format(plan.number, deck.total)
+    return (
+        f'<section class="slide on-{plan.ground}" data-etiqueta-slide="{plan.number}" '
+        f'data-composition="{plan.composition}" data-object="{plan.item.key}">'
+        f"{_inner(deck, plan)}"
+        f'<div class="foot" data-foot><span>{source}</span>'
+        f"<span>{counter}</span></div>{GRAIN}</section>"
+    )
+
+
+def render_etiqueta_deck(
+    project: CarouselProject, slides: Sequence[SlideDict], language: str
+) -> str:
+    """The self-contained page of a carousel whose profile selects this template."""
+    profile = carousel_profile(project)
+    deck = _Deck(project, profile, language, len(slides))
+    sections = "\n".join(_slide_html(deck, plan) for plan in _plan(deck, slides))
+    colors = {**profile.visual.palette, **profile.visual.shades}
+    return (
+        f'<!DOCTYPE html>\n<html lang="{html.escape(language)}">\n<head>\n'
+        '<meta charset="UTF-8">\n'
+        f"<title>{html.escape(project.title or project.topic)}</title>\n"
+        f"<style>\n{stylesheet(colors)}</style>\n</head>\n<body>\n{SHARED_FILTERS}\n"
+        f"{sections}\n</body>\n</html>"
+    )
+
+
+__all__ = ["render_etiqueta_deck"]

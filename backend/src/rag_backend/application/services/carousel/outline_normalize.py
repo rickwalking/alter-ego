@@ -38,6 +38,7 @@ from rag_backend.domain.constants.presentation_roles import (
     KNOWN_ROLES,
     ROLE_SLIDE_TYPES,
 )
+from rag_backend.domain.slide_objects import with_visual
 
 OUTLINE_FIELD_SLIDE_INDEX = "slide_index"
 OUTLINE_FIELD_TITLE = "title"
@@ -159,6 +160,7 @@ def normalize_editorial_outline(
         }
         if role is not None:
             slide = with_citation({**slide, OUTLINE_FIELD_ROLE: role}, item)
+            slide = with_visual(slide, item)
         tldr = item.get(OUTLINE_FIELD_TLDR)
         if slide_number == 1:
             cleaned_tldr = sanitize_visible_copy(tldr, locale=LANGUAGE_PT)

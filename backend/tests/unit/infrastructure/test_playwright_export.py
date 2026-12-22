@@ -8,6 +8,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 import pytest
 
 from rag_backend.domain.protocols import ExportConfig
+from rag_backend.infrastructure.external import playwright_export
 from rag_backend.infrastructure.external.playwright_export import (
     _CSS_INJECTION_BASE,
     _CSS_INJECTION_HD,
@@ -261,3 +262,22 @@ class TestCropBorderArtifact:
 
         with pytest.raises(PlaywrightExportPreflightError):
             _crop_border_artifact(str(image_path), 1080, 1350)
+
+
+# Scenario: Export the reference deck
+@pytest.mark.parametrize(
+    ("template", "selector", "neon", "own"),
+    [("neon_shell", ".slide", 1, 0), ("etiqueta", "[data-etiqueta-slide]", 0, 1)],
+)
+async def test_each_template_gets_only_its_own_checks(
+    monkeypatch: pytest.MonkeyPatch, template: str, selector: str, neon: int, own: int
+) -> None:
+    checks = {name: AsyncMock() for name in ("neon", "own")}
+    monkeypatch.setattr(playwright_export, "run_export_preflight", checks["neon"])
+    monkeypatch.setattr(playwright_export, "run_etiqueta_preflight", checks["own"])
+    page = MagicMock(evaluate=AsyncMock())
+    config = ExportConfig(template=template)
+    await playwright_export._prepare_page(page, config)
+    assert (checks["neon"].await_count, checks["own"].await_count) == (neon, own)
+    assert bool(page.evaluate.await_count) is bool(neon)
+    assert playwright_export._fallback_selector(config) == selector

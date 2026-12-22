@@ -316,6 +316,9 @@ jobs:
       - name: Install dependencies
         run: uv sync --locked
 
+      - name: Install the slide export browser
+        run: uv run playwright install --with-deps chromium-headless-shell
+
       - name: Run tests with coverage
         working-directory: .
         run: bash scripts/ci/gates.sh backend:test

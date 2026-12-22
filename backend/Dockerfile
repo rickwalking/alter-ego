@@ -82,6 +82,7 @@ RUN apt-get update \
 # copied with ownership set so no post-copy recursive chown is required.
 COPY --chown=fastapi:fastapi backend/src/ src/
 COPY --chown=fastapi:fastapi frontend/public/about-pedro.jpg assets/about-pedro.jpg
+COPY --chown=fastapi:fastapi frontend/public/seguros-de-vida-mark.svg assets/seguros-de-vida-mark.svg
 COPY --chown=fastapi:fastapi backend/alembic/ alembic/
 # Runtime skills (AE-0246) ship inside the backend package at
 # rag_backend/agents/skills/, so they arrive via `COPY backend/src/ src/` above —

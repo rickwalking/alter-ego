@@ -1,0 +1,7 @@
+<g transform="translate(56 22) rotate(-5 540 380)">
+  <path filter="url(#cut)" d="M330 150c0-150 440-150 440 0" fill="none" stroke="var(--mata)" stroke-width="44"/>
+  <path filter="url(#cut)" d="M104 214q4-74 82-76h730q76 2 80 76l22 440q0 62-66 64H150q-68-2-66-64z" fill="var(--ceu)"/>
+  <path filter="url(#cut)" d="M104 214q4-74 82-76h730q76 2 80 76l6 112H98z" fill="var(--ceu-fundo)"/>
+  <path filter="url(#cut)" d="M282 288h84v86h-84zM736 288h84v86h-84z" fill="var(--lapis)"/>
+  <slot kind="label" n="0" struck="1" x="236" y="404" w="640" h="268" r="2.5" pt="nome" en="name"/>
+</g>

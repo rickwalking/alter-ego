@@ -1,0 +1,13 @@
+<path filter="url(#cut)" d="M-600 716H1680v52H-600z" fill="var(--mata)"/>
+<path filter="url(#cut)" d="M392 424c139-22 139 228 0 206" fill="none" stroke="var(--goiaba-funda)" stroke-width="36"/>
+<path filter="url(#cut)" d="M76 350h330l-16 331q-7 37-43 37H136q-36 0-43-37z" fill="var(--goiaba)"/>
+<path filter="url(#cut)" d="M76 350h330l-3 37H79z" fill="var(--goiaba-funda)"/>
+<slot kind="label" n="0" x="119" y="471" w="238" h="147" r="-3"/>
+<path filter="url(#cut)" d="M712 537c87-14 87 140 0 127" fill="none" stroke="var(--lapis-fundo)" stroke-width="23"/>
+<path filter="url(#cut)" d="M520 492h206l-10 203q-4 23-27 23H557q-23 0-27-23z" fill="var(--lapis)"/>
+<path filter="url(#cut)" d="M520 492h206l-3 23H523z" fill="var(--lapis-fundo)"/>
+<slot kind="label" n="1" x="540" y="560" w="164" h="106" r="4"/>
+<path filter="url(#cut)" d="M1086 380c126-25 126 262 0 236" fill="none" stroke="var(--ceu-fundo)" stroke-width="33"/>
+<path filter="url(#cut)" d="M800 296h300l-15 380q-6 42-39 42H854q-33 0-39-42z" fill="var(--louca)"/>
+<path filter="url(#cut)" d="M800 296h300l-3 42H803z" fill="var(--ceu-fundo)"/>
+<slot kind="label" n="2" x="830" y="435" w="220" h="169" r="-2"/>

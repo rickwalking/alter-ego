@@ -11,11 +11,18 @@ from rag_backend.application.services.carousel.presentation_policy_types import 
     PresentationPolicyError,
 )
 from rag_backend.application.services.carousel.project_policy import project_policy
+from rag_backend.domain.constants.visual_templates import TEMPLATE_ETIQUETA
 from rag_backend.domain.models import CarouselProject
+from rag_backend.modules.business_profile import carousel_profile
 
 
 def artwork_slide_numbers(project: CarouselProject) -> frozenset[int] | None:
-    """The slide numbers that get artwork, or None for the legacy rule."""
+    """The slide numbers that get artwork, or None for the legacy rule.
+
+    A template that draws its own objects takes no generated artwork.
+    """
+    if carousel_profile(project).visual.template == TEMPLATE_ETIQUETA:
+        return frozenset()
     try:
         policy = project_policy(project)
     except PresentationPolicyError:

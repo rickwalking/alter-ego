@@ -7,10 +7,13 @@ from rag_backend.domain.constants.prompt_packs import (
     PROMPT_PACK_BUSINESS_V1,
     PROMPT_PACK_LEGACY,
 )
+from rag_backend.domain.constants.visual_templates import (
+    TEMPLATE_ETIQUETA,
+    TEMPLATE_NEON_SHELL,
+)
 
 DEFAULT_BUSINESS_PROFILE_KEY = "pedro"
 
-TEMPLATE_NEON_SHELL = "neon_shell"
 GATE_OFF = "off"
 COMPLIANCE_NONE = "none"
 
@@ -19,7 +22,10 @@ AVAILABLE_PROMPT_PACKS: frozenset[str] = frozenset({
     PROMPT_PACK_LEGACY,
     PROMPT_PACK_BUSINESS_V1,
 })
-AVAILABLE_TEMPLATES: frozenset[str] = frozenset({TEMPLATE_NEON_SHELL})
+AVAILABLE_TEMPLATES: frozenset[str] = frozenset({
+    TEMPLATE_NEON_SHELL,
+    TEMPLATE_ETIQUETA,
+})
 AVAILABLE_SLOP_GATES: frozenset[str] = frozenset({GATE_OFF})
 AVAILABLE_COMPLIANCE_GATES: frozenset[str] = frozenset({COMPLIANCE_NONE})
 
@@ -31,6 +37,7 @@ ERR_KEY_MISMATCH = "must equal the file name"
 ERR_NOT_YAML = "is not a valid YAML mapping"
 ERR_UNKNOWN_PROFILE = "no profile with this key"
 ERR_MISSING_PART = "{value!r} does not exist in this release"
+ERR_MISSING_COLOR = "the {template} template needs the color {name!r}"
 ERR_DRAFT_REFUSED = "a draft profile cannot serve this deployment"
 ERR_SNAPSHOT_KEY = "the stored key and the stored profile disagree"
 ERR_SNAPSHOT_MISSING = "a carousel with a profile key has no stored profile"

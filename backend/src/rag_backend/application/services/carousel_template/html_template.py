@@ -7,6 +7,9 @@ from rag_backend.application.services.carousel.types import SlideDict
 from rag_backend.application.services.carousel_template.css.styles import (
     get_neon_shell_css,
 )
+from rag_backend.application.services.carousel_template.etiqueta import (
+    render_etiqueta_deck,
+)
 from rag_backend.application.services.carousel_template.helpers import (
     _build_watermark_html,
 )
@@ -35,8 +38,10 @@ from rag_backend.domain.constants import (
     SLIDE_TYPE_INTRO,
     SLIDE_TYPE_SUMMARY,
 )
+from rag_backend.domain.constants.visual_templates import TEMPLATE_ETIQUETA
 from rag_backend.domain.models import CarouselProject
 from rag_backend.domain.protocols.carousel import _RenderOptions
+from rag_backend.modules.business_profile import carousel_profile
 
 _FONTS_LINK = (
     '<link rel="preconnect" href="https://fonts.googleapis.com">\n'
@@ -190,9 +195,11 @@ def build_carousel_html(
     legacy ``_render_*_slide`` functions when no registry is given.
 
     POV decks pick a layout per role, and a role contract (Radar IA v4) illustrates only
-    some slides.
+    some slides. A profile that selects another template is drawn by that template.
     """
     lang = language or project.language
+    if carousel_profile(project).visual.template == TEMPLATE_ETIQUETA:
+        return render_etiqueta_deck(project, slides, lang)
     total_slides = len(slides)
     watermark_html = _build_watermark_html(project)
     caption_html = _build_caption_html(project, language=lang)

@@ -111,6 +111,31 @@ def test_beta_profile_with_a_missing_part_is_refused(
     assert (caught.value.source, caught.value.field) == (INSURANCE_KEY, field)
 
 
+# Scenario: A color is missing
+@pytest.mark.parametrize(
+    ("group", "name"), [("palette", "goiaba"), ("shades", "ceu_fundo")]
+)
+def test_beta_profile_without_a_template_color_is_refused(
+    tmp_path: Path, group: str, name: str
+) -> None:
+    document = insurance_document()
+    set_field(document, "status", "beta")
+    colors = document["visual"][group]
+    set_field(
+        document,
+        f"visual.{group}",
+        {key: value for key, value in colors.items() if key != name},
+    )
+    write_profile(tmp_path, document)
+    resolver = BusinessProfileResolver(
+        repository=YamlBusinessProfileRepository(tmp_path),
+        choice=DeploymentChoice(key=INSURANCE_KEY),
+    )
+    with pytest.raises(BusinessProfileError, match=name) as caught:
+        resolver.validate(_ALL_PARTS)
+    assert caught.value.field == f"visual.{group}"
+
+
 def test_beta_profile_with_every_part_is_served(tmp_path: Path) -> None:
     assert _beta_resolver(tmp_path).validate(_ALL_PARTS).key == INSURANCE_KEY
 
