@@ -8,13 +8,21 @@ from dataclasses import dataclass
 from langchain_core.tools import BaseTool, tool
 
 from rag_backend.agents.input_sanitizer import sanitize_llm_input
+from rag_backend.application.services.carousel.project_policy import (
+    create_time_policy_version,
+    project_policy,
+)
 from rag_backend.domain.constants.presentation_policy import (
     CREATE_TIME_PRESENTATION_POLICY_VERSION,
 )
+from rag_backend.domain.constants.prompt_packs import PROMPT_PACK_LEGACY
 from rag_backend.domain.models import CarouselProject
 from rag_backend.domain.models.carousel import validate_theme_reference
 from rag_backend.domain.protocols import CarouselRepository
-from rag_backend.modules.business_profile import stamp_deployed_profile
+from rag_backend.modules.business_profile import (
+    deployed_profile,
+    stamp_deployed_profile,
+)
 
 from .access import CarouselToolAccessContext
 
@@ -31,6 +39,21 @@ class SubagentWorkflowStartRequest:
 
 WorkflowStartResult = str
 WorkflowStarter = Callable[..., Awaitable[WorkflowStartResult]]
+
+
+def _choose_contract(project: CarouselProject) -> None:
+    """Give a chat carousel the contract its deployment's profile can write.
+
+    The personal pack keeps the fixed contract of its chat tool. Another pack has
+    no prompts for it: the carousel takes the profile's default mode and contract.
+    """
+    editorial = deployed_profile().editorial
+    if editorial.prompt_pack != PROMPT_PACK_LEGACY:
+        project.content_mode = editorial.default_mode
+        project.presentation_policy_version = create_time_policy_version(
+            editorial.default_mode
+        )
+        project.slide_count = project_policy(project).slide_count
 
 
 async def _default_rubric(access: CarouselToolAccessContext) -> str | None:
@@ -77,6 +100,7 @@ def build_generate_carousel_tool(
             rubric_id=await _default_rubric(access),
         )
 
+        _choose_contract(project)
         stamp_deployed_profile(project)
         created = await carousel_repository.create_project(project)
         source_urls = sources or []

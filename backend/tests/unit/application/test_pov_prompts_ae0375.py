@@ -361,10 +361,10 @@ class TestSlidePolicyContext:
             _brief(), {"slide_index": 1, "role": "hook", "title": "Gancho um"}
         )
         assert context is not None
-        text, _ = _render_content_prompt({"slide_number": 1}, context)
+        text = _render_content_prompt({"slide_number": 1}, context).text
         assert 'EXATAMENTE: "Gancho um"' in text
         assert _THESIS in text
-        legacy, _ = _render_content_prompt({"slide_number": 1}, None)
+        legacy = _render_content_prompt({"slide_number": 1}, None).text
         assert "hero_lower_third contract" in legacy
 
     def test_content_prompt_routes_radar_v4_to_v7(self) -> None:
@@ -374,7 +374,7 @@ class TestSlidePolicyContext:
         )
         context = slide_policy_context(brief, {"slide_index": 2, "title": "x"})
         assert context is not None and context.role == "news"
-        text, _ = _render_content_prompt({"slide_number": 2}, context)
+        text = _render_content_prompt({"slide_number": 2}, context).text
         assert "ONLY slide about what happened" in text
 
 
@@ -382,14 +382,14 @@ class TestSlidePolicyContext:
 class TestCaption:
     # Scenario: POV caption
     def test_pov_caption(self) -> None:
-        prompt = build_caption_prompt(_project(), [(1, "Gancho um"), (2, "Dois")])
+        prompt = build_caption_prompt(_project(), [(1, "Gancho um"), (2, "Dois")]).text
         assert "Gancho do slide 1: Gancho um" in prompt
         assert _THESIS in prompt
         assert "Objetivo do CTA: send" in prompt
 
     def test_radar_caption_uses_the_goal(self) -> None:
         project = _project(content_mode="news_analysis", cta_goal="comment")
-        prompt = build_caption_prompt(project, [(1, "X")])
+        prompt = build_caption_prompt(project, [(1, "X")]).text
         assert "Objetivo do CTA: comment" in prompt
         assert "Tese do autor" not in prompt
 

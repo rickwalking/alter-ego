@@ -20,7 +20,7 @@ from rag_backend.agents.input_sanitizer import (
 from rag_backend.agents.llm_json_retry import JsonRetryPolicy, ainvoke_json
 from rag_backend.agents.persona_agent import PersonaAgent
 from rag_backend.agents.pov_quote_context import quote_prompt_rows
-from rag_backend.agents.prompts.registry import render_prompt
+from rag_backend.agents.prompts.registry import render_scoped_prompt
 from rag_backend.application.services.carousel.instruction_context_loader import (
     CarouselInstructionContextLoader,
     InstructionContextRequest,
@@ -37,21 +37,21 @@ from rag_backend.domain.constants.ai_agents import ERR_INVALID_JSON
 from rag_backend.domain.constants.carousel import CAROUSEL_PROMPT_VERSION_V6
 from rag_backend.domain.constants.carousel_workflow import PHASE_CONTENT
 from rag_backend.domain.constants.news_quotes import CARD_KEY_QUOTE_ID
-from rag_backend.domain.constants.pov_prompts import (
-    POV_PROMPT_CONTENT,
-    POV_PROMPT_CONTENT_VERSION,
-    POV_VAR_SLIDE_LIMITS,
-    RADAR_PROMPT_CONTENT,
-    RADAR_PROMPT_DOMAIN,
-    RADAR_PROMPT_VERSION,
-)
+from rag_backend.domain.constants.pov_prompts import POV_VAR_SLIDE_LIMITS
 from rag_backend.domain.constants.presentation_policy import (
     CREATE_TIME_PRESENTATION_POLICY_VERSION,
     DEFAULT_PRESENTATION_POLICY_VERSION,
 )
+from rag_backend.domain.constants.prompt_packs import PromptCapability
 from rag_backend.domain.models.carousel_rubric import CarouselRubric
 from rag_backend.domain.models.persona import PersonaProfile
 from rag_backend.domain.models.pov_prompts import SlidePolicyContext
+from rag_backend.domain.models.prompt_scope import (
+    LEGACY_SCOPE,
+    PromptScope,
+    RenderedPrompt,
+)
+from rag_backend.domain.prompt_trace import prompt_trace
 from rag_backend.infrastructure.cache.ai_response_cache import get_ai_response_cache
 from rag_backend.infrastructure.llm.json_utils import extract_json
 from rag_backend.infrastructure.logging import get_logger
@@ -76,33 +76,28 @@ def _model_bind_kwargs(model_cfg: dict[str, object]) -> dict[str, object]:
 
 
 def _render_content_prompt(
-    variables: dict[str, object], slide_policy: SlidePolicyContext | None
-) -> tuple[str, dict[str, object]]:
-    """v6 content (fixed contracts), v7 per role (Radar IA v4), or
-    the POV prompt from the owner's thesis."""
+    variables: dict[str, object],
+    slide_policy: SlidePolicyContext | None,
+    prompts: PromptScope = LEGACY_SCOPE,
+) -> RenderedPrompt:
+    """The content prompt of a fixed contract, of a role, or of the owner's thesis."""
     if slide_policy is None:
-        return render_prompt(
-            "carousel",
-            "content",
-            variables=variables,
-            version=CAROUSEL_PROMPT_VERSION_V6,
-        )
+        return render_scoped_prompt(prompts, PromptCapability.CONTENT_FIXED, variables)
     pov = slide_policy.pov
     if pov is None:
-        return render_prompt(
-            RADAR_PROMPT_DOMAIN,
-            RADAR_PROMPT_CONTENT,
-            variables={
+        return render_scoped_prompt(
+            slide_policy.prompts,
+            PromptCapability.CONTENT,
+            {
                 **variables,
                 "role": slide_policy.role,
                 "hook_text": sanitize_model_copy(slide_policy.hook_text),
             },
-            version=RADAR_PROMPT_VERSION,
         )
-    return render_prompt(
-        pov.pov.prompt_domain,
-        POV_PROMPT_CONTENT,
-        variables={
+    return render_scoped_prompt(
+        pov.pov.prompts,
+        PromptCapability.CONTENT,
+        {
             **variables,
             "role": pov.role,
             "slide_count": pov.slide_count,
@@ -113,7 +108,6 @@ def _render_content_prompt(
             "cta_copy": pov.cta_copy,
             "quotes": quote_prompt_rows(pov.pov.quotes),
         },
-        version=POV_PROMPT_CONTENT_VERSION,
     )
 
 
@@ -161,15 +155,17 @@ class ContentDraftAgent:
         sibling_context: str = "",
         previous_draft: str = "",
         policy: SlidePolicyContext | None = None,
+        prompts: PromptScope = LEGACY_SCOPE,
     ) -> dict[str, object]:
         """Draft copy for a single slide.
 
         ``policy`` (role contracts) targets the project's contract and
         deck size; with ``policy.pov`` the slide is drafted from the owner's
-        thesis with the POV content prompt of its family (``carousel_pov`` or
-        ``carousel_pov_news``) at ``POV_PROMPT_CONTENT_VERSION``; the slide's copy
+        thesis with the content prompt of its own mode; the slide's copy
         limits arrive in the instruction context and, rendered the same way, in the
         ``slide_limits`` variable the POV prompt places before its answer format.
+
+        ``prompts`` is the project's pack and mode, for a contract without roles.
 
         Titles and key points use case-preserving sanitization: lowercased input made
         the model echo lowercase copy into the slides. Revision notes are rendered once,
@@ -230,23 +226,24 @@ class ContentDraftAgent:
                 )
             ),
         }
-        prompt_text, model_cfg = _render_content_prompt(variables, slide_policy)
-        full_prompt = self._full_prompt(instruction.instruction, prompt_text)
+        prompt = _render_content_prompt(variables, slide_policy, prompts)
+        full_prompt = self._full_prompt(instruction.instruction, prompt.text)
         cached = self._cached_raw(full_prompt)
         if cached is not None:
             draft = self._parse_draft(cached)
         else:
-            runnable = self._runnable_with_model_config(model_cfg)
-            draft, raw = await ainvoke_json(
-                runnable,
-                full_prompt,
-                JsonRetryPolicy(
-                    parse=self._parse_draft,
-                    agent="content_draft",
-                    model_id=self.model_id,
-                    run_detail=f"slide {slide_index}",
-                ),
-            )
+            runnable = self._runnable_with_model_config(prompt.model)
+            with prompt_trace(prompt.trace):
+                draft, raw = await ainvoke_json(
+                    runnable,
+                    full_prompt,
+                    JsonRetryPolicy(
+                        parse=self._parse_draft,
+                        agent="content_draft",
+                        model_id=self.model_id,
+                        run_detail=f"slide {slide_index}",
+                    ),
+                )
             self._cache.set(full_prompt, self.model_id, raw)
         self._warn_if_notes_missing(draft, slide_index)
         draft["instruction_checksum"] = instruction.checksum

@@ -16,6 +16,7 @@ from rag_backend.agents.content_draft_agent import (
     _render_content_prompt,
 )
 from rag_backend.agents.outline_agent import OutlineAgent
+from rag_backend.agents.prompts.pack_manifest import scope_prompt
 from rag_backend.agents.prompts.registry import render_prompt
 from rag_backend.api.schemas.carousel_content_mode import ContentModeRequestFields
 from rag_backend.application.services.carousel.content_mode_brief import (
@@ -52,8 +53,10 @@ from rag_backend.application.services.carousel_template.strategies.insight_quote
 from rag_backend.application.services.carousel_template.strategies.registry import (
     bootstrap_strategies,
 )
+from rag_backend.domain.constants.prompt_packs import PromptCapability
 from rag_backend.domain.models import CarouselProject
 from rag_backend.domain.models.pov_prompts import PovHookRequest, PovThesis
+from rag_backend.domain.models.prompt_scope import PromptScope, RenderedPrompt
 from rag_backend.domain.news_quote_cards import quote_card
 from rag_backend.domain.protocols.carousel import _RenderOptions
 from rag_backend.infrastructure.external.playwright_export_pov import pov_export_css
@@ -89,13 +92,13 @@ class TestBrief:
     def test_pov_news_is_a_pov_brief_with_the_news_prompts(self) -> None:
         brief = brief_for_project(_project())
         assert brief.is_pov is True
-        assert brief.prompt_domain == "carousel_pov_news"
+        assert brief.prompts == PromptScope(mode="pov_news")
         assert brief.quotes == (_Q1,)
         assert brief.policy.version == "pov_hook_v1"
 
     def test_pov_keeps_its_prompts(self) -> None:
         brief = brief_for_project(_project(content_mode="pov", pov_quotes=()))
-        assert brief.prompt_domain == "carousel_pov"
+        assert brief.prompts == PromptScope(mode="pov")
 
     def test_create_time_contract(self) -> None:
         assert create_time_policy_version("pov_news") == "pov_hook_v1"
@@ -108,7 +111,7 @@ class TestBrief:
         )
         assert context is not None and context.pov is not None
         assert context.pov.role == "point"
-        assert context.pov.pov.prompt_domain == "carousel_pov_news"
+        assert context.pov.pov.prompts.mode == "pov_news"
         assert context.pov.pov.quotes == (_Q1,)
 
 
@@ -117,7 +120,7 @@ class TestPrompts:
         context = slide_policy_context(
             brief_for_project(_project()), {"slide_index": 4, "title": "x"}
         )
-        text, _ = _render_content_prompt({"slide_number": 4}, context)
+        text = _render_content_prompt({"slide_number": 4}, context).text
         assert "Ponto de Vista: Notícia" in text
         assert "id q1: Kanishk Jain (@kanishksj01)" in text
         assert '"quote_id"' in text
@@ -127,7 +130,7 @@ class TestPrompts:
         context = slide_policy_context(
             brief_for_project(_project()), {"slide_index": 2, "title": "x"}
         )
-        text, _ = _render_content_prompt({"slide_number": 2}, context)
+        text = _render_content_prompt({"slide_number": 2}, context).text
         assert "Kanishk Jain" not in text
         assert "rehook" in text
 
@@ -135,7 +138,7 @@ class TestPrompts:
         context = slide_policy_context(
             brief_for_project(_project(content_mode="pov")), {"slide_index": 4}
         )
-        text, _ = _render_content_prompt({"slide_number": 4}, context)
+        text = _render_content_prompt({"slide_number": 4}, context).text
         assert '"Ponto de Vista", seguindo' in text
         assert "quote_id" not in text
 
@@ -160,10 +163,10 @@ class TestPrompts:
 
     # Scenario: The caption footer is written by code
     def test_caption_uses_the_news_prompt(self) -> None:
-        prompt = build_caption_prompt(_project(), [(1, "Gancho"), (2, "Fato")])
+        prompt = build_caption_prompt(_project(), [(1, "Gancho"), (2, "Fato")]).text
         assert "Ponto de Vista: Notícia" in prompt
         assert "o sistema" in prompt
-        pov = build_caption_prompt(_project(content_mode="pov"), [(1, "Gancho")])
+        pov = build_caption_prompt(_project(content_mode="pov"), [(1, "Gancho")]).text
         assert "Notícia" not in pov
 
     def test_draft_keeps_the_quote_id(self) -> None:
@@ -181,19 +184,21 @@ class TestPrompts:
         seen: list[str] = []
 
         def _capture(
-            domain: str, name: str, **_: object
-        ) -> tuple[str, dict[str, object]]:
-            seen.append(f"{domain}/{name}")
+            scope: PromptScope, capability: PromptCapability, _values: object
+        ) -> RenderedPrompt:
+            seen.append(scope_prompt(scope, capability).path)
             raise RuntimeError("stop")
 
-        monkeypatch.setattr(pov_outline_mixin, "render_prompt", _capture)
+        monkeypatch.setattr(pov_outline_mixin, "render_scoped_prompt", _capture)
         agent = OutlineAgent.__new__(OutlineAgent)
-        pov = PovThesis(thesis=THESIS, prompt_domain="carousel_pov_news", quotes=(_Q1,))
+        pov = PovThesis(
+            thesis=THESIS, prompts=PromptScope(mode="pov_news"), quotes=(_Q1,)
+        )
         with pytest.raises(RuntimeError):
             await agent.hook_candidates(
                 PovHookRequest(topic="t", audience="a", pov=pov)
             )
-        assert seen == ["carousel_pov_news/hook"]
+        assert seen == ["carousel_pov_news/v2/hook.yaml"]
 
 
 class TestQuoteCards:

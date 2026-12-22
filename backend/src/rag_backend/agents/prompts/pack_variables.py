@@ -1,0 +1,100 @@
+"""The values a strict prompt receives, one model per capability.
+
+A blank required value is refused like a missing one. Optional values are
+always present, so a strict template may test them without a default.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Mapping
+from typing import Annotated
+
+from pydantic import BaseModel, ConfigDict, StringConstraints, ValidationError
+
+from rag_backend.agents.prompts.pack_errors import PromptVariablesError
+from rag_backend.domain.constants.prompt_packs import PromptCapability
+
+RequiredText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
+
+
+class PromptVariables(BaseModel):
+    """Base of the variable models."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+
+class HookVariables(PromptVariables):
+    """Slide-1 hook candidates."""
+
+    topic: RequiredText
+    audience: RequiredText
+    brief: str = ""
+    sources: str = ""
+
+
+class OutlineVariables(HookVariables):
+    """The slide plan."""
+
+    roles: tuple[str, ...]
+    slide_count: int
+    locale: RequiredText
+    phase: RequiredText
+    presentation_policy_context: RequiredText
+    persona_context: str = ""
+    revision_notes: str = ""
+
+
+class ContentVariables(PromptVariables):
+    """One slide's copy."""
+
+    slide_number: int
+    title: RequiredText
+    key_points: str = ""
+    role: RequiredText
+    hook_text: str = ""
+    locale: RequiredText
+    phase: RequiredText
+    presentation_policy_context: RequiredText
+    persona_context: RequiredText
+    quality_rubric: RequiredText
+    slide_limits: str = ""
+
+
+class CaptionVariables(PromptVariables):
+    """The post caption."""
+
+    title: RequiredText
+    slide_headings: tuple[tuple[int, str], ...]
+    cta_goal: RequiredText
+
+
+class TranslationVariables(PromptVariables):
+    """The English version of the slides."""
+
+    slides_json: RequiredText
+    quality_rubric: RequiredText
+
+
+VARIABLES: Mapping[PromptCapability, type[PromptVariables]] = {
+    PromptCapability.HOOK: HookVariables,
+    PromptCapability.OUTLINE: OutlineVariables,
+    PromptCapability.CONTENT: ContentVariables,
+    PromptCapability.CAPTION: CaptionVariables,
+    PromptCapability.TRANSLATION: TranslationVariables,
+}
+
+
+def checked_variables(
+    capability: PromptCapability, values: Mapping[str, object]
+) -> dict[str, object]:
+    """``values`` validated for ``capability``; raises ``PromptVariablesError``."""
+    model = VARIABLES[capability]
+    try:
+        checked = model.model_validate(values)
+    except ValidationError as exc:
+        names = dict.fromkeys(str(error["loc"][0]) for error in exc.errors())
+        raise PromptVariablesError(capability.value, tuple(names)) from exc
+    return {name: getattr(checked, name) for name in model.model_fields}
+
+
+__all__ = ["VARIABLES", "PromptVariables", "checked_variables"]

@@ -10,7 +10,7 @@ from langchain_core.language_models import BaseChatModel
 from rag_backend.agents.input_sanitizer import sanitize_llm_input
 from rag_backend.agents.llm_json_retry import JsonRetryPolicy, ainvoke_json
 from rag_backend.agents.pov_outline_mixin import PovOutlineMixin, parse_pov_outline
-from rag_backend.agents.prompts.registry import render_prompt
+from rag_backend.agents.prompts.registry import render_scoped_prompt
 from rag_backend.application.services.carousel.instruction_context_loader import (
     CarouselInstructionContextLoader,
     InstructionContextRequest,
@@ -25,11 +25,7 @@ from rag_backend.application.services.carousel.presentation_policy import (
 from rag_backend.domain.constants.ai_agents import ERR_INVALID_JSON
 from rag_backend.domain.constants.carousel import CAROUSEL_PROMPT_VERSION_V3
 from rag_backend.domain.constants.carousel_workflow import PHASE_OUTLINE
-from rag_backend.domain.constants.pov_prompts import (
-    RADAR_PROMPT_DOMAIN,
-    RADAR_PROMPT_OUTLINE,
-    RADAR_PROMPT_VERSION,
-)
+from rag_backend.domain.constants.prompt_packs import PromptCapability
 from rag_backend.domain.models.pov_prompts import (
     PovHookRequest,
     PovOutlineRequest,
@@ -37,6 +33,8 @@ from rag_backend.domain.models.pov_prompts import (
     SizedOutlineRequest,
     SlidePolicyContext,
 )
+from rag_backend.domain.models.prompt_scope import LEGACY_SCOPE, PromptScope
+from rag_backend.domain.prompt_trace import prompt_trace
 from rag_backend.infrastructure.cache.ai_response_cache import get_ai_response_cache
 from rag_backend.infrastructure.llm.json_utils import extract_json
 from rag_backend.infrastructure.logging import get_logger
@@ -80,6 +78,7 @@ class OutlineAgent(PovOutlineMixin):
             request.brief,
             request.sources,
             sizing=request.sizing,
+            prompts=request.prompts,
         )
 
     async def generate_outline(
@@ -90,11 +89,13 @@ class OutlineAgent(PovOutlineMixin):
         sources: list[str],
         *,
         sizing: SlidePolicyContext | None = None,
+        prompts: PromptScope = LEGACY_SCOPE,
     ) -> list[dict[str, object]]:
         """Generate a slide-by-slide outline.
 
         ``sizing`` (role contracts) targets the project's contract and
-        deck size; without it the outline keeps the default fixed contract.
+        deck size; without it the outline keeps the default fixed contract, with the
+        fixed prompt of the project's pack (``prompts``).
 
         A sized (role) outline is returned raw: the caller stamps the roles by position
         and normalizes, so the legacy seven-slide trim never runs, and the prompt lists
@@ -116,10 +117,10 @@ class OutlineAgent(PovOutlineMixin):
             else render_presentation_policy_context(policy)
         )
         parse = parse_pov_outline if sizing else self._parse_outline
-        prompt_text, _ = render_prompt(
-            RADAR_PROMPT_DOMAIN,
-            RADAR_PROMPT_OUTLINE,
-            variables={
+        prompt = render_scoped_prompt(
+            sizing.prompts if sizing else prompts,
+            PromptCapability.OUTLINE if sizing else PromptCapability.OUTLINE_FIXED,
+            {
                 "roles": list(sizing.roles) if sizing else [],
                 "topic": topic,
                 "audience": audience,
@@ -132,22 +133,22 @@ class OutlineAgent(PovOutlineMixin):
                 "persona_context": "",
                 "revision_notes": "",
             },
-            version=RADAR_PROMPT_VERSION if sizing else CAROUSEL_PROMPT_VERSION_V3,
         )
-        full_prompt = f"{instruction.instruction}\n\n{prompt_text}"
+        full_prompt = f"{instruction.instruction}\n\n{prompt.text}"
         cached = self._cached_raw(full_prompt, parse)
         if cached is not None:
             return parse(cached)
 
-        outline, raw = await ainvoke_json(
-            self.llm,
-            full_prompt,
-            JsonRetryPolicy(
-                parse=parse,
-                agent="outline",
-                model_id=self.model_id,
-            ),
-        )
+        with prompt_trace(prompt.trace):
+            outline, raw = await ainvoke_json(
+                self.llm,
+                full_prompt,
+                JsonRetryPolicy(
+                    parse=parse,
+                    agent="outline",
+                    model_id=self.model_id,
+                ),
+            )
         self._cache.set(full_prompt, self.model_id, raw)
         return outline
 

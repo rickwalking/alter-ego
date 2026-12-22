@@ -11,10 +11,6 @@ from rag_backend.domain.constants.content_mode import (
     CONTENT_MODE_POV_NEWS,
     POV_FAMILY_MODES,
 )
-from rag_backend.domain.constants.pov_prompts import (
-    POV_NEWS_PROMPT_DOMAIN,
-    POV_PROMPT_DOMAIN,
-)
 
 
 def is_pov_family(content_mode: str | None) -> bool:
@@ -27,11 +23,4 @@ def is_pov_news(content_mode: str | None) -> bool:
     return content_mode == CONTENT_MODE_POV_NEWS
 
 
-def pov_prompt_domain(content_mode: str | None) -> str:
-    """The POV prompt family of a mode: ``carousel_pov_news`` or ``carousel_pov``."""
-    if is_pov_news(content_mode):
-        return POV_NEWS_PROMPT_DOMAIN
-    return POV_PROMPT_DOMAIN
-
-
-__all__ = ["is_pov_family", "is_pov_news", "pov_prompt_domain"]
+__all__ = ["is_pov_family", "is_pov_news"]

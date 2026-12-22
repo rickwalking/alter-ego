@@ -1,8 +1,7 @@
 """ "Ponto de Vista" outline and hook candidates for ``OutlineAgent``.
 
 A mixin so ``outline_agent.py`` stays small and the editorial generators keep
-importing a single agent module. Prompts live in ``carousel_pov/v1`` (and, for
-``pov_news``, ``carousel_pov_news/v1``, by ``PovThesis.prompt_domain``); the model
+importing a single agent module. ``PovThesis.prompts`` picks the prompt files; the model
 may sharpen the owner's thesis, never invent it. Roles are NOT trusted from the
 model: the caller stamps them by position from the contract afterwards.
 """
@@ -18,25 +17,18 @@ from rag_backend.agents.input_sanitizer import sanitize_llm_input
 from rag_backend.agents.llm_json_retry import JsonRetryPolicy, ainvoke_json
 from rag_backend.agents.pov_persona_context import pov_persona_context
 from rag_backend.agents.pov_quote_context import quote_prompt_rows
-from rag_backend.agents.prompts.registry import render_prompt
+from rag_backend.agents.prompts.registry import render_scoped_prompt
 from rag_backend.domain.constants.ai_agents import ERR_INVALID_JSON
 from rag_backend.domain.constants.carousel_workflow import PHASE_OUTLINE
-from rag_backend.domain.constants.pov_prompts import (
-    HOOK_CANDIDATE_COUNT,
-    POV_PROMPT_HOOK,
-    POV_PROMPT_HOOK_VERSION,
-    POV_PROMPT_OUTLINE,
-    POV_PROMPT_OUTLINE_VERSION,
-    RADAR_PROMPT_DOMAIN,
-    RADAR_PROMPT_HOOK,
-    RADAR_PROMPT_VERSION,
-)
+from rag_backend.domain.constants.pov_prompts import HOOK_CANDIDATE_COUNT
+from rag_backend.domain.constants.prompt_packs import PromptCapability
 from rag_backend.domain.models.pov_prompts import (
     PovHookRequest,
     PovOutlineRequest,
     PovThesis,
     RadarHookRequest,
 )
+from rag_backend.domain.prompt_trace import prompt_trace
 from rag_backend.infrastructure.llm.json_utils import extract_json
 
 AGENT_POV_OUTLINE = "pov_outline"
@@ -102,10 +94,10 @@ class PovOutlineMixin:
         persona_context is the project's persona, explicitly empty only when the project
         has none.
         """
-        prompt, _ = render_prompt(
-            request.pov.prompt_domain,
-            POV_PROMPT_OUTLINE,
-            variables={
+        prompt = render_scoped_prompt(
+            request.pov.prompts,
+            PromptCapability.OUTLINE,
+            {
                 **_thesis_variables(request.pov),
                 "topic": sanitize_llm_input(request.topic),
                 "audience": sanitize_llm_input(request.audience),
@@ -119,15 +111,17 @@ class PovOutlineMixin:
                 "persona_context": pov_persona_context(request.persona),
                 "revision_notes": "",
             },
-            version=POV_PROMPT_OUTLINE_VERSION,
         )
-        outline, _raw = await ainvoke_json(
-            self.llm,
-            prompt,
-            JsonRetryPolicy(
-                parse=parse_pov_outline, agent=AGENT_POV_OUTLINE, model_id=self.model_id
-            ),
-        )
+        with prompt_trace(prompt.trace):
+            outline, _raw = await ainvoke_json(
+                self.llm,
+                prompt.text,
+                JsonRetryPolicy(
+                    parse=parse_pov_outline,
+                    agent=AGENT_POV_OUTLINE,
+                    model_id=self.model_id,
+                ),
+            )
         return outline
 
     async def hook_candidates(self: _AgentState, request: PovHookRequest) -> list[str]:
@@ -136,10 +130,10 @@ class PovOutlineMixin:
         The owner's recent openings go to the prompt as forbidden reuses, so
         consecutive carousels stop opening with the same formulas.
         """
-        prompt, _ = render_prompt(
-            request.pov.prompt_domain,
-            POV_PROMPT_HOOK,
-            variables={
+        prompt = render_scoped_prompt(
+            request.pov.prompts,
+            PromptCapability.HOOK,
+            {
                 **_thesis_variables(request.pov),
                 "topic": sanitize_llm_input(request.topic),
                 "audience": sanitize_llm_input(request.audience),
@@ -147,44 +141,44 @@ class PovOutlineMixin:
                     sanitize_llm_input(opening) for opening in request.recent_hooks
                 ],
             },
-            version=POV_PROMPT_HOOK_VERSION,
         )
-        candidates, _raw = await ainvoke_json(
-            self.llm,
-            prompt,
-            JsonRetryPolicy(
-                parse=parse_hook_candidates,
-                agent=AGENT_POV_HOOK,
-                model_id=self.model_id,
-            ),
-        )
+        with prompt_trace(prompt.trace):
+            candidates, _raw = await ainvoke_json(
+                self.llm,
+                prompt.text,
+                JsonRetryPolicy(
+                    parse=parse_hook_candidates,
+                    agent=AGENT_POV_HOOK,
+                    model_id=self.model_id,
+                ),
+            )
         return candidates
 
     async def radar_hook_candidates(
         self: _AgentState, request: RadarHookRequest
     ) -> list[str]:
         """Five Radar IA hooks from the brief and the sources only."""
-        prompt, _ = render_prompt(
-            RADAR_PROMPT_DOMAIN,
-            RADAR_PROMPT_HOOK,
-            variables={
+        prompt = render_scoped_prompt(
+            request.prompts,
+            PromptCapability.HOOK,
+            {
                 "topic": sanitize_llm_input(request.topic),
                 "audience": sanitize_llm_input(request.audience),
                 "brief": sanitize_llm_input(request.brief),
                 "sources": "\n".join(sanitize_llm_input(s) for s in request.sources)
                 or NO_SOURCES,
             },
-            version=RADAR_PROMPT_VERSION,
         )
-        candidates, _raw = await ainvoke_json(
-            self.llm,
-            prompt,
-            JsonRetryPolicy(
-                parse=parse_hook_candidates,
-                agent=AGENT_RADAR_HOOK,
-                model_id=self.model_id,
-            ),
-        )
+        with prompt_trace(prompt.trace):
+            candidates, _raw = await ainvoke_json(
+                self.llm,
+                prompt.text,
+                JsonRetryPolicy(
+                    parse=parse_hook_candidates,
+                    agent=AGENT_RADAR_HOOK,
+                    model_id=self.model_id,
+                ),
+            )
         return candidates
 
 

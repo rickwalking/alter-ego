@@ -25,6 +25,7 @@ from rag_backend.application.services.carousel.content_fail_closed import (
 )
 from rag_backend.application.services.carousel.content_mode_brief import (
     ContentModeBrief,
+    prompts_of,
 )
 from rag_backend.application.services.carousel.malformed_draft_normalizer import (
     normalize_slide_draft,
@@ -233,6 +234,7 @@ class _SlideDraftRunner:
             sibling_context=_build_sibling_context(self.outline, index),
             previous_draft=previous_draft,
             policy=self._policy_at(index),
+            prompts=prompts_of(self.mode),
         )
         return normalize_slide_draft({**slide, **draft})
 

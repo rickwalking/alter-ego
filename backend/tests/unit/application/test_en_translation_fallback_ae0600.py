@@ -21,6 +21,7 @@ from rag_backend.application.services.carousel.editorial_distribution_constants 
     ERR_EN_TRANSLATION_PARSE_FAILED,
 )
 from rag_backend.application.services.carousel.editorial_distribution_generation import (
+    TranslationOptions,
     _generate_en_translations,
 )
 from rag_backend.application.services.carousel.editorial_workflow_types import (
@@ -66,7 +67,9 @@ async def _translate(primary: _Model) -> dict[int, dict[str, object]]:
     """The translation as the orchestrator wires it: through ``JsonRetryAnswers``."""
     model = cast(BaseChatModel, primary)
     return await _generate_en_translations(
-        model, _drafts(), JsonRetryAnswers(model, AGENT_EN_TRANSLATION)
+        model,
+        _drafts(),
+        TranslationOptions(JsonRetryAnswers(model, AGENT_EN_TRANSLATION)),
     )
 
 

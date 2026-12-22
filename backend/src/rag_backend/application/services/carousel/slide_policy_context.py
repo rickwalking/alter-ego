@@ -43,7 +43,7 @@ def _pov_context(mode: ContentModeBrief, slide: dict[str, object]) -> PovSlideCo
             thesis=mode.thesis,
             personal_proof=mode.personal_proof,
             pov_format=mode.pov_format,
-            prompt_domain=mode.prompt_domain,
+            prompts=mode.prompts,
             quotes=mode.quotes,
         ),
         role=role,
@@ -67,6 +67,7 @@ def slide_policy_context(
         policy_context=render_presentation_policy_context(mode.policy),
         role=role,
         hook_text=_hook_text(mode, slide, role),
+        prompts=mode.prompts,
     )
 
 

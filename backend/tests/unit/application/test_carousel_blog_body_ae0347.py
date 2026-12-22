@@ -9,7 +9,7 @@ from uuid import uuid4
 import pytest
 
 from rag_backend.agents.content_draft_agent import ContentDraftAgent
-from rag_backend.agents.prompts.registry import render_prompt
+from rag_backend.agents.prompts.registry import render_prompt, render_scoped_prompt
 from rag_backend.application.services.carousel.blog_composition import (
     research_summary_from_findings,
 )
@@ -26,9 +26,9 @@ from rag_backend.application.services.carousel.editorial_distribution_pack impor
 )
 from rag_backend.domain.constants.ai_agents import PROMPT_EDITORIAL_SLIDE_TRANSLATIONS
 from rag_backend.domain.constants.carousel import (
-    CAROUSEL_PROMPT_VERSION_V5,
     CAROUSEL_PROMPT_VERSION_V6,
 )
+from rag_backend.domain.constants.prompt_packs import PromptCapability
 from rag_backend.domain.models import CarouselProject
 from rag_backend.domain.models.carousel import CarouselStatus
 from rag_backend.infrastructure.cache.ai_response_cache import get_ai_response_cache
@@ -54,7 +54,7 @@ class TestContentPromptContract:
                 "presentation_policy_context": "",
                 "persona_context": "",
             },
-            version=CAROUSEL_PROMPT_VERSION_V5,
+            version="v5",
         )
         assert LONG_FORM_NOTES_KEY in text
         assert (
@@ -106,13 +106,13 @@ class TestContentAgentV5:
         llm.ainvoke.return_value = MagicMock(content=json.dumps(payload))
         agent = ContentDraftAgent(llm=llm)
         with patch(
-            "rag_backend.agents.content_draft_agent.render_prompt",
-            wraps=render_prompt,
+            "rag_backend.agents.content_draft_agent.render_scoped_prompt",
+            wraps=render_scoped_prompt,
         ) as spy:
             result = await agent.draft_slide(1, "Title", ["Point"])
         assert result[LONG_FORM_NOTES_KEY] == "Para one.\n\nPara two."
         assert result["prompt_version"] == CAROUSEL_PROMPT_VERSION_V6
-        assert spy.call_args.kwargs["version"] == CAROUSEL_PROMPT_VERSION_V6
+        assert spy.call_args.args[1] is PromptCapability.CONTENT_FIXED
 
 
 @pytest.mark.unit

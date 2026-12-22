@@ -21,6 +21,7 @@ from rag_backend.domain.constants.langfuse_tracing import (
     TRACE_STATUS_FIELD,
 )
 from rag_backend.domain.models.carousels import ReviewEventParams
+from rag_backend.domain.prompt_trace import current_prompt_trace
 from rag_backend.infrastructure.langfuse_client import (
     flush_langfuse,
     get_langfuse_client,
@@ -259,15 +260,20 @@ def get_langfuse_runnable_config(
     """Return LangChain RunnableConfig with Langfuse callbacks when available.
 
     ``detail`` names the unit of work (``slide 3``, ``draft``, ``judge``) so
-    Langfuse shows ``carousel.content slide 3`` instead of ``ChatOpenAI``.
+    Langfuse shows ``carousel.content slide 3`` instead of ``ChatOpenAI``. Inside
+    ``prompt_trace`` the generation also carries the prompt pack and file.
     """
     handlers = get_langfuse_handler()
     if not handlers:
         return {}
-    return {
+    config: RunnableConfig = {
         "callbacks": handlers,
         "run_name": current_generation_run_name(detail),
     }
+    trace = current_prompt_trace()
+    if trace:
+        config["metadata"] = dict(trace)
+    return config
 
 
 @contextmanager

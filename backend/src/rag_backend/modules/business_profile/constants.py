@@ -3,10 +3,10 @@
 from __future__ import annotations
 
 from rag_backend.domain.constants.content_mode import CONTENT_MODES
+from rag_backend.domain.constants.prompt_packs import PROMPT_PACK_LEGACY
 
 DEFAULT_BUSINESS_PROFILE_KEY = "pedro"
 
-PROMPT_PACK_LEGACY = "legacy"
 TEMPLATE_NEON_SHELL = "neon_shell"
 GATE_OFF = "off"
 COMPLIANCE_NONE = "none"

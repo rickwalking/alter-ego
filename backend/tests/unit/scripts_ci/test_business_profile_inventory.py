@@ -17,7 +17,7 @@ pytestmark = pytest.mark.unit
 _REPO_ROOT = Path(__file__).resolve().parents[4]
 _INVENTORY = _REPO_ROOT / "docs" / "plans" / "business-profile-inventory.md"
 _PACKAGE = Path(registry.__file__).parents[2]
-_PROMPT_CALLS = {"render_prompt", "get_system_prompt"}
+_PROMPT_CALLS = {"render_prompt", "render_scoped_prompt", "get_system_prompt"}
 
 
 def _calls_a_prompt(path: Path) -> bool:

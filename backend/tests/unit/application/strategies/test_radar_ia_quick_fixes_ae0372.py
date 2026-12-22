@@ -162,7 +162,7 @@ class TestCaptionV7:
     def test_caption_prompt_is_v7(self, sample_project) -> None:
         prompt = CarouselTemplateBuilder.build_caption_prompt(
             sample_project, [(1, "Pare de pedir código pra IA"), (2, "O contexto")]
-        )
+        ).text
         assert "Slide 1: Pare de pedir código pra IA" in prompt
         assert "De 3 a 5 hashtags" in prompt
         assert "UMA única chamada para ação" in prompt
@@ -174,7 +174,7 @@ class TestCaptionV7:
     def test_caption_prompt_forbids_invented_claims(self, sample_project) -> None:
         prompt = CarouselTemplateBuilder.build_caption_prompt(
             sample_project, [(1, "X")]
-        )
+        ).text
         assert "Não invente números" in prompt
 
 

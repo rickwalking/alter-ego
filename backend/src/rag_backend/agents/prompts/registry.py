@@ -14,11 +14,15 @@ Usage:
     system_prompt = get_system_prompt("rag", version="v1")
 """
 
+from collections.abc import Mapping
 from functools import lru_cache
 from pathlib import Path
 
 import yaml
 from jinja2 import Environment, FileSystemLoader
+
+from rag_backend.domain.constants.prompt_packs import PromptCapability
+from rag_backend.domain.models.prompt_scope import PromptScope, RenderedPrompt
 
 PROMPTS_DIR = Path(__file__).parent
 
@@ -26,6 +30,11 @@ _jinja_env = Environment(
     loader=FileSystemLoader(PROMPTS_DIR),
     autoescape=False,  # noqa: S701 — prompts are markdown/AI content, not HTML
 )
+
+
+def prompt_environment() -> Environment:
+    """The Jinja environment every prompt is rendered with."""
+    return _jinja_env
 
 
 _ERR_PROMPT_NOT_FOUND = "Prompt not found: {}"
@@ -109,3 +118,17 @@ def get_system_prompt(
         raise PromptNotFoundError(_ERR_SYSTEM_PROMPT_NOT_FOUND.format(path))
     with Path(path).open() as f:
         return f.read()
+
+
+def render_scoped_prompt(
+    scope: PromptScope, capability: PromptCapability, variables: Mapping[str, object]
+) -> RenderedPrompt:
+    """The prompt the carousel's pack provides for ``capability`` (see ``packs/``).
+
+    Raises:
+        PromptPackError: If the pack has no such prompt or, in a strict pack, a
+            required variable is missing. No model has been called yet.
+    """
+    from rag_backend.agents.prompts.pack_render import render_scoped
+
+    return render_scoped(scope, capability, variables)

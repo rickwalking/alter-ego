@@ -8,7 +8,6 @@ from __future__ import annotations
 from rag_backend.domain.content_mode import (
     is_pov_family,
     is_pov_news,
-    pov_prompt_domain,
 )
 from rag_backend.domain.models.news_quote import (
     quote_from_row,
@@ -58,8 +57,6 @@ def test_mode_predicates() -> None:
     assert is_pov_family("pov") and is_pov_family("pov_news")
     assert not is_pov_family("news_analysis") and not is_pov_family(None)
     assert is_pov_news("pov_news") and not is_pov_news("pov")
-    assert pov_prompt_domain("pov_news") == "carousel_pov_news"
-    assert pov_prompt_domain("pov") == "carousel_pov"
 
 
 # Scenario: A quote is placed verbatim by id, at most twice
