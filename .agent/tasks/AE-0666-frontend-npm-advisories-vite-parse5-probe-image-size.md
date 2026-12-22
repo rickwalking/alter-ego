@@ -25,10 +25,12 @@ New advisories fail the audit on `main` with no change to the frontend:
 
 - `overrides` in `frontend/package.json`: vite ^7.3.8, probe-image-size ^7.5.0, and parse5 ^8.1.1 under `jsdom`.
 - The matching `frontend/package-lock.json` entries.
+- The auth baseline end-to-end job runs on `ubuntu-24.04`: `ubuntu-latest` became 26.04, which Playwright 1.59 has no browsers for, so the job failed before running any test.
 
 ## Non-Goals
 
 - Upgrading jsdom to a new major version.
+- Upgrading Playwright.
 - Any audit ignore list, lowered audit level or skip.
 
 ## Acceptance Criteria
@@ -61,6 +63,7 @@ Ticket created and overrides bumped. No public or user-visible behavior change, 
 
 - `frontend/package.json`
 - `frontend/package-lock.json`
+- `.github/workflows/frontend-quality-gates.yml`
 
 ## Test Evidence
 
