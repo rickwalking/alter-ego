@@ -94,3 +94,20 @@ async def test_a_correction_reaches_only_the_carousels_own_author(
         loop.return_value.record_correction = AsyncMock()
         await helpers.record_feedback_correction(MagicMock(), context)
     assert loop.return_value.record_correction.await_count == stored
+
+
+async def test_a_correction_is_kept_when_the_carousel_cannot_be_read(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(helpers, "load_carousel_project", AsyncMock(return_value=None))
+    context = helpers.FeedbackCorrectionContext(
+        project_id="unknown",
+        prior={"current_phase": "content"},
+        feedback="Troque o verbo",
+        persona=PersonaProfile(id=str(uuid4()), name="Pedro"),
+        db=AsyncMock(),
+    )
+    with patch(_LOOP) as loop, patch(_EMBEDDINGS):
+        loop.return_value.record_correction = AsyncMock()
+        await helpers.record_feedback_correction(MagicMock(), context)
+    loop.return_value.record_correction.assert_awaited_once()
