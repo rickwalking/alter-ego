@@ -23,6 +23,17 @@ Feature: Educational carousels
     When the outline is stored
     Then that citation is dropped, so the gate blocks the slide
 
+  Scenario: A rule without a source never reaches the outline approval
+    Given a model that leaves a rule without a source, names an unknown one or writes a label that is too long
+    When the outline is generated
+    Then the model is asked again, and a complete outline is kept
+    And when it never cites a source the phase fails and the answer is not cached
+
+  Scenario: No sources to cite
+    Given an educational carousel without sources
+    When its outline is requested
+    Then a clear error is raised and no model is called
+
   Scenario: Locale parity
     Given an educational deck in Portuguese
     When it is translated to English
@@ -32,6 +43,11 @@ Feature: Educational carousels
     Given a slide with a citation
     When it is stored, edited and read again
     Then the citation is the same
+
+  Scenario: A stored slide gains its citation
+    Given a slide stored without a citation
+    When its new copy brings one
+    Then the citation is stored, and copy without one keeps it
 
   Scenario: Other decks do not need citations
     Given a news or point of view deck

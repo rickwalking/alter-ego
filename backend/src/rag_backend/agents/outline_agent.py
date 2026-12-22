@@ -22,6 +22,10 @@ from rag_backend.application.services.carousel.presentation_policy import (
     load_presentation_policy,
     render_presentation_policy_context,
 )
+from rag_backend.domain.citations import (
+    ERR_OUTLINE_CITATION_MISSING,
+    uncited_positions,
+)
 from rag_backend.domain.constants.ai_agents import ERR_INVALID_JSON
 from rag_backend.domain.constants.carousel import CAROUSEL_PROMPT_VERSION_V3
 from rag_backend.domain.constants.carousel_workflow import PHASE_OUTLINE
@@ -57,6 +61,28 @@ def _outline_instruction(
         policy_version=sizing.policy_version,
         slide_count=sizing.slide_count,
     )
+
+
+def _sized_parser(
+    sizing: SlidePolicyContext,
+) -> Callable[[str], list[dict[str, object]]]:
+    """The parser of a role outline.
+
+    When the contract asks for citations, an outline that leaves a rule without a
+    known source does not parse: the model is asked again and the answer is not
+    cached, so the gap never reaches the outline approval.
+    """
+    if not sizing.known_sources:
+        return parse_pov_outline
+
+    def parse(raw: str) -> list[dict[str, object]]:
+        slides = parse_pov_outline(raw)
+        missing = uncited_positions(slides, sizing.roles, sizing.known_sources)
+        if missing:
+            raise ValueError(ERR_OUTLINE_CITATION_MISSING.format(missing))
+        return slides
+
+    return parse
 
 
 class OutlineAgent(PovOutlineMixin):
@@ -116,7 +142,7 @@ class OutlineAgent(PovOutlineMixin):
             if sizing and sizing.policy_context
             else render_presentation_policy_context(policy)
         )
-        parse = parse_pov_outline if sizing else self._parse_outline
+        parse = _sized_parser(sizing) if sizing else self._parse_outline
         prompt = render_scoped_prompt(
             sizing.prompts if sizing else prompts,
             PromptCapability.OUTLINE if sizing else PromptCapability.OUTLINE_FIXED,

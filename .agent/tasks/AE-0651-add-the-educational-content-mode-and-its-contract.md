@@ -93,7 +93,7 @@ Feature: Educational carousels
 
 Ticket created from the generalization plan, narrowed for the presentation beta.
 
-Implemented. The outline sees each source under an id (S1, S2) and gives every slide a citation; a citation of a source that was never given is dropped. The citation is stored once on the slide, outside the PT and EN copy. The `citation_missing` rule blocks a rule or twist slide without one.
+Implemented. The outline sees each source under an id (S1, S2) and gives every slide a citation; a citation of a source that was never given is dropped. An outline that leaves a rule without a source is asked for again and never reaches its approval. The citation is stored once on the slide, outside the PT and EN copy. The `citation_missing` rule blocks a rule or twist slide without one.
 
 ## Files Touched
 
@@ -108,6 +108,7 @@ Implemented. The outline sees each source under an id (S1, S2) and gives every s
 - Full backend suite in nine shards: all pass except one profile test that expected the personal profile to offer every mode; it now expects every mode but `educational`, and passes.
 - Static gates: 23 of 24 pass (`pip-audit` waits for AE-0667). Integrity: no blockers.
 - Frontend: types, lint, schema drift and the 83 tests of the touched areas pass.
+- After QA round 1: `tests/unit/agents/test_outline_citations.py` covers the repeated request, the failure that is not cached, and a stored slide that gains its citation.
 - Mutation runs in CI only.
 
 ## QA Report
@@ -116,7 +117,8 @@ Pending.
 
 ## Decision Log
 
-- The scope asked for 3 or 4 rules in 7 or 8 slides. Four rules with the other slides make 9, so the contract has three rules, and the twist is the optional slide. The design reference deck has the same shape.
+- The scope asked for 3 or 4 rules in 7 or 8 slides. The contract has three rules, and the twist is the optional eighth slide, as in the design reference deck. Four rules would also fit in 8 slides, but only without the twist; adding that shape is a contract change and waits for the owner.
+- A missing citation is caught when the outline is generated, not at an approval gate: content revisions never change the outline, so a gap found later could not be repaired. The existing retry, repair and fallback calls handle it, and an outline that still lacks one fails its phase, which can be started again.
 - One citation serves both languages, so they cannot name different sources.
 - The slide fingerprint leaves out an absent citation, so no existing carousel is exported again.
 - The studio does not offer the mode yet: the wizard follows the profile in AE-0657. The prompts that write the deck come in AE-0652 and the slide footer that shows the citation in AE-0653.

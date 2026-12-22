@@ -7,10 +7,14 @@ from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
 
+from rag_backend.domain.constants.presentation_roles import CITED_ROLES
+
 CITATION_KEY = "citation"
 CITATION_SOURCE_ID = "source_id"
 CITATION_LABEL = "label"
 CITATION_LABEL_MAX_CHARS = 60
+ERR_OUTLINE_CITATION_MISSING = "outline_citation_missing: slides {}"
+ERR_SOURCES_REQUIRED = "outline_sources_required"
 _SOURCE_ID = "S{}"
 _SOURCE_BLOCK = "[{}] {}"
 
@@ -43,6 +47,19 @@ def clean_citation(raw: object) -> dict[str, str] | None:
     return {CITATION_SOURCE_ID: cleaned_id, CITATION_LABEL: cleaned_label}
 
 
+def uncited_positions(
+    slides: Sequence[Mapping[str, object]], roles: Sequence[str], known: Sequence[str]
+) -> list[int]:
+    """The 1-based slides whose role needs a source and that name none of ``known``."""
+    missing: list[int] = []
+    for position, (role, slide) in enumerate(zip(roles, slides, strict=False), 1):
+        citation = clean_citation(slide.get(CITATION_KEY))
+        cited = citation is not None and citation[CITATION_SOURCE_ID] in known
+        if role in CITED_ROLES and not cited:
+            missing.append(position)
+    return missing
+
+
 def with_citation(
     record: dict[str, object], source: Mapping[str, object]
 ) -> dict[str, object]:
@@ -71,9 +88,12 @@ __all__ = [
     "CITATION_LABEL",
     "CITATION_LABEL_MAX_CHARS",
     "CITATION_SOURCE_ID",
+    "ERR_OUTLINE_CITATION_MISSING",
+    "ERR_SOURCES_REQUIRED",
     "clean_citation",
     "keep_known_citations",
     "numbered_sources",
     "source_ids",
+    "uncited_positions",
     "with_citation",
 ]

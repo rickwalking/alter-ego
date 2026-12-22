@@ -34,7 +34,12 @@ from rag_backend.application.services.carousel.presentation_policy import (
     render_presentation_policy_context,
 )
 from rag_backend.application.services.carousel.recent_hooks import drop_reused_openings
-from rag_backend.domain.citations import keep_known_citations, numbered_sources
+from rag_backend.domain.citations import (
+    ERR_SOURCES_REQUIRED,
+    keep_known_citations,
+    numbered_sources,
+    source_ids,
+)
 from rag_backend.domain.constants.pov_prompts import (
     OUTLINE_CHECK_THESIS_EARLY,
     OUTLINE_FIELD_HOOK_CANDIDATES,
@@ -102,13 +107,24 @@ class ModeOutlineRequest:
         return numbered_sources(texts) if self.cites_sources else texts
 
 
-def _sizing(brief: ContentModeBrief) -> SlidePolicyContext:
+def _known_sources(request: ModeOutlineRequest) -> tuple[str, ...]:
+    """The ids the outline may cite; raises when it must cite and has no source."""
+    if not request.cites_sources:
+        return ()
+    ids = source_ids(len(request.workflow_input.sources))
+    if not ids:
+        raise ValueError(ERR_SOURCES_REQUIRED)
+    return ids
+
+
+def _sizing(brief: ContentModeBrief, known: tuple[str, ...]) -> SlidePolicyContext:
     return SlidePolicyContext(
         policy_version=brief.policy.version,
         slide_count=brief.policy.slide_count,
         policy_context=render_presentation_policy_context(brief.policy),
         roles=tuple(slide.role or "" for slide in brief.policy.slides),
         prompts=brief.prompts,
+        known_sources=known,
     )
 
 
@@ -235,7 +251,8 @@ async def generate_outline_for_mode(
     workflow_input = request.workflow_input
     if brief is not None and brief.is_pov:
         return await _pov_outline(agent, request, brief)
-    sizing = _sizing(brief) if brief is not None and brief.has_roles else None
+    known = _known_sources(request)
+    sizing = _sizing(brief, known) if brief and brief.has_roles else None
     outline = await agent.generate_outline_for(
         SizedOutlineRequest(
             topic=workflow_input.topic,
@@ -248,7 +265,7 @@ async def generate_outline_for_mode(
     )
     if brief is None or sizing is None:
         return outline
-    if request.cites_sources:
+    if known:
         outline = keep_known_citations(outline, len(workflow_input.sources))
     stamped = normalize_editorial_outline(stamp_outline_roles(outline, brief.policy))
     return attach_hook_and_checks(
