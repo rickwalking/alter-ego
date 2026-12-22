@@ -5,6 +5,7 @@ from __future__ import annotations
 import html
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, replace
+from typing import TypeAlias
 
 from rag_backend.application.services.carousel_template.etiqueta.label import (
     LabelBox,
@@ -22,6 +23,7 @@ from rag_backend.application.services.carousel_template.etiqueta.type_fit import
     FittedText,
     TextStyle,
     fit_text,
+    widest_word,
 )
 from rag_backend.application.services.carousel_template.helpers import (
     _plain_text_for_attribute,
@@ -56,9 +58,13 @@ _NOTE_GAP = 6
 _LIST_BOTTOM = 1232
 _TAGS_TOP, _TAG_PITCH = 416, 272
 _TAG_WIDTH, _TAG_HEIGHT = 392, 176
+_TAGGED_WIDTH = 436
 _TAG_PLACES = ((72, -4, 524), (110, 3, 560), (60, -2, 512), (96, 2, 548))
 _SHEET_TOP, _ROW_HEIGHT = 372, 258
 _SHEET_EDGE = 44
+
+
+_PointStyles: TypeAlias = tuple[TextStyle, TextStyle]
 
 
 @dataclass(frozen=True)
@@ -153,39 +159,37 @@ def _header(copy: SlideCopy, room: float) -> tuple[str, float]:
     return html_text, bottom
 
 
-def _point(
-    texts: tuple[str, str], styles: tuple[TextStyle, TextStyle], box: Box
-) -> str:
-    """A titled point; title and note step down together until both fit."""
+def _point_fits(texts: tuple[str, str], styles: _PointStyles, box: Box) -> bool:
+    """Whether a title and its note fit at the first size of each style."""
+    height = float(_NOTE_GAP if texts[1] else 0)
+    for text, style in zip(texts, styles, strict=True):
+        plain, size = _plain_text_for_attribute(text), style.sizes[0]
+        if widest_word(plain, style.face, size) > box.width:
+            return False
+        height += fit_text(plain, replace(style, sizes=(size,)), box).height
+    return height <= box.height
+
+
+def _list_sizes(
+    points: Sequence[tuple[str, str]], styles: _PointStyles, box: Box
+) -> tuple[int, int]:
+    """The (title, note) sizes at which every point fits; a list has one pair."""
+    title, note = styles
+    pairs = list(zip(title.sizes, note.sizes, strict=True))
+    for big, small in pairs:
+        tried = (replace(title, sizes=(big,)), replace(note, sizes=(small,)))
+        if all(_point_fits(texts, tried, box) for texts in points):
+            return big, small
+    return pairs[-1]
+
+
+def _point(texts: tuple[str, str], weight: int | None, sizes: tuple[int, int]) -> str:
+    """A titled point at the list's sizes."""
     title, body = texts
-    big = small = FittedText(0, 0)
-    for size, note_size in zip(styles[0].sizes, styles[1].sizes, strict=True):
-        big = _fit(title, replace(styles[0], sizes=(size,)), box)
-        small = _fit(body, replace(styles[1], sizes=(note_size,)), box)
-        gap = _NOTE_GAP if body else 0
-        if big.height + gap + small.height <= box.height:
-            break
-    note = (
-        f'<span style="font-size:{small.size}px">{_render_inline(body)}</span>'
-        if body
-        else ""
-    )
+    note = f'<span style="font-size:{sizes[1]}px">{_render_inline(body)}</span>'
     return (
-        f'<b style="font-size:{big.size}px;font-weight:{styles[0].face.weight}">'
-        f"{_render_inline(title)}</b>{note}"
-    )
-
-
-def _tagged_point(
-    texts: tuple[str, str], label: LabelBox, places: tuple[int, float]
-) -> str:
-    """The point beside its label; ``places`` is (left edge, room for it)."""
-    left, room = places
-    width = SLIDE_WIDTH - 84 - left
-    content = _point(texts, (_POINT_TITLE, _POINT_BODY), Box(width, room))
-    return (
-        f'<li class="tagged" data-room="{room:.0f}" style="left:{left}px;'
-        f'top:{label.y + label.h / 2:.0f}px;width:{width}px">{content}</li>'
+        f'<b style="font-size:{sizes[0]}px;font-weight:{weight}">'
+        f"{_render_inline(title)}</b>{note if body else ''}"
     )
 
 
@@ -194,13 +198,20 @@ def tags_slide(copy: SlideCopy, labels: Sequence[str]) -> str:
     header, header_bottom = _header(copy, 290)
     top = max(_TAGS_TOP, header_bottom + 34)
     pitch = min(_TAG_PITCH, (_LIST_BOTTOM - top) / max(1, len(copy.points)))
+    height, room = min(_TAG_HEIGHT, pitch - 36), pitch - 14
+    sizes = _list_sizes(
+        copy.points, (_POINT_TITLE, _POINT_BODY), Box(_TAGGED_WIDTH, room)
+    )
     tags = items = ""
     for index, (x, turn, left) in enumerate(_TAG_PLACES[: len(copy.points)]):
-        height = min(_TAG_HEIGHT, pitch - 36)
         box = LabelBox(x, top + pitch * index, _TAG_WIDTH, height, turn)
         text = labels[index] if index < len(labels) else str(index + 1)
         tags += paper_label(LabelText(lines=(text,)), box)
-        items += _tagged_point(copy.points[index], box, (left, pitch - 14))
+        items += (
+            f'<li class="tagged" data-room="{room:.0f}" style="left:{left}px;'
+            f'top:{box.y + height / 2:.0f}px;width:{_TAGGED_WIDTH}px">'
+            f"{_point(copy.points[index], _POINT_TITLE.face.weight, sizes)}</li>"
+        )
     return f'{_art(tags)}{header}<ul class="points" data-points>{items}</ul>'
 
 
@@ -222,10 +233,11 @@ def checklist_slide(copy: SlideCopy) -> str:
         f'<path d="{lines}" stroke="var(--ceu-fundo)" stroke-width="3"/>{boxes}</g>'
     )
     room = pitch - 44
+    sizes = _list_sizes(copy.points, (_CHECK_TITLE, _CHECK_BODY), Box(690, room))
     items = "".join(
         f'<li class="check" data-room="{room:.0f}" '
         f'style="top:{top + 54 + pitch * row:.0f}px">'
-        f"{_point(texts, (_CHECK_TITLE, _CHECK_BODY), Box(690, room))}</li>"
+        f"{_point(texts, _CHECK_TITLE.face.weight, sizes)}</li>"
         for row, texts in enumerate(copy.points)
     )
     return f'{_art(sheet)}{header}<ul class="points" data-points>{items}</ul>'

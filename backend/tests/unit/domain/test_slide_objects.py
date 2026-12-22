@@ -79,3 +79,8 @@ def test_the_prompt_lists_every_object_with_its_limit() -> None:
 def test_a_label_the_hand_cannot_draw_stays_blank(text: str) -> None:
     raw = {"object": "folder", "labels": _labels("Téo", text)}
     assert clean_visual(raw)["labels"] == _labels("Téo")
+
+
+def test_curly_quotes_become_straight() -> None:
+    raw = {"object": "folder", "labels": _labels("Bia\u2019s \u201cx\u201d")}
+    assert clean_visual(raw)["labels"] == _labels('Bia\'s "x"')

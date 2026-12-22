@@ -81,16 +81,16 @@ def _roles(project: CarouselProject, total: int) -> dict[int, str]:
 
 
 def _composition(slide: SlideDict, role: str, previous: Sequence[_Plan]) -> str:
-    """The slide's composition; a third object in a row puts its copy on top."""
+    """The slide's composition; a third one in a row takes another layout."""
     slide_type = slide["type"]
     if slide_type == SLIDE_TYPE_CTA:
         return _CTA
     has_points = bool(compositions.copy_of(slide).points)
     if has_points and (role == ROLE_SAVE or slide_type == SLIDE_TYPE_CLOSING):
         return _CHECKLIST
-    if has_points:
-        return _TAGS
     recent = [plan.composition for plan in previous[-_SAME_IN_A_ROW:]]
+    if has_points:
+        return _CHECKLIST if recent == [_TAGS] * _SAME_IN_A_ROW else _TAGS
     return _OBJECT_BELOW if recent == [_OBJECT] * _SAME_IN_A_ROW else _OBJECT
 
 

@@ -15,6 +15,7 @@ from rag_backend.application.services.carousel_template.etiqueta.type_fit import
 
 _INNER = 44
 _INNER_SHARE = 0.12
+_INNER_LEAST = 36
 _BASELINE = 0.8
 _LIFT = 14
 _HAND_ROOM = 0.5
@@ -75,8 +76,8 @@ def struck_text(text: str, box: LabelBox) -> str:
 
 
 def _inner(box: LabelBox) -> float:
-    """The space beside the writing; a small label keeps less of it."""
-    return min(_INNER, box.w * _INNER_SHARE)
+    """The space beside the writing: less on a small label, always inside its border."""
+    return min(_INNER, max(_INNER_LEAST, box.w * _INNER_SHARE))
 
 
 def _two_lines(lines: tuple[str, ...], box: LabelBox) -> str:

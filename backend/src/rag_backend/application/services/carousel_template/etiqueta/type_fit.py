@@ -85,16 +85,20 @@ def line_count(text: str, face: Face, box: tuple[float, float]) -> int:
     return lines
 
 
+def widest_word(text: str, face: Face, size: float) -> float:
+    """The width of the word that needs the most room; words are never broken."""
+    return max((text_width(word, face, size) for word in text.split()), default=0)
+
+
 def fit_text(text: str, style: TextStyle, box: Box) -> FittedText:
     """The largest size of ``style`` whose text fits ``box``, else the smallest."""
     fitted = FittedText(style.sizes[0], 0)
     if not text.strip():
         return fitted
-    longest = max(text.split(), key=len)
     for size in style.sizes:
         lines = line_count(text, style.face, (size, box.width))
         fitted = FittedText(size, lines * size * style.line_height)
-        word_fits = text_width(longest, style.face, size) <= box.width
+        word_fits = widest_word(text, style.face, size) <= box.width
         if word_fits and fitted.height <= box.height:
             return fitted
     return fitted
@@ -128,4 +132,5 @@ __all__ = [
     "font_data_uri",
     "line_count",
     "text_width",
+    "widest_word",
 ]

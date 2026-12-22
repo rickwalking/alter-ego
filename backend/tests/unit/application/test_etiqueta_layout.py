@@ -25,6 +25,11 @@ from rag_backend.application.services.carousel_template.etiqueta import (
     library,
     type_fit,
 )
+from rag_backend.application.services.carousel_template.etiqueta.label import (
+    LabelBox,
+    LabelText,
+    paper_label,
+)
 from rag_backend.domain.slide_objects import SLIDE_OBJECTS
 from tests.support.etiqueta_deck import (
     deck_page,
@@ -105,6 +110,39 @@ def test_the_rows_of_a_list_end_above_the_footer(count: int, body: str) -> None:
             b - a >= room
             for (a, b), room in zip(pairwise(tops), rooms[1:], strict=True)
         )
+
+
+# Scenario: A list with near-limit points
+@pytest.mark.parametrize(
+    "draw",
+    [compositions.checklist_slide, lambda copy: compositions.tags_slide(copy, ())],
+)
+def test_a_list_has_one_size_and_shrinks_for_a_long_word(draw: object) -> None:
+    def sizes(*titles: str) -> set[str]:
+        copy = compositions.SlideCopy("H", "", tuple((t, "nota") for t in titles))
+        return set(re.findall(r'<b style="font-size:(\d+)px', draw(copy)))
+
+    short, long = sizes("Ache", "Leia"), sizes("Ache", "Inconstitucionalissimamente")
+    assert len(short) == len(long) == 1
+    assert int(long.pop()) < int(short.pop())
+
+
+# Scenario: Long name on a label
+@pytest.mark.parametrize("width", [180, 240, 392, 640])
+def test_the_writing_stays_inside_the_labels_border(width: int) -> None:
+    drawn = paper_label(LabelText(("Conceiçã",)), LabelBox(0, 0, width, 118))
+    border = max(int(x) for x in re.findall(r'<rect class="\w+" x="(\d+)"', drawn))
+    room = int(re.search(r'data-fit="(\d+)"', drawn)[1])
+    assert (width - room) / 2 >= border + 6
+
+
+# Scenario: Neighboring slides differ
+def test_a_deck_full_of_lists_changes_its_layout() -> None:
+    slides = reference_slides()
+    for index in range(2, 6):
+        slides[index] = replace(slides[index], features=_points(3))
+    kinds = re.findall(r'data-composition="(\w+)"', deck_page(slides))
+    assert not any(len(set(kinds[i : i + 3])) == 1 for i in range(len(kinds) - 2))
 
 
 # Scenario: Neighboring slides differ

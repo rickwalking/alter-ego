@@ -17,6 +17,7 @@ LABEL_MAX_CHARS = 18
 LABELS_MAX = 3
 _LANGUAGES = ("pt", "en")
 _KEY_MAX_CHARS = 40
+_STRAIGHT_QUOTES = str.maketrans("\u2018\u2019\u201c\u201d", "''\"\"")
 _WRITABLE = re.compile(r"[ -~\u00a1-\u00ac\u00ae-\u00ff]+")
 
 
@@ -105,6 +106,11 @@ def object_choices() -> tuple[str, ...]:
     )
 
 
+def _written(text: object) -> str:
+    """The text on one line, with quotes the handwriting font can be asked for."""
+    return " ".join(str(text or "").translate(_STRAIGHT_QUOTES).split())
+
+
 def _label(raw: object, limit: int) -> dict[str, str] | None:
     """Both languages of one label, or None when either is missing or unusable.
 
@@ -113,7 +119,9 @@ def _label(raw: object, limit: int) -> dict[str, str] | None:
     if not isinstance(raw, Mapping):
         return None
     texts = {
-        language: " ".join(str(raw.get(language) or "").split())
+        language: " ".join(
+            str(raw.get(language) or "").translate(_STRAIGHT_QUOTES).split()
+        )
         for language in _LANGUAGES
     }
     fits = all(

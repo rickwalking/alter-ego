@@ -41,11 +41,13 @@ Feature: Etiqueta template
     Given a list slide with a paragraph and up to four long points
     When it is rendered and exported
     Then every point stays inside its own row
+    And all points of a list have the same size
 
   Scenario: No copy is dropped
-    Given slides with a paragraph, points or an opening strip in any combination
+    Given slides with a paragraph and points in any combination
     When they are rendered
     Then every text appears on its slide
+    And an opening strip takes the place of a missing paragraph
 
   Scenario: A character the handwriting cannot draw
     Given a label with an emoji
