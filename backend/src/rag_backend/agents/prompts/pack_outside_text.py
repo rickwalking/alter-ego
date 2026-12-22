@@ -25,6 +25,19 @@ _FROM_THE_APPLICATION = frozenset({
 })
 
 
+_REFUSED = (
+    nodes.AssignBlock,
+    nodes.CallBlock,
+    nodes.Extends,
+    nodes.FromImport,
+    nodes.Import,
+    nodes.Include,
+    nodes.Macro,
+    nodes.NSRef,
+    nodes.With,
+)
+
+
 def _bare_names(node: nodes.Node) -> Iterator[str]:
     """The names a node reads, except those delimited or only tested."""
     if isinstance(node, nodes.Name):
@@ -46,6 +59,12 @@ def _bindings(tree: nodes.Template) -> list[tuple[set[str], set[str]]]:
     return [(set(_bare_names(to)), set(_bare_names(source))) for to, source in pairs]
 
 
+def refused_constructs(tree: nodes.Template) -> list[str]:
+    """The tags that rename or move text where the check cannot follow it."""
+    found = {type(node).__name__ for node in tree.find_all(_REFUSED)}
+    return sorted(found)
+
+
 def undelimited_names(tree: nodes.Template, variables: set[str]) -> list[str]:
     """The outside values printed without the ``data`` filter, sorted."""
     outside = variables - _FROM_THE_APPLICATION
@@ -58,4 +77,4 @@ def undelimited_names(tree: nodes.Template, variables: set[str]) -> list[str]:
     return sorted(printed & outside)
 
 
-__all__ = ["DATA_FILTER", "undelimited_names"]
+__all__ = ["DATA_FILTER", "refused_constructs", "undelimited_names"]

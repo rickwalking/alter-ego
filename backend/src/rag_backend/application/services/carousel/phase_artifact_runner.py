@@ -89,6 +89,7 @@ from rag_backend.domain.constants.content_gate_repair import LOG_CONTENT_FIX_REV
 from rag_backend.domain.constants.presentation_policy import (
     DEFAULT_PRESENTATION_POLICY_VERSION,
 )
+from rag_backend.domain.constants.prompt_packs import PROMPT_PACK_LEGACY
 from rag_backend.domain.constants.workflow_state_fields import (
     STATE_FIELD_DESIGN_RECOVERY_HINT,
     STATE_FIELD_PERSONA_SCORES,
@@ -104,7 +105,7 @@ from rag_backend.infrastructure.external.openai_embeddings import (  # type: ign
 )
 
 from .carousel_rubric_step import CarouselRubricStep, RubricScoreInput
-from .content_mode_brief import ContentModeBrief, load_content_mode_brief
+from .content_mode_brief import ContentModeBrief, load_content_mode_brief, prompts_of
 from .content_review_step import (
     ContentPhaseUpdates,
     ContentReviewContext,
@@ -224,6 +225,7 @@ class DistributionCheckParams(TypedDict):
     outline: object
     slide_drafts: object
     updates: dict[str, object]
+    linkedin: bool
 
 
 class PhaseArtifactRunner:
@@ -421,13 +423,23 @@ class PhaseArtifactRunner:
         outline: list[object],
         config: tuple[object, dict[str, object]],
     ) -> dict[str, object]:
-        """Build editorial distribution if conditions are met."""
+        """Build editorial distribution if conditions are met.
+
+        The LinkedIn posts imitate the owner's writing, so only the personal pack
+        gets them.
+        """
         slide_drafts, updates = config
         if self._db is None:
             return {}
+        prompts = prompts_of(await self._mode_brief(state))
+        personal = prompts.pack == PROMPT_PACK_LEGACY
         if not self._should_build_distribution(
             DistributionCheckParams(
-                state=state, outline=outline, slide_drafts=slide_drafts, updates=updates
+                state=state,
+                outline=outline,
+                slide_drafts=slide_drafts,
+                updates=updates,
+                linkedin=personal,
             )
         ):
             return {}
@@ -448,7 +460,9 @@ class PhaseArtifactRunner:
                 ),
                 translation_answers=self._translation_answers,
             ),
-            linkedin_generator=container.linkedin_post_generator(),
+            linkedin_generator=(
+                container.linkedin_post_generator() if personal else None
+            ),
         )
 
     async def _ensure_content_artifacts(
@@ -739,11 +753,15 @@ class PhaseArtifactRunner:
         if not params["slide_drafts"]:
             return False
         drafts_were_generated = "slide_drafts" in params["updates"]
-        needs_distribution = (
-            not params["state"].get("caption")
-            or not params["state"].get("blog_markdown")
-            or not params["state"].get("linkedin_post_pt")
-            or not params["state"].get("linkedin_post_en")
+        needs_distribution = not params["state"].get("caption") or not params[
+            "state"
+        ].get("blog_markdown")
+        needs_distribution = needs_distribution or (
+            params["linkedin"]
+            and not (
+                params["state"].get("linkedin_post_pt")
+                and params["state"].get("linkedin_post_en")
+            )
         )
         return drafts_were_generated or needs_distribution
 
