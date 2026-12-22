@@ -103,9 +103,11 @@ _NOT_A_DEADLINE_BEFORE = re.compile(r"\b(?:há|faz) (?:mais de )?$", re.IGNORECA
 _AN_AGE_BEFORE = re.compile(
     r"\b(?:tem|tinha|aged?|is|turned|(?:homem|mulher|pessoa) de) $", re.IGNORECASE
 )
+_A_DEADLINE_AFTER = re.compile(r"^ (?:para|to)\b", re.IGNORECASE)
 _NOT_A_DEADLINE_AFTER = re.compile(
     r"^ (?:atrás|ago|de idade|de casad|old)", re.IGNORECASE
 )
+_NEARBY = 60
 _PERCENT = re.compile(r"\b(\d{1,9}(?:[.,]\d{1,9})?)\s?%")
 _SPLIT_BETWEEN_PEOPLE = re.compile(
     r"^ (?:(?:para|ao|à|aos|às|to|for) (?:(?:o|a|os|as|the|each|cada) )?"
@@ -152,11 +154,17 @@ def _with_shares(source: str) -> str:
     return text
 
 
+def _around(text: str, found: re.Match[str]) -> tuple[str, str]:
+    start, end = found.span()
+    return text[max(0, start - _NEARBY) : start], text[end : end + _NEARBY]
+
+
 def _is_deadline(text: str, found: re.Match[str]) -> bool:
-    before, after = text[: found.start()], text[found.end() :]
+    before, after = _around(text, found)
     is_age = (
         _UNITS[found.group(2).lower()] == _YEAR
         and _AN_AGE_BEFORE.search(before) is not None
+        and _A_DEADLINE_AFTER.match(after) is None
     )
     return (
         not is_age
@@ -166,7 +174,7 @@ def _is_deadline(text: str, found: re.Match[str]) -> bool:
 
 
 def _is_example_split(text: str, found: re.Match[str]) -> bool:
-    before, after = text[: found.start()], text[found.end() :]
+    before, after = _around(text, found)
     return (
         _SPLIT_BETWEEN_PEOPLE.match(after) is not None
         or _AFTER_A_SPLIT.search(before) is not None

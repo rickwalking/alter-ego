@@ -51,7 +51,7 @@ AFFIRMED: tuple[tuple[str, re.Pattern[str]], ...] = (
             r"\bgarantimos\b",
             r"\bgarantia (?:de pagamento|total)\b",
             r"\b100% (?:garantid|cobert|protegid)\w*",
-            r"\bpaga(?:m|mos)? (?:sempre|100%|tod[oa]s? [oa]s?|qualquer)\b",
+            r"\bpaga(?:m|mos)? (?:sempre|100%|tod[oa]s? [oa]s?|qualquer(?! pessoa))\b",
             r"\bsempre (?:é |são |será )?pag(?:a|am|o|os|amos)\b",
             r"\bcobre(?:m)? (?:tudo|tod[oa]s? [oa]s?|qualquer)\b",
             r"\bcobre(?:m)? morte por qualquer\b",
@@ -182,22 +182,23 @@ WHOLE: tuple[tuple[str, re.Pattern[str]], ...] = (
 )
 _DENIED = re.compile(
     r"\b(?:não|nem|nada|nenhum\w*|nunca|jamais|sem|desconfie|alerta|duvide|raramente"
-    r"|prometer?|promising|wary|beware|anyone who says|not|no|nothing|never|none"
-    r"|cannot|rarely|without|whether)\b|n.t\b",
+    r"|quem promet\w+|promising|wary|beware|anyone who says|not|no|nothing|never|none"
+    r"|cannot|rarely|without|whether)\b|n.t\b|^\W*prometer\b",
     re.IGNORECASE,
 )
 _NO_MATTER = re.compile(r"\bnão importa\b|\bno matter\b", re.IGNORECASE)
 _TAG_QUESTION = re.compile(r"^, (?:sabia|viu|né|right|did you know)\?", re.IGNORECASE)
+_NEARBY = 400
 _CLAUSE_END = re.compile(r"[.!?;:,\n—]")
 
 
 def is_affirmed(text: str, found: re.Match[str]) -> bool:
     """Whether the matched words are stated, not denied or asked."""
-    ends = [end.end() for end in _CLAUSE_END.finditer(text, 0, found.start())]
-    clause = text[ends[-1] if ends else 0 : found.start()]
+    before = text[max(0, found.start() - _NEARBY) : found.start()]
+    clause = _CLAUSE_END.split(before)[-1]
     if _DENIED.search(_NO_MATTER.sub("", clause)) is not None:
         return False
-    after = text[found.end() :]
+    after = text[found.end() : found.end() + _NEARBY]
     if _TAG_QUESTION.match(after) is not None:
         return True
     stop = re.search(r"[.!?]", after)
