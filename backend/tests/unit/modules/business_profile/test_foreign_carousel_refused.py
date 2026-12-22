@@ -23,6 +23,7 @@ from rag_backend.application.services.carousel.editorial_workflow_types import (
 )
 from rag_backend.domain.models import CarouselProject
 from rag_backend.modules.business_profile import ForeignProfileError
+from rag_backend.modules.editorial.public import ensure_deployed_profile
 from rag_backend.modules.publishing.infrastructure.instagram_target import (
     load_instagram_publish_target,
 )
@@ -117,3 +118,12 @@ async def test_export_and_publish_refuse_before_any_write(
         await run(session)
     session.execute.assert_not_awaited()
     session.commit.assert_not_awaited()
+
+
+# Scenario: Another company's carousel is refused
+async def test_a_missing_carousel_is_left_for_the_engine_to_report() -> None:
+    session = _session()
+    session.get = AsyncMock(return_value=None)
+    await ensure_deployed_profile(session, _ID)
+    await ensure_deployed_profile(None, _ID)
+    session.get.assert_awaited_once()
