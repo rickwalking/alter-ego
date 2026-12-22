@@ -33,7 +33,7 @@ from rag_backend.domain.models.pov_prompts import (
     SizedOutlineRequest,
     SlidePolicyContext,
 )
-from rag_backend.domain.models.prompt_scope import LEGACY_SCOPE
+from rag_backend.domain.models.prompt_scope import LEGACY_SCOPE, PromptScope
 from rag_backend.domain.prompt_trace import prompt_trace
 from rag_backend.infrastructure.cache.ai_response_cache import get_ai_response_cache
 from rag_backend.infrastructure.llm.json_utils import extract_json
@@ -78,6 +78,7 @@ class OutlineAgent(PovOutlineMixin):
             request.brief,
             request.sources,
             sizing=request.sizing,
+            prompts=request.prompts,
         )
 
     async def generate_outline(
@@ -88,11 +89,13 @@ class OutlineAgent(PovOutlineMixin):
         sources: list[str],
         *,
         sizing: SlidePolicyContext | None = None,
+        prompts: PromptScope = LEGACY_SCOPE,
     ) -> list[dict[str, object]]:
         """Generate a slide-by-slide outline.
 
         ``sizing`` (role contracts) targets the project's contract and
-        deck size; without it the outline keeps the default fixed contract.
+        deck size; without it the outline keeps the default fixed contract, with the
+        fixed prompt of the project's pack (``prompts``).
 
         A sized (role) outline is returned raw: the caller stamps the roles by position
         and normalizes, so the legacy seven-slide trim never runs, and the prompt lists
@@ -115,7 +118,7 @@ class OutlineAgent(PovOutlineMixin):
         )
         parse = parse_pov_outline if sizing else self._parse_outline
         prompt = render_scoped_prompt(
-            sizing.prompts if sizing else LEGACY_SCOPE,
+            sizing.prompts if sizing else prompts,
             PromptCapability.OUTLINE if sizing else PromptCapability.OUTLINE_FIXED,
             {
                 "roles": list(sizing.roles) if sizing else [],

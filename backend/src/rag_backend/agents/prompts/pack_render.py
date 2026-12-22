@@ -26,6 +26,10 @@ from rag_backend.agents.prompts.pack_manifest import (
     load_pack,
     pack_names,
 )
+from rag_backend.agents.prompts.pack_outside_text import (
+    DATA_FILTER,
+    undelimited_names,
+)
 from rag_backend.agents.prompts.pack_variables import VARIABLES, checked_variables
 from rag_backend.agents.prompts.registry import (
     PROMPTS_DIR,
@@ -37,22 +41,30 @@ from rag_backend.domain.models.prompt_scope import PromptScope, RenderedPrompt
 
 TEMPLATE_KEY = "template"
 MODEL_KEY = "model"
-_DATA_FILTER = "data"
 _ERR_TEMPLATE = "strict prompt {} is not a valid template: {}"
 _ERR_UNKNOWN_NAMES = "strict prompt {} uses unknown variables: {}"
+_ERR_UNDELIMITED = "strict prompt {} prints outside text without data(): {}"
+_INVISIBLE = "\u00ad\u180e\u200b-\u200f\u202a-\u202e\u2060-\u206f\ufeff"
 _ERR_CAPABILITY = "strict prompt {} serves {}, which has no variables model"
 
 
 def delimited(value: object, tag: str) -> str:
-    """``value`` between ``<tag>`` lines it cannot open or close itself."""
+    """``value`` between ``<tag>`` lines it cannot open or close itself.
+
+    Characters that do not show, such as a zero-width space, do not hide a tag.
+    """
+    name = f"[{_INVISIBLE}]*".join(re.escape(letter) for letter in tag)
     inner = re.sub(
-        rf"<(?=\s*/?\s*{re.escape(tag)}\b)", "&lt;", str(value), flags=re.IGNORECASE
+        rf"<(?=[\s/{_INVISIBLE}]*{name}(?!\w))",
+        "&lt;",
+        str(value),
+        flags=re.IGNORECASE,
     )
     return f"<{tag}>\n{inner}\n</{tag}>"
 
 
 _strict_env = prompt_environment().overlay(undefined=StrictUndefined)
-_strict_env.filters = {**_strict_env.filters, _DATA_FILTER: delimited}
+_strict_env.filters = {**_strict_env.filters, DATA_FILTER: delimited}
 
 
 def _file(prompt: PackPrompt) -> dict[str, object]:
@@ -113,6 +125,9 @@ def _check_strict(prompt: PackPrompt) -> None:
         raise PromptPackError(
             _ERR_UNKNOWN_NAMES.format(prompt.path, ", ".join(unknown))
         )
+    bare = undelimited_names(tree, set(model.model_fields))
+    if bare:
+        raise PromptPackError(_ERR_UNDELIMITED.format(prompt.path, ", ".join(bare)))
 
 
 def validate_prompt_packs() -> tuple[str, ...]:

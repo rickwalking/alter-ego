@@ -112,7 +112,8 @@ class SlidePolicyContext:
 class SizedOutlineRequest:
     """One outline call (Radar IA): the brief, its sources and optional sizing.
 
-    ``sizing`` is None for the legacy fixed contract (v1-v3).
+    ``sizing`` is None for the legacy fixed contract (v1-v3); ``prompts`` is the
+    pack and mode of the project under either contract.
     """
 
     topic: str
@@ -120,6 +121,7 @@ class SizedOutlineRequest:
     brief: str
     sources: list[str] = field(default_factory=list)
     sizing: SlidePolicyContext | None = None
+    prompts: PromptScope = LEGACY_SCOPE
 
 
 __all__ = [
