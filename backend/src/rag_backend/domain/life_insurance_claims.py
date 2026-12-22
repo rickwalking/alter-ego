@@ -19,6 +19,7 @@ CLAIM_ARTICLE = "claim_article_not_in_source"
 CLAIM_FORBIDDEN_PHRASE = "claim_forbidden_phrase"
 
 _PASSAGE_MAX_CHARS = 6_000
+_SOURCE_START_CHARS = 2_000
 _NUMBER = r"\d+(?:\.\d{3})?(?:-[A-Z]\b)?"
 _CITED_ARTICLES = re.compile(
     rf"\b(?:arts?\.?|artigos?|articles?)\s*({_NUMBER}(?:\s*(?:,|e|a|and|to)\s*{_NUMBER})*)",
@@ -208,16 +209,18 @@ def claim_findings(
     return list(dict.fromkeys(found))
 
 
-def cited_text(label: str, source: str) -> str:
-    """The articles of ``source`` that ``label`` names, or the whole source."""
+def cited_articles(label: str, source: str) -> str:
+    """The articles of ``source`` that ``label`` names; empty when it names none."""
     articles = _articles(source)
-    cited = [articles[each] for each in _named_articles(label) if each in articles]
-    return "\n".join(cited) or source
+    return "\n".join(
+        articles[each] for each in _named_articles(label) if each in articles
+    )
 
 
 def cited_passage(label: str, source: str) -> str:
-    """``cited_text``, cut to what a prompt can hold."""
-    return cited_text(label, source)[:_PASSAGE_MAX_CHARS]
+    """What a prompt shows of a cited source: its articles, or how it starts."""
+    cited = cited_articles(label, source)
+    return cited[:_PASSAGE_MAX_CHARS] or source[:_SOURCE_START_CHARS]
 
 
 __all__ = [
@@ -227,8 +230,8 @@ __all__ = [
     "ClaimFinding",
     "SlideClaims",
     "citation_holds",
+    "cited_articles",
     "cited_passage",
-    "cited_text",
     "claim_findings",
     "missing_articles",
 ]
