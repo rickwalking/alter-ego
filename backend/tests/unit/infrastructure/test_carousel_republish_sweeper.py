@@ -1,6 +1,7 @@
 """Unit tests for the server-guaranteed republish sweeper.
 
-Gherkin: tests/features/carousel_text_edit_no_regen.feature
+Gherkin: tests/features/carousel_text_edit_no_regen.feature and
+tests/features/business_profile_snapshot.feature
 
 The sweep republishes any completed carousel whose ``needs_republish_since``
 marker is older than the configured window and clears the marker on success —
@@ -142,7 +143,6 @@ class TestRepublishSweeper:
 
 
 # Scenario: A refused carousel does not hold up the ones behind it
-# (tests/features/business_profile_snapshot.feature)
 @pytest.mark.asyncio
 async def test_a_foreign_carousel_is_skipped_and_the_next_one_republished(
     test_engine: AsyncEngine, monkeypatch: pytest.MonkeyPatch
