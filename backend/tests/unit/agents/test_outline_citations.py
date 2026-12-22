@@ -12,6 +12,7 @@ from unittest.mock import AsyncMock, MagicMock
 import pytest
 
 from rag_backend.agents.outline_agent import OutlineAgent
+from rag_backend.application.services.carousel import outline_by_mode
 from rag_backend.application.services.carousel.content_mode_brief import (
     ContentModeBrief,
 )
@@ -23,6 +24,7 @@ from rag_backend.application.services.carousel.editorial_workflow_support import
 )
 from rag_backend.application.services.carousel.outline_by_mode import (
     ModeOutlineRequest,
+    ensure_citable_sources,
     generate_outline_for_mode,
 )
 from rag_backend.application.services.carousel.presentation_policy import (
@@ -32,6 +34,9 @@ from rag_backend.application.services.carousel.presentation_policy_range import 
     expand_policy_for_count,
 )
 from rag_backend.application.services.carousel.types import SlideData
+from rag_backend.application.services.carousel.workflow_failure_cause import (
+    failure_cause_code,
+)
 from rag_backend.domain.models.pov_prompts import (
     SizedOutlineRequest,
     SlidePolicyContext,
@@ -83,6 +88,10 @@ async def test_a_gap_is_asked_for_again(bad: dict[str, str] | None) -> None:
     agent = OutlineAgent(llm)
     outline = await agent.generate_outline_for(_request())
     assert outline[3]["citation"] == _CITATION
+    repair = llm.ainvoke.await_args_list[1].args[0][-1].content
+    assert "without a usable source: 4." in repair
+    assert "one of: S1." in repair
+    assert "Return exactly" not in repair
     assert llm.ainvoke.await_count == 2
     assert await agent.generate_outline_for(_request()) == outline
     assert llm.ainvoke.await_count == 2
@@ -92,11 +101,28 @@ async def test_a_gap_is_asked_for_again(bad: dict[str, str] | None) -> None:
 async def test_a_gap_that_stays_fails_and_is_not_cached() -> None:
     llm = MagicMock(ainvoke=AsyncMock(return_value=_answer()))
     agent = OutlineAgent(llm)
-    with pytest.raises(ValueError, match=r"citation_missing: slides \[4\]"):
+    with pytest.raises(ValueError, match=r"^outline_citation_missing$"):
         await agent.generate_outline_for(_request())
     llm.ainvoke = AsyncMock(return_value=_answer(_CITATION))
     assert len(await agent.generate_outline_for(_request())) == 8
     llm.ainvoke.assert_awaited_once()
+
+
+# Scenario: An outline with missing slides is refused
+@pytest.mark.parametrize("count", [1, 4, 7, 9])
+async def test_a_wrong_slide_count_is_asked_for_again(count: int) -> None:
+    slides = (json.loads(_answer(_CITATION).content) * 2)[:count]
+    short = MagicMock(content=json.dumps(slides))
+    llm = MagicMock(ainvoke=AsyncMock(side_effect=[short, _answer(_CITATION)]))
+    assert len(await OutlineAgent(llm).generate_outline_for(_request())) == 8
+    repair = llm.ainvoke.await_args_list[1].args[0][-1].content
+    assert f"It has {count} slides. Return exactly 8" in repair
+
+    get_ai_response_cache().clear()
+    llm = MagicMock(ainvoke=AsyncMock(return_value=short))
+    with pytest.raises(ValueError, match="outline_slide_count_invalid") as caught:
+        await OutlineAgent(llm).generate_outline_for(_request())
+    assert failure_cause_code(caught.value) == "outline_slide_count_invalid"
 
 
 # Scenario: Other decks do not need citations
@@ -114,6 +140,34 @@ def _mode_request(sources: list[dict[str, str]]) -> ModeOutlineRequest:
         ),
         brief=ContentModeBrief(content_mode="educational", policy=policy),
     )
+
+
+# Scenario: No sources to cite
+@pytest.mark.parametrize("sources", [[], [{"content": "  "}]])
+async def test_a_start_without_sources_is_refused(
+    monkeypatch: pytest.MonkeyPatch, sources: list[dict[str, str]]
+) -> None:
+    request = _mode_request(sources)
+    load = AsyncMock(return_value=request.brief)
+    monkeypatch.setattr(outline_by_mode, "load_content_mode_brief", load)
+    with pytest.raises(ValueError, match=r"^outline_sources_required$"):
+        await ensure_citable_sources(MagicMock(), "p", request.workflow_input)
+    load.return_value = None
+    await ensure_citable_sources(MagicMock(), "p", request.workflow_input)
+
+
+# Scenario: No sources to cite
+async def test_an_empty_source_cannot_be_cited() -> None:
+    agent = MagicMock(
+        generate_outline_for=AsyncMock(return_value=[]),
+        radar_hook_candidates=AsyncMock(return_value=[]),
+    )
+    await generate_outline_for_mode(
+        agent, _mode_request([{"content": ""}, {"content": "dois"}])
+    )
+    sent = agent.generate_outline_for.await_args.args[0]
+    assert sent.sizing.known_sources == ("S2",)
+    assert sent.sources[1] == "[S2] dois"
 
 
 # Scenario: No sources to cite

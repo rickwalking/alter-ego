@@ -31,8 +31,13 @@ Feature: Educational carousels
 
   Scenario: No sources to cite
     Given an educational carousel without sources
-    When its outline is requested
+    When its workflow is started or its outline is requested
     Then a clear error is raised and no model is called
+
+  Scenario: An outline with missing slides is refused
+    Given a model that returns fewer or more slides than the contract
+    When the outline is generated
+    Then the model is told the right count and asked again
 
   Scenario: Locale parity
     Given an educational deck in Portuguese
