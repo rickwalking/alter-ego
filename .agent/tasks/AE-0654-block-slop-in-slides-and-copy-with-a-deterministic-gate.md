@@ -109,7 +109,7 @@ Copy rules, visual rules, repair and the profile switch built.
 - `backend/tests/features/slop_gate.feature`
 - `backend/tests/unit/domain/test_slop_copy.py`, `backend/tests/unit/application/test_slop_gate.py`
 - `backend/tests/integration/test_slop_gate_export.py` (real Chromium, one seeded violation per visual rule)
-- Full backend suite after the review fixes: 10,589 passed, 2 skipped. 24 of 24 static gates pass. Mutation: CI only.
+- Full backend suite after the review fixes: 10,594 passed, 2 skipped. 24 of 24 static gates pass. Mutation: CI only.
 
 ## QA Report
 
