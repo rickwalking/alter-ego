@@ -1,0 +1,11 @@
+options: {}
+
+Extract key points from the following source material.
+
+TITLE: Relatório de agentes
+TYPE: document
+
+CONTENT:
+Equipes rodam agentes em paralelo e esperam pela revisão.
+
+Respond with JSON: {"key_points": ["point 1", "point 2"], "summary": "one paragraph"}.

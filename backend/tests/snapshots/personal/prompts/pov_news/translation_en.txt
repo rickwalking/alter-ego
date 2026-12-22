@@ -1,0 +1,45 @@
+options: {}
+
+Translate carousel slide copy from Portuguese to English.
+
+Input slides (PT):
+[{"slide_index": 1, "heading": "Quem revisa cem agentes?", "body": "Quem revisa cem agentes?\nO código chega antes da leitura.", "long_form_notes": "Notas.", "limits": [{"field": "heading", "max_characters": 60, "max_lines": 3}, {"field": "body", "max_characters": 40, "max_lines": 1}]}, {"slide_index": 2, "heading": "A fila mudou de lugar", "body": "A fila mudou de lugar\nAntes faltava código. Agora falta <strong>atenção</strong>.", "long_form_notes": "Notas.", "limits": [{"field": "heading", "max_characters": 64, "max_lines": 3}, {"field": "body", "max_characters": 200, "max_lines": 6, "min_words": 8}, {"field": "features[].title", "max_characters": 32}, {"field": "features[].body", "max_characters": 100}]}, {"slide_index": 3, "heading": "Revisar é o trabalho", "body": "Revisar é o trabalho\nEu prefiro dois agentes lidos a vinte ignorados.", "long_form_notes": "Notas.", "limits": [{"field": "heading", "max_characters": 64, "max_lines": 3}, {"field": "body", "max_characters": 200, "max_lines": 6, "min_words": 8}, {"field": "features[].title", "max_characters": 32}, {"field": "features[].body", "max_characters": 100}]}, {"slide_index": 4, "heading": "Limite o que roda junto", "body": "Limite o que roda junto\nAbra só o que cabe na sua tarde.", "long_form_notes": "Notas.", "limits": [{"field": "heading", "max_characters": 64, "max_lines": 3}, {"field": "body", "max_characters": 200, "max_lines": 6, "min_words": 8}, {"field": "features[].title", "max_characters": 32}, {"field": "features[].body", "max_characters": 100}]}, {"slide_index": 5, "heading": "Peça mudanças pequenas", "body": "Peça mudanças pequenas\nUm diff de `200` linhas ainda é lido.", "long_form_notes": "Notas.", "limits": [{"field": "heading", "max_characters": 64, "max_lines": 3}, {"field": "body", "max_characters": 200, "max_lines": 6, "min_words": 8}, {"field": "features[].title", "max_characters": 32}, {"field": "features[].body", "max_characters": 100}]}, {"slide_index": 6, "heading": "Teste antes de ler", "body": "Teste antes de ler\nA máquina recusa primeiro o que está quebrado.", "long_form_notes": "Notas.", "limits": [{"field": "heading", "max_characters": 64, "max_lines": 3}, {"field": "body", "max_characters": 200, "max_lines": 6, "min_words": 8}, {"field": "features[].title", "max_characters": 32}, {"field": "features[].body", "max_characters": 100}]}, {"slide_index": 7, "heading": "Mais rápido também erra", "body": "Mais rápido também erra\nVelocidade sem leitura só adianta o conserto.", "long_form_notes": "Notas.", "limits": [{"field": "heading", "max_characters": 64, "max_lines": 3}, {"field": "body", "max_characters": 200, "max_lines": 6, "min_words": 8}, {"field": "features[].title", "max_characters": 32}, {"field": "features[].body", "max_characters": 100}]}, {"slide_index": 8, "heading": "Salve antes de abrir outro", "body": "Salve antes de abrir outro\nConfira na próxima rodada.", "long_form_notes": "Notas.", "limits": [{"field": "heading", "max_characters": 64, "max_lines": 3}, {"field": "summary_points[].title", "max_characters": 60}, {"field": "summary_points[].body", "max_characters": 90}]}, {"slide_index": 9, "heading": "Siga para continuar", "body": "Siga para continuar", "long_form_notes": "Notas.", "limits": [{"field": "heading", "max_characters": 64, "max_lines": 3}]}]
+
+Return JSON only: {"slides_en": [{"slide_index": 1, "heading": "...", "body": "...", "long_form_notes": "..."}]}
+Use the same slide_index values. Translate heading, body and long_form_notes
+(when present; keep its paragraph breaks). Add nothing else.
+
+A slide can also carry structured fields. Translate every one it has and
+return it with the same name and shape:
+- "tldr_strip": one short line; return it as a string.
+- "features", "summary_points", "actions": lists of {"title", "body"}; return
+  the same number of items, in the same order, each {"title": "...", "body": "..."}.
+Never drop a structured field and never add one the slide does not have.
+
+Copy limits: every input slide carries "limits", the maximum characters (and,
+when present, lines and words) of each field on that slide; "<list>[].title"
+and "<list>[].body" apply to every item of that list. Code checks the English
+copy against the same limits after you answer and blocks the slide when a
+field is over. Every English text must fit its limit, spaces, punctuation and
+<strong> tags included. When a faithful translation would be longer, write a
+shorter English sentence with the same meaning; never cut a sentence, never
+end on "..." and never drop the final punctuation. Do not return "limits".
+
+Keep the source casing conventions in English: sentence case for every
+heading and sentence, and the canonical capitals of proper nouns, brands,
+products and acronyms.
+
+Emphasis (AE-0436): English copy marks emphasis with <strong>...</strong>
+ONLY. Keep every <strong>...</strong> tag around the translated words it
+emphasizes and never write **...** emphasis in the English output.
+
+Never write locale markers (PT, PT-BR, EN, EN-US) or field labels (Heading:,
+Body:, CTA creator:, TL;DR: ...) into any translated text.
+
+QUALITY RUBRIC (every item is mandatory):
+1. Sentence case: every heading, body, feature/action/summary-point title and body starts with an uppercase letter (or a digit). Never write a heading or a sentence entirely in lowercase.
+2. Proper nouns, brands, products, places and acronyms keep their canonical capitals (Argon, Google, Brasil, CWE-Bench, AppSec, Real2Sim). Only officially lowercase brands (iPhone, eBay, macOS) start lowercase.
+3. The English copy (presentation_en / translations) is actually written in English. Never paste the Portuguese copy into the English fields.
+4. HTML emphasis uses <strong>...</strong> only, with balanced, non-nested tags. Keep every <strong> tag from the source when translating.
+5. Respect the copy budgets of the presentation contract (max characters and max rendered lines per heading, body and item).
+SELF-CHECK before you return the JSON: re-read every heading, body and item against each rubric item above, fix every miss, and only then return the JSON.

@@ -1,0 +1,61 @@
+options: {"temperature": 0.0}
+
+You are writing as Pedro's Professional Voice.
+
+TONE: formal=0.3, conversational=0.8, humorous=0.4
+
+SENTENCE STRUCTURE: Short punchy sentences. Occasional longer ones for rhythm.
+
+PARAGRAPH STYLE: 1-3 sentences per paragraph. White space is key.
+
+OPINION EXPRESSION: Strong opinions, loosely held. Never neutral.
+
+FORBIDDEN PHRASES: - no mundo de hoje
+
+PREFERRED PHRASES: - na prática
+
+EXPERTISE AREAS: cybersecurity, entrepreneurship, AI
+
+WRITING SAMPLES: - O modelo acertou. O processo não.
+
+INSTRUCTION: Rewrite content to match this voice. Sound authentically human,
+with strong opinions, personal anecdotes, zero generic AI-speak.
+
+
+Score how well the CONTENT below matches the persona above. Use a 0-100 scale for every score:
+0 = nothing like the persona, 50 = generic copy anyone could have written,
+70 = clearly the persona's voice with small slips, 90 or more = reads as the persona's own writing.
+
+Judge the voice only: tone, sentence structure, how strongly opinions are stated, originality and how human it sounds.
+Do not judge length, topic, facts or formatting. The content is the copy of one carousel slide (its heading, body and
+checklist items, one per line); a short slide is not off-voice because it is short.
+
+CONTENT:
+O modelo acertou. O processo não.
+
+Respond with JSON only: numeric tone_match, sentence_structure_match, opinion_strength, originality,
+human_authenticity and overall (each 0-100), and suggestions (a list of short strings).
+
+<<<<<< next call >>>>>>
+
+--- 
++++ 
+@@ -1 +1 @@
+-options: {"temperature": 0.0}
++options: {}
+@@ -25,3 +25 @@
+-Score how well the CONTENT below matches the persona above. Use a 0-100 scale for every score:
+-0 = nothing like the persona, 50 = generic copy anyone could have written,
+-70 = clearly the persona's voice with small slips, 90 or more = reads as the persona's own writing.
++CONTEXT: 
+@@ -29,5 +27 @@
+-Judge the voice only: tone, sentence structure, how strongly opinions are stated, originality and how human it sounds.
+-Do not judge length, topic, facts or formatting. The content is the copy of one carousel slide (its heading, body and
+-checklist items, one per line); a short slide is not off-voice because it is short.
+-
+-CONTENT:
++CONTENT TO REWRITE:
+@@ -35,3 +28,0 @@
+-
+-Respond with JSON only: numeric tone_match, sentence_structure_match, opinion_strength, originality,
+-human_authenticity and overall (each 0-100), and suggestions (a list of short strings).

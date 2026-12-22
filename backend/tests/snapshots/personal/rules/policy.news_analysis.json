@@ -1,0 +1,248 @@
+{
+  "artwork_slides": [
+    1,
+    3,
+    4,
+    5
+  ],
+  "contract": {
+    "artwork_slides": [
+      1,
+      3,
+      4,
+      5
+    ],
+    "copy_budgets": {
+      "closing_action_body": {
+        "max_characters": 90,
+        "max_lines": null
+      },
+      "closing_action_title": {
+        "max_characters": 30,
+        "max_lines": null
+      },
+      "content_body": {
+        "max_characters": 220,
+        "max_lines": 6
+      },
+      "content_heading": {
+        "max_characters": 64,
+        "max_lines": 3
+      },
+      "cta_creator_name": {
+        "max_characters": 60,
+        "max_lines": null
+      },
+      "cta_handle": {
+        "max_characters": 80,
+        "max_lines": null
+      },
+      "cta_website": {
+        "max_characters": 80,
+        "max_lines": null
+      },
+      "feature_body": {
+        "max_characters": 100,
+        "max_lines": null
+      },
+      "feature_title": {
+        "max_characters": 32,
+        "max_lines": null
+      },
+      "intro_heading": {
+        "max_characters": 72,
+        "max_lines": 3
+      },
+      "intro_subtitle": {
+        "max_characters": 180,
+        "max_lines": 4
+      },
+      "summary_heading": {
+        "max_characters": 64,
+        "max_lines": 3
+      },
+      "summary_point_body": {
+        "max_characters": 90,
+        "max_lines": null
+      },
+      "summary_point_title": {
+        "max_characters": 36,
+        "max_lines": null
+      }
+    },
+    "cta_avatar_required": true,
+    "geometry": {
+      "copy_start_ratios": {
+        "closing": 0.52,
+        "content": 0.54,
+        "intro": 0.55,
+        "summary": 0.54
+      },
+      "viewport_hd_height": 2700,
+      "viewport_hd_width": 2160,
+      "viewport_standard_height": 1350,
+      "viewport_standard_width": 1080
+    },
+    "lucide_icon_allowlist": [
+      "chart-column",
+      "book-open",
+      "newspaper",
+      "brain",
+      "target",
+      "eye",
+      "message-circle",
+      "shield-check",
+      "wrench",
+      "flask-conical"
+    ],
+    "slide_count": 7,
+    "slides": [
+      {
+        "avatar_required": false,
+        "copy_start_ratio": 0.55,
+        "image_required": true,
+        "slide_number": 1,
+        "slide_type": "intro"
+      },
+      {
+        "avatar_required": false,
+        "copy_start_ratio": 0.54,
+        "image_required": false,
+        "slide_number": 2,
+        "slide_type": "summary"
+      },
+      {
+        "avatar_required": false,
+        "copy_start_ratio": 0.54,
+        "image_required": true,
+        "slide_number": 3,
+        "slide_type": "content"
+      },
+      {
+        "avatar_required": false,
+        "copy_start_ratio": 0.54,
+        "image_required": true,
+        "slide_number": 4,
+        "slide_type": "content"
+      },
+      {
+        "avatar_required": false,
+        "copy_start_ratio": 0.54,
+        "image_required": true,
+        "slide_number": 5,
+        "slide_type": "content"
+      },
+      {
+        "avatar_required": false,
+        "copy_start_ratio": 0.52,
+        "image_required": false,
+        "slide_number": 6,
+        "slide_type": "closing"
+      },
+      {
+        "avatar_required": true,
+        "copy_start_ratio": null,
+        "image_required": false,
+        "slide_number": 7,
+        "slide_type": "cta"
+      }
+    ],
+    "version": "hero_lower_third_v4",
+    "visible_text_rule_ids": [
+      "visible_emoji_forbidden",
+      "dash_punctuation_forbidden",
+      "ascii_hyphen_prose_forbidden",
+      "english_heading_sentence_case",
+      "portuguese_heading_sentence_case",
+      "portuguese_body_sentence_case",
+      "english_body_sentence_case",
+      "structured_item_sentence_case",
+      "body_required",
+      "proper_noun_casing",
+      "bilingual_structural_parity",
+      "drafting_scaffold_forbidden",
+      "body_must_not_repeat_heading",
+      "accent_highlight_at_most_one",
+      "lucide_icon_name_required"
+    ]
+  },
+  "prompt_context": [
+    "Presentation policy: hero_lower_third_v4",
+    "Slide count: 7",
+    "Slide sequence:",
+    "  1: intro (copy_start_ratio=0.55)",
+    "  2: summary (copy_start_ratio=0.54)",
+    "  3: content (copy_start_ratio=0.54)",
+    "  4: content (copy_start_ratio=0.54)",
+    "  5: content (copy_start_ratio=0.54)",
+    "  6: closing (copy_start_ratio=0.52)",
+    "  7: cta",
+    "Artwork slides: 1, 3, 4, 5",
+    "CTA avatar required: True",
+    "Visible text rules:",
+    "- visible_emoji_forbidden: No decorative emoji in visible slide text.",
+    "- dash_punctuation_forbidden: No em dash or en dash in visible slide text.",
+    "- ascii_hyphen_prose_forbidden: No ASCII hyphen used as prose punctuation outside protected tokens.",
+    "- english_heading_sentence_case: English headings start with an uppercase alphabetic character.",
+    "- portuguese_heading_sentence_case: Portuguese headings start with an uppercase alphabetic character.",
+    "- portuguese_body_sentence_case: Portuguese body sentences start with an uppercase alphabetic character.",
+    "- english_body_sentence_case: English body sentences start with an uppercase alphabetic character.",
+    "- structured_item_sentence_case: Feature, summary-point and action titles and bodies use sentence case in both locales.",
+    "- body_required: Every non-CTA slide has visible copy below its heading (a body, or items on summary and closing).",
+    "- proper_noun_casing: Configured proper nouns match their canonical casing in both locales.",
+    "- bilingual_structural_parity: PT and EN slides share slide type, intent, and structured-extra shape.",
+    "- drafting_scaffold_forbidden: No drafting labels on slides: locale markers (PT, PT-BR, EN, EN-US) or field labels (Heading, Body, CTA creator, TL;DR), or source URLs.",
+    "- body_must_not_repeat_heading: Body copy must not repeat the heading text.",
+    "- accent_highlight_at_most_one: Visible text uses at most one accent-highlighted phrase.",
+    "- lucide_icon_name_required: Structured icons use Lucide icon_name values from the policy allowlist.",
+    "Copy budgets (schema field names, never visible copy: do not write these names, or any locale marker or field label, into the slide text):",
+    "- closing action body: max 90 characters",
+    "- closing action title: max 30 characters",
+    "- content body: max 220 characters, max 6 rendered lines",
+    "- content heading: max 64 characters, max 3 rendered lines",
+    "- owner name on the CTA card: max 60 characters",
+    "- owner handle on the CTA card: max 80 characters",
+    "- owner website on the CTA card: max 80 characters",
+    "- feature body: max 100 characters",
+    "- feature title: max 32 characters",
+    "- intro heading: max 72 characters, max 3 rendered lines",
+    "- intro subtitle: max 180 characters, max 4 rendered lines",
+    "- summary heading: max 64 characters, max 3 rendered lines",
+    "- summary point body: max 90 characters",
+    "- summary point title: max 36 characters",
+    "Geometry ratios:",
+    "- viewport_standard: 1080x1350",
+    "- viewport_hd: 2160x2700",
+    "- intro: 0.55",
+    "- summary: 0.54",
+    "- content: 0.54",
+    "- content: 0.54",
+    "- content: 0.54",
+    "- closing: 0.52",
+    "Lucide icon allowlist:",
+    "- chart-column",
+    "- book-open",
+    "- newspaper",
+    "- brain",
+    "- target",
+    "- eye",
+    "- message-circle",
+    "- shield-check",
+    "- wrench",
+    "- flask-conical"
+  ],
+  "rubric": [
+    "QUALITY RUBRIC (every item is mandatory):",
+    "1. Sentence case: every heading, body, feature/action/summary-point title and body starts with an uppercase letter (or a digit). Never write a heading or a sentence entirely in lowercase.",
+    "2. Proper nouns, brands, products, places and acronyms keep their canonical capitals (Argon, Google, Brasil, CWE-Bench, AppSec, Real2Sim). Only officially lowercase brands (iPhone, eBay, macOS) start lowercase.",
+    "3. No empty slides: every slide except the CTA has visible copy under its heading. A content slide has a non-empty body OR a filled features list (3-4 items, each with an icon_name, a title and a body). A closing slide has 3 actions, each with an icon_name, a title and a body.",
+    "4. A summary slide has a filled summary_points list: 3 points, each with an icon_name, a title and a body.",
+    "5. The English copy (presentation_en / translations) is actually written in English. Never paste the Portuguese copy into the English fields.",
+    "6. HTML emphasis uses <strong>...</strong> only, with balanced, non-nested tags. Keep every <strong> tag from the source when translating. Bold ** marks come in pairs, never empty.",
+    "7. Write only the slide copy as plain text: no JSON, no code fences, no keys such as \"heading\" or \"body\", no HTML tags other than <strong>, no Markdown headings (#), lists, tables or backticks, no literal \\n. No chat preamble (\"Here is\", \"Claro! Aqui está\"), no notes about the task, no placeholders ([insert], {topic}, TODO, lorem ipsum).",
+    "8. Every body is complete: it ends with . ! or ? (never \"...\", a comma, a colon or a dangling \"e\"/\"and\"). A content slide body has at least 8 words. Never repeat a sentence or write a word twice in a row. An item title is a whole phrase: never cut it on \"ou\", \"e\", \"de\", \"com\".",
+    "9. The Portuguese copy is in Portuguese and the English copy is in English.",
+    "10. Respect the copy budgets of the presentation contract (max characters and max rendered lines per heading, body and item).",
+    "SELF-CHECK before you return the JSON: re-read every heading, body and item against each rubric item above, fix every miss, and only then return the JSON."
+  ]
+}

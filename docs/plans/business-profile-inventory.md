@@ -1,0 +1,119 @@
+# Business profile inventory
+
+What the carousel pipeline takes for granted about Pedro today, and where it goes. Paths are relative to
+`backend/src/rag_backend` unless they start with `frontend/` or `ops/`. Companion to the
+[plan](business-profile-generalization.md) and [ADR-0032](../decisions/0032-business-profiles-as-frozen-data.md).
+
+Classes:
+
+- **core**: neutral mechanism, stays shared.
+- **profile**: the value is about one owner or niche and must come from the business profile.
+- **legacy**: text written for Pedro. It stays byte-identical in the `legacy` prompt pack; other profiles get their own.
+
+The personal output is frozen in `backend/tests/snapshots/personal`. After a change Pedro asked for, run
+`uv run python -m tests.support.personal_baseline` in `backend/` and review the diff. New prompt files and versions may be
+added freely; changing or removing a committed one fails the test.
+
+## Carousel prompt callers
+
+| Caller | Prompt domain and names | Version comes from | Class | Ticket |
+|---|---|---|---|---|
+| `agents/outline_agent.py` | `carousel` outline | `RADAR_PROMPT_VERSION` (v7), `CAROUSEL_PROMPT_VERSION_V3` for fixed contracts | legacy | AE-0650, AE-0652 |
+| `agents/pov_outline_mixin.py` | `carousel_pov` and `carousel_pov_news` outline, hook; `carousel` hook | `POV_PROMPT_OUTLINE_VERSION` (v2), `POV_PROMPT_HOOK_VERSION` (v2), `RADAR_PROMPT_VERSION` | legacy | AE-0650, AE-0652 |
+| `agents/content_draft_agent.py` | `carousel` content; `carousel_pov` and `carousel_pov_news` content | `RADAR_PROMPT_VERSION`, `CAROUSEL_PROMPT_VERSION_V6`, `POV_PROMPT_CONTENT_VERSION` (v5) | legacy | AE-0650, AE-0652 |
+| `application/services/carousel_template/prompts.py` | `carousel` caption, slide_translations; POV captions | `CAROUSEL_CAPTION_PROMPT_VERSION` (v7), `CAROUSEL_TRANSLATION_PROMPT_VERSION` (v10), `POV_PROMPT_VERSION` (v1) | legacy | AE-0650, AE-0652 |
+| `application/services/carousel_template/prompts.py` | `carousel_autofix`, `carousel` slide_fix, `carousel_gate_repair`, `carousel_copy_budget` | `AUTOFIX_`, `SLIDE_FIX_`, `GATE_REPAIR_`, `COPY_BUDGET_`, `COPY_BUDGET_LIMITS_PROMPT_VERSION` | core, reviewed per pack | AE-0650 |
+| `application/services/carousel_template/prompts.py` | `carousel` title_prompt, content_prompt | literal `v2` | legacy, no caller left | AE-0650 |
+| `agents/pov_persona_context.py` | `persona_pov` context | `PERSONA_POV_PROMPT_VERSION` (v1) | core (renders persona data) | none |
+| `agents/persona_agent.py` | `persona` evaluate, enforce | default `v1` | legacy: asks for personal stories | AE-0652, AE-0656 |
+| `agents/carousel_rubric_judge.py` | `carousel_rubric` criteria, evaluate | `RUBRIC_PROMPT_VERSION` (v1) | core (renders rubric data) | none |
+| `agents/cover_generation_prompts.py` | `cover_generation` generate, edit | default `v1` | legacy: cover from the owner's photos | AE-0653 |
+| `agents/cover_prompt_prompts.py` | `cover_prompt` ideas | `PROMPT_COVER_PROMPT_IDEAS_VERSION` (v2) | legacy | AE-0653 |
+| `agents/palette_prompts.py` | `palette` generate | default `v1` | core | none |
+| `application/services/carousel_refinement.py` | `refinement` image_rewrite, design_css | literal `v1` | core | AE-0650 |
+| `application/tools/carousel/refine_copy.py` | `refinement` copy_rewrite | literal `v1` | core | AE-0650 |
+| `modules/autopilot/application/feedback.py` | `autopilot` revise_feedback | module constant | core | AE-0650 |
+| `modules/generation_queue/application/owner_retry_feedback.py` | `owner_retry` retry_feedback | `RETRY_PROMPT_VERSION` (v1) | core | AE-0650 |
+
+## Prompt callers outside the carousel path
+
+| Caller | Prompt domain and names | Version comes from | Class | Ticket |
+|---|---|---|---|---|
+| `agents/alter_ego_agent.py` | `alter_ego` system | `ALTER_EGO_PROMPT_VERSION` (v4) | legacy: speaks as Pedro | AE-0663 |
+| `agents/rag_agent.py` | `rag` system | literal `v1` | core | AE-0663 |
+| `agents/blog_writer/agent.py` | `blog` system, draft, rewrite, judge | `PROMPT_VERSION` (v2) | legacy | AE-0663 |
+| `agents/blog_editor_prompts.py` | `blog` image_prompt, translate_section | default `v1` | core | AE-0663 |
+| `agents/quality_agent.py` | `quality` evaluate, improve_suggestions, eeat | default `v1` | core | none |
+
+## Prompts written in Python
+
+| Where | What | Class |
+|---|---|---|
+| `domain/constants/ai_agents.py` | `PROMPT_SOURCE_SYNTHESIS` (used by research), `PROMPT_EDITORIAL_CAPTION_FALLBACK` (caption with no headings) | core |
+| `domain/constants/ai_agents.py` | `PROMPT_OUTLINE_GENERATION`, `PROMPT_CONTENT_DRAFT`, `PROMPT_EDITORIAL_SLIDE_TRANSLATIONS` | legacy, no caller left |
+| `agents/persona_agent.py`, `agents/quality_agent.py` | one-line fallbacks when the registry fails | core; a strict pack must fail instead (AE-0650) |
+| `agents/alter_ego_agent.py` | `_ALTER_EGO_FALLBACK_PROMPT`, "You are Pedro Marins" | legacy (AE-0663) |
+| `agents/subagents/constants.py` | `RESEARCHER_PROMPT_HEADER` | core |
+| `application/services/carousel_refinement.py` | image and CSS rewrite fallbacks | core |
+| `application/services/carousel/editorial_workflow_generators.py` | re-draft notes for duplicate and unparsable slides | core |
+| `infrastructure/llm/json_utils.py` | `JSON_REPAIR_PROMPT` | core |
+
+## Skill files and contracts
+
+All under `agents/skills/`. The instruction loader puts parts of them in front of the drafting and outline prompts.
+
+| Files | Class | Note |
+|---|---|---|
+| `carousel-pipeline/_shared/*.md`, `phases/{outline,content,images,design,final-review}/SKILL.md` | legacy | mixes neutral rules with the neon look; AE-0650 selects them by pack |
+| `carousel-pipeline/phases/research/SKILL.md` | legacy | prefers technology sources (AE-0656) |
+| `carousel-pipeline/contracts/hero_lower_third_v1..v4.yaml`, `pov_hook_v1.yaml` | legacy | the educational contract is added beside them (AE-0651) |
+| `carousel-refinement/SKILL.md`, `knowledge-base/SKILL.md` | core | no Python code reads them |
+
+## Identity written in the renderer
+
+Every row is class **profile** and moves in AE-0649.
+
+| Where | Value |
+|---|---|
+| `domain/constants/carousel_cta.py` | default handle `pedromarins.ai`; "eu traduzo IA em decisões reais" and its English version |
+| `application/services/carousel_template/strategies/cta.py`, `application/services/carousel_template/strategies/cta_follow.py` | name, site, avatar. The site is printed even when the project sets its own creator |
+| `application/services/carousel_template/html_template.py` | caption author falls back to `pedromarins.ai` |
+| `application/services/carousel_template/pov_shell.py`, `application/services/carousel/content_mode_brief.py` | footer and prompt handle fall back to the default handle |
+| `application/services/carousel/carousel_export_assets.py` | copies `about-pedro.jpg` into every export |
+
+## Theme, image style and persona defaults
+
+| Where | Value | Class | Ticket |
+|---|---|---|---|
+| `domain/constants/carousel_themes.py` | brand and category keyword tables, all technology; an unmatched topic gets a neon theme by hash | profile | AE-0653 |
+| `application/services/image_style_strategies.py` | six OpenAI artwork styles | legacy | AE-0653 |
+| `application/services/carousel_template/css/` | neon shell stylesheet | legacy | AE-0653 |
+| `infrastructure/external/playwright_export.py`, `infrastructure/external/playwright_export_pov.py` | type sizes injected at export for the neon classes | legacy | AE-0653 |
+| `modules/autopilot/domain/carousel_defaults.py` | Scout style and palette rotation | profile | AE-0660 |
+| `domain/models/persona.py` | default persona "Pedro's Professional Voice", cybersecurity expertise | profile | AE-0656 |
+| `modules/autopilot/pov_constants.py`, `modules/autopilot/infrastructure/project_inputs.py`, `modules/editorial/infrastructure/pov_inputs.py` | the persona named "Pedro" is the fallback | profile | AE-0649 |
+| `domain/constants/blog_generation.py` | `BLOG_DEFAULT_PERSONA_NAME = "Pedro"` | profile | AE-0663 |
+| `ops/grokbot/grok-bot/v3/routine.md` | AI searches and developer audience | profile | AE-0660 |
+
+## Frontend defaults
+
+| Where | Value | Class | Ticket |
+|---|---|---|---|
+| `frontend/src/constants/create.ts` | `DEFAULT_PERSONA_NAME = "Pedro"`, default artwork preset, modes offered | profile | AE-0657 |
+| `frontend/src/app/dashboard/create/use-default-persona.ts` | preselects that persona | core | AE-0657 |
+| `frontend/src/components/organisms/neon-sidebar-user-footer.tsx`, `frontend/src/app/login/login-chrome.tsx` | Pedro's photo and name in the studio | profile | AE-0657 |
+| `frontend/src/constants/site-metadata.ts`, `frontend/src/constants/social.ts`, `frontend/src/constants/api.ts`, `frontend/src/app/layout.tsx`, `frontend/src/components/layout/public-header.tsx`, `frontend/src/i18n/locales/*.json` | public site name, links and biography | profile | AE-0663, AE-0664 |
+
+## What the frozen baseline covers
+
+| Files | Content |
+|---|---|
+| `prompts/<mode>/*.txt` | the exact text sent to the model for outline, hook, every slide, caption and translation. Each file holds the first call in full, then the changes from call to call |
+| `prompts/shared/*.txt` | research, persona scoring and enforcement, rubric scoring |
+| `html/<mode>.<pt or en>.html`, `html/<mode>.css` | the page the exporter screenshots |
+| `html/layouts.*.html`, `html/export_*.js` | every registered slide layout and the export type sizes |
+| `rules/*.json` | resolved contracts, theme choices, artwork prompts |
+| `sources.json` | checksums of all prompt, skill and contract files, prompt constants and inline prompts, including those not rendered above |
+
+Not covered: pixels, model answers, and the frontend. The chat fallback in `agents/alter_ego_agent.py` is outside the
+carousel path and is not frozen.

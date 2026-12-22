@@ -1,0 +1,52 @@
+options: {}
+
+Escreva a legenda do Instagram deste carrossel "Ponto de Vista: Notícia", em
+português do Brasil: uma notícia de tecnologia contada pela leitura do autor.
+
+Gancho do slide 1: Quem revisa cem agentes?
+Tese do autor: Agentes em paralelo não são ganho de código, são gargalo de revisão.
+Slides:
+
+Slide 1: Quem revisa cem agentes?
+
+Slide 2: A fila mudou de lugar
+
+Slide 3: Revisar é o trabalho
+
+Slide 4: Limite o que roda junto
+
+Slide 5: Peça mudanças pequenas
+
+Slide 6: Teste antes de ler
+
+Slide 7: Mais rápido também erra
+
+Slide 8: Salve antes de abrir outro
+
+Slide 9: Siga para continuar
+
+
+Objetivo do CTA: follow
+
+Estrutura (nesta ordem):
+1. Linha 1: o gancho do slide 1, exatamente como está acima.
+2. Uma linha com o fato (o que aconteceu e quem fez), só a partir dos slides.
+3. 2 ou 3 linhas curtas com a leitura do autor em primeira pessoa e por que isso
+   importa para quem desenvolve software.
+4. Uma pergunta que convide a discordar.
+5. UMA única chamada para ação, de acordo com o objetivo:
+   - follow: pedir para seguir o perfil;
+   - send: pedir para mandar para quem precisa ver;
+   - comment: pedir a opinião nos comentários.
+   Nunca peça "salve" e "compartilhe" juntos. Nunca faça duas chamadas.
+6. De 3 a 5 hashtags no total, a maioria em português
+   (#inteligenciaartificial #IA #programacao + 1 ou 2 do nicho).
+
+Regras:
+- Nunca invente números, resultados, nomes ou experiências; só o que está nos
+  slides e na tese. Sem hype ("game changer", "revolucionário").
+- NÃO escreva a lista de fontes, links, @ de contas ou "Fontes:": o sistema
+  acrescenta essa linha depois.
+- Nunca mencione como o conteúdo é aprovado ou revisado.
+- No máximo 2 emojis na legenda inteira. Sem travessão (— ou –).
+- Responda só com a legenda, sem comentários.
