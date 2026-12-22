@@ -62,7 +62,8 @@ jobs:
     name: backend-gate
     needs: detect
     if: needs.detect.outputs.backend == 'true'
-    runs-on: ubuntu-latest
+    # Pinned: ubuntu-latest is now 26.04, which Playwright has no browsers for.
+    runs-on: ubuntu-24.04
     # AE-0417: the full backend gate set (tests + mutation) takes 40-55 min;
     # a hung test must not hold the runner for hours.
     timeout-minutes: 90
@@ -98,6 +99,10 @@ jobs:
       - name: Install dependencies
         working-directory: backend
         run: uv sync --locked
+
+      - name: Install the slide export browser
+        working-directory: backend
+        run: uv run playwright install --with-deps chromium-headless-shell
 
       - name: Setup Node.js (jscpd for backend:duplication)
         uses: actions/setup-node@v4
