@@ -106,9 +106,8 @@ QA round 1 failed it: company prompts still carried technology product names fro
 ## Test Evidence
 
 - Static gates: 24 of 24 pass. Integrity: no blockers.
-- Full backend suite in nine shards: 9942 passed, 2 skipped, none failed.
+- Full backend suite in nine shards: see the pull request for the last run.
 - `tests/integration/test_business_run_prompts.py` runs outline, drafts, scores, gate repair, translation and caption for both modes, with and without a persona, and scans every prompt. The pack was then removed from ten places, one at a time: the tests caught all ten.
-- The full suite number above is from before the QA fixes; see the pull request for the last run.
 - The paid evaluation (5 briefs, 2 runs each) has not run. It waits for budget approval, so no output of a real model has been judged yet.
 - Mutation runs in CI only.
 

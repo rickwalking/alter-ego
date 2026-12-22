@@ -70,3 +70,14 @@ Feature: Business prompt pack
     Given a failing slide whose type is missing or holds a sentence
     When its rewrite is asked
     Then a missing type is accepted and a sentence is refused
+
+  Scenario: A re-drafted slide is translated with the company pack
+    Given a company carousel whose slide was drafted again
+    When its English copy is made
+    Then the prompt is the company's translation prompt
+
+  Scenario: A company review teaches no other author
+    Given a company carousel with another author's persona attached
+    When the reviewer edits its copy
+    Then the edit is not stored for that author
+    And an edit on the persona's own carousel still is

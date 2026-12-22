@@ -11,6 +11,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from rag_backend.agents.carousel_editorial_orchestrator import (
     CarouselEditorialOrchestrator,
 )
+from rag_backend.application.services.carousel.editorial_distribution_pack import (
+    load_carousel_project,
+)
 from rag_backend.application.services.carousel.editorial_workflow_feedback import (
     settle_feedback_before_resume,
 )
@@ -32,6 +35,7 @@ from rag_backend.application.services.carousel.workflow_sse_hub import (
 from rag_backend.application.services.carousel.workflow_state import (
     CarouselWorkflowState,
 )
+from rag_backend.application.services.carousel_template.prompts import project_prompts
 from rag_backend.application.services.notification_service import (
     NotificationService,
     RevisionCapEscalationParams,
@@ -203,6 +207,14 @@ async def validate_revision_cap(
     raise ValueError(ERR_REVISION_CAP_EXCEEDED)
 
 
+async def _writes_as(
+    db: AsyncSession, project_id: str, persona: PersonaProfile
+) -> bool:
+    """Whether the carousel's prompts speak as ``persona``."""
+    project = await load_carousel_project(db, project_id)
+    return project is None or project_prompts(project).speaks_as(persona.name)
+
+
 async def record_feedback_correction(
     _orchestrator: CarouselEditorialOrchestrator,
     ctx: FeedbackCorrectionContext,
@@ -210,7 +222,8 @@ async def record_feedback_correction(
     """Persist reviewer edits for feedback learning (CP-007).
 
     On a final-review send-back the correction belongs to the target phase (for example
-    content), not the current checkpoint phase.
+    content), not the current checkpoint phase. A company carousel teaches only its own
+    persona: its edits must not reach another author's drafts.
     """
     if ctx.db is None or ctx.persona is None or not ctx.feedback:
         return
@@ -223,6 +236,8 @@ async def record_feedback_correction(
     original = _feedback_original_text(ctx.prior, phase)
     corrected = _feedback_corrected_text(ctx.feedback, ctx.structured_feedback)
     if corrected.strip() == original.strip():
+        return
+    if not await _writes_as(ctx.db, ctx.project_id, ctx.persona):
         return
     from rag_backend.agents.feedback_learning import FeedbackLearningLoop
     from rag_backend.infrastructure.external.openai_embeddings import (  # type: ignore[attr-defined]

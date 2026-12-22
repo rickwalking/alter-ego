@@ -50,7 +50,7 @@ _SAMPLE = "AMOSTRA-DO-AUTOR"
 _CORRECTION = "CORRECAO-DO-AUTOR"
 _STYLE = "Explica a regra e diz o que conferir"
 _FOREIGN = re.compile(
-    r"Pedro|Marins|Radar IA|\bAI\b|Argon|Google|CWE-Bench|AppSec|Real2Sim|Claude|Cursor"
+    r"Pedro|Marins|Radar IA|\bAI\b|\bIA\b|inteligência artificial|programador|Argon|Google|CWE-Bench|AppSec|Real2Sim|Claude|Cursor"
     r"|Copilot|OpenAI|GitHub|developer|cyberpunk|strong opinion|personal anecdote"
     r"|author's first person|cybersecurity"
     rf"|{_SAMPLE}|{_CORRECTION}",
@@ -62,8 +62,8 @@ _STEPS = (
     _DRAFT,
     _REPAIR,
     "Responda SOMENTE",
-    "Translate carousel",
-    "Escreva a legenda",
+    "Translate what the Portuguese says and nothing more",
+    "Escreva a legenda do Instagram deste carrossel, em português do Brasil. Quem assina",
 )
 _PERSONA_STEPS = ("Rewrite", "Score how well the content")
 
