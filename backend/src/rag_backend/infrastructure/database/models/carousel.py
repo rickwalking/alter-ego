@@ -27,6 +27,9 @@ from rag_backend.domain.models import (
     ResearchSource as ResearchSourceEntity,
 )
 from rag_backend.infrastructure.database.config import Base
+from rag_backend.infrastructure.database.models.carousel_business_profile import (
+    CarouselBusinessProfileColumns,
+)
 from rag_backend.infrastructure.database.models.carousel_content_mode import (
     CarouselContentModeColumns,
 )
@@ -36,7 +39,9 @@ from rag_backend.infrastructure.database.models.columns import (
 )
 
 
-class CarouselProjectModel(CarouselContentModeColumns, Base):
+class CarouselProjectModel(
+    CarouselContentModeColumns, CarouselBusinessProfileColumns, Base
+):
     """SQLAlchemy model for CarouselProject entity.
 
     - ``is_public`` is the public-release flag written by the publishing release
@@ -242,6 +247,7 @@ class CarouselProjectModel(CarouselContentModeColumns, Base):
             created_at=self.created_at,
             updated_at=self.updated_at,
             **self.content_mode_fields(),
+            **self.business_profile_fields(),
         )
 
     @classmethod
@@ -304,6 +310,7 @@ class CarouselProjectModel(CarouselContentModeColumns, Base):
             updated_at=entity.updated_at,
         )
         model.write_content_mode(entity)
+        model.write_business_profile(entity)
         return model
 
     def update_from_entity(self, entity: CarouselProjectEntity) -> None:

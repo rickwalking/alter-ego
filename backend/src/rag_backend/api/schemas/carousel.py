@@ -5,6 +5,7 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
+from rag_backend.api.schemas.carousel_business_profile import ServerOwnedProfile
 from rag_backend.api.schemas.carousel_content_mode import (
     ContentModeRequestFields,
     ContentModeResponseFields,
@@ -24,7 +25,7 @@ _ERR_UNSUPPORTED_IMAGE_COMBO = (
 )
 
 
-class CarouselProjectCreate(ContentModeRequestFields):
+class CarouselProjectCreate(ServerOwnedProfile, ContentModeRequestFields):
     """Request body that creates a carousel project.
 
     theme is a root key, "auto" or a custom-palette UUID (36 chars), stored as a string
@@ -84,7 +85,7 @@ class CarouselProjectCreate(ContentModeRequestFields):
         return self
 
 
-class CarouselProjectUpdate(BaseModel):
+class CarouselProjectUpdate(ServerOwnedProfile):
     title: str | None = Field(None, max_length=500)
     subtitle: str | None = None
     blog_markdown: str | None = None
@@ -162,6 +163,7 @@ class CarouselProjectResponse(ContentModeResponseFields):
     current_phase: str | None = None
     phase_status: str | None = None
     needs_republish_since: datetime | None = None
+    business_profile_key: str | None = None
     slides: list[CarouselSlideResponse] = Field(default_factory=list)
     research_sources: list[ResearchSourceResponse] = Field(default_factory=list)
     created_at: datetime

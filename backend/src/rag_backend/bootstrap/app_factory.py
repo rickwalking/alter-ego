@@ -21,6 +21,9 @@ from rag_backend.agents.harness import build_checkpointer
 from rag_backend.api.middleware.carousel_conflict_handler import (
     add_carousel_conflict_handler,
 )
+from rag_backend.api.middleware.carousel_profile_handler import (
+    add_carousel_profile_handler,
+)
 from rag_backend.api.middleware.coded_error_handler import add_coded_error_handler
 from rag_backend.api.middleware.error_handlers import add_error_handlers
 from rag_backend.api.middleware.no_cors_job_inputs import NoCorsOnJobInputsMiddleware
@@ -367,6 +370,7 @@ def create_app() -> FastAPI:
 
     _register_routes(app)
     add_carousel_conflict_handler(app)
+    add_carousel_profile_handler(app)
     add_coded_error_handler(app)
     add_error_handlers(app)
 

@@ -82,6 +82,7 @@ from rag_backend.modules.autopilot.infrastructure.pov_project import (
 )
 from rag_backend.modules.autopilot.infrastructure.quote_gate import quote_violations
 from rag_backend.modules.autopilot.parked_constants import PARKED_GRACE_SECONDS
+from rag_backend.modules.business_profile import stamp_deployed_profile
 from rag_backend.modules.editorial.public import (
     AutomationRun,
     CarouselAutomationAcl,
@@ -157,6 +158,7 @@ class InProcessEditorialDriver:
         )
         if spec.project_id:
             project.id = UUID(spec.project_id)
+        stamp_deployed_profile(project)
         return await self._acl.create_project(project)
 
     async def start(self, command: StartCommand) -> StartStatus:

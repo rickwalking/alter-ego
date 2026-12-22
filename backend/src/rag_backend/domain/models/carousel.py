@@ -6,6 +6,8 @@ from enum import StrEnum
 from typing import TypedDict
 from uuid import UUID, uuid4
 
+from pydantic import JsonValue
+
 from rag_backend.domain.clock import utc_now
 from rag_backend.domain.constants import IMAGE_MODEL_DEFAULT, IMAGE_STYLE_DEFAULT
 from rag_backend.domain.models.news_quote import NewsQuote
@@ -140,6 +142,9 @@ class CarouselProject:
       quotes and the topic's sources in order (the caption footer); create-only.
     - ``slide_cover`` is the GrokBot cover the owner chose for slide 1 (None = the
       default slide 1), an owner edit like the hook photo.
+    - ``business_profile_key`` / ``business_profile_snapshot`` are the profile this
+      carousel was created with, stamped by the server and never changed (NULL = the
+      personal profile, from before profiles existed).
     - ``needs_republish_since`` is a read-only view of the server-guaranteed
       republish marker. Only the write owner (mark/clear) writes it; it is never
       round-tripped through the ORM ``update_from_entity`` hydrator, so it cannot be
@@ -211,6 +216,8 @@ class CarouselProject:
     pov_sources: tuple[str, ...] = ()
     slide_cover: SlideCover | None = None
     needs_republish_since: datetime | None = None
+    business_profile_key: str | None = None
+    business_profile_snapshot: dict[str, JsonValue] | None = None
     created_at: datetime = field(default_factory=utc_now)
     updated_at: datetime = field(default_factory=utc_now)
 

@@ -218,6 +218,9 @@ from rag_backend.modules.editorial.infrastructure.cover_review_state import (
     lock_carousel_row,
     review_reopened,
 )
+from rag_backend.modules.editorial.infrastructure.deployed_profile_guard import (
+    ensure_deployed_profile,
+)
 from rag_backend.modules.editorial.infrastructure.editorial_port_adapters import (
     AclApprovalAdapter,
     AclOptimisticLockingAdapter,
@@ -370,6 +373,7 @@ __all__ = [
     "cover_run_wiring",
     "current_lock_version",
     "delete_cover_images",
+    "ensure_deployed_profile",
     "inspect_owner_issues",
     "is_carousel_project_lock_held",
     "is_carousel_project_lock_held_session",

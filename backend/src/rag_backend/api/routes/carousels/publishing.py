@@ -54,6 +54,7 @@ from rag_backend.modules.autopilot import (
     manual_instagram_publish,
     site_publish_scheduled_at,
 )
+from rag_backend.modules.business_profile import carousel_profile
 from rag_backend.modules.publishing import Publication, PublishingModule
 
 from .deps import get_carousel_repo, get_instagram_publisher
@@ -179,6 +180,7 @@ async def publish_to_instagram(
     model = await db.get(CarouselProjectModel, str(project_id))
     if model is None:
         raise HTTPException(status_code=404, detail=ERR_CAROUSEL_NOT_FOUND)
+    carousel_profile(model)
     approved = model.workflow_status == WORKFLOW_STATUS_APPROVED_FOR_PUBLISH
     if not approved and not _at_final_review(model):
         raise HTTPException(

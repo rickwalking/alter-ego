@@ -99,6 +99,7 @@ from rag_backend.domain.constants.rate_limits import (
     RATE_LIMIT_SSE_STREAM,
 )
 from rag_backend.domain.constants.workflow_validation import ERR_SELF_REVIEW
+from rag_backend.modules.business_profile import carousel_profile
 from rag_backend.modules.editorial import (
     EditorialWorkflowHandlers,
     StartWorkflowCommand,
@@ -307,6 +308,7 @@ async def resume_editorial_workflow(
     the ``in_progress`` flip: the web process never runs the phase.
     """
     project = await get_carousel_project_for_workflow_user(db, project_id, current_user)
+    carousel_profile(project)
     safe_feedback = validate_resume_action(body)
     ensure_resume_reviewer_access(project, current_user)
     engine = build_editorial_workflow_service(request)

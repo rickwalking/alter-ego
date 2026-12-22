@@ -37,6 +37,7 @@ async def test_a_chat_carousel_gets_the_default_rubric() -> None:
 
     created: CarouselProject = repo.create_project.call_args.args[0]
     assert created.rubric_id == "rubric-default"
+    assert created.business_profile_key == "pedro"
     lookup.assert_awaited_once()
 
 

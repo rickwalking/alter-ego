@@ -87,6 +87,7 @@ export const carouselProjectResponseSchema = z.object({
   hook_asset_id: z.string().nullable().optional(),
   persona_id: z.string().nullable().optional(),
   rubric_id: z.string().nullable().optional(),
+  business_profile_key: z.string().nullable().optional(),
   created_at: z.string(),
   updated_at: z.string(),
 });

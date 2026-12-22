@@ -35,6 +35,8 @@ from rag_backend.domain.constants.carousel_workflow import (
     RUN_ACTION_REDRIVE,
 )
 
+pytestmark = pytest.mark.usefixtures("own_carousel")
+
 _PROJECT = "22222222-2222-2222-2222-222222222222"
 _SERVICE = "rag_backend.application.services.carousel.editorial_workflow_service"
 _RETURNED = {"current_phase": PHASE_CONTENT, "phase_status": "in_progress"}

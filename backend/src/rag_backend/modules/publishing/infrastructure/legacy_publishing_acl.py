@@ -64,6 +64,7 @@ from rag_backend.domain.models.carousel_run import (
 )
 from rag_backend.infrastructure.database.models.blog_post import BlogPostModel
 from rag_backend.infrastructure.database.models.carousel import CarouselProjectModel
+from rag_backend.modules.business_profile import carousel_profile
 from rag_backend.modules.publishing.domain.ports import CarouselRepository
 from rag_backend.platform.database import SqlAlchemyUnitOfWork
 
@@ -111,6 +112,7 @@ class LegacyPublishingAcl:
         """
         if not isinstance(project, CarouselProject):
             raise TypeError(_ERR_NOT_CAROUSEL)
+        carousel_profile(project)
         for _attempt in range(_RELEASE_ATTEMPTS):
             written = await self._release_row(project_id)
             if written is None:

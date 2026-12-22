@@ -8,6 +8,7 @@
       "en": "# Fixture Title EN: Fixture Subtitle EN\n\nDeterministic body.",
       "pt": "# Fixture Title: Fixture Subtitle\n\nDeterministic blog body."
     },
+    "business_profile_key": null,
     "caption": "Deterministic fixture caption for the snapshot.",
     "content_mode": "news_analysis",
     "created_at": "<timestamp>",

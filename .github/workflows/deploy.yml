@@ -374,6 +374,18 @@ jobs:
               echo "::error::reel cover columns exited $REEL_COVER_COLUMNS_EXIT; bringing the stack up anyway, failing the job after"
             fi
 
+            # Business profile columns (AE-0648): business_profile_key and
+            # business_profile_snapshot on the existing carousel_projects table;
+            # migration f6a7b8c9d0e2 reaches prod through this one-shot.
+            set +e
+            docker compose -f docker-compose.prod.yml run --rm --no-deps backend \
+              python -m rag_backend.scripts.business_profile_columns --apply --verify
+            BUSINESS_PROFILE_COLUMNS_EXIT=$?
+            set -e
+            if [ "$BUSINESS_PROFILE_COLUMNS_EXIT" -ne 0 ]; then
+              echo "::error::business profile columns exited $BUSINESS_PROFILE_COLUMNS_EXIT; bringing the stack up anyway, failing the job after"
+            fi
+
             # Bring up the full stack.
             docker compose -f docker-compose.prod.yml up -d
 
@@ -405,6 +417,18 @@ jobs:
               docker compose -f docker-compose.prod.yml exec -T backend \
                 python -m rag_backend.scripts.token_version_column --apply --verify
               TOKEN_VERSION_EXIT=$?
+              set -e
+            fi
+
+            # Business profile columns, second chance (AE-0648): without them
+            # every carousel read 500s, so a failed one-shot is retried once in
+            # the running backend before the drift check. A second failure still
+            # fails the job at the end.
+            if [ "$BUSINESS_PROFILE_COLUMNS_EXIT" -ne 0 ]; then
+              set +e
+              docker compose -f docker-compose.prod.yml exec -T backend \
+                python -m rag_backend.scripts.business_profile_columns --apply --verify
+              BUSINESS_PROFILE_COLUMNS_EXIT=$?
               set -e
             fi
 
@@ -505,6 +529,10 @@ jobs:
             fi
             if [ "$REEL_COVER_COLUMNS_EXIT" -ne 0 ]; then
               echo "::error::reel cover columns failed (exit $REEL_COVER_COLUMNS_EXIT): run 'python -m rag_backend.scripts.reel_cover_columns --apply --verify' on the droplet"
+              ONE_SHOT_FAILED=1
+            fi
+            if [ "$BUSINESS_PROFILE_COLUMNS_EXIT" -ne 0 ]; then
+              echo "::error::business profile columns failed (exit $BUSINESS_PROFILE_COLUMNS_EXIT): run 'python -m rag_backend.scripts.business_profile_columns --apply --verify' on the droplet"
               ONE_SHOT_FAILED=1
             fi
             if [ "$SCHEMA_DRIFT_EXIT" -ne 0 ]; then

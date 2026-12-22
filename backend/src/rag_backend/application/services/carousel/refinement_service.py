@@ -33,6 +33,7 @@ from rag_backend.domain.protocols import (
     CarouselRepository,
     LLMService,
 )
+from rag_backend.modules.business_profile import carousel_profile
 
 _ERR_NO_OUTPUT_DIR = "Carousel project {} has no output_dir; cannot re-render slides."
 _ERR_NO_SLIDES = "Carousel project {} has no slides."
@@ -117,6 +118,7 @@ class CarouselRefinementService(CarouselRefinementMixin):
         project = await self._repo.get_project_by_id(project_id)
         if project is None:
             raise ValueError(_ERR_PROJECT_NOT_FOUND.format(project_id))
+        carousel_profile(project)
         if not project.output_dir:
             raise ValueError(_ERR_NO_OUTPUT_DIR.format(project_id))
         slides = await self._repo.get_slides_by_project(project_id)

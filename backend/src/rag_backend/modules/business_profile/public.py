@@ -9,12 +9,20 @@ from rag_backend.modules.business_profile.application.resolver import (
 )
 from rag_backend.modules.business_profile.bootstrap import (
     build_business_profile_resolver,
+    carousel_profile,
+    stamp_deployed_profile,
     validate_business_profile,
 )
 from rag_backend.modules.business_profile.constants import (
     DEFAULT_BUSINESS_PROFILE_KEY,
 )
-from rag_backend.modules.business_profile.domain.errors import BusinessProfileError
+from rag_backend.modules.business_profile.domain.errors import (
+    BusinessProfileError,
+    CarouselProfileError,
+    ForeignProfileError,
+    ModeNotOfferedError,
+    UnusableSnapshotError,
+)
 from rag_backend.modules.business_profile.domain.models import (
     BusinessProfile,
     ProfileStatus,
@@ -25,7 +33,13 @@ __all__ = [
     "BusinessProfile",
     "BusinessProfileError",
     "BusinessProfileResolver",
+    "CarouselProfileError",
+    "ForeignProfileError",
+    "ModeNotOfferedError",
     "ProfileStatus",
+    "UnusableSnapshotError",
     "build_business_profile_resolver",
+    "carousel_profile",
+    "stamp_deployed_profile",
     "validate_business_profile",
 ]

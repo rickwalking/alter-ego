@@ -31,6 +31,8 @@ from rag_backend.domain.constants.persona import VOICE_MATCH_MIN_SCORE
 from rag_backend.domain.models import CarouselStatus
 from rag_backend.infrastructure.database.models.carousel import CarouselProjectModel
 
+pytestmark = pytest.mark.usefixtures("own_carousel")
+
 
 @pytest.fixture
 def service() -> EditorialWorkflowService:

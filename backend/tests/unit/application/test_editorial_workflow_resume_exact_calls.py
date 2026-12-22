@@ -46,6 +46,8 @@ from rag_backend.domain.constants.carousel_workflow import (
 )
 from rag_backend.domain.models.carousels import ReviewEventParams
 
+pytestmark = pytest.mark.usefixtures("own_carousel")
+
 _SERVICE = "rag_backend.application.services.carousel.editorial_workflow_service"
 _FINALIZE = (
     "rag_backend.application.services.carousel.editorial_finalize."

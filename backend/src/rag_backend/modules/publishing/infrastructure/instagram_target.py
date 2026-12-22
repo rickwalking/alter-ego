@@ -9,6 +9,7 @@ from rag_backend.infrastructure.database.models.carousel import (
     CarouselProjectModel,
     CarouselSlideModel,
 )
+from rag_backend.modules.business_profile import carousel_profile
 from rag_backend.modules.publishing.domain.instagram_target import (
     InstagramPublishTarget,
 )
@@ -22,6 +23,7 @@ async def load_instagram_publish_target(
     project = await session.get(CarouselProjectModel, project_id)
     if project is None:
         return None
+    carousel_profile(project)
     numbers = await _slide_numbers(session, project_id)
     caption = project.caption if isinstance(project.caption, str) else ""
     return InstagramPublishTarget(

@@ -2588,6 +2588,17 @@
             ],
             "title": "Blog Translations"
           },
+          "business_profile_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Business Profile Key"
+          },
           "caption": {
             "anyOf": [
               {
