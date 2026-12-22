@@ -105,7 +105,10 @@ Implemented. The outline sees each source under an id (S1, S2) and gives every s
 
 ## Test Evidence
 
-Pending the full run.
+- Full backend suite in nine shards: all pass except one profile test that expected the personal profile to offer every mode; it now expects every mode but `educational`, and passes.
+- Static gates: 23 of 24 pass (`pip-audit` waits for AE-0667). Integrity: no blockers.
+- Frontend: types, lint, schema drift and the 83 tests of the touched areas pass.
+- Mutation runs in CI only.
 
 ## QA Report
 
