@@ -20,6 +20,7 @@ from rag_backend.application.services.carousel.content_fail_closed import (
 )
 from rag_backend.application.services.carousel.content_mode_brief import (
     ContentModeBrief,
+    prompts_of,
 )
 from rag_backend.application.services.carousel.editorial_distribution_generation import (
     TranslationOptions,
@@ -44,7 +45,6 @@ from rag_backend.application.services.carousel.workflow_state import (
 from rag_backend.domain.constants.workflow_state_fields import (
     STATE_FIELD_SLIDE_DRAFTS,
 )
-from rag_backend.domain.models.prompt_scope import LEGACY_SCOPE
 
 
 @dataclass(frozen=True)
@@ -59,7 +59,7 @@ class RedraftTranslator:
         self, slide_drafts: list[dict[str, object]]
     ) -> dict[int, dict[str, object]]:
         """The EN copy of ``slide_drafts`` by slide index."""
-        prompts = self.mode.prompts if self.mode else LEGACY_SCOPE
+        prompts = prompts_of(self.mode)
         return await _generate_en_translations(
             self.llm, slide_drafts, TranslationOptions(self.answers, prompts)
         )

@@ -46,7 +46,11 @@ from rag_backend.domain.constants.prompt_packs import PromptCapability
 from rag_backend.domain.models.carousel_rubric import CarouselRubric
 from rag_backend.domain.models.persona import PersonaProfile
 from rag_backend.domain.models.pov_prompts import SlidePolicyContext
-from rag_backend.domain.models.prompt_scope import LEGACY_SCOPE, RenderedPrompt
+from rag_backend.domain.models.prompt_scope import (
+    LEGACY_SCOPE,
+    PromptScope,
+    RenderedPrompt,
+)
 from rag_backend.domain.prompt_trace import prompt_trace
 from rag_backend.infrastructure.cache.ai_response_cache import get_ai_response_cache
 from rag_backend.infrastructure.llm.json_utils import extract_json
@@ -72,13 +76,13 @@ def _model_bind_kwargs(model_cfg: dict[str, object]) -> dict[str, object]:
 
 
 def _render_content_prompt(
-    variables: dict[str, object], slide_policy: SlidePolicyContext | None
+    variables: dict[str, object],
+    slide_policy: SlidePolicyContext | None,
+    prompts: PromptScope = LEGACY_SCOPE,
 ) -> RenderedPrompt:
     """The content prompt of a fixed contract, of a role, or of the owner's thesis."""
     if slide_policy is None:
-        return render_scoped_prompt(
-            LEGACY_SCOPE, PromptCapability.CONTENT_FIXED, variables
-        )
+        return render_scoped_prompt(prompts, PromptCapability.CONTENT_FIXED, variables)
     pov = slide_policy.pov
     if pov is None:
         return render_scoped_prompt(
@@ -151,6 +155,7 @@ class ContentDraftAgent:
         sibling_context: str = "",
         previous_draft: str = "",
         policy: SlidePolicyContext | None = None,
+        prompts: PromptScope = LEGACY_SCOPE,
     ) -> dict[str, object]:
         """Draft copy for a single slide.
 
@@ -159,6 +164,8 @@ class ContentDraftAgent:
         thesis with the content prompt of its own mode; the slide's copy
         limits arrive in the instruction context and, rendered the same way, in the
         ``slide_limits`` variable the POV prompt places before its answer format.
+
+        ``prompts`` is the project's pack and mode, for a contract without roles.
 
         Titles and key points use case-preserving sanitization: lowercased input made
         the model echo lowercase copy into the slides. Revision notes are rendered once,
@@ -219,7 +226,7 @@ class ContentDraftAgent:
                 )
             ),
         }
-        prompt = _render_content_prompt(variables, slide_policy)
+        prompt = _render_content_prompt(variables, slide_policy, prompts)
         full_prompt = self._full_prompt(instruction.instruction, prompt.text)
         cached = self._cached_raw(full_prompt)
         if cached is not None:

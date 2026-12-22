@@ -32,7 +32,7 @@ from rag_backend.domain.constants.prompt_packs import PROMPT_PACK_LEGACY
 from rag_backend.domain.content_mode import is_pov_family
 from rag_backend.domain.models import CarouselProject
 from rag_backend.domain.models.news_quote import NewsQuote
-from rag_backend.domain.models.prompt_scope import PromptScope
+from rag_backend.domain.models.prompt_scope import LEGACY_SCOPE, PromptScope
 
 logger = structlog.get_logger(__name__)
 
@@ -82,6 +82,11 @@ class ContentModeBrief:
         return None
 
 
+def prompts_of(brief: ContentModeBrief | None) -> PromptScope:
+    """The brief's prompts; the personal ones when there is no project to read."""
+    return brief.prompts if brief else LEGACY_SCOPE
+
+
 def brief_for_project(project: CarouselProject) -> ContentModeBrief:
     """Build the brief from a loaded project (sizes its contract)."""
     return ContentModeBrief(
@@ -106,7 +111,8 @@ async def load_content_mode_brief(
     """The brief for ``project_id``; None without a session, project or contract.
 
     None keeps the generators on the legacy (fixed 7-slide) path, which is
-    exactly today's behaviour for every project without a stamped contract.
+    exactly today's behaviour for every project without a stamped contract. That
+    path writes with the personal prompts, so a project of another pack raises.
     """
     if db is None or not project_id:
         return None
@@ -116,6 +122,8 @@ async def load_content_mode_brief(
     try:
         return brief_for_project(project)
     except PresentationPolicyError:
+        if project_prompts(project).pack != PROMPT_PACK_LEGACY:
+            raise
         logger.warning(LOG_BRIEF_UNAVAILABLE, project_id=project_id)
         return None
 
@@ -124,4 +132,5 @@ __all__ = [
     "ContentModeBrief",
     "brief_for_project",
     "load_content_mode_brief",
+    "prompts_of",
 ]

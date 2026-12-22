@@ -18,6 +18,7 @@ import structlog
 
 from rag_backend.application.services.carousel.content_mode_brief import (
     ContentModeBrief,
+    prompts_of,
 )
 from rag_backend.application.services.carousel.editorial_workflow_support import (
     EditorialWorkflowStartInput,
@@ -242,6 +243,7 @@ async def generate_outline_for_mode(
             brief=workflow_input.brief,
             sources=request.source_texts(),
             sizing=sizing,
+            prompts=prompts_of(brief),
         )
     )
     if brief is None or sizing is None:

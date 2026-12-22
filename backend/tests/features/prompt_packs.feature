@@ -32,6 +32,26 @@ Feature: Prompt packs
     When it is rendered into a strict prompt
     Then the block is closed once, at its end
 
+  Scenario: Outside text without delimiters stops startup
+    Given a strict prompt that prints a source without the data filter
+    When the application starts
+    Then startup fails and names the value
+
+  Scenario: The fixed contract uses the profile's pack
+    Given a carousel on another pack whose contract has no roles
+    When its outline or a slide is drafted
+    Then a typed error names the pack and no model is called
+
+  Scenario: An unreadable contract does not fall back to the personal prompts
+    Given a carousel whose contract cannot be read
+    When its brief is loaded
+    Then a personal carousel keeps the fixed path and another pack raises
+
+  Scenario: A chat carousel follows its profile
+    Given the chat tool of a deployment
+    When it creates a carousel
+    Then the personal one keeps its contract and another profile gets its default mode and contract
+
   Scenario: A broken pack stops startup
     Given a pack that is malformed, repeats an entry, points to a missing file or uses an unknown name
     When the application starts
