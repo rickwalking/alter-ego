@@ -17,9 +17,11 @@ CITATION_LABEL_MAX_CHARS = 60
 ERR_OUTLINE_CITATION_MISSING = "outline_citation_missing"
 ERR_OUTLINE_SLIDE_COUNT = "outline_slide_count_invalid"
 ERR_SOURCES_REQUIRED = "outline_sources_required"
-_ADDRESS = re.compile(r"(?:[\w-]+\.)+\w+(?::\d+)?(?:/.*)?")
+_ADDRESS = re.compile(
+    r"(?:(?:[\w-]+\.)+[^\W\d_]{2,}|\d{1,3}(?:\.\d{1,3}){3}|localhost)(?::\d+)?(?:/.*)?"
+)
 _SCHEME = "://"
-_AROUND_ADDRESS = "()[]<>\"'.,;"
+_AROUND_ADDRESS = "()[]<>\"'.,;*_"
 _LEAD_IN = ":"
 _WORD = re.compile(r"\w")
 _SOURCE_ID = "S{}"

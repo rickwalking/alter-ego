@@ -25,7 +25,9 @@ _LONG = 200_000
         "planalto.gov.br/lei.htm",
         "<https://x.com>, www.susep.gov.br.",
         "Fonte: https://x.com",
+        "**Fonte:** https://x.com",
         "192.168.0.1/a",
+        "localhost:80/a",
         "localhost.test:8080/a?b=c",
     ],
 )
@@ -36,7 +38,17 @@ def test_addresses_alone_support_nothing(text: str) -> None:
 # Scenario: No sources to cite
 @pytest.mark.parametrize(
     "text",
-    ["O prazo é de 30 dias.", "Fonte: a lei https://gov.br", "Leia gov.br/lei", "30%"],
+    [
+        "O prazo é de 30 dias.",
+        "Fonte: a lei https://gov.br",
+        "Leia gov.br/lei",
+        "30%",
+        "Lei: 15.040/2024",
+        "Vigência: 11.12.2025",
+        "SUSEP: 1.000",
+        "Art.113",
+        "Art.5º",
+    ],
 )
 def test_any_text_beside_an_address_counts(text: str) -> None:
     assert citable_ids(["", text]) == ("S2",)
