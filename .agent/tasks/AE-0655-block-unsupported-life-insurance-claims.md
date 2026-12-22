@@ -124,6 +124,8 @@ Round 2: WARN, no blockers. On 173 fresh sentences, many written to evade the ru
 
 The rules catch known wording and wrong deadlines. They do not show that a deck is free of promises; the person who approves it does.
 
+- Round 3 (independent, fixes after round 2): WARN, no blockers. Fixed: right citations of a pasted law refused, promises with "promete", deadlines in years read as ages, "paga qualquer pessoa indicada", names of codes, slow repeated input, passages cut for the judge. The full suite with these fixes ran on the AE-0656 branch: 10,467 passed, 2 skipped.
+
 ## Decision Log
 
 - The rules, the forbidden phrases and the sources are frozen in the carousel's state when it starts. Every approval from content on checks the current words, so there is no stored verdict to go stale.
