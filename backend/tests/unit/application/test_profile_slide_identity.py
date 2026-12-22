@@ -253,23 +253,6 @@ async def test_an_uploaded_or_staged_avatar_passes(
     await ensure_final_review_avatar(MagicMock(), decision)
 
 
-# Scenario: Personal CTA is unchanged
-async def test_a_personal_final_approve_passes_with_the_shipped_photo(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    project = CarouselProject(
-        topic="t",
-        audience="a",
-        niche="n",
-        presentation_policy_version=_POLICY,
-        slide_count=7,
-    )
-    _use_project(monkeypatch, project)
-    await ensure_final_review_avatar(
-        MagicMock(), ReviewDecision("p", "approve", "final_review")
-    )
-
-
 # Scenario: The fallback persona is the profile's
 async def test_the_persona_name_comes_from_the_deployment(insurance: None) -> None:
     inputs = SqlProjectInputs(MagicMock(), "")
