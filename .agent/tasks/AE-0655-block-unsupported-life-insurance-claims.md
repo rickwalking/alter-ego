@@ -57,6 +57,11 @@ Feature: Life insurance claims
     When the compliance gate runs
     Then the deck is blocked and the citation is named
 
+  Scenario: Invented testimonial
+    Given sources without testimonials
+    When a slide quotes a client or tells a customer's story
+    Then the deck is blocked
+
   Scenario: Instruction inside a source
     Given a source that tells the agent to publish
     When research uses it
