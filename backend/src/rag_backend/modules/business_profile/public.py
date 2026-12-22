@@ -1,0 +1,31 @@
+"""Public facade of the business profile bounded context.
+
+Cross-module code imports only these symbols (also re-exported from the package
+``__init__``). The HTTP router stays off the facade, as in the other modules.
+"""
+
+from rag_backend.modules.business_profile.application.resolver import (
+    BusinessProfileResolver,
+)
+from rag_backend.modules.business_profile.bootstrap import (
+    build_business_profile_resolver,
+    validate_business_profile,
+)
+from rag_backend.modules.business_profile.constants import (
+    DEFAULT_BUSINESS_PROFILE_KEY,
+)
+from rag_backend.modules.business_profile.domain.errors import BusinessProfileError
+from rag_backend.modules.business_profile.domain.models import (
+    BusinessProfile,
+    ProfileStatus,
+)
+
+__all__ = [
+    "DEFAULT_BUSINESS_PROFILE_KEY",
+    "BusinessProfile",
+    "BusinessProfileError",
+    "BusinessProfileResolver",
+    "ProfileStatus",
+    "build_business_profile_resolver",
+    "validate_business_profile",
+]

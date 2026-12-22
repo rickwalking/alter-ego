@@ -1,13 +1,13 @@
 # AE-0647 — Add the typed business profile registry with two profiles
 
-Status: Intake
+Status: In Development
 Tier: T2
 Priority: High
 Type: Feature
 Area: Backend
 Owner: Unassigned
 Agent Lane: planner → architect → developer → qa → release
-Branch: TBD
+Branch: feat/ae-0647-profile-registry
 Kanban Card: TBD
 Parent: AE-0645
 Phase: Beta
@@ -40,13 +40,13 @@ There is no single place that says who a carousel belongs to.
 
 ## Acceptance Criteria
 
-- [ ] WHEN a profile has an unknown field, a bad color or URL, or a missing required field THE loader SHALL fail with a typed error naming the field.
-- [ ] WHEN a value looks like a credential THE loader SHALL reject the file.
-- [ ] WHEN an `active` or `beta` profile references a prompt pack, template, mode or gate that does not exist THE application SHALL fail at startup.
-- [ ] WHEN a production deployment is configured with a `draft` profile THE application SHALL fail at startup.
-- [ ] WHEN the setting is unset THE deployment SHALL serve `pedro`; WHEN the key is unknown THE application SHALL fail at startup, never default.
-- [ ] WHEN a client sends a profile key THE API SHALL not use it to choose a profile.
-- [ ] WHEN `pedro` is loaded THE values SHALL equal the current constants, proven by a test.
+- [x] WHEN a profile has an unknown field, a bad color or URL, or a missing required field THE loader SHALL fail with a typed error naming the field.
+- [x] WHEN a value looks like a credential THE loader SHALL reject the file.
+- [x] WHEN an `active` or `beta` profile references a prompt pack, template, mode or gate that does not exist THE application SHALL fail at startup.
+- [x] WHEN a production deployment is configured with a `draft` profile THE application SHALL fail at startup.
+- [x] WHEN the setting is unset THE deployment SHALL serve `pedro`; WHEN the key is unknown THE application SHALL fail at startup, never default.
+- [x] WHEN a client sends a profile key THE API SHALL not use it to choose a profile.
+- [x] WHEN `pedro` is loaded THE values SHALL equal the current constants, proven by a test.
 
 ## Gherkin Scenarios
 
@@ -99,9 +99,14 @@ Feature: Business profile registry
 
 Ticket created from the generalization plan, narrowed for the presentation beta.
 
+Registry, startup check and endpoint implemented on top of AE-0646.
+
 ## Files Touched
 
-Pending.
+- `backend/src/rag_backend/modules/business_profile/`
+- `bootstrap/startup_validation.py`, `bootstrap/app_factory.py`, `worker/main.py`, `infrastructure/config/settings.py`
+- `backend/.importlinter`, `backend/pyproject.toml`, `backend/.env.example`, `docs/architecture/openapi.json`
+- `backend/tests/features/business_profile_registry.feature` and its tests
 
 ## Test Evidence
 
@@ -113,7 +118,13 @@ Pending.
 
 ## Decision Log
 
-Pending.
+- Every shipped profile is checked at startup, not only the deployed one, so a broken file is caught on any deployment and by CI.
+- A wrong profile is fatal in every environment, web and worker.
+- `is_default` was dropped from the files: a missing key means `pedro` in one constant.
+- `pyproject.toml` lists the two Pydantic files of the module for the `explicit-any` exemption, as the other modules do.
+- Production compose lists its variables one by one, so `BUSINESS_PROFILE_KEY` is passed to the backend and the generation worker explicitly; unset stays the personal profile.
+- The import contracts were added by hand. The generator in `import_baseline.py` no longer reproduces the committed file and would delete existing contracts.
+- A new part (mode, pack, template, gate) is added to the module's `constants.py` by the ticket that builds it.
 
 ## Blockers
 

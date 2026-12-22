@@ -5,6 +5,7 @@ production-like deployment is configured durably and completely:
 
 * The LangGraph carousel checkpointer uses a durable backend
   (not the in-memory saver) so workflow state survives restarts.
+* The business profile this deployment serves exists and is complete.
 * The *default* carousel image provider has a usable API key, so a
   default-preset carousel does not fail late at image-generation time.
 
@@ -24,6 +25,10 @@ from rag_backend.infrastructure.redis_clients import (
     RedisConfigError,
     resolve_authed_redis_url,
 )
+from rag_backend.modules.business_profile import (
+    BusinessProfileError,
+    validate_business_profile,
+)
 from rag_backend.modules.image_bridge import report_image_bridge_config
 
 logger = get_logger()
@@ -41,6 +46,8 @@ _ERR_CHECKPOINT_NON_DURABLE = (
     "production-like environment ({environment!r}). " + HINT_CHECKPOINT_DURABLE
 )
 
+
+EVENT_BUSINESS_PROFILE = "startup_business_profile"
 
 EVENT_IMAGE_PROVIDER_KEY_MISSING = "startup_default_image_provider_key_missing"
 HINT_IMAGE_PROVIDER_KEY = (
@@ -164,6 +171,19 @@ def validate_redis_credentials(settings: Settings) -> None:
         raise StartupValidationError(str(exc)) from exc
 
 
+def validate_deployed_profile(settings: Settings) -> None:
+    """Stop startup when the deployment's business profile cannot be served.
+
+    Fatal in every environment: a wrong profile would publish under another
+    company's name, so it never downgrades to a warning.
+    """
+    try:
+        profile = validate_business_profile(settings)
+    except BusinessProfileError as exc:
+        raise StartupValidationError(str(exc)) from exc
+    logger.info(EVENT_BUSINESS_PROFILE, key=profile.key, status=profile.status.value)
+
+
 def run_startup_validations(settings: Settings) -> StartupValidationResult:
     """Run all composition-root startup guards.
 
@@ -174,6 +194,7 @@ def run_startup_validations(settings: Settings) -> StartupValidationResult:
     An enabled image bridge without its URLs logs one error and keeps OpenAI; it never
     fails startup, because production auto-deploys on merge.
     """
+    validate_deployed_profile(settings)
     validate_redis_credentials(settings)
     report_image_bridge_config(settings)
     return StartupValidationResult(

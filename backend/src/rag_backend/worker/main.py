@@ -55,6 +55,7 @@ from rag_backend.bootstrap.carousel_run_reaper_factory import (
     build_run_reaper_repository,
 )
 from rag_backend.bootstrap.observability import init_observability
+from rag_backend.bootstrap.startup_validation import validate_deployed_profile
 from rag_backend.infrastructure.config.settings import Settings, get_settings
 from rag_backend.infrastructure.database.config import (
     attach_db,
@@ -174,6 +175,7 @@ async def create_pgqueuer() -> AsyncIterator[PgQueuer]:
     settings = get_settings()
     init_observability(settings)
     require_postgres_checkpointer(settings)
+    validate_deployed_profile(settings)
     engine = attach_db(
         settings.database_url,
         settings.generation_worker_db_pool_size,

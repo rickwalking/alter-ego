@@ -1603,6 +1603,42 @@
         "title": "BoostRequestResponse",
         "type": "object"
       },
+      "BusinessProfileResponse": {
+        "description": "What the studio needs to know about the deployment's profile.",
+        "properties": {
+          "display_name": {
+            "title": "Display Name",
+            "type": "string"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "modes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Modes",
+            "type": "array"
+          },
+          "publication_enabled": {
+            "title": "Publication Enabled",
+            "type": "boolean"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ProfileStatus"
+          }
+        },
+        "required": [
+          "key",
+          "display_name",
+          "status",
+          "modes",
+          "publication_enabled"
+        ],
+        "title": "BusinessProfileResponse",
+        "type": "object"
+      },
       "CalendarItemResponse": {
         "description": "Single calendar entry.",
         "properties": {
@@ -8855,6 +8891,16 @@
         "title": "PlagiarismCheckResponse",
         "type": "object"
       },
+      "ProfileStatus": {
+        "description": "``draft`` may reference parts not built yet; the others may not.",
+        "enum": [
+          "draft",
+          "beta",
+          "active"
+        ],
+        "title": "ProfileStatus",
+        "type": "string"
+      },
       "PublicBlogPostListResponse": {
         "description": "Public listing envelope.",
         "properties": {
@@ -15555,6 +15601,33 @@
         "summary": "Get blog post versions",
         "tags": [
           "blog_post_versions"
+        ]
+      }
+    },
+    "/api/business-profile": {
+      "get": {
+        "description": "The deployment's profile, without persona, prompts or gates.",
+        "operationId": "get_business_profile_api_business_profile_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BusinessProfileResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get the deployment's business profile",
+        "tags": [
+          "business-profile"
         ]
       }
     },
