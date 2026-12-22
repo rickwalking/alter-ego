@@ -143,7 +143,16 @@ def _mode_request(sources: list[dict[str, str]]) -> ModeOutlineRequest:
 
 
 # Scenario: No sources to cite
-@pytest.mark.parametrize("sources", [[], [{"content": "  "}]])
+@pytest.mark.parametrize(
+    "sources",
+    [
+        [],
+        [{"content": "  "}],
+        [{"content": "\u200b"}],
+        [{"content": "https://www.planalto.gov.br/ccivil_03/lei/L15040.htm"}],
+        [{"content": "www.susep.gov.br/a https://gov.br/b"}],
+    ],
+)
 async def test_a_start_without_sources_is_refused(
     monkeypatch: pytest.MonkeyPatch, sources: list[dict[str, str]]
 ) -> None:
@@ -163,11 +172,15 @@ async def test_an_empty_source_cannot_be_cited() -> None:
         radar_hook_candidates=AsyncMock(return_value=[]),
     )
     await generate_outline_for_mode(
-        agent, _mode_request([{"content": ""}, {"content": "dois"}])
+        agent,
+        _mode_request([
+            {"content": "https://gov.br/lei"},
+            {"content": "dois https://gov.br/lei"},
+        ]),
     )
     sent = agent.generate_outline_for.await_args.args[0]
     assert sent.sizing.known_sources == ("S2",)
-    assert sent.sources[1] == "[S2] dois"
+    assert sent.sources[1] == "[S2] dois https://gov.br/lei"
 
 
 # Scenario: No sources to cite
