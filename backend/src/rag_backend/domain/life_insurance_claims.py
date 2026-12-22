@@ -18,7 +18,8 @@ CLAIM_STATISTIC = "claim_statistic_unsourced"
 CLAIM_ARTICLE = "claim_article_not_in_source"
 CLAIM_FORBIDDEN_PHRASE = "claim_forbidden_phrase"
 
-_PASSAGE_MAX_CHARS = 2_000
+_PASSAGE_MAX_CHARS = 6_000
+_SOURCE_START_CHARS = 2_000
 _NUMBER = r"\d+(?:\.\d{3})?(?:-[A-Z]\b)?"
 _CITED_ARTICLES = re.compile(
     rf"\b(?:arts?\.?|artigos?|articles?)\s*({_NUMBER}(?:\s*(?:,|e|a|and|to)\s*{_NUMBER})*)",
@@ -28,7 +29,16 @@ _ONE_ARTICLE = re.compile(_NUMBER, re.IGNORECASE)
 _ARTICLE_START = re.compile(r"^(?=Art\. \d)", re.MULTILINE)
 _ARTICLE_NUMBER = re.compile(r"Art\. (\d+(?:\.\d{3})?(?:-[A-Z])?)")
 _LAW = re.compile(r"\b\d{1,3}(?:[.,]\d{3})+/\d{4}\b|\b\d{4,6}/\d{4}\b")
-_CODE = re.compile(r"\bcódigo \w+|\bCDC\b", re.IGNORECASE)
+_LAW_NUMBER = re.compile(r"\blei\b[^\n]{0,20}\d", re.IGNORECASE)
+_CODE = re.compile(r"\bcódigo (?:d[eo]s? )?\w+|\b(?:CDC|CC)\b", re.IGNORECASE)
+_LAW_OF_CODE = {
+    "código civil": "10406",
+    "cc": "10406",
+    "código de defesa": "8078",
+    "cdc": "8078",
+    "código de seguros": "15040",
+    "código dos seguros": "15040",
+}
 _TAG = re.compile(r"<[^>]+>")
 
 
@@ -80,17 +90,25 @@ def missing_articles(label: str, source: str) -> list[str]:
 def _wrong_law(label: str, source: str) -> list[str]:
     """The law ``label`` cites, when ``source`` is the text of another one.
 
-    A law's first line is its title; the laws it mentions are not it.
+    A law's title stands before its first article; the laws its articles mention are
+    not it. A text without a title contradicts no label.
     """
     if not _articles(source):
         return _missing_laws(label, source)
-    title = source.split("\n", 1)[0]
+    title = _ARTICLE_START.split(source)[0]
+    if _LAW_NUMBER.search(title) is None and _CODE.search(title) is None:
+        return []
     codes = [
         code.group()
         for code in _CODE.finditer(label)
-        if code.group().casefold() not in title.casefold()
+        if not _names_code(title.casefold(), code.group().casefold())
     ]
     return [*codes, *_missing_laws(label, title)]
+
+
+def _names_code(title: str, code: str) -> bool:
+    number = _LAW_OF_CODE.get(code)
+    return code in title or (number is not None and number in title.replace(".", ""))
 
 
 def _missing_laws(text: str, source: str) -> list[str]:
@@ -191,11 +209,18 @@ def claim_findings(
     return list(dict.fromkeys(found))
 
 
-def cited_passage(label: str, source: str) -> str:
-    """The articles of ``source`` that ``label`` names, or the start of the source."""
+def cited_articles(label: str, source: str) -> str:
+    """The articles of ``source`` that ``label`` names; empty when it names none."""
     articles = _articles(source)
-    cited = [articles[each] for each in _named_articles(label) if each in articles]
-    return ("\n".join(cited) or source)[:_PASSAGE_MAX_CHARS]
+    return "\n".join(
+        articles[each] for each in _named_articles(label) if each in articles
+    )
+
+
+def cited_passage(label: str, source: str) -> str:
+    """What a prompt shows of a cited source: its articles, or how it starts."""
+    cited = cited_articles(label, source)
+    return cited[:_PASSAGE_MAX_CHARS] or source[:_SOURCE_START_CHARS]
 
 
 __all__ = [
@@ -205,6 +230,7 @@ __all__ = [
     "ClaimFinding",
     "SlideClaims",
     "citation_holds",
+    "cited_articles",
     "cited_passage",
     "claim_findings",
     "missing_articles",

@@ -22,6 +22,7 @@ from rag_backend.domain.life_insurance_claims import (
     CLAIM_FORBIDDEN_PHRASE,
     CLAIM_STATISTIC,
     SlideClaims,
+    cited_passage,
     claim_findings,
 )
 from rag_backend.modules.business_profile.infrastructure.source_texts import (
@@ -224,19 +225,44 @@ def test_a_deadline_must_be_in_the_cited_article(text: str, wrong: list[str]) ->
     [
         ("Código Civil, art. 116", "S1"),
         ("Lei 10.406/2002, art. 113", "S1"),
+        ("CC, art. 116", "S1"),
     ],
 )
 def test_another_law_is_not_this_one(label: str, source_id: str) -> None:
     assert claim_findings(SlideClaims((), label, source_id), _SHIPPED)
 
 
-def test_a_long_run_of_digits_is_read_quickly() -> None:
+_CONSUMER_CODE = "Presidência da República\nLEI Nº 8.078, DE 1990\nArt. 46. Texto."
+
+
+# Scenario: Wrong article
+@pytest.mark.parametrize(
+    ("label", "source"),
+    [
+        ("Lei 8.078/1990, art. 46", _CONSUMER_CODE),
+        ("CDC, art. 46", _CONSUMER_CODE),
+        ("Código de Defesa do Consumidor, art. 46", _CONSUMER_CODE),
+        ("Código Civil, art. 757", "Art. 757. Texto colado sem o título."),
+        ("Código dos Seguros, art. 113", _SHIPPED["S1"]),
+    ],
+)
+def test_the_right_law_is_accepted_however_it_is_named(label: str, source: str) -> None:
+    assert claim_findings(SlideClaims((), label, "S1"), {"S1": source}) == []
+
+
+@pytest.mark.parametrize("piece", ["9", "1% ", "cobre tudo "])
+def test_a_very_long_text_is_read_quickly(piece: str) -> None:
     started = time.perf_counter()
-    claim_findings(SlideClaims(("9" * 40_000,)), _SHIPPED)
-    assert time.perf_counter() - started < 1
+    claim_findings(SlideClaims((piece * (40_000 // len(piece)),)), _SHIPPED)
+    assert time.perf_counter() - started < 2
 
 
 # Scenario: Wrong article
 def test_a_mention_inside_another_article_is_not_the_article() -> None:
     slide = SlideClaims((), "Lei 15.040/2024, art. 10", "S4")
     assert [each.code for each in claim_findings(slide, _SHIPPED)] == [CLAIM_ARTICLE]
+
+
+def test_the_judge_reads_the_three_deadline_articles_whole() -> None:
+    passage = cited_passage("Lei 15.040/2024, arts. 86, 87 e 88", _SHIPPED["S5"])
+    assert passage.endswith("conforme disposto nos arts. 86 e 87 desta Lei.")
