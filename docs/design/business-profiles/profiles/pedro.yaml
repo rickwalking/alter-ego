@@ -1,0 +1,30 @@
+# Draft. Every value is copied from today's code, so resolving this profile must
+# reproduce the current output byte for byte. Do not "improve" anything here.
+schema_version: 1
+key: pedro
+display_name: Pedro Marins
+status: active
+is_default: true            # NULL business_profile_key resolves here
+identity:
+  voice_mode: personal
+  persona_name: Pedro
+  creator_name: Pedro Marins
+  handle: pedromarins.ai
+  website: marinssolutions.com
+  avatar_asset: about-pedro.jpg
+locales: [pt-BR, en]
+editorial:
+  modes: [news_analysis, pov, pov_news]
+  default_mode: news_analysis
+  prompt_pack: legacy       # existing domains and per-prompt versions, unchanged
+  cta:
+    pt: {follow: "Siga {handle}: eu traduzo IA em decisões reais.", send: "Manda pra quem precisa ouvir isso.", comment: "Discorda? Me diz nos comentários."}
+    en: {follow: "Follow {handle}: I turn AI into real decisions.", send: "Send this to someone who needs to hear it.", comment: "Disagree? Tell me in the comments."}
+visual:
+  template: neon_shell
+  theme: auto
+gates:
+  slop: "off"                 # Neon Shell is a deliberate identity, not subject to the new gate
+  compliance: none
+publication:
+  enabled: true

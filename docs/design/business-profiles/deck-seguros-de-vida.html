@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Seguros de Vida: carrossel de referência (beta)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400;500;600;700;800;900&family=Gochi+Hand&display=block" rel="stylesheet">
+<style>
+:root{
+  --goiaba:#f2755c; --goiaba-funda:#c9442d; --mata:#12332b; --ceu:#bcdceb; --ceu-fundo:#7fb3cb;
+  --louca:#eef1ea; --etiqueta:#fcfdf8; --lapis:#f2c53d;
+  --type:'Gabarito',system-ui,sans-serif; --hand:'Gochi Hand',cursive;
+}
+*{box-sizing:border-box;margin:0}
+body{background:#d9ddd6;display:flex;flex-wrap:wrap;gap:40px;padding:40px;font-family:var(--type);color:var(--mata)}
+.slide{position:relative;width:1080px;height:1350px;overflow:hidden;flex:none;background:var(--bg);color:var(--ink)}
+.goiaba{--bg:var(--goiaba);--ink:var(--mata)} .louca{--bg:var(--louca);--ink:var(--mata)}
+.ceu{--bg:var(--ceu);--ink:var(--mata)} .mata{--bg:var(--mata);--ink:var(--louca)}
+.slide-artwork{position:absolute;inset:0}
+.slide-artwork svg{width:100%;height:100%;display:block}
+h2{font-weight:800;font-size:104px;line-height:.96;letter-spacing:-.025em;text-wrap:balance}
+p{font-size:43px;line-height:1.3;font-weight:500;text-wrap:pretty}
+.copy{position:absolute;left:84px;right:84px;bottom:150px;display:grid;gap:30px}
+.copy p{max-width:21em}
+.copy.top{top:96px;bottom:auto}
+.slide-footer{position:absolute;left:84px;right:84px;bottom:60px;display:flex;justify-content:space-between;align-items:baseline;font-size:26px;font-weight:500}
+.grain{position:absolute;inset:0;pointer-events:none;mix-blend-mode:multiply;opacity:.32}
+.mata .grain{mix-blend-mode:screen;opacity:.12}
+.hand{font-family:var(--hand);font-weight:400}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <filter id="cut" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".011" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="13"/></filter>
+  <filter id="pen" x="-5%" y="-20%" width="110%" height="140%"><feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="2" seed="9"/><feDisplacementMap in="SourceGraphic" scale="5"/></filter>
+  <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="3" seed="2"/><feColorMatrix values="0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .48  0 0 0 1.1 -.35"/></filter>
+</defs></svg>
+<script>
+const TOTAL=8;
+const text=(x,y,s,t,o={})=>`<text x="${x}" y="${y}" font-size="${s}" font-family="${o.type?'Gabarito':'Gochi Hand'}" font-weight="${o.w||400}" fill="${o.fill||'#12332b'}" text-anchor="${o.a||'start'}">${t}</text>`;
+/* The label: cut paper, double red rule, a printed "nome" and a handwritten name. */
+const label=({x,y,w,h,r=0,name='',size,old='',field='nome'})=>{
+  const s=size||h*.5, ly=y+h*.8;
+  return `<g transform="rotate(${r} ${x+w/2} ${y+h/2})">
+   <g filter="url(#cut)"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="#fcfdf8"/></g>
+   <rect x="${x+16}" y="${y+16}" width="${w-32}" height="${h-32}" rx="4" fill="none" stroke="#c9442d" stroke-width="5"/>
+   <rect x="${x+26}" y="${y+26}" width="${w-52}" height="${h-52}" rx="2" fill="none" stroke="#c9442d" stroke-width="1.6"/>
+   ${field?text(x+44,y+60,26,field,{type:1,w:600,fill:'#b03a25'}):''}
+   <path d="M${x+44} ${ly}H${x+w-44}" stroke="#12332b" stroke-opacity=".35" stroke-width="2"/>
+   ${old}${name?text(x+w/2,ly-14,s,name,{a:'middle'}):''}</g>`};
+const mug=(x,y,w,h,c,d,name,r)=>`<g>
+  <path filter="url(#cut)" d="M${x+w-14} ${y+h*.2}c${w*.42} ${-h*.06} ${w*.42} ${h*.62} 0 ${h*.56}" fill="none" stroke="${d}" stroke-width="${w*.11}"/>
+  <path filter="url(#cut)" d="M${x} ${y}h${w}l${-w*.05} ${h*.9}q${-w*.02} ${h*.1} ${-w*.13} ${h*.1}h${-w*.64}q${-w*.11} 0 ${-w*.13} ${-h*.1}z" fill="${c}"/>
+  <path filter="url(#cut)" d="M${x} ${y}h${w}l-3 ${h*.1}h${-w+6}z" fill="${d}"/>
+  ${label({x:x+w*.13,y:y+h*.33,w:w*.72,h:h*.4,r,name,size:h*(name.length>4?.17:.215),field:''})}</g>`;
+const box=(x,y,s=1)=>`<g filter="url(#pen)" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M${x} ${y}h${62*s}v${60*s}h${-62*s}z" stroke="#12332b" stroke-width="5"/></g>`;
+
+const art={
+1:`<g transform="translate(56 22) rotate(-5 540 380)">
+   <path filter="url(#cut)" d="M330 150c0-150 440-150 440 0" fill="none" stroke="#12332b" stroke-width="44"/>
+   <path filter="url(#cut)" d="M104 214q4-74 82-76h730q76 2 80 76l22 440q0 62-66 64H150q-68-2-66-64z" fill="#bcdceb"/>
+   <path filter="url(#cut)" d="M104 214q4-74 82-76h730q76 2 80 76l6 112H98z" fill="#7fb3cb"/>
+   <path filter="url(#cut)" d="M282 288h84v86h-84zM736 288h84v86h-84z" fill="#f2c53d"/>
+   ${label({x:236,y:404,w:640,h:268,r:2.5,field:'nome',old:
+      text(276,560,92,'Rodrigo')+`<path filter="url(#pen)" d="M262 536c70-22 190 14 290-14M270 552c90 6 180-24 276-10" fill="none" stroke="#c9442d" stroke-width="9" stroke-linecap="round"/>`+text(610,606,168,'Bia')})}</g>`,
+3:`<path filter="url(#cut)" d="M-30 716H1110v52H-30z" fill="#12332b"/>
+   ${mug(76,350,330,368,'#f2755c','#c9442d','Bia',-3)}${mug(520,492,206,226,'#f2c53d','#d3a317','Téo',4)}${mug(800,296,300,422,'#eef1ea','#7fb3cb','vó Lu',-2)}`,
+4:`<g transform="translate(-44 70) rotate(-4 540 380) scale(1.06)">
+   <path filter="url(#cut)" d="M92 190H532l-34 62 40 58-46 66 38 60-36 62 30 64H92z" fill="#fcfdf8"/>
+   <path d="M110 208H512M110 544H506M110 208V544" stroke="#c9442d" stroke-width="5" fill="none"/>
+   ${text(150,268,28,'nome',{type:1,w:600,fill:'#b03a25'})}${text(146,406,104,'metade')}${text(150,482,38,'cônjuge, se houver',{type:1,w:600})}</g>
+   <g transform="translate(6 168) rotate(5 760 380) scale(1.06)">
+   <path filter="url(#cut)" d="M560 190H980V562H552l-28-64 34-62-38-60 46-66-40-58z" fill="#fcfdf8"/>
+   <path d="M580 208H962V544H574" stroke="#c9442d" stroke-width="5" fill="none"/>
+   ${text(604,406,104,'o resto')}${text(608,482,38,'demais herdeiros',{type:1,w:600})}</g>`,
+5:`<g transform="translate(30 390) rotate(-3 380 430) scale(1.12)">
+   <path filter="url(#cut)" d="M70 170h240l54 62h330q26 2 26 30v430q0 30-30 30H72q-30 0-30-30V200q0-30 28-30z" fill="#12332b"/>
+   <path filter="url(#cut)" d="M108 206h560v300H108z" fill="#fcfdf8"/><path filter="url(#cut)" d="M92 236h560v300H92z" fill="#bcdceb"/>
+   <path filter="url(#cut)" d="M42 330h690l-22 362q-2 30-32 30H76q-30 0-32-30z" fill="#1f4e42"/>
+   ${text(96,650,74,'inventário',{fill:'#eef1ea'})}</g>
+   ${label({x:566,y:470,w:460,h:246,r:9,name:'Bia',size:156})}`,
+6:`<g transform="rotate(-6 560 400)">
+   <path filter="url(#cut)" d="M130 150H990V690H130z" fill="#eef1ea"/>
+   <path filter="url(#cut)" d="M130 150H990L590 452q-30 22-60 0z" fill="#bcdceb"/>
+   <path d="M136 684 446 410M984 684 676 410" stroke="#12332b" stroke-opacity=".28" stroke-width="4"/>
+   ${label({x:300,y:438,w:560,h:206,r:3,name:'a seguradora',size:78,field:'para'})}
+   </g>`,
+};
+const foot=(n,src)=>`<div class="slide-footer"><span>${src}</span><span>${n} de ${TOTAL}</span></div>`;
+const wrap=(n,role,tone,inner,src='Seguros de Vida')=>`<section class="slide ${tone}" data-slide-number="${n}" data-role="${role}">
+  ${art[n]?`<div class="slide-artwork"><svg viewBox="0 0 1080 1350" aria-hidden="true">${art[n]}</svg></div>`:''}${inner}${foot(n,src)}
+  <svg class="grain" width="1080" height="1350" aria-hidden="true"><rect width="100%" height="100%" filter="url(#grain)"/></svg></section>`;
+const copy=(h,p)=>`<div class="copy slide-presentation-copy"><h2>${h}</h2><p>${p}</p></div>`;
+const copyTop=(h,p)=>copy(h,p).replace('class="copy','class="copy top');
+const row=(y,x,r,tag,t,d)=>`<g transform="translate(0 ${y})">${label({x,y:0,w:392,h:176,r,name:tag,size:66,field:''})}</g>`;
+
+document.body.insertAdjacentHTML('beforeend',[
+ wrap(1,'hook','goiaba',copy('O nome no seu seguro ainda é o certo?','Quem recebe é quem está escrito na apólice.')),
+ wrap(2,'summary','louca',`<style>.s2 h2{position:absolute;left:84px;top:96px;width:820px;font-size:112px}
+   .s2 li{position:absolute;list-style:none;font-size:46px;line-height:1.2;font-weight:600;width:460px}</style>
+   <div class="slide-artwork"><svg viewBox="0 0 1080 1350" aria-hidden="true">${row(466,72,-4,'tem nome')}${row(724,150,3,'não tem')}${row(982,60,-2,'mudou')}</svg></div>
+   <div class="s2 slide-presentation-copy"><h2>O que esse nome decide</h2><ul><li style="left:524px;top:500px">O dinheiro vai para quem você escolheu.</li><li style="left:602px;top:758px;width:400px">A lei escolhe por você.</li><li style="left:512px;top:1016px">A seguradora precisa ficar sabendo.</li></ul></div>`),
+ wrap(3,'content','ceu',copy('Você escolhe quem recebe','Cônjuge, filho, mãe, amigo. A indicação é livre e, em regra, pode mudar depois.'),'Lei 15.040/2024, arts. 113 e 114'),
+ wrap(4,'content','mata',copy('Sem nome, a lei divide','Acontece também quando a pessoa indicada morreu antes e ninguém atualizou.'),'Lei 15.040/2024, art. 115'),
+ wrap(5,'content','louca',copyTop('Não é herança','O valor pago por morte fica fora da herança e não pode ser penhorado.'),'Lei 15.040/2024, arts. 116 e 122'),
+ wrap(6,'twist','goiaba',copy('Trocou o nome? Avise.','Se a seguradora não souber da troca e pagar à pessoa antiga, o pagamento vale.'),'Lei 15.040/2024, art. 114, parágrafo único'),
+ wrap(7,'closing','ceu',`<div class="slide-artwork"><svg viewBox="0 0 1080 1350" aria-hidden="true">
+   <g transform="rotate(-1.6 540 700)"><path filter="url(#cut)" d="M64 372H1016V1190H64z" fill="#fcfdf8"/>
+   <path d="M88 648H992M88 906H992" stroke="#7fb3cb" stroke-width="3"/>
+   ${box(120,454,1.25)}${box(120,712,1.25)}${box(120,970,1.25)}</g></svg></div>
+   <style>.s7 h2{position:absolute;left:84px;top:96px;width:900px}.s7 li{position:absolute;left:262px;width:690px;list-style:none;rotate:-1.6deg}.s7 b{display:block;font-weight:800;font-size:60px;line-height:1.1;letter-spacing:-.015em}.s7 span{font-size:39px;line-height:1.25;font-weight:500}</style>
+   <div class="s7 slide-presentation-copy"><h2>Confira o seu hoje</h2><ul><li style="top:436px"><b>Ache a apólice</b><span>E-mail, aplicativo da seguradora ou o RH da empresa.</span></li><li style="top:694px"><b>Leia o beneficiário</b><span>Nome completo, sem apelido e sem campo vazio.</span></li><li style="top:952px"><b>Peça a troca por escrito</b><span>E guarde a confirmação da seguradora.</span></li></ul></div>`),
+ wrap(8,'cta','mata',`<div class="slide-artwork"><svg viewBox="0 0 1080 1350" aria-hidden="true">
+   ${label({x:92,y:150,w:896,h:600,r:-3,field:'para',old:text(150,400,136,'quem divide')+text(150,560,136,'a casa comigo')})}</svg></div>
+   <style>.s8{position:absolute;left:84px;right:84px;bottom:190px;display:grid;gap:52px}.s8 h2{font-size:92px}.who{display:flex;gap:28px;align-items:center;font-size:38px;font-weight:700;line-height:1.2}.who small{display:block;font-size:32px;font-weight:500}</style>
+   <div class="s8 creator-card slide-presentation-copy"><h2>Manda para essa pessoa.</h2><div class="who"><span class="closing-avatar"><svg width="112" height="112" viewBox="0 0 112 112" role="img" aria-label="Marca Seguros de Vida"><path filter="url(#cut)" d="M6 6h100v100H6z" fill="#f2755c"/><g transform="rotate(-8 56 56)"><rect x="20" y="34" width="72" height="44" rx="4" fill="#fcfdf8"/><path d="M30 64h52" stroke="#12332b" stroke-width="4"/></g></svg></span><span>Seguros de Vida<small>@segurosdevida.demo</small></span></div></div>`,'Conteúdo educativo. Vale o que está na sua apólice.')
+].join(''));
+</script>
+</body>
+</html>

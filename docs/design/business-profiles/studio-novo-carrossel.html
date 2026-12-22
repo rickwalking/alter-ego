@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Novo carrossel: uma instalação por empresa (beta)</title>
+<style>
+:root{--ground:oklch(.965 .004 170);--panel:oklch(.988 .003 170);--line:oklch(.87 .008 170);--ink:oklch(.25 .02 175);--soft:oklch(.46 .02 175);--act:oklch(.37 .06 172);--act-h:oklch(.31 .06 172);--sel:oklch(.93 .02 172);--warn:oklch(.45 .1 60);
+ font-family:Inter,system-ui,sans-serif;color:var(--ink);background:var(--ground)}
+*{box-sizing:border-box;margin:0}body{min-height:100dvh}
+button,input,textarea,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--act);outline-offset:2px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:8px 28px;padding:12px 32px;border-bottom:1px solid var(--line);background:var(--panel)}
+.switch{display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-size:14px;color:var(--soft)}
+.switch select{min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:6px;background:var(--panel);font-weight:600;color:var(--ink)}
+aside{display:flex;justify-content:center;padding:10px 16px;border-top:1px dashed var(--soft);background:var(--sel)}#brand{font-size:16px}
+nav{display:flex;gap:4px;margin-left:auto}nav a{display:grid;place-items:center;min-height:44px;padding:0 12px;font-size:14px;color:var(--soft);text-decoration:none}nav a:hover{color:var(--ink)}nav a[aria-current]{color:var(--ink);font-weight:600;text-decoration:underline;text-underline-offset:8px;text-decoration-thickness:2px}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,500px);gap:64px;max-width:1240px;margin:0 auto;padding:40px 32px 64px}
+h1{font-size:28px;letter-spacing:-.015em;line-height:1.2;margin-bottom:28px}
+label,legend{font-size:14px;font-weight:600;padding:0}
+fieldset{border:0;padding:0;margin:32px 0 0}
+textarea{display:block;width:100%;margin-top:8px;padding:12px;border:1px solid var(--line);border-radius:6px;background:var(--panel);font-size:16px;font-weight:400;line-height:1.45;resize:vertical}
+.opt{display:grid;grid-template-columns:20px 1fr;gap:2px 12px;padding:12px;margin:0 -12px;border-radius:6px;cursor:pointer;font-weight:400}
+.opt:hover{background:var(--sel)}.opt input{margin-top:2px;width:16px;height:16px;accent-color:var(--act)}
+.opt b{font-weight:600;font-size:15px}.opt small{grid-column:2;font-size:14px;color:var(--soft);line-height:1.45}
+.from{margin-top:36px;padding-top:24px;border-top:1px solid var(--line)}
+.from h2{font-size:14px;display:flex;justify-content:space-between}.from h2 a{font-weight:500;color:var(--act)}
+dl{display:grid;grid-template-columns:120px 1fr;gap:10px 16px;margin-top:14px;font-size:14px;line-height:1.5}dt{color:var(--soft)}dd{margin:0}
+.go{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;margin-top:36px}
+.go button{min-height:44px;padding:0 20px;border:0;border-radius:6px;background:var(--act);color:oklch(.98 .005 170);font-weight:600;cursor:pointer}.go button:hover{background:var(--act-h)}.go button:active{translate:0 1px}.go button:disabled{background:var(--line);color:var(--soft);cursor:not-allowed}
+.go p{font-size:14px;color:var(--soft);max-width:38ch;line-height:1.45}
+.stage{position:sticky;top:24px;align-self:start}
+.stage img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover}
+.meta{display:flex;justify-content:space-between;font-size:14px;color:var(--soft);margin:10px 0 14px}
+.film{display:flex;gap:6px}.film button{flex:1 1 0;min-width:0;padding:0;border:0;background:none;cursor:pointer;opacity:.62;transition:opacity .16s ease-out}.film button:hover,.film button[aria-current=true]{opacity:1}.film button[aria-current=true]{outline:2px solid var(--ink);outline-offset:2px}
+@media(max-width:900px){main{grid-template-columns:1fr;gap:36px;padding:24px 16px 48px}.stage{position:static;order:-1;max-width:420px;width:100%;margin:auto}header{padding:12px 16px}nav{margin-left:-12px}h1{margin-bottom:20px}dl{grid-template-columns:1fr;gap:2px}dd{margin-bottom:10px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <strong id="brand"></strong>
+  <nav aria-label="Estúdio"><a href="#" aria-current="page">Criar</a><a href="#">Fila</a><a href="#">Calendário</a><a href="#">Perfil</a></nav>
+</header>
+<main>
+  <form onsubmit="return false">
+    <h1>Novo carrossel</h1>
+    <label>Tema<textarea id="topic" rows="2" maxlength="500" required></textarea></label>
+    <fieldset><legend>Formato</legend><div id="formats"></div></fieldset>
+    <section class="from"><h2>Vem do perfil <a href="#">Editar perfil</a></h2><dl id="facts"></dl></section>
+    <div class="go"><button id="go">Gerar roteiro</button><p id="pub"></p></div>
+  </form>
+  <section class="stage" aria-label="Prévia do estilo do perfil">
+    <img id="big" alt=""><div class="meta"><span id="cap"></span><span id="count" aria-live="polite"></span></div><div class="film" id="film"></div>
+  </section>
+</main>
+<aside><label class="switch">Só na maquete: ver a instalação de <select id="profile"><option value="seguros">Seguros de Vida</option><option value="pedro">Pedro Marins</option></select></label></aside>
+<script>
+const P={
+ seguros:{topic:'Quem recebe o seguro de vida quando ninguém atualizou o beneficiário',dir:'slides/slide_',n:8,cap:'Exemplo de referência: O nome no seu seguro',
+  alts:['O nome no seu seguro ainda é o certo?','O que esse nome decide','Você escolhe quem recebe','Sem nome, a lei divide','Não é herança','Trocou o nome? Avise.','Confira o seu hoje','Manda para essa pessoa.'],
+  formats:[['Educativo','Explica uma regra ou dúvida. Não depende de notícia.'],['Notícia do setor','Precisa de um fato recente com fonte oficial.']],
+  facts:[['Voz','Institucional. Sem relato pessoal e sem depoimento.'],['Fontes','planalto.gov.br, gov.br/susep. Cada afirmação leva a citação no slide.'],['Bloqueios','Promessa de cobertura, preço, urgência, comparação entre seguradoras.'],['Visual','Etiqueta: papel recortado, Gabarito e Gochi Hand.']],
+  pub:'Publicação desligada neste perfil. O carrossel termina na revisão e pode ser exportado.'},
+ pedro:{topic:'Seu agente de IA falha no segundo erro',dir:'baseline/pedro_',n:5,cap:'Estilo atual, sem alteração',
+  alts:['Seu agente falha no segundo erro','O que muda','Teste a segunda falha','O que fazer agora','Pedro Marins'],
+  formats:[['Radar IA','Notícia de IA e o que isso muda para você.'],['Ponto de Vista','Sua opinião, em primeira pessoa, com sua foto no slide 1.'],['Ponto de Vista: Notícia','A notícia pela sua leitura.']],
+  facts:[['Voz','Pedro, em primeira pessoa.'],['Fontes','Scout do X e pesquisa na web.'],['Bloqueios','Frases proibidas da persona. Tese só com a sua confirmação.'],['Visual','Neon Shell, paleta automática.']],
+  pub:'Publica em @pedromarins.ai depois da sua aprovação.'}};
+const $=i=>document.getElementById(i);let cur,k;
+function show(i){k=i;$('big').src=cur.dir+(i+1)+'.webp';$('big').alt='Slide '+(i+1)+': '+cur.alts[i];$('count').textContent=(i+1)+' de '+cur.n;[...$('film').children].forEach((b,j)=>b.setAttribute('aria-current',j===i))}
+function load(id){cur=P[id];$('brand').textContent={seguros:'Seguros de Vida',pedro:'Pedro Marins'}[id];$('topic').value=cur.topic;$('go').disabled=false;$('cap').textContent=cur.cap;$('pub').textContent=cur.pub;
+ $('formats').innerHTML=cur.formats.map((f,i)=>`<label class="opt"><input type="radio" name="f" ${i?'':'checked'}><b>${f[0]}</b><small>${f[1]}</small></label>`).join('');
+ $('facts').innerHTML=cur.facts.map(f=>`<dt>${f[0]}</dt><dd>${f[1]}</dd>`).join('');
+ $('film').innerHTML=cur.alts.map((a,i)=>`<button type="button" aria-label="Slide ${i+1}: ${a}"><img src="${cur.dir}${i+1}.webp" alt=""></button>`).join('');
+ [...$('film').children].forEach((b,i)=>b.onclick=()=>show(i));show(0)}
+$('profile').onchange=e=>load(e.target.value);$('topic').oninput=e=>$('go').disabled=!e.target.value.trim();
+$('film').onkeydown=e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d){show((k+d+cur.n)%cur.n);$('film').children[k].focus()}};
+load('seguros');
+</script>
+</body></html>
