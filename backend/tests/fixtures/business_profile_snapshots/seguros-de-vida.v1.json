@@ -1,0 +1,132 @@
+{
+  "content_hash": "2b53db0fe74dbdbcb9db4a4d9f7c4601eaf1f6ef5898a043ca11de9905259aab",
+  "profile": {
+    "schema_version": 1,
+    "key": "seguros-de-vida",
+    "display_name": "Seguros de Vida",
+    "status": "draft",
+    "identity": {
+      "voice_mode": "institutional",
+      "persona_name": "Seguros de Vida",
+      "creator_name": "Seguros de Vida",
+      "handle": "segurosdevida.demo",
+      "website": null,
+      "avatar_asset": "seguros-de-vida-mark.svg",
+      "broker_registration": null
+    },
+    "locales": [
+      "pt-BR",
+      "en"
+    ],
+    "persona": {
+      "tone_attributes": {
+        "formal": 0.45,
+        "conversational": 0.75,
+        "humorous": 0.1
+      },
+      "sentence_structure_preferences": "Frase curta e direta. Uma ideia por frase. Verbo no presente.",
+      "paragraph_style": "Uma ou duas frases por slide.",
+      "opinion_expression": "Explica a regra e diz o que conferir. Não opina sobre produto ou seguradora.",
+      "expertise_areas": [
+        "beneficiário",
+        "coberturas",
+        "carência",
+        "declaração de saúde",
+        "aviso de sinistro"
+      ],
+      "preferred_phrases": [
+        "apólice",
+        "beneficiário",
+        "confira na sua apólice",
+        "em regra"
+      ],
+      "forbidden_phrases": [
+        "proteja quem você ama",
+        "garanta o futuro da sua família",
+        "nunca se sabe o dia de amanhã",
+        "tranquilidade para você e sua família",
+        "não deixe para depois",
+        "cobertura total",
+        "sem burocracia",
+        "o melhor seguro"
+      ]
+    },
+    "editorial": {
+      "modes": [
+        "educational",
+        "news_analysis"
+      ],
+      "default_mode": "educational",
+      "prompt_pack": "business/v1",
+      "audience": "Adultos que já têm ou estão pensando em um seguro de vida, inclusive o da empresa",
+      "topics": [
+        "quem recebe",
+        "o que a apólice cobre",
+        "carência",
+        "declaração de saúde",
+        "prazos da seguradora",
+        "seguro da empresa"
+      ],
+      "cta": {
+        "pt": {
+          "follow": "Siga {handle} para entender a sua apólice.",
+          "send": "Manda para quem divide a casa com você.",
+          "comment": "Qual parte da apólice você nunca entendeu?"
+        },
+        "en": {
+          "follow": "Follow {handle} to understand your policy.",
+          "send": "Send this to the person you share a home with.",
+          "comment": "Which part of your policy never made sense?"
+        }
+      }
+    },
+    "sources": {
+      "require_citation_per_claim": true,
+      "allowed_domains": [
+        "planalto.gov.br",
+        "gov.br",
+        "susep.gov.br"
+      ],
+      "seed": [
+        {
+          "title": "Lei 15.040/2024 (contrato de seguro)",
+          "url": "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2024/lei/L15040.htm"
+        }
+      ]
+    },
+    "visual": {
+      "template": "etiqueta",
+      "theme": null,
+      "palette": {
+        "goiaba": "#f2755c",
+        "mata": "#12332b",
+        "ceu": "#bcdceb",
+        "louca": "#eef1ea",
+        "etiqueta": "#fcfdf8",
+        "lapis": "#f2c53d"
+      },
+      "shades": {
+        "goiaba_funda": "#c9442d",
+        "goiaba_texto": "#b03a25",
+        "mata_clara": "#1f4e42",
+        "ceu_fundo": "#7fb3cb",
+        "lapis_fundo": "#d3a317"
+      },
+      "fonts": {
+        "type": "Gabarito",
+        "hand": "Gochi Hand"
+      }
+    },
+    "gates": {
+      "slop": "blocking",
+      "compliance": "life_insurance/v1",
+      "footer_disclaimer": {
+        "pt": "Conteúdo educativo. Vale o que está na sua apólice.",
+        "en": "Educational content. Your policy terms prevail."
+      }
+    },
+    "publication": {
+      "enabled": false
+    }
+  }
+}

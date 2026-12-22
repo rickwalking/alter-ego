@@ -44,6 +44,7 @@ from rag_backend.infrastructure.database.config import (
 from rag_backend.infrastructure.database.models.carousel import CarouselProjectModel
 from rag_backend.infrastructure.database.models.user import UserModel
 from rag_backend.infrastructure.database.user_repository import PostgresUserRepository
+from rag_backend.modules.business_profile import stamp_deployed_profile
 
 ADMIN_EMAIL = "admin@alterego.app"
 
@@ -307,6 +308,7 @@ async def _upsert_project(
                 output_dir=f"/app/output/carousels/{spec.project_id}",
                 status=CarouselStatus.COMPLETED,
             )
+            stamp_deployed_profile(entity)
             model = CarouselProjectModel.from_entity(entity)
             model.id = spec.project_id
             session.add(model)

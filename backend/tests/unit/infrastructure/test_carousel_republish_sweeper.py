@@ -1,6 +1,7 @@
 """Unit tests for the server-guaranteed republish sweeper.
 
-Gherkin: tests/features/carousel_text_edit_no_regen.feature
+Gherkin: tests/features/carousel_text_edit_no_regen.feature and
+tests/features/business_profile_snapshot.feature
 
 The sweep republishes any completed carousel whose ``needs_republish_since``
 marker is older than the configured window and clears the marker on success —
@@ -139,3 +140,31 @@ class TestRepublishSweeper:
             count = await _sweeper().sweep(db)
             assert count == 0
             assert await _marker(db, pid) is not None
+
+
+# Scenario: A refused carousel does not hold up the ones behind it
+@pytest.mark.asyncio
+async def test_a_foreign_carousel_is_skipped_and_the_next_one_republished(
+    test_engine: AsyncEngine, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async with _factory(test_engine)() as db:
+        foreign = await _add_project(db, marker_age_seconds=900)
+        row = await db.get(CarouselProjectModel, foreign)
+        assert row is not None
+        row.business_profile_key = "seguros-de-vida"
+        await db.commit()
+        served = await _add_project(db, marker_age_seconds=600)
+        rendered: list[str] = []
+
+        async def _republish(_db: AsyncSession, project_id: str) -> SimpleNamespace:
+            rendered.append(project_id)
+            return SimpleNamespace(completed=True, errors=())
+
+        monkeypatch.setattr(
+            carousel_republish, "republish_completed_carousel", _republish
+        )
+        sweeper = _sweeper()
+        assert await sweeper.sweep(db) == 1
+        assert await sweeper.sweep(db) == 0
+        assert rendered == [served]
+        assert await _marker(db, foreign) is not None

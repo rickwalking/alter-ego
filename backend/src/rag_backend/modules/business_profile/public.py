@@ -23,6 +23,7 @@ from rag_backend.modules.business_profile.domain.errors import (
     ForeignProfileError,
     MissingAvatarError,
     ModeNotOfferedError,
+    UnusableSnapshotError,
 )
 from rag_backend.modules.business_profile.domain.models import (
     BusinessProfile,
@@ -41,6 +42,7 @@ __all__ = [
     "MissingAvatarError",
     "ModeNotOfferedError",
     "ProfileStatus",
+    "UnusableSnapshotError",
     "build_business_profile_resolver",
     "carousel_profile",
     "deployed_profile",

@@ -14,6 +14,11 @@ Feature: Frozen business profile
     When the carousel resumes
     Then the carousel reads the stored snapshot
 
+  Scenario: A profile stored by an earlier release still reads
+    Given the profiles stored by the first release with profiles
+    When this release reads them
+    Then each one is read without a change
+
   Scenario: Old carousels keep working
     Given a carousel created before this change
     When it is resumed
@@ -30,13 +35,23 @@ Feature: Frozen business profile
 
   Scenario: Another company's carousel is refused
     Given a carousel stored with a profile this deployment does not serve
-    When it is started, resumed, re-driven, exported or published
+    When it is started, resumed, re-driven, edited by the chat tools, rendered, exported or published
     Then it is refused before any model call or write
 
   Scenario: A changed snapshot is refused
     Given a carousel whose stored profile was edited by hand
     When its profile is read
     Then it is refused instead of used
+
+  Scenario: A refused carousel does not hold up the ones behind it
+    Given an overdue carousel this deployment does not serve and one it does
+    When the republish or publish worker runs twice
+    Then the served carousel is handled and the refused one is only logged
+
+  Scenario: A stored profile this release cannot read is refused
+    Given a carousel whose stored profile lacks a field this release needs
+    When its profile is read
+    Then it is refused with a stable code
 
   Scenario: Every way to create a carousel stores the profile
     Given the code that creates carousels

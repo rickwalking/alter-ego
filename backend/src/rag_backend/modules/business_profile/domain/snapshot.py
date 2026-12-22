@@ -10,17 +10,17 @@ from __future__ import annotations
 import hashlib
 import json
 
-from pydantic import JsonValue
+from pydantic import JsonValue, ValidationError
 
 from rag_backend.modules.business_profile.constants import (
     ERR_SNAPSHOT_CHANGED,
     ERR_SNAPSHOT_KEY,
     ERR_SNAPSHOT_MISSING,
+    ERR_SNAPSHOT_SHAPE,
     SNAPSHOT_HASH,
     SNAPSHOT_PROFILE,
-    SNAPSHOT_SOURCE,
 )
-from rag_backend.modules.business_profile.domain.errors import BusinessProfileError
+from rag_backend.modules.business_profile.domain.errors import UnusableSnapshotError
 from rag_backend.modules.business_profile.domain.models import BusinessProfile
 
 ProfileSnapshot = dict[str, JsonValue]
@@ -41,15 +41,18 @@ def freeze(profile: BusinessProfile) -> ProfileSnapshot:
 
 
 def thaw(key: str, snapshot: ProfileSnapshot | None) -> BusinessProfile:
-    """The profile stored under ``key``; raises when it is missing or was changed."""
+    """The profile stored under ``key``; raises when it cannot be used."""
     if snapshot is None:
-        raise BusinessProfileError(SNAPSHOT_SOURCE, key, ERR_SNAPSHOT_MISSING)
+        raise UnusableSnapshotError(ERR_SNAPSHOT_MISSING)
     data = snapshot.get(SNAPSHOT_PROFILE)
     if snapshot.get(SNAPSHOT_HASH) != content_hash(data):
-        raise BusinessProfileError(SNAPSHOT_SOURCE, key, ERR_SNAPSHOT_CHANGED)
-    profile = BusinessProfile.model_validate(data)
+        raise UnusableSnapshotError(ERR_SNAPSHOT_CHANGED)
+    try:
+        profile = BusinessProfile.model_validate(data)
+    except ValidationError as exc:
+        raise UnusableSnapshotError(ERR_SNAPSHOT_SHAPE) from exc
     if profile.key != key:
-        raise BusinessProfileError(SNAPSHOT_SOURCE, key, ERR_SNAPSHOT_KEY)
+        raise UnusableSnapshotError(ERR_SNAPSHOT_KEY)
     return profile
 
 

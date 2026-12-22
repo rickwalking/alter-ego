@@ -2,15 +2,22 @@
 
 from __future__ import annotations
 
+import structlog
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from rag_backend.domain.constants import LANGUAGE_PT
 from rag_backend.modules.autopilot.domain.ports import CarouselPublishSnapshot
+from rag_backend.modules.autopilot.schedule_constants import (
+    LOG_PUBLISH_PROFILE_REFUSED,
+)
+from rag_backend.modules.business_profile import CarouselProfileError
 from rag_backend.modules.publishing import (
     SlideImageUrlRequest,
     build_public_slide_image_urls,
     load_instagram_publish_target,
 )
+
+logger = structlog.get_logger()
 
 
 class PublishingCarouselSource:
@@ -21,8 +28,18 @@ class PublishingCarouselSource:
         self._public_base_url = public_base_url
 
     async def load(self, project_id: str) -> CarouselPublishSnapshot | None:
-        """Return the snapshot, or None when the project does not exist."""
-        target = await load_instagram_publish_target(self._session, project_id)
+        """Return the snapshot, or None when there is nothing to publish.
+
+        A carousel whose business profile this deployment does not serve counts as
+        missing, so a sweep ends that one and goes on with the next.
+        """
+        try:
+            target = await load_instagram_publish_target(self._session, project_id)
+        except CarouselProfileError as exc:
+            logger.warning(
+                LOG_PUBLISH_PROFILE_REFUSED, project_id=project_id, code=exc.code
+            )
+            return None
         if target is None:
             return None
         return CarouselPublishSnapshot(

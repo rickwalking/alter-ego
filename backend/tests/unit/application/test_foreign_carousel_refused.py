@@ -7,9 +7,11 @@ from __future__ import annotations
 
 from collections.abc import Awaitable, Callable
 from unittest.mock import AsyncMock, MagicMock
+from uuid import UUID
 
 import pytest
 
+from rag_backend.application.services.carousel import editorial_finalize
 from rag_backend.application.services.carousel.artifact_build_service import (
     CarouselArtifactBuildService,
 )
@@ -21,7 +23,17 @@ from rag_backend.application.services.carousel.editorial_workflow_types import (
     EditorialWorkflowStartInput,
     ResumeWorkflowInput,
 )
+from rag_backend.application.services.carousel.refinement_service import (
+    CarouselRefinementService,
+)
+from rag_backend.application.tools.carousel.access import (
+    CarouselToolAccessContext,
+    load_authorized_project,
+)
 from rag_backend.domain.models import CarouselProject
+from rag_backend.modules.autopilot.infrastructure.carousel_source import (
+    PublishingCarouselSource,
+)
 from rag_backend.modules.business_profile import ForeignProfileError
 from rag_backend.modules.editorial.public import ensure_deployed_profile
 from rag_backend.modules.publishing.infrastructure.instagram_target import (
@@ -120,6 +132,70 @@ async def test_export_and_publish_refuse_before_any_write(
         await run(session)
     session.execute.assert_not_awaited()
     session.commit.assert_not_awaited()
+
+
+def _refinement() -> tuple[CarouselRefinementService, MagicMock]:
+    repo = MagicMock()
+    repo.get_project_by_id = AsyncMock(return_value=_foreign())
+    config = MagicMock(repository=repo)
+    return CarouselRefinementService(config), config
+
+
+async def _render(service: CarouselRefinementService) -> object:
+    return await service.re_render_slides(UUID(_ID))
+
+
+async def _image(service: CarouselRefinementService) -> object:
+    return await service.regenerate_slide_image(UUID(_ID), 1, "darker")
+
+
+async def _design(service: CarouselRefinementService) -> object:
+    return await service.refine_carousel_design(UUID(_ID), "bigger")
+
+
+# Scenario: Another company's carousel is refused
+@pytest.mark.parametrize("run", [_render, _image, _design])
+async def test_render_and_refinement_refuse_before_any_work(
+    run: Callable[[CarouselRefinementService], Awaitable[object]],
+) -> None:
+    service, config = _refinement()
+    with pytest.raises(ForeignProfileError):
+        await run(service)
+    assert [call[0] for call in config.mock_calls] == ["repository.get_project_by_id"]
+
+
+# Scenario: Another company's carousel is refused
+async def test_finalize_refuses_before_rendering(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    repo = MagicMock()
+    repo.get_project_by_id = AsyncMock(return_value=_foreign())
+    monkeypatch.setattr(
+        editorial_finalize, "PostgresCarouselRepository", lambda *_a, **_k: repo
+    )
+    with pytest.raises(ForeignProfileError):
+        await editorial_finalize.finalize_carousel_after_images_approval(
+            _session(), _ID
+        )
+    assert [call[0] for call in repo.mock_calls] == ["get_project_by_id"]
+
+
+# Scenario: Another company's carousel is refused
+async def test_the_chat_tools_answer_with_the_stable_code() -> None:
+    project = _foreign()
+    project.owner_id = "u"
+    repo = MagicMock()
+    repo.get_project_by_id = AsyncMock(return_value=project)
+    answer = await load_authorized_project(
+        _ID, repo, CarouselToolAccessContext(owner_user_id="u")
+    )
+    assert answer == "carousel_profile_not_served_here"
+
+
+# Scenario: A refused carousel does not hold up the ones behind it
+async def test_a_publish_sweep_sees_a_refused_carousel_as_missing() -> None:
+    source = PublishingCarouselSource(_session(), "https://example.test")
+    assert await source.load(_ID) is None
 
 
 # Scenario: Another company's carousel is refused

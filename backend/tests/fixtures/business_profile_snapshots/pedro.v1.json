@@ -1,0 +1,66 @@
+{
+  "content_hash": "b8cee21d064970e616ccfbb8418cdaea6023d60bc2a5665f62eefb39fa17b155",
+  "profile": {
+    "schema_version": 1,
+    "key": "pedro",
+    "display_name": "Pedro Marins",
+    "status": "active",
+    "identity": {
+      "voice_mode": "personal",
+      "persona_name": "Pedro",
+      "creator_name": "Pedro Marins",
+      "handle": "pedromarins.ai",
+      "website": "marinssolutions.com",
+      "avatar_asset": "about-pedro.jpg",
+      "broker_registration": null
+    },
+    "locales": [
+      "pt-BR",
+      "en"
+    ],
+    "persona": null,
+    "editorial": {
+      "modes": [
+        "news_analysis",
+        "pov",
+        "pov_news"
+      ],
+      "default_mode": "news_analysis",
+      "prompt_pack": "legacy",
+      "audience": null,
+      "topics": [],
+      "cta": {
+        "pt": {
+          "follow": "Siga {handle}: eu traduzo IA em decisões reais.",
+          "send": "Manda pra quem precisa ouvir isso.",
+          "comment": "Discorda? Me diz nos comentários."
+        },
+        "en": {
+          "follow": "Follow {handle}: I turn AI into real decisions.",
+          "send": "Send this to someone who needs to hear it.",
+          "comment": "Disagree? Tell me in the comments."
+        }
+      }
+    },
+    "sources": {
+      "require_citation_per_claim": false,
+      "allowed_domains": [],
+      "seed": []
+    },
+    "visual": {
+      "template": "neon_shell",
+      "theme": "auto",
+      "palette": {},
+      "shades": {},
+      "fonts": null
+    },
+    "gates": {
+      "slop": "off",
+      "compliance": "none",
+      "footer_disclaimer": null
+    },
+    "publication": {
+      "enabled": true
+    }
+  }
+}
