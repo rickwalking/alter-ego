@@ -5,6 +5,7 @@ One citation serves both languages, so PT and EN always name the same source.
 
 from __future__ import annotations
 
+import re
 from collections.abc import Mapping, Sequence
 
 from rag_backend.domain.constants.presentation_roles import CITED_ROLES
@@ -16,6 +17,8 @@ CITATION_LABEL_MAX_CHARS = 60
 ERR_OUTLINE_CITATION_MISSING = "outline_citation_missing"
 ERR_OUTLINE_SLIDE_COUNT = "outline_slide_count_invalid"
 ERR_SOURCES_REQUIRED = "outline_sources_required"
+_URL = re.compile(r"(?:https?://|www\.)\S+", re.IGNORECASE)
+_WORD = re.compile(r"\w")
 _SOURCE_ID = "S{}"
 _SOURCE_BLOCK = "[{}] {}"
 
@@ -26,10 +29,16 @@ def source_ids(count: int) -> tuple[str, ...]:
 
 
 def citable_ids(texts: Sequence[str]) -> tuple[str, ...]:
-    """The ids of the sources that have text; an empty source supports nothing."""
+    """The ids of the sources that have text to support a rule.
+
+    A page that could not be read keeps only its URL as content, so a source that is
+    nothing but URLs has no id.
+    """
     ids = source_ids(len(texts))
     return tuple(
-        source_id for source_id, text in zip(ids, texts, strict=True) if text.strip()
+        source_id
+        for source_id, text in zip(ids, texts, strict=True)
+        if _WORD.search(_URL.sub("", text))
     )
 
 

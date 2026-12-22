@@ -30,7 +30,7 @@ Feature: Educational carousels
     And when it never cites a source the phase fails and the answer is not cached
 
   Scenario: No sources to cite
-    Given an educational carousel without sources
+    Given an educational carousel without sources, or whose pages could not be read
     When its workflow is started or its outline is requested
     Then a clear error is raised and no model is called
 
