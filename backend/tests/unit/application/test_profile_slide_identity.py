@@ -60,6 +60,7 @@ _SENTENCE = {
 _POLICY = "hero_lower_third_v4"
 _ALT = re.compile(r'alt="([^"]+)"')
 _EXIF_ARTIST = 0x013B
+_MARK = "seguros-de-vida-mark.svg"
 
 
 @pytest.fixture
@@ -111,7 +112,7 @@ def test_an_insurance_deck_never_shows_the_personal_identity(
     assert find_identity(" ".join(_alt_texts(page))) == []
     assert "Seguros de Vida" in page
     assert _SENTENCE[language] in page
-    assert "<strong>segurosdevida.demo</strong>" in page
+    assert "@segurosdevida.demo" in page
     assert find_identity(brief_for_project(project).cta_sentence) == []
 
 
@@ -155,10 +156,16 @@ def test_the_projects_own_creator_wins(
 
 # Scenario: Export copies only the profile's avatar
 def test_the_personal_photo_is_not_copied_for_another_profile(
-    insurance: None, tmp_path: Path
+    insurance: None, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
+    shipped = tmp_path / "shipped"
+    shipped.mkdir()
+    for name in ("about-pedro.jpg", _MARK):
+        (shipped / name).write_text(name)
+    monkeypatch.setattr(carousel_export_assets, "_AVATAR_SOURCE_DIRS", (shipped,))
     carousel_export_assets.prepare_carousel_export_assets(tmp_path, insurance_project())
-    assert list((tmp_path / "images").iterdir()) == []
+    copied = {file.name: file.read_text() for file in (tmp_path / "images").iterdir()}
+    assert copied == {_MARK: _MARK}
 
 
 # Scenario: Exported images carry no personal metadata
@@ -208,6 +215,7 @@ def _policy_project() -> CarouselProject:
 async def test_the_engine_blocks_a_final_approve_without_the_avatar(
     insurance: None, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    monkeypatch.setattr(final_review_avatar, "avatar_source", lambda _asset: None)
     _use_project(monkeypatch, _policy_project())
     service = EditorialWorkflowService(EditorialWorkflowConfig(llm=MagicMock()))
     orchestrator = MagicMock()
@@ -239,6 +247,7 @@ async def test_other_reviews_do_not_need_the_avatar(
 async def test_an_uploaded_or_staged_avatar_passes(
     insurance: None, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
+    monkeypatch.setattr(final_review_avatar, "avatar_source", lambda _asset: None)
     decision = ReviewDecision("p", "approve", "final_review")
     uploaded = _policy_project()
     uploaded.creator_avatar_url = "images/logo.png"

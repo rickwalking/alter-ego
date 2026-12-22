@@ -15,6 +15,7 @@ import pytest
 
 from rag_backend.application.services.carousel import (
     editorial_workflow_resume_runner,
+    final_review_avatar,
 )
 from rag_backend.domain.constants.carousel_workflow import (
     PHASE_CONTENT,
@@ -55,7 +56,8 @@ class _Clock:
 
 @pytest.fixture
 def insurance(api: _Api, monkeypatch: pytest.MonkeyPatch) -> None:
-    """Turn the running app into the insurance deployment."""
+    """Turn the running app into an insurance deployment that ships no mark."""
+    monkeypatch.setattr(final_review_avatar, "avatar_source", lambda _asset: None)
     monkeypatch.setenv("BUSINESS_PROFILE_KEY", _INSURANCE)
     get_settings.cache_clear()
 
