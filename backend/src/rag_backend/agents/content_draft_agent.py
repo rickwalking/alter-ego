@@ -47,10 +47,10 @@ from rag_backend.domain.models.carousel_rubric import CarouselRubric
 from rag_backend.domain.models.persona import PersonaProfile
 from rag_backend.domain.models.pov_prompts import SlidePolicyContext
 from rag_backend.domain.models.prompt_scope import LEGACY_SCOPE, RenderedPrompt
+from rag_backend.domain.prompt_trace import prompt_trace
 from rag_backend.infrastructure.cache.ai_response_cache import get_ai_response_cache
 from rag_backend.infrastructure.llm.json_utils import extract_json
 from rag_backend.infrastructure.logging import get_logger
-from rag_backend.infrastructure.monitoring_langfuse import prompt_trace
 
 logger = get_logger()
 

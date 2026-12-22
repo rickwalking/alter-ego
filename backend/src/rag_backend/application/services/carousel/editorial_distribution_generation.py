@@ -68,11 +68,9 @@ from rag_backend.domain.models.prompt_scope import (
     PromptScope,
     RenderedPrompt,
 )
+from rag_backend.domain.prompt_trace import prompt_trace
 from rag_backend.infrastructure.llm.json_utils import extract_json
-from rag_backend.infrastructure.monitoring_langfuse import (
-    get_langfuse_runnable_config,
-    prompt_trace,
-)
+from rag_backend.infrastructure.monitoring_langfuse import get_langfuse_runnable_config
 
 T = TypeVar("T")
 

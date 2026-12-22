@@ -28,8 +28,8 @@ from rag_backend.domain.models.pov_prompts import (
     PovThesis,
     RadarHookRequest,
 )
+from rag_backend.domain.prompt_trace import prompt_trace
 from rag_backend.infrastructure.llm.json_utils import extract_json
-from rag_backend.infrastructure.monitoring_langfuse import prompt_trace
 
 AGENT_POV_OUTLINE = "pov_outline"
 AGENT_POV_HOOK = "pov_hook"

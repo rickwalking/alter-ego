@@ -1,9 +1,7 @@
 """LangFuse observability integration for full workflow visibility."""
 
-from collections.abc import Generator, Mapping
+from collections.abc import Generator
 from contextlib import contextmanager
-from contextvars import ContextVar
-from types import MappingProxyType
 from typing import TYPE_CHECKING, TypedDict, cast
 from uuid import UUID
 
@@ -23,6 +21,7 @@ from rag_backend.domain.constants.langfuse_tracing import (
     TRACE_STATUS_FIELD,
 )
 from rag_backend.domain.models.carousels import ReviewEventParams
+from rag_backend.domain.prompt_trace import current_prompt_trace
 from rag_backend.infrastructure.langfuse_client import (
     flush_langfuse,
     get_langfuse_client,
@@ -255,21 +254,6 @@ def get_langfuse_handler() -> list[BaseCallbackHandler]:
     return [cast(BaseCallbackHandler, handler)]
 
 
-_prompt_trace: ContextVar[Mapping[str, str]] = ContextVar(
-    "prompt_trace", default=MappingProxyType({})
-)
-
-
-@contextmanager
-def prompt_trace(trace: Mapping[str, str]) -> Generator[None, None, None]:
-    """Record which prompt file the enclosed LLM calls (and retries) were sent."""
-    token = _prompt_trace.set(trace)
-    try:
-        yield
-    finally:
-        _prompt_trace.reset(token)
-
-
 def get_langfuse_runnable_config(
     detail: str | None = None,
 ) -> "RunnableConfig":
@@ -277,7 +261,7 @@ def get_langfuse_runnable_config(
 
     ``detail`` names the unit of work (``slide 3``, ``draft``, ``judge``) so
     Langfuse shows ``carousel.content slide 3`` instead of ``ChatOpenAI``. Inside
-    :func:`prompt_trace` the generation also carries the prompt pack and file.
+    ``prompt_trace`` the generation also carries the prompt pack and file.
     """
     handlers = get_langfuse_handler()
     if not handlers:
@@ -286,7 +270,7 @@ def get_langfuse_runnable_config(
         "callbacks": handlers,
         "run_name": current_generation_run_name(detail),
     }
-    trace = _prompt_trace.get()
+    trace = current_prompt_trace()
     if trace:
         config["metadata"] = dict(trace)
     return config
