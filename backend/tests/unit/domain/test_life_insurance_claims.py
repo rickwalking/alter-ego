@@ -7,20 +7,26 @@ from __future__ import annotations
 
 import pytest
 
-from rag_backend.domain.life_insurance_claims import (
+from rag_backend.domain.claim_patterns import (
     CLAIM_ADVICE,
-    CLAIM_ARTICLE,
     CLAIM_COMPARISON,
-    CLAIM_FORBIDDEN_PHRASE,
     CLAIM_GUARANTEE,
     CLAIM_PRICE,
-    CLAIM_STATISTIC,
     CLAIM_TESTIMONIAL,
     CLAIM_URGENCY,
+)
+from rag_backend.domain.life_insurance_claims import (
+    CLAIM_ARTICLE,
+    CLAIM_FORBIDDEN_PHRASE,
+    CLAIM_STATISTIC,
     SlideClaims,
     claim_findings,
 )
+from rag_backend.modules.business_profile.infrastructure.source_texts import (
+    shipped_parts,
+)
 from tests.support.etiqueta_deck import reference_slides
+from tests.unit.domain.claim_sentences import ALLOWED, REFUSED
 
 _LAW = (
     "LEI Nº 15.040, DE 9 DE DEZEMBRO DE 2024. Art. 1º Pelo contrato de seguro. "
@@ -115,8 +121,9 @@ def test_a_reference_must_be_in_the_stored_source(
 
 # Scenario: Wrong article
 def test_a_slide_without_a_source_cannot_name_an_article() -> None:
-    assert _codes("O art. 113 diz isso.", source_id="") == [CLAIM_ARTICLE]
-    assert _codes("O art. 113 diz isso.", source_id="S9") == [CLAIM_ARTICLE]
+    assert _codes("O art. 999 diz isso.", source_id="") == [CLAIM_ARTICLE]
+    assert _codes("O art. 113 diz isso.", source_id="") == []
+    assert _codes("", "Lei 15.040/2024, art. 113", "S9") == [CLAIM_ARTICLE] * 2
 
 
 # Scenario: A figure without a source
@@ -161,3 +168,55 @@ def test_the_reference_deck_breaks_no_rule() -> None:
             tuple(texts), cited.get("label", ""), cited.get("source_id", "")
         )
         assert claim_findings(claims, _SOURCES) == [], slide.heading
+
+
+_LAW_URL = "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2024/lei/L15040.htm"
+_SHIPPED = {
+    f"S{number}": part.text for number, part in enumerate(shipped_parts(_LAW_URL), 1)
+}
+
+
+# Scenario: Sales talk
+@pytest.mark.parametrize("text", REFUSED)
+def test_refused_sentences(text: str) -> None:
+    assert claim_findings(SlideClaims((text,), "", "S1"), _SHIPPED)
+
+
+# Scenario: Correct explanations
+@pytest.mark.parametrize(("text", "source_id"), ALLOWED)
+def test_allowed_sentences(text: str, source_id: str) -> None:
+    assert claim_findings(SlideClaims((text,), "", source_id), _SHIPPED) == []
+
+
+# Scenario: Correct explanations
+def test_the_law_may_be_quoted() -> None:
+    lines = [
+        (source_id, line)
+        for source_id, text in _SHIPPED.items()
+        for line in text.splitlines()[1:]
+    ]
+    assert len(lines) > 100
+    for source_id, line in lines:
+        assert claim_findings(SlideClaims((line,), "", source_id), _SHIPPED) == [], line
+
+
+# Scenario: A wrong deadline
+@pytest.mark.parametrize(
+    ("text", "wrong"),
+    [
+        ("A seguradora tem 10 dias para pagar.", ["10 dias"]),
+        ("A seguradora tem trinta dias para pagar.", []),
+        ("The insurer has 30 days to pay.", []),
+        ("The insurer has sixty days to pay.", ["60 days"]),
+        ("Ela tem 40 anos e contratou há 10 anos.", []),
+    ],
+)
+def test_a_deadline_must_be_in_the_cited_article(text: str, wrong: list[str]) -> None:
+    slide = SlideClaims((text,), "Lei 15.040/2024, art. 87", "S5")
+    assert [each.excerpt for each in claim_findings(slide, _SHIPPED)] == wrong
+
+
+# Scenario: Wrong article
+def test_a_mention_inside_another_article_is_not_the_article() -> None:
+    slide = SlideClaims((), "Lei 15.040/2024, art. 10", "S4")
+    assert [each.code for each in claim_findings(slide, _SHIPPED)] == [CLAIM_ARTICLE]

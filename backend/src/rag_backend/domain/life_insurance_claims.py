@@ -1,7 +1,8 @@
 """What a life insurance slide may not say, and whether its source backs it.
 
 Deterministic: the same words give the same findings, whatever a model scored. A
-finding names the rule, so a reviewer sees what to change.
+finding names the rule, so a reviewer sees what to change. It is a filter for known
+wording, not a legal review.
 """
 
 from __future__ import annotations
@@ -10,15 +11,24 @@ import re
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 
-CLAIM_GUARANTEE = "claim_guarantee"
-CLAIM_PRICE = "claim_price"
-CLAIM_URGENCY = "claim_urgency"
-CLAIM_COMPARISON = "claim_comparison"
-CLAIM_ADVICE = "claim_advice"
-CLAIM_TESTIMONIAL = "claim_testimonial"
+from rag_backend.domain.claim_figures import in_digits, unsupported_figures
+from rag_backend.domain.claim_patterns import AFFIRMED, WHOLE, is_affirmed
+
 CLAIM_STATISTIC = "claim_statistic_unsourced"
 CLAIM_ARTICLE = "claim_article_not_in_source"
 CLAIM_FORBIDDEN_PHRASE = "claim_forbidden_phrase"
+
+_PASSAGE_MAX_CHARS = 2_000
+_NUMBER = r"\d+(?:\.\d{3})?(?:-[A-Z]\b)?"
+_CITED_ARTICLES = re.compile(
+    rf"\b(?:arts?\.?|artigos?|articles?)\s*({_NUMBER}(?:\s*(?:,|e|a|and|to)\s*{_NUMBER})*)",
+    re.IGNORECASE,
+)
+_ONE_ARTICLE = re.compile(_NUMBER, re.IGNORECASE)
+_ARTICLE_START = re.compile(r"^(?=Art\. \d)", re.MULTILINE)
+_ARTICLE_NUMBER = re.compile(r"Art\. (\d+(?:\.\d{3})?(?:-[A-Z])?)")
+_LAW = re.compile(r"\b\d{1,3}(?:[.,]\d{3})+/\d{4}\b|\b\d{4,6}/\d{4}\b")
+_TAG = re.compile(r"<[^>]+>")
 
 
 @dataclass(frozen=True)
@@ -38,134 +48,101 @@ class ClaimFinding:
     excerpt: str
 
 
-def _rule(*patterns: str) -> re.Pattern[str]:
-    return re.compile("|".join(f"(?:{each})" for each in patterns), re.IGNORECASE)
-
-
-_NOT_DENIED = r"(?<!não )(?<!nem )(?<!nunca )(?<!not )(?<!never )(?<!no )"
-_PRODUCT_PT = r"(?:seguradora|seguro|apólice)s?"
-_PRODUCT_EN = r"(?:insurer|insurance|policy|policies)"
-_RULES: tuple[tuple[str, re.Pattern[str]], ...] = (
-    (
-        CLAIM_GUARANTEE,
-        _rule(
-            rf"\b{_NOT_DENIED}garant(?:e|em|imos|ido|ida|idos|idas)\b",
-            rf"\b{_NOT_DENIED}guarante(?:e|es|ed)\b",
-            r"\bpaga(?:m|mos)? (?:sempre|tod[oa]s?)\b",
-            r"\bsempre (?:é |são )?pag(?:a|am|o|os|amos)\b",
-            r"\b(?:nunca|jamais) (?:nega|recusa)\w*",
-            r"\bcobre(?:m)? (?:tudo|tod[oa]s?|qualquer)\b",
-            r"\bcobertura (?:total|completa)\b",
-            r"\b(?:always|never fails to) pays?\b",
-            r"\bpays? (?:every|all) claims?\b",
-            r"\bnever (?:den(?:y|ies)|refuses?)\b",
-            r"\bcovers? (?:everything|every|all|any)\b",
-            r"\b(?:full|total|complete) coverage\b",
-        ),
-    ),
-    (
-        CLAIM_PRICE,
-        _rule(
-            r"(?:R\$|US\$|\$|€)\s?\d",
-            r"\b\d+ (?:reais|dólares|dollars)\b",
-            r"\bbarat\w+",
-            r"\bdescontos?\b",
-            r"\b(?:cheap(?:er|est)?|discounts?|affordable)\b",
-        ),
-    ),
-    (
-        CLAIM_URGENCY,
-        _rule(
-            r"\bnão deixe para (?:depois|amanhã)\b",
-            r"\b(?:contrate|faça|garanta|compre|assine) (?:já|agora|hoje)\b",
-            r"\b(?:só|somente|apenas) (?:hoje|até)\b",
-            r"\búltim[ao]s (?:vagas|dias|horas|chances)\b",
-            r"\bantes que seja tarde\b",
-            r"\bdon.t wait\b",
-            r"\bbefore it.?s too late\b",
-            r"\b(?:buy|sign up|hire) (?:now|today)\b",
-            r"\blast chance\b",
-        ),
-    ),
-    (
-        CLAIM_COMPARISON,
-        _rule(
-            rf"\b(?:melhor|pior|maior|líder)\w* (?:\w+ )?{_PRODUCT_PT}\b",
-            rf"\b{_PRODUCT_PT} (?:é |são )?(?:melhor|pior)\w*\b",
-            rf"\b(?:best|worst|leading|top) (?:\w+ )?{_PRODUCT_EN}\b",
-            r"\bbetter than (?:other|any)\b",
-        ),
-    ),
-    (
-        CLAIM_ADVICE,
-        _rule(
-            r"\b(?:imposto|ITCMD|IOF|tribut\w+)\b",
-            r"\b(?:tax|taxes|tax-free|taxable)\b",
-            r"\b(?:entre|entrar) na justiça\b",
-            r"\bprocess(?:e|ar) (?:a|sua) seguradora\b",
-            r"\bsue (?:the|your) insurer\b",
-        ),
-    ),
-    (
-        CLAIM_TESTIMONIAL,
-        _rule(
-            r"\b(?:meu|minha|noss[oa]|um|uma) (?:cliente|segurad[oa])\b",
-            r"\bclientes? (?:\w+ )?(?:cont(?:a|ou|am|aram)|diss\w+|receb\w+)\b",
-            r"\bdepoimentos?\b",
-            r"\b(?:our|a|my) (?:client|customer)s?\b",
-            r"\btestimonials?\b",
-        ),
-    ),
-)
-_STATISTIC = re.compile(
-    r"\d+(?:[.,]\d+)?\s?%"
-    r"|\b\d+ (?:em|de) cada \d+\b"
-    r"|\b\d+ (?:in|out of) (?:every )?\d+\b"
-    r"|\b\d+(?:[.,]\d+)? (?:mil|[mb]ilh(?:ão|ões)|thousand|million|billion)\b",
-    re.IGNORECASE,
-)
-_NUMBER = re.compile(r"\d+(?:[.,]\d+)*")
-_CITED_ARTICLES = re.compile(
-    r"\b(?:arts?\.?|artigos?|articles?)\s*(\d+(?:-[A-Z])?(?:\s*(?:,|e|a|and|to)\s*\d+(?:-[A-Z])?)*)",
-    re.IGNORECASE,
-)
-_ONE_ARTICLE = re.compile(r"\d+(?:-[A-Z])?", re.IGNORECASE)
-_ARTICLE_START = re.compile(r"^(?=Art\. \d)", re.MULTILINE)
-_ARTICLE_NUMBER = re.compile(r"Art\. (\d+(?:-[A-Z])?)")
-_PASSAGE_MAX_CHARS = 2_000
-_LAW = re.compile(r"\b\d{1,3}(?:\.\d{3})+/\d{4}\b|\b\d{4,6}/\d{4}\b")
-
-
-def _statistics(text: str, source: str) -> list[ClaimFinding]:
-    """The figures of ``text`` that the source does not hold."""
-    held = set(_NUMBER.findall(source))
+def _named_articles(text: str) -> list[str]:
     return [
-        ClaimFinding(CLAIM_STATISTIC, found.group())
-        for found in _STATISTIC.finditer(text)
-        if not set(_NUMBER.findall(found.group())) <= held
-    ]
-
-
-def _has_article(number: str, source: str) -> bool:
-    pattern = rf"\b(?:arts?\.?|artigos?)\s*{re.escape(number)}(?![\w-]*\d)"
-    return re.search(pattern, source, re.IGNORECASE) is not None
-
-
-def _references(text: str, source: str) -> list[ClaimFinding]:
-    """The articles and laws ``text`` names that the source does not hold."""
-    found = [
-        ClaimFinding(CLAIM_ARTICLE, f"art. {number.group()}")
+        number.group()
         for group in _CITED_ARTICLES.finditer(text)
         for number in _ONE_ARTICLE.finditer(group.group(1))
-        if not _has_article(number.group(), source)
     ]
+
+
+def _articles(source: str) -> dict[str, str]:
+    """The articles a law's text holds, by number; empty for any other text."""
+    parts = [part.strip() for part in _ARTICLE_START.split(source)]
+    return {
+        opening.group(1): part
+        for part in parts
+        if (opening := _ARTICLE_NUMBER.match(part)) is not None
+    }
+
+
+def missing_articles(label: str, source: str) -> list[str]:
+    """The articles ``label`` names that ``source`` does not hold.
+
+    In a law only an article's own text counts: a mention inside another article does
+    not. Any other source holds the articles it mentions.
+    """
+    held = set(_articles(source)) or set(_named_articles(source))
+    return [number for number in _named_articles(label) if number not in held]
+
+
+def _missing_laws(text: str, source: str) -> list[str]:
     digits = source.replace(".", "")
-    found.extend(
-        ClaimFinding(CLAIM_ARTICLE, law.group())
+    return [
+        law.group()
         for law in _LAW.finditer(text)
-        if law.group().replace(".", "").split("/")[0] not in digits
-    )
-    return found
+        if re.sub(r"[.,]", "", law.group()).split("/")[0] not in digits
+    ]
+
+
+def citation_holds(label: str, source: str) -> bool:
+    """Whether ``source`` holds every article and law ``label`` names."""
+    return not missing_articles(label, source) and not _missing_laws(label, source)
+
+
+def _unknown_references(text: str, everything: str) -> list[ClaimFinding]:
+    """The articles and laws in a slide's own words that no stored source mentions."""
+    mentioned = set(_named_articles(everything))
+    unknown = [
+        f"art. {number}" for number in _named_articles(text) if number not in mentioned
+    ]
+    return [
+        ClaimFinding(CLAIM_ARTICLE, each)
+        for each in [*unknown, *_missing_laws(text, everything)]
+    ]
+
+
+def _wrong_citation(label: str, source: str) -> list[ClaimFinding]:
+    """The articles and laws the slide cites that its source does not hold."""
+    missing = [f"art. {number}" for number in missing_articles(label, source)]
+    return [
+        ClaimFinding(CLAIM_ARTICLE, each)
+        for each in [*missing, *_missing_laws(label, source)]
+    ]
+
+
+def _wording(text: str) -> list[ClaimFinding]:
+    """The refused wording of ``text``, with number words read as figures."""
+    plain = in_digits(text)
+    whole = [
+        ClaimFinding(code, found.group().strip())
+        for code, pattern in WHOLE
+        for found in pattern.finditer(plain)
+    ]
+    affirmed = [
+        ClaimFinding(code, found.group().strip())
+        for code, pattern in AFFIRMED
+        for found in pattern.finditer(plain)
+        if is_affirmed(plain, found)
+    ]
+    return affirmed + whole
+
+
+def _figure_source(slide: SlideClaims, sources: Mapping[str, str]) -> str:
+    """Where the slide's figures must stand: its cited articles, else its source.
+
+    A slide that cites nothing sums up the others, so any source may hold its figures.
+    """
+    source = sources.get(slide.source_id)
+    if source is None:
+        return "\n".join(sources.values())
+    articles = _articles(source)
+    cited = [
+        articles[number]
+        for number in _named_articles(slide.citation_label)
+        if number in articles
+    ]
+    return "\n".join(cited) or source
 
 
 def claim_findings(
@@ -173,57 +150,45 @@ def claim_findings(
 ) -> list[ClaimFinding]:
     """Every rule the slide breaks, once per rule and words.
 
-    ``sources`` are the stored source texts by id. A figure or an article is looked up
-    in the source the slide names, or in none when it names none.
+    ``sources`` are the stored source texts by id. A cited article must be in the source
+    the slide names; one the slide's words mention may be in any stored source.
     """
     source = sources.get(slide.source_id, "")
-    found = _references(slide.citation_label, source)
+    figures = _figure_source(slide, sources)
+    everything = "\n".join(sources.values())
+    found = _wrong_citation(slide.citation_label, source)
     for text in slide.texts:
-        plain = " ".join(re.sub(r"<[^>]+>", "", text).split())
-        found.extend(
-            ClaimFinding(code, match.group())
-            for code, pattern in _RULES
-            for match in pattern.finditer(plain)
-        )
+        plain = " ".join(_TAG.sub("", text).split())
+        found.extend(_wording(plain))
         lowered = plain.casefold()
         found.extend(
             ClaimFinding(CLAIM_FORBIDDEN_PHRASE, phrase)
             for phrase in forbidden
             if phrase.casefold() in lowered
         )
-        found.extend(_statistics(plain, source))
-        found.extend(_references(plain, source))
+        found.extend(
+            ClaimFinding(CLAIM_STATISTIC, figure)
+            for figure in unsupported_figures(plain, figures)
+        )
+        found.extend(_unknown_references(plain, everything))
     return list(dict.fromkeys(found))
 
 
 def cited_passage(label: str, source: str) -> str:
     """The articles of ``source`` that ``label`` names, or the start of the source."""
-    numbers = {
-        number.group()
-        for group in _CITED_ARTICLES.finditer(label)
-        for number in _ONE_ARTICLE.finditer(group.group(1))
-    }
-    articles = [
-        article.strip()
-        for article in _ARTICLE_START.split(source)
-        if (opening := _ARTICLE_NUMBER.match(article)) is not None
-        and opening.group(1) in numbers
-    ]
-    return ("\n".join(articles) or source)[:_PASSAGE_MAX_CHARS]
+    articles = _articles(source)
+    cited = [articles[each] for each in _named_articles(label) if each in articles]
+    return ("\n".join(cited) or source)[:_PASSAGE_MAX_CHARS]
 
 
 __all__ = [
-    "CLAIM_ADVICE",
     "CLAIM_ARTICLE",
-    "CLAIM_COMPARISON",
     "CLAIM_FORBIDDEN_PHRASE",
-    "CLAIM_GUARANTEE",
-    "CLAIM_PRICE",
     "CLAIM_STATISTIC",
-    "CLAIM_TESTIMONIAL",
-    "CLAIM_URGENCY",
     "ClaimFinding",
     "SlideClaims",
+    "citation_holds",
     "cited_passage",
     "claim_findings",
+    "missing_articles",
 ]

@@ -88,12 +88,14 @@ class ModeOutlineRequest:
     ``recent_hooks`` are the owner's recent slide-1 openings (forbidden reuses
     on the POV hook prompt) and ``hook_seed`` rotates the chosen hook across
     the candidates, so consecutive carousels stop repeating an opening.
+    ``checks_claims``: each cited article must be in one of the sources.
     """
 
     workflow_input: EditorialWorkflowStartInput
     brief: ContentModeBrief | None = None
     recent_hooks: tuple[str, ...] = ()
     hook_seed: int = 0
+    checks_claims: bool = False
 
     @property
     def cites_sources(self) -> bool:
@@ -132,7 +134,10 @@ async def ensure_citable_sources(
     known_sources(ModeOutlineRequest(workflow_input=workflow_input, brief=brief))
 
 
-def _sizing(brief: ContentModeBrief, known: tuple[str, ...]) -> SlidePolicyContext:
+def _sizing(
+    brief: ContentModeBrief, request: ModeOutlineRequest, known: tuple[str, ...]
+) -> SlidePolicyContext:
+    checked = request.workflow_input.sources if request.checks_claims else []
     return SlidePolicyContext(
         policy_version=brief.policy.version,
         slide_count=brief.policy.slide_count,
@@ -140,6 +145,7 @@ def _sizing(brief: ContentModeBrief, known: tuple[str, ...]) -> SlidePolicyConte
         roles=tuple(slide.role or "" for slide in brief.policy.slides),
         prompts=brief.prompts,
         known_sources=known,
+        checked_sources=tuple(s.get("content", "") for s in checked),
     )
 
 
@@ -267,7 +273,7 @@ async def generate_outline_for_mode(
     if brief is not None and brief.is_pov:
         return await _pov_outline(agent, request, brief)
     known = known_sources(request)
-    sizing = _sizing(brief, known) if brief and brief.has_roles else None
+    sizing = _sizing(brief, request, known) if brief and brief.has_roles else None
     outline = await agent.generate_outline_for(
         SizedOutlineRequest(
             topic=workflow_input.topic,

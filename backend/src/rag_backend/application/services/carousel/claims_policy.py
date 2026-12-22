@@ -52,9 +52,14 @@ def _is_allowed(url: str, domains: Sequence[str]) -> bool:
 
 
 def _address(source: Mapping[str, str]) -> str | None:
-    """The page ``source`` comes from; None for text the owner pasted."""
+    """The page ``source`` comes from; None for text the owner pasted.
+
+    An address in the content is the one that gets read, whatever ``url`` says.
+    """
     content = source.get("content", "").strip()
-    if source.get("source_type") == SOURCE_TYPE_URL or _BARE_URL.fullmatch(content):
+    if _BARE_URL.fullmatch(content):
+        return content
+    if source.get("source_type") == SOURCE_TYPE_URL:
         return source.get("url") or content
     if source.get("source_type") == SOURCE_TYPE_WEB_SEARCH:
         return source.get("url", "")
@@ -89,12 +94,17 @@ class ClaimsPolicy:
     profile: BusinessProfile | None = None
 
     def allowed(self, given: Sequence[dict[str, str]]) -> list[dict[str, str]]:
-        """The given sources this carousel may read."""
-        return (
-            list(given)
-            if self.profile is None
-            else allowed_sources(self.profile, given)
-        )
+        """The given sources this carousel may read.
+
+        Nothing was read yet, so a given ``url`` is only a claim and is dropped.
+        """
+        if self.profile is None or not self.profile.sources.allowed_domains:
+            return list(given)
+        named = [
+            {key: value for key, value in source.items() if key != "url"}
+            for source in given
+        ]
+        return allowed_sources(self.profile, named)
 
     def with_own_sources(self, read: Sequence[dict[str, str]]) -> list[dict[str, str]]:
         """The sources read, checked again after the web search, and the profile's own."""

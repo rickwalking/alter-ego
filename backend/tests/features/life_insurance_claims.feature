@@ -75,3 +75,28 @@ Feature: Life insurance claims
     Given a personal carousel
     When it starts and is approved
     Then its sources are unchanged and no claim is checked
+
+  Scenario: A promise in the caption
+    Given a deck whose caption promises payment
+    When the content is reviewed
+    Then the caption is flagged and only the final approval is refused until it is edited
+
+  Scenario: A citation of another part of the law
+    Given an outline that cites an article under the wrong source
+    When the outline is read
+    Then the citation moves to the source that holds the article
+
+  Scenario: A citation no source holds
+    Given an outline that cites an article no source holds
+    When the outline is read
+    Then the model is asked again and the outline is not kept
+
+  Scenario: A wrong deadline
+    Given a slide that says 10 days where its article says 30
+    When the claims are checked
+    Then the deadline is named
+
+  Scenario: Correct explanations
+    Given sentences that deny a promise, describe the rule or repeat the law
+    When the claims are checked
+    Then nothing is found

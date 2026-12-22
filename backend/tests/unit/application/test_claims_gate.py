@@ -21,7 +21,8 @@ from rag_backend.application.services.carousel import (
 from rag_backend.application.services.carousel.claims_gate import (
     add_claims,
     cited_passages,
-    claim_violations,
+    slide_violations,
+    without_refused_labels,
     claims_block_approval,
 )
 from rag_backend.application.services.carousel.claims_policy import ClaimsPolicy
@@ -30,6 +31,7 @@ from rag_backend.application.services.carousel.editorial_workflow_service import
     EditorialWorkflowService,
 )
 from rag_backend.application.services.carousel.editorial_workflow_service_helpers import (
+    prepare_resume_workflow,
     validate_content_approve_presentation,
 )
 from rag_backend.application.services.carousel.editorial_workflow_types import (
@@ -115,21 +117,34 @@ def test_nothing_is_checked_before_there_is_copy(
     assert not claims_block_approval(_state(profile, {}, current_phase=phase))
 
 
-@pytest.mark.parametrize(
-    "fields",
-    [
-        {"caption": _PROMISE},
-        {"linkedin_post_pt": "Garanta o futuro da sua família"},
-        {"linkedin_post_en": "It covers everything."},
-        {"blog_markdown": "Veja o art. 900 da lei."},
-        {"blog_translations": {"en": "Payment is guaranteed."}},
-        {"localized_slides": []},
-    ],
-)
-def test_the_rest_of_the_post_is_checked_too(
-    profile: BusinessProfile, fields: dict[str, object]
-) -> None:
-    assert claims_block_approval(_state(profile, _slide(_RULE), **fields))
+def test_a_deck_without_slides_is_stopped(profile: BusinessProfile) -> None:
+    assert claims_block_approval(_state(profile, {}, localized_slides=[]))
+
+
+# Scenario: A promise in the caption
+def test_a_promise_in_a_post_warns_until_the_end(profile: BusinessProfile) -> None:
+    state = _state(profile, _slide(_RULE), caption=_PROMISE)
+    updates: dict[str, object] = {}
+    add_claims(state, updates)
+    report = updates["presentation_validation"]
+    assert isinstance(report, dict)
+    assert not report["blocking"]
+    [warning] = report["violations"]
+    assert (warning["field"], warning["severity"]) == ("caption", "warning")
+    assert not claims_block_approval(state)
+
+
+def test_a_refused_label_is_dropped_from_the_outline(profile: BusinessProfile) -> None:
+    refused, fine = (
+        {"visual": {"object": "label", "labels": [{"pt": word, "en": word}]}}
+        for word in ("garantido", "Bia")
+    )
+    state = _state(profile, {})
+    kept = without_refused_labels(state, [refused, fine, {"title": "t"}])
+    assert kept[0]["visual"] == {"object": "label", "labels": []}
+    assert kept[1:] == [fine, {"title": "t"}]
+    del state["claim_rules"]
+    assert without_refused_labels(state, [refused]) == [refused]
 
 
 def test_a_handwritten_label_is_checked(profile: BusinessProfile) -> None:
@@ -180,6 +195,32 @@ def test_rework_is_checked_again_and_keeps_its_source(
     assert not claims_block_approval({**state, **updates})
 
 
+async def _approve(state: dict[str, object], body: str) -> None:
+    edit = {"slide_index": 3, "presentation_pt": _slide(body)["presentation_pt"]}
+    engine = MagicMock()
+    engine.engine.get_state = AsyncMock(return_value=state)
+    engine.engine.update_state = AsyncMock()
+    await prepare_resume_workflow({
+        "orchestrator": engine,
+        "project_id": _ID,
+        "action": "approve",
+        "prior": state,
+        "feedback": None,
+        "structured_feedback": {"edited_localized_slides": [edit]},
+    })
+
+
+# Scenario: A blocked deck is reworked
+async def test_an_approval_judges_the_edits_it_carries(
+    profile: BusinessProfile,
+) -> None:
+    blocked = _state(profile, _slide(_PROMISE), current_phase="design")
+    await _approve(blocked, _RULE)
+    fine = _state(profile, _slide(_RULE), current_phase="design")
+    with pytest.raises(ValueError, match=ERR_PRESENTATION_VALIDATION_BLOCKED):
+        await _approve(fine, _PROMISE)
+
+
 def test_an_edit_that_adds_a_promise_is_refused(profile: BusinessProfile) -> None:
     bad = [{"slide_index": 3, "presentation_pt": _slide(_PROMISE)["presentation_pt"]}]
     updates = apply_localized_slide_edits(_state(profile, _slide(_RULE)), bad)
@@ -206,6 +247,12 @@ def test_only_allowed_pages_and_pasted_text_are_read(profile: BusinessProfile) -
         {"title": "suffix", "content": "https://notgov.br/"},
         {"title": "slash", "content": "https://evil.example\\.gov.br/"},
         {"title": "broken", "content": "https://[gov.br/"},
+        {
+            "title": "disguised",
+            "content": "https://blog.example.com/c",
+            "source_type": "url",
+            "url": "https://www.gov.br/ok",
+        },
         {"title": "pasted", "content": "O prazo é de 30 dias.", "source_type": "text"},
     ]
     kept = ClaimsPolicy(profile).allowed(given)
@@ -412,4 +459,4 @@ def test_the_reference_deck_passes_with_the_shipped_law(
         }
         for slide in reference_slides()
     ]
-    assert claim_violations(_state(profile, {}), deck) == []
+    assert slide_violations(_state(profile, {}), deck) == []

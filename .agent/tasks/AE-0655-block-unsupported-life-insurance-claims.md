@@ -118,13 +118,17 @@ Rules, sources, approvals and the judge's source passages built.
 
 ## QA Report
 
-Pending.
+Round 1: FAIL. Decks blocked for a citation or a caption could not be reworked, correct sentences were blocked, and plain promises and wrong deadlines passed. All fixed; round 2 pending.
 
 ## Decision Log
 
 - The rules, the forbidden phrases and the sources are frozen in the carousel's state when it starts. Every approval from content on checks the current words, so there is no stored verdict to go stale.
 - The law ships with the profile. A fetched page is cut at 10,000 characters and a prompt keeps 10,000 of each source, so the life insurance chapter would never reach the model. It is cut into five parts that each fit.
-- A slide's article must exist in the part it cites, not anywhere in the law.
+- A slide's article must exist in the part it cites. Citations are settled when the outline is read, because no later step can change one: a wrong source moves to the part that holds the article, and an article no part holds is asked for again.
+- Handwritten labels are checked at the outline too; a refused one is left blank.
+- Promise and coverage wording counts only when affirmed, so "o seguro não cobre tudo" passes. The sentences that must pass and must fail are in `backend/tests/unit/domain/claim_sentences.py`, and every line of the shipped law must pass.
+- Deadlines are compared by number and unit with the article the slide cites.
+- The caption and LinkedIn posts are warnings until the final approval, which checks the saved text, because that is where they can be edited. The blog is not part of the deck; AE-0658 checks it before publication.
 - Claims show in `presentation_validation` only. The content gate's report drives a field-by-field repair, which cannot fix a claim; a rework drafts the slide again.
 - Whether a passage supports a slide is a judgement, so the quality judge reads the cited article next to the deck and scores it. It never clears a broken rule. The criterion itself comes with the profile's rubric (AE-0656).
 - The disclaimer is required when the profile is checked at startup. Human approval already is: the autopilot stops at the final review.

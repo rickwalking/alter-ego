@@ -11,6 +11,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from rag_backend.agents.carousel_editorial_orchestrator import (
     CarouselEditorialOrchestrator,
 )
+from rag_backend.application.services.carousel.claims_approval import (
+    deck_to_approve,
+)
 from rag_backend.application.services.carousel.claims_gate import (
     claims_block_approval,
 )
@@ -301,7 +304,9 @@ async def prepare_resume_workflow(
     action = context["action"]
     if action == REVIEW_ACTION_APPROVE:
         validate_content_approve_persona_score(prior)
-        validate_content_approve_presentation(prior)
+        validate_content_approve_presentation(
+            deck_to_approve(prior, context.get("structured_feedback"))
+        )
     engine = context["orchestrator"].engine
     prior = await settle_feedback_before_resume(engine, prior, action)
     if action == REVIEW_ACTION_REVISE:

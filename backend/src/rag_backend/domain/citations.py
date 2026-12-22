@@ -6,9 +6,12 @@ One citation serves both languages, so PT and EN always name the same source.
 from __future__ import annotations
 
 import re
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
+from typing import TypeAlias
 
 from rag_backend.domain.constants.presentation_roles import CITED_ROLES
+
+CitationCheck: TypeAlias = Callable[[str, str], bool]
 
 CITATION_KEY = "citation"
 CITATION_SOURCE_ID = "source_id"
@@ -91,6 +94,30 @@ def uncited_positions(
     return missing
 
 
+def settle_citations(
+    slides: Sequence[dict[str, object]], texts: Mapping[str, str], holds: CitationCheck
+) -> list[dict[str, object]]:
+    """The slides with each citation on a source that holds what it names.
+
+    A citation whose source does not hold it moves to the first source that does; one
+    that no source holds is removed, so the slide counts as uncited.
+    """
+    settled: list[dict[str, object]] = []
+    for slide in slides:
+        citation = clean_citation(slide.get(CITATION_KEY))
+        if citation is None:
+            settled.append(slide)
+            continue
+        label, named = citation[CITATION_LABEL], citation[CITATION_SOURCE_ID]
+        order = sorted(texts, key=lambda each: each != named)
+        source = next((each for each in order if holds(label, texts[each])), None)
+        rest = {key: value for key, value in slide.items() if key != CITATION_KEY}
+        if source is not None:
+            rest[CITATION_KEY] = {**citation, CITATION_SOURCE_ID: source}
+        settled.append(rest)
+    return settled
+
+
 def with_citation(
     record: dict[str, object], source: Mapping[str, object]
 ) -> dict[str, object]:
@@ -125,6 +152,7 @@ __all__ = [
     "clean_citation",
     "keep_known_citations",
     "numbered_sources",
+    "settle_citations",
     "source_ids",
     "uncited_positions",
     "with_citation",

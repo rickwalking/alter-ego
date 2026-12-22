@@ -96,7 +96,8 @@ class SlidePolicyContext:
     sizes it). For the Radar IA v7 prompts, ``roles`` is the contract's roles in
     order (outline) and ``role`` this slide's role with the chosen hook (content).
     ``prompts`` is the pack and mode of the project. ``known_sources`` are the ids an
-    outline may cite, when its contract asks for citations.
+    outline may cite, when its contract asks for citations. ``checked_sources`` are
+    their texts, when each cited article must be found in one of them.
     """
 
     policy_version: str
@@ -108,6 +109,7 @@ class SlidePolicyContext:
     hook_text: str = ""
     prompts: PromptScope = LEGACY_SCOPE
     known_sources: tuple[str, ...] = ()
+    checked_sources: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True, kw_only=True)

@@ -126,4 +126,4 @@ Pending.
 
 ### Note from AE-0655
 
-The final approval checks the saved copy against the claim rules, but the caption, the LinkedIn posts and the slides can still be edited after it. When a profile with claim rules is allowed to publish, `ensure_profile_can_publish` must run the claim check on the saved copy again (`final_review_claims.py` shows how to read it).
+The final approval checks the saved copy against the claim rules, but the caption, the LinkedIn posts and the slides can still be edited after it. When a profile with claim rules is allowed to publish, `ensure_profile_can_publish` must run the claim check on the saved copy again (`final_review_claims.py` shows how to read it). The blog post in both languages and the title are never checked for claims before that point, so check them there too. A slide edit returns a report without claims; show them there.

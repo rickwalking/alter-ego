@@ -1,4 +1,4 @@
-"""The profile's claim rules on a carousel, read from its workflow state alone.
+"""The profile's claim rules on a carousel's copy.
 
 The rule set, its phrases and the sources are frozen in the state when the carousel
 starts. Every approval checks the current words again, so reworked copy never keeps an
@@ -7,7 +7,6 @@ old result, and no score can make up for a broken rule.
 
 from __future__ import annotations
 
-import re
 from collections.abc import Iterator, Mapping, Sequence
 
 from rag_backend.application.services.carousel.localized_slide_builder import (
@@ -26,6 +25,7 @@ from rag_backend.domain.citations import (
 from rag_backend.domain.constants.carousel import LANGUAGE_EN, LANGUAGE_PT
 from rag_backend.domain.constants.carousel_presentation import (
     SEVERITY_BLOCKER,
+    SEVERITY_WARNING,
     VALIDATION_STATUS_INVALID,
     VALIDATION_STATUS_VALID,
 )
@@ -37,7 +37,10 @@ from rag_backend.domain.constants.carousel_workflow import (
 )
 from rag_backend.domain.constants.workflow_state_fields import (
     CLAIM_RULES_FORBIDDEN,
+    STATE_FIELD_CAPTION,
     STATE_FIELD_CLAIM_RULES,
+    STATE_FIELD_LINKEDIN_POST_EN,
+    STATE_FIELD_LINKEDIN_POST_PT,
     STATE_FIELD_LOCALIZED_SLIDES,
     STATE_FIELD_PRESENTATION_VALIDATION,
 )
@@ -60,17 +63,13 @@ _CHECKED_PHASES = frozenset({
 })
 _MESSAGE = "Not allowed, or not in the source: {excerpt}"
 _LOCALES = ((LANGUAGE_PT, PRESENTATION_PT_KEY), (LANGUAGE_EN, PRESENTATION_EN_KEY))
-_WHOLE_POST_FIELDS = (
-    "caption",
-    "linkedin_post_pt",
-    "linkedin_post_en",
-    "blog_markdown",
-    "blog_translations",
+_POST_FIELDS = (
+    STATE_FIELD_CAPTION,
+    STATE_FIELD_LINKEDIN_POST_PT,
+    STATE_FIELD_LINKEDIN_POST_EN,
 )
 _PASSAGE = "Slide {number} ({label}): {passage}"
 _CLAIM_CODE_PREFIX = "claim_"
-_BARE_URL = re.compile(r"https?://\S+")
-_HOST = re.compile(r"[a-z0-9.-]+")
 
 
 def _strings(value: object) -> Iterator[str]:
@@ -121,19 +120,21 @@ def _violation(
     )
 
 
-def claim_violations(
+def _forbidden(state: Mapping[str, object]) -> list[str]:
+    rules = as_dict(state.get(STATE_FIELD_CLAIM_RULES)) or {}
+    raw = rules.get(CLAIM_RULES_FORBIDDEN)
+    return [str(each) for each in raw] if isinstance(raw, list) else []
+
+
+def slide_violations(
     state: Mapping[str, object], slides: Sequence[Mapping[str, object]]
 ) -> list[SlideValidationViolation]:
-    """The broken claim rules of ``slides`` and of the post's texts; none without rules."""
-    rules = as_dict(state.get(STATE_FIELD_CLAIM_RULES))
-    if not rules:
-        return []
-    raw = rules.get(CLAIM_RULES_FORBIDDEN)
-    forbidden = [str(each) for each in raw] if isinstance(raw, list) else []
-    sources = _state_sources(state)
+    """The broken claim rules of ``slides``."""
+    forbidden, sources = _forbidden(state), _state_sources(state)
     found: list[SlideValidationViolation] = []
     for slide in slides:
         index = slide.get(SLIDE_INDEX_KEY)
+        number = index if isinstance(index, int) else None
         cited = clean_citation(slide.get(CITATION_KEY)) or {}
         for locale, key in _LOCALES:
             claims = SlideClaims(
@@ -141,20 +142,43 @@ def claim_violations(
                 cited.get(CITATION_LABEL, ""),
                 cited.get(CITATION_SOURCE_ID, ""),
             )
-            number = index if isinstance(index, int) else None
             found.extend(
                 _violation(each, number, (locale, None))
                 for each in claim_findings(claims, sources, forbidden)
             )
-    texts = {field: state.get(field) for field in _WHOLE_POST_FIELDS}
-    everything = "\n".join(sources.values())
-    for field, copy in texts.items():
-        text = SlideClaims(tuple(_strings(copy)), source_id=field)
-        found.extend(
-            _violation(each, None, (None, field))
-            for each in claim_findings(text, {field: everything}, forbidden)
-        )
     return found
+
+
+def post_violations(state: Mapping[str, object]) -> list[SlideValidationViolation]:
+    """The broken claim rules of the caption and the LinkedIn posts."""
+    forbidden, sources = _forbidden(state), _state_sources(state)
+    return [
+        _violation(each, None, (None, field))
+        for field in _POST_FIELDS
+        for each in claim_findings(
+            SlideClaims((str(state.get(field) or ""),)), sources, forbidden
+        )
+    ]
+
+
+def without_refused_labels(
+    state: Mapping[str, object], outline: list[dict[str, object]]
+) -> list[dict[str, object]]:
+    """The outline without the handwritten labels that break a claim rule.
+
+    No later step rewrites a label, so a refused one would block the deck for good.
+    """
+    if not state.get(STATE_FIELD_CLAIM_RULES):
+        return outline
+    kept: list[dict[str, object]] = []
+    for slide in outline:
+        labels_only = {VISUAL_KEY: slide.get(VISUAL_KEY)}
+        visual = as_dict(slide.get(VISUAL_KEY))
+        if visual and slide_violations(state, [labels_only]):
+            kept.append({**slide, VISUAL_KEY: {**visual, VISUAL_LABELS: []}})
+        else:
+            kept.append(slide)
+    return kept
 
 
 def _localized(state: Mapping[str, object]) -> list[dict[str, object]]:
@@ -174,7 +198,7 @@ def claims_block_approval(state: Mapping[str, object]) -> bool:
     if state.get("current_phase") not in _CHECKED_PHASES:
         return False
     slides = _localized(state)
-    return not slides or bool(claim_violations(state, slides))
+    return not slides or bool(slide_violations(state, slides))
 
 
 def _with_claims(
@@ -202,13 +226,21 @@ def _with_claims(
 
 
 def add_claims(state: Mapping[str, object], updates: dict[str, object]) -> None:
-    """Show the claim rules in the validation report of ``updates`` (in place)."""
+    """Show the claim rules in the validation report of ``updates`` (in place).
+
+    A caption or post is a warning here: it is edited later, and the final approval
+    checks the saved text.
+    """
     current = {**state, **updates}
     report = as_dict(current.get(STATE_FIELD_PRESENTATION_VALIDATION))
     if not current.get(STATE_FIELD_CLAIM_RULES) or not report:
         return
+    warned = [
+        each.model_copy(update={"severity": SEVERITY_WARNING})
+        for each in post_violations(current)
+    ]
     updates[STATE_FIELD_PRESENTATION_VALIDATION] = _with_claims(
-        report, claim_violations(current, _localized(current))
+        report, [*slide_violations(current, _localized(current)), *warned]
     )
 
 
@@ -233,6 +265,8 @@ def cited_passages(state: Mapping[str, object], slides: Sequence[object]) -> str
 __all__ = [
     "add_claims",
     "cited_passages",
-    "claim_violations",
     "claims_block_approval",
+    "post_violations",
+    "slide_violations",
+    "without_refused_labels",
 ]
