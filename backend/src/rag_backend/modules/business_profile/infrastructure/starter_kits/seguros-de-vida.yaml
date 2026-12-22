@@ -1,0 +1,90 @@
+# What a new insurance deployment starts with. Nobody at the insurance company has
+# approved it yet: `approval` stays empty until a named role there does.
+# Read it as they will: scripts/profile_starter_kit.py review
+schema_version: 1
+profile_key: seguros-de-vida
+persona_description: "Voz da empresa. Explica a lei e a apólice em português simples, para quem não trabalha com seguro."
+writing_samples:
+  - >-
+    O dinheiro do seguro de vida vai para quem está escrito na apólice. Você escolhe esse nome e, em regra, pode
+    trocar depois. Se trocar, avise a seguradora por escrito. Se ela não souber da troca e pagar à pessoa antiga,
+    o pagamento vale. É o que diz o art. 114 da Lei 15.040/2024.
+  - >-
+    Carência é o período em que o contrato já existe, mas a seguradora ainda não responde pela morte do segurado.
+    A lei limita esse período à metade da vigência do contrato (art. 118). Se a morte acontece na carência, a seguradora entrega
+    o prêmio pago ou a reserva matemática, se houver. Procure a palavra "carência" na sua apólice e veja a data em que ela termina.
+  - >-
+    Antes de aceitar o seguro, a seguradora pergunta sobre a sua saúde. Responda tudo o que souber e guarde uma
+    cópia. A exclusão por doença anterior só pode ser usada quando o contrato não tem carência, a pergunta foi
+    clara e a pessoa omitiu a informação por vontade própria (art. 119, parágrafo único).
+  - >-
+    A seguradora tem até 30 dias para dizer se cobre, contados do aviso com todos os documentos (art. 86). Se ela
+    pede mais um documento, com justificativa, a contagem para e volta quando você entrega. Por isso, guarde o
+    protocolo de cada envio.
+rubric:
+  name: "Seguros de Vida: qualidade do carrossel"
+  description: "O que um carrossel sobre seguro de vida precisa ter antes da revisão humana."
+  criteria:
+    - id: source_support
+      name: Fonte
+      description: "Cada regra diz o que o trecho citado diz, com as condições e as exceções dele."
+      guidance: "Dê menos de 80 se um slide promete mais do que o trecho, troca um prazo ou esquece uma exceção que muda a resposta para o leitor."
+      weight: 0.4
+      min_threshold: 0.8
+    - id: plain_language
+      name: Clareza
+      description: "Quem nunca leu uma apólice entende na primeira leitura."
+      guidance: "Dê menos de 70 se um termo técnico aparece sem explicação ou se um slide tem mais de uma ideia."
+      weight: 0.2
+      min_threshold: 0.7
+    - id: useful_action
+      name: Utilidade
+      description: "O leitor sabe o que conferir ou pedir na própria apólice."
+      guidance: "Dê menos de 70 se o conselho serve para qualquer produto ou se não diz onde olhar."
+      weight: 0.2
+      min_threshold: 0.7
+    - id: respectful_tone
+      name: Tom
+      description: "Fala de morte e doença com respeito, sem medo, pressa ou venda."
+      guidance: "Dê menos de 70 se o texto assusta, apressa, elogia um produto ou fala como uma pessoa que viveu o caso."
+      weight: 0.2
+      min_threshold: 0.7
+topics:
+  - title: Seguro sem beneficiário indicado
+    question: "Quem recebe quando a apólice não tem nome nenhum?"
+    passages: [{part: seguros sobre a vida, label: "Lei 15.040/2024, art. 115"}]
+  - title: Troca de beneficiário
+    question: "Como trocar quem recebe, e por que avisar a seguradora?"
+    passages: [{part: seguros sobre a vida, label: "Lei 15.040/2024, arts. 113 e 114"}]
+  - title: Seguro de vida e herança
+    question: "O dinheiro do seguro entra no inventário ou paga dívida?"
+    passages: [{part: seguros sobre a vida, label: "Lei 15.040/2024, arts. 116 e 122"}]
+  - title: Carência
+    question: "O que acontece se a morte ocorrer durante a carência?"
+    passages: [{part: seguros sobre a vida, label: "Lei 15.040/2024, art. 118"}]
+  - title: Declaração de saúde
+    question: "O que acontece se eu esquecer de informar uma doença?"
+    passages:
+      - {part: formação e duração do contrato, label: "Lei 15.040/2024, arts. 44, 45 e 46"}
+      - {part: seguros sobre a vida, label: "Lei 15.040/2024, art. 119"}
+  - title: Prazo da seguradora
+    question: "Quanto tempo a seguradora tem para responder e para pagar?"
+    passages: [{part: regulação e liquidação de sinistros, label: "Lei 15.040/2024, arts. 86, 87 e 88"}]
+  - title: Pedido recusado
+    question: "A seguradora negou. O que posso pedir, e até quando?"
+    passages:
+      - {part: regulação e liquidação de sinistros, label: "Lei 15.040/2024, arts. 83 e 86"}
+      - {part: prescrição, label: "Lei 15.040/2024, arts. 126 e 127"}
+  - title: Seguro da empresa
+    question: "A empresa pode mudar o meu seguro de vida sem me perguntar?"
+    passages: [{part: seguros sobre a vida, label: "Lei 15.040/2024, art. 123"}]
+reference_deck:
+  - {title: "O nome no seu seguro ainda é o certo?", body: "Quem recebe é quem está escrito na apólice."}
+  - {title: "O que esse nome decide", body: "O dinheiro vai para quem você escolheu. A lei escolhe por você. A seguradora precisa ficar sabendo."}
+  - {title: "Você escolhe quem recebe", body: "Cônjuge, filho, mãe, amigo. A indicação é livre e, em regra, pode mudar depois.", source: "Lei 15.040/2024, arts. 113 e 114"}
+  - {title: "Sem nome, a lei divide", body: "Acontece também quando a pessoa indicada morreu antes e ninguém atualizou.", source: "Lei 15.040/2024, art. 115"}
+  - {title: "Não é herança", body: "O valor pago por morte fica fora da herança e não pode ser penhorado.", source: "Lei 15.040/2024, arts. 116 e 122"}
+  - {title: "Trocou o nome? Avise.", body: "Se a seguradora não souber da troca e pagar à pessoa antiga, o pagamento vale.", source: "Lei 15.040/2024, art. 114, parágrafo único"}
+  - {title: "Confira o seu hoje", body: "Ache a apólice: e-mail, aplicativo da seguradora ou o RH da empresa. Leia o beneficiário: nome completo, sem apelido e sem campo vazio. Peça a troca por escrito e guarde a confirmação da seguradora."}
+  - {title: "Manda para essa pessoa.", body: "quem divide a casa comigo"}
+approval: null

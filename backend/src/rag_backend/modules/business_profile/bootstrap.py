@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from functools import lru_cache
 
+from sqlalchemy.ext.asyncio import AsyncSession
+
 from rag_backend.domain.models import CarouselProject
 from rag_backend.infrastructure.config.settings import Settings, get_settings
 from rag_backend.modules.business_profile.application.carousel_profile import (
@@ -14,18 +16,33 @@ from rag_backend.modules.business_profile.application.resolver import (
     BusinessProfileResolver,
     DeploymentChoice,
 )
+from rag_backend.modules.business_profile.application.starter_review import (
+    StarterMaterial,
+    check_approval_to_publish,
+)
 from rag_backend.modules.business_profile.constants import (
     DEFAULT_BUSINESS_PROFILE_KEY,
+    ERR_NO_STARTER_KIT,
     SEED_SOURCE_TYPE,
 )
+from rag_backend.modules.business_profile.domain.errors import BusinessProfileError
 from rag_backend.modules.business_profile.domain.models import BusinessProfile
 from rag_backend.modules.business_profile.domain.references import AvailableParts
 from rag_backend.modules.business_profile.infrastructure.source_texts import (
     shipped_parts,
 )
+from rag_backend.modules.business_profile.infrastructure.starter_kit_files import (
+    starter_material,
+)
+from rag_backend.modules.business_profile.infrastructure.starter_seed import (
+    SeedReport,
+    StarterKitSeeder,
+)
 from rag_backend.modules.business_profile.infrastructure.yaml_repository import (
     YamlBusinessProfileRepository,
 )
+
+_FIELD_KIT = "starter_kit"
 
 
 @lru_cache(maxsize=1)
@@ -54,7 +71,9 @@ def build_business_profile_resolver(settings: Settings) -> BusinessProfileResolv
 
 def validate_business_profile(settings: Settings) -> BusinessProfile:
     """Startup check of every shipped profile and of the deployment's choice."""
-    return build_business_profile_resolver(settings).validate(AvailableParts())
+    profile = build_business_profile_resolver(settings).validate(AvailableParts())
+    check_approval_to_publish(profile, starter_material(profile))
+    return profile
 
 
 def _carousel_profiles() -> CarouselProfiles:
@@ -96,11 +115,27 @@ def seed_sources(profile: BusinessProfile) -> list[dict[str, str]]:
     ]
 
 
+def deployed_starter_material() -> StarterMaterial:
+    """The deployed profile's starter kit; raises when it has none."""
+    profile = deployed_profile()
+    material = starter_material(profile)
+    if material is None:
+        raise BusinessProfileError(profile.key, _FIELD_KIT, ERR_NO_STARTER_KIT)
+    return material
+
+
+async def seed_starter_kit(session: AsyncSession) -> SeedReport:
+    """Store the deployed profile's persona and rubric; the caller commits."""
+    return await StarterKitSeeder(session).seed(deployed_starter_material())
+
+
 __all__ = [
     "build_business_profile_resolver",
     "carousel_profile",
     "deployed_profile",
+    "deployed_starter_material",
     "seed_sources",
+    "seed_starter_kit",
     "stamp_deployed_profile",
     "validate_business_profile",
 ]

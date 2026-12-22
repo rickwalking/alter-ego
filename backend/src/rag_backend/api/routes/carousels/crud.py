@@ -64,10 +64,10 @@ from rag_backend.modules.publishing import (
 
 from .content_mode_fields import content_mode_fields
 from .create_hook_photo import bind_hook_photo, check_hook_photo
+from .create_persona import create_persona_id
 from .create_rubric import create_rubric_id
 from .creator_assets import get_creator_asset_service
 from .deps import get_carousel_repo
-from .editorial_workflow_routes_validate import load_persona
 from .helpers import assert_carousel_artifacts_healthy
 from .public_feed import is_public_feed_view, public_feed_item, public_feed_status
 
@@ -133,7 +133,7 @@ async def create_carousel(
         custom_visual_details=request.custom_visual_details,
         presentation_policy_version=create_time_policy_version(request.resolved_mode),
         slide_layout_strategy=request.strategy,
-        persona_id=await _persona_id(session, request.persona_id),
+        persona_id=await create_persona_id(session, request),
         rubric_id=await create_rubric_id(session, request),
         **content_mode_fields(request),
     )
@@ -146,14 +146,6 @@ async def create_carousel(
     created.owner_id = str(user.id)
     created = await bind_hook_photo(assets, created, user)
     return CarouselProjectResponse.model_validate(created)
-
-
-async def _persona_id(session: AsyncSession, persona_id: UUID | None) -> str | None:
-    """The persona id as stored; an unknown persona is a 404."""
-    if persona_id is None:
-        return None
-    persona = await load_persona(session, str(persona_id))
-    return str(persona.id) if persona is not None else None
 
 
 def _list_item(project: CarouselProject, public_view: bool) -> CarouselProjectResponse:

@@ -3,14 +3,17 @@
 A profile only selects parts that exist in code (modes, a prompt pack, a visual
 template, gates). It holds no prompt, template, CSS or secret. A value it does not
 declare stays ``None``; nothing falls back to another profile.
+
+``StarterKit`` is what a new deployment of a profile starts with, and who approved it.
 """
 
 from __future__ import annotations
 
+from datetime import date
 from enum import StrEnum
 from typing import Annotated, Literal, Self
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
 from rag_backend.modules.business_profile.domain.values import (
     AssetName,
@@ -25,8 +28,16 @@ from rag_backend.modules.business_profile.domain.values import (
 )
 
 _ERR_DEFAULT_MODE = "default_mode must be one of modes"
+_WEIGHTS_TOTAL = 1.0
+_WEIGHTS_TOLERANCE = 0.001
+_MIN_SAMPLES = 3
+_MIN_TOPICS = 8
+_ERR_WEIGHTS = "the criteria weights must add up to 1"
+_ERR_CRITERION_IDS = "each criterion needs its own id"
 
 Ratio = Annotated[float, Field(ge=0, le=1)]
+Share = Annotated[float, Field(gt=0, le=1)]
+ReviewHash = Annotated[str, StringConstraints(pattern=r"^sha256:[0-9a-f]{64}$")]
 
 
 class ProfileStatus(StrEnum):
@@ -182,7 +193,88 @@ class BusinessProfile(_ProfilePart):
     publication: ProfilePublication
 
 
+class ApprovalState(StrEnum):
+    """Whether the company approved the text as it is now."""
+
+    MISSING = "missing"
+    OUTDATED = "outdated"
+    CURRENT = "current"
+
+
+class StarterCriterion(_ProfilePart):
+    """One thing the quality judge scores from 0 to 100."""
+
+    id: Text
+    name: Text
+    description: Text
+    guidance: Text
+    weight: Share
+    min_threshold: Share
+
+
+class StarterRubric(_ProfilePart):
+    """The quality rubric new carousels are scored with."""
+
+    name: Text
+    description: Text
+    criteria: tuple[StarterCriterion, ...] = Field(min_length=1)
+
+    @model_validator(mode="after")
+    def _criteria_fit_together(self) -> Self:
+        total = sum(each.weight for each in self.criteria)
+        if abs(total - _WEIGHTS_TOTAL) > _WEIGHTS_TOLERANCE:
+            raise ValueError(_ERR_WEIGHTS)
+        if len({each.id for each in self.criteria}) != len(self.criteria):
+            raise ValueError(_ERR_CRITERION_IDS)
+        return self
+
+
+class TopicPassage(_ProfilePart):
+    """The part of a shipped source, and the articles in it, a topic relies on."""
+
+    part: Text
+    label: Text
+
+
+class StarterTopic(_ProfilePart):
+    """A subject to start with, the question it answers and its passages."""
+
+    title: Text
+    question: Text
+    passages: tuple[TopicPassage, ...] = ()
+
+
+class ReferenceSlide(_ProfilePart):
+    """The wording of one slide of the reference deck."""
+
+    title: Text
+    body: Text
+    source: Text | None = None
+
+
+class StarterApproval(_ProfilePart):
+    """Who approved the review text, when, and exactly which text."""
+
+    role: Text
+    approved_on: date
+    review_hash: ReviewHash
+
+
+class StarterKit(_ProfilePart):
+    """The persona samples, rubric and topics of one profile."""
+
+    schema_version: Literal[1]
+    profile_key: ProfileKey
+    persona_description: Text
+    writing_samples: tuple[Text, ...] = Field(min_length=_MIN_SAMPLES)
+    rubric: StarterRubric
+    topics: tuple[StarterTopic, ...] = Field(min_length=_MIN_TOPICS)
+    reference_deck: tuple[ReferenceSlide, ...] = Field(min_length=1)
+    approval: StarterApproval | None = None
+
+
 __all__ = [
+    "ApprovalState",
     "BusinessProfile",
     "CtaSentences",
     "LocalizedCta",
@@ -197,6 +289,13 @@ __all__ = [
     "ProfileStatus",
     "ProfileTone",
     "ProfileVisual",
+    "ReferenceSlide",
     "SeedSource",
+    "StarterApproval",
+    "StarterCriterion",
+    "StarterKit",
+    "StarterRubric",
+    "StarterTopic",
+    "TopicPassage",
     "VoiceMode",
 ]

@@ -7,11 +7,18 @@ Cross-module code imports only these symbols (also re-exported from the package
 from rag_backend.modules.business_profile.application.resolver import (
     BusinessProfileResolver,
 )
+from rag_backend.modules.business_profile.application.starter_review import (
+    approval_state,
+    review_hash,
+    review_text,
+)
 from rag_backend.modules.business_profile.bootstrap import (
     build_business_profile_resolver,
     carousel_profile,
     deployed_profile,
+    deployed_starter_material,
     seed_sources,
+    seed_starter_kit,
     stamp_deployed_profile,
     validate_business_profile,
 )
@@ -48,10 +55,15 @@ __all__ = [
     "ProfilePersona",
     "ProfileStatus",
     "UnusableSnapshotError",
+    "approval_state",
     "build_business_profile_resolver",
     "carousel_profile",
     "deployed_profile",
+    "deployed_starter_material",
+    "review_hash",
+    "review_text",
     "seed_sources",
+    "seed_starter_kit",
     "stamp_deployed_profile",
     "validate_business_profile",
 ]
