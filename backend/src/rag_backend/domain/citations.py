@@ -17,9 +17,10 @@ CITATION_LABEL_MAX_CHARS = 60
 ERR_OUTLINE_CITATION_MISSING = "outline_citation_missing"
 ERR_OUTLINE_SLIDE_COUNT = "outline_slide_count_invalid"
 ERR_SOURCES_REQUIRED = "outline_sources_required"
-_URL = re.compile(
-    r"(?:https?://|www\.)\S+|\b(?:[\w-]+\.)+[a-z]{2,}(?::\d+)?(?:/\S*)?", re.IGNORECASE
-)
+_ADDRESS = re.compile(r"(?:[\w-]+\.)+\w+(?::\d+)?(?:/.*)?")
+_SCHEME = "://"
+_AROUND_ADDRESS = "()[]<>\"'.,;"
+_LEAD_IN = ":"
 _WORD = re.compile(r"\w")
 _SOURCE_ID = "S{}"
 _SOURCE_BLOCK = "[{}] {}"
@@ -28,6 +29,14 @@ _SOURCE_BLOCK = "[{}] {}"
 def source_ids(count: int) -> tuple[str, ...]:
     """The ids of ``count`` sources, in order: S1, S2, ..."""
     return tuple(_SOURCE_ID.format(number) for number in range(1, count + 1))
+
+
+def _supports_a_rule(word: str) -> bool:
+    """Whether ``word`` is text, not an address or the "Fonte:" in front of one."""
+    bare = word.strip(_AROUND_ADDRESS)
+    if not _WORD.search(bare) or bare.endswith(_LEAD_IN):
+        return False
+    return _SCHEME not in bare and _ADDRESS.fullmatch(bare) is None
 
 
 def citable_ids(texts: Sequence[str]) -> tuple[str, ...]:
@@ -40,7 +49,7 @@ def citable_ids(texts: Sequence[str]) -> tuple[str, ...]:
     return tuple(
         source_id
         for source_id, text in zip(ids, texts, strict=True)
-        if _WORD.search(_URL.sub("", text))
+        if any(_supports_a_rule(word) for word in text.split())
     )
 
 
