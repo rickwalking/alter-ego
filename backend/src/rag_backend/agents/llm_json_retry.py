@@ -56,6 +56,17 @@ logger = get_logger()
 _LOG_PREVIEW_CHARS = 500
 
 
+class AnswerRefusedError(ValueError):
+    """Valid JSON that breaks a rule; ``repair`` tells the model what to change.
+
+    ``code`` is a short safe code, so the owner sees why the phase failed.
+    """
+
+    def __init__(self, code: str, repair: str) -> None:
+        super().__init__(code)
+        self.repair = repair
+
+
 @dataclass(frozen=True)
 class JsonRetryPolicy(Generic[T]):
     """How to parse a response and how to describe it in logs."""
@@ -134,14 +145,19 @@ async def _ainvoke_json_on(
             raise ValueError(ERR_INVALID_JSON)
     try:
         return policy.parse(raw), raw
-    except (ValueError, TypeError):
+    except (ValueError, TypeError) as exc:
+        request = exc.repair if isinstance(exc, AnswerRefusedError) else ""
         logger.warning(
             "llm_json_parse_failed_attempt_1",
             agent=policy.agent,
             model_id=policy.model_id,
             raw_response=raw[:_LOG_PREVIEW_CHARS],
         )
-    repaired = await _arequest_repair(runnable, raw, policy)
+    messages: list[BaseMessage] = [
+        AIMessage(content=raw),
+        HumanMessage(content=request or JSON_REPAIR_PROMPT),
+    ]
+    repaired = await _arequest_repair(runnable, messages, policy)
     try:
         return policy.parse(repaired), repaired
     except (ValueError, TypeError):
@@ -169,18 +185,14 @@ async def _ainvoke_once(
 
 async def _arequest_repair(
     runnable: Runnable[LanguageModelInput, BaseMessage],
-    raw: str,
+    messages: list[BaseMessage],
     policy: JsonRetryPolicy[T],
 ) -> str:
-    """Ask the model to correct its own malformed JSON.
+    """Ask the model to correct its own answer.
 
     A transport failure during the repair is folded into the same
     ``ValueError`` contract as a failed parse, so no new 500 path appears.
     """
-    messages: list[BaseMessage] = [
-        AIMessage(content=raw),
-        HumanMessage(content=JSON_REPAIR_PROMPT),
-    ]
     try:
         response = await runnable.ainvoke(
             messages,
@@ -218,4 +230,9 @@ class JsonRetryAnswers:
         return parsed
 
 
-__all__ = ["JsonRetryAnswers", "JsonRetryPolicy", "ainvoke_json"]
+__all__ = [
+    "AnswerRefusedError",
+    "JsonRetryAnswers",
+    "JsonRetryPolicy",
+    "ainvoke_json",
+]

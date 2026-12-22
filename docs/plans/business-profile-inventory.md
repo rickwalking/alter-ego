@@ -19,6 +19,7 @@ added freely; changing or removing a committed one fails the test.
 | Caller | Prompt domain and names | Version comes from | Class | Ticket |
 |---|---|---|---|---|
 | `agents/outline_agent.py` | `carousel` outline | the pack of the carousel's profile; `CAROUSEL_PROMPT_VERSION_V3` still names the contract's instructions | legacy | AE-0652 |
+| `agents/cited_outline.py` | `carousel_outline_repair` cited_outline | `_REPAIR_VERSION` (v1) | core, shared by every pack | none |
 | `agents/pov_outline_mixin.py` | `carousel_pov` and `carousel_pov_news` outline, hook; `carousel` hook | the pack of the carousel's profile | legacy | AE-0652 |
 | `agents/content_draft_agent.py` | `carousel` content; `carousel_pov` and `carousel_pov_news` content | the pack of the carousel's profile | legacy | AE-0652 |
 | `application/services/carousel_template/prompts.py` | `carousel` caption, slide_translations; POV captions | the pack of the carousel's profile | legacy | AE-0652 |

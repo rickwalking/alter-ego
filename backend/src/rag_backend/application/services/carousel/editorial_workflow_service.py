@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import AsyncIterator
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from langchain_core.language_models import BaseChatModel
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -43,6 +43,9 @@ from rag_backend.application.services.carousel.editorial_workflow_support import
 from rag_backend.application.services.carousel.final_review_avatar import (
     ReviewDecision,
     ensure_final_review_avatar,
+)
+from rag_backend.application.services.carousel.outline_by_mode import (
+    ensure_citable_sources,
 )
 from rag_backend.application.services.carousel.workflow_state import (
     CarouselWorkflowState,
@@ -159,6 +162,9 @@ class EditorialWorkflowService:
                     topic=workflow_input.topic,
                     research_tool=self._research_tool,
                 ),
+            )
+            await ensure_citable_sources(
+                db, project_id, replace(workflow_input, sources=enriched_sources)
             )
             research_findings = await self._orchestrator.synthesize_research(
                 enriched_sources,

@@ -15,9 +15,11 @@ from dataclasses import dataclass
 from typing import Protocol
 
 import structlog
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from rag_backend.application.services.carousel.content_mode_brief import (
     ContentModeBrief,
+    load_content_mode_brief,
     prompts_of,
 )
 from rag_backend.application.services.carousel.editorial_workflow_support import (
@@ -36,9 +38,9 @@ from rag_backend.application.services.carousel.presentation_policy import (
 from rag_backend.application.services.carousel.recent_hooks import drop_reused_openings
 from rag_backend.domain.citations import (
     ERR_SOURCES_REQUIRED,
+    citable_ids,
     keep_known_citations,
     numbered_sources,
-    source_ids,
 )
 from rag_backend.domain.constants.pov_prompts import (
     OUTLINE_CHECK_THESIS_EARLY,
@@ -107,14 +109,27 @@ class ModeOutlineRequest:
         return numbered_sources(texts) if self.cites_sources else texts
 
 
-def _known_sources(request: ModeOutlineRequest) -> tuple[str, ...]:
+def known_sources(request: ModeOutlineRequest) -> tuple[str, ...]:
     """The ids the outline may cite; raises when it must cite and has no source."""
     if not request.cites_sources:
         return ()
-    ids = source_ids(len(request.workflow_input.sources))
+    ids = citable_ids([s.get("content", "") for s in request.workflow_input.sources])
     if not ids:
         raise ValueError(ERR_SOURCES_REQUIRED)
     return ids
+
+
+async def ensure_citable_sources(
+    db: AsyncSession | None,
+    project_id: str,
+    workflow_input: EditorialWorkflowStartInput,
+) -> None:
+    """Refuse a start whose contract cites sources when there is none to cite.
+
+    Nothing adds a source after the start, so the outline could never be written.
+    """
+    brief = await load_content_mode_brief(db, project_id)
+    known_sources(ModeOutlineRequest(workflow_input=workflow_input, brief=brief))
 
 
 def _sizing(brief: ContentModeBrief, known: tuple[str, ...]) -> SlidePolicyContext:
@@ -251,7 +266,7 @@ async def generate_outline_for_mode(
     workflow_input = request.workflow_input
     if brief is not None and brief.is_pov:
         return await _pov_outline(agent, request, brief)
-    known = _known_sources(request)
+    known = known_sources(request)
     sizing = _sizing(brief, known) if brief and brief.has_roles else None
     outline = await agent.generate_outline_for(
         SizedOutlineRequest(
@@ -266,7 +281,7 @@ async def generate_outline_for_mode(
     if brief is None or sizing is None:
         return outline
     if known:
-        outline = keep_known_citations(outline, len(workflow_input.sources))
+        outline = keep_known_citations(outline, known)
     stamped = normalize_editorial_outline(stamp_outline_roles(outline, brief.policy))
     return attach_hook_and_checks(
         stamped, brief, await _selection(agent, request, brief)
@@ -278,5 +293,6 @@ __all__ = [
     "ModeOutlineRequest",
     "OutlineAgent",
     "attach_hook_and_checks",
+    "ensure_citable_sources",
     "generate_outline_for_mode",
 ]

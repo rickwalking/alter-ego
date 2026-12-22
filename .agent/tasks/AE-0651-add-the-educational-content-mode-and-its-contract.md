@@ -118,7 +118,7 @@ Pending.
 ## Decision Log
 
 - The scope asked for 3 or 4 rules in 7 or 8 slides. The contract has three rules, and the twist is the optional eighth slide, as in the design reference deck. Four rules would also fit in 8 slides, but only without the twist; adding that shape is a contract change and waits for the owner.
-- A missing citation is caught when the outline is generated, not at an approval gate: content revisions never change the outline, so a gap found later could not be repaired. The existing retry, repair and fallback calls handle it, and an outline that still lacks one fails its phase, which can be started again.
+- A missing citation is caught when the outline is generated, not at an approval gate: content revisions never change the outline, so a gap found later could not be repaired. The existing retry, repair and fallback calls handle it, and an outline that still lacks one fails its phase, which can be started again. The model is told which slides to fix, and a wrong slide count is refused the same way. A carousel without sources is refused when its workflow starts, because nothing adds sources later.
 - One citation serves both languages, so they cannot name different sources.
 - The slide fingerprint leaves out an absent citation, so no existing carousel is exported again.
 - The studio does not offer the mode yet: the wizard follows the profile in AE-0657. The prompts that write the deck come in AE-0652 and the slide footer that shows the citation in AE-0653.

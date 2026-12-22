@@ -13,7 +13,8 @@ CITATION_KEY = "citation"
 CITATION_SOURCE_ID = "source_id"
 CITATION_LABEL = "label"
 CITATION_LABEL_MAX_CHARS = 60
-ERR_OUTLINE_CITATION_MISSING = "outline_citation_missing: slides {}"
+ERR_OUTLINE_CITATION_MISSING = "outline_citation_missing"
+ERR_OUTLINE_SLIDE_COUNT = "outline_slide_count_invalid"
 ERR_SOURCES_REQUIRED = "outline_sources_required"
 _SOURCE_ID = "S{}"
 _SOURCE_BLOCK = "[{}] {}"
@@ -22,6 +23,14 @@ _SOURCE_BLOCK = "[{}] {}"
 def source_ids(count: int) -> tuple[str, ...]:
     """The ids of ``count`` sources, in order: S1, S2, ..."""
     return tuple(_SOURCE_ID.format(number) for number in range(1, count + 1))
+
+
+def citable_ids(texts: Sequence[str]) -> tuple[str, ...]:
+    """The ids of the sources that have text; an empty source supports nothing."""
+    ids = source_ids(len(texts))
+    return tuple(
+        source_id for source_id, text in zip(ids, texts, strict=True) if text.strip()
+    )
 
 
 def numbered_sources(texts: Sequence[str]) -> list[str]:
@@ -69,10 +78,9 @@ def with_citation(
 
 
 def keep_known_citations(
-    slides: Sequence[dict[str, object]], source_count: int
+    slides: Sequence[dict[str, object]], known: Sequence[str]
 ) -> list[dict[str, object]]:
     """The slides without citations of sources that were never given."""
-    known = source_ids(source_count)
     kept: list[dict[str, object]] = []
     for slide in slides:
         citation = clean_citation(slide.get(CITATION_KEY))
@@ -89,7 +97,9 @@ __all__ = [
     "CITATION_LABEL_MAX_CHARS",
     "CITATION_SOURCE_ID",
     "ERR_OUTLINE_CITATION_MISSING",
+    "ERR_OUTLINE_SLIDE_COUNT",
     "ERR_SOURCES_REQUIRED",
+    "citable_ids",
     "clean_citation",
     "keep_known_citations",
     "numbered_sources",

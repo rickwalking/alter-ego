@@ -29,6 +29,7 @@ from rag_backend.agents.prompts.pack_manifest import (
 )
 from rag_backend.agents.prompts.pack_outside_text import (
     DATA_FILTER,
+    refused_constructs,
     undelimited_names,
 )
 from rag_backend.agents.prompts.pack_variables import VARIABLES, checked_variables
@@ -45,7 +46,8 @@ MODEL_KEY = "model"
 _ERR_TEMPLATE = "strict prompt {} is not a valid template: {}"
 _ERR_UNKNOWN_NAMES = "strict prompt {} uses unknown variables: {}"
 _ERR_UNDELIMITED = "strict prompt {} prints outside text without data(): {}"
-_INVISIBLE = "\u00ad\u180e\u200b-\u200f\u202a-\u202e\u2060-\u206f\ufeff"
+_INVISIBLE = "\u00ad\u180e\u034f\u115f\u1160\u200b-\u200f\u3164\ufe00-\ufe0f\uffa0\u202a-\u202e\u2060-\u206f\ufeff"
+_ERR_REFUSED = "strict prompt {} uses tags the check cannot follow: {}"
 _ERR_CAPABILITY = "strict prompt {} serves {}, which has no variables model"
 
 
@@ -56,7 +58,7 @@ def delimited(value: object, tag: str) -> str:
     """
     name = f"[{_INVISIBLE}]*".join(re.escape(letter) for letter in tag)
     inner = re.sub(
-        rf"<(?=[\s/{_INVISIBLE}]*{name}(?!\w))",
+        rf"[<\uff1c\ufe64](?=[\s/\uff0f{_INVISIBLE}]*{name}(?!\w))",
         "&lt;",
         str(value),
         flags=re.IGNORECASE,
@@ -130,6 +132,9 @@ def _check_strict(prompt: PackPrompt) -> None:
         raise PromptPackError(
             _ERR_UNKNOWN_NAMES.format(prompt.path, ", ".join(unknown))
         )
+    refused = refused_constructs(tree)
+    if refused:
+        raise PromptPackError(_ERR_REFUSED.format(prompt.path, ", ".join(refused)))
     bare = undelimited_names(tree, set(model.model_fields))
     if bare:
         raise PromptPackError(_ERR_UNDELIMITED.format(prompt.path, ", ".join(bare)))
