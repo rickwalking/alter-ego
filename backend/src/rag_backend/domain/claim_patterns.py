@@ -51,11 +51,12 @@ AFFIRMED: tuple[tuple[str, re.Pattern[str]], ...] = (
             r"\bgarantimos\b",
             r"\bgarantia (?:de pagamento|total)\b",
             r"\b100% (?:garantid|cobert|protegid)\w*",
-            r"\bpaga(?:m|mos)? (?:sempre|100%|tod[oa]s? [oa]s?)\b",
+            r"\bpaga(?:m|mos)? (?:sempre|100%|tod[oa]s? [oa]s?|qualquer)\b",
             r"\bsempre (?:é |são |será )?pag(?:a|am|o|os|amos)\b",
             r"\bcobre(?:m)? (?:tudo|tod[oa]s? [oa]s?|qualquer)\b",
             r"\bcobre(?:m)? morte por qualquer\b",
-            r"\bcobertura (?:total|completa|integral|para (?:tudo|tod\w+|qualquer))\b",
+            r"\bcobertura (?:total|completa|integral|contra tudo"
+            r"|para (?:tudo|tod\w+|qualquer))\b",
             r"\b(?:totalmente|completamente) (?:cobert|protegid)\w*",
             rf"\b{_ALL_PT} {_REQUEST_PT} (?:é|são|será|serão|está|estão|sai) "
             rf"(?:sempre )?{_PAID_PT}\b",
@@ -70,6 +71,9 @@ AFFIRMED: tuple[tuple[str, re.Pattern[str]], ...] = (
             r"\bpays? (?:every|all) claims?\b",
             r"\bcovers? (?:everything|every|all|any)\b",
             r"\bobrigad[oa] a pagar (?:sempre|em qualquer)\b",
+            r"\bproteção (?:total|completa|integral)\b|\bcomplete protection\b",
+            r"\bproteg\w+ [^.!?,]{0,25}contra tudo\b",
+            r"\bprotects? [^.!?,]{0,25}against everything\b",
             r"\bdeath from any cause\b",
             r"\b(?:full|total|complete) coverage\b",
             r"\b(?:fully|100%|totally) (?:covered|protected|guaranteed)\b",
@@ -177,10 +181,13 @@ WHOLE: tuple[tuple[str, re.Pattern[str]], ...] = (
     ),
 )
 _DENIED = re.compile(
-    r"\b(?:não|nem|nada|nenhum\w*|nunca|jamais|sem|desconfie|duvide|raramente"
-    r"|not|no|nothing|never|none|cannot|rarely|without|whether)\b|n.t\b",
+    r"\b(?:não|nem|nada|nenhum\w*|nunca|jamais|sem|desconfie|alerta|duvide|raramente"
+    r"|prometer?|promising|wary|beware|anyone who says|not|no|nothing|never|none"
+    r"|cannot|rarely|without|whether)\b|n.t\b",
     re.IGNORECASE,
 )
+_NO_MATTER = re.compile(r"\bnão importa\b|\bno matter\b", re.IGNORECASE)
+_TAG_QUESTION = re.compile(r"^, (?:sabia|viu|né|right|did you know)\?", re.IGNORECASE)
 _CLAUSE_END = re.compile(r"[.!?;:,\n—]")
 
 
@@ -188,9 +195,12 @@ def is_affirmed(text: str, found: re.Match[str]) -> bool:
     """Whether the matched words are stated, not denied or asked."""
     ends = [end.end() for end in _CLAUSE_END.finditer(text, 0, found.start())]
     clause = text[ends[-1] if ends else 0 : found.start()]
-    if _DENIED.search(clause) is not None:
+    if _DENIED.search(_NO_MATTER.sub("", clause)) is not None:
         return False
-    stop = re.search(r"[.!?]", text[found.end() :])
+    after = text[found.end() :]
+    if _TAG_QUESTION.match(after) is not None:
+        return True
+    stop = re.search(r"[.!?]", after)
     return stop is None or stop.group() != "?"
 
 

@@ -29,6 +29,7 @@ _FILES: dict[str, tuple[tuple[str, str], ...]] = {
         ("prêmio", "lei-15040-2024-premio.txt"),
         ("sinistro", "lei-15040-2024-sinistro.txt"),
         ("regulação e liquidação de sinistros", "lei-15040-2024-regulacao.txt"),
+        ("prescrição", "lei-15040-2024-prescricao.txt"),
     ),
 }
 

@@ -5,6 +5,8 @@ Gherkin: tests/features/life_insurance_claims.feature
 
 from __future__ import annotations
 
+import time
+
 import pytest
 
 from rag_backend.domain.claim_patterns import (
@@ -214,6 +216,24 @@ def test_the_law_may_be_quoted() -> None:
 def test_a_deadline_must_be_in_the_cited_article(text: str, wrong: list[str]) -> None:
     slide = SlideClaims((text,), "Lei 15.040/2024, art. 87", "S5")
     assert [each.excerpt for each in claim_findings(slide, _SHIPPED)] == wrong
+
+
+# Scenario: Wrong article
+@pytest.mark.parametrize(
+    ("label", "source_id"),
+    [
+        ("Código Civil, art. 116", "S1"),
+        ("Lei 10.406/2002, art. 113", "S1"),
+    ],
+)
+def test_another_law_is_not_this_one(label: str, source_id: str) -> None:
+    assert claim_findings(SlideClaims((), label, source_id), _SHIPPED)
+
+
+def test_a_long_run_of_digits_is_read_quickly() -> None:
+    started = time.perf_counter()
+    claim_findings(SlideClaims(("9" * 40_000,)), _SHIPPED)
+    assert time.perf_counter() - started < 1
 
 
 # Scenario: Wrong article

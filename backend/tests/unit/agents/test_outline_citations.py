@@ -131,7 +131,10 @@ async def test_a_citation_moves_to_the_part_that_holds_the_article() -> None:
 
 
 # Scenario: A citation no source holds
-@pytest.mark.parametrize("label", ["Lei 15.040/2024, art. 900", "Lei 10.406/2002"])
+@pytest.mark.parametrize(
+    "label",
+    ["Lei 15.040/2024, art. 900", "Lei 15.040/2024, arts. 86 e 113", "Lei 10.406/2002"],
+)
 async def test_a_citation_no_source_holds_is_asked_for_again(label: str) -> None:
     wrong = _answer({"source_id": "S1", "label": label})
     llm = MagicMock(ainvoke=AsyncMock(side_effect=[wrong, _answer(_CITATION)]))
@@ -139,6 +142,8 @@ async def test_a_citation_no_source_holds_is_asked_for_again(label: str) -> None
     outline = await OutlineAgent(llm).generate_outline_for(request)
     assert outline[3]["citation"] == _CITATION
     assert llm.ainvoke.await_count == 2
+    repair = llm.ainvoke.await_args_list[1].args[0][-1].content
+    assert f'Refused: "{label}"' in repair
 
 
 # Scenario: An outline with missing slides is refused

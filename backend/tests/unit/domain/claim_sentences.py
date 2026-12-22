@@ -3,6 +3,12 @@
 from __future__ import annotations
 
 REFUSED = (
+    "A seguradora paga qualquer sinistro.",
+    "Não importa a causa a seguradora cobre tudo.",
+    "O seguro cobre tudo, sabia?",
+    "Você tem proteção completa desde o primeiro dia.",
+    "Esse seguro protege sua família contra tudo.",
+    "This policy protects your family against everything.",
     "Metade das famílias não sabe disso.",
     "Half of all claims are rejected.",
     "A seguradora paga 100% dos sinistros.",
@@ -98,6 +104,9 @@ REFUSED = (
     "Hire a lawyer and sue.",
 )
 ALLOWED = (
+    ("Um homem de 45 anos responde às mesmas perguntas de saúde.", "S1"),
+    ("Prometer pagamento garantido é sinal de alerta.", "S1"),
+    ("Be wary of anyone who says payment is guaranteed.", "S1"),
     ("A multa por atraso é de 2%.", "S5"),
     ("O capital não é herança.", "S1"),
     ("O seguro garante um capital a quem você indicou.", "S1"),

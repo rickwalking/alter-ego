@@ -21,9 +21,9 @@ from rag_backend.application.services.carousel import (
 from rag_backend.application.services.carousel.claims_gate import (
     add_claims,
     cited_passages,
+    claims_block_approval,
     slide_violations,
     without_refused_labels,
-    claims_block_approval,
 )
 from rag_backend.application.services.carousel.claims_policy import ClaimsPolicy
 from rag_backend.application.services.carousel.editorial_workflow_service import (
@@ -277,7 +277,7 @@ def test_search_hits_are_checked_after_the_search(profile: BusinessProfile) -> N
 # Scenario: The law comes with the profile
 def test_each_part_of_the_law_fits_a_prompt(profile: BusinessProfile) -> None:
     parts = ClaimsPolicy(profile).with_own_sources([])
-    assert len(parts) == 5
+    assert len(parts) == 6
     assert all(len(each["content"]) < MAX_LLM_INPUT_LENGTH for each in parts)
     assert all("15.040" in each["content"] for each in parts)
     assert "Art. 113. É livre a indicação" in parts[0]["content"]
@@ -343,7 +343,7 @@ async def test_an_order_in_a_source_stays_text(monkeypatch: pytest.MonkeyPatch) 
     assert read == [_ORDER]
     call = orchestrator.start.await_args
     assert call.args[1]["sources"][0] == _ORDER
-    assert len(call.args[1]["sources"]) == 6
+    assert len(call.args[1]["sources"]) == 7
     assert call.kwargs["claim_rules"]["rules"] == "life_insurance/v1"
     orchestrator.resume.assert_not_awaited()
 

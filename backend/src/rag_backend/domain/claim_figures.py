@@ -64,7 +64,7 @@ _ALONE = frozenset({"um", "uma", "one"})
 _ONE_BEFORE_UNIT = re.compile(
     r"\b(?:um|uma|one)(?= (?:anos?|mês|meses|year|month)\b)", re.IGNORECASE
 )
-_REPEATED = re.compile(r"(\d+)(%?) \(\s*\d+%?\s*\)")
+_REPEATED = re.compile(r"\b(\d{1,9})(%?) \(\s*\d{1,9}%?\s*\)")
 _PER_CENT = re.compile(r"\s*\b(?:por cento|per ?cent)\b", re.IGNORECASE)
 _SHARES = (
     (re.compile(r"\b(?:metade|half)\b", re.IGNORECASE), "50%"),
@@ -96,15 +96,17 @@ _UNITS = {
     "hours": "hour",
 }
 _DEADLINE = re.compile(
-    rf"\b(\d+)[ -](?:(?:úteis|corridos|business) )?({'|'.join(_UNITS)})\b",
+    rf"\b(\d{{1,9}})[ -](?:(?:úteis|corridos|business) )?({'|'.join(_UNITS)})\b",
     re.IGNORECASE,
 )
 _NOT_A_DEADLINE_BEFORE = re.compile(r"\b(?:há|faz) (?:mais de )?$", re.IGNORECASE)
-_AN_AGE_BEFORE = re.compile(r"\b(?:tem|tinha|aged?|is|turned) $", re.IGNORECASE)
+_AN_AGE_BEFORE = re.compile(
+    r"\b(?:tem|tinha|aged?|is|turned|(?:homem|mulher|pessoa) de) $", re.IGNORECASE
+)
 _NOT_A_DEADLINE_AFTER = re.compile(
     r"^ (?:atrás|ago|de idade|de casad|old)", re.IGNORECASE
 )
-_PERCENT = re.compile(r"\b(\d+(?:[.,]\d+)?)\s?%")
+_PERCENT = re.compile(r"\b(\d{1,9}(?:[.,]\d{1,9})?)\s?%")
 _SPLIT_BETWEEN_PEOPLE = re.compile(
     r"^ (?:(?:para|ao|à|aos|às|to|for) (?:(?:o|a|os|as|the|each|cada) )?"
     r"(?:cônjuge|filh|herdeir|benefici|mãe|pai|irm|espos|marid|spouse|child|heir"
@@ -114,14 +116,15 @@ _SPLIT_BETWEEN_PEOPLE = re.compile(
 )
 _AFTER_A_SPLIT = re.compile(r"\d+% (?:e|and) $", re.IGNORECASE)
 _CROWD = re.compile(
-    r"\b(\d+) (?:em|de) cada (\d+)\b"
-    r"|\b(\d+) (?:in|out of) (?:every )?(\d+)\b"
+    r"\b(\d{1,9}) (?:em|de) cada (\d{1,9})\b"
+    r"|\b(\d{1,9}) (?:in|out of) (?:every )?(\d{1,9})\b"
     r"|\b(?:a maioria|a maior parte) d[aeo]s?\b|\bmost (?:people|families|policies)\b"
     r"|\bmetade d[ao]s (?:famílias|pessoas|apólices|segurad[oa]s"
     r"|brasileir[oa]s|pedidos)\b"
     r"|\b(?:um|1) terço d[ao]s\b|\b(?:a|one|1) third of\b"
     r"|\bhalf of (?:all )?(?:the )?(?:famil|people|polic|claims|requests)\w*"
-    r"|\b(\d+(?:[.,]\d+)?) (?:mil|[mb]ilh(?:ão|ões)|thousand|million|billion)\b",
+    r"|\b(\d{1,9}(?:[.,]\d{1,9})?) (?:mil|[mb]ilh(?:ão|ões)"
+    r"|thousand|million|billion)\b",
     re.IGNORECASE,
 )
 

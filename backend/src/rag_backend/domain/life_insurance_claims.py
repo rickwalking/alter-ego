@@ -28,6 +28,7 @@ _ONE_ARTICLE = re.compile(_NUMBER, re.IGNORECASE)
 _ARTICLE_START = re.compile(r"^(?=Art\. \d)", re.MULTILINE)
 _ARTICLE_NUMBER = re.compile(r"Art\. (\d+(?:\.\d{3})?(?:-[A-Z])?)")
 _LAW = re.compile(r"\b\d{1,3}(?:[.,]\d{3})+/\d{4}\b|\b\d{4,6}/\d{4}\b")
+_CODE = re.compile(r"\bcódigo \w+|\bCDC\b", re.IGNORECASE)
 _TAG = re.compile(r"<[^>]+>")
 
 
@@ -76,6 +77,22 @@ def missing_articles(label: str, source: str) -> list[str]:
     return [number for number in _named_articles(label) if number not in held]
 
 
+def _wrong_law(label: str, source: str) -> list[str]:
+    """The law ``label`` cites, when ``source`` is the text of another one.
+
+    A law's first line is its title; the laws it mentions are not it.
+    """
+    if not _articles(source):
+        return _missing_laws(label, source)
+    title = source.split("\n", 1)[0]
+    codes = [
+        code.group()
+        for code in _CODE.finditer(label)
+        if code.group().casefold() not in title.casefold()
+    ]
+    return [*codes, *_missing_laws(label, title)]
+
+
 def _missing_laws(text: str, source: str) -> list[str]:
     digits = source.replace(".", "")
     return [
@@ -87,7 +104,7 @@ def _missing_laws(text: str, source: str) -> list[str]:
 
 def citation_holds(label: str, source: str) -> bool:
     """Whether ``source`` holds every article and law ``label`` names."""
-    return not missing_articles(label, source) and not _missing_laws(label, source)
+    return not missing_articles(label, source) and not _wrong_law(label, source)
 
 
 def _unknown_references(text: str, everything: str) -> list[ClaimFinding]:
@@ -107,7 +124,7 @@ def _wrong_citation(label: str, source: str) -> list[ClaimFinding]:
     missing = [f"art. {number}" for number in missing_articles(label, source)]
     return [
         ClaimFinding(CLAIM_ARTICLE, each)
-        for each in [*missing, *_missing_laws(label, source)]
+        for each in [*missing, *_wrong_law(label, source)]
     ]
 
 
