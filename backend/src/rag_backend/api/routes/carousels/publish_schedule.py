@@ -30,6 +30,9 @@ from rag_backend.api.schemas.publish_schedule import (
     InstagramSlotResponse,
     InstagramSlotsResponse,
 )
+from rag_backend.application.services.carousel.final_review_avatar import (
+    ensure_avatar_to_publish,
+)
 from rag_backend.domain.constants.carousel_workflow import (
     ERR_CAROUSEL_NOT_COMPLETED,
     ERR_WORKFLOW_NOT_APPROVED_FOR_PUBLISH,
@@ -166,6 +169,7 @@ async def schedule_instagram_publish(
     caption_to_publish(project, None)
     slides = await deps.repo.get_slides_by_project(deps.project_id)
     assert_carousel_artifacts_healthy(project, slides)
+    await ensure_avatar_to_publish(deps.db, str(deps.project_id))
     result = await schedule_site_publish(deps.action(body.scheduled_at))
     await deps.db.commit()
     _raise_refused(result)

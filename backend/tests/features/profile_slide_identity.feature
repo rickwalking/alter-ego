@@ -23,10 +23,37 @@ Feature: Profile identity on slides
     When the CTA slide is rendered
     Then it shows them, with the profile's website
 
+  Scenario: The caption line names the project's own handle
+    Given a carousel with its own handle and no creator name
+    When its deck is rendered
+    Then the caption line starts with that handle
+
   Scenario: Missing avatar
     Given a profile without an approved avatar
     When the final review is approved
     Then it is blocked with carousel_avatar_missing
+
+  Scenario: Publishing from the site without the avatar
+    Given a carousel at final review without its required avatar
+    When the owner publishes it now from the site
+    Then the answer is 409 carousel_avatar_missing
+    And the carousel is not approved and nothing is posted
+
+  Scenario: Scheduling from the site without the avatar
+    Given a carousel at final review without its required avatar
+    When the owner schedules it from the site
+    Then the answer is 409 carousel_avatar_missing
+    And no schedule is stored
+
+  Scenario: Approving from Telegram without the avatar
+    Given a carousel at final review without its required avatar
+    When the owner approves it from Telegram
+    Then the review stays open and the message names the avatar
+
+  Scenario: Exported images carry no personal metadata
+    Given artwork whose file metadata names the owner of the personal profile
+    When the export assets are prepared
+    Then the file no longer names them
 
   Scenario: Export copies only the profile's avatar
     Given a seguros-de-vida carousel

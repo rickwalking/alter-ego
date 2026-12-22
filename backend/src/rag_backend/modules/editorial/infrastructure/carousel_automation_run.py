@@ -62,6 +62,7 @@ class AutomationRun:
 class _RowFacts:
     phase_status: str
     topic: str
+    current_phase: str = ""
     render_pending: bool = False
 
 
@@ -86,12 +87,15 @@ async def claim_automation_phase(run: AutomationRun) -> AutomationClaim:
     switch or a slide edit), ``version_conflict`` when the CAS loses, and
     ``revision_cap_exceeded`` for a revise over the cap. With
     ``mark_in_progress=False`` the flip is left to the caller (``QuietRunStart``).
+    A final-review approve without the avatar its last slide needs raises
+    ``MissingAvatarError``, also before any write.
     """
     facts = await _row_facts(run.session, run.project_id)
     if facts.phase_status == PHASE_STATUS_IN_PROGRESS:
         raise ValueError(ERR_RESUME_ALREADY_IN_PROGRESS)
     if run.action == REVIEW_ACTION_APPROVE:
         _ensure_approvable(facts)
+        await _ensure_avatar(run, facts.current_phase)
     await _ensure_revision_room(run, facts.topic)
     owner = CarouselProjectWriteOwner(run.session)
     version = await owner.bump_resume_lock_version(run.project_id, run.expected_version)
@@ -134,6 +138,18 @@ def _ensure_approvable(facts: _RowFacts) -> None:
         raise ValueError(ERR_RESUME_RENDER_PENDING)
 
 
+async def _ensure_avatar(run: AutomationRun, phase: str) -> None:
+    """Refuse here: inside the run the refusal would only mark the row failed."""
+    from rag_backend.application.services.carousel.final_review_avatar import (
+        ReviewDecision,
+        ensure_final_review_avatar,
+    )
+
+    await ensure_final_review_avatar(
+        run.session, ReviewDecision(run.project_id, run.action, phase)
+    )
+
+
 async def redrive_automation_phase(run: AutomationRun) -> None:
     """Re-run a parked pending node through the same run-owned path.
 
@@ -173,6 +189,7 @@ async def _row_facts(session: AsyncSession, project_id: str) -> _RowFacts:
     return _RowFacts(
         phase_status=str(row[0] or ""),
         topic=str(row[1] or ""),
+        current_phase=str(row[3] or ""),
         render_pending=row[2] is not None and row[3] == PHASE_FINAL_REVIEW,
     )
 

@@ -45,7 +45,9 @@ class ResumeStatus(StrEnum):
     ``IN_PROGRESS``: a run is already in flight. ``NOT_PARKED``: a re-drive found no
     parked node. ``RENDER_PENDING``: a final-review approve while the slides wait
     for a re-render. ``CAROUSEL_REJECTED``: an approve on a carousel the system
-    rejected (only the owner's Retry brings it back). None changes anything.
+    rejected (only the owner's Retry brings it back). ``AVATAR_MISSING``: a
+    final-review approve without the avatar the last slide needs. None changes
+    anything.
     """
 
     APPLIED = "applied"
@@ -56,6 +58,7 @@ class ResumeStatus(StrEnum):
     NOT_PARKED = "not_parked"
     RENDER_PENDING = "render_pending"
     CAROUSEL_REJECTED = "carousel_rejected"
+    AVATAR_MISSING = "avatar_missing"
 
 
 @dataclass(frozen=True, kw_only=True)

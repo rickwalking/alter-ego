@@ -19,13 +19,15 @@ def serve_insurance(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(bootstrap, "get_settings", lambda: settings)
 
 
-def insurance_project(**fields: object) -> CarouselProject:
+def insurance_project(
+    *, content_mode: str = "news_analysis", **fields: object
+) -> CarouselProject:
     """A stamped insurance carousel; call after ``serve_insurance``."""
     project = CarouselProject(
         topic="Quem recebe o seguro de vida",
         audience="Adultos",
         niche="Seguros",
-        content_mode="news_analysis",
+        content_mode=content_mode,
         **fields,
     )
     stamp_deployed_profile(project)

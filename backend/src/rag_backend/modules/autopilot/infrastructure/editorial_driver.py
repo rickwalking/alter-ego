@@ -82,7 +82,10 @@ from rag_backend.modules.autopilot.infrastructure.pov_project import (
 )
 from rag_backend.modules.autopilot.infrastructure.quote_gate import quote_violations
 from rag_backend.modules.autopilot.parked_constants import PARKED_GRACE_SECONDS
-from rag_backend.modules.business_profile import stamp_deployed_profile
+from rag_backend.modules.business_profile import (
+    MissingAvatarError,
+    stamp_deployed_profile,
+)
 from rag_backend.modules.editorial.public import (
     AutomationRun,
     CarouselAutomationAcl,
@@ -382,6 +385,8 @@ def _start_status(exc: BaseException) -> StartStatus | None:
 def _resume_status(exc: BaseException) -> ResumeStatus | None:
     if is_provider_outage(exc):
         return ResumeStatus.PROVIDER_OUTAGE
+    if isinstance(exc, MissingAvatarError):
+        return ResumeStatus.AVATAR_MISSING
     if not isinstance(exc, ValueError):
         return None
     return _REFUSALS.get(str(exc))
