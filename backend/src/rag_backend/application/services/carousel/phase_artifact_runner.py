@@ -604,7 +604,7 @@ class PhaseArtifactRunner:
             return company_style_guide(resolved.prompts, resolved.persona)
         if resolved.persona is None:
             return ""
-        return PersonaAgent(resolved.persona, self._llm).style_guide()
+        return PersonaAgent(resolved.persona, self._llm, resolved.prompts).style_guide()
 
     async def _repair_content_gate(
         self,
