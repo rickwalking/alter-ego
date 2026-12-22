@@ -48,7 +48,9 @@ def _foreign() -> CarouselProject:
 
 def _session() -> MagicMock:
     session = MagicMock()
-    session.get = AsyncMock(return_value=_foreign())
+    session.get = AsyncMock(
+        side_effect=lambda _model, project_id: _foreign() if project_id == _ID else None
+    )
     session.execute = AsyncMock()
     session.commit = AsyncMock()
     return session

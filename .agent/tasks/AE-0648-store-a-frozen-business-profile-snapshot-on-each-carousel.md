@@ -112,7 +112,12 @@ The profile is checked before a workflow starts, resumes or is re-driven, before
 
 ## Test Evidence
 
-Pending.
+- Full backend suite on Python 3.13, split into nine shards with their own databases. Two tests that pin the latest migration and the publish response were then updated and pass.
+- `backend:migrations` and `backend:schema-drift`: PASS on Postgres 16. The one-shot test runs it twice on a table without the columns.
+- Static gates (format, lint, lint-diff, strict-diff, type, imports, arch-ratchet, docstrings, dead-code, inline-prompts, gherkin-refs, comments, openapi-fresh, bandit, integrity, duplication): PASS.
+- Personal baseline: 20 tests pass, no golden changed. Publish response golden: one added line, `business_profile_key`.
+- The unit folders the mutation job uses also pass from a copy laid out like that job's. Mutation itself runs in CI only.
+- `backend:pip-audit`: FAIL on advisories in orjson 3.11.8 and pillow 13.0.0, which this ticket does not touch. No fixed release exists yet.
 
 ## QA Report
 
