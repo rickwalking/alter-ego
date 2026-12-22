@@ -99,7 +99,7 @@ Copy rules, visual rules, repair and the profile switch built.
 
 - `backend/src/rag_backend/domain/constants/slop_rules.py` (codes and fixes), `domain/slop_copy.py` (copy rules)
 - `backend/src/rag_backend/application/services/carousel/slop_gate.py`, `claims_gate.py`, `claims_policy.py`
-- `backend/src/rag_backend/application/services/carousel/content_gate_repair.py`, `content_gate_repair_flow.py`
+- `backend/src/rag_backend/application/services/carousel/content_gate_repair.py`, `content_gate_repair_flow.py`, `content_gate_repair_parity.py`, `revision_scope.py`
 - `backend/src/rag_backend/infrastructure/external/playwright_slop.py`, `playwright_etiqueta.py`
 - `backend/src/rag_backend/application/services/carousel_template/etiqueta/compositions.py` (body at most half the heading)
 - `docs/design/business-profiles/README.md`
@@ -109,7 +109,7 @@ Copy rules, visual rules, repair and the profile switch built.
 - `backend/tests/features/slop_gate.feature`
 - `backend/tests/unit/domain/test_slop_copy.py`, `backend/tests/unit/application/test_slop_gate.py`
 - `backend/tests/integration/test_slop_gate_export.py` (real Chromium, one seeded violation per visual rule)
-- Full backend suite: 10,561 passed, 2 skipped. A refactor of the list header and formatting came after it; the template and browser tests ran again: 145 passed. Mutation: CI only.
+- Full backend suite after the review fixes: 10,589 passed, 2 skipped. 24 of 24 static gates pass. Mutation: CI only.
 
 ## QA Report
 
