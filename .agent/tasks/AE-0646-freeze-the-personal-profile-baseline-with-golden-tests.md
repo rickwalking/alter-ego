@@ -40,7 +40,7 @@ The refactor touches prompts, policy, theme and renderer. Nothing today pins the
 - [x] WHEN the inventory is complete THE document SHALL list each caller with its prompt domain, version constant and class, and none marked unknown on the carousel path.
 - [x] WHEN a golden input is rendered twice THE output SHALL be identical (dates and ids injected).
 - [x] WHEN one word of a legacy prompt, the CTA copy or slide CSS changes THE golden test SHALL fail; a seeded change proves it.
-- [ ] No public or user-visible behavior change; `.feature` waived, pending reviewer and QA sign-off.
+- [x] No public or user-visible behavior change; `.feature` waived, approved by QA.
 
 ## Gherkin Scenarios
 
