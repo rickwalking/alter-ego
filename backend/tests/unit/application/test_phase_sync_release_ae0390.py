@@ -27,6 +27,8 @@ from rag_backend.application.services.carousel.editorial_workflow_types import (
     ResumeWorkflowInput,
 )
 
+pytestmark = pytest.mark.usefixtures("own_carousel")
+
 _PROJECT = "11111111-1111-1111-1111-111111111111"
 _OUTLINE_GATE = {"current_phase": "outline", "phase_status": "awaiting_human"}
 

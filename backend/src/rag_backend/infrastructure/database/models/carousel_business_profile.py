@@ -1,0 +1,50 @@
+"""Business profile columns of ``carousel_projects`` (ADR-0032).
+
+Both are nullable: NULL is a carousel from before profiles existed, which is a
+personal one. They are written on create only, never on update.
+"""
+
+from __future__ import annotations
+
+from typing import TypedDict
+
+from pydantic import JsonValue
+from sqlalchemy import JSON, String
+from sqlalchemy.orm import Mapped, mapped_column
+
+from rag_backend.domain.models import CarouselProject
+
+BUSINESS_PROFILE_KEY_CHARS = 40
+
+
+class BusinessProfileFields(TypedDict):
+    """The entity keyword arguments these columns hydrate."""
+
+    business_profile_key: str | None
+    business_profile_snapshot: dict[str, JsonValue] | None
+
+
+class CarouselBusinessProfileColumns:
+    """Columns mixed into ``CarouselProjectModel``."""
+
+    business_profile_key: Mapped[str | None] = mapped_column(
+        String(BUSINESS_PROFILE_KEY_CHARS), nullable=True
+    )
+    business_profile_snapshot: Mapped[dict[str, JsonValue] | None] = mapped_column(
+        JSON(none_as_null=True), nullable=True
+    )
+
+    def business_profile_fields(self) -> BusinessProfileFields:
+        """The entity keyword arguments for these columns."""
+        return BusinessProfileFields(
+            business_profile_key=self.business_profile_key,
+            business_profile_snapshot=self.business_profile_snapshot,
+        )
+
+    def write_business_profile(self, entity: CarouselProject) -> None:
+        """Copy the stamped profile from a new entity (create)."""
+        self.business_profile_key = entity.business_profile_key
+        self.business_profile_snapshot = entity.business_profile_snapshot
+
+
+__all__ = ["CarouselBusinessProfileColumns"]

@@ -1,7 +1,10 @@
 """Shared fixtures for carousel template tests."""
 
+from unittest.mock import AsyncMock
+
 import pytest
 
+from rag_backend.application.services.carousel import editorial_workflow_service
 from rag_backend.domain.models import CarouselProject, CarouselTheme
 
 
@@ -32,3 +35,14 @@ def sample_theme():
 def sample_research_context():
     """Create sample research context text."""
     return "Source: https://example.com/ml\nMachine learning is a subset of artificial intelligence..."
+
+
+@pytest.fixture
+def own_carousel(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The carousel is this deployment's, for tests whose session has no real rows.
+
+    The refusal itself is covered by ``test_foreign_carousel_refused.py``.
+    """
+    monkeypatch.setattr(
+        editorial_workflow_service, "ensure_deployed_profile", AsyncMock()
+    )

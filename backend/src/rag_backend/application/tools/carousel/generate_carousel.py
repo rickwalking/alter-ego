@@ -14,6 +14,7 @@ from rag_backend.domain.constants.presentation_policy import (
 from rag_backend.domain.models import CarouselProject
 from rag_backend.domain.models.carousel import validate_theme_reference
 from rag_backend.domain.protocols import CarouselRepository
+from rag_backend.modules.business_profile import stamp_deployed_profile
 
 from .access import CarouselToolAccessContext
 
@@ -76,6 +77,7 @@ def build_generate_carousel_tool(
             rubric_id=await _default_rubric(access),
         )
 
+        stamp_deployed_profile(project)
         created = await carousel_repository.create_project(project)
         source_urls = sources or []
         if start_editorial_workflow is not None:

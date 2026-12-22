@@ -75,7 +75,10 @@ from rag_backend.infrastructure.monitoring_langfuse import (
     propagate_attributes,
     record_human_review,
 )
-from rag_backend.modules.editorial.public import CarouselProjectWriteOwner
+from rag_backend.modules.editorial.public import (
+    CarouselProjectWriteOwner,
+    ensure_deployed_profile,
+)
 
 
 def flush_workflow_traces() -> None:
@@ -129,6 +132,7 @@ class EditorialWorkflowService:
         The project's stamped policy version is seeded so a v2 project fires its casing
         rules live at the content-review gate.
         """
+        await ensure_deployed_profile(db, project_id)
         existing = await self._orchestrator.get_state(project_id)
         if existing is not None and str(existing.get("current_phase", "")).strip():
             return existing
@@ -313,6 +317,7 @@ class EditorialWorkflowService:
         rendered slide rows before the graph moves on, since design, images, finalize
         and republish read those rows.
         """
+        await ensure_deployed_profile(params.db, params.project_id)
         prior = await self._orchestrator.get_state(params.project_id)
         if params.action == REVIEW_ACTION_REVISE and prior is not None:
             await validate_revision_cap(
@@ -451,6 +456,7 @@ class EditorialWorkflowService:
         without it the content node drafted without the voice and never scored
         it (``persona_not_scored``).
         """
+        await ensure_deployed_profile(db, project_id)
         state = await self._orchestrator.continue_pending(
             project_id,
             db=db,

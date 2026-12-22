@@ -1,13 +1,13 @@
 # AE-0648 — Store a frozen business profile snapshot on each carousel
 
-Status: Intake
+Status: In Development
 Tier: T2
 Priority: High
 Type: Feature
 Area: Backend
-Owner: Unassigned
+Owner: Claude
 Agent Lane: planner → architect → developer → qa → release
-Branch: TBD
+Branch: feat/ae-0648-profile-snapshot
 Kanban Card: TBD
 Parent: AE-0645
 Phase: Beta
@@ -38,12 +38,12 @@ If the pipeline read the live profile, an edit would change the meaning of a car
 
 ## Acceptance Criteria
 
-- [ ] WHEN a carousel is created THE SYSTEM SHALL store the deployment's profile key and the full validated snapshot with its content hash.
-- [ ] WHEN the profile file changes after creation THE existing carousel SHALL keep generating from its snapshot after resume and after retry.
-- [ ] WHEN a request tries to set or change the key THE API SHALL refuse it.
-- [ ] WHEN a carousel's profile is not the deployment's profile THE SYSTEM SHALL refuse to generate, export or publish it.
-- [ ] WHEN a carousel is created on the personal deployment THE request SHALL be the same as today and THE response SHALL only add the new nullable fields.
-- [ ] WHEN the one-shot runs twice THE second run SHALL be a no-op, and the schema drift gate SHALL pass on a fresh and an upgraded database.
+- [x] WHEN a carousel is created THE SYSTEM SHALL store the deployment's profile key and the full validated snapshot with its content hash.
+- [x] WHEN the profile file changes after creation THE existing carousel SHALL keep generating from its snapshot after resume and after retry.
+- [x] WHEN a request tries to set or change the key THE API SHALL refuse it.
+- [x] WHEN a carousel's profile is not the deployment's profile THE SYSTEM SHALL refuse to generate, export or publish it.
+- [x] WHEN a carousel is created on the personal deployment THE request SHALL be the same as today and THE response SHALL only add the new nullable fields.
+- [x] WHEN the one-shot runs twice THE second run SHALL be a no-op, and the schema drift gate SHALL pass on a fresh and an upgraded database.
 
 ## Gherkin Scenarios
 
@@ -97,9 +97,18 @@ Feature: Frozen business profile
 
 Ticket created from the generalization plan, narrowed for the presentation beta.
 
+Implemented. A new carousel stores the deployment's profile key and the frozen profile with a SHA-256 hash of its content; both are written on create only. All three places that create a carousel (API, chat tool, autopilot) call the same stamp, and a test fails when a new one forgets it.
+
+The profile is checked before a workflow starts, resumes or is re-driven, before an artifact version is built, and before a release, an Instagram publish or a Story. Another deployment's carousel gets 409 `carousel_profile_not_served_here`; a mode the profile does not offer gets 422 `content_mode_not_offered_by_profile`.
+
 ## Files Touched
 
-Pending.
+- `backend/src/rag_backend/modules/business_profile/` (snapshot, stamp and read rules)
+- `backend/src/rag_backend/infrastructure/database/models/carousel_business_profile.py`, `backend/alembic/versions/f6a7b8c9d0e2_carousel_business_profile.py`
+- `backend/src/rag_backend/infrastructure/database/business_profile_columns.py`, `backend/src/rag_backend/scripts/business_profile_columns.py`, `.github/workflows/deploy.yml`
+- `backend/src/rag_backend/modules/editorial/infrastructure/deployed_profile_guard.py` and its callers
+- `backend/src/rag_backend/api/` (request guard, response field, error handler), `docs/architecture/openapi.json`
+- `backend/tests/features/business_profile_snapshot.feature` and its tests
 
 ## Test Evidence
 
@@ -111,7 +120,8 @@ Pending.
 
 ## Decision Log
 
-Pending.
+- No generation step reads profile values yet. The stored profile is validated before each run; AE-0649 and later tickets make the prompts and slides use it, through `carousel_profile`.
+- Cover image generation and blog generation from an existing carousel are not checked separately. Each deployment has its own database, so the check is a second line of defense.
 
 ## Blockers
 

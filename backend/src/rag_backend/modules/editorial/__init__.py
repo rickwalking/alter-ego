@@ -95,6 +95,7 @@ from rag_backend.modules.editorial.public import (
     WorkflowEngine,
     WorkflowStateView,
     bootstrap_module,
+    ensure_deployed_profile,
 )
 
 __all__ = [
@@ -167,4 +168,5 @@ __all__ = [
     "WorkflowEngine",
     "WorkflowStateView",
     "bootstrap_module",
+    "ensure_deployed_profile",
 ]

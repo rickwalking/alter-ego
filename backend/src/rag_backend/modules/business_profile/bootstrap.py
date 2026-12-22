@@ -4,7 +4,12 @@ from __future__ import annotations
 
 from functools import lru_cache
 
-from rag_backend.infrastructure.config.settings import Settings
+from rag_backend.domain.models import CarouselProject
+from rag_backend.infrastructure.config.settings import Settings, get_settings
+from rag_backend.modules.business_profile.application.carousel_profile import (
+    CarouselProfiles,
+    ProfiledCarousel,
+)
 from rag_backend.modules.business_profile.application.resolver import (
     BusinessProfileResolver,
     DeploymentChoice,
@@ -48,4 +53,29 @@ def validate_business_profile(settings: Settings) -> BusinessProfile:
     return build_business_profile_resolver(settings).validate(AvailableParts())
 
 
-__all__ = ["build_business_profile_resolver", "validate_business_profile"]
+def _carousel_profiles() -> CarouselProfiles:
+    return CarouselProfiles(build_business_profile_resolver(get_settings()))
+
+
+def stamp_deployed_profile(project: CarouselProject) -> None:
+    """Freeze this deployment's profile on a new carousel, before it is stored.
+
+    Raises ``ModeNotOfferedError`` when the profile does not publish its mode.
+    """
+    _carousel_profiles().stamp(project)
+
+
+def carousel_profile(carousel: ProfiledCarousel) -> BusinessProfile:
+    """The profile a stored carousel was created with.
+
+    Raises ``ForeignProfileError`` when another deployment serves that profile.
+    """
+    return _carousel_profiles().read(carousel)
+
+
+__all__ = [
+    "build_business_profile_resolver",
+    "carousel_profile",
+    "stamp_deployed_profile",
+    "validate_business_profile",
+]

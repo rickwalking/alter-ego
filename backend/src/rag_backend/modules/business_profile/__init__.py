@@ -5,8 +5,13 @@ from rag_backend.modules.business_profile.public import (
     BusinessProfile,
     BusinessProfileError,
     BusinessProfileResolver,
+    CarouselProfileError,
+    ForeignProfileError,
+    ModeNotOfferedError,
     ProfileStatus,
     build_business_profile_resolver,
+    carousel_profile,
+    stamp_deployed_profile,
     validate_business_profile,
 )
 
@@ -15,7 +20,12 @@ __all__ = [
     "BusinessProfile",
     "BusinessProfileError",
     "BusinessProfileResolver",
+    "CarouselProfileError",
+    "ForeignProfileError",
+    "ModeNotOfferedError",
     "ProfileStatus",
     "build_business_profile_resolver",
+    "carousel_profile",
+    "stamp_deployed_profile",
     "validate_business_profile",
 ]

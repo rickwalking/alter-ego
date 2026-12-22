@@ -25,6 +25,8 @@ from rag_backend.domain.constants.carousel_workflow import (
 from rag_backend.domain.constants.workflow_validation import CONTENT_TYPE_CAROUSEL
 from rag_backend.infrastructure.database.models.carousel import CarouselProjectModel
 
+pytestmark = pytest.mark.usefixtures("own_carousel")
+
 _SERVICE = "rag_backend.application.services.carousel.editorial_workflow_service"
 _SUPPORT = "rag_backend.application.services.carousel.editorial_workflow_support"
 _PROJECT_ID = "proj-state-1"

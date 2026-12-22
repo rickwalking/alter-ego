@@ -1,6 +1,11 @@
-"""The one error every business profile problem raises."""
+"""Errors of the business profile module."""
 
 from __future__ import annotations
+
+from rag_backend.modules.business_profile.constants import (
+    ERR_FOREIGN_PROFILE,
+    ERR_MODE_NOT_OFFERED,
+)
 
 
 class BusinessProfileError(ValueError):
@@ -13,4 +18,33 @@ class BusinessProfileError(ValueError):
         self.reason = reason
 
 
-__all__ = ["BusinessProfileError"]
+class CarouselProfileError(Exception):
+    """This deployment refuses the carousel; ``code`` is stable for clients.
+
+    Not a ``ValueError``, so no caller mistakes it for bad generated content.
+    """
+
+    code: str = ""
+
+    def __init__(self) -> None:
+        super().__init__(self.code)
+
+
+class ForeignProfileError(CarouselProfileError):
+    """The carousel belongs to a profile another deployment serves."""
+
+    code = ERR_FOREIGN_PROFILE
+
+
+class ModeNotOfferedError(CarouselProfileError):
+    """The deployment's profile does not publish this content mode."""
+
+    code = ERR_MODE_NOT_OFFERED
+
+
+__all__ = [
+    "BusinessProfileError",
+    "CarouselProfileError",
+    "ForeignProfileError",
+    "ModeNotOfferedError",
+]

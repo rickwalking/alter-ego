@@ -49,6 +49,7 @@ from rag_backend.infrastructure.database.carousel_artifact_build_repository impo
 )
 from rag_backend.infrastructure.database.models.carousel import CarouselProjectModel
 from rag_backend.infrastructure.logging import get_logger
+from rag_backend.modules.business_profile import carousel_profile
 
 logger = get_logger()
 
@@ -77,8 +78,10 @@ class CarouselArtifactBuildService:
 
         The on-disk index is written only after the activation CAS commit succeeds: a
         CAS-losing concurrent build raises first, so current.json never names a version
-        that failed to activate in the DB.
+        that failed to activate in the DB. A carousel of another deployment's profile
+        is refused before anything is written.
         """
+        carousel_profile(request.project)
         if not request.project.output_dir:
             return ArtifactBuildFailure(
                 artifact_version="",

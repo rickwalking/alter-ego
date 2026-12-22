@@ -25,6 +25,7 @@ PUBLIC_FEED_REDACTED: Final[dict[str, object]] = {
     "hook_asset_id": None,
     "persona_id": None,
     "rubric_id": None,
+    "business_profile_key": None,
     "research_sources": [],
     "slides": [],
 }
