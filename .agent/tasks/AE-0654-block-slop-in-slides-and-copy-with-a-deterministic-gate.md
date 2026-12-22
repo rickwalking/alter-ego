@@ -113,7 +113,9 @@ Copy rules, visual rules, repair and the profile switch built.
 
 ## QA Report
 
-Round 1 (independent): WARN, no blockers. Fixed: translations left behind by a repair, the unreliable heading rule, patterns on the slide element itself, English banned phrases, missed and over-eager "not just" forms, revisions that were not told about generic wording, captions without claim rules, weak tests. Accepted: three one-word sentences also match a real list ("RG. CPF. Certidão."), which reads better with commas; images and drawn labels are not judged.
+Round 1 (independent): WARN, no blockers. Fixed: translations left behind by a repair, the unreliable heading rule, patterns on the slide element itself, English banned phrases, missed and over-eager "not just" forms, revisions that were not told about generic wording, captions without claim rules, weak tests. Round 2 (independent, fixes only): WARN, no blockers; the personal repair was identical on 1,500 random decks. Fixed: contrast patterns that blocked ordinary sentences, an unchanged translation taken as new, English that followed a replaced draft, and the text a failed repair goes back to. These last fixes were not reviewed again.
+
+Accepted: a Portuguese fix that only arrives in the last round is dropped, since nothing is left to translate it; some "not X but Y" variants pass; three one-word sentences also match a real list ("RG. CPF. Certidão."), which reads better with commas; images and drawn labels are not judged.
 
 ## Decision Log
 

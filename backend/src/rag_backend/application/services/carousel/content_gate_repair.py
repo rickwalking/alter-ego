@@ -367,7 +367,7 @@ async def run_gate_repair(command: GateRepairCommand) -> GateRepairOutcome:
             break
         slides, ids, outdated = result
         requested.append(ids)
-    slides = restore_outdated(slides, outdated)
+    slides = restore_outdated(slides, original, outdated)
     slides, _ = _fill_structure(slides, command)
     slides = _without_untranslated(slides, original)
     report = _validate(slides, command)

@@ -257,7 +257,9 @@ async def test_the_repair_loop_rewrites_the_phrase(profile: BusinessProfile) -> 
 
 
 # Scenario: The translation follows a rewritten phrase
-@pytest.mark.parametrize("english", ["", "A lei não diz isso para você."])
+@pytest.mark.parametrize(
+    "english", ["", "A lei não diz isso para você.", "The choice is free."]
+)
 async def test_a_translation_left_behind_blocks_both(
     profile: BusinessProfile, english: str
 ) -> None:
@@ -268,6 +270,45 @@ async def test_a_translation_left_behind_blocks_both(
     assert len(rewriter.requests) == GATE_REPAIR_MAX_ROUNDS
     assert repaired["localized_slides"] == [slide]
     assert claims_block_approval(repaired)
+
+
+class _Scripted:
+    """Answers with the next text of each language."""
+
+    def __init__(self, **texts: list[str]) -> None:
+        self.texts = texts
+
+    async def repair(self, request: FieldRepairRequest) -> dict[str, str]:
+        return {
+            target.target_id: self.texts[target.locale].pop(0)
+            for target in request.targets
+        }
+
+
+# Scenario: The translation follows a rewritten phrase
+async def test_english_follows_the_last_portuguese(profile: BusinessProfile) -> None:
+    state = _state(profile, _slide("Quem recebe", "Seguro sem burocracia."))
+    model = _Scripted(
+        pt=["A regra é longa. " * 30, _BODY],
+        en=["The long rule.", "The choice is free and can change."],
+    )
+    updates = await repair_blocked_content_gate(state, {}, GateRepairContext(model))
+    assert "The choice is free and can change." in str(updates["localized_slides"])
+    assert "The long rule." not in str(updates["localized_slides"])
+
+
+# Scenario: The translation follows a rewritten phrase
+async def test_a_late_fix_goes_back_to_the_original_pair(
+    profile: BusinessProfile,
+) -> None:
+    slide = _slide("Quem recebe", "Seguro sem burocracia.")
+    state = _state(profile, slide)
+    model = _Scripted(
+        pt=["Tudo sem burocracia.", "Mais sem burocracia.", _BODY],
+        en=["All of it is easy.", "Even more is easy."],
+    )
+    updates = await repair_blocked_content_gate(state, {}, GateRepairContext(model))
+    assert {**state, **updates}["localized_slides"] == [slide]
 
 
 # Scenario: Repairs run out

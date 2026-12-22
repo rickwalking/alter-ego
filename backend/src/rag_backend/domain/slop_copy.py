@@ -110,17 +110,13 @@ _CONTRASTS = (
         r"(?:é|são|foi|mas|e sim|trata-se|se trata)\b"
     ),
     re.compile(
-        r"\bnão (?:só|apenas|somente)\b[^.!?]{1,120}?"
-        r"(?:\bmas|\bcomo)(?: \w+)? também\b"
-    ),
-    re.compile(
         r"(?:\b(?:is|are|was|it's|that's|they're) not|(?:is|are|was)n't) "
         r"(?:just|only|merely|simply)\b[^.!?]{1,120}?[,;:.\u2013\u2014] ?"
         r"(?:but\b|(?:it|they|this|that)(?:'s|'re| is| are)\b)"
     ),
     re.compile(
-        r"(?:^|(?<=[.!?] ))not (?:just|merely|simply) "
-        r"[^.!?]{1,80}?(?:[,;:] | ?[\u2013\u2014] ?)"
+        r"(?:^|(?<=[.!?] ))not (?:just|merely|simply) an? "
+        r"[^.!?]{1,60}?[,;:\u2013\u2014] ?(?:but )?an? "
     ),
 )
 _TRIAD = re.compile(
