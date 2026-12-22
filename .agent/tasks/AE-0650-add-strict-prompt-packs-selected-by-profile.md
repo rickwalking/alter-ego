@@ -119,6 +119,7 @@ Pending.
 - The autofix, slide fix, gate repair and copy budget prompts stay shared by every pack: they repair text against the contract. The skill files placed in front of the prompts move to packs in AE-0652.
 - The insurance profile names `business/v1`, which AE-0652 adds. Until then an insurance generation stops with a typed error and never uses the personal prompts.
 - The caption builder keeps its lazy import of the prompt registry (application to agents, already in the import baseline). The integrity marker on that line repeats the one the file's other builders carry; no new pair was added.
+- The personal baseline's `sources.json` was regenerated. The removed entries are the version constants that moved into `packs/legacy.yaml`, whose checksum replaces them. No rendered prompt, HTML or CSS golden changed.
 
 ## Blockers
 
