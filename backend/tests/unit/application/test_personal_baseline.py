@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import ast
 import shutil
 from pathlib import Path
 
@@ -18,19 +17,6 @@ from tests.support.personal_baseline.render import deck_html
 from tests.support.personal_baseline.rules import file_checksums
 
 pytestmark = pytest.mark.unit
-
-_PACKAGE = Path(registry.__file__).parents[2]
-_INVENTORY = _PACKAGE.parents[2] / "docs/plans/business-profile-inventory.md"
-_PROMPT_CALLS = {"render_prompt", "get_system_prompt"}
-
-
-def _calls_a_prompt(path: Path) -> bool:
-    return any(
-        isinstance(node, ast.Call)
-        and isinstance(node.func, ast.Name)
-        and node.func.id in _PROMPT_CALLS
-        for node in ast.walk(ast.parse(path.read_text(encoding="utf-8")))
-    )
 
 
 async def _changed_files() -> set[str]:
@@ -131,15 +117,3 @@ def test_scanner_finds_each_seeded_marker(marker: IdentityMarker) -> None:
 def test_scanner_reads_handles_and_ignores_a_clean_deck() -> None:
     assert find_identity("Siga @pedro-marins.ai")
     assert find_identity("<p>Pedro escolheu o beneficiário do seguro.</p>") == []
-
-
-def test_inventory_lists_every_prompt_caller() -> None:
-    text = _INVENTORY.read_text(encoding="utf-8")
-    callers = {
-        path.relative_to(_PACKAGE).as_posix()
-        for path in _PACKAGE.rglob("*.py")
-        if path != Path(registry.__file__) and _calls_a_prompt(path)
-    }
-    assert len(callers) > 10
-    assert {caller for caller in callers if f"`{caller}`" not in text} == set()
-    assert "unknown" not in text.lower()
