@@ -147,8 +147,17 @@ def object_slide(copy: SlideCopy, item: DrawnObject, options: tuple[str, bool]) 
     )
 
 
-def _header(copy: SlideCopy, room: float) -> tuple[str, float, int]:
+@dataclass(frozen=True)
+class _Header:
     """The heading and lead above a list, where they end and the heading's size."""
+
+    html: str
+    bottom: float
+    size: int
+
+
+def _header(copy: SlideCopy, room: float) -> _Header:
+    """The heading and lead of ``copy``, the heading at most ``room`` high."""
     lead_room = _LEAD_ROOM
     if len(copy.points) > _ROOMY_POINTS:
         room, lead_room = _CROWDED_HEADING, _CROWDED_LEAD
@@ -164,7 +173,7 @@ def _header(copy: SlideCopy, room: float) -> tuple[str, float, int]:
         f'<div class="copy high" data-copy style="gap:{_LEAD_GAP}px">'
         f"{_heading(copy.heading, heading.size)}{lead}</div>"
     )
-    return html_text, bottom, heading.size
+    return _Header(html_text, bottom, heading.size)
 
 
 def _point_fits(texts: tuple[str, str], styles: _PointStyles, box: Box) -> bool:
@@ -213,11 +222,11 @@ def _point(texts: tuple[str, str], weight: int | None, sizes: tuple[int, int]) -
 
 def tags_slide(copy: SlideCopy, labels: Sequence[str]) -> str:
     """Labels, each with the point it names; without labels they are numbered."""
-    header, header_bottom, heading_size = _header(copy, 290)
-    top = max(_TAGS_TOP, header_bottom + 34)
+    header = _header(copy, 290)
+    top = max(_TAGS_TOP, header.bottom + 34)
     pitch = min(_TAG_PITCH, (_LIST_BOTTOM - top) / max(1, len(copy.points)))
     height, room = min(_TAG_HEIGHT, pitch - 36), pitch - 14
-    styles = _list_styles((_POINT_TITLE, _POINT_BODY), heading_size)
+    styles = _list_styles((_POINT_TITLE, _POINT_BODY), header.size)
     sizes = _list_sizes(copy.points, styles, Box(_TAGGED_WIDTH, room))
     tags = items = ""
     for index, (x, turn, left) in enumerate(_TAG_PLACES[: len(copy.points)]):
@@ -229,14 +238,14 @@ def tags_slide(copy: SlideCopy, labels: Sequence[str]) -> str:
             f'top:{box.y + height / 2:.0f}px;width:{_TAGGED_WIDTH}px">'
             f"{_point(copy.points[index], _POINT_TITLE.face.weight, sizes)}</li>"
         )
-    return f'{_art(tags)}{header}<ul class="points" data-points>{items}</ul>'
+    return f'{_art(tags)}{header.html}<ul class="points" data-points>{items}</ul>'
 
 
 def checklist_slide(copy: SlideCopy) -> str:
     """A sheet of paper with boxes to tick."""
-    header, header_bottom, heading_size = _header(copy, 250)
+    header = _header(copy, 250)
     rows = max(1, len(copy.points))
-    top = max(_SHEET_TOP, header_bottom + 30)
+    top = max(_SHEET_TOP, header.bottom + 30)
     pitch = min(_ROW_HEIGHT, (_LIST_BOTTOM - 14 - _SHEET_EDGE - top) / rows)
     lines = "".join(f"M88 {top + 18 + pitch * row:.0f}H992" for row in range(1, rows))
     boxes = "".join(
@@ -250,7 +259,7 @@ def checklist_slide(copy: SlideCopy) -> str:
         f'<path d="{lines}" stroke="var(--ceu-fundo)" stroke-width="3"/>{boxes}</g>'
     )
     room = pitch - 44
-    styles = _list_styles((_CHECK_TITLE, _CHECK_BODY), heading_size)
+    styles = _list_styles((_CHECK_TITLE, _CHECK_BODY), header.size)
     sizes = _list_sizes(copy.points, styles, Box(690, room))
     items = "".join(
         f'<li class="check" data-room="{room:.0f}" '
@@ -258,7 +267,7 @@ def checklist_slide(copy: SlideCopy) -> str:
         f"{_point(texts, _CHECK_TITLE.face.weight, sizes)}</li>"
         for row, texts in enumerate(copy.points)
     )
-    return f'{_art(sheet)}{header}<ul class="points" data-points>{items}</ul>'
+    return f'{_art(sheet)}{header.html}<ul class="points" data-points>{items}</ul>'
 
 
 @dataclass(frozen=True)

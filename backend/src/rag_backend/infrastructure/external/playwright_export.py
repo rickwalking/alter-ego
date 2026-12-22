@@ -345,9 +345,7 @@ async def _prepare_page(page: Page, cfg: ExportConfig) -> None:
     A template that sets its own type gets none of that CSS, only its own checks.
     """
     if cfg.template == TEMPLATE_ETIQUETA:
-        await run_etiqueta_preflight(
-            page, hd=cfg.hd, slop_colors=cfg.slop_colors
-        )
+        await run_etiqueta_preflight(page, hd=cfg.hd, slop_colors=cfg.slop_colors)
         return
     await page.evaluate(_CSS_INJECTION_HD if cfg.hd else _CSS_INJECTION_BASE)
     await page.evaluate(pov_export_injection(hd=cfg.hd))
