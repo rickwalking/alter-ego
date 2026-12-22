@@ -53,6 +53,13 @@ async def ensure_final_review_avatar(
         raise MissingAvatarError
 
 
+async def ensure_avatar_to_publish(db: AsyncSession, project_id: str) -> None:
+    """The final-approve check, for a publish that approves the review itself."""
+    await ensure_final_review_avatar(
+        db, ReviewDecision(project_id, REVIEW_ACTION_APPROVE, PHASE_FINAL_REVIEW)
+    )
+
+
 def has_avatar(project: CarouselProject) -> bool:
     """The project's own avatar, or a profile avatar whose file exists."""
     if project_avatar_src(project) is not None:
@@ -64,4 +71,9 @@ def has_avatar(project: CarouselProject) -> bool:
     return staged.is_file() or avatar_source(asset) is not None
 
 
-__all__ = ["ReviewDecision", "ensure_final_review_avatar", "has_avatar"]
+__all__ = [
+    "ReviewDecision",
+    "ensure_avatar_to_publish",
+    "ensure_final_review_avatar",
+    "has_avatar",
+]

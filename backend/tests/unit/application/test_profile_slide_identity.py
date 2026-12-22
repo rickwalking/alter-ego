@@ -5,10 +5,12 @@ Gherkin: tests/features/profile_slide_identity.feature
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
+from PIL import Image
 
 from rag_backend.application.services.carousel import (
     carousel_export_assets,
@@ -56,6 +58,8 @@ _SENTENCE = {
     "en": "Follow @segurosdevida.demo to understand your policy.",
 }
 _POLICY = "hero_lower_third_v4"
+_ALT = re.compile(r'alt="([^"]+)"')
+_EXIF_ARTIST = 0x013B
 
 
 @pytest.fixture
@@ -74,6 +78,10 @@ def _deck(project: CarouselProject, language: str) -> str:
     )
 
 
+def _alt_texts(page: str) -> list[str]:
+    return _ALT.findall(page)
+
+
 def _cta(
     layout: CtaCenteredStrategy | CtaFollowStrategy, project: CarouselProject
 ) -> str:
@@ -82,11 +90,16 @@ def _cta(
 
 # Scenario: Insurance CTA
 @pytest.mark.parametrize("language", ["pt", "en"])
+@pytest.mark.parametrize("mode", ["educational", "news_analysis"])
+@pytest.mark.parametrize(
+    "policy", ["hero_lower_third_v1", "hero_lower_third_v3", _POLICY]
+)
 def test_an_insurance_deck_never_shows_the_personal_identity(
-    insurance: None, language: str
+    insurance: None, language: str, mode: str, policy: str
 ) -> None:
     project = insurance_project(
-        presentation_policy_version=_POLICY,
+        content_mode=mode,
+        presentation_policy_version=policy,
         slide_count=7,
         caption="O beneficiário recebe.",
         caption_en="The beneficiary is paid.",
@@ -94,6 +107,8 @@ def test_an_insurance_deck_never_shows_the_personal_identity(
     page = _deck(project, language)
 
     assert find_identity(page) == []
+    assert _alt_texts(page)
+    assert find_identity(" ".join(_alt_texts(page))) == []
     assert "Seguros de Vida" in page
     assert _SENTENCE[language] in page
     assert "<strong>segurosdevida.demo</strong>" in page
@@ -144,6 +159,37 @@ def test_the_personal_photo_is_not_copied_for_another_profile(
 ) -> None:
     carousel_export_assets.prepare_carousel_export_assets(tmp_path, insurance_project())
     assert list((tmp_path / "images").iterdir()) == []
+
+
+# Scenario: Exported images carry no personal metadata
+def test_prepared_artwork_drops_the_owners_file_metadata(
+    insurance: None, tmp_path: Path
+) -> None:
+    images = tmp_path / "images"
+    images.mkdir()
+    artwork = images / "slide_01.jpg"
+    exif = Image.Exif()
+    exif[_EXIF_ARTIST] = "Pedro Marins"
+    Image.new("RGB", (8, 8)).save(artwork, "JPEG", exif=exif)
+    assert find_identity(artwork.read_bytes().decode("latin-1"))
+
+    carousel_export_assets.prepare_carousel_export_assets(tmp_path, insurance_project())
+
+    assert find_identity(artwork.read_bytes().decode("latin-1")) == []
+
+
+# Scenario: The caption line names the project's own handle
+def test_the_caption_line_names_the_projects_own_handle() -> None:
+    project = CarouselProject(
+        topic="t",
+        audience="a",
+        niche="n",
+        presentation_policy_version=_POLICY,
+        slide_count=7,
+        creator_handle="ana",
+        caption="Uma legenda.",
+    )
+    assert "<strong>ana</strong>" in _deck(project, "pt")
 
 
 def _use_project(

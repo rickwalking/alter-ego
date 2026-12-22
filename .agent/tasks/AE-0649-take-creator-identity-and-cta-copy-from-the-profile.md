@@ -96,19 +96,23 @@ Ticket created from the generalization plan, narrowed for the presentation beta.
 
 Implemented. The slides read one `SlideIdentity` built from the project's own creator fields and the profile stored on the carousel; the module-level defaults are gone. The export copies only that profile's avatar. Approving the final review of a carousel whose profile needs an avatar the release does not ship fails with 409 `carousel_avatar_missing`.
 
+QA round 1 failed: "publicar agora" and scheduling, from the site or Telegram, approve the review themselves, and the avatar refusal raised inside that background run was lost, so the carousel was published. The refusal now comes before the run starts. The site answers 409 `carousel_avatar_missing`, Telegram names the avatar, and the review stays open with nothing changed.
+
 ## Files Touched
 
 - `backend/src/rag_backend/application/services/carousel_template/identity.py` and the CTA, POV and page templates that use it
 - `backend/src/rag_backend/application/services/carousel/carousel_export_assets.py`, `final_review_avatar.py`, `editorial_workflow_service.py`
 - `backend/src/rag_backend/domain/constants/carousel_cta.py` (defaults removed)
 - `backend/src/rag_backend/modules/autopilot/` (persona fallback), `backend/src/rag_backend/modules/business_profile/` (facade, avatar error)
+- `backend/src/rag_backend/modules/editorial/infrastructure/carousel_automation_run.py`, `backend/src/rag_backend/api/routes/carousels/publishing.py`, `publish_schedule.py` (the avatar check before an approve that publishes)
+- `backend/tests/integration/test_publish_missing_avatar.py`
 - `backend/tests/features/profile_slide_identity.feature` and its tests
 
 ## Test Evidence
 
 - Full backend suite in nine shards with their own databases: 9,767 passed, 2 skipped.
 - Personal baseline: 20 tests pass and no golden changed.
-- The denylist scan finds nothing in the insurance deck in PT and EN, and does find the personal deck.
+- The denylist scan finds nothing in the insurance decks (both offered modes, three slide contracts, PT and EN, with captions and alt texts) or in the exported artwork's file metadata, and does find the personal deck.
 - Mutation runs in CI only.
 
 ## QA Report
@@ -120,6 +124,11 @@ Pending.
 - The project's own creator name, handle and avatar win over the profile; the website and the CTA sentence always come from the profile. This matches what the personal deck already printed.
 - The dashboard's default persona (`frontend/src/constants/create.ts`) moves with the other studio defaults in AE-0657, and the blog's default persona in AE-0663, as the inventory lists them.
 - The insurance mark file is not in the repository yet, so an insurance carousel cannot pass final review until AE-0653 adds it. That is the intended block.
+
+- The caption line under a slide now names a project's own handle when it has one and no creator name. Before, it printed the owner's handle there. The personal baseline has no such project, so a test covers it.
+- The avatar check accepts any avatar set on the project without opening the file: a legacy URL may be remote, and checking only some of them would newly block personal carousels.
+- A final approve that fails for another reason inside its background run is still reported as applied to the publish that follows. That was so before this ticket and is not changed here; it needs its own ticket.
+- The insurance mark needs its own `COPY` line in `backend/Dockerfile` (AE-0653).
 
 ## Blockers
 
