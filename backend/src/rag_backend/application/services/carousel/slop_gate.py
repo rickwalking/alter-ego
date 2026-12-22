@@ -24,9 +24,15 @@ from rag_backend.domain.constants import (
     SLIDE_TYPE_SUMMARY,
 )
 from rag_backend.domain.constants.carousel import LANGUAGE_EN, LANGUAGE_PT
+from rag_backend.domain.constants.carousel_presentation import (
+    SEVERITY_BLOCKER,
+    SEVERITY_WARNING,
+)
 from rag_backend.domain.constants.slop_rules import (
     COPY_FIXES,
+    SLOP_CLICHE,
     SLOP_GENERIC_HEADING,
+    SLOP_OFF_TOPIC_HEADING,
 )
 from rag_backend.domain.constants.workflow_state_fields import (
     CLAIM_RULES_FORBIDDEN,
@@ -39,7 +45,8 @@ from rag_backend.domain.models.carousel_presentation import SlideValidationViola
 from rag_backend.domain.slide_objects import VISUAL_KEY, label_texts
 from rag_backend.domain.slop_copy import (
     SlopFinding,
-    is_generic_heading,
+    is_off_topic,
+    is_stock_heading,
     slop_in_text,
     subject_stems,
 )
@@ -84,7 +91,7 @@ def _subject(
         texts.extend(str(each) for each in (as_dict(source) or {}).values())
     given = subject_stems(texts)
     opening = _heading(slides[0], PRESENTATION_PT_KEY) if slides else ""
-    if is_generic_heading(opening, given):
+    if is_off_topic(opening, given):
         return given
     return given | subject_stems([opening]) if given else given
 
@@ -106,15 +113,48 @@ def _in_fields(
 def _in_heading(
     slide: Mapping[str, object], subject: frozenset[str]
 ) -> Iterator[tuple[str, str | None, SlopFinding]]:
-    """A Portuguese heading that fits any topic, and its translation with it."""
+    """A known empty heading, or a Portuguese one without a word of the subject."""
     if slide.get(STATE_FIELD_SLIDE_TYPE) in _FIXED_HEADINGS:
         return
     headings = {locale: _heading(slide, key) for locale, key in _LOCALES}
-    if not is_generic_heading(headings[LANGUAGE_PT], subject):
-        return
-    for locale, heading in headings.items():
-        if heading:
-            yield locale, _HEADING, SlopFinding(SLOP_GENERIC_HEADING, heading)
+    empty = [each for each in headings if is_stock_heading(headings[each])]
+    for locale in empty:
+        yield locale, _HEADING, SlopFinding(SLOP_GENERIC_HEADING, headings[locale])
+    portuguese = headings[LANGUAGE_PT]
+    if LANGUAGE_PT not in empty and is_off_topic(portuguese, subject):
+        yield LANGUAGE_PT, _HEADING, SlopFinding(SLOP_OFF_TOPIC_HEADING, portuguese)
+
+
+def _violation(
+    finding: SlopFinding, slide_index: int | None, place: tuple[str | None, str | None]
+) -> SlideValidationViolation:
+    return SlideValidationViolation(
+        code=finding.code,
+        message=_MESSAGE.format(excerpt=finding.excerpt, fix=COPY_FIXES[finding.code]),
+        slide_index=slide_index,
+        locale=place[0],
+        field=place[1],
+        severity=(
+            SEVERITY_WARNING
+            if finding.code == SLOP_OFF_TOPIC_HEADING
+            else SEVERITY_BLOCKER
+        ),
+    )
+
+
+def slop_in_posts(
+    state: Mapping[str, object], fields: Sequence[str]
+) -> list[SlideValidationViolation]:
+    """The profile's banned phrases in the caption and the posts."""
+    if not blocks_slop(state):
+        return []
+    cliches = forbidden_phrases(state)
+    return [
+        _violation(finding, None, (None, field))
+        for field in fields
+        for finding in slop_in_text(str(state.get(field) or ""), cliches)
+        if finding.code == SLOP_CLICHE
+    ]
 
 
 def slop_violations(
@@ -129,18 +169,26 @@ def slop_violations(
         index = slide.get(STATE_FIELD_SLIDE_INDEX)
         found = [*_in_fields(slide, cliches), *_in_heading(slide, subject)]
         violations.extend(
-            SlideValidationViolation(
-                code=finding.code,
-                message=_MESSAGE.format(
-                    excerpt=finding.excerpt, fix=COPY_FIXES[finding.code]
-                ),
-                slide_index=index if isinstance(index, int) else None,
-                locale=locale,
-                field=field,
+            _violation(
+                finding, index if isinstance(index, int) else None, (locale, field)
             )
             for locale, field, finding in dict.fromkeys(found)
         )
     return violations
 
 
-__all__ = ["blocks_slop", "forbidden_phrases", "frozen_rules", "slop_violations"]
+def slop_blockers(
+    state: Mapping[str, object], slides: Sequence[Mapping[str, object]]
+) -> list[SlideValidationViolation]:
+    """The generic wording that stops an approval; a warning does not."""
+    return [each for each in slop_violations(state, slides) if each.is_blocker]
+
+
+__all__ = [
+    "blocks_slop",
+    "forbidden_phrases",
+    "frozen_rules",
+    "slop_blockers",
+    "slop_in_posts",
+    "slop_violations",
+]

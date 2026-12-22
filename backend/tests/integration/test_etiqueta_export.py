@@ -116,7 +116,7 @@ async def test_long_lists_pass_the_checks(
         (".copy h2{font-size:260px!important}", "layout_copy_overflow", 3),
     ],
 )
-async def test_a_damaged_page_stops_theexport_deck(
+async def test_a_damaged_page_stops_the_export(
     tmp_path: Path, css: str, code: str, slide: int
 ) -> None:
     page = deck_page(reference_slides()).replace(
@@ -127,13 +127,13 @@ async def test_a_damaged_page_stops_theexport_deck(
 
 
 # Scenario: A font does not load
-async def test_a_broken_font_stops_theexport_deck(tmp_path: Path) -> None:
+async def test_a_broken_font_stops_the_export(tmp_path: Path) -> None:
     page = deck_page(reference_slides()).replace("base64,AAEAAA", "base64,BBBBBB")
     assert await _violations(page, tmp_path) == {("font_unavailable", None)}
 
 
 # Scenario: Longest copy
-async def test_copy_that_reaches_the_footer_stops_theexport_deck(
+async def test_copy_that_reaches_the_footer_stops_the_export(
     tmp_path: Path,
 ) -> None:
     slides = reference_slides()
@@ -143,11 +143,11 @@ async def test_copy_that_reaches_the_footer_stops_theexport_deck(
     }
 
 
-async def test_a_mark_that_does_not_load_stops_theexport_deck(tmp_path: Path) -> None:
+async def test_a_mark_that_does_not_load_stops_the_export(tmp_path: Path) -> None:
     page = deck_page(reference_slides()).replace(MARK, "missing.svg")
     assert ("image_load_failed", 8) in await _violations(page, tmp_path)
 
 
-async def test_a_page_without_slides_stops_theexport_deck(tmp_path: Path) -> None:
+async def test_a_page_without_slides_stops_the_export(tmp_path: Path) -> None:
     page = deck_page([])
     assert await _violations(page, tmp_path) == {("layout_missing_region", None)}

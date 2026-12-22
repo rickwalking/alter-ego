@@ -55,15 +55,72 @@ _STOCK_PHRASES = (
     "to the next level",
     "the key to success",
 )
+_STOCK_HEADINGS = frozenset({
+    "um passo de cada vez",
+    "o segredo que ninguem conta",
+    "o detalhe que ninguem conta",
+    "o que ninguem te conta",
+    "a verdade que ninguem conta",
+    "nao perca tempo",
+    "nao caia nessa",
+    "simples assim",
+    "informacao e poder",
+    "conhecimento e poder",
+    "o que muda para voce",
+    "o que voce precisa saber",
+    "tudo o que voce precisa saber",
+    "voce precisa saber disso",
+    "voce sabia",
+    "e agora",
+    "pense nisso",
+    "saiba mais",
+    "comece hoje",
+    "comece agora",
+    "a hora e agora",
+    "seu futuro comeca agora",
+    "planeje o amanha",
+    "cuide do que importa",
+    "o que realmente importa",
+    "o erro que todos cometem",
+    "faca a diferenca",
+    "va alem",
+    "one step at a time",
+    "the secret nobody tells you",
+    "what nobody tells you",
+    "dont wait",
+    "its that simple",
+    "knowledge is power",
+    "what you need to know",
+    "everything you need to know",
+    "did you know",
+    "now what",
+    "think about it",
+    "learn more",
+    "start today",
+    "the time is now",
+    "your future starts now",
+    "plan for tomorrow",
+    "what really matters",
+    "make a difference",
+})
 _CONTRASTS = (
     re.compile(
         r"\bnão (?:é|são|foi|se trata de|se trata) (?:só|apenas|somente|simplesmente)\b"
-        r"[^.!?]{1,120}?[,;:.\u2013\u2014] ?(?:é|são|foi|mas|trata-se|se trata)\b"
+        r"[^.!?]{1,120}?[,;:.\u2013\u2014] ?"
+        r"(?:é|são|foi|mas|e sim|trata-se|se trata)\b"
     ),
     re.compile(
-        r"(?:\bnot|n't) (?:just|only|merely|simply)\b"
-        r"[^.!?]{1,120}?[,;:.\u2013\u2014] ?"
+        r"\bnão (?:só|apenas|somente)\b[^.!?]{1,120}?"
+        r"(?:\bmas|\bcomo)(?: \w+)? também\b"
+    ),
+    re.compile(
+        r"(?:\b(?:is|are|was|it's|that's|they're) not|(?:is|are|was)n't) "
+        r"(?:just|only|merely|simply)\b[^.!?]{1,120}?[,;:.\u2013\u2014] ?"
         r"(?:but\b|(?:it|they|this|that)(?:'s|'re| is| are)\b)"
+    ),
+    re.compile(
+        r"(?:^|(?<=[.!?] ))not (?:just|merely|simply) "
+        r"[^.!?]{1,80}?(?:[,;:] | ?[\u2013\u2014] ?)"
     ),
 )
 _TRIAD = re.compile(
@@ -133,9 +190,21 @@ def subject_stems(texts: Iterable[str]) -> frozenset[str]:
     )
 
 
-def is_generic_heading(heading: str, subject: frozenset[str]) -> bool:
+def is_stock_heading(heading: str) -> bool:
+    """Whether the whole ``heading`` is a known one that fits any topic."""
+    words = _folded(heading).replace("'", "")
+    return " ".join(re.findall(r"[^\W_]+", words)) in _STOCK_HEADINGS
+
+
+def is_off_topic(heading: str, subject: frozenset[str]) -> bool:
     """Whether ``heading`` shares no word with the subject it should announce."""
     return bool(heading.strip() and subject) and not subject_stems([heading]) & subject
 
 
-__all__ = ["SlopFinding", "is_generic_heading", "slop_in_text", "subject_stems"]
+__all__ = [
+    "SlopFinding",
+    "is_off_topic",
+    "is_stock_heading",
+    "slop_in_text",
+    "subject_stems",
+]

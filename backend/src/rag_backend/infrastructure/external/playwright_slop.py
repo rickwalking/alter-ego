@@ -78,7 +78,7 @@ _PROBE = """
   };
   const checkGradient = (value, slide) => {
     if (/radial-gradient/.test(value)) report(codes.orb, slide);
-    if (/(linear|conic)-gradient/.test(value)) report(codes.gradient, slide);
+    if (/(linear|conic)-gradient|url\\(/.test(value)) report(codes.gradient, slide);
   };
   const checkPaint = (value, slide) => {
     if (value === 'none') return;
@@ -106,12 +106,12 @@ _PROBE = """
     const filled = rgb(style.backgroundColor) !== null;
     if (filled) checkColor(style.backgroundColor, slide);
     const boxed = filled || outlined || bordered.length > 1;
-    if (boxed && node.textContent.trim()) report(codes.card, slide);
-    const round = corners.some((corner) => {
-      const radius = style[`border${corner}Radius`];
-      const size = parseFloat(radius);
-      return (radius.includes('%') ? size * node.offsetWidth / 100 : size) > 10;
-    });
+    if (boxed && !node.matches(slides)) report(codes.card, slide);
+    const round = corners.some((corner) =>
+      style[`border${corner}Radius`].split(' ').some((radius) => {
+        const size = parseFloat(radius);
+        return (radius.includes('%') ? size * node.offsetWidth / 100 : size) > 10;
+      }));
     if (round) report(codes.radius, slide);
   };
   const checkNode = (node, slide) => {
@@ -130,10 +130,19 @@ _PROBE = """
     const style = getComputedStyle(node);
     if (painted.has(node.tagName)) {
       if (node.tagName !== 'line') checkPaint(style.fill, slide);
+      if (parseFloat(style.rx) > 10 || parseFloat(style.ry) > 10) {
+        if (node.tagName === 'rect') report(codes.radius, slide);
+      }
       checkPaint(style.stroke, slide);
     }
     if (!hasText(node)) return;
     if (node instanceof HTMLElement) checkColor(style.color, slide);
+    if (style.textDecorationLine !== 'none') {
+      checkColor(style.textDecorationColor, slide);
+    }
+    if (parseFloat(style.webkitTextStrokeWidth) > 0) {
+      checkColor(style.webkitTextStrokeColor, slide);
+    }
     const family = style.fontFamily.split(',')[0].replace(/["']/g, '').trim();
     if (!families.includes(family)) report(codes.font, slide);
   };
@@ -162,11 +171,10 @@ _PROBE = """
   const roots = [...document.querySelectorAll(slides)];
   for (const root of roots) {
     const slide = Number(root.dataset.etiquetaSlide);
-    const ground = getComputedStyle(root);
-    checkGradient(ground.backgroundImage, slide);
-    checkColor(ground.backgroundColor, slide);
-    const nodes = [...root.querySelectorAll('*')].filter((node) =>
-      !node.closest('.grain, defs, clipPath, mask, filter'));
+    const grain = root.querySelector(':scope > svg.grain');
+    const nodes = [root, ...root.querySelectorAll('*')].filter((node) =>
+      !node.closest('defs, clipPath, mask, filter')
+      && !(grain && grain.childElementCount === 1 && grain.contains(node)));
     for (const node of nodes) checkNode(node, slide);
     checkType(root, slide);
     checkMargins(root, slide);

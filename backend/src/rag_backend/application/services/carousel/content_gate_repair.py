@@ -32,6 +32,12 @@ from langchain_core.language_models import BaseChatModel
 from langchain_core.messages import HumanMessage
 from langchain_core.runnables import RunnableConfig
 
+from rag_backend.application.services.carousel.content_gate_repair_parity import (
+    OutdatedField,
+    outdated_violations,
+    restore_outdated,
+    still_outdated,
+)
 from rag_backend.application.services.carousel.content_gate_repair_targets import (
     FieldRepairTarget,
     TargetPlan,
@@ -311,18 +317,21 @@ def _validate(
 
 
 async def _round(
-    slides: list[dict[str, object]], command: GateRepairCommand
-) -> tuple[list[dict[str, object]], tuple[str, ...]] | None:
+    slides: list[dict[str, object]],
+    command: GateRepairCommand,
+    outdated: list[OutdatedField],
+) -> tuple[list[dict[str, object]], tuple[str, ...], list[OutdatedField]] | None:
     """One round; None when there is nothing (more) to ask.
 
     A failed model call keeps the slides as they were, so the next round asks again.
     """
     slides, filled = _fill_structure(slides, command)
     report = _validate(slides, command)
-    if not report.blocking:
+    if not report.blocking and not outdated:
         return None
     policy = _policy(command)
     blockers = [violation for violation in report.violations if violation.is_blocker]
+    blockers.extend(outdated_violations(outdated))
     targets = plan_targets(TargetPlan(slides, blockers, policy, filled))
     if not targets:
         return None
@@ -330,8 +339,10 @@ async def _round(
     logger.info(
         LOG_GATE_REPAIR_ROUND, project_id=command.project_id, fields=len(ids), ids=ids
     )
-    texts = await _ask(command, targets)
-    return apply_fixes(slides, targets, texts or {}), ids
+    texts = await _ask(command, targets) or {}
+    fixed = apply_fixes(slides, targets, texts)
+    answered = {target: texts.get(target.target_id, "") for target in targets}
+    return fixed, ids, still_outdated(outdated, fixed, answered)
 
 
 def _without_untranslated(
@@ -349,12 +360,14 @@ async def run_gate_repair(command: GateRepairCommand) -> GateRepairOutcome:
     original = copy.deepcopy(command.slides)
     slides = copy.deepcopy(command.slides)
     requested: list[tuple[str, ...]] = []
+    outdated: list[OutdatedField] = []
     for _ in range(command.max_rounds):
-        result = await _round(slides, command)
+        result = await _round(slides, command, outdated)
         if result is None:
             break
-        slides, ids = result
+        slides, ids, outdated = result
         requested.append(ids)
+    slides = restore_outdated(slides, outdated)
     slides, _ = _fill_structure(slides, command)
     slides = _without_untranslated(slides, original)
     report = _validate(slides, command)

@@ -30,6 +30,7 @@ from collections.abc import Mapping
 from rag_backend.application.services.carousel.presentation_review_edits import (
     apply_localized_slide_edits,
 )
+from rag_backend.application.services.carousel.slop_gate import slop_blockers
 from rag_backend.domain.constants.carousel_presentation import SEVERITY_BLOCKER
 from rag_backend.domain.constants.workflow_state_fields import (
     STATE_FIELD_BLOCKING,
@@ -69,13 +70,19 @@ def named_slides(notes: list[str]) -> frozenset[int]:
 
 
 def blocked_slides(state: Mapping[str, object]) -> frozenset[int]:
-    """Slides the stored content gate blocks."""
+    """Slides the stored content gate or the profile's slop gate blocks."""
+    slides = _dicts(state.get(STATE_FIELD_LOCALIZED_SLIDES))
+    generic = frozenset(
+        each.slide_index
+        for each in slop_blockers(state, slides)
+        if each.slide_index is not None
+    )
     gate = state.get(STATE_FIELD_CONTENT_GATE_VALIDATION)
     if not isinstance(gate, Mapping) or gate.get(STATE_FIELD_BLOCKING) is not True:
-        return frozenset()
+        return generic
     raw = gate.get(STATE_FIELD_VIOLATIONS)
     violations = raw if isinstance(raw, list) else []
-    return frozenset(
+    return generic | frozenset(
         index
         for violation in violations
         if isinstance(violation, Mapping)

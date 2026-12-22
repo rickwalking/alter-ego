@@ -38,6 +38,21 @@ Feature: Slop gate
     When the content phase ends
     Then the field is rewritten by the repair loop and the deck can be approved
 
+  Scenario: The translation follows a rewritten phrase
+    Given a generic phrase that was rewritten in Portuguese
+    When the repair loop continues
+    Then the English field is translated again, or both languages go back and stay blocked
+
+  Scenario: A heading without a word of the subject
+    Given a heading that shares no word with the topic, the sources or the opening
+    When the slop gate runs
+    Then the heading is reported as a warning and does not stop the approval
+
+  Scenario: A revision is told what is generic
+    Given a deck blocked only by a generic phrase
+    When the owner asks for a revision
+    Then the drafting model gets the phrase and its slide
+
   Scenario: Repairs run out
     Given a model that keeps writing the generic phrase
     When the repair loop reaches its limit

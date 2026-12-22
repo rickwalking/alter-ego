@@ -9,7 +9,8 @@ import pytest
 
 from rag_backend.domain.slop_copy import (
     SlopFinding,
-    is_generic_heading,
+    is_off_topic,
+    is_stock_heading,
     slop_in_text,
     subject_stems,
 )
@@ -48,6 +49,9 @@ def test_a_banned_phrase_is_quoted(text: str) -> None:
         ("slop_contrast", "It's not just a policy, it's a promise."),
         ("slop_contrast", "This isn\u2019t only paper. This is your name."),
         ("slop_contrast", "It is not merely a form; but a choice."),
+        ("slop_contrast", "Não se trata apenas de dinheiro, e sim de cuidado."),
+        ("slop_contrast", "Isso não só protege, como também acolhe."),
+        ("slop_contrast", "Not just a contract \u2014 a commitment."),
         ("slop_triad", "Simples. Rápido. Seguro."),
         ("slop_triad", "Leia a apólice. Simples. Rápido. Seguro"),
         ("slop_triad", "Clear! Fast! Fair!"),
@@ -73,6 +77,7 @@ def test_generic_wording_is_found(code: str, text: str) -> None:
         "Leia. Confira. Guarde a confirmação.",
         "Prazo de 30 dias. Art. 86. Lei 15.040.",
         "Do not just sign it.",
+        "Do not simply trust the brochure. It is a summary.",
         "Not only the spouse can receive.",
     ],
 )
@@ -83,10 +88,34 @@ def test_ordinary_wording_passes(text: str) -> None:
 # Scenario: Every copy rule fires
 @pytest.mark.parametrize(
     "heading",
+    [
+        "O segredo que ninguém conta",
+        "**Simples** assim.",
+        "E agora?",
+        "Don\u2019t wait!",
+        "What you need to know",
+    ],
+)
+def test_a_known_empty_heading_is_found(heading: str) -> None:
+    assert is_stock_heading(heading)
+
+
+# Scenario: Ordinary wording is left alone
+@pytest.mark.parametrize(
+    "heading",
+    ["", "Peça por e-mail", "O RH pode ajudar", "E agora, quem recebe?"],
+)
+def test_a_specific_heading_is_not_a_known_empty_one(heading: str) -> None:
+    assert not is_stock_heading(heading)
+
+
+# Scenario: A heading without a word of the subject
+@pytest.mark.parametrize(
+    "heading",
     ["Um passo de cada vez", "O que muda para você", "E agora?", "Planeje o amanhã"],
 )
-def test_a_heading_for_any_topic_is_generic(heading: str) -> None:
-    assert is_generic_heading(heading, _SUBJECT)
+def test_a_heading_without_the_subject_is_off_topic(heading: str) -> None:
+    assert is_off_topic(heading, _SUBJECT)
 
 
 # Scenario: Ordinary wording is left alone
@@ -94,8 +123,8 @@ def test_a_heading_for_any_topic_is_generic(heading: str) -> None:
     "heading", ["Você escolhe quem recebe", "Seguros e contratos", "", "  "]
 )
 def test_a_heading_about_the_subject_passes(heading: str) -> None:
-    assert not is_generic_heading(heading, _SUBJECT)
+    assert not is_off_topic(heading, _SUBJECT)
 
 
 def test_nothing_is_generic_without_a_subject() -> None:
-    assert not is_generic_heading("E agora?", subject_stems(["para", "uma vez"]))
+    assert not is_off_topic("E agora?", subject_stems(["para", "uma vez"]))

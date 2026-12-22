@@ -35,7 +35,10 @@ from rag_backend.application.services.carousel.presentation_review_pipeline impo
     WORKFLOW_STATE_LOCALIZED_SLIDES_KEY,
     WORKFLOW_STATE_PRESENTATION_POLICY_VERSION_KEY,
 )
-from rag_backend.application.services.carousel.slop_gate import slop_violations
+from rag_backend.application.services.carousel.slop_gate import (
+    slop_blockers,
+    slop_violations,
+)
 from rag_backend.application.services.carousel.structure_fill import (
     outline_from_state,
 )
@@ -104,7 +107,7 @@ async def repair_blocked_content_gate(
     slides = _slides(merged)
     if context.repairer is None or not slides:
         return {}
-    if _blocking_gate(merged) is None and not slop_violations(merged, slides):
+    if _blocking_gate(merged) is None and not slop_blockers(merged, slides):
         return {}
     outcome = await run_gate_repair(
         GateRepairCommand(
@@ -140,11 +143,14 @@ def gate_violation_note(state: Mapping[str, object]) -> str | None:
     """The blocking violations as a revision note line block (None: none)."""
     gate = _blocking_gate(state)
     raw = gate.get(STATE_FIELD_VIOLATIONS) if gate is not None else None
-    if not isinstance(raw, list):
-        return None
+    generic = slop_blockers(state, _slides(state))
+    violations = [
+        *(raw if isinstance(raw, list) else []),
+        *(each.model_dump(mode="json") for each in generic),
+    ]
     lines = [
         _note_line(violation)
-        for violation in raw
+        for violation in violations
         if isinstance(violation, Mapping)
         and violation.get(_SEVERITY_KEY, SEVERITY_BLOCKER) == SEVERITY_BLOCKER
     ]

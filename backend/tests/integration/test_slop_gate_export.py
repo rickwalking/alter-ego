@@ -99,6 +99,17 @@ _SEEDED_CSS = [
     ("slop_text_card", "{} .copy{{border:2px solid var(--mata)}}"),
     ("slop_text_card", "{} .copy{{background:var(--etiqueta)}}"),
     ("slop_text_card", "{} .copy{{outline:2px solid var(--mata)}}"),
+    (
+        "slop_gradient_orb",
+        "{}::before{{content:'';background:radial-gradient(red,red)}}",
+    ),
+    ("slop_gradient", "{} .copy{{background-image:url(x.png)}}"),
+    ("slop_shadow", "{}{{box-shadow:inset 0 0 90px #f2755c}}"),
+    ("slop_shadow", "{}{{filter:drop-shadow(0 0 9px #f2755c)}}"),
+    ("slop_side_border", "{}{{border-left:12px solid var(--goiaba)}}"),
+    ("slop_radius", "{} .copy{{border-radius:10px/80px}}"),
+    ("slop_off_palette", "{} h2{{-webkit-text-stroke:2px #6366f1}}"),
+    ("slop_off_palette", "{} h2{{text-decoration:underline #6366f1}}"),
     ("slop_font", "{} p{{font-family:Inter,sans-serif}}"),
     ("slop_heading_scale", "{} h2{{font-size:60px!important}}"),
     ("slop_margin", "{} .copy{{left:60px}}"),
@@ -119,28 +130,32 @@ async def test_a_seeded_style_stops_the_export(
     )
 
 
-@pytest.mark.parametrize(
-    ("code", "markup"),
-    [
-        ("slop_heading_count", "<h3>Outro título</h3>"),
-        (
-            "slop_gradient",
-            _SVG_PAINT.format("linearGradient", "feTurbulence", "url(#g)", "none"),
-        ),
-        (
-            "slop_gradient_orb",
-            _SVG_PAINT.format("radialGradient", "feTurbulence", "url(#g)", "none"),
-        ),
-        (
-            "slop_shadow",
-            _SVG_PAINT.format("linearGradient", "feDropShadow", "none", "url(#s)"),
-        ),
-        (
-            "slop_blur",
-            _SVG_PAINT.format("linearGradient", "feGaussianBlur", "none", "url(#s)"),
-        ),
-    ],
-)
+_SEEDED_MARKUP = [
+    ("slop_heading_count", "<h3>Outro título</h3>"),
+    ("slop_text_card", '<i style="background:var(--etiqueta)"></i>'),
+    ("slop_radius", '<svg><rect width="90" height="90" rx="40"/></svg>'),
+    ("slop_gradient", f'<div class="grain">{_BUTTON}</div>'),
+    (
+        "slop_gradient",
+        _SVG_PAINT.format("linearGradient", "feTurbulence", "url(#g)", "none"),
+    ),
+    (
+        "slop_gradient_orb",
+        _SVG_PAINT.format("radialGradient", "feTurbulence", "url(#g)", "none"),
+    ),
+    (
+        "slop_shadow",
+        _SVG_PAINT.format("linearGradient", "feDropShadow", "none", "url(#s)"),
+    ),
+    (
+        "slop_blur",
+        _SVG_PAINT.format("linearGradient", "feGaussianBlur", "none", "url(#s)"),
+    ),
+]
+
+
+# Scenario: Every visual rule fires
+@pytest.mark.parametrize(("code", "markup"), _SEEDED_MARKUP)
 async def test_seeded_markup_stops_the_export(
     tmp_path: Path, code: str, markup: str
 ) -> None:
@@ -148,14 +163,14 @@ async def test_seeded_markup_stops_the_export(
     assert (code, 3) in {(each.code, each.slide_number) for each in found}
 
 
-@pytest.mark.parametrize(
-    ("code", "slide", "pattern", "drawn"),
-    [
-        ("slop_no_object", 3, r'(slide="3".*?<g data-art[^>]*>).*?(</g></svg>)', ""),
-        ("slop_few_layouts", None, r'data-composition="()[a-z_]+()"', "tags"),
-        ("slop_repeated_layout", 3, r'data-composition="()[a-z_]+()"', "tags"),
-    ],
-)
+_SEEDED_DECKS = [
+    ("slop_no_object", 3, r'(slide="3".*?<g data-art[^>]*>).*?(</g></svg>)', ""),
+    ("slop_few_layouts", None, r'data-composition="()[a-z_]+()"', "tags"),
+    ("slop_repeated_layout", 3, r'data-composition="()[a-z_]+()"', "tags"),
+]
+
+
+@pytest.mark.parametrize(("code", "slide", "pattern", "drawn"), _SEEDED_DECKS)
 async def test_a_deck_without_variety_or_drawings_stops_the_export(
     tmp_path: Path, code: str, slide: int | None, pattern: str, drawn: str
 ) -> None:
@@ -166,5 +181,5 @@ async def test_a_deck_without_variety_or_drawings_stops_the_export(
 
 
 def test_every_visual_rule_has_a_seeded_violation() -> None:
-    source = Path(__file__).read_text(encoding="utf-8")
-    assert [code for code in VISUAL_FIXES if f'"{code}"' not in source] == []
+    seeded = {each[0] for each in (*_SEEDED_CSS, *_SEEDED_MARKUP, *_SEEDED_DECKS)}
+    assert seeded == set(VISUAL_FIXES)

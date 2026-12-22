@@ -113,7 +113,7 @@ Copy rules, visual rules, repair and the profile switch built.
 
 ## QA Report
 
-Pending.
+Round 1 (independent): WARN, no blockers. Fixed: translations left behind by a repair, the unreliable heading rule, patterns on the slide element itself, English banned phrases, missed and over-eager "not just" forms, revisions that were not told about generic wording, captions without claim rules, weak tests. Accepted: three one-word sentences also match a real list ("RG. CPF. Certidão."), which reads better with commas; images and drawn labels are not judged.
 
 ## Decision Log
 
@@ -121,9 +121,10 @@ Pending.
 - The profile's choice and its banned phrases are frozen in the carousel's state when it starts.
 - With the gate on, a banned phrase is reported by this gate and not by the claim rules, because this one names the field and the repair loop can rewrite it.
 - The visual rules read computed styles in the export browser. The template draws every slide, so a finding means the template or a style override changed; the export stops and nothing is rewritten.
-- A generic heading shares no word with the topic, the brief, the sources or the opening heading. It is judged in Portuguese only; its translation is rewritten with it.
+- A heading blocks only when it is a known empty one. One without a word of the topic, the sources or the opening is a warning: in review it stopped 8 of 24 ordinary headings and missed 14 of 20 generic ones, so it cannot be a gate. This narrows the ticket's rule.
+- When the repair changes the meaning of a Portuguese field, the English is translated again; if that fails, both go back and the deck stays blocked.
 - A three-item list counts only as three one-word sentences. A list of three real things is ordinary.
-- The caption and the posts are checked for banned phrases only, as before.
+- The caption and the posts are checked for banned phrases only.
 - The template broke the heading rule for long titles over short text, so its body and list notes are now at most half the heading.
 
 ## Blockers

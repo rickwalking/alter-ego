@@ -12,6 +12,7 @@ SLOP_STOCK_PHRASE: Final[str] = "slop_stock_phrase"
 SLOP_CONTRAST: Final[str] = "slop_contrast"
 SLOP_TRIAD: Final[str] = "slop_triad"
 SLOP_GENERIC_HEADING: Final[str] = "slop_generic_heading"
+SLOP_OFF_TOPIC_HEADING: Final[str] = "slop_heading_off_topic"
 
 COPY_FIXES: Final[Mapping[str, str]] = {
     SLOP_CLICHE: "This phrase is banned. State the concrete fact instead.",
@@ -20,6 +21,8 @@ COPY_FIXES: Final[Mapping[str, str]] = {
     SLOP_TRIAD: "Three one-word sentences for rhythm. Write one sentence that says "
     "something.",
     SLOP_GENERIC_HEADING: "This heading fits any topic. Name the subject of the slide.",
+    SLOP_OFF_TOPIC_HEADING: "No word of the topic or the sources. Check that it says "
+    "what the slide is about.",
 }
 
 SLOP_GRADIENT: Final[str] = "slop_gradient"
@@ -70,6 +73,7 @@ __all__ = [
     "SLOP_HEADING_SCALE",
     "SLOP_MARGIN",
     "SLOP_NO_OBJECT",
+    "SLOP_OFF_TOPIC_HEADING",
     "SLOP_ORB",
     "SLOP_PREFIX",
     "SLOP_RADIUS",

@@ -19,6 +19,7 @@ from rag_backend.application.services.carousel.slop_gate import (
     blocks_slop,
     forbidden_phrases,
     frozen_rules,
+    slop_in_posts,
     slop_violations,
 )
 from rag_backend.domain.citations import (
@@ -164,7 +165,7 @@ def slide_violations(
 def post_violations(state: Mapping[str, object]) -> list[SlideValidationViolation]:
     """The broken claim rules of the caption and the LinkedIn posts."""
     if not checks_claims(state):
-        return []
+        return slop_in_posts(state, _POST_FIELDS)
     forbidden, sources = forbidden_phrases(state), _state_sources(state)
     return [
         _violation(each, None, (None, field))
@@ -212,7 +213,9 @@ def claims_block_approval(state: Mapping[str, object]) -> bool:
     if state.get("current_phase") not in _CHECKED_PHASES:
         return False
     slides = _localized(state)
-    return not slides or bool(slide_violations(state, slides))
+    return not slides or any(
+        each.is_blocker for each in slide_violations(state, slides)
+    )
 
 
 def _with_claims(
