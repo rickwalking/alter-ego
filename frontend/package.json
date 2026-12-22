@@ -115,7 +115,7 @@
   },
   "overrides": {
     "esbuild": "^0.28.1",
-    "vite": "^7.3.7",
+    "vite": "^7.3.8",
     "minimatch@3.1.5": {
       "brace-expansion": "1.1.21"
     },
@@ -123,6 +123,10 @@
       "eslint-plugin-react-hooks": "7.0.1"
     },
     "braces": "$braces",
+    "jsdom": {
+      "parse5": "^8.1.1"
+    },
+    "probe-image-size": "^7.5.0",
     "mutation-server-protocol": {
       "zod": "^4.6.7"
     }

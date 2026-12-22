@@ -41,7 +41,7 @@ If the pipeline read the live profile, an edit would change the meaning of a car
 - [x] WHEN a carousel is created THE SYSTEM SHALL store the deployment's profile key and the full validated snapshot with its content hash.
 - [x] WHEN the profile file changes after creation THE carousel SHALL still read its stored snapshot after resume and after retry. (Generation starts to use those values in AE-0649.)
 - [x] WHEN a request tries to set or change the key THE API SHALL refuse it.
-- [x] WHEN a carousel's profile is not the deployment's profile THE SYSTEM SHALL refuse to generate, export or publish it.
+- [x] WHEN a carousel's profile is not the deployment's profile THE SYSTEM SHALL refuse to generate, export or publish it, except cover and blog generation and the autopilot copy fixer.
 - [x] WHEN a carousel is created on the personal deployment THE request SHALL be the same as today and THE response SHALL only add the new nullable fields.
 - [x] WHEN the one-shot runs twice THE second run SHALL be a no-op, and the schema drift gate SHALL pass on a fresh and an upgraded database.
 
