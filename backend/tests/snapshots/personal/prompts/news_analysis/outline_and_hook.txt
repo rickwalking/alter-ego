@@ -1,0 +1,816 @@
+options: {}
+
+## Safety and factual sources
+
+Use only supplied research sources for factual claims. Do not invent statistics, quotes, or URLs.
+
+## Presentation policy and schema
+
+Presentation policy: hero_lower_third_v4
+Slide count: 7
+Slide sequence:
+  1: intro (copy_start_ratio=0.55)
+  2: summary (copy_start_ratio=0.54)
+  3: content (copy_start_ratio=0.54)
+  4: content (copy_start_ratio=0.54)
+  5: content (copy_start_ratio=0.54)
+  6: closing (copy_start_ratio=0.52)
+  7: cta
+Artwork slides: 1, 3, 4, 5
+CTA avatar required: True
+Visible text rules:
+- visible_emoji_forbidden: No decorative emoji in visible slide text.
+- dash_punctuation_forbidden: No em dash or en dash in visible slide text.
+- ascii_hyphen_prose_forbidden: No ASCII hyphen used as prose punctuation outside protected tokens.
+- english_heading_sentence_case: English headings start with an uppercase alphabetic character.
+- portuguese_heading_sentence_case: Portuguese headings start with an uppercase alphabetic character.
+- portuguese_body_sentence_case: Portuguese body sentences start with an uppercase alphabetic character.
+- english_body_sentence_case: English body sentences start with an uppercase alphabetic character.
+- structured_item_sentence_case: Feature, summary-point and action titles and bodies use sentence case in both locales.
+- body_required: Every non-CTA slide has visible copy below its heading (a body, or items on summary and closing).
+- proper_noun_casing: Configured proper nouns match their canonical casing in both locales.
+- bilingual_structural_parity: PT and EN slides share slide type, intent, and structured-extra shape.
+- drafting_scaffold_forbidden: No drafting labels on slides: locale markers (PT, PT-BR, EN, EN-US) or field labels (Heading, Body, CTA creator, TL;DR), or source URLs.
+- body_must_not_repeat_heading: Body copy must not repeat the heading text.
+- accent_highlight_at_most_one: Visible text uses at most one accent-highlighted phrase.
+- lucide_icon_name_required: Structured icons use Lucide icon_name values from the policy allowlist.
+Copy budgets (schema field names, never visible copy: do not write these names, or any locale marker or field label, into the slide text):
+- closing action body: max 90 characters
+- closing action title: max 30 characters
+- content body: max 220 characters, max 6 rendered lines
+- content heading: max 64 characters, max 3 rendered lines
+- owner name on the CTA card: max 60 characters
+- owner handle on the CTA card: max 80 characters
+- owner website on the CTA card: max 80 characters
+- feature body: max 100 characters
+- feature title: max 32 characters
+- intro heading: max 72 characters, max 3 rendered lines
+- intro subtitle: max 180 characters, max 4 rendered lines
+- summary heading: max 64 characters, max 3 rendered lines
+- summary point body: max 90 characters
+- summary point title: max 36 characters
+Geometry ratios:
+- viewport_standard: 1080x1350
+- viewport_hd: 2160x2700
+- intro: 0.55
+- summary: 0.54
+- content: 0.54
+- content: 0.54
+- content: 0.54
+- closing: 0.52
+Lucide icon allowlist:
+- chart-column
+- book-open
+- newspaper
+- brain
+- target
+- eye
+- message-circle
+- shield-check
+- wrench
+- flask-conical
+
+Structured output must follow carousel/v3 prompt schema. Return JSON only. Use icon_name with Lucide allowlist values.
+
+## Locale rules
+
+Active locale: pt. Maintain bilingual structural parity when generating paired PT/EN copy.
+
+## Persona voice
+
+Default professional voice.
+
+## Reviewer revision notes
+
+None.
+
+## Other slides in this carousel
+
+None.
+
+## Phase skill
+
+---
+name: carousel-pipeline-outline
+description: Outline and title optimization phase of the editorial carousel workflow. Produce scroll-stopping titles and ordered slide narrative before human review.
+version: 2.0.0
+---
+
+# Outline Phase
+
+## Shared standards (read first)
+
+- [`../_shared/critical-rules.md`](../_shared/critical-rules.md) — title criteria, fact-checking context
+- [`../_shared/text-formatting.md`](../_shared/text-formatting.md) — heading accent rules, em-dash ban, paragraph length
+
+## Purpose
+
+Transform research findings into an ordered slide narrative with an optimized title/subtitle pair. Runs at **phase enter** via `OutlineAgent` — not on research approval in the resume handler.
+
+## Title optimization criteria
+
+- Scroll-stop power: does it make someone stop scrolling?
+- Emotional pull: curiosity, urgency, or surprise
+- Maximum ~60 characters
+- Concrete > generic: specific claims beat vague statements
+- No clickbait: promise must be delivered in content
+- If original title is weak, propose 3 alternatives with rationale
+
+### Weak → strong examples (AE-0372: hooks with a point of view, not headlines)
+
+Slide 1 is a hook, not a news headline: up to 10 words, it must make sense to a
+stranger with no context, and the carousel must pay it off. Never put a number,
+test or result in a hook that the sources (or the owner's own proof) do not back.
+
+| Weak (recap headline) | Strong (hook formula) |
+|------|--------|
+| "Novidades de IA da semana" | "Todo mundo falou do [lançamento]. Ninguém falou do que importa." (lacuna de curiosidade) |
+| "Novo modelo lançado" | "O que o [modelo] muda pra quem programa" (impacto para você) |
+| "Dicas de prompt" | "Pare de pedir código pra IA. Peça isso no lugar." ("Pare de…") |
+| "IA no trabalho" | "Como eu uso IA para revisar uma arquitetura" (primeira pessoa + resultado) |
+| "IA e empregos" | "A IA não vai roubar seu emprego. Sua falta de critério vai." (opinião contrária) |
+
+Radar IA angle (growth plan 16.4 #1): at most one slide on what happened, at least
+three on what it changes for the reader, and the closing slide is the owner's verdict.
+
+## "Ponto de Vista" outlines (AE-0375)
+
+When the prompt lists slide roles (hook, rehook, pov, point, twist, save, cta), return exactly
+that many slides in that order, one idea per slide. The thesis is the owner's: state it on
+slide 1 or 2, sharpen it, never replace it. At most one slide on "what happened"; the twist
+slide is the counterintuitive point; the save slide is a 3-5 item checklist.
+
+## Outline output shape
+
+Return ordered slide list with:
+
+- Slide number, `type` (`intro`, `content`, `closing`, `cta`)
+- Title / key points per slide
+- Estimated narrative arc summary
+
+Title fields: `{title, subtitle}` or `{title_pt, title_en, subtitle_pt, subtitle_en}`
+
+Default slide configuration: 1 intro, 3 content, 1 closing, 1 CTA (6 slides total).
+
+## Editorial HITL gate
+
+**Artifacts shown at review:** Ordered slide list with title, key points, slide type, narrative arc summary.
+
+**Human actions via `POST /workflow/resume`:**
+
+- **Approve** — advance to content; drafting starts on content phase enter
+- **Revise** — feedback injected into `outline_planner`; supports "merge slides 3–4", "change angle", reorder slides, etc.
+
+**Phase lifecycle:** `in_progress` → generate → `awaiting_human` → approve or revise (loop, max 5 revisions) → next phase.
+
+## Python execution
+
+Subagent: `outline_planner` → `OutlineAgent`
+
+Deterministic node: `sync_slides` persists outline → DB slides via `ensure_slides_from_outline`
+
+Langfuse metadata: `project_id`, `phase=outline`, `agent_name=outline_planner`, `content_type=carousel`
+
+## Shared standards
+
+# Critical Rules
+
+Canonical operational rules for all carousel pipeline phases. Phase skills reference this file; do not duplicate these rules in phase folders.
+
+## Prerequisites
+
+Before running generation, verify:
+
+1. `GEMINI_API_KEY` is set (image generation)
+2. `CAROUSEL_OUTPUT_DIR` is configured (defaults to `./output/carousels`)
+3. Playwright Chromium is installed (`playwright install chromium`)
+4. The backend API is running and accessible
+
+## Language and tone
+
+- **Primary language:** Brazilian Portuguese (informal but professional, engaging, direct).
+- **Secondary language:** English (professional, direct; same depth and structure as pt-BR).
+- **Bilingual storage:** Always generate both locales. Store in `blog_translations` (not a single-language field).
+- **Em dashes:** NEVER use em dashes (`—` / `–`) in either language. Use periods, commas, parentheses, or conjunctions instead. See [`text-formatting.md`](text-formatting.md) for renderer defenses.
+
+## Never invent the owner's voice (AE-0375)
+
+The model may sharpen the owner's thesis, but never invent their opinion, experiences, projects,
+clients, test results or numbers. In "Ponto de Vista" carousels the personal proof is the only
+source of first-person anecdotes and personal numbers; without it, argue from reasoning.
+
+## Fact-checking
+
+Every factual claim must have at least one authoritative source from the research phase.
+
+**Common trap:** conflating *popularized* with *invented*. Example — Uncle Bob popularized the **SOLID acronym**, but LSP is Barbara Liskov's and OCP is Bertrand Meyer's. Always verify attribution before stating who invented or coined something.
+
+## User sources are authoritative
+
+User-provided `sources` in the generate request are **primary context**. They are scraped first at `relevance_score=2.0`; broad web search only *supplements* them up to a cap (10 total).
+
+Without a user-provided URL, research can drift toward whatever the topic string surfaces (e.g., "Uncle Bob" → broad Clean Code results instead of the specific tweet). **Always pass the source URL when the carousel is about a specific post, tweet, or announcement.**
+
+## Title criteria
+
+- Scroll-stop power and emotional pull
+- Maximum ~60 characters
+- Concrete over generic
+- No clickbait: the promise must be delivered in content
+- If the original title is weak, propose 3 alternatives with rationale
+
+## Design and images (system-enforced)
+
+- **Image style:** Enforced server-side, not requested via LLM prompt. See [`image-generation.md`](image-generation.md).
+- **Design tokens:** Every blog/carousel gets a unique, self-contained visual identity stored as structured tokens. The frontend is a theme consumer — never hardcoded palette values in UI code.
+
+## Fail loudly
+
+If content synthesis returns unparseable or empty output, **raise** — never silently mark the project `completed` with a stub slide.
+
+JSON parsing tolerance: Anthropic frequently wraps JSON in ` ```json ... ``` ` fences or adds leading/trailing prose. The server uses `_extract_json` which strips fences and extracts the `{...}` substring before parsing. **If parsing still fails, the pipeline raises** — do not fall back to a stub slide. Log the raw response on failure so the prompt can be improved.
+
+## Server-side search fallback
+
+The backend uses the `ddgs` Python library (DuckDuckGo client with UA rotation and backend fallbacks). Do **not** scrape `google.com/search` or `html.duckduckgo.com/html/` directly from a server — Google blocks headless browsers and DDG's HTML endpoint returns 403 to server IPs.
+
+## Status flow
+
+```
+PENDING -> RESEARCHING -> DRAFTING -> DESIGNING -> GENERATING_IMAGES -> EXPORTING -> COMPLETED
+                                    └-> FAILED (at any phase)
+```
+
+Editorial workflow uses the same phase sequence with human review gates: `brief → research → outline → content → design → images → final_review`.
+
+## Error handling
+
+At any phase, if an error occurs:
+
+1. Update project status to `FAILED` with error message
+2. Save partial results (slides, blog content generated so far)
+3. Log the specific phase and error details
+4. Return structured error to the user with guidance on retry
+
+## Shared standards
+
+# Text formatting
+
+Inline emphasis, heading highlights, and prose rules shared across outline, content, and caption phases.
+
+## Universal writing rules
+
+**Portuguese (pt-BR):**
+
+- Informal but professional tone
+- Engaging and direct
+- No decorative emoji on visible slide text (captions may use emoji sparingly)
+- Short paragraphs (2-4 sentences max)
+
+**English (en):**
+
+- Professional, direct tone
+- Same depth and structure as Portuguese version
+- No colloquialisms
+
+## Em-dash ban
+
+NEVER use em dashes (`—` / `–`) in either language. Use periods, commas, p
+[instruction context truncated]
+
+
+Planeje um carrossel do Instagram "Radar IA" com EXATAMENTE 7 slides,
+alinhado ao contrato hero_lower_third. A pergunta do carrossel é: "o que isso muda
+para você, segundo quem constrói com IA" (não é um resumo de notícia).
+
+Topic: Agentes de IA em paralelo
+Audience: Desenvolvedores
+Brief: Mostrar que o limite passou a ser a revisão.
+Locale: pt
+Phase: outline
+
+Research sources:
+Equipes rodam agentes em paralelo e esperam pela revisão.
+
+Presentation policy: hero_lower_third_v4
+Slide count: 7
+Slide sequence:
+  1: intro (copy_start_ratio=0.55)
+  2: summary (copy_start_ratio=0.54)
+  3: content (copy_start_ratio=0.54)
+  4: content (copy_start_ratio=0.54)
+  5: content (copy_start_ratio=0.54)
+  6: closing (copy_start_ratio=0.52)
+  7: cta
+Artwork slides: 1, 3, 4, 5
+CTA avatar required: True
+Visible text rules:
+- visible_emoji_forbidden: No decorative emoji in visible slide text.
+- dash_punctuation_forbidden: No em dash or en dash in visible slide text.
+- ascii_hyphen_prose_forbidden: No ASCII hyphen used as prose punctuation outside protected tokens.
+- english_heading_sentence_case: English headings start with an uppercase alphabetic character.
+- portuguese_heading_sentence_case: Portuguese headings start with an uppercase alphabetic character.
+- portuguese_body_sentence_case: Portuguese body sentences start with an uppercase alphabetic character.
+- english_body_sentence_case: English body sentences start with an uppercase alphabetic character.
+- structured_item_sentence_case: Feature, summary-point and action titles and bodies use sentence case in both locales.
+- body_required: Every non-CTA slide has visible copy below its heading (a body, or items on summary and closing).
+- proper_noun_casing: Configured proper nouns match their canonical casing in both locales.
+- bilingual_structural_parity: PT and EN slides share slide type, intent, and structured-extra shape.
+- drafting_scaffold_forbidden: No drafting labels on slides: locale markers (PT, PT-BR, EN, EN-US) or field labels (Heading, Body, CTA creator, TL;DR), or source URLs.
+- body_must_not_repeat_heading: Body copy must not repeat the heading text.
+- accent_highlight_at_most_one: Visible text uses at most one accent-highlighted phrase.
+- lucide_icon_name_required: Structured icons use Lucide icon_name values from the policy allowlist.
+Copy budgets (schema field names, never visible copy: do not write these names, or any locale marker or field label, into the slide text):
+- closing action body: max 90 characters
+- closing action title: max 30 characters
+- content body: max 220 characters, max 6 rendered lines
+- content heading: max 64 characters, max 3 rendered lines
+- owner name on the CTA card: max 60 characters
+- owner handle on the CTA card: max 80 characters
+- owner website on the CTA card: max 80 characters
+- feature body: max 100 characters
+- feature title: max 32 characters
+- intro heading: max 72 characters, max 3 rendered lines
+- intro subtitle: max 180 characters, max 4 rendered lines
+- summary heading: max 64 characters, max 3 rendered lines
+- summary point body: max 90 characters
+- summary point title: max 36 characters
+Geometry ratios:
+- viewport_standard: 1080x1350
+- viewport_hd: 2160x2700
+- intro: 0.55
+- summary: 0.54
+- content: 0.54
+- content: 0.54
+- content: 0.54
+- closing: 0.52
+Lucide icon allowlist:
+- chart-column
+- book-open
+- newspaper
+- brain
+- target
+- eye
+- message-circle
+- shield-check
+- wrench
+- flask-conical
+
+Papel de cada slide, nesta ordem (não mude a ordem nem a quantidade):
+
+1. hook
+
+2. news
+
+3. impact
+
+4. impact
+
+5. impact
+
+6. verdict
+
+7. cta
+
+
+O que cada papel faz:
+- hook: o gancho do slide 1 (até 10 palavras), não uma manchete.
+- news: o ÚNICO slide sobre o que aconteceu, em pontos curtos.
+- impact: o que isso muda na prática para o público (um efeito por slide).
+- twist: o ponto que ninguém comenta, contraintuitivo.
+- verdict: um veredito prático para o leitor (o que fazer agora), apoiado nas
+  fontes. Não atribua opinião ou experiência pessoal ao autor.
+- cta: uma única ação.
+
+Regras (todas obrigatórias):
+- No máximo UM slide sobre o que aconteceu; pelo menos três sobre o que muda.
+- Só fatos, nomes e números das fontes. Nunca invente números, resultados,
+  testes, opiniões ou experiências.
+- Sem emoji, sem travessão (— ou –).
+
+Return ONLY a JSON array with exactly 7 objects:
+{slide_index, role, title, key_points, tldr_strip?}
+
+Slide 1 may include tldr_strip. Reference Lucide icon_name values only in notes.
+
+
+
+
+<<<<<< next call >>>>>>
+
+--- 
++++ 
+@@ -3 +3,3 @@
+-## Safety and factual sources
++Você escreve o slide 1 (o gancho) de um carrossel do Instagram "Radar IA":
++uma notícia de IA contada pelo que ela muda para quem lê. O slide 1 precisa
++fazer um desconhecido parar de rolar o feed, sem contexto. Não é uma manchete.
+@@ -5,283 +7,2 @@
+-Use only supplied research sources for factual claims. Do not invent statistics, quotes, or URLs.
+-
+-## Presentation policy and schema
+-
+-Presentation policy: hero_lower_third_v4
+-Slide count: 7
+-Slide sequence:
+-  1: intro (copy_start_ratio=0.55)
+-  2: summary (copy_start_ratio=0.54)
+-  3: content (copy_start_ratio=0.54)
+-  4: content (copy_start_ratio=0.54)
+-  5: content (copy_start_ratio=0.54)
+-  6: closing (copy_start_ratio=0.52)
+-  7: cta
+-Artwork slides: 1, 3, 4, 5
+-CTA avatar required: True
+-Visible text rules:
+-- visible_emoji_forbidden: No decorative emoji in visible slide text.
+-- dash_punctuation_forbidden: No em dash or en dash in visible slide text.
+-- ascii_hyphen_prose_forbidden: No ASCII hyphen used as prose punctuation outside protected tokens.
+-- english_heading_sentence_case: English headings start with an uppercase alphabetic character.
+-- portuguese_heading_sentence_case: Portuguese headings start with an uppercase alphabetic character.
+-- portuguese_body_sentence_case: Portuguese body sentences start with an uppercase alphabetic character.
+-- english_body_sentence_case: English body sentences start with an uppercase alphabetic character.
+-- structured_item_sentence_case: Feature, summary-point and action titles and bodies use sentence case in both locales.
+-- body_required: Every non-CTA slide has visible copy below its heading (a body, or items on summary and closing).
+-- proper_noun_casing: Configured proper nouns match their canonical casing in both locales.
+-- bilingual_structural_parity: PT and EN slides share slide type, intent, and structured-extra shape.
+-- drafting_scaffold_forbidden: No drafting labels on slides: locale markers (PT, PT-BR, EN, EN-US) or field labels (Heading, Body, CTA creator, TL;DR), or source URLs.
+-- body_must_not_repeat_heading: Body copy must not repeat the heading text.
+-- accent_highlight_at_most_one: Visible text uses at most one accent-highlighted phrase.
+-- lucide_icon_name_required: Structured icons use Lucide icon_name values from the policy allowlist.
+-Copy budgets (schema field names, never visible copy: do not write these names, or any locale marker or field label, into the slide text):
+-- closing action body: max 90 characters
+-- closing action title: max 30 characters
+-- content body: max 220 characters, max 6 rendered lines
+-- content heading: max 64 characters, max 3 rendered lines
+-- owner name on the CTA card: max 60 characters
+-- owner handle on the CTA card: max 80 characters
+-- owner website on the CTA card: max 80 characters
+-- feature body: max 100 characters
+-- feature title: max 32 characters
+-- intro heading: max 72 characters, max 3 rendered lines
+-- intro subtitle: max 180 characters, max 4 rendered lines
+-- summary heading: max 64 characters, max 3 rendered lines
+-- summary point body: max 90 characters
+-- summary point title: max 36 characters
+-Geometry ratios:
+-- viewport_standard: 1080x1350
+-- viewport_hd: 2160x2700
+-- intro: 0.55
+-- summary: 0.54
+-- content: 0.54
+-- content: 0.54
+-- content: 0.54
+-- closing: 0.52
+-Lucide icon allowlist:
+-- chart-column
+-- book-open
+-- newspaper
+-- brain
+-- target
+-- eye
+-- message-circle
+-- shield-check
+-- wrench
+-- flask-conical
+-
+-Structured output must follow carousel/v3 prompt schema. Return JSON only. Use icon_name with Lucide allowlist values.
+-
+-## Locale rules
+-
+-Active locale: pt. Maintain bilingual structural parity when generating paired PT/EN copy.
+-
+-## Persona voice
+-
+-Default professional voice.
+-
+-## Reviewer revision notes
+-
+-None.
+-
+-## Other slides in this carousel
+-
+-None.
+-
+-## Phase skill
+-
+----
+-name: carousel-pipeline-outline
+-description: Outline and title optimization phase of the editorial carousel workflow. Produce scroll-stopping titles and ordered slide narrative before human review.
+-version: 2.0.0
+----
+-
+-# Outline Phase
+-
+-## Shared standards (read first)
+-
+-- [`../_shared/critical-rules.md`](../_shared/critical-rules.md) — title criteria, fact-checking context
+-- [`../_shared/text-formatting.md`](../_shared/text-formatting.md) — heading accent rules, em-dash ban, paragraph length
+-
+-## Purpose
+-
+-Transform research findings into an ordered slide narrative with an optimized title/subtitle pair. Runs at **phase enter** via `OutlineAgent` — not on research approval in the resume handler.
+-
+-## Title optimization criteria
+-
+-- Scroll-stop power: does it make someone stop scrolling?
+-- Emotional pull: curiosity, urgency, or surprise
+-- Maximum ~60 characters
+-- Concrete > generic: specific claims beat vague statements
+-- No clickbait: promise must be delivered in content
+-- If original title is weak, propose 3 alternatives with rationale
+-
+-### Weak → strong examples (AE-0372: hooks with a point of view, not headlines)
+-
+-Slide 1 is a hook, not a news headline: up to 10 words, it must make sense to a
+-stranger with no context, and the carousel must pay it off. Never put a number,
+-test or result in a hook that the sources (or the owner's own proof) do not back.
+-
+-| Weak (recap headline) | Strong (hook formula) |
+-|------|--------|
+-| "Novidades de IA da semana" | "Todo mundo falou do [lançamento]. Ninguém falou do que importa." (lacuna de curiosidade) |
+-| "Novo modelo lançado" | "O que o [modelo] muda pra quem programa" (impacto para você) |
+-| "Dicas de prompt" | "Pare de pedir código pra IA. Peça isso no lugar." ("Pare de…") |
+-| "IA no trabalho" | "Como eu uso IA para revisar uma arquitetura" (primeira pessoa + resultado) |
+-| "IA e empregos" | "A IA não vai roubar seu emprego. Sua falta de critério vai." (opinião contrária) |
+-
+-Radar IA angle (growth plan 16.4 #1): at most one slide on what happened, at least
+-three on what it changes for the reader, and the closing slide is the owner's verdict.
+-
+-## "Ponto de Vista" outlines (AE-0375)
+-
+-When the prompt lists slide roles (hook, rehook, pov, point, twist, save, cta), return exactly
+-that many slides in that order, one idea per slide. The thesis is the owner's: state it on
+-slide 1 or 2, sharpen it, never replace it. At most one slide on "what happened"; the twist
+-slide is the counterintuitive point; the save slide is a 3-5 item checklist.
+-
+-## Outline output shape
+-
+-Return ordered slide list with:
+-
+-- Slide number, `type` (`intro`, `content`, `closing`, `cta`)
+-- Title / key points per slide
+-- Estimated narrative arc summary
+-
+-Title fields: `{title, subtitle}` or `{title_pt, title_en, subtitle_pt, subtitle_en}`
+-
+-Default slide configuration: 1 intro, 3 content, 1 closing, 1 CTA (6 slides total).
+-
+-## Editorial HITL gate
+-
+-**Artifacts shown at review:** Ordered slide list with title, key points, slide type, narrative arc summary.
+-
+-**Human actions via `POST /workflow/resume`:**
+-
+-- **Approve** — advance to content; drafting starts on content phase enter
+-- **Revise** — feedback injected into `outline_planner`; supports "merge slides 3–4", "change angle", reorder slides, etc.
+-
+-**Phase lifecycle:** `in_progress` → generate → `awaiting_human` → approve or revise (loop, max 5 revisions) → next phase.
+-
+-## Python execution
+-
+-Subagent: `outline_planner` → `OutlineAgent`
+-
+-Deterministic node: `sync_slides` persists outline → DB slides via `ensure_slides_from_outline`
+-
+-Langfuse metadata: `project_id`, `phase=outline`, `agent_name=outline_planner`, `content_type=carousel`
+-
+-## Shared standards
+-
+-# Critical Rules
+-
+-Canonical operational rules for all carousel pipeline phases. Phase skills reference this file; do not duplicate these rules in phase folders.
+-
+-## Prerequisites
+-
+-Before running generation, verify:
+-
+-1. `GEMINI_API_KEY` is set (image generation)
+-2. `CAROUSEL_OUTPUT_DIR` is configured (defaults to `./output/carousels`)
+-3. Playwright Chromium is installed (`playwright install chromium`)
+-4. The backend API is running and accessible
+-
+-## Language and tone
+-
+-- **Primary language:** Brazilian Portuguese (informal but professional, engaging, direct).
+-- **Secondary language:** English (professional, direct; same depth and structure as pt-BR).
+-- **Bilingual storage:** Always generate both locales. Store in `blog_translations` (not a single-language field).
+-- **Em dashes:** NEVER use em dashes (`—` / `–`) in either language. Use periods, commas, parentheses, or conjunctions instead. See [`text-formatting.md`](text-formatting.md) for renderer defenses.
+-
+-## Never invent the owner's voice (AE-0375)
+-
+-The model may sharpen the owner's thesis, but never invent their opinion, experiences, projects,
+-clients, test results or numbers. In "Ponto de Vista" carousels the personal proof is the only
+-source of first-person anecdotes and personal numbers; without it, argue from reasoning.
+-
+-## Fact-checking
+-
+-Every factual claim must have at least one authoritative source from the research phase.
+-
+-**Common trap:** conflating *popularized* with *invented*. Example — Uncle Bob popularized the **SOLID acronym**, but LSP is Barbara Liskov's and OCP is Bertrand Meyer's. Always verify attribution before stating who invented or coined something.
+-
+-## User sources are authoritative
+-
+-User-provided `sources` in the generate request are **primary context**. They are scraped first at `relevance_score=2.0`; broad web search only *supplements* them up to a cap (10 total).
+-
+-Without a user-provided URL, research can drift toward whatever the topic string surfaces (e.g., "Uncle Bob" → broad Clean Code results instead of the specific tweet). **Always pass the source URL when the carousel is about a specific post, tweet, or announcement.**
+-
+-## Title criteria
+-
+-- Scroll-stop power and emotional pull
+-- Maximum ~60 characters
+-- Concrete over generic
+-- No clickbait: the promise must be delivered in content
+-- If the original title is weak, propose 3 alternatives with rationale
+-
+-## Design and images (system-enforced)
+-
+-- **Image style:** Enforced server-side, not requested via LLM prompt. See [`image-generation.md`](image-generation.md).
+-- **Design tokens:** Every blog/carousel gets a unique, self-contained visual identity stored as structured tokens. The frontend is a theme consumer — never hardcoded palette values in UI code.
+-
+-## Fail loudly
+-
+-If content synthesis returns unparseable or empty output, **raise** — never silently mark the project `completed` with a stub slide.
+-
+-JSON parsing tolerance: Anthropic frequently wraps JSON in ` ```json ... ``` ` fences or adds leading/trailing prose. The server uses `_extract_json` which strips fences and extracts the `{...}` substring before parsing. **If parsing still fails, the pipeline raises** — do not fall back to a stub slide. Log the raw response on failure so the prompt can be improved.
+-
+-## Server-side search fallback
+-
+-The backend uses the `ddgs` Python library (DuckDuckGo client with UA rotation and backend fallbacks). Do **not** scrape `google.com/search` or `html.duckduckgo.com/html/` directly from a server — Google blocks headless browsers and DDG's HTML endpoint returns 403 to server IPs.
+-
+-## Status flow
+-
+-```
+-PENDING -> RESEARCHING -> DRAFTING -> DESIGNING -> GENERATING_IMAGES -> EXPORTING -> COMPLETED
+-                                    └-> FAILED (at any phase)
+-```
+-
+-Editorial workflow uses the same phase sequence with human review gates: `brief → research → outline → content → design → images → final_review`.
+-
+-## Error handling
+-
+-At any phase, if an error occurs:
+-
+-1. Update project status to `FAILED` with error message
+-2. Save partial results (slides, blog content generated so far)
+-3. Log the specific phase and error details
+-4. Return structured error to the user with guidance on retry
+-
+-## Shared standards
+-
+-# Text formatting
+-
+-Inline emphasis, heading highlights, and prose rules shared across outline, content, and caption phases.
+-
+-## Universal writing rules
+-
+-**Portuguese (pt-BR):**
+-
+-- Informal but professional tone
+-- Engaging and direct
+-- No decorative emoji on visible slide text (captions may use emoji sparingly)
+-- Short paragraphs (2-4 sentences max)
+-
+-**English (en):**
+-
+-- Professional, direct tone
+-- Same depth and structure as Portuguese version
+-- No colloquialisms
+-
+-## Em-dash ban
+-
+-NEVER use em dashes (`—` / `–`) in either language. Use periods, commas, p
+-[instruction context truncated]
+-
+-
+-Planeje um carrossel do Instagram "Radar IA" com EXATAMENTE 7 slides,
+-alinhado ao contrato hero_lower_third. A pergunta do carrossel é: "o que isso muda
+-para você, segundo quem constrói com IA" (não é um resumo de notícia).
+-
+-Topic: Agentes de IA em paralelo
+-Audience: Desenvolvedores
++Tema: Agentes de IA em paralelo
++Público: Desenvolvedores
+@@ -289,4 +10 @@
+-Locale: pt
+-Phase: outline
+-
+-Research sources:
++Fontes:
+@@ -295,89 +13,7 @@
+-Presentation policy: hero_lower_third_v4
+-Slide count: 7
+-Slide sequence:
+-  1: intro (copy_start_ratio=0.55)
+-  2: summary (copy_start_ratio=0.54)
+-  3: content (copy_start_ratio=0.54)
+-  4: content (copy_start_ratio=0.54)
+-  5: content (copy_start_ratio=0.54)
+-  6: closing (copy_start_ratio=0.52)
+-  7: cta
+-Artwork slides: 1, 3, 4, 5
+-CTA avatar required: True
+-Visible text rules:
+-- visible_emoji_forbidden: No decorative emoji in visible slide text.
+-- dash_punctuation_forbidden: No em dash or en dash in visible slide text.
+-- ascii_hyphen_prose_forbidden: No ASCII hyphen used as prose punctuation outside protected tokens.
+-- english_heading_sentence_case: English headings start with an uppercase alphabetic character.
+-- portuguese_heading_sentence_case: Portuguese headings start with an uppercase alphabetic character.
+-- portuguese_body_sentence_case: Portuguese body sentences start with an uppercase alphabetic character.
+-- english_body_sentence_case: English body sentences start with an uppercase alphabetic character.
+-- structured_item_sentence_case: Feature, summary-point and action titles and bodies use sentence case in both locales.
+-- body_required: Every non-CTA slide has visible copy below its heading (a body, or items on summary and closing).
+-- proper_noun_casing: Configured proper nouns match their canonical casing in both locales.
+-- bilingual_structural_parity: PT and EN slides share slide type, intent, and structured-extra shape.
+-- drafting_scaffold_forbidden: No drafting labels on slides: locale markers (PT, PT-BR, EN, EN-US) or field labels (Heading, Body, CTA creator, TL;DR), or source URLs.
+-- body_must_not_repeat_heading: Body copy must not repeat the heading text.
+-- accent_highlight_at_most_one: Visible text uses at most one accent-highlighted phrase.
+-- lucide_icon_name_required: Structured icons use Lucide icon_name values from the policy allowlist.
+-Copy budgets (schema field names, never visible copy: do not write these names, or any locale marker or field label, into the slide text):
+-- closing action body: max 90 characters
+-- closing action title: max 30 characters
+-- content body: max 220 characters, max 6 rendered lines
+-- content heading: max 64 characters, max 3 rendered lines
+-- owner name on the CTA card: max 60 characters
+-- owner handle on the CTA card: max 80 characters
+-- owner website on the CTA card: max 80 characters
+-- feature body: max 100 characters
+-- feature title: max 32 characters
+-- intro heading: max 72 characters, max 3 rendered lines
+-- intro subtitle: max 180 characters, max 4 rendered lines
+-- summary heading: max 64 characters, max 3 rendered lines
+-- summary point body: max 90 characters
+-- summary point title: max 36 characters
+-Geometry ratios:
+-- viewport_standard: 1080x1350
+-- viewport_hd: 2160x2700
+-- intro: 0.55
+-- summary: 0.54
+-- content: 0.54
+-- content: 0.54
+-- content: 0.54
+-- closing: 0.52
+-Lucide icon allowlist:
+-- chart-column
+-- book-open
+-- newspaper
+-- brain
+-- target
+-- eye
+-- message-circle
+-- shield-check
+-- wrench
+-- flask-conical
+-
+-Papel de cada slide, nesta ordem (não mude a ordem nem a quantidade):
+-
+-1. hook
+-
+-2. news
+-
+-3. impact
+-
+-4. impact
+-
+-5. impact
+-
+-6. verdict
+-
+-7. cta
+-
+-
+-O que cada papel faz:
+-- hook: o gancho do slide 1 (até 10 palavras), não uma manchete.
+-- news: o ÚNICO slide sobre o que aconteceu, em pontos curtos.
+-- impact: o que isso muda na prática para o público (um efeito por slide).
+-- twist: o ponto que ninguém comenta, contraintuitivo.
+-- verdict: um veredito prático para o leitor (o que fazer agora), apoiado nas
+-  fontes. Não atribua opinião ou experiência pessoal ao autor.
+-- cta: uma única ação.
++Escreva EXATAMENTE 5 candidatos, cada um com uma fórmula diferente desta lista:
++- lacuna_curiosidade: "Todo mundo falou de X. Ninguém falou disso."
++- impacto_pra_voce: "O que o [modelo/produto] muda pra quem programa"
++- erro_custo: um erro comum e o custo dele
++- pare_de: "Pare de ... Faça isso no lugar."
++- numero_especifico: um número que está nas fontes
++- mito: "'Frase comum.' Não é bem assim."
+@@ -386,4 +22,6 @@
+-- No máximo UM slide sobre o que aconteceu; pelo menos três sobre o que muda.
+-- Só fatos, nomes e números das fontes. Nunca invente números, resultados,
+-  testes, opiniões ou experiências.
+-- Sem emoji, sem travessão (— ou –).
++- Cada candidato tem no máximo 10 palavras e no máximo 60 caracteres.
++- Só use fatos, nomes e números que estão nas fontes. Nunca invente números,
++  resultados, testes ou experiências pessoais.
++- Sem clickbait: a promessa do gancho precisa ser cumprida nos slides seguintes.
++- Português do Brasil, caixa normal de frase, sem emoji, sem travessão (— ou –),
++  sem hashtags.
+@@ -391,6 +29,2 @@
+-Return ONLY a JSON array with exactly 7 objects:
+-{slide_index, role, title, key_points, tldr_strip?}
+-
+-Slide 1 may include tldr_strip. Reference Lucide icon_name values only in notes.
+-
+-
++Responda SOMENTE com um JSON:
++{"candidates": [{"formula": "<id da fórmula>", "text": "<gancho>"}, ...]}

@@ -1,0 +1,1268 @@
+{
+  "chosen": {
+    "acid_lime": {
+      "accent": "#06b6d4",
+      "background": "#0b0f0a",
+      "primary": "#a3e635"
+    },
+    "ai_competition": {
+      "accent": "#f59e0b",
+      "background": "#0a0e17",
+      "primary": "#3b82f6"
+    },
+    "blueprint": {
+      "accent": "#f8fafc",
+      "background": "#0a192f",
+      "primary": "#38bdf8"
+    },
+    "clinical_mint": {
+      "accent": "#0d9488",
+      "background": "#f0fdfa",
+      "primary": "#0f172a"
+    },
+    "cybersecurity": {
+      "accent": "#00d4ff",
+      "background": "#0a0e17",
+      "primary": "#ef4444"
+    },
+    "developer_skills": {
+      "accent": "#8b5cf6",
+      "background": "#080c12",
+      "primary": "#0ac5a8"
+    },
+    "ember_crimson": {
+      "accent": "#fb923c",
+      "background": "#140a0c",
+      "primary": "#f43f5e"
+    },
+    "mono_indigo": {
+      "accent": "#e5e7eb",
+      "background": "#0b0b14",
+      "primary": "#6366f1"
+    },
+    "paper_editorial": {
+      "accent": "#2563eb",
+      "background": "#f7f5f0",
+      "primary": "#111827"
+    },
+    "plasma_magenta": {
+      "accent": "#22d3ee",
+      "background": "#0a0a14",
+      "primary": "#ec4899"
+    },
+    "risograph": {
+      "accent": "#1d4ed8",
+      "background": "#fbf7f0",
+      "primary": "#ff5c39"
+    },
+    "social_engineering": {
+      "accent": "#ef4444",
+      "background": "#0a0c14",
+      "primary": "#f59e0b"
+    },
+    "source_code": {
+      "accent": "#f97316",
+      "background": "#0c0a14",
+      "primary": "#a855f7"
+    }
+  },
+  "keyword": {
+    "agent": {
+      "accent": "#f59e0b",
+      "background": "#0a0e17",
+      "primary": "#3b82f6"
+    },
+    "agentic": {
+      "accent": "#f59e0b",
+      "background": "#0a0e17",
+      "primary": "#3b82f6"
+    },
+    "ai": {
+      "accent": "#f59e0b",
+      "background": "#0a0e17",
+      "primary": "#3b82f6"
+    },
+    "alphabet": {
+      "accent": "#f59e0b",
+      "background": "#0a0e17",
+      "primary": "#3b82f6"
+    },
+    "android": {
+      "accent": "#f59e0b",
+      "background": "#0a0e17",
+      "primary": "#3b82f6"
+    },
+    "anthropic": {
+      "accent": "#22d3ee",
+      "background": "#0a0b12",
+      "primary": "#ea580c"
+    },
+    "apache": {
+      "accent": "#f97316",
+      "background": "#0c0a14",
+      "primary": "#a855f7"
+    },
+    "api": {
+      "accent": "#8b5cf6",
+      "background": "#080c12",
+      "primary": "#0ac5a8"
+    },
+    "apt": {
+      "accent": "#00d4ff",
+      "background": "#0a0e17",
+      "primary": "#ef4444"
+    },
+    "architecture": {
+      "accent": "#8b5cf6",
+      "background": "#080c12",
+      "primary": "#0ac5a8"
+    },
+    "arena": {
+      "accent": "#f59e0b",
+      "background": "#0a0e17",
+      "primary": "#3b82f6"
+    },
+    "artificial intelligence": {
+      "accent": "#f59e0b",
+      "background": "#0a0e17",
+      "primary": "#3b82f6"
+    },
+    "attack": {
+      "accent": "#00d4ff",
+      "background": "#0a0e17",
+      "primary": "#ef4444"
+    },
+    "attention": {
+      "accent": "#f59e0b",
+      "background": "#0a0e17",
+      "primary": "#3b82f6"
+    },
+    "authority": {
+      "accent": "#ef4444",
+      "background": "#0a0c14",
+      "primary": "#f59e0b"
+    },
+    "azure": {
+      "accent": "#f59e0b",
+      "background": "#0a0e17",
+      "primary": "#0078d4"
+    },
+    "backdoor": {
+      "accent": "#00d4ff",
+      "background": "#0a0e17",
+      "primary": "#ef4444"
+    },
+    "baiting": {
+      "accent": "#f59e0b",
+      "background": "#0a0e17",
+      "primary": "#3b82f6"
+    },
+    "bard": {
+      "accent": "#f59e0b",
+      "background": "#0a0e17",
+      "primary": "#3b82f6"
+    },
+    "beat": {
+      "accent": "#f59e0b",
+      "background": "#0a0e17",
+      "primary": "#3b82f6"
+    },
+    "benchmark": {
+      "accent": "#f59e0b",
+      "background": "#0a0e17",
+      "primary": "#3b82f6"
+    },
+    "best practice": {
+      "accent": "#8b5cf6",
+      "background": "#080c12",
+      "primary": "#0ac5a8"
+    },
+    "binary": {
+      "accent": "#f97316",
+      "background": "#0c0a14",
+      "primary": "#a855f7"
+    },
+    "bing": {
+      "accent": "#f59e0b",
+      "background": "#0a0e17",
+      "primary": "#0078d4"
+    },
+    "bitbucket": {
+      "accent": "#f97316",
+      "background": "#0c0a14",
+      "primary": "#a855f7"
+    },
+    "blue team": {
+      "accent": "#00d4ff",
+      "background": "#0a0e17",
+      "primary": "#ef4444"
+    },
+    "botnet": {
+      "accent": "#00d4ff",
+      "background": "#0a0e17",
+      "primary": "#ef4444"
+    },
+    "branch": {
+      "accent": "#f97316",
+      "background": "#0c0a14",
+      "primary": "#a855f7"
+    },
+    "breach": {
+      "accent": "#00d4ff",
+      "background": "#0a0e17",
+      "primary": "#ef4444"
+    },
+    "cache": {
+      "accent": "#8b5cf6",
+      "background": "#080c12",
+      "primary": "#0ac5a8"
+    },
+    "chatglm": {
+      "accent": "#06b6d4",
+      "background": "#0a0e17",
+      "primary": "#2563eb"
+    },
+    "chatgpt": {
+      "accent": "#f59e0b",
+      "background": "#0a0e17",
+      "primary": "#10a37f"
+    },
+    "ci/cd": {
+      "accent": "#8b5cf6",
+      "background": "#080c12",
+      "primary": "#0ac5a8"
+    },
+    "claude": {
+      "accent": "#22d3ee",
+      "background": "#0a0b12",
+      "primary": "#ea580c"
+    },
+    "claude code": {
+      "accent": "#22d3ee",
+      "background": "#0a0b12",
+      "primary": "#ea580c"
+    },
+    "clean code": {
+      "accent": "#8b5cf6",
+      "background": "#080c12",
+      "primary": "#0ac5a8"
+    },
+    "codebase": {
+      "accent": "#f97316",
+      "background": "#0c0a14",
+      "primary": "#a855f7"
+    },
+    "coding": {
+      "accent": "#8b5cf6",
+      "background": "#080c12",
+      "primary": "#0ac5a8"
+    },
+    "commit": {
+      "accent": "#f97316",
+      "background": "#0c0a14",
+      "primary": "#a855f7"
+    },
+    "comparison": {
+      "accent": "#f59e0b",
+      "background": "#0a0e17",
+      "primary": "#3b82f6"
+    },
+    "competition": {
+      "accent": "#f59e0b",
+      "background": "#0a0e17",
+      "primary": "#3b82f6"
+    },
+    "computer use": {
+      "accent": "#22d3ee",
+      "background": "#0a0b12",
+      "primary": "#ea580c"
+    },
+    "context window": {
+      "accent": "#f59e0b",
+      "background": "#0a0e17",
+      "primary": "#3b82f6"
+    },
+    "copilot": {
+      "accent": "#f59e0b",
+      "background": "#0a0e17",
+      "primary": "#0078d4"
+    },
+    "cryptography": {
+      "accent": "#00d4ff",
+      "background": "#0a0e17",
+      "primary": "#ef4444"
+    },
+    "csrf": {
+      "accent": "#00d4ff",
+      "background": "#0a0e17",
+      "primary": "#ef4444"
+    },
+    "curiosity": {
+      "accent": "#ef4444",
+      "background": "#0a0c14",
+      "primary": "#f59e0b"
+    },
+    "cve": {
+      "accent": "#00d4ff",
+      "background": "#0a0e17",
+      "primary": "#ef4444"
+    },
+    "dall-e": {
+      "accent": "#f59e0b",
+      "background": "#0a0e17",
+      "primary": "#10a37f"
+    },
+    "daniela amodei": {
+      "accent": "#22d3ee",
+      "background": "#0a0b12",
+      "primary": "#ea580c"
+    },
+    "dario amodei": {
+      "accent": "#22d3ee",
+      "background": "#0a0b12",
+      "primary": "#ea580c"
+    },
+    "database": {
+      "accent": "#8b5cf6",
+      "background": "#080c12",
+      "primary": "#0ac5a8"
+    },
+    "ddos": {
+      "accent": "#00d4ff",
+      "background": "#0a0e17",
+      "primary": "#ef4444"
+    },
+    "decompilation": {
+      "accent": "#f97316",
+      "background": "#0c0a14",
+      "primary": "#a855f7"
+    },
+    "deep learning": {
+      "accent": "#f59e0b",
+      "background": "#0a0e17",
+      "primary": "#3b82f6"
+    },
+    "deepfake": {
+      "accent": "#ef4444",
+      "background": "#0a0c14",
+      "primary": "#f59e0b"
+    },
+    "deepmind": {
+      "accent": "#f59e0b",
+      "background": "#0a0e17",
+      "primary": "#3b82f6"
+    },
+    "design pattern": {
+      "accent": "#8b5cf6",
+      "background": "#080c12",
+      "primary": "#0ac5a8"
+    },
+    "dev": {
+      "accent": "#8b5cf6",
+      "background": "#080c12",
+      "primary": "#0ac5a8"
+    },
+    "developer": {
+      "accent": "#8b5cf6",
+      "background": "#080c12",
+      "primary": "#0ac5a8"
+    },
+    "devops": {
+      "accent": "#8b5cf6",
+      "background": "#080c12",
+      "primary": "#0ac5a8"
+    },
+    "diff": {
+      "accent": "#f97316",
+      "background": "#0c0a14",
+      "primary": "#a855f7"
+    },
+    "dry": {
+      "accent": "#8b5cf6",
+      "background": "#080c12",
+      "primary": "#0ac5a8"
+    },
+    "e2e": {
+      "accent": "#8b5cf6",
+      "background": "#080c12",
+      "primary": "#0ac5a8"
+    },
+    "encryption": {
+      "accent": "#00d4ff",
+      "background": "#0a0e17",
+      "primary": "#ef4444"
+    },
+    "event": {
+      "accent": "#8b5cf6",
+      "background": "#080c12",
+      "primary": "#0ac5a8"
+    },
+    "exploit": {
+      "accent": "#00d4ff",
+      "background": "#0a0e17",
+      "primary": "#ef4444"
+    },
+    "facebook": {
+      "accent": "#0ac5a8",
+      "background": "#0c0a14",
+      "primary": "#8b5cf6"
+    },
+    "fear": {
+      "accent": "#ef4444",
+      "background": "#0a0c14",
+      "primary": "#f59e0b"
+    },
+    "fine-tuning": {
+      "accent": "#f59e0b",
+      "background": "#0a0e17",
+      "primary": "#3b82f6"
+    },
+    "firewall": {
+      "accent": "#00d4ff",
+      "background": "#0a0e17",
+      "primary": "#ef4444"
+    },
+    "firmware": {
+      "accent": "#f97316",
+      "background": "#0c0a14",
+      "primary": "#a855f7"
+    },
+    "forensics": {
+      "accent": "#00d4ff",
+      "background": "#0a0e17",
+      "primary": "#ef4444"
+    },
+    "foss": {
+      "accent": "#f97316",
+      "background": "#0c0a14",
+      "primary": "#a855f7"
+    },
+    "fraud": {
+      "accent": "#ef4444",
+      "background": "#0a0c14",
+      "primary": "#f59e0b"
+    },
+    "gemini": {
+      "accent": "#f59e0b",
+      "background": "#0a0e17",
+      "primary": "#3b82f6"
+    },
+    "gemma": {
+      "accent": "#f59e0b",
+      "background": "#0a0e17",
+      "primary": "#3b82f6"
+    },
+    "github": {
+      "accent": "#f97316",
+      "background": "#0c0a14",
+      "primary": "#a855f7"
+    },
+    "github copilot": {
+      "accent": "#f59e0b",
+      "background": "#0a0e17",
+      "primary": "#0078d4"
+    },
+    "gitlab": {
+      "accent": "#f97316",
+      "background": "#0c0a14",
+      "primary": "#a855f7"
+    },
+    "glm": {
+      "accent": "#06b6d4",
+      "background": "#0a0e17",
+      "primary": "#2563eb"
+    },
+    "glm-4": {
+      "accent": "#06b6d4",
+      "background": "#0a0e17",
+      "primary": "#2563eb"
+    },
+    "glm-4.5": {
+      "accent": "#06b6d4",
+      "background": "#0a0e17",
+      "primary": "#2563eb"
+    },
+    "glm-5": {
+      "accent": "#06b6d4",
+      "background": "#0a0e17",
+      "primary": "#2563eb"
+    },
+    "glm-5.1": {
+      "accent": "#06b6d4",
+      "background": "#0a0e17",
+      "primary": "#2563eb"
+    },
+    "glm4": {
+      "accent": "#06b6d4",
+      "background": "#0a0e17",
+      "primary": "#2563eb"
+    },
+    "glm5": {
+      "accent": "#06b6d4",
+      "background": "#0a0e17",
+      "primary": "#2563eb"
+    },
+    "google": {
+      "accent": "#f59e0b",
+      "background": "#0a0e17",
+      "primary": "#3b82f6"
+    },
+    "gpl": {
+      "accent": "#f97316",
+      "background": "#0c0a14",
+      "primary": "#a855f7"
+    },
+    "gpt": {
+      "accent": "#f59e0b",
+      "background": "#0a0e17",
+      "primary": "#10a37f"
+    },
+    "gpt-3": {
+      "accent": "#f59e0b",
+      "background": "#0a0e17",
+      "primary": "#10a37f"
+    },
+    "gpt-4": {
+      "accent": "#f59e0b",
+      "background": "#0a0e17",
+      "primary": "#10a37f"
+    },
+    "gpt-4.5": {
+      "accent": "#f59e0b",
+      "background": "#0a0e17",
+      "primary": "#10a37f"
+    },
+    "gpt-4o": {
+      "accent": "#f59e0b",
+      "background": "#0a0e17",
+      "primary": "#10a37f"
+    },
+    "gpt-5": {
+      "accent": "#f59e0b",
+      "background": "#0a0e17",
+      "primary": "#10a37f"
+    },
+    "gpt-5.5": {
+      "accent": "#f59e0b",
+      "background": "#0a0e17",
+      "primary": "#10a37f"
+    },
+    "gpt4": {
+      "accent": "#f59e0b",
+      "background": "#0a0e17",
+      "primary": "#10a37f"
+    },
+    "gpt5": {
+      "accent": "#f59e0b",
+      "background": "#0a0e17",
+      "primary": "#10a37f"
+    },
+    "graphql": {
+      "accent": "#8b5cf6",
+      "background": "#080c12",
+      "primary": "#0ac5a8"
+    },
+    "greed": {
+      "accent": "#ef4444",
+      "background": "#0a0c14",
+      "primary": "#f59e0b"
+    },
+    "greg brockman": {
+      "accent": "#f59e0b",
+      "background": "#0a0e17",
+      "primary": "#10a37f"
+    },
+    "grpc": {
+      "accent": "#8b5cf6",
+      "background": "#080c12",
+      "primary": "#0ac5a8"
+    },
+    "hack": {
+      "accent": "#00d4ff",
+      "background": "#0a0e17",
+      "primary": "#ef4444"
+    },
+    "haiku": {
+      "accent": "#22d3ee",
+      "background": "#0a0b12",
+      "primary": "#ea580c"
+    },
+    "identity theft": {
+      "accent": "#ef4444",
+      "background": "#0a0c14",
+      "primary": "#f59e0b"
+    },
+    "ids": {
+      "accent": "#00d4ff",
+      "background": "#0a0e17",
+      "primary": "#ef4444"
+    },
+    "impersonation": {
+      "accent": "#ef4444",
+      "background": "#0a0c14",
+      "primary": "#f59e0b"
+    },
+    "incident response": {
+      "accent": "#00d4ff",
+      "background": "#0a0e17",
+      "primary": "#ef4444"
+    },
+    "inference": {
+      "accent": "#f59e0b",
+      "background": "#0a0e17",
+      "primary": "#3b82f6"
+    },
+    "injection": {
+      "accent": "#00d4ff",
+      "background": "#0a0e17",
+      "primary": "#ef4444"
+    },
+    "instagram": {
+      "accent": "#0ac5a8",
+      "background": "#0c0a14",
+      "primary": "#8b5cf6"
+    },
+    "integration test": {
+      "accent": "#8b5cf6",
+      "background": "#080c12",
+      "primary": "#0ac5a8"
+    },
+    "ips": {
+      "accent": "#00d4ff",
+      "background": "#0a0e17",
+      "primary": "#ef4444"
+    },
+    "kiss": {
+      "accent": "#8b5cf6",
+      "background": "#080c12",
+      "primary": "#0ac5a8"
+    },
+    "latency": {
+      "accent": "#f59e0b",
+      "background": "#0a0e17",
+      "primary": "#3b82f6"
+    },
+    "leaderboard": {
+      "accent": "#f59e0b",
+      "background": "#0a0e17",
+      "primary": "#3b82f6"
+    },
+    "leak": {
+      "accent": "#f97316",
+      "background": "#0c0a14",
+      "primary": "#a855f7"
+    },
+    "license": {
+      "accent": "#f97316",
+      "background": "#0c0a14",
+      "primary": "#a855f7"
+    },
+    "llama": {
+      "accent": "#0ac5a8",
+      "background": "#0c0a14",
+      "primary": "#8b5cf6"
+    },
+    "llama-2": {
+      "accent": "#0ac5a8",
+      "background": "#0c0a14",
+      "primary": "#8b5cf6"
+    },
+    "llama-3": {
+      "accent": "#0ac5a8",
+      "background": "#0c0a14",
+      "primary": "#8b5cf6"
+    },
+    "llama2": {
+      "accent": "#0ac5a8",
+      "background": "#0c0a14",
+      "primary": "#8b5cf6"
+    },
+    "llama3": {
+      "accent": "#0ac5a8",
+      "background": "#0c0a14",
+      "primary": "#8b5cf6"
+    },
+    "llm": {
+      "accent": "#f59e0b",
+      "background": "#0a0e17",
+      "primary": "#3b82f6"
+    },
+    "logging": {
+      "accent": "#8b5cf6",
+      "background": "#080c12",
+      "primary": "#0ac5a8"
+    },
+    "machine learning": {
+      "accent": "#f59e0b",
+      "background": "#0a0e17",
+      "primary": "#3b82f6"
+    },
+    "malware": {
+      "accent": "#00d4ff",
+      "background": "#0a0e17",
+      "primary": "#ef4444"
+    },
+    "manipulation": {
+      "accent": "#ef4444",
+      "background": "#0a0c14",
+      "primary": "#f59e0b"
+    },
+    "match": {
+      "accent": "#f59e0b",
+      "background": "#0a0e17",
+      "primary": "#3b82f6"
+    },
+    "mcp": {
+      "accent": "#22d3ee",
+      "background": "#0a0b12",
+      "primary": "#ea580c"
+    },
+    "merge": {
+      "accent": "#f97316",
+      "background": "#0c0a14",
+      "primary": "#a855f7"
+    },
+    "meta": {
+      "accent": "#0ac5a8",
+      "background": "#0c0a14",
+      "primary": "#8b5cf6"
+    },
+    "microservice": {
+      "accent": "#8b5cf6",
+      "background": "#080c12",
+      "primary": "#0ac5a8"
+    },
+    "microsoft": {
+      "accent": "#f59e0b",
+      "background": "#0a0e17",
+      "primary": "#0078d4"
+    },
+    "mit": {
+      "accent": "#f97316",
+      "background": "#0c0a14",
+      "primary": "#a855f7"
+    },
+    "mixture of experts": {
+      "accent": "#f59e0b",
+      "background": "#0a0e17",
+      "primary": "#3b82f6"
+    },
+    "model": {
+      "accent": "#f59e0b",
+      "background": "#0a0e17",
+      "primary": "#3b82f6"
+    },
+    "moe": {
+      "accent": "#f59e0b",
+      "background": "#0a0e17",
+      "primary": "#3b82f6"
+    },
+    "monitoring": {
+      "accent": "#8b5cf6",
+      "background": "#080c12",
+      "primary": "#0ac5a8"
+    },
+    "monolith": {
+      "accent": "#8b5cf6",
+      "background": "#080c12",
+      "primary": "#0ac5a8"
+    },
+    "multimodal": {
+      "accent": "#f59e0b",
+      "background": "#0a0e17",
+      "primary": "#3b82f6"
+    },
+    "neural": {
+      "accent": "#f59e0b",
+      "background": "#0a0e17",
+      "primary": "#3b82f6"
+    },
+    "nosql": {
+      "accent": "#8b5cf6",
+      "background": "#080c12",
+      "primary": "#0ac5a8"
+    },
+    "npm": {
+      "accent": "#f97316",
+      "background": "#0c0a14",
+      "primary": "#a855f7"
+    },
+    "o1": {
+      "accent": "#f59e0b",
+      "background": "#0a0e17",
+      "primary": "#10a37f"
+    },
+    "o3": {
+      "accent": "#f59e0b",
+      "background": "#0a0e17",
+      "primary": "#10a37f"
+    },
+    "oauth": {
+      "accent": "#00d4ff",
+      "background": "#0a0e17",
+      "primary": "#ef4444"
+    },
+    "observability": {
+      "accent": "#8b5cf6",
+      "background": "#080c12",
+      "primary": "#0ac5a8"
+    },
+    "open source": {
+      "accent": "#f97316",
+      "background": "#0c0a14",
+      "primary": "#a855f7"
+    },
+    "openai": {
+      "accent": "#f59e0b",
+      "background": "#0a0e17",
+      "primary": "#10a37f"
+    },
+    "opensource": {
+      "accent": "#f97316",
+      "background": "#0c0a14",
+      "primary": "#a855f7"
+    },
+    "opus": {
+      "accent": "#22d3ee",
+      "background": "#0a0b12",
+      "primary": "#ea580c"
+    },
+    "orchestration": {
+      "accent": "#f59e0b",
+      "background": "#0a0e17",
+      "primary": "#3b82f6"
+    },
+    "outperform": {
+      "accent": "#f59e0b",
+      "background": "#0a0e17",
+      "primary": "#3b82f6"
+    },
+    "package": {
+      "accent": "#f97316",
+      "background": "#0c0a14",
+      "primary": "#a855f7"
+    },
+    "palm": {
+      "accent": "#f59e0b",
+      "background": "#0a0e17",
+      "primary": "#3b82f6"
+    },
+    "parameter": {
+      "accent": "#f59e0b",
+      "background": "#0a0e17",
+      "primary": "#3b82f6"
+    },
+    "patch": {
+      "accent": "#f97316",
+      "background": "#0c0a14",
+      "primary": "#a855f7"
+    },
+    "pattern": {
+      "accent": "#8b5cf6",
+      "background": "#080c12",
+      "primary": "#0ac5a8"
+    },
+    "penetration": {
+      "accent": "#00d4ff",
+      "background": "#0a0e17",
+      "primary": "#ef4444"
+    },
+    "pentest": {
+      "accent": "#00d4ff",
+      "background": "#0a0e17",
+      "primary": "#ef4444"
+    },
+    "phishing": {
+      "accent": "#00d4ff",
+      "background": "#0a0e17",
+      "primary": "#ef4444"
+    },
+    "pre-training": {
+      "accent": "#f59e0b",
+      "background": "#0a0e17",
+      "primary": "#3b82f6"
+    },
+    "pretexting": {
+      "accent": "#ef4444",
+      "background": "#0a0c14",
+      "primary": "#f59e0b"
+    },
+    "programming": {
+      "accent": "#8b5cf6",
+      "background": "#080c12",
+      "primary": "#0ac5a8"
+    },
+    "psychological": {
+      "accent": "#ef4444",
+      "background": "#0a0c14",
+      "primary": "#f59e0b"
+    },
+    "pull request": {
+      "accent": "#f97316",
+      "background": "#0c0a14",
+      "primary": "#a855f7"
+    },
+    "purple team": {
+      "accent": "#00d4ff",
+      "background": "#0a0e17",
+      "primary": "#ef4444"
+    },
+    "pytorch": {
+      "accent": "#0ac5a8",
+      "background": "#0c0a14",
+      "primary": "#8b5cf6"
+    },
+    "quantization": {
+      "accent": "#f59e0b",
+      "background": "#0a0e17",
+      "primary": "#3b82f6"
+    },
+    "queue": {
+      "accent": "#8b5cf6",
+      "background": "#080c12",
+      "primary": "#0ac5a8"
+    },
+    "quid pro quo": {
+      "accent": "#ef4444",
+      "background": "#0a0c14",
+      "primary": "#f59e0b"
+    },
+    "race": {
+      "accent": "#f59e0b",
+      "background": "#0a0e17",
+      "primary": "#3b82f6"
+    },
+    "ransomware": {
+      "accent": "#00d4ff",
+      "background": "#0a0e17",
+      "primary": "#ef4444"
+    },
+    "red team": {
+      "accent": "#00d4ff",
+      "background": "#0a0e17",
+      "primary": "#ef4444"
+    },
+    "refactoring": {
+      "accent": "#8b5cf6",
+      "background": "#080c12",
+      "primary": "#0ac5a8"
+    },
+    "repository": {
+      "accent": "#f97316",
+      "background": "#0c0a14",
+      "primary": "#a855f7"
+    },
+    "rest": {
+      "accent": "#8b5cf6",
+      "background": "#080c12",
+      "primary": "#0ac5a8"
+    },
+    "reverse engineering": {
+      "accent": "#f97316",
+      "background": "#0c0a14",
+      "primary": "#a855f7"
+    },
+    "reverse shell": {
+      "accent": "#00d4ff",
+      "background": "#0a0e17",
+      "primary": "#ef4444"
+    },
+    "rival": {
+      "accent": "#f59e0b",
+      "background": "#0a0e17",
+      "primary": "#3b82f6"
+    },
+    "rootkit": {
+      "accent": "#00d4ff",
+      "background": "#0a0e17",
+      "primary": "#ef4444"
+    },
+    "sam altman": {
+      "accent": "#f59e0b",
+      "background": "#0a0e17",
+      "primary": "#10a37f"
+    },
+    "satya nadella": {
+      "accent": "#f59e0b",
+      "background": "#0a0e17",
+      "primary": "#0078d4"
+    },
+    "scam": {
+      "accent": "#ef4444",
+      "background": "#0a0c14",
+      "primary": "#f59e0b"
+    },
+    "sdk": {
+      "accent": "#f97316",
+      "background": "#0c0a14",
+      "primary": "#a855f7"
+    },
+    "security": {
+      "accent": "#00d4ff",
+      "background": "#0a0e17",
+      "primary": "#ef4444"
+    },
+    "siem": {
+      "accent": "#00d4ff",
+      "background": "#0a0e17",
+      "primary": "#ef4444"
+    },
+    "skill": {
+      "accent": "#8b5cf6",
+      "background": "#080c12",
+      "primary": "#0ac5a8"
+    },
+    "soc": {
+      "accent": "#00d4ff",
+      "background": "#0a0e17",
+      "primary": "#ef4444"
+    },
+    "social engineering": {
+      "accent": "#00d4ff",
+      "background": "#0a0e17",
+      "primary": "#ef4444"
+    },
+    "solid": {
+      "accent": "#8b5cf6",
+      "background": "#080c12",
+      "primary": "#0ac5a8"
+    },
+    "sonnet": {
+      "accent": "#22d3ee",
+      "background": "#0a0b12",
+      "primary": "#ea580c"
+    },
+    "sora": {
+      "accent": "#f59e0b",
+      "background": "#0a0e17",
+      "primary": "#10a37f"
+    },
+    "source code": {
+      "accent": "#f97316",
+      "background": "#0c0a14",
+      "primary": "#a855f7"
+    },
+    "spear phishing": {
+      "accent": "#00d4ff",
+      "background": "#0a0e17",
+      "primary": "#ef4444"
+    },
+    "sql": {
+      "accent": "#8b5cf6",
+      "background": "#080c12",
+      "primary": "#0ac5a8"
+    },
+    "sqli": {
+      "accent": "#00d4ff",
+      "background": "#0a0e17",
+      "primary": "#ef4444"
+    },
+    "sre": {
+      "accent": "#8b5cf6",
+      "background": "#080c12",
+      "primary": "#0ac5a8"
+    },
+    "ssl": {
+      "accent": "#00d4ff",
+      "background": "#0a0e17",
+      "primary": "#ef4444"
+    },
+    "surpass": {
+      "accent": "#f59e0b",
+      "background": "#0a0e17",
+      "primary": "#3b82f6"
+    },
+    "swarm": {
+      "accent": "#f59e0b",
+      "background": "#0a0e17",
+      "primary": "#3b82f6"
+    },
+    "tailgating": {
+      "accent": "#f59e0b",
+      "background": "#0a0e17",
+      "primary": "#3b82f6"
+    },
+    "tdd": {
+      "accent": "#8b5cf6",
+      "background": "#080c12",
+      "primary": "#0ac5a8"
+    },
+    "tensor": {
+      "accent": "#f59e0b",
+      "background": "#0a0e17",
+      "primary": "#3b82f6"
+    },
+    "testing": {
+      "accent": "#8b5cf6",
+      "background": "#080c12",
+      "primary": "#0ac5a8"
+    },
+    "threat": {
+      "accent": "#00d4ff",
+      "background": "#0a0e17",
+      "primary": "#ef4444"
+    },
+    "throughput": {
+      "accent": "#f59e0b",
+      "background": "#0a0e17",
+      "primary": "#3b82f6"
+    },
+    "tls": {
+      "accent": "#00d4ff",
+      "background": "#0a0e17",
+      "primary": "#ef4444"
+    },
+    "token": {
+      "accent": "#f59e0b",
+      "background": "#0a0e17",
+      "primary": "#3b82f6"
+    },
+    "tpu": {
+      "accent": "#f59e0b",
+      "background": "#0a0e17",
+      "primary": "#3b82f6"
+    },
+    "tracing": {
+      "accent": "#8b5cf6",
+      "background": "#080c12",
+      "primary": "#0ac5a8"
+    },
+    "transformer": {
+      "accent": "#f59e0b",
+      "background": "#0a0e17",
+      "primary": "#3b82f6"
+    },
+    "trojan": {
+      "accent": "#00d4ff",
+      "background": "#0a0e17",
+      "primary": "#ef4444"
+    },
+    "trust": {
+      "accent": "#ef4444",
+      "background": "#0a0c14",
+      "primary": "#f59e0b"
+    },
+    "tutorial": {
+      "accent": "#8b5cf6",
+      "background": "#080c12",
+      "primary": "#0ac5a8"
+    },
+    "unit test": {
+      "accent": "#8b5cf6",
+      "background": "#080c12",
+      "primary": "#0ac5a8"
+    },
+    "urgency": {
+      "accent": "#ef4444",
+      "background": "#0a0c14",
+      "primary": "#f59e0b"
+    },
+    "vazou": {
+      "accent": "#f97316",
+      "background": "#0c0a14",
+      "primary": "#a855f7"
+    },
+    "versus": {
+      "accent": "#f59e0b",
+      "background": "#0a0e17",
+      "primary": "#3b82f6"
+    },
+    "visual studio": {
+      "accent": "#f59e0b",
+      "background": "#0a0e17",
+      "primary": "#0078d4"
+    },
+    "voice clone": {
+      "accent": "#ef4444",
+      "background": "#0a0c14",
+      "primary": "#f59e0b"
+    },
+    "vs": {
+      "accent": "#f59e0b",
+      "background": "#0a0e17",
+      "primary": "#3b82f6"
+    },
+    "vs code": {
+      "accent": "#f59e0b",
+      "background": "#0a0e17",
+      "primary": "#0078d4"
+    },
+    "vulnerability": {
+      "accent": "#00d4ff",
+      "background": "#0a0e17",
+      "primary": "#ef4444"
+    },
+    "whatsapp": {
+      "accent": "#0ac5a8",
+      "background": "#0c0a14",
+      "primary": "#8b5cf6"
+    },
+    "windows": {
+      "accent": "#f59e0b",
+      "background": "#0a0e17",
+      "primary": "#0078d4"
+    },
+    "worm": {
+      "accent": "#00d4ff",
+      "background": "#0a0e17",
+      "primary": "#ef4444"
+    },
+    "xbox": {
+      "accent": "#f59e0b",
+      "background": "#0a0e17",
+      "primary": "#0078d4"
+    },
+    "xss": {
+      "accent": "#00d4ff",
+      "background": "#0a0e17",
+      "primary": "#ef4444"
+    },
+    "z.ai": {
+      "accent": "#06b6d4",
+      "background": "#0a0e17",
+      "primary": "#2563eb"
+    },
+    "zero day": {
+      "accent": "#00d4ff",
+      "background": "#0a0e17",
+      "primary": "#ef4444"
+    },
+    "zero-day": {
+      "accent": "#00d4ff",
+      "background": "#0a0e17",
+      "primary": "#ef4444"
+    },
+    "zhipu": {
+      "accent": "#06b6d4",
+      "background": "#0a0e17",
+      "primary": "#2563eb"
+    },
+    "zhupai": {
+      "accent": "#06b6d4",
+      "background": "#0a0e17",
+      "primary": "#2563eb"
+    },
+    "zuckerberg": {
+      "accent": "#0ac5a8",
+      "background": "#0c0a14",
+      "primary": "#8b5cf6"
+    }
+  },
+  "unmatched": {
+    "Jardim de inverno": {
+      "accent": "#f59e0b",
+      "background": "#0a0e17",
+      "primary": "#3b82f6"
+    },
+    "Pão caseiro": {
+      "accent": "#00d4ff",
+      "background": "#0a0e17",
+      "primary": "#ef4444"
+    },
+    "Xadrez no parque": {
+      "accent": "#ef4444",
+      "background": "#0a0c14",
+      "primary": "#f59e0b"
+    }
+  }
+}

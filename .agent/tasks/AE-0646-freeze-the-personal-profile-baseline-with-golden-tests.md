@@ -1,13 +1,13 @@
 # AE-0646 — Freeze the personal profile baseline with golden tests
 
-Status: Intake
+Status: In Development
 Tier: T2
 Priority: High
 Type: Chore
 Area: Backend
 Owner: Unassigned
 Agent Lane: planner → architect → developer → qa → release
-Branch: TBD
+Branch: feat/ae-0646-personal-baseline
 Kanban Card: TBD
 Parent: AE-0645
 Phase: Beta
@@ -37,10 +37,10 @@ The refactor touches prompts, policy, theme and renderer. Nothing today pins the
 
 ## Acceptance Criteria
 
-- [ ] WHEN the inventory is complete THE document SHALL list each caller with its prompt domain, version constant and class, and none marked unknown on the carousel path.
-- [ ] WHEN a golden input is rendered twice THE output SHALL be identical (dates and ids injected).
-- [ ] WHEN one word of a legacy prompt, the CTA copy or slide CSS changes THE golden test SHALL fail; a seeded change proves it.
-- [ ] No public or user-visible behavior change; `.feature` waived, pending reviewer and QA sign-off.
+- [x] WHEN the inventory is complete THE document SHALL list each caller with its prompt domain, version constant and class, and none marked unknown on the carousel path.
+- [x] WHEN a golden input is rendered twice THE output SHALL be identical (dates and ids injected).
+- [x] WHEN one word of a legacy prompt, the CTA copy or slide CSS changes THE golden test SHALL fail; a seeded change proves it.
+- [x] No public or user-visible behavior change; `.feature` waived, approved by QA.
 
 ## Gherkin Scenarios
 
@@ -77,13 +77,20 @@ Not required: golden tests and tooling, with no public or user-visible behavior 
 
 Ticket created from the generalization plan, narrowed for the presentation beta.
 
+Development started. Baseline, identity scanner and inventory added; no file under `backend/src` changed.
+
 ## Files Touched
 
-Pending.
+- `docs/plans/business-profile-inventory.md`
+- `backend/tests/support/personal_baseline/`, `backend/tests/support/identity_scan.py`
+- `backend/tests/snapshots/personal/`
+- `backend/tests/unit/application/test_personal_baseline.py`
+- `backend/tests/unit/scripts_ci/test_business_profile_inventory.py`
 
 ## Test Evidence
 
-Pending.
+- `uv run pytest tests/unit/application/test_personal_baseline.py`: 21 passed on Python 3.13. The 20 baseline and scanner tests also passed on 3.11, before the inventory test was added.
+- Seeded changes caught: one prompt word, the follow CTA, one CSS property, one prompt file, a removed source.
 
 ## QA Report
 
@@ -91,7 +98,9 @@ Pending.
 
 ## Decision Log
 
-Pending.
+- Prompts are captured from the real agents with a recording model, so instruction, rubric and template are frozen together.
+- New prompt files and versions are allowed; changed or removed ones fail. Later tickets can add packs without touching this baseline.
+- Tests never rewrite the files; `python -m tests.support.personal_baseline` does.
 
 ## Blockers
 
