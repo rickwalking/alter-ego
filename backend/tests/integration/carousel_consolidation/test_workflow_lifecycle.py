@@ -241,13 +241,20 @@ class TestEditorialWorkflowLifecycle:
         mock_get_state: AsyncMock,
         mock_resume: AsyncMock,
         client: AsyncClient,
+        monkeypatch: pytest.MonkeyPatch,
     ) -> None:
-        """Scenario: Final review approve does not set is_public."""
+        """Scenario: Final review approve does not set is_public.
+
+        The shipped creator photo is outside the backend, so a copy of the backend
+        alone does not have it.
+        """
+        from rag_backend.application.services.carousel import final_review_avatar
         from rag_backend.infrastructure.database.config import get_session_maker
         from rag_backend.infrastructure.database.models.carousel import (
             CarouselProjectModel,
         )
 
+        monkeypatch.setattr(final_review_avatar, "has_avatar", lambda _project: True)
         editor = await create_user("final-approve@example.com", UserRole.EDITOR)
         project_id = await create_carousel(editor, is_public=False)
         approved_state = {
