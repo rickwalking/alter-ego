@@ -15,9 +15,9 @@ import pytest
 import rag_backend
 from rag_backend.domain.models import CarouselProject
 from rag_backend.modules.business_profile import (
-    BusinessProfileError,
     ForeignProfileError,
     ModeNotOfferedError,
+    UnusableSnapshotError,
 )
 from rag_backend.modules.business_profile.application.carousel_profile import (
     CarouselProfiles,
@@ -26,6 +26,7 @@ from rag_backend.modules.business_profile.application.resolver import (
     BusinessProfileResolver,
     DeploymentChoice,
 )
+from rag_backend.modules.business_profile.domain.snapshot import content_hash
 from rag_backend.modules.business_profile.infrastructure.yaml_repository import (
     PROFILES_DIR,
     YamlBusinessProfileRepository,
@@ -41,6 +42,8 @@ _SRC = Path(rag_backend.__file__).parent
 _CREATE_CALL = "CarouselProject"
 _STAMP_CALL = "stamp_deployed_profile"
 _HYDRATION = Path("infrastructure/database/models/carousel.py")
+_E2E_SEED = Path(__file__).parents[4] / "scripts" / "seed_e2e_carousel_fixtures.py"
+_STORED = Path(__file__).parents[3] / "fixtures" / "business_profile_snapshots"
 
 
 def _profiles(key: str, directory: Path = PROFILES_DIR) -> CarouselProfiles:
@@ -60,6 +63,14 @@ def _stamped(key: str, **fields: object) -> CarouselProject:
     project = _project(**fields)
     _profiles(key).stamp(project)
     return project
+
+
+def _refusal(project: CarouselProject) -> str:
+    """Why the personal deployment refuses the stored profile."""
+    with pytest.raises(UnusableSnapshotError) as caught:
+        _profiles("pedro").read(project)
+    assert caught.value.code == "carousel_profile_snapshot_unusable"
+    return caught.value.reason
 
 
 # Scenario: A new carousel stores the deployment's profile
@@ -139,8 +150,7 @@ def test_an_edited_snapshot_is_refused() -> None:
     assert snapshot is not None
     snapshot["profile"]["identity"]["handle"] = "someone.else"
     project.business_profile_snapshot = snapshot
-    with pytest.raises(BusinessProfileError, match="content hash"):
-        _profiles("pedro").read(project)
+    assert "content hash" in _refusal(project)
 
 
 # Scenario: A changed snapshot is refused
@@ -149,42 +159,70 @@ def test_a_snapshot_of_another_profile_is_refused() -> None:
     project.business_profile_snapshot = _stamped(
         INSURANCE_KEY
     ).business_profile_snapshot
-    with pytest.raises(BusinessProfileError, match="disagree"):
-        _profiles("pedro").read(project)
+    assert "disagree" in _refusal(project)
 
 
 # Scenario: A changed snapshot is refused
 def test_a_key_without_a_snapshot_is_refused() -> None:
     project = _project(business_profile_key="pedro")
-    with pytest.raises(BusinessProfileError, match="no stored profile"):
-        _profiles("pedro").read(project)
+    assert "no stored profile" in _refusal(project)
 
 
-def _calls(source: str) -> set[str]:
-    return {
-        node.func.id
-        for node in ast.walk(ast.parse(source))
-        if isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
-    }
+# Scenario: A stored profile this release cannot read is refused
+def test_an_unreadable_snapshot_is_refused_with_a_stable_code() -> None:
+    project = _stamped("pedro")
+    snapshot = copy.deepcopy(project.business_profile_snapshot)
+    assert snapshot is not None
+    del snapshot["profile"]["identity"]
+    snapshot["content_hash"] = content_hash(snapshot["profile"])
+    project.business_profile_snapshot = snapshot
+    assert "cannot read" in _refusal(project)
 
 
-def _unstamped(source: str) -> bool:
-    calls = _calls(source)
-    return _CREATE_CALL in calls and _STAMP_CALL not in calls
+# Scenario: A profile stored by an earlier release still reads
+@pytest.mark.parametrize("key", ["pedro", INSURANCE_KEY])
+def test_a_profile_stored_by_the_first_release_still_reads(key: str) -> None:
+    stored = json.loads((_STORED / f"{key}.v1.json").read_text(encoding="utf-8"))
+    project = _project(business_profile_key=key, business_profile_snapshot=stored)
+    assert _profiles(key).read(project).key == key
 
 
-# Scenario: Every way to create a carousel stores the profile
-def test_every_module_that_creates_a_carousel_stamps_it() -> None:
-    creators = [
-        path
-        for path in _SRC.rglob("*.py")
-        if _CREATE_CALL in _calls(path.read_text(encoding="utf-8"))
-        and path.relative_to(_SRC) != _HYDRATION
+def _named_calls(function: ast.AST, name: str) -> int:
+    return sum(
+        isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Name)
+        and node.func.id == name
+        for node in ast.walk(function)
+    )
+
+
+def _creations(source: str) -> list[tuple[int, int]]:
+    """Each top-level definition that creates carousels: (created, stamped)."""
+    counts = [
+        (_named_calls(node, _CREATE_CALL), _named_calls(node, _STAMP_CALL))
+        for node in ast.parse(source).body
     ]
-    assert len(creators) == 3
-    assert [p for p in creators if _unstamped(p.read_text(encoding="utf-8"))] == []
+    return [pair for pair in counts if pair[0]]
 
 
 # Scenario: Every way to create a carousel stores the profile
-def test_the_creation_check_catches_a_place_that_forgets_the_stamp() -> None:
-    assert _unstamped("repo.create_project(CarouselProject(topic='t'))")
+def test_every_creation_of_a_carousel_is_stamped() -> None:
+    creations = [
+        pair
+        for path in [*_SRC.rglob("*.py"), _E2E_SEED]
+        if path != _SRC / _HYDRATION
+        for pair in _creations(path.read_text(encoding="utf-8"))
+    ]
+    assert len(creations) == 4
+    assert all(created == stamped for created, stamped in creations)
+
+
+# Scenario: Every way to create a carousel stores the profile
+def test_the_creation_check_catches_a_second_unstamped_creation() -> None:
+    source = (
+        "def make():\n"
+        "    first = CarouselProject(topic='t')\n"
+        "    stamp_deployed_profile(first)\n"
+        "    return CarouselProject(topic='u')\n"
+    )
+    assert _creations(source) == [(2, 1)]

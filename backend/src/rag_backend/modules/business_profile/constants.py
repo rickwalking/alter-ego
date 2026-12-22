@@ -29,10 +29,11 @@ ERR_DRAFT_REFUSED = "a draft profile cannot serve this deployment"
 ERR_SNAPSHOT_KEY = "the stored key and the stored profile disagree"
 ERR_SNAPSHOT_MISSING = "a carousel with a profile key has no stored profile"
 ERR_SNAPSHOT_CHANGED = "the stored profile does not match its content hash"
+ERR_SNAPSHOT_SHAPE = "this release cannot read the stored profile"
 
 SNAPSHOT_HASH = "content_hash"
 SNAPSHOT_PROFILE = "profile"
-SNAPSHOT_SOURCE = "carousel snapshot"
 
 ERR_FOREIGN_PROFILE = "carousel_profile_not_served_here"
+ERR_UNUSABLE_SNAPSHOT = "carousel_profile_snapshot_unusable"
 ERR_MODE_NOT_OFFERED = "content_mode_not_offered_by_profile"

@@ -5,6 +5,7 @@ from __future__ import annotations
 from rag_backend.modules.business_profile.constants import (
     ERR_FOREIGN_PROFILE,
     ERR_MODE_NOT_OFFERED,
+    ERR_UNUSABLE_SNAPSHOT,
 )
 
 
@@ -36,6 +37,16 @@ class ForeignProfileError(CarouselProfileError):
     code = ERR_FOREIGN_PROFILE
 
 
+class UnusableSnapshotError(CarouselProfileError):
+    """The profile stored on the carousel is missing, changed or unreadable."""
+
+    code = ERR_UNUSABLE_SNAPSHOT
+
+    def __init__(self, reason: str) -> None:
+        super().__init__()
+        self.reason = reason
+
+
 class ModeNotOfferedError(CarouselProfileError):
     """The deployment's profile does not publish this content mode."""
 
@@ -47,4 +58,5 @@ __all__ = [
     "CarouselProfileError",
     "ForeignProfileError",
     "ModeNotOfferedError",
+    "UnusableSnapshotError",
 ]

@@ -21,6 +21,7 @@ from rag_backend.modules.business_profile.domain.errors import (
     CarouselProfileError,
     ForeignProfileError,
     ModeNotOfferedError,
+    UnusableSnapshotError,
 )
 from rag_backend.modules.business_profile.domain.models import (
     BusinessProfile,
@@ -36,6 +37,7 @@ __all__ = [
     "ForeignProfileError",
     "ModeNotOfferedError",
     "ProfileStatus",
+    "UnusableSnapshotError",
     "build_business_profile_resolver",
     "carousel_profile",
     "stamp_deployed_profile",

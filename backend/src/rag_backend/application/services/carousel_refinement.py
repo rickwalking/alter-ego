@@ -24,6 +24,7 @@ from rag_backend.domain.constants.langfuse_tracing import (
 from rag_backend.domain.models import CarouselProject
 from rag_backend.domain.protocols import LlmCallTrace
 from rag_backend.infrastructure.logging import get_logger
+from rag_backend.modules.business_profile import carousel_profile
 
 logger = get_logger()
 
@@ -161,6 +162,7 @@ class CarouselRefinementMixin:
         project = await self._repo.get_project_by_id(project_id)
         if project is None:
             raise ValueError(_ERR_PROJECT_NOT_FOUND.format(project_id))
+        carousel_profile(project)
         if not project.output_dir:
             raise ValueError(_ERR_NO_OUTPUT_DIR_IMAGE.format(project_id))
 
@@ -233,6 +235,7 @@ class CarouselRefinementMixin:
         project = await self._repo.get_project_by_id(project_id)
         if project is None:
             raise ValueError(_ERR_PROJECT_NOT_FOUND.format(project_id))
+        carousel_profile(project)
         if not project.output_dir:
             raise ValueError(_ERR_NO_OUTPUT_DIR_DESIGN.format(project_id))
 

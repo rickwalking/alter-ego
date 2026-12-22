@@ -31,6 +31,7 @@ from rag_backend.infrastructure.database.carousel_repository import (
     PostgresCarouselRepository,
 )
 from rag_backend.infrastructure.logging import get_logger
+from rag_backend.modules.business_profile import carousel_profile
 from rag_backend.modules.presentation import (
     ArtifactActivation,
     CarouselArtifactBuildAdapter,
@@ -101,6 +102,7 @@ async def _guard_project_exists(
         return None, CarouselFinalizeResult(
             completed=False, errors=(_ERR_PROJECT_MISSING,)
         )
+    carousel_profile(project)
     if not project.output_dir:
         logger.warning(
             "editorial_finalize_skipped",

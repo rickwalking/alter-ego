@@ -13,6 +13,10 @@ from rag_backend.domain.constants.carousel_tools import (
 )
 from rag_backend.domain.models import CarouselProject
 from rag_backend.domain.protocols import CarouselRepository
+from rag_backend.modules.business_profile import (
+    CarouselProfileError,
+    carousel_profile,
+)
 
 DefaultRubricLookup = Callable[[], Awaitable[str | None]]
 
@@ -67,6 +71,10 @@ async def load_authorized_project(
         return ERR_CAROUSEL_TOOL_PROJECT_NOT_FOUND
     if verify_carousel_tool_access(project, access) is not None:
         return ERR_CAROUSEL_TOOL_ACCESS_DENIED
+    try:
+        carousel_profile(project)
+    except CarouselProfileError as exc:
+        return exc.code
     return project_uuid, project
 
 

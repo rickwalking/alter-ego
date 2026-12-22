@@ -26,6 +26,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from rag_backend.domain.constants.carousel_slide_edit import (
     LOG_EVENT_REPUBLISH_COVER_REFUSED,
+    LOG_EVENT_REPUBLISH_PROFILE_REFUSED,
     LOG_EVENT_REPUBLISH_SWEPT,
 )
 from rag_backend.domain.constants.cover_review_switch import (
@@ -34,6 +35,10 @@ from rag_backend.domain.constants.cover_review_switch import (
 from rag_backend.domain.models.carousel import CarouselStatus
 from rag_backend.domain.models.carousel_conflict import CarouselConflictError
 from rag_backend.infrastructure.database.models.carousel import CarouselProjectModel
+from rag_backend.modules.business_profile import (
+    CarouselProfileError,
+    carousel_profile,
+)
 
 logger = structlog.get_logger()
 
@@ -55,14 +60,15 @@ class CarouselRepublishSweeperRepository:
 
     def __init__(self, config: CarouselRepublishSweeperConfig) -> None:
         self._config = config
-        self._cover_refused: dict[str, int] = {}
+        self._refused: dict[str, int] = {}
 
     async def sweep(self, db: AsyncSession) -> int:
         """Republish every overdue-marked completed carousel; return the count.
 
-        A row refused because its slide-1 cover would change unreviewed on an
-        approved or public carousel is logged once and skipped until its lock
-        version moves (worker-scoped memory, like the stale-run reaper's counts).
+        A row is logged once and skipped until its lock version moves when its
+        slide-1 cover would change unreviewed on an approved or public carousel, or
+        when this deployment does not serve its business profile (worker-scoped
+        memory, like the stale-run reaper's counts). The rows behind it still run.
         """
         cutoff = datetime.now(UTC) - timedelta(seconds=self._config.min_age_seconds)
         rows = await self._overdue_rows(db)
@@ -72,14 +78,17 @@ class CarouselRepublishSweeperRepository:
             if marker is None or _as_utc(marker) > cutoff:
                 continue
             project_id, version = str(row.id), int(row.lock_version or 1)
-            if self._cover_refused.get(project_id) == version:
+            if self._refused.get(project_id) == version:
+                continue
+            if _profile_refused(row):
+                self._refused[project_id] = version
                 continue
             errors = await _republish_row(db, project_id)
             if errors is None:
                 republished += 1
-                self._cover_refused.pop(project_id, None)
+                self._refused.pop(project_id, None)
             elif ERR_COVER_CHANGE_REQUIRES_REVIEW in errors:
-                self._cover_refused[project_id] = version
+                self._refused[project_id] = version
                 logger.error(LOG_EVENT_REPUBLISH_COVER_REFUSED, project_id=project_id)
         return republished
 
@@ -92,6 +101,18 @@ class CarouselRepublishSweeperRepository:
             )
         )
         return list(result.scalars().all())
+
+
+def _profile_refused(row: CarouselProjectModel) -> bool:
+    """True, and logged, when this deployment may not publish the carousel."""
+    try:
+        carousel_profile(row)
+    except CarouselProfileError as exc:
+        logger.warning(
+            LOG_EVENT_REPUBLISH_PROFILE_REFUSED, project_id=str(row.id), code=exc.code
+        )
+        return True
+    return False
 
 
 async def _republish_row(db: AsyncSession, project_id: str) -> tuple[str, ...] | None:

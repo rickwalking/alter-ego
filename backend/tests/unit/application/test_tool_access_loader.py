@@ -20,6 +20,7 @@ from rag_backend.domain.constants.carousel_tools import (
     ERR_CAROUSEL_TOOL_INVALID_PROJECT_ID,
     ERR_CAROUSEL_TOOL_PROJECT_NOT_FOUND,
 )
+from rag_backend.domain.models import CarouselProject
 
 _ACCESS = CarouselToolAccessContext(owner_user_id="owner-1")
 
@@ -58,7 +59,7 @@ async def test_foreign_project_returns_access_denied() -> None:
 
 # Scenario: the owner gets the parsed id and project back.
 async def test_owner_gets_uuid_and_project() -> None:
-    project = MagicMock(owner_id="owner-1")
+    project = CarouselProject(topic="t", audience="a", niche="n", owner_id="owner-1")
     project_id = uuid4()
 
     result = await load_authorized_project(

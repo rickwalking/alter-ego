@@ -83,6 +83,7 @@ REASON_OWNER_PUBLISH_NOW = "owner_publish_now"
 REASON_SCHEDULE_WITHDRAWN = "schedule_withdrawn"
 REASON_SCHEDULE_RELEASE_FAILED = "schedule_release_failed"
 LOG_SCHEDULE_DUE = "autopilot_schedule_due"
+LOG_PUBLISH_PROFILE_REFUSED = "autopilot_publish_profile_refused"
 
 BUTTON_PUBLISH_NOW = "\U0001f680 Publicar agora"
 BUTTON_SCHEDULE = "\U0001f5d3 Agendar"

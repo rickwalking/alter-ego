@@ -39,7 +39,7 @@ If the pipeline read the live profile, an edit would change the meaning of a car
 ## Acceptance Criteria
 
 - [x] WHEN a carousel is created THE SYSTEM SHALL store the deployment's profile key and the full validated snapshot with its content hash.
-- [x] WHEN the profile file changes after creation THE existing carousel SHALL keep generating from its snapshot after resume and after retry.
+- [x] WHEN the profile file changes after creation THE carousel SHALL still read its stored snapshot after resume and after retry. (Generation starts to use those values in AE-0649.)
 - [x] WHEN a request tries to set or change the key THE API SHALL refuse it.
 - [x] WHEN a carousel's profile is not the deployment's profile THE SYSTEM SHALL refuse to generate, export or publish it.
 - [x] WHEN a carousel is created on the personal deployment THE request SHALL be the same as today and THE response SHALL only add the new nullable fields.
@@ -53,7 +53,7 @@ Feature: Frozen business profile
     Given a paused carousel created with a seguros-de-vida snapshot
     And the profile file has since changed
     When the carousel resumes
-    Then generation uses the stored snapshot
+    Then the carousel reads the stored snapshot
 
   Scenario: Old carousels keep working
     Given a carousel created before this change
@@ -99,7 +99,9 @@ Ticket created from the generalization plan, narrowed for the presentation beta.
 
 Implemented. A new carousel stores the deployment's profile key and the frozen profile with a SHA-256 hash of its content; both are written on create only. All three places that create a carousel (API, chat tool, autopilot) call the same stamp, and a test fails when a new one forgets it.
 
-The profile is checked before a workflow starts, resumes or is re-driven, before an artifact version is built, and before a release, an Instagram publish or a Story. Another deployment's carousel gets 409 `carousel_profile_not_served_here`; a mode the profile does not offer gets 422 `content_mode_not_offered_by_profile`.
+The profile is checked before a workflow starts, resumes or is re-driven, before the chat tools edit copy, images or design, before slides are rendered, before finalize and republish, before an artifact version is built, and before a release, an Instagram publish or a Story. Another deployment's carousel gets 409 `carousel_profile_not_served_here`; a mode the profile does not offer gets 422 `content_mode_not_offered_by_profile`.
+
+Independent QA failed the first version. Fixed: the frontend schema lacked `business_profile_key`; rendering, finalize, republish and the chat tools ran without the profile check; a refused carousel stopped the republish sweep and the publish ticks for the ones behind it; an unreadable stored profile raised a raw validation error; `POST /{id}/publish` could save blog text before refusing; the one-shot had no second attempt; the stamping test only counted files.
 
 ## Files Touched
 
@@ -126,7 +128,10 @@ Pending.
 ## Decision Log
 
 - No generation step reads profile values yet. The stored profile is validated before each run; AE-0649 and later tickets make the prompts and slides use it, through `carousel_profile`.
-- Cover image generation and blog generation from an existing carousel are not checked separately. Each deployment has its own database, so the check is a second line of defense.
+- A stored profile that is missing, changed or unreadable raises `UnusableSnapshotError` (409 `carousel_profile_snapshot_unusable`). `tests/fixtures/business_profile_snapshots/` holds the profiles as this release stores them, and a test reads them with the current model, so a model change that would strand existing carousels fails CI. A new field needs a default; removing one needs a conversion in `thaw`.
+- The background publish sources treat a refused carousel as missing and log its code: its run ends instead of being retried first on every tick.
+- `scripts/seed_production.py` inserts old personal carousels with raw SQL and stays unstamped; NULL already means `pedro`.
+- Cover image generation and blog generation from an existing carousel and the autopilot copy fixer are not checked separately. Each deployment has its own database, so the check is a second line of defense.
 
 ## Blockers
 

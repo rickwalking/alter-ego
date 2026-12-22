@@ -29,6 +29,17 @@ def test_the_one_shot_runs_before_stack_up_and_captures_its_failure() -> None:
 
 
 # Scenario: The deploy adds the profile columns without keeping the stack down
+def test_a_failed_one_shot_is_retried_in_the_running_backend() -> None:
+    text = DEPLOY.read_text(encoding="utf-8")
+    retry = text.index(STEP, text.index(STACK_UP))
+    before = text[text.rindex(f'if [ "${EXIT_VAR}" -ne 0 ]', 0, retry) : retry]
+
+    assert "set +e" in before
+    assert "exec -T backend" in before
+    assert f"{EXIT_VAR}=$?" in text[retry : text.index("fi\n", retry)]
+
+
+# Scenario: The deploy adds the profile columns without keeping the stack down
 def test_a_failure_fails_the_job_after_the_stack_is_up() -> None:
     text = DEPLOY.read_text(encoding="utf-8")
     check = text.rindex(f'if [ "${EXIT_VAR}" -ne 0 ]')
