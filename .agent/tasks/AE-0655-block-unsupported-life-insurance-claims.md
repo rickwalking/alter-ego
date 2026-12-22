@@ -114,7 +114,7 @@ Rules, sources, approvals and the judge's source passages built.
 - `backend/tests/unit/domain/test_life_insurance_claims.py`
 - `backend/tests/unit/application/test_claims_gate.py`
 - `backend/tests/features/life_insurance_claims.feature`
-- Full backend suite: 10,199 passed, 2 skipped. 24 of 24 static gates pass. Mutation: CI only.
+- Full backend suite: 10,414 passed, 2 skipped. 24 of 24 static gates pass. Mutation: CI only.
 
 ## QA Report
 
