@@ -21,6 +21,7 @@ from rag_backend.application.services.carousel.outline_normalize import (
     OUTLINE_FIELD_TITLE,
 )
 from rag_backend.application.services.carousel.types import SlideData
+from rag_backend.domain.citations import CITATION_KEY, clean_citation
 
 
 @dataclass(frozen=True)
@@ -140,6 +141,7 @@ def _slide_data_from_draft(
         else None,
         translation_en=translation_en,
         long_form_notes=_slide_long_form_notes(input.draft),
+        citation=clean_citation(input.draft.get(CITATION_KEY)),
     )
 
 

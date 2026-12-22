@@ -21,6 +21,7 @@ from rag_backend.application.services.carousel.types import (
 from rag_backend.application.services.carousel.visible_copy_sanitize import (
     sanitize_visible_copy,
 )
+from rag_backend.domain.citations import with_citation
 from rag_backend.domain.constants.carousel import (
     LANGUAGE_PT,
     SLIDE_TYPE_CLOSING,
@@ -157,7 +158,7 @@ def normalize_editorial_outline(
             OUTLINE_FIELD_SLIDE_TYPE: _slide_type_for(item, slide_number, role),
         }
         if role is not None:
-            slide[OUTLINE_FIELD_ROLE] = role
+            slide = with_citation({**slide, OUTLINE_FIELD_ROLE: role}, item)
         tldr = item.get(OUTLINE_FIELD_TLDR)
         if slide_number == 1:
             cleaned_tldr = sanitize_visible_copy(tldr, locale=LANGUAGE_PT)

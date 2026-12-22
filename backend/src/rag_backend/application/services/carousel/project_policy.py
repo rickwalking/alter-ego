@@ -15,7 +15,9 @@ from rag_backend.application.services.carousel.presentation_policy_range import 
 from rag_backend.application.services.carousel.presentation_policy_types import (
     CarouselPresentationPolicy,
 )
+from rag_backend.domain.constants.content_mode import CONTENT_MODE_EDUCATIONAL
 from rag_backend.domain.constants.presentation_policy import (
+    CREATE_TIME_EDUCATIONAL_PRESENTATION_POLICY_VERSION,
     CREATE_TIME_NEWS_PRESENTATION_POLICY_VERSION,
     CREATE_TIME_POV_PRESENTATION_POLICY_VERSION,
     DEFAULT_PRESENTATION_POLICY_VERSION,
@@ -25,9 +27,11 @@ from rag_backend.domain.models import CarouselProject
 
 
 def create_time_policy_version(content_mode: str | None) -> str:
-    """The contract a new carousel is stamped with: POV family, else Radar IA v4."""
+    """The contract a new carousel is stamped with: POV family, educational, else Radar IA."""
     if is_pov_family(content_mode):
         return CREATE_TIME_POV_PRESENTATION_POLICY_VERSION
+    if content_mode == CONTENT_MODE_EDUCATIONAL:
+        return CREATE_TIME_EDUCATIONAL_PRESENTATION_POLICY_VERSION
     return CREATE_TIME_NEWS_PRESENTATION_POLICY_VERSION
 
 

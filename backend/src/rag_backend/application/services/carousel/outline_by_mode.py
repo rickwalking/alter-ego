@@ -3,6 +3,7 @@
 - No brief or a fixed contract (v1-v3): the legacy outline, unchanged.
 - Radar IA v4: the outline sized to the project's deck, roles stamped by
   position from the contract.
+- Educational: the same, with each citation checked against the given sources.
 - "Ponto de Vista": the ``carousel_pov/v1`` outline from the owner's thesis,
   roles stamped by position, five hook candidates on slide 1 and the
   "thesis on slides 1-2" outline check.
@@ -32,10 +33,14 @@ from rag_backend.application.services.carousel.presentation_policy import (
     render_presentation_policy_context,
 )
 from rag_backend.application.services.carousel.recent_hooks import drop_reused_openings
+from rag_backend.domain.citations import keep_known_citations, numbered_sources
 from rag_backend.domain.constants.pov_prompts import (
     OUTLINE_CHECK_THESIS_EARLY,
     OUTLINE_FIELD_HOOK_CANDIDATES,
     OUTLINE_FIELD_OUTLINE_CHECKS,
+)
+from rag_backend.domain.constants.presentation_roles import (
+    VIOLATION_CITATION_MISSING,
 )
 from rag_backend.domain.models.pov_prompts import (
     PovHookRequest,
@@ -82,9 +87,18 @@ class ModeOutlineRequest:
     recent_hooks: tuple[str, ...] = ()
     hook_seed: int = 0
 
+    @property
+    def cites_sources(self) -> bool:
+        """True when the contract makes a rule name its source."""
+        return (
+            self.brief is not None
+            and VIOLATION_CITATION_MISSING in self.brief.policy.rule_severities
+        )
+
     def source_texts(self) -> list[str]:
-        """The source documents' text."""
-        return [s.get("content", "") for s in self.workflow_input.sources]
+        """The source documents' text, under their ids when slides must cite them."""
+        texts = [s.get("content", "") for s in self.workflow_input.sources]
+        return numbered_sources(texts) if self.cites_sources else texts
 
 
 def _sizing(brief: ContentModeBrief) -> SlidePolicyContext:
@@ -232,6 +246,8 @@ async def generate_outline_for_mode(
     )
     if brief is None or sizing is None:
         return outline
+    if request.cites_sources:
+        outline = keep_known_citations(outline, len(workflow_input.sources))
     stamped = normalize_editorial_outline(stamp_outline_roles(outline, brief.policy))
     return attach_hook_and_checks(
         stamped, brief, await _selection(agent, request, brief)

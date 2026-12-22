@@ -16,6 +16,7 @@ from pydantic import BaseModel, Field, field_validator
 
 from rag_backend.domain.constants.carousel_cta import CTA_GOALS, DEFAULT_CTA_GOAL
 from rag_backend.domain.constants.content_mode import (
+    CONTENT_MODE_EDUCATIONAL,
     CONTENT_MODE_MAX_CHARS,
     CONTENT_MODE_NEWS_ANALYSIS,
     CONTENT_MODE_POV,
@@ -24,6 +25,9 @@ from rag_backend.domain.constants.content_mode import (
     CTA_GOAL_MAX_CHARS,
     DEFAULT_CONTENT_MODE,
     DEFAULT_POV_FORMAT,
+    EDUCATIONAL_SLIDE_COUNT_DEFAULT,
+    EDUCATIONAL_SLIDE_COUNT_MAX,
+    EDUCATIONAL_SLIDE_COUNT_MIN,
     ERR_CONTENT_MODE_UNKNOWN,
     ERR_CTA_GOAL_UNKNOWN,
     ERR_HOOK_BLANK,
@@ -57,6 +61,10 @@ _SLIDE_RANGES: dict[str, tuple[int, int]] = {
     CONTENT_MODE_POV: (POV_SLIDE_COUNT_MIN, POV_SLIDE_COUNT_MAX),
     CONTENT_MODE_POV_NEWS: (POV_SLIDE_COUNT_MIN, POV_SLIDE_COUNT_MAX),
     CONTENT_MODE_NEWS_ANALYSIS: (NEWS_SLIDE_COUNT_MIN, NEWS_SLIDE_COUNT_MAX),
+    CONTENT_MODE_EDUCATIONAL: (
+        EDUCATIONAL_SLIDE_COUNT_MIN,
+        EDUCATIONAL_SLIDE_COUNT_MAX,
+    ),
 }
 
 
@@ -130,7 +138,7 @@ class ContentModeRequestFields(BaseModel):
         return self.pov_format or DEFAULT_POV_FORMAT
 
     def resolved_slide_count(self) -> int | None:
-        """POV defaults to 9 slides; Radar IA to 7 (the v4 contract default).
+        """The default count: POV 9, educational 8, Radar IA 7 (the v4 contract).
 
         Radar IA kept ``None`` unless asked for, so the
         wizard (which sends no count for news) stored ``NULL`` and the blog
@@ -141,6 +149,8 @@ class ContentModeRequestFields(BaseModel):
             return self.slide_count
         if is_pov_family(self.resolved_mode):
             return POV_SLIDE_COUNT_DEFAULT
+        if self.resolved_mode == CONTENT_MODE_EDUCATIONAL:
+            return EDUCATIONAL_SLIDE_COUNT_DEFAULT
         return NEWS_SLIDE_COUNT_MIN
 
     def resolved_cta_goal(self) -> str:

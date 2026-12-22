@@ -34,6 +34,7 @@ from rag_backend.application.services.carousel.localized_slide_builder import (
     as_dict,
 )
 from rag_backend.application.services.carousel.types import pack_extras
+from rag_backend.domain.citations import with_citation
 from rag_backend.domain.models.carousel import CarouselSlide
 from rag_backend.domain.protocols.repositories import CarouselRepository
 
@@ -65,7 +66,7 @@ def _localized_record_from_slide(slide: CarouselSlide) -> dict[str, object]:
     """Reconstruct one canonical localized-slide record from a persisted row."""
     extras = slide.extras or {}
     translation_en = as_dict(extras.get(_TRANSLATION_EN_KEY)) or {}
-    return {
+    record: dict[str, object] = {
         SLIDE_INDEX_KEY: slide.slide_number,
         _SLIDE_TYPE_KEY: slide.slide_type,
         PRESENTATION_PT_KEY: _locale_payload(
@@ -80,6 +81,7 @@ def _localized_record_from_slide(slide: CarouselSlide) -> dict[str, object]:
             translation_en,
         ),
     }
+    return with_citation(record, extras)
 
 
 def localized_from_slides(slides: list[CarouselSlide]) -> list[dict[str, object]]:

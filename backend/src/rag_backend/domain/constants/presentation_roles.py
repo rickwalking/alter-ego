@@ -3,10 +3,11 @@
 A contract may give each slide a ``role``. The role picks the prompt guidance
 and the layout; the ``slide_type`` it maps to keeps every validator, casing
 rule and translator working unchanged. ``ROLE_NEWS`` and the following roles
-belong to Radar IA (``hero_lower_third_v4``).
+belong to Radar IA (``hero_lower_third_v4``), ``ROLE_OVERVIEW`` and ``ROLE_RULE`` to
+the educational contract, whose ``CITED_ROLES`` must name a source.
 
-The deck-level POV rubric rules fire only when the contract declares their
-severity (``pov_hook_v1``), so Radar IA v4 is unchanged.
+The deck-level role rules fire only when the contract declares their
+severity, so Radar IA v4 is unchanged.
 """
 
 from __future__ import annotations
@@ -29,6 +30,8 @@ ROLE_CTA = "cta"
 ROLE_NEWS = "news"
 ROLE_IMPACT = "impact"
 ROLE_VERDICT = "verdict"
+ROLE_OVERVIEW = "overview"
+ROLE_RULE = "rule"
 
 ROLE_SLIDE_TYPES: dict[str, frozenset[str]] = {
     ROLE_HOOK: frozenset({SLIDE_TYPE_INTRO}),
@@ -41,25 +44,33 @@ ROLE_SLIDE_TYPES: dict[str, frozenset[str]] = {
     ROLE_NEWS: frozenset({SLIDE_TYPE_SUMMARY}),
     ROLE_IMPACT: frozenset({SLIDE_TYPE_CONTENT}),
     ROLE_VERDICT: frozenset({SLIDE_TYPE_CLOSING}),
+    ROLE_OVERVIEW: frozenset({SLIDE_TYPE_SUMMARY}),
+    ROLE_RULE: frozenset({SLIDE_TYPE_CONTENT}),
 }
 KNOWN_ROLES: frozenset[str] = frozenset(ROLE_SLIDE_TYPES)
+CITED_ROLES: frozenset[str] = frozenset({ROLE_RULE, ROLE_TWIST})
 
 VIOLATION_HOOK_WORD_LIMIT = "hook_word_limit"
 VIOLATION_FIRST_PERSON_MISSING = "first_person_missing"
+VIOLATION_CITATION_MISSING = "citation_missing"
 
 __all__ = [
+    "CITED_ROLES",
     "KNOWN_ROLES",
     "ROLE_CTA",
     "ROLE_HOOK",
     "ROLE_IMPACT",
     "ROLE_NEWS",
+    "ROLE_OVERVIEW",
     "ROLE_POINT",
     "ROLE_POV",
     "ROLE_REHOOK",
+    "ROLE_RULE",
     "ROLE_SAVE",
     "ROLE_SLIDE_TYPES",
     "ROLE_TWIST",
     "ROLE_VERDICT",
+    "VIOLATION_CITATION_MISSING",
     "VIOLATION_FIRST_PERSON_MISSING",
     "VIOLATION_HOOK_WORD_LIMIT",
 ]

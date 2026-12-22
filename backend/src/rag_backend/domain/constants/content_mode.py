@@ -5,6 +5,7 @@
 the model may sharpen it, never invent it. ``pov_news`` (ADR-0023) is a
 POV-family mode: the same contract, thesis step and validators, told as news
 analysis through the owner's point of view, with scout-verified quotes.
+``educational`` explains a rule with no news and no thesis; every rule cites a source.
 
 The POV family modes take every "is this a POV deck?" branch (thesis step, slide-1
 photo, the POV contract, role layouts, voice gate); voice-specific branches (prompt
@@ -19,11 +20,13 @@ from __future__ import annotations
 CONTENT_MODE_NEWS_ANALYSIS = "news_analysis"
 CONTENT_MODE_POV = "pov"
 CONTENT_MODE_POV_NEWS = "pov_news"
+CONTENT_MODE_EDUCATIONAL = "educational"
 DEFAULT_CONTENT_MODE = CONTENT_MODE_NEWS_ANALYSIS
 CONTENT_MODES: frozenset[str] = frozenset({
     CONTENT_MODE_NEWS_ANALYSIS,
     CONTENT_MODE_POV,
     CONTENT_MODE_POV_NEWS,
+    CONTENT_MODE_EDUCATIONAL,
 })
 POV_FAMILY_MODES: frozenset[str] = frozenset({CONTENT_MODE_POV, CONTENT_MODE_POV_NEWS})
 
@@ -53,6 +56,9 @@ POV_SLIDE_COUNT_MAX = 10
 POV_SLIDE_COUNT_DEFAULT = 9
 NEWS_SLIDE_COUNT_MIN = 7
 NEWS_SLIDE_COUNT_MAX = 8
+EDUCATIONAL_SLIDE_COUNT_MIN = 7
+EDUCATIONAL_SLIDE_COUNT_MAX = 8
+EDUCATIONAL_SLIDE_COUNT_DEFAULT = 8
 
 ERR_POV_THESIS_REQUIRED = (
     "pov_thesis is required when content_mode is 'pov' or 'pov_news'"
@@ -74,6 +80,7 @@ ERR_HOOK_PHOTO_UNREADABLE = "hook_photo_unreadable"
 
 __all__ = [
     "CONTENT_MODES",
+    "CONTENT_MODE_EDUCATIONAL",
     "CONTENT_MODE_MAX_CHARS",
     "CONTENT_MODE_NEWS_ANALYSIS",
     "CONTENT_MODE_POV",
@@ -81,6 +88,9 @@ __all__ = [
     "CTA_GOAL_MAX_CHARS",
     "DEFAULT_CONTENT_MODE",
     "DEFAULT_POV_FORMAT",
+    "EDUCATIONAL_SLIDE_COUNT_DEFAULT",
+    "EDUCATIONAL_SLIDE_COUNT_MAX",
+    "EDUCATIONAL_SLIDE_COUNT_MIN",
     "ERR_CONTENT_MODE_UNKNOWN",
     "ERR_CTA_GOAL_UNKNOWN",
     "ERR_HOOK_BLANK",

@@ -9,6 +9,7 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 
 from rag_backend.application.services.carousel.types import unpack_extras
+from rag_backend.domain.citations import CITATION_KEY
 from rag_backend.domain.constants.artifact_build import (
     ARTIFACT_VERSION_PREFIX,
     EXPORTER_CONTRACT_VERSION,
@@ -62,6 +63,14 @@ class ArtifactBuildFailure:
     errors: tuple[str, ...]
 
 
+def _hashed_extras(slide: CarouselSlide) -> dict[str, object]:
+    """The slide's extras; an absent citation keeps the hash of older slides."""
+    extras: dict[str, object] = asdict(unpack_extras(slide))
+    if extras[CITATION_KEY] is None:
+        del extras[CITATION_KEY]
+    return extras
+
+
 def compute_slides_fingerprint(slides: Sequence[CarouselSlide]) -> str:
     """Hash canonical slide payloads used for artifact versioning."""
     payload = [
@@ -70,7 +79,7 @@ def compute_slides_fingerprint(slides: Sequence[CarouselSlide]) -> str:
             "slide_type": slide.slide_type,
             "heading": slide.heading,
             "body": slide.body,
-            "extras": asdict(unpack_extras(slide)),
+            "extras": _hashed_extras(slide),
         }
         for slide in sorted(slides, key=lambda item: item.slide_number)
     ]

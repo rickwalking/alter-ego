@@ -1,0 +1,79 @@
+"""The source a slide's rule comes from: a source id and a short label.
+
+One citation serves both languages, so PT and EN always name the same source.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Mapping, Sequence
+
+CITATION_KEY = "citation"
+CITATION_SOURCE_ID = "source_id"
+CITATION_LABEL = "label"
+CITATION_LABEL_MAX_CHARS = 60
+_SOURCE_ID = "S{}"
+_SOURCE_BLOCK = "[{}] {}"
+
+
+def source_ids(count: int) -> tuple[str, ...]:
+    """The ids of ``count`` sources, in order: S1, S2, ..."""
+    return tuple(_SOURCE_ID.format(number) for number in range(1, count + 1))
+
+
+def numbered_sources(texts: Sequence[str]) -> list[str]:
+    """Each source text under the id a citation must use."""
+    ids = source_ids(len(texts))
+    return [
+        _SOURCE_BLOCK.format(source_id, text)
+        for source_id, text in zip(ids, texts, strict=True)
+    ]
+
+
+def clean_citation(raw: object) -> dict[str, str] | None:
+    """The citation in ``raw``, or None when it lacks an id or a usable label."""
+    if not isinstance(raw, dict):
+        return None
+    source_id = raw.get(CITATION_SOURCE_ID)
+    label = raw.get(CITATION_LABEL)
+    if not isinstance(source_id, str) or not isinstance(label, str):
+        return None
+    cleaned_id, cleaned_label = source_id.strip(), " ".join(label.split())
+    if not cleaned_id or not 0 < len(cleaned_label) <= CITATION_LABEL_MAX_CHARS:
+        return None
+    return {CITATION_SOURCE_ID: cleaned_id, CITATION_LABEL: cleaned_label}
+
+
+def with_citation(
+    record: dict[str, object], source: Mapping[str, object]
+) -> dict[str, object]:
+    """``record`` with the citation of ``source``, when it has one."""
+    citation = clean_citation(source.get(CITATION_KEY))
+    return record if citation is None else {**record, CITATION_KEY: citation}
+
+
+def keep_known_citations(
+    slides: Sequence[dict[str, object]], source_count: int
+) -> list[dict[str, object]]:
+    """The slides without citations of sources that were never given."""
+    known = source_ids(source_count)
+    kept: list[dict[str, object]] = []
+    for slide in slides:
+        citation = clean_citation(slide.get(CITATION_KEY))
+        rest = {key: value for key, value in slide.items() if key != CITATION_KEY}
+        if citation is not None and citation[CITATION_SOURCE_ID] in known:
+            rest[CITATION_KEY] = citation
+        kept.append(rest)
+    return kept
+
+
+__all__ = [
+    "CITATION_KEY",
+    "CITATION_LABEL",
+    "CITATION_LABEL_MAX_CHARS",
+    "CITATION_SOURCE_ID",
+    "clean_citation",
+    "keep_known_citations",
+    "numbered_sources",
+    "source_ids",
+    "with_citation",
+]
