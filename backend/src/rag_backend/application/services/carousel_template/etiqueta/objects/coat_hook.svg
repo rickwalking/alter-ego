@@ -1,0 +1,9 @@
+<path filter="url(#cut)" d="M60 96H1020V236H60z" fill="var(--mata-clara)"/>
+<path filter="url(#cut)" d="M276 200c-10 70 44 96 72 48" fill="none" stroke="var(--lapis-fundo)" stroke-width="26" stroke-linecap="round"/>
+<path filter="url(#cut)" d="M756 200c-10 70 44 96 72 48" fill="none" stroke="var(--lapis-fundo)" stroke-width="26" stroke-linecap="round"/>
+<path filter="url(#cut)" d="M212 336c26-90 192-90 220 0" fill="none" stroke="var(--goiaba-funda)" stroke-width="24"/>
+<path filter="url(#cut)" d="M150 330q4-34 40-34H456q36 0 42 34l44 380q2 40-38 42H142q-40-2-38-42z" fill="var(--goiaba)"/>
+<path filter="url(#cut)" d="M150 330q4-34 40-34H456q36 0 42 34l16 132H134z" fill="var(--goiaba-funda)"/>
+<slot kind="label" n="0" x="150" y="500" w="350" h="180" r="-2"/>
+<path filter="url(#pen)" d="M792 276c-4 50 8 82 4 128" fill="none" stroke="var(--mata)" stroke-width="7"/>
+<slot kind="label" n="1" x="608" y="392" w="380" h="200" r="5"/>

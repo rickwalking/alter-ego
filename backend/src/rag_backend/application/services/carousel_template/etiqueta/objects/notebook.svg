@@ -1,0 +1,7 @@
+<g transform="rotate(5 540 400)">
+  <path filter="url(#cut)" d="M262 60H872V764H262z" fill="var(--etiqueta)"/>
+  <path filter="url(#cut)" d="M232 44H846q22 0 22 24V728q0 26-22 26H232z" fill="var(--goiaba)"/>
+  <path filter="url(#cut)" d="M196 44H306V754H196q-22 0-22-26V68q0-24 22-24z" fill="var(--goiaba-funda)"/>
+  <path filter="url(#cut)" d="M746 36h48V764h-48z" fill="var(--lapis)"/>
+  <slot kind="label" n="0" x="250" y="230" w="560" h="260" r="-3" pt="assunto" en="subject"/>
+</g>

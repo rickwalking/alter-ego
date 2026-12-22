@@ -39,6 +39,7 @@ from rag_backend.agents.prompts.registry import (
 )
 from rag_backend.domain.constants.prompt_packs import PromptCapability
 from rag_backend.domain.models.prompt_scope import PromptScope, RenderedPrompt
+from rag_backend.domain.slide_objects import object_choices
 
 TEMPLATE_KEY = "template"
 MODEL_KEY = "model"
@@ -94,7 +95,9 @@ def render_scoped(
     pack = load_pack(scope.pack)
     prompt = pack.find(capability, scope.mode)
     text, model = (
-        _render_strict(prompt, {**_voice(scope), **values})
+        _render_strict(
+            prompt, {**_voice(scope), **_objects(scope, capability), **values}
+        )
         if pack.strict
         else render_prompt(
             prompt.domain, prompt.name, dict(values), version=prompt.version
@@ -112,6 +115,13 @@ def _voice(scope: PromptScope) -> dict[str, object]:
         "profile_name": voice.profile_name,
         "forbidden_phrases": voice.forbidden_phrases,
     }
+
+
+def _objects(scope: PromptScope, capability: PromptCapability) -> dict[str, object]:
+    """The object library, for the slide plan of a template that draws from it."""
+    if capability != PromptCapability.OUTLINE or not scope.draws_objects:
+        return {}
+    return {"objects": object_choices()}
 
 
 def _trace(pack: PromptPack, prompt: PackPrompt) -> dict[str, str]:

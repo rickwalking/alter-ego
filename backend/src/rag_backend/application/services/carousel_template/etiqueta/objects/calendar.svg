@@ -1,0 +1,10 @@
+<g transform="rotate(4 540 400)">
+  <path filter="url(#cut)" d="M196 100H908V752H196z" fill="var(--ceu-fundo)"/>
+</g>
+<g transform="rotate(-3 540 400)">
+  <path filter="url(#cut)" d="M176 90H900V750q-86-34-170-6-90 26-180-4-96-30-190 4-90 30-184-2z" fill="var(--etiqueta)"/>
+  <path filter="url(#cut)" d="M176 90H900V262H176z" fill="var(--goiaba-funda)"/>
+  <path filter="url(#pen)" d="M322 40v112M754 40v112" stroke="var(--lapis)" stroke-width="30" stroke-linecap="round"/>
+  <path d="M236 640H840" stroke="var(--mata)" stroke-opacity=".28" stroke-width="10" stroke-dasharray="58 32"/>
+  <slot kind="hand" n="0" x="236" y="350" w="604" h="210"/>
+</g>

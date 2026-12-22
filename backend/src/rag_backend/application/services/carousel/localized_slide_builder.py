@@ -36,6 +36,7 @@ from rag_backend.domain.constants.news_quotes import INSIGHT_KEY
 from rag_backend.domain.constants.presentation_policy import (
     DEFAULT_PRESENTATION_POLICY_VERSION,
 )
+from rag_backend.domain.slide_objects import with_visual
 
 PRESENTATION_PT_KEY = "presentation_pt"
 PRESENTATION_EN_KEY = "presentation_en"
@@ -272,7 +273,10 @@ def build_localized_slide_with_failures(
                 dict(presentation_en), slide_type
             ),
         }
-        return with_citation(record, slide), _canonical_key_failures(record, raw_draft)
+        return (
+            with_visual(with_citation(record, slide), slide),
+            _canonical_key_failures(record, raw_draft),
+        )
     en_source = _resolve_en_source(slide, slide_index, translations_en)
     pt_build = _build_locale_payload(slide, slide_type=slide_type, locale_source=None)
     en_build = _build_locale_payload(
@@ -291,7 +295,7 @@ def build_localized_slide_with_failures(
         for failure in _canonical_key_failures(record, raw_draft)
         if failure.locale not in failed_locales
     )
-    return with_citation(record, slide), failures
+    return with_visual(with_citation(record, slide), slide), failures
 
 
 def build_localized_slide(

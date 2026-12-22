@@ -46,6 +46,7 @@ class OutlineVariables(HookVariables):
     presentation_policy_context: RequiredText
     persona_context: str = ""
     revision_notes: str = ""
+    objects: tuple[str, ...] = ()
 
 
 class ContentVariables(PromptVariables):

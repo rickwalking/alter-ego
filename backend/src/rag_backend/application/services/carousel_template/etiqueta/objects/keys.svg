@@ -1,0 +1,13 @@
+<g transform="translate(-20 6)">
+  <g transform="rotate(24 330 250)">
+    <path filter="url(#cut)" fill-rule="evenodd" d="M330 226a104 104 0 1 1-1 0zM330 284a46 46 0 1 0 1 0z" fill="var(--lapis)"/>
+    <path filter="url(#cut)" d="M300 424h60v316h-60zM360 600h62v44h-62zM360 672h84v46h-84z" fill="var(--lapis)"/>
+  </g>
+  <g transform="rotate(-16 330 250)">
+    <path filter="url(#cut)" fill-rule="evenodd" d="M330 220a112 112 0 1 1-1 0zM330 284a48 48 0 1 0 1 0z" fill="var(--louca)"/>
+    <path filter="url(#cut)" d="M298 432h64v312h-64zM362 584h56v44h-56zM362 654h86v52h-86z" fill="var(--louca)"/>
+  </g>
+  <circle filter="url(#cut)" cx="372" cy="196" r="138" fill="none" stroke="var(--ceu-fundo)" stroke-width="26"/>
+  <path filter="url(#pen)" d="M500 236c50 34 58 66 82 104" fill="none" stroke="var(--goiaba-funda)" stroke-width="12"/>
+  <slot kind="label" n="0" x="540" y="330" w="500" h="250" r="7" pt="casa" en="home"/>
+</g>

@@ -67,6 +67,8 @@ def run_design(
             "insight": s.insight,
             "summary_points": s.summary_points,
             "tldr_strip": s.tldr_strip,
+            "citation": s.citation,
+            "visual": s.visual,
         }
         for s in slides
     ]

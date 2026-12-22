@@ -5,6 +5,7 @@ from dataclasses import dataclass
 from typing import Protocol, TypedDict
 from uuid import UUID
 
+from rag_backend.domain.constants.visual_templates import TEMPLATE_NEON_SHELL
 from rag_backend.domain.models import CarouselProject, ResearchSourceType
 from rag_backend.domain.models.cover_generation import CoverEditJob
 
@@ -19,7 +20,7 @@ class ExportConfig:
 
     ``policy_version`` and ``slide_count`` give the export preflight the project's
     contract and deck size, so a ranged (role) deck is checked against its own slide
-    map, not the v1 one.
+    map, not the v1 one. ``template`` picks the checks of the slide template.
     """
 
     width: int = 1080
@@ -29,6 +30,7 @@ class ExportConfig:
     hd: bool = False
     policy_version: str | None = None
     slide_count: int | None = None
+    template: str = TEMPLATE_NEON_SHELL
 
 
 class ImageGenerationService(Protocol):

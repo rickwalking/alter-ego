@@ -7,6 +7,7 @@ from rag_backend.domain.constants.prompt_packs import (
     PROMPT_PACK_LEGACY,
     PromptCapability,
 )
+from rag_backend.domain.constants.visual_templates import TEMPLATE_ETIQUETA
 from rag_backend.domain.models import CarouselProject
 from rag_backend.domain.models.prompt_scope import (
     LEGACY_SCOPE,
@@ -119,6 +120,7 @@ def project_prompts(project: CarouselProject) -> PromptScope:
     scope = PromptScope(
         pack=profile.editorial.prompt_pack,
         mode=project.content_mode or DEFAULT_CONTENT_MODE,
+        draws_objects=profile.visual.template == TEMPLATE_ETIQUETA,
     )
     if scope.pack == PROMPT_PACK_LEGACY:
         return scope

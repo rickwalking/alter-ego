@@ -33,11 +33,16 @@ from rag_backend.domain.constants.carousel_presentation import (
 from rag_backend.domain.constants.playwright_geometry import (
     ERR_SCREENSHOT_DIMENSION_MISMATCH,
 )
+from rag_backend.domain.constants.visual_templates import TEMPLATE_ETIQUETA
 from rag_backend.domain.protocols import CarouselExportService, ExportConfig
 from rag_backend.infrastructure.external.export_lock import export_slot
 from rag_backend.infrastructure.external.page_cache import release_page_cache
 from rag_backend.infrastructure.external.playwright_artwork_check import (
     ensure_artwork_files,
+)
+from rag_backend.infrastructure.external.playwright_etiqueta import (
+    ETIQUETA_SLIDE_SELECTOR,
+    run_etiqueta_preflight,
 )
 from rag_backend.infrastructure.external.playwright_export_pov import (
     pov_export_injection,
@@ -335,7 +340,13 @@ async def _render_slides(html_file: Path, cfg: ExportConfig) -> list[str]:
 
 
 async def _prepare_page(page: Page, cfg: ExportConfig) -> None:
-    """Inject the export CSS, the POV rules and any overrides, then preflight."""
+    """Inject the export CSS, the POV rules and any overrides, then preflight.
+
+    A template that sets its own type gets none of that CSS, only its own checks.
+    """
+    if cfg.template == TEMPLATE_ETIQUETA:
+        await run_etiqueta_preflight(page, hd=cfg.hd)
+        return
     await page.evaluate(_CSS_INJECTION_HD if cfg.hd else _CSS_INJECTION_BASE)
     await page.evaluate(pov_export_injection(hd=cfg.hd))
     if cfg.css_overrides:
@@ -349,6 +360,11 @@ async def _prepare_page(page: Page, cfg: ExportConfig) -> None:
     await run_export_preflight(page, export_policy(cfg), hd=cfg.hd)
 
 
+def _fallback_selector(cfg: ExportConfig) -> str:
+    """The slide element of a page without Neon Shell slides."""
+    return ETIQUETA_SLIDE_SELECTOR if cfg.template == TEMPLATE_ETIQUETA else ".slide"
+
+
 async def _capture_slides(
     page: Page, output_path: Path, cfg: ExportConfig
 ) -> list[str]:
@@ -356,7 +372,7 @@ async def _capture_slides(
     scale = HD_SCALE_FACTOR if cfg.hd else 1
     slide_inners = await page.locator(".ig-slide-inner").all()
     if not slide_inners:
-        slide_inners = await page.locator(".slide").all()
+        slide_inners = await page.locator(_fallback_selector(cfg)).all()
     exported_paths: list[str] = []
     for i, slide in enumerate(slide_inners, 1):
         slide_path = str(

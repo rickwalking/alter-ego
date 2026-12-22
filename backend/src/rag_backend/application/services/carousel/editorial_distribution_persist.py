@@ -46,6 +46,7 @@ from rag_backend.application.services.carousel.types import (
 from rag_backend.domain.citations import CITATION_KEY
 from rag_backend.domain.constants.carousel import CAROUSEL_SLIDES_CONFIG_FORMAT
 from rag_backend.domain.models import CarouselProject, CarouselSlide
+from rag_backend.domain.slide_objects import VISUAL_KEY
 from rag_backend.infrastructure.database.carousel_repository import (
     PostgresCarouselRepository,
 )
@@ -233,8 +234,9 @@ def _merged_extras(
             extras[key] = fresh[key]
         else:
             extras.pop(key, None)
-    if CITATION_KEY in fresh:
-        extras[CITATION_KEY] = fresh[CITATION_KEY]
+    for key in (CITATION_KEY, VISUAL_KEY):
+        if key in fresh:
+            extras[key] = fresh[key]
     translation = fresh.get(_TRANSLATION_EN_KEY)
     if isinstance(translation, dict):
         previous = extras.get(_TRANSLATION_EN_KEY)

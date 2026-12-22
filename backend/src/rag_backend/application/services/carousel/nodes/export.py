@@ -44,6 +44,7 @@ from rag_backend.domain.constants.presentation_policy import (
 from rag_backend.domain.models import CarouselProject
 from rag_backend.domain.protocols import CarouselExportService, ExportConfig
 from rag_backend.infrastructure.logging import get_logger
+from rag_backend.modules.business_profile import carousel_profile
 from rag_backend.modules.generation_queue.events_public import (
     EVENT_PDF_FAILED,
     EVENT_PDF_SUCCEEDED,
@@ -125,11 +126,16 @@ async def render_language(
 
     policy_version = config.project.presentation_policy_version
     slide_count = len(config.slides_data) or config.project.slide_count
+    template_name = carousel_profile(config.project).visual.template
     try:
         slide_paths = await config.export.export_slides(
             html_content=standard_html,
             output_dir=str(lang_dir),
-            config=ExportConfig(policy_version=policy_version, slide_count=slide_count),
+            config=ExportConfig(
+                policy_version=policy_version,
+                slide_count=slide_count,
+                template=template_name,
+            ),
         )
     except Exception as exc:
         await record_generation_event(
@@ -152,7 +158,10 @@ async def render_language(
             html_content=hd_html,
             output_dir=str(hd_dir),
             config=ExportConfig(
-                hd=True, policy_version=policy_version, slide_count=slide_count
+                hd=True,
+                policy_version=policy_version,
+                slide_count=slide_count,
+                template=template_name,
             ),
         )
     except Exception as exc:

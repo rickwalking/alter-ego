@@ -46,6 +46,7 @@ from rag_backend.infrastructure.database.models.persona_rubric import (
 from tests.support.insurance_deployment import insurance_project, serve_insurance
 from tests.unit.llm_fakes_ae0391 import FakeChat
 
+_VISUAL = {"object": "sheet", "labels": [{"pt": "Bia", "en": "Bia"}]}
 _SAMPLE = "AMOSTRA-DO-AUTOR"
 _CORRECTION = "CORRECAO-DO-AUTOR"
 _STYLE = "Explica a regra e diz o que conferir"
@@ -95,6 +96,7 @@ class _Model:
                     "title": f"Regra {number}",
                     "key_points": ["Confira o nome"],
                     "citation": {"source_id": "S1", "label": "Lei 15.040/2024"},
+                    "visual": _VISUAL,
                 }
                 for number in range(1, self._slides + 1)
             ])
@@ -157,6 +159,9 @@ async def test_no_prompt_of_a_company_run_is_personal(
     state = {**state, **await runner.ensure_for_phase(state)}
     state = {**state, "current_phase": "content"}
     state = {**state, **await runner.ensure_for_phase(state)}
+    slides = state["localized_slides"]
+    assert slides
+    assert all(slide["visual"] == _VISUAL for slide in slides)
     foreign = {found for prompt in model.prompts for found in _FOREIGN.findall(prompt)}
     assert foreign == set()
     steps = (*_STEPS, *_PERSONA_STEPS) if with_persona else _STEPS

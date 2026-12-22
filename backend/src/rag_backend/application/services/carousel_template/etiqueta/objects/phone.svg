@@ -1,0 +1,13 @@
+<g transform="rotate(-7 540 400)">
+  <path filter="url(#cut)" d="M300 24H780q52 0 52 54V762H248V78q0-54 52-54z" fill="var(--mata)"/>
+  <path filter="url(#cut)" d="M286 112H794V700H286z" fill="var(--louca)"/>
+  <path d="M480 68H600" stroke="var(--ceu-fundo)" stroke-width="12" stroke-linecap="round"/>
+  <path filter="url(#cut)" d="M320 158H610V244H320z" fill="var(--ceu)"/>
+  <path d="M350 200H560" stroke="var(--mata)" stroke-opacity=".32" stroke-width="12"/>
+  <path filter="url(#cut)" d="M320 584H560V656H320z" fill="var(--ceu)"/>
+  <path d="M350 620H506" stroke="var(--mata)" stroke-opacity=".32" stroke-width="12"/>
+</g>
+<g transform="rotate(4 620 420)">
+  <path filter="url(#cut)" d="M330 296H960V520H900l44 74-124-74H330z" fill="var(--lapis)"/>
+  <slot kind="hand" n="0" x="370" y="346" w="550" h="118"/>
+</g>
