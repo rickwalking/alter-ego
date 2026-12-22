@@ -119,6 +119,7 @@ Pending.
 - No prompt file was edited. The legacy pack keeps today's renderer, where a missing value is empty.
 - The chat tool keeps the fixed contract for the personal profile. Any other pack has no prompts for that contract, so its chat carousels take the default mode and contract of their profile, and a fixed contract on such a pack raises instead of using the personal prompts.
 - A strict template that prints a value without the `data` filter stops startup, unless the value is listed as written by the application.
+- LinkedIn posts imitate the owner's writing samples and do not go through a pack, so other packs do not get them. Their prompts are outside the beta.
 - A manifest has no locale key. The slides are written in Portuguese and translated, so the locale is the `translation` capability plus the `locale` value the prompts already receive.
 - The autofix, slide fix, gate repair and copy budget prompts stay shared by every pack: they repair text against the contract. The skill files placed in front of the prompts move to packs in AE-0652.
 - The insurance profile names `business/v1`, which AE-0652 adds. Until then an insurance generation stops with a typed error and never uses the personal prompts.

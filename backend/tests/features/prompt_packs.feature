@@ -52,6 +52,11 @@ Feature: Prompt packs
     When it creates a carousel
     Then the personal one keeps its contract and another profile gets its default mode and contract
 
+  Scenario: LinkedIn posts belong to the personal profile
+    Given a carousel with every other text already written
+    When its distribution is checked
+    Then only the personal pack asks for LinkedIn posts
+
   Scenario: A broken pack stops startup
     Given a pack that is malformed, repeats an entry, points to a missing file or uses an unknown name
     When the application starts

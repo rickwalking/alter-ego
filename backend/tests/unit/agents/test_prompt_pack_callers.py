@@ -14,7 +14,10 @@ from rag_backend.agents.outline_agent import OutlineAgent
 from rag_backend.agents.prompts.pack_errors import (
     PromptPackError,
 )
-from rag_backend.application.services.carousel import content_mode_brief
+from rag_backend.application.services.carousel import (
+    content_mode_brief,
+    phase_artifact_runner,
+)
 from rag_backend.application.services.carousel.content_mode_brief import (
     brief_for_project,
     load_content_mode_brief,
@@ -107,6 +110,46 @@ async def test_an_unreadable_contract_is_only_ignored_for_the_personal_pack(
     load.return_value = insurance_project()
     with pytest.raises(PresentationPolicyError):
         await load_content_mode_brief(MagicMock(), "p")
+
+
+# Scenario: LinkedIn posts belong to the personal profile
+@pytest.mark.parametrize(
+    ("insurance", "generator"), [(False, "generator"), (True, None)]
+)
+async def test_only_the_personal_pack_gets_linkedin_posts(
+    monkeypatch: pytest.MonkeyPatch, insurance: bool, generator: str | None
+) -> None:
+    if insurance:
+        serve_insurance(monkeypatch)
+    project = (
+        insurance_project()
+        if insurance
+        else CarouselProject(topic="t", audience="a", niche="n")
+    )
+    monkeypatch.setattr(
+        phase_artifact_runner,
+        "load_content_mode_brief",
+        AsyncMock(return_value=brief_for_project(project)),
+    )
+    container = MagicMock(linkedin_post_generator=lambda: "generator")
+    monkeypatch.setattr(
+        "rag_backend.infrastructure.container.get_container", lambda: container
+    )
+    build = AsyncMock(return_value={})
+    monkeypatch.setattr(
+        phase_artifact_runner, "build_editorial_distribution_updates", build
+    )
+    config = MagicMock(db=MagicMock())
+    runner = phase_artifact_runner.PhaseArtifactRunner(config)
+    slides: list[object] = [{"slide_index": 1}]
+
+    await runner._build_distribution_if_needed({}, slides, (slides, {}))
+    assert build.await_args.kwargs["linkedin_generator"] == generator
+
+    build.reset_mock()
+    written = {"caption": "c", "blog_markdown": "b"}
+    await runner._build_distribution_if_needed(written, slides, (slides, {}))
+    assert build.await_count == (0 if insurance else 1)
 
 
 # Scenario: A chat carousel follows its profile
