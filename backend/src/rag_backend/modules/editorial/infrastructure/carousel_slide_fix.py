@@ -38,7 +38,6 @@ if TYPE_CHECKING:
         SlideFixTools,
         SlideRewriter,
     )
-    from rag_backend.domain.models.persona import PersonaProfile
 
 SlideFixModelFactory = Callable[[], BaseChatModel]
 
@@ -170,12 +169,14 @@ def _fallback_llm(llm: BaseChatModel) -> BaseChatModel | None:
     return llm.as_fallback() if isinstance(llm, HasFallback) else None
 
 
-def _fallback_judge(persona: PersonaProfile, llm: BaseChatModel) -> PersonaAgent | None:
-    """The persona judge on the fallback model of ``llm``."""
+def _fallback_judge(judge: PersonaAgent) -> PersonaAgent | None:
+    """``judge`` on the fallback model of its own model, with the same prompts."""
     from rag_backend.agents.persona_agent import PersonaAgent
 
-    fallback = _fallback_llm(llm)
-    return None if fallback is None else PersonaAgent(persona=persona, llm=fallback)
+    fallback = _fallback_llm(judge.llm)
+    if fallback is None:
+        return None
+    return PersonaAgent(judge.persona, fallback, judge.prompts)
 
 
 def _escalation_rewriter(request: SlideFixRequest) -> SlideRewriter | None:
@@ -191,6 +192,10 @@ def _escalation_rewriter(request: SlideFixRequest) -> SlideRewriter | None:
 
 async def _tools(request: SlideFixRequest, llm: BaseChatModel) -> SlideFixTools:
     from rag_backend.agents.persona_agent import PersonaAgent
+    from rag_backend.application.services.carousel.content_mode_brief import (
+        load_content_mode_brief,
+        prompts_of,
+    )
     from rag_backend.application.services.carousel.slide_fix_types import (
         SlideFixTools,
     )
@@ -201,14 +206,20 @@ async def _tools(request: SlideFixRequest, llm: BaseChatModel) -> SlideFixTools:
     rewriter = _ModelRewriter(llm, get_langfuse_runnable_config())
     escalation = _escalation_rewriter(request)
     persona = await PovInputsAcl(request.session).project_persona(request.project_id)
+    prompts = prompts_of(
+        await load_content_mode_brief(request.session, request.project_id)
+    )
     if persona is None:
-        return SlideFixTools(rewriter=rewriter, escalation_rewriter=escalation)
-    agent = PersonaAgent(persona=persona, llm=llm)
+        return SlideFixTools(
+            rewriter=rewriter, escalation_rewriter=escalation, prompts=prompts
+        )
+    agent = PersonaAgent(persona, llm, prompts)
     return SlideFixTools(
         rewriter=rewriter,
-        scorer=_PersonaScorer(agent, _fallback_judge(persona, llm)),
+        scorer=_PersonaScorer(agent, _fallback_judge(agent)),
         style_guide=agent.style_guide(),
         escalation_rewriter=escalation,
+        prompts=prompts,
     )
 
 

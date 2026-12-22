@@ -10,7 +10,6 @@ from __future__ import annotations
 
 import re
 from collections.abc import Mapping
-from dataclasses import asdict
 
 import yaml
 from jinja2 import StrictUndefined, TemplateSyntaxError, UndefinedError
@@ -105,7 +104,14 @@ def render_scoped(
 
 
 def _voice(scope: PromptScope) -> dict[str, object]:
-    return asdict(scope.voice) if scope.voice else {}
+    """What every prompt of the pack receives; the style only feeds the voice guide."""
+    voice = scope.voice
+    if voice is None:
+        return {}
+    return {
+        "profile_name": voice.profile_name,
+        "forbidden_phrases": voice.forbidden_phrases,
+    }
 
 
 def _trace(pack: PromptPack, prompt: PackPrompt) -> dict[str, str]:

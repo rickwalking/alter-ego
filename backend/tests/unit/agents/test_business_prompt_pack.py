@@ -43,6 +43,18 @@ _COMMON: dict[str, object] = {
 }
 
 
+_WRITING = [
+    prompt.capability
+    for prompt in load_pack(_PACK).prompts
+    if prompt.capability
+    not in {
+        PromptCapability.PERSONA_ENFORCE,
+        PromptCapability.PERSONA_EVALUATE,
+        PromptCapability.SLIDE_FIX,
+    }
+]
+
+
 def _contract(version: str) -> str:
     return render_presentation_policy_context(load_presentation_policy(version))
 
@@ -93,7 +105,7 @@ def _render(capability: PromptCapability, role: str = "rule") -> str:
 
 
 # Scenario: The pack is not tied to insurance
-@pytest.mark.parametrize("capability", [p.capability for p in load_pack(_PACK).prompts])
+@pytest.mark.parametrize("capability", _WRITING)
 def test_every_prompt_is_free_of_sector_and_person(
     capability: PromptCapability,
 ) -> None:

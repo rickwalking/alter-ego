@@ -21,3 +21,36 @@ Feature: Business prompt pack
     Given the educational and the news contracts
     When their outline prompts are rendered
     Then only the educational one asks for a citation
+
+  Scenario: The voice guide and the voice score follow the pack
+    Given one persona on the business pack and on the personal one
+    When its voice guide and its voice score are rendered
+    Then the business ones ask for no opinion, first person or personal story
+    And the personal ones are the ones used before
+
+  Scenario: A failing slide is rewritten in the voice of its pack
+    Given a failing slide of a business carousel
+    When its rewrite is asked
+    Then the prompt forbids the first person and an invented case
+    And it carries the company's voice guide
+
+  Scenario: The company voice never borrows from another author
+    Given a business carousel started with the personal persona
+    When its voice guide is rendered
+    Then the guide holds the style of the company's profile
+    And it holds no text, taste or subject of that persona
+
+  Scenario: A company prompt that cannot be rendered stops the work
+    Given a business carousel whose profile states no style
+    When its voice guide is rendered
+    Then an error is raised instead of the personal guide
+
+  Scenario: The shared repair prompts name no sector and no person
+    Given the prompts that repair a slide for every pack
+    When their files are read
+    Then they contain no insurance, technology or personal terms
+
+  Scenario: Every step that judges or repairs uses the carousel's own pack
+    Given a business carousel in the content phase or with a failing slide
+    When its judge, its fallback judge and its slide fix are built
+    Then all of them use the business pack of that carousel

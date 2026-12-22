@@ -6,7 +6,6 @@ Feature: backend/tests/features/persona_score_stability_ae0550.feature
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from types import SimpleNamespace
 from unittest.mock import MagicMock
 
 import pytest
@@ -15,6 +14,9 @@ import rag_backend.agents.carousel_workflow_nodes as nodes
 import rag_backend.application.services.carousel.phase_artifact_runner as runner_module
 from rag_backend.application.services.carousel.editorial_workflow_service_helpers import (
     validate_content_approve_persona_score,
+)
+from rag_backend.application.services.carousel.editorial_workflow_types import (
+    EditorialWorkflowStartInput,
 )
 from rag_backend.application.services.carousel.persona_slide_scoring import (
     VOICE_TEXT_FINGERPRINT_KEY,
@@ -40,6 +42,7 @@ class _ScriptedJudge:
 
     by_text: dict[str, float]
     calls: list[str] = field(default_factory=list)
+    llm: None = None
 
     async def evaluate_match(self, content: str) -> dict[str, object]:
         self.calls.append(content)
@@ -127,11 +130,15 @@ async def test_an_edit_that_improves_the_voice_clears_the_gate(
     with pytest.raises(ValueError, match="persona_score_too_low"):
         validate_content_approve_persona_score({**state})
     judge = _ScriptedJudge({voice_text(after[1]): 85.0})
-    monkeypatch.setattr(runner_module, "PersonaAgent", lambda persona, llm: judge)
+    monkeypatch.setattr(
+        runner_module, "PersonaAgent", lambda persona, llm, prompts: judge
+    )
     monkeypatch.setattr(
         runner_module,
         "resolve_workflow_input",
-        lambda state, workflow_input: SimpleNamespace(persona=PERSONA),
+        lambda state, workflow_input: EditorialWorkflowStartInput(
+            topic="t", audience="a", brief="", sources=[], persona=PERSONA
+        ),
     )
     runner = PhaseArtifactRunner(
         PhaseArtifactRunnerConfig(

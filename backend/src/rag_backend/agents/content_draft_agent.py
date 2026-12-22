@@ -182,6 +182,7 @@ class ContentDraftAgent:
         sibling_context = sanitize_model_copy(sibling_context)
         previous_draft = sanitize_model_copy(previous_draft)
 
+        scope = policy.prompts if policy else prompts
         instruction = self._instruction_loader.load(
             InstructionContextRequest(
                 phase=PHASE_CONTENT,
@@ -196,7 +197,7 @@ class ContentDraftAgent:
                 if policy
                 else (DEFAULT_PRESENTATION_POLICY_VERSION),
                 slide_count=policy.slide_count if policy else None,
-                pack=(policy.prompts if policy else prompts).pack,
+                pack=scope.pack,
             )
         )
         rubric_version = (
@@ -251,7 +252,7 @@ class ContentDraftAgent:
         draft["policy_version"] = instruction.policy_version
         draft["prompt_version"] = instruction.prompt_version
         if persona is not None:
-            persona_agent = PersonaAgent(persona=persona, llm=self.llm)
+            persona_agent = PersonaAgent(persona, self.llm, scope)
             enforced = await persona_agent.enforce(str(draft.get("draft_text", "")))
             draft["draft_text"] = enforced
         return draft

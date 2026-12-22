@@ -159,7 +159,9 @@ async def test_the_content_phase_omits_an_unscored_slide() -> None:
         {"draft_text": "Slide three copy"},
     ]
     with capture_logs() as logs:
-        scores = await runner._score_slides(drafts, PersonaProfile(name="Pedro"))
+        scores = await runner._score_slides(
+            drafts, PersonaAgent(PersonaProfile(name="Pedro"), runner._llm)
+        )
     assert set(scores) == {"slide_1", "slide_3"}
     assert scores["slide_1"] == {
         **dict.fromkeys(_SUB_FIELDS, 0.0),

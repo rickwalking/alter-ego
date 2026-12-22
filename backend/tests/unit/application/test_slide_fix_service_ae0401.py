@@ -26,6 +26,7 @@ from rag_backend.application.services.carousel.slide_fix_loop import (
     fix_slide,
 )
 from rag_backend.application.services.carousel.slide_fix_prompt import (
+    SlideFixGuide,
     apply_answer,
     issue_lines,
     render_slide_fix_prompt,
@@ -356,12 +357,16 @@ class TestTargetsAndPrompt:
             role="hook",
         )
         policy = load_presentation_policy(POV)
-        prompt = render_slide_fix_prompt(target, target.issues, (policy, "", 70.0))
+        prompt = render_slide_fix_prompt(
+            target, target.issues, SlideFixGuide(policy, "", 70.0)
+        )
         assert "DISTINCT" in prompt
         assert "role: hook" in prompt
         assert "at most 60 characters" in prompt
         point = render_slide_fix_prompt(
-            SlideTarget(slide_index=8, record=deck[7], issues=()), (), (policy, "", 70)
+            SlideTarget(slide_index=8, record=deck[7], issues=()),
+            (),
+            SlideFixGuide(policy, "", 70),
         )
         assert "DISTINCT" not in point
         assert '"summary_points"' in point

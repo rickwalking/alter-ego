@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from functools import partial
 from typing import Protocol, TypedDict, runtime_checkable
 
@@ -346,6 +346,12 @@ class PhaseArtifactRunner:
         """The project's content mode, read from its row (ADR-0021 D4)."""
         return await load_content_mode_brief(self._db, str(state.get("project_id", "")))
 
+    async def _with_prompts(
+        self, state: CarouselWorkflowState, resolved: EditorialWorkflowStartInput
+    ) -> EditorialWorkflowStartInput:
+        """``resolved`` with the prompt pack of the project's business profile."""
+        return replace(resolved, prompts=prompts_of(await self._mode_brief(state)))
+
     async def _outline(
         self, state: CarouselWorkflowState, resolved: EditorialWorkflowStartInput
     ) -> list[dict[str, object]]:
@@ -380,6 +386,7 @@ class PhaseArtifactRunner:
         if phase == PHASE_OUTLINE and not state.get("outline"):
             updates["outline"] = await self._outline(state, resolved)
         elif phase == PHASE_CONTENT:
+            resolved = await self._with_prompts(state, resolved)
             updates.update(
                 await self._ensure_content_artifacts(state, resolved, updates)
             )
@@ -593,7 +600,7 @@ class PhaseArtifactRunner:
         """The author's style guide for the field rewrites ("" without a persona)."""
         if resolved.persona is None:
             return ""
-        return PersonaAgent(resolved.persona, self._llm).style_guide()
+        return PersonaAgent(resolved.persona, self._llm, resolved.prompts).style_guide()
 
     async def _repair_content_gate(
         self,
@@ -689,7 +696,7 @@ class PhaseArtifactRunner:
             return {}
         resolved = resolve_workflow_input(state, self._workflow_input)
         return await self._score_content_drafts(
-            resolved,
+            await self._with_prompts(state, resolved),
             state.get(STATE_FIELD_SLIDE_DRAFTS),
             state.get(STATE_FIELD_PERSONA_SCORES),
         )
@@ -706,14 +713,16 @@ class PhaseArtifactRunner:
             return {}
         return {
             STATE_FIELD_PERSONA_SCORES: await self._score_slides(
-                slide_drafts, resolved.persona, previous
+                slide_drafts,
+                PersonaAgent(resolved.persona, self._llm, resolved.prompts),
+                previous,
             )
         }
 
     async def _score_slides(
         self,
         slide_drafts: list[object],
-        persona: PersonaProfile,
+        judge: PersonaAgent,
         previous: object = None,
     ) -> dict[str, object]:
         """Slides are scored concurrently (bounded) and keyed back in slide order.
@@ -726,8 +735,8 @@ class PhaseArtifactRunner:
         return await score_slide_voices(
             SlideVoiceScoring(
                 slide_drafts=slide_drafts,
-                judge=PersonaAgent(persona=persona, llm=self._llm),
-                fallback=_fallback_judge(persona, self._llm),
+                judge=judge,
+                fallback=_fallback_judge(judge),
                 previous=previous,
                 concurrency=self._draft_concurrency,
             )
@@ -882,12 +891,16 @@ class _FallbackModel(Protocol):
         ...
 
 
-def _fallback_judge(persona: PersonaProfile, llm: BaseChatModel) -> PersonaAgent | None:
-    """The persona judge on ``llm``'s fallback model.
+def _fallback_judge(judge: PersonaAgent) -> PersonaAgent | None:
+    """``judge`` on its model's fallback model, with the same prompts.
 
     The content-generation scoring retries a timed-out judge on the next
     model of the role's queue, exactly like the editorial slide fix
     (``carousel_slide_fix._fallback_judge``).
     """
-    fallback = llm.as_fallback() if isinstance(llm, _FallbackModel) else None
-    return None if fallback is None else PersonaAgent(persona=persona, llm=fallback)
+    if not isinstance(judge.llm, _FallbackModel):
+        return None
+    fallback = judge.llm.as_fallback()
+    if fallback is None:
+        return None
+    return PersonaAgent(judge.persona, fallback, judge.prompts)

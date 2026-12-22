@@ -12,11 +12,29 @@ from rag_backend.domain.constants.prompt_packs import PROMPT_PACK_LEGACY
 
 
 @dataclass(frozen=True, kw_only=True)
+class VoiceStyle:
+    """How a company writes, as its business profile states it.
+
+    Nothing has a default: a value the profile lacks must not come from somebody else.
+    """
+
+    tone_formal: float
+    tone_conversational: float
+    tone_humorous: float
+    sentence_structure: str
+    paragraph_style: str
+    opinion_expression: str
+    expertise_areas: tuple[str, ...]
+    preferred_phrases: tuple[str, ...]
+
+
+@dataclass(frozen=True, kw_only=True)
 class PackVoice:
-    """Who signs the carousel and what they never say, for every prompt of a pack."""
+    """Who signs the carousel, how and what they never say, for a pack's prompts."""
 
     profile_name: str
     forbidden_phrases: tuple[str, ...] = ()
+    style: VoiceStyle | None = None
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -49,4 +67,5 @@ __all__ = [
     "PackVoice",
     "PromptScope",
     "RenderedPrompt",
+    "VoiceStyle",
 ]
