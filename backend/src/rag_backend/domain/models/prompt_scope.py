@@ -12,11 +12,23 @@ from rag_backend.domain.constants.prompt_packs import PROMPT_PACK_LEGACY
 
 
 @dataclass(frozen=True, kw_only=True)
+class PackVoice:
+    """Who signs the carousel and what they never say, for every prompt of a pack."""
+
+    profile_name: str
+    forbidden_phrases: tuple[str, ...] = ()
+
+
+@dataclass(frozen=True, kw_only=True)
 class PromptScope:
-    """The carousel's pack (from its business profile) and content mode."""
+    """The carousel's pack and voice (from its business profile) and content mode.
+
+    The legacy pack has no ``voice``: its prompts name their author themselves.
+    """
 
     pack: str = PROMPT_PACK_LEGACY
     mode: str = DEFAULT_CONTENT_MODE
+    voice: PackVoice | None = None
 
 
 @dataclass(frozen=True)
@@ -31,4 +43,10 @@ class RenderedPrompt:
 LEGACY_SCOPE = PromptScope()
 LEGACY_POV_SCOPE = PromptScope(mode=CONTENT_MODE_POV)
 
-__all__ = ["LEGACY_POV_SCOPE", "LEGACY_SCOPE", "PromptScope", "RenderedPrompt"]
+__all__ = [
+    "LEGACY_POV_SCOPE",
+    "LEGACY_SCOPE",
+    "PackVoice",
+    "PromptScope",
+    "RenderedPrompt",
+]

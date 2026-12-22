@@ -1,9 +1,18 @@
 """Prompt building functions for carousel template generation."""
 
+from dataclasses import replace
+
 from rag_backend.domain.constants.content_mode import DEFAULT_CONTENT_MODE
-from rag_backend.domain.constants.prompt_packs import PromptCapability
+from rag_backend.domain.constants.prompt_packs import (
+    PROMPT_PACK_LEGACY,
+    PromptCapability,
+)
 from rag_backend.domain.models import CarouselProject
-from rag_backend.domain.models.prompt_scope import PromptScope, RenderedPrompt
+from rag_backend.domain.models.prompt_scope import (
+    PackVoice,
+    PromptScope,
+    RenderedPrompt,
+)
 from rag_backend.modules.business_profile import carousel_profile
 
 
@@ -90,10 +99,19 @@ def build_caption_prompt(
 
 def project_prompts(project: CarouselProject) -> PromptScope:
     """The prompt pack of the project's business profile, and its content mode."""
-    return PromptScope(
-        pack=carousel_profile(project).editorial.prompt_pack,
+    profile = carousel_profile(project)
+    scope = PromptScope(
+        pack=profile.editorial.prompt_pack,
         mode=project.content_mode or DEFAULT_CONTENT_MODE,
     )
+    if scope.pack == PROMPT_PACK_LEGACY:
+        return scope
+    persona = profile.persona
+    voice = PackVoice(
+        profile_name=profile.identity.persona_name,
+        forbidden_phrases=persona.forbidden_phrases if persona else (),
+    )
+    return replace(scope, voice=voice)
 
 
 def build_slide_translation_prompt(

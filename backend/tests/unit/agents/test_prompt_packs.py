@@ -106,9 +106,11 @@ def test_the_profile_on_the_carousel_picks_the_pack(
     personal = CarouselProject(topic="t", audience="a", niche="n", content_mode="pov")
     assert brief_for_project(personal).prompts == PromptScope(pack="legacy", mode="pov")
     serve_insurance(monkeypatch)
-    assert brief_for_project(insurance_project()).prompts == PromptScope(
-        pack="business/v1", mode="news_analysis"
-    )
+    prompts = brief_for_project(insurance_project()).prompts
+    assert (prompts.pack, prompts.mode) == ("business/v1", "news_analysis")
+    assert prompts.voice is not None
+    assert prompts.voice.profile_name == "Seguros de Vida"
+    assert "cobertura total" in prompts.voice.forbidden_phrases
 
 
 # Scenario: Missing topic

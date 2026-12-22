@@ -18,9 +18,12 @@ RequiredText = Annotated[str, StringConstraints(strip_whitespace=True, min_lengt
 
 
 class PromptVariables(BaseModel):
-    """Base of the variable models."""
+    """Base of the variable models; the profile's voice reaches every prompt."""
 
     model_config = ConfigDict(extra="forbid", frozen=True)
+
+    profile_name: str = ""
+    forbidden_phrases: tuple[str, ...] = ()
 
 
 class HookVariables(PromptVariables):

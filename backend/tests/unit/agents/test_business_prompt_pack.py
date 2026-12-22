@@ -1,0 +1,143 @@
+"""The business pack names no sector and no person.
+
+Gherkin: tests/features/business_prompt_pack.feature
+"""
+
+from __future__ import annotations
+
+import re
+
+import pytest
+
+from rag_backend.agents.prompts.pack_manifest import load_pack
+from rag_backend.agents.prompts.registry import render_scoped_prompt
+from rag_backend.application.services.carousel.instruction_context_loader import (
+    CarouselInstructionContextLoader,
+    InstructionContextRequest,
+)
+from rag_backend.application.services.carousel.presentation_policy import (
+    load_presentation_policy,
+    render_presentation_policy_context,
+    render_quality_rubric,
+)
+from rag_backend.domain.constants.prompt_packs import PromptCapability
+from rag_backend.domain.models.prompt_scope import PackVoice, PromptScope
+
+_PACK = "business/v1"
+_EDUCATIONAL = ("hook", "overview", "rule", "rule", "rule", "twist", "save", "cta")
+_NEWS = ("hook", "news", "impact", "impact", "impact", "twist", "verdict", "cta")
+_FORBIDDEN = re.compile(
+    r"segur(o|os|ad[oa]|adora)\b|ap[óo]lice|susep|benefici[áa]ri|sinistro|corretor"
+    r"|pedro|marins|radar ia|\bIA\b|claude|cursor|copilot|openai|github|programador"
+    r"|desenvolvedor|software|c[óo]digo-fonte|deploy|cyberpunk|anecdote|strong opinion",
+    re.IGNORECASE,
+)
+_RETAIL = PackVoice(
+    profile_name="Mercado Aurora", forbidden_phrases=("preço imperdível",)
+)
+_COMMON: dict[str, object] = {
+    "topic": "Troca de produto comprado na loja",
+    "audience": "Clientes de mercado de bairro",
+    "brief": "Explicar o prazo de troca",
+    "sources": "[S1] Prazo de 30 dias para produto não durável.",
+}
+
+
+def _contract(version: str) -> str:
+    return render_presentation_policy_context(load_presentation_policy(version))
+
+
+def _values(capability: PromptCapability, role: str) -> dict[str, object]:
+    version = "educational_v1"
+    policy = load_presentation_policy(version)
+    if capability is PromptCapability.HOOK:
+        return dict(_COMMON)
+    if capability is PromptCapability.OUTLINE:
+        return {
+            **_COMMON,
+            "roles": _EDUCATIONAL,
+            "slide_count": 8,
+            "locale": "pt",
+            "phase": "outline",
+            "presentation_policy_context": _contract(version),
+        }
+    if capability is PromptCapability.CONTENT:
+        return {
+            "slide_number": 3,
+            "title": "O prazo depende do produto",
+            "key_points": "Nota fiscal na mão",
+            "role": role,
+            "hook_text": "A nota sumiu. E agora?",
+            "locale": "pt",
+            "phase": "content",
+            "presentation_policy_context": _contract(version),
+            "persona_context": "Frases curtas.",
+            "quality_rubric": render_quality_rubric(policy, "content"),
+            "slide_limits": "heading: 64",
+        }
+    if capability is PromptCapability.CAPTION:
+        return {
+            "title": "Troca",
+            "slide_headings": [(1, "A nota sumiu. E agora?")],
+            "cta_goal": "follow",
+        }
+    return {
+        "slides_json": "[]",
+        "quality_rubric": render_quality_rubric(policy, "translation"),
+    }
+
+
+def _render(capability: PromptCapability, role: str = "rule") -> str:
+    scope = PromptScope(pack=_PACK, mode="educational", voice=_RETAIL)
+    return render_scoped_prompt(scope, capability, _values(capability, role)).text
+
+
+# Scenario: The pack is not tied to insurance
+@pytest.mark.parametrize("capability", [p.capability for p in load_pack(_PACK).prompts])
+def test_every_prompt_is_free_of_sector_and_person(
+    capability: PromptCapability,
+) -> None:
+    for role in dict.fromkeys([*_EDUCATIONAL, *_NEWS]):
+        text = _render(capability, role)
+        assert _FORBIDDEN.findall(text) == []
+
+
+# Scenario: The profile speaks in every writing prompt
+@pytest.mark.parametrize("capability", ["hook", "outline", "content", "caption"])
+def test_the_profile_is_in_every_writing_prompt(capability: str) -> None:
+    text = _render(PromptCapability(capability))
+    assert "<empresa>\nMercado Aurora\n</empresa>" in text
+    assert "<proibidas>\npreço imperdível\n</proibidas>" in text
+
+
+# Scenario: The instructions follow the pack
+@pytest.mark.parametrize("phase", ["outline", "content"])
+def test_the_instructions_follow_the_pack(phase: str) -> None:
+    def load(pack: str) -> str:
+        request = InstructionContextRequest(
+            phase=phase, locale="pt", policy_version="educational_v1", pack=pack
+        )
+        return CarouselInstructionContextLoader.load(request).instruction
+
+    business = load(_PACK)
+    assert _FORBIDDEN.findall(business) == []
+    assert "## Phase skill" in business
+    assert "truncated" not in business
+    default = InstructionContextRequest(
+        phase=phase, locale="pt", policy_version="educational_v1"
+    )
+    legacy = CarouselInstructionContextLoader.load(default).instruction
+    assert load("legacy") == legacy
+    assert _FORBIDDEN.search(legacy)
+
+
+# Scenario: A rule asks for its source
+def test_only_a_rule_deck_asks_for_a_citation() -> None:
+    scope = PromptScope(pack=_PACK, mode="news_analysis", voice=_RETAIL)
+    values = _values(PromptCapability.OUTLINE, "rule")
+    news = render_scoped_prompt(
+        scope, PromptCapability.OUTLINE, {**values, "roles": _NEWS}
+    ).text
+    assert "source_id" not in news
+    assert "- verdict:" in news
+    assert "source_id" in _render(PromptCapability.OUTLINE)

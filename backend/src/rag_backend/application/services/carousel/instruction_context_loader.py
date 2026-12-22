@@ -17,6 +17,7 @@ from rag_backend.application.services.carousel.copy_budget_limits import (
 )
 from rag_backend.application.services.carousel.phase_subagents import (
     PHASE_SUBAGENT_REGISTRY,
+    SKILL_ROOT,
     SUBAGENT_CONTENT_DRAFTER,
     SUBAGENT_OUTLINE_PLANNER,
 )
@@ -46,6 +47,7 @@ from rag_backend.domain.constants.copy_budget_fit import (
 from rag_backend.domain.constants.presentation_policy import (
     DEFAULT_PRESENTATION_POLICY_VERSION,
 )
+from rag_backend.domain.constants.prompt_packs import PROMPT_PACK_LEGACY
 from rag_backend.domain.constants.runtime_skills import (
     read_runtime_shared_markdown,
     read_runtime_skill_markdown,
@@ -76,6 +78,7 @@ SIBLING_DISTINCTNESS_NOTE = (
     "examples, statistics, or sentences."
 )
 _NONE_PLACEHOLDER = "None."
+_PACK_INSTRUCTIONS = "{root}/packs/{pack}/{phase}.md"
 
 PHASE_TO_SUBAGENT: dict[str, str] = {
     PHASE_OUTLINE: SUBAGENT_OUTLINE_PLANNER,
@@ -91,7 +94,8 @@ class InstructionContextRequest:
     draft are injected here so tail truncation drops the shared boilerplate added later
     before this cross-slide and rework context. ``slide_count`` is the project's deck
     size, so a ranged contract (POV, Radar IA v4) is rendered with the slide map the
-    deck actually has.
+    deck actually has. ``pack`` picks the phase instructions: the legacy pack reads the
+    phase skills, every other pack its own file per phase.
     """
 
     phase: str
@@ -104,6 +108,7 @@ class InstructionContextRequest:
     sibling_context: str = ""
     previous_draft: str = ""
     slide_count: int | None = None
+    pack: str = PROMPT_PACK_LEGACY
 
 
 @dataclass(frozen=True)
@@ -157,7 +162,7 @@ class CarouselInstructionContextLoader:
             SECTION_SIBLING,
             _sibling_block(request.sibling_context),
         ])
-        phase_skill, shared_files = _phase_resources(request.phase)
+        phase_skill, shared_files = _phase_resources(request.phase, request.pack)
         sections.extend([SECTION_PHASE_SKILL, phase_skill])
         for shared_path in shared_files:
             sections.extend([SECTION_SHARED, read_runtime_shared_markdown(shared_path)])
@@ -175,7 +180,10 @@ class CarouselInstructionContextLoader:
         )
 
 
-def _phase_resources(phase: str) -> tuple[str, tuple[str, ...]]:
+def _phase_resources(phase: str, pack: str) -> tuple[str, tuple[str, ...]]:
+    if pack != PROMPT_PACK_LEGACY:
+        path = _PACK_INSTRUCTIONS.format(root=SKILL_ROOT, pack=pack, phase=phase)
+        return read_runtime_shared_markdown(path), ()
     subagent_name = PHASE_TO_SUBAGENT.get(phase)
     if subagent_name is None:
         msg = f"Unsupported editorial phase for instruction context: {phase}"

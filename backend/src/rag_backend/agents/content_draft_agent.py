@@ -196,6 +196,7 @@ class ContentDraftAgent:
                 if policy
                 else (DEFAULT_PRESENTATION_POLICY_VERSION),
                 slide_count=policy.slide_count if policy else None,
+                pack=(policy.prompts if policy else prompts).pack,
             )
         )
         rubric_version = (

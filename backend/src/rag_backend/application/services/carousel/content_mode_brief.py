@@ -8,7 +8,7 @@ owner's pick at the outline gate.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 import structlog
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -45,7 +45,7 @@ class ContentModeBrief:
 
     cta_sentence is the last slide's sentence for its goal (PT);
     quotes are the scout-verified quotes of a pov_news project;
-    prompt_pack is the pack of the project's business profile.
+    scope is the pack of the project's business profile, with its voice.
     """
 
     content_mode: str
@@ -57,7 +57,7 @@ class ContentModeBrief:
     hook_text: str = ""
     cta_sentence: str = ""
     quotes: tuple[NewsQuote, ...] = ()
-    prompt_pack: str = PROMPT_PACK_LEGACY
+    scope: PromptScope = LEGACY_SCOPE
 
     @property
     def is_pov(self) -> bool:
@@ -67,7 +67,7 @@ class ContentModeBrief:
     @property
     def prompts(self) -> PromptScope:
         """Where this project's prompts come from."""
-        return PromptScope(pack=self.prompt_pack, mode=self.content_mode)
+        return replace(self.scope, mode=self.content_mode)
 
     @property
     def has_roles(self) -> bool:
@@ -101,7 +101,7 @@ def brief_for_project(project: CarouselProject) -> ContentModeBrief:
             project.cta_goal, LANGUAGE_PT
         ),
         quotes=project.pov_quotes,
-        prompt_pack=project_prompts(project).pack,
+        scope=project_prompts(project),
     )
 
 

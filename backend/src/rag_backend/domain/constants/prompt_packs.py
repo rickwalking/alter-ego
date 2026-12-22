@@ -5,6 +5,7 @@ from __future__ import annotations
 from enum import StrEnum
 
 PROMPT_PACK_LEGACY = "legacy"
+PROMPT_PACK_BUSINESS_V1 = "business/v1"
 ANY_MODE = "*"
 
 
@@ -23,4 +24,9 @@ class PromptCapability(StrEnum):
     TRANSLATION = "translation"
 
 
-__all__ = ["ANY_MODE", "PROMPT_PACK_LEGACY", "PromptCapability"]
+__all__ = [
+    "ANY_MODE",
+    "PROMPT_PACK_BUSINESS_V1",
+    "PROMPT_PACK_LEGACY",
+    "PromptCapability",
+]

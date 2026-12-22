@@ -3,7 +3,10 @@
 from __future__ import annotations
 
 from rag_backend.domain.constants.content_mode import CONTENT_MODES
-from rag_backend.domain.constants.prompt_packs import PROMPT_PACK_LEGACY
+from rag_backend.domain.constants.prompt_packs import (
+    PROMPT_PACK_BUSINESS_V1,
+    PROMPT_PACK_LEGACY,
+)
 
 DEFAULT_BUSINESS_PROFILE_KEY = "pedro"
 
@@ -12,7 +15,10 @@ GATE_OFF = "off"
 COMPLIANCE_NONE = "none"
 
 AVAILABLE_MODES: frozenset[str] = CONTENT_MODES
-AVAILABLE_PROMPT_PACKS: frozenset[str] = frozenset({PROMPT_PACK_LEGACY})
+AVAILABLE_PROMPT_PACKS: frozenset[str] = frozenset({
+    PROMPT_PACK_LEGACY,
+    PROMPT_PACK_BUSINESS_V1,
+})
 AVAILABLE_TEMPLATES: frozenset[str] = frozenset({TEMPLATE_NEON_SHELL})
 AVAILABLE_SLOP_GATES: frozenset[str] = frozenset({GATE_OFF})
 AVAILABLE_COMPLIANCE_GATES: frozenset[str] = frozenset({COMPLIANCE_NONE})

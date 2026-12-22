@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import re
 from collections.abc import Mapping
+from dataclasses import asdict
 
 import yaml
 from jinja2 import StrictUndefined, TemplateSyntaxError, UndefinedError
@@ -92,13 +93,17 @@ def render_scoped(
     pack = load_pack(scope.pack)
     prompt = pack.find(capability, scope.mode)
     text, model = (
-        _render_strict(prompt, values)
+        _render_strict(prompt, {**_voice(scope), **values})
         if pack.strict
         else render_prompt(
             prompt.domain, prompt.name, dict(values), version=prompt.version
         )
     )
     return RenderedPrompt(text, model, _trace(pack, prompt))
+
+
+def _voice(scope: PromptScope) -> dict[str, object]:
+    return asdict(scope.voice) if scope.voice else {}
 
 
 def _trace(pack: PromptPack, prompt: PackPrompt) -> dict[str, str]:
