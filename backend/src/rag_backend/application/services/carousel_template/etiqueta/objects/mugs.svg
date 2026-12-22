@@ -6,7 +6,7 @@
 <path filter="url(#cut)" d="M712 537c87-14 87 140 0 127" fill="none" stroke="var(--lapis-fundo)" stroke-width="23"/>
 <path filter="url(#cut)" d="M520 492h206l-10 203q-4 23-27 23H557q-23 0-27-23z" fill="var(--lapis)"/>
 <path filter="url(#cut)" d="M520 492h206l-3 23H523z" fill="var(--lapis-fundo)"/>
-<slot kind="label" n="1" x="540" y="560" w="164" h="106" r="4"/>
+<slot kind="label" n="1" x="532" y="548" w="180" h="118" r="4"/>
 <path filter="url(#cut)" d="M1086 380c126-25 126 262 0 236" fill="none" stroke="var(--ceu-fundo)" stroke-width="33"/>
 <path filter="url(#cut)" d="M800 296h300l-15 380q-6 42-39 42H854q-33 0-39-42z" fill="var(--louca)"/>
 <path filter="url(#cut)" d="M800 296h300l-3 42H803z" fill="var(--ceu-fundo)"/>

@@ -14,6 +14,7 @@ from rag_backend.application.services.carousel_template.etiqueta.type_fit import
 )
 
 _INNER = 44
+_INNER_SHARE = 0.12
 _BASELINE = 0.8
 _LIFT = 14
 _HAND_ROOM = 0.5
@@ -73,6 +74,11 @@ def struck_text(text: str, box: LabelBox) -> str:
     )
 
 
+def _inner(box: LabelBox) -> float:
+    """The space beside the writing; a small label keeps less of it."""
+    return min(_INNER, box.w * _INNER_SHARE)
+
+
 def _two_lines(lines: tuple[str, ...], box: LabelBox) -> str:
     """Two lines of one size, from the left, as a note written in a hurry."""
     width = box.w - 2 * _INNER - 48
@@ -90,7 +96,8 @@ def _two_lines(lines: tuple[str, ...], box: LabelBox) -> str:
 
 def _one_line(text: LabelText, box: LabelBox) -> str:
     line = box.y + box.h * _BASELINE - _LIFT
-    left, width = box.x + _INNER, box.w - 2 * _INNER
+    inner = _inner(box)
+    left, width = box.x + inner, box.w - 2 * inner
     name = text.lines[0] if text.lines else ""
     if not text.struck:
         room = box.h * _HAND_ROOM
@@ -121,7 +128,8 @@ def _rect(css: str, box: LabelBox, inset: tuple[int, int]) -> str:
 
 def paper_label(text: LabelText, box: LabelBox) -> str:
     """Cut paper with its rules, field name and handwriting."""
-    left, right = box.x + _INNER, box.x + box.w - _INNER
+    inner = _inner(box)
+    left, right = box.x + inner, box.x + box.w - inner
     if len(text.lines) > 1:
         writing = _two_lines(text.lines, box)
     else:

@@ -101,6 +101,12 @@ def chosen_object(visual: object, request: ObjectRequest) -> DrawnObject:
     )
 
 
+def requested_object(visual: object) -> str:
+    """The object key the slide asked for, known or not."""
+    cleaned = clean_visual(visual)
+    return str(cleaned[VISUAL_OBJECT]) if cleaned else ""
+
+
 def label_texts(visual: object, language: str) -> tuple[str, ...]:
     """The label texts of a slide's object choice in ``language``."""
     cleaned = clean_visual(visual)
@@ -160,4 +166,5 @@ __all__ = [
     "chosen_object",
     "draw_object",
     "label_texts",
+    "requested_object",
 ]

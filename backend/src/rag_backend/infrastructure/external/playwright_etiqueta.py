@@ -62,7 +62,8 @@ async ({families, timeoutMs, slides}) => {
         && box.left >= area.left + 40 * unit && box.right <= area.right - 40 * unit;
       const wide = [block, ...block.querySelectorAll('*')]
         .some((node) => node.scrollWidth > node.clientWidth + 2 && node.clientWidth);
-      const tall = block.scrollHeight > block.clientHeight + 24;
+      const tall = block.dataset.room
+        && block.offsetHeight > Number(block.dataset.room) + 6;
       if (!inside || wide || tall) {
         report('layout_copy_overflow', number, 'Copy leaves its area');
       }
@@ -71,9 +72,20 @@ async ({families, timeoutMs, slides}) => {
     const crossed = rects.some((a, i) => rects.slice(i + 1).some((b) =>
       a.bottom > b.top + 4 * unit && b.bottom > a.top + 4 * unit));
     if (crossed) report('layout_copy_overflow', number, 'Copy blocks overlap');
-    const [source, counter] = foot.children;
-    if (source.getBoundingClientRect().right > counter.getBoundingClientRect().left) {
-      report('layout_footer_out_of_bounds', number, 'Footer texts collide');
+    const art = root.querySelector('[data-art]');
+    const copy = root.querySelector('[data-copy]').getBoundingClientRect();
+    if (art) {
+      const drawn = art.getBoundingClientRect();
+      const over = Math.min(drawn.bottom, copy.bottom) - Math.max(drawn.top, copy.top);
+      if (over > 12 * unit) {
+        report('layout_copy_overflow', number, 'The drawing reaches the copy');
+      }
+    }
+    const footer = foot.getBoundingClientRect();
+    const spill = [...foot.children].some((node) =>
+      node.getBoundingClientRect().right > footer.right + 1);
+    if (spill || footer.height > 70 * unit) {
+      report('layout_footer_out_of_bounds', number, 'The footer does not fit');
     }
     for (const text of root.querySelectorAll('text[data-fit]')) {
       if (text.getComputedTextLength() > Number(text.dataset.fit) + 1) {

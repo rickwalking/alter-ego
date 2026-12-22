@@ -12,8 +12,8 @@
   <slot kind="hand" n="0" x="276" y="398" w="524" h="112"/>
   <g transform="translate(846 520) rotate(38)">
     <path filter="url(#pen)" d="M0 0 34-22H290v44H34z" fill="var(--lapis)"/>
-    <path filter="url(#pen)" d="M0 0 34-22v44z" fill="var(--etiqueta)"/>
-    <path d="M0 0 13-9v18z" fill="var(--mata)"/>
+    <path filter="url(#pen)" d="M0 0 36-22v44z" fill="var(--lapis-fundo)"/>
+    <path d="M-2 0 15-10v20z" fill="var(--mata)"/>
     <path filter="url(#pen)" d="M290-22h40v44h-40z" fill="var(--goiaba-funda)"/>
   </g>
 </g>

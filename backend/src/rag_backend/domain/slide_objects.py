@@ -6,6 +6,7 @@ choice serves both languages, so PT and EN always show the same object.
 
 from __future__ import annotations
 
+import re
 from collections.abc import Mapping
 from dataclasses import dataclass
 
@@ -16,6 +17,7 @@ LABEL_MAX_CHARS = 18
 LABELS_MAX = 3
 _LANGUAGES = ("pt", "en")
 _KEY_MAX_CHARS = 40
+_WRITABLE = re.compile(r"[ -~\u00a1-\u00ac\u00ae-\u00ff]+")
 
 
 @dataclass(frozen=True)
@@ -104,14 +106,19 @@ def object_choices() -> tuple[str, ...]:
 
 
 def _label(raw: object, limit: int) -> dict[str, str] | None:
-    """Both languages of one label, or None when either is missing or too long."""
+    """Both languages of one label, or None when either is missing or unusable.
+
+    Unusable is too long, or a character the handwriting cannot draw, like an emoji.
+    """
     if not isinstance(raw, Mapping):
         return None
     texts = {
         language: " ".join(str(raw.get(language) or "").split())
         for language in _LANGUAGES
     }
-    fits = all(0 < len(text) <= limit for text in texts.values())
+    fits = all(
+        len(text) <= limit and _WRITABLE.fullmatch(text) for text in texts.values()
+    )
     return texts if fits else None
 
 

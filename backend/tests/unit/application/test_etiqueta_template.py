@@ -212,9 +212,10 @@ def test_model_text_is_escaped_everywhere() -> None:
 
 
 # Scenario: Label text over the limit
-def test_points_without_labels_are_numbered() -> None:
+@pytest.mark.parametrize("choice", [None, visual("mugs", ("Bia", "Bia"))])
+def test_points_without_their_own_labels_are_numbered(choice: object) -> None:
     slides = reference_slides()
-    slides[1] = replace(slides[1], visual=None)
+    slides[1] = replace(slides[1], visual=choice)
     words = [found[2] for found in _HAND.findall(_slides(deck_page(slides))[1][4])]
     assert words == ["1", "2", "3"]
 

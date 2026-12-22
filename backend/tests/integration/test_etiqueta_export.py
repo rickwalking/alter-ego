@@ -89,6 +89,50 @@ async def test_the_longest_copy_and_labels_pass_the_checks(
     assert len(await _export(deck_page(slides), tmp_path)) == 8
 
 
+# Scenario: A list with near-limit points
+# Scenario: No copy is dropped
+@pytest.mark.parametrize("count", [1, 2, 3, 4])
+@pytest.mark.parametrize("body", ["", _BODY[:120]])
+async def test_long_lists_pass_the_checks(
+    tmp_path: Path, count: int, body: str
+) -> None:
+    slides = reference_slides()
+    points = [{"title": _HEADING[:60], "body": _BODY[:90]}] * count
+    for index in (1, 2, 6):
+        slides[index] = replace(
+            slides[index],
+            heading=_HEADING,
+            body=body,
+            summary_points=points,
+            citation=_CITATION,
+            translation_en=None,
+        )
+    assert len(await _export(deck_page(slides), tmp_path)) == 8
+
+
+# Scenario: The page is damaged after it was drawn
+@pytest.mark.parametrize(
+    ("css", "code", "slide"),
+    [
+        ("[data-foot]{height:120px}", "layout_footer_out_of_bounds", 3),
+        ("[data-foot] span{flex:none;width:900px}", "layout_footer_out_of_bounds", 3),
+        ("li.check{top:700px!important}", "layout_copy_overflow", 7),
+        ("li.tagged b{font-size:90px!important}", "layout_copy_overflow", 2),
+        ("[data-art]{transform:none!important;scale:1.4}", "layout_copy_overflow", 3),
+        ("text.hand{letter-spacing:40px}", "layout_copy_overflow", 3),
+        (".copy h2{font-size:260px!important}", "layout_copy_overflow", 3),
+    ],
+)
+async def test_a_damaged_page_stops_the_export(
+    tmp_path: Path, css: str, code: str, slide: int
+) -> None:
+    page = deck_page(reference_slides()).replace(
+        "</style>\n</head>", f"{css}</style></head>"
+    )
+    assert css in page
+    assert (code, slide) in await _violations(page, tmp_path)
+
+
 # Scenario: A font does not load
 async def test_a_broken_font_stops_the_export(tmp_path: Path) -> None:
     page = deck_page(reference_slides()).replace("base64,AAEAAA", "base64,BBBBBB")

@@ -37,6 +37,31 @@ Feature: Etiqueta template
     Then no two slides in a row share a ground
     And no composition appears three times in a row
 
+  Scenario: A list with near-limit points
+    Given a list slide with a paragraph and up to four long points
+    When it is rendered and exported
+    Then every point stays inside its own row
+
+  Scenario: No copy is dropped
+    Given slides with a paragraph, points or an opening strip in any combination
+    When they are rendered
+    Then every text appears on its slide
+
+  Scenario: A character the handwriting cannot draw
+    Given a label with an emoji
+    When the slide's object is read
+    Then that label stays blank and the export goes on
+
+  Scenario: The page is damaged after it was drawn
+    Given a page whose footer, copy, drawing or label was moved out of place
+    When it is exported
+    Then the export fails and names the slide
+
+  Scenario: A design change is asked for
+    Given a carousel on this template
+    When the owner asks for a CSS change
+    Then it is refused before any model call
+
   Scenario: A font does not load
     Given a page whose font is broken
     When it is exported

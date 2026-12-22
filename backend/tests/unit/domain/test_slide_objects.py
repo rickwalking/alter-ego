@@ -72,3 +72,10 @@ def test_the_prompt_lists_every_object_with_its_limit() -> None:
     assert len(lines) == len(SLIDE_OBJECTS) == 12
     assert lines[1].startswith("mugs: três canecas")
     assert lines[1].endswith("terceira pessoa (até 8 caracteres)")
+
+
+# Scenario: A character the handwriting cannot draw
+@pytest.mark.parametrize("text", ["Bia 💛", "a — b", "Бия", "Bia\u00ad", "Bia\u200b"])
+def test_a_label_the_hand_cannot_draw_stays_blank(text: str) -> None:
+    raw = {"object": "folder", "labels": _labels("Téo", text)}
+    assert clean_visual(raw)["labels"] == _labels("Téo")

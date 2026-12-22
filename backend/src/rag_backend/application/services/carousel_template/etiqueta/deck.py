@@ -25,7 +25,6 @@ from rag_backend.domain.citations import CITATION_KEY, CITATION_LABEL, clean_cit
 from rag_backend.domain.constants import (
     SLIDE_TYPE_CLOSING,
     SLIDE_TYPE_CTA,
-    SLIDE_TYPE_SUMMARY,
 )
 from rag_backend.domain.constants.carousel import LANGUAGE_EN
 from rag_backend.domain.constants.presentation_roles import ROLE_SAVE
@@ -40,7 +39,12 @@ _OBJECT, _OBJECT_BELOW, _TAGS, _CHECKLIST, _CTA = (
     "checklist",
     "cta",
 )
-_FIXED_GROUNDS = {_TAGS: library.LOUCA, _CHECKLIST: library.CEU, _CTA: library.MATA}
+_COMPOSITION_GROUNDS = {
+    _TAGS: (library.LOUCA, library.CEU, library.GOIABA),
+    _CHECKLIST: (library.CEU, library.GOIABA, library.LOUCA),
+    _CTA: (library.MATA,),
+}
+_REPEATED_GROUND = 100
 _SAME_IN_A_ROW = 2
 _COUNTER = {True: "{} of {}", False: "{} de {}"}
 
@@ -54,7 +58,7 @@ class _Plan:
     role: str
     composition: str
     item: library.DrawnObject
-    ground: str
+    ground: str = ""
 
 
 @dataclass(frozen=True)
@@ -84,28 +88,37 @@ def _composition(slide: SlideDict, role: str, previous: Sequence[_Plan]) -> str:
     has_points = bool(compositions.copy_of(slide).points)
     if has_points and (role == ROLE_SAVE or slide_type == SLIDE_TYPE_CLOSING):
         return _CHECKLIST
-    if has_points and slide_type == SLIDE_TYPE_SUMMARY:
+    if has_points:
         return _TAGS
     recent = [plan.composition for plan in previous[-_SAME_IN_A_ROW:]]
     return _OBJECT_BELOW if recent == [_OBJECT] * _SAME_IN_A_ROW else _OBJECT
 
 
-def _ground(composition: str, key: str, neighbors: tuple[str, str]) -> str:
-    """A ground the object reads on, unlike the slides next to it when possible."""
-    if composition in _FIXED_GROUNDS:
-        return _FIXED_GROUNDS[composition]
-    grounds = library.OBJECT_GROUNDS[key]
-    previous, following = neighbors
-    apart = [ground for ground in grounds if ground != previous]
-    best = [ground for ground in apart if ground != following]
-    return (best or apart or grounds)[0]
+def spread_grounds(choices: Sequence[tuple[str, ...]]) -> list[str]:
+    """One ground per slide, unlike its neighbors, close to each first choice.
+
+    ``choices`` are the grounds each slide reads on, best first.
+    """
+    paths: dict[str, tuple[int, list[str]]] = {"": (0, [])}
+    for grounds in choices:
+        paths = {
+            ground: min(
+                (
+                    cost + place + (_REPEATED_GROUND if last == ground else 0),
+                    [*path, ground],
+                )
+                for last, (cost, path) in paths.items()
+            )
+            for place, ground in enumerate(grounds)
+        }
+    return min(paths.values())[1]
 
 
 def _plan(deck: _Deck, slides: Sequence[SlideDict]) -> list[_Plan]:
-    """The slides in order, each one aware of the ones before and after it."""
+    """The slides in order, with their compositions, objects and grounds."""
     roles = _roles(deck.project, deck.total)
     plans: list[_Plan] = []
-    for index, slide in enumerate(slides):
+    for slide in slides:
         number = int(slide["number"])
         role = roles.get(number, "")
         composition = _composition(slide, role, plans)
@@ -113,15 +126,16 @@ def _plan(deck: _Deck, slides: Sequence[SlideDict]) -> list[_Plan]:
         if composition in {_OBJECT, _OBJECT_BELOW}:
             request = library.ObjectRequest(role, number, deck.language)
             item = library.chosen_object(slide.get(VISUAL_KEY), request)
-        following = ""
-        if index + 1 < len(slides):
-            after = slides[index + 1]
-            next_kind = _composition(after, roles.get(number + 1, ""), ())
-            following = _FIXED_GROUNDS.get(next_kind, "")
-        previous = plans[-1].ground if plans else ""
-        ground = _ground(composition, item.key, (previous, following))
-        plans.append(_Plan(slide, number, role, composition, item, ground))
-    return plans
+        plans.append(_Plan(slide, number, role, composition, item))
+    grounds = spread_grounds([
+        _COMPOSITION_GROUNDS.get(plan.composition)
+        or library.OBJECT_GROUNDS[plan.item.key]
+        for plan in plans
+    ])
+    return [
+        replace(plan, ground=ground)
+        for plan, ground in zip(plans, grounds, strict=True)
+    ]
 
 
 def _source_line(deck: _Deck, plan: _Plan) -> str:
@@ -139,7 +153,10 @@ def _inner(deck: _Deck, plan: _Plan) -> str:
     copy = compositions.copy_of(plan.slide)
     labels = library.label_texts(plan.slide.get(VISUAL_KEY), deck.language)
     if plan.composition == _TAGS:
-        return compositions.tags_slide(copy, labels)
+        written_for_points = library.requested_object(plan.slide.get(VISUAL_KEY))
+        return compositions.tags_slide(
+            copy, labels if written_for_points == _TAGS else ()
+        )
     if plan.composition == _CHECKLIST:
         return compositions.checklist_slide(copy)
     if plan.composition == _CTA:
