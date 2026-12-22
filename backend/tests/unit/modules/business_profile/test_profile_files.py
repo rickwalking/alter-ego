@@ -9,24 +9,11 @@ from pathlib import Path
 
 import pytest
 
-from rag_backend.application.services.carousel.carousel_export_assets import (
-    _DEFAULT_CREATOR_AVATAR_FILENAME,
-)
-from rag_backend.application.services.carousel_template.strategies import (
-    cta,
-    cta_follow,
-)
 from rag_backend.domain.constants.blog_generation import BLOG_DEFAULT_PERSONA_NAME
-from rag_backend.domain.constants.carousel_cta import (
-    CTA_COPY_EN,
-    CTA_COPY_PT,
-    DEFAULT_CTA_HANDLE,
-)
 from rag_backend.domain.constants.content_mode import (
     CONTENT_MODES,
     DEFAULT_CONTENT_MODE,
 )
-from rag_backend.modules.autopilot.pov_constants import AUTOPILOT_PERSONA_NAME
 from rag_backend.modules.business_profile import BusinessProfileError
 from rag_backend.modules.business_profile.infrastructure.yaml_repository import (
     PROFILES_DIR,
@@ -47,14 +34,21 @@ pytestmark = pytest.mark.unit
 def test_pedro_equals_the_constants_in_the_code() -> None:
     profile = load_profile(PROFILES_DIR / "pedro.yaml")
     identity = profile.identity
-    assert identity.creator_name == cta._DEFAULT_CREATOR_NAME
-    assert identity.creator_name == cta_follow._DEFAULT_CREATOR_NAME
-    assert identity.website == cta._CREATOR_WEBSITE == cta_follow._CREATOR_WEBSITE
-    assert identity.handle == DEFAULT_CTA_HANDLE
-    assert identity.avatar_asset == _DEFAULT_CREATOR_AVATAR_FILENAME
-    assert identity.persona_name == AUTOPILOT_PERSONA_NAME == BLOG_DEFAULT_PERSONA_NAME
-    assert profile.editorial.cta.pt.model_dump() == CTA_COPY_PT
-    assert profile.editorial.cta.en.model_dump() == CTA_COPY_EN
+    assert identity.creator_name == "Pedro Marins"
+    assert identity.website == "marinssolutions.com"
+    assert identity.handle == "pedromarins.ai"
+    assert identity.avatar_asset == "about-pedro.jpg"
+    assert identity.persona_name == BLOG_DEFAULT_PERSONA_NAME == "Pedro"
+    assert profile.editorial.cta.pt.model_dump() == {
+        "follow": "Siga {handle}: eu traduzo IA em decisões reais.",
+        "send": "Manda pra quem precisa ouvir isso.",
+        "comment": "Discorda? Me diz nos comentários.",
+    }
+    assert profile.editorial.cta.en.model_dump() == {
+        "follow": "Follow {handle}: I turn AI into real decisions.",
+        "send": "Send this to someone who needs to hear it.",
+        "comment": "Disagree? Tell me in the comments.",
+    }
     assert set(profile.editorial.modes) == CONTENT_MODES
     assert profile.editorial.default_mode == DEFAULT_CONTENT_MODE
 

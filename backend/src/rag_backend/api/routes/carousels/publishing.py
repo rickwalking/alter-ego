@@ -26,6 +26,9 @@ from rag_backend.api.schemas import (
     InstagramPublishResponse,
     InstagramPublishStatusResponse,
 )
+from rag_backend.application.services.carousel.final_review_avatar import (
+    ensure_avatar_to_publish,
+)
 from rag_backend.domain.constants.carousel_workflow import (
     ERR_CAROUSEL_NOT_COMPLETED,
     ERR_FINAL_REVIEW_APPROVE_REFUSED,
@@ -210,6 +213,8 @@ async def publish_to_instagram(
             detail=ERR_INSTAGRAM_PUBLIC_BASE_URL_NOT_CONFIGURED,
         ) from None
 
+    if not approved:
+        await ensure_avatar_to_publish(db, str(project_id))
     if not approved and not await approve_for_site_publish(
         db, request.app.state, str(project_id)
     ):

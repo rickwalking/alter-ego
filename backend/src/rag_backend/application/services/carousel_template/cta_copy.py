@@ -3,23 +3,18 @@
 from __future__ import annotations
 
 from rag_backend.domain.constants import LANGUAGE_EN
-from rag_backend.domain.constants.carousel_cta import (
-    CTA_COPY_EN,
-    CTA_COPY_PT,
-    DEFAULT_CTA_GOAL,
-)
+from rag_backend.domain.constants.carousel_cta import CTA_GOAL_COMMENT, CTA_GOAL_SEND
+from rag_backend.modules.business_profile import LocalizedCta
 
 
-def handle_with_at(handle: str) -> str:
-    """``pedromarins.ai`` → ``@pedromarins.ai``; an ``@`` already there is kept."""
-    return handle if handle.startswith("@") else f"@{handle}"
+def cta_copy(cta: LocalizedCta, goal: str | None, language: str) -> str:
+    """The sentence template for ``goal`` (unknown or None → follow)."""
+    sentences = cta.en if language == LANGUAGE_EN else cta.pt
+    if goal == CTA_GOAL_SEND:
+        return sentences.send
+    if goal == CTA_GOAL_COMMENT:
+        return sentences.comment
+    return sentences.follow
 
 
-def cta_copy(goal: str | None, language: str, handle: str) -> str:
-    """The CTA sentence for ``goal`` (unknown or None → follow) in ``language``."""
-    table = CTA_COPY_EN if language == LANGUAGE_EN else CTA_COPY_PT
-    template = table.get(goal or DEFAULT_CTA_GOAL, table[DEFAULT_CTA_GOAL])
-    return template.format(handle=handle_with_at(handle))
-
-
-__all__ = ["cta_copy", "handle_with_at"]
+__all__ = ["cta_copy"]

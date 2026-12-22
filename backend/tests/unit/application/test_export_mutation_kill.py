@@ -176,8 +176,9 @@ class TestRenderLanguageAssets:
     async def test_pt_prepares_assets_for_output_dir(
         self, tmp_path: Path, prepare_assets: MagicMock
     ) -> None:
-        await render_language(_config(tmp_path))
-        prepare_assets.assert_called_once_with(tmp_path)
+        config = _config(tmp_path)
+        await render_language(config)
+        prepare_assets.assert_called_once_with(tmp_path, config.project)
 
     async def test_en_does_not_prepare_assets(
         self, tmp_path: Path, prepare_assets: MagicMock

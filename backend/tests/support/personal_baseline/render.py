@@ -64,8 +64,9 @@ _STATS = [
 ]
 
 
-def _slide(mode: str, number: int, language: str) -> SlideData:
-    policy = brief_for_project(personal_project(mode)).policy
+def slide_data(project: CarouselProject, number: int, language: str) -> SlideData:
+    """One slide of the sample deck for ``project``'s mode."""
+    policy = brief_for_project(project).policy
     slide_type = policy.slides[number - 1].slide_type
     heading, body = getattr(SLIDE_COPY[number - 1], language)
     slide = SlideData(number, slide_type, heading, body)
@@ -75,7 +76,7 @@ def _slide(mode: str, number: int, language: str) -> SlideData:
         slide.summary_points = _ITEMS[language]
     if slide_type == "closing":
         slide.features = _ITEMS[language]
-    if mode == MODE_POV_NEWS and number == _QUOTE_SLIDE:
+    if project.content_mode == MODE_POV_NEWS and number == _QUOTE_SLIDE:
         text = QUOTE.text_en if language == "en" else QUOTE.text_pt
         slide.insight = quote_card(QUOTE, text)
     return slide
@@ -87,7 +88,7 @@ def deck_html(mode: str, language: str) -> str:
     count = brief_for_project(project).policy.slide_count
     return run_design(
         project,
-        [_slide(mode, number, language) for number in range(1, count + 1)],
+        [slide_data(project, number, language) for number in range(1, count + 1)],
         template=CarouselTemplateBuilder(),
         language=language,
         strategy_registry=bootstrap_strategies(),
@@ -170,4 +171,4 @@ def all_html() -> dict[str, str]:
     return files
 
 
-__all__ = ["all_html", "deck_goldens", "deck_html", "layout_html"]
+__all__ = ["all_html", "deck_goldens", "deck_html", "layout_html", "slide_data"]

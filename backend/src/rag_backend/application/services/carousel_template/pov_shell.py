@@ -10,11 +10,13 @@ from __future__ import annotations
 import html
 from dataclasses import dataclass
 
-from rag_backend.application.services.carousel_template.cta_copy import handle_with_at
+from rag_backend.application.services.carousel_template.identity import (
+    handle_with_at,
+    slide_identity,
+)
 from rag_backend.application.services.carousel_template.slide_number import (
     format_slide_counter,
 )
-from rag_backend.domain.constants.carousel_cta import DEFAULT_CTA_HANDLE
 from rag_backend.domain.models import CarouselProject
 
 
@@ -33,8 +35,7 @@ class PovShellConfig:
 
 def handle_html(project: CarouselProject) -> str:
     """The creator handle with ``@``, escaped."""
-    handle = project.creator_handle or DEFAULT_CTA_HANDLE
-    return html.escape(handle_with_at(handle), quote=True)
+    return html.escape(handle_with_at(slide_identity(project).handle), quote=True)
 
 
 def render_pov_shell(config: PovShellConfig, project: CarouselProject) -> str:

@@ -35,5 +35,6 @@ SNAPSHOT_HASH = "content_hash"
 SNAPSHOT_PROFILE = "profile"
 
 ERR_FOREIGN_PROFILE = "carousel_profile_not_served_here"
+ERR_AVATAR_MISSING = "carousel_avatar_missing"
 ERR_UNUSABLE_SNAPSHOT = "carousel_profile_snapshot_unusable"
 ERR_MODE_NOT_OFFERED = "content_mode_not_offered_by_profile"

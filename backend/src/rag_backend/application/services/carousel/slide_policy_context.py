@@ -49,7 +49,7 @@ def _pov_context(mode: ContentModeBrief, slide: dict[str, object]) -> PovSlideCo
         role=role,
         slide_count=mode.policy.slide_count,
         hook_text=_hook_text(mode, slide, role),
-        cta_copy=mode.cta_sentence(),
+        cta_copy=mode.cta_sentence,
     )
 
 

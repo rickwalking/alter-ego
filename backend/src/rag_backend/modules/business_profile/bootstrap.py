@@ -57,6 +57,11 @@ def _carousel_profiles() -> CarouselProfiles:
     return CarouselProfiles(build_business_profile_resolver(get_settings()))
 
 
+def deployed_profile() -> BusinessProfile:
+    """The one profile this deployment serves."""
+    return _carousel_profiles().resolver.deployed()
+
+
 def stamp_deployed_profile(project: CarouselProject) -> None:
     """Freeze this deployment's profile on a new carousel, before it is stored.
 
@@ -76,6 +81,7 @@ def carousel_profile(carousel: ProfiledCarousel) -> BusinessProfile:
 __all__ = [
     "build_business_profile_resolver",
     "carousel_profile",
+    "deployed_profile",
     "stamp_deployed_profile",
     "validate_business_profile",
 ]

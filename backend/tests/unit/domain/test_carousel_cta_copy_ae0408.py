@@ -4,11 +4,9 @@ from __future__ import annotations
 
 import pytest
 
-from rag_backend.domain.constants.carousel_cta import (
-    CTA_COPY_EN,
-    CTA_COPY_PT,
-    CTA_GOAL_FOLLOW,
-)
+from rag_backend.modules.business_profile import deployed_profile
+
+_CTA = deployed_profile().editorial.cta
 
 _WEEKDAYS = (
     "segunda",
@@ -28,7 +26,9 @@ _WEEKDAYS = (
 )
 
 
-@pytest.mark.parametrize("copy", [*CTA_COPY_PT.values(), *CTA_COPY_EN.values()])
+@pytest.mark.parametrize(
+    "copy", [*_CTA.pt.model_dump().values(), *_CTA.en.model_dump().values()]
+)
 def test_no_cta_copy_names_a_weekday(copy: str) -> None:
     """Scenario: no CTA variant, PT or EN, mentions a day of the week."""
     lowered = copy.lower()
@@ -37,7 +37,7 @@ def test_no_cta_copy_names_a_weekday(copy: str) -> None:
 
 def test_follow_cta_keeps_the_handle_and_the_promise() -> None:
     """Scenario: the follow CTA still names the handle and what the creator delivers."""
-    pt = CTA_COPY_PT[CTA_GOAL_FOLLOW].format(handle="@pedromarins.ai")
-    en = CTA_COPY_EN[CTA_GOAL_FOLLOW].format(handle="@pedromarins.ai")
+    pt = _CTA.pt.follow.format(handle="@pedromarins.ai")
+    en = _CTA.en.follow.format(handle="@pedromarins.ai")
     assert pt == "Siga @pedromarins.ai: eu traduzo IA em decisões reais."
     assert en == "Follow @pedromarins.ai: I turn AI into real decisions."

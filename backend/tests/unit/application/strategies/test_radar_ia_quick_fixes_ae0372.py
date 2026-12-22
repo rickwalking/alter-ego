@@ -11,9 +11,9 @@ from rag_backend.api.schemas.carousel import CarouselProjectCreate
 from rag_backend.application.services.carousel_template.builder import (
     CarouselTemplateBuilder,
 )
-from rag_backend.application.services.carousel_template.cta_copy import (
-    cta_copy,
+from rag_backend.application.services.carousel_template.identity import (
     handle_with_at,
+    slide_identity,
 )
 from rag_backend.application.services.carousel_template.lower_third_shell import (
     LowerThirdConfig,
@@ -40,12 +40,18 @@ from rag_backend.domain.constants.carousel_cta import (
     CTA_GOAL_COMMENT,
     CTA_GOAL_SEND,
 )
+from rag_backend.domain.models import CarouselProject
 from rag_backend.domain.protocols.carousel import _RenderOptions
 from rag_backend.modules.autopilot.domain.carousel_defaults import DEFAULT_IMAGE_STYLE
 
 _FOLLOW_PT = "Siga @pedromarins.ai: eu traduzo IA em decisões reais."
 _FOLLOW_EN = "Follow @pedromarins.ai: I turn AI into real decisions."
 _OLD_PT = "Siga para mais conteúdo como esse"
+
+
+def _sentence(goal: str | None, language: str) -> str:
+    project = CarouselProject(topic="t", audience="a", niche="n")
+    return slide_identity(project).cta_sentence(goal, language)
 
 
 @pytest.mark.unit
@@ -198,21 +204,24 @@ class TestCtaCopy:
         assert _FOLLOW_EN in html
         assert "@@" not in html
 
-    def test_legacy_cta_slide_uses_follow_copy(self, sample_theme) -> None:
-        html = _render_cta_slide({"number": 7}, sample_theme, "pt", 7, None)
+    def test_legacy_cta_slide_uses_follow_copy(
+        self, sample_theme, sample_project
+    ) -> None:
+        sample_project.creator_handle = None
+        html = _render_cta_slide(
+            {"number": 7}, sample_theme, "pt", 7, project=sample_project
+        )
         assert _FOLLOW_PT in html
 
     def test_goal_variants(self) -> None:
-        assert (
-            cta_copy(CTA_GOAL_SEND, "pt", "x") == "Manda pra quem precisa ouvir isso."
-        )
-        assert cta_copy(CTA_GOAL_COMMENT, "en", "x") == (
+        assert _sentence(CTA_GOAL_SEND, "pt") == "Manda pra quem precisa ouvir isso."
+        assert _sentence(CTA_GOAL_COMMENT, "en") == (
             "Disagree? Tell me in the comments."
         )
 
     def test_unknown_goal_falls_back_to_follow(self) -> None:
-        assert cta_copy("dance", "pt", "pedromarins.ai") == _FOLLOW_PT
-        assert cta_copy(None, "pt", "pedromarins.ai") == _FOLLOW_PT
+        assert _sentence("dance", "pt") == _FOLLOW_PT
+        assert _sentence(None, "pt") == _FOLLOW_PT
 
     def test_handle_with_at(self) -> None:
         assert handle_with_at("a") == "@a"

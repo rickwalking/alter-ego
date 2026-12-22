@@ -40,6 +40,10 @@ from rag_backend.application.services.carousel.editorial_workflow_support import
 from rag_backend.application.services.carousel.editorial_workflow_support import (
     read_checkpoint_phase as read_engine_checkpoint_phase,
 )
+from rag_backend.application.services.carousel.final_review_avatar import (
+    ReviewDecision,
+    ensure_final_review_avatar,
+)
 from rag_backend.application.services.carousel.workflow_state import (
     CarouselWorkflowState,
 )
@@ -319,6 +323,14 @@ class EditorialWorkflowService:
         """
         await ensure_deployed_profile(params.db, params.project_id)
         prior = await self._orchestrator.get_state(params.project_id)
+        await ensure_final_review_avatar(
+            params.db,
+            ReviewDecision(
+                params.project_id,
+                params.action,
+                str((prior or {}).get("current_phase", "")),
+            ),
+        )
         if params.action == REVIEW_ACTION_REVISE and prior is not None:
             await validate_revision_cap(
                 prior,

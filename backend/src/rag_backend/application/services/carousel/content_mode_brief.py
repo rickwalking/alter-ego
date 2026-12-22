@@ -21,9 +21,8 @@ from rag_backend.application.services.carousel.presentation_policy_types import 
     PresentationPolicyError,
 )
 from rag_backend.application.services.carousel.project_policy import project_policy
-from rag_backend.application.services.carousel_template.cta_copy import cta_copy
+from rag_backend.application.services.carousel_template.identity import slide_identity
 from rag_backend.domain.constants.carousel import LANGUAGE_PT
-from rag_backend.domain.constants.carousel_cta import DEFAULT_CTA_HANDLE
 from rag_backend.domain.constants.content_mode import (
     DEFAULT_CONTENT_MODE,
     DEFAULT_POV_FORMAT,
@@ -41,6 +40,7 @@ LOG_BRIEF_UNAVAILABLE = "content_mode_brief_unavailable"
 class ContentModeBrief:
     """A project's mode, its sized contract and the owner's POV inputs.
 
+    cta_sentence is the last slide's sentence for its goal (PT);
     quotes are the scout-verified quotes of a pov_news project.
     """
 
@@ -51,7 +51,7 @@ class ContentModeBrief:
     pov_format: str = DEFAULT_POV_FORMAT
     cta_goal: str | None = None
     hook_text: str = ""
-    creator_handle: str = DEFAULT_CTA_HANDLE
+    cta_sentence: str = ""
     quotes: tuple[NewsQuote, ...] = ()
 
     @property
@@ -76,10 +76,6 @@ class ContentModeBrief:
                 return slide.role
         return None
 
-    def cta_sentence(self) -> str:
-        """The CTA slide sentence for this project's goal (PT)."""
-        return cta_copy(self.cta_goal, LANGUAGE_PT, self.creator_handle)
-
 
 def brief_for_project(project: CarouselProject) -> ContentModeBrief:
     """Build the brief from a loaded project (sizes its contract)."""
@@ -91,7 +87,9 @@ def brief_for_project(project: CarouselProject) -> ContentModeBrief:
         pov_format=project.pov_format or DEFAULT_POV_FORMAT,
         cta_goal=project.cta_goal,
         hook_text=project.hook_text or "",
-        creator_handle=project.creator_handle or DEFAULT_CTA_HANDLE,
+        cta_sentence=slide_identity(project).cta_sentence(
+            project.cta_goal, LANGUAGE_PT
+        ),
         quotes=project.pov_quotes,
     )
 
