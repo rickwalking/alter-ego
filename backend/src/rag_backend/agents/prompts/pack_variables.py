@@ -15,12 +15,16 @@ from rag_backend.agents.prompts.pack_errors import PromptVariablesError
 from rag_backend.domain.constants.prompt_packs import PromptCapability
 
 RequiredText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
+SlideToken = Annotated[str, StringConstraints(pattern=r"\A[A-Za-z0-9_-]{0,40}\z")]
 
 
 class PromptVariables(BaseModel):
-    """Base of the variable models."""
+    """Base of the variable models; the profile's voice reaches every prompt."""
 
     model_config = ConfigDict(extra="forbid", frozen=True)
+
+    profile_name: str = ""
+    forbidden_phrases: tuple[str, ...] = ()
 
 
 class HookVariables(PromptVariables):
@@ -75,12 +79,51 @@ class TranslationVariables(PromptVariables):
     quality_rubric: RequiredText
 
 
+class PersonaEnforceVariables(PromptVariables):
+    """The company's voice guide: the profile's style and its own sample texts."""
+
+    tone_formal: float
+    tone_conversational: float
+    tone_humorous: float
+    sentence_structure: RequiredText
+    paragraph_style: RequiredText
+    opinion_expression: RequiredText
+    expertise_areas: tuple[str, ...]
+    preferred_phrases: tuple[str, ...]
+    writing_samples: tuple[str, ...]
+
+
+class PersonaEvaluateVariables(PromptVariables):
+    """The voice score of one slide."""
+
+    style_guide: RequiredText
+    content: RequiredText
+
+
+class SlideFixVariables(PromptVariables):
+    """One failing slide to rewrite."""
+
+    slide_index: int
+    slide_type: SlideToken = ""
+    role: SlideToken = ""
+    slide_json: RequiredText
+    issues: tuple[str, ...]
+    style_guide: str = ""
+    heading_max_characters: int
+    body_max_characters: int
+    voice_floor: int
+    quality_rubric: RequiredText
+
+
 VARIABLES: Mapping[PromptCapability, type[PromptVariables]] = {
     PromptCapability.HOOK: HookVariables,
     PromptCapability.OUTLINE: OutlineVariables,
     PromptCapability.CONTENT: ContentVariables,
     PromptCapability.CAPTION: CaptionVariables,
     PromptCapability.TRANSLATION: TranslationVariables,
+    PromptCapability.PERSONA_ENFORCE: PersonaEnforceVariables,
+    PromptCapability.PERSONA_EVALUATE: PersonaEvaluateVariables,
+    PromptCapability.SLIDE_FIX: SlideFixVariables,
 }
 
 

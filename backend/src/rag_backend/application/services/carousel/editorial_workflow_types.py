@@ -15,6 +15,7 @@ from rag_backend.domain.constants.carousel_workflow import (
 )
 from rag_backend.domain.constants.content_feedback import FEEDBACK_SOURCE_HUMAN
 from rag_backend.domain.models.persona import PersonaProfile
+from rag_backend.domain.models.prompt_scope import LEGACY_SCOPE, PromptScope
 
 
 @dataclass(frozen=True)
@@ -53,7 +54,7 @@ class ResumeWorkflowInput:
 
 @dataclass(frozen=True)
 class EditorialWorkflowStartInput:
-    """Inputs required to start the editorial workflow."""
+    """Inputs of the editorial workflow; ``prompts`` is read from the project later."""
 
     topic: str
     audience: str
@@ -62,6 +63,7 @@ class EditorialWorkflowStartInput:
     persona: PersonaProfile | None = None
     user_id: str = "system"
     reviewer_id: str | None = None
+    prompts: PromptScope = LEGACY_SCOPE
 
 
 @dataclass(frozen=True)

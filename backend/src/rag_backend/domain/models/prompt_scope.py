@@ -12,11 +12,50 @@ from rag_backend.domain.constants.prompt_packs import PROMPT_PACK_LEGACY
 
 
 @dataclass(frozen=True, kw_only=True)
+class VoiceStyle:
+    """How a company writes, as its business profile states it.
+
+    Nothing has a default: a value the profile lacks must not come from somebody else.
+    """
+
+    tone_formal: float
+    tone_conversational: float
+    tone_humorous: float
+    sentence_structure: str
+    paragraph_style: str
+    opinion_expression: str
+    expertise_areas: tuple[str, ...]
+    preferred_phrases: tuple[str, ...]
+
+
+@dataclass(frozen=True, kw_only=True)
+class PackVoice:
+    """Who signs the carousel, how and what they never say, for a pack's prompts."""
+
+    profile_name: str
+    forbidden_phrases: tuple[str, ...] = ()
+    style: VoiceStyle | None = None
+
+
+@dataclass(frozen=True, kw_only=True)
 class PromptScope:
-    """The carousel's pack (from its business profile) and content mode."""
+    """The carousel's pack and voice (from its business profile) and content mode.
+
+    The legacy pack has no ``voice``: its prompts name their author themselves.
+    """
 
     pack: str = PROMPT_PACK_LEGACY
     mode: str = DEFAULT_CONTENT_MODE
+    voice: PackVoice | None = None
+
+    def speaks_as(self, persona_name: str) -> bool:
+        """Whether that persona's texts and corrections belong in these prompts.
+
+        The personal pack takes any persona; a company pack only its own.
+        """
+        if self.pack == PROMPT_PACK_LEGACY:
+            return True
+        return self.voice is not None and self.voice.profile_name == persona_name
 
 
 @dataclass(frozen=True)
@@ -31,4 +70,11 @@ class RenderedPrompt:
 LEGACY_SCOPE = PromptScope()
 LEGACY_POV_SCOPE = PromptScope(mode=CONTENT_MODE_POV)
 
-__all__ = ["LEGACY_POV_SCOPE", "LEGACY_SCOPE", "PromptScope", "RenderedPrompt"]
+__all__ = [
+    "LEGACY_POV_SCOPE",
+    "LEGACY_SCOPE",
+    "PackVoice",
+    "PromptScope",
+    "RenderedPrompt",
+    "VoiceStyle",
+]

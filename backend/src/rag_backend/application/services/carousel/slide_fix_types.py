@@ -19,6 +19,7 @@ from rag_backend.domain.constants.slide_fix import (
     AUTOFIX_MODEL_ATTEMPTS,
     MODEL_ROLE_FAST,
 )
+from rag_backend.domain.models.prompt_scope import LEGACY_SCOPE, PromptScope
 
 
 class SlideRewriter(Protocol):
@@ -59,6 +60,7 @@ class SlideFixTools:
     scorer: VoiceScorer | None = None
     style_guide: str = ""
     escalation_rewriter: SlideRewriter | None = None
+    prompts: PromptScope = LEGACY_SCOPE
 
 
 @dataclass(frozen=True)

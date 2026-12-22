@@ -28,6 +28,7 @@ from rag_backend.modules.business_profile.domain.errors import (
 from rag_backend.modules.business_profile.domain.models import (
     BusinessProfile,
     LocalizedCta,
+    ProfilePersona,
     ProfileStatus,
 )
 
@@ -41,6 +42,7 @@ __all__ = [
     "LocalizedCta",
     "MissingAvatarError",
     "ModeNotOfferedError",
+    "ProfilePersona",
     "ProfileStatus",
     "UnusableSnapshotError",
     "build_business_profile_resolver",

@@ -46,6 +46,7 @@ from rag_backend.application.services.carousel.slide_fix_casing import (
     clear_rewritten_casing_markers,
 )
 from rag_backend.application.services.carousel.slide_fix_prompt import (
+    SlideFixGuide,
     apply_answer,
     render_slide_fix_prompt,
     slide_json,
@@ -205,7 +206,12 @@ def _failed(state: _State, role: str, failure: tuple[str, SlideIssue]) -> _State
 async def _candidate(
     state: _State, ctx: LoopContext, stage: _Stage
 ) -> dict[str, object] | None:
-    guide = (ctx.deck.autofix.policy, ctx.tools.style_guide, ctx.settings.voice_floor)
+    guide = SlideFixGuide(
+        ctx.deck.autofix.policy,
+        ctx.tools.style_guide,
+        ctx.settings.voice_floor,
+        ctx.tools.prompts,
+    )
     issues = (*state.target.issues, *state.feedback)
     prompt = render_slide_fix_prompt(state.target, issues, guide)
     answer = await asyncio.wait_for(

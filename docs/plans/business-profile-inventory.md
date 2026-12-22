@@ -24,10 +24,11 @@ added freely; changing or removing a committed one fails the test.
 | `agents/content_draft_agent.py` | `carousel` content; `carousel_pov` and `carousel_pov_news` content | the pack of the carousel's profile | legacy | AE-0652 |
 | `application/services/carousel_template/prompts.py` | `carousel` caption, slide_translations; POV captions | the pack of the carousel's profile | legacy | AE-0652 |
 | `agents/prompts/pack_render.py` | whatever the pack file names; `agents/prompts/packs/legacy.yaml` holds today's versions | the pack | core | none |
-| `application/services/carousel_template/prompts.py` | `carousel_autofix`, `carousel` slide_fix, `carousel_gate_repair`, `carousel_copy_budget` | `AUTOFIX_`, `SLIDE_FIX_`, `GATE_REPAIR_`, `COPY_BUDGET_`, `COPY_BUDGET_LIMITS_PROMPT_VERSION` | core, shared by every pack | AE-0652 |
+| `application/services/carousel_template/prompts.py` | `carousel` slide_fix | the pack of the carousel's profile; `SLIDE_FIX_PROMPT_VERSION` for the personal pack | legacy: writes in first person | AE-0652 |
+| `application/services/carousel_template/prompts.py` | `carousel_autofix`, `carousel_gate_repair`, `carousel_copy_budget` | `AUTOFIX_`, `GATE_REPAIR_`, `COPY_BUDGET_`, `COPY_BUDGET_LIMITS_PROMPT_VERSION` | core, shared by every pack; the voice guide they receive comes from the pack | AE-0652 |
 | `application/services/carousel_template/prompts.py` | `carousel` title_prompt, content_prompt | literal `v2` | legacy, no caller left | none |
 | `agents/pov_persona_context.py` | `persona_pov` context | `PERSONA_POV_PROMPT_VERSION` (v1) | core (renders persona data) | none |
-| `agents/persona_agent.py` | `persona` evaluate, enforce | default `v1` | legacy: asks for personal stories | AE-0652, AE-0656 |
+| `agents/persona_agent.py` | `persona` evaluate, enforce | the pack of the carousel's profile; default `v1` for the personal pack | legacy: asks for personal stories | AE-0652, AE-0656 |
 | `agents/carousel_rubric_judge.py` | `carousel_rubric` criteria, evaluate | `RUBRIC_PROMPT_VERSION` (v1) | core (renders rubric data) | none |
 | `agents/cover_generation_prompts.py` | `cover_generation` generate, edit | default `v1` | legacy: cover from the owner's photos | AE-0653 |
 | `agents/cover_prompt_prompts.py` | `cover_prompt` ideas | `PROMPT_COVER_PROMPT_IDEAS_VERSION` (v2) | legacy | AE-0653 |

@@ -45,10 +45,10 @@ from rag_backend.application.services.carousel.owner_autofix_text import (
 )
 from rag_backend.application.services.carousel.presentation_policy import (
     load_presentation_policy,
+    render_pack_rubric,
 )
 from rag_backend.application.services.carousel.presentation_rubric import (
     RUBRIC_AUDIENCE_TRANSLATION,
-    render_quality_rubric,
 )
 from rag_backend.application.services.carousel.types import MAX_SLIDES
 from rag_backend.application.services.carousel_template import CarouselTemplateBuilder
@@ -240,9 +240,10 @@ async def _generate_en_translations(
     prompt = build_slide_translation_prompt(
         options.prompts,
         json.dumps(payload, ensure_ascii=False),
-        render_quality_rubric(
+        render_pack_rubric(
             load_presentation_policy(CREATE_TIME_PRESENTATION_POLICY_VERSION),
             RUBRIC_AUDIENCE_TRANSLATION,
+            options.prompts.pack,
         ),
     )
     ask = options.answers or _SingleCall(llm)

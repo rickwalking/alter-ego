@@ -56,6 +56,7 @@ def _outline_instruction(
         prompt_version=CAROUSEL_PROMPT_VERSION_V3,
         policy_version=sizing.policy_version,
         slide_count=sizing.slide_count,
+        pack=sizing.prompts.pack,
     )
 
 

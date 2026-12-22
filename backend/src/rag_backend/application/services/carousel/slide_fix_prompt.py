@@ -14,6 +14,7 @@ from __future__ import annotations
 import copy
 import json
 from collections.abc import Mapping
+from dataclasses import dataclass
 
 from rag_backend.application.services.carousel.draft_blob_text import (
     parse_object_text,
@@ -27,12 +28,14 @@ from rag_backend.application.services.carousel.owner_autofix_paths import ITEM_L
 from rag_backend.application.services.carousel.presentation_content_rules import (
     slide_type_of,
 )
+from rag_backend.application.services.carousel.presentation_policy import (
+    render_pack_rubric,
+)
 from rag_backend.application.services.carousel.presentation_policy_types import (
     CarouselPresentationPolicy,
 )
 from rag_backend.application.services.carousel.presentation_rubric import (
     RUBRIC_AUDIENCE_CONTENT,
-    render_quality_rubric,
 )
 from rag_backend.application.services.carousel.presentation_validation_fields import (
     body_budget_for_slide_type,
@@ -59,6 +62,7 @@ from rag_backend.domain.constants.slide_fix import (
     VAR_STYLE_GUIDE,
     VAR_VOICE_FLOOR,
 )
+from rag_backend.domain.models.prompt_scope import LEGACY_SCOPE, PromptScope
 
 _HEADING = "heading"
 _BODY = "body"
@@ -113,28 +117,41 @@ def _max_chars(slide_type: str, policy: CarouselPresentationPolicy) -> tuple[int
     return heading_max, body.max_characters if body else _DEFAULT_BODY_MAX
 
 
+@dataclass(frozen=True)
+class SlideFixGuide:
+    """What every slide of one fix shares: limits, voice and prompt pack."""
+
+    policy: CarouselPresentationPolicy
+    style_guide: str
+    voice_floor: float
+    prompts: PromptScope = LEGACY_SCOPE
+
+
 def render_slide_fix_prompt(
     target: SlideTarget,
     issues: tuple[SlideIssue, ...],
-    guide: tuple[CarouselPresentationPolicy, str, float],
+    guide: SlideFixGuide,
 ) -> str:
     """Render the versioned prompt for one attempt on one slide."""
-    policy, style_guide, voice_floor = guide
+    policy = guide.policy
     pt_payload = as_dict(target.record.get(PRESENTATION_PT_KEY)) or {}
     slide_type = slide_type_of(pt_payload)
     heading_max, body_max = _max_chars(slide_type, policy)
-    return build_slide_fix_prompt({
+    variables: dict[str, object] = {
         VAR_SLIDE_INDEX: target.slide_index,
         VAR_SLIDE_TYPE: slide_type,
         VAR_ROLE: target.role,
         VAR_SLIDE_JSON: slide_json(target.record),
         VAR_ISSUES: issue_lines(issues),
-        VAR_STYLE_GUIDE: style_guide,
+        VAR_STYLE_GUIDE: guide.style_guide,
         VAR_HEADING_MAX: heading_max,
         VAR_BODY_MAX: body_max,
-        VAR_VOICE_FLOOR: int(voice_floor),
-        VAR_QUALITY_RUBRIC: render_quality_rubric(policy, RUBRIC_AUDIENCE_CONTENT),
-    })
+        VAR_VOICE_FLOOR: int(guide.voice_floor),
+        VAR_QUALITY_RUBRIC: render_pack_rubric(
+            policy, RUBRIC_AUDIENCE_CONTENT, guide.prompts.pack
+        ),
+    }
+    return build_slide_fix_prompt(variables, guide.prompts)
 
 
 def _merged_items(current: object, answered: object) -> list[dict[str, object]] | None:
@@ -187,6 +204,7 @@ def apply_answer(record: Mapping[str, object], answer: str) -> dict[str, object]
 
 
 __all__ = [
+    "SlideFixGuide",
     "apply_answer",
     "issue_lines",
     "render_slide_fix_prompt",

@@ -5,13 +5,16 @@ from __future__ import annotations
 from enum import StrEnum
 
 PROMPT_PACK_LEGACY = "legacy"
+PROMPT_PACK_BUSINESS_V1 = "business/v1"
 ANY_MODE = "*"
 
 
 class PromptCapability(StrEnum):
     """One text the editorial pipeline asks a model for.
 
-    The ``fixed`` ones serve the first contracts, whose slides have no roles.
+    The ``fixed`` ones serve the first contracts, whose slides have no roles. The
+    legacy pack leaves the persona and slide fix ones out: their callers render the
+    personal files themselves.
     """
 
     OUTLINE = "outline"
@@ -21,6 +24,14 @@ class PromptCapability(StrEnum):
     CONTENT_FIXED = "content_fixed"
     CAPTION = "caption"
     TRANSLATION = "translation"
+    PERSONA_ENFORCE = "persona_enforce"
+    PERSONA_EVALUATE = "persona_evaluate"
+    SLIDE_FIX = "slide_fix"
 
 
-__all__ = ["ANY_MODE", "PROMPT_PACK_LEGACY", "PromptCapability"]
+__all__ = [
+    "ANY_MODE",
+    "PROMPT_PACK_BUSINESS_V1",
+    "PROMPT_PACK_LEGACY",
+    "PromptCapability",
+]

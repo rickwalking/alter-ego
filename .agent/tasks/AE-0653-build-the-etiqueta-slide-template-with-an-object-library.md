@@ -30,6 +30,7 @@ Neon Shell is the only template. Light palettes recolor it but keep its card gri
 - An SVG library of about 12 objects (lunchbox, mugs, folder, envelope, torn label, sheet, keys, notebook, drawer, phone, calendar page, coat hook) with label slots.
 - Self-hosted Gabarito and Gochi Hand, both open licensed. Export waits for them.
 - A fixed fallback object per role when the model picks an unknown key.
+- The business outline returns an object key and label text for each slide, not an image prompt (moved from AE-0652).
 
 ## Non-Goals
 

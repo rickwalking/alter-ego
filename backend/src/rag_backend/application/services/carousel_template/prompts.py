@@ -1,10 +1,21 @@
 """Prompt building functions for carousel template generation."""
 
+from dataclasses import replace
+
 from rag_backend.domain.constants.content_mode import DEFAULT_CONTENT_MODE
-from rag_backend.domain.constants.prompt_packs import PromptCapability
+from rag_backend.domain.constants.prompt_packs import (
+    PROMPT_PACK_LEGACY,
+    PromptCapability,
+)
 from rag_backend.domain.models import CarouselProject
-from rag_backend.domain.models.prompt_scope import PromptScope, RenderedPrompt
-from rag_backend.modules.business_profile import carousel_profile
+from rag_backend.domain.models.prompt_scope import (
+    LEGACY_SCOPE,
+    PackVoice,
+    PromptScope,
+    RenderedPrompt,
+    VoiceStyle,
+)
+from rag_backend.modules.business_profile import ProfilePersona, carousel_profile
 
 
 def build_title_prompt(project: CarouselProject, research_context: str) -> str:
@@ -88,12 +99,36 @@ def build_caption_prompt(
     )
 
 
+def _voice_style(persona: ProfilePersona) -> VoiceStyle:
+    tone = persona.tone_attributes
+    return VoiceStyle(
+        tone_formal=tone.formal,
+        tone_conversational=tone.conversational,
+        tone_humorous=tone.humorous,
+        sentence_structure=persona.sentence_structure_preferences,
+        paragraph_style=persona.paragraph_style,
+        opinion_expression=persona.opinion_expression,
+        expertise_areas=persona.expertise_areas,
+        preferred_phrases=persona.preferred_phrases,
+    )
+
+
 def project_prompts(project: CarouselProject) -> PromptScope:
     """The prompt pack of the project's business profile, and its content mode."""
-    return PromptScope(
-        pack=carousel_profile(project).editorial.prompt_pack,
+    profile = carousel_profile(project)
+    scope = PromptScope(
+        pack=profile.editorial.prompt_pack,
         mode=project.content_mode or DEFAULT_CONTENT_MODE,
     )
+    if scope.pack == PROMPT_PACK_LEGACY:
+        return scope
+    persona = profile.persona
+    voice = PackVoice(
+        profile_name=profile.identity.persona_name,
+        forbidden_phrases=persona.forbidden_phrases if persona else (),
+        style=_voice_style(persona) if persona else None,
+    )
+    return replace(scope, voice=voice)
 
 
 def build_slide_translation_prompt(
@@ -137,13 +172,16 @@ def build_autofix_retranslate_prompt(items_json: str) -> str:
     return prompt_text
 
 
-def build_slide_fix_prompt(variables: dict[str, object]) -> str:
-    """Rewrite one failing slide (autopilot model fix).
+def build_slide_fix_prompt(
+    variables: dict[str, object], prompts: PromptScope = LEGACY_SCOPE
+) -> str:
+    """Rewrite one failing slide (autopilot model fix), in the voice of its pack.
 
     Same baselined lazy registry import as the builders above.
     """
     from rag_backend.agents.prompts.registry import (  # integrity-ok: baselined pair
         render_prompt,
+        render_scoped_prompt,
     )
     from rag_backend.domain.constants.slide_fix import (
         SLIDE_FIX_PROMPT_DOMAIN,
@@ -151,6 +189,8 @@ def build_slide_fix_prompt(variables: dict[str, object]) -> str:
         SLIDE_FIX_PROMPT_VERSION,
     )
 
+    if prompts.pack != PROMPT_PACK_LEGACY:
+        return render_scoped_prompt(prompts, PromptCapability.SLIDE_FIX, variables).text
     prompt_text, _ = render_prompt(
         SLIDE_FIX_PROMPT_DOMAIN,
         SLIDE_FIX_PROMPT_NAME,

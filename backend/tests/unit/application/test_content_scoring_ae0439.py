@@ -26,6 +26,7 @@ from rag_backend.application.services.carousel.phase_artifact_runner import (
     PhaseArtifactRunnerConfig,
 )
 from rag_backend.domain.models.persona import PersonaProfile
+from rag_backend.domain.models.prompt_scope import LEGACY_SCOPE, PromptScope
 from tests.unit.llm_fakes_ae0391 import FakeChat
 
 TEXT = "Eu testo o agente antes de abrir o PR."
@@ -38,6 +39,9 @@ class _RawJudge:
 
     answers: list[dict[str, object] | Exception]
     calls: list[str] = field(default_factory=list)
+    persona: PersonaProfile = field(default_factory=lambda: PERSONA)
+    llm: BaseChatModel | None = None
+    prompts: PromptScope = LEGACY_SCOPE
 
     async def evaluate_match(self, content: str) -> dict[str, object]:
         self.calls.append(content)
@@ -58,17 +62,18 @@ class _FallbackChat(FakeChat):
 
 def _judge_factory(
     monkeypatch: pytest.MonkeyPatch,
-    primary: _RawJudge,
-    fallback: _RawJudge | None = None,
+    llm: BaseChatModel,
+    *judges: _RawJudge,
 ) -> None:
-    """Every ``PersonaAgent(...)`` call returns the judge bound to its model."""
+    """The first judge scores on ``llm``; a new ``PersonaAgent`` is the second."""
+    judges[0].llm = llm
 
-    def make(persona: PersonaProfile, llm: BaseChatModel) -> _RawJudge:
-        del persona
-        if getattr(llm, "model_name", "") == "fallback":
-            assert fallback is not None
-            return fallback
-        return primary
+    def make(
+        persona: PersonaProfile, model: BaseChatModel, prompts: PromptScope
+    ) -> _RawJudge:
+        del persona, prompts
+        assert getattr(model, "model_name", "") == "fallback"
+        return judges[1]
 
     monkeypatch.setattr(runner_module, "PersonaAgent", make)
 
@@ -91,10 +96,9 @@ class TestContentScoring:
         primary = _RawJudge([
             {"tone_match": 9.0, "overall": 8.5, "suggestions": ["keep the contract"]}
         ])
-        _judge_factory(monkeypatch, primary)
-        scores = await _runner(_FallbackChat())._score_slides(
-            [{"draft_text": TEXT}], PERSONA
-        )
+        llm = _FallbackChat()
+        _judge_factory(monkeypatch, llm, primary)
+        scores = await _runner(llm)._score_slides([{"draft_text": TEXT}], primary)
         assert set(scores) == {"slide_1"}
         entry = scores["slide_1"]
         assert isinstance(entry, dict)
@@ -108,11 +112,11 @@ class TestContentScoring:
         """Scenario: The content-generation judge retries on the queue's next model."""
         primary = _RawJudge([TimeoutError("slow")])
         fallback = _RawJudge([{"overall": 80.0}])
-        _judge_factory(monkeypatch, primary, fallback)
         llm = _FallbackChat(
             model_name="primary", fallback_model=FakeChat(model_name="fallback")
         )
-        scores = await _runner(llm)._score_slides([{"draft_text": TEXT}], PERSONA)
+        _judge_factory(monkeypatch, llm, primary, fallback)
+        scores = await _runner(llm)._score_slides([{"draft_text": TEXT}], primary)
         assert scores["slide_1"] == {
             "overall": 80.0,
             VOICE_TEXT_FINGERPRINT_KEY: text_fingerprint(TEXT),
@@ -124,8 +128,7 @@ class TestContentScoring:
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         primary = _RawJudge([RuntimeError("down"), RuntimeError("down")])
-        _judge_factory(monkeypatch, primary)
-        scores = await _runner(FakeChat(model_name="primary"))._score_slides(
-            [{"draft_text": TEXT}], PERSONA
-        )
+        llm = FakeChat(model_name="primary")
+        _judge_factory(monkeypatch, llm, primary)
+        scores = await _runner(llm)._score_slides([{"draft_text": TEXT}], primary)
         assert scores == {}

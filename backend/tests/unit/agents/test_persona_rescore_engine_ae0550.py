@@ -52,6 +52,7 @@ class _Judge:
     """The persona judge: slide 3's draft is off-voice, the hand fix is on it."""
 
     calls: list[str] = field(default_factory=list)
+    llm: None = None
 
     @staticmethod
     def style_guide() -> str:
@@ -68,7 +69,9 @@ class _Judge:
 def judge(monkeypatch: pytest.MonkeyPatch) -> Iterator[_Judge]:
     spy = _Judge()
     monkeypatch.setattr(GENERATE_TARGET, DraftingModel())
-    monkeypatch.setattr(runner_module, "PersonaAgent", lambda persona, llm: spy)
+    monkeypatch.setattr(
+        runner_module, "PersonaAgent", lambda persona, llm, prompts: spy
+    )
     yield spy
 
 

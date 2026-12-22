@@ -51,8 +51,9 @@ from rag_backend.domain.models.pov_prompts import SizedOutlineRequest
 from rag_backend.domain.models.prompt_scope import PromptScope
 from rag_backend.modules.business_profile import deployed_profile
 from tests.support.insurance_deployment import insurance_project, serve_insurance
+from tests.support.retail_company import RETAIL_VOICE
 
-_OTHER = PromptScope(pack="business/v1", mode="educational")
+_OTHER = PromptScope(pack="business/v1", mode="educational", voice=RETAIL_VOICE)
 
 
 # Scenario: The fixed contract uses the profile's pack

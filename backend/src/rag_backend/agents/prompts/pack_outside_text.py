@@ -12,7 +12,9 @@ from jinja2 import nodes
 
 DATA_FILTER = "data"
 _FROM_THE_APPLICATION = frozenset({
+    "body_max_characters",
     "cta_goal",
+    "heading_max_characters",
     "locale",
     "phase",
     "presentation_policy_context",
@@ -21,7 +23,13 @@ _FROM_THE_APPLICATION = frozenset({
     "roles",
     "slide_count",
     "slide_limits",
+    "slide_index",
     "slide_number",
+    "slide_type",
+    "tone_conversational",
+    "tone_formal",
+    "tone_humorous",
+    "voice_floor",
 })
 
 

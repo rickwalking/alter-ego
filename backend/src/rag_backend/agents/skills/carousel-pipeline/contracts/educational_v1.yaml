@@ -131,7 +131,6 @@ rule_severities:
 
 casing:
   proper_nouns:
-    - Susep
     - Brasil
     - Código Civil
   rules:
@@ -165,7 +164,7 @@ quality_rubric:
   - rubric_id: proper_nouns
     instruction: >-
       Proper nouns, brands, products, places and acronyms keep their canonical
-      capitals (Susep, Brasil, Código Civil). Only
+      capitals (Brasil, Código Civil). Only
       officially lowercase brands (iPhone, eBay, macOS) start lowercase.
     rule_codes:
       - proper_noun_casing

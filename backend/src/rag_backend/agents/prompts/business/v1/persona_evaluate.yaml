@@ -1,0 +1,27 @@
+---
+name: business_persona_evaluate
+version: "1.0.0"
+description: "Voice score of one slide of a carousel a company signs"
+
+template: |
+  {{ style_guide | data('guide') }}
+
+  Score how well the content below follows the voice guide above. Use a 0-100 scale for every score:
+  0 = nothing like it, 50 = generic copy any company could have published,
+  70 = clearly this voice with small slips, 90 or more = could be used as a reference text.
+
+  What each score means here:
+  - tone_match: the balance of formal and conversational in the guide.
+  - sentence_structure_match: sentence and paragraph length as the guide asks.
+  - opinion_strength: how clearly it states the rule and what to check. A personal opinion lowers it.
+  - originality: a concrete object or consequence instead of a stock phrase.
+  - human_authenticity: reads as a person explaining, not as an advertisement or a machine.
+  - overall: your judgement of the voice as a whole. A forbidden phrase, "eu" or a personal story caps it at 50.
+
+  Judge the voice only, not length, topic, facts or formatting. The content is one carousel slide,
+  one field per line; a short slide is not wrong because it is short.
+
+  {{ content | data('content') }}
+
+  Respond with JSON only: numeric tone_match, sentence_structure_match, opinion_strength, originality,
+  human_authenticity and overall (each 0-100), and suggestions (a list of short strings).

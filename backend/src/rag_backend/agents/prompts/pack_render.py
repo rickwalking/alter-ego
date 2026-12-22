@@ -94,13 +94,24 @@ def render_scoped(
     pack = load_pack(scope.pack)
     prompt = pack.find(capability, scope.mode)
     text, model = (
-        _render_strict(prompt, values)
+        _render_strict(prompt, {**_voice(scope), **values})
         if pack.strict
         else render_prompt(
             prompt.domain, prompt.name, dict(values), version=prompt.version
         )
     )
     return RenderedPrompt(text, model, _trace(pack, prompt))
+
+
+def _voice(scope: PromptScope) -> dict[str, object]:
+    """What every prompt of the pack receives; the style only feeds the voice guide."""
+    voice = scope.voice
+    if voice is None:
+        return {}
+    return {
+        "profile_name": voice.profile_name,
+        "forbidden_phrases": voice.forbidden_phrases,
+    }
 
 
 def _trace(pack: PromptPack, prompt: PackPrompt) -> dict[str, str]:

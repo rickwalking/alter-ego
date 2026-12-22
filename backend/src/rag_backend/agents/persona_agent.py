@@ -4,6 +4,7 @@ _ENFORCE_PROMPT_FALLBACK is a one-line fallback used when the prompt registry is
 unavailable; the live prompt is agents/prompts/persona/v1/enforce.yaml.
 """
 
+from dataclasses import asdict
 from typing import cast
 
 import structlog
@@ -12,14 +13,19 @@ from langchain_core.messages import BaseMessage, HumanMessage
 
 from rag_backend.agents.constants import KEY_OVERALL
 from rag_backend.agents.input_sanitizer import sanitize_llm_input
-from rag_backend.agents.prompts.registry import render_prompt
+from rag_backend.agents.prompts.registry import render_prompt, render_scoped_prompt
 from rag_backend.domain.constants.persona import (
     LOG_EVALUATE_PROMPT_FALLBACK,
     PERSONA_JUDGE_TEMPERATURE,
     PERSONA_SCORE_TEN_POINT_MAX,
     PERSONA_SCORE_TEN_TO_HUNDRED,
 )
+from rag_backend.domain.constants.prompt_packs import (
+    PROMPT_PACK_LEGACY,
+    PromptCapability,
+)
 from rag_backend.domain.models.persona import PersonaProfile
+from rag_backend.domain.models.prompt_scope import LEGACY_SCOPE, PromptScope
 from rag_backend.domain.persona_score import on_hundred_scale
 from rag_backend.infrastructure.monitoring_langfuse import get_langfuse_runnable_config
 
@@ -38,12 +44,25 @@ _EVALUATE_PROMPT_FALLBACK = (
 )
 
 
-class PersonaAgent:
-    """Enforces Pedro's writing voice on all AI-generated content."""
+_MAX_SAMPLES = 5
 
-    def __init__(self, persona: PersonaProfile, llm: BaseChatModel) -> None:
+
+class PersonaAgent:
+    """Enforces the persona's writing voice on all AI-generated content.
+
+    ``prompts`` is the carousel's pack. The legacy pack keeps the personal guide and
+    its fallbacks; another pack brings its own and a missing prompt raises.
+    """
+
+    def __init__(
+        self,
+        persona: PersonaProfile,
+        llm: BaseChatModel,
+        prompts: PromptScope = LEGACY_SCOPE,
+    ) -> None:
         self.persona = persona
         self.llm = llm
+        self.prompts = prompts
 
     async def enforce(self, content: str, context: str = "") -> str:
         """Rewrite content to match the persona's voice."""
@@ -84,6 +103,10 @@ class PersonaAgent:
             "style_guide": self._build_style_guide(),
             "content": content,
         }
+        if self.prompts.pack != PROMPT_PACK_LEGACY:
+            return render_scoped_prompt(
+                self.prompts, PromptCapability.PERSONA_EVALUATE, variables
+            ).text
         try:
             return render_prompt("persona", "evaluate", variables)[0]
         except Exception:
@@ -122,6 +145,8 @@ class PersonaAgent:
         by the golden-parity test); only the template now lives in
         agents/prompts/persona/v1/enforce.yaml.
         """
+        if self.prompts.pack != PROMPT_PACK_LEGACY:
+            return self.company_style_guide(self.prompts, self.persona)
         forbidden = "\n".join(
             f"- {phrase}" for phrase in self.persona.forbidden_phrases
         )
@@ -150,6 +175,27 @@ class PersonaAgent:
             return render_prompt("persona", "enforce", variables)[0]
         except Exception:
             return _ENFORCE_PROMPT_FALLBACK
+
+    @staticmethod
+    def company_style_guide(
+        prompts: PromptScope, persona: PersonaProfile | None
+    ) -> str:
+        """How the company writes; a profile without a style raises.
+
+        The stored persona only lends its sample texts, and only when it is the
+        profile's own: another author's texts would bring that author's voice.
+        """
+        voice = prompts.voice
+        variables: dict[str, object] = (
+            dict(asdict(voice.style)) if voice is not None and voice.style else {}
+        )
+        own = persona is not None and prompts.speaks_as(persona.name)
+        variables["writing_samples"] = (
+            tuple(persona.writing_samples[:_MAX_SAMPLES]) if persona and own else ()
+        )
+        return render_scoped_prompt(
+            prompts, PromptCapability.PERSONA_ENFORCE, variables
+        ).text
 
 
 __all__ = ["PersonaAgent"]

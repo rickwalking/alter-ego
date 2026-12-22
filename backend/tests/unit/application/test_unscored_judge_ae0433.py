@@ -150,16 +150,23 @@ class TestFallbackModel:
 
     def test_a_plain_model_has_no_fallback(self) -> None:
         assert _fallback_llm(FakeChat()) is None
-        assert _fallback_judge(PersonaProfile(name="Pedro"), FakeChat()) is None
+        assert (
+            _fallback_judge(PersonaAgent(PersonaProfile(name="Pedro"), FakeChat()))
+            is None
+        )
 
     def test_the_fallback_judge_is_the_persona_on_the_next_model(self) -> None:
         nxt = FakeChat(model_name="next")
-        judge = _fallback_judge(PersonaProfile(name="Pedro"), _QueueChat(fallback=nxt))
+        judge = _fallback_judge(
+            PersonaAgent(PersonaProfile(name="Pedro"), _QueueChat(fallback=nxt))
+        )
         assert isinstance(judge, PersonaAgent)
         assert judge.llm is nxt
 
     def test_the_end_of_the_queue_has_no_fallback_judge(self) -> None:
-        judge = _fallback_judge(PersonaProfile(name="Pedro"), _QueueChat(fallback=None))
+        judge = _fallback_judge(
+            PersonaAgent(PersonaProfile(name="Pedro"), _QueueChat(fallback=None))
+        )
         assert judge is None
 
 
