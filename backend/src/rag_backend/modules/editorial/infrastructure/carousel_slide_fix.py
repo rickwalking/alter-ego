@@ -20,6 +20,7 @@ from langchain_core.messages import HumanMessage
 from langchain_core.runnables import RunnableConfig
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from rag_backend.domain.constants.prompt_packs import PROMPT_PACK_LEGACY
 from rag_backend.domain.constants.slide_fix import (
     AUTOFIX_ESCALATION_ATTEMPTS,
     AUTOFIX_MODEL_ATTEMPTS,
@@ -191,7 +192,7 @@ def _escalation_rewriter(request: SlideFixRequest) -> SlideRewriter | None:
 
 
 async def _tools(request: SlideFixRequest, llm: BaseChatModel) -> SlideFixTools:
-    from rag_backend.agents.persona_agent import PersonaAgent
+    from rag_backend.agents.persona_agent import PersonaAgent, company_style_guide
     from rag_backend.application.services.carousel.content_mode_brief import (
         load_content_mode_brief,
         prompts_of,
@@ -211,7 +212,14 @@ async def _tools(request: SlideFixRequest, llm: BaseChatModel) -> SlideFixTools:
     )
     if persona is None:
         return SlideFixTools(
-            rewriter=rewriter, escalation_rewriter=escalation, prompts=prompts
+            rewriter=rewriter,
+            style_guide=(
+                ""
+                if prompts.pack == PROMPT_PACK_LEGACY
+                else company_style_guide(prompts, None)
+            ),
+            escalation_rewriter=escalation,
+            prompts=prompts,
         )
     agent = PersonaAgent(persona, llm, prompts)
     return SlideFixTools(

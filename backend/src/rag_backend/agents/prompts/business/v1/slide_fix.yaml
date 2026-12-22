@@ -8,7 +8,7 @@ template: |
   English second). The slide failed the automatic copy checks listed below.
   Rewrite it so every check passes, keeping its meaning and its role.
 
-  Slide {{ slide_index }} (type: {{ slide_type }}{% if role %}, role: {{ role }}{% endif %})
+  Slide {{ slide_index }}{% if slide_type %}, type: {{ slide_type }}{% endif %}{% if role %}, role: {{ role }}{% endif %}
   Current copy (JSON):
   {{ slide_json | data('slide') }}
 

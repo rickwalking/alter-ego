@@ -18,7 +18,7 @@ from rag_backend.agents.input_sanitizer import (
     sanitize_model_copy,
 )
 from rag_backend.agents.llm_json_retry import JsonRetryPolicy, ainvoke_json
-from rag_backend.agents.persona_agent import PersonaAgent
+from rag_backend.agents.persona_agent import PersonaAgent, company_style_guide
 from rag_backend.agents.pov_quote_context import quote_prompt_rows
 from rag_backend.agents.prompts.registry import render_scoped_prompt
 from rag_backend.application.services.carousel.instruction_context_loader import (
@@ -30,8 +30,8 @@ from rag_backend.application.services.carousel.instruction_context_loader import
 from rag_backend.application.services.carousel.presentation_policy import (
     RUBRIC_AUDIENCE_CONTENT,
     load_presentation_policy,
+    render_pack_rubric,
     render_presentation_policy_context,
-    render_quality_rubric,
 )
 from rag_backend.domain.constants.ai_agents import ERR_INVALID_JSON
 from rag_backend.domain.constants.carousel import CAROUSEL_PROMPT_VERSION_V6
@@ -42,7 +42,10 @@ from rag_backend.domain.constants.presentation_policy import (
     CREATE_TIME_PRESENTATION_POLICY_VERSION,
     DEFAULT_PRESENTATION_POLICY_VERSION,
 )
-from rag_backend.domain.constants.prompt_packs import PromptCapability
+from rag_backend.domain.constants.prompt_packs import (
+    PROMPT_PACK_LEGACY,
+    PromptCapability,
+)
 from rag_backend.domain.models.carousel_rubric import CarouselRubric
 from rag_backend.domain.models.persona import PersonaProfile
 from rag_backend.domain.models.pov_prompts import SlidePolicyContext
@@ -73,6 +76,15 @@ def _model_bind_kwargs(model_cfg: dict[str, object]) -> dict[str, object]:
         if isinstance(value, (int, float)) and not isinstance(value, bool):
             bind_kwargs[key] = value
     return bind_kwargs
+
+
+def _voice_context(
+    prompts: PromptScope, persona: PersonaProfile | None, learned: str
+) -> str:
+    """The voice block of the draft; the instructions already carry ``learned``."""
+    if prompts.pack == PROMPT_PACK_LEGACY:
+        return learned or "Default professional voice."
+    return company_style_guide(prompts, persona)
 
 
 def _render_content_prompt(
@@ -216,9 +228,11 @@ class ContentDraftAgent:
                 if slide_policy and slide_policy.policy_context
                 else render_presentation_policy_context(policy)
             ),
-            "persona_context": persona_context or "Default professional voice.",
-            "quality_rubric": render_quality_rubric(
-                load_presentation_policy(rubric_version), RUBRIC_AUDIENCE_CONTENT
+            "persona_context": _voice_context(scope, persona, persona_context),
+            "quality_rubric": render_pack_rubric(
+                load_presentation_policy(rubric_version),
+                RUBRIC_AUDIENCE_CONTENT,
+                scope.pack,
             ),
             POV_VAR_SLIDE_LIMITS: slide_limits_text(
                 SlideLimitsRequest(

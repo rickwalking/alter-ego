@@ -1,0 +1,166 @@
+"""Every prompt a company carousel sends, from the outline to the caption.
+
+Gherkin: tests/features/business_prompt_pack.feature
+"""
+
+from __future__ import annotations
+
+import json
+import re
+from unittest.mock import AsyncMock
+from uuid import uuid4
+
+import pytest
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from rag_backend.agents.content_draft_agent import ContentDraftAgent
+from rag_backend.agents.outline_agent import OutlineAgent
+from rag_backend.application.services.carousel import phase_artifact_runner
+from rag_backend.application.services.carousel.content_mode_brief import (
+    brief_for_project,
+)
+from rag_backend.application.services.carousel.editorial_workflow_types import (
+    EditorialWorkflowStartInput,
+)
+from rag_backend.application.services.carousel.phase_artifact_runner import (
+    PhaseArtifactRunner,
+    PhaseArtifactRunnerConfig,
+)
+from rag_backend.application.services.carousel.project_policy import (
+    create_time_policy_version,
+)
+from rag_backend.application.services.carousel.workflow_state import (
+    CarouselWorkflowState,
+)
+from rag_backend.domain.models.persona import PersonaProfile
+from rag_backend.infrastructure.cache.ai_response_cache import get_ai_response_cache
+from rag_backend.infrastructure.database.carousel_repository import (
+    PostgresCarouselRepository,
+)
+from rag_backend.infrastructure.database.models.persona_correction import (
+    PersonaCorrectionModel,
+)
+from rag_backend.infrastructure.database.models.persona_rubric import (
+    PersonaProfileModel,
+)
+from tests.support.insurance_deployment import insurance_project, serve_insurance
+from tests.unit.llm_fakes_ae0391 import FakeChat
+
+_SAMPLE = "AMOSTRA-DO-AUTOR"
+_CORRECTION = "CORRECAO-DO-AUTOR"
+_STYLE = "Explica a regra e diz o que conferir"
+_FOREIGN = re.compile(
+    r"Pedro|Marins|Radar IA|\bAI\b|Argon|Google|CWE-Bench|AppSec|Real2Sim|Claude|Cursor"
+    r"|Copilot|OpenAI|GitHub|developer|cyberpunk|strong opinion|personal anecdote"
+    r"|author's first person|cybersecurity"
+    rf"|{_SAMPLE}|{_CORRECTION}",
+    re.IGNORECASE,
+)
+_DRAFT = "long_form_notes é OBRIGATÓRIO"
+_REPAIR = "You repair individual fields"
+_STEPS = (
+    _DRAFT,
+    _REPAIR,
+    "Responda SOMENTE",
+    "Translate carousel",
+    "Escreva a legenda",
+)
+_PERSONA_STEPS = ("Rewrite", "Score how well the content")
+
+
+class _Model:
+    """Answers each step with what it parses, and keeps every prompt."""
+
+    def __init__(self, slides: int) -> None:
+        self.prompts: list[str] = []
+        self._slides = slides
+
+    def reply(self, prompt: str) -> str:
+        self.prompts.append(prompt)
+        if "Score how well the content" in prompt:
+            return json.dumps({"overall": 82})
+        if "slides_en" in prompt:
+            return json.dumps({"slides_en": []})
+        if _DRAFT in prompt:
+            return json.dumps({
+                "draft_text": "Confira o nome na apólice. O prazo é de 30 dias 🎉.",
+                "long_form_notes": "Notas do slide.",
+            })
+        if "candidates" in prompt:
+            return json.dumps({"candidates": [{"text": "Quem recebe o seguro?"}]})
+        if "key_points" in prompt:
+            return json.dumps([
+                {
+                    "slide_index": number,
+                    "title": f"Regra {number}",
+                    "key_points": ["Confira o nome"],
+                    "citation": {"source_id": "S1", "label": "Lei 15.040/2024"},
+                }
+                for number in range(1, self._slides + 1)
+            ])
+        return "Confira o nome na apólice."
+
+
+async def _author(session: AsyncSession) -> PersonaProfile:
+    row = PersonaProfileModel(
+        id=str(uuid4()), name="Pedro", writing_samples=[_SAMPLE], tone_attributes={}
+    )
+    session.add(row)
+    session.add(PersonaCorrectionModel(persona_id=row.id, corrected_text=_CORRECTION))
+    await session.flush()
+    return PersonaProfile(id=row.id, name="Pedro", writing_samples=[_SAMPLE])
+
+
+# Scenario: No prompt of a company run holds another author's words
+# Scenario: Every slide is drafted with the company voice guide
+@pytest.mark.parametrize("mode", ["educational", "news_analysis"])
+@pytest.mark.parametrize("with_persona", [True, False])
+async def test_no_prompt_of_a_company_run_is_personal(
+    db_session: AsyncSession,
+    monkeypatch: pytest.MonkeyPatch,
+    mode: str,
+    *,
+    with_persona: bool,
+) -> None:
+    serve_insurance(monkeypatch)
+    monkeypatch.setattr(phase_artifact_runner, "OpenAIEmbeddings", AsyncMock)
+    get_ai_response_cache().clear()
+    project = await PostgresCarouselRepository(session=db_session).create_project(
+        insurance_project(
+            content_mode=mode,
+            presentation_policy_version=create_time_policy_version(mode),
+        )
+    )
+    model = _Model(brief_for_project(project).policy.slide_count)
+    llm = FakeChat(reply=model.reply)
+    runner = PhaseArtifactRunner(
+        PhaseArtifactRunnerConfig(
+            outline_agent=OutlineAgent(llm),
+            content_agent=ContentDraftAgent(llm),
+            llm=llm,
+            db=db_session,
+            workflow_input=EditorialWorkflowStartInput(
+                topic=project.topic,
+                audience=project.audience,
+                brief="Explicar quem recebe",
+                sources=[{"content": "O beneficiário recebe o capital."}],
+                persona=await _author(db_session) if with_persona else None,
+            ),
+            gate_repair_tracing=dict,
+            draft_concurrency=1,
+        )
+    )
+    state: CarouselWorkflowState = {
+        "project_id": str(project.id),
+        "current_phase": "outline",
+    }
+    state = {**state, **await runner.ensure_for_phase(state)}
+    state = {**state, "current_phase": "content"}
+    state = {**state, **await runner.ensure_for_phase(state)}
+    foreign = {found for prompt in model.prompts for found in _FOREIGN.findall(prompt)}
+    assert foreign == set()
+    steps = (*_STEPS, *_PERSONA_STEPS) if with_persona else _STEPS
+    for step in steps:
+        assert any(step in prompt for prompt in model.prompts), step
+    guided = [p for p in model.prompts if _DRAFT in p or _REPAIR in p]
+    assert all(_STYLE in prompt for prompt in guided)

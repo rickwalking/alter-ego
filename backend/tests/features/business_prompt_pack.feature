@@ -54,3 +54,19 @@ Feature: Business prompt pack
     Given a business carousel in the content phase or with a failing slide
     When its judge, its fallback judge and its slide fix are built
     Then all of them use the business pack of that carousel
+
+  Scenario: No prompt of a company run holds another author's words
+    Given a stored company carousel started with the personal persona, its samples and its corrections
+    When its outline, slides, voice scores, repairs, translation and caption are written
+    Then no prompt sent to the model names a technology product or that author
+    And no prompt holds a sample text or a correction of that author
+
+  Scenario: Every slide is drafted with the company voice guide
+    Given a company carousel with or without a stored persona
+    When a slide is drafted
+    Then the prompt holds the style of the company's profile
+
+  Scenario: A slide type cannot carry instructions
+    Given a failing slide whose type is missing or holds a sentence
+    When its rewrite is asked
+    Then a missing type is accepted and a sentence is refused

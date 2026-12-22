@@ -92,6 +92,8 @@ Implemented, except the paid evaluation. Every writing step of a company carouse
 
 Found while writing it: a persona that leaves a style value out receives the author's own default, and a company carousel started with the personal persona would have taken its opinions and subjects. The company guide no longer reads those values from the stored persona. The rescore after an owner edit also resolved its input on its own and would have judged with the personal voice; it now uses the same pack.
 
+QA round 1 failed it: company prompts still carried technology product names from the older contracts' rubric, past corrections of another author reached the drafts, and most of the wiring had no test. All fixed. The draft prompt now always carries the company voice guide, with or without a stored persona.
+
 ## Files Touched
 
 - `backend/src/rag_backend/agents/prompts/business/v1/` and `packs/business/v1.yaml`
@@ -105,6 +107,8 @@ Found while writing it: a persona that leaves a style value out receives the aut
 
 - Static gates: 24 of 24 pass. Integrity: no blockers.
 - Full backend suite in nine shards: 9942 passed, 2 skipped, none failed.
+- `tests/integration/test_business_run_prompts.py` runs outline, drafts, scores, gate repair, translation and caption for both modes, with and without a persona, and scans every prompt. The pack was then removed from ten places, one at a time: the tests caught all ten.
+- The full suite number above is from before the QA fixes; see the pull request for the last run.
 - The paid evaluation (5 briefs, 2 runs each) has not run. It waits for budget approval, so no output of a real model has been judged yet.
 - Mutation runs in CI only.
 
@@ -115,7 +119,8 @@ Pending.
 ## Decision Log
 
 - Outline citation, gate field, copy budget and English retranslation repairs, the retry and revision notes, the copy refinement and the rubric judge stay shared. What made them personal was the voice guide put into them, so the pack replaces the guide and not the repairs. A test reads every shared file for sector and personal terms.
-- The stored persona lends a company guide only its sample texts, and only when its name is the profile's.
+- The stored persona lends a company carousel its sample texts and past corrections, and only when its name is the profile's.
+- The older contracts explain one rubric item with technology product names. They are frozen, so a company pack reads the shared items as the educational contract words them.
 - A company pack has no fallback text. A missing style value stops the step.
 - The object key and label text for the illustration moved to AE-0653: the library that defines the keys is built there.
 - The block on an invented testimonial moved to AE-0655, whose rule set already lists testimonials. This pack only instructs against it.

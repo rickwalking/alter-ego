@@ -48,6 +48,15 @@ class PromptScope:
     mode: str = DEFAULT_CONTENT_MODE
     voice: PackVoice | None = None
 
+    def speaks_as(self, persona_name: str) -> bool:
+        """Whether that persona's texts and corrections belong in these prompts.
+
+        The personal pack takes any persona; a company pack only its own.
+        """
+        if self.pack == PROMPT_PACK_LEGACY:
+            return True
+        return self.voice is not None and self.voice.profile_name == persona_name
+
 
 @dataclass(frozen=True)
 class RenderedPrompt:

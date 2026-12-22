@@ -28,12 +28,14 @@ from rag_backend.application.services.carousel.owner_autofix_paths import ITEM_L
 from rag_backend.application.services.carousel.presentation_content_rules import (
     slide_type_of,
 )
+from rag_backend.application.services.carousel.presentation_policy import (
+    render_pack_rubric,
+)
 from rag_backend.application.services.carousel.presentation_policy_types import (
     CarouselPresentationPolicy,
 )
 from rag_backend.application.services.carousel.presentation_rubric import (
     RUBRIC_AUDIENCE_CONTENT,
-    render_quality_rubric,
 )
 from rag_backend.application.services.carousel.presentation_validation_fields import (
     body_budget_for_slide_type,
@@ -145,7 +147,9 @@ def render_slide_fix_prompt(
         VAR_HEADING_MAX: heading_max,
         VAR_BODY_MAX: body_max,
         VAR_VOICE_FLOOR: int(guide.voice_floor),
-        VAR_QUALITY_RUBRIC: render_quality_rubric(policy, RUBRIC_AUDIENCE_CONTENT),
+        VAR_QUALITY_RUBRIC: render_pack_rubric(
+            policy, RUBRIC_AUDIENCE_CONTENT, guide.prompts.pack
+        ),
     }
     return build_slide_fix_prompt(variables, guide.prompts)
 

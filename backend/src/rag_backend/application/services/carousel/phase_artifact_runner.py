@@ -15,7 +15,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from rag_backend.agents.content_draft_agent import ContentDraftAgent
 from rag_backend.agents.feedback_learning import FeedbackLearningLoop
 from rag_backend.agents.outline_agent import OutlineAgent
-from rag_backend.agents.persona_agent import PersonaAgent
+from rag_backend.agents.persona_agent import PersonaAgent, company_style_guide
 from rag_backend.application.services.carousel.blog_composition import (
     research_summary_from_findings,
 )
@@ -97,7 +97,6 @@ from rag_backend.domain.constants.workflow_state_fields import (
     STATE_FIELD_RESEARCH_FINDINGS,
     STATE_FIELD_SLIDE_DRAFTS,
 )
-from rag_backend.domain.models.persona import PersonaProfile
 from rag_backend.domain.protocols.carousel_rubric import RubricJudge
 from rag_backend.domain.protocols.recent_hooks import RecentHookReader
 from rag_backend.infrastructure.external.openai_embeddings import (  # type: ignore[attr-defined]
@@ -597,10 +596,15 @@ class PhaseArtifactRunner:
         return updates
 
     def _style_guide(self, resolved: EditorialWorkflowStartInput) -> str:
-        """The author's style guide for the field rewrites ("" without a persona)."""
+        """The style guide for the field rewrites.
+
+        Without a persona the personal pack has none; a company's comes from its profile.
+        """
+        if resolved.prompts.pack != PROMPT_PACK_LEGACY:
+            return company_style_guide(resolved.prompts, resolved.persona)
         if resolved.persona is None:
             return ""
-        return PersonaAgent(resolved.persona, self._llm, resolved.prompts).style_guide()
+        return PersonaAgent(resolved.persona, self._llm).style_guide()
 
     async def _repair_content_gate(
         self,
@@ -657,7 +661,7 @@ class PhaseArtifactRunner:
         outline: list[object],
         regen: ContentRegenInputs,
     ) -> dict[str, object]:
-        learned_examples = await self._load_learned_examples(resolved.persona)
+        learned_examples = await self._load_learned_examples(resolved)
         try:
             slide_drafts = await generate_slide_drafts(
                 self._content_agent,
@@ -779,10 +783,13 @@ class PhaseArtifactRunner:
         return active_feedback_notes(state, PHASE_CONTENT)
 
     async def _load_learned_examples(
-        self,
-        persona: PersonaProfile | None,
+        self, resolved: EditorialWorkflowStartInput
     ) -> list[str]:
+        """Past corrections of the persona, when the carousel speaks as that persona."""
+        persona = resolved.persona
         if persona is None or self._db is None:
+            return []
+        if not resolved.prompts.speaks_as(persona.name):
             return []
         feedback_loop = FeedbackLearningLoop(
             session=self._db,

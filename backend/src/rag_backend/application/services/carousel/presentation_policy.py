@@ -8,7 +8,7 @@ radar IA.**").
 from __future__ import annotations
 
 import json
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from hashlib import sha256
 from typing import cast
 
@@ -41,6 +41,7 @@ from rag_backend.domain.constants.carousel_presentation import (
 )
 from rag_backend.domain.constants.presentation_policy import (
     CONTRACTS_SUBDIR,
+    CREATE_TIME_EDUCATIONAL_PRESENTATION_POLICY_VERSION,
     DEFAULT_PRESENTATION_POLICY_VERSION,
     ERR_PRESENTATION_POLICY_INVALID,
     ERR_PRESENTATION_POLICY_NOT_FOUND,
@@ -48,6 +49,7 @@ from rag_backend.domain.constants.presentation_policy import (
     POLICY_FILE_SUFFIX,
     SUPPORTED_PRESENTATION_POLICY_VERSIONS,
 )
+from rag_backend.domain.constants.prompt_packs import PROMPT_PACK_LEGACY
 from rag_backend.domain.constants.runtime_skills import (
     CAROUSEL_PIPELINE_SKILL_ID,
     resolve_runtime_skill_filesystem_path,
@@ -490,6 +492,27 @@ def canonical_policy_json(policy: CarouselPresentationPolicy) -> str:
     return json.dumps(payload, sort_keys=True)
 
 
+def render_pack_rubric(
+    policy: CarouselPresentationPolicy, audience: str, pack: str
+) -> str:
+    """The rubric for one audience, in words that suit the pack.
+
+    The older contracts explain some items with the names of technology products. A
+    company pack reads those items as the educational contract, which names none,
+    states them.
+    """
+    if pack == PROMPT_PACK_LEGACY:
+        return render_quality_rubric(policy, audience)
+    neutral = {
+        item.rubric_id: item
+        for item in load_presentation_policy(
+            CREATE_TIME_EDUCATIONAL_PRESENTATION_POLICY_VERSION
+        ).quality_rubric
+    }
+    items = tuple(neutral.get(item.rubric_id, item) for item in policy.quality_rubric)
+    return render_quality_rubric(replace(policy, quality_rubric=items), audience)
+
+
 __all__ = [
     "RUBRIC_AUDIENCE_CONTENT",
     "RUBRIC_AUDIENCE_TRANSLATION",
@@ -505,6 +528,7 @@ __all__ = [
     "canonical_policy_json",
     "load_presentation_policy",
     "policy_checksum",
+    "render_pack_rubric",
     "render_presentation_policy_context",
     "render_quality_rubric",
 ]

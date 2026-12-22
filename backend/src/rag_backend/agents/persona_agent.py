@@ -143,7 +143,7 @@ class PersonaAgent:
         agents/prompts/persona/v1/enforce.yaml.
         """
         if self.prompts.pack != PROMPT_PACK_LEGACY:
-            return self._company_style_guide()
+            return company_style_guide(self.prompts, self.persona)
         forbidden = "\n".join(
             f"- {phrase}" for phrase in self.persona.forbidden_phrases
         )
@@ -173,25 +173,30 @@ class PersonaAgent:
         except Exception:
             return _ENFORCE_PROMPT_FALLBACK
 
-    def _company_style_guide(self) -> str:
-        """The guide of the frozen profile.
 
-        The stored persona only lends its sample texts, and only when it is the
-        profile's own: another author's texts would bring that author's voice.
-        """
-        voice = self.prompts.voice
-        style = voice.style if voice is not None else None
-        own = voice is not None and self.persona.name == voice.profile_name
-        variables: dict[str, object] = dict(asdict(style)) if style else {}
-        variables["writing_samples"] = (
-            tuple(self.persona.writing_samples[:5]) if own else ()
-        )
-        return render_scoped_prompt(
-            self.prompts, PromptCapability.PERSONA_ENFORCE, variables
-        ).text
+_MAX_SAMPLES = 5
 
 
-__all__ = ["PersonaAgent"]
+def company_style_guide(prompts: PromptScope, persona: PersonaProfile | None) -> str:
+    """How the company writes; a profile without a style raises.
+
+    The stored persona only lends its sample texts, and only when it is the
+    profile's own: another author's texts would bring that author's voice.
+    """
+    voice = prompts.voice
+    variables: dict[str, object] = (
+        dict(asdict(voice.style)) if voice is not None and voice.style else {}
+    )
+    own = persona is not None and prompts.speaks_as(persona.name)
+    variables["writing_samples"] = (
+        tuple(persona.writing_samples[:_MAX_SAMPLES]) if persona and own else ()
+    )
+    return render_scoped_prompt(
+        prompts, PromptCapability.PERSONA_ENFORCE, variables
+    ).text
+
+
+__all__ = ["PersonaAgent", "company_style_guide"]
 
 
 _SCORE_FIELDS = (

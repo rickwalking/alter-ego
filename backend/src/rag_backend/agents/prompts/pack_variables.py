@@ -15,6 +15,7 @@ from rag_backend.agents.prompts.pack_errors import PromptVariablesError
 from rag_backend.domain.constants.prompt_packs import PromptCapability
 
 RequiredText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
+SlideToken = Annotated[str, StringConstraints(pattern=r"\A[A-Za-z0-9_-]{0,40}\z")]
 
 
 class PromptVariables(BaseModel):
@@ -103,8 +104,8 @@ class SlideFixVariables(PromptVariables):
     """One failing slide to rewrite."""
 
     slide_index: int
-    slide_type: RequiredText
-    role: str = ""
+    slide_type: SlideToken = ""
+    role: SlideToken = ""
     slide_json: RequiredText
     issues: tuple[str, ...]
     style_guide: str = ""
