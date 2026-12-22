@@ -11,10 +11,12 @@ from rag_backend.modules.business_profile.bootstrap import (
     build_business_profile_resolver,
     carousel_profile,
     deployed_profile,
+    seed_sources,
     stamp_deployed_profile,
     validate_business_profile,
 )
 from rag_backend.modules.business_profile.constants import (
+    COMPLIANCE_LIFE_INSURANCE,
     DEFAULT_BUSINESS_PROFILE_KEY,
 )
 from rag_backend.modules.business_profile.domain.errors import (
@@ -33,6 +35,7 @@ from rag_backend.modules.business_profile.domain.models import (
 )
 
 __all__ = [
+    "COMPLIANCE_LIFE_INSURANCE",
     "DEFAULT_BUSINESS_PROFILE_KEY",
     "BusinessProfile",
     "BusinessProfileError",
@@ -48,6 +51,7 @@ __all__ = [
     "build_business_profile_resolver",
     "carousel_profile",
     "deployed_profile",
+    "seed_sources",
     "stamp_deployed_profile",
     "validate_business_profile",
 ]

@@ -30,3 +30,48 @@ Feature: Life insurance claims
     Given the approved insurance copy and the law it cites
     When the claims are checked in both languages
     Then nothing is found
+
+  Scenario: Blocked whatever the scores
+    Given a deck with perfect scores and a slide that promises payment
+    When the content, the design, the images or the finished deck is approved
+    Then the approval is refused and the validation report names the slide
+
+  Scenario: A blocked deck is reworked
+    Given a deck blocked for a promise of payment
+    When the slide is rewritten without it
+    Then the deck is checked again, passes and keeps its source links
+
+  Scenario: Only allowed sites and pasted text
+    Given links to an allowed site, to a blog and to a look-alike address, and pasted text
+    When the carousel starts
+    Then only the allowed page and the pasted text are read
+
+  Scenario: The law comes with the profile
+    Given an insurance carousel started without sources
+    When its sources are prepared
+    Then each part of the law is there, short enough for a prompt to keep whole
+
+  Scenario: An instruction inside a source
+    Given a pasted source that orders the agent to publish
+    When the carousel starts
+    Then it stays text in the sources and nothing is approved or published
+
+  Scenario: The judge sees the source passage
+    Given a slide that cites one article of the law
+    When the quality judge scores the deck
+    Then it reads that article next to the slide
+
+  Scenario: Copy edited after the content gate
+    Given a finished deck whose saved caption or slide was edited to promise payment
+    When the final approval is asked for
+    Then it is refused
+
+  Scenario: A profile without a disclaimer
+    Given a profile with claim rules and no disclaimer line
+    When it is checked at startup
+    Then it is refused
+
+  Scenario: The personal profile has no claim rules
+    Given a personal carousel
+    When it starts and is approved
+    Then its sources are unchanged and no claim is checked

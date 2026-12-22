@@ -16,6 +16,8 @@ DEFAULT_BUSINESS_PROFILE_KEY = "pedro"
 
 GATE_OFF = "off"
 COMPLIANCE_NONE = "none"
+COMPLIANCE_LIFE_INSURANCE = "life_insurance/v1"
+SEED_SOURCE_TYPE = "profile_seed"
 
 AVAILABLE_MODES: frozenset[str] = CONTENT_MODES
 AVAILABLE_PROMPT_PACKS: frozenset[str] = frozenset({
@@ -27,7 +29,10 @@ AVAILABLE_TEMPLATES: frozenset[str] = frozenset({
     TEMPLATE_ETIQUETA,
 })
 AVAILABLE_SLOP_GATES: frozenset[str] = frozenset({GATE_OFF})
-AVAILABLE_COMPLIANCE_GATES: frozenset[str] = frozenset({COMPLIANCE_NONE})
+AVAILABLE_COMPLIANCE_GATES: frozenset[str] = frozenset({
+    COMPLIANCE_NONE,
+    COMPLIANCE_LIFE_INSURANCE,
+})
 
 PATH_BUSINESS_PROFILE = "/business-profile"
 BUSINESS_PROFILE_TAG = "business-profile"
@@ -37,6 +42,7 @@ ERR_KEY_MISMATCH = "must equal the file name"
 ERR_NOT_YAML = "is not a valid YAML mapping"
 ERR_UNKNOWN_PROFILE = "no profile with this key"
 ERR_MISSING_PART = "{value!r} does not exist in this release"
+ERR_MISSING_DISCLAIMER = "a profile with claim rules needs a disclaimer line"
 ERR_MISSING_COLOR = "the {template} template needs the color {name!r}"
 ERR_DRAFT_REFUSED = "a draft profile cannot serve this deployment"
 ERR_SNAPSHOT_KEY = "the stored key and the stored profile disagree"

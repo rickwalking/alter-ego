@@ -99,11 +99,15 @@ class CarouselRubricEvaluation:
 
 @dataclass(frozen=True)
 class RubricJudgeRequest:
-    """Score ``content`` (the carousel's slides, in order) against ``rubric``."""
+    """Score ``content`` (the carousel's slides, in order) against ``rubric``.
+
+    ``passages`` is the source text behind each slide, when the slides must cite.
+    """
 
     rubric: CarouselRubric
     content: str
     project_id: str = ""
+    passages: str = ""
 
 
 @dataclass(frozen=True)

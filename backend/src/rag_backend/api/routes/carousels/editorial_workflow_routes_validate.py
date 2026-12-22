@@ -27,6 +27,9 @@ from rag_backend.application.services.carousel.final_review_avatar import (
     ReviewDecision,
     ensure_final_review_avatar,
 )
+from rag_backend.application.services.carousel.final_review_claims import (
+    ensure_final_review_claims,
+)
 from rag_backend.application.services.carousel.presentation_review_edits import (
     edited_slides_block_approval,
 )
@@ -276,13 +279,12 @@ async def validate_resume_workflow_gates(
             ) from None
     if body.action != REVIEW_ACTION_APPROVE:
         return
-    await ensure_final_review_avatar(
-        ctx.db,
-        ReviewDecision(
-            ctx.project_id, body.action, str(workflow_state.get("current_phase", ""))
-        ),
+    decision = ReviewDecision(
+        ctx.project_id, body.action, str(workflow_state.get("current_phase", ""))
     )
+    await ensure_final_review_avatar(ctx.db, decision)
     try:
+        await ensure_final_review_claims(ctx.db, decision, workflow_state)
         validate_content_approve_persona_score(workflow_state)
         _validate_approve_presentation_with_edits(body, workflow_state)
     except ValueError as exc:

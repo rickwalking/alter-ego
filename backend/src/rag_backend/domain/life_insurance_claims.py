@@ -130,6 +130,9 @@ _CITED_ARTICLES = re.compile(
     re.IGNORECASE,
 )
 _ONE_ARTICLE = re.compile(r"\d+(?:-[A-Z])?", re.IGNORECASE)
+_ARTICLE_START = re.compile(r"^(?=Art\. \d)", re.MULTILINE)
+_ARTICLE_NUMBER = re.compile(r"Art\. (\d+(?:-[A-Z])?)")
+_PASSAGE_MAX_CHARS = 2_000
 _LAW = re.compile(r"\b\d{1,3}(?:\.\d{3})+/\d{4}\b|\b\d{4,6}/\d{4}\b")
 
 
@@ -193,6 +196,22 @@ def claim_findings(
     return list(dict.fromkeys(found))
 
 
+def cited_passage(label: str, source: str) -> str:
+    """The articles of ``source`` that ``label`` names, or the start of the source."""
+    numbers = {
+        number.group()
+        for group in _CITED_ARTICLES.finditer(label)
+        for number in _ONE_ARTICLE.finditer(group.group(1))
+    }
+    articles = [
+        article.strip()
+        for article in _ARTICLE_START.split(source)
+        if (opening := _ARTICLE_NUMBER.match(article)) is not None
+        and opening.group(1) in numbers
+    ]
+    return ("\n".join(articles) or source)[:_PASSAGE_MAX_CHARS]
+
+
 __all__ = [
     "CLAIM_ADVICE",
     "CLAIM_ARTICLE",
@@ -205,5 +224,6 @@ __all__ = [
     "CLAIM_URGENCY",
     "ClaimFinding",
     "SlideClaims",
+    "cited_passage",
     "claim_findings",
 ]

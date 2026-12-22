@@ -18,7 +18,8 @@ class CarouselWorkflowState(TypedDict, total=False):
     ``design_recovery_hint`` is set by the design ensure while the validation report
     still blocks ("" once it passes) and is mirrored into the design interrupt payload
     and the state response for the recovery UI. ``phase_feedback_notes`` holds tagged
-    active notes, the consumed-note history and the parked-content marker; keys outside
+    active notes, the consumed-note history and the parked-content marker; ``claim_rules`` is the
+    profile's claim rule set, frozen at the start (absent: no claim check); keys outside
     this schema are dropped by LangGraph.
     """
 
@@ -64,6 +65,7 @@ class CarouselWorkflowState(TypedDict, total=False):
     phase_feedback_notes: dict[str, list[dict[str, str]]]
     phase_feedback_history: dict[str, list[dict[str, str]]]
     content_artifacts_parked: bool
+    claim_rules: dict[str, object]
 
 
 def get_initial_carousel_state(

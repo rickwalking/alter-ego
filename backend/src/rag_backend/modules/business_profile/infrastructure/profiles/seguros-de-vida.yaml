@@ -35,8 +35,8 @@ editorial:
   audience: "Adultos que já têm ou estão pensando em um seguro de vida, inclusive o da empresa"
   topics: [quem recebe, o que a apólice cobre, carência, declaração de saúde, prazos da seguradora, seguro da empresa]
   cta:
-    pt: {follow: "Siga {handle} para entender a sua apólice.", send: "Manda para quem divide a casa com você.", comment: "Qual parte da apólice você nunca entendeu?"}
-    en: {follow: "Follow {handle} to understand your policy.", send: "Send this to the person you share a home with.", comment: "Which part of your policy never made sense?"}
+    pt: {follow: "Siga {handle} para entender a sua apólice.", send: "Manda para essa pessoa.", comment: "Qual parte da apólice você nunca entendeu?"}
+    en: {follow: "Follow {handle} to understand your policy.", send: "Send this to that person.", comment: "Which part of your policy never made sense?"}
 sources:
   require_citation_per_claim: true
   allowed_domains: [planalto.gov.br, gov.br, susep.gov.br]

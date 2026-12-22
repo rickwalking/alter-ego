@@ -104,6 +104,7 @@ from rag_backend.infrastructure.external.openai_embeddings import (  # type: ign
 )
 
 from .carousel_rubric_step import CarouselRubricStep, RubricScoreInput
+from .claims_gate import add_claims, cited_passages
 from .content_mode_brief import ContentModeBrief, load_content_mode_brief, prompts_of
 from .content_review_step import (
     ContentPhaseUpdates,
@@ -505,6 +506,7 @@ class PhaseArtifactRunner:
                     slide_drafts=slide_drafts,
                     regenerated=regenerated,
                     previous_scores=state.get(STATE_KEY_RUBRIC_SCORES),
+                    passages=cited_passages(state, outline),
                 )
             )
         )
@@ -567,6 +569,7 @@ class PhaseArtifactRunner:
             ),
         )
         await self._repair_content_gate(state, updates, resolved)
+        add_claims(state, updates)
         if regenerated:
             updates.update(_settle_used_notes(state, updates))
         return updates
@@ -592,6 +595,7 @@ class PhaseArtifactRunner:
                 resolved, drafts, state.get(STATE_FIELD_PERSONA_SCORES)
             )
         )
+        add_claims(state, updates)
         updates.update(_settle_used_notes(state, updates))
         return updates
 
@@ -853,12 +857,14 @@ class PhaseArtifactRunner:
             slides,
             policy_version=str(policy_raw) if policy_raw else None,
         )
-        return {
+        updates: dict[str, object] = {
             STATE_FIELD_PRESENTATION_VALIDATION: validation_report_to_dict(report),
             STATE_FIELD_DESIGN_RECOVERY_HINT: (
                 DESIGN_VALIDATION_RECOVERY_HINT if report.blocking else ""
             ),
         }
+        add_claims(state, updates)
+        return updates
 
     async def _ensure_image_artifacts(
         self,

@@ -16,9 +16,13 @@ from rag_backend.modules.business_profile.application.resolver import (
 )
 from rag_backend.modules.business_profile.constants import (
     DEFAULT_BUSINESS_PROFILE_KEY,
+    SEED_SOURCE_TYPE,
 )
 from rag_backend.modules.business_profile.domain.models import BusinessProfile
 from rag_backend.modules.business_profile.domain.references import AvailableParts
+from rag_backend.modules.business_profile.infrastructure.source_texts import (
+    shipped_parts,
+)
 from rag_backend.modules.business_profile.infrastructure.yaml_repository import (
     YamlBusinessProfileRepository,
 )
@@ -78,10 +82,25 @@ def carousel_profile(carousel: ProfiledCarousel) -> BusinessProfile:
     return _carousel_profiles().read(carousel)
 
 
+def seed_sources(profile: BusinessProfile) -> list[dict[str, str]]:
+    """The profile's own sources that this release ships, one per part."""
+    return [
+        {
+            "title": f"{seed.title}: {part.subject}",
+            "content": part.text,
+            "source_type": SEED_SOURCE_TYPE,
+            "url": str(seed.url),
+        }
+        for seed in profile.sources.seed
+        for part in shipped_parts(str(seed.url))
+    ]
+
+
 __all__ = [
     "build_business_profile_resolver",
     "carousel_profile",
     "deployed_profile",
+    "seed_sources",
     "stamp_deployed_profile",
     "validate_business_profile",
 ]

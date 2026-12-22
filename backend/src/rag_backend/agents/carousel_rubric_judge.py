@@ -24,6 +24,7 @@ from rag_backend.domain.constants.carousel_rubric import (
     RUBRIC_PROMPT_DOMAIN,
     RUBRIC_PROMPT_EVALUATE,
     RUBRIC_PROMPT_VERSION,
+    RUBRIC_PROMPT_VERSION_SOURCED,
 )
 from rag_backend.domain.models.carousel_rubric import (
     CarouselRubric,
@@ -119,8 +120,13 @@ class CarouselRubricJudge:
                 "rubric_name": sanitize_llm_input(rubric.name),
                 "criteria": rubric_prompt_rows(rubric),
                 "content": request.content,
+                "passages": request.passages,
             },
-            version=RUBRIC_PROMPT_VERSION,
+            version=(
+                RUBRIC_PROMPT_VERSION_SOURCED
+                if request.passages
+                else RUBRIC_PROMPT_VERSION
+            ),
         )
         response = await self._llm.ainvoke(
             [HumanMessage(content=prompt)],

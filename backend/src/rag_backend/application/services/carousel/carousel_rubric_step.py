@@ -43,13 +43,17 @@ _SLIDE_INDEX_KEY = "slide_index"
 
 @dataclass(frozen=True)
 class RubricScoreInput:
-    """The drafts to score, whether they are new, and the scores already held."""
+    """The drafts to score, whether they are new, and the scores already held.
+
+    ``passages`` is what each slide's source says, for a deck that must cite.
+    """
 
     project_id: str
     rubric: CarouselRubric | None
     slide_drafts: object
     regenerated: bool
     previous_scores: object = None
+    passages: str = ""
 
 
 def slides_text(slide_drafts: object) -> str:
@@ -122,7 +126,10 @@ class CarouselRubricStep:
             evaluation = await asyncio.wait_for(
                 judge.score(
                     RubricJudgeRequest(
-                        rubric=rubric, content=content, project_id=request.project_id
+                        rubric=rubric,
+                        content=content,
+                        project_id=request.project_id,
+                        passages=request.passages,
                     )
                 ),
                 timeout=RUBRIC_JUDGE_TIMEOUT_SECONDS,
