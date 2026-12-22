@@ -34,6 +34,7 @@ from rag_backend.application.services.carousel_template.etiqueta.type_fit import
     text_width,
 )
 from rag_backend.domain.slide_objects import OBJECT_KEYS, SLIDE_OBJECTS
+from rag_backend.modules.business_profile import carousel_profile
 from tests.support.etiqueta_deck import (
     deck_page,
     etiqueta_project,
@@ -253,3 +254,33 @@ def test_a_news_deck_is_drawn_too() -> None:
     drawn = _slides(deck_page(slides, mode="news_analysis"))
     assert len(drawn) == 7
     assert all(a[0] != b[0] for a, b in pairwise(drawn))
+
+
+def _luminance(color: str) -> float:
+    channels = [int(color[start : start + 2], 16) / 255 for start in (1, 3, 5)]
+    red, green, blue = (
+        value / 12.92 if value <= 0.03928 else ((value + 0.055) / 1.055) ** 2.4
+        for value in channels
+    )
+    return 0.2126 * red + 0.7152 * green + 0.0722 * blue
+
+
+# Scenario: Contrast
+@pytest.mark.parametrize(
+    ("text", "ground"),
+    [
+        ("mata", "goiaba"),
+        ("mata", "ceu"),
+        ("mata", "louca"),
+        ("mata", "etiqueta"),
+        ("mata", "lapis"),
+        ("louca", "mata"),
+        ("louca", "mata_clara"),
+        ("goiaba_texto", "etiqueta"),
+    ],
+)
+def test_text_reads_on_every_surface_it_sits_on(text: str, ground: str) -> None:
+    visual_part = carousel_profile(etiqueta_project()).visual
+    colors = {**visual_part.palette, **visual_part.shades}
+    dark, light = sorted((_luminance(colors[text]), _luminance(colors[ground])))
+    assert (light + 0.05) / (dark + 0.05) >= 4.5

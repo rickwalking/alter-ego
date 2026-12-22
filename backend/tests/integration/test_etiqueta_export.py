@@ -1,17 +1,17 @@
 """The ``etiqueta`` slides in the browser the exporter uses.
 
+Needs it once per machine: ``uv run playwright install chromium-headless-shell``.
+
 Gherkin: tests/features/etiqueta_template.feature
 """
 
 from __future__ import annotations
 
-import os
 from dataclasses import replace
 from pathlib import Path
 
 import pytest
 from PIL import Image
-from playwright.async_api import async_playwright
 
 from rag_backend.domain.protocols import ExportConfig
 from rag_backend.domain.slide_objects import SLIDE_OBJECTS
@@ -33,18 +33,8 @@ _CITATION = {"source_id": "S1", "label": "Lei 15.040/2024, " + "a" * 43}
 
 
 @pytest.fixture(autouse=True)
-async def _browser(monkeypatch: pytest.MonkeyPatch) -> None:
-    """CI always has the browser; a machine without it skips."""
+def _insurance(monkeypatch: pytest.MonkeyPatch) -> None:
     serve_insurance(monkeypatch)
-    async with async_playwright() as playwright:
-        installed = Path(playwright.chromium.executable_path).exists()
-        if not installed:
-            try:
-                await (await playwright.chromium.launch()).close()
-            except Exception:
-                if os.environ.get("GATES_REQUIRE_ALL") == "1":
-                    raise
-                pytest.skip("the slide export browser is not installed")
 
 
 async def _export(page: str, folder: Path, *, hd: bool = False) -> list[str]:

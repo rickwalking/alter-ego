@@ -8,6 +8,8 @@ from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
 
+import structlog
+
 from rag_backend.application.services.carousel_template.etiqueta.label import (
     LabelBox,
     LabelText,
@@ -28,9 +30,8 @@ from rag_backend.domain.slide_objects import (
     VISUAL_OBJECT,
     clean_visual,
 )
-from rag_backend.infrastructure.logging import get_logger
 
-logger = get_logger()
+logger = structlog.get_logger(__name__)
 
 _OBJECTS_DIR = Path(__file__).parent / "objects"
 _SLOT = re.compile(r"<slot\s(?P<attributes>[^>]*)/>")
