@@ -1,0 +1,28 @@
+"""Names shared by the business profile module."""
+
+from __future__ import annotations
+
+from rag_backend.domain.constants.content_mode import CONTENT_MODES
+
+DEFAULT_BUSINESS_PROFILE_KEY = "pedro"
+
+PROMPT_PACK_LEGACY = "legacy"
+TEMPLATE_NEON_SHELL = "neon_shell"
+GATE_OFF = "off"
+COMPLIANCE_NONE = "none"
+
+AVAILABLE_MODES: frozenset[str] = CONTENT_MODES
+AVAILABLE_PROMPT_PACKS: frozenset[str] = frozenset({PROMPT_PACK_LEGACY})
+AVAILABLE_TEMPLATES: frozenset[str] = frozenset({TEMPLATE_NEON_SHELL})
+AVAILABLE_SLOP_GATES: frozenset[str] = frozenset({GATE_OFF})
+AVAILABLE_COMPLIANCE_GATES: frozenset[str] = frozenset({COMPLIANCE_NONE})
+
+PATH_BUSINESS_PROFILE = "/business-profile"
+BUSINESS_PROFILE_TAG = "business-profile"
+
+ERR_CREDENTIAL = "looks like a credential; profiles never hold secrets"
+ERR_KEY_MISMATCH = "must equal the file name"
+ERR_NOT_YAML = "is not a valid YAML mapping"
+ERR_UNKNOWN_PROFILE = "no profile with this key"
+ERR_MISSING_PART = "{value!r} does not exist in this release"
+ERR_DRAFT_REFUSED = "a draft profile cannot serve this deployment"

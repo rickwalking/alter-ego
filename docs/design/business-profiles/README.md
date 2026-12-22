@@ -8,7 +8,7 @@ Reference for the presentation beta. The insurance name, handle and mark are pla
 | [`studio-novo-carrossel.html`](studio-novo-carrossel.html) | "Novo carrossel" as each deployment shows it. The bar at the bottom compares the two and is not part of the product |
 | [`slides/`](slides) | Renders of the insurance deck |
 | [`baseline/`](baseline) | Today's official renderer: `pedro_*` is the look to preserve; `seguros-renderer-atual.webp` shows what an insurance project gets today |
-| [`profiles/`](profiles) | Draft profile data |
+| [profiles](../../../backend/src/rag_backend/modules/business_profile/infrastructure/profiles) | Profile data, loaded by the backend |
 
 ## Visual idea: a etiqueta
 

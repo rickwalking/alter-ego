@@ -409,6 +409,43 @@ forbidden_modules =
     rag_backend.modules.image_bridge.bootstrap
     rag_backend.modules.image_bridge.constants
 
+# Contract: Business profile module application/domain exit-gate
+# The business_profile inner layers must stay free of frameworks, the global
+# container, and concrete infrastructure (incl. Postgres repos).
+# Currently clean — no ignore_imports; any NEW such import breaks CI.
+[importlinter:contract:business_profile-application-isolation]
+name = Business profile application/domain must not import frameworks, the global container, or infrastructure
+type = forbidden
+allow_indirect_imports = true
+unmatched_ignore_imports_alerting = none
+source_modules =
+    rag_backend.modules.business_profile.application
+    rag_backend.modules.business_profile.domain
+forbidden_modules =
+    sqlalchemy
+    fastapi
+    rag_backend.infrastructure
+
+# Contract: business_profile internals are private (import via the facade only)
+[importlinter:contract:business_profile-public-facade]
+name = business_profile internals are private (import via the facade only)
+type = forbidden
+allow_indirect_imports = true
+unmatched_ignore_imports_alerting = none
+source_modules =
+    rag_backend.api
+    rag_backend.agents
+    rag_backend.application
+    rag_backend.domain
+    rag_backend.infrastructure
+forbidden_modules =
+    rag_backend.modules.business_profile.domain
+    rag_backend.modules.business_profile.application
+    rag_backend.modules.business_profile.infrastructure
+    rag_backend.modules.business_profile.api
+    rag_backend.modules.business_profile.bootstrap
+    rag_backend.modules.business_profile.constants
+
 # Contract: presentation must not import the editorial module (editorial -> presentation only)
 # AE-0122 — locks the acyclic module direction.
 [importlinter:contract:presentation-no-editorial]

@@ -1,10 +1,9 @@
-# Draft. Every value is copied from today's code, so resolving this profile must
+# Every value is copied from today's code, so resolving this profile must
 # reproduce the current output byte for byte. Do not "improve" anything here.
 schema_version: 1
 key: pedro
 display_name: Pedro Marins
 status: active
-is_default: true            # NULL business_profile_key resolves here
 identity:
   voice_mode: personal
   persona_name: Pedro

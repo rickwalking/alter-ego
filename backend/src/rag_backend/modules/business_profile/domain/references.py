@@ -1,0 +1,48 @@
+"""Check that a profile only selects parts this release ships."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+from rag_backend.modules.business_profile.constants import (
+    AVAILABLE_COMPLIANCE_GATES,
+    AVAILABLE_MODES,
+    AVAILABLE_PROMPT_PACKS,
+    AVAILABLE_SLOP_GATES,
+    AVAILABLE_TEMPLATES,
+    ERR_MISSING_PART,
+)
+from rag_backend.modules.business_profile.domain.errors import BusinessProfileError
+from rag_backend.modules.business_profile.domain.models import BusinessProfile
+
+
+@dataclass(frozen=True)
+class AvailableParts:
+    """The parts a profile may select."""
+
+    modes: frozenset[str] = AVAILABLE_MODES
+    prompt_packs: frozenset[str] = AVAILABLE_PROMPT_PACKS
+    templates: frozenset[str] = AVAILABLE_TEMPLATES
+    slop_gates: frozenset[str] = AVAILABLE_SLOP_GATES
+    compliance_gates: frozenset[str] = AVAILABLE_COMPLIANCE_GATES
+
+
+def missing_parts(
+    profile: BusinessProfile, parts: AvailableParts
+) -> list[BusinessProfileError]:
+    """One error per selected part that does not exist, in field order."""
+    selected = [
+        *(("editorial.modes", mode, parts.modes) for mode in profile.editorial.modes),
+        ("editorial.prompt_pack", profile.editorial.prompt_pack, parts.prompt_packs),
+        ("visual.template", profile.visual.template, parts.templates),
+        ("gates.slop", profile.gates.slop, parts.slop_gates),
+        ("gates.compliance", profile.gates.compliance, parts.compliance_gates),
+    ]
+    return [
+        BusinessProfileError(profile.key, field, ERR_MISSING_PART.format(value=value))
+        for field, value, available in selected
+        if value not in available
+    ]
+
+
+__all__ = ["AvailableParts", "missing_parts"]

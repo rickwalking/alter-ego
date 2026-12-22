@@ -32,6 +32,7 @@
   "GET /api/blog-posts/{post_id}/comments",
   "GET /api/blog-posts/{post_id}/seo-analyze",
   "GET /api/blog-posts/{post_id}/versions",
+  "GET /api/business-profile",
   "GET /api/carousels",
   "GET /api/carousels/creator-assets",
   "GET /api/carousels/creator-assets/{asset_id}/image",
