@@ -59,6 +59,20 @@ Copy has its own tells. These block as well: sector clichés listed in the profi
 constructions, a heading that could sit on any topic, three-item lists written only for rhythm, and dashes
 used as punctuation (already enforced).
 
+The rules run when the profile's `gates.slop` is `blocking`:
+
+- **Copy** (`domain/slop_copy.py`, `services/carousel/slop_gate.py`): checked with the claim rules after drafting, at
+  every approval from the content gate on and after every edit. The repair loop gets the field and the fix, up to three
+  times; what is left blocks the approval.
+- **Visuals** (`infrastructure/external/playwright_slop.py`): measured on the computed styles before the slides are
+  captured. The template draws every slide, so a finding means the template or a style override changed; nothing is
+  rewritten and the export stops.
+- **Codes and fixes**: `domain/constants/slop_rules.py`. The paper grain and the filters that only displace an edge are
+  allowed.
+- **Limits**: a generic heading is judged in Portuguese, the language of the topic and the sources; its translation is
+  rewritten with it. Three-item lists count only when they are three one-word sentences, because a list of three real
+  things is ordinary. The caption and the posts are checked for the profile's banned phrases, not for the other rules.
+
 A clean gate does not mean a good deck. The owner still reviews every one.
 
 ## Studio

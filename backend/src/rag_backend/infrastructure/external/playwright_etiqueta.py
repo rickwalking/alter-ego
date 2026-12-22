@@ -6,6 +6,7 @@ overrides apply to it.
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from typing import TypedDict, cast
 
 from playwright.async_api import Page
@@ -25,6 +26,7 @@ from rag_backend.infrastructure.external.playwright_geometry import (
     PlaywrightExportPreflightError,
     PreflightReport,
 )
+from rag_backend.infrastructure.external.playwright_slop import find_visual_slop
 from rag_backend.infrastructure.logging import get_logger
 
 logger = get_logger()
@@ -110,8 +112,13 @@ class _Found(TypedDict):
     message: str
 
 
-async def run_etiqueta_preflight(page: Page, *, hd: bool = False) -> PreflightReport:
-    """Raise ``PlaywrightExportPreflightError`` unless every slide can be captured."""
+async def run_etiqueta_preflight(
+    page: Page, *, hd: bool = False, slop_colors: Sequence[str] = ()
+) -> PreflightReport:
+    """Raise ``PlaywrightExportPreflightError`` unless every slide can be captured.
+
+    With ``slop_colors``, the profile's own, generic visual patterns stop it too.
+    """
     raw = await page.evaluate(
         _CHECK_SCRIPT,
         {
@@ -120,7 +127,7 @@ async def run_etiqueta_preflight(page: Page, *, hd: bool = False) -> PreflightRe
             "slides": ETIQUETA_SLIDE_SELECTOR,
         },
     )
-    violations = tuple(
+    violations = [
         GeometryViolation(
             code=item["code"],
             slide_number=item["slide_number"],
@@ -128,14 +135,17 @@ async def run_etiqueta_preflight(page: Page, *, hd: bool = False) -> PreflightRe
             blocking=True,
         )
         for item in cast(list[_Found], raw)
-    )
+    ]
+    if slop_colors:
+        found = await find_visual_slop(page, ETIQUETA_SLIDE_SELECTOR, slop_colors)
+        violations.extend(found)
     report = PreflightReport(
         passed=not violations,
         scale=PREFLIGHT_SCALE_HD if hd else PREFLIGHT_SCALE_STANDARD,
         geometry_skipped=False,
         slide_reports=(),
         image_reports=(),
-        violations=violations,
+        violations=tuple(violations),
         warnings=(),
     )
     if violations:

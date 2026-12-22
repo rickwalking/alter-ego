@@ -16,7 +16,7 @@ from rag_backend.application.services.carousel_template.etiqueta.label import (
     hand_text,
     paper_label,
 )
-from rag_backend.domain.constants.carousel import LANGUAGE_EN, LANGUAGE_PT
+from rag_backend.domain.constants.carousel import LANGUAGE_EN
 from rag_backend.domain.constants.presentation_roles import (
     ROLE_HOOK,
     ROLE_IMPACT,
@@ -26,9 +26,9 @@ from rag_backend.domain.constants.presentation_roles import (
 )
 from rag_backend.domain.slide_objects import (
     OBJECT_KEYS,
-    VISUAL_LABELS,
     VISUAL_OBJECT,
     clean_visual,
+    label_texts,
 )
 
 logger = structlog.get_logger(__name__)
@@ -105,16 +105,6 @@ def requested_object(visual: object) -> str:
     """The object key the slide asked for, known or not."""
     cleaned = clean_visual(visual)
     return str(cleaned[VISUAL_OBJECT]) if cleaned else ""
-
-
-def label_texts(visual: object, language: str) -> tuple[str, ...]:
-    """The label texts of a slide's object choice in ``language``."""
-    cleaned = clean_visual(visual)
-    labels = cleaned[VISUAL_LABELS] if cleaned else []
-    key = LANGUAGE_EN if language == LANGUAGE_EN else LANGUAGE_PT
-    return (
-        tuple(str(label[key]) for label in labels) if isinstance(labels, list) else ()
-    )
 
 
 @lru_cache(maxsize=len(OBJECT_KEYS))

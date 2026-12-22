@@ -9,15 +9,11 @@ import re
 from dataclasses import replace
 from itertools import pairwise, product
 from pathlib import Path
-from unittest.mock import AsyncMock, MagicMock
+from unittest.mock import AsyncMock
 
 import pytest
 from PIL import ImageFont
 
-from rag_backend.application.services.carousel.nodes.export import (
-    BilingualExportConfig,
-    render_language,
-)
 from rag_backend.application.services.carousel.types import SlideData
 from rag_backend.application.services.carousel_template.etiqueta import (
     compositions,
@@ -34,6 +30,7 @@ from rag_backend.domain.slide_objects import SLIDE_OBJECTS
 from tests.support.etiqueta_deck import (
     deck_page,
     etiqueta_project,
+    export_configs,
     reference_slides,
     visual,
 )
@@ -183,22 +180,12 @@ def test_the_hand_covers_every_character_a_label_may_have() -> None:
 async def test_both_exports_are_told_which_template_drew_the_page(
     tmp_path: Path,
 ) -> None:
-    export = AsyncMock()
-    export.export_slides = AsyncMock(return_value=[])
-    await render_language(
-        BilingualExportConfig(
-            project=etiqueta_project(),
-            slides_data=reference_slides(),
-            pt_html="",
-            output_dir=tmp_path,
-            export=export,
-            pdf_builder=MagicMock(),
-            language="en",
-            html_content="",
-        )
-    )
-    used = [item.kwargs["config"].template for item in export.export_slides.mock_calls]
-    assert used == ["etiqueta", "etiqueta"]
+    configs = await export_configs(etiqueta_project(), tmp_path)
+    assert [(each.template, each.hd) for each in configs] == [
+        ("etiqueta", False),
+        ("etiqueta", True),
+    ]
+    assert all({"#f2755c", "#c9442d"} <= set(each.slop_colors) for each in configs)
 
 
 # Scenario: A design change is asked for

@@ -156,6 +156,17 @@ def with_visual(
     return record if visual is None else {**record, VISUAL_KEY: visual}
 
 
+def label_texts(visual: object, language: str) -> tuple[str, ...]:
+    """The handwritten texts of an object choice, in English or in Portuguese."""
+    labels = (clean_visual(visual) or {}).get(VISUAL_LABELS)
+    locale = _LANGUAGES[language == _LANGUAGES[1]]
+    return (
+        tuple(str(label[locale]) for label in labels)
+        if isinstance(labels, list)
+        else ()
+    )
+
+
 __all__ = [
     "LABELS_MAX",
     "LABEL_MAX_CHARS",
@@ -166,6 +177,7 @@ __all__ = [
     "VISUAL_OBJECT",
     "SlideObject",
     "clean_visual",
+    "label_texts",
     "object_choices",
     "with_visual",
 ]

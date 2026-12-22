@@ -25,7 +25,7 @@ import copy
 import json
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
-from typing import Protocol
+from typing import Protocol, TypeAlias
 
 import structlog
 from langchain_core.language_models import BaseChatModel
@@ -65,6 +65,9 @@ from rag_backend.application.services.carousel.structure_fill import (
 from rag_backend.application.services.carousel_template.prompts import (
     build_gate_field_repair_prompt,
 )
+from rag_backend.domain.constants.carousel_presentation import (
+    VALIDATION_STATUS_INVALID,
+)
 from rag_backend.domain.constants.content_gate_repair import (
     GATE_REPAIR_FIELD_LOCALE,
     GATE_REPAIR_FIELD_MAX_CHARS,
@@ -92,9 +95,16 @@ from rag_backend.domain.constants.presentation_policy import (
 from rag_backend.domain.constants.workflow_state_fields import (
     STATE_FIELD_SLIDE_INDEX,
 )
-from rag_backend.domain.models.carousel_presentation import SlideValidationReport
+from rag_backend.domain.models.carousel_presentation import (
+    SlideValidationReport,
+    SlideValidationViolation,
+)
 
 logger = structlog.get_logger(__name__)
+
+ProfileCheck: TypeAlias = Callable[
+    [list[dict[str, object]]], list[SlideValidationViolation]
+]
 
 
 @dataclass(frozen=True)
@@ -187,7 +197,10 @@ class LlmGateFieldRepairer:
 
 @dataclass(frozen=True)
 class GateRepairCommand:
-    """The localized slides to repair and how."""
+    """The localized slides to repair and how.
+
+    ``profile_check`` adds the rules of the carousel's own profile to the shared ones.
+    """
 
     slides: list[dict[str, object]]
     repairer: GateFieldRepairer
@@ -196,6 +209,7 @@ class GateRepairCommand:
     project_id: str = ""
     max_rounds: int = GATE_REPAIR_MAX_ROUNDS
     outline: Mapping[int, SlideOutline] = field(default_factory=dict)
+    profile_check: ProfileCheck | None = None
 
 
 @dataclass(frozen=True)
@@ -284,7 +298,16 @@ def _changed(
 def _validate(
     slides: list[dict[str, object]], command: GateRepairCommand
 ) -> SlideValidationReport:
-    return validate_localized_slides(slides, policy_version=command.policy_version)
+    report = validate_localized_slides(slides, policy_version=command.policy_version)
+    found = command.profile_check(slides) if command.profile_check else []
+    if not found:
+        return report
+    return SlideValidationReport(
+        validation_status=VALIDATION_STATUS_INVALID,
+        validated_at=report.validated_at,
+        blocking=report.blocking or any(each.is_blocker for each in found),
+        violations=[*report.violations, *found],
+    )
 
 
 async def _round(

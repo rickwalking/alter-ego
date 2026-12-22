@@ -21,6 +21,7 @@ class ExportConfig:
     ``policy_version`` and ``slide_count`` give the export preflight the project's
     contract and deck size, so a ranged (role) deck is checked against its own slide
     map, not the v1 one. ``template`` picks the checks of the slide template.
+    ``slop_colors`` turns the slop gate on: the only colors the profile allows.
     """
 
     width: int = 1080
@@ -31,6 +32,7 @@ class ExportConfig:
     policy_version: str | None = None
     slide_count: int | None = None
     template: str = TEMPLATE_NEON_SHELL
+    slop_colors: tuple[str, ...] = ()
 
 
 class ImageGenerationService(Protocol):
