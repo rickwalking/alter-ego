@@ -118,12 +118,7 @@ def _label(raw: object, limit: int) -> dict[str, str] | None:
     """
     if not isinstance(raw, Mapping):
         return None
-    texts = {
-        language: " ".join(
-            str(raw.get(language) or "").translate(_STRAIGHT_QUOTES).split()
-        )
-        for language in _LANGUAGES
-    }
+    texts = {language: _written(raw.get(language)) for language in _LANGUAGES}
     fits = all(
         len(text) <= limit and _WRITABLE.fullmatch(text) for text in texts.values()
     )
