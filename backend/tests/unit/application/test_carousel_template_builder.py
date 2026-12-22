@@ -68,7 +68,7 @@ class TestCarouselTemplateBuilder:
 
         prompt = CarouselTemplateBuilder.build_caption_prompt(
             sample_project, slide_headings
-        )
+        ).text
 
         assert "Master ML in 7 Slides" in prompt
         assert "Slide 1: What is ML?" in prompt

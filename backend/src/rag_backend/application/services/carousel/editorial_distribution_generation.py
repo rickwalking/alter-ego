@@ -63,8 +63,16 @@ from rag_backend.domain.constants.presentation_policy import (
 )
 from rag_backend.domain.copy_sanitize import sanitize_model_copy
 from rag_backend.domain.models import CarouselProject
+from rag_backend.domain.models.prompt_scope import (
+    LEGACY_SCOPE,
+    PromptScope,
+    RenderedPrompt,
+)
 from rag_backend.infrastructure.llm.json_utils import extract_json
-from rag_backend.infrastructure.monitoring_langfuse import get_langfuse_runnable_config
+from rag_backend.infrastructure.monitoring_langfuse import (
+    get_langfuse_runnable_config,
+    prompt_trace,
+)
 
 T = TypeVar("T")
 
@@ -98,14 +106,17 @@ async def _generate_caption(
     if headings:
         prompt = template.build_caption_prompt(project, headings)
     else:
-        prompt = PROMPT_EDITORIAL_CAPTION_FALLBACK.format(
-            title=safe_title,
-            headings=CAPTION_FALLBACK_HEADINGS_PLACEHOLDER,
+        prompt = RenderedPrompt(
+            PROMPT_EDITORIAL_CAPTION_FALLBACK.format(
+                title=safe_title,
+                headings=CAPTION_FALLBACK_HEADINGS_PLACEHOLDER,
+            )
         )
-    response = await llm.ainvoke(
-        [HumanMessage(content=prompt)],
-        get_langfuse_runnable_config(),
-    )
+    with prompt_trace(prompt.trace):
+        response = await llm.ainvoke(
+            [HumanMessage(content=prompt.text)],
+            get_langfuse_runnable_config(),
+        )
     return str(response.content).strip()
 
 
@@ -203,30 +214,43 @@ class _SingleCall:
         return parse(str(response.content))
 
 
+@dataclass(frozen=True)
+class TranslationOptions:
+    """How to ask for the translation, and the prompts of the project."""
+
+    answers: JsonAnswers | None = None
+    prompts: PromptScope = LEGACY_SCOPE
+
+
+_LEGACY_TRANSLATION = TranslationOptions()
+
+
 async def _generate_en_translations(
     llm: BaseChatModel,
     slide_drafts: list[dict[str, object]],
-    answers: JsonAnswers | None = None,
+    options: TranslationOptions = _LEGACY_TRANSLATION,
 ) -> dict[int, dict[str, object]]:
     """Translate the PT slides to EN with the versioned prompt.
 
     The prompt is the versioned YAML one carrying the contract's quality rubric.
-    ``answers`` is the orchestrator's retrying caller (re-roll, repair, then the
+    ``options.answers`` is the orchestrator's retrying caller (re-roll, repair, then the
     fallback model); without it the translation is one plain call on ``llm``.
     """
     payload = _build_translation_payload(slide_drafts)
     if not payload:
         return {}
     prompt = build_slide_translation_prompt(
+        options.prompts,
         json.dumps(payload, ensure_ascii=False),
         render_quality_rubric(
             load_presentation_policy(CREATE_TIME_PRESENTATION_POLICY_VERSION),
             RUBRIC_AUDIENCE_TRANSLATION,
         ),
     )
-    ask = answers or _SingleCall(llm)
+    ask = options.answers or _SingleCall(llm)
     try:
-        translations = await ask(prompt, _parse_translation_answer)
+        with prompt_trace(prompt.trace):
+            translations = await ask(prompt.text, _parse_translation_answer)
     except TypeError as exc:
         raise ValueError(ERR_EN_TRANSLATION_PARSE_FAILED) from exc
     return _with_pt_structure(translations, slide_drafts)
@@ -249,6 +273,7 @@ def _parse_translation_answer(raw: str) -> dict[int, dict[str, object]]:
 
 
 __all__ = [
+    "TranslationOptions",
     "_generate_caption",
     "_generate_en_translations",
 ]

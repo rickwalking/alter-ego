@@ -93,6 +93,7 @@ def _sizing(brief: ContentModeBrief) -> SlidePolicyContext:
         slide_count=brief.policy.slide_count,
         policy_context=render_presentation_policy_context(brief.policy),
         roles=tuple(slide.role or "" for slide in brief.policy.slides),
+        prompts=brief.prompts,
     )
 
 
@@ -101,7 +102,7 @@ def _thesis(brief: ContentModeBrief) -> PovThesis:
         thesis=brief.thesis,
         personal_proof=brief.personal_proof,
         pov_format=brief.pov_format,
-        prompt_domain=brief.prompt_domain,
+        prompts=brief.prompts,
         quotes=brief.quotes,
     )
 
@@ -129,6 +130,7 @@ async def _hooks(
                     audience=workflow_input.audience,
                     brief=workflow_input.brief,
                     sources=request.source_texts(),
+                    prompts=brief.prompts,
                 )
             )
         return await agent.hook_candidates(

@@ -1,7 +1,9 @@
 """LangFuse observability integration for full workflow visibility."""
 
-from collections.abc import Generator
+from collections.abc import Generator, Mapping
 from contextlib import contextmanager
+from contextvars import ContextVar
+from types import MappingProxyType
 from typing import TYPE_CHECKING, TypedDict, cast
 from uuid import UUID
 
@@ -253,21 +255,41 @@ def get_langfuse_handler() -> list[BaseCallbackHandler]:
     return [cast(BaseCallbackHandler, handler)]
 
 
+_prompt_trace: ContextVar[Mapping[str, str]] = ContextVar(
+    "prompt_trace", default=MappingProxyType({})
+)
+
+
+@contextmanager
+def prompt_trace(trace: Mapping[str, str]) -> Generator[None, None, None]:
+    """Record which prompt file the enclosed LLM calls (and retries) were sent."""
+    token = _prompt_trace.set(trace)
+    try:
+        yield
+    finally:
+        _prompt_trace.reset(token)
+
+
 def get_langfuse_runnable_config(
     detail: str | None = None,
 ) -> "RunnableConfig":
     """Return LangChain RunnableConfig with Langfuse callbacks when available.
 
     ``detail`` names the unit of work (``slide 3``, ``draft``, ``judge``) so
-    Langfuse shows ``carousel.content slide 3`` instead of ``ChatOpenAI``.
+    Langfuse shows ``carousel.content slide 3`` instead of ``ChatOpenAI``. Inside
+    :func:`prompt_trace` the generation also carries the prompt pack and file.
     """
     handlers = get_langfuse_handler()
     if not handlers:
         return {}
-    return {
+    config: RunnableConfig = {
         "callbacks": handlers,
         "run_name": current_generation_run_name(detail),
     }
+    trace = _prompt_trace.get()
+    if trace:
+        config["metadata"] = dict(trace)
+    return config
 
 
 @contextmanager

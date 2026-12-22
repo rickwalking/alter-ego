@@ -13,6 +13,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from rag_backend.agents import pov_outline_mixin
 from rag_backend.agents.outline_agent import OutlineAgent
+from rag_backend.agents.prompts.pack_manifest import scope_prompt
 from rag_backend.agents.prompts.registry import render_prompt
 from rag_backend.application.services.carousel.content_mode_brief import (
     ContentModeBrief,
@@ -27,8 +28,10 @@ from rag_backend.application.services.carousel.recent_hooks import (
     load_recent_hooks,
 )
 from rag_backend.domain.constants.pov_prompts import RECENT_HOOK_LIMIT
+from rag_backend.domain.constants.prompt_packs import PromptCapability
 from rag_backend.domain.models import CarouselProject, CarouselSlide
 from rag_backend.domain.models.pov_prompts import PovHookRequest, PovThesis
+from rag_backend.domain.models.prompt_scope import PromptScope, RenderedPrompt
 from rag_backend.domain.protocols.recent_hooks import RecentHookQuery
 from rag_backend.infrastructure.database.carousel_recent_hooks import (
     SqlRecentHookReader,
@@ -93,23 +96,17 @@ class TestHookPromptV2:
         seen: dict[str, object] = {}
 
         def _capture(
-            domain: str,
-            name: str,
+            scope: PromptScope,
+            capability: PromptCapability,
             variables: dict[str, object],
-            *,
-            version: str,
-        ) -> tuple[str, dict[str, object]]:
-            seen.update(
-                {
-                    "domain": domain,
-                    "name": name,
-                    "version": version,
-                    "variables": variables,
-                }
-            )
+        ) -> RenderedPrompt:
+            seen.update({
+                "version": scope_prompt(scope, capability).version,
+                "variables": variables,
+            })
             raise RuntimeError("stop")
 
-        monkeypatch.setattr(pov_outline_mixin, "render_prompt", _capture)
+        monkeypatch.setattr(pov_outline_mixin, "render_scoped_prompt", _capture)
         agent = OutlineAgent.__new__(OutlineAgent)
         request = PovHookRequest(
             topic="t",
@@ -132,7 +129,9 @@ class TestHookRotation:
         chosen = [
             str(
                 attach_hook_and_checks(
-                    _OUTLINE, _brief(), HookSelection(candidates=list(_HOOKS), seed=seed)
+                    _OUTLINE,
+                    _brief(),
+                    HookSelection(candidates=list(_HOOKS), seed=seed),
                 )[0]["title"]
             )
             for seed in range(len(_HOOKS))
@@ -140,8 +139,12 @@ class TestHookRotation:
         assert len(set(chosen)) == len(_HOOKS)
 
     def test_same_seed_same_pick(self) -> None:
-        first = attach_hook_and_checks(_OUTLINE, _brief(), HookSelection(list(_HOOKS), 7))
-        second = attach_hook_and_checks(_OUTLINE, _brief(), HookSelection(list(_HOOKS), 7))
+        first = attach_hook_and_checks(
+            _OUTLINE, _brief(), HookSelection(list(_HOOKS), 7)
+        )
+        second = attach_hook_and_checks(
+            _OUTLINE, _brief(), HookSelection(list(_HOOKS), 7)
+        )
         assert first[0]["title"] == second[0]["title"]
 
     # Scenario: A candidate repeating a recent opening is dropped
@@ -162,7 +165,9 @@ class TestHookRotation:
         assert drop_reused_openings(candidates, ("gancho um",)) == candidates
 
     def test_seed_zero_keeps_the_first_candidate(self) -> None:
-        outline = attach_hook_and_checks(_OUTLINE, _brief(), HookSelection(list(_HOOKS)))
+        outline = attach_hook_and_checks(
+            _OUTLINE, _brief(), HookSelection(list(_HOOKS))
+        )
         assert outline[0]["title"] == "Gancho um"
 
     # Scenario: The owner's saved hook still wins
@@ -218,7 +223,9 @@ class TestRecentHookHeadings:
         await _with_hook(repo, foreign, "Abertura de outro dono")
         await _with_hook(repo, current, "Gancho do projeto atual")
 
-        recent = await load_recent_hooks(SqlRecentHookReader(db_session), str(current.id))
+        recent = await load_recent_hooks(
+            SqlRecentHookReader(db_session), str(current.id)
+        )
 
         assert recent.headings == ("Abertura recente", "Abertura antiga")
         assert recent.total == 2
@@ -233,7 +240,9 @@ class TestRecentHookHeadings:
             project = await carousel_repository.create_project(_project(owner, days))
             await _with_hook(carousel_repository, project, f"Abertura {days}")
 
-        recent = await load_recent_hooks(SqlRecentHookReader(db_session), str(current.id))
+        recent = await load_recent_hooks(
+            SqlRecentHookReader(db_session), str(current.id)
+        )
 
         assert len(recent.headings) == RECENT_HOOK_LIMIT
         assert recent.total == RECENT_HOOK_LIMIT + 2
@@ -257,7 +266,9 @@ class TestRecentHookHeadings:
         )
         await _with_hook(carousel_repository, with_hook, "Gancho real")
 
-        recent = await load_recent_hooks(SqlRecentHookReader(db_session), str(current.id))
+        recent = await load_recent_hooks(
+            SqlRecentHookReader(db_session), str(current.id)
+        )
 
         assert recent.headings == ("Gancho real",)
         assert recent.total == 1

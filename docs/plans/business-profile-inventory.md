@@ -18,22 +18,23 @@ added freely; changing or removing a committed one fails the test.
 
 | Caller | Prompt domain and names | Version comes from | Class | Ticket |
 |---|---|---|---|---|
-| `agents/outline_agent.py` | `carousel` outline | `RADAR_PROMPT_VERSION` (v7), `CAROUSEL_PROMPT_VERSION_V3` for fixed contracts | legacy | AE-0650, AE-0652 |
-| `agents/pov_outline_mixin.py` | `carousel_pov` and `carousel_pov_news` outline, hook; `carousel` hook | `POV_PROMPT_OUTLINE_VERSION` (v2), `POV_PROMPT_HOOK_VERSION` (v2), `RADAR_PROMPT_VERSION` | legacy | AE-0650, AE-0652 |
-| `agents/content_draft_agent.py` | `carousel` content; `carousel_pov` and `carousel_pov_news` content | `RADAR_PROMPT_VERSION`, `CAROUSEL_PROMPT_VERSION_V6`, `POV_PROMPT_CONTENT_VERSION` (v5) | legacy | AE-0650, AE-0652 |
-| `application/services/carousel_template/prompts.py` | `carousel` caption, slide_translations; POV captions | `CAROUSEL_CAPTION_PROMPT_VERSION` (v7), `CAROUSEL_TRANSLATION_PROMPT_VERSION` (v10), `POV_PROMPT_VERSION` (v1) | legacy | AE-0650, AE-0652 |
-| `application/services/carousel_template/prompts.py` | `carousel_autofix`, `carousel` slide_fix, `carousel_gate_repair`, `carousel_copy_budget` | `AUTOFIX_`, `SLIDE_FIX_`, `GATE_REPAIR_`, `COPY_BUDGET_`, `COPY_BUDGET_LIMITS_PROMPT_VERSION` | core, reviewed per pack | AE-0650 |
-| `application/services/carousel_template/prompts.py` | `carousel` title_prompt, content_prompt | literal `v2` | legacy, no caller left | AE-0650 |
+| `agents/outline_agent.py` | `carousel` outline | the pack of the carousel's profile; `CAROUSEL_PROMPT_VERSION_V3` still names the contract's instructions | legacy | AE-0652 |
+| `agents/pov_outline_mixin.py` | `carousel_pov` and `carousel_pov_news` outline, hook; `carousel` hook | the pack of the carousel's profile | legacy | AE-0652 |
+| `agents/content_draft_agent.py` | `carousel` content; `carousel_pov` and `carousel_pov_news` content | the pack of the carousel's profile | legacy | AE-0652 |
+| `application/services/carousel_template/prompts.py` | `carousel` caption, slide_translations; POV captions | the pack of the carousel's profile | legacy | AE-0652 |
+| `agents/prompts/pack_render.py` | whatever the pack file names; `agents/prompts/packs/legacy.yaml` holds today's versions | the pack | core | none |
+| `application/services/carousel_template/prompts.py` | `carousel_autofix`, `carousel` slide_fix, `carousel_gate_repair`, `carousel_copy_budget` | `AUTOFIX_`, `SLIDE_FIX_`, `GATE_REPAIR_`, `COPY_BUDGET_`, `COPY_BUDGET_LIMITS_PROMPT_VERSION` | core, shared by every pack | AE-0652 |
+| `application/services/carousel_template/prompts.py` | `carousel` title_prompt, content_prompt | literal `v2` | legacy, no caller left | none |
 | `agents/pov_persona_context.py` | `persona_pov` context | `PERSONA_POV_PROMPT_VERSION` (v1) | core (renders persona data) | none |
 | `agents/persona_agent.py` | `persona` evaluate, enforce | default `v1` | legacy: asks for personal stories | AE-0652, AE-0656 |
 | `agents/carousel_rubric_judge.py` | `carousel_rubric` criteria, evaluate | `RUBRIC_PROMPT_VERSION` (v1) | core (renders rubric data) | none |
 | `agents/cover_generation_prompts.py` | `cover_generation` generate, edit | default `v1` | legacy: cover from the owner's photos | AE-0653 |
 | `agents/cover_prompt_prompts.py` | `cover_prompt` ideas | `PROMPT_COVER_PROMPT_IDEAS_VERSION` (v2) | legacy | AE-0653 |
 | `agents/palette_prompts.py` | `palette` generate | default `v1` | core | none |
-| `application/services/carousel_refinement.py` | `refinement` image_rewrite, design_css | literal `v1` | core | AE-0650 |
-| `application/tools/carousel/refine_copy.py` | `refinement` copy_rewrite | literal `v1` | core | AE-0650 |
-| `modules/autopilot/application/feedback.py` | `autopilot` revise_feedback | module constant | core | AE-0650 |
-| `modules/generation_queue/application/owner_retry_feedback.py` | `owner_retry` retry_feedback | `RETRY_PROMPT_VERSION` (v1) | core | AE-0650 |
+| `application/services/carousel_refinement.py` | `refinement` image_rewrite, design_css | literal `v1` | core | none |
+| `application/tools/carousel/refine_copy.py` | `refinement` copy_rewrite | literal `v1` | core | none |
+| `modules/autopilot/application/feedback.py` | `autopilot` revise_feedback | module constant | core | none |
+| `modules/generation_queue/application/owner_retry_feedback.py` | `owner_retry` retry_feedback | `RETRY_PROMPT_VERSION` (v1) | core | none |
 
 ## Prompt callers outside the carousel path
 
@@ -64,7 +65,7 @@ All under `agents/skills/`. The instruction loader puts parts of them in front o
 
 | Files | Class | Note |
 |---|---|---|
-| `carousel-pipeline/_shared/*.md`, `phases/{outline,content,images,design,final-review}/SKILL.md` | legacy | mixes neutral rules with the neon look; AE-0650 selects them by pack |
+| `carousel-pipeline/_shared/*.md`, `phases/{outline,content,images,design,final-review}/SKILL.md` | legacy | mixes neutral rules with the neon look; AE-0652 selects them by pack |
 | `carousel-pipeline/phases/research/SKILL.md` | legacy | prefers technology sources (AE-0656) |
 | `carousel-pipeline/contracts/hero_lower_third_v1..v4.yaml`, `pov_hook_v1.yaml` | legacy | the educational contract is added beside them (AE-0651) |
 | `carousel-refinement/SKILL.md`, `knowledge-base/SKILL.md` | core | no Python code reads them |

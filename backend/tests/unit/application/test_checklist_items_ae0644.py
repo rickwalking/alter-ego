@@ -9,7 +9,6 @@ from pathlib import Path
 
 import pytest
 
-from rag_backend.agents.prompts.registry import render_prompt
 from rag_backend.application.services.carousel.checklist_leads import (
     bold_lead_pairs,
 )
@@ -36,14 +35,8 @@ from rag_backend.application.services.carousel.structure_fill import (
     summary_budget_of,
 )
 from rag_backend.domain.constants.carousel import SLIDE_TYPE_SUMMARY
-from rag_backend.domain.constants.pov_prompts import (
-    POV_NEWS_PROMPT_DOMAIN,
-    POV_PROMPT_CONTENT,
-    POV_PROMPT_CONTENT_VERSION,
-    POV_PROMPT_DOMAIN,
-    POV_PROMPT_OUTLINE,
-    POV_PROMPT_OUTLINE_VERSION,
-)
+from rag_backend.domain.constants.prompt_packs import PromptCapability
+from tests.support.legacy_prompts import POV_MODES, legacy_file, legacy_text
 
 _POLICY = "pov_hook_v1"
 _SAVE_INDEX = 8
@@ -237,12 +230,12 @@ class TestItemSplitDetail:
         assert item_split_detail(title) == ""
 
 
-def _content_prompt(domain: str, role: str) -> str:
+def _content_prompt(mode: str, role: str) -> str:
     """The rendered content prompt, whitespace-normalized (YAML wraps lines)."""
-    prompt, _ = render_prompt(
-        domain,
-        POV_PROMPT_CONTENT,
-        variables={
+    prompt = legacy_text(
+        mode,
+        PromptCapability.CONTENT,
+        {
             "role": role,
             "slide_number": 3,
             "slide_count": 9,
@@ -260,17 +253,16 @@ def _content_prompt(domain: str, role: str) -> str:
             "slide_limits": "L",
             "quotes": [],
         },
-        version=POV_PROMPT_CONTENT_VERSION,
     )
     return " ".join(prompt.split())
 
 
-def _outline_prompt(domain: str) -> str:
+def _outline_prompt(mode: str) -> str:
     """The rendered outline prompt, whitespace-normalized."""
-    prompt, _ = render_prompt(
-        domain,
-        POV_PROMPT_OUTLINE,
-        variables={
+    prompt = legacy_text(
+        mode,
+        PromptCapability.OUTLINE,
+        {
             "slide_count": 9,
             "thesis": "tese",
             "personal_proof": "",
@@ -285,7 +277,6 @@ def _outline_prompt(domain: str) -> str:
             "revision_notes": "",
             "quotes": [],
         },
-        version=POV_PROMPT_OUTLINE_VERSION,
     )
     return " ".join(prompt.split())
 
@@ -294,32 +285,33 @@ def _outline_prompt(domain: str) -> str:
 class TestPovPrompts:
     """Scenario: POV prompts forbid canned label headings."""
 
-    @pytest.mark.parametrize("domain", [POV_PROMPT_DOMAIN, POV_NEWS_PROMPT_DOMAIN])
-    def test_new_versions_are_the_defaults_and_old_ones_stay(self, domain: str) -> None:
-        assert POV_PROMPT_CONTENT_VERSION == "v5"
-        assert POV_PROMPT_OUTLINE_VERSION == "v2"
-        assert (_PROMPTS / domain / "v4" / "content.yaml").is_file()
-        assert (_PROMPTS / domain / "v1" / "outline.yaml").is_file()
+    @pytest.mark.parametrize("mode", POV_MODES)
+    def test_new_versions_are_the_defaults_and_old_ones_stay(self, mode: str) -> None:
+        content = legacy_file(mode, PromptCapability.CONTENT)
+        assert content.version == "v5"
+        assert legacy_file(mode, PromptCapability.OUTLINE).version == "v2"
+        assert (_PROMPTS / content.domain / "v4" / "content.yaml").is_file()
+        assert (_PROMPTS / content.domain / "v1" / "outline.yaml").is_file()
 
-    @pytest.mark.parametrize("domain", [POV_PROMPT_DOMAIN, POV_NEWS_PROMPT_DOMAIN])
-    def test_content_forbids_label_headings(self, domain: str) -> None:
-        prompt = _content_prompt(domain, "pov")
+    @pytest.mark.parametrize("mode", POV_MODES)
+    def test_content_forbids_label_headings(self, mode: str) -> None:
+        prompt = _content_prompt(mode, "pov")
 
         for heading in _BANNED_HEADINGS:
             assert f'"{heading}"' in prompt.split("Proibidos como heading")[1]
         assert '"Por que eu digo isso": comece' not in prompt
         assert 'deste slide: "Eu leio isso como' not in prompt
 
-    @pytest.mark.parametrize("domain", [POV_PROMPT_DOMAIN, POV_NEWS_PROMPT_DOMAIN])
-    def test_save_role_requires_standalone_titles(self, domain: str) -> None:
-        prompt = _content_prompt(domain, "save")
+    @pytest.mark.parametrize("mode", POV_MODES)
+    def test_save_role_requires_standalone_titles(self, mode: str) -> None:
+        prompt = _content_prompt(mode, "save")
 
         assert "SEMPRE em summary_points" in prompt
         assert "Nunca divida uma frase" in prompt
 
-    @pytest.mark.parametrize("domain", [POV_PROMPT_DOMAIN, POV_NEWS_PROMPT_DOMAIN])
-    def test_outline_forbids_label_titles(self, domain: str) -> None:
-        prompt = _outline_prompt(domain)
+    @pytest.mark.parametrize("mode", POV_MODES)
+    def test_outline_forbids_label_titles(self, mode: str) -> None:
+        prompt = _outline_prompt(mode)
         rules = prompt.split("Proibidos (e variações)")[1]
 
         for heading in _BANNED_HEADINGS:

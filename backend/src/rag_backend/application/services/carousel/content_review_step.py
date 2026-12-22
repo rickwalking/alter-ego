@@ -18,7 +18,11 @@ from rag_backend.application.services.carousel.content_fail_closed import (
     SlideDraftRetryFn,
     build_fail_closed_review_updates,
 )
+from rag_backend.application.services.carousel.content_mode_brief import (
+    ContentModeBrief,
+)
 from rag_backend.application.services.carousel.editorial_distribution_generation import (
+    TranslationOptions,
     _generate_en_translations,
 )
 from rag_backend.application.services.carousel.json_answers import JsonAnswers
@@ -40,6 +44,7 @@ from rag_backend.application.services.carousel.workflow_state import (
 from rag_backend.domain.constants.workflow_state_fields import (
     STATE_FIELD_SLIDE_DRAFTS,
 )
+from rag_backend.domain.models.prompt_scope import LEGACY_SCOPE
 
 
 @dataclass(frozen=True)
@@ -48,12 +53,16 @@ class RedraftTranslator:
 
     llm: BaseChatModel
     answers: JsonAnswers | None
+    mode: ContentModeBrief | None = None
 
     async def __call__(
         self, slide_drafts: list[dict[str, object]]
     ) -> dict[int, dict[str, object]]:
         """The EN copy of ``slide_drafts`` by slide index."""
-        return await _generate_en_translations(self.llm, slide_drafts, self.answers)
+        prompts = self.mode.prompts if self.mode else LEGACY_SCOPE
+        return await _generate_en_translations(
+            self.llm, slide_drafts, TranslationOptions(self.answers, prompts)
+        )
 
 
 @dataclass(frozen=True)

@@ -1,6 +1,10 @@
 """Prompt building functions for carousel template generation."""
 
+from rag_backend.domain.constants.content_mode import DEFAULT_CONTENT_MODE
+from rag_backend.domain.constants.prompt_packs import PromptCapability
 from rag_backend.domain.models import CarouselProject
+from rag_backend.domain.models.prompt_scope import PromptScope, RenderedPrompt
+from rag_backend.modules.business_profile import carousel_profile
 
 
 def build_title_prompt(project: CarouselProject, research_context: str) -> str:
@@ -54,74 +58,60 @@ def build_content_prompt(project: CarouselProject, research_context: str) -> str
 
 def build_caption_prompt(
     project: CarouselProject, slide_headings: list[tuple[int, str]]
-) -> str:
-    """Caption v7 (hook first, 3-5 hashtags, one CTA by goal).
+) -> RenderedPrompt:
+    """The caption prompt of the project's pack and mode.
 
-    A "Ponto de Vista" project renders ``carousel_pov/v1/caption``
-    with the slide-1 hook and the owner's thesis. A ``pov_news``
-    project renders ``carousel_pov_news/v1/caption`` (the source footer is
-    appended by code afterwards, never by the model).
-    """
-    from rag_backend.agents.prompts.registry import render_prompt
-    from rag_backend.domain.constants.carousel import CAROUSEL_CAPTION_PROMPT_VERSION
-    from rag_backend.domain.constants.carousel_cta import DEFAULT_CTA_GOAL
-    from rag_backend.domain.constants.pov_prompts import (
-        POV_PROMPT_CAPTION,
-        POV_PROMPT_VERSION,
-    )
-    from rag_backend.domain.content_mode import is_pov_family, pov_prompt_domain
-
-    cta_goal = project.cta_goal or DEFAULT_CTA_GOAL
-    if is_pov_family(project.content_mode):
-        hook = slide_headings[0][1] if slide_headings else project.hook_text or ""
-        prompt_text, _ = render_prompt(
-            pov_prompt_domain(project.content_mode),
-            POV_PROMPT_CAPTION,
-            variables={
-                "hook": hook,
-                "thesis": project.pov_thesis or "",
-                "slide_headings": slide_headings,
-                "cta_goal": cta_goal,
-            },
-            version=POV_PROMPT_VERSION,
-        )
-        return prompt_text
-    prompt_text, _ = render_prompt(
-        "carousel",
-        "caption_prompt",
-        variables={
-            "title": project.title,
-            "slide_headings": slide_headings,
-            "cta_goal": cta_goal,
-        },
-        version=CAROUSEL_CAPTION_PROMPT_VERSION,
-    )
-    return prompt_text
-
-
-def build_slide_translation_prompt(slides_json: str, quality_rubric: str) -> str:
-    """PT -> EN slide translation prompt (carries the rubric).
-
-    Version 8 also translates the TL;DR strip and the structured item texts.
-
-    Same lazy registry import as the three builders above: the
-    carousel_template.prompts -> agents.prompts.registry pair is already in the
-    import-linter baseline, so no new layer edge is introduced.
+    A "Ponto de Vista" project gives the slide-1 hook and the owner's thesis; the
+    source footer of a ``pov_news`` project is appended by code afterwards.
     """
     from rag_backend.agents.prompts.registry import (  # integrity-ok: baselined pair
-        render_prompt,
+        render_scoped_prompt,
     )
-    from rag_backend.domain.constants.carousel import (
-        CAROUSEL_TRANSLATION_PROMPT_VERSION,
+    from rag_backend.domain.constants.carousel_cta import DEFAULT_CTA_GOAL
+    from rag_backend.domain.content_mode import is_pov_family
+
+    cta_goal = project.cta_goal or DEFAULT_CTA_GOAL
+    variables: dict[str, object] = {
+        "title": project.title,
+        "slide_headings": slide_headings,
+        "cta_goal": cta_goal,
+    }
+    if is_pov_family(project.content_mode):
+        variables = {
+            "hook": slide_headings[0][1] if slide_headings else project.hook_text or "",
+            "thesis": project.pov_thesis or "",
+            "slide_headings": slide_headings,
+            "cta_goal": cta_goal,
+        }
+    return render_scoped_prompt(
+        project_prompts(project), PromptCapability.CAPTION, variables
     )
 
-    prompt_text, _ = render_prompt(
-        "carousel",
-        "slide_translations",
-        variables={"slides_json": slides_json, "quality_rubric": quality_rubric},
-        version=CAROUSEL_TRANSLATION_PROMPT_VERSION,
+
+def project_prompts(project: CarouselProject) -> PromptScope:
+    """The prompt pack of the project's business profile, and its content mode."""
+    return PromptScope(
+        pack=carousel_profile(project).editorial.prompt_pack,
+        mode=project.content_mode or DEFAULT_CONTENT_MODE,
     )
-    return prompt_text
+
+
+def build_slide_translation_prompt(
+    prompts: PromptScope, slides_json: str, quality_rubric: str
+) -> RenderedPrompt:
+    """PT -> EN slide translation prompt, with the contract's quality rubric.
+
+    It also translates the TL;DR strip and the structured item texts.
+    """
+    from rag_backend.agents.prompts.registry import (  # integrity-ok: baselined pair
+        render_scoped_prompt,
+    )
+
+    return render_scoped_prompt(
+        prompts,
+        PromptCapability.TRANSLATION,
+        {"slides_json": slides_json, "quality_rubric": quality_rubric},
+    )
 
 
 def build_autofix_retranslate_prompt(items_json: str) -> str:

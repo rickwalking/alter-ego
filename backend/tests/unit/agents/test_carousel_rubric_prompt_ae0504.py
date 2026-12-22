@@ -31,6 +31,7 @@ from rag_backend.domain.models.pov_prompts import (
     PovThesis,
     SlidePolicyContext,
 )
+from rag_backend.domain.models.prompt_scope import PromptScope
 from rag_backend.domain.models.rubric import (
     EvaluationMethod,
     RubricCriterion,
@@ -83,7 +84,7 @@ POLICIES: dict[str, SlidePolicyContext | None] = {
         policy_version=PRESENTATION_POLICY_VERSION_POV_HOOK_V1,
         slide_count=7,
         pov=PovSlideContext(
-            pov=PovThesis(thesis="x", prompt_domain="carousel_pov_news"),
+            pov=PovThesis(thesis="x", prompts=PromptScope(mode="pov_news")),
             role="hook",
             slide_count=7,
         ),

@@ -6,6 +6,7 @@ production-like deployment is configured durably and completely:
 * The LangGraph carousel checkpointer uses a durable backend
   (not the in-memory saver) so workflow state survives restarts.
 * The business profile this deployment serves exists and is complete.
+* Every prompt pack names prompt files that exist.
 * The *default* carousel image provider has a usable API key, so a
   default-preset carousel does not fail late at image-generation time.
 
@@ -18,6 +19,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from rag_backend.agents.prompts.pack_errors import PromptPackError
+from rag_backend.agents.prompts.pack_render import validate_prompt_packs
 from rag_backend.domain.constants import IMAGE_MODEL_DEFAULT
 from rag_backend.infrastructure.config.settings import Settings
 from rag_backend.infrastructure.logging import get_logger
@@ -184,6 +187,14 @@ def validate_deployed_profile(settings: Settings) -> None:
     logger.info(EVENT_BUSINESS_PROFILE, key=profile.key, status=profile.status.value)
 
 
+def validate_shipped_prompt_packs() -> None:
+    """Stop startup when a prompt pack names a missing or broken prompt file."""
+    try:
+        validate_prompt_packs()
+    except PromptPackError as exc:
+        raise StartupValidationError(str(exc)) from exc
+
+
 def run_startup_validations(settings: Settings) -> StartupValidationResult:
     """Run all composition-root startup guards.
 
@@ -195,6 +206,7 @@ def run_startup_validations(settings: Settings) -> StartupValidationResult:
     fails startup, because production auto-deploys on merge.
     """
     validate_deployed_profile(settings)
+    validate_shipped_prompt_packs()
     validate_redis_credentials(settings)
     report_image_bridge_config(settings)
     return StartupValidationResult(

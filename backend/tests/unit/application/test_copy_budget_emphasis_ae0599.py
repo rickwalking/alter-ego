@@ -46,18 +46,15 @@ from rag_backend.domain.constants.copy_budget_fit import (
     REJECT_NEW_VIOLATION,
     REJECT_NOT_SHORTER,
 )
-from rag_backend.domain.constants.pov_prompts import (
-    POV_NEWS_PROMPT_DOMAIN,
-    POV_PROMPT_CONTENT,
-    POV_PROMPT_CONTENT_VERSION,
-    POV_PROMPT_DOMAIN,
-)
+from rag_backend.domain.constants.prompt_packs import PromptCapability
 from rag_backend.domain.models.pov_prompts import (
     PovSlideContext,
     PovThesis,
     SlidePolicyContext,
 )
+from rag_backend.domain.models.prompt_scope import PromptScope
 from rag_backend.infrastructure.cache.ai_response_cache import get_ai_response_cache
+from tests.support.legacy_prompts import POV_MODES, legacy_file
 from tests.unit.application.copy_budget_fit_fixtures_ae0588 import (
     EN_ANSWERS,
     EN_SENTENCES,
@@ -199,14 +196,14 @@ def _sent(llm: AsyncMock) -> str:
 @pytest.mark.unit
 class TestInlinePovLimits:
     @pytest.mark.parametrize(
-        ("domain", "opening"),
+        ("mode", "opening"),
         [
-            (POV_PROMPT_DOMAIN, 'carrossel\n"Ponto de Vista", seguindo'),
-            (POV_NEWS_PROMPT_DOMAIN, '"Ponto de Vista: Notícia"'),
+            ("pov", 'carrossel\n"Ponto de Vista", seguindo'),
+            ("pov_news", '"Ponto de Vista: Notícia"'),
         ],
     )
     async def test_content_prompt_carries_this_slides_limits(
-        self, domain: str, opening: str
+        self, mode: str, opening: str
     ) -> None:
         """Scenario: The POV content prompt carries this slide's contract limits inline."""
         get_ai_response_cache().clear()
@@ -215,7 +212,9 @@ class TestInlinePovLimits:
             policy_version=POLICY,
             slide_count=9,
             pov=PovSlideContext(
-                pov=PovThesis(thesis="Revisão precisa de dono.", prompt_domain=domain),
+                pov=PovThesis(
+                    thesis="Revisão precisa de dono.", prompts=PromptScope(mode=mode)
+                ),
                 role="twist",
                 slide_count=9,
             ),
@@ -251,13 +250,12 @@ class TestPromptVersions:
 
     def test_new_versions_are_the_defaults_and_old_ones_stay(self) -> None:
         """Scenario: The default prompt versions are the new ones."""
-        assert POV_PROMPT_CONTENT_VERSION == "v5"
         assert COPY_BUDGET_LIMITS_PROMPT_VERSION == "v2"
-        for domain in (POV_PROMPT_DOMAIN, POV_NEWS_PROMPT_DOMAIN):
+        for mode in POV_MODES:
+            content = legacy_file(mode, PromptCapability.CONTENT)
+            assert content.version == "v5"
             for version in ("v1", "v3", "v4", "v5"):
-                assert (
-                    PROMPTS / domain / version / f"{POV_PROMPT_CONTENT}.yaml"
-                ).is_file()
+                assert (PROMPTS / content.domain / version / "content.yaml").is_file()
         for version in ("v1", "v2"):
             limits = PROMPTS / COPY_BUDGET_PROMPT_DOMAIN / version
             assert (limits / f"{COPY_BUDGET_PROMPT_LIMITS}.yaml").is_file()

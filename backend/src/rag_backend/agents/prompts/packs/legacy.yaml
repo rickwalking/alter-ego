@@ -1,0 +1,19 @@
+# The prompts that write Pedro's carousels, at the versions in use today.
+# strict: false keeps the renderer they were written for (a missing value is empty).
+strict: false
+prompts:
+  - {capability: outline, mode: news_analysis, domain: carousel, name: outline, version: v7}
+  - {capability: outline_fixed, mode: news_analysis, domain: carousel, name: outline, version: v3}
+  - {capability: hook, mode: news_analysis, domain: carousel, name: hook, version: v7}
+  - {capability: content, mode: news_analysis, domain: carousel, name: content, version: v7}
+  - {capability: content_fixed, mode: news_analysis, domain: carousel, name: content, version: v6}
+  - {capability: caption, mode: news_analysis, domain: carousel, name: caption_prompt, version: v7}
+  - {capability: outline, mode: pov, domain: carousel_pov, name: outline, version: v2}
+  - {capability: hook, mode: pov, domain: carousel_pov, name: hook, version: v2}
+  - {capability: content, mode: pov, domain: carousel_pov, name: content, version: v5}
+  - {capability: caption, mode: pov, domain: carousel_pov, name: caption, version: v1}
+  - {capability: outline, mode: pov_news, domain: carousel_pov_news, name: outline, version: v2}
+  - {capability: hook, mode: pov_news, domain: carousel_pov_news, name: hook, version: v2}
+  - {capability: content, mode: pov_news, domain: carousel_pov_news, name: content, version: v5}
+  - {capability: caption, mode: pov_news, domain: carousel_pov_news, name: caption, version: v1}
+  - {capability: translation, mode: "*", domain: carousel, name: slide_translations, version: v10}

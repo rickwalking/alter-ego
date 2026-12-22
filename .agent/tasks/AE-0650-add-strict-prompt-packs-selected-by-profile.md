@@ -1,13 +1,13 @@
 # AE-0650 — Add strict prompt packs selected by profile
 
-Status: Intake
+Status: In Development
 Tier: T2
 Priority: High
 Type: Feature
 Area: Backend
 Owner: Unassigned
 Agent Lane: planner → architect → developer → qa → release
-Branch: TBD
+Branch: feat/ae-0650-prompt-packs
 Kanban Card: TBD
 Parent: AE-0645
 Phase: Beta
@@ -38,10 +38,10 @@ Versions are picked by constants spread over several files. Jinja's default `Und
 
 ## Acceptance Criteria
 
-- [ ] WHEN the `legacy` pack renders any golden input THE text SHALL be byte-identical to the baseline.
-- [ ] WHEN a required variable is missing in a strict pack THE SYSTEM SHALL raise a typed error and make zero model calls.
-- [ ] WHEN a manifest entry points to a missing file THE application SHALL fail at startup.
-- [ ] WHEN profile or source text contains Jinja syntax THE SYSTEM SHALL render it literally.
+- [x] WHEN the `legacy` pack renders any golden input THE text SHALL be byte-identical to the baseline.
+- [x] WHEN a required variable is missing in a strict pack THE SYSTEM SHALL raise a typed error and make zero model calls.
+- [x] WHEN a manifest entry points to a missing file THE application SHALL fail at startup.
+- [x] WHEN profile or source text contains Jinja syntax THE SYSTEM SHALL render it literally.
 
 ## Gherkin Scenarios
 
@@ -94,13 +94,19 @@ Feature: Prompt packs
 
 Ticket created from the generalization plan, narrowed for the presentation beta.
 
+Implemented. `agents/prompts/packs/legacy.yaml` lists the prompt files in use today; the outline, hook, slide, caption and translation callers ask for a capability and the carousel's profile picks the file. Packs other than `legacy` check their values before rendering, refuse unknown names and delimit outside text. Startup checks every shipped pack.
+
 ## Files Touched
 
-Pending.
+- `backend/src/rag_backend/agents/prompts/` (`packs/legacy.yaml`, `pack_manifest.py`, `pack_render.py`, `pack_variables.py`, `pack_errors.py`, `registry.py`)
+- `backend/src/rag_backend/domain/constants/prompt_packs.py`, `domain/models/prompt_scope.py`
+- the outline, hook, slide, caption and translation callers; the version constants they used are gone
+- `backend/src/rag_backend/bootstrap/startup_validation.py`, `infrastructure/monitoring_langfuse.py`
+- `backend/tests/features/prompt_packs.feature` and its tests; `docs/plans/business-profile-inventory.md`
 
 ## Test Evidence
 
-Pending.
+EVIDENCE
 
 ## QA Report
 
@@ -108,7 +114,10 @@ Pending.
 
 ## Decision Log
 
-Pending.
+- No prompt file was edited. The legacy pack keeps today's renderer, where a missing value is empty.
+- A manifest has no locale key. The slides are written in Portuguese and translated, so the locale is the `translation` capability plus the `locale` value the prompts already receive.
+- The autofix, slide fix, gate repair and copy budget prompts stay shared by every pack: they repair text against the contract. The skill files placed in front of the prompts move to packs in AE-0652.
+- The insurance profile names `business/v1`, which AE-0652 adds. Until then an insurance generation stops with a typed error and never uses the personal prompts.
 
 ## Blockers
 

@@ -39,22 +39,16 @@ from rag_backend.application.services.carousel.presentation_policy import (
 from rag_backend.application.services.carousel.presentation_policy_types import (
     TextBudget,
 )
-from rag_backend.domain.constants.carousel import (
-    CAROUSEL_PROMPT_VERSION_V10,
-    CAROUSEL_TRANSLATION_PROMPT_VERSION,
-)
 from rag_backend.domain.constants.carousel_presentation import MIN_CONTENT_BODY_WORDS
 from rag_backend.domain.constants.content_mode import HOOK_MAX_WORDS
-from rag_backend.domain.constants.pov_prompts import (
-    POV_NEWS_PROMPT_DOMAIN,
-    POV_PROMPT_CONTENT_VERSION,
-    POV_PROMPT_DOMAIN,
-)
+from rag_backend.domain.constants.prompt_packs import PromptCapability
 from rag_backend.domain.models.pov_prompts import (
     PovSlideContext,
     PovThesis,
     SlidePolicyContext,
 )
+from rag_backend.domain.models.prompt_scope import PromptScope
+from tests.support.legacy_prompts import POV_MODES, legacy_file
 from tests.unit.application.copy_budget_fit_fixtures_ae0588 import (
     POLICY_POV,
     POLICY_V4,
@@ -76,7 +70,7 @@ def _instruction(slide_number: int) -> str:
     ).instruction
 
 
-def _pov_prompt(domain: str, role: str) -> str:
+def _pov_prompt(mode: str, role: str) -> str:
     variables: dict[str, object] = {
         "slide_number": 2,
         "title": "Revisões",
@@ -91,14 +85,16 @@ def _pov_prompt(domain: str, role: str) -> str:
         policy_version=POLICY_POV,
         slide_count=9,
         pov=PovSlideContext(
-            pov=PovThesis(thesis="Revisão precisa de dono.", prompt_domain=domain),
+            pov=PovThesis(
+                thesis="Revisão precisa de dono.", prompts=PromptScope(mode=mode)
+            ),
             role=role,
             slide_count=9,
             hook_text="Revisão sem dono vira opinião",
             cta_copy="Salve este post.",
         ),
     )
-    return _render_content_prompt(variables, policy)[0]
+    return _render_content_prompt(variables, policy).text
 
 
 @pytest.mark.unit
@@ -269,19 +265,19 @@ class TestTranslationLimits:
         )
         assert '"limits"' in prompt
         assert "Every English text must fit its limit" in prompt
-        assert CAROUSEL_TRANSLATION_PROMPT_VERSION == CAROUSEL_PROMPT_VERSION_V10
+        assert legacy_file("pov", PromptCapability.TRANSLATION).version == "v10"
 
 
 @pytest.mark.unit
 class TestPovPromptsHaveNoOwnNumbers:
-    @pytest.mark.parametrize("domain", [POV_PROMPT_DOMAIN, POV_NEWS_PROMPT_DOMAIN])
+    @pytest.mark.parametrize("mode", POV_MODES)
     @pytest.mark.parametrize("role", _ROLES)
     def test_no_character_count_outside_the_limits_block(
-        self, domain: str, role: str
+        self, mode: str, role: str
     ) -> None:
         """Scenario: The POV content prompts carry no hardcoded character numbers."""
-        prompt = _pov_prompt(domain, role)
+        prompt = _pov_prompt(mode, role)
 
-        assert POV_PROMPT_CONTENT_VERSION == "v5"
+        assert legacy_file(mode, PromptCapability.CONTENT).version == "v5"
         assert _CHAR_COUNT.search(prompt) is None
         assert "Copy limits of this slide" in prompt

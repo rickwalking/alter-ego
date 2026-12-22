@@ -9,24 +9,27 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
-from rag_backend.domain.constants.pov_prompts import POV_PROMPT_DOMAIN
 from rag_backend.domain.models.news_quote import NewsQuote
 from rag_backend.domain.models.persona import PersonaProfile
+from rag_backend.domain.models.prompt_scope import (
+    LEGACY_POV_SCOPE,
+    LEGACY_SCOPE,
+    PromptScope,
+)
 
 
 @dataclass(frozen=True, kw_only=True)
 class PovThesis:
     """The owner's thesis and proof; the model may sharpen, never invent.
 
-    ``prompt_domain`` is the prompt family (``carousel_pov`` or
-    ``carousel_pov_news``); for ``pov_news``, ``quotes`` are the verified quotes the
-    content may place by id.
+    ``prompts`` is the pack and mode (``pov`` or ``pov_news``) that voice it; for
+    ``pov_news``, ``quotes`` are the verified quotes the content may place by id.
     """
 
     thesis: str
     personal_proof: str = ""
     pov_format: str = ""
-    prompt_domain: str = POV_PROMPT_DOMAIN
+    prompts: PromptScope = LEGACY_POV_SCOPE
     quotes: tuple[NewsQuote, ...] = ()
 
 
@@ -69,6 +72,7 @@ class RadarHookRequest:
     audience: str
     brief: str
     sources: list[str] = field(default_factory=list)
+    prompts: PromptScope = LEGACY_SCOPE
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -91,6 +95,7 @@ class SlidePolicyContext:
     ``policy_context`` is the sized contract rendered for the prompt (the caller
     sizes it). For the Radar IA v7 prompts, ``roles`` is the contract's roles in
     order (outline) and ``role`` this slide's role with the chosen hook (content).
+    ``prompts`` is the pack and mode of the project.
     """
 
     policy_version: str
@@ -100,6 +105,7 @@ class SlidePolicyContext:
     roles: tuple[str, ...] = ()
     role: str = ""
     hook_text: str = ""
+    prompts: PromptScope = LEGACY_SCOPE
 
 
 @dataclass(frozen=True, kw_only=True)

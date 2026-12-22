@@ -20,6 +20,7 @@ from rag_backend.application.services.carousel.editorial_distribution_constants 
     OUTLINE_LEGACY_HEADING_KEY,
 )
 from rag_backend.application.services.carousel.editorial_distribution_generation import (
+    TranslationOptions,
     _generate_caption,
     _generate_en_translations,
 )
@@ -40,6 +41,7 @@ from rag_backend.application.services.carousel.presentation_review import (
     WORKFLOW_STATE_TRANSLATIONS_EN_KEY,
     serialize_translations_en,
 )
+from rag_backend.application.services.carousel_template.prompts import project_prompts
 from rag_backend.application.services.linkedin_post_generator import (
     LinkedInPostGenerator,
 )
@@ -132,7 +134,9 @@ async def build_editorial_distribution_updates(
     translations_en = _with_news_cards(
         project,
         await _generate_en_translations(
-            context.llm, context.slide_drafts, context.translation_answers
+            context.llm,
+            context.slide_drafts,
+            TranslationOptions(context.translation_answers, project_prompts(project)),
         ),
         context.slide_drafts,
     )

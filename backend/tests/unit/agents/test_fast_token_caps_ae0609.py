@@ -36,7 +36,7 @@ from rag_backend.agents.palette_prompts import (
     palette_generation_prompt,
     palette_generation_trace,
 )
-from rag_backend.agents.prompts.registry import render_prompt
+from rag_backend.agents.prompts.registry import render_scoped_prompt
 from rag_backend.application.services.carousel.cover_prompt_ideas_service import (
     CoverIdeasPorts,
     CoverIdeasRequest,
@@ -55,11 +55,8 @@ from rag_backend.domain.constants.cover_prompt_ideas import (
     IdeaLocale,
 )
 from rag_backend.domain.constants.palette_generation import LOG_PALETTE_CALL_FAILED
-from rag_backend.domain.constants.pov_prompts import (
-    RADAR_PROMPT_DOMAIN,
-    RADAR_PROMPT_OUTLINE,
-    RADAR_PROMPT_VERSION,
-)
+from rag_backend.domain.constants.prompt_packs import PromptCapability
+from rag_backend.domain.models.prompt_scope import PromptScope
 from rag_backend.infrastructure.cache.ai_response_cache import get_ai_response_cache
 from rag_backend.infrastructure.config.llm_routing_constants import LLM_ROLE_FAST
 from rag_backend.infrastructure.config.settings import Settings
@@ -207,12 +204,9 @@ async def test_the_provider_receives_the_token_budget(complete: Complete) -> Non
 
 async def test_an_unbound_yaml_cap_stays_off_the_wire() -> None:
     """Scenario: A prompt YAML's cap that no code binds stays off the wire."""
-    _, yaml_model = render_prompt(
-        RADAR_PROMPT_DOMAIN,
-        RADAR_PROMPT_OUTLINE,
-        {"roles": [], "slide_count": 1},
-        version=RADAR_PROMPT_VERSION,
-    )
+    yaml_model = render_scoped_prompt(
+        PromptScope(), PromptCapability.OUTLINE, {"roles": [], "slide_count": 1}
+    ).model
     outline = [{"slide_index": 1, "title": "Hook", "key_points": ["Open strong"]}]
     get_ai_response_cache().clear()
 

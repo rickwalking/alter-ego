@@ -541,7 +541,7 @@ class PhaseArtifactRunner:
                 retry_draft=self._resolve_slide_draft_retry(resolved, outline, regen),
                 policy_version=_state_policy_version(state),
                 translate_slides=RedraftTranslator(
-                    self._llm, self._translation_answers
+                    self._llm, self._translation_answers, regen.mode
                 ),
                 scope=regen.scope if regenerated else None,
             ),

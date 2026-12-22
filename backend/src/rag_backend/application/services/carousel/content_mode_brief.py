@@ -22,14 +22,17 @@ from rag_backend.application.services.carousel.presentation_policy_types import 
 )
 from rag_backend.application.services.carousel.project_policy import project_policy
 from rag_backend.application.services.carousel_template.identity import slide_identity
+from rag_backend.application.services.carousel_template.prompts import project_prompts
 from rag_backend.domain.constants.carousel import LANGUAGE_PT
 from rag_backend.domain.constants.content_mode import (
     DEFAULT_CONTENT_MODE,
     DEFAULT_POV_FORMAT,
 )
-from rag_backend.domain.content_mode import is_pov_family, pov_prompt_domain
+from rag_backend.domain.constants.prompt_packs import PROMPT_PACK_LEGACY
+from rag_backend.domain.content_mode import is_pov_family
 from rag_backend.domain.models import CarouselProject
 from rag_backend.domain.models.news_quote import NewsQuote
+from rag_backend.domain.models.prompt_scope import PromptScope
 
 logger = structlog.get_logger(__name__)
 
@@ -41,7 +44,8 @@ class ContentModeBrief:
     """A project's mode, its sized contract and the owner's POV inputs.
 
     cta_sentence is the last slide's sentence for its goal (PT);
-    quotes are the scout-verified quotes of a pov_news project.
+    quotes are the scout-verified quotes of a pov_news project;
+    prompt_pack is the pack of the project's business profile.
     """
 
     content_mode: str
@@ -53,6 +57,7 @@ class ContentModeBrief:
     hook_text: str = ""
     cta_sentence: str = ""
     quotes: tuple[NewsQuote, ...] = ()
+    prompt_pack: str = PROMPT_PACK_LEGACY
 
     @property
     def is_pov(self) -> bool:
@@ -60,9 +65,9 @@ class ContentModeBrief:
         return is_pov_family(self.content_mode)
 
     @property
-    def prompt_domain(self) -> str:
-        """The POV prompt family that voices this project."""
-        return pov_prompt_domain(self.content_mode)
+    def prompts(self) -> PromptScope:
+        """Where this project's prompts come from."""
+        return PromptScope(pack=self.prompt_pack, mode=self.content_mode)
 
     @property
     def has_roles(self) -> bool:
@@ -91,6 +96,7 @@ def brief_for_project(project: CarouselProject) -> ContentModeBrief:
             project.cta_goal, LANGUAGE_PT
         ),
         quotes=project.pov_quotes,
+        prompt_pack=project_prompts(project).pack,
     )
 
 
