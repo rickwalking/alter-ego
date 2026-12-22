@@ -151,6 +151,7 @@ def _mode_request(sources: list[dict[str, str]]) -> ModeOutlineRequest:
         [{"content": "\u200b"}],
         [{"content": "https://www.planalto.gov.br/ccivil_03/lei/L15040.htm"}],
         [{"content": "www.susep.gov.br/a https://gov.br/b"}],
+        [{"content": "planalto.gov.br/lei.htm"}],
     ],
 )
 async def test_a_start_without_sources_is_refused(

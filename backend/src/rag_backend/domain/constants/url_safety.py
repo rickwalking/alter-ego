@@ -81,6 +81,8 @@ RESEARCH_TEXT_MEDIA_TYPES: frozenset[str] = frozenset({
 })
 MEDIA_TYPE_PARAM_SEPARATOR = ";"
 ERR_UNSUPPORTED_CONTENT = "research_url_unsupported_content_type"
+ERR_HTTP_STATUS = "research_url_http_error"
+LOG_URL_HTTP_STATUS = "research_url_http_error"
 LOG_URL_UNSUPPORTED = "research_url_unsupported_content"
 META_CHARSET_PATTERN = r"""<meta\b[^>]*?charset\s*=\s*["']?\s*([A-Za-z0-9._:-]+)"""
 META_CHARSET_SCAN_BYTES = 4096

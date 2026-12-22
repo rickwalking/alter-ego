@@ -97,3 +97,8 @@ Feature: Research scraper SSRF guard (QA r1 S-W1)
     When the scraper renders it
     Then those links are removed before page.set_content
     And Chromium is launched with "--dns-prefetch-disable"
+
+  Scenario: An error page is not a research document
+    Given a public page that answers with an HTTP error and a readable text
+    When the research fetch reads it
+    Then the source is skipped and its text is not used

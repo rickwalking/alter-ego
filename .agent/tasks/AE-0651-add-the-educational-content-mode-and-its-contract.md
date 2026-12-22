@@ -109,6 +109,7 @@ Implemented. The outline sees each source under an id (S1, S2) and gives every s
 - Static gates: 23 of 24 pass (`pip-audit` waits for AE-0667). Integrity: no blockers.
 - Frontend: types, lint, schema drift and the 83 tests of the touched areas pass.
 - After QA round 1: `tests/unit/agents/test_outline_citations.py` covers the repeated request, the failure that is not cached, and a stored slide that gains its citation.
+- After QA round 4: the text of an HTTP error page is no longer a source, and neither is an address without `http`. The research fetch is shared, so this also applies to personal carousels: a page that answers with an error is skipped, as an unreachable one already was.
 - Mutation runs in CI only.
 
 ## QA Report
