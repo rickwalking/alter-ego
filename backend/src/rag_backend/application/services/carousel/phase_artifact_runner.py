@@ -15,7 +15,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from rag_backend.agents.content_draft_agent import ContentDraftAgent
 from rag_backend.agents.feedback_learning import FeedbackLearningLoop
 from rag_backend.agents.outline_agent import OutlineAgent
-from rag_backend.agents.persona_agent import PersonaAgent, company_style_guide
+from rag_backend.agents.persona_agent import PersonaAgent
 from rag_backend.application.services.carousel.blog_composition import (
     research_summary_from_findings,
 )
@@ -601,7 +601,7 @@ class PhaseArtifactRunner:
         Without a persona the personal pack has none; a company's comes from its profile.
         """
         if resolved.prompts.pack != PROMPT_PACK_LEGACY:
-            return company_style_guide(resolved.prompts, resolved.persona)
+            return PersonaAgent.company_style_guide(resolved.prompts, resolved.persona)
         if resolved.persona is None:
             return ""
         return PersonaAgent(resolved.persona, self._llm, resolved.prompts).style_guide()

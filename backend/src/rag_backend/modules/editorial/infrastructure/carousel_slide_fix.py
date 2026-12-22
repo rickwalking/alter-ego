@@ -192,7 +192,7 @@ def _escalation_rewriter(request: SlideFixRequest) -> SlideRewriter | None:
 
 
 async def _tools(request: SlideFixRequest, llm: BaseChatModel) -> SlideFixTools:
-    from rag_backend.agents.persona_agent import PersonaAgent, company_style_guide
+    from rag_backend.agents.persona_agent import PersonaAgent
     from rag_backend.application.services.carousel.content_mode_brief import (
         load_content_mode_brief,
         prompts_of,
@@ -216,7 +216,7 @@ async def _tools(request: SlideFixRequest, llm: BaseChatModel) -> SlideFixTools:
             style_guide=(
                 ""
                 if prompts.pack == PROMPT_PACK_LEGACY
-                else company_style_guide(prompts, None)
+                else PersonaAgent.company_style_guide(prompts, None)
             ),
             escalation_rewriter=escalation,
             prompts=prompts,

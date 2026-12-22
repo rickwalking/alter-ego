@@ -18,7 +18,7 @@ from rag_backend.agents.input_sanitizer import (
     sanitize_model_copy,
 )
 from rag_backend.agents.llm_json_retry import JsonRetryPolicy, ainvoke_json
-from rag_backend.agents.persona_agent import PersonaAgent, company_style_guide
+from rag_backend.agents.persona_agent import PersonaAgent
 from rag_backend.agents.pov_quote_context import quote_prompt_rows
 from rag_backend.agents.prompts.registry import render_scoped_prompt
 from rag_backend.application.services.carousel.instruction_context_loader import (
@@ -84,7 +84,7 @@ def _voice_context(
     """The voice block of the draft; the instructions already carry ``learned``."""
     if prompts.pack == PROMPT_PACK_LEGACY:
         return learned or "Default professional voice."
-    return company_style_guide(prompts, persona)
+    return PersonaAgent.company_style_guide(prompts, persona)
 
 
 def _render_content_prompt(
