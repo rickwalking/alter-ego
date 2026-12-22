@@ -25,6 +25,7 @@ from rag_backend.agents.chat_knowledge import (
 )
 from rag_backend.agents.input_sanitizer import sanitize_llm_input
 from rag_backend.agents.rag_agent import RAGAgent
+from rag_backend.api.dependencies.company_persona import company_persona_id
 from rag_backend.application.services.carousel.editorial_subagent import (
     build_editorial_carousel_subagent,
 )
@@ -306,6 +307,7 @@ def build_rag_agent(
             owner_user_id=workflow_user_id,
             bound_project_id=build_context.bound_project_id,
             default_rubric_id=lambda: CarouselRubricAcl(db).rubric_for_create(None),
+            default_persona_id=lambda: company_persona_id(db),
         )
         if build_context.owner_user_id is not None
         else None

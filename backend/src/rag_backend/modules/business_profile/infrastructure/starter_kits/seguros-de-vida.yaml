@@ -1,6 +1,6 @@
 # What a new insurance deployment starts with. Nobody at the insurance company has
 # approved it yet: `approval` stays empty until a named role there does.
-# Read it as they will: scripts/profile_starter_kit.py review
+# Read it as they will: python -m rag_backend.scripts.profile_starter_kit review
 schema_version: 1
 profile_key: seguros-de-vida
 persona_description: "Voz da empresa. Explica a lei e a apólice em português simples, para quem não trabalha com seguro."
@@ -19,8 +19,9 @@ writing_samples:
     clara e a pessoa omitiu a informação por vontade própria (art. 119, parágrafo único).
   - >-
     A seguradora tem até 30 dias para dizer se cobre, contados do aviso com todos os documentos (art. 86). Se ela
-    pede mais um documento, com justificativa, a contagem para e volta quando você entrega. Por isso, guarde o
-    protocolo de cada envio.
+    pede mais um documento, com justificativa, a contagem para e volta no dia útil seguinte à entrega. A lei limita
+    quantas vezes isso pode acontecer. Em alguns tipos de seguro, o prazo pode ser maior. Guarde o protocolo de
+    cada envio.
 rubric:
   name: "Seguros de Vida: qualidade do carrossel"
   description: "O que um carrossel sobre seguro de vida precisa ter antes da revisão humana."
@@ -79,12 +80,33 @@ topics:
     question: "A empresa pode mudar o meu seguro de vida sem me perguntar?"
     passages: [{part: seguros sobre a vida, label: "Lei 15.040/2024, art. 123"}]
 reference_deck:
-  - {title: "O nome no seu seguro ainda é o certo?", body: "Quem recebe é quem está escrito na apólice."}
-  - {title: "O que esse nome decide", body: "O dinheiro vai para quem você escolheu. A lei escolhe por você. A seguradora precisa ficar sabendo."}
-  - {title: "Você escolhe quem recebe", body: "Cônjuge, filho, mãe, amigo. A indicação é livre e, em regra, pode mudar depois.", source: "Lei 15.040/2024, arts. 113 e 114"}
-  - {title: "Sem nome, a lei divide", body: "Acontece também quando a pessoa indicada morreu antes e ninguém atualizou.", source: "Lei 15.040/2024, art. 115"}
-  - {title: "Não é herança", body: "O valor pago por morte fica fora da herança e não pode ser penhorado.", source: "Lei 15.040/2024, arts. 116 e 122"}
-  - {title: "Trocou o nome? Avise.", body: "Se a seguradora não souber da troca e pagar à pessoa antiga, o pagamento vale.", source: "Lei 15.040/2024, art. 114, parágrafo único"}
-  - {title: "Confira o seu hoje", body: "Ache a apólice: e-mail, aplicativo da seguradora ou o RH da empresa. Leia o beneficiário: nome completo, sem apelido e sem campo vazio. Peça a troca por escrito e guarde a confirmação da seguradora."}
-  - {title: "Manda para essa pessoa.", body: "quem divide a casa comigo"}
+  - title: "O nome no seu seguro ainda é o certo?"
+    body: "Quem recebe é quem está escrito na apólice."
+    labels: [Bia, Rodrigo]
+  - title: "O que esse nome decide"
+    points: ["O dinheiro vai para quem você escolheu.", "A lei escolhe por você.", "A seguradora precisa ficar sabendo."]
+    labels: [tem nome, não tem, mudou]
+  - title: "Você escolhe quem recebe"
+    body: "Cônjuge, filho, mãe, amigo. A indicação é livre e, em regra, pode mudar depois."
+    labels: [Bia, Téo, vó Lu]
+    source: "Lei 15.040/2024, arts. 113 e 114"
+  - title: "Sem nome, a lei divide"
+    body: "Acontece também quando a pessoa indicada morreu antes e ninguém atualizou."
+    labels: [metade, o resto]
+    source: "Lei 15.040/2024, art. 115"
+  - title: "Não é herança"
+    body: "O valor pago por morte fica fora da herança e não pode ser penhorado."
+    labels: [inventário, Bia]
+    source: "Lei 15.040/2024, arts. 116 e 122"
+  - title: "Trocou o nome? Avise."
+    body: "Se a seguradora não souber da troca e pagar à pessoa antiga, o pagamento vale."
+    labels: [a seguradora]
+    source: "Lei 15.040/2024, art. 114, parágrafo único"
+  - title: "Confira o seu hoje"
+    points:
+      - "Ache a apólice: E-mail, aplicativo da seguradora ou o RH da empresa."
+      - "Leia o beneficiário: Nome completo, sem apelido e sem campo vazio."
+      - "Peça a troca por escrito: E guarde a confirmação da seguradora."
+  - title: "Manda para essa pessoa."
+    labels: [quem divide, a casa comigo]
 approval: null

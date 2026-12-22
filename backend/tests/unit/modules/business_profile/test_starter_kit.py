@@ -12,6 +12,7 @@ from pathlib import Path
 import pytest
 import yaml
 
+from rag_backend.application.services.carousel.types import SlideData
 from rag_backend.domain.life_insurance_claims import SlideClaims, claim_findings
 from rag_backend.modules.business_profile import (
     BusinessProfileError,
@@ -26,6 +27,7 @@ from rag_backend.modules.business_profile.application.starter_review import (
 )
 from rag_backend.modules.business_profile.domain.models import (
     ApprovalState,
+    ReferenceSlide,
     StarterApproval,
     TopicPassage,
 )
@@ -92,17 +94,28 @@ def test_the_samples_break_no_claim_rule(material: StarterMaterial) -> None:
         assert claim_findings(claims, material.parts, forbidden) == [], sample
 
 
+def _wording(slide: SlideData) -> ReferenceSlide:
+    points = [
+        ": ".join(part for part in (each["title"], each["body"]) if part)
+        for each in slide.summary_points or []
+    ]
+    labels = (slide.visual or {}).get("labels", [])
+    return ReferenceSlide(
+        title=slide.heading,
+        body=slide.body or None,
+        points=tuple(points),
+        labels=tuple(each["pt"] for each in labels),
+        source=(slide.citation or {}).get("label"),
+    )
+
+
 def test_the_deck_to_approve_is_the_one_the_tests_render(
     material: StarterMaterial,
 ) -> None:
-    approved = [
-        (each.title.rstrip("."), each.source) for each in material.kit.reference_deck
-    ]
-    rendered = [
-        (each.heading.rstrip("."), (each.citation or {}).get("label"))
-        for each in reference_slides()
-    ]
-    assert approved == rendered
+    *approved, last = material.kit.reference_deck
+    rendered = [_wording(each) for each in reference_slides()]
+    signed = last.model_copy(update={"title": last.title.rstrip(".")})
+    assert [*approved, signed] == rendered
 
 
 # Scenario: Topic without a source
@@ -132,11 +145,15 @@ def test_the_review_text_holds_everything_to_approve(material: StarterMaterial) 
         *kit.writing_samples,
         *profile.persona.forbidden_phrases,
         *(each.question for each in kit.topics),
-        *(each.body for each in kit.reference_deck),
+        *(each.body for each in kit.reference_deck if each.body),
+        *(label for each in kit.reference_deck for label in each.labels),
         *(each.description for each in kit.rubric.criteria),
         profile.gates.footer_disclaimer.pt,
         profile.editorial.cta.pt.send,
         "Siga @segurosdevida.demo para entender a sua apólice.",
+        *(each.guidance for each in kit.rubric.criteria),
+        "Art. 88. A mora da seguradora fará incidir multa de 2%",
+        "conforme disposto nos arts. 86 e 87 desta Lei.",
         "Art. 115. Na falta de indicação do beneficiário",
     ]
     assert [each for each in expected if each not in text] == []
@@ -156,6 +173,30 @@ def test_a_changed_sample_makes_the_approval_outdated(
     changed = approved.kit.model_copy(update={"writing_samples": samples})
     state = approval_state(replace(approved, kit=changed))
     assert state is ApprovalState.OUTDATED
+
+
+# Scenario: Approved text changes
+@pytest.mark.parametrize("path", ["guidance", "min_threshold", "weight"])
+def test_a_changed_quality_rule_makes_the_approval_outdated(
+    material: StarterMaterial, path: str
+) -> None:
+    approved = _approved(material)
+    rubric = approved.kit.rubric
+    first, *others = rubric.criteria
+    changed = first.model_copy(update={path: "Outra." if path == "guidance" else 0.9})
+    updated = rubric.model_copy(update={"criteria": (changed, *others)})
+    kit = approved.kit.model_copy(update={"rubric": updated})
+    assert approval_state(replace(approved, kit=kit)) is ApprovalState.OUTDATED
+
+
+# Scenario: Approved text changes
+def test_a_changed_law_makes_the_approval_outdated(material: StarterMaterial) -> None:
+    approved = _approved(material)
+    parts = {
+        name: text.replace("multa de 2%", "multa de 9%")
+        for name, text in approved.parts.items()
+    }
+    assert approval_state(replace(approved, parts=parts)) is ApprovalState.OUTDATED
 
 
 # Scenario: Publishing without approval

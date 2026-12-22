@@ -103,7 +103,7 @@ Starter kit file, seed, approval text, approval check and the persona default at
 
 - `backend/src/rag_backend/modules/business_profile/`: kit file, kit models, `application/starter_review.py`, `infrastructure/starter_kit_files.py`, `infrastructure/starter_seed.py`, `bootstrap.py`, facade
 - `backend/src/rag_backend/api/routes/carousels/create_persona.py`, `crud.py`
-- `backend/scripts/profile_starter_kit.py`
+- `backend/src/rag_backend/scripts/profile_starter_kit.py`, `backend/src/rag_backend/api/dependencies/company_persona.py`, `application/tools/carousel/`
 - `backend/tests/features/profile_starter_kit.feature` and its tests
 
 ## Test Evidence
@@ -112,14 +112,16 @@ Pending.
 
 ## QA Report
 
-Pending.
+- Round 1 (independent): WARN, no blockers. Fixed: law text cut in the approval text, quality rules and persona settings outside the approval, missing labels in the reference deck, no company persona for chat carousels, a command missing from the production image, an incomplete sample about art. 86, a non-carousel default rubric counted as one. Moved: the studio's own default to AE-0657, the stored rows to AE-0658. Accepted: two seeds started at the same moment could both insert.
 
 ## Decision Log
 
-- **One text to approve.** `profile_starter_kit.py review` prints everything the company must read: voice, samples, fixed sentences, reference deck, topics with the articles they rely on, and quality criteria. An approval stores the hash of that text, so changing any of it makes the approval outdated.
+- **One text to approve.** `python -m rag_backend.scripts.profile_starter_kit review` prints everything the company must read: voice, samples, fixed sentences, who signs, the reference deck with its handwritten labels, topics with the full articles they rely on, and the quality criteria with weights and minimums. An approval stores the hash of that text, so changing any of it makes the approval outdated.
 - **No publishing without approval.** A profile with claim rules and `publication.enabled: true` stops the backend at startup unless the current text is approved. The personal profile has no claim rules and is not affected.
 - **The seed only creates.** It never overwrites a row, so an edit made in the studio survives. The report says when a row differs from the release.
 - **A company carousel created without a persona gets the company's.** An explicit null still means none, as for the rubric. A personal carousel still stores none.
+- **The approval covers the text of this release, not later studio edits.** The studio may edit the stored persona, and the seed reports the difference. Each carousel still gets its own human approval. AE-0658 checks the stored rows before publishing.
+- **The English deck is not part of this approval.** Only the fixed English sentences are; the reference deck has no full English version yet.
 - **No Susep page is shipped.** The Susep page on personal insurance (read 2026-12-22, last changed 2024-12-13) is older than the law's start and describes suicide as equal to a personal accident, while art. 120 has a two-year rule. A model that reads both could cite the wrong one. The law answers all eight topics. Add a Susep page when one describes the new law.
 - **The mark** was shipped with the etiqueta template (AE-0653).
 

@@ -124,6 +124,20 @@ async def test_a_default_rubric_somebody_chose_stays_the_default(
     assert not (await seed_starter_kit(db_session)).rubric_is_default
 
 
+async def test_a_default_for_blog_posts_does_not_count(
+    db_session: AsyncSession, insurance: None
+) -> None:
+    blog = QualityRubricModel(
+        name="Blog",
+        criteria=[],
+        is_default=True,
+        applicable_content_types=["blog_post"],
+    )
+    db_session.add(blog)
+    await db_session.flush()
+    assert (await seed_starter_kit(db_session)).rubric_is_default
+
+
 async def test_the_personal_profile_has_nothing_to_seed(
     db_session: AsyncSession,
 ) -> None:

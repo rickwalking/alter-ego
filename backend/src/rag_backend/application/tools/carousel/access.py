@@ -18,7 +18,7 @@ from rag_backend.modules.business_profile import (
     carousel_profile,
 )
 
-DefaultRubricLookup = Callable[[], Awaitable[str | None]]
+DefaultIdLookup = Callable[[], Awaitable[str | None]]
 
 
 @dataclass(frozen=True)
@@ -26,12 +26,13 @@ class CarouselToolAccessContext:
     """Caller identity scoped to a carousel chat conversation.
 
     ``default_rubric_id`` resolves the default carousel rubric a chat-created
-    carousel gets (none when unset).
+    carousel gets, and ``default_persona_id`` its persona (none when unset).
     """
 
     owner_user_id: str
     bound_project_id: str | None = None
-    default_rubric_id: DefaultRubricLookup | None = None
+    default_rubric_id: DefaultIdLookup | None = None
+    default_persona_id: DefaultIdLookup | None = None
 
 
 def verify_carousel_tool_access(

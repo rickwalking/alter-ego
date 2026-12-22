@@ -8,9 +8,9 @@ can run on every deploy.
 To record an approval, write the role, the date and the hash under ``approval`` in the
 kit's YAML file. Any later change to the text makes that approval outdated.
 
-USAGE (inside the backend container, or from backend/)
-    uv run python scripts/profile_starter_kit.py review > para-aprovar.md
-    uv run python scripts/profile_starter_kit.py seed
+Usage (in the backend container, or from ``backend/`` with ``uv run``):
+    python -m rag_backend.scripts.profile_starter_kit review > para-aprovar.md
+    python -m rag_backend.scripts.profile_starter_kit seed
 """
 
 from __future__ import annotations

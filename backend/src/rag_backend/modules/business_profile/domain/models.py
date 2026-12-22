@@ -245,10 +245,12 @@ class StarterTopic(_ProfilePart):
 
 
 class ReferenceSlide(_ProfilePart):
-    """The wording of one slide of the reference deck."""
+    """The wording of one slide of the reference deck, handwritten labels included."""
 
     title: Text
-    body: Text
+    body: Text | None = None
+    points: tuple[Text, ...] = ()
+    labels: tuple[Text, ...] = ()
     source: Text | None = None
 
 

@@ -110,7 +110,7 @@ class StarterKitSeeder:
     async def _rubric(self, fields: dict[str, object]) -> tuple[SeedOutcome, bool]:
         """The rubric's outcome, and whether new carousels use it by default.
 
-        A default somebody else chose stays the default.
+        A carousel default somebody else chose stays the default.
         """
         from rag_backend.infrastructure.database.models.persona_rubric import (
             QualityRubricModel as Model,
@@ -124,12 +124,15 @@ class StarterKitSeeder:
         )
         if row is not None:
             return _compared(row, fields), bool(row.is_default)
-        other = await self._session.scalar(
-            select(Model.id).where(Model.is_default.is_(True)).limit(1)
+        defaults = await self._session.scalars(
+            select(Model.applicable_content_types).where(Model.is_default.is_(True))
         )
-        self._session.add(Model(**fields, is_default=other is None))
+        is_default = not any(
+            RUBRIC_CONTENT_TYPE_CAROUSEL in (types or []) for types in defaults
+        )
+        self._session.add(Model(**fields, is_default=is_default))
         await self._session.flush()
-        return SeedOutcome.CREATED, other is None
+        return SeedOutcome.CREATED, is_default
 
 
 __all__ = ["SeedOutcome", "SeedReport", "StarterKitSeeder"]
