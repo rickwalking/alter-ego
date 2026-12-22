@@ -85,6 +85,7 @@ Development started. Baseline, identity scanner and inventory added; no file und
 - `backend/tests/support/personal_baseline/`, `backend/tests/support/identity_scan.py`
 - `backend/tests/snapshots/personal/`
 - `backend/tests/unit/application/test_personal_baseline.py`
+- `backend/tests/unit/scripts_ci/test_business_profile_inventory.py`
 
 ## Test Evidence
 
