@@ -30,6 +30,7 @@ from rag_backend.application.services.carousel.slide_parse_failures import (
     is_clean_draft_copy,
     missing_canonical_keys,
 )
+from rag_backend.domain.citations import with_citation
 from rag_backend.domain.constants.carousel import LANGUAGE_EN, LANGUAGE_PT
 from rag_backend.domain.constants.news_quotes import INSIGHT_KEY
 from rag_backend.domain.constants.presentation_policy import (
@@ -271,7 +272,7 @@ def build_localized_slide_with_failures(
                 dict(presentation_en), slide_type
             ),
         }
-        return record, _canonical_key_failures(record, raw_draft)
+        return with_citation(record, slide), _canonical_key_failures(record, raw_draft)
     en_source = _resolve_en_source(slide, slide_index, translations_en)
     pt_build = _build_locale_payload(slide, slide_type=slide_type, locale_source=None)
     en_build = _build_locale_payload(
@@ -290,7 +291,7 @@ def build_localized_slide_with_failures(
         for failure in _canonical_key_failures(record, raw_draft)
         if failure.locale not in failed_locales
     )
-    return record, failures
+    return with_citation(record, slide), failures
 
 
 def build_localized_slide(

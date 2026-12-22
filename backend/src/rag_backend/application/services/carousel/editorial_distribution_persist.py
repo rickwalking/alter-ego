@@ -43,6 +43,7 @@ from rag_backend.application.services.carousel.types import (
     SlideData,
     pack_extras,
 )
+from rag_backend.domain.citations import CITATION_KEY
 from rag_backend.domain.constants.carousel import CAROUSEL_SLIDES_CONFIG_FORMAT
 from rag_backend.domain.models import CarouselProject, CarouselSlide
 from rag_backend.infrastructure.database.carousel_repository import (
@@ -232,6 +233,8 @@ def _merged_extras(
             extras[key] = fresh[key]
         else:
             extras.pop(key, None)
+    if CITATION_KEY in fresh:
+        extras[CITATION_KEY] = fresh[CITATION_KEY]
     translation = fresh.get(_TRANSLATION_EN_KEY)
     if isinstance(translation, dict):
         previous = extras.get(_TRANSLATION_EN_KEY)

@@ -1,6 +1,7 @@
 """The frozen business profile through the real app.
 
-Gherkin: tests/features/business_profile_snapshot.feature
+Gherkin: tests/features/business_profile_snapshot.feature,
+tests/features/educational_mode.feature
 """
 
 from __future__ import annotations
@@ -88,6 +89,32 @@ class TestCreate:
         photo = await _uploaded_photo(client)
         response = await client.post(_URL, json={**body, "hook_asset_id": photo})
 
+        assert response.status_code == 422, response.text
+        assert response.json()["code"] == "content_mode_not_offered_by_profile"
+        assert await _count() == 0
+
+    # Scenario: Only the insurance profile offers the mode
+    async def test_the_insurance_deployment_stores_an_educational_carousel(
+        self, client: AsyncClient, insurance: None
+    ) -> None:
+        body = {**_BODY, "content_mode": "educational"}
+        response = await client.post(_URL, json=body)
+        assert response.status_code == 201, response.text
+        row = await _row(str(response.json()["id"]))
+        assert row.presentation_policy_version == "educational_v1"
+        assert row.slide_count == 8
+
+        for refused in ({"slide_count": 9}, {"pov_thesis": "Tese"}):
+            response = await client.post(_URL, json={**body, **refused})
+            assert response.status_code == 422
+
+    # Scenario: Only the insurance profile offers the mode
+    async def test_the_personal_deployment_refuses_an_educational_carousel(
+        self, client: AsyncClient
+    ) -> None:
+        response = await client.post(
+            _URL, json={**_BODY, "content_mode": "educational"}
+        )
         assert response.status_code == 422, response.text
         assert response.json()["code"] == "content_mode_not_offered_by_profile"
         assert await _count() == 0

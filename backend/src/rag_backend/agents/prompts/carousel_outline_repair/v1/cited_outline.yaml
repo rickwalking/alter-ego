@@ -1,0 +1,18 @@
+---
+name: carousel_outline_repair
+version: "1.0.0"
+description: "Tell the model which slides of its outline lack a source, or that the slide count is wrong"
+
+template: |
+  Your outline was refused.
+  {% if got_slides != expected_slides %}
+  - It has {{ got_slides }} slides. Return exactly {{ expected_slides }}, in the role order you were given.
+  {% endif %}
+  {% if uncited_slides %}
+  - These slides state a rule without a usable source: {{ uncited_slides | join(', ') }}.
+    Each needs "citation": {"source_id": "...", "label": "..."}.
+    source_id must be one of: {{ known_sources | join(', ') }}.
+    label must have 1 to {{ label_max_chars }} characters.
+    If no source supports the rule, replace it with a rule a source does support.
+  {% endif %}
+  Keep the other slides as they are. Return ONLY the full corrected JSON array.

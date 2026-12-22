@@ -21,6 +21,7 @@ from typing import TypedDict
 from rag_backend.application.services.carousel.presentation_copy_repair import (
     repair_text_sentence_case_en,
 )
+from rag_backend.domain.citations import CITATION_KEY, clean_citation
 from rag_backend.domain.models import CarouselSlide
 
 MAX_FEATURE_ITEMS = 4
@@ -37,6 +38,7 @@ EXTRAS_FIELDS: tuple[str, ...] = (
     "summary_points",
     "tldr_strip",
     "long_form_notes",
+    CITATION_KEY,
 )
 
 IMAGE_PRESET_DISPLAY: dict[tuple[str, str], str] = {
@@ -75,7 +77,8 @@ class SlideData:
     insight; None means EN renders fall back to PT. ``summary_points`` are the three
     snapshot cards of the summary slide, ``tldr_strip`` is the one-sentence strip under
     the intro subtitle, and ``long_form_notes`` are extended notes for the blog,
-    separate from the constrained slide copy.
+    separate from the constrained slide copy. ``citation`` is the source of the slide's
+    rule, the same in both languages.
     """
 
     slide_number: int
@@ -90,6 +93,7 @@ class SlideData:
     summary_points: list[dict[str, str]] | None = None
     tldr_strip: str | None = None
     long_form_notes: str | None = None
+    citation: dict[str, str] | None = None
 
 
 def slide_count_from_config(slides_config: str) -> int:
@@ -190,6 +194,7 @@ def unpack_extras(slide: CarouselSlide) -> SlideData:
         summary_points=summary_points if isinstance(summary_points, list) else None,
         tldr_strip=str(tldr_strip) if tldr_strip else None,
         long_form_notes=str(long_form_notes) if long_form_notes else None,
+        citation=clean_citation(extras.get(CITATION_KEY)),
     )
 
 
@@ -244,6 +249,7 @@ def slides_data_for_language(
                 if isinstance(en_summary_points, list)
                 else sd.summary_points,
                 tldr_strip=str(en_tldr_strip) if en_tldr_strip else sd.tldr_strip,
+                citation=sd.citation,
             )
         )
     return swapped

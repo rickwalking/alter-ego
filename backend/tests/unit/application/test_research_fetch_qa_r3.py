@@ -33,6 +33,7 @@ from rag_backend.application.services.tools.research_route_guard import (
 )
 from rag_backend.domain.constants.url_safety import (
     CHROMIUM_DISABLE_DNS_PREFETCH,
+    ERR_HTTP_STATUS,
     MEDIA_TYPE_TEXT_PLAIN,
     RESEARCH_REQUEST_HEADERS,
 )
@@ -262,3 +263,16 @@ def _patch_browser(monkeypatch: pytest.MonkeyPatch, fake: _Playwright) -> None:
     import playwright.async_api as pw
 
     monkeypatch.setattr(pw, "async_playwright", lambda: fake)
+
+
+# Scenario: An error page is not a research document
+@pytest.mark.asyncio
+@pytest.mark.parametrize("status", [304, 403, 404, 500, 503])
+async def test_an_error_page_is_skipped(status: int) -> None:
+    async def handler(request: httpx.Request) -> httpx.Response:
+        del request
+        headers = {"content-type": "text/html"}
+        return httpx.Response(status, content=b"404 Not Found", headers=headers)
+
+    with pytest.raises(UnsupportedResearchContentError, match=ERR_HTTP_STATUS):
+        await _fetcher(handler).fetch("https://example.com/lei")

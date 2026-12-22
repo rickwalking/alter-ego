@@ -1,9 +1,9 @@
 """Deck-level presentation rules for contracts with roles.
 
 Per-slide validation cannot see the deck. These rules run once per deck and
-only for role contracts (``pov_hook_v1``, ``hero_lower_third_v4``), so the
+only for role contracts, so the
 fixed v1-v3 decks keep exactly their previous reports. A role rule (hook word
-limit, first person) fires only when the contract declares its severity.
+limit, first person, citation) fires only when the contract declares its severity.
 """
 
 from __future__ import annotations
@@ -23,12 +23,15 @@ from rag_backend.application.services.carousel.presentation_policy_range import 
 from rag_backend.application.services.carousel.presentation_policy_types import (
     CarouselPresentationPolicy,
 )
+from rag_backend.domain.citations import CITATION_KEY, clean_citation
 from rag_backend.domain.constants.carousel import LANGUAGE_PT
 from rag_backend.domain.constants.carousel_presentation import (
     VIOLATION_SLIDE_COUNT_INVALID,
 )
 from rag_backend.domain.constants.presentation_roles import (
+    CITED_ROLES,
     ROLE_HOOK,
+    VIOLATION_CITATION_MISSING,
     VIOLATION_FIRST_PERSON_MISSING,
     VIOLATION_HOOK_WORD_LIMIT,
 )
@@ -41,6 +44,7 @@ MSG_HOOK_WORD_LIMIT = "The slide 1 hook has {count} words; the limit is 10"
 MSG_FIRST_PERSON_MISSING = (
     "Only {count} slides speak in the first person; write at least {minimum}"
 )
+MSG_CITATION_MISSING = "Slide {number} states a rule and names no source"
 _KEY_HEADING = "heading"
 _KEY_BODY = "body"
 
@@ -112,10 +116,27 @@ def _first_person_violations(
     ]
 
 
+def _citation_violations(
+    slides: list[dict[str, object]], policy: CarouselPresentationPolicy
+) -> list[SlideValidationViolation]:
+    return [
+        SlideValidationViolation(
+            code=VIOLATION_CITATION_MISSING,
+            message=MSG_CITATION_MISSING.format(number=slide_policy.slide_number),
+            slide_index=slide_policy.slide_number,
+            field=CITATION_KEY,
+            severity=policy.severity_for(VIOLATION_CITATION_MISSING),
+        )
+        for slide_policy, slide in zip(policy.slides, slides, strict=False)
+        if slide_policy.role in CITED_ROLES
+        and clean_citation(slide.get(CITATION_KEY)) is None
+    ]
+
+
 def role_violations(
     slides: list[dict[str, object]], policy: CarouselPresentationPolicy
 ) -> list[SlideValidationViolation]:
-    """The POV rubric rules the contract declares, on a deck of a valid size."""
+    """The role rules the contract declares, on a deck of a valid size."""
     if not policy.has_roles or not policy.slide_range.accepts(len(slides)):
         return []
     sized = expand_policy_for_count(policy, len(slides))
@@ -124,6 +145,8 @@ def role_violations(
         violations.extend(_hook_violations(slides, sized))
     if _declares(sized, VIOLATION_FIRST_PERSON_MISSING):
         violations.extend(_first_person_violations(slides, sized))
+    if _declares(sized, VIOLATION_CITATION_MISSING):
+        violations.extend(_citation_violations(slides, sized))
     return violations
 
 

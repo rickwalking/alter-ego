@@ -14,6 +14,7 @@ Parity with the old Chromium navigation (QA r3 Q5):
   Anything else (PDF, images, binary) raises
   ``UnsupportedResearchContentError``; every caller already treats a failed
   scrape as "skip this source", as it did when Chromium failed on a download.
+* An answer other than 2xx raises it too: the text of an error page is not a source.
 * Requests carry a realistic browser User-Agent, Accept and Accept-Language.
 * The charset is the header's, else the page's ``<meta charset>`` /
   ``http-equiv``, else UTF-8 with undecodable bytes replaced.
@@ -41,6 +42,7 @@ from rag_backend.application.services.tools.research_route_guard import (
 )
 from rag_backend.domain.constants.url_safety import (
     DECODE_ERRORS,
+    ERR_HTTP_STATUS,
     ERR_TOO_MANY_REDIRECTS,
     ERR_UNSAFE_REDIRECT,
     ERR_UNSUPPORTED_CONTENT,
@@ -48,6 +50,7 @@ from rag_backend.domain.constants.url_safety import (
     HEADER_LOCATION,
     HTTP_METHOD_GET,
     LOG_URL_BLOCKED,
+    LOG_URL_HTTP_STATUS,
     LOG_URL_UNSUPPORTED,
     MEDIA_TYPE_PARAM_SEPARATOR,
     MEDIA_TYPE_TEXT_HTML,
@@ -72,7 +75,7 @@ _RESOURCE_HINT = re.compile(RESOURCE_HINT_PATTERN, re.IGNORECASE)
 
 
 class UnsupportedResearchContentError(Exception):
-    """The document is not text (PDF, image, binary): skip this source."""
+    """Not text (PDF, image, binary) or an error page: skip this source."""
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -104,7 +107,7 @@ class GuardedDocumentFetcher:
         """Fetch ``url`` within the overall deadline (``TimeoutError`` after).
 
         Raises ``UnsafeResearchTargetError`` on a refused hop and
-        ``UnsupportedResearchContentError`` on a non-text document.
+        ``UnsupportedResearchContentError`` on a non-text document or an error answer.
         """
         async with asyncio.timeout(RESEARCH_FETCH_DEADLINE_SECONDS):
             return await self._follow(url)
@@ -133,9 +136,17 @@ class GuardedDocumentFetcher:
             location = response.headers.get(HEADER_LOCATION)
             if response.status_code in REDIRECT_STATUSES and location:
                 return _Hop(location=location, body="")
+            _require_success(url, response)
             media_type = _require_text(url, response)
             body = await _read_capped(response)
         return _Hop(location=None, body=body, media_type=media_type)
+
+
+def _require_success(url: str, response: httpx.Response) -> None:
+    if response.is_success:
+        return
+    logger.warning(LOG_URL_HTTP_STATUS, url=url, status=response.status_code)
+    raise UnsupportedResearchContentError(ERR_HTTP_STATUS)
 
 
 def _require_text(url: str, response: httpx.Response) -> str:

@@ -86,6 +86,7 @@ from rag_backend.application.services.carousel.workflow_sse_hub import (
     WorkflowSseSubscriberLimitError,
     get_workflow_sse_hub,
 )
+from rag_backend.domain.citations import ERR_SOURCES_REQUIRED
 from rag_backend.domain.constants.access_control import ERR_INVALID_REQUEST
 from rag_backend.domain.constants.ai_agents import ERR_INVALID_JSON
 from rag_backend.domain.constants.carousel_workflow import (
@@ -237,6 +238,8 @@ async def start_editorial_workflow(
             if str(exc) == ERR_INVALID_JSON
             else ERR_INVALID_REQUEST
         )
+        if str(exc) == ERR_SOURCES_REQUIRED:
+            detail = ERR_SOURCES_REQUIRED
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=detail,

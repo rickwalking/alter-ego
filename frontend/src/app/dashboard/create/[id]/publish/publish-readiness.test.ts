@@ -89,6 +89,7 @@ describe("offersCoverPicker", () => {
     expect(offersCoverPicker({ content_mode: "pov" })).toBe(true);
     expect(offersCoverPicker({ content_mode: "pov_news" })).toBe(true);
     expect(offersCoverPicker({ content_mode: "news_analysis" })).toBe(false);
+    expect(offersCoverPicker({ content_mode: "educational" })).toBe(false);
     expect(offersCoverPicker({})).toBe(false);
   });
 });

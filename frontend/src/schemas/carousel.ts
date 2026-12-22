@@ -1,5 +1,13 @@
 import { z } from "zod";
 
+/** Every mode the API stores; a deployment's profile decides which it offers. */
+const CONTENT_MODE_VALUES = [
+  "news_analysis",
+  "pov",
+  "pov_news",
+  "educational",
+] as const;
+
 export const carouselDesignColorsSchema = z.object({
   primary: z.string(),
   accent: z.string(),
@@ -77,7 +85,7 @@ export const carouselProjectResponseSchema = z.object({
   creator_avatar_url: z.string().nullable().optional(),
   template_version: z.string().nullable().optional(),
   slide_layout_strategy: z.string().nullable().optional(),
-  content_mode: z.enum(["news_analysis", "pov", "pov_news"]).optional(),
+  content_mode: z.enum(CONTENT_MODE_VALUES).optional(),
   pov_thesis: z.string().nullable().optional(),
   pov_personal_proof: z.string().nullable().optional(),
   pov_format: z.string().nullable().optional(),
@@ -165,7 +173,7 @@ export const carouselCreateRequestSchema = z
     strategy: z.string().max(50).optional(),
     custom_visual_details: z.string().max(500).nullable().optional(),
     /** Content mode and the "Ponto de Vista" inputs (ADR-0021). */
-    content_mode: z.enum(["news_analysis", "pov", "pov_news"]).optional(),
+    content_mode: z.enum(CONTENT_MODE_VALUES).optional(),
     pov_thesis: z.string().trim().min(1).max(280).optional(),
     pov_personal_proof: z.string().max(500).nullable().optional(),
     pov_format: z

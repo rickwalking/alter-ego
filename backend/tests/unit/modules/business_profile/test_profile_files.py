@@ -11,6 +11,7 @@ import pytest
 
 from rag_backend.domain.constants.blog_generation import BLOG_DEFAULT_PERSONA_NAME
 from rag_backend.domain.constants.content_mode import (
+    CONTENT_MODE_EDUCATIONAL,
     CONTENT_MODES,
     DEFAULT_CONTENT_MODE,
 )
@@ -49,7 +50,7 @@ def test_pedro_equals_the_constants_in_the_code() -> None:
         "send": "Send this to someone who needs to hear it.",
         "comment": "Disagree? Tell me in the comments.",
     }
-    assert set(profile.editorial.modes) == CONTENT_MODES
+    assert set(profile.editorial.modes) == CONTENT_MODES - {CONTENT_MODE_EDUCATIONAL}
     assert profile.editorial.default_mode == DEFAULT_CONTENT_MODE
 
 

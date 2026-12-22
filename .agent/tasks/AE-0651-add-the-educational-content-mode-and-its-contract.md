@@ -1,13 +1,13 @@
 # AE-0651 — Add the educational content mode and its contract
 
-Status: Intake
+Status: In Development
 Tier: T2
 Priority: High
 Type: Feature
 Area: Backend
-Owner: Unassigned
+Owner: Claude
 Agent Lane: planner → architect → developer → qa → release
-Branch: TBD
+Branch: feat/ae-0651-educational-mode
 Kanban Card: TBD
 Parent: AE-0645
 Phase: Beta
@@ -25,7 +25,7 @@ Every current mode needs a recent event or a personal thesis. Forcing an evergre
 
 ## Scope
 
-- `educational` content mode and an `educational_v1.yaml` contract. Roles on existing slide types, as in ADR-0021: hook, `overview` (summary), 3 or 4 `rule` (content), twist, save, CTA. 7 or 8 slides, default 8.
+- `educational` content mode and an `educational_v1.yaml` contract. Roles on existing slide types, as in ADR-0021: hook, `overview` (summary), 3 `rule` (content), twist (optional), save, CTA. 7 or 8 slides, default 8.
 - Every `rule` and twist slide carries a citation (source id and short label).
 - The mode is enabled by the profile, and only `seguros-de-vida` enables it.
 
@@ -36,10 +36,10 @@ Every current mode needs a recent event or a personal thesis. Forcing an evergre
 
 ## Acceptance Criteria
 
-- [ ] WHEN an educational outline is built THE role order SHALL follow the contract, with no `news` role.
-- [ ] WHEN a rule slide has no citation THE contract gate SHALL block the deck.
-- [ ] WHEN PT and EN are generated THE roles, item counts and citations SHALL match.
-- [ ] WHEN an existing contract is loaded THE checksum SHALL equal the baseline.
+- [x] WHEN an educational outline is built THE role order SHALL follow the contract, with no `news` role.
+- [x] WHEN a rule slide has no citation THE contract gate SHALL block the deck.
+- [x] WHEN PT and EN are generated THE roles, item counts and citations SHALL match.
+- [x] WHEN an existing contract is loaded THE checksum SHALL equal the baseline.
 
 ## Gherkin Scenarios
 
@@ -93,13 +93,24 @@ Feature: Educational carousels
 
 Ticket created from the generalization plan, narrowed for the presentation beta.
 
+Implemented. The outline sees each source under an id (S1, S2) and gives every slide a citation; a citation of a source that was never given is dropped. An outline that leaves a rule without a source is asked for again and never reaches its approval. The citation is stored once on the slide, outside the PT and EN copy. The `citation_missing` rule blocks a rule or twist slide without one.
+
 ## Files Touched
 
-Pending.
+- `backend/src/rag_backend/agents/skills/carousel-pipeline/contracts/educational_v1.yaml`
+- `backend/src/rag_backend/domain/citations.py`, the mode, role and contract constants
+- the outline, localized slide, row extras and deck rule modules under `application/services/carousel/`
+- `backend/tests/features/educational_mode.feature` and its tests
+- `frontend/src/schemas/carousel.ts`, `publish-readiness.ts`
 
 ## Test Evidence
 
-Pending.
+- Full backend suite in nine shards: all pass except one profile test that expected the personal profile to offer every mode; it now expects every mode but `educational`, and passes.
+- Static gates: 23 of 24 pass (`pip-audit` waits for AE-0667). Integrity: no blockers.
+- Frontend: types, lint, schema drift and the 83 tests of the touched areas pass.
+- After QA round 1: `tests/unit/agents/test_outline_citations.py` covers the repeated request, the failure that is not cached, and a stored slide that gains its citation.
+- After QA round 4: the text of an HTTP error page is no longer a source, and neither is an address without `http`. The research fetch is shared, so this also applies to personal carousels: a page that answers with an error is skipped, as an unreachable one already was.
+- Mutation runs in CI only.
 
 ## QA Report
 
@@ -107,7 +118,12 @@ Pending.
 
 ## Decision Log
 
-Pending.
+- The scope asked for 3 or 4 rules in 7 or 8 slides. The contract has three rules, and the twist is the optional eighth slide, as in the design reference deck. Four rules would also fit in 8 slides, but only without the twist; adding that shape is a contract change and waits for the owner.
+- A missing citation is caught when the outline is generated, not at an approval gate: content revisions never change the outline, so a gap found later could not be repaired. The existing retry, repair and fallback calls handle it, and an outline that still lacks one fails its phase, which can be started again. The model is told which slides to fix, and a wrong slide count is refused the same way. A carousel without sources is refused when its workflow starts, because nothing adds sources later.
+- One citation serves both languages, so they cannot name different sources.
+- The slide fingerprint leaves out an absent citation, so no existing carousel is exported again.
+- The studio does not offer the mode yet: the wizard follows the profile in AE-0657. The prompts that write the deck come in AE-0652 and the slide footer that shows the citation in AE-0653.
+- The slide-1 photo picker was shown for every mode that is not news. It is now shown for the point of view modes only.
 
 ## Blockers
 

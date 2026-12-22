@@ -19,6 +19,7 @@ added freely; changing or removing a committed one fails the test.
 | Caller | Prompt domain and names | Version comes from | Class | Ticket |
 |---|---|---|---|---|
 | `agents/outline_agent.py` | `carousel` outline | the pack of the carousel's profile; `CAROUSEL_PROMPT_VERSION_V3` still names the contract's instructions | legacy | AE-0652 |
+| `agents/cited_outline.py` | `carousel_outline_repair` cited_outline | `_REPAIR_VERSION` (v1) | core, shared by every pack | none |
 | `agents/pov_outline_mixin.py` | `carousel_pov` and `carousel_pov_news` outline, hook; `carousel` hook | the pack of the carousel's profile | legacy | AE-0652 |
 | `agents/content_draft_agent.py` | `carousel` content; `carousel_pov` and `carousel_pov_news` content | the pack of the carousel's profile | legacy | AE-0652 |
 | `application/services/carousel_template/prompts.py` | `carousel` caption, slide_translations; POV captions | the pack of the carousel's profile | legacy | AE-0652 |
@@ -67,7 +68,7 @@ All under `agents/skills/`. The instruction loader puts parts of them in front o
 |---|---|---|
 | `carousel-pipeline/_shared/*.md`, `phases/{outline,content,images,design,final-review}/SKILL.md` | legacy | mixes neutral rules with the neon look; AE-0652 selects them by pack |
 | `carousel-pipeline/phases/research/SKILL.md` | legacy | prefers technology sources (AE-0656) |
-| `carousel-pipeline/contracts/hero_lower_third_v1..v4.yaml`, `pov_hook_v1.yaml` | legacy | the educational contract is added beside them (AE-0651) |
+| `carousel-pipeline/contracts/hero_lower_third_v1..v4.yaml`, `pov_hook_v1.yaml` | legacy | `educational_v1.yaml` sits beside them (AE-0651) and is core |
 | `carousel-refinement/SKILL.md`, `knowledge-base/SKILL.md` | core | no Python code reads them |
 
 ## Identity written in the renderer
