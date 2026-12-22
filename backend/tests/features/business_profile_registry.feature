@@ -21,6 +21,10 @@ Feature: Business profile registry
     When its profile is resolved
     Then the pedro profile is returned
 
+  Scenario: Production compose passes the profile key on
+    Given the production compose file
+    Then the backend and the generation worker both receive BUSINESS_PROFILE_KEY
+
   Scenario: An unknown key never becomes another profile
     Given a deployment configured with a key that does not exist
     When the application starts

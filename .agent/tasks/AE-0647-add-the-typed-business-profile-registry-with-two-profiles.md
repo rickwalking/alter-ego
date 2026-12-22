@@ -122,6 +122,7 @@ Pending.
 - A wrong profile is fatal in every environment, web and worker.
 - `is_default` was dropped from the files: a missing key means `pedro` in one constant.
 - `pyproject.toml` lists the two Pydantic files of the module for the `explicit-any` exemption, as the other modules do.
+- Production compose lists its variables one by one, so `BUSINESS_PROFILE_KEY` is passed to the backend and the generation worker explicitly; unset stays the personal profile.
 - The import contracts were added by hand. The generator in `import_baseline.py` no longer reproduces the committed file and would delete existing contracts.
 - A new part (mode, pack, template, gate) is added to the module's `constants.py` by the ticket that builds it.
 
