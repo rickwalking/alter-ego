@@ -1,3 +1,4 @@
+import { CONTENT_MODES } from "@/constants/create";
 import {
   EDITORIAL_PHASES,
   EDITORIAL_WORKFLOW_STATUS,
@@ -12,6 +13,10 @@ const READY_PHASES: ReadonlySet<string> = new Set([
 ]);
 
 const RADAR_CONTENT_MODE = "news_analysis";
+const POV_CONTENT_MODES: ReadonlySet<string> = new Set([
+  CONTENT_MODES.POV,
+  CONTENT_MODES.POV_NEWS,
+]);
 
 /**
  * The publish artifacts (PDF, slide images) and the actions that
@@ -66,5 +71,5 @@ export function offersRadarTemplates(
 export function offersCoverPicker(
   project: Pick<CarouselProjectResponse, "content_mode">,
 ): boolean {
-  return !offersRadarTemplates(project);
+  return POV_CONTENT_MODES.has(project.content_mode ?? RADAR_CONTENT_MODE);
 }

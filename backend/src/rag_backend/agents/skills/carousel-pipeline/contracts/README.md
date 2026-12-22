@@ -19,6 +19,7 @@ in-flight and completed projects keep their frozen semantics.
 
 | `hero_lower_third_v4` | AE-0374 (ADR-0021): v3 + per-slide `role` for the Radar IA angle (hook, one `news` summary, `impact` slides, optional `twist`, `verdict` closing); 7 slides, or 8 with the twist; no generated artwork on the news summary, twist and verdict. Stamped on new Radar IA carousels. |
 | `pov_hook_v1` | AE-0374 (ADR-0021): "Ponto de Vista". 8-10 slides (hook, rehook, pov, 2-4 points, twist, save, cta); only the point slides need artwork; POV copy budgets. Stamped on new POV carousels. |
+| `educational_v1` | AE-0651: explains a rule without news. 7-8 slides (hook, overview, three `rule`, optional `twist`, save, cta). No generated artwork. A `rule` or `twist` slide without a citation is a blocker (`citation_missing`). Stamped on new educational carousels. |
 
 ## Slide-count ranges and roles (`slide_count_min/max/default`, `role`, `optional`; v4+)
 

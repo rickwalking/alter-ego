@@ -67,7 +67,7 @@ All under `agents/skills/`. The instruction loader puts parts of them in front o
 |---|---|---|
 | `carousel-pipeline/_shared/*.md`, `phases/{outline,content,images,design,final-review}/SKILL.md` | legacy | mixes neutral rules with the neon look; AE-0652 selects them by pack |
 | `carousel-pipeline/phases/research/SKILL.md` | legacy | prefers technology sources (AE-0656) |
-| `carousel-pipeline/contracts/hero_lower_third_v1..v4.yaml`, `pov_hook_v1.yaml` | legacy | the educational contract is added beside them (AE-0651) |
+| `carousel-pipeline/contracts/hero_lower_third_v1..v4.yaml`, `pov_hook_v1.yaml` | legacy | `educational_v1.yaml` sits beside them (AE-0651) and is core |
 | `carousel-refinement/SKILL.md`, `knowledge-base/SKILL.md` | core | no Python code reads them |
 
 ## Identity written in the renderer
