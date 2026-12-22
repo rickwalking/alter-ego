@@ -173,6 +173,7 @@ async def test_researcher_scrape_failure_degrades(
 
     import playwright.async_api as pw
 
+    _patch_playwright(monkeypatch)
     monkeypatch.setattr(pw, "async_playwright", lambda: _BoomPlaywright())
     _patch_search(monkeypatch)
 
