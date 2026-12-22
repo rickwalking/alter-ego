@@ -19,7 +19,8 @@ import argparse
 import asyncio
 import sys
 
-from rag_backend.infrastructure.database.config import close_db, get_session_maker
+from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession
+
 from rag_backend.modules.business_profile import (
     BusinessProfileError,
     approval_state,
@@ -28,6 +29,10 @@ from rag_backend.modules.business_profile import (
     review_text,
     seed_starter_kit,
 )
+from rag_backend.scripts.cli_support import run_on_own_engine
+
+EXIT_OK = 0
+EXIT_NO_KIT = 1
 
 _COMMAND_REVIEW = "review"
 _COMMAND_SEED = "seed"
@@ -40,17 +45,15 @@ def _review() -> None:
     print(f"review_hash: {review_hash(material)}", file=sys.stderr)
 
 
-async def _seed() -> None:
-    try:
-        async with get_session_maker()() as session:
-            report = await seed_starter_kit(session)
-            await session.commit()
-    finally:
-        await close_db()
+async def _seed(engine: AsyncEngine) -> int:
+    async with AsyncSession(engine) as session:
+        report = await seed_starter_kit(session)
+        await session.commit()
     print(f"persona: {report.persona}")
     print(f"rubric: {report.rubric}")
     if not report.rubric_is_default:
         print("rubric: another rubric is the default for new carousels")
+    return EXIT_OK
 
 
 async def main(argv: list[str]) -> int:
@@ -62,11 +65,11 @@ async def main(argv: list[str]) -> int:
         if command == _COMMAND_REVIEW:
             _review()
         else:
-            await _seed()
+            return await run_on_own_engine(_seed)
     except BusinessProfileError as exc:
         print(exc, file=sys.stderr)
-        return 1
-    return 0
+        return EXIT_NO_KIT
+    return EXIT_OK
 
 
 if __name__ == "__main__":

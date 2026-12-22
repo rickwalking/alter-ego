@@ -109,6 +109,7 @@ Starter kit file, seed, approval text, approval check and the persona default at
 ## Test Evidence
 
 - Full backend suite: 10,467 passed, 2 skipped. 24 of 24 gates other than mutation pass. Mutation: CI only.
+- The seed command ran twice on a migrated Postgres database: created, then unchanged, with the "Pedro" row identical.
 
 ## QA Report
 
