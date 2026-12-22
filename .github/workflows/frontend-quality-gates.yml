@@ -337,7 +337,9 @@ jobs:
     # `npm run dev` webServer and mocks all /api/auth/* + /api/admin/* calls, so
     # NO backend or external API keys are required. BLOCKING (not advisory): the
     # specs are deterministic, so any auth-behavior drift must fail the job.
-    runs-on: ubuntu-latest
+    # Pinned: ubuntu-latest is now 26.04, which Playwright 1.59 has no browsers
+    # for. Move back to ubuntu-latest with a Playwright that supports it.
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
 
