@@ -98,3 +98,8 @@ Feature: Etiqueta template
     Given a profile on this template without one of its colors
     When the profile is validated
     Then it is refused and the color is named
+
+  Scenario: The last slide names nobody
+    Given a deck that asks to be sent and whose copy names nobody
+    When it is rendered
+    Then the last label says who to send it to, not the company's name

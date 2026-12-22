@@ -120,23 +120,28 @@ def reference_slides() -> list[SlideData]:
     return slides
 
 
-def etiqueta_project(mode: str = MODE) -> CarouselProject:
+def etiqueta_project(mode: str = MODE, goal: str = "send") -> CarouselProject:
     """An insurance carousel; call after ``serve_insurance``."""
     return insurance_project(
         content_mode=mode,
         presentation_policy_version=create_time_policy_version(mode),
-        cta_goal="send",
+        cta_goal=goal,
     )
 
 
 def deck_page(slides: list[SlideData], language: str = "pt", mode: str = MODE) -> str:
     """The page the exporter opens, through the real design step."""
+    return page_for(etiqueta_project(mode), slides, language)
+
+
+def page_for(project: CarouselProject, slides: list[SlideData], language: str) -> str:
+    """The page of ``slides`` for ``project``."""
     return run_design(
-        etiqueta_project(mode),
+        project,
         slides_data_for_language(slides, language),
         template=CarouselTemplateBuilder(),
         language=language,
     )
 
 
-__all__ = ["deck_page", "etiqueta_project", "reference_slides", "visual"]
+__all__ = ["deck_page", "etiqueta_project", "page_for", "reference_slides", "visual"]
