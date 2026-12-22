@@ -127,7 +127,7 @@ Pending.
 
 - The caption line under a slide now names a project's own handle when it has one and no creator name. Before, it printed the owner's handle there. The personal baseline has no such project, so a test covers it.
 - The avatar check accepts any avatar set on the project without opening the file: a legacy URL may be remote, and checking only some of them would newly block personal carousels.
-- A final approve that fails for another reason inside its background run is still reported as applied to the publish that follows. That was so before this ticket and is not changed here; it needs its own ticket.
+- A final approve that fails for another reason inside its background run is still reported as applied to the publish that follows. That was so before this ticket and is not changed here: see AE-0668.
 - The insurance mark needs its own `COPY` line in `backend/Dockerfile` (AE-0653).
 
 ## Blockers
