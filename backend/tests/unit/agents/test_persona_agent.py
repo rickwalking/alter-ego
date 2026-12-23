@@ -720,3 +720,11 @@ class TestPersonaAgent:
         guide = agent._build_style_guide()
 
         assert "ai, ml, security" in guide
+
+    @pytest.mark.parametrize("blank", ["", "  \n"])
+    async def test_enforce_leaves_a_blank_text_alone(
+        self, mock_llm: AsyncMock, agent: PersonaAgent, blank: str
+    ) -> None:
+        """Scenario: A slide without a text (beta_rehearsal_ae0659.feature)"""
+        assert await agent.enforce(blank) == blank
+        mock_llm.ainvoke.assert_not_called()

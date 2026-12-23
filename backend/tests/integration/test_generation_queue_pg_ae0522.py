@@ -186,7 +186,9 @@ async def test_losing_the_lock_connection_stops_the_drive(engine: AsyncEngine) -
                     text(
                         "SELECT pg_terminate_backend(pid) FROM pg_locks"
                         " WHERE locktype = 'advisory' AND granted"
-                        " AND pid <> pg_backend_pid()"
+                        " AND pid <> pg_backend_pid() AND database ="
+                        " (SELECT oid FROM pg_database"
+                        " WHERE datname = current_database())"
                     )
                 )
                 await admin.commit()
@@ -461,6 +463,7 @@ async def test_worker_factory_wires_the_queue(
                     text(
                         "SELECT count(*) FROM pg_stat_activity"
                         " WHERE application_name = :name"
+                        " AND datname = current_database()"
                     ),
                     {"name": WORKER_APPLICATION_NAME},
                 )

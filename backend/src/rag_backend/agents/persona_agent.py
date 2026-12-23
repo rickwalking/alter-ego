@@ -65,7 +65,9 @@ class PersonaAgent:
         self.prompts = prompts
 
     async def enforce(self, content: str, context: str = "") -> str:
-        """Rewrite content to match the persona's voice."""
+        """Rewrite content to match the persona's voice; a blank text stays blank."""
+        if not content.strip():
+            return content
         content = sanitize_llm_input(content)
         context = sanitize_llm_input(context)
 

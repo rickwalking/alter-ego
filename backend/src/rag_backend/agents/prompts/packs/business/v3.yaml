@@ -1,0 +1,12 @@
+# Carousels a company signs. Nothing here names a sector: the company, its audience
+# and its forbidden phrases come from the business profile stored on the carousel.
+strict: true
+prompts:
+  - {capability: hook, mode: "*", domain: business, name: hook, version: v2}
+  - {capability: outline, mode: "*", domain: business, name: outline, version: v2}
+  - {capability: content, mode: "*", domain: business, name: content, version: v2}
+  - {capability: caption, mode: "*", domain: business, name: caption, version: v2}
+  - {capability: translation, mode: "*", domain: business, name: translation, version: v1}
+  - {capability: persona_enforce, mode: "*", domain: business, name: persona_enforce, version: v3}
+  - {capability: persona_evaluate, mode: "*", domain: business, name: persona_evaluate, version: v1}
+  - {capability: slide_fix, mode: "*", domain: business, name: slide_fix, version: v1}

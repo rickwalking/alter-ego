@@ -14,3 +14,13 @@ Feature: Beta rehearsal of the insurance deployment
     Given an English slide title with "30-day" near the end of a line
     When the slide is drawn
     Then "30-day" is never split between two lines
+
+  Scenario: A slide without a text
+    Given a slide whose points say everything and whose text is blank
+    When the draft goes through the author's voice
+    Then the text stays blank and no model is asked
+
+  Scenario: The company's voice changes the wording only
+    Given a slide of the insurance profile
+    When it is rewritten in the company's voice
+    Then the guide asks for the same facts and adds no advice of its own

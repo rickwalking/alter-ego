@@ -40,7 +40,7 @@ from tests.unit.application.copy_hygiene_fixtures_ae0401 import prod_deck
 from tests.unit.application.test_slide_fix_service_ae0401 import _deck_context
 from tests.unit.llm_fakes_ae0391 import FakeChat
 
-_PACK = "business/v2"
+_PACK = "business/v3"
 
 
 class _QueueChat(FakeChat):
@@ -162,3 +162,15 @@ async def test_the_slide_fix_loop_sends_the_company_prompt(
     prompt = rewriter.rewrite.await_args.args[0]
     assert "A company signs the slide" in prompt
     assert "Explica a regra e diz o que conferir" in prompt
+
+
+# Scenario: The company's voice changes the wording only
+def test_the_voice_guide_forbids_adding_to_a_text(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    serve_insurance(monkeypatch)
+    scope = brief_for_project(insurance_project()).prompts
+    guide = PersonaAgent.company_style_guide(scope, None)
+    assert "add no sentence, advice, step or reminder" in guide
+    assert "keep every fact, condition and deadline exactly" in guide
+    assert "confira na sua apólice" not in guide

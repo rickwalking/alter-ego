@@ -13,6 +13,7 @@ from rag_backend.agents.prompts import pack_manifest
 _RELEASED = {
     "business/v1": "44155274a6881303c767e0273f71f5ce6f395afd135c33e3b70efc0b27535a43",
     "business/v2": "125554c5a74a610029196ab44000974bf9196fa198c48cdb8f7affe599593100",
+    "business/v3": "c8eda072a0174971229cde1f4541ace1c21c3dbebf04fe93214ac245dad71ad1",
     "legacy": "ce9d8dfcca94433ab90e9473ea49b7f40e481395e03b70361fd8d19b24c3a38d",
 }
 _HINT = (
@@ -54,7 +55,7 @@ def test_an_untouched_copy_is_unchanged() -> None:
 def test_an_edited_prompt_file_is_caught(copied_prompts: Path) -> None:
     prompt = copied_prompts / "business/v1/translation.yaml"
     prompt.write_text(prompt.read_text(encoding="utf-8") + "\n", encoding="utf-8")
-    assert _changed() == {"business/v1", "business/v2"}
+    assert _changed() == {"business/v1", "business/v2", "business/v3"}
 
 
 def test_an_edited_manifest_is_caught(copied_prompts: Path) -> None:
