@@ -28,6 +28,8 @@ Each profile publishes only to its own accounts, approved by its own people.
 - Channel binding with provider, account id, credential reference and authorized actors.
 - Check at approval and again right before sending.
 
+- The publish page of a company that may publish offers only the channels it has. Today it would also offer the blog and the public site, which a company deployment does not have (`publish-artifact-tools.tsx` checks only the profile's permission), and the company wording speaks of downloading, not publishing.
+
 ## Non-Goals
 
 - Storing tokens in a profile.
