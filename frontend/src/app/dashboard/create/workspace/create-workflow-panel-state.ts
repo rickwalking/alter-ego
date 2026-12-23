@@ -29,7 +29,14 @@ import {
   type CreateStepId,
 } from "@/app/dashboard/create/step-ids";
 import { shouldShowLiveWorkflowControls } from "@/app/dashboard/create/workspace/create-workflow-live-controls";
-import { personaScoreShortfalls } from "@/app/dashboard/create/workspace/persona-score";
+import {
+  personaScoreShortfalls,
+  type PersonaScoreShortfall,
+} from "@/app/dashboard/create/workspace/persona-score";
+import {
+  isPersonText,
+  rewrittenSlides,
+} from "@/app/dashboard/create/workspace/person-text";
 
 export type CreateWorkflowApi = ReturnType<typeof useEditorialWorkflow>;
 type WorkflowState = EditorialWorkflowState | null;
@@ -96,6 +103,8 @@ export function useWorkflowLifecycle(
 export function useContentEdits(state: WorkflowState): {
   contentSlides: LocalizedSlideReview[];
   contentHasEdits: boolean;
+  /** The slides whose Portuguese words the person changed. */
+  rewritten: ReadonlySet<number>;
   setEditedContentSlides: (slides: LocalizedSlideReview[]) => void;
 } {
   const baseline = useMemo(
@@ -109,7 +118,12 @@ export function useContentEdits(state: WorkflowState): {
     setSeenLockVersion(lockVersion);
     setEdited(null);
   }
+  const rewritten = useMemo(
+    () => rewrittenSlides(baseline, edited ?? baseline),
+    [baseline, edited],
+  );
   return {
+    rewritten,
     contentSlides: edited ?? baseline,
     contentHasEdits: edited !== null && slidesHaveCopyChanges(baseline, edited),
     setEditedContentSlides: setEdited,
@@ -153,38 +167,75 @@ export function useWorkflowFeedback(
   };
 }
 
+/** What the voice check needs to know about a company's content step. */
+export interface PersonTextInput {
+  /** The personal studio has no exception: every low score holds. */
+  personal: boolean;
+  rewritten: ReadonlySet<number>;
+}
+
+function goesAheadAsPersonText(
+  item: PersonaScoreShortfall,
+  scores: Record<string, unknown> | undefined,
+  { personal, rewritten }: PersonTextInput,
+): boolean {
+  if (personal) {
+    return false;
+  }
+  return (
+    (item.slideNumber !== null && rewritten.has(item.slideNumber)) ||
+    isPersonText(scores?.[item.key])
+  );
+}
+
 /**
  * The slides below the persona bar, named, or null.
  *
  * Uses one 0-100 scale (a 0-10 answer reads x10) and ignores unscored slides,
- * as the backend gate does.
+ * as the backend gate does. On a company's carousel a text the person wrote is
+ * not held; the note names those slides.
  */
-export function usePersonaShortfallDetail(state: WorkflowState): {
+export function usePersonaShortfallDetail(
+  state: WorkflowState,
+  input: PersonTextInput,
+): {
   personaApproveBlocked: boolean;
   personaShortfallDetail: string | null;
+  personTextNote: string | null;
 } {
   const t = useTranslations("editorialWorkflow");
-  const shortfalls =
+  const low =
     state?.current_phase === EDITORIAL_PHASES.CONTENT
       ? personaScoreShortfalls(state.persona_scores)
       : [];
-  if (shortfalls.length === 0) {
-    return { personaApproveBlocked: false, personaShortfallDetail: null };
-  }
-  const slides = shortfalls
-    .map((item) =>
-      t("persona.slideScore", {
-        slide: item.slideNumber ?? item.key,
-        score: item.score,
-      }),
-    )
-    .join(", ");
+  const ours = low.filter((item) =>
+    goesAheadAsPersonText(item, state?.persona_scores, input),
+  );
+  const held = low.filter((item) => !ours.includes(item));
+  const named = (items: PersonaScoreShortfall[]): string =>
+    items
+      .map((item) =>
+        t("persona.slideScore", {
+          slide: item.slideNumber ?? item.key,
+          score: item.score,
+        }),
+      )
+      .join(", ");
+  const detail = t(
+    input.personal
+      ? "persona.belowThresholdSlides"
+      : "persona.belowThresholdCompany",
+    { slides: named(held), threshold: PERSONA_VOICE_MATCH_MIN_SCORE },
+  );
   return {
-    personaApproveBlocked: true,
-    personaShortfallDetail: t("persona.belowThresholdSlides", {
-      slides,
-      threshold: PERSONA_VOICE_MATCH_MIN_SCORE,
-    }),
+    personaApproveBlocked: held.length > 0,
+    personaShortfallDetail: held.length > 0 ? detail : null,
+    personTextNote:
+      ours.length > 0
+        ? t("persona.personText", {
+            slides: ours.map((item) => item.slideNumber ?? item.key).join(", "),
+          })
+        : null,
   };
 }
 

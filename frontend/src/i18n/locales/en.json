@@ -963,6 +963,8 @@
     "persona": {
       "belowThreshold": "Persona voice match is below the required threshold. Revise content before approving.",
       "belowThresholdSlides": "Persona voice match is below {threshold}/100 on {slides}. Revise these slides before approving.",
+      "belowThresholdCompany": "Voice match is below {threshold}/100 on {slides}. Use the automatic fix or rewrite the Portuguese text of these slides.",
+      "personText": "Rewritten by a person, no voice score needed: slide {slides}. The legal and wording rules still apply.",
       "slideScore": "Slide {slide} ({score}/100)"
     },
     "presentation": {

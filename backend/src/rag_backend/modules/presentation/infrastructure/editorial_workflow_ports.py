@@ -43,6 +43,7 @@ from uuid import UUID
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from rag_backend.application.services.carousel.claims_approval import person_marks
 from rag_backend.application.services.carousel.presentation_review_edits import (
     apply_localized_slide_edits,
     edited_slides_block_approval,
@@ -198,6 +199,15 @@ def apply_localized_slide_edits_via_port(
     return apply_localized_slide_edits(state, edited_slides)
 
 
+def person_marks_via_port(
+    state: Mapping[str, object],
+    feedback: Mapping[str, object],
+    updates: Mapping[str, object],
+) -> dict[str, object]:
+    """The slides a person rewrote, marked in the voice scores (``person_marks``)."""
+    return person_marks(state, feedback, updates)
+
+
 class PresentationReviewAdapter:
     """:class:`PresentationReviewPort` backed by the presentation review service.
 
@@ -256,4 +266,5 @@ __all__ = [
     "SlideReRenderer",
     "WorkflowProgressCallback",
     "apply_localized_slide_edits_via_port",
+    "person_marks_via_port",
 ]

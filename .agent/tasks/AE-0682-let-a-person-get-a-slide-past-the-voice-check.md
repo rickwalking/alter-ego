@@ -1,12 +1,13 @@
 # AE-0682 — Let a person get a slide past the voice check
 
-Status: Intake
+Status: In Development
 Tier: T2
 Priority: High
 Type: Bugfix
 Area: Cross-cutting
 Owner: Unassigned
 Agent Lane: architect → developer → qa → release
+Branch: feat/ae-0682-person-edit-passes-voice
 Parent: AE-0645
 Created: 2026-12-23
 Updated: 2026-12-23
@@ -21,12 +22,17 @@ At the content step the edits are saved with the approval, and a voice score und
 automatic fix does not reach 70 the person can only ask for a revision of the step. In the tenth real run three slides
 stayed under 70 after three fixes. The judge also gave one unchanged closing slide 58, 62 and 50.
 
+## Scope
+
+The approval of the content step on a company's carousel: the server's check, the page's check and its notices, and
+which slides the automatic fix picks.
+
 ## Acceptance Criteria
 
-- [ ] WHEN a person changes the text of a held slide THE voice score of the old text SHALL NOT stop the approval.
-- [ ] WHEN that text breaks a claim, wording or format rule THE approval SHALL still be refused.
-- [ ] WHEN a slide was not changed by a person THE voice check SHALL hold as before.
-- [ ] WHEN a personal carousel is approved THE behavior SHALL be the same as before.
+- [x] WHEN a person changes the text of a held slide THE voice score of the old text SHALL NOT stop the approval.
+- [x] WHEN that text breaks a claim, wording or format rule THE approval SHALL still be refused.
+- [x] WHEN a slide was not changed by a person THE voice check SHALL hold as before.
+- [x] WHEN a personal carousel is approved THE behavior SHALL be the same as before.
 
 ## Non-Goals
 
@@ -34,10 +40,30 @@ stayed under 70 after three fixes. The judge also gave one unchanged closing sli
 
 ## Decision Log
 
-- Needs the owner's decision first: it lets text no judge scored through, on a person's responsibility.
+- 2026-12-23: the owner approved it, for the insurance studio. Text no judge accepted goes through on a person's
+  responsibility.
+- The slide's score entry keeps the fingerprint of the person's text. The low score stays visible, and holds again as
+  soon as the slide says something else.
+- Only a change of the Portuguese words counts, the text the judge reads. New bold, spacing or English does not.
+- The automatic fix does not rewrite a person's text for its voice; it still does for a broken rule.
 
 ## Progress Log
 
 - 2026-12-23: found while rehearsing the beta presentation.
 - 2026-12-23: seen again in the eleventh real run. One slide stayed at 68 of 70 after three presses of the fix and
   blocked the carousel. The opening slide passed (62 to 72) with flatter text than the one that was held.
+- 2026-12-23: built. The approval and the save without approval both keep the mark.
+
+## Files Touched
+
+- `backend/src/rag_backend/application/services/carousel/claims_approval.py` (the rule), `persona_slide_scoring.py`,
+  `slide_fix_service.py`, `slide_fix_targets.py`, `editorial_workflow_service_helpers.py`
+- `backend/src/rag_backend/agents/carousel_review_updates.py`, the presentation port, the resume route's checks
+- `frontend/src/app/dashboard/create/workspace/person-text.ts`, `create-workflow-panel-state.ts`, the approval notices
+- `docs/deployment/PRESENTER_SCRIPT.md`
+
+## Test Evidence
+
+- `backend/tests/unit/agents/test_person_text_passes_voice_ae0682.py` (real workflow engine, fake models)
+- `frontend/src/app/dashboard/create/workspace/person-text.test.tsx`
+- Mutation: CI only.

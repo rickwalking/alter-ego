@@ -6,6 +6,7 @@ import { CreateWorkflowArtifacts } from "@/app/dashboard/create/workspace/create
 import { CreatePhaseReview } from "@/app/dashboard/create/workspace/create-phase-review";
 import { CreateWorkflowProgress } from "@/app/dashboard/create/workspace/create-workflow-progress";
 import { CreateWorkflowControls } from "@/app/dashboard/create/workspace/create-workflow-controls";
+import { usePersonalDeployment } from "@/components/providers";
 import type { CreateStepId } from "@/app/dashboard/create/step-ids";
 import { ImagePromptReview } from "@/modules/editorial";
 import {
@@ -58,10 +59,14 @@ export function CreateWorkflowPanel({
     { autoStart, input: { topic, audience, brief, sources } },
     onPublished,
   );
+  const personal = usePersonalDeployment();
   const content = useContentEdits(state);
   const [copyBusy, setCopyBusy] = useState(false);
   const feedback = useWorkflowFeedback(state, revise);
-  const persona = usePersonaShortfallDetail(state);
+  const persona = usePersonaShortfallDetail(state, {
+    personal,
+    rewritten: content.rewritten,
+  });
   const gates = approvalGates(state, content);
   const view = stepVisibility(
     state,

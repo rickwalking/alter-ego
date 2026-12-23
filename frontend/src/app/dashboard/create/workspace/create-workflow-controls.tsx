@@ -76,6 +76,7 @@ export function CreateWorkflowControls({
   contentSlides,
   personaApproveBlocked,
   personaShortfallDetail,
+  personTextNote,
   presentationApproveBlocked,
   editBudgetBlocked,
   designReviseBlocked,
@@ -140,6 +141,7 @@ export function CreateWorkflowControls({
           designReviseBlocked={designReviseBlocked}
           personaApproveBlocked={personaApproveBlocked}
           personaShortfallDetail={personaShortfallDetail}
+          personTextNote={personTextNote}
           presentationApproveBlocked={presentationApproveBlocked}
           editBudgetBlocked={editBudgetBlocked}
           contentHasEdits={contentHasEdits}

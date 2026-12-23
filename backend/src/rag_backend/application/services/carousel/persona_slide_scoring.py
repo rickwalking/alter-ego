@@ -28,6 +28,7 @@ from rag_backend.application.services.carousel.persona_judge import (
     judge_voice,
 )
 from rag_backend.domain.constants.carousel_workflow import SLIDE_DRAFT_TEXT_KEY
+from rag_backend.domain.constants.persona import PERSON_TEXT_KEY
 from rag_backend.domain.constants.slide_fix import (
     PERSONA_SCORE_RESCORE_PENDING_KEY,
     PERSONA_SCORE_SLIDE_KEY,
@@ -112,6 +113,13 @@ def _stale_entry(previous: object, key: str) -> dict[str, object] | None:
     return {**entry, PERSONA_SCORE_RESCORE_PENDING_KEY: True}
 
 
+def _person_mark(previous: object, item: _ToJudge) -> dict[str, object]:
+    """The mark of a person's text, while the slide still says exactly that."""
+    entry = previous.get(item.key) if isinstance(previous, Mapping) else None
+    mark = entry.get(PERSON_TEXT_KEY) if isinstance(entry, Mapping) else None
+    return {PERSON_TEXT_KEY: mark} if mark == item.fingerprint else {}
+
+
 @dataclass(frozen=True)
 class SlideVoiceScoring:
     """The drafts to score, the judges, and the scores the state already holds."""
@@ -164,6 +172,7 @@ async def score_slide_voices(command: SlideVoiceScoring) -> dict[str, object]:
             kept[index] = {
                 **on_hundred_scale_entry(result),
                 VOICE_TEXT_FINGERPRINT_KEY: item.fingerprint,
+                **_person_mark(command.previous, item),
             }
             continue
         stale = _stale_entry(command.previous, item.key)

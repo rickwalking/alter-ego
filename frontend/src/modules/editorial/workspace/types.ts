@@ -23,6 +23,8 @@ export interface CreateWorkflowControlsProps extends WorkflowFeedback {
   personaApproveBlocked: boolean;
   /** Which slides are under the voice threshold, with scores. */
   personaShortfallDetail?: string | null;
+  /** The slides under the threshold that go ahead with a person's text. */
+  personTextNote?: string | null;
   presentationApproveBlocked: boolean;
   editBudgetBlocked: boolean;
   /** Plain revise is a no-op while the design step is blocking. */
