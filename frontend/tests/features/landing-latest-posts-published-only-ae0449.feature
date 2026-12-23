@@ -9,7 +9,7 @@ Feature: The landing "Latest Posts" shows published blog posts only
     Given a public completed carousel whose blog post is still a draft
     And the public blog feed has no posts
     When a visitor opens the landing page
-    Then the "Latest Posts" section shows its empty state
+    Then the "Latest Posts" section is left out
     And the carousel's title is not shown
 
   Scenario: Only published posts are listed and they open the public blog post
@@ -25,7 +25,7 @@ Feature: The landing "Latest Posts" shows published blog posts only
     Then the card title and subtitle are both English
     And the card image is the post's own cover
 
-  Scenario: The landing page shows the empty state when the public feed fails
+  Scenario: The landing page leaves the section out when the public feed fails
     Given the public blog feed is unavailable
     When a visitor opens the landing page
-    Then the "Latest Posts" section shows its empty state
+    Then the "Latest Posts" section is left out

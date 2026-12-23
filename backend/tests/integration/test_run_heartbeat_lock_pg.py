@@ -162,7 +162,7 @@ def _patch_run(monkeypatch: pytest.MonkeyPatch, probe: _Probe) -> None:
     async def _ensure(
         _runner: PhaseArtifactRunner, state: CarouselWorkflowState
     ) -> dict[str, object]:
-        if state.get("current_phase") != GATE_OUTLINE:
+        if state.get("current_phase") != GATE_OUTLINE or state.get("outline"):
             return {}
         return await probe.outline(state)
 

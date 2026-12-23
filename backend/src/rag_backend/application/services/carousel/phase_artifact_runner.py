@@ -136,7 +136,7 @@ from .editorial_workflow_support import (
 )
 from .json_answers import JsonAnswers
 from .localized_rows_sync import sync_rows_to_localized
-from .outline_by_mode import ModeOutlineRequest
+from .outline_by_mode import ModeOutlineRequest, picked_hook_updates
 from .outline_normalize import normalize_editorial_outline
 from .recent_hooks import load_recent_hooks
 
@@ -396,6 +396,9 @@ class PhaseArtifactRunner:
 
         if phase == PHASE_OUTLINE and not state.get("outline"):
             updates["outline"] = await self._outline(state, resolved)
+        elif phase == PHASE_OUTLINE:
+            brief = await self._mode_brief(state)
+            updates.update(picked_hook_updates(brief, state["outline"]))
         elif phase == PHASE_CONTENT:
             resolved = await self._with_prompts(state, resolved)
             updates.update(
