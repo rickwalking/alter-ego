@@ -16,3 +16,6 @@ export const PUBLIC_ROUTE_PATHS = {
    */
   LOGOUT: "/auth/logout",
 } as const;
+
+/** Where a signed-in user without the needed role is sent. */
+export const FORBIDDEN_PATH = "/403";

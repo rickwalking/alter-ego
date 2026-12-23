@@ -31,6 +31,13 @@
       "radar": {
         "name": "Industry news"
       }
+    },
+    "status": {
+      "readyToPublish": "Ready to download"
+    },
+    "publishStep": {
+      "hint": "Final approval and the files to download are on the next screen.",
+      "goToPublish": "Go to the files"
     }
   },
   "dashboard": {

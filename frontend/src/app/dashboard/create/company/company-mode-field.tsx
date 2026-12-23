@@ -15,6 +15,11 @@ export function CompanyModeField({
   return (
     <fieldset>
       <legend className="text-sm font-semibold">{t("formatLabel")}</legend>
+      {modes.length === 0 && (
+        <p role="alert" className="mt-2 text-sm text-neon-red">
+          {t("noFormat")}
+        </p>
+      )}
       <div className="mt-2 flex flex-col gap-1">
         {modes.map((mode) => (
           <label

@@ -165,3 +165,19 @@ def test_an_invalid_value_is_not_repeated(tmp_path: Path) -> None:
     with pytest.raises(BusinessProfileError) as caught:
         load_profile(write_profile(tmp_path, document))
     assert "Not A Handle" not in str(caught.value)
+
+
+@pytest.mark.parametrize(("length", "accepted"), [(500, True), (501, False)])
+def test_an_audience_fits_the_create_request(
+    tmp_path: Path, length: int, accepted: bool
+) -> None:
+    document = insurance_document()
+    audience = ("conta " * 84)[: length - 1] + "."
+    set_field(document, "editorial.audience", audience)
+    path = write_profile(tmp_path, document)
+    if accepted:
+        assert load_profile(path).editorial.audience == audience
+        return
+    with pytest.raises(BusinessProfileError) as caught:
+        load_profile(path)
+    assert caught.value.field == "editorial.audience"
