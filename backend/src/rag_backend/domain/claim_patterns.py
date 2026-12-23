@@ -46,6 +46,9 @@ AFFIRMED: tuple[tuple[str, re.Pattern[str]], ...] = (
         CLAIM_GUARANTEE,
         _rule(
             rf"\bgarant(?:e|em|imos|a|ir) (?:[oa]s? |sua |seu )?{_MONEY_PT}\b",
+            r"\bgarant(?:e|em|imos|a|ir) (?:o |seu )?(?:valor|capital)\b",
+            r"\bguarantees? (?:the |your )?(?:amount|sum insured)\b"
+            r"(?! (?:written|stated|shown|set) in)",
             rf"\b{_MONEY_PT} (?:(?:é|está|fica|será|sai) )?(?:100% )?"
             r"(?:garantid\w*|assegurad\w*|cert[oa])\b",
             r"\bgarantimos\b",

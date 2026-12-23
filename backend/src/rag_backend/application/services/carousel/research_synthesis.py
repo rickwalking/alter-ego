@@ -1,0 +1,59 @@
+"""What the research phase shows of each source.
+
+A model sums up a source someone gave. The text of a source the company's profile ships
+is read whole by every later step, so a summary would only cost minutes and could lose a
+condition.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Mapping
+from typing import Protocol
+
+from rag_backend.domain.constants.carousel_workflow import SOURCE_TYPE_DOCUMENT
+from rag_backend.modules.business_profile import SEED_SOURCE_TYPE
+
+_SOURCE_TYPE = "source_type"
+_CONTENT = "content"
+_ARTICLE = "Art. "
+
+
+class SourceReader(Protocol):
+    """Whoever sums up one source."""
+
+    async def extract_key_points(
+        self, title: str, content: str, source_type: str = SOURCE_TYPE_DOCUMENT
+    ) -> dict[str, object]: ...
+
+
+def own_source_findings(source: Mapping[str, str]) -> dict[str, object] | None:
+    """The opening line of each article; None for a source someone else gave."""
+    if source.get(_SOURCE_TYPE) != SEED_SOURCE_TYPE:
+        return None
+    lines = source.get(_CONTENT, "").splitlines()
+    articles = [line.strip() for line in lines if line.startswith(_ARTICLE)]
+    return {"key_points": articles, "summary": ""}
+
+
+async def synthesize_research(
+    source_agent: SourceReader,
+    sources: list[dict[str, str]],
+) -> list[dict[str, object]]:
+    """Extract research findings from source documents."""
+    research_findings: list[dict[str, object]] = []
+    for source in sources:
+        extracted = own_source_findings(
+            source
+        ) or await source_agent.extract_key_points(
+            title=source.get("title", ""),
+            content=source.get("content", ""),
+            source_type=source.get("source_type", SOURCE_TYPE_DOCUMENT),
+        )
+        research_findings.append({
+            "source": source.get("title", ""),
+            **extracted,
+        })
+    return research_findings
+
+
+__all__ = ["own_source_findings", "synthesize_research"]

@@ -40,7 +40,7 @@ from tests.unit.application.copy_hygiene_fixtures_ae0401 import prod_deck
 from tests.unit.application.test_slide_fix_service_ae0401 import _deck_context
 from tests.unit.llm_fakes_ae0391 import FakeChat
 
-_PACK = "business/v1"
+_PACK = "business/v2"
 
 
 class _QueueChat(FakeChat):

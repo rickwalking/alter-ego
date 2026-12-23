@@ -5,6 +5,7 @@ from __future__ import annotations
 from rag_backend.domain.constants.content_mode import CONTENT_MODES
 from rag_backend.domain.constants.prompt_packs import (
     PROMPT_PACK_BUSINESS_V1,
+    PROMPT_PACK_BUSINESS_V2,
     PROMPT_PACK_LEGACY,
 )
 from rag_backend.domain.constants.visual_templates import (
@@ -24,6 +25,7 @@ AVAILABLE_MODES: frozenset[str] = CONTENT_MODES
 AVAILABLE_PROMPT_PACKS: frozenset[str] = frozenset({
     PROMPT_PACK_LEGACY,
     PROMPT_PACK_BUSINESS_V1,
+    PROMPT_PACK_BUSINESS_V2,
 })
 AVAILABLE_TEMPLATES: frozenset[str] = frozenset({
     TEMPLATE_NEON_SHELL,

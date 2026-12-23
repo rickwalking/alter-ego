@@ -93,6 +93,22 @@ def _slide_headings_for_caption(
     return headings
 
 
+def _slide_texts_for_caption(slide_drafts: list[dict[str, object]]) -> tuple[str, ...]:
+    """What each slide says below its title: the text, then its points."""
+    texts: list[str] = []
+    for slide in slide_drafts[:MAX_SLIDES]:
+        if not isinstance(slide, dict):
+            continue
+        parts = [_slide_body(slide)]
+        for items in structured_source(slide).values():
+            if isinstance(items, list):
+                parts += [f"{item['title']}: {item['body']}" for item in items]
+        text = "\n".join(part for part in parts if part.strip())
+        if text:
+            texts.append(sanitize_model_copy(text))
+    return tuple(texts)
+
+
 async def _generate_caption(
     llm: BaseChatModel,
     project: CarouselProject,
@@ -102,7 +118,8 @@ async def _generate_caption(
     safe_title = sanitize_model_copy(project.title or project.topic)
     template = CarouselTemplateBuilder()
     if headings:
-        prompt = template.build_caption_prompt(project, headings)
+        texts = _slide_texts_for_caption(slide_drafts)
+        prompt = template.build_caption_prompt(project, headings, texts)
     else:
         prompt = RenderedPrompt(
             PROMPT_EDITORIAL_CAPTION_FALLBACK.format(

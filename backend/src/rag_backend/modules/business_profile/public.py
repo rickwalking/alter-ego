@@ -35,6 +35,7 @@ from rag_backend.modules.business_profile.constants import (
     COMPLIANCE_LIFE_INSURANCE,
     DEFAULT_BUSINESS_PROFILE_KEY,
     GATE_BLOCKING,
+    SEED_SOURCE_TYPE,
 )
 from rag_backend.modules.business_profile.domain.errors import (
     BusinessProfileError,
@@ -56,6 +57,7 @@ __all__ = [
     "COMPLIANCE_LIFE_INSURANCE",
     "DEFAULT_BUSINESS_PROFILE_KEY",
     "GATE_BLOCKING",
+    "SEED_SOURCE_TYPE",
     "BusinessProfile",
     "BusinessProfileError",
     "BusinessProfileResolver",
