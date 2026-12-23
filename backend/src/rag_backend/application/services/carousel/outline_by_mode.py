@@ -50,6 +50,7 @@ from rag_backend.domain.constants.pov_prompts import (
 from rag_backend.domain.constants.presentation_roles import (
     VIOLATION_CITATION_MISSING,
 )
+from rag_backend.domain.constants.workflow_state_fields import STATE_FIELD_OUTLINE
 from rag_backend.domain.models.pov_prompts import (
     PovHookRequest,
     PovOutlineRequest,
@@ -243,6 +244,18 @@ def attach_hook_and_checks(
     return [first, *outline[1:]]
 
 
+def picked_hook_updates(
+    brief: ContentModeBrief | None, outline: list[dict[str, object]]
+) -> dict[str, object]:
+    """The saved outline with the opening the owner picked during its review."""
+    if brief is None or not brief.has_roles or not brief.hook_text or not outline:
+        return {}
+    if outline[0].get(OUTLINE_FIELD_TITLE) == brief.hook_text:
+        return {}
+    first = {**outline[0], OUTLINE_FIELD_TITLE: brief.hook_text}
+    return {STATE_FIELD_OUTLINE: [first, *outline[1:]]}
+
+
 async def _pov_outline(
     agent: OutlineAgent, request: ModeOutlineRequest, brief: ContentModeBrief
 ) -> list[dict[str, object]]:
@@ -301,4 +314,5 @@ __all__ = [
     "attach_hook_and_checks",
     "ensure_citable_sources",
     "generate_outline_for_mode",
+    "picked_hook_updates",
 ]

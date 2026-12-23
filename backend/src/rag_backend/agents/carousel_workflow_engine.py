@@ -8,6 +8,7 @@ import structlog
 from langgraph.types import Command
 
 from rag_backend.agents.carousel_content_park import parked_content_updates
+from rag_backend.agents.carousel_outline_park import parked_outline_updates
 from rag_backend.agents.carousel_workflow_graph import (
     build_carousel_workflow_graph,
     needs_gate_reopen,
@@ -129,7 +130,7 @@ class CarouselWorkflowEngine:
         initial = get_initial_carousel_state(project_id, brief)
         initial.update(state_overrides)
         result = await self._app.ainvoke(initial, config=self._run_config(project_id))
-        return await self._park_content_artifacts(project_id, result)
+        return await self._park_reviewed_artifacts(project_id, result)
 
     async def resume(
         self,
@@ -168,19 +169,19 @@ class CarouselWorkflowEngine:
                     Command(resume=payload),
                     config=config,
                 )
-                return await self._park_content_artifacts(project_id, result)
+                return await self._park_reviewed_artifacts(project_id, result)
         if snapshot is not None and needs_gate_reopen(snapshot):
             phase = str((snapshot.values or {}).get("current_phase", ""))
             result = await self._app.ainvoke(
                 Command(goto=phase, resume=payload),
                 config=config,
             )
-            return await self._park_content_artifacts(project_id, result)
+            return await self._park_reviewed_artifacts(project_id, result)
         result = await self._app.ainvoke(
             Command(resume=payload),
             config=config,
         )
-        return await self._park_content_artifacts(project_id, result)
+        return await self._park_reviewed_artifacts(project_id, result)
 
     async def continue_pending(self, project_id: str) -> CarouselWorkflowState:
         """Run the parked pending node again, with NO resume value.
@@ -198,29 +199,32 @@ class CarouselWorkflowEngine:
         if not is_parked_before_node(snapshot):
             raise ValueError(ERR_NOTHING_TO_REDRIVE)
         result = await self._app.ainvoke(None, config=config)
-        return await self._park_content_artifacts(project_id, result)
+        return await self._park_reviewed_artifacts(project_id, result)
 
-    async def _park_content_artifacts(
+    async def _park_reviewed_artifacts(
         self,
         project_id: str,
         result: object,
     ) -> CarouselWorkflowState:
-        """Save the parked content review's artifacts, then re-park.
+        """Save the parked outline or content review's artifacts, then re-park.
 
         The checkpoint write drops the pending interrupt, so ``ainvoke(None)``
-        replays the content node: it sees the parked marker, reuses the saved
-        artifacts (no LLM call) and opens the review interrupt again.
+        replays the parked node: it finds the saved artifacts, reuses them (no LLM
+        call) and opens the review interrupt again.
 
         Without a checkpointer nothing parks and nothing replays (in-memory runs).
         """
         if self._app.checkpointer is None:
             return cast(CarouselWorkflowState, result)
         config = self._run_config(project_id)
-        updates = parked_content_updates(await self._app.aget_state(config))
+        snapshot = await self._app.aget_state(config)
+        updates = parked_content_updates(snapshot) or parked_outline_updates(snapshot)
         if updates is None:
             return cast(CarouselWorkflowState, result)
         await self.update_state(project_id, updates)
-        logger.info(LOG_CONTENT_ARTIFACTS_PARKED, project_id=project_id)
+        logger.info(
+            LOG_CONTENT_ARTIFACTS_PARKED, project_id=project_id, keys=sorted(updates)
+        )
         reparked = await self._app.ainvoke(None, config=config)
         return cast(CarouselWorkflowState, reparked)
 
