@@ -13,6 +13,8 @@ frontend. All three read it. Empty, the default, means no switcher and no change
 BUSINESS_PROFILE_TENANTS=seguros-teste
 ```
 
+On production, set the repository variable `BUSINESS_PROFILE_TENANTS`; the next deploy writes it to the server.
+
 Startup fails on an unknown key, the personal one, a repeated one, a draft in production, two companies with one persona
 or rubric name, or a list on a company deployment.
 
