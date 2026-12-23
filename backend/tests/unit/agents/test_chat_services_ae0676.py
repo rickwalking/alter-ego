@@ -211,7 +211,8 @@ class TestFallback:
             "If you don't know something, say so.",
             "never mention company names",
             "never say yes or no when someone asks if you worked for one",
-            "only when your search says it",
+            "only when your search says it, and add nothing to it",
+            "never as something you did, saw or learned",
             "Never say that the page shows open times.",
         ],
     )
