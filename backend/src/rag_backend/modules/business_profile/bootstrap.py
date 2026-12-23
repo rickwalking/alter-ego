@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 from functools import lru_cache
+from typing import TYPE_CHECKING
 
+from sqlalchemy import ColumnElement
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from rag_backend.domain.models import CarouselProject
@@ -28,6 +30,13 @@ from rag_backend.modules.business_profile.constants import (
 from rag_backend.modules.business_profile.domain.errors import BusinessProfileError
 from rag_backend.modules.business_profile.domain.models import BusinessProfile
 from rag_backend.modules.business_profile.domain.references import AvailableParts
+from rag_backend.modules.business_profile.infrastructure.publication_records import (
+    PublicationRefusal,
+    add_refusal,
+    carousel_of,
+    cleared_carousels,
+    store_refusal,
+)
 from rag_backend.modules.business_profile.infrastructure.source_texts import (
     shipped_parts,
 )
@@ -41,6 +50,9 @@ from rag_backend.modules.business_profile.infrastructure.starter_seed import (
 from rag_backend.modules.business_profile.infrastructure.yaml_repository import (
     YamlBusinessProfileRepository,
 )
+
+if TYPE_CHECKING:
+    from rag_backend.infrastructure.database.models.blog_post import BlogPostModel
 
 _FIELD_KIT = "starter_kit"
 
@@ -101,6 +113,42 @@ def carousel_profile(carousel: ProfiledCarousel) -> BusinessProfile:
     return _carousel_profiles().read(carousel)
 
 
+def ensure_profile_can_publish(carousel: ProfiledCarousel | None = None) -> None:
+    """Raise ``PublicationRefusedError`` unless this deployment may publish now.
+
+    Every publish path calls it: with the carousel where there is one, and without
+    it right before the call to the provider.
+    """
+    _carousel_profiles().ensure_cleared(carousel)
+
+
+def may_publish(carousel: ProfiledCarousel | None = None) -> bool:
+    """Whether the carousel, or a post without one, may be public now."""
+    return _carousel_profiles().is_cleared(carousel)
+
+
+async def ensure_post_can_publish(session: AsyncSession, post: BlogPostModel) -> None:
+    """The same check for a blog post, with the carousel it comes from."""
+    ensure_profile_can_publish(await carousel_of(session, post))
+
+
+def publishable_carousels() -> ColumnElement[bool]:
+    """The SQL condition for the carousels public pages may show."""
+    return cleared_carousels(_carousel_profiles())
+
+
+def record_publication_refusal(
+    session: AsyncSession, refusal: PublicationRefusal
+) -> None:
+    """Stage the audit row of a refused publication; the caller commits."""
+    add_refusal(session, _carousel_profiles().resolver.choice.key, refusal)
+
+
+async def audit_refused_request(refusal: PublicationRefusal) -> None:
+    """Store the refusal of a publication an API request asked for."""
+    await store_refusal(_carousel_profiles().resolver.choice.key, refusal)
+
+
 def seed_sources(profile: BusinessProfile) -> list[dict[str, str]]:
     """The profile's own sources that this release ships, one per part."""
     return [
@@ -130,10 +178,17 @@ async def seed_starter_kit(session: AsyncSession) -> SeedReport:
 
 
 __all__ = [
+    "PublicationRefusal",
+    "audit_refused_request",
     "build_business_profile_resolver",
     "carousel_profile",
     "deployed_profile",
     "deployed_starter_material",
+    "ensure_post_can_publish",
+    "ensure_profile_can_publish",
+    "may_publish",
+    "publishable_carousels",
+    "record_publication_refusal",
     "seed_sources",
     "seed_starter_kit",
     "stamp_deployed_profile",

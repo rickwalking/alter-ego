@@ -2,7 +2,7 @@
 
 from uuid import UUID
 
-from sqlalchemy import func, select, update
+from sqlalchemy import ColumnElement, func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from rag_backend.domain.constants.blog_post import BlogPostOrigin, BlogPostStatus
@@ -34,6 +34,7 @@ from rag_backend.infrastructure.database.models.blog_post import BlogPostModel
 from rag_backend.infrastructure.database.models.carousel_creator_asset import (
     CarouselCreatorAssetModel,
 )
+from rag_backend.modules.business_profile import publishable_carousels
 
 _ERR_PROJECT_NOT_FOUND = "Carousel project {} not found"
 _ERR_SLIDE_NOT_FOUND = "Carousel slide {} not found"
@@ -168,7 +169,7 @@ class PostgresCarouselRepository(CarouselRepository):
         if status is not None:
             stmt = stmt.where(CarouselProjectModel.status == status.value)
         if query.get("public_only"):
-            stmt = stmt.where(CarouselProjectModel.is_public.is_(True))
+            stmt = stmt.where(*_public_rows())
         owner_id = query.get("owner_id")
         if owner_id is not None:
             stmt = stmt.where(CarouselProjectModel.owner_id == owner_id)
@@ -325,11 +326,16 @@ class PostgresCarouselRepository(CarouselRepository):
         if status is not None:
             stmt = stmt.where(CarouselProjectModel.status == status.value)
         if public_only:
-            stmt = stmt.where(CarouselProjectModel.is_public.is_(True))
+            stmt = stmt.where(*_public_rows())
         if owner_id is not None:
             stmt = stmt.where(CarouselProjectModel.owner_id == owner_id)
         result = await self._session.execute(stmt)
         return result.scalar_one()
+
+
+def _public_rows() -> tuple[ColumnElement[bool], ColumnElement[bool]]:
+    """Released carousels whose profile may publish."""
+    return CarouselProjectModel.is_public.is_(True), publishable_carousels()
 
 
 def _canonical_or_saved(canonical: str | None, saved: str | None) -> str | None:

@@ -13,6 +13,8 @@ from rag_backend.domain.constants import ENCODING_UTF8
 from rag_backend.domain.life_insurance_claims import citation_holds, cited_articles
 from rag_backend.modules.business_profile.constants import (
     COMPLIANCE_NONE,
+    ERR_NO_RECHECK,
+    ERR_NO_REGISTRATION,
     ERR_NOT_APPROVED,
     ERR_TOPIC_UNSOURCED,
 )
@@ -27,6 +29,7 @@ from rag_backend.modules.business_profile.domain.models import (
 
 _HASH = "sha256:{digest}"
 _FIELD_PUBLICATION = "publication.enabled"
+_FIELD_REGISTRATION = "identity.broker_registration"
 _FIELD_TOPIC = "topics.{index}"
 _NOT_INFORMED = "ainda não informado"
 _INTRO = (
@@ -164,11 +167,21 @@ def approval_state(material: StarterMaterial) -> ApprovalState:
 def check_approval_to_publish(
     profile: BusinessProfile, material: StarterMaterial | None
 ) -> None:
-    """A profile with claim rules may publish only text its company approved."""
+    """A profile with claim rules cannot publish yet.
+
+    It needs the broker's registration and the company's approval of the current
+    text. Even with both it is refused, because nothing checks the saved copy again
+    after the final approval.
+    """
     if not profile.publication.enabled or profile.gates.compliance == COMPLIANCE_NONE:
         return
+    if profile.identity.broker_registration is None:
+        raise BusinessProfileError(
+            profile.key, _FIELD_REGISTRATION, ERR_NO_REGISTRATION
+        )
     if material is None or approval_state(material) is not ApprovalState.CURRENT:
         raise BusinessProfileError(profile.key, _FIELD_PUBLICATION, ERR_NOT_APPROVED)
+    raise BusinessProfileError(profile.key, _FIELD_PUBLICATION, ERR_NO_RECHECK)
 
 
 __all__ = [

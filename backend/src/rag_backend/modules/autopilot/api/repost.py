@@ -63,6 +63,7 @@ from rag_backend.modules.autopilot.repost_constants import (
     PATH_REPOST_ID,
     PATH_REPOSTS,
 )
+from rag_backend.modules.business_profile import ensure_profile_can_publish
 
 router = APIRouter(
     prefix=ROUTER_PREFIX,
@@ -99,6 +100,7 @@ async def post_repost(
     request: Request, bundle: Annotated[RepostBundle, Depends(repost_bundle)]
 ) -> JSONResponse:
     """Store a pending draft. The worker renders it and asks the owner."""
+    ensure_profile_can_publish()
     try:
         key = parse_idempotency_key(request.headers.get(HEADER_IDEMPOTENCY_KEY))
         body = await _body(request)

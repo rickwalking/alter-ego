@@ -87,6 +87,7 @@ from rag_backend.domain.constants.rate_limits import (
 )
 from rag_backend.domain.models import User
 from rag_backend.domain.models.blog_document import BlogDocument, BlogImage
+from rag_backend.modules.business_profile import may_publish
 
 router = APIRouter(tags=["blog_post_images"])
 
@@ -329,7 +330,7 @@ def _not_found() -> HTTPException:
 
 def _cache_policy(post: LockedBlogPostRow, user: User | None) -> str:
     """Public for published posts; author/admin only otherwise (else 404)."""
-    if post.status == BlogPostStatus.PUBLISHED.value:
+    if post.status == BlogPostStatus.PUBLISHED.value and may_publish():
         return BLOG_IMAGE_CACHE_PUBLIC
     author_id = getattr(post, "author_id", None)
     if user is not None and (user.is_admin() or str(user.id) == str(author_id)):

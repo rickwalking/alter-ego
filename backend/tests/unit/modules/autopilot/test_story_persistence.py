@@ -188,6 +188,8 @@ class _Project:
     is_public: bool
     output_dir: str | None
     artifact_version: str | None = None
+    business_profile_key: str | None = None
+    business_profile_snapshot: dict[str, object] | None = None
 
 
 class _Handlers:

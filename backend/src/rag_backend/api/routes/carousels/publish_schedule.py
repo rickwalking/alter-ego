@@ -54,6 +54,7 @@ from rag_backend.modules.autopilot import (
     site_publish_slots,
     unschedule_site_publish,
 )
+from rag_backend.modules.business_profile import ensure_profile_can_publish
 
 from .deps import get_carousel_repo
 from .helpers import assert_carousel_artifacts_healthy
@@ -160,6 +161,7 @@ async def schedule_instagram_publish(
     render completed and healthy, the saved caption not empty (409).
     """
     project = await _owned_project(deps)
+    ensure_profile_can_publish(project)
     if not await site_publish_schedulable(deps.db, str(deps.project_id)):
         raise HTTPException(
             status_code=403, detail=ERR_WORKFLOW_NOT_APPROVED_FOR_PUBLISH

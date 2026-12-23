@@ -107,6 +107,24 @@ Every row is class **profile**. AE-0649 moved them all to the profile stored on 
 | `frontend/src/components/organisms/neon-sidebar-user-footer.tsx`, `frontend/src/app/login/login-chrome.tsx` | Pedro's photo and name in the studio | profile | AE-0657 |
 | `frontend/src/constants/site-metadata.ts`, `frontend/src/constants/social.ts`, `frontend/src/constants/api.ts`, `frontend/src/app/layout.tsx`, `frontend/src/components/layout/public-header.tsx`, `frontend/src/i18n/locales/*.json` | public site name, links and biography | profile | AE-0663, AE-0664 |
 
+## Publish paths
+
+Each path calls the publication check before its last step. `ensure_profile_can_publish` needs both the profile the deployment runs now and the one frozen with the carousel. `test_publish_paths_are_guarded_ae0658.py` fails when a function sends something out, or marks a row public, without the check.
+
+| Path | Where it is checked |
+|---|---|
+| Publish button, site schedule, site release | the route, then `load_instagram_publish_target` or `release_public` |
+| Telegram buttons and typed times | `FinalReviewApproval.approve_project`, before the final review is approved |
+| Scheduled job and autopilot | `PublishingCarouselSource.load`, on every attempt |
+| Story image | `prepare_story_image` |
+| Every write to Instagram, reels included | `ensure_graph_write_allowed`, right before the request |
+| Every write to Meta ads | `GraphCaller.post`, right before the request |
+| New repost and boost requests | the route |
+| Blog post: publish, schedule, due sweep | `ensure_post_can_publish` |
+| Gallery, viewer, images, public blog | `publishable_carousels` and `may_publish` |
+
+A refusal answers 409 `profile_publication_not_allowed` and is stored in `workflow_audit_log` as `publication.refused`.
+
 ## What the frozen baseline covers
 
 | Files | Content |

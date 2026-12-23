@@ -46,7 +46,8 @@ class ResumeStatus(StrEnum):
     parked node. ``RENDER_PENDING``: a final-review approve while the slides wait
     for a re-render. ``CAROUSEL_REJECTED``: an approve on a carousel the system
     rejected (only the owner's Retry brings it back). ``AVATAR_MISSING``: a
-    final-review approve without the avatar the last slide needs. None changes
+    final-review approve without the avatar the last slide needs.
+    ``PUBLICATION_REFUSED``: the business profile may not publish. None changes
     anything.
     """
 
@@ -59,6 +60,7 @@ class ResumeStatus(StrEnum):
     RENDER_PENDING = "render_pending"
     CAROUSEL_REJECTED = "carousel_rejected"
     AVATAR_MISSING = "avatar_missing"
+    PUBLICATION_REFUSED = "publication_refused"
 
 
 @dataclass(frozen=True, kw_only=True)

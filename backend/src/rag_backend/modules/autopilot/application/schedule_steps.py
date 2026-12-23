@@ -33,6 +33,7 @@ from rag_backend.modules.autopilot.schedule_constants import (
 from rag_backend.modules.autopilot.webhook_constants import (
     TEXT_APPROVE_AVATAR_MISSING,
     TEXT_APPROVE_CAROUSEL_REJECTED,
+    TEXT_APPROVE_PUBLICATION_REFUSED,
     TEXT_APPROVE_REFUSED,
     TEXT_APPROVE_RENDER_PENDING,
 )
@@ -101,6 +102,8 @@ def refusal_text(status: ResumeStatus) -> str:
         return TEXT_APPROVE_CAROUSEL_REJECTED
     if status is ResumeStatus.AVATAR_MISSING:
         return TEXT_APPROVE_AVATAR_MISSING
+    if status is ResumeStatus.PUBLICATION_REFUSED:
+        return TEXT_APPROVE_PUBLICATION_REFUSED
     return TEXT_APPROVE_REFUSED
 
 

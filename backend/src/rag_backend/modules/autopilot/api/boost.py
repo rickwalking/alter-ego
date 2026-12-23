@@ -59,6 +59,7 @@ from rag_backend.modules.autopilot.infrastructure.boost_notifier import (
     TelegramBoostMessenger,
 )
 from rag_backend.modules.autopilot.infrastructure.boost_store import SqlBoostStore
+from rag_backend.modules.business_profile import ensure_profile_can_publish
 
 router = APIRouter(
     prefix=ROUTER_PREFIX,
@@ -125,6 +126,7 @@ async def post_boost_request(
     request: Request, bundle: Annotated[_Bundle, Depends(_bundle)]
 ) -> BoostRequestResponse:
     """Create a pending request and message the owner."""
+    ensure_profile_can_publish()
     try:
         payload = await request.json()
         body = BoostRequestCreate.model_validate(payload)

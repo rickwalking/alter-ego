@@ -6,6 +6,7 @@ from rag_backend.modules.business_profile.constants import (
     ERR_AVATAR_MISSING,
     ERR_FOREIGN_PROFILE,
     ERR_MODE_NOT_OFFERED,
+    ERR_PUBLICATION_REFUSED,
     ERR_UNUSABLE_SNAPSHOT,
 )
 
@@ -60,11 +61,23 @@ class ModeNotOfferedError(CarouselProfileError):
     code = ERR_MODE_NOT_OFFERED
 
 
+class PublicationRefusedError(CarouselProfileError):
+    """The deployment's or the carousel's profile does not allow publication.
+
+    ``code`` says why when the carousel's own profile cannot be used.
+    """
+
+    def __init__(self, code: str = ERR_PUBLICATION_REFUSED) -> None:
+        self.code = code
+        super().__init__()
+
+
 __all__ = [
     "BusinessProfileError",
     "CarouselProfileError",
     "ForeignProfileError",
     "MissingAvatarError",
     "ModeNotOfferedError",
+    "PublicationRefusedError",
     "UnusableSnapshotError",
 ]

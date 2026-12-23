@@ -53,7 +53,7 @@ from rag_backend.domain.protocols.repositories import _ProjectQuery
 from rag_backend.infrastructure.database.config import get_session
 from rag_backend.infrastructure.database.models.carousel import CarouselProjectModel
 from rag_backend.modules.business_profile import (
-    carousel_profile,
+    ensure_profile_can_publish,
     stamp_deployed_profile,
 )
 from rag_backend.modules.presentation import PresentationHandlers
@@ -258,7 +258,7 @@ async def publish_carousel(
     project = await repo.get_project_by_id(project_id)
     if project is None:
         raise HTTPException(status_code=404, detail=ERR_CAROUSEL_NOT_FOUND)
-    carousel_profile(project)
+    ensure_profile_can_publish(project)
     if project.status != CarouselStatus.COMPLETED:
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,

@@ -60,6 +60,9 @@ TEXT_APPROVE_AVATAR_MISSING = (
     "Não foi possível aprovar: falta o avatar do último slide. "
     "A revisão continua aberta."
 )
+TEXT_APPROVE_PUBLICATION_REFUSED = (
+    "Este perfil não pode publicar. Nada foi aprovado nem publicado."
+)
 TEXT_APPROVE_RENDER_PENDING = (
     "Os slides ainda estão sendo renderizados. A revisão continua aberta; "
     "tente aprovar de novo em alguns minutos."
