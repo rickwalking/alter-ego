@@ -40,6 +40,11 @@ Feature: Beta rehearsal of the insurance deployment
     When the automatic fix rewrites it
     Then each attempt reads the notes on the copy it starts from
 
+  Scenario: The rewrite reads the source the slide cites
+    Given a company's slide that cites an article
+    When the automatic fix rewrites it
+    Then the article is in front of the model and outranks the judge's notes
+
   Scenario: A slide the fix could not save
     Given a company's carousel whose slide still fails after every attempt
     When the editor asks for the automatic fix

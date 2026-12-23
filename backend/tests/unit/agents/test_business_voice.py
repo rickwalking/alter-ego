@@ -69,15 +69,30 @@ def _target() -> SlideTarget:
     )
 
 
-def _rewrite(scope: PromptScope, contract: str = "educational_v1") -> str:
+def _rewrite(
+    scope: PromptScope, contract: str = "educational_v1", source: str = ""
+) -> str:
     guide = SlideFixGuide(
         load_presentation_policy(contract),
         _agent(scope).style_guide(),
         70.0,
         scope,
     )
-    target = _target()
+    target = replace(_target(), source=source)
     return render_slide_fix_prompt(target, target.issues, guide)
+
+
+# Scenario: The rewrite reads the source the slide cites
+def test_the_rewrite_reads_the_source_of_the_slide() -> None:
+    scope = replace(_SCOPE, pack="business/v3")
+    law = "Art. 9. O prazo de troca é de trinta dias."
+    cited = _rewrite(scope, source=law)
+    assert law in cited
+    assert "correct it from the" in cited
+    plain = _rewrite(scope)
+    assert law not in plain
+    assert "correct it from the" not in plain
+    assert _FORBIDDEN.findall(cited) == []
 
 
 # Scenario: The voice guide and the voice score follow the pack

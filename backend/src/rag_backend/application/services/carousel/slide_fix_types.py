@@ -103,7 +103,8 @@ class SlideTarget:
 
     ``unscored_ticks`` > 0 means the stored score is stale (the
     judge gave no score for the current copy on that many ticks): the copy
-    is re-scored before any rewrite.
+    is re-scored before any rewrite. ``source`` is what the slide cites, on a deck
+    that must cite.
     """
 
     slide_index: int
@@ -112,6 +113,7 @@ class SlideTarget:
     score: float | None = None
     role: str = ""
     unscored_ticks: int = 0
+    source: str = ""
 
 
 @dataclass(frozen=True)

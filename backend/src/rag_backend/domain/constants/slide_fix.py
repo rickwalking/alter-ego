@@ -32,6 +32,7 @@ VAR_SLIDE_TYPE = "slide_type"
 VAR_ROLE = "role"
 VAR_SLIDE_JSON = "slide_json"
 VAR_ISSUES = "issues"
+VAR_SOURCE = "source"
 VAR_STYLE_GUIDE = "style_guide"
 VAR_HEADING_MAX = "heading_max_characters"
 VAR_BODY_MAX = "body_max_characters"
@@ -96,6 +97,7 @@ __all__ = [
     "VAR_SLIDE_INDEX",
     "VAR_SLIDE_JSON",
     "VAR_SLIDE_TYPE",
+    "VAR_SOURCE",
     "VAR_STYLE_GUIDE",
     "VAR_VOICE_FLOOR",
 ]

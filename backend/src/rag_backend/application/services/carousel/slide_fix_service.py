@@ -22,7 +22,7 @@ from __future__ import annotations
 
 import asyncio
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from functools import partial
 from typing import cast
 
@@ -30,6 +30,7 @@ import structlog
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from rag_backend.application.services.carousel.bounded_gather import gather_bounded
+from rag_backend.application.services.carousel.claims_gate import slide_source
 from rag_backend.application.services.carousel.localized_rows_sync import (
     sync_rows_to_localized,
 )
@@ -67,6 +68,7 @@ from rag_backend.application.services.carousel.slide_fix_types import (
     SlideFixResult,
     SlideFixSettings,
     SlideFixTools,
+    SlideTarget,
 )
 from rag_backend.domain.constants.carousel_autofix import (
     AUTOFIX_STATUS_CONFLICT,
@@ -150,6 +152,10 @@ def _kept(results: tuple[SlideFixResult, ...]) -> list[SlideFixResult]:
     return [result for result in results if result.fixed or result.improved]
 
 
+def _with_source(target: SlideTarget, state: Mapping[str, object]) -> SlideTarget:
+    return replace(target, source=slide_source(state, target.record))
+
+
 def _deadline(seconds: float | None) -> float | None:
     """When the deck's fix must end, on the event loop's clock."""
     return None if seconds is None else asyncio.get_running_loop().time() + seconds
@@ -211,7 +217,8 @@ class SlideFixService:
             deadline=_deadline(self._deps.settings.seconds),
         )
         factories = [
-            partial(fix_slide, target, context) for target in selection.targets
+            partial(fix_slide, _with_source(target, state), context)
+            for target in selection.targets
         ]
         return tuple(await gather_bounded(factories, self._deps.settings.concurrency))
 
