@@ -49,6 +49,13 @@ describe("schedulerLink", () => {
     );
   });
 
+  it("accepts an address of a Cal.com organization", () => {
+    vi.stubEnv(SETTING, "https://studio.cal.com/intro");
+    expect(schedulerLink("sprint")).toBe(
+      "https://studio.cal.com/intro?service=sprint",
+    );
+  });
+
   // Scenario: Scheduler link not configured
   it.each([
     undefined,
@@ -57,6 +64,9 @@ describe("schedulerLink", () => {
     "cal.com/someone",
     LINK.replace("https:", "http:"),
     "javascript:alert(1)",
+    "https://calendly.com/someone",
+    "https://cal.com.example.org/someone",
+    "https://notcal.com/someone",
   ])("is null for the setting %j", (value) => {
     vi.stubEnv(SETTING, value);
     expect(schedulerLink("sprint")).toBeNull();

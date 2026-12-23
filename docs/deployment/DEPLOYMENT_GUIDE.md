@@ -42,7 +42,8 @@ Repository variable `LANGFUSE_CLOUD_HOST` (optional): the Langfuse Cloud region,
 default) or `https://us.cloud.langfuse.com` (US).
 
 Repository variable `SCHEDULER_URL` (optional): the public Cal.com link that `/book` continues to, for example
-`https://cal.com/<user>/<event>`. It must be https. Empty means `/book` offers LinkedIn instead. The deploy writes it to
+`https://cal.com/<user>/<event>`. It must be an https address on cal.com, the
+scheduler the privacy pages name. Anything else, or empty, means `/book` offers LinkedIn instead. The deploy writes it to
 `.env` and `docker-compose.prod.yml` passes it to the frontend container, so a change needs a deploy. The Cal.com event
 needs a booking question whose identifier is set by hand to `service`; the site fills it with `assessment`, `sprint`,
 `fractional`, `partner` or `unsure`. A "Select" question needs exactly those options, a "Short text" one needs none.
