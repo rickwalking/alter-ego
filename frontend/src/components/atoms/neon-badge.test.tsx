@@ -110,9 +110,9 @@ describe("NeonBadge Component", () => {
           Outline
         </NeonBadge>,
       );
-      expect(screen.getByText("Outline")).toHaveStyle({
-        borderColor: BADGE_COLORS.magenta.text,
-      });
+      expect(screen.getByText("Outline").style.borderColor).toBe(
+        BADGE_COLORS.magenta.text,
+      );
     });
   });
 

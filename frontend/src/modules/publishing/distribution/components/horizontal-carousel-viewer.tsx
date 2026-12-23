@@ -76,6 +76,9 @@ export function HorizontalCarouselViewer({
       <div className="relative">
         <div
           id="carousel-viewport"
+          role="region"
+          aria-label={alt}
+          tabIndex={0}
           onScroll={handleScroll}
           className="flex snap-x snap-mandatory overflow-x-auto rounded-lg border border-[var(--color-border)]"
           style={{ scrollbarWidth: "none" }}

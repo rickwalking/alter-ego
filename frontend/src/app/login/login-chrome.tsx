@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { NEON_CYAN, TEXT, TEXT_DIM, TEXT_MUTED } from "@/constants/neon";
 
 export function LoginHeader() {
@@ -7,9 +8,9 @@ export function LoginHeader() {
       className="relative z-10"
       style={{
         padding: "16px 0",
-        background: "rgba(6,10,18,0.85)",
+        background: "rgb(var(--rgb-ground) / 0.85)",
         backdropFilter: "blur(20px)",
-        borderBottom: "1px solid rgba(0,212,255,0.08)",
+        borderBottom: "1px solid rgb(var(--rgb-accent) / 0.08)",
       }}
     >
       <div
@@ -43,11 +44,11 @@ export function LoginHeader() {
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
-              fontFamily: "'JetBrains Mono', ui-monospace, monospace",
+              fontFamily: "var(--font-code)",
               fontSize: "14px",
               fontWeight: 700,
               color: NEON_CYAN,
-              boxShadow: `0 0 12px rgba(0,212,255,0.15), inset 0 0 12px rgba(0,212,255,0.15)`,
+              boxShadow: `0 0 12px rgb(var(--rgb-accent) / 0.15), inset 0 0 12px rgb(var(--rgb-accent) / 0.15)`,
             }}
           >
             P
@@ -59,14 +60,30 @@ export function LoginHeader() {
   );
 }
 
+/** The login header of a company deployment: no person, no link to a site. */
+export function CompanyLoginHeader(): React.ReactElement {
+  const t = useTranslations("common");
+  return (
+    <header
+      className="px-6 py-5 text-lg font-bold"
+      style={{
+        color: TEXT,
+        borderBottom: "1px solid rgb(var(--rgb-fg) / 0.1)",
+      }}
+    >
+      {t("appName")}
+    </header>
+  );
+}
+
 export function LoginFooter() {
   return (
     <footer
       className="relative z-10"
       style={{
-        borderTop: "1px solid rgba(0,212,255,0.06)",
+        borderTop: "1px solid rgb(var(--rgb-accent) / 0.06)",
         padding: "24px 0",
-        background: "rgba(6,10,18,0.5)",
+        background: "rgb(var(--rgb-ground) / 0.5)",
       }}
     >
       <div
@@ -76,7 +93,7 @@ export function LoginFooter() {
           display: "flex",
           justifyContent: "space-between",
           alignItems: "center",
-          fontFamily: "'JetBrains Mono', ui-monospace, monospace",
+          fontFamily: "var(--font-code)",
           fontSize: "11px",
           color: TEXT_DIM,
         }}

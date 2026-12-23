@@ -1,3 +1,4 @@
+import { withAlpha } from "@/constants/neon";
 import {
   RUBRIC_COLORS,
   type RubricColorKey,
@@ -5,8 +6,10 @@ import {
 
 export type ScoreLevel = "excellent" | "good" | "poor";
 
-export function dimColor(hex: string): string {
-  return `${hex}1F`;
+const DIM_ALPHA = 0.122;
+
+export function dimColor(color: string): string {
+  return withAlpha(color, DIM_ALPHA);
 }
 
 export function getScoreClass(level: ScoreLevel): {

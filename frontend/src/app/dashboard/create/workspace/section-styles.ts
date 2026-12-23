@@ -8,7 +8,7 @@ import { BG_CARD, TEXT } from "@/constants/neon";
 
 export const sectionCardStyle = {
   background: BG_CARD,
-  border: "1px solid rgba(255,255,255,0.06)",
+  border: "1px solid rgb(var(--rgb-fg) / 0.06)",
   borderRadius: "8px",
   padding: "24px",
 } as const;
@@ -26,8 +26,8 @@ export const inputStyle = {
   width: "100%",
   padding: "10px 12px",
   borderRadius: "6px",
-  border: "1px solid rgba(255,255,255,0.08)",
-  background: "rgba(6,10,18,0.6)",
+  border: "1px solid rgb(var(--rgb-fg) / 0.08)",
+  background: "rgb(var(--rgb-ground) / 0.6)",
   color: TEXT,
   fontSize: "13px",
 } as const;

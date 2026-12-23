@@ -12,6 +12,7 @@ import { BG_SIDEBAR, NEON_BORDER_SUBTLE } from "@/constants/neon";
 import type { SidebarSection } from "@/schemas/neon-sidebar";
 import { useAuth } from "@/modules/identity";
 
+import { usePersonalDeployment } from "@/components/providers";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import {
   SidebarBrand,
@@ -45,6 +46,7 @@ export function NeonSidebar({
 }: Readonly<NeonSidebarProps>): React.ReactElement {
   const t = useTranslations("common.sidebar");
   const locale = useLocale();
+  const personal = usePersonalDeployment();
   const { user, logout, isLoading, isAdmin } = useAuth();
   const asideRef = useRef<HTMLElement>(null);
   const isOpen = open === true;
@@ -71,7 +73,9 @@ export function NeonSidebar({
     >
       <SidebarBrand />
 
-      <SidebarNav sections={visibleSidebarSections(sections, isAdmin)} />
+      <SidebarNav
+        sections={visibleSidebarSections(sections, isAdmin, personal)}
+      />
 
       <div
         data-testid="sidebar-language-switcher"

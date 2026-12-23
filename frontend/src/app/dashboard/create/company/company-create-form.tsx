@@ -1,0 +1,115 @@
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
+import { NeonButton } from "@/components/atoms/neon-button";
+import { createErrorMessage } from "@/app/dashboard/create/create-error-message";
+import { DASHBOARD_ROUTES } from "@/constants/dashboard-routes";
+import { useCreateCarousel } from "@/modules/editorial";
+import type { BusinessProfile } from "@/schemas/business-profile";
+import {
+  canCreate,
+  companyCreateRequest,
+  companyModes,
+  initialCompanyForm,
+  type CompanyForm,
+} from "./company-form";
+import { CompanyModeField } from "./company-mode-field";
+import { CompanyProfileFacts } from "./company-profile-facts";
+import { CompanyTextField } from "./company-text-field";
+
+interface CompanyFormController {
+  form: CompanyForm;
+  error: string | null;
+  isPending: boolean;
+  change: (patch: Partial<CompanyForm>) => void;
+  submit: () => Promise<void>;
+}
+
+function useCompanyForm(profile: BusinessProfile): CompanyFormController {
+  const router = useRouter();
+  const t = useTranslations("create");
+  const createCarousel = useCreateCarousel();
+  const [form, setForm] = useState(() => initialCompanyForm(profile));
+  const [error, setError] = useState<string | null>(null);
+  const submit = async (): Promise<void> => {
+    setError(null);
+    try {
+      const project = await createCarousel.mutateAsync(
+        companyCreateRequest(form),
+      );
+      router.push(DASHBOARD_ROUTES.CREATE_WORKSPACE(project.id));
+    } catch (err) {
+      setError(createErrorMessage(err, t));
+    }
+  };
+  return {
+    form,
+    error,
+    isPending: createCarousel.isPending,
+    change: (patch) => {
+      setForm((prev) => ({ ...prev, ...patch }));
+      setError(null);
+    },
+    submit,
+  };
+}
+
+/** Topic, audience and format; the rest is shown as coming from the profile. */
+export function CompanyCreateForm({
+  profile,
+}: Readonly<{ profile: BusinessProfile }>): React.ReactElement {
+  const t = useTranslations("companyCreate");
+  const { form, error, isPending, change, submit } = useCompanyForm(profile);
+  return (
+    <form
+      className="flex flex-col gap-8"
+      onSubmit={(event) => {
+        event.preventDefault();
+        void submit();
+      }}
+    >
+      <CompanyTextField
+        name="topic"
+        label={t("topicLabel")}
+        hint={t("topicHint")}
+        value={form.topic}
+        onChange={(topic) => change({ topic })}
+      />
+      <CompanyModeField
+        modes={companyModes(profile)}
+        value={form.mode}
+        onChange={(mode) => change({ mode })}
+      />
+      <CompanyTextField
+        name="audience"
+        label={t("audienceLabel")}
+        hint={t("audienceHint")}
+        value={form.audience}
+        onChange={(audience) => change({ audience })}
+      />
+      <CompanyProfileFacts profile={profile} />
+      {error && (
+        <p role="alert" className="text-sm text-neon-red">
+          {error}
+        </p>
+      )}
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
+        <NeonButton
+          type="submit"
+          size="lg"
+          loading={isPending}
+          disabled={!canCreate(form)}
+        >
+          {t("submit")}
+        </NeonButton>
+        {!profile.publication_enabled && (
+          <p className="max-w-[38ch] text-sm text-text-muted">
+            {t("publicationOff")}
+          </p>
+        )}
+      </div>
+    </form>
+  );
+}

@@ -38,7 +38,7 @@ function NotLiveHint({
     return null;
   }
   return (
-    <p className="mt-1.5 text-[11px] leading-snug text-[rgba(255,255,255,0.55)]">
+    <p className="mt-1.5 text-[11px] leading-snug text-[rgb(var(--rgb-fg) / var(--alpha-muted))]">
       {t("notLiveHint")}
     </p>
   );
@@ -49,11 +49,11 @@ function BlogPostMeta({
 }: Readonly<BlogPostMetaProps>): React.ReactElement {
   const locale = useLocale();
   return (
-    <div className="flex items-center justify-between mt-3 pt-3 border-t border-[rgba(255,255,255,0.04)]">
-      <span className="font-mono text-[10px] text-[rgba(255,255,255,0.3)]">
+    <div className="flex items-center justify-between mt-3 pt-3 border-t border-[rgb(var(--rgb-fg) / 0.04)]">
+      <span className="font-mono text-[10px] text-[rgb(var(--rgb-fg) / 0.3)]">
         {formatBlogPostDate(post.date, locale)}
       </span>
-      <div className="flex gap-1.5 font-mono text-[10px] text-[rgba(255,255,255,0.3)]">
+      <div className="flex gap-1.5 font-mono text-[10px] text-[rgb(var(--rgb-fg) / 0.3)]">
         <span>👁 {formatLocaleNumber(post.views, locale)}</span>
         <span>💬 {post.comments}</span>
       </div>
@@ -83,7 +83,7 @@ export function FeaturedBlogPost({
         <h3 className="text-[20px] font-bold leading-tight mb-2">
           {post.title}
         </h3>
-        <p className="text-[13px] leading-relaxed text-[rgba(255,255,255,0.88)] line-clamp-3">
+        <p className="text-[13px] leading-relaxed text-[rgb(var(--rgb-fg) / 0.88)] line-clamp-3">
           {post.excerpt}
         </p>
         <BlogPostCardActions post={post} actions={actions} />
@@ -123,7 +123,7 @@ export function BlogPostCard({
         <h3 className="text-[15px] font-bold leading-snug mb-1.5">
           {post.title}
         </h3>
-        <p className="text-[12px] leading-relaxed text-[rgba(255,255,255,0.55)] line-clamp-2">
+        <p className="text-[12px] leading-relaxed text-[rgb(var(--rgb-fg) / var(--alpha-muted))] line-clamp-2">
           {post.excerpt}
         </p>
         <BlogPostCardActions post={post} actions={actions} />
@@ -159,7 +159,7 @@ export function BlogPostsList({
   const t = useTranslations(BLOG_POSTS_I18N_NAMESPACE);
   if (posts.length === 0) {
     return (
-      <p className="py-12 text-center text-sm text-[rgba(255,255,255,0.55)]">
+      <p className="py-12 text-center text-sm text-[rgb(var(--rgb-fg) / var(--alpha-muted))]">
         {hasNoPosts ? t("empty") : t("noResults")}
       </p>
     );

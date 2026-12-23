@@ -63,7 +63,12 @@ export function CalendarGrid({
   const weekdayHeaders = calendarWeekdayHeaders(locale);
   const hasCurrentDays = days.filter((day) => day.cur).length > 0;
   return (
-    <div className="overflow-x-auto [overscroll-behavior-x:contain]">
+    <div
+      role="region"
+      aria-label={label}
+      tabIndex={0}
+      className="overflow-x-auto [overscroll-behavior-x:contain]"
+    >
       <div
         role="table"
         aria-label={label}
@@ -90,7 +95,7 @@ export function CalendarGrid({
                 textTransform: "uppercase",
                 letterSpacing: 2,
                 color: CALENDAR_COLORS.tD,
-                background: "rgba(6,10,18,0.5)",
+                background: "rgb(var(--rgb-ground) / 0.5)",
                 fontWeight: 700,
               }}
             >

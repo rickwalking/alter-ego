@@ -27,7 +27,7 @@ export function CalendarHeader({
       className="sticky top-0 z-50 flex min-h-14 flex-wrap items-center justify-between gap-x-3 gap-y-2 py-2 pr-4 pl-14 md:py-0 md:pr-8 lg:pl-8"
       style={{
         borderBottom: `1px solid ${CALENDAR_COLORS.bdr}`,
-        background: "rgba(6,10,18,0.6)",
+        background: "rgb(var(--rgb-ground) / 0.6)",
         backdropFilter: "blur(12px)",
         opacity: loading ? 0.5 : 1,
       }}
@@ -63,7 +63,7 @@ export function CalendarHeader({
           style={{
             ...CALENDAR_BTN_GHOST,
             border: "none",
-            background: `linear-gradient(135deg,${CALENDAR_COLORS.cyan} 0%,#0090b0 100%)`,
+            background: `linear-gradient(135deg,${CALENDAR_COLORS.cyan} 0%,rgb(var(--rgb-accent-end)) 100%)`,
             color: CALENDAR_COLORS.bg,
             boxShadow: `0 0 16px ${CALENDAR_COLORS.cD}`,
           }}

@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 /** Every mode the API stores; a deployment's profile decides which it offers. */
-const CONTENT_MODE_VALUES = [
+export const CONTENT_MODE_VALUES = [
   "news_analysis",
   "pov",
   "pov_news",

@@ -1,8 +1,8 @@
-import { BG_CARD, NEON_RED, TEXT, TEXT_DIM } from "@/constants/neon";
+import { BG_CARD, NEON_RED, TEXT, TEXT_DIM, withAlpha } from "@/constants/neon";
 
 export const FAILED_CARD_STYLE = {
   background: BG_CARD,
-  border: `1px solid ${NEON_RED}44`,
+  border: `1px solid ${withAlpha(NEON_RED, 0.267)}`,
   borderRadius: "8px",
   padding: "24px",
 } as const;

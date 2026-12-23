@@ -28,7 +28,7 @@ export function NeonBreadcrumb({
       <ol
         className="flex flex-wrap items-center gap-1"
         style={{
-          fontFamily: "'JetBrains Mono', ui-monospace, monospace",
+          fontFamily: "var(--font-code)",
           fontSize: "11px",
           color: TEXT_DIM,
           listStyle: "none",

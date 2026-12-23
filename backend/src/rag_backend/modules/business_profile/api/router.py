@@ -34,14 +34,9 @@ router = APIRouter(
 async def get_business_profile(
     settings: Annotated[Settings, Depends(get_settings)],
 ) -> BusinessProfileResponse:
-    """The deployment's profile, without persona, prompts or gates."""
-    profile = build_business_profile_resolver(settings).deployed()
-    return BusinessProfileResponse(
-        key=profile.key,
-        display_name=profile.display_name,
-        status=profile.status,
-        modes=list(profile.editorial.modes),
-        publication_enabled=profile.publication.enabled,
+    """What the studio shows and preselects, without prompts or phrase lists."""
+    return BusinessProfileResponse.of(
+        build_business_profile_resolver(settings).deployed()
     )
 
 

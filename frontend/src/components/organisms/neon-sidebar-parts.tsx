@@ -17,6 +17,9 @@ import {
   TEXT_DIM,
   TEXT_MUTED,
 } from "@/constants/neon";
+import { usePersonalDeployment } from "@/components/providers";
+import { isCompanyPage } from "@/lib/company-routes";
+import { useBusinessProfile } from "@/modules/business-profile";
 import type { SidebarSection } from "@/schemas/neon-sidebar";
 import { DASHBOARD_ROUTES } from "@/constants/dashboard-routes";
 
@@ -35,8 +38,29 @@ export function isActiveSidebarItem(pathname: string, href: string): boolean {
   );
 }
 
-/** Logo mark and product name. */
+/** The brand of the deployment: the personal studio, or the company's name. */
 export function SidebarBrand(): React.ReactElement {
+  return usePersonalDeployment() ? <PersonalBrand /> : <CompanyBrand />;
+}
+
+/** The company's name, or "Studio" until (or unless) its profile loads. */
+function CompanyBrand(): React.ReactElement {
+  const tCommon = useTranslations("common");
+  const { data: profile } = useBusinessProfile();
+  return (
+    <div
+      className="flex h-14 items-center px-5"
+      style={{ borderBottom: `1px solid ${NEON_BORDER_SUBTLE}` }}
+    >
+      <strong className="truncate text-base" style={{ color: TEXT }}>
+        {profile?.display_name ?? tCommon("appName")}
+      </strong>
+    </div>
+  );
+}
+
+/** Logo mark and product name. */
+function PersonalBrand(): React.ReactElement {
   return (
     <div
       style={{
@@ -54,7 +78,7 @@ export function SidebarBrand(): React.ReactElement {
         </div>
         <div
           style={{
-            fontFamily: "'JetBrains Mono', ui-monospace, monospace",
+            fontFamily: "var(--font-code)",
             fontSize: "9px",
             color: TEXT_DIM,
             letterSpacing: "0.1em",
@@ -68,15 +92,22 @@ export function SidebarBrand(): React.ReactElement {
   );
 }
 
-/** Sections with the items the viewer may open; admin-only items need an admin. */
+/**
+ * Sections with the items the viewer may open: admin-only items need an admin,
+ * and a company deployment has no chat or blog.
+ */
 export function visibleSidebarSections(
   sections: SidebarSection[],
   isAdmin: boolean,
+  personal = true,
 ): SidebarSection[] {
   return sections
     .map((section) => ({
       ...section,
-      items: section.items.filter((item) => !item.access || isAdmin),
+      items: section.items.filter(
+        (item) =>
+          (!item.access || isAdmin) && (personal || isCompanyPage(item.href)),
+      ),
     }))
     .filter((section) => section.items.length > 0);
 }
@@ -110,7 +141,7 @@ export function SidebarNav({
         <div key={group.sectionKey}>
           <div
             style={{
-              fontFamily: "'JetBrains Mono', ui-monospace, monospace",
+              fontFamily: "var(--font-code)",
               fontSize: "9px",
               textTransform: "uppercase",
               letterSpacing: "0.15em",
@@ -144,7 +175,7 @@ export function SidebarNav({
                     variant="magenta"
                     size="sm"
                     style={{
-                      fontFamily: "'JetBrains Mono', ui-monospace, monospace",
+                      fontFamily: "var(--font-code)",
                       background: NEON_MAGENTA_DIM,
                       color: NEON_MAGENTA,
                     }}

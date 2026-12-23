@@ -54,5 +54,4 @@ export {
   DASHBOARD_CHAT_TEXT_MUTED,
 };
 
-export const DASHBOARD_CHAT_MONO_FONT =
-  "'JetBrains Mono', ui-monospace, monospace";
+export const DASHBOARD_CHAT_MONO_FONT = "var(--font-code)";

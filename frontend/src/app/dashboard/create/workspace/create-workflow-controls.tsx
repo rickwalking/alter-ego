@@ -111,7 +111,7 @@ export function CreateWorkflowControls({
           <p
             className="text-xs"
             role="status"
-            style={{ color: "rgba(255,255,255,0.55)" }}
+            style={{ color: "rgb(var(--rgb-fg) / var(--alpha-muted))" }}
           >
             {t("actions.processing")}
           </p>

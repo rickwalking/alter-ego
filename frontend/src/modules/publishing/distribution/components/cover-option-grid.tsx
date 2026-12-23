@@ -10,7 +10,7 @@ const COVER_SOURCE_OFFER = "offer";
 const COVER_SOURCE_GENERATED = "generated";
 const THUMB_WIDTH = 72;
 const THUMB_HEIGHT = 90;
-const IDLE_BORDER = "1px solid rgba(255,255,255,0.08)";
+const IDLE_BORDER = "1px solid rgb(var(--rgb-fg) / 0.08)";
 
 /**
  * The slide-1 cover options as a radio group of thumbnails. Each

@@ -61,7 +61,7 @@ export function NeonModal({
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center p-4"
-      style={{ background: "rgba(6,10,18,0.85)" }}
+      style={{ background: "rgb(var(--rgb-ground) / 0.85)" }}
       role={role}
       aria-modal="true"
       aria-labelledby={title ? titleId : undefined}

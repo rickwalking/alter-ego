@@ -23,6 +23,16 @@ _PEDRO = {
     "display_name": "Pedro Marins",
     "status": "active",
     "modes": ["news_analysis", "pov", "pov_news"],
+    "default_mode": "news_analysis",
+    "voice_mode": "personal",
+    "persona_name": "Pedro",
+    "audience": None,
+    "source_domains": [],
+    "citation_required": False,
+    "compliance": "none",
+    "blocks_slop": False,
+    "template": "neon_shell",
+    "fonts": [],
     "publication_enabled": True,
 }
 _INSURANCE = {
@@ -30,6 +40,19 @@ _INSURANCE = {
     "display_name": "Seguros de Vida",
     "status": "draft",
     "modes": ["educational", "news_analysis"],
+    "default_mode": "educational",
+    "voice_mode": "institutional",
+    "persona_name": "Seguros de Vida",
+    "audience": (
+        "Adultos que já têm ou estão pensando em um seguro de vida, "
+        "inclusive o da empresa"
+    ),
+    "source_domains": ["planalto.gov.br", "gov.br", "susep.gov.br"],
+    "citation_required": True,
+    "compliance": "life_insurance/v1",
+    "blocks_slop": True,
+    "template": "etiqueta",
+    "fonts": ["Gabarito", "Gochi Hand"],
     "publication_enabled": False,
 }
 

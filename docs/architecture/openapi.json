@@ -1606,9 +1606,43 @@
       "BusinessProfileResponse": {
         "description": "What the studio needs to know about the deployment's profile.",
         "properties": {
+          "audience": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Audience"
+          },
+          "blocks_slop": {
+            "title": "Blocks Slop",
+            "type": "boolean"
+          },
+          "citation_required": {
+            "title": "Citation Required",
+            "type": "boolean"
+          },
+          "compliance": {
+            "title": "Compliance",
+            "type": "string"
+          },
+          "default_mode": {
+            "title": "Default Mode",
+            "type": "string"
+          },
           "display_name": {
             "title": "Display Name",
             "type": "string"
+          },
+          "fonts": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Fonts",
+            "type": "array"
           },
           "key": {
             "title": "Key",
@@ -1621,12 +1655,30 @@
             "title": "Modes",
             "type": "array"
           },
+          "persona_name": {
+            "title": "Persona Name",
+            "type": "string"
+          },
           "publication_enabled": {
             "title": "Publication Enabled",
             "type": "boolean"
           },
+          "source_domains": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Source Domains",
+            "type": "array"
+          },
           "status": {
             "$ref": "#/components/schemas/ProfileStatus"
+          },
+          "template": {
+            "title": "Template",
+            "type": "string"
+          },
+          "voice_mode": {
+            "$ref": "#/components/schemas/VoiceMode"
           }
         },
         "required": [
@@ -1634,6 +1686,16 @@
           "display_name",
           "status",
           "modes",
+          "default_mode",
+          "voice_mode",
+          "persona_name",
+          "audience",
+          "source_domains",
+          "citation_required",
+          "compliance",
+          "blocks_slop",
+          "template",
+          "fonts",
           "publication_enabled"
         ],
         "title": "BusinessProfileResponse",
@@ -12108,6 +12170,15 @@
         "title": "ValidationError",
         "type": "object"
       },
+      "VoiceMode": {
+        "description": "A person speaking for themselves, or a company.",
+        "enum": [
+          "personal",
+          "institutional"
+        ],
+        "title": "VoiceMode",
+        "type": "string"
+      },
       "VoiceScoreRequest": {
         "description": "Request body for persona voice match scoring.",
         "properties": {
@@ -15617,7 +15688,7 @@
     },
     "/api/business-profile": {
       "get": {
-        "description": "The deployment's profile, without persona, prompts or gates.",
+        "description": "What the studio shows and preselects, without prompts or phrase lists.",
         "operationId": "get_business_profile_api_business_profile_get",
         "responses": {
           "200": {

@@ -23,8 +23,8 @@ const ALERT_STYLE = {
   borderRadius: "6px",
   fontSize: "13px",
 } as const;
-const ERROR_BACKGROUND = "rgba(239,68,68,0.12)";
-const SUCCESS_BACKGROUND = "rgba(34,197,94,0.12)";
+const ERROR_BACKGROUND = "rgb(var(--rgb-red) / 0.12)";
+const SUCCESS_BACKGROUND = "rgb(var(--rgb-green) / 0.12)";
 
 /** One password input of the form, labelled and wired to the controller. */
 interface PasswordFieldProps {

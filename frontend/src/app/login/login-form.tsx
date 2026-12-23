@@ -30,7 +30,7 @@ export function LoginForm({
       }}
       style={{
         background: BG_CARD,
-        border: "1px solid rgba(255,255,255,0.06)",
+        border: "1px solid rgb(var(--rgb-fg) / 0.06)",
         borderRadius: "8px",
         padding: "32px",
       }}
@@ -43,9 +43,9 @@ export function LoginForm({
             padding: "10px 14px",
             borderRadius: "6px",
             fontSize: "13px",
-            background: "rgba(239,68,68,0.12)",
-            color: "#ef4444",
-            border: "1px solid rgba(239,68,68,0.15)",
+            background: "rgb(var(--rgb-red) / 0.12)",
+            color: "rgb(var(--rgb-red))",
+            border: "1px solid rgb(var(--rgb-red) / 0.15)",
           }}
         >
           {error}

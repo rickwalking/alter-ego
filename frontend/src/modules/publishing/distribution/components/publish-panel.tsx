@@ -145,7 +145,7 @@ export function PublishPanel({
               onClick={() => setActiveTab(tab)}
               className={`flex-1 rounded px-3 py-1.5 font-medium text-sm transition-colors ${
                 activeTab === tab
-                  ? "bg-[var(--color-primary)] text-[var(--color-text)]"
+                  ? "bg-[var(--color-primary)] text-[var(--color-primary-foreground)]"
                   : "text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
               }`}
             >

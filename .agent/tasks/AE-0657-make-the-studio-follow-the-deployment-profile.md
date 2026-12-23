@@ -1,13 +1,13 @@
 # AE-0657 — Make the studio follow the deployment's profile
 
-Status: Intake
+Status: In Development
 Tier: T2
 Priority: High
 Type: Feature
 Area: Frontend
-Owner: Unassigned
+Owner: Claude
 Agent Lane: planner → architect → developer → qa → release
-Branch: TBD
+Branch: feat/ae-0657-studio-profile
 Kanban Card: TBD
 Parent: AE-0645
 Phase: Beta
@@ -101,11 +101,15 @@ Ticket created from the generalization plan, narrowed for the presentation beta.
 
 ## Files Touched
 
-Pending.
+Frontend: `lib/deployment.ts`, `lib/company-routes.ts`, `middleware.ts`, `i18n/company-messages.ts`, `modules/business-profile/`, `app/dashboard/create/company/`, `globals.css`, and the studio files whose colors now come from variables. Backend: the `GET /business-profile` response. `docker-compose.prod.yml` passes `BUSINESS_PROFILE_KEY` to the frontend.
 
 ## Test Evidence
 
-Pending.
+- Gherkin: `frontend/tests/features/studio-per-deployment-ae0657.feature`.
+- Full frontend suite: 3,638 of 3,639 passed; `check-comments.test.ts` failed on another test's temporary file and passed when run alone (17 of 17). Full `npm run lint`, typecheck and production build pass.
+- Backend: 24 of 24 static gates, mypy strict and the profile API tests pass. Mutation: CI only.
+- Browser, production builds, mocked API, 1280 and 390 px: 40 screenshots of the personal deployment against the parent commit. 36 differ by at most 3 of 255 levels (rounding). Two are the animated home page. Two are the personas page, where one label is slightly brighter.
+- axe: no serious or critical violation on any company screen.
 
 ## QA Report
 
@@ -113,7 +117,11 @@ Pending.
 
 ## Decision Log
 
-Pending.
+- The login page of a company deployment says "Estúdio" and not the company's name: the profile endpoint refuses anonymous visitors, and that stays.
+- The studio sends no persona. The server already stores the company's own persona when the field is absent.
+- Chat, blog and the public site are off in the frontend of a company deployment. The backend routes are not (AE-0658, AE-0664).
+- **Not met on the personal deployment:** axe still reports low contrast that was there before (calendar days outside the month, the 403 button, publish buttons, the knowledge filter, some badges). Fixing it changes how the personal studio looks, which another criterion forbids.
+- The browser checks were run by hand; there is no Playwright test in the repository for them.
 
 ## Blockers
 

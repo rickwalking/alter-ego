@@ -21,7 +21,7 @@ export interface BriefStepContentProps {
 
 const briefCardStyle = {
   background: BG_CARD,
-  border: "1px solid rgba(255,255,255,0.06)",
+  border: "1px solid rgb(var(--rgb-fg) / 0.06)",
   borderRadius: "8px",
   padding: "20px",
 };
@@ -83,7 +83,11 @@ export function BriefStepContent({
 
       {editorialWorkflow.error && (
         <p
-          style={{ fontSize: "13px", color: "#f87171", margin: 0 }}
+          style={{
+            fontSize: "13px",
+            color: "rgb(var(--rgb-red-soft))",
+            margin: 0,
+          }}
           role="alert"
         >
           {editorialWorkflow.error}

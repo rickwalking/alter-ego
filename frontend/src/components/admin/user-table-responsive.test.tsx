@@ -7,6 +7,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { USER_CARDS_MEDIA_QUERY } from "@/constants/admin-users";
 import { BG_CARD } from "@/constants/neon";
+import { contrast } from "@/test/theme-colors";
 import { BADGE_COLORS } from "@/schemas/neon-badge";
 import {
   ADMIN_ROLE_BADGE_VARIANT,
@@ -45,44 +46,6 @@ function phoneWidth(): void {
       removeEventListener: vi.fn(),
     })),
   );
-}
-
-type Rgba = [number, number, number, number];
-
-function parseColor(color: string): Rgba {
-  if (color.startsWith("#")) {
-    const hex = color.slice(1);
-    return [0, 2, 4]
-      .map((at) => Number.parseInt(hex.slice(at, at + 2), 16))
-      .concat(1) as Rgba;
-  }
-  const parts = color
-    .replace(/rgba?\(|\)/g, "")
-    .split(",")
-    .map(Number);
-  return [parts[0] ?? 0, parts[1] ?? 0, parts[2] ?? 0, parts[3] ?? 1];
-}
-
-function over(top: Rgba, base: Rgba): Rgba {
-  const alpha = top[3];
-  const mix = (i: number): number => top[i]! * alpha + base[i]! * (1 - alpha);
-  return [mix(0), mix(1), mix(2), 1];
-}
-
-function luminance([r, g, b]: Rgba): number {
-  const channel = (value: number): number => {
-    const c = value / 255;
-    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-  };
-  return 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b);
-}
-
-function contrast(text: string, background: string): number {
-  const card = parseColor(BG_CARD);
-  const bg = over(parseColor(background), card);
-  const fg = over(parseColor(text), bg);
-  const [light, dark] = [luminance(fg), luminance(bg)].sort((a, b) => b - a);
-  return (light! + 0.05) / (dark! + 0.05);
 }
 
 afterEach(() => {
@@ -213,15 +176,15 @@ describe("role badge", () => {
     "the %s badge text has at least 4.5:1 contrast on the card",
     (variant) => {
       const colors = BADGE_COLORS[variant];
-      expect(contrast(colors.text, colors.bg)).toBeGreaterThanOrEqual(
-        AA_TEXT_CONTRAST,
-      );
+      expect(
+        contrast(colors.text, [BG_CARD, colors.bg]),
+      ).toBeGreaterThanOrEqual(AA_TEXT_CONTRAST);
     },
   );
 
   // Scenario: The role badge is readable
   it("the helper refuses a low-contrast pair, so the check can fail", () => {
-    expect(contrast("#777777", "#ffffff")).toBeLessThan(AA_TEXT_CONTRAST);
-    expect(contrast("#ffffff", "rgba(0,0,0,0)")).toBeGreaterThan(10);
+    expect(contrast("#777777", ["#ffffff"])).toBeLessThan(AA_TEXT_CONTRAST);
+    expect(contrast("#ffffff", [BG_CARD, "rgba(0,0,0,0)"])).toBeGreaterThan(10);
   });
 });

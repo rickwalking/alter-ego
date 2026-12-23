@@ -31,8 +31,8 @@ export const APPROVAL_STYLES: Record<
   { bg: string; color: string }
 > = {
   pending: { bg: NEON_AMBER_DIM, color: NEON_AMBER },
-  approved: { bg: "rgba(34,197,94,0.12)", color: NEON_GREEN },
-  rejected: { bg: "rgba(239,68,68,0.12)", color: NEON_RED },
+  approved: { bg: "rgb(var(--rgb-green) / 0.12)", color: NEON_GREEN },
+  rejected: { bg: "rgb(var(--rgb-red) / 0.12)", color: NEON_RED },
   awaiting_human: { bg: NEON_CYAN_DIM, color: NEON_CYAN },
 };
 
@@ -84,7 +84,7 @@ export const WORKFLOW_COLUMNS: WorkflowColumnData[] = [
           "Slide content for SpaceX carousel. 5/5 slides completed. Persona score: 78%",
         phase: "content",
         assignee: "AL",
-        assigneeBg: "rgba(34,197,94,0.12)",
+        assigneeBg: "rgb(var(--rgb-green) / 0.12)",
         assigneeColor: WORKFLOW_GREEN,
         approvalStatus: "approved",
       },
@@ -129,7 +129,7 @@ export const WORKFLOW_COLUMNS: WorkflowColumnData[] = [
           "All phases complete. Ready for final approval. Persona score: 82%",
         phase: "final_review",
         assignee: "PM",
-        assigneeBg: "rgba(168,85,247,0.12)",
+        assigneeBg: "rgb(var(--rgb-purple) / 0.12)",
         assigneeColor: WORKFLOW_PURPLE,
         approvalStatus: "awaiting_human",
       },

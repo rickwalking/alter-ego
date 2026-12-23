@@ -17,7 +17,7 @@ import { usePhaseLabel } from "@/app/dashboard/create/workspace/editorial-phase-
 
 const sidebarCardStyle = {
   background: BG_CARD,
-  border: "1px solid rgba(255,255,255,0.06)",
+  border: "1px solid rgb(var(--rgb-fg) / 0.06)",
   borderRadius: "8px",
   padding: "20px",
 };
@@ -114,7 +114,7 @@ export function CreateWorkspaceSidebar({
             borderRadius: "6px",
             border: "none",
             background: CYAN_GRADIENT,
-            color: "#060a12",
+            color: "rgb(var(--rgb-ground))",
             fontSize: "13px",
             fontWeight: 700,
             textAlign: "center",

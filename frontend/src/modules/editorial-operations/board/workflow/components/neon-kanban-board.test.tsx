@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { BADGE_COLORS, type NeonBadgeVariant } from "@/schemas/neon-badge";
+import { BADGE_COLORS } from "@/schemas/neon-badge";
 import { NeonKanbanBoard } from "@/modules/editorial-operations";
 import {
   WORKFLOW_BOARD_EXPANDED_STORAGE_KEY,
@@ -24,15 +24,6 @@ const labels: BoardColumnLabels = {
   needYou: (count: number) => `${count} precisam de você`,
   columnCount: (count: number) => `${count} itens`,
 };
-
-function badgeColor(variant: NeonBadgeVariant): string {
-  const hex = BADGE_COLORS[variant].text.replace("#", "");
-  const value = Number.parseInt(hex, 16);
-  const r = (value >> 16) & 0xff;
-  const g = (value >> 8) & 0xff;
-  const b = value & 0xff;
-  return `rgb(${r}, ${g}, ${b})`;
-}
 
 function column(phase: string, status: string, cards: number): KanbanColumn {
   return cardsColumn(
@@ -374,9 +365,9 @@ describe("NeonKanbanBoard Component", () => {
       />,
     );
     const needBadge = screen.getByText("Precisa de você").closest("span");
-    expect(needBadge?.style.color).toBe(badgeColor("magenta"));
+    expect(needBadge?.style.color).toBe(BADGE_COLORS.magenta.text);
     const liveBadge = screen.getByText("Em andamento").closest("span");
-    expect(liveBadge?.style.color).toBe(badgeColor("cyan"));
+    expect(liveBadge?.style.color).toBe(BADGE_COLORS.cyan.text);
     expect(liveBadge?.querySelector(".animate-pulse")).not.toBeNull();
     expect(needBadge?.querySelector(".animate-pulse")).toBeNull();
   });

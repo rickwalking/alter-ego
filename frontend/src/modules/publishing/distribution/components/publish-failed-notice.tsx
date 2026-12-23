@@ -9,7 +9,7 @@ const BACK_LINK_STYLE = {
   display: "inline-block",
   marginTop: "12px",
   fontSize: "13px",
-  color: "#00d4ff",
+  color: "rgb(var(--rgb-accent))",
   textDecoration: "none",
 } as const;
 

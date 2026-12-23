@@ -15,7 +15,7 @@ import type {
 
 const THUMB_WIDTH = 56;
 const THUMB_HEIGHT = 70;
-const IDLE_BORDER = "1px solid rgba(255,255,255,0.08)";
+const IDLE_BORDER = "1px solid rgb(var(--rgb-fg) / 0.08)";
 const PROMPT_MAX_LENGTH = 500;
 
 /** Failure codes with their own sentence; anything else reads as "failed". */

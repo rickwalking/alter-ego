@@ -43,6 +43,6 @@ export interface RubricData {
   criteria: CriterionRow[];
 }
 
-export const RUBRIC_ROW_BORDER = "rgba(255,255,255,0.03)";
-export const RUBRIC_HEADER_BORDER = "rgba(255,255,255,0.04)";
-export const RUBRIC_TABLE_HEADER_BG = "rgba(0,0,0,0.15)";
+export const RUBRIC_ROW_BORDER = "rgb(var(--rgb-fg) / 0.03)";
+export const RUBRIC_HEADER_BORDER = "rgb(var(--rgb-fg) / 0.04)";
+export const RUBRIC_TABLE_HEADER_BG = "rgb(var(--rgb-shade) / 0.15)";

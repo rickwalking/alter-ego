@@ -380,3 +380,131 @@ body {
 .dark ::-webkit-scrollbar-thumb:hover {
   background: var(--color-gray-600);
 }
+
+/* Channels of the studio colors (`constants/neon.ts`). These are the Neon Shell values. */
+:root {
+  --rgb-fg: 255 255 255;
+  --rgb-accent: 0 212 255;
+  --rgb-accent-end: 0 144 176;
+  --rgb-ground: 6 10 18;
+  --rgb-surface: 10 15 30;
+  --rgb-card: 13 19 36;
+  --rgb-elevated: 17 26 48;
+  --rgb-sidebar: 8 12 24;
+  --rgb-magenta: 255 39 112;
+  --rgb-teal: 10 197 168;
+  --rgb-amber: 245 158 11;
+  --rgb-green: 34 197 94;
+  --rgb-red: 239 68 68;
+  --rgb-red-soft: 248 113 113;
+  --rgb-purple: 168 85 247;
+  --rgb-shade: 0 0 0;
+  --alpha-muted: 0.55;
+  --alpha-dim: 0.5;
+  --opacity-outside: 0.3;
+  --font-code: "JetBrains Mono", ui-monospace, monospace;
+}
+
+/* The studio of a company deployment: neutral ground, one action color, no effects. */
+html[data-theme="neutral"] {
+  color-scheme: light;
+  --rgb-fg: 23 37 33;
+  --rgb-accent: 22 74 60;
+  --rgb-accent-end: 22 74 60;
+  --rgb-ground: 241 244 243;
+  --rgb-surface: 241 244 243;
+  --rgb-card: 249 252 251;
+  --rgb-elevated: 219 236 230;
+  --rgb-sidebar: 249 252 251;
+  --rgb-magenta: 144 48 46;
+  --rgb-teal: 22 74 60;
+  --rgb-amber: 125 70 11;
+  --rgb-green: 25 92 46;
+  --rgb-red: 161 38 35;
+  --rgb-red-soft: 161 38 35;
+  --rgb-purple: 77 92 87;
+  --rgb-shade: 23 37 33;
+  --alpha-muted: 0.8;
+  --alpha-dim: 0.78;
+  --opacity-outside: 0.85;
+  --color-white: rgb(var(--rgb-fg));
+  --color-neon-cyan: rgb(var(--rgb-accent));
+  --color-neon-cyan-dim: rgb(var(--rgb-accent) / 0.12);
+  --color-neon-cyan-border-30: rgb(var(--rgb-accent) / 0.3);
+  --color-neon-cyan-teal-end: rgb(var(--rgb-accent));
+  --color-neon-magenta: rgb(var(--rgb-magenta));
+  --color-neon-magenta-dim: rgb(var(--rgb-magenta) / 0.12);
+  --color-neon-teal: rgb(var(--rgb-teal));
+  --color-neon-teal-dim: rgb(var(--rgb-teal) / 0.12);
+  --color-neon-amber: rgb(var(--rgb-amber));
+  --color-neon-amber-dim: rgb(var(--rgb-amber) / 0.12);
+  --color-neon-green: rgb(var(--rgb-green));
+  --color-neon-red: rgb(var(--rgb-red));
+  --color-neon-red-dark-end: rgb(var(--rgb-red));
+  --color-neon-purple: rgb(var(--rgb-purple));
+  --color-red-300: rgb(var(--rgb-red));
+  --color-red-400: rgb(var(--rgb-red));
+  --color-amber-300: rgb(var(--rgb-amber));
+  --color-amber-400: rgb(var(--rgb-amber));
+  --color-bg-deep: rgb(var(--rgb-ground));
+  --color-bg-surface: rgb(var(--rgb-surface));
+  --color-bg-card: rgb(var(--rgb-card));
+  --color-bg-elevated: rgb(var(--rgb-elevated));
+  --color-bg-sidebar: rgb(var(--rgb-sidebar));
+  --color-text-primary: rgb(var(--rgb-fg));
+  --color-text-muted: rgb(var(--rgb-fg) / var(--alpha-muted));
+  --color-text-dim: rgb(var(--rgb-fg) / var(--alpha-dim));
+  --color-neon-card-bg: rgb(var(--rgb-card));
+  --color-neon-card-border: rgb(var(--rgb-fg) / 0.14);
+  --color-neon-card-hover-border: rgb(var(--rgb-fg) / 0.3);
+  --color-neon-input-bg: rgb(var(--rgb-card));
+  --color-neon-input-border: rgb(var(--rgb-fg) / 0.5);
+  --color-neon-input-focus-border: rgb(var(--rgb-accent));
+  --color-neon-sidebar-bg: rgb(var(--rgb-sidebar));
+  --color-background: rgb(var(--rgb-ground));
+  --color-foreground: rgb(var(--rgb-fg));
+  --color-card: rgb(var(--rgb-card));
+  --color-card-foreground: rgb(var(--rgb-fg));
+  --color-popover: rgb(var(--rgb-card));
+  --color-popover-foreground: rgb(var(--rgb-fg));
+  --color-primary: rgb(var(--rgb-accent));
+  --color-primary-600: rgb(var(--rgb-accent) / 0.9);
+  --color-primary-foreground: rgb(var(--rgb-card));
+  --color-secondary: rgb(var(--rgb-elevated));
+  --color-secondary-foreground: rgb(var(--rgb-fg));
+  --color-muted: rgb(var(--rgb-elevated));
+  --color-muted-foreground: rgb(var(--rgb-fg) / var(--alpha-muted));
+  --color-accent: rgb(var(--rgb-elevated));
+  --color-accent-foreground: rgb(var(--rgb-fg));
+  --color-destructive: rgb(var(--rgb-red));
+  --color-destructive-foreground: rgb(var(--rgb-fg));
+  --color-success: rgb(var(--rgb-green));
+  --color-warning: rgb(var(--rgb-amber));
+  --color-error: rgb(var(--rgb-red));
+  --color-border: rgb(var(--rgb-fg) / 0.14);
+  --color-input: rgb(var(--rgb-fg) / 0.5);
+  --color-ring: rgb(var(--rgb-accent));
+
+  & body {
+    --font-code: var(--font-sans);
+    --font-mono: var(--font-sans);
+    background: rgb(var(--rgb-ground));
+  }
+
+  & :focus-visible {
+    outline: 2px solid rgb(var(--rgb-accent)) !important;
+    outline-offset: 2px;
+  }
+
+  & .neon-decoration {
+    display: none;
+  }
+
+  & *,
+  & *::before,
+  & *::after {
+    box-shadow: none !important;
+    text-shadow: none !important;
+    backdrop-filter: none !important;
+  }
+}
