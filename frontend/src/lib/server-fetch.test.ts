@@ -71,6 +71,23 @@ describe("server-fetch", () => {
     vi.restoreAllMocks();
   });
 
+  describe("time limit (AE-0671)", () => {
+    // Scenario: Other pages keep their feed behaviour
+    it.each([
+      ["blog posts", () => fetchPublicBlogPosts(20)],
+      ["completed projects", () => fetchCompletedProjects(20)],
+      ["public carousels", () => fetchPublicCarousels()],
+    ])("sends no time limit for %s unless asked", async (_name, load) => {
+      const mockFetch = vi
+        .spyOn(globalThis, "fetch")
+        .mockRejectedValue(new Error("boom"));
+
+      await load();
+
+      expect(mockFetch.mock.calls[0]?.[1]).toEqual({ cache: "no-store" });
+    });
+  });
+
   describe("fetchCompletedProjects", () => {
     it("returns validated project list on success", async () => {
       const mockFetch = vi.fn().mockResolvedValue({

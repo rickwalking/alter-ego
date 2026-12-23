@@ -1,13 +1,13 @@
 # AE-0671 — Keep the homepage working without JavaScript or the backend
 
-Status: Intake
+Status: In Development
 Tier: T2
 Priority: High
 Type: Feature
 Area: Frontend
-Owner: Unassigned
+Owner: Claude (developer)
 Agent Lane: planner → architect → developer → qa → release
-Branch: TBD
+Branch: feat/ae-0671-resilient-homepage
 Kanban Card: TBD
 Parent: AE-0670
 Plan Item: S1.1, S1.3
@@ -90,6 +90,7 @@ Feature: Resilient homepage
 ### 2026-12-22
 
 Ticket created from the commercial site brief, Sprint 1.
+Development started on `feat/ae-0671-resilient-homepage` (own worktree, based on `b56ccd14`).
 
 ## Files Touched
 
