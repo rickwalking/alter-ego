@@ -1,13 +1,13 @@
 # AE-0672 — Add the service catalog, booking page and privacy pages
 
-Status: Intake
+Status: Dev Complete
 Tier: T2
 Priority: High
 Type: Feature
 Area: Frontend
 Owner: Unassigned
 Agent Lane: planner → architect → developer → qa → release
-Branch: TBD
+Branch: feat/ae-0672-services-booking-privacy
 Kanban Card: TBD
 Parent: AE-0670
 Plan Item: S1.2, S1.4
@@ -40,15 +40,15 @@ There is no service data and no booking page. The privacy policy is in Portugues
 
 ## Acceptance Criteria
 
-- [ ] WHEN an offer is shown THE page SHALL give the catalog's USD amount, unit and fixed or starting price in both languages.
-- [ ] WHEN `/book?service=` names a service THE page SHALL select it and let the visitor change it, with or without JavaScript.
-- [ ] WHEN `service` is missing or unknown THE page SHALL select "Unsure".
-- [ ] WHEN a visitor continues to the scheduler THE link SHALL carry the service and no personal data.
-- [ ] WHEN the scheduler link is not configured THE page SHALL offer LinkedIn and show no broken link.
-- [ ] WHEN `/` or `/book` opens with a valid `?lang=` THE page SHALL use that language over the cookie and the browser; an invalid value SHALL be ignored.
-- [ ] WHEN the switcher is used on a page opened with `?lang=` THE language SHALL change.
-- [ ] WHEN a privacy page opens THE text SHALL describe the booking data and name the scheduler.
-- [ ] WHEN a company deployment runs THE new pages SHALL not be served.
+- [x] WHEN an offer is shown THE page SHALL give the catalog's USD amount, unit and fixed or starting price in both languages.
+- [x] WHEN `/book?service=` names a service THE page SHALL select it and let the visitor change it, with or without JavaScript.
+- [x] WHEN `service` is missing or unknown THE page SHALL select "Unsure".
+- [x] WHEN a visitor continues to the scheduler THE link SHALL carry the service and no personal data.
+- [x] WHEN the scheduler link is not configured THE page SHALL offer LinkedIn and show no broken link.
+- [x] WHEN `/` or `/book` opens with a valid `?lang=` THE page SHALL use that language over the cookie and the browser; an invalid value SHALL be ignored.
+- [x] WHEN the switcher is used on a page opened with `?lang=` THE language SHALL change.
+- [x] WHEN a privacy page opens THE text SHALL describe the booking data and name the scheduler.
+- [x] WHEN a company deployment runs THE new pages SHALL not be served.
 
 ## Gherkin Scenarios
 
@@ -104,13 +104,24 @@ Feature: Booking page
 
 Ticket created from the commercial site brief, Sprint 1.
 
+### 2026-12-23
+
+Started on `feat/ae-0672-services-booking-privacy`, based on the head of PR #397 (AE-0657). Scenarios and failing tests
+first, then the catalog, `/book`, the privacy pages and the language links. Full frontend gates green.
+
 ## Files Touched
 
-Pending.
+- `frontend/src/constants/service-catalog.ts`, `frontend/src/lib/service-price.ts`, `frontend/src/lib/booking.ts`
+- `frontend/src/app/(public)/(marketing)/book/`, `privacy/`, `privacidade/`, `privacy-policy.tsx`, `marketing-footer.tsx`
+- `frontend/src/i18n/language-link.ts`, `frontend/src/middleware.ts`, `frontend/src/components/language-switcher.tsx`
+- `frontend/src/i18n/locales/en.json`, `pt.json`
+- `docker-compose.prod.yml`, `.github/workflows/deploy.yml`, `.env.example`, `docs/deployment/DEPLOYMENT_GUIDE.md`
+- `frontend/tests/features/booking-page-ae0672.feature`, `language-links-ae0672.feature`, `public-privacy-page.feature`
+- `frontend/tests/e2e/booking.spec.ts`, `helpers/app-servers.ts`, `frontend/playwright.resilience.config.ts`
 
 ## Test Evidence
 
-Pending.
+See `.agent/reports/AE-0672.dev-summary.md`.
 
 ## QA Report
 
@@ -118,7 +129,11 @@ Pending.
 
 ## Decision Log
 
-Pending.
+- The scheduler link is the runtime setting `SCHEDULER_URL`, a repository variable. Unset or not https means LinkedIn.
+- Services are plain links, so choosing one needs no JavaScript and no client state.
+- The footer links the privacy policy in the language of the page. It used to link the Portuguese one in English too.
+- The switcher drops `lang` only where it chooses the interface language; on a post or carousel it stays.
+- The privacy texts no longer name one AI provider or promise automatic deletion of chats, because the code shows neither.
 
 ## Blockers
 
@@ -126,4 +141,4 @@ None.
 
 ## Final Summary
 
-Pending.
+Catalog, `/book`, both privacy pages and language links. The texts wait for the owner.
