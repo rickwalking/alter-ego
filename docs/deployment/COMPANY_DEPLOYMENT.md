@@ -84,12 +84,15 @@ own AI, Pinecone and Langfuse projects too, or its cost and texts show up in the
 ## Rehearse a presentation
 
 From a computer with the repository and `npm ci` done in `frontend/`, walk a new carousel from its topic to the
-downloaded images and PDFs. It creates real carousels and uses the model plan, about 20 minutes each:
+downloaded images and PDFs. It creates real carousels and uses the model plan, 20 to 30 minutes each:
 
 ```bash
 REHEARSAL_URL=https://<domain> REHEARSAL_EMAIL=<email> REHEARSAL_PASSWORD=<password> \
   npm run test:e2e:company -- --repeat-each 2
 ```
+
+When the voice check holds a slide, the walk uses the automatic fix, as a person would. The page for whoever presents is
+[PRESENTER_SCRIPT.md](PRESENTER_SCRIPT.md).
 
 ## Back up and restore
 

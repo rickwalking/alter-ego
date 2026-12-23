@@ -6,7 +6,7 @@
  * Gherkin: tests/features/beta-rehearsal-ae0659.feature
  */
 import { readFile } from "node:fs/promises";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 import JSZip from "jszip";
 
 const TOPIC =
@@ -16,6 +16,8 @@ const STEP_TIMEOUT_MS = 20 * 60_000;
 const DOWNLOAD_TIMEOUT_MS = 2 * 60_000;
 const MIN_PDF_BYTES = 100_000;
 const SLIDES = 8;
+const REFRESH_TIMEOUT_MS = 20_000;
+const MAX_FIXES = 3;
 const STEPS = ["research", "outline", "content", "images", "final review"];
 
 function required(name: string): string {
@@ -45,12 +47,42 @@ async function createCarousel(page: Page): Promise<string> {
   return new URL(page.url()).pathname;
 }
 
+/**
+ * Wait for a step to be approvable. A slide held by the voice check is fixed with
+ * the button, as the presenter does; a fix is a few minutes of model work.
+ */
+async function waitForApproval(page: Page, approve: Locator): Promise<void> {
+  const fix = page.getByRole("button", {
+    name: "Corrigir problemas automaticamente",
+  });
+  const held = page.getByText(/correspondência de voz/);
+  for (let fixes = 0; fixes < MAX_FIXES; fixes += 1) {
+    await expect(async () => {
+      expect((await approve.isEnabled()) || (await held.isVisible())).toBe(
+        true,
+      );
+    }).toPass({ timeout: STEP_TIMEOUT_MS });
+    if (await approve.isEnabled()) {
+      return;
+    }
+    const answer = page.waitForResponse((response) =>
+      response.url().endsWith("/repair"),
+    );
+    await fix.click();
+    expect((await answer).ok()).toBe(true);
+    await held
+      .waitFor({ state: "hidden", timeout: REFRESH_TIMEOUT_MS })
+      .catch(() => undefined);
+  }
+  await expect(approve).toBeEnabled();
+}
+
 /** Approve every step as it becomes ready, without ever reloading the page. */
 async function approveEveryStep(page: Page): Promise<void> {
   const approve = page.getByRole("button", { name: /^Aprovar/ }).first();
   for (const step of STEPS) {
     await test.step(step, async () => {
-      await expect(approve).toBeEnabled({ timeout: STEP_TIMEOUT_MS });
+      await waitForApproval(page, approve);
       const answer = page.waitForResponse(
         (response) =>
           response.request().method() === "POST" &&
