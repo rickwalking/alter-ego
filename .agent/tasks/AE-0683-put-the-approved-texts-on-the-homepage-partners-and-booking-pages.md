@@ -1,6 +1,6 @@
 # AE-0683 — Put the approved texts on the homepage, partners and booking pages
 
-Status: In Development
+Status: Review
 Tier: T2
 Priority: High
 Type: Feature
@@ -36,12 +36,12 @@ The homepage opens with the chatbot. Nothing links to `/partners`, and that page
 
 ## Acceptance Criteria
 
-- [ ] WHEN the homepage opens THE headline, subtitle, buttons and agency card SHALL show the approved texts in both languages.
-- [ ] WHEN a visitor follows the agency card THE partner page SHALL open.
-- [ ] WHEN the homepage is 375 to 1440 px wide THE cards SHALL line up with no horizontal scrolling.
-- [ ] WHEN `/partners` opens THE page SHALL state every term it stated before.
-- [ ] WHEN `/book` opens THE services SHALL show the approved summaries with the same prices.
-- [ ] WHEN a company deployment runs THE homepage and its new links SHALL not be served.
+- [x] WHEN the homepage opens THE headline, subtitle, buttons and agency card SHALL show the approved texts in both languages.
+- [x] WHEN a visitor follows the agency card THE partner page SHALL open.
+- [x] WHEN the homepage is 375 to 1440 px wide THE cards SHALL line up with no horizontal scrolling.
+- [x] WHEN `/partners` opens THE page SHALL state every term it stated before.
+- [x] WHEN `/book` opens THE services SHALL show the approved summaries with the same prices.
+- [x] WHEN a company deployment runs THE homepage and its new links SHALL not be served.
 
 ## Gherkin Scenarios
 
@@ -71,17 +71,18 @@ Feature: Homepage that opens with what I do
 
 ## QA Checklist
 
-- [ ] Security reviewed
-- [ ] Code quality reviewed
-- [ ] Acceptance criteria validated
-- [ ] Edge cases tested
-- [ ] Orphan/unfinished code checked
+- [x] Security reviewed
+- [x] Code quality reviewed
+- [x] Acceptance criteria validated
+- [x] Edge cases tested
+- [x] Orphan/unfinished code checked
 
 ## Progress Log
 
 ### 2026-12-23
 
 Started on `feat/ae-0683-approved-site-copy`. Scenarios and failing tests first, then the texts, the card and the grid.
+Full frontend gates green. External QA: FAIL, fixed, then WARN with no blockers; its test gaps are fixed.
 
 ## Files Touched
 
@@ -95,7 +96,7 @@ See `.agent/reports/AE-0683.dev-summary.md`.
 
 ## QA Report
 
-Pending.
+- `.agent/reports/AE-0683.qa.md` (mode: external, WARN with no blockers after one fix round).
 
 ## Decision Log
 
@@ -109,4 +110,4 @@ None.
 
 ## Final Summary
 
-Pending.
+The approved texts on the three pages, and a homepage card for agencies. The owner still has to see the screenshots.
