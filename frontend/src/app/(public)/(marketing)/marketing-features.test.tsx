@@ -59,6 +59,10 @@ describe("MarketingFeatures", () => {
     expect(
       screen.getByRole("link", { name: /Chat with My Alter-Ego/ }),
     ).toHaveAttribute("href", "/chat");
+    expect(screen.getByRole("link", { name: /^For Agencies/ })).toHaveAttribute(
+      "href",
+      "/partners",
+    );
   });
 
   // Scenario: A capability card is one whole-card link
@@ -79,6 +83,7 @@ describe("MarketingFeatures", () => {
     const links = [
       screen.getByRole("link", { name: /^Blog Posts/ }),
       screen.getByRole("link", { name: /^Visual Carousels/ }),
+      screen.getByRole("link", { name: /^For Agencies/ }),
       screen.getByRole("link", { name: /Chat with My Alter-Ego/ }),
     ];
     for (const link of links) {

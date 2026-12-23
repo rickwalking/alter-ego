@@ -26,7 +26,7 @@ const TEXT = {
     title: "Book a call",
     assessment: "AI assessment",
     sprint: "Prototype sprint",
-    unsure: "Unsure",
+    unsure: "Not sure yet",
     prices: [
       "$1,500 per assessment, fixed price",
       "From $5,000 per sprint",
@@ -101,7 +101,7 @@ for (const javaScriptEnabled of [true, false]) {
       });
 
       // Scenario: Unknown service
-      test("selects Unsure for a missing or unknown service", async ({
+      test("selects Not sure yet for a missing or unknown service", async ({
         page,
       }) => {
         for (const query of ["", "&service=nothing"]) {
@@ -231,7 +231,7 @@ test.describe("language links for a Portuguese visitor", () => {
     await page.goto("/book");
     await expect(heading(page)).toHaveText(TEXT.en.title);
     await page.goto("/?lang=pt");
-    await expect(heading(page)).toContainText("Converse com meu");
+    await expect(heading(page)).toContainText("Eu coloco IA no");
   });
 
   // Scenario: Invalid language
@@ -245,7 +245,7 @@ test.describe("language links for a Portuguese visitor", () => {
 // Scenario: Switching language after a shared link
 for (const [path, title, address] of [
   ["/book?lang=en&service=sprint", TEXT.pt.title, "/book?service=sprint"],
-  ["/?lang=en", /Converse com meu/, "/"],
+  ["/?lang=en", /Eu coloco IA no/, "/"],
 ] as const) {
   test(`the switcher works on ${path}`, async ({ page }) => {
     await page.goto(path);

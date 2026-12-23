@@ -8,23 +8,8 @@ import { SampleDeliverable } from "./sample-deliverable";
 import type { PartnersSectionProps, PartnersViewProps } from "./types";
 
 const STEPS_TITLE_ID = "partner-steps-title";
-const STEPS = [
-  "call",
-  "nda",
-  "assessment",
-  "scope",
-  "build",
-  "handover",
-] as const;
-const TERMS = [
-  "whiteLabel",
-  "meetings",
-  "nda",
-  "ownership",
-  "hours",
-  "firstStep",
-  "rates",
-] as const;
+const STEPS = ["call", "assessment", "scope", "handover"] as const;
+const TERMS = ["whiteLabel", "meetings", "ownership", "hours"] as const;
 
 /** What the partner page shows. */
 export async function loadPartners(): Promise<PartnersViewProps> {
@@ -89,7 +74,7 @@ function Terms({ t }: Readonly<PartnersSectionProps>): React.ReactElement {
         {TERMS.map((term) => (
           <div
             key={term}
-            className="min-w-0 rounded-lg border bg-bg-card p-5 last:md:col-span-2"
+            className="min-w-0 rounded-lg border bg-bg-card p-5"
             style={{ borderColor: NEON_CARD_BORDER }}
           >
             <dt className="text-lg font-bold text-text-primary">

@@ -14,14 +14,12 @@ import type { Translator } from "@/app/(public)/(marketing)/types";
 
 function HomePageContent({
   t,
-  tc,
   tb,
   cards,
   carouselTotal,
   locale,
 }: Readonly<{
   t: Translator;
-  tc: Translator;
   tb: Translator;
   cards: NeonBlogPostCardProps[];
   carouselTotal: number;
@@ -30,7 +28,7 @@ function HomePageContent({
   return (
     <>
       <MarketingDecorations />
-      <MarketingHero t={t} tc={tc} />
+      <MarketingHero t={t} />
       <MarketingStats t={t} carouselTotal={carouselTotal} />
       <MarketingFeatures t={t} />
       <MarketingLatestPosts t={t} tb={tb} cards={cards} locale={locale} />
@@ -42,7 +40,6 @@ function HomePageContent({
 
 export default async function HomePage() {
   const t = await getTranslations("home");
-  const tc = await getTranslations("common");
   const tb = await getTranslations("blog");
 
   const locale = await getRequestLocale();
@@ -52,7 +49,6 @@ export default async function HomePage() {
   return (
     <HomePageContent
       t={t}
-      tc={tc}
       tb={tb}
       cards={cards}
       carouselTotal={carouselTotal}

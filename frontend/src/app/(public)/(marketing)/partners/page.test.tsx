@@ -48,10 +48,9 @@ describe.each(LANGUAGES)("the partner page in %s", (locale) => {
     const steps = within(
       screen.getByRole("list", { name: partners.steps.title }),
     ).getAllByRole("listitem");
-    const { call, nda, assessment, scope, build, handover } =
-      partners.steps.items;
+    const { call, assessment, scope, handover } = partners.steps.items;
     expect(steps.map((step) => step.textContent)).toEqual(
-      [call, nda, assessment, scope, build, handover].map(
+      [call, assessment, scope, handover].map(
         ({ name, text }, index) => `${index + 1}${name}${text}`,
       ),
     );
@@ -61,11 +60,19 @@ describe.each(LANGUAGES)("the partner page in %s", (locale) => {
   it("shows every term", async () => {
     await open(locale);
     const terms = Object.values(partners.terms.items);
-    expect(terms).toHaveLength(7);
+    expect(terms).toHaveLength(4);
     const shown = screen
       .getAllByRole("term")
       .map((term) => [term.textContent, term.nextElementSibling?.textContent]);
     expect(shown).toEqual(terms.map(({ name, text }) => [name, text]));
+  });
+
+  // Scenario: Terms that the steps state
+  it("states the NDA, the small first step and the rates in the steps", () => {
+    const { call, assessment, scope } = partners.steps.items;
+    expect(`${call.name} ${call.text}`).toMatch(/mutual NDA|NDA mútuo/);
+    expect(assessment.text).toMatch(/larger project|projeto maior/);
+    expect(scope.text).toMatch(/each project|cada projeto/);
   });
 
   // Scenario: Steps and terms

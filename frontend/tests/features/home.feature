@@ -7,11 +7,16 @@ Feature: Home Page
   Scenario: Display landing page with correct title
     Given I am on the home page
     Then I see the page title contains "Pedro Marins"
-    And I see the main heading "Chat with my Alter-Ego to get to know me better"
+    And I see the main heading "I build AI into your product"
 
-  Scenario: Navigate to chat from CTA button
+  Scenario: Navigate to booking from the main button
     Given I am on the home page
-    When I click the "Start Chatting" button
+    When I click the "Book a call" button
+    Then I am on the booking page
+
+  Scenario: Navigate to chat from the second button
+    Given I am on the home page
+    When I click the "Chat with my Alter-Ego" button
     Then I am on the chat page
 
   Scenario: Feature cards are displayed
@@ -19,6 +24,7 @@ Feature: Home Page
     Then I see the "Chat with My Alter-Ego" feature card
     And I see the "Blog Posts" feature card
     And I see the "Visual Carousels" feature card
+    And I see the "For Agencies" feature card
 
   Scenario: Header navigation works
     Given I am on any page

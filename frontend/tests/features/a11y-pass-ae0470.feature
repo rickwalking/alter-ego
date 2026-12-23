@@ -18,7 +18,7 @@ Feature: Public and admin pages pass the basic accessibility checks
 
   Scenario: The homepage heading is announced once
     Given the homepage hero heading with its glitch effect
-    Then a screen reader hears "Chat with my Alter-Ego" once
+    Then a screen reader hears "I build AI into your product" once
 
   Scenario: Decorative placeholder text stays out of link names
     Given a latest-post card whose image placeholder reads "carousel_preview.jpg"

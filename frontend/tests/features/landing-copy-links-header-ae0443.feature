@@ -35,6 +35,7 @@ Feature: Landing page truth, links and public header
     Then the "Blog Posts" card links to "/blog"
     And the "Visual Carousels" card links to "/carousels"
     And the "Chat with My Alter-Ego" card links to "/chat"
+    And the "For Agencies" card links to "/partners"
 
   Scenario: A capability card is one whole-card link
     When I click anywhere on the "Visual Carousels" card
