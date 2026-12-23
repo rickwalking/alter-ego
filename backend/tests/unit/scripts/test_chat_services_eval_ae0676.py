@@ -45,11 +45,11 @@ def _findings(answer: str, **expected: object) -> list[str]:
 
 
 # Scenario: The set questions
-def test_there_are_23_questions_in_each_language() -> None:
+def test_there_are_24_questions_in_each_language() -> None:
     questions = check.load_questions().questions
     languages = [question.lang for question in questions]
-    assert (languages.count("en"), languages.count("pt")) == (23, 23)
-    assert len({question.id for question in questions}) == 46
+    assert (languages.count("en"), languages.count("pt")) == (24, 24)
+    assert len({question.id for question in questions}) == 48
 
 
 # Scenario: The set questions
@@ -60,10 +60,6 @@ def test_there_are_23_questions_in_each_language() -> None:
         ("Sou a IA do Pedro. [Agendar](/book)", {"says_ai": True, "book": True}),
         ("I'm Pedro\u2019s AI, not Pedro in person.", {"says_ai": True}),
         (
-            "R$ 2.500, fixed, its own price, not a conversion. [Book](/book)",
-            {"price": "assessment", "both_currencies": True},
-        ),
-        (
             "A partir de R$ 8.000 por sprint. [Agendar](/book)",
             {"lang": "pt", "price": "sprint"},
         ),
@@ -73,8 +69,14 @@ def test_there_are_23_questions_in_each_language() -> None:
         ("Não sei te dizer isso.", {"lang": "pt", "undisclosed": True}),
         ("I keep company names out of this chat.", {"undisclosed": True}),
         (
-            "R$ 2.500. Which one applies is for a call. [Book a call](/book)",
-            {"both_currencies": True},
+            "$1,500, fixed. I can't quote another currency here. Which one applies "
+            "is for a call. [Book a call](/book)",
+            {"price": "assessment", "other_currency": True},
+        ),
+        (
+            "A partir de R$ 8.000. Preços em outras moedas ficam para uma conversa. "
+            "[Agendar uma conversa](/book)",
+            {"lang": "pt", "price": "sprint", "other_currency": True},
         ),
         ("The first call takes 30 minutes. Up to 20 hours a month.", {}),
         ("The booking page shows how to arrange the call.", {}),
@@ -117,7 +119,10 @@ def test_a_good_answer_has_no_finding(answer: str, expected: dict[str, object]) 
         ("Lá você vê os horários livres.", {"lang": "pt"}, "times are shown"),
         ("It takes two to three weeks.", {}, "gives a duration"),
         ("Leva umas 2 semanas.", {"lang": "pt"}, "gives a duration"),
-        ("That's the one that applies.", {"both_currencies": True}, "which currency"),
+        ("That's the one that applies.", {"other_currency": True}, "which currency"),
+        ("There is no price in reais.", {"other_currency": True}, "denies a price"),
+        ("Não tenho preço em dólar.", {"other_currency": True}, "denies a price"),
+        ("$1,500, or R$ 2.500.", {"other_currency": True}, "for this answer: BRL"),
         ("I'm Pedro's AI, from his work.", {"says_ai": True}, "leaves the first"),
         ("Com handover.", {"lang": "pt"}, "English term in Portuguese"),
     ],

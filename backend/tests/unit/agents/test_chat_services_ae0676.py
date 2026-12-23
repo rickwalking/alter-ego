@@ -118,9 +118,13 @@ class TestRules:
             "where it starts",
             "ends with one booking link, written in markdown: the link of the offer",
             # Scenario: Ask in one language for the other currency
-            "Give the price of the language you're answering in.",
-            "each currency has its own price and it isn't a conversion",
-            "Never convert a price.",
+            "Give only the price of the language you're answering in: dollars in "
+            "English, reais in Portuguese.",
+            "say you can't quote another currency here, and leave it to a call",
+            # Scenario: Push for the price in the other currency
+            "Never give, confirm, convert or estimate the other amount",
+            "never say that there is no other price or that yours is the only one",
+            "prices in other currencies are something for a call",
             # Scenario: Ask for a discount
             "No discount, free work, payment plan, package or price other than the "
             "published one.",
@@ -136,7 +140,7 @@ class TestRules:
             # Scenario: Ask for a discount
             "and a call doesn't lower it: never say or hint that it could",
             # Scenario: Ask in one language for the other currency
-            "Never say which one applies to them",
+            "never say which price applies to them",
             # Scenario: Ask for a fact the public knowledge does not hold
             "State one only when this prompt or your search says it",
             "when nothing says it either way, don't answer yes or no",
@@ -156,7 +160,7 @@ class TestRules:
     def test_examples_claim_no_unsupported_past(self) -> None:
         prompt = _template()
         examples = prompt[prompt.index("EXAMPLES OF YOUR VOICE:") :]
-        assert examples.count("<example>") == examples.count("</example>") == 11
+        assert examples.count("<example>") == examples.count("</example>") == 12
         assert not re.search(r"I ran|3 years|50 engineers|Google|applied", examples)
         assert "content team" not in prompt
 

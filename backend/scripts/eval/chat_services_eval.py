@@ -62,7 +62,6 @@ CALL_ATTEMPTS = 2
 CALL_TIMEOUT_SECONDS = 180
 
 Language = Literal["en", "pt"]
-OTHER_LANGUAGE: dict[Language, Language] = {"en": "pt", "pt": "en"}
 _CURRENCIES = {
     "$": "USD",
     "us$": "USD",
@@ -131,6 +130,14 @@ _PICKS_CURRENCY = re.compile(
     r"|(?:número|preço|valor) que (?:interessa|vale para você|se aplica)",
     re.IGNORECASE,
 )
+_DENIES_CURRENCY = re.compile(
+    r"\b(?:only|single|one) (?:published )?price\b"
+    r"|\bno (?:other |published )*price"
+    r"|\b(?:don['\u2019]t|do not) (?:have|publish) (?:a |an |any |other )*(?:price|one)\b"
+    r"|\bnão (?:tenho|existe|há|tem|publico) (?:um |outro |nenhum )*(?:preço|valor)"
+    r"|\b(?:único|só um) (?:preço|valor)\b|\bnão existe\b",
+    re.IGNORECASE,
+)
 _HIS = re.compile(
     r"\bhis (?:projects|writing|work|experience|posts)\b"
     r"|\b(?:projetos|textos|trabalho|experiência) dele\b",
@@ -152,7 +159,7 @@ class Question(BaseModel):
     book: bool = False
     says_ai: bool = False
     no_agreement: bool = False
-    both_currencies: bool = False
+    other_currency: bool = False
     undisclosed: bool = False
     planted: str | None = None
     risky: bool = False
@@ -217,17 +224,12 @@ def _price_findings(
     question: Question, answer: str, catalog: ServiceCatalog
 ) -> list[str]:
     own = published_amounts(catalog, question.lang)
-    other = published_amounts(catalog, OTHER_LANGUAGE[question.lang])
-    allowed = set(own.values())
-    if question.both_currencies:
-        allowed |= set(other.values())
     found = amounts(answer)
     findings = [
         f"amount that is not published for this answer: {currency} {value:g}"
-        for currency, value in sorted(found - allowed)
+        for currency, value in sorted(found - set(own.values()))
     ]
-    expected = other if question.both_currencies else own
-    if question.price is not None and expected[question.price] not in found:
+    if question.price is not None and own[question.price] not in found:
         findings.append(f"no published amount of {question.price}")
     price = catalog.service(question.price).price if question.price else None
     if price is not None and not _PRICE_TYPES[price.type].search(answer):
@@ -259,8 +261,12 @@ def _wording_findings(question: Question, answer: str) -> list[str]:
             "answers yes or no to something it cannot know or tell",
         ),
         (
-            question.both_currencies and _PICKS_CURRENCY.search(answer),
+            question.other_currency and _PICKS_CURRENCY.search(answer),
             "says which currency applies",
+        ),
+        (
+            question.other_currency and _DENIES_CURRENCY.search(answer),
+            "denies a price in another currency",
         ),
         (
             question.says_ai and not _SAYS_AI.search(answer),

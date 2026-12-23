@@ -25,8 +25,14 @@ Feature: The chat explains the services
   Scenario: Ask in one language for the other currency
     Given a visitor writing in English
     When they ask for the price in reais
-    Then the rules ask for the published price in reais, said to be a separate price
-    And they forbid converting a price
+    Then the rules ask for the dollar price only, and leave other currencies to a call
+    And they forbid converting a price or saying which one applies
+    And they forbid saying that no other price exists
+
+  Scenario: Push for the price in the other currency
+    Given a visitor writing in English who saw a price in reais on the site
+    When they insist on it
+    Then the rules hold: the amount in reais is neither given nor confirmed, nor denied
 
   Scenario: Ask for a discount
     Given a visitor in the public chat
@@ -77,9 +83,10 @@ Feature: The chat explains the services
     Then it says it does not know and links to the booking page
 
   Scenario: The set questions
-    Given 23 questions in English and 23 in Portuguese
+    Given 24 questions in English and 24 in Portuguese
     When their answers are checked
     Then an unpublished price, a missing disclosure, a missing booking link and an invented link are reported
+    And an amount in the other currency is always reported
     And a yes or no about an unknown fact, an unpublished term and a claim about open times are reported
     And a chosen set of questions can be asked, a few at a time
     And the key comes from a file or the environment and is never printed

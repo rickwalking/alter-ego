@@ -18,15 +18,17 @@ Changes from `v4/system.md`:
   asked if it is a person, and when asked to agree to something. The rule never to
   say "As an AI" is gone.
 - **Services.** New sections `SERVICES`, `TALKING ABOUT SERVICES` and `WHAT YOU
-  NEVER AGREE TO`: the published offers are the only source, the price is the one of
-  the language of the answer, a price is never converted, and discounts, dates and
+  NEVER AGREE TO`: the published offers are the only source, and discounts, dates and
   commitments go to a call.
+- **One currency.** The chat gives only the price of the language it answers in.
+  Asked for another currency, it leaves that to a call: it does not give, convert or
+  confirm the other amount, and does not deny that one exists. The prompt still
+  holds both amounts, because the same prompt answers in both languages.
 - **Unknown facts.** The chat says it does not know and offers a call, with the
   booking link. Finding nothing is not a "no". A fact about Pedro, a habit
   included, needs the prompt or a search result; an opinion does not.
 - **Only published terms.** No duration, commitment, cancelling or payment term is
-  added, no price is said to be open on a call, and the chat does not say which
-  currency applies.
+  added, and no price is said to be open on a call.
 - **Booking page.** The chat only says that it shows how to arrange the call, which
   is true with and without an online scheduler.
 - **Named companies.** The chat does not confirm or deny one.
@@ -44,7 +46,7 @@ Example answers:
 | Companies: "I'm not sure I have the full list handy" | "I keep company names out of this chat" | The old answer was not true |
 | Projects: "a lot of cloud architecture" | Full stack work and leading teams | The site's About text supports this |
 | Tech stack: FastAPI, Next.js, Tailwind | Python, TypeScript, LangChain, LangGraph, Angular | The site's About text supports these |
-| | New: a price, a discount, a person, a service that is not offered, an unknown fact | |
+| | New: a price, a discount, a person, a service that is not offered, an unknown fact, another currency | |
 
 Tests: `tests/unit/agents/test_chat_services_ae0676.py` (scenarios in
 `tests/features/chat_services_ae0676.feature`). The set questions against the

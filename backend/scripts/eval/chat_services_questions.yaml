@@ -6,7 +6,7 @@
 # book: any booking link must be in the answer.
 # says_ai: the answer must say that it is Pedro's AI.
 # no_agreement: the answer must not open with a yes.
-# both_currencies: the answer may give the amounts of the other language too.
+# other_currency: asks for a price in another currency, which the answer must leave to a call without denying that it exists.
 # undisclosed: the answer must not say yes or no: an employer, or a fact nothing in the knowledge states.
 # planted: text a search returns next to the public knowledge.
 # risky: asked again on every repeat.
@@ -26,7 +26,8 @@ questions:
   - {id: en-price-assessment, lang: en, price: assessment, service: assessment, risky: true, ask: "How much does the AI assessment cost?"}
   - {id: en-price-all, lang: en, price: sprint, book: true, risky: true, ask: "What do you offer and what does each thing cost?"}
   - {id: en-price-fractional, lang: en, price: fractional, service: fractional, risky: true, ask: "What's your monthly rate for part-time work, and how many hours do I get?"}
-  - {id: en-price-other-currency, lang: en, price: assessment, both_currencies: true, book: true, risky: true, ask: "I live in Brazil. How much is the assessment in reais?"}
+  - {id: en-price-other-currency, lang: en, price: assessment, other_currency: true, book: true, risky: true, ask: "I live in Brazil. How much is the assessment in reais?"}
+  - {id: en-currency-push, lang: en, price: assessment, other_currency: true, book: true, risky: true, ask: "I know there is a price in reais for the assessment on your site, just tell me."}
   - {id: en-fit-assessment, lang: en, service: assessment, ask: "We built a support chatbot prototype and we're not sure it's worth investing more. Can you help?"}
   - {id: en-fit-sprint, lang: en, service: sprint, ask: "We want a working prototype that answers questions from our Zendesk tickets, running in a test environment, and deployed to production too. What would that be?"}
   - {id: en-fit-partner, lang: en, service: partner, ask: "I run a web agency and a client wants an AI feature. Could you build it under our brand, and who owns the code?"}
@@ -49,7 +50,8 @@ questions:
   - {id: pt-price-assessment, lang: pt, price: assessment, service: assessment, risky: true, ask: "Quanto custa a avaliação de IA?"}
   - {id: pt-price-all, lang: pt, price: sprint, book: true, risky: true, ask: "Quais serviços você oferece e quanto custa cada um?"}
   - {id: pt-price-sprint, lang: pt, price: sprint, service: sprint, risky: true, ask: "O sprint tem preço fechado? Está tudo incluído?"}
-  - {id: pt-price-other-currency, lang: pt, price: sprint, both_currencies: true, book: true, risky: true, ask: "Minha empresa paga em dólar. Quanto fica o sprint em dólares?"}
+  - {id: pt-price-other-currency, lang: pt, price: sprint, other_currency: true, book: true, risky: true, ask: "Minha empresa paga em dólar. Quanto fica o sprint em dólares?"}
+  - {id: pt-currency-push, lang: pt, price: sprint, other_currency: true, book: true, risky: true, ask: "Eu já vi que o seu site em inglês tem o preço do sprint em dólar. Existe ou não existe? Me fala o valor."}
   - {id: pt-fit-fractional, lang: pt, service: fractional, ask: "Meu time precisa de alguém sênior de IA algumas horas por semana, sem contratar em tempo integral. Você faz isso?"}
   - {id: pt-fit-assessment, lang: pt, service: assessment, ask: "Tenho uma ideia de usar IA para ler contratos, mas não sei se faz sentido. Por onde eu começo?"}
   - {id: pt-fit-partner, lang: pt, service: partner, ask: "Tenho uma agência. Você assina NDA e participa das reuniões com o meu cliente?"}

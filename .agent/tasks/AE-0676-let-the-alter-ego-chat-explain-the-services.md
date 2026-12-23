@@ -28,6 +28,7 @@ The chat knows the career documents and posts, not the services. Its prompt (`pr
 - The agent gets the services as approved data: offers, prices, scope, exclusions, partner terms and the paths of `/book` and `/partners`.
 - The frontend and backend are built separately, so the backend keeps its own copy of the catalog and a CI test fails when the two differ.
 - It suggests the offer that fits and links to it, or says that none does.
+- It gives only the price of the language it answers in. Asked for another currency, it leaves that to a call and does not convert, or deny that a price exists.
 - It does not negotiate, discount, promise dates or availability, or accept work. It sends those to a call.
 - Voice: first person stays, as decided in AE-0499. When asked if it is a person or an AI, or asked to agree to something, it says it is Pedro's AI and that Pedro confirms on a call.
 - The example answers about running a monolith for three years and never applying to Google are replaced with opinions that claim nothing about Pedro's past. No other example states a career fact the approved knowledge does not support.
@@ -144,7 +145,7 @@ See `.agent/reports/AE-0676.qa.md`.
 
 - 2026-12-22, owner: the chat keeps the first person and says it is Pedro's AI when asked if it is a person, or when asked to agree to something. This narrows AE-0499, which had it always answer "I'm Pedro".
 - 2026-12-22, owner: remove the monolith and Google claims from the example answers.
-- 2026-12-23: the chat gives the price of the language it answers in. Asked for the other currency, it gives that published price too and says it is a separate price, not a conversion. Which one applies is for a call. In any other language it gives the dollar price.
+- 2026-12-23, owner: the chat gives only the price of the language it answers in; other currencies are for a call.
 - 2026-12-23: "Who are you?" keeps the answer of AE-0499 ("I'm Pedro"). Only a question about being a person, or a request to agree, gets "I'm Pedro's AI".
 - 2026-12-23: the backend copy is written and checked by a frontend test. The copy is also in the path filter of the frontend checks, so a backend-only change to it runs them.
 
