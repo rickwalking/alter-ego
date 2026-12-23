@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { getTranslations } from "next-intl/server";
 import { SITE_DESCRIPTION } from "@/constants/site-metadata";
+import type { SupportedLocale } from "@/i18n/config";
 import { isPersonalDeployment } from "@/lib/deployment";
 
 const PAGE_TITLES_NAMESPACE = "pageTitles";
@@ -37,19 +38,24 @@ export type PageTitleKey =
   | "createCarousel"
   | "adminUsers"
   | "changePassword"
-  | "privacy";
+  | "privacy"
+  | "book";
 
 /**
  * "<Page> · Pedro Marins" (a company deployment has its own suffix) in the interface language, as title and og:title.
  * Next.js replaces the parent's whole `openGraph` with the page's, so this one
  * is complete: og:type, and og:description (the page's description, or the
- * site description the root layout sets).
+ * site description the root layout sets). A page written in one language passes
+ * it as `locale`.
  */
 export async function pageMetadata(
   key: PageTitleKey,
   description?: string,
+  locale?: SupportedLocale,
 ): Promise<Metadata> {
-  const t = await getTranslations(PAGE_TITLES_NAMESPACE);
+  const t = await (locale
+    ? getTranslations({ locale, namespace: PAGE_TITLES_NAMESPACE })
+    : getTranslations(PAGE_TITLES_NAMESPACE));
   const title = `${t(key)}${TITLE_SEPARATOR}${t(SITE_SUFFIX_KEY)}`;
   if (!description) {
     return {

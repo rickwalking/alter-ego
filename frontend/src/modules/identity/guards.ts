@@ -29,17 +29,18 @@ export const PUBLIC_ROUTES = [
   PUBLIC_ROUTE_PATHS.LOGOUT,
 ];
 
+/** Public pages with no page under them. */
+const PUBLIC_PAGES: ReadonlySet<string> = new Set([
+  PUBLIC_ROUTE_PATHS.HOME,
+  PUBLIC_ROUTE_PATHS.CHAT,
+  PUBLIC_ROUTE_PATHS.BOOK,
+  PUBLIC_ROUTE_PATHS.PRIVACY,
+  PUBLIC_ROUTE_PATHS.PRIVACY_EN,
+  PUBLIC_ROUTE_PATHS.LOGOUT,
+]);
+
 export function isPublicRoute(pathname: string): boolean {
-  if (pathname === PUBLIC_ROUTE_PATHS.HOME) {
-    return true;
-  }
-  if (pathname === PUBLIC_ROUTE_PATHS.CHAT) {
-    return true;
-  }
-  if (pathname === PUBLIC_ROUTE_PATHS.PRIVACY) {
-    return true;
-  }
-  if (pathname === PUBLIC_ROUTE_PATHS.LOGOUT) {
+  if (PUBLIC_PAGES.has(pathname)) {
     return true;
   }
   if (

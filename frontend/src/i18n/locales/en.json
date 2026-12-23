@@ -2419,7 +2419,8 @@
     "adminUsers": "Users",
     "queue": "Queue",
     "changePassword": "Change password",
-    "privacy": "Privacy Policy"
+    "privacy": "Privacy Policy",
+    "book": "Book a call"
   },
   "personas": {
     "page": {
@@ -2586,5 +2587,87 @@
         }
       }
     }
+  },
+  "privacy": {
+    "title": "Privacy Policy",
+    "updated": "Last updated: December 23, 2026",
+    "about": {
+      "heading": "What this site is",
+      "intro": "marinssolutions.com is the site of Pedro Marins. Here I publish articles and carousels about software engineering and AI, present the services I offer, and run a chat with an AI that answers based on my work.",
+      "metaApp": "The site also has a Meta app, used only by me, to publish and promote posts on <strong>my own</strong> Instagram account and Facebook Page. It does not access other people's accounts, profiles or ads."
+    },
+    "data": {
+      "heading": "What data is used",
+      "visits": "<strong>Visits to the site:</strong> normal technical data (IP address, browser, pages opened), used to run the site, for security and for general statistics.",
+      "cookies": "<strong>Cookies:</strong> one remembers the language you chose, and one keeps your chat conversation open.",
+      "chat": "<strong>Chat:</strong> the messages you write and the answers. The site stores them, and they are processed by outside AI providers to generate the answer. They may also be recorded in Langfuse, a tool I use to check how the chat behaves.",
+      "meta": "<strong>Meta (Instagram/Facebook):</strong> posts and metrics from my own account, and aggregate reach numbers for the ads. No personal data about the people who see the ads.",
+      "closing": "There is no sign-up. I do not sell data, I do not use advertising cookies, and I do not use the data for anything other than what is described here."
+    },
+    "booking": {
+      "heading": "Booking a call",
+      "scheduler": "If you book a call online, you do it on Cal.com, a scheduling service run by Cal.com, Inc., a company in the United States. My site only links to it: the link carries the service you picked and no personal data, and this site does not store the booking.",
+      "data": "On Cal.com you give your name, your email address, the time you want and your answers in the booking form. Cal.com also collects technical data, such as your IP address, browser and pages viewed.",
+      "use": "I see the booking in my Cal.com account and use it to prepare for the call, hold it and follow up on it.",
+      "policy": "Cal.com says it keeps booking data while my account is active and processes it in the United States, with some of its suppliers in other countries. The details are in the <link>Cal.com privacy policy</link>."
+    },
+    "retention": {
+      "heading": "For how long",
+      "body": "Technical records are kept for as long as they are needed to run the site. Chat conversations have no automatic deletion date, and neither do bookings in my Cal.com account: you can ask me to delete yours. Meta data is deleted when the app is disconnected."
+    },
+    "rights": {
+      "heading": "Your rights",
+      "body": "You can ask to see, correct or delete your data, including a booking, by messaging me on <link>LinkedIn</link>. In Brazil, where the data protection law is the LGPD, you can also complain to the authority, the ANPD."
+    }
+  },
+  "services": {
+    "items": {
+      "assessment": {
+        "name": "AI assessment",
+        "summary": "I review one AI idea, prototype or feature you already have, before you spend more on it. You get my findings and a recommended next step."
+      },
+      "sprint": {
+        "name": "Prototype sprint",
+        "summary": "One use case and one integration, built as a prototype and deployed to a test environment we agree on, with a basic evaluation and a handover. Production release, monitoring and further integrations are quoted separately."
+      },
+      "fractional": {
+        "name": "Fractional AI engineering",
+        "summary": "Part-time architecture and hands-on engineering for your team, month by month."
+      },
+      "partner": {
+        "name": "Agency partnership",
+        "summary": "For agencies that need AI engineering on their client projects."
+      },
+      "unsure": {
+        "name": "Unsure",
+        "summary": "Tell me the problem on the call. We work out which option fits, or whether none does."
+      }
+    },
+    "price": {
+      "fixed": "{amount} {unit}, fixed price",
+      "from": "From {amount} {unit}",
+      "upToHours": "{price}, up to {hours} hours",
+      "agreed": "Rate agreed per project"
+    },
+    "unit": {
+      "assessment": "per assessment",
+      "sprint": "per sprint",
+      "month": "per month"
+    }
+  },
+  "booking": {
+    "title": "Book a call",
+    "intro": "The first call is free and takes 30 minutes. You tell me about the problem, I tell you whether I can help, and we agree on the next step, if there is one.",
+    "pickerTitle": "What is the call about?",
+    "pickerHint": "Pick the closest option. You can change it before you continue.",
+    "selected": "Selected",
+    "currencyNote": "Prices are in US dollars.",
+    "nextTitle": "Pick a time",
+    "about": "Selected for the call: {service}.",
+    "schedulerBody": "You choose the day and time on Cal.com, the scheduling service I use. The link carries the option you picked and no personal data.",
+    "schedulerCta": "Choose a time on Cal.com",
+    "unavailable": "Online booking is not open yet. Message me on LinkedIn with the option you picked, and we agree on a time there.",
+    "linkedInCta": "Message me on LinkedIn",
+    "privacy": "See how booking data is used in the <link>privacy policy</link>."
   }
 }

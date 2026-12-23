@@ -220,6 +220,9 @@ jobs:
             OPENCODE_EGRESS_TOKEN=${{ secrets.OPENCODE_EGRESS_TOKEN }}
             TELEGRAM_ALERTS_BOT_TOKEN=${{ secrets.TELEGRAM_ALERTS_BOT_TOKEN }}
             TELEGRAM_ALERTS_CHAT_ID=${{ secrets.TELEGRAM_ALERTS_CHAT_ID }}
+            # AE-0672: the public Cal.com link of /book, a repository variable.
+            # Empty = the page offers LinkedIn instead.
+            SCHEDULER_URL=${{ vars.SCHEDULER_URL }}
             EOF
             # Defensive: the umask above already lands 600; keep an explicit
             # chmod so a future refactor that drops the umask still converges.

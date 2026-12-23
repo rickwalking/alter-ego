@@ -28,7 +28,10 @@ describe("i18n request config", () => {
     const result = await config("pt");
 
     expect(result.locale).toBe("pt");
-    expect(result.messages).toHaveProperty("privacy.title");
+    expect(result.messages).toHaveProperty(
+      "privacy.title",
+      "Política de Privacidade",
+    );
   });
 
   // Scenario: The privacy policy renders in Portuguese for every visitor
@@ -37,7 +40,7 @@ describe("i18n request config", () => {
     const result = await config();
 
     expect(result.locale).toBe("en");
-    expect(result.messages).not.toHaveProperty("privacy");
+    expect(result.messages).toHaveProperty("privacy.title", "Privacy Policy");
   });
 
   // Scenario: The privacy policy renders in Portuguese for every visitor

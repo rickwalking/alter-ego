@@ -25,7 +25,7 @@ async function loadMessages(
 
 /**
  * The messages of one request. An explicit supported locale, passed as
- * `getTranslations({ locale })` (the Portuguese-only privacy policy), wins
+ * `getTranslations({ locale })` (each privacy policy), wins
  * over the visitor's locale (cookie, then Accept-Language).
  */
 export default getRequestConfig(async ({ locale: explicit }) => {
