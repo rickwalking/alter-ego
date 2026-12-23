@@ -121,7 +121,10 @@ Scenarios first, then the checked catalog copy, prompt v5, the 40-question check
 
 First live run by the coordinating session: 112 answers, prices and refusals held, eleven questions had a wrong answer
 (`.agent/reports/AE-0676.answers-1.md`). Prompt v5 and the fallback reworked, eight questions and new automatic checks added,
-main merged. A rerun is needed.
+main merged.
+
+Second live run: 156 answers, seven questions with a wrong answer. Prompt sharpened, one open career question per language added.
+A rerun is needed.
 
 ## Files Touched
 
