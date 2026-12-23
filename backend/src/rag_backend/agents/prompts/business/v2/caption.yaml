@@ -31,7 +31,7 @@ template: |
 
   Regras:
   - Sem "eu", sem depoimento, sem promessa, sem recomendar produto.
-  - Não invente números, casos ou prazos.
+  - Não invente números, casos ou prazos. Sem pressa: nada de "hoje", "agora" ou "não deixe".
   - No máximo 1 emoji. Sem travessão.
   - Responda só com a legenda.
   {% if forbidden_phrases %}

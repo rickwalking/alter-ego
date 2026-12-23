@@ -30,8 +30,9 @@ template: |
   O body é uma linha curta que diz o que a pessoa vai descobrir.
   {%- elif role == "overview" -%}
   A resposta curta. Preencha summary_points com EXATAMENTE 3 itens {icon_name, title, body}.
-  Cada title é uma frase completa, com verbo, que se entende sozinha. O body diz a condição
-  ou a consequência, sem repetir o title.
+  Cada title é uma frase completa, com verbo, que se entende sozinha. O body acrescenta uma
+  informação que o title não tem: a condição, a exceção ou o que acontece depois. Os três
+  juntos cobrem a resposta inteira, com a exceção que muda quem é afetado.
   {%- elif role == "rule" -%}
   UMA regra, como a fonte diz, e o que ela muda para quem lê. Se há condição ou exceção
   nos pontos-chave, ela fica no texto.
@@ -54,8 +55,12 @@ template: |
   Voz:
   - Quem fala é a empresa, sem se colocar no texto: sem "eu", sem "minha experiência", sem
     "nossos clientes". O sujeito das frases é a regra, o documento ou quem lê ("você").
-  - Frases curtas, verbo no presente. Explique o termo técnico na primeira vez.
+  - Frases curtas, verbo no presente. Um termo que não se usa em casa vem
+    com a explicação na mesma frase, ou fica fora.
   - Nenhum caso, cliente, depoimento, número, prazo ou resultado que não esteja nos pontos-chave.
+  - Não complete a regra por conta própria: "sem formalidade", "automaticamente", "sempre" e
+    "nunca" só entram se a fonte diz.
+  - Cada frase traz um fato, uma condição ou uma ação. Se ela só comenta a frase anterior, corte.
   - Não prometa, não garanta, não compare com concorrentes e não recomende produto. A regra
     diz quem "pode receber" ou "tem direito, se": nunca que algo "garante" um pagamento.
 

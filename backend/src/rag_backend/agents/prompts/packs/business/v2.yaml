@@ -2,7 +2,7 @@
 # and its forbidden phrases come from the business profile stored on the carousel.
 strict: true
 prompts:
-  - {capability: hook, mode: "*", domain: business, name: hook, version: v1}
+  - {capability: hook, mode: "*", domain: business, name: hook, version: v2}
   - {capability: outline, mode: "*", domain: business, name: outline, version: v2}
   - {capability: content, mode: "*", domain: business, name: content, version: v2}
   - {capability: caption, mode: "*", domain: business, name: caption, version: v2}

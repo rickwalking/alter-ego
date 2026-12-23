@@ -34,7 +34,8 @@ template: |
   - hook: a abertura, em até 10 palavras.
   {% endif %}
   {% if 'overview' in roles %}
-  - overview: a resposta curta, em três pontos que os próximos slides explicam.
+  - overview: a resposta curta, em três pontos que os próximos slides explicam. Se quem é
+    afetado muda conforme o caso, os três pontos cobrem todos os casos.
   {% endif %}
   {% if 'rule' in roles %}
   - rule: UMA regra por slide, dita como está na fonte, e o que ela muda para quem lê.
