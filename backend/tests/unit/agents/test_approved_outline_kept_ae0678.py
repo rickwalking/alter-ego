@@ -9,6 +9,7 @@ and the drafting models are fakes.
 from __future__ import annotations
 
 from dataclasses import replace
+from types import SimpleNamespace
 
 import pytest
 
@@ -26,11 +27,13 @@ from rag_backend.application.services.carousel.presentation_policy import (
 )
 from rag_backend.domain.constants.ai_agents import ERR_INVALID_JSON
 from rag_backend.domain.constants.carousel_workflow import (
+    INTERRUPT_TYPE_OUTLINE_REVIEW,
     PHASE_CONTENT,
     PHASE_OUTLINE,
     REVIEW_ACTION_APPROVE,
     REVIEW_ACTION_REVISE,
 )
+from rag_backend.domain.constants.content_feedback import PAYLOAD_KEY_PARKED_ARTIFACTS
 from rag_backend.domain.constants.content_mode import CONTENT_MODE_EDUCATIONAL
 from rag_backend.domain.constants.presentation_policy import (
     PRESENTATION_POLICY_VERSION_EDUCATIONAL_V1,
@@ -179,6 +182,40 @@ class TestOutlineReview:
 
         assert await _titles(engine) == _titles_of(2)
         assert (await state_of(engine))["current_phase"] == PHASE_OUTLINE
+
+    async def test_an_approval_after_a_failed_plan_does_not_pass_the_review(
+        self, engine: CarouselWorkflowEngine, planner: _Planner
+    ) -> None:
+        # Scenario: An approval sent after a failed plan does not pass the review
+        planner.fail_next = True
+        with pytest.raises(ValueError, match=ERR_INVALID_JSON):
+            await review(engine, Review(action=REVIEW_ACTION_REVISE, feedback="Outro"))
+
+        await review(engine, Review(action=REVIEW_ACTION_APPROVE))
+
+        assert (await state_of(engine))["current_phase"] == PHASE_OUTLINE
+        assert await _titles(engine) == _titles_of(2)
+
+        await review(engine, Review(action=REVIEW_ACTION_APPROVE))
+
+        assert (await state_of(engine))["current_phase"] == PHASE_CONTENT
+        assert await _titles(engine) == _titles_of(2)
+
+    async def test_an_outline_planned_again_waits_for_approval(self) -> None:
+        # Scenario: An outline planned again after an earlier approval waits for approval
+        payload = {
+            "type": INTERRUPT_TYPE_OUTLINE_REVIEW,
+            PAYLOAD_KEY_PARKED_ARTIFACTS: {"outline": _planned(2)},
+        }
+        waiting = SimpleNamespace(
+            values={"outline_approved": True},
+            interrupts=(SimpleNamespace(value=payload),),
+            tasks=(),
+        )
+        saved = parked_outline_updates(waiting)
+        assert saved is not None
+        assert saved["outline"] == _planned(2)
+        assert saved["outline_approved"] is False
 
 
 @pytest.mark.unit

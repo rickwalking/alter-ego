@@ -8,7 +8,10 @@ import structlog
 from langgraph.types import Command
 
 from rag_backend.agents.carousel_content_park import parked_content_updates
-from rag_backend.agents.carousel_outline_park import parked_outline_updates
+from rag_backend.agents.carousel_outline_park import (
+    has_no_outline_to_review,
+    parked_outline_updates,
+)
 from rag_backend.agents.carousel_workflow_graph import (
     build_carousel_workflow_graph,
     needs_gate_reopen,
@@ -151,6 +154,9 @@ class CarouselWorkflowEngine:
         config = self._run_config(project_id)
         payload = human_input or {}
         snapshot = await self._app.aget_state(config)
+        if has_no_outline_to_review(snapshot):
+            result = await self._app.ainvoke(None, config=config)
+            return await self._park_reviewed_artifacts(project_id, result)
         if snapshot is not None:
             pending_next = getattr(snapshot, "next", ()) or ()
             pending_interrupts = getattr(snapshot, "interrupts", ()) or ()

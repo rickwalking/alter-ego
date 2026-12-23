@@ -46,6 +46,20 @@ def parked_outline_updates(snapshot: object) -> dict[str, object] | None:
     return None
 
 
+def has_no_outline_to_review(snapshot: object) -> bool:
+    """True when the outline step is next, with no open review and no saved outline.
+
+    A plan that failed leaves the graph here. An answer sent now is about an outline
+    nobody saw, so the step has to run (and open its review) without it.
+    """
+    if (getattr(snapshot, "next", ()) or ()) != (PHASE_OUTLINE,):
+        return False
+    if any(True for _ in iter_interrupt_values(snapshot)):
+        return False
+    values = getattr(snapshot, "values", None)
+    return isinstance(values, dict) and not values.get(STATE_FIELD_OUTLINE)
+
+
 def dropped_outline_updates(review_update: Mapping[str, object]) -> dict[str, object]:
     """Forget an outline that was not approved, so the next entry plans a new one."""
     if review_update.get(FIELD_OUTLINE_APPROVED):
@@ -53,4 +67,8 @@ def dropped_outline_updates(review_update: Mapping[str, object]) -> dict[str, ob
     return {STATE_FIELD_OUTLINE: []}
 
 
-__all__ = ["dropped_outline_updates", "parked_outline_updates"]
+__all__ = [
+    "dropped_outline_updates",
+    "has_no_outline_to_review",
+    "parked_outline_updates",
+]

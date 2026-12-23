@@ -31,3 +31,13 @@ Feature: The outline a reviewer approves is the outline the carousel uses (AE-06
     Given the planning model fails after a change request
     When the workflow is retried
     Then the reviewer sees a new outline
+
+  Scenario: An approval sent after a failed plan does not pass the review
+    Given the planning model fails after a change request
+    When an approval is sent
+    Then the reviewer sees a new outline waiting for approval
+
+  Scenario: An outline planned again after an earlier approval waits for approval
+    Given the outline was approved before and is planned again
+    When it is saved for the review
+    Then its approval is pending

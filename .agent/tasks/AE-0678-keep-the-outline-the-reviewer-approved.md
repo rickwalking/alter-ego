@@ -34,15 +34,19 @@ of the accidental replay: the first request planned again, a second one did noth
 ## Acceptance Criteria
 
 - [x] Approving commits the outline shown at the review, with no further call to the planning model.
-- [x] Requesting changes plans a new outline, every time.
+- [x] Requesting changes at the first outline review plans a new outline, every time.
 - [x] An opening picked during the review still reaches slide 1.
-- [x] A plan that fails after a change request can be retried.
+- [x] A plan that fails after a change request can be retried, and an approval sent meanwhile does not pass the review.
 
 ## Non-Goals
 
 - Giving the reviewer's note to the planning model. The outline prompt receives an empty revision note
   today; that is a separate change because it alters what the personal prompts receive.
-- A workflow already waiting at the outline review when this ships: its first approval behaves as before.
+- A workflow already waiting at the outline review when this ships: its first approval behaves as before,
+  and a change request plans twice.
+- Sending a finished carousel back from the final review to the outline. A change request there still
+  skips the outline review and keeps the slides of the old outline, as before; it needs its own ticket.
+- A run stopped by the reaper between the pause and the save: approving plans again, as before.
 
 ## Gherkin Scenarios
 
