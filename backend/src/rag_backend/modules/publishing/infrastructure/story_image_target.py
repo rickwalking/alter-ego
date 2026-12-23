@@ -8,7 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from rag_backend.infrastructure.database.models.carousel import CarouselProjectModel
 from rag_backend.infrastructure.logging import get_logger
-from rag_backend.modules.business_profile import carousel_profile
+from rag_backend.modules.business_profile import ensure_profile_can_publish
 from rag_backend.modules.publishing.application.story_image import (
     StoryPaths,
     render_story_image,
@@ -27,7 +27,7 @@ async def prepare_story_image(
     project = await session.get(CarouselProjectModel, project_id)
     if project is None:
         return None
-    carousel_profile(project)
+    ensure_profile_can_publish(project)
     paths = story_paths(_text(project.output_dir), _text(project.artifact_version))
     ready = await asyncio.to_thread(_render, paths)
     return StoryImageTarget(

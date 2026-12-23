@@ -34,7 +34,10 @@ from rag_backend.domain.models import CarouselProject
 from rag_backend.modules.autopilot.infrastructure.carousel_source import (
     PublishingCarouselSource,
 )
-from rag_backend.modules.business_profile import ForeignProfileError
+from rag_backend.modules.business_profile import (
+    CarouselProfileError,
+    ForeignProfileError,
+)
 from rag_backend.modules.editorial.public import ensure_deployed_profile
 from rag_backend.modules.publishing.infrastructure.instagram_target import (
     load_instagram_publish_target,
@@ -128,8 +131,9 @@ async def test_export_and_publish_refuse_before_any_write(
     run: Callable[[MagicMock], Awaitable[object]],
 ) -> None:
     session = _session()
-    with pytest.raises(ForeignProfileError):
+    with pytest.raises(CarouselProfileError) as refused:
         await run(session)
+    assert refused.value.code == ForeignProfileError.code
     session.execute.assert_not_awaited()
     session.commit.assert_not_awaited()
 
@@ -193,9 +197,12 @@ async def test_the_chat_tools_answer_with_the_stable_code() -> None:
 
 
 # Scenario: A refused carousel does not hold up the ones behind it
-async def test_a_publish_sweep_sees_a_refused_carousel_as_missing() -> None:
+async def test_a_publish_sweep_gets_the_refusal_and_goes_on() -> None:
     source = PublishingCarouselSource(_session(), "https://example.test")
-    assert await source.load(_ID) is None
+    snapshot = await source.load(_ID)
+    assert snapshot is not None
+    assert snapshot.refusal == ForeignProfileError.code
+    assert (snapshot.workflow_status, snapshot.image_urls) == ("", ())
 
 
 # Scenario: Another company's carousel is refused

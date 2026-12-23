@@ -87,6 +87,7 @@ from rag_backend.domain.constants.rate_limits import (
 )
 from rag_backend.domain.models import User
 from rag_backend.domain.models.blog_document import BlogDocument, BlogImage
+from rag_backend.modules.business_profile import post_may_publish
 
 router = APIRouter(tags=["blog_post_images"])
 
@@ -327,10 +328,12 @@ def _not_found() -> HTTPException:
     )
 
 
-def _cache_policy(post: LockedBlogPostRow, user: User | None) -> str:
+async def _cache_policy(post: LockedBlogPostRow, target: ImageFileTarget) -> str:
     """Public for published posts; author/admin only otherwise (else 404)."""
-    if post.status == BlogPostStatus.PUBLISHED.value:
+    published = post.status == BlogPostStatus.PUBLISHED.value
+    if published and await post_may_publish(target.db, post):
         return BLOG_IMAGE_CACHE_PUBLIC
+    user = target.user
     author_id = getattr(post, "author_id", None)
     if user is not None and (user.is_admin() or str(user.id) == str(author_id)):
         return BLOG_IMAGE_CACHE_PRIVATE
@@ -350,7 +353,7 @@ async def get_blog_image(
         post = await get_blog_post_by_id(target.db, target.post_id)
     except HTTPException as exc:
         raise _not_found() from exc
-    cache = _cache_policy(post, target.user)
+    cache = await _cache_policy(post, target)
     path = blog_images_store().file_for(str(target.post_id), target.filename)
     if path is None:
         raise _not_found()

@@ -17,6 +17,9 @@ from rag_backend.domain.constants.instagram_publish import (
     ERR_INSTAGRAM_CREDENTIALS_NOT_CONFIGURED,
 )
 from rag_backend.infrastructure.config.settings import Settings
+from rag_backend.infrastructure.external.graph_write_guard import (
+    ensure_graph_write_allowed,
+)
 from rag_backend.infrastructure.external.instagram_graph_error import (
     InstagramGraphError,
 )
@@ -61,6 +64,7 @@ class GraphJson:
 
     async def call(self, call: GraphCall) -> dict[str, object]:
         """The JSON object of a successful answer."""
+        ensure_graph_write_allowed(call.method)
         token = await self._config.token_provider.get()
         if not token or not self._config.ig_user_id:
             raise RuntimeError(ERR_INSTAGRAM_CREDENTIALS_NOT_CONFIGURED)

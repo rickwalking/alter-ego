@@ -77,7 +77,10 @@ def _with_passages(
 def _publishing(material: StarterMaterial) -> StarterMaterial:
     profile = material.profile
     publication = profile.publication.model_copy(update={"enabled": True})
-    enabled = profile.model_copy(update={"publication": publication})
+    identity = profile.identity.model_copy(update={"broker_registration": "123456"})
+    enabled = profile.model_copy(
+        update={"publication": publication, "identity": identity}
+    )
     return replace(material, profile=enabled)
 
 
@@ -206,8 +209,20 @@ def test_publishing_needs_the_current_approval(material: StarterMaterial) -> Non
     for unapproved in (ready, None):
         with pytest.raises(BusinessProfileError, match="approval"):
             check_approval_to_publish(ready.profile, unapproved)
-    approved = _approved(ready)
-    check_approval_to_publish(approved.profile, approved)
+
+
+# Scenario: A profile with claim rules cannot be switched on by hand
+def test_a_profile_with_claim_rules_cannot_be_switched_on(
+    material: StarterMaterial,
+) -> None:
+    approved = _approved(_publishing(material))
+    with pytest.raises(BusinessProfileError, match=r"checked again"):
+        check_approval_to_publish(approved.profile, approved)
+    unregistered = approved.profile.model_copy(
+        update={"identity": material.profile.identity}
+    )
+    with pytest.raises(BusinessProfileError, match=r"broker_registration"):
+        check_approval_to_publish(unregistered, approved)
 
 
 def test_the_personal_profile_publishes_without_a_kit() -> None:

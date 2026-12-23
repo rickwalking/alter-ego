@@ -26,6 +26,7 @@ from rag_backend.api.schemas.public_blog_post import (
 )
 from rag_backend.domain.constants.rate_limits import RATE_LIMIT_PUBLIC_BLOG_READ
 from rag_backend.domain.models.blog_document import InvalidBlogDocumentError
+from rag_backend.modules.business_profile import post_may_publish
 from rag_backend.modules.publishing import (
     BlogPostModel,
     public_blog_visibility_clause,
@@ -103,7 +104,8 @@ async def get_public_blog_post(
     """Uniform 404 for missing AND non-published posts (no existence leak).
 
     A published row with a non-v2 document is not renderable: it gets the uniform 404,
-    never a 500 and never a legacy adaptation.
+    never a 500 and never a legacy adaptation. So does a post whose carousel has a
+    stored profile that cannot be read.
     """
     row = (
         await db.execute(
@@ -112,7 +114,7 @@ async def get_public_blog_post(
             .where(public_blog_visibility_clause())
         )
     ).scalar_one_or_none()
-    if row is None:
+    if row is None or not await post_may_publish(db, row):
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=ERR_PUBLIC_BLOG_POST_NOT_FOUND,

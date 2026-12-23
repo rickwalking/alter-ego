@@ -77,6 +77,9 @@ from rag_backend.domain.constants.retry import (
 )
 from rag_backend.domain.protocols.instagram_token import InstagramTokenProvider
 from rag_backend.domain.protocols.social import PublishResult
+from rag_backend.infrastructure.external.graph_write_guard import (
+    ensure_graph_write_allowed,
+)
 from rag_backend.infrastructure.external.instagram_graph_error import (
     InstagramGraphError,
 )
@@ -355,11 +358,8 @@ class MetaInstagramPublisher:
         raise last_error
 
     async def _send(self, call: _GraphCall, token: str) -> httpx.Response:
-        """Send one Graph call under its overall deadline.
-
-        The per-request deadline bounds the worst-case publish time that the
-        publish-claim stale window is derived from.
-        """
+        """Send one Graph call; the publish-claim stale window builds on its deadline."""
+        ensure_graph_write_allowed(call.method)
         form = dict(call.form or {})
         query = dict(call.query or {})
         if call.method == HTTP_POST:

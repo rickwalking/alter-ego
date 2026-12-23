@@ -64,7 +64,10 @@ from rag_backend.domain.models.carousel_run import (
 )
 from rag_backend.infrastructure.database.models.blog_post import BlogPostModel
 from rag_backend.infrastructure.database.models.carousel import CarouselProjectModel
-from rag_backend.modules.business_profile import carousel_profile
+from rag_backend.modules.business_profile import (
+    ensure_post_can_publish,
+    ensure_profile_can_publish,
+)
 from rag_backend.modules.publishing.domain.ports import CarouselRepository
 from rag_backend.platform.database import SqlAlchemyUnitOfWork
 
@@ -112,7 +115,7 @@ class LegacyPublishingAcl:
         """
         if not isinstance(project, CarouselProject):
             raise TypeError(_ERR_NOT_CAROUSEL)
-        carousel_profile(project)
+        ensure_profile_can_publish(project)
         for _attempt in range(_RELEASE_ATTEMPTS):
             written = await self._release_row(project_id)
             if written is None:
@@ -160,17 +163,16 @@ class LegacyPublishingAcl:
         )
         return cast(CursorResult[object], result).rowcount == 1
 
-    @staticmethod
-    async def mark_published(post: object) -> None:
+    async def mark_published(self, post: object) -> None:
         """Set the blog row to PUBLISHED with ``published_at`` now (flush only).
 
         Byte-identical to the legacy ``publish_blog_post`` field write: status →
         PUBLISHED, ``published_at`` = now (UTC), ``scheduled_publish_at`` cleared.
-        The route owns the status-change event emission + the single commit; the
-        mutated row is staged in the route's own session (which the route flushes
-        + commits), so this owner needs no session of its own for the write.
+        The route owns the status-change event emission + the single commit.
+        Raises ``PublicationRefusedError`` when the profile may not publish.
         """
         row = _as_blog_post(post)
+        await ensure_post_can_publish(self._session, row)
         row.status = BlogPostStatus.PUBLISHED.value
         row.published_at = datetime.now(UTC)
         row.scheduled_publish_at = None
@@ -196,6 +198,7 @@ class LegacyPublishingAcl:
         event payload, and the flush-only (route-committed) boundary are identical.
         """
         row = _as_blog_post(post)
+        await ensure_post_can_publish(self._session, row)
         await self._require_scheduler().schedule_post(self._session, row, scheduled_at)
 
     async def process_due_posts(self) -> int:

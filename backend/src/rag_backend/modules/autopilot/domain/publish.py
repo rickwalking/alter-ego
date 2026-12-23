@@ -67,6 +67,7 @@ class PublishGate:
     is_public: bool
     image_count: int
     has_caption: bool
+    refusal: str | None = None
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -215,6 +216,8 @@ def gate_reason(gate: PublishGate) -> str | None:
 def _project_reason(gate: PublishGate) -> str | None:
     if not gate.project_found:
         return REASON_CAROUSEL_MISSING
+    if gate.refusal is not None:
+        return gate.refusal
     if not gate.base_url_configured:
         return REASON_PUBLIC_BASE_URL_MISSING
     return None

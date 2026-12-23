@@ -99,7 +99,7 @@ class MetaAdsGateway:
         """Pause a campaign. No HTTP when the switch is off."""
         if not self._config.enabled:
             return
-        await self._graph.post(
+        await self._graph.withdraw(
             GraphCall(
                 call=CALL_PAUSE,
                 path=f"/{campaign_id}",

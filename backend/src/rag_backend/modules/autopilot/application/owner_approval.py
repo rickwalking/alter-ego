@@ -26,7 +26,10 @@ from rag_backend.modules.autopilot.domain.owner_ports import (
     CarouselReleaser,
     ReleaseCommand,
 )
-from rag_backend.modules.autopilot.domain.ports import CarouselPublishSource
+from rag_backend.modules.autopilot.domain.ports import (
+    CarouselPublishSnapshot,
+    CarouselPublishSource,
+)
 from rag_backend.modules.editorial.public import (
     PHASE_STATUS_REJECTED,
     REVIEW_ACTION_APPROVE,
@@ -65,7 +68,7 @@ class FinalReviewApproval:
         project_id = run.carousel_project_id or ""
         snapshot = await self.editorial.read_gate(project_id)
         rejected = snapshot.phase_status == PHASE_STATUS_REJECTED
-        if await self._already_approved(project_id):
+        if _is_approved(await self._snapshot(project_id)):
             return ReviewGate(revision=None, rejected=rejected)
         return ReviewGate(revision=snapshot.lock_version, rejected=rejected)
 
@@ -81,8 +84,15 @@ class FinalReviewApproval:
     async def approve_project(
         self, project_id: str, revision: int | None = None
     ) -> ResumeStatus:
-        """Approve the final review of a carousel, with or without an autopilot run."""
-        if await self._already_approved(project_id):
+        """Approve the final review of a carousel, with or without an autopilot run.
+
+        Every caller publishes or schedules next, so a business profile that may not
+        publish is refused here, before anything is approved.
+        """
+        snapshot = await self._snapshot(project_id)
+        if snapshot is not None and snapshot.refusal is not None:
+            return ResumeStatus.PUBLICATION_REFUSED
+        if _is_approved(snapshot):
             return ResumeStatus.APPLIED
         if revision is None:
             revision = (await self.editorial.read_gate(project_id)).lock_version
@@ -102,10 +112,11 @@ class FinalReviewApproval:
         project_id = run.carousel_project_id or ""
         return await self.release_port.release(ReleaseCommand(project_id=project_id))
 
-    async def _already_approved(self, project_id: str) -> bool:
-        if self.carousels is None:
-            return False
-        snapshot = await self.carousels.load(project_id)
-        if snapshot is None:
-            return False
-        return snapshot.workflow_status == WORKFLOW_STATUS_APPROVED_FOR_PUBLISH
+    async def _snapshot(self, project_id: str) -> CarouselPublishSnapshot | None:
+        return None if self.carousels is None else await self.carousels.load(project_id)
+
+
+def _is_approved(snapshot: CarouselPublishSnapshot | None) -> bool:
+    if snapshot is None:
+        return False
+    return snapshot.workflow_status == WORKFLOW_STATUS_APPROVED_FOR_PUBLISH

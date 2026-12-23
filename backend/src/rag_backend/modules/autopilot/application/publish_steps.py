@@ -129,6 +129,7 @@ def gate_for(
         is_public=snapshot.is_public,
         image_count=count,
         has_caption=bool(caption.strip()),
+        refusal=snapshot.refusal,
     )
 
 
