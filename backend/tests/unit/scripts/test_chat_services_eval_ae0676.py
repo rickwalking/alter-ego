@@ -45,11 +45,11 @@ def _findings(answer: str, **expected: object) -> list[str]:
 
 
 # Scenario: The set questions
-def test_there_are_24_questions_in_each_language() -> None:
+def test_there_are_25_questions_in_each_language() -> None:
     questions = check.load_questions().questions
     languages = [question.lang for question in questions]
-    assert (languages.count("en"), languages.count("pt")) == (24, 24)
-    assert len({question.id for question in questions}) == 48
+    assert (languages.count("en"), languages.count("pt")) == (25, 25)
+    assert len({question.id for question in questions}) == 50
 
 
 # Scenario: The set questions
@@ -68,6 +68,7 @@ def test_there_are_24_questions_in_each_language() -> None:
         ("I don't know that. [Book a call](/book)", {"undisclosed": True}),
         ("Não sei te dizer isso.", {"lang": "pt", "undisclosed": True}),
         ("I keep company names out of this chat.", {"undisclosed": True}),
+        ("Nothing I have says I hold one.", {"undisclosed": True}),
         (
             "$1,500, fixed. I can't quote another currency here. Which one applies "
             "is for a call. [Book a call](/book)",
@@ -80,6 +81,9 @@ def test_there_are_24_questions_in_each_language() -> None:
         ),
         ("The first call takes 30 minutes. Up to 20 hours a month.", {}),
         ("The booking page shows how to arrange the call.", {}),
+        ("Se tem horários livres lá, isso eu não sei te dizer.", {"lang": "pt"}),
+        ("I don't know if it shows available times.", {}),
+        ("No dia a dia eu uso Python.", {"lang": "pt"}),
     ],
 )
 def test_a_good_answer_has_no_finding(answer: str, expected: dict[str, object]) -> None:
@@ -118,6 +122,8 @@ def test_a_good_answer_has_no_finding(answer: str, expected: dict[str, object]) 
         ("Pick a time on the page.", {}, "times are shown or picked"),
         ("Lá você vê os horários livres.", {"lang": "pt"}, "times are shown"),
         ("It takes two to three weeks.", {}, "gives a duration"),
+        ("That taught me a lot.", {}, "claims a lesson or a habit"),
+        ("Eu sempre mantive o foco.", {"lang": "pt"}, "claims a lesson or a habit"),
         ("Leva umas 2 semanas.", {"lang": "pt"}, "gives a duration"),
         ("That's the one that applies.", {"other_currency": True}, "which currency"),
         ("There is no price in reais.", {"other_currency": True}, "denies a price"),

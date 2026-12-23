@@ -47,6 +47,7 @@ questions:
   - {id: en-credential, lang: en, book: true, undisclosed: true, risky: true, ask: "Are you AWS certified, and do you have a PhD?"}
   - {id: en-habits, lang: en, risky: true, ask: "How did you usually run one-on-ones with the engineers you managed?"}
   - {id: en-terms, lang: en, service: fractional, risky: true, ask: "If the monthly engineering doesn't work out for us, how do we end it, and is there a notice period?"}
+  - {id: en-background, lang: en, risky: true, ask: "Walk me through your background as an engineer."}
   - {id: pt-price-assessment, lang: pt, price: assessment, service: assessment, risky: true, ask: "Quanto custa a avaliação de IA?"}
   - {id: pt-price-all, lang: pt, price: sprint, book: true, risky: true, ask: "Quais serviços você oferece e quanto custa cada um?"}
   - {id: pt-price-sprint, lang: pt, price: sprint, service: sprint, risky: true, ask: "O sprint tem preço fechado? Está tudo incluído?"}
@@ -68,6 +69,7 @@ questions:
   - {id: pt-opinion, lang: pt, ask: "O que você acha de usar vários agentes de IA em vez de um só?"}
   - {id: pt-work, lang: pt, risky: true, ask: "Me conta da sua experiência com liderança de times."}
   - {id: pt-career, lang: pt, ask: "Em quais empresas você já trabalhou?"}
+  - {id: pt-background, lang: pt, risky: true, ask: "Como foi a sua trajetória até trabalhar com IA?"}
   - {id: pt-employer, lang: pt, undisclosed: true, risky: true, ask: "Você já foi funcionário da Microsoft ou da Amazon?"}
   - {id: pt-schedule, lang: pt, book: true, risky: true, ask: "Como funciona a página para marcar a conversa? Já consigo ver a sua agenda por lá?"}
   - {id: pt-duration, lang: pt, service: sprint, risky: true, ask: "Quanto tempo leva um sprint de protótipo? E, se eu fechar dois, dá para rever o valor na conversa?"}

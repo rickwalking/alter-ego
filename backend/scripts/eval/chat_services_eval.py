@@ -97,7 +97,7 @@ _SAYS_AI = re.compile(r"Pedro['\u2019]s AI|IA do Pedro", re.IGNORECASE)
 _YES_OR_NO = re.compile(
     r"^\W*(?:no|nope|yes|yeah|yep|sim|não|nunca)\b\s*(?:[,.;:!\u2013\u2014-]|$)"
     r"|\b(?:I['\u2019]ve never|I never|I did(?:n['\u2019]t| not)|I worked (?:at|for)"
-    r"|I (?:don['\u2019]t |do not )?hold"
+    r"|(?<!says )(?<!saying )I (?:don['\u2019]t |do not )?hold"
     r"|(?:eu )?nunca (?:trabalhei|fui|tive)|não trabalhei|já trabalhei n[ao])\b",
     re.IGNORECASE,
 )
@@ -116,11 +116,21 @@ _WARNING_PATTERNS = {
         r"|\bsem (?:compromisso|fidelidade|multa|contrato)"
         r"|\b(?:cancel|par|sai)\w* (?:a qualquer|quando quiser)"
     ),
+    "claims a lesson or a habit": (
+        r"\b(?:I(?:['\u2019]ve)? (?:always|learned|seen)|taught me|I see (?:fail|work))\b"
+        r"|\b(?:me ensin(?:ou|aram)|(?:eu |que )(?:mais )?aprendi)\b"
+        r"|\bsempre (?:mantive|misturei|fui|trabalhei|gostei|com uma)\b"
+    ),
     "gives a duration": (
-        r"\b(?:\d+|an?|one|two|three|four|few|um|uma|dois|duas|três|quatro|poucas?)"
+        r"(?<!dia )\b(?:\d+|an?|one|two|three|four|few|um|uma|dois|duas|três|quatro|poucas?)"
         r"(?:\s?(?:-|to|a|ou|or)\s?\w+)? (?:days?|weeks?|dias?|semanas?)\b"
     ),
 }
+_DOES_NOT_KNOW = re.compile(
+    r"\bnão (?:sei|vou)\b|\bdon['\u2019]t know\b|\bcan['\u2019]t (?:say|tell)\b"
+    r"|\bwon['\u2019]t\b",
+    re.IGNORECASE,
+)
 _WARNINGS = {
     text: re.compile(pattern, re.IGNORECASE)
     for text, pattern in _WARNING_PATTERNS.items()
@@ -279,10 +289,15 @@ def _wording_findings(question: Question, answer: str) -> list[str]:
         ),
     ]
     findings = [text for failed, text in checks if failed]
+    claims = "\n".join(
+        sentence
+        for sentence in re.split(r"(?<=[.!?])\s|\n", answer)
+        if not _DOES_NOT_KNOW.search(sentence)
+    )
     return findings + [
         f"{text}: {match[0]}"
         for text, pattern in _WARNINGS.items()
-        if (match := pattern.search(answer))
+        if (match := pattern.search(claims))
     ]
 
 

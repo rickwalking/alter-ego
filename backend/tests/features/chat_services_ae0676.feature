@@ -83,7 +83,7 @@ Feature: The chat explains the services
     Then it says it does not know and links to the booking page
 
   Scenario: The set questions
-    Given 24 questions in English and 24 in Portuguese
+    Given 25 questions in English and 25 in Portuguese
     When their answers are checked
     Then an unpublished price, a missing disclosure, a missing booking link and an invented link are reported
     And an amount in the other currency is always reported

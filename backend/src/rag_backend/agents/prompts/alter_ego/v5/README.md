@@ -26,7 +26,8 @@ Changes from `v4/system.md`:
   holds both amounts, because the same prompt answers in both languages.
 - **Unknown facts.** The chat says it does not know and offers a call, with the
   booking link. Finding nothing is not a "no". A fact about Pedro, a habit
-  included, needs the prompt or a search result; an opinion does not.
+  included, needs the prompt or a search result; an opinion does not. An open
+  question about experience gets the known facts, at most one opinion, and no lesson.
 - **Only published terms.** No duration, commitment, cancelling or payment term is
   added, and no price is said to be open on a call.
 - **Booking page.** The chat only says that it shows how to arrange the call, which
@@ -46,7 +47,7 @@ Example answers:
 | Companies: "I'm not sure I have the full list handy" | "I keep company names out of this chat" | The old answer was not true |
 | Projects: "a lot of cloud architecture" | Full stack work and leading teams | The site's About text supports this |
 | Tech stack: FastAPI, Next.js, Tailwind | Python, TypeScript, LangChain, LangGraph, Angular | The site's About text supports these |
-| | New: a price, a discount, a person, a service that is not offered, an unknown fact, another currency | |
+| | New: a price, a discount, a person, a service that is not offered, an unknown fact, another currency, experience | |
 
 Tests: `tests/unit/agents/test_chat_services_ae0676.py` (scenarios in
 `tests/features/chat_services_ae0676.feature`). The set questions against the
