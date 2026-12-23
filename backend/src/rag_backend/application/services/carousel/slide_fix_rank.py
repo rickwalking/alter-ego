@@ -52,9 +52,12 @@ def better_copy(
 ) -> SlideTarget:
     """The candidate when it fails less than the best so far (ties: the newer).
 
-    With ``keeps_score`` a tie goes to the higher voice score that was given.
+    With ``keeps_score`` a tie goes to the higher voice score that was given. A
+    person's words only give way to a copy that breaks fewer rules.
     """
     rank, best_rank = _rank(candidate), _rank(best)
+    if best.by_person and not candidate.by_person:
+        return candidate if rank[0] < best_rank[0] else best
     if rank == best_rank and keeps_score and _loses_tie(candidate, best):
         return best
     return candidate if rank <= best_rank else best

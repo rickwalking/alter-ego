@@ -56,6 +56,11 @@ Feature: A person's own text passes the voice check of a company
     Then the English is corrected
     And the person's Portuguese text stays and still passes
 
+  Scenario: The fix scores higher and breaks as many rules
+    Given a slide with a person's text that breaks a rule
+    When a rewrite of its Portuguese scores higher and breaks as many rules
+    Then the person's text stays
+
   Scenario: The fix leaves a person's text alone
     Given a slide with a person's text and a low score
     When the automatic fix looks for slides to rewrite

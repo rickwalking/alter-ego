@@ -70,6 +70,10 @@ An independent review on 2026-12-23 found one high, two medium and two low defec
 rewrite, the fix button dropped the mark or rewrote for the voice, and the page and the server could disagree. All are
 fixed, each with a test.
 
+A second review found one more medium defect: the fix button could replace a person's text for a higher score alone. It
+now has to break fewer rules. One low point is accepted: with text the server strips on save, such as "contrato(s)", the
+page can open the approval and the server then refuses it.
+
 ## Test Evidence
 
 - In a browser, with stand-in models: the carousel blocked in the eleventh real run was rewritten by hand on slide 2 and
