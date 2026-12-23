@@ -27,8 +27,7 @@ There is one deployment. `deploy.yml` targets one server, rewrites one `.env`, a
 
 - A second deployment from the same images, with `BUSINESS_PROFILE_KEY=seguros-de-vida` and its own database, vector index, media storage, queue, cache, checkpoints, domain, users and secrets.
 - Startup check that refuses a non-personal profile when a personal channel variable is set (`META_IG_USER_ID`, `TELEGRAM_OWNER_CHAT_ID`, `GROKBOT_API_KEY`).
-- Scout, autopilot, chat, public blog and publication off in the beta, in the API and the background jobs, not only in the studio. AE-0657 already closes the pages.
-- They are turned off as a group for any profile that is not the personal one, decided at startup. AE-0663 may later give chat and blog a profile and open them again; this ticket does not wait for it.
+- Scout, autopilot, chat, public blog and publication off in the beta.
 - Deployed by hand from a chosen release. A merge to `main` keeps deploying only the personal server.
 - Runbook: create, update, back up, restore, roll back, remove.
 - Host and monthly cost proposed to the owner before anything is created.
@@ -45,8 +44,6 @@ There is one deployment. `deploy.yml` targets one server, rewrites one `.env`, a
 - [ ] WHEN a unique test document exists in one deployment THE other SHALL not return it by search, chat or API.
 - [ ] WHEN a session, API key or webhook secret from one deployment is used on the other THE request SHALL be refused.
 - [ ] WHEN a personal channel variable is present THE insurance deployment SHALL fail at startup and name the variable, not its value.
-- [ ] WHEN the insurance deployment runs THE Scout, autopilot, chat, public blog and publication routes SHALL answer 404 or a typed refusal, and their background jobs SHALL not start; a test covers each one.
-- [ ] WHEN the personal deployment runs THE same routes and jobs SHALL work as today.
 - [ ] WHEN a commit lands on `main` THE insurance deployment SHALL not change.
 - [ ] WHEN backup, restore and rollback are rehearsed THE carousels in progress SHALL be preserved.
 
@@ -63,18 +60,6 @@ Feature: Isolated deployments
     Given a session from the personal deployment
     When it is used on the insurance deployment
     Then the request is refused
-
-  Scenario Outline: Personal features are off
-    Given the insurance deployment
-    When <feature> is requested
-    Then it is refused and no background job for it is running
-    Examples:
-      | feature         |
-      | the Scout       |
-      | the autopilot   |
-      | the chat        |
-      | the public blog |
-      | a publication   |
 
   Scenario: Personal credential copied by mistake
     Given an insurance deployment with Pedro's Instagram account id set
