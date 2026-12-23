@@ -27,6 +27,10 @@ deck before it pauses, and nothing saved that plan, so approving it planned the 
 The content step had the same defect and was fixed in AE-0405. Requesting changes only worked because
 of the accidental replay: the first request planned again, a second one did nothing.
 
+## Scope
+
+- The outline step of the carousel workflow, for every content mode and business profile.
+
 ## Acceptance Criteria
 
 - [x] Approving commits the outline shown at the review, with no further call to the planning model.
