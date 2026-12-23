@@ -39,7 +39,8 @@ export type PageTitleKey =
   | "adminUsers"
   | "changePassword"
   | "privacy"
-  | "book";
+  | "book"
+  | "partners";
 
 /**
  * "<Page> · Pedro Marins" (a company deployment has its own suffix) in the interface language, as title and og:title.

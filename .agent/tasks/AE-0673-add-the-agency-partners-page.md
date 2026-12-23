@@ -1,18 +1,18 @@
 # AE-0673 — Add the agency partners page
 
-Status: Intake
+Status: In Progress
 Tier: T2
 Priority: High
 Type: Feature
 Area: Frontend
 Owner: Unassigned
 Agent Lane: planner → architect → developer → qa → release
-Branch: TBD
+Branch: feat/ae-0673-agency-partners-page
 Kanban Card: TBD
 Parent: AE-0670
 Plan Item: S1.4
 Created: 2026-12-22
-Updated: 2026-12-22
+Updated: 2026-12-23
 
 ## Goal
 
@@ -92,13 +92,21 @@ Feature: Partner page
 
 Ticket created from the commercial site brief, Sprint 1.
 
+### 2026-12-23
+
+Started on `feat/ae-0673-agency-partners-page`. Scenarios and failing tests first, then the page in both languages.
+
 ## Files Touched
 
-Pending.
+- `frontend/src/app/(public)/(marketing)/partners/`
+- `frontend/src/i18n/locales/en.json`, `pt.json`, `frontend/src/i18n/company-messages.ts`
+- `frontend/src/constants/service-catalog.ts`, `public-routes.ts`, `frontend/src/modules/identity/guards.ts`, `frontend/src/lib/page-metadata.ts`
+- `frontend/scripts/url-inventory.snapshot.json`, `frontend/playwright.config.ts`, `frontend/playwright.resilience.config.ts`
+- `frontend/tests/features/partners-page-ae0673.feature`, `frontend/tests/e2e/partners.spec.ts`
 
 ## Test Evidence
 
-Pending.
+See `.agent/reports/AE-0673.dev-summary.md`.
 
 ## QA Report
 
@@ -106,7 +114,9 @@ Pending.
 
 ## Decision Log
 
-Pending.
+- The sample is a short assessment of the tool that writes this site's carousels and posts. It carries the date it was checked against the code.
+- The page names no price, not even the assessment's, because agency rates are agreed per project.
+- The steps and terms are written once per language in the `partners` messages, which a company deployment does not receive.
 
 ## Blockers
 

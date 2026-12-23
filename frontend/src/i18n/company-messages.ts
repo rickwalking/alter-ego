@@ -8,6 +8,7 @@ const PERSONAL_NAMESPACES: ReadonlySet<string> = new Set([
   "privacy",
   "services",
   "booking",
+  "partners",
 ]);
 
 function merged(

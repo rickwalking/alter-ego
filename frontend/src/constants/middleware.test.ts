@@ -26,6 +26,7 @@ describe("middleware route helpers", () => {
       expect(isPublicRoute(PUBLIC_ROUTE_PATHS.PRIVACY)).toBe(true);
       expect(isPublicRoute(PUBLIC_ROUTE_PATHS.PRIVACY_EN)).toBe(true);
       expect(isPublicRoute(PUBLIC_ROUTE_PATHS.BOOK)).toBe(true);
+      expect(isPublicRoute(PUBLIC_ROUTE_PATHS.PARTNERS)).toBe(true);
       expect(isPublicRoute(`${PUBLIC_ROUTE_PATHS.PRIVACY}/other`)).toBe(false);
     });
 

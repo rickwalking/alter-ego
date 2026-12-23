@@ -2420,7 +2420,8 @@
     "queue": "Queue",
     "changePassword": "Change password",
     "privacy": "Privacy Policy",
-    "book": "Book a call"
+    "book": "Book a call",
+    "partners": "AI engineering for agencies"
   },
   "personas": {
     "page": {
@@ -2669,5 +2670,102 @@
     "unavailable": "Online booking is not open yet. Message me on LinkedIn with the option you picked, and we agree on a time there.",
     "linkedInCta": "Message me on LinkedIn",
     "privacy": "See how booking data is used in the <link>privacy policy</link>."
+  },
+  "partners": {
+    "title": "AI engineering for agencies",
+    "intro": "You keep the client. I design and build the AI part of the project as part of your team, under your brand.",
+    "cta": "Book a partnership call",
+    "ctaNote": "The first call is free and takes 30 minutes.",
+    "steps": {
+      "title": "How the first engagement works",
+      "items": {
+        "call": {
+          "name": "A first call",
+          "text": "You tell me about the project and what your client needs. I tell you whether I can help."
+        },
+        "nda": {
+          "name": "A mutual NDA",
+          "text": "We both sign it before you share anything confidential."
+        },
+        "assessment": {
+          "name": "A small assessment",
+          "text": "I review one AI idea, prototype or feature from the project. You get my findings and a recommended next step."
+        },
+        "scope": {
+          "name": "Scope and rate",
+          "text": "If there is more to build, we agree on the scope and the rate for that project before the work starts."
+        },
+        "build": {
+          "name": "The work",
+          "text": "I build as part of your team and join client meetings when you want me there."
+        },
+        "handover": {
+          "name": "Handover",
+          "text": "I hand the work over to your team. It becomes yours when it is paid in full."
+        }
+      }
+    },
+    "terms": {
+      "title": "How we work together",
+      "items": {
+        "whiteLabel": {
+          "name": "White-label work",
+          "text": "The work goes to your client under your brand."
+        },
+        "meetings": {
+          "name": "Client meetings",
+          "text": "I can join client meetings as part of your agency's team."
+        },
+        "nda": {
+          "name": "Mutual NDA",
+          "text": "The confidentiality agreement covers both sides: your information and mine."
+        },
+        "ownership": {
+          "name": "Who owns the work",
+          "text": "The project work passes to you on full payment. My general tools and the code I wrote before the project stay with me."
+        },
+        "hours": {
+          "name": "Working hours",
+          "text": "I work from Rio de Janeiro, one or two hours ahead of US Eastern time, depending on the time of year."
+        },
+        "firstStep": {
+          "name": "A small first step",
+          "text": "You can start with one assessment before you commit to a larger project."
+        },
+        "rates": {
+          "name": "Agency rates",
+          "text": "We agree on the rate for each project."
+        }
+      }
+    },
+    "sample": {
+      "title": "What an assessment looks like",
+      "intro": "A short sample, so you can see the kind of answer you get.",
+      "label": "Sample from my own product, not client work: the tool I built to write the carousels and blog posts on this site. Checked against its code on December 23, 2026.",
+      "question": {
+        "name": "The question",
+        "text": "What happens when an AI model fails while the tool is writing?"
+      },
+      "found": {
+        "name": "What works",
+        "items": {
+          "timeLimit": "When the tool plans and writes a carousel, every request to a model has a time limit.",
+          "emptyAnswer": "An empty answer from the first model counts as a failure, even when the model reports no error.",
+          "secondModel": "If the first model keeps failing, the same request goes to a second model."
+        }
+      },
+      "missing": {
+        "name": "What is missing",
+        "text": "The assistant that suggests and improves text in the blog editor uses a single model. When that model fails, the writer gets an error and has to try again."
+      },
+      "next": {
+        "name": "Recommended next step",
+        "text": "Send the blog assistant's requests through the same path as the carousels, with a test that makes the first model fail on purpose."
+      },
+      "limits": {
+        "name": "What this does not tell you",
+        "text": "I read the code and ran its tests. I did not measure how often the models fail."
+      }
+    }
   }
 }
