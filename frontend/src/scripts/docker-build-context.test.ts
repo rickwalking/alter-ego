@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 /**
  * `next build` type-checks every root config the Docker image copies, but
  * `.dockerignore` leaves `tests/` out. A copied config that imports from there
- * builds in CI (full checkout) and breaks the production deploy (AE-0671).
+ * builds in CI (full checkout) and breaks the production deploy.
  */
 const FRONTEND_ROOT = path.resolve(__dirname, "../..");
 const ROOT_CONFIG = /\.config\.(ts|mts)$/;
