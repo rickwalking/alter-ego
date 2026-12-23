@@ -28,6 +28,16 @@ Feature: Copy quality of a company's carousel
     When its caption is written
     Then the prompt asks for the sentence of the profile, word for word
 
+  Scenario: The caption is written from the texts of the slides
+    Given a company's carousel with a rule slide and a slide that lists points
+    When its caption is written
+    Then the prompt shows the text of the slide and its points, not only the titles
+
+  Scenario: The caption of a personal carousel is asked for as before
+    Given a carousel of the personal profile
+    When its caption is written
+    Then the prompt shows the titles only, as today
+
   Scenario: A shipped source needs no summary
     Given a source shipped with the profile and one the user gave
     When the research runs

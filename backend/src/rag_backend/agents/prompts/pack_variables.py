@@ -71,6 +71,7 @@ class CaptionVariables(PromptVariables):
 
     title: RequiredText
     slide_headings: tuple[tuple[int, str], ...]
+    slide_texts: tuple[str, ...] = ()
     cta_goal: RequiredText
     cta_sentence: str = ""
 

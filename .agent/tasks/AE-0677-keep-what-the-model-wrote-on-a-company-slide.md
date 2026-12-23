@@ -29,7 +29,7 @@ The first two insurance carousels written by the real models passed every check 
 ## Scope
 
 - The points a model writes are kept when the carousel uses a company's prompt pack.
-- `business/v2`: the slide writer reads the cited article; the outline keeps conditions whole; the caption ends with the profile's own sentence. `business/v1` stays as released.
+- `business/v2`: the slide writer reads the cited article; the outline keeps conditions whole; the caption is written from the slide texts and ends with the profile's own sentence. `business/v1` stays as released.
 - "Garante o valor" and "guarantees the amount" are refused by the life insurance rules.
 - Sources shipped with a profile are not summed up by a model.
 
@@ -77,7 +77,7 @@ Found by reading the first carousels written by the real models. Fixed on this b
 
 ### 2026-12-23
 
-Five carousels written by the real models so far, read against the law text. The automatic checks flagged none of the errors below.
+Six carousels written by the real models so far, read against the law text. The automatic checks flagged none of the errors below.
 
 | Topic | Version | Time | Result |
 |---|---|---|---|
@@ -86,6 +86,11 @@ Five carousels written by the real models so far, read against the law text. The
 | Who receives | fixed | 14 min | whole sentences, conditions kept; some filler |
 | Payment deadline | fixed | 12 min | 120-day limit tied to the wrong rule; an opening the source cannot answer |
 | Payment deadline | tightened prompts | 13 min | both gone; does not mention that the regulator may extend the 30 days to 120 |
+| Waiting period | tightened prompts | 11 min | whole sentences, conditions kept; wrong tone for a text about suicide, no support contact, and "covers any" blocked it by mistake |
+
+The body slides are fixed in all three topics. The captions were not: all three were still made of the slide titles, because the caption prompt received nothing else. It now receives the slide texts and explains one rule. To be confirmed with a new carousel.
+
+The waiting-period topic is not suitable for the presentation.
 
 An expert still has to read every carousel against its source before it is published.
 
@@ -95,6 +100,7 @@ An expert still has to read every carousel against its source before it is publi
 - `agents/prompts/business/v2/`, `agents/prompts/packs/business/v2.yaml`, the skill instructions of `business/v2`
 - `application/services/carousel/research_synthesis.py`, `claims_gate.py`, `slide_policy_context.py`
 - `domain/claim_patterns.py`
+- `application/services/carousel/editorial_distribution_generation.py`, `carousel_template/prompts.py`, `agents/prompts/pack_variables.py`
 
 ## Test Evidence
 
@@ -102,7 +108,7 @@ An expert still has to read every carousel against its source before it is publi
 
 ## QA Report
 
-Independent review on 2026-12-22: no blockers. Its two main findings are fixed and tested: an icon the slides cannot draw no longer blocks a carousel, and a test covers the step that hands the cited article to the writer. Open: the last acceptance criterion (the waiting-period topic).
+Independent review on 2026-12-22: no blockers. Its two main findings are fixed and tested: an icon the slides cannot draw no longer blocks a carousel, and a test covers the step that hands the cited article to the writer. Open: the last acceptance criterion (the caption). The caption change came after this review.
 
 ## Decision Log
 

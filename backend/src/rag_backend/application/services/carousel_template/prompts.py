@@ -71,12 +71,15 @@ def build_content_prompt(project: CarouselProject, research_context: str) -> str
 
 
 def build_caption_prompt(
-    project: CarouselProject, slide_headings: list[tuple[int, str]]
+    project: CarouselProject,
+    slide_headings: list[tuple[int, str]],
+    slide_texts: tuple[str, ...] = (),
 ) -> RenderedPrompt:
     """The caption prompt of the project's pack and mode.
 
     A "Ponto de Vista" project gives the slide-1 hook and the owner's thesis; the
-    source footer of a ``pov_news`` project is appended by code afterwards.
+    source footer of a ``pov_news`` project is appended by code afterwards. Only a
+    company's caption reads the slide texts; the personal prompts take the titles.
     """
     from rag_backend.agents.prompts.registry import (  # integrity-ok: baselined pair
         render_scoped_prompt,
@@ -98,9 +101,10 @@ def build_caption_prompt(
             "slide_headings": slide_headings,
             "cta_goal": cta_goal,
         }
-    return render_scoped_prompt(
-        project_prompts(project), PromptCapability.CAPTION, variables
-    )
+    scope = project_prompts(project)
+    if scope.pack != PROMPT_PACK_LEGACY:
+        variables["slide_texts"] = slide_texts
+    return render_scoped_prompt(scope, PromptCapability.CAPTION, variables)
 
 
 def _voice_style(persona: ProfilePersona) -> VoiceStyle:

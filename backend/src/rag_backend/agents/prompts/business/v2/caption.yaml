@@ -11,15 +11,23 @@ template: |
   {{ profile_name | data('empresa') }}
   Título:
   {{ title | data('titulo') }}
-  Slides:
+  Títulos dos slides:
   {% for number, heading in slide_headings %}
   Slide {{ loop.index }}: {{ heading | data('slide') }}
   {% endfor %}
+  {% if slide_texts %}
+  Textos dos slides:
+  {% for text in slide_texts %}
+  {{ text | data('texto') }}
+  {% endfor %}
+  {% endif %}
 
   Nesta ordem:
   1. O gancho do slide 1, sem emoji.
-  2. De 2 a 4 linhas curtas com a regra e o que conferir. Só o que está nos slides, ligado
-     como quem explica para uma pessoa: não copie os títulos em lista.
+  2. De 2 a 4 linhas curtas que explicam UMA regra: a que responde ao gancho, com a condição
+     dela, e o que a pessoa pode conferir. Escreva a partir dos textos dos slides, como quem
+     explica para uma pessoa. Quem lê já viu os títulos: não repita nenhum, nem com outra
+     ordem, e não faça uma frase para cada slide.
   3. {% if cta_sentence -%}
      Esta frase, exatamente como está:
   {{ cta_sentence | data('chamada') }}

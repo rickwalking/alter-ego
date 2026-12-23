@@ -18,6 +18,9 @@ from rag_backend.application.services.carousel.content_mode_brief import (
     ContentModeBrief,
     brief_for_project,
 )
+from rag_backend.application.services.carousel.editorial_distribution_generation import (
+    _generate_caption,
+)
 from rag_backend.application.services.carousel.editorial_workflow_support import (
     EditorialWorkflowStartInput,
 )
@@ -267,6 +270,51 @@ def test_the_caption_asks_for_the_profiles_sentence(
     prompt = build_caption_prompt(project, [(1, "Quem recebe?")]).text
     assert "Siga @segurosdevida.demo para entender a sua apólice." in prompt
     assert "UMA chamada para ação" not in prompt
+
+
+_CAPTION_DRAFTS: list[dict[str, object]] = [
+    {"slide_index": 1, "presentation_pt": {"heading": "Quem recebe?", "body": ""}},
+    {
+        "slide_index": 2,
+        "presentation_pt": {
+            "heading": "A lei define a ordem",
+            "body": "Vale quando ninguém foi indicado.",
+        },
+    },
+    {
+        "slide_index": 3,
+        "presentation_pt": {"heading": "Confira", "body": ""},
+        "summary_points": _POINTS,
+    },
+]
+
+
+async def _caption_prompt(project: CarouselProject) -> str:
+    llm = MagicMock()
+    llm.ainvoke = AsyncMock(return_value=MagicMock(content="legenda"))
+    await _generate_caption(llm, project, _CAPTION_DRAFTS)
+    return str(llm.ainvoke.call_args.args[0][0].content)
+
+
+# Scenario: The caption is written from the texts of the slides
+async def test_a_companys_caption_reads_the_slide_texts(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    serve_insurance(monkeypatch)
+    prompt = await _caption_prompt(insurance_project(title="Quem recebe?"))
+    assert "Vale quando ninguém foi indicado." in prompt
+    for point in _POINTS:
+        assert f"{point['title']}: {point['body']}" in prompt
+
+
+# Scenario: The caption of a personal carousel is asked for as before
+async def test_a_personal_caption_reads_the_titles_only() -> None:
+    project = CarouselProject(title="Quem recebe?", topic="t", audience="a", niche="n")
+    prompt = await _caption_prompt(project)
+    assert "A lei define a ordem" in prompt
+    assert "Vale quando ninguém foi indicado." not in prompt
+    headings = [(1, "Quem recebe?"), (2, "A lei define a ordem"), (3, "Confira")]
+    assert prompt == build_caption_prompt(project, headings).text
 
 
 # Scenario: A shipped source needs no summary
