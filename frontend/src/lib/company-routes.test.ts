@@ -32,6 +32,7 @@ const PERSONAL = [
   "/",
   "/blog",
   "/blog/[id]",
+  "/book",
   "/carousels",
   "/carousels/[id]",
   "/chat",
@@ -40,6 +41,7 @@ const PERSONAL = [
   "/dashboard/calendar",
   "/dashboard/chat",
   "/privacidade",
+  "/privacy",
 ];
 
 function byName(a: string, b: string): number {

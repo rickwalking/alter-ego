@@ -3,9 +3,8 @@
 import { useState, useEffect } from "react";
 import { useTranslations } from "next-intl";
 import { NEON_CYAN, TEXT_DIM, TEXT_MUTED } from "@/constants/neon";
-import { LOCALE_COOKIE } from "@/i18n/locale";
-
-const COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
+import { withoutLanguageParam } from "@/i18n/language-link";
+import { LOCALE_COOKIE, LOCALE_COOKIE_MAX_AGE } from "@/i18n/locale";
 
 type LanguageSwitcherVariant = "default" | "neon";
 
@@ -14,6 +13,10 @@ interface LanguageSwitcherProps {
   variant?: LanguageSwitcherVariant;
 }
 
+/**
+ * Remembers the chosen language and reloads. A `?lang=` that chose the interface
+ * language is dropped first, or it would win over the new choice.
+ */
 export function LanguageSwitcher({
   currentLocale,
   variant = "default",
@@ -28,7 +31,11 @@ export function LanguageSwitcher({
   const handleSwitch = (newLocale: string) => {
     if (newLocale === locale) return;
 
-    document.cookie = `${LOCALE_COOKIE}=${newLocale}; path=/; max-age=${COOKIE_MAX_AGE}; SameSite=Lax`;
+    document.cookie = `${LOCALE_COOKIE}=${newLocale}; path=/; max-age=${LOCALE_COOKIE_MAX_AGE}; SameSite=Lax`;
+    const address = withoutLanguageParam(new URL(window.location.href));
+    if (address) {
+      window.history.replaceState(window.history.state, "", address);
+    }
     window.location.reload();
   };
 

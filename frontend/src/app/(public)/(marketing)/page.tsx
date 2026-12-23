@@ -1,4 +1,5 @@
 import { getTranslations } from "next-intl/server";
+import type { SupportedLocale } from "@/i18n/config";
 import { getRequestLocale } from "@/i18n/request-locale";
 import type { NeonBlogPostCardProps } from "@/schemas/neon-blog-post-card";
 import { MarketingDecorations } from "@/app/(public)/(marketing)/marketing-decorations";
@@ -24,7 +25,7 @@ function HomePageContent({
   tb: Translator;
   cards: NeonBlogPostCardProps[];
   carouselTotal: number;
-  locale: string;
+  locale: SupportedLocale;
 }>): React.ReactElement {
   return (
     <>
@@ -34,7 +35,7 @@ function HomePageContent({
       <MarketingFeatures t={t} />
       <MarketingLatestPosts t={t} tb={tb} cards={cards} locale={locale} />
       <MarketingAbout t={t} />
-      <MarketingFooter privacyLabel={t("footer.privacy")} />
+      <MarketingFooter privacyLabel={t("footer.privacy")} locale={locale} />
     </>
   );
 }

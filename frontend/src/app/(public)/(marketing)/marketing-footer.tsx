@@ -1,15 +1,20 @@
 import Link from "next/link";
 import { TEXT_DIM } from "@/constants/neon";
-import { PUBLIC_ROUTE_PATHS } from "@/constants/public-routes";
+import { PRIVACY_POLICY_PATHS } from "@/constants/public-routes";
+import type { SupportedLocale } from "@/i18n/config";
 
 /**
- * Copyright and the privacy policy link. Also defines the landing particle
+ * Copyright and the privacy policy in the language of the page. Also defines the landing particle
  * drift keyframes, distinct from the `particle-float` in globals.css used
  * elsewhere.
  */
 export function MarketingFooter({
   privacyLabel,
-}: Readonly<{ privacyLabel: string }>): React.ReactElement {
+  locale,
+}: Readonly<{
+  privacyLabel: string;
+  locale: SupportedLocale;
+}>): React.ReactElement {
   return (
     <>
       <footer
@@ -36,7 +41,7 @@ export function MarketingFooter({
           <span style={{ display: "flex", gap: "16px", alignItems: "center" }}>
             <span>© 2026 Pedro Marins</span>
             <Link
-              href={PUBLIC_ROUTE_PATHS.PRIVACY}
+              href={PRIVACY_POLICY_PATHS[locale]}
               className="underline-offset-4 hover:underline"
               style={{ color: TEXT_DIM }}
             >

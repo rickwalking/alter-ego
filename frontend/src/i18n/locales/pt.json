@@ -2419,7 +2419,8 @@
     "adminUsers": "Usuários",
     "queue": "Fila",
     "changePassword": "Alterar senha",
-    "privacy": "Política de Privacidade"
+    "privacy": "Política de Privacidade",
+    "book": "Agendar uma conversa"
   },
   "personas": {
     "page": {
@@ -2527,26 +2528,34 @@
   },
   "privacy": {
     "title": "Política de Privacidade",
-    "updated": "Última atualização: 11/11/2026",
+    "updated": "Última atualização: 23/12/2026",
     "about": {
       "heading": "O que é este site",
-      "intro": "O marinssolutions.com é o site pessoal de Pedro Marins. Aqui eu publico artigos e carrosséis sobre engenharia de software e IA, e há um chat com uma IA que responde com base no meu trabalho.",
+      "intro": "O marinssolutions.com é o site de Pedro Marins. Aqui eu publico artigos e carrosséis sobre engenharia de software e IA, apresento os serviços que ofereço, e há um chat com uma IA que responde com base no meu trabalho.",
       "metaApp": "O site também tem um aplicativo da Meta, usado só por mim, para publicar e impulsionar posts na <strong>minha própria</strong> conta de Instagram e Página do Facebook. Ele não acessa contas, perfis ou anúncios de outras pessoas."
     },
     "data": {
       "heading": "Quais dados são usados",
       "visits": "<strong>Visitas ao site:</strong> dados técnicos normais (endereço IP, navegador, páginas acessadas), usados para o site funcionar, para segurança e para estatísticas gerais.",
-      "chat": "<strong>Chat:</strong> as mensagens que você escreve, usadas para gerar a resposta. Elas são processadas por um provedor de IA (por exemplo, Google Gemini).",
+      "cookies": "<strong>Cookies:</strong> um lembra o idioma que você escolheu e outro mantém aberta a sua conversa no chat.",
+      "chat": "<strong>Chat:</strong> as mensagens que você escreve e as respostas. O site guarda essas mensagens, e elas são processadas por provedores externos de IA para gerar a resposta. Elas também podem ser registradas no Langfuse, uma ferramenta que uso para verificar como o chat se comporta.",
       "meta": "<strong>Meta (Instagram/Facebook):</strong> posts e métricas da minha própria conta, e números agregados de alcance dos anúncios. Nenhum dado pessoal de quem vê os anúncios.",
       "closing": "Não há cadastro, não vendo dados, não uso cookies de publicidade e não uso os dados para nada além do que está descrito aqui."
     },
+    "booking": {
+      "heading": "Agendamento de conversas",
+      "scheduler": "Se você agendar uma conversa online, isso acontece no Cal.com, um serviço de agendamento da Cal.com, Inc., uma empresa dos Estados Unidos. Meu site só tem um link para ele: o link leva o serviço que você escolheu e nenhum dado pessoal, e este site não guarda o agendamento.",
+      "data": "No Cal.com você informa seu nome, seu email, o horário que quer e suas respostas no formulário de agendamento. O Cal.com também coleta dados técnicos, como endereço IP, navegador e páginas acessadas.",
+      "use": "Eu vejo o agendamento na minha conta do Cal.com e uso esses dados para preparar a conversa, fazê-la e dar continuidade a ela.",
+      "policy": "O Cal.com informa que guarda os dados de agendamento enquanto a minha conta estiver ativa e que os processa nos Estados Unidos, com alguns fornecedores em outros países. Os detalhes estão na <link>política de privacidade do Cal.com</link>."
+    },
     "retention": {
       "heading": "Por quanto tempo",
-      "body": "Registros técnicos e conversas do chat são guardados apenas pelo tempo necessário para operar o site e depois apagados. Dados da Meta são apagados quando o aplicativo é desconectado."
+      "body": "Registros técnicos são guardados pelo tempo necessário para operar o site. As conversas do chat não têm data automática de exclusão, nem os agendamentos na minha conta do Cal.com: você pode me pedir para apagar os seus. Dados da Meta são apagados quando o aplicativo é desconectado."
     },
     "rights": {
       "heading": "Seus direitos (LGPD)",
-      "body": "Você pode pedir acesso, correção ou exclusão dos seus dados por mensagem no <link>LinkedIn</link>, e também pode reclamar à ANPD."
+      "body": "Você pode pedir acesso, correção ou exclusão dos seus dados, inclusive de um agendamento, por mensagem no <link>LinkedIn</link>, e também pode reclamar à ANPD."
     }
   },
   "companyCreate": {
@@ -2610,5 +2619,55 @@
         }
       }
     }
+  },
+  "services": {
+    "items": {
+      "assessment": {
+        "name": "Avaliação de IA",
+        "summary": "Eu avalio uma ideia, um protótipo ou uma funcionalidade de IA que você já tem, antes de você investir mais. Você recebe minhas conclusões e uma recomendação de próximo passo."
+      },
+      "sprint": {
+        "name": "Sprint de protótipo",
+        "summary": "Um caso de uso e uma integração, em um protótipo implantado em um ambiente de testes combinado entre nós, com uma avaliação básica e a passagem do trabalho para o seu time. Entrada em produção, monitoramento e outras integrações são orçados à parte."
+      },
+      "fractional": {
+        "name": "Engenharia de IA em tempo parcial",
+        "summary": "Arquitetura e engenharia na prática para o seu time, em tempo parcial, mês a mês."
+      },
+      "partner": {
+        "name": "Parceria com agências",
+        "summary": "Para agências que precisam de engenharia de IA nos projetos dos seus clientes."
+      },
+      "unsure": {
+        "name": "Não sei ainda",
+        "summary": "Conte o problema na conversa. Nós descobrimos qual opção serve, ou se nenhuma serve."
+      }
+    },
+    "price": {
+      "fixed": "{amount} {unit}, preço fixo",
+      "from": "A partir de {amount} {unit}",
+      "upToHours": "{price}, até {hours} horas",
+      "agreed": "Valor combinado por projeto"
+    },
+    "unit": {
+      "assessment": "por avaliação",
+      "sprint": "por sprint",
+      "month": "por mês"
+    }
+  },
+  "booking": {
+    "title": "Agendar uma conversa",
+    "intro": "A primeira conversa é gratuita e dura 30 minutos. Você me conta o problema, eu digo se posso ajudar e combinamos o próximo passo, se houver um.",
+    "pickerTitle": "Sobre o que é a conversa?",
+    "pickerHint": "Escolha a opção mais próxima. Você pode mudar antes de continuar.",
+    "selected": "Selecionado",
+    "currencyNote": "Os preços são em reais.",
+    "nextTitle": "Escolha um horário",
+    "about": "Selecionado para a conversa: {service}.",
+    "schedulerBody": "Você escolhe o dia e a hora no Cal.com, o serviço de agendamento que eu uso. O link leva a opção que você escolheu e nenhum dado pessoal.",
+    "schedulerCta": "Escolher um horário no Cal.com",
+    "unavailable": "O agendamento online ainda não está aberto. Me mande uma mensagem no LinkedIn com a opção que você escolheu e combinamos um horário por lá.",
+    "linkedInCta": "Mandar mensagem no LinkedIn",
+    "privacy": "Veja como os dados do agendamento são usados na <link>política de privacidade</link>."
   }
 }

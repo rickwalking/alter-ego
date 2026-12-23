@@ -3,6 +3,8 @@ import type { SupportedLocale } from "./config";
 
 /** Cookie the LanguageSwitcher writes; an explicit choice wins. */
 export const LOCALE_COOKIE = "locale";
+/** How long the choice is remembered: a year, in seconds. */
+export const LOCALE_COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
 export const ACCEPT_LANGUAGE_HEADER = "accept-language";
 
 const DEFAULT_QUALITY = 1;

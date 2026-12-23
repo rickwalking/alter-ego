@@ -24,6 +24,8 @@ describe("middleware route helpers", () => {
     // Scenario: The privacy policy is public
     it("Then the privacy policy is public", () => {
       expect(isPublicRoute(PUBLIC_ROUTE_PATHS.PRIVACY)).toBe(true);
+      expect(isPublicRoute(PUBLIC_ROUTE_PATHS.PRIVACY_EN)).toBe(true);
+      expect(isPublicRoute(PUBLIC_ROUTE_PATHS.BOOK)).toBe(true);
       expect(isPublicRoute(`${PUBLIC_ROUTE_PATHS.PRIVACY}/other`)).toBe(false);
     });
 

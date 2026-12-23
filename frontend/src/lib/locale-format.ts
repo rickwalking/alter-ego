@@ -131,3 +131,16 @@ export function formatLocaleRelative(
 export function formatLocaleNumber(value: number, locale: string): string {
   return value.toLocaleString(toDateLocaleTag(locale));
 }
+
+/** Whole currency amount (pt: R$ 1.500 for BRL, en: $1,500 for USD). */
+export function formatLocaleCurrency(
+  value: number,
+  currency: string,
+  locale: string,
+): string {
+  return value.toLocaleString(toDateLocaleTag(locale), {
+    style: "currency",
+    currency,
+    maximumFractionDigits: 0,
+  });
+}

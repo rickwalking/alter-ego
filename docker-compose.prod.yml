@@ -314,6 +314,7 @@ services:
       NEXT_PUBLIC_API_URL: /api
       API_BASE_URL: http://backend:8000
       BUSINESS_PROFILE_KEY: ${BUSINESS_PROFILE_KEY:-}
+      SCHEDULER_URL: ${SCHEDULER_URL:-}
       ACCESS_TOKEN_EXPIRE_MINUTES: ${ACCESS_TOKEN_EXPIRE_MINUTES:-60}
     depends_on:
       - backend
