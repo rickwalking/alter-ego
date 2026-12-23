@@ -74,7 +74,10 @@ Feature: Companies in one dashboard
 ## Progress Log
 
 - 2026-12-23: requested by the owner. Written, build started.
+- 2026-12-23: built. Backend and frontend tests added, and the test company taken from the brief to the PDF in a browser with stand-in models.
 
 ## Decision Log
 
+- 2026-12-23: a company has the create, workflow and password pages. The others show the owner's material and lead to the create screen.
+- 2026-12-23: photos, saved covers and palettes have no company, so all of them are the owner's and a company's carousel is refused them.
 - 2026-12-23: one installation, administrators only. Real clients keep their own installation (ADR-0033).

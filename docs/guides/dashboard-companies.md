@@ -1,0 +1,43 @@
+# Companies in the personal dashboard
+
+An administrator of the personal installation can switch the dashboard to a test company
+([ADR-0033](../decisions/0033-company-tenants-in-one-dashboard.md)). A real client gets its
+[own deployment](../deployment/COMPANY_DEPLOYMENT.md).
+
+## Turn it on
+
+Set `BUSINESS_PROFILE_TENANTS` to the profile keys, separated by commas, and restart the backend, the worker and the
+frontend. All three read it. Empty, the default, means no switcher and no change.
+
+```
+BUSINESS_PROFILE_TENANTS=seguros-teste
+```
+
+Startup fails on an unknown key, the personal one, a repeated one, a draft in production, two companies with one persona
+or rubric name, or a list on a company deployment.
+
+Before a company is removed from the list, finish or archive its carousels: without it they are refused, not converted.
+
+## How a request gets its company
+
+The switcher writes the cookie `studio_company`. The backend accepts it only from an administrator and only for a listed
+company, and answers 403 otherwise. The frontend middleware removes a cookie that is not valid.
+
+The choice decides what a new carousel belongs to and what the lists show. A stored carousel follows
+`carousel_projects.business_profile_key`, whatever is chosen. The worker has no choice.
+
+## What belongs to whom
+
+| Material | Rule |
+|---|---|
+| Carousels: list, count, board | Those of the chosen company; with none chosen, the owner's |
+| Calendar, queue, analytics, search, documents | The owner's; 403 in a company |
+| Personas and rubrics | A company has one of each, told apart by the name in its profile and starter kit; stored with its first carousel |
+| Photos, saved covers, cover generation (`carousel_creator_assets`) | The owner's. A company's carousel can neither list, use, upload nor generate one |
+| Palettes | The owner's. A company's carousel uses its template's colors |
+| Notifications | A company shows those of its own carousels, and the owner's studio shows the others |
+| Blog, chat, autopilot, reposts, boosts, Telegram | The owner's |
+| Publication and public pages | Off for every listed company, whatever its profile says |
+
+`carousel_creator_assets` has an owner and no company, so the whole table is the owner's. Code that binds an asset to a
+carousel calls `refuse_tenant_carousel(project)` first. To give a company its own assets, store the company on the row.
