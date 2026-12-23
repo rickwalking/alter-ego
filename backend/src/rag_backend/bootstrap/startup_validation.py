@@ -34,6 +34,7 @@ from rag_backend.infrastructure.redis_clients import (
 )
 from rag_backend.modules.business_profile import (
     BusinessProfileError,
+    check_tenants,
     validate_business_profile,
 )
 from rag_backend.modules.image_bridge import report_image_bridge_config
@@ -187,6 +188,7 @@ def validate_deployed_profile(settings: Settings) -> None:
     """
     try:
         profile = validate_business_profile(settings)
+        check_tenants(settings)
         validate_isolation(settings)
     except (BusinessProfileError, DeploymentNotIsolatedError) as exc:
         raise StartupValidationError(str(exc)) from exc
