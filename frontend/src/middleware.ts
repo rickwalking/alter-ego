@@ -4,6 +4,8 @@ import { HTTP_STATUS } from "@/constants/api";
 import { AUTH_LOGIN_REDIRECT_PARAM } from "@/constants/auth";
 import { FORBIDDEN_PATH, PUBLIC_ROUTE_PATHS } from "@/constants/public-routes";
 import { DASHBOARD_ROUTES } from "@/constants/dashboard-routes";
+import { linkedLocale } from "@/i18n/language-link";
+import { LOCALE_COOKIE, LOCALE_COOKIE_MAX_AGE } from "@/i18n/locale";
 import { companyRoute } from "@/lib/company-routes";
 import { isPersonalDeployment } from "@/lib/deployment";
 import {
@@ -119,6 +121,27 @@ function companyResponse(request: NextRequest): NextResponse | null {
     : null;
 }
 
+/**
+ * A page open to everyone. A link that chooses the interface language sets the
+ * language cookie twice: on the request, so this page already renders in it, and
+ * on the response, so the browser remembers it. The switcher rewrites the
+ * cookie in the browser, so it is not HttpOnly.
+ */
+function openResponse(request: NextRequest): NextResponse {
+  const locale = linkedLocale(request.nextUrl);
+  if (!locale) {
+    return NextResponse.next();
+  }
+  request.cookies.set(LOCALE_COOKIE, locale);
+  const response = NextResponse.next({ request: { headers: request.headers } });
+  response.cookies.set(LOCALE_COOKIE, locale, {
+    path: "/",
+    maxAge: LOCALE_COOKIE_MAX_AGE,
+    sameSite: "lax",
+  });
+  return response;
+}
+
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const company = companyResponse(request);
@@ -130,7 +153,7 @@ export async function middleware(request: NextRequest) {
     isStaticAsset(pathname) ||
     !isGuardedRoute(pathname)
   ) {
-    return NextResponse.next();
+    return openResponse(request);
   }
   const token = request.cookies.get(COOKIE_ACCESS_TOKEN)?.value;
   if (!token) {

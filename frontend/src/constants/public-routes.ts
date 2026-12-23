@@ -1,3 +1,5 @@
+import type { SupportedLocale } from "@/i18n/config";
+
 /** Public App Router paths (no authentication required). */
 export const PUBLIC_ROUTE_PATHS = {
   HOME: "/",
@@ -6,8 +8,14 @@ export const PUBLIC_ROUTE_PATHS = {
   CAROUSELS: "/carousels",
   CAROUSEL_VIEWER: (id: string) => `/carousels/${id}`,
   CHAT: "/chat",
-  /** The privacy policy (Portuguese only), linked from the marketing footer. */
+  /** Pick a service and continue to the scheduler. */
+  BOOK: "/book",
+  /** The page for agencies. Only its address is reserved until it is built. */
+  PARTNERS: "/partners",
+  /** The privacy policy in Portuguese. */
   PRIVACY: "/privacidade",
+  /** The privacy policy in English. */
+  PRIVACY_EN: "/privacy",
   LOGIN: "/login",
   /**
    * Session-expired logout handler. Must NOT live under `/api`: nginx proxies
@@ -16,6 +24,12 @@ export const PUBLIC_ROUTE_PATHS = {
    */
   LOGOUT: "/auth/logout",
 } as const;
+
+/** The privacy policy to link from a page in each language. */
+export const PRIVACY_POLICY_PATHS: Record<SupportedLocale, string> = {
+  en: PUBLIC_ROUTE_PATHS.PRIVACY_EN,
+  pt: PUBLIC_ROUTE_PATHS.PRIVACY,
+};
 
 /** Where a signed-in user without the needed role is sent. */
 export const FORBIDDEN_PATH = "/403";
