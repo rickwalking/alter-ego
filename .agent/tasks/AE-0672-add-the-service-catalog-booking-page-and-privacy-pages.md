@@ -1,6 +1,6 @@
 # AE-0672 — Add the service catalog, booking page and privacy pages
 
-Status: Dev Complete
+Status: Review
 Tier: T2
 Priority: High
 Type: Feature
@@ -92,11 +92,11 @@ Feature: Booking page
 
 ## QA Checklist
 
-- [ ] Security reviewed
-- [ ] Code quality reviewed
-- [ ] Acceptance criteria validated
-- [ ] Edge cases tested
-- [ ] Orphan/unfinished code checked
+- [x] Security reviewed
+- [x] Code quality reviewed
+- [x] Acceptance criteria validated
+- [x] Edge cases tested
+- [x] Orphan/unfinished code checked
 
 ## Progress Log
 
@@ -108,6 +108,7 @@ Ticket created from the commercial site brief, Sprint 1.
 
 Started on `feat/ae-0672-services-booking-privacy`, based on the head of PR #397 (AE-0657). Scenarios and failing tests
 first, then the catalog, `/book`, the privacy pages and the language links. Full frontend gates green.
+PR #405 opened. External QA: WARN, fixed, then PASS.
 
 ## Files Touched
 
@@ -125,7 +126,7 @@ See `.agent/reports/AE-0672.dev-summary.md`.
 
 ## QA Report
 
-Pending.
+- `.agent/reports/AE-0672.qa.md` (mode: external, PASS after one fix round).
 
 ## Decision Log
 
