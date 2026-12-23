@@ -35,6 +35,11 @@ Feature: Beta rehearsal of the insurance deployment
     When the editor asks for the automatic fix
     Then that slide is rewritten and scored again, and the answer says it is fixed
 
+  Scenario: The fixed carousel can be approved
+    Given a company's carousel whose held slide the automatic fix rewrote
+    When the editor reads its workflow state
+    Then the content review is open again and no slide was drafted anew
+
   Scenario: The rewrite follows what the judge asked to change
     Given a company's slide held by a low voice score with the judge's notes
     When the automatic fix rewrites it

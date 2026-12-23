@@ -225,6 +225,28 @@ class TestCompanyDeck:
         assert await deck.score() == 90
         assert (await deck.project()).lock_version == LOCK_VERSION + 1
 
+    async def test_the_review_is_open_again_after_the_fix(
+        self, deck: _Deck, models: Callable[[int], list[str]]
+    ) -> None:
+        """Scenario: The fixed carousel can be approved"""
+        asked = models(90)
+        await deck.seed("content", signed=True)
+        await deck.engine.update_workflow_state(
+            deck.project_id,
+            {"content_artifacts_parked": True, "phase_status": "approved"},
+        )
+
+        await deck.click()
+
+        state = await deck.engine.get_workflow_state(deck.project_id)
+        assert state is not None
+        assert (state["current_phase"], state["phase_status"]) == (
+            "content",
+            "awaiting_human",
+        )
+        assert await deck.body() == _REWRITTEN
+        assert len(asked) == 1
+
     async def test_what_still_fails_is_reported(
         self, deck: _Deck, models: Callable[[int], list[str]]
     ) -> None:
