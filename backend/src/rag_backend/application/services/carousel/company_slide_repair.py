@@ -40,6 +40,7 @@ from rag_backend.domain.constants.carousel_repair import (
 from rag_backend.domain.constants.content_feedback import (
     STATE_FIELD_CONTENT_ARTIFACTS_PARKED,
 )
+from rag_backend.domain.constants.persona import VOICE_MATCH_MIN_SCORE
 from rag_backend.domain.constants.slide_fix import ISSUE_VOICE_SCORE_LOW
 from rag_backend.domain.models.carousel_conflict import (
     CarouselConflict,
@@ -67,7 +68,7 @@ def _diff(slide: SlideFixSlideReport, report: SlideFixReport) -> RepairSlideDiff
     """What the fixer cleared on one slide; a rewrite covers both languages.
 
     A slide that was not saved still fails what it failed before. One whose new copy
-    the judge could not score is still held by its old score.
+    the judge could not score is still held by a low old score.
     """
     attempts = (
         each for each in report.attempts if each.slide_index == slide.slide_index
@@ -77,7 +78,8 @@ def _diff(slide: SlideFixSlideReport, report: SlideFixReport) -> RepairSlideDiff
         before = slide.rules if first is None else first.rules_before
         return RepairSlideDiff(slide.slide_index, None, remaining_codes=before)
     before = (ISSUE_VOICE_SCORE_LOW,) if first is None else first.rules_before
-    held = (ISSUE_VOICE_SCORE_LOW,) if slide.unscored_ticks else ()
+    low = slide.score is not None and slide.score < VOICE_MATCH_MIN_SCORE
+    held = (ISSUE_VOICE_SCORE_LOW,) if slide.unscored_ticks and low else ()
     left = tuple(dict.fromkeys((*slide.rules, *held)))
     return RepairSlideDiff(
         slide_index=slide.slide_index,

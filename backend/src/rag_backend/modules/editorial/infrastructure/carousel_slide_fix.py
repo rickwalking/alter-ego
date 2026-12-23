@@ -83,7 +83,8 @@ class SlideFixSlideReport:
     """Where one slide ended, with its current PT text for the owner.
 
     ``unscored_ticks`` is above zero when the judge could not score the slide's
-    copy. ``saved`` is whether the slide's copy or score was written.
+    copy. ``saved`` is whether the slide's copy or score was written, and
+    ``score`` the last score it got.
     """
 
     slide_index: int
@@ -93,6 +94,7 @@ class SlideFixSlideReport:
     attempts: int
     unscored_ticks: int = 0
     saved: bool = False
+    score: float | None = None
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -262,6 +264,7 @@ def _slide(result: SlideFixResult) -> SlideFixSlideReport:
         attempts=len(result.attempts),
         unscored_ticks=result.unscored_ticks,
         saved=result.fixed or result.improved,
+        score=result.score,
     )
 
 

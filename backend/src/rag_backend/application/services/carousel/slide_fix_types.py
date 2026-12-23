@@ -90,12 +90,16 @@ class SlideFixTools:
 
 @dataclass(frozen=True)
 class SlideIssue:
-    """One failing check of one slide: a blocking rule or the voice floor."""
+    """One failing check of one slide: a blocking rule or the voice floor.
+
+    ``from_profile`` marks a claim rule or banned wording of a company's profile.
+    """
 
     code: str
     message: str
     locale: str = ""
     field: str = ""
+    from_profile: bool = False
 
 
 @dataclass(frozen=True)

@@ -55,6 +55,11 @@ Feature: Beta rehearsal of the insurance deployment
     When the judge cannot score the rewrite
     Then the answer still reports the slide as held
 
+  Scenario: The judge gives no score for a slide that had a good one
+    Given a company's slide held only by a banned phrase
+    When the rewrite drops the phrase and the judge cannot score it
+    Then the answer reports nothing left on that slide
+
   Scenario: The fixed carousel can be approved
     Given a company's carousel whose held slide the automatic fix rewrote
     When the editor reads its workflow state

@@ -189,18 +189,22 @@ class _Deck:
         assert state is not None
         return dict(state)
 
-    async def ban(self, phrase: str) -> None:
-        """The profile bans ``phrase``, and only slide 3 has it."""
+    async def ban(self, *phrases: str, allowed: str = "") -> None:
+        """The profile bans every phrase; slide 3 has them all but ``allowed``."""
         state = await self.engine.get_workflow_state(self.project_id)
         assert state is not None
         slides = copy.deepcopy(state["localized_slides"])
-        slides[2]["presentation_pt"]["body"] = f"O contrato explica tudo {phrase}."
+        text = " e ".join(each for each in phrases if each != allowed)
+        slides[2]["presentation_pt"]["body"] = f"O contrato explica tudo {text}."
         await self.engine.update_workflow_state(
             self.project_id,
             {
                 "localized_slides": slides,
                 "persona_scores": {"slide_3": {"overall": 90.0}},
-                "claim_rules": {"blocks_slop": True, "forbidden_phrases": [phrase]},
+                "claim_rules": {
+                    "blocks_slop": True,
+                    "forbidden_phrases": list(phrases),
+                },
             },
         )
 
@@ -302,6 +306,41 @@ class TestCompanyDeck:
         assert [d.repaired for d in answer.repaired] == [False]
         assert answer.repaired[0].remaining_codes
         assert await deck.body() == before
+
+    async def test_fewer_broken_rules_do_not_excuse_a_new_one(
+        self, deck: _Deck, models: Callable[[int], list[str]]
+    ) -> None:
+        """Scenario: A rewrite breaks a rule of the profile"""
+        asked = models(90)
+        await deck.seed("content", signed=True)
+        used = "em quanto tempo"
+        await deck.ban(_BANNED, "sem enrolação", used, allowed=used)
+        before = await deck.body()
+
+        answer = await deck.click()
+
+        assert answer.status == REPAIR_STATUS_NOOP
+        assert await deck.body() == before
+        assert [used in prompt for prompt in asked] == [False, True]
+
+    async def test_a_missing_score_does_not_hold_a_slide_that_passed(
+        self,
+        deck: _Deck,
+        models: Callable[[int], list[str]],
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        """Scenario: The judge gives no score for a slide that had a good one"""
+        models(90)
+        await deck.seed("content", signed=True)
+        await deck.ban(_BANNED)
+
+        async def _silent(self: carousel_slide_fix._PersonaScorer, text: str) -> None:
+            del self, text
+
+        monkeypatch.setattr(carousel_slide_fix._PersonaScorer, "score", _silent)
+        answer = await deck.click()
+
+        assert [d.remaining_codes for d in answer.repaired] == [[]]
 
     async def test_a_slide_without_a_new_score_is_still_held(
         self,

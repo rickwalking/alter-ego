@@ -53,7 +53,10 @@ from rag_backend.application.services.carousel.slide_fix_prompt import (
     render_slide_fix_prompt,
     slide_json,
 )
-from rag_backend.application.services.carousel.slide_fix_targets import slide_issues
+from rag_backend.application.services.carousel.slide_fix_targets import (
+    newly_broken,
+    slide_issues,
+)
 from rag_backend.application.services.carousel.slide_fix_types import (
     DeckContext,
     FixAttempt,
@@ -261,8 +264,10 @@ async def _one_attempt(state: _State, ctx: LoopContext, stage: _Stage) -> _State
     outcome = ATTEMPT_STILL_FAILING if evaluated.issues else ATTEMPT_FIXED
     attempt = _attempt(state, stage.role, (after, outcome))
     attempts = (*state.attempts, attempt)
-    best = _better(evaluated, state.best or state.target)
-    return replace(state, target=best, attempts=attempts, feedback=(), best=best)
+    best = state.best or state.target
+    refused = newly_broken(evaluated, best)
+    best = best if refused else _better(evaluated, best)
+    return replace(state, target=best, attempts=attempts, feedback=refused, best=best)
 
 
 def _rank(target: SlideTarget) -> tuple[int, int]:

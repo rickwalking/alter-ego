@@ -14,7 +14,7 @@ Pure: no DB, no LLM.
 from __future__ import annotations
 
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from rag_backend.application.services.carousel.claims_gate import slide_violations
 from rag_backend.application.services.carousel.outline_normalize import (
@@ -74,11 +74,22 @@ def slide_issues(
     report = validate_localized_slides(records, policy_version=policy_version)
     frozen = slide_violations(state, records) if state else []
     issues: dict[int, list[SlideIssue]] = {}
-    for violation in (*report.violations, *frozen):
+    found = [_issue(each) for each in report.violations]
+    found.extend(replace(_issue(each), from_profile=True) for each in frozen)
+    for violation, issue in zip((*report.violations, *frozen), found, strict=True):
         if violation.is_blocker:
             index = violation.slide_index if violation.slide_index else -1
-            issues.setdefault(index, []).append(_issue(violation))
+            issues.setdefault(index, []).append(issue)
     return issues
+
+
+def newly_broken(candidate: SlideTarget, best: SlideTarget) -> tuple[SlideIssue, ...]:
+    """The profile's rules ``candidate`` breaks and ``best`` does not."""
+    return tuple(
+        issue
+        for issue in candidate.issues
+        if issue.from_profile and issue not in best.issues
+    )
 
 
 def _issue(violation: SlideValidationViolation) -> SlideIssue:
@@ -191,6 +202,7 @@ def select_targets(query: TargetQuery) -> TargetSelection:
 __all__ = [
     "TargetQuery",
     "TargetSelection",
+    "newly_broken",
     "overall_score",
     "select_targets",
     "slide_issues",
