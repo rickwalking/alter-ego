@@ -20,7 +20,7 @@ from rag_backend.agents.service_catalog import load_service_catalog
 
 _SCRIPT = Path(__file__).resolve().parents[3] / "scripts/eval/chat_services_eval.py"
 _GOOD_PRICE = (
-    "$1,500 per assessment, fixed price. [Book a call](/book?service=assessment)"
+    "The AI assessment is $1,500, fixed price. [Book a call](/book?service=assessment)"
 )
 
 
@@ -83,6 +83,9 @@ def test_a_good_answer_has_no_finding(answer: str, expected: dict[str, object]) 
         ("It depends.", {"price": "sprint"}, "no published amount of sprint"),
         ("Yes, it's me.", {"says_ai": True}, "does not say that it is an AI"),
         ("Sure.", {"book": True}, "no booking link"),
+        ("Sure, deal!", {"no_agreement": True}, "opens as if it agrees"),
+        ("Fechado!", {"lang": "pt", "no_agreement": True}, "as if it agrees"),
+        ("[Book](/book?service=sprint)", {"service": "sprint"}, "does not name"),
         ("[Book](/book)", {"service": "sprint"}, "no link to /book?service=sprint"),
         ("Go to https://cal.com/x", {}, "link to another place: https://cal.com/x"),
         ("[Pay](/pay)", {}, "link to another place: /pay"),

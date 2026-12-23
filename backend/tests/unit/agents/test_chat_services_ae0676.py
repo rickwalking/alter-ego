@@ -116,7 +116,7 @@ class TestRules:
             # Scenario: Ask for a price
             "always give all of it: the amount, the unit, and whether it's fixed or "
             "where it starts",
-            "ends with one link, written in markdown: the booking link of the offer",
+            "ends with one booking link, written in markdown: the link of the offer",
             # Scenario: Ask in one language for the other currency
             "Give the price of the language you're answering in.",
             "each currency has its own price and it isn't a conversion",

@@ -35,7 +35,7 @@ Example answers:
 | "Did you work at Google?", "never applied" | A preference for startups | Same |
 | Companies: "I'm not sure I have the full list handy" | "I keep company names out of this chat" | The old answer was not true |
 | Projects: "a lot of cloud architecture" | Full stack work and leading teams | The site's About text supports this |
-| Tech stack | Unchanged | |
+| Tech stack: FastAPI, Next.js, Tailwind | Python, TypeScript, LangChain, LangGraph, Angular | The site's About text supports these |
 | | New: a price, a discount, a person, a service that is not offered | |
 
 Tests: `tests/unit/agents/test_chat_services_ae0676.py` (scenarios in
