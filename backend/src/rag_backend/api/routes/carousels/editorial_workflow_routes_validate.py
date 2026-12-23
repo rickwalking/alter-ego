@@ -78,6 +78,7 @@ from rag_backend.domain.models.persona import PersonaProfile
 from rag_backend.infrastructure.database.models import PersonaProfileModel
 from rag_backend.infrastructure.database.models.carousel import CarouselProjectModel
 from rag_backend.infrastructure.database.models.user import UserModel
+from rag_backend.modules.business_profile import persona_name_fits
 from rag_backend.modules.editorial.public import (
     CarouselProjectWriteOwner,
     is_carousel_project_lock_held_session,
@@ -85,13 +86,13 @@ from rag_backend.modules.editorial.public import (
 
 
 async def load_persona(
-    db: AsyncSession, persona_id: str | None
+    db: AsyncSession, persona_id: str | None, company_key: str
 ) -> PersonaProfile | None:
-    """Load persona profile or raise when the id is invalid."""
+    """Load a persona the company may use, or raise 404."""
     if persona_id is None:
         return None
     model = await db.get(PersonaProfileModel, persona_id)
-    if model is None:
+    if model is None or not persona_name_fits(str(model.name), company_key):
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=ERR_PERSONA_NOT_FOUND,

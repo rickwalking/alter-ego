@@ -32,6 +32,7 @@ from rag_backend.domain.constants.persona import (
 from rag_backend.domain.constants.rate_limits import RATE_LIMIT_AI_ENDPOINTS
 from rag_backend.infrastructure.container import get_container
 from rag_backend.infrastructure.database.models import PersonaProfileModel
+from rag_backend.modules.business_profile import own_personas
 
 router = APIRouter(tags=["personas"])
 
@@ -80,7 +81,7 @@ async def list_personas(
     current_user: EditorUser,
 ) -> PersonaProfileListResponse:
     """List all persona profiles."""
-    result = await db.execute(select(PersonaProfileModel))
+    result = await db.execute(select(PersonaProfileModel).where(own_personas()))
     personas = result.scalars().all()
     return PersonaProfileListResponse(items=list(personas), total=len(personas))
 

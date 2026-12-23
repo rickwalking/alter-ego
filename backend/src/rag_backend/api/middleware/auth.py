@@ -1,6 +1,7 @@
 """Authentication middleware and dependencies."""
 
 from fastapi import Depends, HTTPException, Request, status
+from fastapi.requests import HTTPConnection
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
 from rag_backend.api.constants import (
@@ -18,7 +19,7 @@ from rag_backend.infrastructure.config.settings import Settings, get_settings
 security = HTTPBearer(auto_error=False)
 
 
-def _extract_token_from_request(request: Request) -> str | None:
+def _extract_token_from_request(request: HTTPConnection) -> str | None:
     """Extract JWT token from Authorization header or cookie."""
     auth_header = request.headers.get("authorization")
     if auth_header and auth_header.lower().startswith("bearer "):
@@ -99,6 +100,12 @@ async def get_current_user_optional(
         return None
 
     return decode_access_token(settings, token)
+
+
+def session_payload(connection: HTTPConnection) -> dict[str, str] | None:
+    """The payload of the caller's valid access token, for code outside a route."""
+    token = _extract_token_from_request(connection)
+    return decode_access_token(get_settings(), token) if token else None
 
 
 _COOKIE_HEADER = "cookie"

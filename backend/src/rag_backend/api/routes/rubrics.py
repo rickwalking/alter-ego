@@ -31,6 +31,7 @@ from rag_backend.infrastructure.database.models import (
     QualityRubricModel,
     RubricEvaluationScoreModel,
 )
+from rag_backend.modules.business_profile import own_rubrics
 from rag_backend.modules.editorial.public import CarouselRubricAcl
 
 MIN_PASSING_SCORE = 70.0
@@ -93,7 +94,7 @@ async def list_rubrics(
     is_default: bool | None = Query(None),
 ) -> QualityRubricListResponse:
     """List all quality rubrics."""
-    query = select(QualityRubricModel)
+    query = select(QualityRubricModel).where(own_rubrics())
 
     if is_default is not None:
         query = query.where(QualityRubricModel.is_default == is_default)

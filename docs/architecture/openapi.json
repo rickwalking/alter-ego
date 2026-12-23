@@ -3843,6 +3843,25 @@
         "title": "CollectorError",
         "type": "object"
       },
+      "CompanyChoiceResponse": {
+        "description": "One company an administrator can choose in the dashboard.",
+        "properties": {
+          "display_name": {
+            "title": "Display Name",
+            "type": "string"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "display_name"
+        ],
+        "title": "CompanyChoiceResponse",
+        "type": "object"
+      },
       "ContentCalendarResponse": {
         "description": "Calendar view response.",
         "properties": {
@@ -15718,7 +15737,38 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Get the deployment's business profile",
+        "summary": "Get the business profile the studio works with",
+        "tags": [
+          "business-profile"
+        ]
+      }
+    },
+    "/api/business-profile/choices": {
+      "get": {
+        "description": "The deployment's own profile first, then the companies it also serves.",
+        "operationId": "list_company_choices_api_business_profile_choices_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CompanyChoiceResponse"
+                  },
+                  "title": "Response List Company Choices Api Business Profile Choices Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List the companies an administrator can choose",
         "tags": [
           "business-profile"
         ]

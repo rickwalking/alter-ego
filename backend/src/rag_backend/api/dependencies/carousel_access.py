@@ -40,6 +40,7 @@ from rag_backend.infrastructure.database.models import (
 )
 from rag_backend.infrastructure.database.models.carousel import CarouselProjectModel
 from rag_backend.infrastructure.database.models.source_comment import ContentSourceModel
+from rag_backend.modules.business_profile import chosen_carousels
 
 from .resource_access import assert_domain_owner_or_admin, assert_owner_or_admin
 
@@ -243,7 +244,7 @@ def _for_owner(statement: Select[_Row], user: UserModel) -> Select[_Row]:
     joined = statement.join(
         CarouselProjectModel,
         CarouselProjectModel.id == ContentSourceModel.project_id,
-    )
+    ).where(chosen_carousels())
     if _user_is_admin(user):
         return joined
     return joined.where(CarouselProjectModel.owner_id == user.id)

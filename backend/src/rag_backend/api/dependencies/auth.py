@@ -4,6 +4,7 @@ from typing import Annotated
 from uuid import UUID
 
 from fastapi import Depends, HTTPException, status
+from fastapi.requests import HTTPConnection
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from rag_backend.api.constants import (
@@ -16,10 +17,14 @@ from rag_backend.api.dependencies.token_version import (
     is_current_token,
     reject_stale_token,
 )
-from rag_backend.api.middleware.auth import get_current_user, get_current_user_optional
+from rag_backend.api.middleware.auth import (
+    get_current_user,
+    get_current_user_optional,
+    session_payload,
+)
 from rag_backend.api.middleware.coded_error_handler import CodedHTTPException
 from rag_backend.domain.models import User
-from rag_backend.infrastructure.database.config import get_session
+from rag_backend.infrastructure.database.config import get_session, get_session_maker
 from rag_backend.infrastructure.database.user_repository import PostgresUserRepository
 
 
@@ -210,6 +215,21 @@ async def get_optional_user(
     return user if is_current_token(payload, user.token_version) else None
 
 
+async def user_of_session(connection: HTTPConnection) -> User | None:
+    """The user of the caller's valid session, read in a database session of its own.
+
+    A stream keeps its request open, so nothing read here may stay checked out.
+    """
+    payload = session_payload(connection)
+    if payload is None:
+        return None
+    async with get_session_maker()() as session:
+        user = await PostgresUserRepository(session).get_by_id(UUID(payload["sub"]))
+    if user is None or not user.is_active:
+        return None
+    return user if is_current_token(payload, user.token_version) else None
+
+
 __all__ = [
     "get_optional_user",
     "get_request_session",
@@ -220,4 +240,5 @@ __all__ = [
     "require_editor_or_admin",
     "require_owner_or_admin",
     "require_signed_in_user",
+    "user_of_session",
 ]
