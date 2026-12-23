@@ -206,7 +206,9 @@
       "url": "/robots.txt",
       "kind": "metadata",
       "file": "src/app/robots.ts",
-      "segmentConfig": {}
+      "segmentConfig": {
+        "dynamic": "\"force-dynamic\""
+      }
     },
     {
       "url": "/sitemap.xml",

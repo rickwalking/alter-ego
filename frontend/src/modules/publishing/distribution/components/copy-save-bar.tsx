@@ -39,7 +39,7 @@ export function CopySaveBar(
           void onSave();
         }}
         disabled={!dirty || saving || invalid}
-        className="rounded-md bg-[var(--color-primary)] px-4 py-1.5 font-medium text-sm text-[var(--color-text)] disabled:cursor-not-allowed disabled:opacity-50"
+        className="rounded-md bg-[var(--color-primary)] px-4 py-1.5 font-medium text-sm text-[var(--color-primary-foreground)] disabled:cursor-not-allowed disabled:opacity-50"
       >
         {saving ? t("copy.saving") : t("copy.save")}
       </button>

@@ -37,7 +37,7 @@ export function NeonActivityList({
             style={{
               borderBottom:
                 index < activities.length - 1
-                  ? "1px solid rgba(255,255,255,0.04)"
+                  ? "1px solid rgb(var(--rgb-fg) / 0.04)"
                   : undefined,
             }}
           >
@@ -57,7 +57,7 @@ export function NeonActivityList({
             <span
               className="text-[10px] shrink-0"
               style={{
-                fontFamily: "'JetBrains Mono', ui-monospace, monospace",
+                fontFamily: "var(--font-code)",
                 color: TEXT_MUTED,
               }}
             >

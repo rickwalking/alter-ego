@@ -125,7 +125,7 @@ export function CreateFinalReviewTabs({
             className={cn(
               "rounded-md border px-3 py-1 text-xs transition-colors",
               activeTab === tab.id
-                ? "border-[var(--color-primary)] bg-[var(--color-primary)] text-white"
+                ? "border-[var(--color-primary)] bg-[var(--color-primary)] text-[var(--color-primary-foreground)]"
                 : cn("border-[var(--color-border)]", MUTED),
             )}
             onClick={() => setActiveTab(tab.id)}

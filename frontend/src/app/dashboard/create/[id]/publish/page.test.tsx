@@ -24,6 +24,7 @@ const m = vi.hoisted(() => ({
   saveCopy: vi.fn(() => Promise.resolve({ lock_version: 8 })),
   republish: vi.fn(),
   ready: true,
+  publicationAllowed: true,
   coverPicker: false,
   fillPrompt: vi.fn(),
   uploadToLibrary: vi.fn(() => Promise.resolve({ id: "new-photo" })),
@@ -38,6 +39,9 @@ vi.mock("next/navigation", () => ({ useParams: () => ({ id: "p1" }) }));
 vi.mock("next-intl", () => ({
   useTranslations: () => (key: string) => key,
   useLocale: () => "pt",
+}));
+vi.mock("@/modules/business-profile", () => ({
+  usePublicationAllowed: () => m.publicationAllowed,
 }));
 vi.mock("@/modules/palette", () => ({
   usePaletteCatalog: () => ({ data: m.catalog }),
@@ -273,6 +277,7 @@ beforeEach(() => {
   m.catalog = undefined;
   m.workflowState = state();
   m.ready = true;
+  m.publicationAllowed = true;
   m.coverPicker = false;
   m.radar = false;
   setProject(project);
@@ -340,6 +345,26 @@ describe("DashboardCreatePublishPage", () => {
     await renderLoaded();
     expect(screen.queryByText("publish-instagram")).not.toBeInTheDocument();
     expect(screen.getByText("schedule:off")).toBeInTheDocument();
+  });
+
+  /** Scenario: Publication is off */
+  it("offers only the files when the profile may not publish", async () => {
+    m.publicationAllowed = false;
+    await renderLoaded();
+    expect(screen.getByText("off.title")).toBeInTheDocument();
+    expect(screen.getByText("off.export")).toBeInTheDocument();
+    expect(screen.getByText("schedule:off")).toBeInTheDocument();
+    expect(screen.queryByText("publishToSite")).not.toBeInTheDocument();
+    expect(screen.queryByText("publish-instagram")).not.toBeInTheDocument();
+    expect(screen.queryByText(/^blog-from-carousel/)).not.toBeInTheDocument();
+  });
+
+  /** Scenario: Publication is off */
+  it("says when the files will be ready", async () => {
+    m.publicationAllowed = false;
+    m.ready = false;
+    await renderLoaded();
+    expect(screen.getByText("off.later")).toBeInTheDocument();
   });
 
   /** Scenario: Publish breadcrumb and heading agree when the title is set */

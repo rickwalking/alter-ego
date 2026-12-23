@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
+import { usePersonalDeployment } from "@/components/providers";
 import { API_ENDPOINTS, DEFAULT_BLOG_LANGUAGE } from "@/constants/api";
 import { authenticatedFetch } from "@/lib/authenticated-fetch";
 import { OpenBlogEditorButton } from "@/modules/publishing";
@@ -97,7 +98,8 @@ interface FinalReviewBlogTabProps {
 /**
  * The blog draft preview of the final review and the way to the blog editor,
  * where the blog body is edited (it is not edited inline here). The editor
- * link waits while the caption / LinkedIn posts have unsaved edits.
+ * link waits while the caption / LinkedIn posts have unsaved edits. A company
+ * deployment has no blog, so it shows the preview alone.
  */
 export function FinalReviewBlogTab({
   projectId,
@@ -105,6 +107,7 @@ export function FinalReviewBlogTab({
   copyUnsaved,
 }: FinalReviewBlogTabProps): React.JSX.Element {
   const t = useTranslations("editorialWorkflow.review.finalReview");
+  const hasBlog = usePersonalDeployment();
   const { previewMarkdown, previewLoading, previewError } = useBlogPreview(
     projectId,
     t("blogPreviewError"),
@@ -118,7 +121,9 @@ export function FinalReviewBlogTab({
         loadingText={t("blogPreviewLoading")}
         placeholderText={t("blogPlaceholder")}
       />
-      <OpenBlogEditorButton projectId={projectId} blocked={copyUnsaved} />
+      {hasBlog && (
+        <OpenBlogEditorButton projectId={projectId} blocked={copyUnsaved} />
+      )}
     </div>
   );
 }

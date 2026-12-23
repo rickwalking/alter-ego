@@ -43,9 +43,9 @@ export function FeedbackFields({
             id="editorial-send-back-phase"
             className="w-full rounded-md border px-3 py-2 text-sm"
             style={{
-              border: "1px solid rgba(255,255,255,0.08)",
-              background: "rgba(6,10,18,0.45)",
-              color: "rgba(255,255,255,0.88)",
+              border: "1px solid rgb(var(--rgb-fg) / 0.08)",
+              background: "rgb(var(--rgb-ground) / 0.45)",
+              color: "rgb(var(--rgb-fg) / 0.88)",
             }}
             value={sendBackTarget}
             onChange={(event) => {

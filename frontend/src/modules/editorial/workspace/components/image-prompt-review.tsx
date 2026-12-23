@@ -46,7 +46,7 @@ export function ImagePromptReview({
           return (
             <article
               key={`${prompt.slide_index}-${prompt.title}`}
-              className="space-y-2 rounded-md border border-[rgba(255,255,255,0.08)] bg-[rgba(255,255,255,0.02)] p-3"
+              className="space-y-2 rounded-md border border-[rgb(var(--rgb-fg) / 0.08)] bg-[rgb(var(--rgb-fg) / 0.02)] p-3"
             >
               <div className="flex flex-wrap items-center gap-2">
                 <label className="font-medium" htmlFor={inputId}>

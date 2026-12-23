@@ -173,7 +173,7 @@ export function WorkflowBoardColumn({
                     <span
                       className="text-[10px]"
                       style={{
-                        fontFamily: "'JetBrains Mono', ui-monospace, monospace",
+                        fontFamily: "var(--font-code)",
                         color: TEXT_DIM,
                       }}
                     >

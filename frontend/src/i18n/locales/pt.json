@@ -1656,6 +1656,11 @@
       "errorApproveRefused": "A revisão final não pôde ser aprovada. Atualize a página e tente de novo.",
       "errorNotScheduled": "Não há agendamento para cancelar.",
       "errorGeneric": "Não foi possível agendar. Tente de novo."
+    },
+    "off": {
+      "title": "A publicação está desligada neste perfil",
+      "export": "Baixe as imagens e o PDF abaixo.",
+      "later": "Quando a revisão final terminar, as imagens e o PDF ficam aqui para baixar."
     }
   },
   "auth": {
@@ -2542,6 +2547,68 @@
     "rights": {
       "heading": "Seus direitos (LGPD)",
       "body": "Você pode pedir acesso, correção ou exclusão dos seus dados por mensagem no <link>LinkedIn</link>, e também pode reclamar à ANPD."
+    }
+  },
+  "companyCreate": {
+    "title": "Novo carrossel",
+    "loading": "Carregando o perfil da empresa...",
+    "topicLabel": "Tema",
+    "topicHint": "Uma pergunta que alguém faria. Ex.: quem recebe o seguro quando ninguém atualizou o nome?",
+    "audienceLabel": "Para quem",
+    "audienceHint": "Vem do perfil. Mude se este carrossel for para um grupo específico.",
+    "formatLabel": "Formato",
+    "noFormat": "Este perfil não tem nenhum formato que esta tela saiba criar. Fale com quem configurou o estúdio.",
+    "modes": {
+      "educational": {
+        "name": "Educativo",
+        "description": "Explica uma regra ou uma dúvida. Não depende de notícia."
+      },
+      "news_analysis": {
+        "name": "Notícia do setor",
+        "description": "Parte de um fato recente, com fonte."
+      }
+    },
+    "facts": {
+      "title": "Vem do perfil",
+      "voiceLabel": "Voz",
+      "voice": {
+        "institutional": "{name}, como empresa. Sem relato pessoal e sem depoimento.",
+        "personal": "{name}, em primeira pessoa."
+      },
+      "sourcesLabel": "Fontes",
+      "anySource": "Pesquisa na web",
+      "cited": "{domains}. Cada afirmação leva a fonte no slide.",
+      "blocksLabel": "Bloqueios",
+      "lifeInsurance": "Promessa de cobertura, preço, urgência e comparação entre seguradoras.",
+      "slop": "Clichês e frases prontas.",
+      "noBlocks": "Nenhum além das regras gerais.",
+      "visualLabel": "Visual",
+      "etiqueta": "Etiqueta: papel recortado. Fontes {fonts}."
+    },
+    "submit": "Criar carrossel",
+    "publicationOff": "Publicação desligada neste perfil. O carrossel termina na revisão e pode ser baixado.",
+    "error": {
+      "title": "Não foi possível carregar o perfil da empresa",
+      "body": "Sem ele não dá para saber quais formatos, fontes e regras valem, então a criação fica desligada. Seus carrosséis não foram afetados.",
+      "retry": "Tentar de novo"
+    },
+    "preview": {
+      "title": "Exemplo de referência",
+      "position": "{number} de {total}",
+      "show": "Mostrar slide {number}",
+      "slideAlt": "Slide {number}: {text}",
+      "slides": {
+        "seguros-de-vida": {
+          "1": "O nome no seu seguro ainda é o certo?",
+          "2": "O que esse nome decide",
+          "3": "Você escolhe quem recebe",
+          "4": "Sem nome, a lei divide",
+          "5": "Não é herança",
+          "6": "Trocou o nome? Avise.",
+          "7": "Confira o seu hoje",
+          "8": "Manda para essa pessoa."
+        }
+      }
     }
   }
 }

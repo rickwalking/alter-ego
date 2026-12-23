@@ -282,9 +282,10 @@ jobs:
     name: backend / Test & Coverage
     # Pinned: ubuntu-latest is now 26.04, which Playwright has no browsers for.
     runs-on: ubuntu-24.04
-    # AE-0417: a hung pytest teardown once ran this job ~3h. The suite now
-    # takes about 25-40 min, so 45 still stops a hang without cutting it off.
-    timeout-minutes: 45
+    # AE-0417: a hung pytest teardown once ran this job ~3h. The suite takes
+    # about 28 min on a fast runner and 43 on a slow one, where the old limit of
+    # 45 cut off runs whose tests had all passed. 65 still stops a hang.
+    timeout-minutes: 65
     services:
       postgres:
         image: postgres:16-alpine

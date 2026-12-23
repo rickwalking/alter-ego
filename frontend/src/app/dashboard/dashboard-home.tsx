@@ -5,6 +5,8 @@ import { useTranslations } from "next-intl";
 import { NeonTopBar } from "@/components/organisms/neon-top-bar";
 import { NeonCard } from "@/components/molecules/neon-card";
 import { QUICK_ACTIONS } from "./constants";
+import { usePersonalDeployment } from "@/components/providers";
+import { isCompanyPage } from "@/lib/company-routes";
 import { TEXT } from "@/constants/neon";
 import { useEditorialAnalytics } from "@/modules/editorial-operations";
 import {
@@ -19,6 +21,10 @@ const PAGE_FONT_FAMILY = "Inter, system-ui, sans-serif";
 export function DashboardHome(): React.ReactElement {
   const t = useTranslations("dashboard.overview");
   const analytics = useEditorialAnalytics();
+  const personal = usePersonalDeployment();
+  const actions = QUICK_ACTIONS.filter(
+    (action) => personal || isCompanyPage(action.href),
+  );
 
   return (
     <div
@@ -35,9 +41,11 @@ export function DashboardHome(): React.ReactElement {
           <DashboardAnalyticsStats state={analytics} />
         </div>
 
-        <div className="mb-7">
-          <InstagramInsightsCard />
-        </div>
+        {personal && (
+          <div className="mb-7">
+            <InstagramInsightsCard />
+          </div>
+        )}
 
         <div className="mb-7">
           <h2
@@ -47,7 +55,7 @@ export function DashboardHome(): React.ReactElement {
             {t("quickActions.title")}
           </h2>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {QUICK_ACTIONS.map((action) => (
+            {actions.map((action) => (
               <Link
                 key={action.key}
                 href={action.href}

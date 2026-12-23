@@ -5,6 +5,7 @@ import {
   NEON_MAGENTA,
   NEON_PURPLE,
   NEON_TEAL,
+  withAlpha,
   TEXT,
   TEXT_MUTED,
 } from "@/constants/neon";
@@ -83,7 +84,7 @@ function SecondaryFeatureCard({
           alignItems: "center",
           justifyContent: "center",
           marginBottom: "20px",
-          background: `${feat.accent}1F`,
+          background: withAlpha(feat.accent, 0.122),
           color: feat.accent,
           fontSize: "22px",
         }}

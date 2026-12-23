@@ -8,7 +8,8 @@ import {
 import { BG_DEEP, TEXT } from "@/constants/neon";
 import { SkipLink } from "@/components/atoms/skip-link";
 import { MAIN_CONTENT_ID } from "@/constants/a11y";
-import { LoginFooter, LoginHeader } from "./login-chrome";
+import { usePersonalDeployment } from "@/components/providers";
+import { CompanyLoginHeader, LoginFooter, LoginHeader } from "./login-chrome";
 import { LoginForm } from "./login-form";
 import { LoginHero } from "./login-hero";
 import { useLogin } from "./use-login";
@@ -16,6 +17,7 @@ import { useLogin } from "./use-login";
 export default function LoginPage() {
   const t = useTranslations("auth");
   const login = useLogin();
+  const personal = usePersonalDeployment();
 
   return (
     <div
@@ -30,7 +32,7 @@ export default function LoginPage() {
       <NeonScanlineOverlay />
 
       <SkipLink />
-      <LoginHeader />
+      {personal ? <LoginHeader /> : <CompanyLoginHeader />}
 
       <main
         id={MAIN_CONTENT_ID}
@@ -38,12 +40,16 @@ export default function LoginPage() {
         className="flex-1 flex items-center justify-center relative z-10 px-4"
       >
         <div style={{ width: "100%", maxWidth: "420px" }}>
-          <LoginHero title={t("loginTitle")} subtitle={t("loginSubtitle")} />
+          <LoginHero
+            title={t("loginTitle")}
+            subtitle={t("loginSubtitle")}
+            showTag={personal}
+          />
           <LoginForm {...login} />
         </div>
       </main>
 
-      <LoginFooter />
+      {personal && <LoginFooter />}
 
       <style>{`
         @keyframes grid-drift {

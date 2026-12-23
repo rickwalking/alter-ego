@@ -166,7 +166,7 @@ export function CarouselPreview({
         <div className="p-4 border-t border-[var(--color-border)]">
           <Link
             href={blogHref}
-            className="inline-block rounded-md bg-[var(--color-primary)] px-4 py-2 font-medium text-sm text-[var(--color-text)] transition-colors hover:opacity-90"
+            className="inline-block rounded-md bg-[var(--color-primary)] px-4 py-2 font-medium text-sm text-[var(--color-primary-foreground)] transition-colors hover:opacity-90"
           >
             {t("preview.viewBlog")}
           </Link>

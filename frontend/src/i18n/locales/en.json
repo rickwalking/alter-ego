@@ -1656,6 +1656,11 @@
       "errorApproveRefused": "The final review could not be approved. Refresh the page and try again.",
       "errorNotScheduled": "There is no schedule to cancel.",
       "errorGeneric": "Could not schedule. Try again."
+    },
+    "off": {
+      "title": "Publishing is off for this profile",
+      "export": "Download the images and the PDF below.",
+      "later": "Once the final review is done, the images and the PDF will be here to download."
     }
   },
   "auth": {
@@ -2517,6 +2522,68 @@
         "tooShort": "The new password needs at least {min} characters.",
         "tooMany": "Too many attempts. Wait a minute and try again.",
         "failed": "Could not change the password. Try again."
+      }
+    }
+  },
+  "companyCreate": {
+    "title": "New carousel",
+    "loading": "Loading the company's profile...",
+    "topicLabel": "Topic",
+    "topicHint": "A question someone would ask. E.g. who gets the insurance when nobody updated the name?",
+    "audienceLabel": "Who it is for",
+    "audienceHint": "From the profile. Change it if this carousel is for a specific group.",
+    "formatLabel": "Format",
+    "noFormat": "This profile has no format this screen can create. Talk to whoever set up the studio.",
+    "modes": {
+      "educational": {
+        "name": "Educational",
+        "description": "Explains a rule or answers a question. Needs no news."
+      },
+      "news_analysis": {
+        "name": "Industry news",
+        "description": "Starts from a recent fact, with its source."
+      }
+    },
+    "facts": {
+      "title": "From the profile",
+      "voiceLabel": "Voice",
+      "voice": {
+        "institutional": "{name}, as a company. No personal stories, no testimonials.",
+        "personal": "{name}, in the first person."
+      },
+      "sourcesLabel": "Sources",
+      "anySource": "Web research",
+      "cited": "{domains}. Each claim names its source on the slide.",
+      "blocksLabel": "Blocked",
+      "lifeInsurance": "Promises of cover, prices, urgency and comparisons between insurers.",
+      "slop": "Clichés and stock phrases.",
+      "noBlocks": "Nothing beyond the general rules.",
+      "visualLabel": "Look",
+      "etiqueta": "Etiqueta: cut paper. Set in {fonts}."
+    },
+    "submit": "Create carousel",
+    "publicationOff": "Publishing is off for this profile. The carousel ends at review and can be downloaded.",
+    "error": {
+      "title": "The company's profile could not be loaded",
+      "body": "Without it there is no telling which formats, sources and rules apply, so creation is off. Your carousels are not affected.",
+      "retry": "Try again"
+    },
+    "preview": {
+      "title": "Reference example",
+      "position": "{number} of {total}",
+      "show": "Show slide {number}",
+      "slideAlt": "Slide {number}: {text}",
+      "slides": {
+        "seguros-de-vida": {
+          "1": "Is the name on your insurance still the right one?",
+          "2": "What that name decides",
+          "3": "You choose who gets it",
+          "4": "With no name, the law splits it",
+          "5": "It is not inheritance",
+          "6": "Changed the name? Tell them.",
+          "7": "Check yours today",
+          "8": "Send this to that person."
+        }
       }
     }
   }

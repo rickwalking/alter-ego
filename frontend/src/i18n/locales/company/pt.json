@@ -1,0 +1,83 @@
+{
+  "common": {
+    "appName": "Estúdio",
+    "tagline": "Estúdio de carrosséis",
+    "sidebar": {
+      "alterEgo": "Estúdio"
+    }
+  },
+  "auth": {
+    "loginSubtitle": "Entre para criar e revisar os carrosséis da empresa."
+  },
+  "blog": {
+    "metaTitleSuffix": "Estúdio",
+    "metaDescription": "Estúdio de carrosséis"
+  },
+  "create": {
+    "form": {
+      "imageGuidancePlaceholder": "ex.: mesa de cozinha com papéis, luz da manhã"
+    },
+    "imagePresets": {
+      "openai_comic_neon": "OpenAI · Quadrinhos"
+    },
+    "coverIdeas": {
+      "pools": {
+        "light": {
+          "5": "luz refletindo no rosto"
+        }
+      }
+    },
+    "mode": {
+      "radar": {
+        "name": "Notícia do setor"
+      }
+    },
+    "status": {
+      "readyToPublish": "Pronto para baixar",
+      "published": "Concluído"
+    },
+    "publishStep": {
+      "hint": "A aprovação final e os arquivos para baixar ficam na próxima tela.",
+      "goToPublish": "Ir para os arquivos"
+    },
+    "publishCta": "Abrir os arquivos",
+    "workspace": {
+      "publish": "Arquivos"
+    },
+    "phases": {
+      "published": "Concluído"
+    },
+    "steps": {
+      "publish": "Arquivos"
+    }
+  },
+  "dashboard": {
+    "overview": {
+      "quickActions": {
+        "openChat": {
+          "description": "Pergunte sobre o conhecimento cadastrado."
+        }
+      }
+    }
+  },
+  "palettes": {
+    "derivedStyle": {
+      "dark": "Padrão (auto)"
+    },
+    "generator": {
+      "placeholder": "ex.: verde escuro com detalhes em coral"
+    }
+  },
+  "pageTitles": {
+    "suffix": "Estúdio"
+  },
+  "personas": {
+    "form": {
+      "namePlaceholder": "ex.: Atendimento"
+    }
+  },
+  "publish": {
+    "pageTitle": "Arquivos",
+    "breadcrumb": "arquivos"
+  }
+}

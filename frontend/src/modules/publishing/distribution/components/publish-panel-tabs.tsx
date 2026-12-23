@@ -60,7 +60,7 @@ function InstagramActions({
               void onPublishInstagram(caption);
             }}
             disabled={publishBlocked}
-            className="rounded-md bg-[var(--color-primary)] px-4 py-1.5 font-medium text-sm text-[var(--color-text)] disabled:cursor-not-allowed disabled:opacity-50"
+            className="rounded-md bg-[var(--color-primary)] px-4 py-1.5 font-medium text-sm text-[var(--color-primary-foreground)] disabled:cursor-not-allowed disabled:opacity-50"
           >
             {isPublishingInstagram
               ? t("instagram.publishing")
@@ -193,7 +193,7 @@ export function LinkedInTab({
           href={LINKEDIN_COMPOSE_URL}
           target="_blank"
           rel="noopener"
-          className="rounded-md bg-[var(--color-primary)] px-4 py-1.5 font-medium text-sm text-[var(--color-text)]"
+          className="rounded-md bg-[var(--color-primary)] px-4 py-1.5 font-medium text-sm text-[var(--color-primary-foreground)]"
         >
           {t("linkedin.openLinkedIn")}
         </a>

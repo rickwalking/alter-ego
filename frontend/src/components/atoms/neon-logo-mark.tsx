@@ -19,7 +19,7 @@ export function NeonLogoMark({
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
-        fontFamily: "'JetBrains Mono', ui-monospace, monospace",
+        fontFamily: "var(--font-code)",
         fontSize: "14px",
         fontWeight: 700,
         color: NEON_CYAN,

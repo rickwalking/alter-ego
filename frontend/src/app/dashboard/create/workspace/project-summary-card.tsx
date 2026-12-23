@@ -17,7 +17,7 @@ export interface ProjectSummaryCardProps {
 
 const cardStyle = {
   background: BG_CARD,
-  border: "1px solid rgba(255,255,255,0.06)",
+  border: "1px solid rgb(var(--rgb-fg) / 0.06)",
   borderRadius: "8px",
   padding: "20px",
 };
@@ -28,7 +28,7 @@ const rowStyle = {
   alignItems: "center",
   padding: "8px 0",
   fontSize: "13px",
-  borderBottom: "1px solid rgba(255,255,255,0.03)",
+  borderBottom: "1px solid rgb(var(--rgb-fg) / 0.03)",
   gap: "12px",
 } as const;
 

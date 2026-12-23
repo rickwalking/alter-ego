@@ -19,9 +19,9 @@ const neonButtonVariants = cva(
         ghost: "bg-transparent text-text-primary hover:bg-neon-cyan-dim",
         link: "bg-transparent text-neon-cyan underline-offset-4 hover:underline",
         danger:
-          "bg-gradient-to-r from-neon-red to-[var(--color-neon-red-dark-end)] text-white shadow-[var(--shadow-neon-danger)]",
+          "bg-gradient-to-r from-neon-red to-[var(--color-neon-red-dark-end)] text-[var(--color-primary-foreground)] shadow-[var(--shadow-neon-danger)]",
         destructive:
-          "bg-gradient-to-r from-neon-red to-[var(--color-neon-red-dark-end)] text-white shadow-[var(--shadow-neon-danger)]",
+          "bg-gradient-to-r from-neon-red to-[var(--color-neon-red-dark-end)] text-[var(--color-primary-foreground)] shadow-[var(--shadow-neon-danger)]",
       },
       size: {
         sm: "px-3 py-1.5 text-xs h-8",

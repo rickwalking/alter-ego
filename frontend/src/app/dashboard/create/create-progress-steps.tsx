@@ -31,8 +31,8 @@ const TEAL_DIM = NEON_TEAL_DIM;
  * Faint tints local to the stepper: no exact token exists in the Neon palette,
  * so they live here rather than in the drift-guarded neon.ts.
  */
-const STEP_NUM_PENDING_BG = "rgba(255,255,255,0.04)";
-const STEP_DIVIDER = "rgba(255,255,255,0.04)";
+const STEP_NUM_PENDING_BG = "rgb(var(--rgb-fg) / 0.04)";
+const STEP_DIVIDER = "rgb(var(--rgb-fg) / 0.04)";
 
 /** Label and step-number colors for each visual step state. */
 const STEP_VISUAL_COLORS: Readonly<
@@ -49,7 +49,7 @@ const STEP_VISUAL_COLORS: Readonly<
     numColor: TEXT_DIM,
   },
 };
-const STEP_ACTIVE_BG = "rgba(0,212,255,0.04)";
+const STEP_ACTIVE_BG = "rgb(var(--rgb-accent) / 0.04)";
 
 export interface CreateProgressStepsProps {
   activeStepId: CreateStepId;
@@ -120,7 +120,7 @@ export function CreateProgressSteps({
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
-                fontFamily: "'JetBrains Mono', ui-monospace, monospace",
+                fontFamily: "var(--font-code)",
                 fontSize: "10px",
                 fontWeight: 700,
                 flexShrink: 0,

@@ -108,6 +108,7 @@ export const API_ENDPOINTS = {
   BLOG_POST_VERSIONS: (id: string) => `/api/blog-posts/${id}/versions`,
   BLOG_POST_AI_SUGGEST: (id: string) => `/api/blog-posts/${id}/ai-suggest`,
   BLOG_POST_AI_IMPROVE: (id: string) => `/api/blog-posts/${id}/ai-improve`,
+  BUSINESS_PROFILE: "/api/business-profile",
   PERSONAS: "/api/personas",
   PERSONA_VOICE_SCORE: (id: string) => `/api/personas/${id}/voice-score`,
   RUBRICS: "/api/rubrics",

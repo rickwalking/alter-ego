@@ -34,7 +34,7 @@ export function LanguageSwitcher({
 
   if (variant === "neon") {
     const buttonBase: React.CSSProperties = {
-      fontFamily: "'JetBrains Mono', ui-monospace, monospace",
+      fontFamily: "var(--font-code)",
       fontSize: "12px",
       fontWeight: 500,
       padding: "2px 6px",

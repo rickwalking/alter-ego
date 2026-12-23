@@ -21,7 +21,10 @@ export function CreateMaterialsGate({
   return (
     <div className="space-y-3 rounded-lg border border-dashed p-4">
       <h4 className="font-medium text-sm">{t("title")}</h4>
-      <p className="text-sm" style={{ color: "rgba(255,255,255,0.55)" }}>
+      <p
+        className="text-sm"
+        style={{ color: "rgb(var(--rgb-fg) / var(--alpha-muted))" }}
+      >
         {t("description")}
       </p>
       <p className="text-sm">{t("sourceCount", { count: sourceCount })}</p>

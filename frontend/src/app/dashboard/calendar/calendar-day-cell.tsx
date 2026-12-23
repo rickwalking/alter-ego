@@ -98,7 +98,7 @@ export function CalendarDayCell({
         padding: 8,
         background: cell.today ? CALENDAR_COLORS.cD : CALENDAR_COLORS.card,
         border: cell.today ? `1px solid ${NEON_BORDER_FOCUS}` : "none",
-        opacity: cell.cur ? 1 : 0.3,
+        opacity: cell.cur ? 1 : "var(--opacity-outside)",
       }}
     >
       <div

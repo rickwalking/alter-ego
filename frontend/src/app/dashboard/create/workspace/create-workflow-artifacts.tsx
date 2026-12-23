@@ -51,14 +51,17 @@ export function CreateWorkflowArtifacts({
     <div
       className="space-y-2 rounded-md p-3 text-sm"
       style={{
-        border: "1px solid rgba(255,255,255,0.06)",
-        background: "#0d1324",
+        border: "1px solid rgb(var(--rgb-fg) / 0.06)",
+        background: "rgb(var(--rgb-card))",
       }}
     >
-      <p className="font-medium" style={{ color: "rgba(255,255,255,0.88)" }}>
+      <p className="font-medium" style={{ color: "rgb(var(--rgb-fg) / 0.88)" }}>
         {t("title")}
       </p>
-      <ul className="space-y-1" style={{ color: "rgba(255,255,255,0.55)" }}>
+      <ul
+        className="space-y-1"
+        style={{ color: "rgb(var(--rgb-fg) / var(--alpha-muted))" }}
+      >
         {outlineCount > 0 && (
           <li>{t("outlineSlides", { count: outlineCount })}</li>
         )}

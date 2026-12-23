@@ -60,7 +60,7 @@ export function WorkflowFailedCard({
               fontSize: "12px",
               margin: "0 0 16px 0",
               padding: "8px 12px",
-              background: "rgba(255,255,255,0.03)",
+              background: "rgb(var(--rgb-fg) / 0.03)",
               borderRadius: "4px",
               overflowX: "auto",
               whiteSpace: "pre-wrap",

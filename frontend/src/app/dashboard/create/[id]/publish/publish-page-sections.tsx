@@ -11,11 +11,15 @@ import { PublishFailedNotice } from "@/modules/publishing";
 import type { EditorialWorkflowState } from "@/modules/publishing";
 import { carouselDisplayTitle } from "@/lib/carousel-display-title";
 
-import type { LoadedProject } from "./use-publish-page";
+import type {
+  LoadedProject,
+  PublishPageData,
+  usePublishToSite,
+} from "./use-publish-page";
 
 export const panelStyle = {
   background: BG_CARD,
-  border: "1px solid rgba(255,255,255,0.06)",
+  border: "1px solid rgb(var(--rgb-fg) / 0.06)",
   borderRadius: "8px",
   padding: "20px",
 };
@@ -41,7 +45,11 @@ export function PublishPageHeading({
       <Link
         href={`${DASHBOARD_ROUTES.CREATE_WORKSPACE(projectId)}?step=publish`}
         className="inline-flex shrink-0 items-center [@media(pointer:coarse)]:min-h-11"
-        style={{ fontSize: "13px", color: "#00d4ff", textDecoration: "none" }}
+        style={{
+          fontSize: "13px",
+          color: "rgb(var(--rgb-accent))",
+          textDecoration: "none",
+        }}
       >
         {t("backToWorkspace")}
       </Link>
@@ -88,6 +96,24 @@ export function PublishStatusNotices({
   );
 }
 
+/** This deployment may not publish: the carousel ends as files to download. */
+function PublicationOffNotice({
+  artifactsReady,
+}: Readonly<{ artifactsReady: boolean }>): React.ReactElement {
+  const t = useTranslations("publish");
+  return (
+    <div
+      role="status"
+      style={{ ...panelStyle, fontSize: "14px", marginBottom: "16px" }}
+    >
+      <p style={{ margin: 0, fontWeight: 600 }}>{t("off.title")}</p>
+      <p style={{ margin: "6px 0 0", color: TEXT_DIM }}>
+        {artifactsReady ? t("off.export") : t("off.later")}
+      </p>
+    </div>
+  );
+}
+
 /** The artifacts are not built yet (a failed run shows its own notice). */
 export function PublishNotReady({
   workflowState,
@@ -116,7 +142,7 @@ export function PublishNotReady({
 }
 
 /** The site-publish button, its outcome and, after a success, the public link. */
-export function SitePublishBar({
+function SitePublishBar({
   publishedHref,
   message,
   onPublish,
@@ -147,7 +173,7 @@ export function SitePublishBar({
               href={publishedHref}
               target="_blank"
               rel="noopener noreferrer"
-              style={{ color: "#00d4ff" }}
+              style={{ color: "rgb(var(--rgb-accent))" }}
             >
               {t("sitePublishedLink")}
             </Link>
@@ -156,4 +182,26 @@ export function SitePublishBar({
       ) : null}
     </div>
   );
+}
+
+/** The site publish once approved, or why this deployment offers none. */
+export function SitePublication({
+  data,
+  site,
+  artifactsReady,
+}: Readonly<{
+  data: PublishPageData;
+  site: ReturnType<typeof usePublishToSite>;
+  artifactsReady: boolean;
+}>): React.ReactElement | null {
+  if (!data.publicationAllowed) {
+    return <PublicationOffNotice artifactsReady={artifactsReady} />;
+  }
+  return data.canPublishToSite ? (
+    <SitePublishBar
+      publishedHref={site.publishedHref}
+      message={site.sitePublishMessage}
+      onPublish={site.handlePublishToSite}
+    />
+  ) : null;
 }

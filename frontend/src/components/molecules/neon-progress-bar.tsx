@@ -30,7 +30,7 @@ export function NeonProgressBar({
       )}
       <div
         className="h-2 w-full rounded-full overflow-hidden"
-        style={{ background: "rgba(255,255,255,0.06)" }}
+        style={{ background: "rgb(var(--rgb-fg) / 0.06)" }}
         role="progressbar"
         aria-valuenow={value}
         aria-valuemin={0}

@@ -6,7 +6,7 @@ import { TEXT_DIM } from "@/constants/neon";
 import type { EditorialWorkflowState } from "@/modules/publishing";
 import { resolveLocalizedSlides } from "@/modules/editorial";
 
-const TITLE_COLOR = "rgba(255,255,255,0.88)";
+const TITLE_COLOR = "rgb(var(--rgb-fg) / 0.88)";
 
 /** What one step's read-only history view receives. */
 export interface StepHistorySectionProps {

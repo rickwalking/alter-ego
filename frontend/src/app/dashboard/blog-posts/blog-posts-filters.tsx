@@ -15,7 +15,7 @@ const SELECT_STYLE = {
   background: NEON_INPUT_BG,
   color: "white",
   borderRadius: "4px",
-  fontFamily: "'JetBrains Mono', ui-monospace, monospace",
+  fontFamily: "var(--font-code)",
   outline: "none",
 } as const;
 
@@ -56,7 +56,7 @@ export function BlogPostsFilters({
       <span
         aria-live="polite"
         style={{
-          fontFamily: "'JetBrains Mono', ui-monospace, monospace",
+          fontFamily: "var(--font-code)",
           fontSize: "11px",
           color: TEXT_DIM,
         }}

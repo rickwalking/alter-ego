@@ -17,6 +17,7 @@ import {
   useRepublishCarousel,
   type LocalizedSlideReview,
 } from "@/modules/publishing";
+import { usePublicationAllowed } from "@/modules/business-profile";
 import { authenticatedFetch } from "@/lib/authenticated-fetch";
 import { canPublishInstagram } from "./publish-readiness";
 
@@ -47,6 +48,8 @@ export interface PublishPageData {
   canPublishToSite: boolean;
   /** Approved, or waiting at final review: Instagram "Publicar agora" is offered. */
   canPublishInstagram: boolean;
+  /** The deployment's profile may publish; if not, the files are the end. */
+  publicationAllowed: boolean;
   localizedSlides: LocalizedSlideReview[];
 }
 
@@ -77,11 +80,30 @@ function useRefetchForNewCaption(
   }, [workflowCaption, projectCaption, refetchProject]);
 }
 
+/** What the workflow's state, and then the deployment's profile, let it publish. */
+function publicationOffers(
+  workflowState: EditorialWorkflow["state"],
+  publicationAllowed: boolean,
+): Pick<
+  PublishPageData,
+  "canPublishToSite" | "canPublishInstagram" | "publicationAllowed"
+> {
+  return {
+    canPublishToSite:
+      workflowState?.workflow_status ===
+      EDITORIAL_WORKFLOW_STATUS.APPROVED_FOR_PUBLISH,
+    canPublishInstagram:
+      publicationAllowed && canPublishInstagram(workflowState),
+    publicationAllowed,
+  };
+}
+
 /**
  * The workflow state is not fetched on mount: the page refreshes it itself and
  * waits for it before deciding whether the artifacts exist.
  */
 export function usePublishPageData(): PublishPageData {
+  const publicationAllowed = usePublicationAllowed();
   const projectId = useParams<{ id: string }>().id;
   const projectQuery = useCarouselProject(projectId);
   const { refetch: refetchProject } = projectQuery;
@@ -129,10 +151,7 @@ export function usePublishPageData(): PublishPageData {
     rebuiltVersion,
     handleRebuilt,
     republishAfterRepair,
-    canPublishToSite:
-      workflowState?.workflow_status ===
-      EDITORIAL_WORKFLOW_STATUS.APPROVED_FOR_PUBLISH,
-    canPublishInstagram: canPublishInstagram(workflowState),
+    ...publicationOffers(workflowState, publicationAllowed),
     localizedSlides: workflowState ? resolveLocalizedSlides(workflowState) : [],
   };
 }

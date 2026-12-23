@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { NeonIcon } from "@/components/atoms/neon-icon";
+import { usePersonalDeployment } from "@/components/providers";
 import { DASHBOARD_ROUTES } from "@/constants/dashboard-routes";
 import {
   TEXT,
@@ -42,6 +43,36 @@ function ChangePasswordLink(): React.ReactElement {
   );
 }
 
+/** The owner's photo; a company's users get their initial. */
+function SidebarAvatar({
+  name,
+}: Readonly<{ name: string | null | undefined }>): React.ReactElement {
+  if (usePersonalDeployment()) {
+    return (
+      <Image
+        src="/about-pedro.jpg"
+        alt="Pedro"
+        width={SIDEBAR_AVATAR_SIZE}
+        height={SIDEBAR_AVATAR_SIZE}
+        style={{
+          borderRadius: "50%",
+          border: `1px solid ${NEON_BORDER_STRONG}`,
+          objectFit: "cover",
+        }}
+      />
+    );
+  }
+  return (
+    <span
+      aria-hidden="true"
+      className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-semibold"
+      style={{ border: `1px solid ${NEON_BORDER_STRONG}`, color: TEXT_MUTED }}
+    >
+      {name?.trim().charAt(0).toUpperCase()}
+    </span>
+  );
+}
+
 /**
  * The signed-in user's avatar, name, email, change-password link and logout.
  *
@@ -65,17 +96,7 @@ export function SidebarUserFooter({
         gap: "10px",
       }}
     >
-      <Image
-        src="/about-pedro.jpg"
-        alt="Pedro"
-        width={SIDEBAR_AVATAR_SIZE}
-        height={SIDEBAR_AVATAR_SIZE}
-        style={{
-          borderRadius: "50%",
-          border: `1px solid ${NEON_BORDER_STRONG}`,
-          objectFit: "cover",
-        }}
-      />
+      <SidebarAvatar name={user.full_name} />
       <div style={{ flex: 1, minWidth: 0 }}>
         <div
           style={{
@@ -91,7 +112,7 @@ export function SidebarUserFooter({
         </div>
         <div
           style={{
-            fontFamily: "'JetBrains Mono', ui-monospace, monospace",
+            fontFamily: "var(--font-code)",
             fontSize: "9px",
             color: TEXT_DIM,
             overflow: "hidden",

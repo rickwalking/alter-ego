@@ -1,8 +1,11 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
+import { HTTP_STATUS } from "@/constants/api";
 import { AUTH_LOGIN_REDIRECT_PARAM } from "@/constants/auth";
-import { PUBLIC_ROUTE_PATHS } from "@/constants/public-routes";
+import { FORBIDDEN_PATH, PUBLIC_ROUTE_PATHS } from "@/constants/public-routes";
 import { DASHBOARD_ROUTES } from "@/constants/dashboard-routes";
+import { companyRoute } from "@/lib/company-routes";
+import { isPersonalDeployment } from "@/lib/deployment";
 import {
   isPublicRoute,
   isAuthRoute,
@@ -69,6 +72,17 @@ function roleCanOpen(pathname: string, role: string): boolean {
 }
 
 /**
+ * Where a role that cannot open a page goes. The create screen is the entry of
+ * a company deployment, so there a viewer lands on the dashboard instead of in
+ * a loop between the refusal page and its home link.
+ */
+function refusedRedirectPath(pathname: string): string {
+  const companyEntry =
+    pathname === DASHBOARD_ROUTES.CREATE && !isPersonalDeployment();
+  return companyEntry ? DASHBOARD_ROUTES.HOME : FORBIDDEN_PATH;
+}
+
+/**
  * A signed-in user: skip login, enforce the role. The public chat never gets
  * here: public routes return before the session is read.
  */
@@ -81,13 +95,36 @@ function authenticatedResponse(
     return NextResponse.redirect(new URL(DASHBOARD_ROUTES.CHAT, request.url));
   }
   if (!roleCanOpen(pathname, role)) {
-    return NextResponse.redirect(new URL("/403", request.url));
+    return NextResponse.redirect(
+      new URL(refusedRedirectPath(pathname), request.url),
+    );
   }
   return NextResponse.next();
 }
 
+/**
+ * On a company deployment, the answer for a page or file it does not have:
+ * other pages lead to the create screen (or to login), other files are not found. Null for everything else, and always on the personal one.
+ */
+function companyResponse(request: NextRequest): NextResponse | null {
+  if (isPersonalDeployment()) {
+    return null;
+  }
+  const route = companyRoute(request.nextUrl.pathname);
+  if (route === "missing") {
+    return new NextResponse(null, { status: HTTP_STATUS.NOT_FOUND });
+  }
+  return route === "studio"
+    ? NextResponse.redirect(new URL(DASHBOARD_ROUTES.CREATE, request.url))
+    : null;
+}
+
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
+  const company = companyResponse(request);
+  if (company) {
+    return company;
+  }
   if (
     isPublicRoute(pathname) ||
     isStaticAsset(pathname) ||

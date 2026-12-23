@@ -21,7 +21,7 @@ import {
   PublishNotReady,
   PublishPageHeading,
   PublishStatusNotices,
-  SitePublishBar,
+  SitePublication,
   panelStyle,
 } from "./publish-page-sections";
 import { PublishArtifactTools } from "./publish-artifact-tools";
@@ -99,13 +99,11 @@ export default function DashboardCreatePublishPage(): React.ReactElement {
           canPublishToSite={canPublishToSite}
           artifactsReady={artifactsReady}
         />
-        {canPublishToSite && (
-          <SitePublishBar
-            publishedHref={site.publishedHref}
-            message={site.sitePublishMessage}
-            onPublish={site.handlePublishToSite}
-          />
-        )}
+        <SitePublication
+          data={data}
+          site={site}
+          artifactsReady={artifactsReady}
+        />
         <PublishNotReady
           workflowState={workflowState}
           artifactsReady={artifactsReady}

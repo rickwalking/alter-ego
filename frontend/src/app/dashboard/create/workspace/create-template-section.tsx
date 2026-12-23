@@ -94,7 +94,7 @@ export function CreateTemplateSection({
                 background: selected ? CYAN_DIM : BG_CARD,
                 border: selected
                   ? `1px solid ${CYAN}`
-                  : "1px solid rgba(255,255,255,0.06)",
+                  : "1px solid rgb(var(--rgb-fg) / 0.06)",
                 borderRadius: "8px",
                 padding: "14px",
                 cursor: "pointer",

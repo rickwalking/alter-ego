@@ -100,7 +100,7 @@ const SLIDE_STATUS_ICON: Record<
     </span>
   ),
   [SLIDE_GENERATION_STATUS.FAILED]: () => (
-    <span className="mt-0.5 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-neon-red text-[10px] text-white">
+    <span className="mt-0.5 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-neon-red text-[10px] text-[var(--color-primary-foreground)]">
       ×
     </span>
   ),

@@ -16,10 +16,10 @@ import type { BlogPostStatus } from "@/modules/publishing";
 import { BLOG_POST_STATUSES } from "@/modules/publishing";
 import type { BlogPostBadgeVisual } from "./types";
 
-const NEON_PURPLE_BADGE_BG = "rgba(168,85,247,0.12)";
-const NEON_RED_BADGE_BG = "rgba(239,68,68,0.12)";
-const NEUTRAL_BADGE_BG = "rgba(255,255,255,0.08)";
-const NEUTRAL_BADGE_TEXT = "rgba(255,255,255,0.7)";
+const NEON_PURPLE_BADGE_BG = "rgb(var(--rgb-purple) / 0.12)";
+const NEON_RED_BADGE_BG = "rgb(var(--rgb-red) / 0.12)";
+const NEUTRAL_BADGE_BG = "rgb(var(--rgb-fg) / 0.08)";
+const NEUTRAL_BADGE_TEXT = "rgb(var(--rgb-fg) / 0.7)";
 
 export const BLOG_POST_STATUS_FILTER_VALUES = BLOG_POST_STATUSES;
 

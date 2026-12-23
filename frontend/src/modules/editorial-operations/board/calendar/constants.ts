@@ -6,22 +6,22 @@ import type {
 } from "./types";
 
 export const CALENDAR_COLORS = {
-  cyan: "#00d4ff",
-  cD: "rgba(0,212,255,0.12)",
-  cG: "rgba(0,212,255,0.08)",
-  magenta: "#ff2770",
-  teal: "#0ac5a8",
-  amber: "#f59e0b",
-  purple: "#a855f7",
-  green: "#22c55e",
-  aD: "rgba(245,158,11,0.12)",
-  pD: "rgba(168,85,247,0.12)",
-  bg: "#060a12",
-  card: "#0d1324",
-  txt: "rgba(255,255,255,0.88)",
-  tM: "rgba(255,255,255,0.55)",
-  tD: "rgba(255,255,255,0.5)",
-  bdr: "rgba(0,212,255,0.06)",
+  cyan: "rgb(var(--rgb-accent))",
+  cD: "rgb(var(--rgb-accent) / 0.12)",
+  cG: "rgb(var(--rgb-accent) / 0.08)",
+  magenta: "rgb(var(--rgb-magenta))",
+  teal: "rgb(var(--rgb-teal))",
+  amber: "rgb(var(--rgb-amber))",
+  purple: "rgb(var(--rgb-purple))",
+  green: "rgb(var(--rgb-green))",
+  aD: "rgb(var(--rgb-amber) / 0.12)",
+  pD: "rgb(var(--rgb-purple) / 0.12)",
+  bg: "rgb(var(--rgb-ground))",
+  card: "rgb(var(--rgb-card))",
+  txt: "rgb(var(--rgb-fg) / 0.88)",
+  tM: "rgb(var(--rgb-fg) / var(--alpha-muted))",
+  tD: "rgb(var(--rgb-fg) / var(--alpha-dim))",
+  bdr: "rgb(var(--rgb-accent) / 0.06)",
 } as const;
 
 /**
@@ -39,7 +39,7 @@ export const CALENDAR_CONTENT_META: Record<
   { c: string; d: string }
 > = {
   carousel: { c: CALENDAR_COLORS.cyan, d: CALENDAR_COLORS.cD },
-  blog: { c: CALENDAR_COLORS.teal, d: "rgba(10,197,168,0.12)" },
+  blog: { c: CALENDAR_COLORS.teal, d: "rgb(var(--rgb-teal) / 0.12)" },
   meeting: { c: CALENDAR_COLORS.amber, d: CALENDAR_COLORS.aD },
   management: { c: CALENDAR_COLORS.purple, d: CALENDAR_COLORS.pD },
 };
@@ -51,11 +51,11 @@ export const CALENDAR_STATUS_META: Record<
   published: { c: "#27ae60", b: "rgba(46,204,113,0.15)" },
   approved: {
     c: CALENDAR_COLORS.cyan,
-    b: "rgba(0,212,255,0.15)",
+    b: "rgb(var(--rgb-accent) / 0.15)",
   },
   in_progress: {
     c: CALENDAR_COLORS.cyan,
-    b: "rgba(0,212,255,0.15)",
+    b: "rgb(var(--rgb-accent) / 0.15)",
   },
   awaiting_human: {
     c: "#ec3768",
@@ -139,7 +139,7 @@ export const CALENDAR_BTN_GHOST: CSSProperties = {
   fontWeight: 600,
   lineHeight: 1,
   cursor: "pointer",
-  border: "1px solid rgba(0,212,255,0.25)",
+  border: "1px solid rgb(var(--rgb-accent) / 0.25)",
   background: "transparent",
   color: CALENDAR_COLORS.cyan,
   fontFamily: "inherit",
@@ -150,7 +150,7 @@ export const CALENDAR_FLEX_CENTER: CSSProperties = {
   alignItems: "center",
 };
 
-export const CALENDAR_MONO_FONT = "'JetBrains Mono', ui-monospace, monospace";
+export const CALENDAR_MONO_FONT = "var(--font-code)";
 
 export const CALENDAR_RESPONSIVE_STYLE =
   '@media(max-width:768px){div[role="cell"]{min-height:60px!important;padding:4px!important}div[role="cell"]>div:first-child{font-size:11px!important}}';

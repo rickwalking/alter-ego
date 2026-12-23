@@ -21,8 +21,8 @@ import type { EditorialWorkflowState } from "@/modules/publishing";
 import type { CreateWorkflowApi } from "./create-workflow-panel-state";
 
 const PANEL_FRAME_STYLE = {
-  background: "var(--bg-card, #0d1324)",
-  border: "1px solid rgba(255,255,255,0.06)",
+  background: "var(--bg-card, rgb(var(--rgb-card)))",
+  border: "1px solid rgb(var(--rgb-fg) / 0.06)",
   borderRadius: "8px",
   padding: "20px",
 };
@@ -89,7 +89,10 @@ export function HistoricalStepView({
   return (
     <WorkflowPanelFrame>
       <WorkflowRunNotices workflow={workflow} />
-      <p className="text-sm" style={{ color: "rgba(255,255,255,0.55)" }}>
+      <p
+        className="text-sm"
+        style={{ color: "rgb(var(--rgb-fg) / var(--alpha-muted))" }}
+      >
         {tCreate("historicalHint", {
           phase: phaseLabel(viewPhase ?? viewStepId),
         })}

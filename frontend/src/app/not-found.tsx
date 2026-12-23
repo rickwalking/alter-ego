@@ -61,7 +61,7 @@ export default async function NotFound(): Promise<React.ReactElement> {
             textDecoration: "none",
             background: CYAN_GRADIENT,
             color: BG_DEEP,
-            boxShadow: "0 0 20px rgba(0,212,255,0.15)",
+            boxShadow: "0 0 20px rgb(var(--rgb-accent) / 0.15)",
           }}
         >
           {t("goHome")}

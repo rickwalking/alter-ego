@@ -81,7 +81,7 @@ export function CreatePhotoSection({
                 border:
                   photo.id === selectedId
                     ? `2px solid ${NEON_CYAN}`
-                    : "1px solid rgba(255,255,255,0.08)",
+                    : "1px solid rgb(var(--rgb-fg) / 0.08)",
                 padding: 0,
                 overflow: "hidden",
                 cursor: "pointer",

@@ -53,7 +53,7 @@ export function WorkflowStepContent({
             padding: "12px 16px",
             background: BG_CARD,
             borderRadius: "8px",
-            border: "1px solid rgba(255,255,255,0.06)",
+            border: "1px solid rgb(var(--rgb-fg) / 0.06)",
           }}
         >
           {t("futureStep", {

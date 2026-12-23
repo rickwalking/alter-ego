@@ -79,12 +79,14 @@ export function PublishArtifactTools({
         </div>
       )}
 
-      <div style={{ ...panelStyle, marginTop: "16px" }}>
-        <CreateBlogFromCarousel
-          projectId={projectId}
-          isPublic={Boolean(project.is_public)}
-        />
-      </div>
+      {data.publicationAllowed && (
+        <div style={{ ...panelStyle, marginTop: "16px" }}>
+          <CreateBlogFromCarousel
+            projectId={projectId}
+            isPublic={Boolean(project.is_public)}
+          />
+        </div>
+      )}
 
       {offersRadarTemplates(project) && (
         <div style={{ marginTop: "16px" }}>

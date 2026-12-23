@@ -1,0 +1,83 @@
+{
+  "common": {
+    "appName": "Studio",
+    "tagline": "Carousel studio",
+    "sidebar": {
+      "alterEgo": "Studio"
+    }
+  },
+  "auth": {
+    "loginSubtitle": "Sign in to create and review the company's carousels."
+  },
+  "blog": {
+    "metaTitleSuffix": "Studio",
+    "metaDescription": "Carousel studio"
+  },
+  "create": {
+    "form": {
+      "imageGuidancePlaceholder": "e.g. kitchen table with papers, morning light"
+    },
+    "imagePresets": {
+      "openai_comic_neon": "OpenAI · Comic"
+    },
+    "coverIdeas": {
+      "pools": {
+        "light": {
+          "5": "light reflecting on the face"
+        }
+      }
+    },
+    "mode": {
+      "radar": {
+        "name": "Industry news"
+      }
+    },
+    "status": {
+      "readyToPublish": "Ready to download",
+      "published": "Completed"
+    },
+    "publishStep": {
+      "hint": "Final approval and the files to download are on the next screen.",
+      "goToPublish": "Go to the files"
+    },
+    "publishCta": "Open the files",
+    "workspace": {
+      "publish": "Files"
+    },
+    "phases": {
+      "published": "Completed"
+    },
+    "steps": {
+      "publish": "Files"
+    }
+  },
+  "dashboard": {
+    "overview": {
+      "quickActions": {
+        "openChat": {
+          "description": "Ask about the stored knowledge."
+        }
+      }
+    }
+  },
+  "palettes": {
+    "derivedStyle": {
+      "dark": "Default (auto)"
+    },
+    "generator": {
+      "placeholder": "e.g. dark green with coral details"
+    }
+  },
+  "pageTitles": {
+    "suffix": "Studio"
+  },
+  "personas": {
+    "form": {
+      "namePlaceholder": "e.g. Customer service"
+    }
+  },
+  "publish": {
+    "pageTitle": "Files",
+    "breadcrumb": "files"
+  }
+}

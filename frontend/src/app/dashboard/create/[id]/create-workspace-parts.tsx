@@ -15,7 +15,7 @@ import type { CreateWorkspace } from "./use-create-workspace";
 
 const briefCardStyle = {
   background: BG_CARD,
-  border: "1px solid rgba(255,255,255,0.06)",
+  border: "1px solid rgb(var(--rgb-fg) / 0.06)",
   borderRadius: "8px",
   padding: "20px",
 };
@@ -25,8 +25,9 @@ const goToPublishButtonStyle = {
   padding: "10px 16px",
   borderRadius: "6px",
   border: "none",
-  background: "linear-gradient(135deg, #00d4ff 0%, #0090b0 100%)",
-  color: "#060a12",
+  background:
+    "linear-gradient(135deg, rgb(var(--rgb-accent)) 0%, rgb(var(--rgb-accent-end)) 100%)",
+  color: "rgb(var(--rgb-ground))",
   fontWeight: 700,
   fontSize: "13px",
   cursor: "pointer",

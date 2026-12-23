@@ -47,7 +47,7 @@ export function CreatePersonaCard({
         style={{
           display: "block",
           textAlign: "center",
-          color: "rgba(255,255,255,0.55)",
+          color: "rgb(var(--rgb-fg) / var(--alpha-muted))",
         }}
       >
         <svg
@@ -67,7 +67,7 @@ export function CreatePersonaCard({
           style={{
             display: "block",
             fontSize: 14,
-            color: "rgba(255,255,255,0.45)",
+            color: "rgb(var(--rgb-fg) / var(--alpha-dim))",
             fontWeight: 600,
             margin: "0 0 4px",
           }}

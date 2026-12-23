@@ -17,11 +17,11 @@ import {
 } from "@/modules/editorial-operations";
 
 const DOT_TO_BADGE: Record<string, NeonBadgeVariant> = {
-  "#22c55e": "green",
-  "#00d4ff": "cyan",
-  "#f59e0b": "amber",
-  "#ff2770": "magenta",
-  "#0ac5a8": "teal",
+  "rgb(var(--rgb-green))": "green",
+  "rgb(var(--rgb-accent))": "cyan",
+  "rgb(var(--rgb-amber))": "amber",
+  "rgb(var(--rgb-magenta))": "magenta",
+  "rgb(var(--rgb-teal))": "teal",
 };
 
 export interface DashboardAnalyticsProps {
@@ -94,7 +94,7 @@ export function DashboardAnalyticsActivity({
         : status.replace(/_/g, " "),
       description: t("recentActivity.items", { count }),
       time: t("recentActivity.live"),
-      badgeVariant: DOT_TO_BADGE["#00d4ff"] ?? "cyan",
+      badgeVariant: DOT_TO_BADGE["rgb(var(--rgb-accent))"] ?? "cyan",
     }),
   );
 
@@ -159,7 +159,7 @@ function statCardsFor(
           <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
         </StatIcon>
       ),
-      iconBg: "rgba(0,212,255,0.12)",
+      iconBg: "rgb(var(--rgb-accent) / 0.12)",
     },
     {
       label: tAnalytics("publishedWeek"),
@@ -169,7 +169,7 @@ function statCardsFor(
           <polyline points="23 6 13.5 15.5 8.5 10.5 1 18" />
         </StatIcon>
       ),
-      iconBg: "rgba(34,197,94,0.12)",
+      iconBg: "rgb(var(--rgb-green) / 0.12)",
     },
     {
       label: tAnalytics("pendingReview"),
@@ -179,7 +179,7 @@ function statCardsFor(
           <circle cx="12" cy="12" r="10" />
         </StatIcon>
       ),
-      iconBg: "rgba(245,158,11,0.12)",
+      iconBg: "rgb(var(--rgb-amber) / 0.12)",
     },
     {
       label: tAnalytics("qualityScore"),
@@ -189,7 +189,7 @@ function statCardsFor(
           <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
         </StatIcon>
       ),
-      iconBg: "rgba(255,39,112,0.12)",
+      iconBg: "rgb(var(--rgb-magenta) / 0.12)",
     },
   ];
 }

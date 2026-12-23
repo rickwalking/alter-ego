@@ -41,13 +41,15 @@ describe("calendar grid accessibility", () => {
 
   // Scenario: The read-only month adds no tab stops
   it("has no focusable cells or chips and no chip posing as a button", () => {
-    const { container } = render(
+    render(
       <CalendarGrid
         label="October 2026"
         days={buildCalendarDaysFromApi(OCTOBER, [item("Launch")], null)}
       />,
     );
-    expect(container.querySelectorAll("[tabindex]")).toHaveLength(0);
+    expect(
+      screen.getByRole("table").querySelectorAll("[tabindex]"),
+    ).toHaveLength(0);
     expect(screen.queryByRole("button")).not.toBeInTheDocument();
     expect(screen.getByTitle("Launch")).toHaveTextContent("Launch");
   });
