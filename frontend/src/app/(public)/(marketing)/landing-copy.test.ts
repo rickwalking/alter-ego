@@ -54,14 +54,32 @@ describe("landing copy", () => {
     expect(en.home.hero).toMatchObject({
       titleLine1: "I build AI into",
       titleHighlight: "your product",
+      subtitle:
+        "I'm Pedro Marins, an AI engineer in Rio de Janeiro. I review AI ideas, build prototypes and work part-time with teams and agencies.",
       bookCall: "Book a call",
       chat: "Chat with my Alter-Ego",
     });
     expect(pt.home.hero).toMatchObject({
       titleLine1: "Eu coloco IA no",
       titleHighlight: "seu produto",
+      subtitle:
+        "Sou Pedro Marins, engenheiro de IA no Rio de Janeiro. Avalio ideias de IA, desenvolvo protótipos e trabalho em tempo parcial com times e agências.",
       bookCall: "Agendar uma conversa",
       chat: "Converse com meu Alter-Ego",
+    });
+  });
+
+  // Scenario: An agency finds its page
+  it("describes the card for agencies with the approved text", () => {
+    expect(en.home.features.agencies).toEqual({
+      title: "For Agencies",
+      description:
+        "You keep the client. I build the AI part of the project as part of your team, under your brand.",
+    });
+    expect(pt.home.features.agencies).toEqual({
+      title: "Para Agências",
+      description:
+        "O cliente continua sendo seu. Eu desenvolvo a parte de IA do projeto como parte do seu time, com a sua marca.",
     });
   });
 

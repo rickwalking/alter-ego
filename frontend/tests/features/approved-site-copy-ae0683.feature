@@ -28,6 +28,7 @@ Feature: Homepage that opens with what I do
       | 375   | one column    |
       | 768   | one column    |
       | 899   | one column    |
+      | 900   | three columns |
       | 901   | three columns |
       | 1440  | three columns |
 
