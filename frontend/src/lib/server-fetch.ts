@@ -33,14 +33,16 @@ export function getBaseUrl(): string {
 interface ServerFetchOptions {
   revalidate?: number;
   cache?: RequestInit["cache"];
+  /** Give up (as a network error) after this long, body included. */
+  timeoutMs?: number;
 }
 
 const NO_STORE: ServerFetchOptions = { cache: "no-store" };
 
+type ServerFetchInit = RequestInit & { next?: { revalidate?: number } };
+
 /** `cache` wins; otherwise ISR via `next.revalidate`; otherwise defaults. */
-function toFetchInit(
-  options?: ServerFetchOptions,
-): RequestInit & { next?: { revalidate?: number } } {
+function toCacheInit(options?: ServerFetchOptions): ServerFetchInit {
   if (options?.cache) {
     return { cache: options.cache };
   }
@@ -48,6 +50,15 @@ function toFetchInit(
     return { next: { revalidate: options.revalidate } };
   }
   return {};
+}
+
+/** Cache policy plus the time limit, for callers that set one. */
+function toFetchInit(options?: ServerFetchOptions): ServerFetchInit {
+  const init = toCacheInit(options);
+  if (options?.timeoutMs === undefined) {
+    return init;
+  }
+  return { ...init, signal: AbortSignal.timeout(options.timeoutMs) };
 }
 
 /** Parse an OK response against the schema; null (logged) on a contract break. */
@@ -64,7 +75,7 @@ async function parseValidated<T>(
   return result.data;
 }
 
-/** Server-side fetch: null on network error, non-OK status or invalid data. */
+/** Server-side fetch: null on network error, timeout, non-OK status or invalid data. */
 async function validatedFetch<T>(
   url: string,
   schema: z.ZodType<T>,
@@ -80,11 +91,12 @@ async function validatedFetch<T>(
 
 export async function fetchCompletedProjects(
   limit: number = SERVER_FETCH.DEFAULT_PROJECT_LIMIT,
+  options: ServerFetchOptions = NO_STORE,
 ): Promise<z.infer<typeof carouselProjectListResponseSchema>> {
   const result = await validatedFetch(
     `${API_ENDPOINTS.CAROUSELS}?public=true&status=${SERVER_FETCH.COMPLETED_STATUS}&limit=${limit}`,
     carouselProjectListResponseSchema,
-    { cache: "no-store" },
+    options,
   );
 
   return result ?? { items: [], total: 0, limit, offset: 0 };

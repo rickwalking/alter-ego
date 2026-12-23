@@ -28,7 +28,7 @@ const HIDDEN_SOURCE_ID = "519c7b57-0000-4000-8000-000000000002";
 const SCHEDULED_SOURCE_ID = "5344b6c6-0000-4000-8000-000000000003";
 const PUBLISHED_SOURCE_ID = "fe1bd677-0000-4000-8000-000000000004";
 const PUBLISHED_POST_ID = "aa11bb22-0000-4000-8000-000000000005";
-const EMPTY_STATE = "blog.noPosts";
+const SECTION_TEST_ID = "latest-posts";
 const LOCALE = "en";
 
 function translator(namespace: string): Translator {
@@ -79,7 +79,7 @@ function postFeed(items: PublicBlogPostSummary[]) {
   return { items, total: items.length, limit: 5, offset: 0 };
 }
 
-async function renderHome(): Promise<HTMLElement> {
+async function renderLatestPosts(): Promise<void> {
   const { cards } = await loadLandingFeeds(LOCALE);
   render(
     <MarketingLatestPosts
@@ -89,7 +89,11 @@ async function renderHome(): Promise<HTMLElement> {
       locale={LOCALE}
     />,
   );
-  return screen.getByTestId("latest-posts");
+}
+
+async function renderHome(): Promise<HTMLElement> {
+  await renderLatestPosts();
+  return screen.getByTestId(SECTION_TEST_ID);
 }
 
 beforeEach(() => {
@@ -105,10 +109,10 @@ describe("landing Latest Posts (AE-0449)", () => {
     );
     mockPosts.mockResolvedValue(postFeed([]));
 
-    const section = await renderHome();
+    await renderLatestPosts();
 
-    expect(within(section).getByText(EMPTY_STATE)).toBeInTheDocument();
-    expect(within(section).queryByRole("link")).not.toBeInTheDocument();
+    expect(screen.queryByTestId(SECTION_TEST_ID)).not.toBeInTheDocument();
+    expect(screen.queryByRole("link")).not.toBeInTheDocument();
     expect(screen.queryByText(/Draft carousel/)).not.toBeInTheDocument();
   });
 
@@ -152,16 +156,16 @@ describe("landing Latest Posts (AE-0449)", () => {
     expect(image?.getAttribute("src") ?? "").not.toContain("hero.png");
   });
 
-  // Scenario: The landing page shows the empty state when the public feed fails
-  it("shows the empty state when the public blog feed is unavailable", async () => {
+  // Scenario: The landing page leaves the section out when the public feed fails
+  it("leaves the section out when the public blog feed is unavailable", async () => {
     mockProjects.mockResolvedValue(
       carouselFeed([project(DRAFT_SOURCE_ID, "Draft carousel")]),
     );
     mockPosts.mockResolvedValue(null);
 
-    const section = await renderHome();
+    await renderLatestPosts();
 
-    expect(within(section).getByText(EMPTY_STATE)).toBeInTheDocument();
+    expect(screen.queryByTestId(SECTION_TEST_ID)).not.toBeInTheDocument();
     expect(screen.queryByText(/Draft carousel/)).not.toBeInTheDocument();
   });
 
@@ -177,7 +181,7 @@ describe("landing Latest Posts (AE-0449)", () => {
     const feeds = await loadLandingFeeds(LOCALE);
 
     expect(feeds.carouselTotal).toBe(2);
-    expect(mockPosts).toHaveBeenCalledWith(5);
+    expect(mockPosts.mock.calls[0]?.[0]).toBe(5);
   });
 
   it("shows the untitled label for a post without a usable title", async () => {
