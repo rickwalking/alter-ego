@@ -25,6 +25,7 @@ from rag_backend.domain.constants.carousel_rubric import (
     LOG_EVENT_RUBRIC_SCORING_FAILED,
     LOG_EVENT_RUBRIC_SCORING_SKIPPED,
     RUBRIC_JUDGE_TIMEOUT_SECONDS,
+    RUBRIC_SOURCED_JUDGE_TIMEOUT_SECONDS,
     STATE_KEY_CONTENT_HASH,
     STATE_KEY_RUBRIC_SCORES,
 )
@@ -37,6 +38,7 @@ from rag_backend.modules.editorial.public import CarouselRubricAcl
 
 logger = structlog.get_logger(__name__)
 
+_TITLE_KEY, _POINTS_KEY, _POINT_BODY_KEY = "title", "summary_points", "body"
 _DRAFT_TEXT_KEY = "draft_text"
 _SLIDE_INDEX_KEY = "slide_index"
 
@@ -56,15 +58,29 @@ class RubricScoreInput:
     passages: str = ""
 
 
-def slides_text(slide_drafts: object) -> str:
-    """The drafted slides as one text, slide by slide, for the judge."""
+def _whole_slide(slide: dict[str, object]) -> str:
+    """A slide's title, text and points, one per line."""
+    points = slide.get(_POINTS_KEY)
+    lines = [slide.get(_TITLE_KEY), slide.get(_DRAFT_TEXT_KEY)]
+    for point in points if isinstance(points, list) else ():
+        if isinstance(point, dict):
+            lines += [point.get(_TITLE_KEY), point.get(_POINT_BODY_KEY)]
+    return "\n".join(str(line).strip() for line in lines if str(line or "").strip())
+
+
+def slides_text(slide_drafts: object, *, whole: bool = False) -> str:
+    """The drafted slides as one text, slide by slide, for the judge.
+
+    ``whole`` adds each slide's title and points: a rule may be stated there.
+    """
     if not isinstance(slide_drafts, list):
         return ""
     lines: list[str] = []
     for position, slide in enumerate(slide_drafts, start=1):
         if not isinstance(slide, dict):
             continue
-        text = str(slide.get(_DRAFT_TEXT_KEY, "")).strip()
+        draft = str(slide.get(_DRAFT_TEXT_KEY, "")).strip()
+        text = _whole_slide(slide) if whole else draft
         if text:
             number = slide.get(_SLIDE_INDEX_KEY, position)
             lines.append(f"Slide {number}: {text}")
@@ -102,7 +118,7 @@ class CarouselRubricStep:
         previous = _previous(request.previous_scores)
         if previous and not request.regenerated:
             return {}
-        content = slides_text(request.slide_drafts)
+        content = slides_text(request.slide_drafts, whole=bool(request.passages))
         if not content:
             return {}
         scored_for = content_hash(rubric, content)
@@ -117,11 +133,19 @@ class CarouselRubricStep:
         rubric: CarouselRubric,
         scored: tuple[str, str],
     ) -> dict[str, object]:
-        """One judge call under the hard timeout; a failure keeps the run going."""
+        """One judge call under a hard timeout; a failure keeps the run going.
+
+        A judge that also compares the slides with their sources gets longer.
+        """
         content, scored_for = scored
         judge, db = self.judge, self.db
         if judge is None or db is None:
             return {}
+        timeout = (
+            RUBRIC_SOURCED_JUDGE_TIMEOUT_SECONDS
+            if request.passages
+            else RUBRIC_JUDGE_TIMEOUT_SECONDS
+        )
         try:
             evaluation = await asyncio.wait_for(
                 judge.score(
@@ -132,7 +156,7 @@ class CarouselRubricStep:
                         passages=request.passages,
                     )
                 ),
-                timeout=RUBRIC_JUDGE_TIMEOUT_SECONDS,
+                timeout=timeout,
             )
         except Exception as exc:
             logger.warning(
