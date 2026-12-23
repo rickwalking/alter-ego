@@ -18,7 +18,14 @@ const MIN_PDF_BYTES = 100_000;
 const SLIDES = 8;
 const REFRESH_TIMEOUT_MS = 20_000;
 const MAX_FIXES = 3;
-const STEPS = ["research", "outline", "content", "images", "final review"];
+const STEPS = [
+  "research",
+  "outline",
+  "content",
+  "design",
+  "images",
+  "final review",
+];
 
 function required(name: string): string {
   const value = process.env[name];
@@ -101,7 +108,7 @@ async function download(page: Page, name: RegExp): Promise<Buffer> {
     .or(page.getByRole("link", { name }));
   const [file] = await Promise.all([
     page.waitForEvent("download", { timeout: DOWNLOAD_TIMEOUT_MS }),
-    control.first().click(),
+    control.first().click({ timeout: DOWNLOAD_TIMEOUT_MS }),
   ]);
   return readFile(await file.path());
 }
@@ -118,7 +125,7 @@ test("a topic becomes files in both languages, and nothing is published", async 
     page.getByText("A publicação está desligada neste perfil"),
   ).toBeVisible();
   await expect(page.getByRole("button", { name: /Publicar/ })).toHaveCount(0);
-  for (const language of ["PT", "EN"]) {
+  for (const language of ["pt", "en"]) {
     await page.getByRole("tab", { name: language, exact: true }).click();
     const zip = await JSZip.loadAsync(await download(page, /Baixar imagens/));
     const images = Object.keys(zip.files).filter((name) =>
