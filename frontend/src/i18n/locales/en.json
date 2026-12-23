@@ -1000,6 +1000,14 @@
     "review": {
       "researchTitle": "Research findings",
       "findingFallback": "Finding {index}",
+      "findingPoints": "Show the {count} passages",
+      "slideTypes": {
+        "intro": "Opening",
+        "summary": "Summary",
+        "content": "Content",
+        "closing": "Closing",
+        "cta": "Final call"
+      },
       "outlineTitle": "Outline for review",
       "contentTitle": "Slide copy for review",
       "localePt": "Portuguese",

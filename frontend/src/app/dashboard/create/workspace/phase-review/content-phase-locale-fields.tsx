@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import {
+  EmphasizedText,
   fieldDomId,
   fieldErrorKey,
   presentationBody,
@@ -49,7 +50,7 @@ function CopyField({
               : "whitespace-pre-wrap text-[var(--color-text-muted)] text-xs"
           }
         >
-          {value}
+          <EmphasizedText text={value} />
         </p>
         {budget ? <CopyLengthCounter value={value} budget={budget} /> : null}
       </>

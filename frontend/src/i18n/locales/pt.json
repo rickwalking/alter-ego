@@ -1000,6 +1000,14 @@
     "review": {
       "researchTitle": "Achados de pesquisa",
       "findingFallback": "Achado {index}",
+      "findingPoints": "Ver os {count} trechos",
+      "slideTypes": {
+        "intro": "Abertura",
+        "summary": "Resumo",
+        "content": "Conteúdo",
+        "closing": "Fechamento",
+        "cta": "Convite final"
+      },
       "outlineTitle": "Outline para revisão",
       "contentTitle": "Textos dos slides para revisão",
       "localePt": "Português",

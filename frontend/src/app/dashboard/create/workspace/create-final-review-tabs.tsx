@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
+import { usePersonalDeployment } from "@/components/providers";
 import { cn } from "@/lib/utils";
 import {
   FINAL_REVIEW_TABS,
@@ -34,6 +35,12 @@ interface FinalReviewTabsProps {
 }
 
 const MUTED = "text-[var(--color-text-muted)]";
+
+/** What only the personal site has: a company has no blog and no LinkedIn post. */
+const PERSONAL_TABS: readonly FinalReviewTab[] = [
+  FINAL_REVIEW_TABS.BLOG,
+  FINAL_REVIEW_TABS.LINKEDIN,
+];
 
 /** The caption or a LinkedIn post has edits that are not saved yet. */
 function copyUnsaved(copy: FinalReviewCopy): boolean {
@@ -98,6 +105,7 @@ export function CreateFinalReviewTabs({
   const [activeTab, setActiveTab] = useState<FinalReviewTab>(
     FINAL_REVIEW_TABS.CAROUSEL,
   );
+  const personal = usePersonalDeployment();
   const copy = useFinalReviewCopy(projectId, state, onCopySaved);
   useReportCopyBusy(copy, onCopyBusyChange);
 
@@ -108,6 +116,9 @@ export function CreateFinalReviewTabs({
     { id: FINAL_REVIEW_TABS.LINKEDIN, label: t("tabs.linkedin") },
     { id: FINAL_REVIEW_TABS.QUALITY, label: t("tabs.quality") },
   ];
+  const shownTabs = tabs.filter(
+    (tab) => personal || !PERSONAL_TABS.includes(tab.id),
+  );
   const copyTab =
     activeTab === FINAL_REVIEW_TABS.CAPTION ||
     activeTab === FINAL_REVIEW_TABS.LINKEDIN;
@@ -116,7 +127,7 @@ export function CreateFinalReviewTabs({
     <div className="space-y-3 rounded-md border border-[var(--color-border)] bg-[var(--color-background)] p-3 text-sm">
       <p className="font-medium">{t("title")}</p>
       <div className="flex flex-wrap gap-1" role="tablist">
-        {tabs.map((tab) => (
+        {shownTabs.map((tab) => (
           <button
             key={tab.id}
             type="button"

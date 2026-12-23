@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { usePersonalDeployment } from "@/components/providers";
 import { NeonBadge } from "@/components/atoms/neon-badge";
 import {
   NeonAlert,
@@ -35,12 +36,13 @@ export function ContentReviewHeader({
   approvalBlocked: boolean;
 }>): React.ReactElement {
   const t = useTranslations("editorialWorkflow.review");
+  const personal = usePersonalDeployment();
   const promptCount = imagePrompts?.length ?? 0;
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="font-medium">{t("contentTitle")}</p>
-        {policyVersion ? (
+        {personal && policyVersion ? (
           <NeonBadge variant="outline">
             {t("presentationPolicy", { version: policyVersion })}
           </NeonBadge>
@@ -67,6 +69,27 @@ export function ContentReviewHeader({
         </NeonAlert>
       ) : null}
     </>
+  );
+}
+
+const NAMED_SLIDE_TYPES: ReadonlySet<string> = new Set([
+  "intro",
+  "summary",
+  "content",
+  "closing",
+  "cta",
+]);
+
+/** What the slide is for: in words for a company, the stored type on the personal studio. */
+function SlideTypeBadge({
+  slideType,
+}: Readonly<{ slideType: string }>): React.ReactElement {
+  const t = useTranslations("editorialWorkflow.review.slideTypes");
+  const named = !usePersonalDeployment() && NAMED_SLIDE_TYPES.has(slideType);
+  return (
+    <NeonBadge variant="secondary">
+      {named ? t(slideType) : slideType}
+    </NeonBadge>
   );
 }
 
@@ -102,7 +125,7 @@ export function ContentSlideRow({
         <p className="font-medium text-[var(--color-text)]">
           {t("slideLabel", { index: slide.slide_index })}
         </p>
-        <NeonBadge variant="secondary">{slide.slide_type}</NeonBadge>
+        <SlideTypeBadge slideType={slide.slide_type} />
       </div>
       <div className="grid gap-3 md:grid-cols-2">
         <ContentLocaleFields

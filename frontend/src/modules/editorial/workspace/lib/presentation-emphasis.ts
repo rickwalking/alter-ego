@@ -21,6 +21,33 @@ const STRONG_TAG = /<\/?strong>/i;
 const DOUBLE_STAR_PAIR = /\*\*([\s\S]+?)\*\*/g;
 const DOUBLE_STAR = "**";
 
+const EMPHASIS = /\*\*([\s\S]+?)\*\*|<strong>([\s\S]*?)<\/strong>/gi;
+
+/** A run of copy, whether it is emphasized and where it starts in the text. */
+export interface EmphasisRun {
+  readonly text: string;
+  readonly strong: boolean;
+  readonly start: number;
+}
+
+/** The copy without its marks, as plain and emphasized runs. */
+export function splitEmphasis(value: string): EmphasisRun[] {
+  const runs: EmphasisRun[] = [];
+  let end = 0;
+  for (const match of value.matchAll(EMPHASIS)) {
+    runs.push({
+      text: value.slice(end, match.index),
+      strong: false,
+      start: end,
+    });
+    const text = match[1] ?? match[2] ?? "";
+    runs.push({ text, strong: true, start: match.index });
+    end = match.index + match[0].length;
+  }
+  runs.push({ text: value.slice(end), strong: false, start: end });
+  return runs.filter((run) => run.text !== "");
+}
+
 /** True when ``value`` uses the OTHER locale's emphasis markup. */
 export function emphasisConventionMismatch(
   locale: PresentationLocaleKey,

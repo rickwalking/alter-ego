@@ -7,10 +7,16 @@ import JSZip from "jszip";
 
 const FETCH_TIMEOUT_MS = 30000;
 const DEFAULT_ARCHIVE_NAME = "slides";
+/** What Windows does not accept in a name; a folder cannot end in a dot either. */
+const UNSAFE_IN_NAMES = /[<>:"/\\|?*]/g;
 const WHITESPACE = /\s+/g;
 
 function archiveName(alt: string): string {
-  return alt.replace(WHITESPACE, "_") || DEFAULT_ARCHIVE_NAME;
+  let name = alt.replace(UNSAFE_IN_NAMES, " ").trim();
+  while (name.endsWith(".")) {
+    name = name.slice(0, -1).trim();
+  }
+  return name.replace(WHITESPACE, "_") || DEFAULT_ARCHIVE_NAME;
 }
 
 /** A failed fetch of one slide is ignored. */
