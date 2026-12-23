@@ -31,6 +31,13 @@
       "radar": {
         "name": "Notícia do setor"
       }
+    },
+    "status": {
+      "readyToPublish": "Pronto para baixar"
+    },
+    "publishStep": {
+      "hint": "A aprovação final e os arquivos para baixar ficam na próxima tela.",
+      "goToPublish": "Ir para os arquivos"
     }
   },
   "dashboard": {

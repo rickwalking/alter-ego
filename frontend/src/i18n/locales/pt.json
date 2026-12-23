@@ -2557,6 +2557,7 @@
     "audienceLabel": "Para quem",
     "audienceHint": "Vem do perfil. Mude se este carrossel for para um grupo específico.",
     "formatLabel": "Formato",
+    "noFormat": "Este perfil não tem nenhum formato que esta tela saiba criar. Fale com quem configurou o estúdio.",
     "modes": {
       "educational": {
         "name": "Educativo",

@@ -141,6 +141,14 @@ describe("the create screen of a company", () => {
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 
+  // Scenario: No format the screen can create
+  it("says when the profile has no format it can create", async () => {
+    const topic = await renderForm({ modes: ["pov"], default_mode: "pov" });
+    await userEvent.type(topic, "Carência");
+    expect(screen.getByRole("alert")).toHaveTextContent(COPY.noFormat);
+    expect(submitButton()).toBeDisabled();
+  });
+
   it("needs an audience", async () => {
     const topic = await renderForm({ audience: null });
     await userEvent.type(topic, "Carência");

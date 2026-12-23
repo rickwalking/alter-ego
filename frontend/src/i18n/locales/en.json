@@ -2533,6 +2533,7 @@
     "audienceLabel": "Who it is for",
     "audienceHint": "From the profile. Change it if this carousel is for a specific group.",
     "formatLabel": "Format",
+    "noFormat": "This profile has no format this screen can create. Talk to whoever set up the studio.",
     "modes": {
       "educational": {
         "name": "Educational",

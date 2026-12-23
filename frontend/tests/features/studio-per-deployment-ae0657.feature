@@ -39,8 +39,25 @@ Feature: Studio per deployment
     And personal files and the sitemap are not found
     And search engines are told not to index anything
 
+  Scenario: Only listed pages and files are served
+    Given a deployment that serves seguros-de-vida
+    When someone opens a page or file that is not on the company's list
+    Then a page leads to the create screen and a file is not found
+    And an encoded address does not get around the list
+
+  Scenario: A viewer on a company deployment
+    Given a signed-in user who may only view
+    When they are sent to the create screen
+    Then they land on the dashboard, not in a loop of refusals
+
+  Scenario: No format the screen can create
+    Given a profile whose formats all need inputs the screen does not ask for
+    When the create screen opens
+    Then it says so and creation is disabled
+
   Scenario: Publication is off
     Given a carousel of a profile that may not publish
     When the operator opens the publish step
     Then it says publication is off and offers the files to download
     And no publish, schedule or blog action is offered
+    And no calendar or blog editor is offered, and no text says it can be published

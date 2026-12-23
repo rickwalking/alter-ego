@@ -106,14 +106,25 @@ Frontend: `lib/deployment.ts`, `lib/company-routes.ts`, `middleware.ts`, `i18n/c
 ## Test Evidence
 
 - Gherkin: `frontend/tests/features/studio-per-deployment-ae0657.feature`.
-- Full frontend suite: 3,638 of 3,639 passed; `check-comments.test.ts` failed on another test's temporary file and passed when run alone (17 of 17). Full `npm run lint`, typecheck and production build pass.
+- Full frontend suite after the review fixes: 3,664 of 3,666 passed; `check-comments.test.ts` and `duplication-gate.test.ts` failed on another test's temporary files and passed when run again. Full `npm run lint`, typecheck and production build pass.
 - Backend: 24 of 24 static gates, mypy strict and the profile API tests pass. Mutation: CI only.
 - Browser, production builds, mocked API, 1280 and 390 px: 40 screenshots of the personal deployment against the parent commit. 36 differ by at most 3 of 255 levels (rounding). Two are the animated home page. Two are the personas page, where one label is slightly brighter.
 - axe: no serious or critical violation on any company screen.
 
 ## QA Report
 
-Pending.
+Independent review of the first version: WARN, no blocker, personal studio unchanged, create form correct. What followed:
+
+- Fixed: the final review no longer offers the blog editor on a company deployment, where it paid for a draft nobody could open.
+- Fixed: the publishing calendar is off there, as chat and blog are.
+- Fixed: encoded addresses (`/%61bout-pedro.jpg`, also through the image resizer) got around the block. The deployment now has a list of what it serves; anything else is not found or leads to the create screen, and a test fails when a new page is on neither list. Checked on a production build.
+- Fixed: a viewer went in circles between the refusal page and its home link. They now land on the dashboard.
+- Fixed: the create form explains a profile without a format it can create, and a profile's audience may not be longer than the API accepts (500 characters).
+- Fixed: a finished company carousel says it is ready to download, not to publish.
+- Added tests: page theme, `robots.txt` read per request, the addresses the middleware sees.
+- Accepted: the personal copyright line and photo address are inside the JavaScript of a company deployment. They are never shown, and the photo itself is not found.
+
+These fixes have not been reviewed again.
 
 ## Decision Log
 

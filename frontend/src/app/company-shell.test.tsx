@@ -72,7 +72,7 @@ describe("the shell of a company deployment", () => {
   });
 
   // Scenario: The personal site is off on a company deployment
-  it("links to no chat or blog", () => {
+  it("links to no chat, blog or calendar", () => {
     renderFor(false, SIDEBAR);
     const links = screen
       .getAllByRole("link")
@@ -80,6 +80,7 @@ describe("the shell of a company deployment", () => {
     expect(links).toContain("/dashboard/create");
     expect(links).not.toContain("/dashboard/chat");
     expect(links).not.toContain("/dashboard/blog-posts");
+    expect(links).not.toContain("/dashboard/calendar");
   });
 
   it("falls back to a neutral name when the profile cannot be read", async () => {

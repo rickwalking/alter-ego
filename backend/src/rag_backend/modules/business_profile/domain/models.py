@@ -32,9 +32,11 @@ _WEIGHTS_TOTAL = 1.0
 _WEIGHTS_TOLERANCE = 0.001
 _MIN_SAMPLES = 3
 _MIN_TOPICS = 8
+_MAX_AUDIENCE = 500
 _ERR_WEIGHTS = "the criteria weights must add up to 1"
 _ERR_CRITERION_IDS = "each criterion needs its own id"
 
+Audience = Annotated[Text, Field(max_length=_MAX_AUDIENCE)]
 Ratio = Annotated[float, Field(ge=0, le=1)]
 Share = Annotated[float, Field(gt=0, le=1)]
 ReviewHash = Annotated[str, StringConstraints(pattern=r"^sha256:[0-9a-f]{64}$")]
@@ -112,7 +114,7 @@ class ProfileEditorial(_ProfilePart):
     modes: tuple[Text, ...] = Field(min_length=1)
     default_mode: Text
     prompt_pack: Text
-    audience: Text | None = None
+    audience: Audience | None = None
     topics: tuple[Text, ...] = ()
     cta: LocalizedCta
 
