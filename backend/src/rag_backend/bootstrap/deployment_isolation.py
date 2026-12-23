@@ -13,6 +13,7 @@ job. For any other profile this module decides three things at startup:
 from __future__ import annotations
 
 from dataclasses import replace
+from typing import TypeVar
 
 from fastapi import FastAPI
 from pydantic import SecretStr
@@ -20,6 +21,8 @@ from pydantic import SecretStr
 from rag_backend.application.workers.workflow_workers import WorkflowWorkerServices
 from rag_backend.infrastructure.config.settings import Settings
 from rag_backend.modules.business_profile import serves_personal_profile
+
+StepT = TypeVar("StepT")
 
 PERSONAL_ONLY_SETTINGS: tuple[str, ...] = (
     "meta_ig_access_token",
@@ -74,6 +77,8 @@ COMPANY_PATHS: tuple[str, ...] = (
     "/api/workflow-board",
 )
 """The API of a company deployment, each with the paths under it."""
+
+_AUTOPILOT_BACKLOG = "/api/generation-runs/backlog/"
 
 _PERSONAL_SITE = "marinssolutions.com"
 _INDEX_SETTING = "pinecone_index_name"
@@ -130,6 +135,8 @@ def validate_isolation(settings: Settings) -> None:
 
 def is_company_path(path: str) -> bool:
     """Whether a company deployment has this route."""
+    if path.startswith(_AUTOPILOT_BACKLOG):
+        return False
     return any(path == base or path.startswith(f"{base}/") for base in COMPANY_PATHS)
 
 
@@ -142,6 +149,11 @@ def keep_deployment_routes(app: FastAPI, settings: Settings) -> None:
         for route in app.router.routes
         if is_company_path(str(getattr(route, "path", "")))
     ]
+
+
+def personal_only(step: StepT, settings: Settings) -> StepT | None:
+    """A step of the generation worker that only the personal deployment runs."""
+    return step if serves_personal_profile(settings) else None
 
 
 def deployment_jobs(
@@ -171,6 +183,7 @@ __all__ = [
     "deployment_jobs",
     "is_company_path",
     "keep_deployment_routes",
+    "personal_only",
     "personal_settings_present",
     "validate_isolation",
 ]

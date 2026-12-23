@@ -87,7 +87,10 @@ from rag_backend.bootstrap.generation_queue_web import (
     start_queue_monitor,
 )
 from rag_backend.bootstrap.observability import init_observability
-from rag_backend.bootstrap.startup_validation import run_startup_validations
+from rag_backend.bootstrap.startup_validation import (
+    run_startup_validations,
+    validate_deployed_profile,
+)
 from rag_backend.domain.clock import utc_now
 from rag_backend.domain.constants.chat_stream import DETACHED_TURN_DRAIN_SECONDS
 from rag_backend.infrastructure.config.settings import Settings, get_settings
@@ -139,15 +142,18 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 
     Startup validations (durable checkpointer, default image-provider key) run before
     wiring and DB setup so a misconfigured production deploy fails fast; dev and test
-    only warn. The carousel checkpointer is lifecycle-managed by an ``AsyncExitStack``
-    so its DB connection closes on shutdown; ``settings.carousel_checkpoint_backend``
-    selects sqlite (dev), postgres (prod), memory (ephemeral) or disabled (no resume).
+    only warn. The profile check comes before tracing starts, so a refused deployment
+    sends nothing out. The carousel checkpointer is lifecycle-managed by an
+    ``AsyncExitStack`` so its DB connection closes on shutdown;
+    ``settings.carousel_checkpoint_backend`` selects sqlite (dev), postgres (prod),
+    memory (ephemeral) or disabled (no resume).
     On shutdown, in-flight blog runs mark their rows recoverable-failed.
 
     Carousel generation runs in the generation worker: this loop keeps
     only the light steps, and the progress relay brings the worker's SSE events in.
     """
     settings = get_settings()
+    validate_deployed_profile(settings)
     init_observability(settings)
 
     logger.info("application_startup", version=settings.app_version)

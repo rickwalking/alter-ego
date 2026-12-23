@@ -118,7 +118,7 @@ The code half is done: the startup check, the closed API and jobs, the search in
 
 ## Files Touched
 
-- `bootstrap/deployment_isolation.py`, used by `startup_validation.py` and `app_factory.py`; `workflow_workers.py`
+- `bootstrap/deployment_isolation.py`, used by `startup_validation.py` `app_factory.py` and the generation worker; `workflow_workers.py`
 - `docker-compose.prod.yml`: passes `PINECONE_INDEX_NAME`
 - Studio: the analytics page and the blog link of a carousel ask for nothing a company does not have
 - `docs/deployment/COMPANY_DEPLOYMENT.md`
@@ -128,12 +128,19 @@ The code half is done: the startup check, the closed API and jobs, the search in
 - `backend/tests/features/isolated_deployment_ae0664.feature`
 - `backend/tests/unit/bootstrap/test_deployment_isolation.py`
 - `backend/tests/unit/scripts_ci/test_compose_business_profile_key.py`
+- `backend/tests/unit/scripts_ci/test_company_runbook_ae0664.py`
 - `frontend/src/app/dashboard/analytics/page.test.tsx`
 - Full backend suite passed on this branch before the last AE-0658 fixes were merged in; frontend lint, typecheck and 844 related tests pass. Mutation: CI only.
 
 ## QA Report
 
-Pending.
+First review: FAIL on the company side, personal deployment unchanged. The runbook would not have produced a working server. Fixed:
+
+- its settings left the image-bridge address to the compose default, the personal site, so startup refused them; a test now runs the runbook's settings through the compose file;
+- it never created the queue's tables; the order was tried on an empty Postgres database (the step fails before the application's tables exist and passes after);
+- it told the reader to install nginx on the host, which holds the ports of the container's;
+- the generation worker of a company still ran the autopilot sweep, and the API kept the backlog "generate" button;
+- tracing started before the check, so a refused deployment could already have reached the personal Langfuse project.
 
 ## Decision Log
 

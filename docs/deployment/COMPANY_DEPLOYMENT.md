@@ -25,8 +25,9 @@ own AI, Pinecone and Langfuse projects too, or its cost and texts show up in the
 
 ## Create
 
-1. Install Docker and get the code as in the [deployment guide](DEPLOYMENT_GUIDE.md), sections 3.1 to 3.3, then check
-   out the release: `git checkout <commit>`.
+1. Install git and Docker and get the code as in the [deployment guide](DEPLOYMENT_GUIDE.md), sections 3.2 and 3.3,
+   then check out the release: `git checkout <commit>`. Skip section 3.1: nginx runs in a container here, and one on the
+   host would hold ports 80 and 443.
 2. Put the certificate of the company's domain in `nginx/ssl/cert.pem` and `nginx/ssl/key.pem`.
 3. Create `/opt/alter-ego/.env` with mode 600 (`umask 077`):
 
@@ -35,6 +36,7 @@ own AI, Pinecone and Langfuse projects too, or its cost and texts show up in the
    ENVIRONMENT=production
    ALLOWED_ORIGINS=https://<domain>
    CAROUSEL_PUBLIC_BASE_URL=https://<domain>
+   IMAGE_BRIDGE_PUBLIC_BASE_URL=https://<domain>
    POSTGRES_USER=rag_user
    POSTGRES_DB=rag_db
    POSTGRES_PASSWORD=<new: openssl rand -hex 32>
@@ -52,7 +54,19 @@ own AI, Pinecone and Langfuse projects too, or its cost and texts show up in the
    ANTHROPIC_API_KEY=
    ```
 
-4. Start it: `docker compose -f docker-compose.prod.yml up -d --build`. An empty database gets every table.
+   `IMAGE_BRIDGE_PUBLIC_BASE_URL` is needed although the bridge is off: left out, the compose file fills in the personal
+   site's address and startup refuses it.
+
+4. Start it in this order. The backend creates the application's tables in an empty database; the second command adds the
+   queue's, which need them; without the queue's tables no carousel is generated:
+
+   ```bash
+   docker compose -f docker-compose.prod.yml up -d --build --wait backend
+   docker compose -f docker-compose.prod.yml exec backend \
+     python -m rag_backend.scripts.generation_queue_schema --apply --verify
+   docker compose -f docker-compose.prod.yml up -d --build
+   ```
+
 5. Store the persona and the rubric, then create the first user:
 
    ```bash
@@ -63,7 +77,8 @@ own AI, Pinecone and Langfuse projects too, or its cost and texts show up in the
    ```
 
 6. Check: `https://<domain>/api/health` answers, `/blog` leads to the login page, `/api/search` answers 404, and the
-   create screen shows the company's formats.
+   create screen shows the company's formats. `docker compose -f docker-compose.prod.yml ps` shows `generation-worker` as
+   healthy and not restarting; then create one carousel and see it leave the queue.
 
 ## Back up and restore
 

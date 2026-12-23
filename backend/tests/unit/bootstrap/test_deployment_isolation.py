@@ -7,7 +7,8 @@ from __future__ import annotations
 
 import asyncio
 from collections.abc import Iterator
-from dataclasses import fields
+from dataclasses import fields, replace
+from types import ModuleType
 from unittest.mock import AsyncMock, MagicMock
 
 import jwt
@@ -20,17 +21,21 @@ from rag_backend.application.workers.workflow_workers import (
     WorkflowWorkerServices,
     run_workflow_workers,
 )
+from rag_backend.bootstrap import app_factory
 from rag_backend.bootstrap.app_factory import create_app
 from rag_backend.bootstrap.deployment_isolation import (
     PERSONAL_ONLY_SETTINGS,
     deployment_jobs,
     is_company_path,
+    personal_only,
 )
 from rag_backend.bootstrap.startup_validation import (
     StartupValidationError,
     validate_deployed_profile,
 )
 from rag_backend.infrastructure.config.settings import Settings, get_settings
+from rag_backend.worker import main as worker_main
+from rag_backend.worker.periodic import PeriodicSteps, run_periodic_once
 from tests.support.insurance_deployment import INSURANCE_KEY
 
 pytestmark = pytest.mark.unit
@@ -52,6 +57,7 @@ _PERSONAL_PATHS = (
     "/api/blog-posts",
     "/api/content-calendar",
     "/api/conversations",
+    "/api/generation-runs/backlog/",
     "/api/instagram",
     "/api/public",
     "/api/search",
@@ -176,6 +182,7 @@ def test_the_personal_deployment_keeps_its_settings(key: str) -> None:
         "/api/content-calendar",
         "/api/instagram/insights",
         "/r/some-id/preview.mp4",
+        "/api/generation-runs/backlog/some-id/generate",
     ],
 )
 async def test_a_personal_feature_is_not_found(company_app: FastAPI, path: str) -> None:
@@ -263,6 +270,42 @@ async def test_the_worker_publishes_scheduled_posts_only_with_a_blog(
     )
     await run_workflow_workers(_settings(redis_url=""), stop, services)
     assert scheduler.process_due_posts.await_count == int(publishes)
+
+
+# Scenario: Personal jobs do not run
+async def test_the_generation_worker_of_a_company_has_no_autopilot_sweep() -> None:
+    bridge = MagicMock(sweep=AsyncMock(return_value=0))
+    steps = PeriodicSteps(
+        sessions=MagicMock(side_effect=RuntimeError),
+        reaper=MagicMock(),
+        drift=None,
+        republish=MagicMock(),
+        bridge=personal_only(bridge, _settings()),
+    )
+    await run_periodic_once(steps)
+    bridge.sweep.assert_not_awaited()
+    kept = replace(steps, bridge=personal_only(bridge, _settings("pedro")))
+    await run_periodic_once(kept)
+    bridge.sweep.assert_awaited_once()
+
+
+# Scenario: A refused deployment sends nothing out
+@pytest.mark.parametrize("module", [app_factory, worker_main])
+async def test_tracing_does_not_start_before_the_check(
+    monkeypatch: pytest.MonkeyPatch, module: ModuleType
+) -> None:
+    refused = _settings(telegram_bot_token=_SECRET)
+    tracing = MagicMock()
+    monkeypatch.setattr(module, "get_settings", lambda: refused)
+    monkeypatch.setattr(module, "init_observability", tracing)
+    starts = {
+        app_factory: lambda: app_factory.lifespan(FastAPI()),
+        worker_main: worker_main.create_pgqueuer,
+    }
+    with pytest.raises(StartupValidationError):
+        async with starts[module]():
+            pass
+    tracing.assert_not_called()
 
 
 # Scenario: Foreign session

@@ -33,6 +33,16 @@ Feature: Isolated deployments
     When the background worker starts
     Then no channel, blog, boost or repost job is part of it
 
+  Scenario: A refused deployment sends nothing out
+    Given an insurance deployment with a personal setting
+    When the web process or the generation worker starts
+    Then it stops before logs, traces or prompts reach another service
+
+  Scenario: The runbook's settings start
+    Given a server set up with the runbook's environment file
+    When the production compose file fills in what the runbook leaves out
+    Then the isolation check of the web process and of the worker passes
+
   Scenario: Personal deployment is unchanged
     Given a deployment that serves pedro, or that names no profile
     When it starts
