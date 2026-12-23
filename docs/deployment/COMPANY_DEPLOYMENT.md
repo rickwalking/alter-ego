@@ -81,6 +81,16 @@ own AI, Pinecone and Langfuse projects too, or its cost and texts show up in the
    healthy and not restarting. Then take one carousel through every approval until its images show and its PDF downloads:
    the first approvals come before any image is stored.
 
+## Rehearse a presentation
+
+From a computer with the repository and `npm ci` done in `frontend/`, walk a new carousel from its topic to the
+downloaded images and PDFs. It creates real carousels and uses the model plan, about 20 minutes each:
+
+```bash
+REHEARSAL_URL=https://<domain> REHEARSAL_EMAIL=<email> REHEARSAL_PASSWORD=<password> \
+  npm run test:e2e:company -- --repeat-each 2
+```
+
 ## Back up and restore
 
 Back up before every update, and daily. A backup is the database (carousels, users, workflow checkpoints and the queue)

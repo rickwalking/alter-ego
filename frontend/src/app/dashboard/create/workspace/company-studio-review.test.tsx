@@ -28,7 +28,6 @@ const state = {
     { source: "Lei", key_points: ["1", "2", "3", "4", "5", "sexto artigo"] },
     { source: "Curta", key_points: ["um só"] },
   ],
-  slide_drafts: [],
   slide_drafts: [
     {
       slide_index: 1,
