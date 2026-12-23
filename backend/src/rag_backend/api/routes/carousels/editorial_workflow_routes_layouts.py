@@ -1,4 +1,4 @@
-"""Which slides' structured items the editor shows as a single checklist line."""
+"""What the editor must know about how the project's template draws its slides."""
 
 from uuid import UUID
 
@@ -6,6 +6,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from rag_backend.api.dependencies.carousel_access import reload_carousel_project
 from rag_backend.api.schemas.carousel_workflow import EditorialWorkflowStateResponse
+from rag_backend.application.services.carousel.image_artwork import (
+    artwork_slide_numbers,
+)
 from rag_backend.application.services.carousel.localized_slide_builder import (
     resolve_slide_index,
     resolve_slide_type,
@@ -33,9 +36,18 @@ def apply_checklist_slides(
     response: EditorialWorkflowStateResponse,
     project: CarouselProject,
 ) -> EditorialWorkflowStateResponse:
-    """Mark the slides that render their items as checklist lines (WYSIWYG editing)."""
+    """Mark the slides that render their items as checklist lines (WYSIWYG editing).
+
+    It also says whether any slide takes generated artwork: a template that draws its
+    own objects never stores an image, so the editor must not wait for one.
+    """
     numbers = checklist_slide_numbers(project, _slide_types(response))
-    return response.model_copy(update={"checklist_slide_indexes": sorted(numbers)})
+    return response.model_copy(
+        update={
+            "checklist_slide_indexes": sorted(numbers),
+            "takes_artwork": artwork_slide_numbers(project) != frozenset(),
+        }
+    )
 
 
 async def with_checklist_slides(

@@ -241,6 +241,7 @@ const OPTIONAL_CARRIED_KEYS = [
   "presentation_policy_version",
   "localized_slides",
   "checklist_slide_indexes",
+  "takes_artwork",
   "lock_version",
   "presentation_validation",
 ] as const satisfies readonly CarryKey[];

@@ -179,4 +179,4 @@ async def test_a_chat_carousel_follows_its_profile(
     brief = brief_for_project(insured)
     assert brief.has_roles
     assert brief.policy.slide_count == insured.slide_count
-    assert brief.prompts.pack == "business/v2"
+    assert brief.prompts.pack == "business/v3"

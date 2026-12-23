@@ -35,6 +35,11 @@ Feature: Business profile registry
     When the application starts
     Then startup fails and names the file and the field
 
+  Scenario: The insurance profile is served without the draft switch
+    Given a deployment that serves the insurance profile
+    When the application starts
+    Then the profile is served, and it cannot publish
+
   Scenario: Production never serves a draft
     Given a production deployment configured with a draft profile
     When the application starts

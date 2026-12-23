@@ -38,7 +38,7 @@ _PEDRO = {
 _INSURANCE = {
     "key": "seguros-de-vida",
     "display_name": "Seguros de Vida",
-    "status": "draft",
+    "status": "beta",
     "modes": ["educational", "news_analysis"],
     "default_mode": "educational",
     "voice_mode": "institutional",

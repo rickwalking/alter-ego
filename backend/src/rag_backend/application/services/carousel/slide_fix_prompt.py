@@ -59,6 +59,7 @@ from rag_backend.domain.constants.slide_fix import (
     VAR_SLIDE_INDEX,
     VAR_SLIDE_JSON,
     VAR_SLIDE_TYPE,
+    VAR_SOURCE,
     VAR_STYLE_GUIDE,
     VAR_VOICE_FLOOR,
 )
@@ -147,6 +148,7 @@ def render_slide_fix_prompt(
         VAR_HEADING_MAX: heading_max,
         VAR_BODY_MAX: body_max,
         VAR_VOICE_FLOOR: int(guide.voice_floor),
+        VAR_SOURCE: target.source,
         VAR_QUALITY_RUBRIC: render_pack_rubric(
             policy, RUBRIC_AUDIENCE_CONTENT, guide.prompts.pack
         ),

@@ -298,3 +298,18 @@ def test_the_last_label_has_a_default(
     page = page_for(etiqueta_project(goal=goal), slides, language)
     words = [found[2] for found in _HAND.findall(_slides(page)[7][4])]
     assert words == expected
+
+
+# Scenario: A number keeps its hyphenated word
+@pytest.mark.parametrize(
+    ("heading", "whole"),
+    [
+        ("Does the 30-day period start?", ["30-day"]),
+        ("**30-day** and 1-to-3 rules", ["30-day", "1-to-3"]),
+        ("O prazo de 30 dias - e agora?", []),
+        ("Bem-estar & seguro", []),
+    ],
+)
+def test_a_number_keeps_its_hyphenated_word(heading: str, whole: list[str]) -> None:
+    title = _slides(deck_page(_middle(heading=heading)))[2][4]
+    assert re.findall(r'<span class="whole">([^<]*)</span>', title) == whole

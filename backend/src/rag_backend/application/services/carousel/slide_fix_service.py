@@ -20,8 +20,9 @@ writes nothing; one that loses the CAS writes nothing and reports a conflict.
 
 from __future__ import annotations
 
+import asyncio
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from functools import partial
 from typing import cast
 
@@ -29,6 +30,7 @@ import structlog
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from rag_backend.application.services.carousel.bounded_gather import gather_bounded
+from rag_backend.application.services.carousel.claims_gate import slide_source
 from rag_backend.application.services.carousel.localized_rows_sync import (
     sync_rows_to_localized,
 )
@@ -42,6 +44,11 @@ from rag_backend.application.services.carousel.owner_autofix_source import (
     AutofixSourceRequest,
     WorkflowStateStore,
     load_gate_source,
+)
+from rag_backend.application.services.carousel.persona_slide_scoring import (
+    VOICE_TEXT_FINGERPRINT_KEY,
+    text_fingerprint,
+    voice_text,
 )
 from rag_backend.application.services.carousel.presentation_review_edits import (
     apply_localized_slide_edits,
@@ -63,6 +70,8 @@ from rag_backend.application.services.carousel.slide_fix_types import (
     SlideFixResult,
     SlideFixSettings,
     SlideFixTools,
+    SlideTarget,
+    VoiceNotes,
 )
 from rag_backend.domain.constants.carousel_autofix import (
     AUTOFIX_STATUS_CONFLICT,
@@ -70,6 +79,7 @@ from rag_backend.domain.constants.carousel_autofix import (
     AUTOFIX_STATUS_NOTHING_TO_FIX,
 )
 from rag_backend.domain.constants.carousel_workflow import PERSONA_SCORE_OVERALL_KEY
+from rag_backend.domain.constants.persona import KEY_VOICE_SUGGESTIONS
 from rag_backend.domain.constants.slide_fix import (
     LOG_SLIDE_FIX_APPLIED,
     LOG_SLIDE_FIX_CONFLICT,
@@ -115,7 +125,9 @@ def _score_entry(previous: object, result: SlideFixResult) -> dict[str, object]:
 
 
 def _scores_patch(
-    state: Mapping[str, object], fixed: list[SlideFixResult]
+    state: Mapping[str, object],
+    fixed: list[SlideFixResult],
+    notes: VoiceNotes | None,
 ) -> dict[str, object] | None:
     raw = state.get(STATE_FIELD_PERSONA_SCORES)
     if not isinstance(raw, Mapping) or not raw:
@@ -125,16 +137,27 @@ def _scores_patch(
         if result.score is None:
             continue
         key = PERSONA_SCORE_SLIDE_KEY.format(index=result.slide_index)
-        scores[key] = _score_entry(scores.get(key), result)
+        entry = _score_entry(scores.get(key), result)
+        if notes is not None:
+            text = voice_text(result.record)
+            entry[KEY_VOICE_SUGGESTIONS] = list(notes.of(text))
+            if result.unscored_ticks == 0:
+                entry[VOICE_TEXT_FINGERPRINT_KEY] = text_fingerprint(text)
+        scores[key] = entry
     return scores
 
 
 def fix_patch(
-    state: Mapping[str, object], fixed: list[SlideFixResult]
+    state: Mapping[str, object],
+    fixed: list[SlideFixResult],
+    notes: VoiceNotes | None = None,
 ) -> dict[str, object]:
-    """The checkpoint patch: the reviewer-edit updates plus the new scores."""
+    """The checkpoint patch: the reviewer-edit updates plus the new scores.
+
+    With ``notes`` a new score takes the judge's notes on the new copy.
+    """
     updates = apply_localized_slide_edits(state, [result.record for result in fixed])
-    scores = _scores_patch(state, fixed)
+    scores = _scores_patch(state, fixed, notes)
     if scores is not None:
         updates[STATE_FIELD_PERSONA_SCORES] = scores
     return updates
@@ -143,6 +166,15 @@ def fix_patch(
 def _kept(results: tuple[SlideFixResult, ...]) -> list[SlideFixResult]:
     """The slides to write: fixed ones and unfixed ones whose best copy improved."""
     return [result for result in results if result.fixed or result.improved]
+
+
+def _with_source(target: SlideTarget, state: Mapping[str, object]) -> SlideTarget:
+    return replace(target, source=slide_source(state, target.record))
+
+
+def _deadline(seconds: float | None) -> float | None:
+    """When the deck's fix must end, on the event loop's clock."""
+    return None if seconds is None else asyncio.get_running_loop().time() + seconds
 
 
 class SlideFixService:
@@ -188,20 +220,40 @@ class SlideFixService:
         self, source: AutofixSource, selection: TargetSelection
     ) -> tuple[SlideFixResult, ...]:
         state = cast(Mapping[str, object], source.state)
+        self._recall_notes(state, selection)
         context = LoopContext(
             deck=DeckContext(
                 records=source.records,
                 policy_version=source.policy_version,
                 autofix=source.context,
                 scored=bool(slide_scores(state)),
+                state=state,
             ),
             tools=self._deps.tools,
             settings=self._deps.settings,
+            deadline=_deadline(self._deps.settings.seconds),
         )
         factories = [
-            partial(fix_slide, target, context) for target in selection.targets
+            partial(fix_slide, _with_source(target, state), context)
+            for target in selection.targets
         ]
         return tuple(await gather_bounded(factories, self._deps.settings.concurrency))
+
+    def _recall_notes(
+        self, state: Mapping[str, object], selection: TargetSelection
+    ) -> None:
+        """Start from the notes stored with the scores that hold the slides."""
+        notes = self._deps.tools.notes
+        scores = state.get(STATE_FIELD_PERSONA_SCORES)
+        if notes is None or not isinstance(scores, Mapping):
+            return
+        for target in selection.targets:
+            key = PERSONA_SCORE_SLIDE_KEY.format(index=target.slide_index)
+            entry = scores.get(key)
+            if isinstance(entry, Mapping) and target.unscored_ticks == 0:
+                notes.remember(
+                    voice_text(target.record), entry.get(KEY_VOICE_SUGGESTIONS)
+                )
 
     async def _persist(
         self,
@@ -211,7 +263,8 @@ class SlideFixService:
     ) -> SlideFixOutcome:
         results, selection = found
         fixed = [result for result in results if result.fixed]
-        updates = fix_patch(cast(Mapping[str, object], source.state), _kept(results))
+        state = cast(Mapping[str, object], source.state)
+        updates = fix_patch(state, _kept(results), self._deps.tools.notes)
         target = LockedWrite(
             project_id=command.project_id, expected_version=command.expected_version
         )

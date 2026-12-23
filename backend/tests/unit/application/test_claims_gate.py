@@ -22,6 +22,7 @@ from rag_backend.application.services.carousel.claims_gate import (
     add_claims,
     cited_passages,
     claims_block_approval,
+    slide_source,
     slide_violations,
     without_refused_labels,
 )
@@ -361,6 +362,7 @@ async def test_a_personal_start_is_unchanged(monkeypatch: pytest.MonkeyPatch) ->
     add_claims(state, updates)
     assert updates == {"presentation_validation": _VALID}
     assert cited_passages(state, [_slide(_RULE)]) == ""
+    assert slide_source(state, _slide(_RULE)) == ""
 
 
 async def test_the_engine_keeps_the_rules(profile: BusinessProfile) -> None:
@@ -377,6 +379,9 @@ async def test_the_judge_reads_the_cited_article(profile: BusinessProfile) -> No
     passages = cited_passages(_state(profile, _slide(_RULE)), [{}, _slide(_RULE)])
     assert passages.startswith("Slide 2 (Lei 15.040/2024, art. 113): Art. 113. É livre")
     assert "Art. 114" not in passages
+    source = slide_source(_state(profile, _slide(_RULE)), _slide(_RULE))
+    assert source.startswith("Lei 15.040/2024, art. 113\nArt. 113. É livre")
+    assert slide_source(_state(profile, _slide(_RULE)), {}) == ""
     criterion = {
         "id": "c",
         "name": "Fonte",

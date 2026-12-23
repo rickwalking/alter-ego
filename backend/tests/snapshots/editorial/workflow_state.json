@@ -52,6 +52,7 @@
     "slide_drafts": [],
     "slide_image_prompts": null,
     "status": "draft",
+    "takes_artwork": true,
     "workflow_status": "running"
   },
   "cookies": {},

@@ -5,7 +5,7 @@ its own server, with its own database, Redis, files, search index, domain, users
 personal server, and a merge to `main` never deploys a company server.
 
 > Not rehearsed yet. The host, its cost and the domain are the owner's decision, and nothing has been created. The
-> profile is still a `draft`, which a production environment refuses to start; AE-0659 changes that.
+> profile is a `beta`: it starts in production and cannot publish.
 
 ## What the application enforces
 
@@ -28,7 +28,9 @@ own AI, Pinecone and Langfuse projects too, or its cost and texts show up in the
 1. Install git and Docker and get the code as in the [deployment guide](DEPLOYMENT_GUIDE.md), sections 3.2 and 3.3,
    then check out the release: `git checkout <commit>`. Skip section 3.1: nginx runs in a container here, and one on the
    host would hold ports 80 and 443.
-2. Put the certificate of the company's domain in `nginx/ssl/cert.pem` and `nginx/ssl/key.pem`.
+2. Nothing in front of this server may cut a request before 300 seconds. The fix button works for
+   up to four minutes, and a proxied Cloudflare domain gives up after about 100 seconds, so use
+   "DNS only" there. Put the certificate of the company's domain in `nginx/ssl/cert.pem` and `nginx/ssl/key.pem`.
 3. Create `/opt/alter-ego/.env` with mode 600 (`umask 077`):
 
    ```bash
@@ -80,6 +82,20 @@ own AI, Pinecone and Langfuse projects too, or its cost and texts show up in the
    create screen shows the company's formats. `docker compose -f docker-compose.prod.yml ps` shows `generation-worker` as
    healthy and not restarting. Then take one carousel through every approval until its images show and its PDF downloads:
    the first approvals come before any image is stored.
+
+## Rehearse a presentation
+
+From a computer with the repository and `npm ci` done in `frontend/`, walk a new carousel from its topic to the
+downloaded images and PDFs. It creates real carousels and uses the model plan, 20 to 30 minutes each:
+
+```bash
+npx playwright install chromium   # once per computer
+REHEARSAL_URL=https://<domain> REHEARSAL_EMAIL=<email> REHEARSAL_PASSWORD=<password> \
+  npm run test:e2e:company -- --repeat-each 2
+```
+
+When the voice check holds a slide, the walk uses the automatic fix, as a person would. The page for whoever presents is
+[PRESENTER_SCRIPT.md](PRESENTER_SCRIPT.md).
 
 ## Back up and restore
 

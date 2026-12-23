@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import {
+  EmphasizedText,
   INSIGHT_QUOTE_EXTRA_KEY,
   isPresentationStructuredItemList,
   listPresentationIconNames,
@@ -42,7 +43,7 @@ function ReadOnlyExtraValue({
   if (typeof value === "string") {
     return (
       <p className="whitespace-pre-wrap text-[var(--color-text-muted)] text-xs">
-        {value.trim() ? value : tCopy("emptyValue")}
+        {value.trim() ? <EmphasizedText text={value} /> : tCopy("emptyValue")}
       </p>
     );
   }

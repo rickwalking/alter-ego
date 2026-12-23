@@ -14,8 +14,9 @@ Pure: no DB, no LLM.
 from __future__ import annotations
 
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
+from rag_backend.application.services.carousel.claims_gate import slide_violations
 from rag_backend.application.services.carousel.outline_normalize import (
     OUTLINE_FIELD_ROLE,
 )
@@ -61,15 +62,24 @@ class TargetSelection:
 
 
 def slide_issues(
-    records: list[dict[str, object]], policy_version: str
+    records: list[dict[str, object]],
+    policy_version: str,
+    state: Mapping[str, object] | None = None,
 ) -> dict[int, list[SlideIssue]]:
-    """Blocking violations per slide index (carousel-wide ones under -1)."""
+    """Blocking violations per slide index (carousel-wide ones under -1).
+
+    With the carousel's ``state``, the claim rules and banned wording frozen in it
+    count too; a personal carousel has none.
+    """
     report = validate_localized_slides(records, policy_version=policy_version)
+    frozen = slide_violations(state, records) if state else []
     issues: dict[int, list[SlideIssue]] = {}
-    for violation in report.violations:
+    found = [_issue(each) for each in report.violations]
+    found.extend(replace(_issue(each), from_profile=True) for each in frozen)
+    for violation, issue in zip((*report.violations, *frozen), found, strict=True):
         if violation.is_blocker:
             index = violation.slide_index if violation.slide_index else -1
-            issues.setdefault(index, []).append(_issue(violation))
+            issues.setdefault(index, []).append(issue)
     return issues
 
 
@@ -153,7 +163,7 @@ def select_targets(query: TargetQuery) -> TargetSelection:
     score lets the gate approve and the pending marker never clears.
     """
     by_index = {record.get(STATE_FIELD_SLIDE_INDEX): record for record in query.records}
-    rules = slide_issues(query.records, query.policy_version)
+    rules = slide_issues(query.records, query.policy_version, query.state)
     voice = _voice_issues(query)
     scores = slide_scores(query.state)
     pending = unscored_ticks(query.state) if query.phase == PHASE_CONTENT else {}
