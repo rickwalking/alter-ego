@@ -92,6 +92,7 @@ Feature: Resilient homepage
 Ticket created from the commercial site brief, Sprint 1.
 Development started on `feat/ae-0671-resilient-homepage` (own worktree, based on `b56ccd14`).
 Implemented, gates green, PR #401 opened. External QA: WARN, fixed, then PASS.
+PR #401 merged as `c762d9b7`, but its deploy failed: `playwright.resilience.config.ts` imports from `tests/`, which `.dockerignore` leaves out, so `next build` failed its type check in the image. Production stayed on the previous version. Fixed on `fix/ae-0671-docker-build-context` by leaving the Playwright configs out of the image, with `docker-build-context.test.ts` as the regression test. No user-visible behavior change, so no new `.feature`.
 
 ## Files Touched
 
