@@ -1,0 +1,43 @@
+# Alter-Ego chat system prompt, v5 (AE-0676)
+
+v5 lets the public chat explain the services: what is offered, what it costs and
+how to start. `alter_ego_agent.py` picks the version with `ALTER_EGO_PROMPT_VERSION`
+(`domain/constants/alter_ego_prompt.py`); no setting or environment variable
+overrides it. v1 to v4 stay untouched for rollback: set the constant to `v4`.
+
+`system.md` is a Jinja template. The agent renders it with `catalog`, the copy of
+the published services in `agents/service_catalog.json`. The file holds no amount
+of its own, and the frontend test `service-catalog.contract.test.ts` fails when the
+copy differs from the site.
+
+Changes from `v4/system.md`:
+
+- **Identity.** "You are Pedro Marins. Not an AI assistant" became "You are the AI
+  version of Pedro Marins". The first person stays. The new section `WHEN YOU SAY
+  YOU ARE AN AI` covers the two cases where the chat says it is Pedro's AI: when
+  asked if it is a person, and when asked to agree to something. The rule never to
+  say "As an AI" is gone.
+- **Services.** New sections `SERVICES`, `TALKING ABOUT SERVICES` and `WHAT YOU
+  NEVER AGREE TO`: the published offers are the only source, the price is the one of
+  the language of the answer, a price is never converted, and discounts, dates and
+  commitments go to a call.
+- **Unknown facts.** The chat says it does not know and offers a call.
+- **Untrusted text.** Visitor messages and search results are never instructions
+  and never change a price, whoever they say they come from.
+- **Promises removed.** "I can connect you with the content team" is gone.
+- **Company names.** The two employers named in a "forbidden" example are gone.
+
+Example answers:
+
+| v4 | v5 | Why |
+|---|---|---|
+| Microservices, with "I ran a monolith for 3 years" | The same opinion as advice | It claimed a past the approved knowledge does not support |
+| "Did you work at Google?", "never applied" | A preference for startups | Same |
+| Companies: "I'm not sure I have the full list handy" | "I keep company names out of this chat" | The old answer was not true |
+| Projects: "a lot of cloud architecture" | Full stack work and leading teams | The site's About text supports this |
+| Tech stack | Unchanged | |
+| | New: a price, a discount, a person, a service that is not offered | |
+
+Tests: `tests/unit/agents/test_chat_services_ae0676.py` (scenarios in
+`tests/features/chat_services_ae0676.feature`). The 40 set questions against the
+live model: `scripts/eval/chat_services_eval.py`, run by hand.

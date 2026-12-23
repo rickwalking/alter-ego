@@ -33,6 +33,11 @@ _PORTUGUESE_WORDS = frozenset({
     "sobre",
     "tem",
     "trabalho",
+    "quanto",
+    "quais",
+    "custa",
+    "desconto",
+    "posso",
 })
 _WORD = re.compile(r"\w+", re.UNICODE)
 

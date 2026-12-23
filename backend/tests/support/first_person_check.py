@@ -12,6 +12,7 @@ from __future__ import annotations
 import re
 
 from tests.support.first_person_patterns import (
+    AI_DISCLOSURE_PATTERN,
     THIRD_PERSON_PRONOUN_PATTERNS,
     THIRD_PERSON_REPLY_PATTERNS,
 )
@@ -19,6 +20,7 @@ from tests.support.first_person_patterns import (
 _REPLY_REGEXES = tuple(
     re.compile(pattern, re.IGNORECASE) for pattern in THIRD_PERSON_REPLY_PATTERNS
 )
+_AI_DISCLOSURE = re.compile(AI_DISCLOSURE_PATTERN, re.IGNORECASE)
 _PROMPT_REGEXES = _REPLY_REGEXES + tuple(
     re.compile(pattern, re.IGNORECASE) for pattern in THIRD_PERSON_PRONOUN_PATTERNS
 )
@@ -30,8 +32,11 @@ def _findings(text: str, regexes: tuple[re.Pattern[str], ...]) -> list[str]:
 
 
 def third_person_reply_findings(reply: str) -> list[str]:
-    """Return the third-person references to Pedro found in a chat reply."""
-    return _findings(reply, _REPLY_REGEXES)
+    """Return the third-person references to Pedro found in a chat reply.
+
+    Saying that it is Pedro's AI, and what Pedro confirms, is not one.
+    """
+    return _findings(_AI_DISCLOSURE.sub("", reply), _REPLY_REGEXES)
 
 
 def is_first_person_reply(reply: str) -> bool:
