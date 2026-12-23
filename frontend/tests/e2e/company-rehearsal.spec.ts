@@ -72,8 +72,9 @@ async function waitForApproval(page: Page, approve: Locator): Promise<void> {
     if (await approve.isEnabled()) {
       return;
     }
-    const answer = page.waitForResponse((response) =>
-      response.url().endsWith("/repair"),
+    const answer = page.waitForResponse(
+      (response) => response.url().endsWith("/repair"),
+      { timeout: STEP_TIMEOUT_MS },
     );
     await fix.click();
     expect((await answer).ok()).toBe(true);
