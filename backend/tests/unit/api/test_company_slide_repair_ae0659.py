@@ -23,6 +23,9 @@ from rag_backend.application.services.carousel.carousel_repair_service import (
     CarouselRepairDeps,
     CarouselRepairService,
 )
+from rag_backend.application.services.carousel.claims_approval import (
+    written_by_person,
+)
 from rag_backend.application.services.carousel.company_slide_repair import (
     CompanySlideRepairDeps,
 )
@@ -31,6 +34,7 @@ from rag_backend.application.services.carousel.editorial_workflow_service import
 )
 from rag_backend.application.services.carousel.persona_slide_scoring import (
     VOICE_TEXT_FINGERPRINT_KEY,
+    person_mark,
     text_fingerprint,
     voice_text,
 )
@@ -41,6 +45,7 @@ from rag_backend.domain.constants.carousel_repair import (
     REPAIR_STATUS_NOOP,
     REPAIR_STATUS_REPAIRED,
 )
+from rag_backend.domain.constants.persona import PERSON_TEXT_KEY
 from rag_backend.domain.models.carousel import CarouselStatus
 from rag_backend.domain.models.carousel_conflict import CarouselConflictError
 from rag_backend.domain.models.persona import PersonaProfile
@@ -448,6 +453,46 @@ class TestCompanyDeck:
         judged = text_fingerprint(voice_text(slides[2]))
         assert entries["slide_3"][VOICE_TEXT_FINGERPRINT_KEY] == judged
         assert "rescore_pending" not in entries["slide_3"]
+
+    async def test_a_persons_text_is_not_rewritten_for_its_voice(
+        self,
+        deck: _Deck,
+        models: Callable[[int], list[str]],
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        """Scenario: The fix button corrects the English of a person's text"""
+        models(55)
+        await deck.seed("content", signed=True)
+        await deck.ban(_BANNED, allowed=_BANNED)
+        slides = copy.deepcopy((await deck.state())["localized_slides"])
+        assert isinstance(slides, list)
+        slides[2]["presentation_en"]["body"] = f"The contract says it all {_BANNED}."
+        mark = {PERSON_TEXT_KEY: person_mark(voice_text(slides[2]))}
+        await deck.engine.update_workflow_state(
+            deck.project_id,
+            {
+                "localized_slides": slides,
+                "persona_scores": {"slide_3": {"overall": 55.0, **mark}},
+            },
+        )
+        written = await deck.body()
+        asked: list[str] = []
+
+        async def _next(self: carousel_slide_fix._ModelRewriter, prompt: str) -> str:
+            del self
+            asked.append(prompt)
+            if len(asked) == 1:
+                return json.dumps({"en": {"body": "The contract says who gets it."}})
+            return json.dumps({"pt": {"body": _REWRITTEN}})
+
+        monkeypatch.setattr(carousel_slide_fix._ModelRewriter, "rewrite", _next)
+        answer = await deck.click()
+
+        assert len(asked) == 1
+        assert _VOICE not in asked[0]
+        assert await deck.body() == written
+        assert [d.remaining_codes for d in answer.repaired] == [[]]
+        assert written_by_person(await deck.state()) == {"slide_3"}
 
     async def test_each_attempt_reads_the_last_notes(
         self, deck: _Deck, models: Callable[[int], list[str]]

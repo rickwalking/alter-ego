@@ -110,6 +110,7 @@ describe("a company's held slide", () => {
   // Scenario: Only the bold or the English text changed
   it.each([
     ["bold", slide(2, { body: "Conta do  **aviso**." })],
+    ["punctuation", slide(2, { body: "(conta) do aviso" })],
     ["English", slide(2, {}, { body: "Another text." })],
   ])("stays held when only the %s changes", (_name, changed) => {
     const voice = gate(content({ slide_2: LOW }), [slide(1), changed]);

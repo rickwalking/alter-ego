@@ -191,7 +191,8 @@ def select_targets(query: TargetQuery) -> TargetSelection:
                 issues=tuple(issues),
                 score=scores.get(index),
                 role=roles.get(index, ""),
-                unscored_ticks=pending.get(index, 0),
+                unscored_ticks=0 if by_person else pending.get(index, 0),
+                by_person=by_person,
             )
         )
     unfixable = tuple(dict.fromkeys(issue.code for issue in rules.get(-1, [])))

@@ -3,13 +3,14 @@
  * hold the approval.
  *
  * Mirrors the backend's `claims_approval.py`: the judge reads the Portuguese
- * text, so only a change of its words counts, not new bold, spacing or English.
+ * text, so only a change of its words counts, not new bold, punctuation, capitals
+ * or English.
  */
 
 import type { LocalizedSlideReview } from "@/modules/publishing";
 
 const PERSON_TEXT_KEY = "person_text_sha256";
-const EMPHASIS_MARK = "**";
+const WORDS = /[\p{L}\p{N}_]+/gu;
 const ITEM_LIST_KEYS = ["features", "summary_points", "actions"] as const;
 
 function text(source: unknown, key: string): string {
@@ -26,18 +27,13 @@ function portugueseWords(slide: LocalizedSlideReview): string {
     const list: unknown = copy[key];
     return Array.isArray(list) ? (list as unknown[]) : [];
   });
-  return [
+  const shown = [
     text(copy, "heading"),
     text(copy, "body"),
     ...items.flatMap((item) => [text(item, "title"), text(item, "body")]),
     text(copy, "tldr_strip"),
-  ]
-    .join(" ")
-    .split(EMPHASIS_MARK)
-    .join("")
-    .split(/\s+/)
-    .filter(Boolean)
-    .join(" ");
+  ].join(" ");
+  return (shown.toLowerCase().match(WORDS) ?? []).join(" ");
 }
 
 /** The numbers of the slides whose Portuguese words changed. */

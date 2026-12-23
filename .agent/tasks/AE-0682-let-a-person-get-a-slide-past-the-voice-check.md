@@ -42,10 +42,12 @@ which slides the automatic fix picks.
 
 - 2026-12-23: the owner approved it, for the insurance studio. Text no judge accepted goes through on a person's
   responsibility.
-- The slide's score entry keeps the fingerprint of the person's text. The low score stays visible, and holds again as
-  soon as the slide says something else.
-- Only a change of the Portuguese words counts, the text the judge reads. New bold, spacing or English does not.
-- The automatic fix does not rewrite a person's text for its voice; it still does for a broken rule.
+- The slide's score entry keeps the fingerprint of the person's words. The low score stays visible, and holds again as
+  soon as the slide says something else. The page only gets the marks that still hold.
+- Only a change of the Portuguese words counts, the text the judge reads. New bold, punctuation, capitals or English does
+  not, nor does what the server strips from a submitted text.
+- The automatic fix does not rewrite a person's text for its voice; it still does for a broken rule. When that changes
+  the Portuguese words, the text is the model's and is scored again.
 
 ## Progress Log
 
@@ -62,7 +64,16 @@ which slides the automatic fix picks.
 - `frontend/src/app/dashboard/create/workspace/person-text.ts`, `create-workflow-panel-state.ts`, the approval notices
 - `docs/deployment/PRESENTER_SCRIPT.md`
 
+## QA Report
+
+An independent review on 2026-12-23 found one high, two medium and two low defects: stripped parentheses counted as a
+rewrite, the fix button dropped the mark or rewrote for the voice, and the page and the server could disagree. All are
+fixed, each with a test.
+
 ## Test Evidence
+
+- In a browser, with stand-in models: the carousel blocked in the eleventh real run was rewritten by hand on slide 2 and
+  went on to the images and the PDF in both languages. A banned phrase was refused.
 
 - `backend/tests/unit/agents/test_person_text_passes_voice_ae0682.py` (real workflow engine, fake models)
 - `frontend/src/app/dashboard/create/workspace/person-text.test.tsx`

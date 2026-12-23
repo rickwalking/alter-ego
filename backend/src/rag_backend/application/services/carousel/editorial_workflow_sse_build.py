@@ -81,6 +81,7 @@ def build_review_gate_payload(state: CarouselWorkflowState) -> dict[str, object]
     hint rides the snapshot ("" when clear) so SSE consumers see it without an extra
     state fetch.
     """
+    from rag_backend.application.services.carousel.claims_approval import page_scores
     from rag_backend.application.services.carousel.design_token_utils import (
         image_asset_preview_urls,
     )
@@ -98,11 +99,7 @@ def build_review_gate_payload(state: CarouselWorkflowState) -> dict[str, object]
         "slide_drafts": list(state.get("slide_drafts") or []),
         "image_assets": image_asset_preview_urls(project_id, state.get("image_assets")),
         "design_applied": bool(state.get("design_applied")),
-        "persona_scores": (
-            dict(state.get("persona_scores"))
-            if isinstance(state.get("persona_scores"), dict)
-            else {}
-        ),
+        "persona_scores": page_scores(state),
         "rubric_scores": (
             dict(state.get("rubric_scores"))
             if isinstance(state.get("rubric_scores"), dict)

@@ -25,6 +25,11 @@ Feature: A person's own text passes the voice check of a company
     When a person rewrites one of them and approves
     Then the approval is refused for the voice score
 
+  Scenario: Only the English of a text with parentheses changed
+    Given a slide the model wrote with parentheses, under the voice minimum
+    When a person changes only its English text and the parentheses are stripped
+    Then the voice check holds the slide
+
   Scenario: Only the bold or the spacing changed
     Given a company's carousel with one slide under the voice minimum
     When a person changes no word of its Portuguese text
@@ -34,6 +39,22 @@ Feature: A person's own text passes the voice check of a company
     Given a slide with a person's text
     When the text changes without a person
     Then the voice check holds the slide by its score
+
+  Scenario: A repair changes no word of a person's text
+    Given a slide with a person's text
+    When a repair changes a dash or a capital
+    Then the voice check still lets the slide by
+
+  Scenario: The judge gives no score for a person's text
+    Given a slide with a person's text and no answer from the judge
+    When the slide still has the person's words
+    Then it keeps the mark, and loses it with other words
+
+  Scenario: The fix button corrects the English of a person's text
+    Given a slide with a person's text, a low score and a banned phrase in English
+    When the fix button is pressed
+    Then the English is corrected
+    And the person's Portuguese text stays and still passes
 
   Scenario: The fix leaves a person's text alone
     Given a slide with a person's text and a low score

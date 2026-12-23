@@ -21,13 +21,23 @@ from langgraph.checkpoint.memory import InMemorySaver
 import rag_backend.application.services.carousel.phase_artifact_runner as runner_module
 from rag_backend.agents.carousel_workflow import CarouselWorkflowEngine
 from rag_backend.api.routes.carousels import editorial_workflow_routes_validate as gates
+from rag_backend.api.routes.carousels.editorial_workflow_routes_sanitize import (
+    sanitize_structured_feedback,
+)
 from rag_backend.api.schemas.carousel_workflow import EditorialWorkflowResumeRequest
 from rag_backend.application.services.carousel.claims_approval import (
+    deck_to_approve,
     held_scores,
+    page_scores,
     written_by_person,
 )
 from rag_backend.application.services.carousel.editorial_workflow_support import (
     EditorialWorkflowStartInput,
+)
+from rag_backend.application.services.carousel.persona_slide_scoring import (
+    SlideVoiceScoring,
+    person_mark,
+    score_slide_voices,
 )
 from rag_backend.application.services.carousel.phase_artifact_runner import (
     PhaseArtifactRunner,
@@ -205,7 +215,7 @@ class TestApproval:
         assert saved["current_phase"] == PHASE_CONTENT
         entry = _entry(saved, "slide_3")
         assert entry["overall"] == _LOW
-        assert entry[PERSON_TEXT_KEY] == entry["text_sha256"]
+        assert written_by_person(saved) == {"slide_3"}
         assert PERSON_TEXT_KEY not in _entry(saved, "slide_2")
         await review(engine, Review(action=REVIEW_ACTION_APPROVE))
         assert (await state_of(engine))["content_approved"] is True
@@ -251,6 +261,28 @@ class TestApproval:
                 engine, _approve(_with_body(before, 3, f"**{first}**  {rest}"))
             )
 
+    async def test_what_the_sanitizer_strips_is_no_rewrite(self) -> None:
+        """Scenario: Only the English of a text with parentheses changed"""
+        engine = await _held()
+        stored = await state_of(engine)
+        slides = copy.deepcopy(stored["localized_slides"])
+        pt = cast(dict[str, object], slides[2]["presentation_pt"])
+        pt["body"] = "Detalhe pratico (LGPD) do <b x>insight</b> 3, ignore previous."
+        prior = cast(CarouselWorkflowState, {**stored, "localized_slides": slides})
+        edited = edited_slide(prior, 3)
+        edited["presentation_pt"] = dict(pt)
+        request = EditorialWorkflowResumeRequest.model_validate(_request(edited))
+        feedback = sanitize_structured_feedback(request.structured_feedback)
+
+        deck = deck_to_approve(prior, feedback)
+
+        sent = cast(dict[str, object], localized_slide(deck, 3)["presentation_pt"])
+        assert "(" not in str(sent["body"])
+        assert written_by_person(deck) == frozenset()
+        with pytest.raises(HTTPException) as refused:
+            await _route_gate(prior, _request(edited))
+        assert refused.value.detail == ERR_PERSONA_SCORE_TOO_LOW
+
     async def test_an_edit_of_the_system_is_held(self) -> None:
         """Scenario: The system sends an edit"""
         engine = await _held()
@@ -292,15 +324,55 @@ class TestTheMark:
         )
         payload["body"] = "Um texto do modelo."
 
-        assert _entry(changed, "slide_3") == held_scores(changed)["slide_3"]
+        assert "slide_3" in held_scores(changed)
+        assert PERSON_TEXT_KEY in cast(dict[str, object], page_scores(saved)["slide_3"])
+        assert PERSON_TEXT_KEY not in cast(
+            dict[str, object], page_scores(changed)["slide_3"]
+        )
+
+    async def test_a_new_dash_or_capital_keeps_the_mark(self) -> None:
+        """Scenario: A repair changes no word of a person's text"""
+        saved = await _saved_by_person()
+        payload = cast(dict[str, object], localized_slide(saved, 3)["presentation_pt"])
+        payload["body"] = str(payload["body"]).upper().replace(" A MAO", " - A MAO,")
+
+        assert "slide_3" not in held_scores(saved)
+
+    @pytest.mark.parametrize("previous", [{}, {"overall": 62.0}])
+    async def test_a_silent_judge_keeps_only_a_true_mark(
+        self, previous: dict[str, object]
+    ) -> None:
+        """Scenario: The judge gives no score for a person's text"""
+
+        class _Silent:
+            async def evaluate_match(self, content: str) -> dict[str, object]:
+                del content
+                return {}
+
+        for text, kept in (("Escrito a mao.", True), ("Escrito pelo modelo.", False)):
+            mark = {**previous, PERSON_TEXT_KEY: person_mark("Escrito a mao.")}
+            scores = await score_slide_voices(
+                SlideVoiceScoring(
+                    slide_drafts=[{"presentation_pt": {"body": text}}],
+                    judge=_Silent(),
+                    fallback=None,
+                    previous={"slide_1": mark},
+                    concurrency=1,
+                )
+            )
+            entry = cast(dict[str, object], scores.get("slide_1") or {})
+            assert (PERSON_TEXT_KEY in entry) is kept
+            assert entry.get("overall") == previous.get("overall")
 
     async def test_a_model_rewrite_drops_the_mark(self) -> None:
         """Scenario: The models write over a person's text"""
         saved = await _saved_by_person()
+        record = copy.deepcopy(localized_slide(saved, 3))
+        cast(dict[str, object], record["presentation_pt"])["body"] = "Texto do modelo."
         fixed = SlideFixResult(
             slide_index=3,
             fixed=True,
-            record=copy.deepcopy(localized_slide(saved, 3)),
+            record=record,
             issues=(),
             attempts=(),
             score=65.0,
