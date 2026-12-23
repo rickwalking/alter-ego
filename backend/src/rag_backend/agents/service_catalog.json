@@ -1,0 +1,186 @@
+{
+  "currency": {
+    "en": "USD",
+    "pt": "BRL"
+  },
+  "services": [
+    {
+      "id": "assessment",
+      "price": {
+        "amount": {
+          "en": 1500,
+          "pt": 2500
+        },
+        "unit": "assessment",
+        "type": "fixed",
+        "maxHours": null
+      },
+      "bookingPath": "/book?service=assessment",
+      "name": {
+        "en": "AI assessment",
+        "pt": "Avaliação de IA"
+      },
+      "summary": {
+        "en": "I review one AI idea, prototype or feature you already have, before you spend more on it. You get my findings and a recommended next step.",
+        "pt": "Eu avalio uma ideia, um protótipo ou uma funcionalidade de IA que você já tem, antes de você investir mais. Você recebe minhas conclusões e uma recomendação de próximo passo."
+      },
+      "priceText": {
+        "en": "$1,500 per assessment, fixed price",
+        "pt": "R$ 2.500 por avaliação, preço fixo"
+      }
+    },
+    {
+      "id": "sprint",
+      "price": {
+        "amount": {
+          "en": 5000,
+          "pt": 8000
+        },
+        "unit": "sprint",
+        "type": "from",
+        "maxHours": null
+      },
+      "bookingPath": "/book?service=sprint",
+      "name": {
+        "en": "Prototype sprint",
+        "pt": "Sprint de protótipo"
+      },
+      "summary": {
+        "en": "One use case and one integration, built as a prototype and deployed to a test environment we agree on, with a basic evaluation and a handover. Production release, monitoring and further integrations are quoted separately.",
+        "pt": "Um caso de uso e uma integração, em um protótipo implantado em um ambiente de testes combinado entre nós, com uma avaliação básica e a passagem do trabalho para o seu time. Entrada em produção, monitoramento e outras integrações são orçados à parte."
+      },
+      "priceText": {
+        "en": "From $5,000 per sprint",
+        "pt": "A partir de R$ 8.000 por sprint"
+      }
+    },
+    {
+      "id": "fractional",
+      "price": {
+        "amount": {
+          "en": 3000,
+          "pt": 5000
+        },
+        "unit": "month",
+        "type": "from",
+        "maxHours": 20
+      },
+      "bookingPath": "/book?service=fractional",
+      "name": {
+        "en": "Fractional AI engineering",
+        "pt": "Engenharia de IA em tempo parcial"
+      },
+      "summary": {
+        "en": "Part-time architecture and hands-on engineering for your team, month by month.",
+        "pt": "Arquitetura e engenharia na prática para o seu time, em tempo parcial, mês a mês."
+      },
+      "priceText": {
+        "en": "From $3,000 per month, up to 20 hours",
+        "pt": "A partir de R$ 5.000 por mês, até 20 horas"
+      }
+    },
+    {
+      "id": "partner",
+      "price": null,
+      "bookingPath": "/book?service=partner",
+      "name": {
+        "en": "Agency partnership",
+        "pt": "Parceria com agências"
+      },
+      "summary": {
+        "en": "For agencies that need AI engineering on their client projects.",
+        "pt": "Para agências que precisam de engenharia de IA nos projetos dos seus clientes."
+      },
+      "priceText": {
+        "en": "Rate agreed per project",
+        "pt": "Valor combinado por projeto"
+      }
+    }
+  ],
+  "firstCall": {
+    "en": "The first call is free and takes 30 minutes. You tell me about the problem, I tell you whether I can help, and we agree on the next step, if there is one.",
+    "pt": "A primeira conversa é gratuita e dura 30 minutos. Você me conta o problema, eu digo se posso ajudar e combinamos o próximo passo, se houver um."
+  },
+  "partners": {
+    "intro": {
+      "en": "You keep the client. I design and build the AI part of the project as part of your team, under your brand.",
+      "pt": "O cliente continua sendo seu. Eu projeto e desenvolvo a parte de IA do projeto como parte do seu time, com a sua marca."
+    },
+    "terms": [
+      {
+        "name": {
+          "en": "White-label work",
+          "pt": "Trabalho white-label"
+        },
+        "text": {
+          "en": "The work goes to your client under your brand.",
+          "pt": "O trabalho chega ao seu cliente com a sua marca."
+        }
+      },
+      {
+        "name": {
+          "en": "Client meetings",
+          "pt": "Reuniões com o cliente"
+        },
+        "text": {
+          "en": "I can join client meetings as part of your agency's team.",
+          "pt": "Posso participar das reuniões com o cliente como parte do time da sua agência."
+        }
+      },
+      {
+        "name": {
+          "en": "Mutual NDA",
+          "pt": "NDA mútuo"
+        },
+        "text": {
+          "en": "The confidentiality agreement covers both sides: your information and mine.",
+          "pt": "O acordo de confidencialidade vale para os dois lados: as suas informações e as minhas."
+        }
+      },
+      {
+        "name": {
+          "en": "Who owns the work",
+          "pt": "De quem é o trabalho"
+        },
+        "text": {
+          "en": "The project work passes to you on full payment. My general tools and the code I wrote before the project stay with me.",
+          "pt": "O trabalho do projeto passa a ser seu com o pagamento integral. Minhas ferramentas gerais e o código que escrevi antes do projeto continuam meus."
+        }
+      },
+      {
+        "name": {
+          "en": "Working hours",
+          "pt": "Horário de trabalho"
+        },
+        "text": {
+          "en": "I work from Rio de Janeiro, one or two hours ahead of US Eastern time, depending on the time of year.",
+          "pt": "Trabalho do Rio de Janeiro, uma ou duas horas à frente do horário da costa leste dos Estados Unidos, dependendo da época do ano."
+        }
+      },
+      {
+        "name": {
+          "en": "A small first step",
+          "pt": "Um primeiro passo pequeno"
+        },
+        "text": {
+          "en": "You can start with one assessment before you commit to a larger project.",
+          "pt": "Você pode começar com uma avaliação antes de se comprometer com um projeto maior."
+        }
+      },
+      {
+        "name": {
+          "en": "Agency rates",
+          "pt": "Valores para agências"
+        },
+        "text": {
+          "en": "We agree on the rate for each project.",
+          "pt": "Combinamos o valor em cada projeto."
+        }
+      }
+    ]
+  },
+  "paths": {
+    "book": "/book",
+    "partners": "/partners"
+  }
+}

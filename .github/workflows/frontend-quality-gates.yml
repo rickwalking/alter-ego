@@ -5,11 +5,13 @@ on:
     branches: [main]
     paths:
       - 'frontend/**'
+      - 'backend/src/rag_backend/agents/service_catalog.json'
       - 'scripts/ci/**'
       - '.github/workflows/frontend-quality-gates.yml'
   pull_request:
     paths:
       - 'frontend/**'
+      - 'backend/src/rag_backend/agents/service_catalog.json'
       - 'scripts/ci/**'
       - '.github/workflows/frontend-quality-gates.yml'
 
