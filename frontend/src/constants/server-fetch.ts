@@ -7,4 +7,6 @@ export const SERVER_FETCH = {
   COMPLETED_STATUS: "completed",
   /** Public carousel gallery page size. */
   PUBLIC_CAROUSEL_PAGE_SIZE: 12,
+  /** Homepage feed time limit; leaves a second of its 3 s render budget. */
+  HOME_FEED_TIMEOUT_MS: 2000,
 } as const;

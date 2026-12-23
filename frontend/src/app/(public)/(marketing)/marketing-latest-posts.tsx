@@ -42,17 +42,20 @@ function LatestPostsHeader({
   );
 }
 
+/** The latest published posts; nothing at all when there are none to show. */
 export function MarketingLatestPosts({
   t,
   tb,
   cards,
   locale,
-}: Readonly<MarketingLatestPostsProps>): React.ReactElement {
+}: Readonly<MarketingLatestPostsProps>): React.ReactElement | null {
   const titled = cards.map((card) => ({
     ...card,
     title: card.title || tb("untitledPost"),
   }));
   const featured = titled[0];
+  if (featured === undefined) return null;
+
   return (
     <ScrollReveal delay={100}>
       <section
@@ -62,40 +65,21 @@ export function MarketingLatestPosts({
         <div className="mx-auto px-6" style={{ maxWidth: "1200px" }}>
           <LatestPostsHeader t={t} />
 
-          {featured === undefined ? (
+          <div className="grid grid-cols-[1.3fr_0.7fr] gap-6 min-w-0 max-[900px]:grid-cols-1">
+            <FeaturedPostCard card={featured} locale={locale} />
+
             <div
               style={{
-                borderRadius: "12px",
-                border: "1px dashed rgba(255,255,255,0.1)",
-                padding: "48px",
-                textAlign: "center",
+                display: "flex",
+                flexDirection: "column",
+                gap: "12px",
               }}
             >
-              <p style={{ fontSize: "16px", color: TEXT_MUTED }}>
-                {tb("noPosts")}
-              </p>
+              {titled.slice(1, 5).map((card) => (
+                <SecondaryPostLink key={card.id} card={card} locale={locale} />
+              ))}
             </div>
-          ) : (
-            <div className="grid grid-cols-[1.3fr_0.7fr] gap-6 min-w-0 max-[900px]:grid-cols-1">
-              <FeaturedPostCard card={featured} locale={locale} />
-
-              <div
-                style={{
-                  display: "flex",
-                  flexDirection: "column",
-                  gap: "12px",
-                }}
-              >
-                {titled.slice(1, 5).map((card) => (
-                  <SecondaryPostLink
-                    key={card.id}
-                    card={card}
-                    locale={locale}
-                  />
-                ))}
-              </div>
-            </div>
-          )}
+          </div>
         </div>
       </section>
     </ScrollReveal>
