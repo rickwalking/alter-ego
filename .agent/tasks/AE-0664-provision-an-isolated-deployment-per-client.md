@@ -129,6 +129,7 @@ The code half is done: the startup check, the closed API and jobs, the search in
 - `backend/tests/unit/bootstrap/test_deployment_isolation.py`
 - `backend/tests/unit/scripts_ci/test_compose_business_profile_key.py`
 - `frontend/src/app/dashboard/analytics/page.test.tsx`
+- Full backend suite passed on this branch before the last AE-0658 fixes were merged in; frontend lint, typecheck and 844 related tests pass. Mutation: CI only.
 
 ## QA Report
 
