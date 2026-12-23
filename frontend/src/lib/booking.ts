@@ -20,9 +20,9 @@ export function selectedService(
 /**
  * The scheduler's address with the chosen service filled in, or null when
  * `SCHEDULER_URL` is not an https address of Cal.com, the scheduler the page and
- * the privacy policies name. The service is the only thing
- * the site adds: the scheduler has a booking question with the identifier
- * `service`. Server only: the setting is a runtime variable of the container.
+ * the privacy policies name. The service is the only thing the site adds: the
+ * scheduler has a booking question with the identifier `service`. Server only:
+ * the setting is a runtime variable of the container.
  */
 export function schedulerLink(choice: ServiceChoice): string | null {
   const setting = process.env.SCHEDULER_URL?.trim();
