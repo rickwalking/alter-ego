@@ -29,7 +29,7 @@ The chat knows the career documents and posts, not the services. Its prompt (`pr
 - The frontend and backend are built separately, so the backend keeps its own copy of the catalog and a CI test fails when the two differ.
 - It suggests the offer that fits and links to it, or says that none does.
 - It does not negotiate, discount, promise dates or availability, or accept work. It sends those to a call.
-- Voice: first person stays, as decided in AE-0499. When asked if it is a person or an AI, or asked to agree to something, it says it is Pedro's AI and that Pedro confirms on a call. **Owner to confirm.**
+- Voice: first person stays, as decided in AE-0499. When asked if it is a person or an AI, or asked to agree to something, it says it is Pedro's AI and that Pedro confirms on a call.
 - The example answers in the prompt that state facts about Pedro's career are checked by the owner or removed.
 - Chat screen: one suggested question about services, and a booking link that is always visible, in both languages.
 
@@ -94,7 +94,7 @@ Feature: The chat explains the services
 
 ## Implementation Plan
 
-1. Owner confirms how the chat presents itself.
+1. Owner checks the example answers about Pedro's career.
 2. Catalog data for the backend and the test that compares both copies.
 3. Prompt v5 with scenarios and the 40-question check.
 4. Chat screen.
@@ -127,7 +127,7 @@ Pending.
 
 ## Decision Log
 
-Pending.
+- 2026-12-22, owner: the chat keeps the first person and says it is Pedro's AI when asked if it is a person, or when asked to agree to something. This narrows AE-0499, which had it always answer "I'm Pedro".
 
 ## Blockers
 
