@@ -46,6 +46,8 @@ from rag_backend.application.services.carousel.owner_autofix_source import (
     load_gate_source,
 )
 from rag_backend.application.services.carousel.persona_slide_scoring import (
+    VOICE_TEXT_FINGERPRINT_KEY,
+    text_fingerprint,
     voice_text,
 )
 from rag_backend.application.services.carousel.presentation_review_edits import (
@@ -137,7 +139,10 @@ def _scores_patch(
         key = PERSONA_SCORE_SLIDE_KEY.format(index=result.slide_index)
         entry = _score_entry(scores.get(key), result)
         if notes is not None:
-            entry[KEY_VOICE_SUGGESTIONS] = list(notes.of(voice_text(result.record)))
+            text = voice_text(result.record)
+            entry[KEY_VOICE_SUGGESTIONS] = list(notes.of(text))
+            if result.unscored_ticks == 0:
+                entry[VOICE_TEXT_FINGERPRINT_KEY] = text_fingerprint(text)
         scores[key] = entry
     return scores
 

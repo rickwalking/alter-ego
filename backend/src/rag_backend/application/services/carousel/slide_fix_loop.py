@@ -187,15 +187,15 @@ async def _evaluate(
     broken = slide_issues(deck, ctx.deck.policy_version, ctx.deck.state)
     issues = broken.get(state.target.slide_index, [])
     score, judged = await _rescore(repaired, state, ctx)
-    if judged and score is not None and score < ctx.settings.voice_floor:
+    low = score is not None and score < ctx.settings.voice_floor
+    if low and (judged or _keeps_score(ctx)):
         issues.append(_voice_issue(score, ctx.settings.voice_floor))
-    ticks = 0 if judged else state.base_ticks + 1
     return replace(
         state.target,
         record=repaired,
         issues=tuple(issues),
         score=score,
-        unscored_ticks=ticks,
+        unscored_ticks=0 if judged else state.base_ticks + 1,
     )
 
 

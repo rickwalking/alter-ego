@@ -29,6 +29,11 @@ from rag_backend.application.services.carousel.company_slide_repair import (
 from rag_backend.application.services.carousel.editorial_workflow_service import (
     EditorialWorkflowService,
 )
+from rag_backend.application.services.carousel.persona_slide_scoring import (
+    VOICE_TEXT_FINGERPRINT_KEY,
+    text_fingerprint,
+    voice_text,
+)
 from rag_backend.domain.constants.carousel_conflicts import (
     CONFLICT_CODE_VERSION_CONFLICT,
 )
@@ -406,6 +411,43 @@ class TestCompanyDeck:
         ] == [(False, True, [_VOICE])]
         assert await deck.body() == _REWRITTEN
         assert await deck.score() == 67
+
+    async def test_an_unscored_rewrite_does_not_replace_a_scored_one(
+        self,
+        deck: _Deck,
+        models: Callable[[int], list[str]],
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        """Scenario: The judge scores one rewrite and not the next"""
+        models(67)
+        await deck.seed("content", signed=True)
+        texts = iter([_REWRITTEN, "Outro texto que ninguém avaliou ainda."])
+        scores = iter([67.0, None])
+
+        async def _next(self: carousel_slide_fix._ModelRewriter, prompt: str) -> str:
+            del self, prompt
+            return json.dumps({"pt": {"body": next(texts)}})
+
+        async def _score(
+            self: carousel_slide_fix._PersonaScorer, text: str
+        ) -> float | None:
+            del self, text
+            return next(scores)
+
+        monkeypatch.setattr(carousel_slide_fix._ModelRewriter, "rewrite", _next)
+        monkeypatch.setattr(carousel_slide_fix._PersonaScorer, "score", _score)
+        answer = await deck.click()
+
+        assert await deck.body() == _REWRITTEN
+        assert await deck.score() == 67
+        assert [d.remaining_codes for d in answer.repaired] == [[_VOICE]]
+        entries = (await deck.state())["persona_scores"]
+        slides = (await deck.state())["localized_slides"]
+        assert isinstance(entries, dict)
+        assert isinstance(slides, list)
+        judged = text_fingerprint(voice_text(slides[2]))
+        assert entries["slide_3"][VOICE_TEXT_FINGERPRINT_KEY] == judged
+        assert "rescore_pending" not in entries["slide_3"]
 
     async def test_each_attempt_reads_the_last_notes(
         self, deck: _Deck, models: Callable[[int], list[str]]

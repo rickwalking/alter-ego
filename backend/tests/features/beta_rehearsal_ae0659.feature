@@ -85,6 +85,11 @@ Feature: Beta rehearsal of the insurance deployment
     When no attempt reaches the floor and one scores higher than the slide
     Then that copy is saved, the next fix goes on from it, and the answer says both
 
+  Scenario: The judge scores one rewrite and not the next
+    Given a company's slide whose first rewrite scores higher, still under the floor
+    When the judge gives no score for the second rewrite
+    Then the first one is saved with its own score
+
   Scenario: The carousel changed while the models worked
     Given a company's carousel that another request changed during the fix
     When the fix tries to save

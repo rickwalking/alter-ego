@@ -129,8 +129,8 @@ Ticket created from the generalization plan, narrowed for the presentation beta.
 
 ## QA Report
 
-Two independent reviews on 2026-12-23. The first found one high and four medium defects, the second one medium and one
-low; all are fixed and tested. The change that keeps the best rewrite came after the second review.
+Three independent reviews on 2026-12-23. The first found one high and four medium defects, the second and the third one
+medium and one low each; all are fixed and tested.
 
 ## Decision Log
 

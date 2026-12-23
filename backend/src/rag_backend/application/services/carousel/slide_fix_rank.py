@@ -15,6 +15,11 @@ def _rank(target: SlideTarget) -> tuple[int, int]:
     return rules, len(target.issues)
 
 
+def _loses_tie(candidate: SlideTarget, best: SlideTarget) -> bool:
+    """A copy the judge did not score only carries the score of the one before."""
+    return candidate.unscored_ticks > 0 or _scored_lower(candidate, best)
+
+
 def _scored_lower(candidate: SlideTarget, best: SlideTarget) -> bool:
     if candidate.score is None or best.score is None:
         return False
@@ -35,10 +40,10 @@ def better_copy(
 ) -> SlideTarget:
     """The candidate when it fails less than the best so far (ties: the newer).
 
-    With ``keeps_score`` a tie goes to the higher voice score.
+    With ``keeps_score`` a tie goes to the higher voice score that was given.
     """
     rank, best_rank = _rank(candidate), _rank(best)
-    if rank == best_rank and keeps_score and _scored_lower(candidate, best):
+    if rank == best_rank and keeps_score and _loses_tie(candidate, best):
         return best
     return candidate if rank <= best_rank else best
 
