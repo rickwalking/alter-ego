@@ -2,6 +2,8 @@
 
 from dataclasses import replace
 
+from rag_backend.application.services.carousel_template.identity import slide_identity
+from rag_backend.domain.constants.carousel import LANGUAGE_PT
 from rag_backend.domain.constants.content_mode import DEFAULT_CONTENT_MODE
 from rag_backend.domain.constants.prompt_packs import (
     PROMPT_PACK_LEGACY,
@@ -87,6 +89,7 @@ def build_caption_prompt(
         "title": project.title,
         "slide_headings": slide_headings,
         "cta_goal": cta_goal,
+        "cta_sentence": slide_identity(project).cta_sentence(cta_goal, LANGUAGE_PT),
     }
     if is_pov_family(project.content_mode):
         variables = {

@@ -1,0 +1,104 @@
+# AE-0677 — Keep what the model wrote on a company slide
+
+Status: In Development
+Tier: T2
+Priority: High
+Type: Bug
+Area: Backend
+Owner: Unassigned
+Agent Lane: developer → qa → release
+Branch: fix/ae-0677-company-copy-quality
+Kanban Card: TBD
+Created: 2026-12-22
+Updated: 2026-12-22
+
+## Goal
+
+A company's carousel shows whole sentences and states each rule with its condition.
+
+## Problem
+
+The first two insurance carousels written by the real models passed every check and were not good enough to show:
+
+- Points cut in the middle of a sentence: "Atualize o estado" / "Civil se houver separação". The model had written three good points. The draft parser dropped them and the slide was filled by cutting the outline's sentences in two.
+- A rule without its condition: "sem beneficiário indicado" where art. 115, § 3º says "indicados ou legais".
+- A promise nobody refused: "comprovar subsistência garante o valor".
+- A slide text that repeats its title, and a caption that lists the titles and ends with "Siga o perfil.".
+- 22 minutes for the text. The first 3.5 are spent summing up law texts that every later step reads whole.
+
+## Scope
+
+- The points a model writes are kept when the carousel uses a company's prompt pack.
+- `business/v2`: the slide writer reads the cited article; the outline keeps conditions whole; the caption ends with the profile's own sentence. `business/v1` stays as released.
+- "Garante o valor" and "guarantees the amount" are refused by the life insurance rules.
+- Sources shipped with a profile are not summed up by a model.
+
+## Non-Goals
+
+- The personal carousels. They lose the model's points in the same way; changing that is the owner's decision.
+- The time spent on the opening sentence and on rewriting slides.
+
+## Acceptance Criteria
+
+- [x] WHEN the model writes three complete points THE company's slide SHALL show them.
+- [x] WHEN a rule slide cites an article THE writer's prompt SHALL contain that article.
+- [x] WHEN a slide promises the amount THE claim rules SHALL refuse it in both languages.
+- [x] WHEN the research runs THE shipped sources SHALL reach no model.
+- [x] WHEN a personal carousel is written THE prompts and the draft SHALL be the same as before.
+- [ ] WHEN the same topics are written again by the real models THE defects above SHALL be gone.
+
+## Gherkin Scenarios
+
+`backend/tests/features/company_copy_quality_ae0677.feature`
+
+## Affected Areas
+
+- Backend, Prompts/LLM, Tests
+
+## Dependencies
+
+- Blocks: AE-0659
+- Blocked by: AE-0664
+
+## QA Checklist
+
+- [ ] Security reviewed
+- [ ] Code quality reviewed
+- [ ] Acceptance criteria validated
+- [ ] Edge cases tested
+- [ ] Personal profile goldens pass
+- [ ] Orphan/unfinished code checked
+
+## Progress Log
+
+### 2026-12-22
+
+Found by reading the first carousels written by the real models. Fixed on this branch, stacked on AE-0664.
+
+## Files Touched
+
+- `agents/written_points.py`, `agents/content_draft_agent.py`
+- `agents/prompts/business/v2/`, `agents/prompts/packs/business/v2.yaml`, the skill instructions of `business/v2`
+- `application/services/carousel/research_synthesis.py`, `claims_gate.py`, `slide_policy_context.py`
+- `domain/claim_patterns.py`
+
+## Test Evidence
+
+- `backend/tests/unit/agents/test_company_copy_quality_ae0677.py`
+
+## QA Report
+
+Pending.
+
+## Decision Log
+
+- A point needs a title and a text. With fewer than three complete ones the slide takes its points from the outline, as before.
+- The digests of the released packs (`legacy`, `business/v1`) did not change.
+
+## Blockers
+
+None.
+
+## Final Summary
+
+Pending.

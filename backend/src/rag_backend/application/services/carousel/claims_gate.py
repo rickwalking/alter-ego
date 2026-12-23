@@ -8,7 +8,11 @@ old result, and no score can make up for a broken rule.
 from __future__ import annotations
 
 from collections.abc import Iterator, Mapping, Sequence
+from dataclasses import replace
 
+from rag_backend.application.services.carousel.content_mode_brief import (
+    ContentModeBrief,
+)
 from rag_backend.application.services.carousel.localized_slide_builder import (
     PRESENTATION_EN_KEY,
     PRESENTATION_PT_KEY,
@@ -103,6 +107,15 @@ def _state_sources(state: Mapping[str, object]) -> dict[str, str]:
     )
     texts = [str(each.get("content") or "") for each in given]
     return dict(zip(source_ids(len(texts)), texts, strict=True))
+
+
+def with_cited_sources(
+    brief: ContentModeBrief | None, state: Mapping[str, object]
+) -> ContentModeBrief | None:
+    """``brief`` with the stored sources, when the carousel's claims are checked."""
+    if brief is None or not checks_claims(state):
+        return brief
+    return replace(brief, cited_sources=_state_sources(state))
 
 
 def _violation(
@@ -286,5 +299,6 @@ __all__ = [
     "claims_block_approval",
     "post_violations",
     "slide_violations",
+    "with_cited_sources",
     "without_refused_labels",
 ]

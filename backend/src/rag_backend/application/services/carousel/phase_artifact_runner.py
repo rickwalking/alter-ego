@@ -108,6 +108,7 @@ from .claims_gate import (
     add_claims,
     checks_claims,
     cited_passages,
+    with_cited_sources,
     without_refused_labels,
 )
 from .content_mode_brief import ContentModeBrief, load_content_mode_brief, prompts_of
@@ -340,7 +341,7 @@ class PhaseArtifactRunner:
         return ContentRegenInputs(
             revision_notes=[*notes, violations] if violations else notes,
             previous_drafts=prior_drafts,
-            mode=await self._mode_brief(state),
+            mode=with_cited_sources(await self._mode_brief(state), state),
             scope=revision_scope(state, notes) if notes else None,
             rubric=await self._rubric.project_rubric(str(state.get("project_id", ""))),
         )

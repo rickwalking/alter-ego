@@ -12,6 +12,7 @@ from rag_backend.agents.prompts import pack_manifest
 
 _RELEASED = {
     "business/v1": "44155274a6881303c767e0273f71f5ce6f395afd135c33e3b70efc0b27535a43",
+    "business/v2": "2b59126a93e13e828b3f7f0dc15c6de0bd10dabf3822bed5aeb7f8de38c5a2e2",
     "legacy": "ce9d8dfcca94433ab90e9473ea49b7f40e481395e03b70361fd8d19b24c3a38d",
 }
 _HINT = (
@@ -53,7 +54,7 @@ def test_an_untouched_copy_is_unchanged() -> None:
 def test_an_edited_prompt_file_is_caught(copied_prompts: Path) -> None:
     prompt = copied_prompts / "business/v1/hook.yaml"
     prompt.write_text(prompt.read_text(encoding="utf-8") + "\n", encoding="utf-8")
-    assert _changed() == {"business/v1"}
+    assert _changed() == {"business/v1", "business/v2"}
 
 
 def test_an_edited_manifest_is_caught(copied_prompts: Path) -> None:
@@ -69,5 +70,5 @@ def test_a_removed_pack_is_caught(copied_prompts: Path) -> None:
 
 def test_a_pack_without_a_recorded_digest_is_caught(copied_prompts: Path) -> None:
     packs = copied_prompts / "packs/business"
-    shutil.copy(packs / "v1.yaml", packs / "v2.yaml")
-    assert _changed() == {"business/v2"}
+    shutil.copy(packs / "v1.yaml", packs / "v9.yaml")
+    assert _changed() == {"business/v9"}

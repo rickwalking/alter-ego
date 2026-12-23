@@ -13,7 +13,14 @@ from rag_backend.application.services.carousel.outline_normalize import (
 from rag_backend.application.services.carousel.presentation_policy import (
     render_presentation_policy_context,
 )
+from rag_backend.domain.citations import (
+    CITATION_KEY,
+    CITATION_LABEL,
+    CITATION_SOURCE_ID,
+    clean_citation,
+)
 from rag_backend.domain.constants.presentation_roles import ROLE_HOOK
+from rag_backend.domain.life_insurance_claims import cited_passage
 from rag_backend.domain.models.pov_prompts import (
     PovSlideContext,
     PovThesis,
@@ -53,6 +60,15 @@ def _pov_context(mode: ContentModeBrief, slide: dict[str, object]) -> PovSlideCo
     )
 
 
+def _passage(mode: ContentModeBrief, slide: dict[str, object]) -> str:
+    """What the source this slide cites says; empty when it cites none."""
+    cited = clean_citation(slide.get(CITATION_KEY))
+    if cited is None:
+        return ""
+    source = mode.cited_sources.get(cited[CITATION_SOURCE_ID], "")
+    return cited_passage(cited[CITATION_LABEL], source)
+
+
 def slide_policy_context(
     mode: ContentModeBrief | None, slide: dict[str, object]
 ) -> SlidePolicyContext | None:
@@ -68,6 +84,7 @@ def slide_policy_context(
         role=role,
         hook_text=_hook_text(mode, slide, role),
         prompts=mode.prompts,
+        source_passage=_passage(mode, slide),
     )
 
 

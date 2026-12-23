@@ -7,6 +7,8 @@ from __future__ import annotations
 
 import copy
 import json
+from collections.abc import Callable
+from functools import partial
 
 from langchain_core.language_models import BaseChatModel, LanguageModelInput
 from langchain_core.messages import BaseMessage
@@ -21,6 +23,7 @@ from rag_backend.agents.llm_json_retry import JsonRetryPolicy, ainvoke_json
 from rag_backend.agents.persona_agent import PersonaAgent
 from rag_backend.agents.pov_quote_context import quote_prompt_rows
 from rag_backend.agents.prompts.registry import render_scoped_prompt
+from rag_backend.agents.written_points import SUMMARY_POINTS_KEY, written_points
 from rag_backend.application.services.carousel.instruction_context_loader import (
     CarouselInstructionContextLoader,
     InstructionContextRequest,
@@ -78,6 +81,18 @@ def _model_bind_kwargs(model_cfg: dict[str, object]) -> dict[str, object]:
     return bind_kwargs
 
 
+def _with_points(
+    parse: Callable[[str], dict[str, object]], scope: PromptScope, raw: str
+) -> dict[str, object]:
+    """The parsed draft, with the points a company's slide was asked to write.
+
+    The personal pack leaves them out: its slides build their points from the outline.
+    """
+    draft = parse(raw)
+    points = [] if scope.pack == PROMPT_PACK_LEGACY else written_points(raw)
+    return {**draft, SUMMARY_POINTS_KEY: points} if points else draft
+
+
 def _voice_context(
     prompts: PromptScope, persona: PersonaProfile | None, learned: str
 ) -> str:
@@ -104,6 +119,7 @@ def _render_content_prompt(
                 **variables,
                 "role": slide_policy.role,
                 "hook_text": sanitize_model_copy(slide_policy.hook_text),
+                "source_passage": slide_policy.source_passage,
             },
         )
     return render_scoped_prompt(
@@ -245,8 +261,9 @@ class ContentDraftAgent:
         prompt = _render_content_prompt(variables, slide_policy, prompts)
         full_prompt = self._full_prompt(instruction.instruction, prompt.text)
         cached = self._cached_raw(full_prompt)
+        parse = partial(_with_points, self._parse_draft, scope)
         if cached is not None:
-            draft = self._parse_draft(cached)
+            draft = parse(cached)
         else:
             runnable = self._runnable_with_model_config(prompt.model)
             with prompt_trace(prompt.trace):
@@ -254,7 +271,7 @@ class ContentDraftAgent:
                     runnable,
                     full_prompt,
                     JsonRetryPolicy(
-                        parse=self._parse_draft,
+                        parse=parse,
                         agent="content_draft",
                         model_id=self.model_id,
                         run_detail=f"slide {slide_index}",

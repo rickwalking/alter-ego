@@ -14,7 +14,6 @@ import structlog
 
 from rag_backend.agents.content_draft_agent import ContentDraftAgent
 from rag_backend.agents.outline_agent import OutlineAgent
-from rag_backend.agents.source_synthesis_agent import SourceSynthesisAgent
 from rag_backend.application.services.carousel.bounded_gather import gather_bounded
 from rag_backend.application.services.carousel.content_distinctness import (
     find_duplicate_slide_indices,
@@ -34,6 +33,9 @@ from rag_backend.application.services.carousel.outline_by_mode import (
     ModeOutlineRequest,
     generate_outline_for_mode,
 )
+from rag_backend.application.services.carousel.research_synthesis import (
+    synthesize_research,
+)
 from rag_backend.application.services.carousel.slide_policy_context import (
     slide_policy_context,
 )
@@ -43,7 +45,6 @@ from rag_backend.application.services.carousel.workflow_state import (
 from rag_backend.domain.constants.carousel import LANGUAGE_PT
 from rag_backend.domain.constants.carousel_workflow import (
     DEFAULT_CONTENT_DRAFT_CONCURRENCY,
-    SOURCE_TYPE_DOCUMENT,
 )
 from rag_backend.domain.content_mode import is_pov_news
 from rag_backend.domain.models.carousel_rubric import CarouselRubric, agent_for_rubric
@@ -107,25 +108,6 @@ class ContentRegenInputs:
     mode: ContentModeBrief | None = None
     scope: frozenset[int] | None = None
     rubric: CarouselRubric | None = None
-
-
-async def synthesize_research(
-    source_agent: SourceSynthesisAgent,
-    sources: list[dict[str, str]],
-) -> list[dict[str, object]]:
-    """Extract research findings from source documents."""
-    research_findings: list[dict[str, object]] = []
-    for source in sources:
-        extracted = await source_agent.extract_key_points(
-            title=source.get("title", ""),
-            content=source.get("content", ""),
-            source_type=source.get("source_type", SOURCE_TYPE_DOCUMENT),
-        )
-        research_findings.append({
-            "source": source.get("title", ""),
-            **extracted,
-        })
-    return research_findings
 
 
 async def generate_outline(

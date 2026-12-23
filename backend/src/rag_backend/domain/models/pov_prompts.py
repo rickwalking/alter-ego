@@ -98,6 +98,7 @@ class SlidePolicyContext:
     ``prompts`` is the pack and mode of the project. ``known_sources`` are the ids an
     outline may cite, when its contract asks for citations. ``checked_sources`` are
     their texts, when each cited article must be found in one of them.
+    ``source_passage`` is what the source this slide cites says.
     """
 
     policy_version: str
@@ -110,6 +111,7 @@ class SlidePolicyContext:
     prompts: PromptScope = LEGACY_SCOPE
     known_sources: tuple[str, ...] = ()
     checked_sources: tuple[str, ...] = ()
+    source_passage: str = ""
 
 
 @dataclass(frozen=True, kw_only=True)
