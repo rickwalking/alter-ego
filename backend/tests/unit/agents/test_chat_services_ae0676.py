@@ -192,6 +192,8 @@ class TestFallback:
         ],
     )
     def test_the_fallback_follows_the_same_rules(self, rule: str) -> None:
+        paths = load_service_catalog().paths
+        assert (paths.book, paths.partners) == ("/book", "/partners")
         assert rule in _ALTER_EGO_FALLBACK_PROMPT
 
     # Scenario: The prompt or the catalog cannot be loaded
@@ -228,4 +230,5 @@ def load_real_catalog() -> ServiceCatalog:
 )
 def test_the_reply_without_an_answer_offers_a_call(message: str, link: str) -> None:
     """The reply is in the visitor's language and links to the booking page."""
+    assert f"]({load_service_catalog().paths.book})" in link
     assert link in no_knowledge_reply(message)
