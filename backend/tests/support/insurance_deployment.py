@@ -13,9 +13,7 @@ INSURANCE_KEY = "seguros-de-vida"
 
 def serve_insurance(monkeypatch: pytest.MonkeyPatch) -> None:
     """Make every profile lookup see the insurance deployment."""
-    settings = Settings(
-        business_profile_key=INSURANCE_KEY, business_profile_allow_draft=True
-    )
+    settings = Settings(business_profile_key=INSURANCE_KEY)
     monkeypatch.setattr(bootstrap, "get_settings", lambda: settings)
 
 

@@ -5,7 +5,7 @@ its own server, with its own database, Redis, files, search index, domain, users
 personal server, and a merge to `main` never deploys a company server.
 
 > Not rehearsed yet. The host, its cost and the domain are the owner's decision, and nothing has been created. The
-> profile is still a `draft`, which a production environment refuses to start; AE-0659 changes that.
+> profile is a `beta`: it starts in production and cannot publish.
 
 ## What the application enforces
 

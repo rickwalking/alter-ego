@@ -1,8 +1,8 @@
-# Draft for the beta. Name, handle and mark are placeholders, not a real broker.
+# Beta for the presentation. Name, handle and mark are placeholders, not a real broker.
 schema_version: 1
 key: seguros-de-vida
 display_name: Seguros de Vida
-status: draft               # becomes beta in AE-0659, once every referenced part exists
+status: beta
 identity:
   voice_mode: institutional   # no "eu", no lived experience, no testimonial
   persona_name: Seguros de Vida

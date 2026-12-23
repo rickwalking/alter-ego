@@ -1,13 +1,13 @@
 # AE-0659 — Rehearse the beta presentation end to end
 
-Status: Intake
+Status: In Development
 Tier: T2
 Priority: High
 Type: Task
 Area: Cross-cutting
 Owner: Unassigned
 Agent Lane: planner → architect → developer → qa → release
-Branch: TBD
+Branch: feat/ae-0659-beta-rehearsal
 Kanban Card: TBD
 Parent: AE-0645
 Phase: Beta
