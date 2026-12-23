@@ -80,6 +80,11 @@ Feature: Beta rehearsal of the insurance deployment
     When the editor asks for the automatic fix
     Then the slide keeps its text and the answer says what still fails
 
+  Scenario: A rewrite scores higher and is still under the floor
+    Given a company's slide held by its voice score
+    When no attempt reaches the floor and one scores higher than the slide
+    Then that copy is saved, the next fix goes on from it, and the answer says both
+
   Scenario: The carousel changed while the models worked
     Given a company's carousel that another request changed during the fix
     When the fix tries to save

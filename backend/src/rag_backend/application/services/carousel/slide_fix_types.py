@@ -154,7 +154,8 @@ class SlideFixResult:
     A fixed slide whose copy the judge could not score keeps its
     old ``score`` and counts ``unscored_ticks`` (> 0) for a re-score.
     ``improved``: not fixed, but ``record`` is the best attempt and breaks fewer
-    copy rules than the stored slide, so it is written too.
+    copy rules than the stored slide, or on a company's deck scores higher, so it is
+    written too.
     """
 
     slide_index: int

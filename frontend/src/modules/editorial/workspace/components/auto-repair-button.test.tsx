@@ -100,6 +100,34 @@ describe("AutoRepairButton", () => {
     );
   });
 
+  // Scenario: A rewrite scores higher and is still under the floor
+  it("says a slide was rewritten and that it is still held", async () => {
+    mockRepair((opts) =>
+      opts.onSuccess?.(
+        repairResponse({
+          repaired: [
+            {
+              slide_index: 8,
+              locale: null,
+              repaired: false,
+              rewritten: true,
+              repaired_codes: [],
+              remaining_codes: ["voice_score_low"],
+            },
+          ],
+        }),
+      ),
+    );
+    render(<AutoRepairButton projectId="p1" />);
+
+    await userEvent.click(screen.getByRole("button"));
+
+    expect(screen.getByTestId("repair-summary")).toHaveTextContent(
+      /^rewrittenSlide$/,
+    );
+    expect(screen.getByRole("alert")).toHaveTextContent("remaining");
+  });
+
   it("shows the in-progress banner path (not a toast) on a 409", async () => {
     const conflict = new ApiError(409, "busy", "resume_already_in_progress");
     mockRepair((opts) => opts.onError?.(conflict));

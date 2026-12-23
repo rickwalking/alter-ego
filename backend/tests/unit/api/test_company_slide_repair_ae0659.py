@@ -391,11 +391,27 @@ class TestCompanyDeck:
         ]
         assert await deck.body() == before
 
+    async def test_a_higher_score_is_kept_for_the_next_fix(
+        self, deck: _Deck, models: Callable[[int], list[str]]
+    ) -> None:
+        """Scenario: A rewrite scores higher and is still under the floor"""
+        models(67)
+        await deck.seed("content", signed=True)
+
+        answer = await deck.click()
+
+        assert answer.status == REPAIR_STATUS_REPAIRED
+        assert [
+            (d.repaired, d.rewritten, d.remaining_codes) for d in answer.repaired
+        ] == [(False, True, [_VOICE])]
+        assert await deck.body() == _REWRITTEN
+        assert await deck.score() == 67
+
     async def test_each_attempt_reads_the_last_notes(
         self, deck: _Deck, models: Callable[[int], list[str]]
     ) -> None:
         """Scenario: The rewrite follows what the judge asked to change"""
-        asked = models(40)
+        asked = models(60)
         await deck.seed("content", signed=True)
 
         await deck.click()

@@ -57,6 +57,7 @@ def _to_response(project_id: str, result: RepairResult) -> CarouselRepairRespons
                 slide_index=diff.slide_index,
                 locale=diff.locale,
                 repaired=diff.repaired,
+                rewritten=diff.rewritten,
                 repaired_codes=list(diff.repaired_codes),
                 remaining_codes=list(diff.remaining_codes),
             )

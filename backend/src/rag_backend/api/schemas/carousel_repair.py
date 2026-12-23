@@ -13,6 +13,7 @@ class RepairSlideDiffResponse(BaseModel):
     slide_index: int | None = None
     locale: str | None = None
     repaired: bool = False
+    rewritten: bool = False
     repaired_codes: list[str] = Field(default_factory=list)
     remaining_codes: list[str] = Field(default_factory=list)
 

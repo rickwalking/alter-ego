@@ -30,12 +30,16 @@ _ViolationTarget = tuple[int | None, str | None]
 
 @dataclass(frozen=True)
 class RepairSlideDiff:
-    """Per-slide/locale repair outcome: which rule codes were fixed / remain."""
+    """Per-slide/locale repair outcome: which rule codes were fixed / remain.
+
+    ``rewritten`` is a slide whose new copy was saved, whatever it still fails.
+    """
 
     slide_index: int | None
     locale: str | None
     repaired_codes: tuple[str, ...] = ()
     remaining_codes: tuple[str, ...] = ()
+    rewritten: bool = False
 
     @property
     def repaired(self) -> bool:

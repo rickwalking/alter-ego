@@ -86,6 +86,7 @@ def _diff(slide: SlideFixSlideReport, report: SlideFixReport) -> RepairSlideDiff
         locale=None,
         repaired_codes=tuple(code for code in before if code not in left),
         remaining_codes=left,
+        rewritten=True,
     )
 
 

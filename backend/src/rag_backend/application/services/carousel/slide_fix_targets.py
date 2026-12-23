@@ -83,15 +83,6 @@ def slide_issues(
     return issues
 
 
-def newly_broken(candidate: SlideTarget, best: SlideTarget) -> tuple[SlideIssue, ...]:
-    """The profile's rules ``candidate`` breaks and ``best`` does not."""
-    return tuple(
-        issue
-        for issue in candidate.issues
-        if issue.from_profile and issue not in best.issues
-    )
-
-
 def _issue(violation: SlideValidationViolation) -> SlideIssue:
     return SlideIssue(
         code=violation.code,
@@ -202,7 +193,6 @@ def select_targets(query: TargetQuery) -> TargetSelection:
 __all__ = [
     "TargetQuery",
     "TargetSelection",
-    "newly_broken",
     "overall_score",
     "select_targets",
     "slide_issues",

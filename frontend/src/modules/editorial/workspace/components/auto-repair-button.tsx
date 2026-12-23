@@ -37,7 +37,7 @@ function repairOutcome(response: RepairCarouselResponse): RepairOutcome {
     0,
   );
   return {
-    fixed: response.repaired.filter((diff) => diff.repaired),
+    fixed: response.repaired.filter((diff) => diff.repaired || diff.rewritten),
     remaining: blockers > 0 ? blockers : remainingCodes,
   };
 }

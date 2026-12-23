@@ -53,8 +53,12 @@ from rag_backend.application.services.carousel.slide_fix_prompt import (
     render_slide_fix_prompt,
     slide_json,
 )
-from rag_backend.application.services.carousel.slide_fix_targets import (
+from rag_backend.application.services.carousel.slide_fix_rank import (
+    better_copy,
+    is_improvement,
     newly_broken,
+)
+from rag_backend.application.services.carousel.slide_fix_targets import (
     slide_issues,
 )
 from rag_backend.application.services.carousel.slide_fix_types import (
@@ -266,19 +270,14 @@ async def _one_attempt(state: _State, ctx: LoopContext, stage: _Stage) -> _State
     attempts = (*state.attempts, attempt)
     best = state.best or state.target
     refused = newly_broken(evaluated, best)
-    best = best if refused else _better(evaluated, best)
+    if not refused:
+        best = better_copy(evaluated, best, keeps_score=_keeps_score(ctx))
     return replace(state, target=best, attempts=attempts, feedback=refused, best=best)
 
 
-def _rank(target: SlideTarget) -> tuple[int, int]:
-    """Copy rules broken (the voice floor aside), then every check failed."""
-    rules = sum(1 for issue in target.issues if issue.code != ISSUE_VOICE_SCORE_LOW)
-    return rules, len(target.issues)
-
-
-def _better(candidate: SlideTarget, best: SlideTarget) -> SlideTarget:
-    """The candidate when it fails less than the best so far (ties: the newer)."""
-    return candidate if _rank(candidate) <= _rank(best) else best
+def _keeps_score(ctx: LoopContext) -> bool:
+    """A company's slide keeps a higher voice score, so the next fix goes on from it."""
+    return ctx.tools.notes is not None
 
 
 def _stages(ctx: LoopContext) -> tuple[_Stage, ...]:
@@ -357,13 +356,14 @@ async def fix_slide(target: SlideTarget, ctx: LoopContext) -> SlideFixResult:
     state = await _rounds(state, ctx)
     if state.attempts and state.attempts[-1].outcome == ATTEMPT_FIXED:
         return _fixed(state)
-    return _unfixed(rescored, state)
+    return _unfixed(rescored, state, ctx)
 
 
-def _unfixed(original: SlideTarget, state: _State) -> SlideFixResult:
-    """The best attempt when it breaks fewer copy rules, else the stored slide."""
+def _unfixed(original: SlideTarget, state: _State, ctx: LoopContext) -> SlideFixResult:
+    """The best attempt when it improved the stored slide, else the stored slide."""
     best = state.best
-    if best is None or _rank(best)[0] >= _rank(original)[0]:
+    keeps = _keeps_score(ctx)
+    if best is None or not is_improvement(best, original, keeps_score=keeps):
         return SlideFixResult(
             slide_index=original.slide_index,
             fixed=False,
