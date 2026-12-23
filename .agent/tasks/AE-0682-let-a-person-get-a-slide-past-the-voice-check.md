@@ -39,3 +39,5 @@ stayed under 70 after three fixes. The judge also gave one unchanged closing sli
 ## Progress Log
 
 - 2026-12-23: found while rehearsing the beta presentation.
+- 2026-12-23: seen again in the eleventh real run. One slide stayed at 68 of 70 after three presses of the fix and
+  blocked the carousel. The opening slide passed (62 to 72) with flatter text than the one that was held.

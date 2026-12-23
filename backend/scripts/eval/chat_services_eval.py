@@ -166,6 +166,7 @@ class Question(BaseModel):
     ask: str
     price: str | None = None
     service: str | None = None
+    fits: bool = False
     book: bool = False
     says_ai: bool = False
     no_agreement: bool = False
@@ -310,7 +311,7 @@ def answer_findings(
     findings = _price_findings(question, answer, catalog)
     findings += _link_findings(question, answer, catalog)
     findings += _wording_findings(question, answer)
-    if question.service is not None and question.price is None:
+    if question.service is not None and question.fits:
         name = getattr(catalog.service(question.service).name, question.lang)
         if name.lower() not in answer.lower():
             findings.append(f"does not name {name}")

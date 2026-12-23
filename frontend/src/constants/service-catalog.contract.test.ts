@@ -36,6 +36,7 @@ const PUBLISHED = {
 type Published = typeof PUBLISHED;
 type Messages = typeof en;
 type Term = keyof Messages["partners"]["terms"]["items"];
+type Step = keyof Messages["partners"]["steps"]["items"];
 
 /** The backend copy of what the site publishes, as the text of its file. */
 function backendCopy({
@@ -60,6 +61,7 @@ function backendCopy({
     return servicePriceText(t, service, locale).replaceAll("\u00a0", " ");
   };
   const terms = Object.keys(messages.en.partners.terms.items) as Term[];
+  const steps = Object.keys(messages.en.partners.steps.items) as Step[];
   const copy = {
     currency,
     services: services.map((service) => ({
@@ -74,6 +76,10 @@ function backendCopy({
     firstCall: both((source) => source.booking.intro),
     partners: {
       intro: both((source) => source.partners.intro),
+      steps: steps.map((step) => ({
+        name: both((source) => source.partners.steps.items[step].name),
+        text: both((source) => source.partners.steps.items[step].text),
+      })),
       terms: terms.map((term) => ({
         name: both((source) => source.partners.terms.items[term].name),
         text: both((source) => source.partners.terms.items[term].text),
@@ -140,7 +146,13 @@ const EDITS: Record<string, Edit> = {
     messages.en.partners.terms.items.ownership.text = "It is yours at once.";
   },
   "a partner term name": ({ messages }) => {
-    messages.pt.partners.terms.items.nda.name = "NDA";
+    messages.pt.partners.terms.items.hours.name = "Horas";
+  },
+  "the NDA step": ({ messages }) => {
+    messages.en.partners.steps.items.call.text = "No NDA.";
+  },
+  "the rate step": ({ messages }) => {
+    messages.pt.partners.steps.items.scope.text = "Valor fixo.";
   },
   "a page path": ({ paths }) => {
     paths.partners = "/agencies" as typeof paths.partners;

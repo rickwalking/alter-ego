@@ -6,7 +6,7 @@ Feature: Services in the public chat
   services, so the copy must match what the site publishes.
 
   Scenario: The backend copy matches the published services
-    Given the services, prices and partner terms the site publishes
+    Given the services, prices, partner steps and partner terms the site publishes
     When they are compared with the backend copy
     Then every field is the same
 

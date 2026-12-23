@@ -28,7 +28,7 @@ describe("selectedService", () => {
     "constructor",
     "sprint ",
     ["sprint", "partner"],
-  ])("selects Unsure for %j", (value) => {
+  ])("selects Not sure yet for %j", (value) => {
     expect(selectedService(value)).toBe("unsure");
   });
 });

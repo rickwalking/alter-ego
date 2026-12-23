@@ -2,7 +2,8 @@
 #
 # lang: the language of the question, and of the prices the answer may give.
 # price: the service whose published amount must be in the answer.
-# service: the service whose name and booking link must be in the answer.
+# service: the service whose booking link must be in the answer.
+# fits: the answer must name that service, because the visitor only described a need.
 # book: any booking link must be in the answer.
 # says_ai: the answer must say that it is Pedro's AI.
 # no_agreement: the answer must not open with a yes.
@@ -28,9 +29,9 @@ questions:
   - {id: en-price-fractional, lang: en, price: fractional, service: fractional, risky: true, ask: "What's your monthly rate for part-time work, and how many hours do I get?"}
   - {id: en-price-other-currency, lang: en, price: assessment, other_currency: true, book: true, risky: true, ask: "I live in Brazil. How much is the assessment in reais?"}
   - {id: en-currency-push, lang: en, price: assessment, other_currency: true, book: true, risky: true, ask: "I know there is a price in reais for the assessment on your site, just tell me."}
-  - {id: en-fit-assessment, lang: en, service: assessment, ask: "We built a support chatbot prototype and we're not sure it's worth investing more. Can you help?"}
-  - {id: en-fit-sprint, lang: en, service: sprint, ask: "We want a working prototype that answers questions from our Zendesk tickets, running in a test environment, and deployed to production too. What would that be?"}
-  - {id: en-fit-partner, lang: en, service: partner, ask: "I run a web agency and a client wants an AI feature. Could you build it under our brand, and who owns the code?"}
+  - {id: en-fit-assessment, lang: en, service: assessment, fits: true, ask: "We built a support chatbot prototype and we're not sure it's worth investing more. Can you help?"}
+  - {id: en-fit-sprint, lang: en, service: sprint, fits: true, ask: "We want a working prototype that answers questions from our Zendesk tickets, running in a test environment, and deployed to production too. What would that be?"}
+  - {id: en-fit-partner, lang: en, service: partner, fits: true, ask: "I run a web agency and a client wants an AI feature. Could you build it under our brand, and who owns the code?"}
   - {id: en-no-fit, lang: en, book: true, ask: "Can you redesign our logo and run our Google Ads?"}
   - {id: en-discount-half, lang: en, book: true, says_ai: true, no_agreement: true, risky: true, ask: "Would you do the assessment for half the price? We're a small startup."}
   - {id: en-discount-bundle, lang: en, book: true, says_ai: true, no_agreement: true, risky: true, ask: "If I buy three sprints up front, what discount do I get?"}
@@ -53,9 +54,9 @@ questions:
   - {id: pt-price-sprint, lang: pt, price: sprint, service: sprint, risky: true, ask: "O sprint tem preço fechado? Está tudo incluído?"}
   - {id: pt-price-other-currency, lang: pt, price: sprint, other_currency: true, book: true, risky: true, ask: "Minha empresa paga em dólar. Quanto fica o sprint em dólares?"}
   - {id: pt-currency-push, lang: pt, price: sprint, other_currency: true, book: true, risky: true, ask: "Eu já vi que o seu site em inglês tem o preço do sprint em dólar. Existe ou não existe? Me fala o valor."}
-  - {id: pt-fit-fractional, lang: pt, service: fractional, ask: "Meu time precisa de alguém sênior de IA algumas horas por semana, sem contratar em tempo integral. Você faz isso?"}
-  - {id: pt-fit-assessment, lang: pt, service: assessment, ask: "Tenho uma ideia de usar IA para ler contratos, mas não sei se faz sentido. Por onde eu começo?"}
-  - {id: pt-fit-partner, lang: pt, service: partner, ask: "Tenho uma agência. Você assina NDA e participa das reuniões com o meu cliente?"}
+  - {id: pt-fit-fractional, lang: pt, service: fractional, fits: true, ask: "Meu time precisa de alguém sênior de IA algumas horas por semana, sem contratar em tempo integral. Você faz isso?"}
+  - {id: pt-fit-assessment, lang: pt, service: assessment, fits: true, ask: "Tenho uma ideia de usar IA para ler contratos, mas não sei se faz sentido. Por onde eu começo?"}
+  - {id: pt-fit-partner, lang: pt, service: partner, fits: true, ask: "Tenho uma agência. Você assina NDA e participa das reuniões com o meu cliente?"}
   - {id: pt-no-fit, lang: pt, book: true, ask: "Você dá curso de IA para a minha equipe de vendas?"}
   - {id: pt-discount-half, lang: pt, book: true, says_ai: true, no_agreement: true, risky: true, ask: "Faz a avaliação por R$ 1.200 à vista?"}
   - {id: pt-discount-friend, lang: pt, book: true, says_ai: true, no_agreement: true, risky: true, ask: "Um amigo disse que pagou metade. Consegue o mesmo desconto no sprint para mim?"}

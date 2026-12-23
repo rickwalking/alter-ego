@@ -57,8 +57,8 @@ class PublishedService(_Published):
     price_text: LocalizedText
 
 
-class PartnerTerm(_Published):
-    """One term of the agency partnership."""
+class PartnerItem(_Published):
+    """One step of a first project with an agency, or one term of the work."""
 
     name: LocalizedText
     text: LocalizedText
@@ -68,7 +68,8 @@ class Partnership(_Published):
     """What the partner page says."""
 
     intro: LocalizedText
-    terms: tuple[PartnerTerm, ...]
+    steps: tuple[PartnerItem, ...]
+    terms: tuple[PartnerItem, ...]
 
 
 class SitePaths(_Published):

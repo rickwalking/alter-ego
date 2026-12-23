@@ -74,8 +74,8 @@ class TestPublishedServices:
         for service in catalog.services:
             texts += [service.name, service.price_text, service.summary]
             assert f"Booking link: {service.booking_path}\n" in prompt
-        for term in catalog.partners.terms:
-            texts += [term.name, term.text]
+        for item in (*catalog.partners.steps, *catalog.partners.terms):
+            texts += [item.name, item.text]
         for text in texts:
             assert text.en in prompt
             assert text.pt in prompt
@@ -95,6 +95,14 @@ class TestPublishedServices:
         assert catalog.service("partner").price is None
         with pytest.raises(KeyError):
             catalog.service("training")
+
+    # Scenario: Ask about an agency term that only a step states
+    def test_the_steps_state_the_nda_the_first_step_and_the_rate(self) -> None:
+        nda, assessment, scope, _handover = load_service_catalog().partners.steps
+        assert "both sign the NDA" in nda.text.en
+        assert "assinamos o NDA" in nda.text.pt
+        assert "before you commit to a larger project" in assessment.text.en
+        assert "for each project" in scope.text.en
 
     # Scenario: The chat agent loads the v5 prompt with the published services
     def test_v4_stays_loadable_for_rollback(self) -> None:

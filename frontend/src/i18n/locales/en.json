@@ -2,7 +2,6 @@
   "common": {
     "appName": "Pedro Marins",
     "tagline": "Chat with my Personal Knowledge Base to get to know me better",
-    "startChatting": "Start Chatting",
     "manageKnowledge": "Manage Knowledge",
     "goHome": "Go Home",
     "tryAgain": "Try Again",
@@ -52,13 +51,12 @@
   },
   "home": {
     "hero": {
-      "badge": "Tech Content",
-      "titleLine1": "Chat with my",
-      "titleHighlight": "Alter-Ego",
-      "title": "Chat with my Alter-Ego",
-      "highlight": "to get to know me better",
-      "subtitle": "Chat with an intelligent assistant that knows my career, experience, and skills. Also, see my blog posts and projects.",
-      "exploreBlog": "Explore Blog"
+      "badge": "AI Engineering",
+      "titleLine1": "I build AI into",
+      "titleHighlight": "your product",
+      "subtitle": "I'm Pedro Marins, an AI engineer in Rio de Janeiro. I review AI ideas, build prototypes and work part-time with teams and agencies.",
+      "bookCall": "Book a call",
+      "chat": "Chat with my Alter-Ego"
     },
     "stats": {
       "years": "Years Engineering",
@@ -93,6 +91,10 @@
       "carousels": {
         "title": "Visual Carousels",
         "description": "Browse visually rich Instagram-style carousels that break down complex tech topics into beautiful, easy-to-digest slides."
+      },
+      "agencies": {
+        "title": "For Agencies",
+        "description": "You keep the client. I build the AI part of the project as part of your team, under your brand."
       }
     },
     "about": {
@@ -2635,22 +2637,22 @@
     "items": {
       "assessment": {
         "name": "AI assessment",
-        "summary": "I review one AI idea, prototype or feature you already have, before you spend more on it. You get my findings and a recommended next step."
+        "summary": "You have an AI idea, prototype or feature and want a second opinion before you spend more on it. You get my findings and a recommended next step."
       },
       "sprint": {
         "name": "Prototype sprint",
-        "summary": "One use case and one integration, built as a prototype and deployed to a test environment we agree on, with a basic evaluation and a handover. Production release, monitoring and further integrations are quoted separately."
+        "summary": "You want to see one use case working. I build a prototype with one integration and deploy it to a test environment we agree on, with a basic evaluation and a handover. Production release, monitoring and further integrations are quoted separately."
       },
       "fractional": {
         "name": "Fractional AI engineering",
-        "summary": "Part-time architecture and hands-on engineering for your team, month by month."
+        "summary": "Your team needs an AI engineer, but not full-time. I work with you on architecture and code, month by month."
       },
       "partner": {
         "name": "Agency partnership",
-        "summary": "For agencies that need AI engineering on their client projects."
+        "summary": "Your client projects need AI engineering. I join your team, under your brand."
       },
       "unsure": {
-        "name": "Unsure",
+        "name": "Not sure yet",
         "summary": "Tell me the problem on the call. We work out which option fits, or whether none does."
       }
     },
@@ -2689,28 +2691,20 @@
       "title": "How the first engagement works",
       "items": {
         "call": {
-          "name": "A first call",
-          "text": "You tell me about the project and what your client needs. I tell you whether I can help."
-        },
-        "nda": {
-          "name": "A mutual NDA",
-          "text": "We both sign it before you share anything confidential."
+          "name": "A first call, then a mutual NDA",
+          "text": "You tell me what your client needs, and I tell you whether I can help. We both sign the NDA before you share anything confidential."
         },
         "assessment": {
           "name": "A small assessment",
-          "text": "I review one AI idea, prototype or feature from the project. You get my findings and a recommended next step."
+          "text": "I review one AI idea, prototype or feature. You get my findings and a recommended next step before you commit to a larger project."
         },
         "scope": {
           "name": "Scope and rate",
-          "text": "If there is more to build, we agree on the scope and the rate for that project before the work starts."
-        },
-        "build": {
-          "name": "The work",
-          "text": "I build as part of your team and join client meetings when you want me there."
+          "text": "We agree on both for each project, before the work starts."
         },
         "handover": {
-          "name": "Handover",
-          "text": "I hand the work over to your team. It becomes yours when it is paid in full."
+          "name": "The work and the handover",
+          "text": "I build as part of your team, then hand the work over to you."
         }
       }
     },
@@ -2725,10 +2719,6 @@
           "name": "Client meetings",
           "text": "I can join client meetings as part of your agency's team."
         },
-        "nda": {
-          "name": "Mutual NDA",
-          "text": "The confidentiality agreement covers both sides: your information and mine."
-        },
         "ownership": {
           "name": "Who owns the work",
           "text": "The project work passes to you on full payment. My general tools and the code I wrote before the project stay with me."
@@ -2736,14 +2726,6 @@
         "hours": {
           "name": "Working hours",
           "text": "I work from Rio de Janeiro, one or two hours ahead of US Eastern time, depending on the time of year."
-        },
-        "firstStep": {
-          "name": "A small first step",
-          "text": "You can start with one assessment before you commit to a larger project."
-        },
-        "rates": {
-          "name": "Agency rates",
-          "text": "We agree on the rate for each project."
         }
       }
     },

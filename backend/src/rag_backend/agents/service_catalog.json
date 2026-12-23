@@ -21,8 +21,8 @@
         "pt": "Avaliação de IA"
       },
       "summary": {
-        "en": "I review one AI idea, prototype or feature you already have, before you spend more on it. You get my findings and a recommended next step.",
-        "pt": "Eu avalio uma ideia, um protótipo ou uma funcionalidade de IA que você já tem, antes de você investir mais. Você recebe minhas conclusões e uma recomendação de próximo passo."
+        "en": "You have an AI idea, prototype or feature and want a second opinion before you spend more on it. You get my findings and a recommended next step.",
+        "pt": "Você tem uma ideia, um protótipo ou uma funcionalidade de IA e quer uma segunda opinião antes de investir mais. Você recebe minhas conclusões e uma recomendação de próximo passo."
       },
       "priceText": {
         "en": "$1,500 per assessment, fixed price",
@@ -46,8 +46,8 @@
         "pt": "Sprint de protótipo"
       },
       "summary": {
-        "en": "One use case and one integration, built as a prototype and deployed to a test environment we agree on, with a basic evaluation and a handover. Production release, monitoring and further integrations are quoted separately.",
-        "pt": "Um caso de uso e uma integração, em um protótipo implantado em um ambiente de testes combinado entre nós, com uma avaliação básica e a passagem do trabalho para o seu time. Entrada em produção, monitoramento e outras integrações são orçados à parte."
+        "en": "You want to see one use case working. I build a prototype with one integration and deploy it to a test environment we agree on, with a basic evaluation and a handover. Production release, monitoring and further integrations are quoted separately.",
+        "pt": "Você quer ver um caso de uso funcionando. Eu desenvolvo um protótipo com uma integração e o implanto em um ambiente de testes combinado entre nós, com uma avaliação básica e a passagem do trabalho para o seu time. Entrada em produção, monitoramento e outras integrações são orçados à parte."
       },
       "priceText": {
         "en": "From $5,000 per sprint",
@@ -71,8 +71,8 @@
         "pt": "Engenharia de IA em tempo parcial"
       },
       "summary": {
-        "en": "Part-time architecture and hands-on engineering for your team, month by month.",
-        "pt": "Arquitetura e engenharia na prática para o seu time, em tempo parcial, mês a mês."
+        "en": "Your team needs an AI engineer, but not full-time. I work with you on architecture and code, month by month.",
+        "pt": "Seu time precisa de um engenheiro de IA, mas não em tempo integral. Trabalho com vocês na arquitetura e no código, mês a mês."
       },
       "priceText": {
         "en": "From $3,000 per month, up to 20 hours",
@@ -88,8 +88,8 @@
         "pt": "Parceria com agências"
       },
       "summary": {
-        "en": "For agencies that need AI engineering on their client projects.",
-        "pt": "Para agências que precisam de engenharia de IA nos projetos dos seus clientes."
+        "en": "Your client projects need AI engineering. I join your team, under your brand.",
+        "pt": "Os projetos dos seus clientes precisam de engenharia de IA. Eu entro no seu time, com a sua marca."
       },
       "priceText": {
         "en": "Rate agreed per project",
@@ -106,6 +106,48 @@
       "en": "You keep the client. I design and build the AI part of the project as part of your team, under your brand.",
       "pt": "O cliente continua sendo seu. Eu projeto e desenvolvo a parte de IA do projeto como parte do seu time, com a sua marca."
     },
+    "steps": [
+      {
+        "name": {
+          "en": "A first call, then a mutual NDA",
+          "pt": "Uma primeira conversa e um NDA mútuo"
+        },
+        "text": {
+          "en": "You tell me what your client needs, and I tell you whether I can help. We both sign the NDA before you share anything confidential.",
+          "pt": "Você me conta o que o seu cliente precisa, e eu digo se posso ajudar. Nós dois assinamos o NDA antes de você compartilhar qualquer informação confidencial."
+        }
+      },
+      {
+        "name": {
+          "en": "A small assessment",
+          "pt": "Uma avaliação pequena"
+        },
+        "text": {
+          "en": "I review one AI idea, prototype or feature. You get my findings and a recommended next step before you commit to a larger project.",
+          "pt": "Eu avalio uma ideia, um protótipo ou uma funcionalidade de IA. Você recebe minhas conclusões e uma recomendação de próximo passo antes de se comprometer com um projeto maior."
+        }
+      },
+      {
+        "name": {
+          "en": "Scope and rate",
+          "pt": "Escopo e valor"
+        },
+        "text": {
+          "en": "We agree on both for each project, before the work starts.",
+          "pt": "Combinamos os dois em cada projeto, antes de o trabalho começar."
+        }
+      },
+      {
+        "name": {
+          "en": "The work and the handover",
+          "pt": "O trabalho e a entrega"
+        },
+        "text": {
+          "en": "I build as part of your team, then hand the work over to you.",
+          "pt": "Eu desenvolvo como parte do seu time e depois passo o trabalho para vocês."
+        }
+      }
+    ],
     "terms": [
       {
         "name": {
@@ -129,16 +171,6 @@
       },
       {
         "name": {
-          "en": "Mutual NDA",
-          "pt": "NDA mútuo"
-        },
-        "text": {
-          "en": "The confidentiality agreement covers both sides: your information and mine.",
-          "pt": "O acordo de confidencialidade vale para os dois lados: as suas informações e as minhas."
-        }
-      },
-      {
-        "name": {
           "en": "Who owns the work",
           "pt": "De quem é o trabalho"
         },
@@ -155,26 +187,6 @@
         "text": {
           "en": "I work from Rio de Janeiro, one or two hours ahead of US Eastern time, depending on the time of year.",
           "pt": "Trabalho do Rio de Janeiro, uma ou duas horas à frente do horário da costa leste dos Estados Unidos, dependendo da época do ano."
-        }
-      },
-      {
-        "name": {
-          "en": "A small first step",
-          "pt": "Um primeiro passo pequeno"
-        },
-        "text": {
-          "en": "You can start with one assessment before you commit to a larger project.",
-          "pt": "Você pode começar com uma avaliação antes de se comprometer com um projeto maior."
-        }
-      },
-      {
-        "name": {
-          "en": "Agency rates",
-          "pt": "Valores para agências"
-        },
-        "text": {
-          "en": "We agree on the rate for each project.",
-          "pt": "Combinamos o valor em cada projeto."
         }
       }
     ]

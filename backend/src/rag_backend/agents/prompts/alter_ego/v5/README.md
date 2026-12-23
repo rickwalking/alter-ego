@@ -19,7 +19,8 @@ Changes from `v4/system.md`:
   say "As an AI" is gone.
 - **Services.** New sections `SERVICES`, `TALKING ABOUT SERVICES` and `WHAT YOU
   NEVER AGREE TO`: the published offers are the only source, and discounts, dates and
-  commitments go to a call.
+  commitments go to a call. An agency's NDA, small first step and rate come from the
+  published steps of a first project, the rest from the partner terms.
 - **One currency.** The chat gives only the price of the language it answers in.
   Asked for another currency, it leaves that to a call: it does not give, convert or
   confirm the other amount, and does not deny that one exists. The prompt still

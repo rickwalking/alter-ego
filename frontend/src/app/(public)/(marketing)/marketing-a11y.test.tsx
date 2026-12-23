@@ -7,8 +7,8 @@ import { MarketingHero } from "./marketing-hero";
 import { FeaturedPostCard } from "./marketing-post-cards";
 
 const HERO_TEXT: Record<string, string> = {
-  "hero.titleLine1": "Chat with my",
-  "hero.titleHighlight": "Alter-Ego",
+  "hero.titleLine1": "I build AI into",
+  "hero.titleHighlight": "your product",
 };
 const t = ((key: string): string =>
   HERO_TEXT[key] ?? key) as unknown as Translator;
@@ -24,9 +24,12 @@ describe("public pages accessible names", () => {
 
   // Scenario: The homepage heading is announced once
   it("announces the hero heading once and hides the glitch copy", () => {
-    const { container } = render(<MarketingHero t={t} tc={t} />);
+    const { container } = render(<MarketingHero t={t} />);
     expect(
-      screen.getByRole("heading", { level: 1, name: "Chat with my Alter-Ego" }),
+      screen.getByRole("heading", {
+        level: 1,
+        name: "I build AI into your product",
+      }),
     ).toBeInTheDocument();
     expect(container.querySelector(".hero-glitch")).toHaveAttribute(
       "aria-hidden",

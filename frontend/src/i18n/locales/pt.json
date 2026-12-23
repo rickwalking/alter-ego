@@ -2,7 +2,6 @@
   "common": {
     "appName": "Pedro Marins",
     "tagline": "Converse com minha Base de Conhecimento Pessoal para me conhecer melhor",
-    "startChatting": "Começar a Conversar",
     "manageKnowledge": "Gerenciar Conhecimento",
     "goHome": "Ir para o Início",
     "tryAgain": "Tentar Novamente",
@@ -52,13 +51,12 @@
   },
   "home": {
     "hero": {
-      "badge": "Conteúdo Tech",
-      "titleLine1": "Converse com meu",
-      "titleHighlight": "Alter-Ego",
-      "title": "Converse com meu Alter-Ego",
-      "highlight": "para me conhecer melhor",
-      "subtitle": "Converse com um assistente inteligente que conhece minha carreira, experiência e habilidades. Veja também meus posts e projetos.",
-      "exploreBlog": "Explorar Blog"
+      "badge": "Engenharia de IA",
+      "titleLine1": "Eu coloco IA no",
+      "titleHighlight": "seu produto",
+      "subtitle": "Sou Pedro Marins, engenheiro de IA no Rio de Janeiro. Avalio ideias de IA, desenvolvo protótipos e trabalho em tempo parcial com times e agências.",
+      "bookCall": "Agendar uma conversa",
+      "chat": "Converse com meu Alter-Ego"
     },
     "stats": {
       "years": "Anos de Engenharia",
@@ -93,6 +91,10 @@
       "carousels": {
         "title": "Carrosséis Visuais",
         "description": "Navegue por carrosséis visuais no estilo Instagram que quebram tópicos complexos de tecnologia em slides bonitos e fáceis de entender."
+      },
+      "agencies": {
+        "title": "Para Agências",
+        "description": "O cliente continua sendo seu. Eu desenvolvo a parte de IA do projeto como parte do seu time, com a sua marca."
       }
     },
     "about": {
@@ -2635,19 +2637,19 @@
     "items": {
       "assessment": {
         "name": "Avaliação de IA",
-        "summary": "Eu avalio uma ideia, um protótipo ou uma funcionalidade de IA que você já tem, antes de você investir mais. Você recebe minhas conclusões e uma recomendação de próximo passo."
+        "summary": "Você tem uma ideia, um protótipo ou uma funcionalidade de IA e quer uma segunda opinião antes de investir mais. Você recebe minhas conclusões e uma recomendação de próximo passo."
       },
       "sprint": {
         "name": "Sprint de protótipo",
-        "summary": "Um caso de uso e uma integração, em um protótipo implantado em um ambiente de testes combinado entre nós, com uma avaliação básica e a passagem do trabalho para o seu time. Entrada em produção, monitoramento e outras integrações são orçados à parte."
+        "summary": "Você quer ver um caso de uso funcionando. Eu desenvolvo um protótipo com uma integração e o implanto em um ambiente de testes combinado entre nós, com uma avaliação básica e a passagem do trabalho para o seu time. Entrada em produção, monitoramento e outras integrações são orçados à parte."
       },
       "fractional": {
         "name": "Engenharia de IA em tempo parcial",
-        "summary": "Arquitetura e engenharia na prática para o seu time, em tempo parcial, mês a mês."
+        "summary": "Seu time precisa de um engenheiro de IA, mas não em tempo integral. Trabalho com vocês na arquitetura e no código, mês a mês."
       },
       "partner": {
         "name": "Parceria com agências",
-        "summary": "Para agências que precisam de engenharia de IA nos projetos dos seus clientes."
+        "summary": "Os projetos dos seus clientes precisam de engenharia de IA. Eu entro no seu time, com a sua marca."
       },
       "unsure": {
         "name": "Não sei ainda",
@@ -2689,28 +2691,20 @@
       "title": "Como funciona o primeiro projeto",
       "items": {
         "call": {
-          "name": "Uma primeira conversa",
-          "text": "Você me conta sobre o projeto e o que o seu cliente precisa. Eu digo se posso ajudar."
-        },
-        "nda": {
-          "name": "Um NDA mútuo",
-          "text": "Nós dois assinamos o acordo de confidencialidade antes de você compartilhar qualquer informação confidencial."
+          "name": "Uma primeira conversa e um NDA mútuo",
+          "text": "Você me conta o que o seu cliente precisa, e eu digo se posso ajudar. Nós dois assinamos o NDA antes de você compartilhar qualquer informação confidencial."
         },
         "assessment": {
           "name": "Uma avaliação pequena",
-          "text": "Eu avalio uma ideia, um protótipo ou uma funcionalidade de IA do projeto. Você recebe minhas conclusões e uma recomendação de próximo passo."
+          "text": "Eu avalio uma ideia, um protótipo ou uma funcionalidade de IA. Você recebe minhas conclusões e uma recomendação de próximo passo antes de se comprometer com um projeto maior."
         },
         "scope": {
           "name": "Escopo e valor",
-          "text": "Se houver mais a desenvolver, combinamos o escopo e o valor daquele projeto antes de o trabalho começar."
-        },
-        "build": {
-          "name": "O trabalho",
-          "text": "Eu desenvolvo como parte do seu time e participo das reuniões com o cliente quando você quiser."
+          "text": "Combinamos os dois em cada projeto, antes de o trabalho começar."
         },
         "handover": {
-          "name": "Entrega",
-          "text": "Eu passo o trabalho para o seu time. Ele passa a ser seu quando estiver totalmente pago."
+          "name": "O trabalho e a entrega",
+          "text": "Eu desenvolvo como parte do seu time e depois passo o trabalho para vocês."
         }
       }
     },
@@ -2725,10 +2719,6 @@
           "name": "Reuniões com o cliente",
           "text": "Posso participar das reuniões com o cliente como parte do time da sua agência."
         },
-        "nda": {
-          "name": "NDA mútuo",
-          "text": "O acordo de confidencialidade vale para os dois lados: as suas informações e as minhas."
-        },
         "ownership": {
           "name": "De quem é o trabalho",
           "text": "O trabalho do projeto passa a ser seu com o pagamento integral. Minhas ferramentas gerais e o código que escrevi antes do projeto continuam meus."
@@ -2736,14 +2726,6 @@
         "hours": {
           "name": "Horário de trabalho",
           "text": "Trabalho do Rio de Janeiro, uma ou duas horas à frente do horário da costa leste dos Estados Unidos, dependendo da época do ano."
-        },
-        "firstStep": {
-          "name": "Um primeiro passo pequeno",
-          "text": "Você pode começar com uma avaliação antes de se comprometer com um projeto maior."
-        },
-        "rates": {
-          "name": "Valores para agências",
-          "text": "Combinamos o valor em cada projeto."
         }
       }
     },

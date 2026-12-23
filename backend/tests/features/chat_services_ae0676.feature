@@ -8,7 +8,7 @@ Feature: The chat explains the services
     Given the Alter-Ego agent
     When it loads its system prompt
     Then it is the v5 prompt
-    And it holds every published service, price, scope and partner term in both languages
+    And it holds every published service, price, scope, partner step and partner term in both languages
     And the v4 prompt stays loadable and unchanged
 
   Scenario: Prices are written only in the catalog
@@ -55,6 +55,11 @@ Feature: The chat explains the services
     When nothing in the approved data or the search says it
     Then the rules ask to say so, without a yes or a no, and to offer a call
     And a company name is neither confirmed nor denied
+
+  Scenario: Ask about an agency term that only a step states
+    Given an agency that asks about an NDA, a small first step or the rate
+    When they send the message
+    Then the prompt holds the published steps that answer it
 
   Scenario: Ask for a term that is not published
     Given a visitor who asks how long an offer takes, how to cancel or which times are free

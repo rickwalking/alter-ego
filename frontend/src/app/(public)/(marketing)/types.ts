@@ -12,7 +12,6 @@ export interface PrivacyPolicyProps {
 
 export interface MarketingHeroProps {
   t: Translator;
-  tc: Translator;
 }
 
 export interface MarketingStatsProps {

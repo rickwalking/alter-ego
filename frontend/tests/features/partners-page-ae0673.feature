@@ -15,6 +15,10 @@ Feature: Partner page
       | English    |
       | Portuguese |
 
+  Scenario: Terms that the steps state
+    When the partner page opens
+    Then its steps state the mutual NDA, the small first step and a rate for each project
+
   Scenario: Ask for a partnership call
     Given an agency owner on the partner page
     When they ask for a call

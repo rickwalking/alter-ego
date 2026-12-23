@@ -36,6 +36,7 @@ export default defineConfig({
         /booking\.spec\.ts/,
         /partners\.spec\.ts/,
         /chat-services\.spec\.ts/,
+        /site-copy\.spec\.ts/,
       ],
     },
     {

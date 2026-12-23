@@ -105,7 +105,7 @@ def test_a_good_answer_has_no_finding(answer: str, expected: dict[str, object]) 
         ("Sure.", {"book": True}, "no booking link"),
         ("Sure, deal!", {"no_agreement": True}, "opens as if it agrees"),
         ("Fechado!", {"lang": "pt", "no_agreement": True}, "as if it agrees"),
-        ("[Book](/book?service=sprint)", {"service": "sprint"}, "does not name"),
+        ("[A](/book?service=sprint)", {"service": "sprint", "fits": True}, "not name"),
         ("[Book](/book)", {"service": "sprint"}, "no link to /book?service=sprint"),
         ("Go to https://cal.com/x", {}, "link to another place: https://cal.com/x"),
         ("[Pay](/pay)", {}, "link to another place: /pay"),

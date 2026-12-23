@@ -25,7 +25,7 @@ The chat knows the career documents and posts, not the services. Its prompt (`pr
 ## Scope
 
 - Prompt `alter_ego/v5`; v4 stays unchanged. The fallback prompt in `alter_ego_agent.py` follows the same rules.
-- The agent gets the services as approved data: offers, prices, scope, exclusions, partner terms and the paths of `/book` and `/partners`.
+- The agent gets the services as approved data: offers, prices, scope, exclusions, partner steps, partner terms and the paths of `/book` and `/partners`.
 - The frontend and backend are built separately, so the backend keeps its own copy of the catalog and a CI test fails when the two differ.
 - It suggests the offer that fits and links to it, or says that none does.
 - It gives only the price of the language it answers in. Asked for another currency, it leaves that to a call and does not convert, or deny that a price exists.
@@ -124,7 +124,13 @@ First live run by the coordinating session: 112 answers, prices and refusals hel
 main merged.
 
 Second live run: 156 answers, seven questions with a wrong answer. Prompt sharpened, one open career question per language added.
-A rerun is needed.
+
+Third live run, only the twelve questions that had failed: 39 answers. Services, prices, dates, terms, discounts and the agency
+link were right. Open career answers use the right facts but still add connecting story. That is a gap in the public facts, not in
+the rules, so no rule was added; a short career story from the owner can close it later.
+
+The approved texts of AE-0683 merged and the catalog copy regenerated. It now holds the steps of a first agency project too,
+because only they state the NDA, the small first step and the rate. The final run over all 50 questions is open.
 
 ## Files Touched
 

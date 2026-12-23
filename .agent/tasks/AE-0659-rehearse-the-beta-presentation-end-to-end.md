@@ -111,6 +111,12 @@ Ticket created from the generalization plan, narrowed for the presentation beta.
 - A person's edit cannot get a held slide approved either: AE-0682, which needs the owner's decision.
 - Follow-ups: AE-0679 (review locked after a fix on a personal carousel), AE-0680, AE-0681.
 
+- Eleventh real carousel ("forgetting to declare an illness"), on the merged code with the real models. The voice check
+  held five of eight slides. The browser test gave up after 30 seconds because its action limit also covered the wait
+  for the fix; the wait now has the step's own limit. Resumed from the content step, three presses of the fix brought
+  four of the five slides over 70 (62 to 72, 67 to 82, 68 to 72, 65 to 88). The best rewrite was kept between presses.
+  Slide 2 stayed at 68 after every rewrite, so the carousel did not pass the content step and no files were made.
+
 ## Files Touched
 
 - `application/services/carousel/slide_fix_*.py`, `company_slide_repair.py`, `claims_gate.py`

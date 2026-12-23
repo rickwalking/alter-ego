@@ -19,7 +19,7 @@ describe("marketing sections on narrow screens", () => {
 
   // Scenario: The homepage fits a 375 px screen
   it("clips the hero's decorative glow to the section width", () => {
-    const { container } = render(<MarketingHero t={t} tc={t} />);
+    const { container } = render(<MarketingHero t={t} />);
     expect(container.querySelector("section")).toHaveClass("overflow-x-clip");
   });
 });
