@@ -24,6 +24,7 @@ _GUARDS = frozenset({
     "ensure_graph_write_allowed",
 })
 _WRITES = frozenset({"post", "put", "patch", "delete", "request", "send"})
+_UNCHECKED_GRAPH_WRITE = "withdraw"
 _OWNER_CHAT = "a message to the owner's own Telegram chat"
 _ALERT = "an alert to the operator"
 _MODEL_CALL = "a request to an AI model"
@@ -47,6 +48,7 @@ _NOT_PUBLISHING = {
     "modules/autopilot/infrastructure/meta_graph.py::_send": (
         "post checks first; withdraw only stops an ad"
     ),
+    "modules/autopilot/infrastructure/meta_ads_gateway.py::pause": "it stops an ad",
     "modules/publishing/infrastructure/legacy_publishing_acl.py::_release_row": (
         "its only caller, release_public, checks first"
     ),
@@ -83,11 +85,33 @@ def _makes_public(node: ast.AST) -> bool:
 
 
 def _updates_to_public(call: ast.Call) -> bool:
-    is_update = isinstance(call.func, ast.Attribute) and call.func.attr == "values"
-    return any(
-        (word.arg == "is_public" and _is_true(word.value))
-        or (is_update and word.arg == "status" and _is_published(word.value))
-        for word in call.keywords
+    called = ast.unparse(call.func)
+    writes_status = called.endswith((".values", "Model"))
+    return _sets_public(call, called) or any(
+        (name == "is_public" and _is_true(value))
+        or (writes_status and name == "status" and _is_published(value))
+        for name, value in _named_values(call)
+    )
+
+
+def _named_values(call: ast.Call) -> list[tuple[str, ast.expr]]:
+    named = [(word.arg or "", word.value) for word in call.keywords]
+    for argument in call.args:
+        if isinstance(argument, ast.Dict):
+            named += [
+                (key.value, value)
+                for key, value in zip(argument.keys, argument.values, strict=True)
+                if isinstance(key, ast.Constant) and isinstance(key.value, str)
+            ]
+    return named
+
+
+def _sets_public(call: ast.Call, called: str) -> bool:
+    if called != "setattr" or len(call.args) != 3:
+        return False
+    name, value = ast.unparse(call.args[1]), call.args[2]
+    return (name == repr("is_public") and _is_true(value)) or (
+        name == repr("status") and _is_published(value)
     )
 
 
@@ -96,12 +120,10 @@ def _is_true(node: ast.expr) -> bool:
 
 
 def _sends(node: ast.AST) -> bool:
-    return (
-        isinstance(node, ast.Call)
-        and isinstance(node.func, ast.Attribute)
-        and node.func.attr in _WRITES
-        and _is_http_client(node.func.value)
-    )
+    if not (isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)):
+        return False
+    writes = node.func.attr in _WRITES and _is_http_client(node.func.value)
+    return writes or node.func.attr == _UNCHECKED_GRAPH_WRITE
 
 
 def _called(function: ast.AST) -> set[str]:
@@ -157,6 +179,10 @@ def test_every_publish_path_is_guarded_or_listed() -> None:
         "post.status = 'published'",
         "stmt.values(status=BlogPostStatus.PUBLISHED.value)",
         "save({'is_public': True})",
+        "setattr(project, 'is_public', True)",
+        "stmt.values({'status': BlogPostStatus.PUBLISHED.value})",
+        "BlogPostModel(status=BlogPostStatus.PUBLISHED.value)",
+        "await self._graph.withdraw(path, form)",
     ],
 )
 def test_a_path_without_the_check_is_caught(body: str) -> None:

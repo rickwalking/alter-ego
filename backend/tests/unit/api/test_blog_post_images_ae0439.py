@@ -49,7 +49,7 @@ def _target(filename: str = FILE, user: object = None) -> ImageFileTarget:
 
 
 def _row(status: str, author_id: str | None = None) -> SimpleNamespace:
-    return SimpleNamespace(status=status, author_id=author_id)
+    return SimpleNamespace(status=status, author_id=author_id, project_id=None)
 
 
 @pytest.mark.unit
