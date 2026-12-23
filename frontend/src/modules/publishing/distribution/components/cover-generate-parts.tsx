@@ -171,7 +171,7 @@ export function CoverPromptField({
   );
 }
 
-/** "1 de 4 neste carrossel · 3 de 40 no mês" once the caps are known. */
+/** "1 de 4 neste carrossel · 3 de 100 no mês" once the caps are known. */
 export function CoverUsageLine({
   usage,
 }: Readonly<CoverUsageLineProps>): React.ReactElement | null {

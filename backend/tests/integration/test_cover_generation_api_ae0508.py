@@ -80,7 +80,7 @@ class TestGenerate:
         assert body["carousel_used"] == 1
         assert body["carousel_cap"] == 4
         assert body["month_used"] == 1
-        assert body["month_cap"] == 40
+        assert body["month_cap"] == 100
         generation = body["generations"][0]
         assert generation["status"] == "succeeded"
         assert generation["asset_id"] in await role_cover_assets()

@@ -15,7 +15,7 @@ from pathlib import Path
 from uuid import uuid4
 
 import pytest
-from sqlalchemy.ext.asyncio import AsyncEngine, async_sessionmaker
+from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 
 from rag_backend.domain.constants.creator_asset import build_creator_asset_filename
 from rag_backend.infrastructure.config.settings import get_settings
@@ -159,6 +159,28 @@ async def test_real_path_records_one_pending_job_and_dedups(
             assert len(scheduled) == 1
 
 
+async def _spend(
+    session: AsyncSession, owner_id: str, count: int, status: str = "succeeded"
+) -> None:
+    """``count`` generations of the owner this month, on no carousel."""
+    now = datetime.now(UTC)
+    session.add_all(
+        CarouselCoverGenerationModel(
+            id=str(uuid4()),
+            project_id=None,
+            owner_id=owner_id,
+            status=status,
+            prompt_sha256="0" * 64,
+            photo_count=1,
+            model="m",
+            cost_usd=0.0,
+            created_at=now,
+        )
+        for _ in range(count)
+    )
+    await session.commit()
+
+
 @requires_postgres
 @pytest.mark.asyncio
 async def test_real_path_respects_the_carousel_cap(
@@ -173,34 +195,8 @@ async def test_real_path_respects_the_carousel_cap(
     async with isolated_schema(_tables()) as engine:
         owner_id, project_id, _ = await _seed(engine, assets)
         factory = async_sessionmaker(engine, expire_on_commit=False)
-        other_id = str(uuid4())
         async with factory() as session:
-            session.add(
-                CarouselProjectModel(
-                    id=other_id,
-                    topic="Outro",
-                    audience="Devs",
-                    niche="IA",
-                    owner_id=owner_id,
-                    content_mode="pov",
-                )
-            )
-            now = datetime.now(UTC)
-            for _ in range(40):
-                session.add(
-                    CarouselCoverGenerationModel(
-                        id=str(uuid4()),
-                        project_id=other_id,
-                        owner_id=owner_id,
-                        status="succeeded",
-                        prompt_sha256="0" * 64,
-                        photo_count=1,
-                        model="m",
-                        cost_usd=0.0,
-                        created_at=now,
-                    )
-                )
-            await session.commit()
+            await _spend(session, owner_id, 100)
             outcome = await schedule_autopilot_cover(session, project_id)
             assert not outcome.scheduled
             assert outcome.reason.endswith("cover_generation_monthly_cap")

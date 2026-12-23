@@ -22,8 +22,8 @@ to a personal photo, or uncontrolled spend?
 ## Decision Drivers
 
 - Pedro's decision (2026-10-22): the selected photos go to the Grok Bot, image-to-image, with an
-  explicit confirmation before each generation, caps of 4 per carousel and 40 per month, owner
-  only. The engine on the Grok Bot side is OpenAI (ChatGPT/Codex) (Pedro, 2026-10-24); Pedro
+  explicit confirmation before each generation, caps of 4 per carousel and 40 per month (100
+  since 2026-12-23), owner only. The engine on the Grok Bot side is OpenAI (ChatGPT/Codex) (Pedro, 2026-10-24); Pedro
   accepts it processing his photos.
 - The Cursor automation receives the webhook body as text, so multi-MB embedded images arrive
   truncated (Grok Bot side, 2026-10-24).
@@ -55,7 +55,7 @@ Chosen: **option 1**. Contract: [GrokBot Image Bridge §2.4](../architecture/gro
 - `carousel_cover_generations` is the budget log: time, carousel, owner, prompt SHA-256, photo
   count, model, cost (`GROK_COVER_COST_USD`, default 0: the Grok Bot runs on a subscription),
   status, error code, created/started/completed times. Pending and succeeded rows count against the
-  caps; failed ones do not, up to a hard ceiling of 3x the caps (12 per carousel, 120 per month)
+  caps; failed ones do not, up to a hard ceiling of 3x the caps (12 per carousel, 300 per month)
   that counts every attempt (decided at review; Pedro can override). The cap check and the insert
   are serialised per owner by locking the owner's user row (a Postgres race test proves exactly one
   start passes the last slot).
@@ -83,4 +83,7 @@ Chosen: **option 1**. Contract: [GrokBot Image Bridge §2.4](../architecture/gro
 - Follow-up (AE-0551, Pedro 2026-10-25): a generation may tick no photo. It is then a text-only
   bridge job (contract §2.5, the §2.1 body) under the same confirmation, caps and ceilings, and no
   personal photo leaves the app. The panel also uploads a new library photo from the device.
+- Follow-up (AE-0687, Pedro 2026-12-23): the monthly cap went from 40 to 100 (the attempt ceiling
+  stays 3x the cap, now 300). The first automatic cover a monthly limit refuses in a UTC month sends
+  the owner one Telegram message (contract §2.6).
 - Ticket: AE-0508. Related: ADR-0022 (image bridge), ADR-0024 (GrokBot cover asset).

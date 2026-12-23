@@ -34,6 +34,7 @@ from rag_backend.modules.autopilot.application.boost_tick import (
     BoostTick,
     BoostTickDeps,
 )
+from rag_backend.modules.autopilot.bootstrap_cover import cover_limit_notice
 
 EngineFactory = Callable[[], EditorialWorkflowService]
 
@@ -117,6 +118,7 @@ def autopilot_tick_config(
         notifier_configured=notifier_is_configured(
             token, settings.telegram_owner_chat_id
         ),
+        cover_limit_notice=cover_limit_notice(token, settings.telegram_owner_chat_id),
     )
 
 

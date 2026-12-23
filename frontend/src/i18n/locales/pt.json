@@ -1546,9 +1546,9 @@
         "retry": "Tentar de novo",
         "blocked": {
           "carouselCap": "Limite de 4 capas geradas neste carrossel atingido.",
-          "monthlyCap": "Limite de 40 capas geradas neste mês atingido. Renova às 21:00, horário de Brasília, do último dia do mês.",
+          "monthlyCap": "Limite de 100 capas geradas neste mês atingido. Renova às 21:00, horário de Brasília, do último dia do mês.",
           "carouselAttempts": "Limite de 12 tentativas neste carrossel atingido (falhas e tempos esgotados contam).",
-          "monthlyAttempts": "Limite de 120 tentativas neste mês atingido (falhas e tempos esgotados contam). Renova às 21:00, horário de Brasília, do último dia do mês."
+          "monthlyAttempts": "Limite de 300 tentativas neste mês atingido (falhas e tempos esgotados contam). Renova às 21:00, horário de Brasília, do último dia do mês."
         },
         "confirm": {
           "title": "Enviar suas fotos para a OpenAI (ChatGPT)?",
@@ -1567,9 +1567,9 @@
           "photoUnreadable": "Uma das fotos não pôde ser lida. Escolha outra.",
           "inProgress": "Já há uma capa sendo gerada neste carrossel.",
           "carouselCap": "Limite de 4 capas geradas neste carrossel atingido.",
-          "monthlyCap": "Limite de 40 capas geradas neste mês atingido. Renova às 21:00, horário de Brasília, do último dia do mês.",
+          "monthlyCap": "Limite de 100 capas geradas neste mês atingido. Renova às 21:00, horário de Brasília, do último dia do mês.",
           "carouselAttempts": "Limite de 12 tentativas neste carrossel atingido (falhas e tempos esgotados contam).",
-          "monthlyAttempts": "Limite de 120 tentativas neste mês atingido (falhas e tempos esgotados contam). Renova às 21:00, horário de Brasília, do último dia do mês.",
+          "monthlyAttempts": "Limite de 300 tentativas neste mês atingido (falhas e tempos esgotados contam). Renova às 21:00, horário de Brasília, do último dia do mês.",
           "unavailable": "A geração com o Grok não está disponível agora.",
           "photoNotAllowed": "Só fotos da sua biblioteca podem ser enviadas.",
           "notOwner": "Só o dono do carrossel pode gerar capas."
