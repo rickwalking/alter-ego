@@ -1,6 +1,6 @@
 # AE-0671 — Keep the homepage working without JavaScript or the backend
 
-Status: In Development
+Status: Review
 Tier: T2
 Priority: High
 Type: Feature
@@ -79,11 +79,11 @@ Feature: Resilient homepage
 
 ## QA Checklist
 
-- [ ] Security reviewed
-- [ ] Code quality reviewed
-- [ ] Acceptance criteria validated
-- [ ] Edge cases tested
-- [ ] Orphan/unfinished code checked
+- [x] Security reviewed
+- [x] Code quality reviewed
+- [x] Acceptance criteria validated
+- [x] Edge cases tested
+- [x] Orphan/unfinished code checked
 
 ## Progress Log
 
@@ -91,6 +91,7 @@ Feature: Resilient homepage
 
 Ticket created from the commercial site brief, Sprint 1.
 Development started on `feat/ae-0671-resilient-homepage` (own worktree, based on `b56ccd14`).
+Implemented, gates green, PR #401 opened. External QA: WARN, fixed, then PASS.
 
 ## Files Touched
 
@@ -111,7 +112,7 @@ Development started on `feat/ae-0671-resilient-homepage` (own worktree, based on
 
 ## QA Report
 
-Pending.
+- `.agent/reports/AE-0671.qa.md` (mode: external, PASS after one fix round).
 
 ## Decision Log
 
@@ -127,4 +128,4 @@ None.
 
 ## Final Summary
 
-Pending.
+The homepage is readable without JavaScript and loads in about 2.2 s when the backend hangs. PR #401.
