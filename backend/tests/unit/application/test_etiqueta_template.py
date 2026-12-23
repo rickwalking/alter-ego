@@ -38,6 +38,7 @@ from rag_backend.modules.business_profile import carousel_profile
 from tests.support.etiqueta_deck import (
     deck_page,
     etiqueta_project,
+    page_for,
     reference_slides,
     visual,
 )
@@ -220,13 +221,6 @@ def test_points_without_their_own_labels_are_numbered(choice: object) -> None:
     assert words == ["1", "2", "3"]
 
 
-def test_the_last_label_falls_back_to_the_company_name() -> None:
-    slides = reference_slides()
-    slides[7] = replace(slides[7], visual=None)
-    words = [found[2] for found in _HAND.findall(_slides(deck_page(slides))[7][4])]
-    assert words == ["Seguros de Vida"]
-
-
 def test_a_crossed_out_text_gets_a_line_as_long_as_itself() -> None:
     def strike(text: str) -> str:
         label = LabelText(lines=("Bia",), struck=text)
@@ -285,3 +279,22 @@ def test_text_reads_on_every_surface_it_sits_on(text: str, ground: str) -> None:
     colors = {**visual_part.palette, **visual_part.shades}
     dark, light = sorted((_luminance(colors[text]), _luminance(colors[ground])))
     assert (light + 0.05) / (dark + 0.05) >= 4.5
+
+
+# Scenario: The last slide names nobody
+@pytest.mark.parametrize(
+    ("language", "goal", "expected"),
+    [
+        ("pt", "send", ["quem precisa", "ver isto"]),
+        ("en", "send", ["who needs", "to see this"]),
+        ("pt", "follow", ["Seguros de Vida"]),
+    ],
+)
+def test_the_last_label_has_a_default(
+    language: str, goal: str, expected: list[str]
+) -> None:
+    slides = reference_slides()
+    slides[7] = replace(slides[7], visual=None)
+    page = page_for(etiqueta_project(goal=goal), slides, language)
+    words = [found[2] for found in _HAND.findall(_slides(page)[7][4])]
+    assert words == expected

@@ -50,7 +50,7 @@ from rag_backend.domain.constants.carousel_workflow import (
     WORKFLOW_STATE_LINKEDIN_POST_PT_KEY,
 )
 from rag_backend.domain.content_mode import is_pov_news
-from rag_backend.domain.models import CarouselProject
+from rag_backend.domain.models import CarouselProject, CarouselSlide
 from rag_backend.domain.news_quote_cards import with_en_quote_cards
 from rag_backend.domain.source_footer import with_source_footer
 from rag_backend.infrastructure.database.carousel_repository import (
@@ -115,6 +115,15 @@ async def load_carousel_project(
     except ValueError:
         return None
     return await PostgresCarouselRepository(session=db).get_project_by_id(project_uuid)
+
+
+async def load_carousel_slides(
+    db: AsyncSession, project_id: UUID
+) -> list[CarouselSlide]:
+    """The saved slides of a carousel, in order."""
+    return await PostgresCarouselRepository(session=db).get_slides_by_project(
+        project_id
+    )
 
 
 async def build_editorial_distribution_updates(

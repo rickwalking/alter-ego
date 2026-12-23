@@ -15,7 +15,9 @@ from rag_backend.modules.business_profile.constants import (
     AVAILABLE_PROMPT_PACKS,
     AVAILABLE_SLOP_GATES,
     AVAILABLE_TEMPLATES,
+    COMPLIANCE_NONE,
     ERR_MISSING_COLOR,
+    ERR_MISSING_DISCLAIMER,
     ERR_MISSING_PART,
 )
 from rag_backend.modules.business_profile.domain.errors import BusinessProfileError
@@ -49,7 +51,19 @@ def missing_parts(
         for field, value, available in selected
         if value not in available
     ]
-    return [*missing, *_missing_colors(profile)]
+    return [*missing, *_missing_disclaimer(profile), *_missing_colors(profile)]
+
+
+def _missing_disclaimer(profile: BusinessProfile) -> list[BusinessProfileError]:
+    """A profile whose claims are checked must also print its disclaimer."""
+    gates = profile.gates
+    if gates.compliance == COMPLIANCE_NONE or gates.footer_disclaimer is not None:
+        return []
+    return [
+        BusinessProfileError(
+            profile.key, "gates.footer_disclaimer", ERR_MISSING_DISCLAIMER
+        )
+    ]
 
 
 def _missing_colors(profile: BusinessProfile) -> list[BusinessProfileError]:

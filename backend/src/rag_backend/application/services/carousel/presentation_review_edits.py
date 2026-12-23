@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 
+from rag_backend.application.services.carousel.claims_gate import add_claims
 from rag_backend.application.services.carousel.editorial_distribution_constants import (
     OUTLINE_LEGACY_BODY_KEY,
     OUTLINE_LEGACY_HEADING_KEY,
@@ -223,6 +224,7 @@ def apply_localized_slide_edits(
     updates = _validated_edit_updates(merged, policy_version)
     if policy_version:
         updates[WORKFLOW_STATE_PRESENTATION_POLICY_VERSION_KEY] = policy_version
+    add_claims(state, updates)
     slide_drafts = state.get("slide_drafts")
     if isinstance(slide_drafts, list) and slide_drafts:
         updates["slide_drafts"] = _apply_edits_to_drafts(slide_drafts, merged_by_index)

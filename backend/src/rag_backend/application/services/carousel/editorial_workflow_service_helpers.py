@@ -11,6 +11,12 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from rag_backend.agents.carousel_editorial_orchestrator import (
     CarouselEditorialOrchestrator,
 )
+from rag_backend.application.services.carousel.claims_approval import (
+    deck_to_approve,
+)
+from rag_backend.application.services.carousel.claims_gate import (
+    claims_block_approval,
+)
 from rag_backend.application.services.carousel.editorial_distribution_pack import (
     load_carousel_project,
 )
@@ -120,7 +126,13 @@ def validate_content_approve_persona_score(prior: CarouselWorkflowState) -> None
 
 
 def validate_content_approve_presentation(prior: CarouselWorkflowState) -> None:
-    """Reject content approval when blocking presentation violations exist."""
+    """Reject an approval that blocking presentation violations or claims stop.
+
+    The claim rules hold at every gate from content on, whatever the scores: a caption
+    or a slide can change after the content gate.
+    """
+    if claims_block_approval(prior):
+        raise ValueError(ERR_PRESENTATION_VALIDATION_BLOCKED)
     current_phase = str(prior.get("current_phase", ""))
     if current_phase != PHASE_CONTENT:
         return
@@ -292,7 +304,9 @@ async def prepare_resume_workflow(
     action = context["action"]
     if action == REVIEW_ACTION_APPROVE:
         validate_content_approve_persona_score(prior)
-        validate_content_approve_presentation(prior)
+        validate_content_approve_presentation(
+            deck_to_approve(prior, context.get("structured_feedback"))
+        )
     engine = context["orchestrator"].engine
     prior = await settle_feedback_before_resume(engine, prior, action)
     if action == REVIEW_ACTION_REVISE:

@@ -11,6 +11,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from rag_backend.agents.carousel_editorial_orchestrator import (
     CarouselEditorialOrchestrator,
 )
+from rag_backend.application.services.carousel.claims_policy import (
+    start_claims_policy,
+)
 from rag_backend.application.services.carousel.edited_slide_persist import (
     EditedSlidePersistCommand,
     persist_edited_slide_copy,
@@ -43,6 +46,9 @@ from rag_backend.application.services.carousel.editorial_workflow_support import
 from rag_backend.application.services.carousel.final_review_avatar import (
     ReviewDecision,
     ensure_final_review_avatar,
+)
+from rag_backend.application.services.carousel.final_review_claims import (
+    ensure_final_review_claims,
 )
 from rag_backend.application.services.carousel.outline_by_mode import (
     ensure_citable_sources,
@@ -156,13 +162,15 @@ class EditorialWorkflowService:
                 "source_count": len(workflow_input.sources),
             },
         ):
+            policy = await start_claims_policy(db, project_id)
             enriched_sources = await self._orchestrator.enrich_research_sources(
-                workflow_input.sources,
+                policy.allowed(workflow_input.sources),
                 ResearchEnrichmentParams(
                     topic=workflow_input.topic,
                     research_tool=self._research_tool,
                 ),
             )
+            enriched_sources = policy.with_own_sources(enriched_sources)
             await ensure_citable_sources(
                 db, project_id, replace(workflow_input, sources=enriched_sources)
             )
@@ -176,7 +184,10 @@ class EditorialWorkflowService:
             "brief": workflow_input.brief,
             "sources": enriched_sources,
         }
-        overrides: dict[str, object] = {"research_findings": research_findings}
+        overrides: dict[str, object] = {
+            "research_findings": research_findings,
+            **policy.state_fields(),
+        }
         policy_version = await self._resolve_presentation_policy_version(db, project_id)
         if policy_version:
             overrides["presentation_policy_version"] = policy_version
@@ -329,14 +340,13 @@ class EditorialWorkflowService:
         """
         await ensure_deployed_profile(params.db, params.project_id)
         prior = await self._orchestrator.get_state(params.project_id)
-        await ensure_final_review_avatar(
-            params.db,
-            ReviewDecision(
-                params.project_id,
-                params.action,
-                str((prior or {}).get("current_phase", "")),
-            ),
+        decision = ReviewDecision(
+            params.project_id,
+            params.action,
+            str((prior or {}).get("current_phase", "")),
         )
+        await ensure_final_review_avatar(params.db, decision)
+        await ensure_final_review_claims(params.db, decision, prior or {})
         if params.action == REVIEW_ACTION_REVISE and prior is not None:
             await validate_revision_cap(
                 prior,

@@ -27,6 +27,7 @@ from rag_backend.domain.constants import (
     SLIDE_TYPE_CTA,
 )
 from rag_backend.domain.constants.carousel import LANGUAGE_EN
+from rag_backend.domain.constants.carousel_cta import CTA_GOAL_SEND, DEFAULT_CTA_GOAL
 from rag_backend.domain.constants.presentation_roles import ROLE_SAVE
 from rag_backend.domain.models import CarouselProject
 from rag_backend.domain.slide_objects import VISUAL_KEY
@@ -46,6 +47,7 @@ _COMPOSITION_GROUNDS = {
 }
 _REPEATED_GROUND = 100
 _SAME_IN_A_ROW = 2
+_SEND_TO = (("quem precisa", "ver isto"), ("who needs", "to see this"))
 _COUNTER = {True: "{} of {}", False: "{} de {}"}
 
 
@@ -149,6 +151,13 @@ def _source_line(deck: _Deck, plan: _Plan) -> str:
     return slide_identity(deck.project).name
 
 
+def _default_labels(deck: _Deck) -> tuple[str, ...]:
+    """Who to send it to, when the copy names nobody; "this person" needs one."""
+    if (deck.project.cta_goal or DEFAULT_CTA_GOAL) != CTA_GOAL_SEND:
+        return ()
+    return _SEND_TO[deck.language == LANGUAGE_EN]
+
+
 def _inner(deck: _Deck, plan: _Plan) -> str:
     copy = compositions.copy_of(plan.slide)
     labels = library.label_texts(plan.slide.get(VISUAL_KEY), deck.language)
@@ -165,7 +174,7 @@ def _inner(deck: _Deck, plan: _Plan) -> str:
             compositions.SignOff(
                 sentence=identity.cta_sentence(deck.project.cta_goal, deck.language),
                 identity=identity,
-                labels=labels,
+                labels=labels or _default_labels(deck),
                 language=deck.language,
             )
         )

@@ -91,6 +91,7 @@ from rag_backend.domain.constants.presentation_policy import (
 )
 from rag_backend.domain.constants.prompt_packs import PROMPT_PACK_LEGACY
 from rag_backend.domain.constants.workflow_state_fields import (
+    STATE_FIELD_CLAIM_RULES,
     STATE_FIELD_DESIGN_RECOVERY_HINT,
     STATE_FIELD_PERSONA_SCORES,
     STATE_FIELD_PRESENTATION_VALIDATION,
@@ -104,6 +105,7 @@ from rag_backend.infrastructure.external.openai_embeddings import (  # type: ign
 )
 
 from .carousel_rubric_step import CarouselRubricStep, RubricScoreInput
+from .claims_gate import add_claims, cited_passages, without_refused_labels
 from .content_mode_brief import ContentModeBrief, load_content_mode_brief, prompts_of
 from .content_review_step import (
     ContentPhaseUpdates,
@@ -358,10 +360,15 @@ class PhaseArtifactRunner:
         project_id = str(state.get("project_id", ""))
         brief = await self._mode_brief(state)
         if brief is None or not brief.is_pov:
-            return await generate_outline(
+            outline = await generate_outline(
                 self._outline_agent,
-                ModeOutlineRequest(workflow_input=resolved, brief=brief),
+                ModeOutlineRequest(
+                    workflow_input=resolved,
+                    brief=brief,
+                    checks_claims=bool(state.get(STATE_FIELD_CLAIM_RULES)),
+                ),
             )
+            return without_refused_labels(state, outline)
         recent = await load_recent_hooks(self._recent_hooks, project_id)
         return await generate_outline(
             self._outline_agent,
@@ -505,6 +512,7 @@ class PhaseArtifactRunner:
                     slide_drafts=slide_drafts,
                     regenerated=regenerated,
                     previous_scores=state.get(STATE_KEY_RUBRIC_SCORES),
+                    passages=cited_passages(state, outline),
                 )
             )
         )
@@ -567,6 +575,7 @@ class PhaseArtifactRunner:
             ),
         )
         await self._repair_content_gate(state, updates, resolved)
+        add_claims(state, updates)
         if regenerated:
             updates.update(_settle_used_notes(state, updates))
         return updates
@@ -592,6 +601,7 @@ class PhaseArtifactRunner:
                 resolved, drafts, state.get(STATE_FIELD_PERSONA_SCORES)
             )
         )
+        add_claims(state, updates)
         updates.update(_settle_used_notes(state, updates))
         return updates
 
@@ -853,12 +863,14 @@ class PhaseArtifactRunner:
             slides,
             policy_version=str(policy_raw) if policy_raw else None,
         )
-        return {
+        updates: dict[str, object] = {
             STATE_FIELD_PRESENTATION_VALIDATION: validation_report_to_dict(report),
             STATE_FIELD_DESIGN_RECOVERY_HINT: (
                 DESIGN_VALIDATION_RECOVERY_HINT if report.blocking else ""
             ),
         }
+        add_claims(state, updates)
+        return updates
 
     async def _ensure_image_artifacts(
         self,

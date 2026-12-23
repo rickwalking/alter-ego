@@ -19,7 +19,7 @@ added freely; changing or removing a committed one fails the test.
 | Caller | Prompt domain and names | Version comes from | Class | Ticket |
 |---|---|---|---|---|
 | `agents/outline_agent.py` | `carousel` outline | the pack of the carousel's profile; `CAROUSEL_PROMPT_VERSION_V3` still names the contract's instructions | legacy | AE-0652 |
-| `agents/cited_outline.py` | `carousel_outline_repair` cited_outline | `_REPAIR_VERSION` (v1) | core, shared by every pack | none |
+| `agents/cited_outline.py` | `carousel_outline_repair` cited_outline | `_REPAIR_VERSION` (v1); `_REPAIR_VERSION_CHECKED` (v2) with claim rules | core, shared by every pack | none |
 | `agents/pov_outline_mixin.py` | `carousel_pov` and `carousel_pov_news` outline, hook; `carousel` hook | the pack of the carousel's profile | legacy | AE-0652 |
 | `agents/content_draft_agent.py` | `carousel` content; `carousel_pov` and `carousel_pov_news` content | the pack of the carousel's profile | legacy | AE-0652 |
 | `application/services/carousel_template/prompts.py` | `carousel` caption, slide_translations; POV captions | the pack of the carousel's profile | legacy | AE-0652 |
@@ -29,7 +29,7 @@ added freely; changing or removing a committed one fails the test.
 | `application/services/carousel_template/prompts.py` | `carousel` title_prompt, content_prompt | literal `v2` | legacy, no caller left | none |
 | `agents/pov_persona_context.py` | `persona_pov` context | `PERSONA_POV_PROMPT_VERSION` (v1) | core (renders persona data) | none |
 | `agents/persona_agent.py` | `persona` evaluate, enforce | the pack of the carousel's profile; default `v1` for the personal pack | legacy: asks for personal stories | AE-0652, AE-0656 |
-| `agents/carousel_rubric_judge.py` | `carousel_rubric` criteria, evaluate | `RUBRIC_PROMPT_VERSION` (v1) | core (renders rubric data) | none |
+| `agents/carousel_rubric_judge.py` | `carousel_rubric` criteria, evaluate | `RUBRIC_PROMPT_VERSION` (v1); `RUBRIC_PROMPT_VERSION_SOURCED` (v2) with claim rules | core (renders rubric data) | none |
 | `agents/cover_generation_prompts.py` | `cover_generation` generate, edit | default `v1` | legacy: cover from the owner's photos | AE-0653 |
 | `agents/cover_prompt_prompts.py` | `cover_prompt` ideas | `PROMPT_COVER_PROMPT_IDEAS_VERSION` (v2) | legacy | AE-0653 |
 | `agents/palette_prompts.py` | `palette` generate | default `v1` | core | none |

@@ -136,6 +136,21 @@ def test_beta_profile_without_a_template_color_is_refused(
     assert caught.value.field == f"visual.{group}"
 
 
+# Scenario: A profile without a disclaimer
+def test_claim_rules_need_a_disclaimer(tmp_path: Path) -> None:
+    document = insurance_document()
+    set_field(document, "status", "beta")
+    set_field(document, "gates.footer_disclaimer", None)
+    write_profile(tmp_path, document)
+    resolver = BusinessProfileResolver(
+        repository=YamlBusinessProfileRepository(tmp_path),
+        choice=DeploymentChoice(key=INSURANCE_KEY),
+    )
+    with pytest.raises(BusinessProfileError, match="disclaimer") as caught:
+        resolver.validate(_ALL_PARTS)
+    assert caught.value.field == "gates.footer_disclaimer"
+
+
 def test_beta_profile_with_every_part_is_served(tmp_path: Path) -> None:
     assert _beta_resolver(tmp_path).validate(_ALL_PARTS).key == INSURANCE_KEY
 

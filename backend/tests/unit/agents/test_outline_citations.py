@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 from collections.abc import Iterator
+from dataclasses import replace
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
@@ -64,12 +65,15 @@ def _answer(fourth: dict[str, str] | None = None) -> MagicMock:
     return MagicMock(content=json.dumps(slides))
 
 
-def _request(known: tuple[str, ...] = ("S1",)) -> SizedOutlineRequest:
+def _request(
+    known: tuple[str, ...] = ("S1",), checked: tuple[str, ...] = ()
+) -> SizedOutlineRequest:
     sizing = SlidePolicyContext(
         policy_version="educational_v1",
         slide_count=8,
         roles=_ROLES,
         known_sources=known,
+        checked_sources=checked,
     )
     return SizedOutlineRequest(topic="t", audience="a", brief="b", sizing=sizing)
 
@@ -106,6 +110,40 @@ async def test_a_gap_that_stays_fails_and_is_not_cached() -> None:
     llm.ainvoke = AsyncMock(return_value=_answer(_CITATION))
     assert len(await agent.generate_outline_for(_request())) == 8
     llm.ainvoke.assert_awaited_once()
+
+
+_PARTS = (
+    "Lei 15.040/2024\nArt. 113. É livre a indicação.",
+    "Lei 15.040/2024\nArt. 86. O prazo é de 30 dias.",
+)
+
+
+# Scenario: A citation of another part of the law
+async def test_a_citation_moves_to_the_part_that_holds_the_article() -> None:
+    cited = {"source_id": "S1", "label": "Lei 15.040/2024, art. 86"}
+    llm = MagicMock(ainvoke=AsyncMock(return_value=_answer(cited)))
+    outline = await OutlineAgent(llm).generate_outline_for(
+        _request(("S1", "S2"), _PARTS)
+    )
+    assert outline[3]["citation"] == {**cited, "source_id": "S2"}
+    assert outline[2]["citation"] == _CITATION
+    llm.ainvoke.assert_awaited_once()
+
+
+# Scenario: A citation no source holds
+@pytest.mark.parametrize(
+    "label",
+    ["Lei 15.040/2024, art. 900", "Lei 15.040/2024, arts. 86 e 113", "Lei 10.406/2002"],
+)
+async def test_a_citation_no_source_holds_is_asked_for_again(label: str) -> None:
+    wrong = _answer({"source_id": "S1", "label": label})
+    llm = MagicMock(ainvoke=AsyncMock(side_effect=[wrong, _answer(_CITATION)]))
+    request = _request(("S1", "S2"), _PARTS)
+    outline = await OutlineAgent(llm).generate_outline_for(request)
+    assert outline[3]["citation"] == _CITATION
+    assert llm.ainvoke.await_count == 2
+    repair = llm.ainvoke.await_args_list[1].args[0][-1].content
+    assert f'Refused: "{label}"' in repair
 
 
 # Scenario: An outline with missing slides is refused
@@ -223,3 +261,18 @@ def test_new_copy_adds_a_citation_and_never_removes_one() -> None:
     kept = _merged_extras(stored, _copy(None))
     assert kept is not None
     assert kept["citation"] == _CITATION
+
+
+# Scenario: A citation of another part of the law
+@pytest.mark.parametrize(("checks", "sent"), [(True, ("Texto",)), (False, ())])
+async def test_only_a_deck_with_claim_rules_checks_the_articles(
+    checks: bool, sent: tuple[str, ...]
+) -> None:
+    agent = MagicMock(
+        generate_outline_for=AsyncMock(return_value=[]),
+        radar_hook_candidates=AsyncMock(return_value=[]),
+    )
+    request = replace(_mode_request([{"content": "Texto"}]), checks_claims=checks)
+    await generate_outline_for_mode(agent, request)
+    sizing = agent.generate_outline_for.await_args.args[0].sizing
+    assert sizing.checked_sources == sent

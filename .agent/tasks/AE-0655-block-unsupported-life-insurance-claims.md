@@ -1,13 +1,13 @@
 # AE-0655 — Block unsupported life insurance claims
 
-Status: Intake
+Status: In Development
 Tier: T2
 Priority: High
 Type: Feature
 Area: Backend
-Owner: Unassigned
+Owner: Claude
 Agent Lane: planner → architect → developer → qa → release
-Branch: TBD
+Branch: feat/ae-0655-claims-gate
 Kanban Card: TBD
 Parent: AE-0645
 Phase: Beta
@@ -99,21 +99,46 @@ Feature: Life insurance claims
 
 Ticket created from the generalization plan, narrowed for the presentation beta.
 
+Rules, sources, approvals and the judge's source passages built.
+
 ## Files Touched
 
-Pending.
+- `backend/src/rag_backend/domain/life_insurance_claims.py` (the rules)
+- `backend/src/rag_backend/application/services/carousel/claims_policy.py` (sources and rules at the start)
+- `backend/src/rag_backend/application/services/carousel/claims_gate.py`, `final_review_claims.py` (approvals)
+- `backend/src/rag_backend/modules/business_profile/infrastructure/shipped_sources/` (Lei 15.040 in parts)
+- `backend/src/rag_backend/agents/prompts/carousel_rubric/v2/`
 
 ## Test Evidence
 
-Pending.
+- `backend/tests/unit/domain/test_life_insurance_claims.py`
+- `backend/tests/unit/application/test_claims_gate.py`
+- `backend/tests/features/life_insurance_claims.feature`
+- Full backend suite: 10,414 passed, 2 skipped. 24 of 24 static gates pass. Mutation: CI only.
 
 ## QA Report
 
-Pending.
+Round 1: FAIL. Decks blocked for a citation or a caption could not be reworked, correct sentences were blocked, and plain promises and wrong deadlines passed. All fixed.
+
+Round 2: WARN, no blockers. On 173 fresh sentences, many written to evade the rules, 8% of the correct ones were blocked and 62% of the wrong ones passed; deadlines tied to a cited article did well (2 of 18 missed). Fixed after it: the outline retry names the refused citation, art. 126 ships with the law, another law's article is refused, and one slow pattern. Left: an approval at final review that carries an edit is refused until the edit is saved.
+
+The rules catch known wording and wrong deadlines. They do not show that a deck is free of promises; the person who approves it does.
+
+- Round 3 (independent, fixes after round 2): WARN, no blockers. Fixed: right citations of a pasted law refused, promises with "promete", deadlines in years read as ages, "paga qualquer pessoa indicada", names of codes, slow repeated input, passages cut for the judge. The full suite with these fixes ran on the AE-0656 branch: 10,467 passed, 2 skipped.
 
 ## Decision Log
 
-Pending.
+- The rules, the forbidden phrases and the sources are frozen in the carousel's state when it starts. Every approval from content on checks the current words, so there is no stored verdict to go stale.
+- The law ships with the profile. A fetched page is cut at 10,000 characters and a prompt keeps 10,000 of each source, so the life insurance chapter would never reach the model. It is cut into six parts that each fit.
+- A slide's article must exist in the part it cites. Citations are settled when the outline is read, because no later step can change one: a wrong source moves to the part that holds the article, and an article no part holds is asked for again.
+- Handwritten labels are checked at the outline too; a refused one is left blank.
+- Promise and coverage wording counts only when affirmed, so "o seguro não cobre tudo" passes. The sentences that must pass and must fail are in `backend/tests/unit/domain/claim_sentences.py`, and every line of the shipped law must pass.
+- Deadlines are compared by number and unit with the article the slide cites.
+- The caption and LinkedIn posts are warnings until the final approval, which checks the saved text, because that is where they can be edited. The blog is not part of the deck; AE-0658 checks it before publication.
+- Claims show in `presentation_validation` only. The content gate's report drives a field-by-field repair, which cannot fix a claim; a rework drafts the slide again.
+- Whether a passage supports a slide is a judgement, so the quality judge reads the cited article next to the deck and scores it. It never clears a broken rule. The criterion itself comes with the profile's rubric (AE-0656).
+- The disclaimer is required when the profile is checked at startup. Human approval already is: the autopilot stops at the final review.
+- An allowed page that redirects elsewhere is still read; the redirect is only checked for private addresses.
 
 ## Blockers
 

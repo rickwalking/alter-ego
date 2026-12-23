@@ -1,6 +1,7 @@
 """Business profiles: who a carousel speaks for (ADR-0032)."""
 
 from rag_backend.modules.business_profile.public import (
+    COMPLIANCE_LIFE_INSURANCE,
     DEFAULT_BUSINESS_PROFILE_KEY,
     BusinessProfile,
     BusinessProfileError,
@@ -16,11 +17,13 @@ from rag_backend.modules.business_profile.public import (
     build_business_profile_resolver,
     carousel_profile,
     deployed_profile,
+    seed_sources,
     stamp_deployed_profile,
     validate_business_profile,
 )
 
 __all__ = [
+    "COMPLIANCE_LIFE_INSURANCE",
     "DEFAULT_BUSINESS_PROFILE_KEY",
     "BusinessProfile",
     "BusinessProfileError",
@@ -36,6 +39,7 @@ __all__ = [
     "build_business_profile_resolver",
     "carousel_profile",
     "deployed_profile",
+    "seed_sources",
     "stamp_deployed_profile",
     "validate_business_profile",
 ]
