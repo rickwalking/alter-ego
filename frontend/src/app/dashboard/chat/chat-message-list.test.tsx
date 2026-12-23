@@ -1,5 +1,6 @@
 /**
- * Gherkin: tests/features/chat-stream-state.feature (auto-scroll scenarios).
+ * Gherkin: tests/features/chat-stream-state.feature (auto-scroll scenarios),
+ * chat-services-ae0676.feature.
  */
 import { describe, expect, it } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
@@ -56,6 +57,17 @@ describe("ChatMessageList auto-scroll", () => {
     grow([question, message("assistant", "Hel")]);
     grow([question, message("assistant", "Hello there")]);
 
+    expect(list.scrollTop).toBe(1400);
+  });
+
+  // Scenario: An empty chat opens at its introduction
+  it("shows the top once a new chat is empty, and the bottom once it is not", () => {
+    const { list, grow } = renderList([question]);
+    list.scrollTop = 600;
+    grow([]);
+    expect(list.scrollTop).toBe(0);
+    fireEvent.scroll(list);
+    grow([question], true);
     expect(list.scrollTop).toBe(1400);
   });
 

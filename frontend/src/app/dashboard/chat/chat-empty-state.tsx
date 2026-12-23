@@ -10,7 +10,13 @@ import {
 } from "@/modules/editorial-operations";
 
 /** Translation keys of the suggested first questions, in display order. */
-export const CHAT_SUGGESTION_KEYS = ["s1", "s2", "s3", "s4"] as const;
+export const CHAT_SUGGESTION_KEYS = [
+  "services",
+  "s1",
+  "s2",
+  "s3",
+  "s4",
+] as const;
 
 /**
  * First screen of a new chat: who the Alter-Ego is, and a few questions that

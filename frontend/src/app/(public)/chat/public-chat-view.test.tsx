@@ -1,5 +1,7 @@
+/** Gherkin: tests/features/chat-polish.feature, chat-services-ae0676.feature */
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import en from "@/i18n/locales/en.json";
 import { PublicChatView } from "@/app/(public)/chat/public-chat-view";
 
 type SendTarget =
@@ -74,12 +76,9 @@ describe("PublicChatView", () => {
   /** Scenario: The conversation and the message box share one readable column */
   it("lines the not-saved note up with the conversation column", () => {
     render(<PublicChatView />);
-    expect(screen.getByText(/not saved after refresh/i)).toHaveClass(
-      "mx-auto",
-      "w-full",
-      "max-w-[calc(48rem+3rem)]",
-      "px-6",
-    );
+    expect(
+      screen.getByText(/not saved after refresh/i).parentElement,
+    ).toHaveClass("mx-auto", "w-full", "max-w-[calc(48rem+3rem)]", "px-6");
   });
 
   /** Scenario: The message shows as pending while the conversation is created */
@@ -120,5 +119,26 @@ describe("PublicChatView", () => {
     const main = screen.getByRole("main");
     expect(main).toHaveAttribute("id", "main-content");
     expect(main).toContainElement(composer());
+  });
+
+  // Scenario: The booking link is always visible
+  it.each([null, "generic"])(
+    "links to the booking page (error: %s)",
+    (error) => {
+      mocks.error = error;
+      render(<PublicChatView />);
+      expect(
+        screen.getByRole("link", { name: en.booking.title }),
+      ).toHaveAttribute("href", "/book");
+    },
+  );
+
+  // Scenario: Ask about the services in one tap
+  it("asks about the services in one tap", async () => {
+    render(<PublicChatView />);
+    const question = en.chat.empty.services;
+    fireEvent.click(screen.getByRole("button", { name: question }));
+    await waitFor(() => expect(mocks.sendMessage).toHaveBeenCalledOnce());
+    expect(mocks.sendMessage.mock.calls[0]![0]).toBe(question);
   });
 });

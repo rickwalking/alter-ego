@@ -22,6 +22,7 @@ export function PublicChatView(): React.ReactElement {
   const [activeConv, setActiveConv] = useState<string | null>(null);
   const locale = useLocale();
   const t = useTranslations("chat");
+  const booking = useTranslations("booking");
 
   const {
     messages: sseMessages,
@@ -79,18 +80,23 @@ export function PublicChatView(): React.ReactElement {
         className="flex min-h-0 flex-1 flex-col"
         style={{ background: DASHBOARD_CHAT_BG_OVERLAY_LIGHT }}
       >
-        <p
-          className="mx-auto w-full max-w-[calc(48rem+3rem)] shrink-0 px-6 py-2 text-xs"
-          style={{ color: DASHBOARD_CHAT_TEXT_MUTED }}
-        >
-          {t("hintNotSaved")}{" "}
+        <div className="mx-auto flex w-full max-w-[calc(48rem+3rem)] shrink-0 flex-col gap-2 px-6 py-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+          <p className="text-xs" style={{ color: DASHBOARD_CHAT_TEXT_MUTED }}>
+            {t("hintNotSaved")}{" "}
+            <Link
+              href={PUBLIC_ROUTE_PATHS.LOGIN}
+              style={{ color: "inherit", textDecoration: "underline" }}
+            >
+              {t("hintSignIn")}
+            </Link>
+          </p>
           <Link
-            href={PUBLIC_ROUTE_PATHS.LOGIN}
-            style={{ color: "inherit", textDecoration: "underline" }}
+            href={PUBLIC_ROUTE_PATHS.BOOK}
+            className="flex min-h-11 shrink-0 items-center justify-center rounded-md border border-neon-cyan px-3 text-sm font-semibold text-neon-cyan no-underline hover:bg-neon-cyan/8 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neon-cyan"
           >
-            {t("hintSignIn")}
+            {booking("title")}
           </Link>
-        </p>
+        </div>
         <ChatMessageList
           messages={displayMessages}
           isStreaming={isStreaming}
