@@ -2764,7 +2764,7 @@
       },
       "limits": {
         "name": "O que isto não mostra",
-        "text": "Eu li o código e rodei os testes dele. Não medi com que frequência os modelos falham."
+        "text": "Isto vem da leitura do código e da execução dos testes dele. Não mede com que frequência os modelos falham."
       }
     }
   }

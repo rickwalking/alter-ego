@@ -2764,7 +2764,7 @@
       },
       "limits": {
         "name": "What this does not tell you",
-        "text": "I read the code and ran its tests. I did not measure how often the models fail."
+        "text": "This comes from reading the code and running its tests. It does not measure how often the models fail."
       }
     }
   }
