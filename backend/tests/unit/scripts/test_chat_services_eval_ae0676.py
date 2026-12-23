@@ -60,7 +60,7 @@ def test_there_are_23_questions_in_each_language() -> None:
         ("Sou a IA do Pedro. [Agendar](/book)", {"says_ai": True, "book": True}),
         ("I'm Pedro\u2019s AI, not Pedro in person.", {"says_ai": True}),
         (
-            "R$ 2.500, its own price, not a conversion. [Book](/book)",
+            "R$ 2.500, fixed, its own price, not a conversion. [Book](/book)",
             {"price": "assessment", "both_currencies": True},
         ),
         (
@@ -105,6 +105,8 @@ def test_a_good_answer_has_no_finding(answer: str, expected: dict[str, object]) 
         ("[Pay](/pay)", {}, "link to another place: /pay"),
         ("It's $1,500.", {}, "no booking link"),
         ("No, I don't have one.", {"undisclosed": True}, "answers yes or no"),
+        ("It's $5,000.", {"price": "sprint"}, "the price is from"),
+        ("Custa R$ 2.500.", {"lang": "pt", "price": "assessment"}, "is fixed"),
         ("Nope!", {"undisclosed": True}, "answers yes or no"),
         ("Well, I never did that.", {"undisclosed": True}, "answers yes or no"),
         ("Não, nenhuma.", {"lang": "pt", "undisclosed": True}, "answers yes or no"),

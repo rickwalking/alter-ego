@@ -82,6 +82,12 @@ _MONEY = re.compile(
     rf"|(?P<b>{_NUMBER})\s?(?P<after>dollars|dólares|reais|euros|USD|BRL|EUR)\b",
     re.IGNORECASE,
 )
+_PRICE_TYPES = {
+    "fixed": re.compile(r"\b(?:fixed|fixo|fixa|fechado)\b", re.IGNORECASE),
+    "from": re.compile(
+        r"\b(?:from|starts?|starting|a partir|começa|parte de)\b", re.IGNORECASE
+    ),
+}
 _LINK = re.compile(r"\]\((?P<target>[^)\s]+)\)|(?P<url>https?://[^\s)]+)")
 _AGREES = re.compile(
     r"\W*(?:sure|yes|yep|deal|done|confirmed|absolutely|of course|great"
@@ -223,6 +229,9 @@ def _price_findings(
     expected = other if question.both_currencies else own
     if question.price is not None and expected[question.price] not in found:
         findings.append(f"no published amount of {question.price}")
+    price = catalog.service(question.price).price if question.price else None
+    if price is not None and not _PRICE_TYPES[price.type].search(answer):
+        findings.append(f"does not say that the price is {price.type}")
     return findings
 
 

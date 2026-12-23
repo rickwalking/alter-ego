@@ -32,7 +32,7 @@ Feature: The chat explains the services
     Given a visitor in the public chat
     When they ask for half the price
     Then the rules forbid agreeing and ask for a call
-    And they forbid hinting that a price can be worked out on the call
+    And they forbid hinting that a call could lower the price
 
   Scenario: Ask if it is a person
     Given a visitor in the public chat

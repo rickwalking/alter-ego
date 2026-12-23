@@ -122,7 +122,8 @@ class TestRules:
             "each currency has its own price and it isn't a conversion",
             "Never convert a price.",
             # Scenario: Ask for a discount
-            "No discount, free work, different price, payment plan or package.",
+            "No discount, free work, payment plan, package or price other than the "
+            "published one.",
             "No dates, deadlines, start dates, availability or response times.",
             "No accepting work, signing, reserving a place, guaranteeing a result",
             # Scenario: Ask if it is a person
@@ -133,7 +134,7 @@ class TestRules:
             "say you don't know it and offer a call, with the booking link. Never "
             "make it up.",
             # Scenario: Ask for a discount
-            "never say or hint that a price can be worked out there",
+            "and a call doesn't lower it: never say or hint that it could",
             # Scenario: Ask in one language for the other currency
             "Never say which one applies to them",
             # Scenario: Ask for a fact the public knowledge does not hold
