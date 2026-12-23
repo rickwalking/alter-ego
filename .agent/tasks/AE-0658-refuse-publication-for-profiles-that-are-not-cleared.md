@@ -28,6 +28,7 @@ The insurance deployment has its own data and no personal credentials (AE-0664).
 - One fail-closed check, `ensure_profile_can_publish`, at the last step before each external call and at each entry point: manual, Telegram, scheduled, autopilot, story, reel, boost, blog and public carousel pages.
 - Typed refusal, audit event and a clear message.
 - Unknown or unreadable profile counts as not cleared.
+- Both must allow it: the profile the deployment runs now, and the snapshot frozen with the carousel.
 - A profile can enable publication only with a broker registration and a recorded approval from the insurance company.
 
 - Before publishing for a profile with claim rules, check that the stored persona and rubric still match the approved starter kit (from the AE-0656 review).
@@ -41,6 +42,8 @@ The insurance deployment has its own data and no personal credentials (AE-0664).
 - [ ] WHEN any publish path runs for `seguros-de-vida` THE SYSTEM SHALL refuse before the provider call; a test covers every path in the inventory.
 - [ ] WHEN a publish path is added without the check THE architecture test SHALL fail, proven by a seeded violation.
 - [ ] WHEN a snapshot is missing its publication field or cannot be read THE SYSTEM SHALL refuse.
+- [ ] WHEN the deployment's profile no longer allows publication THE SYSTEM SHALL refuse a carousel whose snapshot still allows it, including a job scheduled earlier, before the provider call.
+- [ ] WHEN the snapshot does not allow publication THE SYSTEM SHALL refuse even if the deployment's profile now does.
 - [ ] WHEN a `pedro` carousel is published THE behavior SHALL be the same as today.
 - [ ] WHEN public pages list carousels THE decks of a profile that is not cleared SHALL not appear.
 - [ ] WHEN a profile enables publication without a registration or approval THE application SHALL fail at startup.
@@ -64,6 +67,12 @@ Feature: Publication guard
     Given an approved pedro carousel
     When it is published
     Then it follows the current flow
+
+  Scenario: Publication turned off after the deck was scheduled
+    Given a carousel frozen and scheduled while its profile allowed publication
+    And the deployment's profile no longer allows it
+    When the scheduled job runs
+    Then it is refused before any provider call
 
   Scenario: Unreadable snapshot
     Given a carousel whose profile snapshot cannot be read
