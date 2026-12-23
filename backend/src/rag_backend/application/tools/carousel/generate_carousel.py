@@ -63,6 +63,13 @@ async def _default_rubric(access: CarouselToolAccessContext) -> str | None:
     return await access.default_rubric_id()
 
 
+async def _default_persona(access: CarouselToolAccessContext) -> str | None:
+    """The company persona for a chat-created carousel, or none."""
+    if access.default_persona_id is None:
+        return None
+    return await access.default_persona_id()
+
+
 def build_generate_carousel_tool(
     carousel_repository: CarouselRepository,
     access: CarouselToolAccessContext,
@@ -98,6 +105,7 @@ def build_generate_carousel_tool(
             owner_id=access.owner_user_id,
             presentation_policy_version=CREATE_TIME_PRESENTATION_POLICY_VERSION,
             rubric_id=await _default_rubric(access),
+            persona_id=await _default_persona(access),
         )
 
         _choose_contract(project)

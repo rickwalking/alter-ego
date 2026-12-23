@@ -30,6 +30,8 @@ The insurance deployment has its own data and no personal credentials (AE-0664).
 - Unknown or unreadable profile counts as not cleared.
 - A profile can enable publication only with a broker registration and a recorded approval from the insurance company.
 
+- Before publishing for a profile with claim rules, check that the stored persona and rubric still match the approved starter kit (from the AE-0656 review).
+
 ## Non-Goals
 
 - Real channel bindings (see AE-0661).

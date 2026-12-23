@@ -3,9 +3,10 @@
 from __future__ import annotations
 
 from pathlib import Path
+from typing import TypeVar
 
 import yaml
-from pydantic import ValidationError
+from pydantic import BaseModel, ValidationError
 
 from rag_backend.domain.constants import ENCODING_UTF8
 from rag_backend.modules.business_profile.constants import (
@@ -19,6 +20,8 @@ from rag_backend.modules.business_profile.domain.models import BusinessProfile
 from rag_backend.modules.business_profile.infrastructure.credentials import (
     credential_field,
 )
+
+DocumentT = TypeVar("DocumentT", bound=BaseModel)
 
 PROFILES_DIR = Path(__file__).parent / "profiles"
 _SUFFIX = ".yaml"
@@ -36,8 +39,8 @@ def _read(path: Path) -> dict[object, object]:
     return document
 
 
-def load_profile(path: Path) -> BusinessProfile:
-    """Parse and validate one profile file.
+def load_document(path: Path, model: type[DocumentT]) -> DocumentT:
+    """Parse and validate one YAML file as ``model``.
 
     The error names the first bad field and never repeats its value, which could
     be a pasted secret.
@@ -47,11 +50,16 @@ def load_profile(path: Path) -> BusinessProfile:
     if secret is not None:
         raise BusinessProfileError(path.name, secret, ERR_CREDENTIAL)
     try:
-        profile = BusinessProfile.model_validate(document)
+        return model.model_validate(document)
     except ValidationError as exc:
         first = exc.errors(include_input=False, include_url=False)[0]
         field = ".".join(str(part) for part in first["loc"])
         raise BusinessProfileError(path.name, field, first["msg"]) from None
+
+
+def load_profile(path: Path) -> BusinessProfile:
+    """Parse and validate one profile file."""
+    profile = load_document(path, BusinessProfile)
     if profile.key != path.stem:
         raise BusinessProfileError(path.name, _FIELD_KEY, ERR_KEY_MISMATCH)
     return profile
@@ -78,4 +86,9 @@ class YamlBusinessProfileRepository:
         return self._loaded[key]
 
 
-__all__ = ["PROFILES_DIR", "YamlBusinessProfileRepository", "load_profile"]
+__all__ = [
+    "PROFILES_DIR",
+    "YamlBusinessProfileRepository",
+    "load_document",
+    "load_profile",
+]

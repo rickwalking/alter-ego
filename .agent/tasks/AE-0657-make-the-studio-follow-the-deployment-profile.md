@@ -31,6 +31,8 @@ The wizard always offers Radar IA and Ponto de Vista, preselects the persona "Pe
 - Login, page titles, sidebar footer and public pages of a non-personal deployment show no personal identity. Public marketing pages are turned off there.
 - PT and EN strings, loading, empty and error states, keyboard use, 390 px width.
 
+- The studio preselects the persona named "Pedro" and sends `persona_id: null` otherwise, which the server stores as "none". It must preselect the persona the profile names, so `GET /business-profile` has to return that name (from the AE-0656 review).
+
 ## Non-Goals
 
 - Editing a profile (see AE-0662).
