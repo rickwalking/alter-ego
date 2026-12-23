@@ -2420,7 +2420,8 @@
     "queue": "Fila",
     "changePassword": "Alterar senha",
     "privacy": "Política de Privacidade",
-    "book": "Agendar uma conversa"
+    "book": "Agendar uma conversa",
+    "partners": "Engenharia de IA para agências"
   },
   "personas": {
     "page": {
@@ -2669,5 +2670,101 @@
     "unavailable": "O agendamento online ainda não está aberto. Me mande uma mensagem no LinkedIn com a opção que você escolheu e combinamos um horário por lá.",
     "linkedInCta": "Mandar mensagem no LinkedIn",
     "privacy": "Veja como os dados do agendamento são usados na <link>política de privacidade</link>."
+  },
+  "partners": {
+    "title": "Engenharia de IA para agências",
+    "intro": "O cliente continua sendo seu. Eu projeto e desenvolvo a parte de IA do projeto como parte do seu time, com a sua marca.",
+    "cta": "Agendar uma conversa sobre parceria",
+    "steps": {
+      "title": "Como funciona o primeiro projeto",
+      "items": {
+        "call": {
+          "name": "Uma primeira conversa",
+          "text": "Você me conta sobre o projeto e o que o seu cliente precisa. Eu digo se posso ajudar."
+        },
+        "nda": {
+          "name": "Um NDA mútuo",
+          "text": "Nós dois assinamos o acordo de confidencialidade antes de você compartilhar qualquer informação confidencial."
+        },
+        "assessment": {
+          "name": "Uma avaliação pequena",
+          "text": "Eu avalio uma ideia, um protótipo ou uma funcionalidade de IA do projeto. Você recebe minhas conclusões e uma recomendação de próximo passo."
+        },
+        "scope": {
+          "name": "Escopo e valor",
+          "text": "Se houver mais a desenvolver, combinamos o escopo e o valor daquele projeto antes de o trabalho começar."
+        },
+        "build": {
+          "name": "O trabalho",
+          "text": "Eu desenvolvo como parte do seu time e participo das reuniões com o cliente quando você quiser."
+        },
+        "handover": {
+          "name": "Entrega",
+          "text": "Eu passo o trabalho para o seu time. Ele passa a ser seu quando estiver totalmente pago."
+        }
+      }
+    },
+    "terms": {
+      "title": "Como trabalhamos juntos",
+      "items": {
+        "whiteLabel": {
+          "name": "Trabalho white-label",
+          "text": "O trabalho chega ao seu cliente com a sua marca."
+        },
+        "meetings": {
+          "name": "Reuniões com o cliente",
+          "text": "Posso participar das reuniões com o cliente como parte do time da sua agência."
+        },
+        "nda": {
+          "name": "NDA mútuo",
+          "text": "O acordo de confidencialidade vale para os dois lados: as suas informações e as minhas."
+        },
+        "ownership": {
+          "name": "De quem é o trabalho",
+          "text": "O trabalho do projeto passa a ser seu com o pagamento integral. Minhas ferramentas gerais e o código que escrevi antes do projeto continuam meus."
+        },
+        "hours": {
+          "name": "Horário de trabalho",
+          "text": "Trabalho do Rio de Janeiro, uma ou duas horas à frente do horário da costa leste dos Estados Unidos, dependendo da época do ano."
+        },
+        "firstStep": {
+          "name": "Um primeiro passo pequeno",
+          "text": "Você pode começar com uma avaliação antes de se comprometer com um projeto maior."
+        },
+        "rates": {
+          "name": "Valores para agências",
+          "text": "Combinamos o valor em cada projeto."
+        }
+      }
+    },
+    "sample": {
+      "title": "Como é uma avaliação",
+      "intro": "Um exemplo curto, para você ver o tipo de resposta que recebe.",
+      "label": "Exemplo do meu próprio produto, não de um cliente: a ferramenta que criei para escrever os carrosséis e os posts deste site. Conferido no código em 23 de dezembro de 2026.",
+      "question": {
+        "name": "A pergunta",
+        "text": "O que acontece quando um modelo de IA falha enquanto a ferramenta escreve?"
+      },
+      "found": {
+        "name": "O que funciona",
+        "items": {
+          "timeLimit": "Quando a ferramenta planeja e escreve um carrossel, cada pedido a um modelo tem um limite de tempo.",
+          "emptyAnswer": "Uma resposta vazia do primeiro modelo conta como falha, mesmo que o modelo não informe nenhum erro.",
+          "secondModel": "Se o primeiro modelo continuar falhando, o mesmo pedido vai para um segundo modelo."
+        }
+      },
+      "missing": {
+        "name": "O que falta",
+        "text": "O assistente que sugere e melhora textos no editor do blog usa um só modelo. Quando esse modelo falha, quem está escrevendo recebe um erro e precisa tentar de novo."
+      },
+      "next": {
+        "name": "Próximo passo recomendado",
+        "text": "Enviar os pedidos do assistente do blog pelo mesmo caminho dos carrosséis, com um teste que faça o primeiro modelo falhar de propósito."
+      },
+      "limits": {
+        "name": "O que isto não mostra",
+        "text": "Isto vem da leitura do código e da execução dos testes dele. Não mede com que frequência os modelos falham."
+      }
+    }
   }
 }

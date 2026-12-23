@@ -34,6 +34,7 @@ export default defineConfig({
         /auth-baseline\.spec\.ts/,
         /home-resilience\.spec\.ts/,
         /booking\.spec\.ts/,
+        /partners\.spec\.ts/,
       ],
     },
     {

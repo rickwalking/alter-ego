@@ -1,18 +1,18 @@
 # AE-0673 — Add the agency partners page
 
-Status: Intake
+Status: Review
 Tier: T2
 Priority: High
 Type: Feature
 Area: Frontend
 Owner: Unassigned
 Agent Lane: planner → architect → developer → qa → release
-Branch: TBD
+Branch: feat/ae-0673-agency-partners-page
 Kanban Card: TBD
 Parent: AE-0670
 Plan Item: S1.4
 Created: 2026-12-22
-Updated: 2026-12-22
+Updated: 2026-12-23
 
 ## Goal
 
@@ -37,11 +37,11 @@ Agencies have no page that explains how a partnership works.
 
 ## Acceptance Criteria
 
-- [ ] WHEN `/partners` opens THE page SHALL show the engagement steps and every term in both languages.
-- [ ] WHEN a visitor asks for a partnership call THE booking page SHALL open with the partnership selected.
-- [ ] WHEN `/partners?lang=en` opens THE page SHALL be in English whatever the cookie or browser says.
-- [ ] WHEN the backend is down or JavaScript is disabled THE page SHALL work.
-- [ ] WHEN a company deployment runs THE page SHALL not be served.
+- [x] WHEN `/partners` opens THE page SHALL show the engagement steps and every term in both languages.
+- [x] WHEN a visitor asks for a partnership call THE booking page SHALL open with the partnership selected.
+- [x] WHEN `/partners?lang=en` opens THE page SHALL be in English whatever the cookie or browser says.
+- [x] WHEN the backend is down or JavaScript is disabled THE page SHALL work.
+- [x] WHEN a company deployment runs THE page SHALL not be served.
 
 ## Gherkin Scenarios
 
@@ -80,11 +80,11 @@ Feature: Partner page
 
 ## QA Checklist
 
-- [ ] Security reviewed
-- [ ] Code quality reviewed
-- [ ] Acceptance criteria validated
-- [ ] Edge cases tested
-- [ ] Orphan/unfinished code checked
+- [x] Security reviewed
+- [x] Code quality reviewed
+- [x] Acceptance criteria validated
+- [x] Edge cases tested
+- [x] Orphan/unfinished code checked
 
 ## Progress Log
 
@@ -92,21 +92,32 @@ Feature: Partner page
 
 Ticket created from the commercial site brief, Sprint 1.
 
+### 2026-12-23
+
+Started on `feat/ae-0673-agency-partners-page`. Scenarios and failing tests first, then the page in both languages.
+Full frontend gates green. External QA: FAIL, fixed, then WARN with no blockers.
+
 ## Files Touched
 
-Pending.
+- `frontend/src/app/(public)/(marketing)/partners/`
+- `frontend/src/i18n/locales/en.json`, `pt.json`, `frontend/src/i18n/company-messages.ts`
+- `frontend/src/constants/service-catalog.ts`, `public-routes.ts`, `frontend/src/modules/identity/guards.ts`, `frontend/src/lib/page-metadata.ts`
+- `frontend/scripts/url-inventory.snapshot.json`, `frontend/playwright.config.ts`, `frontend/playwright.resilience.config.ts`
+- `frontend/tests/features/partners-page-ae0673.feature`, `frontend/tests/e2e/partners.spec.ts`
 
 ## Test Evidence
 
-Pending.
+See `.agent/reports/AE-0673.dev-summary.md`.
 
 ## QA Report
 
-Pending.
+- `.agent/reports/AE-0673.qa.md` (mode: external, WARN with one accepted finding after one fix round).
 
 ## Decision Log
 
-Pending.
+- The sample is a short assessment of the tool that writes this site's carousels and posts. It carries the date it was checked against the code.
+- The page names no price, not even the assessment's, because agency rates are agreed per project.
+- The steps and terms are written once per language in the `partners` messages, which a company deployment does not receive.
 
 ## Blockers
 
@@ -114,4 +125,4 @@ None.
 
 ## Final Summary
 
-Pending.
+`/partners` in both languages, with a sample assessment of the site's own writing tool. The texts wait for the owner.

@@ -10,7 +10,7 @@ export const PUBLIC_ROUTE_PATHS = {
   CHAT: "/chat",
   /** Pick a service and continue to the scheduler. */
   BOOK: "/book",
-  /** The page for agencies. Only its address is reserved until it is built. */
+  /** The page for agencies: steps, terms and a sample deliverable. */
   PARTNERS: "/partners",
   /** The privacy policy in Portuguese. */
   PRIVACY: "/privacidade",

@@ -40,6 +40,7 @@ const PERSONAL = [
   "/dashboard/blog-posts/[id]/edit",
   "/dashboard/calendar",
   "/dashboard/chat",
+  "/partners",
   "/privacidade",
   "/privacy",
 ];

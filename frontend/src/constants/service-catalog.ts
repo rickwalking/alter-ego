@@ -35,7 +35,8 @@ export interface Service {
   bookingPath: string;
 }
 
-function bookingPath(id: ServiceId): string {
+/** The booking page with a service selected. */
+export function bookingPath(id: ServiceId): string {
   return `${PUBLIC_ROUTE_PATHS.BOOK}?${SERVICE_PARAM}=${id}`;
 }
 
