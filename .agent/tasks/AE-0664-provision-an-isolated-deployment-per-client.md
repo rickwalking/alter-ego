@@ -142,6 +142,8 @@ First review: FAIL on the company side, personal deployment unchanged. The runbo
 - the generation worker of a company still ran the autopilot sweep, and the API kept the backlog "generate" button;
 - tracing started before the check, so a refused deployment could already have reached the personal Langfuse project.
 
+Second review: those are fixed, no regression on the personal deployment. It found that a new server could not store images: the volume of a folder the image does not have belongs to root. The image now creates the folder for its own user; the personal server's volume already belongs to that user and is not empty, so it does not change.
+
 ## Decision Log
 
 - The API of a company deployment is a list of paths, like the pages in the studio. A route nobody listed does not exist there, and a test asks for a decision on every new one.

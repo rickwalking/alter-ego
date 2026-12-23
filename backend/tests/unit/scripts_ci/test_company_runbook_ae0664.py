@@ -21,6 +21,7 @@ from rag_backend.modules.business_profile import serves_personal_profile
 pytestmark = pytest.mark.unit
 
 _ROOT = Path(__file__).resolve().parents[4]
+_DOCKERFILE = _ROOT / "backend/Dockerfile"
 _COMPOSE = _ROOT / "docker-compose.prod.yml"
 _RUNBOOK = (_ROOT / "docs/deployment/COMPANY_DEPLOYMENT.md").read_text(encoding="utf-8")
 _REFERENCE = re.compile(r"\$\{(\w+)(?::-([^}]*))?\}")
@@ -64,3 +65,12 @@ def test_the_queue_tables_come_after_the_application_tables() -> None:
     create = _RUNBOOK.split("## Create")[1].split("## Back up")[0]
     backend = create.index("up -d --build --wait backend")
     assert backend < create.index(_QUEUE_STEP) < create.rindex("up -d")
+
+
+# Scenario: A new server can store images
+@pytest.mark.parametrize("service", ["backend", "generation-worker"])
+def test_the_image_owns_the_folder_its_volume_covers(service: str) -> None:
+    services = yaml.safe_load(_COMPOSE.read_text(encoding="utf-8"))["services"]
+    folder = services[service]["volumes"][0].split(":")[1]
+    as_root = _DOCKERFILE.read_text(encoding="utf-8").split("\nUSER fastapi")[0]
+    assert f"RUN install -d -o fastapi -g fastapi {folder}\n" in as_root

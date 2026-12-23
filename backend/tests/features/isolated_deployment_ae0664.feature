@@ -43,6 +43,11 @@ Feature: Isolated deployments
     When the production compose file fills in what the runbook leaves out
     Then the isolation check of the web process and of the worker passes
 
+  Scenario: A new server can store images
+    Given an empty volume for the images
+    When the backend image starts as its own user
+    Then the folder of the images belongs to that user
+
   Scenario: Personal deployment is unchanged
     Given a deployment that serves pedro, or that names no profile
     When it starts

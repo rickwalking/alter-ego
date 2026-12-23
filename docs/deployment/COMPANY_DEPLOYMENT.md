@@ -78,7 +78,8 @@ own AI, Pinecone and Langfuse projects too, or its cost and texts show up in the
 
 6. Check: `https://<domain>/api/health` answers, `/blog` leads to the login page, `/api/search` answers 404, and the
    create screen shows the company's formats. `docker compose -f docker-compose.prod.yml ps` shows `generation-worker` as
-   healthy and not restarting; then create one carousel and see it leave the queue.
+   healthy and not restarting. Then take one carousel through every approval until its images show and its PDF downloads:
+   the first approvals come before any image is stored.
 
 ## Back up and restore
 

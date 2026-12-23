@@ -90,6 +90,10 @@ COPY --chown=fastapi:fastapi backend/alembic/ alembic/
 COPY --chown=fastapi:fastapi backend/alembic.ini ./
 COPY --chown=fastapi:fastapi README.md ./
 
+# Docker gives a new, empty volume the ownership of the directory it covers.
+# Without this one the volume belongs to root and the app cannot store an image.
+RUN install -d -o fastapi -g fastapi /app/output
+
 USER fastapi
 
 EXPOSE 8000
