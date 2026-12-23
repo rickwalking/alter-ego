@@ -8,6 +8,7 @@ import {
   NeonCardTitle,
 } from "@/components/molecules/neon-card";
 import { NeonSpinner } from "@/components/atoms/neon-spinner";
+import { usePersonalDeployment } from "@/components/providers";
 import { NeonTopBar } from "@/components/organisms/neon-top-bar";
 import { NeonStatsGrid } from "@/components/organisms/neon-stats-grid";
 import { CHANNEL_BLOG, CHANNEL_CAROUSEL } from "@/constants/analytics";
@@ -35,6 +36,7 @@ function publishedTotals(
  */
 export default function AnalyticsPage(): React.ReactElement {
   const t = useTranslations("dashboard.analytics");
+  const personal = usePersonalDeployment();
   const { data, loading, error, disabled } = useEditorialAnalytics();
 
   if (loading) {
@@ -127,7 +129,7 @@ export default function AnalyticsPage(): React.ReactElement {
           </NeonCardContent>
         </NeonCard>
 
-        <InstagramInsightsSection />
+        {personal && <InstagramInsightsSection />}
       </div>
     </div>
   );

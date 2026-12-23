@@ -77,13 +77,20 @@ from rag_backend.bootstrap.autopilot_worker_factory import (
     build_autopilot_worker_steps,
 )
 from rag_backend.bootstrap.blog_generation import build_blog_generation_reaper
+from rag_backend.bootstrap.deployment_isolation import (
+    deployment_jobs,
+    keep_deployment_routes,
+)
 from rag_backend.bootstrap.generation_queue_web import (
     check_generation_queue,
     start_progress_relay,
     start_queue_monitor,
 )
 from rag_backend.bootstrap.observability import init_observability
-from rag_backend.bootstrap.startup_validation import run_startup_validations
+from rag_backend.bootstrap.startup_validation import (
+    run_startup_validations,
+    validate_deployed_profile,
+)
 from rag_backend.domain.clock import utc_now
 from rag_backend.domain.constants.chat_stream import DETACHED_TURN_DRAIN_SECONDS
 from rag_backend.infrastructure.config.settings import Settings, get_settings
@@ -135,15 +142,18 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 
     Startup validations (durable checkpointer, default image-provider key) run before
     wiring and DB setup so a misconfigured production deploy fails fast; dev and test
-    only warn. The carousel checkpointer is lifecycle-managed by an ``AsyncExitStack``
-    so its DB connection closes on shutdown; ``settings.carousel_checkpoint_backend``
-    selects sqlite (dev), postgres (prod), memory (ephemeral) or disabled (no resume).
+    only warn. The profile check comes before tracing starts, so a refused deployment
+    sends nothing out. The carousel checkpointer is lifecycle-managed by an
+    ``AsyncExitStack`` so its DB connection closes on shutdown;
+    ``settings.carousel_checkpoint_backend`` selects sqlite (dev), postgres (prod),
+    memory (ephemeral) or disabled (no resume).
     On shutdown, in-flight blog runs mark their rows recoverable-failed.
 
     Carousel generation runs in the generation worker: this loop keeps
     only the light steps, and the progress relay brings the worker's SSE events in.
     """
     settings = get_settings()
+    validate_deployed_profile(settings)
     init_observability(settings)
 
     logger.info("application_startup", version=settings.app_version)
@@ -165,22 +175,21 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         setattr(app.state, APP_STATE_ENGINE, engine_factory)
         autopilot = build_autopilot_worker_steps(settings, engine_factory)
         worker_stop = asyncio.Event()
+        services = WorkflowWorkerServices(
+            auto_rejector_factory=WorkflowTimeoutRepository,
+            blog_generation_reaper=build_blog_generation_reaper(settings),
+            carousel_auto_archiver=CarouselIdleArchiver(
+                settings.workflow_run_heartbeat_stale_seconds
+            ),
+            instagram_publish=autopilot.instagram_publish,
+            credential_refresh=autopilot.credential_refresh,
+            telegram_notify=autopilot.telegram_notify,
+            boost=autopilot.boost,
+            repost=autopilot.repost,
+        )
         worker_task = asyncio.create_task(
             run_workflow_workers(
-                settings,
-                worker_stop,
-                WorkflowWorkerServices(
-                    auto_rejector_factory=WorkflowTimeoutRepository,
-                    blog_generation_reaper=build_blog_generation_reaper(settings),
-                    carousel_auto_archiver=CarouselIdleArchiver(
-                        settings.workflow_run_heartbeat_stale_seconds
-                    ),
-                    instagram_publish=autopilot.instagram_publish,
-                    credential_refresh=autopilot.credential_refresh,
-                    telegram_notify=autopilot.telegram_notify,
-                    boost=autopilot.boost,
-                    repost=autopilot.repost,
-                ),
+                settings, worker_stop, deployment_jobs(services, settings)
             )
         )
         relay_task = start_progress_relay(engine_factory, worker_stop)
@@ -369,6 +378,7 @@ def create_app() -> FastAPI:
         )
 
     _register_routes(app)
+    keep_deployment_routes(app, settings)
     add_carousel_conflict_handler(app)
     add_carousel_profile_handler(app)
     add_coded_error_handler(app)

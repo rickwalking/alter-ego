@@ -4,6 +4,8 @@
 **Droplet Spec:** Basic Premium Intel, 2 vCPU, 4 GB RAM, 120 GB SSD, 4 TB bandwidth  
 **Cost:** ~$24-42/month (droplet) + CloudFlare Free ($0)
 
+For a company profile on its own server, see [Company deployment](COMPANY_DEPLOYMENT.md).
+
 ---
 
 ## 1. Prerequisites

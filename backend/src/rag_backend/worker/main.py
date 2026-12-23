@@ -54,6 +54,7 @@ from rag_backend.bootstrap.carousel_republish_sweeper_factory import (
 from rag_backend.bootstrap.carousel_run_reaper_factory import (
     build_run_reaper_repository,
 )
+from rag_backend.bootstrap.deployment_isolation import personal_only
 from rag_backend.bootstrap.observability import init_observability
 from rag_backend.bootstrap.startup_validation import validate_deployed_profile
 from rag_backend.infrastructure.config.settings import Settings, get_settings
@@ -173,9 +174,9 @@ def job_entrypoint(
 async def create_pgqueuer() -> AsyncIterator[PgQueuer]:
     """Build the worker; tear its loops, pools and engine down on exit."""
     settings = get_settings()
+    validate_deployed_profile(settings)
     init_observability(settings)
     require_postgres_checkpointer(settings)
-    validate_deployed_profile(settings)
     engine = attach_db(
         settings.database_url,
         settings.generation_worker_db_pool_size,
@@ -245,7 +246,7 @@ async def create_pgqueuer() -> AsyncIterator[PgQueuer]:
                         reaper=reaper,
                         drift=build_drift_reconciler(checkpointer),
                         republish=build_republish_sweeper(settings),
-                        bridge=bridge,
+                        bridge=personal_only(bridge, settings),
                     ),
                     lambda: pgq.shutdown,
                     settings.workflow_worker_interval_seconds,

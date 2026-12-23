@@ -27,6 +27,7 @@ from rag_backend.modules.business_profile.bootstrap import (
     record_publication_refusal,
     seed_sources,
     seed_starter_kit,
+    serves_personal_profile,
     stamp_deployed_profile,
     validate_business_profile,
 )
@@ -84,6 +85,7 @@ __all__ = [
     "review_text",
     "seed_sources",
     "seed_starter_kit",
+    "serves_personal_profile",
     "stamp_deployed_profile",
     "validate_business_profile",
 ]
