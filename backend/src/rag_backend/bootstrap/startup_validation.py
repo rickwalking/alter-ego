@@ -21,6 +21,10 @@ from dataclasses import dataclass
 
 from rag_backend.agents.prompts.pack_errors import PromptPackError
 from rag_backend.agents.prompts.pack_render import validate_prompt_packs
+from rag_backend.bootstrap.deployment_isolation import (
+    DeploymentNotIsolatedError,
+    validate_isolation,
+)
 from rag_backend.domain.constants import IMAGE_MODEL_DEFAULT
 from rag_backend.infrastructure.config.settings import Settings
 from rag_backend.infrastructure.logging import get_logger
@@ -178,11 +182,13 @@ def validate_deployed_profile(settings: Settings) -> None:
     """Stop startup when the deployment's business profile cannot be served.
 
     Fatal in every environment: a wrong profile would publish under another
-    company's name, so it never downgrades to a warning.
+    company's name, so it never downgrades to a warning. The same goes for a company
+    deployment that holds settings of the personal one.
     """
     try:
         profile = validate_business_profile(settings)
-    except BusinessProfileError as exc:
+        validate_isolation(settings)
+    except (BusinessProfileError, DeploymentNotIsolatedError) as exc:
         raise StartupValidationError(str(exc)) from exc
     logger.info(EVENT_BUSINESS_PROFILE, key=profile.key, status=profile.status.value)
 

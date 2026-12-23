@@ -46,7 +46,7 @@ class PeriodicSteps:
     reaper: CarouselStaleRunReaper
     drift: CarouselDriftReconciler | None
     republish: CarouselRepublishSweeper
-    bridge: AutopilotQueueBridge
+    bridge: AutopilotQueueBridge | None
 
 
 async def _sleep_or_stop(stop: StopSignal, seconds: float) -> None:
@@ -69,6 +69,8 @@ async def run_periodic_once(steps: PeriodicSteps) -> None:
     if steps.drift is not None:
         await _db_step(steps, "drift", steps.drift.reconcile)
     await _db_step(steps, "republish", steps.republish.sweep)
+    if steps.bridge is None:
+        return
     try:
         await steps.bridge.sweep()
     except Exception:

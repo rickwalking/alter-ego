@@ -18,8 +18,13 @@ from rag_backend.modules.autopilot.boost_constants import (
 )
 from rag_backend.modules.autopilot.domain.boost_policy import allowed_countries
 from rag_backend.modules.autopilot.infrastructure.meta_ads_errors import (
+    AdsCallError,
     CallContext,
     read_body,
+)
+from rag_backend.modules.business_profile import (
+    PublicationRefusedError,
+    ensure_profile_can_publish,
 )
 
 PROOF_PARAM = "appsecret_proof"
@@ -76,7 +81,22 @@ class GraphCaller:
         return read_body(response, self._context(call))
 
     async def post(self, call: GraphCall) -> dict[str, object]:
-        """A signed form POST."""
+        """A signed form POST; permanent error when the profile may not publish."""
+        try:
+            ensure_profile_can_publish()
+        except PublicationRefusedError as exc:
+            raise AdsCallError(exc.code, permanent=True) from exc
+        return await self._send(call)
+
+    async def withdraw(self, call: GraphCall) -> dict[str, object]:
+        """A signed form POST that only stops an ad.
+
+        It skips the check: a profile that lost its clearance must still be able to
+        stop spending.
+        """
+        return await self._send(call)
+
+    async def _send(self, call: GraphCall) -> dict[str, object]:
         response = await self._client.post(
             self._url(call.path), data=self._auth(call.params)
         )

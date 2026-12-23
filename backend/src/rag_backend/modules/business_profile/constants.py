@@ -5,6 +5,7 @@ from __future__ import annotations
 from rag_backend.domain.constants.content_mode import CONTENT_MODES
 from rag_backend.domain.constants.prompt_packs import (
     PROMPT_PACK_BUSINESS_V1,
+    PROMPT_PACK_BUSINESS_V2,
     PROMPT_PACK_LEGACY,
 )
 from rag_backend.domain.constants.visual_templates import (
@@ -24,6 +25,7 @@ AVAILABLE_MODES: frozenset[str] = CONTENT_MODES
 AVAILABLE_PROMPT_PACKS: frozenset[str] = frozenset({
     PROMPT_PACK_LEGACY,
     PROMPT_PACK_BUSINESS_V1,
+    PROMPT_PACK_BUSINESS_V2,
 })
 AVAILABLE_TEMPLATES: frozenset[str] = frozenset({
     TEMPLATE_NEON_SHELL,
@@ -47,6 +49,11 @@ ERR_MISSING_DISCLAIMER = "a profile with claim rules needs a disclaimer line"
 ERR_TOPIC_UNSOURCED = "topic {title!r} has no stored source passage"
 ERR_NO_STARTER_KIT = "this profile has no starter kit"
 ERR_NOT_APPROVED = "publishing needs the company's approval of the current text"
+ERR_NO_REGISTRATION = "publishing needs the broker's registration number"
+ERR_NO_RECHECK = (
+    "a profile with claim rules cannot publish until the saved copy is checked again "
+    "right before publishing"
+)
 ERR_MISSING_COLOR = "the {template} template needs the color {name!r}"
 ERR_DRAFT_REFUSED = "a draft profile cannot serve this deployment"
 ERR_SNAPSHOT_KEY = "the stored key and the stored profile disagree"
@@ -58,6 +65,9 @@ SNAPSHOT_HASH = "content_hash"
 SNAPSHOT_PROFILE = "profile"
 
 ERR_FOREIGN_PROFILE = "carousel_profile_not_served_here"
+ERR_PUBLICATION_REFUSED = "profile_publication_not_allowed"
+EVENT_PUBLICATION_REFUSED = "publication.refused"
+AGGREGATE_PUBLICATION = "publication"
 ERR_AVATAR_MISSING = "carousel_avatar_missing"
 ERR_UNUSABLE_SNAPSHOT = "carousel_profile_snapshot_unusable"
 ERR_MODE_NOT_OFFERED = "content_mode_not_offered_by_profile"

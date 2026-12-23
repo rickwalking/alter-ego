@@ -15,6 +15,7 @@ from rag_backend.application.services.carousel.artifact_health import (
 )
 from rag_backend.domain.models import CarouselProject, CarouselSlide, User
 from rag_backend.domain.models.carousel import CarouselStatus
+from rag_backend.modules.business_profile import may_publish
 
 
 def assert_carousel_public(project: CarouselProject) -> None:
@@ -23,7 +24,7 @@ def assert_carousel_public(project: CarouselProject) -> None:
     The 404 detail is the unknown-id one, so a private carousel cannot be told
     apart from a missing one (ADR-0013).
     """
-    if project.is_public:
+    if project.is_public and may_publish(project):
         return
     raise HTTPException(status_code=404, detail=ERR_CAROUSEL_NOT_FOUND)
 
@@ -35,9 +36,9 @@ def assert_carousel_public_completed(project: CarouselProject) -> None:
     rule at the edge so a public-but-in-progress project is a uniform 404
     (ADR-0013) instead of an empty or half-rendered deck.
     """
-    if project.is_public and project.status == CarouselStatus.COMPLETED:
-        return
-    raise HTTPException(status_code=404, detail=ERR_CAROUSEL_NOT_FOUND)
+    assert_carousel_public(project)
+    if project.status != CarouselStatus.COMPLETED:
+        raise HTTPException(status_code=404, detail=ERR_CAROUSEL_NOT_FOUND)
 
 
 def assert_carousel_project_access(

@@ -1,7 +1,6 @@
 """Outbound ports for autopilot persistence.
 
-Infrastructure adapters implement these Protocols. The domain does not
-import the adapters (ADR-0009 §9).
+Infrastructure adapters implement these; the domain never imports them (ADR-0009 §9).
 """
 
 from __future__ import annotations
@@ -52,7 +51,7 @@ from rag_backend.modules.autopilot.domain.x_status import XStatusTarget
 
 @dataclass(frozen=True, kw_only=True)
 class CarouselPublishSnapshot:
-    """Carousel facts the publish job checks before calling Graph."""
+    """Carousel facts checked before calling Graph; ``refusal``: it may not publish."""
 
     workflow_status: str
     status: str
@@ -60,6 +59,7 @@ class CarouselPublishSnapshot:
     caption: str
     image_urls: tuple[str, ...]
     base_url_configured: bool
+    refusal: str | None = None
 
 
 class AutopilotRunRepository(Protocol):

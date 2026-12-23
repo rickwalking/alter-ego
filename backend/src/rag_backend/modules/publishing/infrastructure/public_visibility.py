@@ -9,22 +9,28 @@ never-released carousel's blog leaks through ``/public/blog-posts``.
 
 from __future__ import annotations
 
-from sqlalchemy import ColumnElement, and_, or_, select
+from sqlalchemy import ColumnElement, and_, false, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from rag_backend.domain.constants.blog_post import BlogPostOrigin, BlogPostStatus
 from rag_backend.infrastructure.database.models.blog_post import BlogPostModel
 from rag_backend.infrastructure.database.models.carousel import CarouselProjectModel
+from rag_backend.modules.business_profile import may_publish, publishable_carousels
 
 BLOG_ORIGIN_CAROUSEL = BlogPostOrigin.CAROUSEL.value
 
 
 def public_blog_visibility_clause() -> ColumnElement[bool]:
-    """Rows readable anonymously: published AND (not carousel OR carousel public)."""
+    """Rows readable anonymously: published AND (not carousel OR carousel public).
+
+    Nothing is readable when the deployment's profile may not publish.
+    """
+    if not may_publish():
+        return false()
     parent_is_public = (
         select(CarouselProjectModel.id)
         .where(CarouselProjectModel.id == BlogPostModel.project_id)
-        .where(CarouselProjectModel.is_public.is_(True))
+        .where(CarouselProjectModel.is_public.is_(True), publishable_carousels())
         .exists()
     )
     return and_(

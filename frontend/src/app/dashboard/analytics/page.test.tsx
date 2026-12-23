@@ -1,6 +1,7 @@
 import { render as renderBare, screen } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import { describe, expect, it, vi } from "vitest";
+import { DeploymentProvider } from "@/components/providers";
 import en from "@/i18n/locales/en.json";
 import type { EditorialAnalyticsSummary } from "@/modules/editorial-operations";
 import AnalyticsPage from "./page";
@@ -11,6 +12,9 @@ const m = vi.hoisted(() => ({
   summary: null as EditorialAnalyticsSummary | null,
 }));
 
+vi.mock("./instagram-insights-section", () => ({
+  InstagramInsightsSection: () => <p>instagram numbers</p>,
+}));
 vi.mock("@/modules/editorial-operations", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/modules/editorial-operations")>()),
   useEditorialAnalytics: () => ({
@@ -90,5 +94,23 @@ describe("AnalyticsPage quality score (AE-0497)", () => {
     m.summary = summary(90, 1);
     render(<AnalyticsPage />);
     expect(screen.getByText("1 evaluation")).toBeInTheDocument();
+  });
+});
+
+/** Gherkin: backend/tests/features/isolated_deployment_ae0664.feature */
+describe("AnalyticsPage per deployment", () => {
+  // Scenario: Personal features are off
+  // Scenario: Personal deployment is unchanged
+  it.each([
+    [false, 0],
+    [true, 1],
+  ])("with personal %s has %i Instagram section", (personal, sections) => {
+    m.summary = summary(null, 0);
+    render(
+      <DeploymentProvider personal={personal}>
+        <AnalyticsPage />
+      </DeploymentProvider>,
+    );
+    expect(screen.queryAllByText("instagram numbers")).toHaveLength(sections);
   });
 });

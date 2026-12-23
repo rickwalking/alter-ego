@@ -41,6 +41,7 @@ from tests.integration.test_site_publish_schedule_ae0643 import (
     _tomorrow,
     api,
 )
+from tests.support.publication import set_publication
 
 __all__ = ["_test_settings", "api"]
 
@@ -60,6 +61,12 @@ def insurance(api: _Api, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(final_review_avatar, "avatar_source", lambda _asset: None)
     monkeypatch.setenv("BUSINESS_PROFILE_KEY", _INSURANCE)
     get_settings.cache_clear()
+
+
+@pytest.fixture
+def cleared(insurance: None, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Let the insurance profile publish, so only the avatar can refuse."""
+    set_publication(monkeypatch, enabled=True, key=_INSURANCE)
 
 
 @pytest.fixture
@@ -117,7 +124,7 @@ async def _approve(project_id: str, version: int) -> ResumeStatus:
 class TestPublishWithoutTheAvatar:
     # Scenario: Publishing from the site without the avatar
     async def test_publish_now_is_refused_and_changes_nothing(
-        self, api: _Api, insurance: None
+        self, api: _Api, cleared: None
     ) -> None:
         project_id = await _at_phase(api, PHASE_FINAL_REVIEW)
         before = await _facts(project_id)
@@ -136,7 +143,7 @@ class TestPublishWithoutTheAvatar:
 
     # Scenario: Scheduling from the site without the avatar
     async def test_schedule_is_refused_and_stores_nothing(
-        self, api: _Api, insurance: None
+        self, api: _Api, cleared: None
     ) -> None:
         project_id = await _at_phase(api, PHASE_FINAL_REVIEW)
         before = await _facts(project_id)

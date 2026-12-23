@@ -14,8 +14,11 @@ from rag_backend.modules.business_profile.constants import (
     DEFAULT_BUSINESS_PROFILE_KEY,
 )
 from rag_backend.modules.business_profile.domain.errors import (
+    BusinessProfileError,
+    CarouselProfileError,
     ForeignProfileError,
     ModeNotOfferedError,
+    PublicationRefusedError,
 )
 from rag_backend.modules.business_profile.domain.models import BusinessProfile
 from rag_backend.modules.business_profile.domain.snapshot import (
@@ -67,6 +70,32 @@ class CarouselProfiles:
         if key is None:
             return self.resolver.resolve(None)
         return thaw(key, carousel.business_profile_snapshot)
+
+    def ensure_cleared(self, carousel: ProfiledCarousel | None) -> None:
+        """Raise ``PublicationRefusedError`` unless publishing is allowed now.
+
+        The profile this deployment runs must allow it, and so must the one frozen
+        with ``carousel``. A profile that cannot be read does not allow it. None is
+        a post that belongs to no carousel.
+        """
+        try:
+            cleared = self.resolver.deployed().publication.enabled
+            if cleared and carousel is not None:
+                cleared = self.read(carousel).publication.enabled
+        except CarouselProfileError as exc:
+            raise PublicationRefusedError(exc.code) from exc
+        except BusinessProfileError as exc:
+            raise PublicationRefusedError from exc
+        if not cleared:
+            raise PublicationRefusedError
+
+    def is_cleared(self, carousel: ProfiledCarousel | None) -> bool:
+        """Whether publishing is allowed now."""
+        try:
+            self.ensure_cleared(carousel)
+        except PublicationRefusedError:
+            return False
+        return True
 
 
 __all__ = ["CarouselProfiles", "ProfiledCarousel"]

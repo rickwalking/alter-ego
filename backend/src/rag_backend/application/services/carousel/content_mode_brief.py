@@ -8,7 +8,8 @@ owner's pick at the outline gate.
 
 from __future__ import annotations
 
-from dataclasses import dataclass, replace
+from collections.abc import Mapping
+from dataclasses import dataclass, field, replace
 
 import structlog
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -45,7 +46,8 @@ class ContentModeBrief:
 
     cta_sentence is the last slide's sentence for its goal (PT);
     quotes are the scout-verified quotes of a pov_news project;
-    scope is the pack of the project's business profile, with its voice.
+    scope is the pack of the project's business profile, with its voice;
+    cited_sources are the texts a slide may cite, by id, when its claims are checked.
     """
 
     content_mode: str
@@ -58,6 +60,7 @@ class ContentModeBrief:
     cta_sentence: str = ""
     quotes: tuple[NewsQuote, ...] = ()
     scope: PromptScope = LEGACY_SCOPE
+    cited_sources: Mapping[str, str] = field(default_factory=dict)
 
     @property
     def is_pov(self) -> bool:

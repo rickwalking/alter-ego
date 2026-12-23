@@ -23,13 +23,15 @@ from rag_backend.application.services.carousel.editorial_workflow_generators imp
     SlideDraftGenerationParams,
     generate_outline,
     generate_slide_drafts,
-    synthesize_research,
 )
 from rag_backend.application.services.carousel.editorial_workflow_support import (
     EditorialWorkflowStartInput,
 )
 from rag_backend.application.services.carousel.outline_by_mode import (
     ModeOutlineRequest,
+)
+from rag_backend.application.services.carousel.research_synthesis import (
+    synthesize_research,
 )
 from rag_backend.domain.models import CarouselProject
 from rag_backend.domain.models.carousel_rubric import RubricJudgeRequest

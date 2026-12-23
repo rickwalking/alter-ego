@@ -23,22 +23,37 @@ from rag_backend.domain.constants.workflow_events import (
 from rag_backend.domain.models.blog_document import InvalidBlogDocumentError
 from rag_backend.infrastructure.database.models.blog_post import BlogPostModel
 from rag_backend.infrastructure.logging import get_logger
+from rag_backend.modules.business_profile import (
+    PublicationRefusal,
+    PublicationRefusedError,
+    ensure_post_can_publish,
+    record_publication_refusal,
+)
 
 logger = get_logger()
 
 LOG_SCHEDULED_PUBLISH_BLOCKED = "blog_scheduled_publish_blocked"
 
 
-def _publishable(post: BlogPostModel) -> bool:
+async def _publishable(db: AsyncSession, post: BlogPostModel) -> bool:
     """Run the publish guard; a blocked post loses its schedule, stays approved.
 
     The sweep must not publish what "Publish" would refuse
-    (empty document or missing AI disclosure). Clearing the schedule stops the
-    sweep retrying every tick; the owner sees the post approved, unscheduled.
+    (empty document, missing AI disclosure, or a business profile that may not
+    publish, which is also audited). Clearing the schedule stops the sweep
+    retrying; the owner sees the post approved, unscheduled.
     """
     try:
+        await ensure_post_can_publish(db, post)
         assert_ready_to_publish(post)
-    except (InvalidBlogDocumentError, DisclosureRequiredError) as exc:
+    except (
+        InvalidBlogDocumentError,
+        DisclosureRequiredError,
+        PublicationRefusedError,
+    ) as exc:
+        if isinstance(exc, PublicationRefusedError):
+            refusal = PublicationRefusal(subject_id=str(post.id), code=exc.code)
+            record_publication_refusal(db, refusal)
         logger.warning(
             LOG_SCHEDULED_PUBLISH_BLOCKED, post_id=str(post.id), reason=str(exc)
         )
@@ -79,7 +94,7 @@ class ScheduledPublishService:
             for post in posts:
                 if post.status != BlogPostStatus.APPROVED.value:
                     continue
-                if not _publishable(post):
+                if not await _publishable(db, post):
                     blocked += 1
                     continue
                 post.status = BlogPostStatus.PUBLISHED.value

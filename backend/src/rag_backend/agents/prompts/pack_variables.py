@@ -63,6 +63,7 @@ class ContentVariables(PromptVariables):
     persona_context: RequiredText
     quality_rubric: RequiredText
     slide_limits: str = ""
+    source_passage: str = ""
 
 
 class CaptionVariables(PromptVariables):
@@ -70,7 +71,9 @@ class CaptionVariables(PromptVariables):
 
     title: RequiredText
     slide_headings: tuple[tuple[int, str], ...]
+    slide_texts: tuple[str, ...] = ()
     cta_goal: RequiredText
+    cta_sentence: str = ""
 
 
 class TranslationVariables(PromptVariables):
