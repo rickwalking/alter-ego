@@ -7,8 +7,6 @@ import { expect, test, type Page } from "@playwright/test";
 import { APP_SERVERS, appUrl } from "./helpers/app-servers";
 
 const COMPANY = appUrl(APP_SERVERS.COMPANY);
-const SCREENSHOTS = process.env.SITE_COPY_SCREENSHOT_DIR;
-const SCREENSHOT_WIDTHS = [375, 768, 1440];
 const CARD_WIDTHS = [375, 768, 899, 901, 1440];
 const LANGUAGES = ["en", "pt"] as const;
 const TEXT = {
@@ -103,25 +101,3 @@ test("is not served on a company deployment", async ({ request }) => {
   expect(response.status()).toBe(307);
   expect(response.headers().location).toContain("/dashboard/create");
 });
-
-if (SCREENSHOTS) {
-  for (const width of SCREENSHOT_WIDTHS) {
-    for (const lang of LANGUAGES) {
-      for (const [name, path] of [
-        ["home", "/"],
-        ["partners", "/partners"],
-        ["book", "/book"],
-      ] as const) {
-        test(`${name}-${lang}-${width}`, async ({ page }) => {
-          await page.emulateMedia({ reducedMotion: "reduce" });
-          await page.setViewportSize({ width, height: 900 });
-          await page.goto(`${path}?lang=${lang}`, { waitUntil: "networkidle" });
-          await page.screenshot({
-            path: `${SCREENSHOTS}/${name}-${lang}-${width}.png`,
-            fullPage: true,
-          });
-        });
-      }
-    }
-  }
-}
