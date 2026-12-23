@@ -25,18 +25,20 @@ The homepage presents a chatbot and a blog. It names no service, price or way to
 ## Scope
 
 - Children, in order:
--   1. AE-0671: Keep the homepage working without JavaScript or the backend
--   2. AE-0672: Add the service catalog, booking page and privacy pages
--   3. AE-0673: Add the agency partners page
--   4. AE-0674: Rewrite the homepage, menu and footer (the launch)
--   5. AE-0675: Titles, link previews, sitemap and launch checks
+  1. AE-0671: Keep the homepage working without JavaScript or the backend
+  2. AE-0672: Add the service catalog, booking page and privacy pages
+  3. AE-0673: Add the agency partners page
+  4. AE-0676: Let the Alter-Ego chat explain the services
+  5. AE-0674: Rewrite the homepage, menu and footer (the launch)
+  6. AE-0675: Titles, link previews, sitemap and launch checks
 - No child may link to a page that is not live, because every merge to `main` deploys production.
 - No ADR: the scheduler is a link, URLs stay shared between languages and the site stores nothing new.
 
 ## Non-Goals
 
 - Labs, Insights and case study pages.
-- Analytics, CRM, n8n or changes to the chat.
+- Analytics, CRM or n8n.
+- Lead capture or booking inside the chat.
 - Separate URLs per language.
 
 ## Acceptance Criteria

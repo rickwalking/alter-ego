@@ -79,7 +79,7 @@ Feature: Commercial homepage
 ## Dependencies
 
 - Blocks: AE-0675
-- Blocked by: AE-0671, AE-0672, AE-0673
+- Blocked by: AE-0671, AE-0672, AE-0673, AE-0676
 
 ## Implementation Plan
 
