@@ -44,7 +44,7 @@ describe.each([
 
   it("keeps every other text", () => {
     const messages = companyMessages(base, company);
-    expect(messages.publish).toEqual(base.publish);
+    expect(messages.workflow).toEqual(base.workflow);
     expect(messages).not.toHaveProperty("home");
   });
 });

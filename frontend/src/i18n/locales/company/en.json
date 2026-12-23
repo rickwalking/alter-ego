@@ -33,11 +33,22 @@
       }
     },
     "status": {
-      "readyToPublish": "Ready to download"
+      "readyToPublish": "Ready to download",
+      "published": "Completed"
     },
     "publishStep": {
       "hint": "Final approval and the files to download are on the next screen.",
       "goToPublish": "Go to the files"
+    },
+    "publishCta": "Open the files",
+    "workspace": {
+      "publish": "Files"
+    },
+    "phases": {
+      "published": "Completed"
+    },
+    "steps": {
+      "publish": "Files"
     }
   },
   "dashboard": {
@@ -64,5 +75,9 @@
     "form": {
       "namePlaceholder": "e.g. Customer service"
     }
+  },
+  "publish": {
+    "pageTitle": "Files",
+    "breadcrumb": "files"
   }
 }

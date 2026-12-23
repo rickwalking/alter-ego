@@ -33,11 +33,22 @@
       }
     },
     "status": {
-      "readyToPublish": "Pronto para baixar"
+      "readyToPublish": "Pronto para baixar",
+      "published": "Concluído"
     },
     "publishStep": {
       "hint": "A aprovação final e os arquivos para baixar ficam na próxima tela.",
       "goToPublish": "Ir para os arquivos"
+    },
+    "publishCta": "Abrir os arquivos",
+    "workspace": {
+      "publish": "Arquivos"
+    },
+    "phases": {
+      "published": "Concluído"
+    },
+    "steps": {
+      "publish": "Arquivos"
     }
   },
   "dashboard": {
@@ -64,5 +75,9 @@
     "form": {
       "namePlaceholder": "ex.: Atendimento"
     }
+  },
+  "publish": {
+    "pageTitle": "Arquivos",
+    "breadcrumb": "arquivos"
   }
 }
