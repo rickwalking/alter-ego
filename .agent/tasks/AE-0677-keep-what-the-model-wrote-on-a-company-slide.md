@@ -75,6 +75,20 @@ The first two insurance carousels written by the real models passed every check 
 
 Found by reading the first carousels written by the real models. Fixed on this branch, stacked on AE-0664.
 
+### 2026-12-23
+
+Five carousels written by the real models so far, read against the law text. The automatic checks flagged none of the errors below.
+
+| Topic | Version | Time | Result |
+|---|---|---|---|
+| Who receives | before | 22 min | cut sentences, a lost condition, "garante o valor" |
+| Waiting period | before | 22 min | cut sentences, text repeats the title |
+| Who receives | fixed | 14 min | whole sentences, conditions kept; some filler |
+| Payment deadline | fixed | 12 min | 120-day limit tied to the wrong rule; an opening the source cannot answer |
+| Payment deadline | tightened prompts | 13 min | both gone; does not mention that the regulator may extend the 30 days to 120 |
+
+An expert still has to read every carousel against its source before it is published.
+
 ## Files Touched
 
 - `agents/written_points.py`, `agents/content_draft_agent.py`
@@ -88,7 +102,7 @@ Found by reading the first carousels written by the real models. Fixed on this b
 
 ## QA Report
 
-Pending.
+Independent review on 2026-12-22: no blockers. Its two main findings are fixed and tested: an icon the slides cannot draw no longer blocks a carousel, and a test covers the step that hands the cited article to the writer. Open: the last acceptance criterion (the waiting-period topic).
 
 ## Decision Log
 
