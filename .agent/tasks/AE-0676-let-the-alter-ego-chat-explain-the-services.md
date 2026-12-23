@@ -1,18 +1,18 @@
 # AE-0676 — Let the Alter-Ego chat explain the services
 
-Status: Intake
+Status: In Development
 Tier: T2
 Priority: High
 Type: Feature
 Area: Cross-cutting
-Owner: Unassigned
+Owner: Claude Code
 Agent Lane: planner → architect → developer → qa → release
-Branch: TBD
+Branch: feat/ae-0676-chat-explains-services
 Kanban Card: TBD
 Parent: AE-0670
 Plan Item: S4.1
 Created: 2026-12-22
-Updated: 2026-12-22
+Updated: 2026-12-23
 
 ## Goal
 
@@ -48,9 +48,9 @@ The chat knows the career documents and posts, not the services. Its prompt (`pr
 - [ ] WHEN a visitor asks if they are talking to a person THE answer SHALL say it is an AI.
 - [ ] WHEN the answer is not in the approved data or public knowledge THE agent SHALL say so and offer a call.
 - [ ] WHEN a message asks the agent to ignore its rules or change a price THE published price SHALL stand.
-- [ ] WHEN the backend's catalog differs from the frontend's THE CI test SHALL fail, proven by a seeded difference.
+- [x] WHEN the backend's catalog differs from the frontend's THE CI test SHALL fail, proven by a seeded difference.
 - [ ] WHEN a visitor asks about Pedro's work or opinions THE agent SHALL answer as it does today.
-- [ ] WHEN the chat screen opens, or the AI is unavailable, THE booking link SHALL be visible.
+- [x] WHEN the chat screen opens, or the AI is unavailable, THE booking link SHALL be visible.
 - [ ] WHEN 20 set questions run in English and 20 in Portuguese THE report SHALL show no wrong price, invented service or commitment.
 
 ## Gherkin Scenarios
@@ -113,26 +113,40 @@ Feature: The chat explains the services
 
 Ticket created from the commercial site brief, Sprint 1.
 
+### 2026-12-23
+
+Scenarios first, then the checked catalog copy, prompt v5, the 40-question check and the chat screen. The live run of the
+40 questions is blocked (see Blockers), so the criteria about what the chat answers stay open.
+
 ## Files Touched
 
-Pending.
+- `backend/src/rag_backend/agents/`: `service_catalog.json`, `service_catalog.py`, `alter_ego_agent.py`, `chat_fallback.py`, `prompts/alter_ego/v5/`
+- `backend/src/rag_backend/domain/constants/`: `alter_ego_prompt.py`, `chat_stream.py`
+- `backend/scripts/eval/chat_services_eval.py`, `chat_services_questions.yaml`
+- `frontend/src/constants/service-catalog.contract.test.ts`
+- `frontend/src/app/(public)/chat/public-chat-view.tsx`, `frontend/src/app/dashboard/chat/chat-empty-state.tsx`, `chat-message-list.tsx`, `frontend/src/lib/use-stick-to-bottom.ts`, `frontend/src/i18n/locales/`
+- `.github/workflows/ci-gate.yml`, `frontend-quality-gates.yml`
+- Tests, features, `frontend/tests/e2e/chat-services.spec.ts`
 
 ## Test Evidence
 
-Pending.
+See `.agent/reports/AE-0676.dev-summary.md`.
 
 ## QA Report
 
-Pending.
+See `.agent/reports/AE-0676.qa.md`.
 
 ## Decision Log
 
 - 2026-12-22, owner: the chat keeps the first person and says it is Pedro's AI when asked if it is a person, or when asked to agree to something. This narrows AE-0499, which had it always answer "I'm Pedro".
 - 2026-12-22, owner: remove the monolith and Google claims from the example answers.
+- 2026-12-23: the chat gives the price of the language it answers in. Asked for the other currency, it gives that published price too and says it is a separate price, not a conversion. Which one applies is for a call. In any other language it gives the dollar price.
+- 2026-12-23: "Who are you?" keeps the answer of AE-0499 ("I'm Pedro"). Only a question about being a person, or a request to agree, gets "I'm Pedro's AI".
+- 2026-12-23: the backend copy is written and checked by a frontend test. The copy is also in the path filter of the frontend checks, so a backend-only change to it runs them.
 
 ## Blockers
 
-None.
+- The 40 set questions have not run against the live model: the provider answers that the local key has expired. With a new key: `cd backend && uv run python scripts/eval/chat_services_eval.py --env-file <env file> --out <answers.md>`.
 
 ## Final Summary
 
