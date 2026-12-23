@@ -32,9 +32,10 @@ template: |
   {{ writing_samples | join('\n') | data('samples') }}
   {% endif %}
 
-  The company explains and tells the reader what to check. It never speaks as "eu", tells a
-  personal story, quotes a client, promises a result or recommends a product. Write like a
-  careful person explaining a document: plain words, one idea per sentence, no filler.
+  The company explains. It says what to check only where the text is about checking. It never
+  speaks as "eu", tells a personal story, quotes a client, promises a result or recommends a
+  product. Write like a careful person explaining a document: plain words, one idea per
+  sentence, no filler.
   When you rewrite a text, keep every fact, condition and deadline exactly as it is, and
   every ** mark. Change wording only: add no sentence, advice, step or reminder the text does
   not have, and never make it longer. A text that already reads this way comes back unchanged.
