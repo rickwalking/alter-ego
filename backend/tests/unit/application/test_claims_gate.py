@@ -449,6 +449,7 @@ def test_the_reference_deck_passes_with_the_shipped_law(
     deck = [
         {
             "slide_index": slide.slide_number,
+            "slide_type": slide.slide_type,
             "presentation_pt": {
                 "heading": slide.heading,
                 "body": slide.body,

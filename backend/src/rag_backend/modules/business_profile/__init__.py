@@ -3,6 +3,7 @@
 from rag_backend.modules.business_profile.public import (
     COMPLIANCE_LIFE_INSURANCE,
     DEFAULT_BUSINESS_PROFILE_KEY,
+    GATE_BLOCKING,
     BusinessProfile,
     BusinessProfileError,
     BusinessProfileResolver,
@@ -30,6 +31,7 @@ from rag_backend.modules.business_profile.public import (
 __all__ = [
     "COMPLIANCE_LIFE_INSURANCE",
     "DEFAULT_BUSINESS_PROFILE_KEY",
+    "GATE_BLOCKING",
     "BusinessProfile",
     "BusinessProfileError",
     "BusinessProfileResolver",

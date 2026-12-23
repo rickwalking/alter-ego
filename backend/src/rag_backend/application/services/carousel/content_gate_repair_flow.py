@@ -17,6 +17,7 @@ from __future__ import annotations
 import json
 from collections.abc import Mapping
 from dataclasses import dataclass
+from functools import partial
 
 from rag_backend.application.services.carousel.content_gate_repair import (
     GateFieldRepairer,
@@ -33,6 +34,10 @@ from rag_backend.application.services.carousel.presentation_review_edits import 
 from rag_backend.application.services.carousel.presentation_review_pipeline import (
     WORKFLOW_STATE_LOCALIZED_SLIDES_KEY,
     WORKFLOW_STATE_PRESENTATION_POLICY_VERSION_KEY,
+)
+from rag_backend.application.services.carousel.slop_gate import (
+    slop_blockers,
+    slop_violations,
 )
 from rag_backend.application.services.carousel.structure_fill import (
     outline_from_state,
@@ -93,12 +98,16 @@ async def repair_blocked_content_gate(
 ) -> dict[str, object]:
     """Updates after repairing a blocked content gate; {} when nothing changed.
 
+    Generic wording runs the same loop when the carousel's profile blocks it.
+
     The outline is passed so missing closing actions and summary points can be restored
     from it.
     """
     merged: dict[str, object] = {**state, **updates}
     slides = _slides(merged)
-    if context.repairer is None or _blocking_gate(merged) is None or not slides:
+    if context.repairer is None or not slides:
+        return {}
+    if _blocking_gate(merged) is None and not slop_blockers(merged, slides):
         return {}
     outcome = await run_gate_repair(
         GateRepairCommand(
@@ -108,6 +117,7 @@ async def repair_blocked_content_gate(
             style_guide=context.style_guide,
             project_id=context.project_id,
             outline=outline_from_state(merged),
+            profile_check=partial(slop_violations, merged),
         )
     )
     if not outcome.changed_indices:
@@ -133,11 +143,14 @@ def gate_violation_note(state: Mapping[str, object]) -> str | None:
     """The blocking violations as a revision note line block (None: none)."""
     gate = _blocking_gate(state)
     raw = gate.get(STATE_FIELD_VIOLATIONS) if gate is not None else None
-    if not isinstance(raw, list):
-        return None
+    generic = slop_blockers(state, _slides(state))
+    violations = [
+        *(raw if isinstance(raw, list) else []),
+        *(each.model_dump(mode="json") for each in generic),
+    ]
     lines = [
         _note_line(violation)
-        for violation in raw
+        for violation in violations
         if isinstance(violation, Mapping)
         and violation.get(_SEVERITY_KEY, SEVERITY_BLOCKER) == SEVERITY_BLOCKER
     ]

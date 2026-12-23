@@ -21,6 +21,7 @@ persona:
   preferred_phrases: [apólice, beneficiário, "confira na sua apólice", "em regra"]
   forbidden_phrases:
     - proteja quem você ama
+    - proteja quem você mais ama
     - garanta o futuro da sua família
     - nunca se sabe o dia de amanhã
     - tranquilidade para você e sua família
@@ -28,6 +29,11 @@ persona:
     - cobertura total
     - sem burocracia
     - o melhor seguro
+    - protect the ones you love
+    - "secure your family's future"
+    - peace of mind for you and your family
+    - without red tape
+    - no red tape
 editorial:
   modes: [educational, news_analysis]
   default_mode: educational

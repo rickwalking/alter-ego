@@ -91,7 +91,6 @@ from rag_backend.domain.constants.presentation_policy import (
 )
 from rag_backend.domain.constants.prompt_packs import PROMPT_PACK_LEGACY
 from rag_backend.domain.constants.workflow_state_fields import (
-    STATE_FIELD_CLAIM_RULES,
     STATE_FIELD_DESIGN_RECOVERY_HINT,
     STATE_FIELD_PERSONA_SCORES,
     STATE_FIELD_PRESENTATION_VALIDATION,
@@ -105,7 +104,12 @@ from rag_backend.infrastructure.external.openai_embeddings import (  # type: ign
 )
 
 from .carousel_rubric_step import CarouselRubricStep, RubricScoreInput
-from .claims_gate import add_claims, cited_passages, without_refused_labels
+from .claims_gate import (
+    add_claims,
+    checks_claims,
+    cited_passages,
+    without_refused_labels,
+)
 from .content_mode_brief import ContentModeBrief, load_content_mode_brief, prompts_of
 from .content_review_step import (
     ContentPhaseUpdates,
@@ -365,7 +369,7 @@ class PhaseArtifactRunner:
                 ModeOutlineRequest(
                     workflow_input=resolved,
                     brief=brief,
-                    checks_claims=bool(state.get(STATE_FIELD_CLAIM_RULES)),
+                    checks_claims=checks_claims(state),
                 ),
             )
             return without_refused_labels(state, outline)

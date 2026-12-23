@@ -15,6 +15,13 @@ from rag_backend.application.services.carousel.localized_slide_builder import (
     SLIDE_INDEX_KEY,
     as_dict,
 )
+from rag_backend.application.services.carousel.slop_gate import (
+    blocks_slop,
+    forbidden_phrases,
+    frozen_rules,
+    slop_in_posts,
+    slop_violations,
+)
 from rag_backend.domain.citations import (
     CITATION_KEY,
     CITATION_LABEL,
@@ -35,8 +42,9 @@ from rag_backend.domain.constants.carousel_workflow import (
     PHASE_FINAL_REVIEW,
     PHASE_IMAGES,
 )
+from rag_backend.domain.constants.slop_rules import SLOP_PREFIX
 from rag_backend.domain.constants.workflow_state_fields import (
-    CLAIM_RULES_FORBIDDEN,
+    CLAIM_RULES_SET,
     STATE_FIELD_CAPTION,
     STATE_FIELD_CLAIM_RULES,
     STATE_FIELD_LINKEDIN_POST_EN,
@@ -53,7 +61,7 @@ from rag_backend.domain.life_insurance_claims import (
 from rag_backend.domain.models.carousel_presentation import (
     SlideValidationViolation,
 )
-from rag_backend.domain.slide_objects import VISUAL_KEY, VISUAL_LABELS, clean_visual
+from rag_backend.domain.slide_objects import VISUAL_KEY, VISUAL_LABELS, label_texts
 
 _CHECKED_PHASES = frozenset({
     PHASE_CONTENT,
@@ -69,7 +77,7 @@ _POST_FIELDS = (
     STATE_FIELD_LINKEDIN_POST_EN,
 )
 _PASSAGE = "Slide {number} ({label}): {passage}"
-_CLAIM_CODE_PREFIX = "claim_"
+_OWN_CODES = ("claim_", SLOP_PREFIX)
 
 
 def _strings(value: object) -> Iterator[str]:
@@ -82,16 +90,6 @@ def _strings(value: object) -> Iterator[str]:
     elif isinstance(value, list):
         for each in value:
             yield from _strings(each)
-
-
-def _label_texts(slide: Mapping[str, object], locale: str) -> list[str]:
-    visual = clean_visual(slide.get(VISUAL_KEY)) or {}
-    labels = visual.get(VISUAL_LABELS)
-    return (
-        [str(each.get(locale, "")) for each in labels if isinstance(each, dict)]
-        if isinstance(labels, list)
-        else []
-    )
 
 
 def _state_sources(state: Mapping[str, object]) -> dict[str, str]:
@@ -120,17 +118,22 @@ def _violation(
     )
 
 
-def _forbidden(state: Mapping[str, object]) -> list[str]:
-    rules = as_dict(state.get(STATE_FIELD_CLAIM_RULES)) or {}
-    raw = rules.get(CLAIM_RULES_FORBIDDEN)
-    return [str(each) for each in raw] if isinstance(raw, list) else []
+def checks_claims(state: Mapping[str, object]) -> bool:
+    """Whether the carousel's profile has claim rules, not only the slop gate."""
+    return bool(frozen_rules(state).get(CLAIM_RULES_SET))
 
 
-def slide_violations(
+def _claims_in(
     state: Mapping[str, object], slides: Sequence[Mapping[str, object]]
 ) -> list[SlideValidationViolation]:
-    """The broken claim rules of ``slides``."""
-    forbidden, sources = _forbidden(state), _state_sources(state)
+    """The broken claim rules of ``slides``.
+
+    With the slop gate on, that gate reports the banned phrases, with their field.
+    """
+    if not checks_claims(state):
+        return []
+    forbidden = [] if blocks_slop(state) else forbidden_phrases(state)
+    sources = _state_sources(state)
     found: list[SlideValidationViolation] = []
     for slide in slides:
         index = slide.get(SLIDE_INDEX_KEY)
@@ -138,7 +141,10 @@ def slide_violations(
         cited = clean_citation(slide.get(CITATION_KEY)) or {}
         for locale, key in _LOCALES:
             claims = SlideClaims(
-                (*_strings(slide.get(key)), *_label_texts(slide, locale)),
+                (
+                    *_strings(slide.get(key)),
+                    *label_texts(slide.get(VISUAL_KEY), locale),
+                ),
                 cited.get(CITATION_LABEL, ""),
                 cited.get(CITATION_SOURCE_ID, ""),
             )
@@ -149,9 +155,18 @@ def slide_violations(
     return found
 
 
+def slide_violations(
+    state: Mapping[str, object], slides: Sequence[Mapping[str, object]]
+) -> list[SlideValidationViolation]:
+    """The broken claim rules and the generic wording of ``slides``."""
+    return [*_claims_in(state, slides), *slop_violations(state, slides)]
+
+
 def post_violations(state: Mapping[str, object]) -> list[SlideValidationViolation]:
     """The broken claim rules of the caption and the LinkedIn posts."""
-    forbidden, sources = _forbidden(state), _state_sources(state)
+    if not checks_claims(state):
+        return slop_in_posts(state, _POST_FIELDS)
+    forbidden, sources = forbidden_phrases(state), _state_sources(state)
     return [
         _violation(each, None, (None, field))
         for field in _POST_FIELDS
@@ -198,19 +213,21 @@ def claims_block_approval(state: Mapping[str, object]) -> bool:
     if state.get("current_phase") not in _CHECKED_PHASES:
         return False
     slides = _localized(state)
-    return not slides or bool(slide_violations(state, slides))
+    return not slides or any(
+        each.is_blocker for each in slide_violations(state, slides)
+    )
 
 
 def _with_claims(
     report: Mapping[str, object], found: Sequence[SlideValidationViolation]
 ) -> dict[str, object]:
-    """``report`` with its claim violations replaced by ``found``."""
+    """``report`` with its claim and slop violations replaced by ``found``."""
     raw = report.get("violations")
     others = [
         each
         for each in (raw if isinstance(raw, list) else [])
         if isinstance(each, dict)
-        and not str(each.get("code", "")).startswith(_CLAIM_CODE_PREFIX)
+        and not str(each.get("code", "")).startswith(_OWN_CODES)
     ]
     violations = [*others, *(each.model_dump(mode="json") for each in found)]
     return {
@@ -246,7 +263,7 @@ def add_claims(state: Mapping[str, object], updates: dict[str, object]) -> None:
 
 def cited_passages(state: Mapping[str, object], slides: Sequence[object]) -> str:
     """What each slide's source says, for the judge; empty without claim rules."""
-    if not state.get(STATE_FIELD_CLAIM_RULES):
+    if not checks_claims(state):
         return ""
     sources = _state_sources(state)
     lines: list[str] = []
@@ -264,6 +281,7 @@ def cited_passages(state: Mapping[str, object], slides: Sequence[object]) -> str
 
 __all__ = [
     "add_claims",
+    "checks_claims",
     "cited_passages",
     "claims_block_approval",
     "post_violations",

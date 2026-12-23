@@ -39,6 +39,7 @@ STATE_FIELD_CONTENT_GATE_VALIDATION = "content_gate_validation"
 STATE_FIELD_CLAIM_RULES = "claim_rules"
 CLAIM_RULES_SET = "rules"
 CLAIM_RULES_FORBIDDEN = "forbidden_phrases"
+CLAIM_RULES_SLOP = "blocks_slop"
 STATE_FIELD_DESIGN_RECOVERY_HINT = "design_recovery_hint"
 STATE_FIELD_LOCK_VERSION = "lock_version"
 STATE_FIELD_ERROR_MESSAGE = "error_message"
@@ -65,6 +66,7 @@ STATE_FIELD_VIOLATION_SEVERITY = "severity"
 __all__ = [
     "CLAIM_RULES_FORBIDDEN",
     "CLAIM_RULES_SET",
+    "CLAIM_RULES_SLOP",
     "STATE_DEFAULT_STATUS",
     "STATE_FIELD_BLOCKING",
     "STATE_FIELD_BLOG_MARKDOWN",

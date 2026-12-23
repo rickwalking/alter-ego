@@ -15,6 +15,7 @@ from rag_backend.domain.constants.visual_templates import (
 DEFAULT_BUSINESS_PROFILE_KEY = "pedro"
 
 GATE_OFF = "off"
+GATE_BLOCKING = "blocking"
 COMPLIANCE_NONE = "none"
 COMPLIANCE_LIFE_INSURANCE = "life_insurance/v1"
 SEED_SOURCE_TYPE = "profile_seed"
@@ -28,7 +29,7 @@ AVAILABLE_TEMPLATES: frozenset[str] = frozenset({
     TEMPLATE_NEON_SHELL,
     TEMPLATE_ETIQUETA,
 })
-AVAILABLE_SLOP_GATES: frozenset[str] = frozenset({GATE_OFF})
+AVAILABLE_SLOP_GATES: frozenset[str] = frozenset({GATE_OFF, GATE_BLOCKING})
 AVAILABLE_COMPLIANCE_GATES: frozenset[str] = frozenset({
     COMPLIANCE_NONE,
     COMPLIANCE_LIFE_INSURANCE,

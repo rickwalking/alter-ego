@@ -17,10 +17,12 @@ from rag_backend.domain.constants.research_enrichment import SOURCE_TYPE_WEB_SEA
 from rag_backend.domain.constants.workflow_state_fields import (
     CLAIM_RULES_FORBIDDEN,
     CLAIM_RULES_SET,
+    CLAIM_RULES_SLOP,
     STATE_FIELD_CLAIM_RULES,
 )
 from rag_backend.modules.business_profile import (
     COMPLIANCE_LIFE_INSURANCE,
+    GATE_BLOCKING,
     BusinessProfile,
     carousel_profile,
     seed_sources,
@@ -32,11 +34,14 @@ _HOST = re.compile(r"[a-z0-9.-]+")
 
 def claim_rules_of(profile: BusinessProfile) -> dict[str, object] | None:
     """What to freeze in the state of a carousel of ``profile``; None without rules."""
-    if profile.gates.compliance != COMPLIANCE_LIFE_INSURANCE:
+    compliance, persona = profile.gates.compliance, profile.persona
+    has_claims = compliance == COMPLIANCE_LIFE_INSURANCE
+    blocks_slop = profile.gates.slop == GATE_BLOCKING
+    if not has_claims and not blocks_slop:
         return None
-    persona = profile.persona
     return {
-        CLAIM_RULES_SET: profile.gates.compliance,
+        CLAIM_RULES_SET: compliance if has_claims else "",
+        CLAIM_RULES_SLOP: blocks_slop,
         CLAIM_RULES_FORBIDDEN: list(persona.forbidden_phrases) if persona else [],
     }
 

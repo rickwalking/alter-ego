@@ -2,7 +2,16 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+from unittest.mock import AsyncMock, MagicMock
+
+import pytest
+
 from rag_backend.application.services.carousel.nodes.design import run_design
+from rag_backend.application.services.carousel.nodes.export import (
+    BilingualExportConfig,
+    render_language,
+)
 from rag_backend.application.services.carousel.project_policy import (
     create_time_policy_version,
 )
@@ -12,9 +21,20 @@ from rag_backend.application.services.carousel.types import (
 )
 from rag_backend.application.services.carousel_template import CarouselTemplateBuilder
 from rag_backend.domain.models import CarouselProject
+from rag_backend.domain.protocols import ExportConfig
+from rag_backend.infrastructure.external.playwright_export import (
+    PlaywrightExportService,
+)
+from rag_backend.infrastructure.external.playwright_geometry import (
+    GeometryViolation,
+    PlaywrightExportPreflightError,
+)
+from rag_backend.modules.business_profile import deployed_profile
 from tests.support.insurance_deployment import insurance_project
 
 MODE = "educational"
+MARK = "seguros-de-vida-mark.svg"
+_PUBLIC = Path(__file__).resolve().parents[3] / "frontend/public"
 
 
 def visual(key: str, *labels: tuple[str, str]) -> dict[str, object]:
@@ -144,4 +164,52 @@ def page_for(project: CarouselProject, slides: list[SlideData], language: str) -
     )
 
 
-__all__ = ["deck_page", "etiqueta_project", "page_for", "reference_slides", "visual"]
+async def export_deck(page: str, folder: Path, *, hd: bool = False) -> list[str]:
+    """Export ``page`` as the insurance deployment does, with its slop gate on."""
+    images = folder / "images"
+    images.mkdir(parents=True, exist_ok=True)
+    (images / MARK).write_bytes((_PUBLIC / MARK).read_bytes())
+    visual = deployed_profile().visual
+    colors = (*visual.palette.values(), *visual.shades.values())
+    config = ExportConfig(hd=hd, template="etiqueta", slop_colors=colors)
+    return await PlaywrightExportService.export_slides(page, str(folder), config)
+
+
+async def export_violations(page: str, folder: Path) -> tuple[GeometryViolation, ...]:
+    """What stops the export of ``page``."""
+    with pytest.raises(PlaywrightExportPreflightError) as caught:
+        await export_deck(page, folder)
+    assert caught.value.report is not None
+    return caught.value.report.violations
+
+
+async def export_configs(project: CarouselProject, folder: Path) -> list[ExportConfig]:
+    """What the exporter is told for the standard and the HD slides."""
+    export = AsyncMock()
+    export.export_slides = AsyncMock(return_value=[])
+    await render_language(
+        BilingualExportConfig(
+            project=project,
+            slides_data=reference_slides(),
+            pt_html="",
+            output_dir=folder,
+            export=export,
+            pdf_builder=MagicMock(),
+            language="en",
+            html_content="",
+        )
+    )
+    return [item.kwargs["config"] for item in export.export_slides.mock_calls]
+
+
+__all__ = [
+    "MARK",
+    "deck_page",
+    "etiqueta_project",
+    "export_configs",
+    "export_deck",
+    "export_violations",
+    "page_for",
+    "reference_slides",
+    "visual",
+]
