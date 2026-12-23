@@ -60,6 +60,9 @@ template: |
   - Nenhum caso, cliente, depoimento, número, prazo ou resultado que não esteja nos pontos-chave.
   - Não complete a regra por conta própria: "sem formalidade", "automaticamente", "sempre" e
     "nunca" só entram se a fonte diz.
+  - Não ligue duas regras diferentes como causa e efeito. Cada prazo, limite ou exceção fica
+    com a própria condição.
+  - Se o trecho da fonte suspende, estende ou limita o prazo do slide, o texto diz isso.
   - Cada frase traz um fato, uma condição ou uma ação. Se ela só comenta a frase anterior, corte.
   - Não prometa, não garanta, não compare com concorrentes e não recomende produto. A regra
     diz quem "pode receber" ou "tem direito, se": nunca que algo "garante" um pagamento.

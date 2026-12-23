@@ -6,20 +6,28 @@ Gherkin: tests/features/company_copy_quality_ae0677.feature
 from __future__ import annotations
 
 import json
-from unittest.mock import AsyncMock
+from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
 from rag_backend.agents.content_draft_agent import ContentDraftAgent
 from rag_backend.agents.source_synthesis_agent import SourceSynthesisAgent
+from rag_backend.application.services.carousel import phase_artifact_runner
 from rag_backend.application.services.carousel.claims_gate import with_cited_sources
 from rag_backend.application.services.carousel.content_mode_brief import (
     ContentModeBrief,
     brief_for_project,
 )
+from rag_backend.application.services.carousel.editorial_workflow_support import (
+    EditorialWorkflowStartInput,
+)
 from rag_backend.application.services.carousel.localized_slide_builder import (
     PRESENTATION_PT_KEY,
     build_localized_slides,
+)
+from rag_backend.application.services.carousel.phase_artifact_runner import (
+    PhaseArtifactRunner,
+    PhaseArtifactRunnerConfig,
 )
 from rag_backend.application.services.carousel.project_policy import (
     create_time_policy_version,
@@ -30,9 +38,13 @@ from rag_backend.application.services.carousel.research_synthesis import (
 from rag_backend.application.services.carousel.slide_policy_context import (
     slide_policy_context,
 )
+from rag_backend.application.services.carousel.workflow_state import (
+    get_initial_carousel_state,
+)
 from rag_backend.application.services.carousel_template.prompts import (
     build_caption_prompt,
 )
+from rag_backend.domain.constants.carousel_workflow import PHASE_CONTENT
 from rag_backend.domain.life_insurance_claims import SlideClaims, claim_findings
 from rag_backend.domain.models import CarouselProject
 from rag_backend.infrastructure.cache.ai_response_cache import get_ai_response_cache
@@ -127,6 +139,29 @@ async def test_a_slide_shows_the_points_the_model_wrote(
     ]
 
 
+# Scenario: The points the model wrote are the points of the slide
+async def test_an_unknown_icon_and_a_fourth_point_are_left_out(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    written = [{**point, "icon_name": "calendar"} for point in _POINTS]
+    slide: dict[str, object] = {"slide_index": 7, "role": "save"}
+    answer = _answer([*written, _POINTS[0]])
+    draft, _ = await _draft(_insurance_brief(monkeypatch), slide, answer)
+    points = draft["summary_points"]
+    assert isinstance(points, list)
+    assert len(points) == len(_POINTS)
+    assert all("icon_name" not in point for point in points)
+
+
+# Scenario: The points the model wrote are the points of the slide
+async def test_a_slide_that_was_not_asked_for_points_has_none(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    slide: dict[str, object] = {"slide_index": 3, "role": "rule"}
+    draft, _ = await _draft(_insurance_brief(monkeypatch), slide, _answer(_POINTS))
+    assert "summary_points" not in draft
+
+
 # Scenario: An answer without enough points
 @pytest.mark.parametrize(
     "points",
@@ -182,6 +217,38 @@ async def test_the_prompt_shows_the_cited_article(
         checked, {"slide_index": 7, "role": "save"}, _answer(None)
     )
     assert _CONDITION not in uncited
+
+
+# Scenario: The writer reads the article the slide cites
+async def test_the_workflow_gives_the_writer_the_cited_sources(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    brief = _insurance_brief(monkeypatch)
+    monkeypatch.setattr(
+        phase_artifact_runner, "load_content_mode_brief", AsyncMock(return_value=brief)
+    )
+    drafted = AsyncMock(return_value=[])
+    monkeypatch.setattr(phase_artifact_runner, "generate_slide_drafts", drafted)
+    runner = PhaseArtifactRunner(
+        PhaseArtifactRunnerConfig(
+            outline_agent=MagicMock(),
+            content_agent=MagicMock(),
+            llm=MagicMock(),
+            workflow_input=EditorialWorkflowStartInput(
+                topic="t", audience="a", brief="b", sources=[]
+            ),
+        )
+    )
+    state = get_initial_carousel_state("", None)
+    state.update({
+        "current_phase": PHASE_CONTENT,
+        "outline": [{"slide_index": 5, "title": "t", "key_points": ["x"]}],
+        "claim_rules": {"rules": "life_insurance/v1"},
+        "brief": {"sources": seed_sources(carousel_profile(insurance_project()))},
+    })
+    await runner.ensure_for_phase(state)
+    mode = drafted.call_args.args[1].mode
+    assert _CONDITION in mode.cited_sources["S1"]
 
 
 # Scenario: The writer reads the article the slide cites

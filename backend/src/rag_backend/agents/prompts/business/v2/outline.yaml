@@ -105,6 +105,8 @@ template: |
   - Só fatos, nomes, prazos e números das fontes. Se a fonte tem uma condição ou exceção,
     ela aparece no slide, inteira, também em overview e save. Encurtar "se não houver A nem
     B" para "se não houver A" muda a regra.
+  - Uma regra por ponto. Não junte duas regras na mesma frase como se uma causasse a outra.
+  - Se algo suspende, estende ou encurta um prazo, isso aparece no slide do prazo.
   - Não diga que um documento, um cadastro ou um dado muda o direito de alguém se a fonte
     não diz isso. O objeto concreto do slide ilustra a regra; ele não cria outra.
   - Nenhum caso, cliente, depoimento, pesquisa ou experiência que não esteja nas fontes.

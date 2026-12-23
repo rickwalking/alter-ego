@@ -10,4 +10,5 @@ What changed, after reading the first carousels written by the real models:
 - `caption` explains instead of listing the titles, and ends with the profile's own sentence.
 - `hook` never states a common scene, or a mistake, as if it were a fact.
 - `content` adds nothing the source does not say, explains a term where it uses it, and drops filler.
+- `hook` asks only what the sources answer; no prompt merges two rules or drops what changes a deadline.
 - `caption` creates no urgency.
