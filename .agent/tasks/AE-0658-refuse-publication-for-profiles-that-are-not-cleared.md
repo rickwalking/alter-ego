@@ -123,6 +123,8 @@ Ticket created from the generalization plan, narrowed for the presentation beta.
 - `tests/unit/modules/business_profile/test_publication_clearance.py`
 - `tests/integration/carousel_consolidation/test_profile_publication_guard_ae0658.py`
 - `tests/unit/scripts_ci/test_publish_paths_are_guarded_ae0658.py`, with a seeded violation of each kind
+- Full backend suite, unit and integration: everything passed except two avatar tests, which met the new refusal first. They now clear publication and pass.
+- 24 of 24 static gates. Integrity scan: no blocker. Mutation: CI only.
 - The public condition was also run on Postgres: only decks without a profile and cleared decks are returned.
 
 ## QA Report
