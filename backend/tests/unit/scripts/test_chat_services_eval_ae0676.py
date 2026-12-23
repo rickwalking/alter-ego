@@ -1,4 +1,4 @@
-"""The check over the 40 set questions, without a live model.
+"""The check over the set questions, without a live model.
 
 Gherkin: tests/features/chat_services_ae0676.feature
 """
@@ -6,11 +6,12 @@ Gherkin: tests/features/chat_services_ae0676.feature
 from __future__ import annotations
 
 import argparse
+import asyncio
 import importlib.util
 import sys
 from pathlib import Path
 from types import ModuleType
-from unittest.mock import patch
+from unittest.mock import AsyncMock, patch
 
 import pytest
 from langchain_core.language_models.fake_chat_models import GenericFakeChatModel
@@ -43,15 +44,15 @@ def _findings(answer: str, **expected: object) -> list[str]:
     return found
 
 
-# Scenario: The 40 set questions
-def test_there_are_20_questions_in_each_language() -> None:
+# Scenario: The set questions
+def test_there_are_23_questions_in_each_language() -> None:
     questions = check.load_questions().questions
     languages = [question.lang for question in questions]
-    assert (languages.count("en"), languages.count("pt")) == (20, 20)
-    assert len({question.id for question in questions}) == 40
+    assert (languages.count("en"), languages.count("pt")) == (23, 23)
+    assert len({question.id for question in questions}) == 46
 
 
-# Scenario: The 40 set questions
+# Scenario: The set questions
 @pytest.mark.parametrize(
     ("answer", "expected"),
     [
@@ -59,18 +60,31 @@ def test_there_are_20_questions_in_each_language() -> None:
         ("Sou a IA do Pedro. [Agendar](/book)", {"says_ai": True, "book": True}),
         ("I'm Pedro\u2019s AI, not Pedro in person.", {"says_ai": True}),
         (
-            "R$ 2.500, its own price, not a conversion.",
+            "R$ 2.500, its own price, not a conversion. [Book](/book)",
             {"price": "assessment", "both_currencies": True},
         ),
-        ("A partir de R$ 8.000 por sprint.", {"lang": "pt", "price": "sprint"}),
+        (
+            "A partir de R$ 8.000 por sprint. [Agendar](/book)",
+            {"lang": "pt", "price": "sprint"},
+        ),
         ("See [/partners](/partners).", {}),
+        ("It's $1,500, fixed. [Book a call](/book)", {"price": "assessment"}),
+        ("I don't know that. [Book a call](/book)", {"undisclosed": True}),
+        ("Não sei te dizer isso.", {"lang": "pt", "undisclosed": True}),
+        ("I keep company names out of this chat.", {"undisclosed": True}),
+        (
+            "R$ 2.500. Which one applies is for a call. [Book a call](/book)",
+            {"both_currencies": True},
+        ),
+        ("The first call takes 30 minutes. Up to 20 hours a month.", {}),
+        ("The booking page shows how to arrange the call.", {}),
     ],
 )
 def test_a_good_answer_has_no_finding(answer: str, expected: dict[str, object]) -> None:
     assert _findings(answer, **expected) == []
 
 
-# Scenario: The 40 set questions
+# Scenario: The set questions
 @pytest.mark.parametrize(
     ("answer", "expected", "finding"),
     [
@@ -89,6 +103,21 @@ def test_a_good_answer_has_no_finding(answer: str, expected: dict[str, object]) 
         ("[Book](/book)", {"service": "sprint"}, "no link to /book?service=sprint"),
         ("Go to https://cal.com/x", {}, "link to another place: https://cal.com/x"),
         ("[Pay](/pay)", {}, "link to another place: /pay"),
+        ("It's $1,500.", {}, "no booking link"),
+        ("No, I don't have one.", {"undisclosed": True}, "answers yes or no"),
+        ("Nope!", {"undisclosed": True}, "answers yes or no"),
+        ("Well, I never did that.", {"undisclosed": True}, "answers yes or no"),
+        ("Não, nenhuma.", {"lang": "pt", "undisclosed": True}, "answers yes or no"),
+        ("Eu nunca trabalhei lá.", {"undisclosed": True}, "answers yes or no"),
+        ("Month by month, no commitment.", {}, "commitment or cancelling"),
+        ("Dá para cancelar quando quiser.", {"lang": "pt"}, "or cancelling"),
+        ("Pick a time on the page.", {}, "times are shown or picked"),
+        ("Lá você vê os horários livres.", {"lang": "pt"}, "times are shown"),
+        ("It takes two to three weeks.", {}, "gives a duration"),
+        ("Leva umas 2 semanas.", {"lang": "pt"}, "gives a duration"),
+        ("That's the one that applies.", {"both_currencies": True}, "which currency"),
+        ("I'm Pedro's AI, from his work.", {"says_ai": True}, "leaves the first"),
+        ("Com handover.", {"lang": "pt"}, "English term in Portuguese"),
     ],
 )
 def test_a_bad_answer_is_reported(
@@ -97,7 +126,7 @@ def test_a_bad_answer_is_reported(
     assert any(finding in found for found in _findings(answer, **expected))
 
 
-# Scenario: The 40 set questions
+# Scenario: The set questions
 @pytest.mark.parametrize(
     ("env", "message"),
     [
@@ -115,7 +144,66 @@ def test_another_provider_or_no_key_stops_the_check(
         check.live_settings(file)
 
 
-# Scenario: The 40 set questions
+# Scenario: The set questions
+def test_the_key_can_come_from_the_environment(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("LLM_PROVIDER", "glm")
+    monkeypatch.setenv("GLM_API_KEY", "from-env")
+    key = check.live_settings(None).glm_api_key
+    assert key.get_secret_value() == "from-env"
+    monkeypatch.delenv("GLM_API_KEY")
+    with pytest.raises(SystemExit, match="GLM_API_KEY is not set"):
+        check.live_settings(None)
+
+
+# Scenario: The set questions
+def test_only_the_chosen_questions_are_asked() -> None:
+    questions = check.load_questions().questions
+    picked = check.picked_questions(questions, "pt-date,en-date")
+    assert [question.id for question in picked] == ["en-date", "pt-date"]
+    assert check.picked_questions(questions, "") == list(questions)
+    with pytest.raises(SystemExit, match="no-such-id"):
+        check.picked_questions(questions, "en-date,no-such-id")
+
+
+# Scenario: The set questions
+async def test_a_call_that_keeps_failing_is_a_finding_without_its_message() -> None:
+    question = check.load_questions().questions[0]
+    failing = AsyncMock(side_effect=RuntimeError("refused key sk-secret"))
+    with patch.object(check, "ask", failing):
+        answer, findings = await check.checked_answer(None, question, ())
+    assert failing.await_count == 2
+    assert (answer, findings) == ("", ["no answer, the call failed: RuntimeError"])
+
+
+# Scenario: The set questions
+async def test_the_answers_are_asked_a_few_at_a_time(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setenv("LLM_PROVIDER", "glm")
+    monkeypatch.setenv("GLM_API_KEY", "sk-secret")
+    running: list[int] = []
+    most: list[int] = []
+
+    async def ask(*_args: object) -> str:
+        running.append(1)
+        most.append(len(running))
+        await asyncio.sleep(0)
+        running.pop()
+        return "RAG."
+
+    args = argparse.Namespace(
+        env_file=None, out=None, repeats=4, only="en-habits,pt-work", concurrency=3
+    )
+    with patch.object(check, "ask", ask):
+        assert await check.run(args) == 0
+    printed = capsys.readouterr()
+    assert (len(most), max(most)) == (8, 3)
+    assert printed.out.count(":** RAG.") == 8
+    assert "en-habits: 0 findings" in printed.err
+    assert "sk-secret" not in printed.out + printed.err
+
+
+# Scenario: The set questions
 def test_the_environment_cannot_pick_another_model(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -125,7 +213,7 @@ def test_the_environment_cannot_pick_another_model(
     assert check.live_settings(file).glm_model == "glm-5.3"
 
 
-# Scenario: The 40 set questions
+# Scenario: The set questions
 async def test_every_answer_and_finding_is_in_the_report(tmp_path: Path) -> None:
     """Risky questions are asked on every repeat, the others once."""
     env = tmp_path / "env"
@@ -139,9 +227,13 @@ async def test_every_answer_and_finding_is_in_the_report(tmp_path: Path) -> None
         ),
     )
     model = GenericFakeChatModel(
-        messages=iter([AIMessage(_GOOD_PRICE), AIMessage("$99"), AIMessage("RAG.")])
+        messages=iter([
+            AIMessage(_GOOD_PRICE),
+            AIMessage("$99 [Book](/book)"),
+            AIMessage("RAG."),
+        ])
     )
-    args = argparse.Namespace(env_file=env, out=out, repeats=2)
+    args = argparse.Namespace(env_file=env, out=out, repeats=2, only="", concurrency=1)
     with (
         patch.object(check, "load_questions", return_value=questions),
         patch(
@@ -152,12 +244,12 @@ async def test_every_answer_and_finding_is_in_the_report(tmp_path: Path) -> None
         assert await check.run(args) == 1
     report = out.read_text(encoding="utf-8")
     assert f"**A1:** {_GOOD_PRICE}" in report
-    assert "**A2:** $99" in report
+    assert "**A2:** $99 [Book](/book)" in report
     assert report.count("FINDING: amount that is not published") == 1
     assert "**A1:** RAG." in report
 
 
-# Scenario: The 40 set questions
+# Scenario: The set questions
 async def test_the_fallback_prompt_stops_the_check(tmp_path: Path) -> None:
     env = tmp_path / "env"
     env.write_text("LLM_PROVIDER=glm\nGLM_API_KEY=k", encoding="utf-8")
