@@ -120,7 +120,7 @@ Scenarios first, then the checked catalog copy, prompt v5, the 40-question check
 40 questions is blocked (see Blockers), so the criteria about what the chat answers stay open.
 
 First live run by the coordinating session: 112 answers, prices and refusals held, eleven questions had a wrong answer
-(`.agent/reports/AE-0676.answers-1.md`). Prompt v5 and the fallback reworked, six questions and new automatic checks added,
+(`.agent/reports/AE-0676.answers-1.md`). Prompt v5 and the fallback reworked, eight questions and new automatic checks added,
 main merged. A rerun is needed.
 
 ## Files Touched
