@@ -57,7 +57,7 @@ describe("the booking page", () => {
 
   // Scenario: Unknown service
   it.each([undefined, "nothing", ["sprint", "partner"]])(
-    "selects Unsure for %j",
+    "selects Not sure yet for %j",
     async (service) => {
       await open(service);
       expect(current()).toEqual(["Not sure yet"]);

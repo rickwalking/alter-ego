@@ -22,14 +22,14 @@ Feature: Homepage that opens with what I do
   Scenario Outline: The cards line up
     When the homepage is <width> pixels wide
     Then the chat card fills the first row
-    And the other three cards have the same width and nothing overflows sideways
+    And the other three cards share <columns> of equal width and nothing overflows sideways
     Examples:
-      | width |
-      | 375   |
-      | 768   |
-      | 899   |
-      | 901   |
-      | 1440  |
+      | width | columns       |
+      | 375   | one column    |
+      | 768   | one column    |
+      | 899   | one column    |
+      | 901   | three columns |
+      | 1440  | three columns |
 
   Scenario: Company deployment
     Given a deployment that serves a company profile

@@ -29,12 +29,16 @@ test.describe("Home Page", () => {
     await expect(page).toHaveURL("/blog");
   });
 
-  test("CTA buttons navigate correctly", async ({ page }) => {
+  // Scenario: Navigate to booking from the main button
+  test("the main button opens the booking page", async ({ page }) => {
     await page.goto("/");
 
     await page.getByRole("link", { name: "Book a call" }).click();
     await expect(page).toHaveURL("/book");
+  });
 
+  // Scenario: Navigate to chat from the second button
+  test("the second button opens the chat", async ({ page }) => {
     await page.goto("/");
     await page
       .getByRole("link", { name: "Chat with my Alter-Ego", exact: true })

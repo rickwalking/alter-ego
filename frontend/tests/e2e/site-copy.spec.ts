@@ -7,7 +7,14 @@ import { expect, test, type Page } from "@playwright/test";
 import { APP_SERVERS, appUrl } from "./helpers/app-servers";
 
 const COMPANY = appUrl(APP_SERVERS.COMPANY);
-const CARD_WIDTHS = [375, 768, 899, 901, 1440];
+/** Screen width, and how many columns the three small cards take in it. */
+const CARD_COLUMNS = [
+  [375, 1],
+  [768, 1],
+  [899, 1],
+  [901, 3],
+  [1440, 3],
+] as const;
 const LANGUAGES = ["en", "pt"] as const;
 const TEXT = {
   en: {
@@ -67,7 +74,7 @@ for (const javaScriptEnabled of [true, false]) {
 }
 
 // Scenario: The cards line up
-for (const width of CARD_WIDTHS) {
+for (const [width, columns] of CARD_COLUMNS) {
   for (const lang of LANGUAGES) {
     test(`${lang} cards line up at ${width} px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
@@ -88,8 +95,7 @@ for (const width of CARD_WIDTHS) {
       for (const card of others) {
         expect(Math.abs(card.width - (others[0]?.width ?? 0))).toBeLessThan(2);
       }
-      const columns = new Set(others.map(({ left }) => left)).size;
-      expect([1, 3]).toContain(columns);
+      expect(new Set(others.map(({ left }) => left)).size).toBe(columns);
       expect(await sidewaysOverflow(page)).toBe(0);
     });
   }

@@ -101,7 +101,7 @@ for (const javaScriptEnabled of [true, false]) {
       });
 
       // Scenario: Unknown service
-      test("selects Unsure for a missing or unknown service", async ({
+      test("selects Not sure yet for a missing or unknown service", async ({
         page,
       }) => {
         for (const query of ["", "&service=nothing"]) {
