@@ -2558,7 +2558,7 @@
       "heading": "Agendamento de conversas",
       "scheduler": "Se você agendar uma conversa online, isso acontece no Cal.com, um serviço de agendamento da Cal.com, Inc., uma empresa dos Estados Unidos. Meu site só tem um link para ele: o link leva o serviço que você escolheu e nenhum dado pessoal, e este site não guarda o agendamento.",
       "data": "No Cal.com você informa seu nome, seu email, o horário que quer e suas respostas no formulário de agendamento. O Cal.com também coleta dados técnicos, como endereço IP, navegador e páginas acessadas.",
-      "use": "Eu vejo o agendamento na minha conta do Cal.com e uso esses dados para preparar a conversa, fazê-la e dar continuidade a ela.",
+      "use": "Eu vejo o agendamento na minha conta do Cal.com e uso esses dados para preparar a conversa, fazê-la e dar continuidade a ela. A conversa acontece no serviço de vídeo do Cal.com. O agendamento também é copiado para o meu Google Agenda.",
       "policy": "O Cal.com informa que guarda os dados de agendamento enquanto a minha conta estiver ativa e que os processa nos Estados Unidos, com alguns fornecedores em outros países. Os detalhes estão na <link>política de privacidade do Cal.com</link>."
     },
     "retention": {

@@ -310,6 +310,25 @@
     @apply border-neon-cyan bg-neon-cyan-dim;
   }
 
+  /* Buttons side by side share the width of the widest; stacked when they do not fit. */
+  .landing-cta-row {
+    container-type: inline-size;
+  }
+
+  .landing-cta-pair {
+    @apply grid w-fit max-w-full auto-rows-fr grid-cols-1 gap-4;
+  }
+
+  .landing-cta-pair > * {
+    @apply justify-center px-4 text-center;
+  }
+
+  @container (min-width: 584px) {
+    .landing-cta-pair {
+      @apply grid-cols-2;
+    }
+  }
+
   .landing-feature-secondary {
     @apply transform;
   }
