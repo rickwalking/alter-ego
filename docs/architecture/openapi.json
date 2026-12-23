@@ -22384,7 +22384,7 @@
     },
     "/api/public/blog-posts/{post_id}": {
       "get": {
-        "description": "Uniform 404 for missing AND non-published posts (no existence leak).\n\nA published row with a non-v2 document is not renderable: it gets the uniform 404,\nnever a 500 and never a legacy adaptation.",
+        "description": "Uniform 404 for missing AND non-published posts (no existence leak).\n\nA published row with a non-v2 document is not renderable: it gets the uniform 404,\nnever a 500 and never a legacy adaptation. So does a post whose carousel has a\nstored profile that cannot be read.",
         "operationId": "get_public_blog_post_api_public_blog_posts__post_id__get",
         "parameters": [
           {

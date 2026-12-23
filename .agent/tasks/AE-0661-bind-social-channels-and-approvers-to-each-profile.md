@@ -29,6 +29,8 @@ Each profile publishes only to its own accounts, approved by its own people.
 - Check at approval and again right before sending.
 - Let a profile with claim rules publish. Startup refuses it today (AE-0658). Before it is allowed, publishing must check again, on the saved copy: the claims in the caption, LinkedIn posts, slides, title and blog post in both languages, and that the stored persona and rubric still match the approved starter kit.
 
+- The publish page of a company that may publish offers only the channels it has. Today it would also offer the blog and the public site, which a company deployment does not have (`publish-artifact-tools.tsx` checks only the profile's permission), and the company wording speaks of downloading, not publishing.
+
 ## Non-Goals
 
 - Storing tokens in a profile.

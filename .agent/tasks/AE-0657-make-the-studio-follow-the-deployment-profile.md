@@ -124,7 +124,10 @@ Independent review of the first version: WARN, no blocker, personal studio uncha
 - Added tests: page theme, `robots.txt` read per request, the addresses the middleware sees.
 - Accepted: the personal copyright line and photo address are inside the JavaScript of a company deployment. They are never shown, and the photo itself is not found.
 
-These fixes have not been reviewed again.
+Second review, of these fixes: PASS, no blocker, personal studio unchanged. Two low findings:
+
+- Fixed after it: a finished company carousel still showed "Publicado", "Publicar" and "Abrir Publicação". It now speaks of files.
+- Moved to AE-0661: a company that may publish would still be offered a blog and a public site it does not have. No profile is in that position today.
 
 ## Decision Log
 

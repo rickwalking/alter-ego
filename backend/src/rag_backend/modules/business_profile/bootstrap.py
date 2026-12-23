@@ -138,6 +138,11 @@ async def ensure_post_can_publish(session: AsyncSession, post: BlogPostModel) ->
     ensure_profile_can_publish(await carousel_of(session, post))
 
 
+async def post_may_publish(session: AsyncSession, post: BlogPostModel) -> bool:
+    """Whether a blog post, and the carousel it comes from, may be public now."""
+    return may_publish(await carousel_of(session, post))
+
+
 def publishable_carousels() -> ColumnElement[bool]:
     """The SQL condition for the carousels public pages may show."""
     return cleared_carousels(_carousel_profiles())
@@ -193,6 +198,7 @@ __all__ = [
     "ensure_post_can_publish",
     "ensure_profile_can_publish",
     "may_publish",
+    "post_may_publish",
     "publishable_carousels",
     "record_publication_refusal",
     "seed_sources",
