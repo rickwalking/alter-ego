@@ -18,7 +18,7 @@ import {
   TEXT_MUTED,
 } from "@/constants/neon";
 import { usePersonalDeployment } from "@/components/providers";
-import { isCompanyPage } from "@/lib/company-routes";
+import { isCompanyPage, isServedCompanyPage } from "@/lib/company-routes";
 import { useBusinessProfile } from "@/modules/business-profile";
 import type { SidebarSection } from "@/schemas/neon-sidebar";
 import { DASHBOARD_ROUTES } from "@/constants/dashboard-routes";
@@ -90,6 +90,16 @@ function PersonalBrand(): React.ReactElement {
       </div>
     </div>
   );
+}
+
+/** The items a company of the personal installation has a page for. */
+export function servedCompanySections(
+  sections: SidebarSection[],
+): SidebarSection[] {
+  return sections.map((section) => ({
+    ...section,
+    items: section.items.filter((item) => isServedCompanyPage(item.href)),
+  }));
 }
 
 /**

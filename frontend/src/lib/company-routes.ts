@@ -27,19 +27,36 @@ const COMPANY_PAGES = [
 const COMPANY_FILES =
   /^\/(robots\.txt|favicon\.ico|seguros-de-vida-mark\.svg|business-profiles\/[\w-]+\/\w+\.webp)$/;
 
+/**
+ * The pages of a company the personal installation serves. The others show the
+ * owner's own material, or lists that do not say whose a row is.
+ */
+const SERVED_COMPANY_PAGES = [
+  DASHBOARD_ROUTES.CREATE,
+  DASHBOARD_ROUTES.WORKFLOW,
+  DASHBOARD_ROUTES.ACCOUNT_PASSWORD,
+] as const;
+
 /** A file, or a path with encoded characters: no page here has either. */
 function isFileOrEncoded(pathname: string): boolean {
   const name = pathname.slice(pathname.lastIndexOf("/"));
   return name.includes(".") || pathname.includes("%");
 }
 
+function isUnder(pathname: string, page: string): boolean {
+  return pathname === page || pathname.startsWith(`${page}/`);
+}
+
+/** Whether a company the personal installation serves has a page. */
+export function isServedCompanyPage(pathname: string): boolean {
+  return SERVED_COMPANY_PAGES.some((page) => isUnder(pathname, page));
+}
+
 /** Whether a company deployment has a page. */
 export function isCompanyPage(pathname: string): boolean {
   return (
     pathname === DASHBOARD_ROUTES.HOME ||
-    COMPANY_PAGES.some(
-      (page) => pathname === page || pathname.startsWith(`${page}/`),
-    )
+    COMPANY_PAGES.some((page) => isUnder(pathname, page))
   );
 }
 
