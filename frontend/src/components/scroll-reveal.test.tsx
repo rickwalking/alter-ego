@@ -12,6 +12,7 @@ const BELOW_FOLD_TOP = window.innerHeight + 100;
 const ON_SCREEN_TOP = window.innerHeight - 10;
 
 let notify: (entries: Partial<IntersectionObserverEntry>[]) => void;
+let notifyPreference: () => void;
 const observe = vi.fn();
 const disconnect = vi.fn();
 
@@ -29,9 +30,16 @@ function deliver(...entries: Partial<IntersectionObserverEntry>[]): void {
 function preferReducedMotion(matches: boolean): void {
   vi.stubGlobal("matchMedia", (query: string) => ({
     matches: matches && query === "(prefers-reduced-motion: reduce)",
-    addEventListener: () => undefined,
+    addEventListener: (_type: string, listener: () => void) => {
+      notifyPreference = listener;
+    },
     removeEventListener: () => undefined,
   }));
+}
+
+function switchReducedMotion(matches: boolean): void {
+  preferReducedMotion(matches);
+  act(() => notifyPreference());
 }
 
 function renderSection(): HTMLElement {
@@ -111,5 +119,29 @@ describe("ScrollReveal (AE-0671)", () => {
 
     expect(observe).not.toHaveBeenCalled();
     expect(section).not.toHaveAttribute("style");
+  });
+
+  it("follows the reduced motion preference while the page is open", () => {
+    const section = renderSection();
+    deliver(entry(false, BELOW_FOLD_TOP));
+    expect(section).toHaveStyle({ opacity: "0" });
+
+    switchReducedMotion(true);
+    expect(section.style.cssText).toBe("");
+    expect(disconnect).toHaveBeenCalledTimes(1);
+
+    switchReducedMotion(false);
+    expect(observe).toHaveBeenCalledTimes(2);
+    deliver(entry(true, ON_SCREEN_TOP));
+    expect(section).toHaveStyle({ opacity: "1" });
+  });
+
+  it("stops observing when it is unmounted", () => {
+    const { unmount } = render(<ScrollReveal>{CONTENT}</ScrollReveal>);
+    expect(disconnect).not.toHaveBeenCalled();
+
+    unmount();
+
+    expect(disconnect).toHaveBeenCalledTimes(1);
   });
 });
