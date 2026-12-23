@@ -1,8 +1,8 @@
-# Draft for the beta. Name, handle and mark are placeholders, not a real broker.
+# Beta for the presentation. Name, handle and mark are placeholders, not a real broker.
 schema_version: 1
 key: seguros-de-vida
 display_name: Seguros de Vida
-status: draft               # becomes beta in AE-0659, once every referenced part exists
+status: beta
 identity:
   voice_mode: institutional   # no "eu", no lived experience, no testimonial
   persona_name: Seguros de Vida
@@ -18,7 +18,7 @@ persona:
   paragraph_style: "Uma ou duas frases por slide."
   opinion_expression: "Explica a regra e diz o que conferir. Não opina sobre produto ou seguradora."
   expertise_areas: [beneficiário, coberturas, carência, declaração de saúde, aviso de sinistro]
-  preferred_phrases: [apólice, beneficiário, "confira na sua apólice", "em regra"]
+  preferred_phrases: [apólice, beneficiário, "em regra"]
   forbidden_phrases:
     - proteja quem você ama
     - proteja quem você mais ama
@@ -37,7 +37,7 @@ persona:
 editorial:
   modes: [educational, news_analysis]
   default_mode: educational
-  prompt_pack: business/v2
+  prompt_pack: business/v3
   audience: "Adultos que já têm ou estão pensando em um seguro de vida, inclusive o da empresa"
   topics: [quem recebe, o que a apólice cobre, carência, declaração de saúde, prazos da seguradora, seguro da empresa]
   cta:

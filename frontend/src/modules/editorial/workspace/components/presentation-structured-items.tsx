@@ -1,6 +1,7 @@
 "use client";
 
 import { PresentationIconPreview } from "@/modules/editorial/workspace/components/presentation-icon-preview";
+import { EmphasizedText } from "./emphasized-text";
 import type { PresentationStructuredItemsProps } from "./types";
 
 export function PresentationStructuredItems({
@@ -34,12 +35,12 @@ export function PresentationStructuredItems({
             <div className="min-w-0 space-y-0.5">
               {title ? (
                 <p className="font-medium text-[var(--color-text)] text-xs">
-                  {title}
+                  <EmphasizedText text={title} />
                 </p>
               ) : null}
               {body ? (
                 <p className="whitespace-pre-wrap text-[var(--color-text-muted)] text-xs">
-                  {body}
+                  <EmphasizedText text={body} />
                 </p>
               ) : null}
             </div>

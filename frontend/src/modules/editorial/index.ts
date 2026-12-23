@@ -79,6 +79,7 @@ export { CoverPromptSuggestions } from "./workspace/components/cover-prompt-sugg
 export { HookPicker } from "./workspace/components/hook-picker";
 export { ImagePromptReview } from "./workspace/components/image-prompt-review";
 export { PresentationIconPreview } from "./workspace/components/presentation-icon-preview";
+export { EmphasizedText } from "./workspace/components/emphasized-text";
 export { PresentationStructuredItems } from "./workspace/components/presentation-structured-items";
 export { PresentationInsightQuoteCard } from "./workspace/components/presentation-insight-quote-card";
 export { SlideCopyEditor } from "./workspace/components/slide-copy-editor";

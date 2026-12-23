@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import type { CarouselProjectResponse } from "@/schemas/carousel";
+import { usePersonalDeployment } from "@/components/providers";
 import { API_ENDPOINTS } from "@/constants/api";
 import {
   appendCacheBuster,
@@ -85,6 +86,7 @@ export function PublishPanel({
   instagramSchedule,
 }: Readonly<PublishPanelProps>) {
   const t = useTranslations("publish");
+  const hasLinkedIn = usePersonalDeployment();
   const [activeTab, setActiveTab] = useState<ActiveTab>("instagram");
   const [language, setLanguage] = useState<LanguageTab>("pt");
   const editor = useCopyEditor(project, onSaveCopy);
@@ -131,28 +133,30 @@ export function PublishPanel({
       </section>
 
       <section className="space-y-4">
-        <div
-          role="tablist"
-          aria-label={t("platformTabsLabel")}
-          className="flex rounded-md border border-[var(--color-border)] p-1"
-        >
-          {(["instagram", "linkedin"] as ActiveTab[]).map((tab) => (
-            <button
-              key={tab}
-              type="button"
-              role="tab"
-              aria-selected={activeTab === tab}
-              onClick={() => setActiveTab(tab)}
-              className={`flex-1 rounded px-3 py-1.5 font-medium text-sm transition-colors ${
-                activeTab === tab
-                  ? "bg-[var(--color-primary)] text-[var(--color-primary-foreground)]"
-                  : "text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
-              }`}
-            >
-              {t(`tabs.${tab}`)}
-            </button>
-          ))}
-        </div>
+        {hasLinkedIn && (
+          <div
+            role="tablist"
+            aria-label={t("platformTabsLabel")}
+            className="flex rounded-md border border-[var(--color-border)] p-1"
+          >
+            {(["instagram", "linkedin"] as ActiveTab[]).map((tab) => (
+              <button
+                key={tab}
+                type="button"
+                role="tab"
+                aria-selected={activeTab === tab}
+                onClick={() => setActiveTab(tab)}
+                className={`flex-1 rounded px-3 py-1.5 font-medium text-sm transition-colors ${
+                  activeTab === tab
+                    ? "bg-[var(--color-primary)] text-[var(--color-primary-foreground)]"
+                    : "text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
+                }`}
+              >
+                {t(`tabs.${tab}`)}
+              </button>
+            ))}
+          </div>
+        )}
 
         {activeTab === "instagram" && (
           <InstagramTab

@@ -18,6 +18,7 @@ const repairSlideDiffSchema = z.object({
   slide_index: z.number().nullable().optional(),
   locale: z.string().nullable().optional(),
   repaired: z.boolean(),
+  rewritten: z.boolean().optional(),
   repaired_codes: z.array(z.string()),
   remaining_codes: z.array(z.string()),
 });

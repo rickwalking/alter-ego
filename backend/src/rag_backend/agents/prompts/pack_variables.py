@@ -111,6 +111,7 @@ class SlideFixVariables(PromptVariables):
     slide_type: SlideToken = ""
     role: SlideToken = ""
     slide_json: RequiredText
+    source: str = ""
     issues: tuple[str, ...]
     style_guide: str = ""
     heading_max_characters: int

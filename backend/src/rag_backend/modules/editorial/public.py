@@ -212,6 +212,9 @@ from rag_backend.modules.editorial.infrastructure.carousel_slide_fix import (
     SlideFixSlideReport,
     run_slide_fix,
 )
+from rag_backend.modules.editorial.infrastructure.company_slide_fix import (
+    run_company_slide_fix,
+)
 from rag_backend.modules.editorial.infrastructure.cover_review_state import (
     EditorialReviewState,
     current_lock_version,
@@ -387,6 +390,7 @@ __all__ = [
     "review_reopened",
     "reviewing_cover_task",
     "run_automation_phase",
+    "run_company_slide_fix",
     "run_gate_repair",
     "run_owner_autofix",
     "run_slide_fix",

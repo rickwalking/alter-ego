@@ -274,6 +274,21 @@ def add_claims(state: Mapping[str, object], updates: dict[str, object]) -> None:
     )
 
 
+def _cited(slide: object, sources: Mapping[str, str]) -> tuple[str, str] | None:
+    """The label a slide cites and what that source says; None when it cites none."""
+    cited = clean_citation(slide.get(CITATION_KEY)) if isinstance(slide, dict) else None
+    if cited is None:
+        return None
+    label = cited[CITATION_LABEL]
+    return label, cited_passage(label, sources.get(cited[CITATION_SOURCE_ID], ""))
+
+
+def slide_source(state: Mapping[str, object], slide: object) -> str:
+    """The source one slide cites, for its rewrite; empty without claim rules."""
+    cited = _cited(slide, _state_sources(state)) if checks_claims(state) else None
+    return "" if cited is None else "\n".join(cited)
+
+
 def cited_passages(state: Mapping[str, object], slides: Sequence[object]) -> str:
     """What each slide's source says, for the judge; empty without claim rules."""
     if not checks_claims(state):
@@ -281,13 +296,10 @@ def cited_passages(state: Mapping[str, object], slides: Sequence[object]) -> str
     sources = _state_sources(state)
     lines: list[str] = []
     for position, slide in enumerate(slides, start=1):
-        cited = (
-            clean_citation(slide.get(CITATION_KEY)) if isinstance(slide, dict) else None
-        )
+        cited = _cited(slide, sources)
         if cited is None:
             continue
-        label = cited[CITATION_LABEL]
-        passage = cited_passage(label, sources.get(cited[CITATION_SOURCE_ID], ""))
+        label, passage = cited
         lines.append(_PASSAGE.format(number=position, label=label, passage=passage))
     return "\n\n".join(lines)
 
@@ -298,6 +310,7 @@ __all__ = [
     "cited_passages",
     "claims_block_approval",
     "post_violations",
+    "slide_source",
     "slide_violations",
     "with_cited_sources",
     "without_refused_labels",

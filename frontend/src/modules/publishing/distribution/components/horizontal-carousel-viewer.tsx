@@ -8,7 +8,12 @@ import {
   scrollViewportToSlide,
   slideIndexFromScroll,
 } from "@/lib/slide-viewport";
-import { downloadSlidesZip } from "../lib/download-slides-zip";
+import { usePersonalDeployment } from "@/components/providers";
+import {
+  downloadSlidesZip,
+  personalArchiveName,
+  portableArchiveName,
+} from "../lib/download-slides-zip";
 import type { HorizontalCarouselViewerProps } from "./types";
 
 /**
@@ -24,6 +29,9 @@ export function HorizontalCarouselViewer({
   alt,
 }: Readonly<HorizontalCarouselViewerProps>) {
   const t = useTranslations("publish.carouselViewer");
+  const archiveName = usePersonalDeployment()
+    ? personalArchiveName
+    : portableArchiveName;
   const [activeIndex, setActiveIndex] = useState(0);
   const [isDownloading, setIsDownloading] = useState(false);
   const [missingSlides, setMissingSlides] = useState<ReadonlySet<string>>(
@@ -65,7 +73,7 @@ export function HorizontalCarouselViewer({
   const downloadAll = async () => {
     setIsDownloading(true);
     try {
-      await downloadSlidesZip(slideUrls, alt);
+      await downloadSlidesZip(slideUrls, archiveName(alt));
     } finally {
       setIsDownloading(false);
     }

@@ -7,10 +7,22 @@ import JSZip from "jszip";
 
 const FETCH_TIMEOUT_MS = 30000;
 const DEFAULT_ARCHIVE_NAME = "slides";
+/** What Windows does not accept in a name; a folder cannot end in a dot either. */
+const UNSAFE_IN_NAMES = /[<>:"/\\|?*]/g;
 const WHITESPACE = /\s+/g;
 
-function archiveName(alt: string): string {
+/** The name the personal site has always given the archive. */
+export function personalArchiveName(alt: string): string {
   return alt.replace(WHITESPACE, "_") || DEFAULT_ARCHIVE_NAME;
+}
+
+/** A name every computer accepts. */
+export function portableArchiveName(alt: string): string {
+  let name = alt.replace(UNSAFE_IN_NAMES, " ").trim();
+  while (name.endsWith(".")) {
+    name = name.slice(0, -1).trim();
+  }
+  return name.replace(WHITESPACE, "_") || DEFAULT_ARCHIVE_NAME;
 }
 
 /** A failed fetch of one slide is ignored. */
@@ -45,15 +57,15 @@ function saveBlob(content: Blob, fileName: string): void {
   window.URL.revokeObjectURL(downloadUrl);
 }
 
-/** Zip every slide image and download it as ``<alt>.zip``. */
+/** Zip every slide image and download it as ``<name>.zip``. */
 export async function downloadSlidesZip(
   slideUrls: readonly string[],
-  alt: string,
+  name: string,
 ): Promise<void> {
   const zip = new JSZip();
-  const folder = zip.folder(archiveName(alt));
+  const folder = zip.folder(name);
   if (!folder) return;
   await Promise.all(slideUrls.map((url, i) => addSlide(folder, url, i)));
   const content = await zip.generateAsync({ type: "blob" });
-  saveBlob(content, `${archiveName(alt)}.zip`);
+  saveBlob(content, `${name}.zip`);
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { usePersonalDeployment } from "@/components/providers";
 import { BG_CARD, TEXT_DIM } from "@/constants/neon";
 import { CreateDraftBlogPreview } from "./create-draft-blog-preview";
 import { CreateMaterialsGate } from "./create-materials-gate";
@@ -36,6 +37,7 @@ export function BriefStepContent({
   editorialWorkflow,
 }: Readonly<BriefStepContentProps>): React.ReactElement {
   const t = useTranslations("create");
+  const hasBlog = usePersonalDeployment();
   const showGate = !workflowStarted && !editorialWorkflow.hasActiveWorkflow;
 
   return (
@@ -55,7 +57,7 @@ export function BriefStepContent({
         </p>
       </div>
 
-      <CreateDraftBlogPreview projectId={projectId} />
+      {hasBlog && <CreateDraftBlogPreview projectId={projectId} />}
 
       <CreateSourceMaterials
         projectId={projectId}

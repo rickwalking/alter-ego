@@ -1000,6 +1000,14 @@
     "review": {
       "researchTitle": "Research findings",
       "findingFallback": "Finding {index}",
+      "findingPoints": "Show the {count} passages",
+      "slideTypes": {
+        "intro": "Opening",
+        "summary": "Summary",
+        "content": "Content",
+        "closing": "Closing",
+        "cta": "Final call"
+      },
       "outlineTitle": "Outline for review",
       "contentTitle": "Slide copy for review",
       "localePt": "Portuguese",
@@ -1039,6 +1047,7 @@
         "conflictInProgress": "A revision run is in progress; check again in a moment.",
         "noChanges": "There was nothing to fix automatically.",
         "fixedSlide": "Slide {index} · {locale}: fixed {codes}",
+        "rewrittenSlide": "Slide {index}: text rewritten",
         "remaining": "{count, plural, one {Could not fix # issue automatically.} other {Could not fix # issues automatically.}} Edit the highlighted fields or request a revision."
       },
       "outlineSlides": "{count, plural, one {# slide in outline} other {# slides in outline}}",

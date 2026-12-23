@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import html
+import re
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, replace
 from typing import TypeAlias
@@ -64,6 +65,8 @@ _SHEET_TOP, _ROW_HEIGHT = 372, 258
 _SHEET_EDGE = 44
 
 
+_NUMBER_WITH_HYPHEN = re.compile(r"\d+(?:-\w+)+")
+
 _PointStyles: TypeAlias = tuple[TextStyle, TextStyle]
 
 
@@ -109,7 +112,11 @@ def _under(style: TextStyle, heading_size: int) -> TextStyle:
 
 
 def _heading(text: str, size: int) -> str:
-    return f'<h2 style="font-size:{size}px">{_render_inline(text)}</h2>'
+    """The heading; a number and what is hyphenated to it stay on one line."""
+    whole = _NUMBER_WITH_HYPHEN.sub(
+        r'<span class="whole">\g<0></span>', _render_inline(text)
+    )
+    return f'<h2 style="font-size:{size}px">{whole}</h2>'
 
 
 def _art(inner: str) -> str:

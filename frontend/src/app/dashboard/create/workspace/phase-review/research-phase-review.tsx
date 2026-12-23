@@ -1,8 +1,40 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { usePersonalDeployment } from "@/components/providers";
 import { asString } from "../create-phase-review-helpers";
 import type { EditorialWorkflowState } from "@/modules/publishing";
+
+/** A company's source is a whole law: past this many points the list is folded. */
+const OPEN_POINTS = 5;
+
+function FindingPoints({
+  points,
+}: Readonly<{ points: readonly string[] }>): React.ReactElement | null {
+  const t = useTranslations("editorialWorkflow.review");
+  const personal = usePersonalDeployment();
+  if (points.length === 0) {
+    return null;
+  }
+  const list = (
+    <ul className="list-disc space-y-0.5 pl-4 text-[var(--color-text-muted)]">
+      {points.map((point) => (
+        <li key={point}>{point}</li>
+      ))}
+    </ul>
+  );
+  if (personal || points.length <= OPEN_POINTS) {
+    return list;
+  }
+  return (
+    <details>
+      <summary className="cursor-pointer text-[var(--color-text-muted)]">
+        {t("findingPoints", { count: points.length })}
+      </summary>
+      {list}
+    </details>
+  );
+}
 
 export interface ResearchPhaseReviewProps {
   state: EditorialWorkflowState;
@@ -33,13 +65,7 @@ export function ResearchPhaseReview({
           return (
             <li key={source} className="space-y-1">
               <p className="font-medium text-[var(--color-text)]">{source}</p>
-              {points.length > 0 ? (
-                <ul className="list-disc space-y-0.5 pl-4 text-[var(--color-text-muted)]">
-                  {points.map((point) => (
-                    <li key={point}>{point}</li>
-                  ))}
-                </ul>
-              ) : null}
+              <FindingPoints points={points} />
             </li>
           );
         })}

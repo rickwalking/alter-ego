@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { DeploymentProvider } from "@/components/providers";
 import { PublishPanel } from "./publish-panel";
 import type { CarouselProjectResponse } from "@/schemas/carousel";
 
@@ -195,6 +196,18 @@ describe("PublishPanel", () => {
   });
 
   // Scenario: Open LinkedIn points to the compose URL
+  // Scenario: A company sees only what it uses (beta-rehearsal-ae0659.feature)
+  it("offers a company the caption alone, with no platform to choose", () => {
+    render(
+      <DeploymentProvider personal={false}>
+        <PublishPanel project={buildProject()} />
+      </DeploymentProvider>,
+    );
+    expect(screen.queryByText("LinkedIn")).not.toBeInTheDocument();
+    expect(screen.queryByLabelText("Platform")).not.toBeInTheDocument();
+    expect(screen.getByLabelText("Caption")).toBeVisible();
+  });
+
   it("Open LinkedIn links to the LinkedIn compose URL", async () => {
     const user = userEvent.setup();
     render(<PublishPanel project={buildProject()} />);

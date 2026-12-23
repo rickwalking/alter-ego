@@ -5999,6 +5999,12 @@
             "title": "Status",
             "type": "string"
           },
+          "takes_artwork": {
+            "default": true,
+            "description": "Whether any slide gets a generated image; false when the template draws every picture itself, so no image is ever stored.",
+            "title": "Takes Artwork",
+            "type": "boolean"
+          },
           "workflow_status": {
             "default": "",
             "title": "Workflow Status",
@@ -10397,6 +10403,11 @@
             },
             "title": "Repaired Codes",
             "type": "array"
+          },
+          "rewritten": {
+            "default": false,
+            "title": "Rewritten",
+            "type": "boolean"
           },
           "slide_index": {
             "anyOf": [

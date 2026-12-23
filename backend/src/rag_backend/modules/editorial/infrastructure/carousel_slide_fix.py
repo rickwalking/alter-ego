@@ -20,6 +20,7 @@ from langchain_core.messages import HumanMessage
 from langchain_core.runnables import RunnableConfig
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from rag_backend.domain.constants.persona import KEY_VOICE_SUGGESTIONS
 from rag_backend.domain.constants.prompt_packs import PROMPT_PACK_LEGACY
 from rag_backend.domain.constants.slide_fix import (
     AUTOFIX_ESCALATION_ATTEMPTS,
@@ -38,6 +39,7 @@ if TYPE_CHECKING:
         SlideFixResult,
         SlideFixTools,
         SlideRewriter,
+        VoiceNotes,
     )
 
 SlideFixModelFactory = Callable[[], BaseChatModel]
@@ -49,7 +51,7 @@ class SlideFixRequest:
 
     ``model_factory`` replaces the fast model and, without an
     ``escalation_model_factory``, the reasoning one too, so a test never
-    builds a real model.
+    builds a real model. ``seconds`` bounds the whole deck.
     """
 
     session: AsyncSession
@@ -59,6 +61,7 @@ class SlideFixRequest:
     engine: EditorialWorkflowEngine | None = None
     attempts: int = AUTOFIX_MODEL_ATTEMPTS
     escalation_attempts: int = AUTOFIX_ESCALATION_ATTEMPTS
+    seconds: float | None = None
     model_factory: SlideFixModelFactory | None = None
     escalation_model_factory: SlideFixModelFactory | None = None
 
@@ -80,7 +83,8 @@ class SlideFixSlideReport:
     """Where one slide ended, with its current PT text for the owner.
 
     ``unscored_ticks`` is above zero when the judge could not score the slide's
-    copy.
+    copy. ``saved`` is whether the slide's copy or score was written, and
+    ``score`` the last score it got.
     """
 
     slide_index: int
@@ -89,6 +93,8 @@ class SlideFixSlideReport:
     text: str
     attempts: int
     unscored_ticks: int = 0
+    saved: bool = False
+    score: float | None = None
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -117,12 +123,19 @@ class _PersonaScorer:
     """``VoiceScorer`` on ``PersonaAgent.evaluate_match`` (0-100 overall).
 
     Retried once; None (unscored) when the judge gave no score.
-    The retry runs on ``fallback`` (the next model of the queue).
+    The retry runs on ``fallback`` (the next model of the queue). With ``notes`` the
+    judge's suggestions are kept for the next rewrite.
     """
 
-    def __init__(self, agent: VoiceJudge, fallback: VoiceJudge | None = None) -> None:
+    def __init__(
+        self,
+        agent: VoiceJudge,
+        fallback: VoiceJudge | None = None,
+        notes: VoiceNotes | None = None,
+    ) -> None:
         self._agent = agent
         self._fallback = fallback
+        self._notes = notes
 
     async def score(self, text: str) -> float | None:
         from rag_backend.application.services.carousel.persona_judge import judge_voice
@@ -131,7 +144,11 @@ class _PersonaScorer:
         )
 
         result = await judge_voice(self._agent, text, self._fallback)
-        return None if result is None else overall_score(result)
+        if result is None:
+            return None
+        if self._notes is not None:
+            self._notes.remember(text, result.get(KEY_VOICE_SUGGESTIONS))
+        return overall_score(result)
 
 
 def _role_model(role: str) -> BaseChatModel:
@@ -199,6 +216,7 @@ async def _tools(request: SlideFixRequest, llm: BaseChatModel) -> SlideFixTools:
     )
     from rag_backend.application.services.carousel.slide_fix_types import (
         SlideFixTools,
+        VoiceNotes,
     )
     from rag_backend.infrastructure.monitoring_langfuse import (
         get_langfuse_runnable_config,
@@ -222,12 +240,14 @@ async def _tools(request: SlideFixRequest, llm: BaseChatModel) -> SlideFixTools:
             prompts=prompts,
         )
     agent = PersonaAgent(persona, llm, prompts)
+    notes = None if prompts.pack == PROMPT_PACK_LEGACY else VoiceNotes()
     return SlideFixTools(
         rewriter=rewriter,
-        scorer=_PersonaScorer(agent, _fallback_judge(agent)),
+        scorer=_PersonaScorer(agent, _fallback_judge(agent), notes),
         style_guide=agent.style_guide(),
         escalation_rewriter=escalation,
         prompts=prompts,
+        notes=notes,
     )
 
 
@@ -243,6 +263,8 @@ def _slide(result: SlideFixResult) -> SlideFixSlideReport:
         text=current_text(result),
         attempts=len(result.attempts),
         unscored_ticks=result.unscored_ticks,
+        saved=result.fixed or result.improved,
+        score=result.score,
     )
 
 
@@ -291,6 +313,7 @@ async def run_slide_fix(request: SlideFixRequest) -> SlideFixReport:
                 attempts=request.attempts,
                 escalation_attempts=request.escalation_attempts,
                 concurrency=get_settings().content_draft_concurrency,
+                seconds=request.seconds,
             ),
         )
     )

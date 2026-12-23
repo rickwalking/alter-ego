@@ -14,6 +14,11 @@ function hasContentArtifacts(state: EditorialWorkflowState): boolean {
   return draftCount > 0 && (outlineCount === 0 || draftCount >= outlineCount);
 }
 
+/** A template that draws its own pictures never stores an image to wait for. */
+function hasImageArtifacts(state: EditorialWorkflowState): boolean {
+  return state.takes_artwork === false || (state.image_assets?.length ?? 0) > 0;
+}
+
 function hasFinalReviewArtifacts(state: EditorialWorkflowState): boolean {
   return (
     Boolean(state.caption?.trim()) ||
@@ -30,7 +35,7 @@ const PHASE_ARTIFACT_CHECKS: Record<
   [EDITORIAL_PHASES.OUTLINE]: (state) => state.outline.length > 0,
   [EDITORIAL_PHASES.CONTENT]: hasContentArtifacts,
   [EDITORIAL_PHASES.DESIGN]: (state) => state.design_applied === true,
-  [EDITORIAL_PHASES.IMAGES]: (state) => (state.image_assets?.length ?? 0) > 0,
+  [EDITORIAL_PHASES.IMAGES]: hasImageArtifacts,
   [EDITORIAL_PHASES.FINAL_REVIEW]: hasFinalReviewArtifacts,
 };
 
