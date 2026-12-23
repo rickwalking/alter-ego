@@ -42,7 +42,6 @@ function BookCall({ t }: Readonly<PartnersSectionProps>): React.ReactElement {
       <Link href={bookingPath("partner")} className="landing-cta-primary">
         {t("cta")}
       </Link>
-      <p className="mt-4 text-sm text-text-muted">{t("ctaNote")}</p>
     </div>
   );
 }

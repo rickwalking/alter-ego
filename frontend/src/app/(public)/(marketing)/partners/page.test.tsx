@@ -69,8 +69,10 @@ describe.each(LANGUAGES)("the partner page in %s", (locale) => {
   });
 
   // Scenario: Steps and terms
-  it("names no price", () => {
-    expect(JSON.stringify(partners)).not.toMatch(/\$|USD|BRL|\d[.,]\d{3}/);
+  it("names no price and promises no times", () => {
+    expect(JSON.stringify(partners)).not.toMatch(
+      /\$|USD|BRL|\d[.,]\d{3}|\bfree\b|gratuit|minut|within|em até/i,
+    );
   });
 
   // Scenario: Ask for a partnership call
