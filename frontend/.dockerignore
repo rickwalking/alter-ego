@@ -9,5 +9,6 @@ __pycache__/
 README.md
 docs/
 tests/
+playwright*.config.ts
 coverage/
 *.tsbuildinfo
