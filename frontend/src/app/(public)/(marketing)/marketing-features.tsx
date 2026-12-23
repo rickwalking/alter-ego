@@ -55,6 +55,17 @@ function buildSecondaryFeatures(
         "before:bg-neon-purple before:shadow-[0_0_12px_var(--color-neon-purple)]",
       ),
     },
+    {
+      icon: "M3 7h18v13H3zM8 7V4h8v3M3 13h18",
+      title: t("features.agencies.title"),
+      desc: t("features.agencies.description"),
+      href: PUBLIC_ROUTE_PATHS.PARTNERS,
+      accent: NEON_MAGENTA,
+      accentClass: cn(
+        FEATURE_SECONDARY_BASE,
+        "before:bg-neon-magenta before:shadow-[0_0_12px_var(--color-neon-magenta)]",
+      ),
+    },
   ];
 }
 
@@ -152,7 +163,10 @@ export function MarketingFeatures({
         <div className="mx-auto px-6" style={{ maxWidth: "1200px" }}>
           <FeaturesHeader t={t} />
 
-          <div className="grid grid-cols-2 gap-6 min-w-0 max-[900px]:grid-cols-1">
+          <div
+            className="grid grid-cols-3 gap-6 min-w-0 max-[900px]:grid-cols-1"
+            data-testid="feature-grid"
+          >
             <MarketingPrimaryFeature t={t} />
 
             {secondaryFeatures.map((feat, featIndex) => (

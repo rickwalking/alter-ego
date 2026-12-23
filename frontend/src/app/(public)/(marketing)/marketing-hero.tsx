@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { TEXT_MUTED } from "@/constants/neon";
+import { PUBLIC_ROUTE_PATHS } from "@/constants/public-routes";
 import { MarketingHeroTerminal } from "@/app/(public)/(marketing)/marketing-hero-terminal";
 import type { MarketingHeroProps } from "@/app/(public)/(marketing)/types";
 
@@ -22,7 +23,6 @@ function CtaIcon({ children }: Readonly<{ children: React.ReactNode }>) {
 
 export function MarketingHero({
   t,
-  tc,
 }: Readonly<MarketingHeroProps>): React.ReactElement {
   return (
     <section className="relative z-[1] min-h-[85vh] flex overflow-x-clip items-center py-[60px] max-[600px]:min-h-0 max-[600px]:py-10">
@@ -56,22 +56,22 @@ export function MarketingHero({
           >
             {t("hero.subtitle")}
           </p>
-          <div className="flex gap-4 flex-wrap">
+          <div className="flex gap-4 flex-wrap" data-testid="hero-actions">
             <Link
-              href="/chat"
+              href={PUBLIC_ROUTE_PATHS.BOOK}
               className="landing-cta-primary"
               data-testid="cta-primary"
             >
               <CtaIcon>
+                <path d="M3 5h18v16H3zM16 3v4M8 3v4M3 11h18" />
+              </CtaIcon>
+              {t("hero.bookCall")}
+            </Link>
+            <Link href={PUBLIC_ROUTE_PATHS.CHAT} className="landing-cta-ghost">
+              <CtaIcon>
                 <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
               </CtaIcon>
-              {tc("startChatting")}
-            </Link>
-            <Link href="/blog" className="landing-cta-ghost">
-              <CtaIcon>
-                <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" />
-              </CtaIcon>
-              {t("hero.exploreBlog")}
+              {t("hero.chat")}
             </Link>
           </div>
         </div>

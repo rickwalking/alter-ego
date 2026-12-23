@@ -49,6 +49,22 @@ describe("landing copy", () => {
     expect(leafValue(COMMON_NAV_EN, "carousels")).toBe("Carousels");
   });
 
+  // Scenario: The homepage opens with what I do
+  it("opens with the approved headline and buttons", () => {
+    expect(en.home.hero).toMatchObject({
+      titleLine1: "I build AI into",
+      titleHighlight: "your product",
+      bookCall: "Book a call",
+      chat: "Chat with my Alter-Ego",
+    });
+    expect(pt.home.hero).toMatchObject({
+      titleLine1: "Eu coloco IA no",
+      titleHighlight: "seu produto",
+      bookCall: "Agendar uma conversa",
+      chat: "Converse com meu Alter-Ego",
+    });
+  });
+
   // Scenario: Landing copy makes no overclaim or grammar error
   it("does not claim the assistant knows everything", () => {
     expect(leafValue(HOME_PT, "hero.subtitle")).not.toMatch(/sabe tudo/i);

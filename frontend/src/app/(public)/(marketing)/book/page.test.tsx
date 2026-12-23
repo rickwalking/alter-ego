@@ -60,7 +60,7 @@ describe("the booking page", () => {
     "selects Unsure for %j",
     async (service) => {
       await open(service);
-      expect(current()).toEqual(["Unsure"]);
+      expect(current()).toEqual(["Not sure yet"]);
     },
   );
 

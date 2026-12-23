@@ -29,8 +29,9 @@ The homepage presents a chatbot and a blog. It names no service, price or way to
   2. AE-0672: Add the service catalog, booking page and privacy pages
   3. AE-0673: Add the agency partners page
   4. AE-0676: Let the Alter-Ego chat explain the services
-  5. AE-0674: Rewrite the homepage, menu and footer (the launch)
-  6. AE-0675: Titles, link previews, sitemap and launch checks
+  5. AE-0683: Put the approved texts on the homepage, `/partners` and `/book`
+  6. AE-0674: Rewrite the homepage, menu and footer (the launch)
+  7. AE-0675: Titles, link previews, sitemap and launch checks
 - No child may link to a page that is not live, because every merge to `main` deploys production.
 - No ADR: the scheduler is a link, URLs stay shared between languages and the site stores nothing new.
 

@@ -25,6 +25,7 @@ The hero invites visitors to chat. The menu has only chat, blog and carousels.
 ## Scope
 
 - Hero, three offers from the catalog, six capability cards, About, closing call to action and footer.
+- The new homepage has a card that links to `/partners`, and starts from the texts of AE-0683.
 - Terminal labelled "Illustrative workflow", three scenarios, a pause control, and no unsourced figures. On mobile it comes after the headline and buttons.
 - Technologies in four groups. AI: LangGraph, LangChain, RAG, OpenSearch, pgvector, Pinecone, Langfuse. Backend: Python, FastAPI, Node.js, PostgreSQL, Redis. Frontend: TypeScript, React, Next.js, Angular. Cloud: AWS, Kubernetes, Docker, Terraform.
 - Work: Alter-Ego, labelled as Pedro's own product, with a "Try Alter-Ego" button. Short cards for the LLM benchmark, Telegram Reels Pipeline and Carona Solidária, linked to GitHub. The benchmark card says one run per model and names no winner.

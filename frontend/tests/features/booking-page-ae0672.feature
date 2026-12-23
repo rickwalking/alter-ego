@@ -34,7 +34,7 @@ Feature: Service catalog and booking page
   Scenario: Unknown service
     Given a booking link with no service, or one that does not exist
     When it opens
-    Then "Unsure" is selected
+    Then "Not sure yet" is selected
 
   Scenario: Service carried to the scheduler
     Given a visitor on the booking page with the sprint selected

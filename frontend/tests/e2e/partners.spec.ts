@@ -172,9 +172,9 @@ for (const width of WIDTHS) {
 }
 
 // Scenario: Not in the menu yet
-test("is not linked from the homepage", async ({ page }) => {
+test("is not linked from the menu", async ({ page }) => {
   await page.goto("/");
-  await expect(page.locator('a[href^="/partners"]')).toHaveCount(0);
+  await expect(page.locator('header a[href^="/partners"]')).toHaveCount(0);
 });
 
 // Scenario: Company deployment
