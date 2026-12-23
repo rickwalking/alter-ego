@@ -1,6 +1,6 @@
 # AE-0685 — Switch between companies in the dashboard
 
-Status: Ready
+Status: In Development
 Tier: T2
 Priority: High
 Type: Feature
@@ -35,15 +35,15 @@ An installation serves one company. Trying the insurance studio needs a second i
 
 ## Acceptance Criteria
 
-- [ ] With no companies listed, the API, the pages and the personal carousels behave as before.
-- [ ] An administrator sees the switcher; other users do not, and a forged choice is refused.
-- [ ] Choosing a company changes the brand, the create form and the carousel lists to that company.
-- [ ] A new carousel belongs to the chosen company and follows its rules, prompts and visual template.
-- [ ] A carousel opened while another company is chosen still follows its own company, and is not listed in the other.
-- [ ] A company never reads the owner's documents, persona or writing samples, and the owner never gets the company's.
-- [ ] Nothing of a listed company can be published or shown on a public page.
-- [ ] The background worker finishes a listed company's carousel under that company's rules.
-- [ ] In a browser, a carousel of the test company goes from the brief to the PDF, with stand-in models.
+- [x] With no companies listed, the API, the pages and the personal carousels behave as before.
+- [x] An administrator sees the switcher; other users do not, and a forged choice is refused.
+- [x] Choosing a company changes the brand, the create form and the carousel lists to that company.
+- [x] A new carousel belongs to the chosen company and follows its rules, prompts and visual template.
+- [x] A carousel opened while another company is chosen still follows its own company, and is not listed in the other.
+- [x] A company never reads the owner's documents, persona or writing samples, and the owner never gets the company's.
+- [x] Nothing of a listed company can be published or shown on a public page.
+- [x] The background worker finishes a listed company's carousel under that company's rules.
+- [x] In a browser, a carousel of the test company goes from the brief to the PDF, with stand-in models.
 
 ## Gherkin Scenarios
 
@@ -81,3 +81,20 @@ Feature: Companies in one dashboard
 - 2026-12-23: a company has the create, workflow and password pages. The others show the owner's material and lead to the create screen.
 - 2026-12-23: photos, saved covers and palettes have no company, so all of them are the owner's and a company's carousel is refused them.
 - 2026-12-23: one installation, administrators only. Real clients keep their own installation (ADR-0033).
+- 2026-12-23: accepted for the test company: an administrator demoted while working as a company has to sign out; the
+  owner's carousel opened by address while a company is chosen has no palettes or photo library; switching in one tab
+  reloads the others, and text not yet saved there is lost.
+
+## QA Report
+
+An independent review on 2026-12-23 found no way to publish a company's carousel, and none for a user who is not an
+administrator to work as a company. It found one medium defect: the chat could work on a company's carousel with the
+owner's documents. It is closed, and so is reading or changing a company's persona and rubric by id, each with a test.
+
+## Test Evidence
+
+- In a browser, with stand-in models: a carousel of the test company went from the brief to the PDF in both languages.
+- `backend/tests/integration/test_dashboard_companies_ae0685.py`,
+  `backend/tests/unit/modules/business_profile/test_served_companies.py`
+- `frontend/src/components/organisms/company-switcher.test.tsx`, `frontend/src/middleware-served-company.test.ts`
+- Mutation: CI only.

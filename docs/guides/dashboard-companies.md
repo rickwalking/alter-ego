@@ -38,7 +38,8 @@ The choice decides what a new carousel belongs to and what the lists show. A sto
 | Photos, saved covers, cover generation (`carousel_creator_assets`) | The owner's. A company's carousel can neither list, use, upload nor generate one |
 | Palettes | The owner's. A company's carousel uses its template's colors |
 | Notifications | A company shows those of its own carousels, and the owner's studio shows the others |
-| Blog, chat, autopilot, reposts, boosts, Telegram | The owner's |
+| Chat | The owner's. It cannot be opened on, or change, a company's carousel |
+| Blog, autopilot, reposts, boosts, Telegram | The owner's |
 | Publication and public pages | Off for every listed company, whatever its profile says |
 
 `carousel_creator_assets` has an owner and no company, so the whole table is the owner's. Code that binds an asset to a

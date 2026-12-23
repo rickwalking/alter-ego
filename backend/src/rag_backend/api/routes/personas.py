@@ -32,7 +32,7 @@ from rag_backend.domain.constants.persona import (
 from rag_backend.domain.constants.rate_limits import RATE_LIMIT_AI_ENDPOINTS
 from rag_backend.infrastructure.container import get_container
 from rag_backend.infrastructure.database.models import PersonaProfileModel
-from rag_backend.modules.business_profile import own_personas
+from rag_backend.modules.business_profile import is_own_persona, own_personas
 
 router = APIRouter(tags=["personas"])
 
@@ -98,7 +98,7 @@ async def get_persona(
 ) -> PersonaProfileResponse:
     """Get a specific persona profile."""
     persona = await db.get(PersonaProfileModel, str(persona_id))
-    if not persona:
+    if not persona or not is_own_persona(persona.name):
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=f"Persona not found: {persona_id}",
@@ -119,7 +119,7 @@ async def update_persona(
 ) -> PersonaProfileResponse:
     """Update a persona profile."""
     persona = await db.get(PersonaProfileModel, str(persona_id))
-    if not persona:
+    if not persona or not is_own_persona(persona.name):
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=f"Persona not found: {persona_id}",
@@ -146,7 +146,7 @@ async def delete_persona(
 ) -> None:
     """Delete a persona profile."""
     persona = await db.get(PersonaProfileModel, str(persona_id))
-    if not persona:
+    if not persona or not is_own_persona(persona.name):
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=f"Persona not found: {persona_id}",
@@ -170,7 +170,7 @@ async def add_persona_feedback(
 ) -> PersonaProfileResponse:
     """Add feedback to train the persona."""
     persona = await db.get(PersonaProfileModel, str(persona_id))
-    if not persona:
+    if not persona or not is_own_persona(persona.name):
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=f"Persona not found: {persona_id}",
@@ -215,7 +215,7 @@ async def score_persona_voice(
 ) -> VoiceScoreResponse:
     """Evaluate how well content matches a persona voice (AI-001)."""
     persona = await db.get(PersonaProfileModel, str(persona_id))
-    if not persona:
+    if not persona or not is_own_persona(persona.name):
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=f"Persona not found: {persona_id}",

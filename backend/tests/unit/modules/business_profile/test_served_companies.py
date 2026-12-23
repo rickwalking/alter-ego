@@ -12,13 +12,25 @@ from unittest.mock import AsyncMock, MagicMock
 import pytest
 import yaml
 
+from rag_backend.api.dependencies.agents import (
+    AccessContext,
+    _assert_carousel_project_access,
+)
 from rag_backend.application.services.carousel import claims_policy
 from rag_backend.application.services.carousel.image_artwork import (
     artwork_slide_numbers,
 )
+from rag_backend.application.tools.carousel.access import (
+    CarouselToolAccessContext,
+    load_authorized_project,
+    verify_carousel_workflow_start_access,
+)
 from rag_backend.bootstrap.startup_validation import (
     StartupValidationError,
     validate_deployed_profile,
+)
+from rag_backend.domain.constants.access_control import (
+    ERR_CAROUSEL_TOOL_ACCESS_DENIED,
 )
 from rag_backend.domain.models import CarouselProject
 from rag_backend.infrastructure.config.settings import Settings
@@ -227,6 +239,27 @@ def test_the_owners_material_is_refused_for_a_company_carousel(
     refuse_tenant_carousel(_project())
     with pytest.raises(NotInCompanyError):
         refuse_tenant_carousel(_company_project())
+
+
+# Scenario: The owner's chat and a company's carousel
+async def test_a_chat_tool_refuses_a_company_carousel(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    serve_companies(monkeypatch)
+    project, own = _company_project(), _project()
+    project.owner_id = own.owner_id = "u"
+    access = CarouselToolAccessContext(owner_user_id="u")
+    repo = MagicMock()
+    repo.get_project_by_id = AsyncMock(return_value=project)
+    answer = await load_authorized_project(str(project.id), repo, access)
+    assert answer == NotInCompanyError.code
+    context = AccessContext(
+        tool_access=access, verify_access=verify_carousel_workflow_start_access
+    )
+    with pytest.raises(ValueError, match=ERR_CAROUSEL_TOOL_ACCESS_DENIED):
+        await _assert_carousel_project_access(str(project.id), repo, access=context)
+    repo.get_project_by_id = AsyncMock(return_value=own)
+    await _assert_carousel_project_access(str(own.id), repo, access=context)
 
 
 # Scenario: The company's persona and rubric stay out of the owner's

@@ -48,7 +48,7 @@ Feature: Companies in one dashboard
   Scenario: The company's persona and rubric stay out of the owner's
     Given the test company has a persona and a rubric
     When the owner lists personas and rubrics or creates a carousel
-    Then neither is listed, and neither can be used
+    Then neither is listed, and neither can be used, read, changed or deleted by its id
 
   Scenario: The owner's persona stays out of the company
     Given the owner has a persona and a default rubric
@@ -63,6 +63,11 @@ Feature: Companies in one dashboard
   Scenario: Publishing for a listed company
     Given a listed company whose profile allows publication
     When one of its carousels is published or asked for on a public page
+    Then it is refused
+
+  Scenario: The owner's chat and a company's carousel
+    Given a carousel of the test company
+    When a chat is opened on it, or a chat tool names it
     Then it is refused
 
   Scenario: The worker has no choice

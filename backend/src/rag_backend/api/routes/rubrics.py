@@ -31,7 +31,7 @@ from rag_backend.infrastructure.database.models import (
     QualityRubricModel,
     RubricEvaluationScoreModel,
 )
-from rag_backend.modules.business_profile import own_rubrics
+from rag_backend.modules.business_profile import is_own_rubric, own_rubrics
 from rag_backend.modules.editorial.public import CarouselRubricAcl
 
 MIN_PASSING_SCORE = 70.0
@@ -116,7 +116,7 @@ async def get_rubric(
 ) -> QualityRubricResponse:
     """Get a specific quality rubric."""
     rubric = await db.get(QualityRubricModel, str(rubric_id))
-    if not rubric:
+    if not rubric or not is_own_rubric(rubric.name):
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=f"Rubric not found: {rubric_id}",
@@ -141,7 +141,7 @@ async def update_rubric(
     rubric never re-reads an old score.
     """
     rubric = await db.get(QualityRubricModel, str(rubric_id))
-    if not rubric:
+    if not rubric or not is_own_rubric(rubric.name):
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=f"Rubric not found: {rubric_id}",
@@ -175,7 +175,7 @@ async def delete_rubric(
     and counts the others (an admin sees them all).
     """
     rubric = await db.get(QualityRubricModel, str(rubric_id))
-    if not rubric:
+    if not rubric or not is_own_rubric(rubric.name):
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=f"Rubric not found: {rubric_id}",
@@ -217,7 +217,7 @@ async def evaluate_content(
 ) -> RubricEvaluationResponse:
     """Evaluate content against a rubric using QualityAgent."""
     rubric = await db.get(QualityRubricModel, str(rubric_id))
-    if not rubric:
+    if not rubric or not is_own_rubric(rubric.name):
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=f"Rubric not found: {rubric_id}",

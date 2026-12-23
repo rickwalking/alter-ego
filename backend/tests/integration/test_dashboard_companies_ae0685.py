@@ -6,6 +6,7 @@ Gherkin: tests/features/dashboard_tenants_ae0685.feature
 from __future__ import annotations
 
 from collections.abc import Iterator
+from copy import deepcopy
 from datetime import UTC, datetime
 from unittest.mock import AsyncMock
 from uuid import uuid4
@@ -27,7 +28,10 @@ from rag_backend.infrastructure.database.models.persona_rubric import (
     PersonaProfileModel,
     QualityRubricModel,
 )
-from rag_backend.modules.business_profile import NotInCompanyError
+from rag_backend.modules.business_profile import (
+    NotInCompanyError,
+    publishable_carousels,
+)
 from rag_backend.modules.generation_queue.infrastructure.models import (
     GenerationRunModel,
 )
@@ -255,6 +259,10 @@ async def test_the_owner_neither_sees_nor_uses_the_companys_rows(
 
     assert persona not in (await admin.get("/api/personas")).text
     assert rubric not in (await admin.get("/api/rubrics")).text
+    for url in (f"/api/personas/{persona}", f"/api/rubrics/{rubric}"):
+        assert (await admin.get(url)).status_code == 404
+        assert (await admin.put(url, json={"name": "X"})).status_code == 404
+        assert (await admin.delete(url)).status_code == 404
     for field, value in (("persona_id", persona), ("rubric_id", rubric)):
         response = await admin.post(_URL, json={**_BODY, field: value})
         assert response.status_code == 404, response.text
@@ -339,6 +347,40 @@ async def test_a_company_carousel_uses_no_library_photo_or_palette(
         _refused(await admin.put(hook, json=body), _NOT_HERE)
         for path in ("cover-options", "cover-generations"):
             _refused(await admin.get(f"{_URL}/{company['id']}/{path}"), _NOT_HERE)
+
+
+# Scenario: The owner's chat and a company's carousel
+async def test_the_chat_takes_no_carousel_of_a_company(
+    admin: AsyncClient, companies: None
+) -> None:
+    ids = {key: (await _create(admin, key))["id"] for key in (None, TEST_COMPANY)}
+    for key in (None, TEST_COMPANY):
+        _choose(admin, key)
+        body = {"title": "t", "metadata": {"project_id": ids[TEST_COMPANY]}}
+        _refused(await admin.post("/api/conversations", json=body), _NOT_HERE)
+    _choose(admin, None)
+    body = {"title": "t", "metadata": {"project_id": ids[None]}}
+    assert (await admin.post("/api/conversations", json=body)).status_code == 201
+
+
+# Scenario: Publishing for a listed company
+async def test_public_lists_compare_the_company_not_only_the_permission(
+    admin: AsyncClient, companies: None
+) -> None:
+    ids = {key: str((await _create(admin, key))["id"]) for key in (None, TEST_COMPANY)}
+    async with get_session_maker()() as session:
+        for project_id in ids.values():
+            row = await session.get(CarouselProjectModel, project_id)
+            assert row is not None
+            row.status, row.is_public = "completed", True
+            stored = deepcopy(dict(row.business_profile_snapshot or {}))
+            stored["profile"]["publication"]["enabled"] = True
+            row.business_profile_snapshot = stored
+        await session.commit()
+        shown = await session.scalars(
+            select(CarouselProjectModel.id).where(publishable_carousels())
+        )
+        assert set(shown) == {ids[None]}
 
 
 # Scenario: Publishing for a listed company

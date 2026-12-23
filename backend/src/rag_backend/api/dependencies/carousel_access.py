@@ -40,7 +40,10 @@ from rag_backend.infrastructure.database.models import (
 )
 from rag_backend.infrastructure.database.models.carousel import CarouselProjectModel
 from rag_backend.infrastructure.database.models.source_comment import ContentSourceModel
-from rag_backend.modules.business_profile import chosen_carousels
+from rag_backend.modules.business_profile import (
+    chosen_carousels,
+    refuse_tenant_carousel,
+)
 
 from .resource_access import assert_domain_owner_or_admin, assert_owner_or_admin
 
@@ -88,7 +91,10 @@ async def validate_carousel_conversation_metadata(
     metadata: dict[str, object],
     user: User | None,
 ) -> None:
-    """Ensure carousel-bound conversations are authenticated and authorized."""
+    """Ensure carousel-bound conversations are authenticated and authorized.
+
+    The chat is the owner's, so it takes no carousel of another company.
+    """
     if CONVERSATION_METADATA_PROJECT_ID not in metadata:
         return
     if user is None:
@@ -109,7 +115,9 @@ async def validate_carousel_conversation_metadata(
             status_code=status.HTTP_403_FORBIDDEN,
             detail=ERR_CAROUSEL_CONVERSATION_REQUIRES_AUTH,
         )
-    await get_carousel_project_for_workflow_user(db, project_id, user_model)
+    refuse_tenant_carousel(
+        await get_carousel_project_for_workflow_user(db, project_id, user_model)
+    )
 
 
 def assert_carousel_conversation_chat_access(

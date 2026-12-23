@@ -187,6 +187,16 @@ def persona_name_fits(name: str, key: str) -> bool:
     return _owner(_persona_names, name) == key
 
 
+def is_own_persona(name: str) -> bool:
+    """Whether the persona called ``name`` is not a served company's."""
+    return persona_name_fits(name, bootstrap.current_resolver().choice.key)
+
+
+def is_own_rubric(name: str) -> bool:
+    """Whether the rubric called ``name`` is not a served company's."""
+    return rubric_name_fits(name, bootstrap.current_resolver().choice.key)
+
+
 def rubric_name_fits(name: str, key: str) -> bool:
     """Whether the rubric called ``name`` may be used by the profile ``key``."""
     return _owner(_rubric_names, name) == key
@@ -210,6 +220,8 @@ __all__ = [
     "chosen_profile",
     "ensure_company_rows",
     "hidden_carousel_ids",
+    "is_own_persona",
+    "is_own_rubric",
     "is_tenant_carousel",
     "own_personas",
     "own_rubrics",
