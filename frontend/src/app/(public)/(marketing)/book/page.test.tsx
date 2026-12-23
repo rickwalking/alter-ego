@@ -82,12 +82,13 @@ describe("the booking page", () => {
 
   // Scenario: Published price
   it.each([
-    ["en", "$1,500 per assessment, fixed price"],
-    ["pt", "US$ 1.500 por avaliação, preço fixo"],
-  ] as const)("shows the prices in %s", async (locale, price) => {
+    ["en", "$1,500 per assessment, fixed price", "Prices are in US dollars."],
+    ["pt", "R$ 2.500 por avaliação, preço fixo", "Os preços são em reais."],
+  ] as const)("shows the prices in %s", async (locale, price, note) => {
     visitor.locale = locale;
     await open();
     expect(screen.getByText(price)).toBeInTheDocument();
+    expect(screen.getByText(note)).toBeInTheDocument();
   });
 
   // Scenario: Service carried to the scheduler

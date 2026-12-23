@@ -24,8 +24,9 @@ There is no service data and no booking page. The privacy policy is in Portugues
 
 ## Scope
 
-- One typed service catalog with stable ids: `assessment`, `sprint`, `fractional`, `partner`. It holds the amount, currency, unit, price type and booking path. Text lives in `en.json` and `pt.json`.
-- Offers: assessment, $1,500 fixed. Sprint, from $5,000: one use case, one integration, a prototype deployed to an agreed test environment, a basic evaluation and handover. Fractional, from $3,000 a month, up to 20 hours.
+- One typed service catalog with stable ids: `assessment`, `sprint`, `fractional`, `partner`. It holds the amount for each language, unit, price type and booking path. Text lives in `en.json` and `pt.json`.
+- English shows prices in US dollars. Portuguese shows its own prices in reais.
+- Offers: assessment, $1,500 / R$ 2.500 fixed. Sprint, from $5,000 / R$ 8.000: one use case, one integration, a prototype deployed to an agreed test environment, a basic evaluation and handover. Fractional, from $3,000 / R$ 5.000 a month, up to 20 hours.
 - `/book`: pick or change the service, explain the free 30-minute call, then a plain link to Cal.com with the service filled in. LinkedIn is the second way in.
 - The scheduler link is configuration. The scheduler question gets an identifier set by hand.
 - `/privacy` in English; `/privacidade` stays. Both say what the scheduler collects and who runs it.
@@ -40,7 +41,7 @@ There is no service data and no booking page. The privacy policy is in Portugues
 
 ## Acceptance Criteria
 
-- [x] WHEN an offer is shown THE page SHALL give the catalog's USD amount, unit and fixed or starting price in both languages.
+- [x] WHEN an offer is shown THE page SHALL give the catalog's amount, unit and fixed or starting price, in US dollars in English and in reais in Portuguese.
 - [x] WHEN `/book?service=` names a service THE page SHALL select it and let the visitor change it, with or without JavaScript.
 - [x] WHEN `service` is missing or unknown THE page SHALL select "Unsure".
 - [x] WHEN a visitor continues to the scheduler THE link SHALL carry the service and no personal data.
@@ -109,6 +110,7 @@ Ticket created from the commercial site brief, Sprint 1.
 Started on `feat/ae-0672-services-booking-privacy`, based on the head of PR #397 (AE-0657). Scenarios and failing tests
 first, then the catalog, `/book`, the privacy pages and the language links. Full frontend gates green.
 PR #405 opened. External QA: WARN, fixed, then PASS.
+Portuguese shows its own prices in reais. The amounts wait for the owner.
 
 ## Files Touched
 
@@ -131,6 +133,7 @@ See `.agent/reports/AE-0672.dev-summary.md`.
 ## Decision Log
 
 - The scheduler link is the runtime setting `SCHEDULER_URL`, a repository variable. Unset or not https means LinkedIn.
+- Each price has an amount per language in the catalog. Nothing is converted.
 - Services are plain links, so choosing one needs no JavaScript and no client state.
 - The footer links the privacy policy in the language of the page. It used to link the Portuguese one in English too.
 - The switcher drops `lang` only where it chooses the interface language; on a post or carousel it stays.
@@ -142,4 +145,4 @@ None.
 
 ## Final Summary
 
-Catalog, `/book`, both privacy pages and language links. The texts wait for the owner.
+Catalog, `/book`, both privacy pages and language links. The texts and the amounts in reais wait for the owner.

@@ -2661,7 +2661,7 @@
     "pickerTitle": "Sobre o que é a conversa?",
     "pickerHint": "Escolha a opção mais próxima. Você pode mudar antes de continuar.",
     "selected": "Selecionado",
-    "currencyNote": "Os preços são em dólares americanos.",
+    "currencyNote": "Os preços são em reais.",
     "nextTitle": "Escolha um horário",
     "about": "Selecionado para a conversa: {service}.",
     "schedulerBody": "Você escolhe o dia e a hora no Cal.com, o serviço de agendamento que eu uso. O link leva a opção que você escolheu e nenhum dado pessoal.",

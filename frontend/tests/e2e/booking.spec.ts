@@ -43,9 +43,9 @@ const TEXT = {
     sprint: "Sprint de protótipo",
     unsure: "Não sei ainda",
     prices: [
-      "US$ 1.500 por avaliação, preço fixo",
-      "A partir de US$ 5.000 por sprint",
-      "A partir de US$ 3.000 por mês, até 20 horas",
+      "R$ 2.500 por avaliação, preço fixo",
+      "A partir de R$ 8.000 por sprint",
+      "A partir de R$ 5.000 por mês, até 20 horas",
       "Valor combinado por projeto",
     ],
     scheduler: "Escolher um horário no Cal.com",

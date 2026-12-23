@@ -27,8 +27,7 @@ describe("the service catalog", () => {
       {
         id: "assessment",
         price: {
-          amount: 1500,
-          currency: "USD",
+          amount: { en: 1500, pt: 2500 },
           unit: "assessment",
           type: "fixed",
           maxHours: null,
@@ -38,8 +37,7 @@ describe("the service catalog", () => {
       {
         id: "sprint",
         price: {
-          amount: 5000,
-          currency: "USD",
+          amount: { en: 5000, pt: 8000 },
           unit: "sprint",
           type: "from",
           maxHours: null,
@@ -49,8 +47,7 @@ describe("the service catalog", () => {
       {
         id: "fractional",
         price: {
-          amount: 3000,
-          currency: "USD",
+          amount: { en: 3000, pt: 5000 },
           unit: "month",
           type: "from",
           maxHours: 20,
@@ -76,9 +73,9 @@ describe("the service catalog", () => {
   // Scenario: The partner service publishes no price
   it("reads amount, unit and price type in Portuguese", () => {
     expect(priceTexts("pt")).toEqual([
-      "US$ 1.500 por avaliação, preço fixo",
-      "A partir de US$ 5.000 por sprint",
-      "A partir de US$ 3.000 por mês, até 20 horas",
+      "R$ 2.500 por avaliação, preço fixo",
+      "A partir de R$ 8.000 por sprint",
+      "A partir de R$ 5.000 por mês, até 20 horas",
       "Valor combinado por projeto",
     ]);
   });
@@ -103,6 +100,6 @@ describe("the service catalog", () => {
     ["pt", pt],
   ])("keeps amounts out of the %s texts", (_, messages) => {
     const texts = JSON.stringify([messages.services, messages.booking]);
-    expect(texts).not.toMatch(/\$|1[.,]500|[35][.,]000/);
+    expect(texts).not.toMatch(/\$|[12][.,]500|[358][.,]000/);
   });
 });

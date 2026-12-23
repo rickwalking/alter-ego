@@ -13,9 +13,9 @@ Feature: Service catalog and booking page
       | English    | assessment | $1,500 per assessment, fixed price        |
       | English    | sprint     | From $5,000 per sprint                    |
       | English    | fractional | From $3,000 per month, up to 20 hours     |
-      | Portuguese | assessment | US$ 1.500 por avaliação, preço fixo       |
-      | Portuguese | sprint     | A partir de US$ 5.000 por sprint          |
-      | Portuguese | fractional | A partir de US$ 3.000 por mês, até 20 horas |
+      | Portuguese | assessment | R$ 2.500 por avaliação, preço fixo        |
+      | Portuguese | sprint     | A partir de R$ 8.000 por sprint           |
+      | Portuguese | fractional | A partir de R$ 5.000 por mês, até 20 horas |
 
   Scenario: The partner service publishes no price
     When the booking page shows the agency partnership

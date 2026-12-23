@@ -1,5 +1,5 @@
-import type { Service } from "@/constants/service-catalog";
-import { formatLocaleCurrency } from "@/lib/locale-format";
+import { PRICE_CURRENCY, type Service } from "@/constants/service-catalog";
+import { formatLocaleCurrency, toSupportedLocale } from "@/lib/locale-format";
 
 /** A translator of the `services` messages. */
 type ServicesTranslator = (
@@ -23,8 +23,13 @@ export function servicePriceText(
   if (!price) {
     return t("price.agreed");
   }
+  const language = toSupportedLocale(locale);
   const text = t(`price.${price.type}`, {
-    amount: formatLocaleCurrency(price.amount, price.currency, locale),
+    amount: formatLocaleCurrency(
+      price.amount[language],
+      PRICE_CURRENCY[language],
+      language,
+    ),
     unit: t(`unit.${price.unit}`),
   });
   return price.maxHours === null
