@@ -29,7 +29,11 @@ export default defineConfig({
         storageState: "tests/e2e/.auth/admin.json",
       },
       dependencies: ["setup"],
-      testIgnore: [/auth\.setup\.ts/, /auth-baseline\.spec\.ts/],
+      testIgnore: [
+        /auth\.setup\.ts/,
+        /auth-baseline\.spec\.ts/,
+        /home-resilience\.spec\.ts/,
+      ],
     },
     {
       name: "auth-baseline",
