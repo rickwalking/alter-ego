@@ -77,6 +77,10 @@ from rag_backend.bootstrap.autopilot_worker_factory import (
     build_autopilot_worker_steps,
 )
 from rag_backend.bootstrap.blog_generation import build_blog_generation_reaper
+from rag_backend.bootstrap.deployment_isolation import (
+    deployment_jobs,
+    keep_deployment_routes,
+)
 from rag_backend.bootstrap.generation_queue_web import (
     check_generation_queue,
     start_progress_relay,
@@ -165,22 +169,21 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         setattr(app.state, APP_STATE_ENGINE, engine_factory)
         autopilot = build_autopilot_worker_steps(settings, engine_factory)
         worker_stop = asyncio.Event()
+        services = WorkflowWorkerServices(
+            auto_rejector_factory=WorkflowTimeoutRepository,
+            blog_generation_reaper=build_blog_generation_reaper(settings),
+            carousel_auto_archiver=CarouselIdleArchiver(
+                settings.workflow_run_heartbeat_stale_seconds
+            ),
+            instagram_publish=autopilot.instagram_publish,
+            credential_refresh=autopilot.credential_refresh,
+            telegram_notify=autopilot.telegram_notify,
+            boost=autopilot.boost,
+            repost=autopilot.repost,
+        )
         worker_task = asyncio.create_task(
             run_workflow_workers(
-                settings,
-                worker_stop,
-                WorkflowWorkerServices(
-                    auto_rejector_factory=WorkflowTimeoutRepository,
-                    blog_generation_reaper=build_blog_generation_reaper(settings),
-                    carousel_auto_archiver=CarouselIdleArchiver(
-                        settings.workflow_run_heartbeat_stale_seconds
-                    ),
-                    instagram_publish=autopilot.instagram_publish,
-                    credential_refresh=autopilot.credential_refresh,
-                    telegram_notify=autopilot.telegram_notify,
-                    boost=autopilot.boost,
-                    repost=autopilot.repost,
-                ),
+                settings, worker_stop, deployment_jobs(services, settings)
             )
         )
         relay_task = start_progress_relay(engine_factory, worker_stop)
@@ -369,6 +372,7 @@ def create_app() -> FastAPI:
         )
 
     _register_routes(app)
+    keep_deployment_routes(app, settings)
     add_carousel_conflict_handler(app)
     add_carousel_profile_handler(app)
     add_coded_error_handler(app)

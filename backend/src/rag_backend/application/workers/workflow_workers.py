@@ -101,7 +101,7 @@ class WorkflowWorkerServices:
 
     ``blog_generation_reaper`` fails blog generation runs killed by a restart (stale
     heartbeat). ``carousel_auto_archiver`` archives carousels idle for
-    ``carousel_auto_archive_days``.
+    ``carousel_auto_archive_days``. ``publishes_blog`` turns scheduled blog posts on.
     """
 
     auto_rejector_factory: AutoRejectorFactory
@@ -116,6 +116,7 @@ class WorkflowWorkerServices:
     carousel_auto_archiver: CarouselAutoArchiver | None = None
     boost: BoostRunTick | None = None
     repost: BoostRunTick | None = None
+    publishes_blog: bool = True
 
 
 @dataclass(frozen=True)
@@ -287,7 +288,9 @@ async def run_workflow_workers(
     logger.info("workflow_workers_started", interval_seconds=interval)
     while not stop_event.is_set():
         try:
-            published = await scheduler.process_due_posts()
+            published = (
+                await scheduler.process_due_posts() if services.publishes_blog else 0
+            )
             async with session_factory() as db:
                 counters = await _run_tick(settings, db, collaborators)
                 await db.commit()

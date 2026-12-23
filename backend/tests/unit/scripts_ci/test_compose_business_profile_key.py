@@ -19,3 +19,11 @@ def test_the_service_receives_the_profile_key(service: str) -> None:
     services = yaml.safe_load(COMPOSE.read_text(encoding="utf-8"))["services"]
     environment = services[service]["environment"]
     assert environment["BUSINESS_PROFILE_KEY"] == "${BUSINESS_PROFILE_KEY:-}"
+
+
+# Scenario: Production compose passes the profile key on
+@pytest.mark.parametrize("service", ["backend", "generation-worker"])
+def test_the_service_receives_the_search_index_name(service: str) -> None:
+    services = yaml.safe_load(COMPOSE.read_text(encoding="utf-8"))["services"]
+    environment = services[service]["environment"]
+    assert environment["PINECONE_INDEX_NAME"] == "${PINECONE_INDEX_NAME:-rag-index}"

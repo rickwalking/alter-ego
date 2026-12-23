@@ -3,6 +3,7 @@ import { renderHook, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { DeploymentProvider } from "@/components/providers";
 import { useCarouselPublicPostHref } from "./use-carousel-public-post-href";
 
 const apiCall = vi.hoisted(() => vi.fn());
@@ -60,5 +61,18 @@ describe("useCarouselPublicPostHref", () => {
     });
     await waitFor(() => expect(apiCall).toHaveBeenCalled());
     expect(result.current.href).toBeNull();
+  });
+
+  // Scenario: Personal features are off
+  it("asks for nothing on a company deployment, which has no blog", () => {
+    const { result } = renderHook(() => useCarouselPublicPostHref("c1"), {
+      wrapper: ({ children }) => (
+        <DeploymentProvider personal={false}>
+          {wrapper({ children })}
+        </DeploymentProvider>
+      ),
+    });
+    expect(result.current.href).toBeNull();
+    expect(apiCall).not.toHaveBeenCalled();
   });
 });

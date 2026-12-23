@@ -81,6 +81,12 @@ def build_business_profile_resolver(settings: Settings) -> BusinessProfileResolv
     )
 
 
+def serves_personal_profile(settings: Settings) -> bool:
+    """Whether this is the personal deployment; an unset key means it is."""
+    choice = build_business_profile_resolver(settings).choice
+    return choice.key == DEFAULT_BUSINESS_PROFILE_KEY
+
+
 def validate_business_profile(settings: Settings) -> BusinessProfile:
     """Startup check of every shipped profile and of the deployment's choice."""
     profile = build_business_profile_resolver(settings).validate(AvailableParts())
@@ -191,6 +197,7 @@ __all__ = [
     "record_publication_refusal",
     "seed_sources",
     "seed_starter_kit",
+    "serves_personal_profile",
     "stamp_deployed_profile",
     "validate_business_profile",
 ]

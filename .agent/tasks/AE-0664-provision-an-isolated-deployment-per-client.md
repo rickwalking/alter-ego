@@ -1,13 +1,13 @@
 # AE-0664 — Provision an isolated deployment per client
 
-Status: Intake
+Status: In Development
 Tier: T2
 Priority: High
 Type: Feature
 Area: Deployment
 Owner: Unassigned
 Agent Lane: planner → architect → developer → qa → release
-Branch: TBD
+Branch: feat/ae-0664-isolated-deployment
 Kanban Card: TBD
 Parent: AE-0645
 Phase: Beta
@@ -44,9 +44,9 @@ There is one deployment. `deploy.yml` targets one server, rewrites one `.env`, a
 - [ ] WHEN a client is provisioned THE steps SHALL need configuration only, with no code change.
 - [ ] WHEN a unique test document exists in one deployment THE other SHALL not return it by search, chat or API.
 - [ ] WHEN a session, API key or webhook secret from one deployment is used on the other THE request SHALL be refused.
-- [ ] WHEN a personal channel variable is present THE insurance deployment SHALL fail at startup and name the variable, not its value.
-- [ ] WHEN the insurance deployment runs THE Scout, autopilot, chat, public blog and publication routes SHALL answer 404 or a typed refusal, and their background jobs SHALL not start; a test covers each one.
-- [ ] WHEN the personal deployment runs THE same routes and jobs SHALL work as today.
+- [x] WHEN a personal channel variable is present THE insurance deployment SHALL fail at startup and name the variable, not its value.
+- [x] WHEN the insurance deployment runs THE Scout, autopilot, chat, public blog and publication routes SHALL answer 404 or a typed refusal, and their background jobs SHALL not start; a test covers each one.
+- [x] WHEN the personal deployment runs THE same routes and jobs SHALL work as today.
 - [ ] WHEN a commit lands on `main` THE insurance deployment SHALL not change.
 - [ ] WHEN backup, restore and rollback are rehearsed THE carousels in progress SHALL be preserved.
 
@@ -114,13 +114,21 @@ Feature: Isolated deployments
 
 Ticket created from the generalization plan, narrowed for the presentation beta.
 
+The code half is done: the startup check, the closed API and jobs, the search index name in the compose file, and the runbook. The server half waits for the owner's choice of host, cost and domain. No server was created, so isolation between two running deployments, backup, restore and rollback are not rehearsed.
+
 ## Files Touched
 
-Pending.
+- `bootstrap/deployment_isolation.py`, used by `startup_validation.py` and `app_factory.py`; `workflow_workers.py`
+- `docker-compose.prod.yml`: passes `PINECONE_INDEX_NAME`
+- Studio: the analytics page and the blog link of a carousel ask for nothing a company does not have
+- `docs/deployment/COMPANY_DEPLOYMENT.md`
 
 ## Test Evidence
 
-Pending.
+- `backend/tests/features/isolated_deployment_ae0664.feature`
+- `backend/tests/unit/bootstrap/test_deployment_isolation.py`
+- `backend/tests/unit/scripts_ci/test_compose_business_profile_key.py`
+- `frontend/src/app/dashboard/analytics/page.test.tsx`
 
 ## QA Report
 
@@ -128,11 +136,14 @@ Pending.
 
 ## Decision Log
 
-Pending.
+- The API of a company deployment is a list of paths, like the pages in the studio. A route nobody listed does not exist there, and a test asks for a decision on every new one.
+- The compose file never passed the search index name, so two servers with one Pinecone key would have shared one index. It now does, and startup refuses the default name.
+- Startup cannot tell that a key is shared with the personal server. The runbook asks for new ones.
+- The model alerts bot (`TELEGRAM_ALERTS_*`) stays allowed: it only sends, and a company may have its own.
 
 ## Blockers
 
-None.
+The owner chooses the host, its monthly cost and the domain.
 
 ## Final Summary
 
