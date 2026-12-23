@@ -15,6 +15,7 @@ from langchain_core.runnables import RunnableConfig
 from langgraph.types import interrupt
 
 from rag_backend.agents.carousel_content_park import manual_fixes_park_updates
+from rag_backend.agents.carousel_outline_park import dropped_outline_updates
 from rag_backend.agents.carousel_review_updates import review_updates_from_response
 from rag_backend.application.services.carousel.workflow_state import (
     CarouselWorkflowState,
@@ -246,22 +247,28 @@ def _run_sync_artifact_phase(
     return _sync_phase_result(review_update, artifact)
 
 
+def _outline_artifact_config(
+    parked_updates: dict[str, object] | None = None,
+) -> SyncArtifactPhaseConfig:
+    """Outline gate config; ``parked_updates`` (a new outline) ride the interrupt."""
+    return SyncArtifactPhaseConfig(
+        phase=PHASE_OUTLINE,
+        interrupt_type=INTERRUPT_TYPE_OUTLINE_REVIEW,
+        payload_key="outline",
+        approved_field="outline_approved",
+        message="Review and approve the outline.",
+        extra_payload=(
+            {PAYLOAD_KEY_PARKED_ARTIFACTS: parked_updates} if parked_updates else None
+        ),
+    )
+
+
 def outline_phase(
     state: CarouselWorkflowState,
     config: RunnableConfig | None = None,
 ) -> dict[str, object]:
     """Generate outline and request human approval."""
-    return _run_sync_artifact_phase(
-        state,
-        config,
-        SyncArtifactPhaseConfig(
-            phase=PHASE_OUTLINE,
-            interrupt_type=INTERRUPT_TYPE_OUTLINE_REVIEW,
-            payload_key="outline",
-            approved_field="outline_approved",
-            message="Review and approve the outline.",
-        ),
-    )
+    return _run_sync_artifact_phase(state, config, _outline_artifact_config())
 
 
 def _content_review_payload(merged: dict[str, object]) -> dict[str, object]:
@@ -368,10 +375,20 @@ async def outline_phase_async(
     state: CarouselWorkflowState,
     config: RunnableConfig,
 ) -> dict[str, object]:
+    """Plan the deck, then interrupt for review.
+
+    The engine saves a new outline when the graph parks, so the replay on resume
+    commits the outline the reviewer saw. One that was not approved is dropped.
+    """
     merged = dict(state)
-    merged.update(await ensure_artifacts(state, config, PHASE_OUTLINE))
-    sync_result = outline_phase(cast(CarouselWorkflowState, merged), config)
-    return {**merged, **sync_result}
+    outline_updates = await ensure_artifacts(state, config, PHASE_OUTLINE)
+    merged.update(outline_updates)
+    sync_result = _run_sync_artifact_phase(
+        cast(CarouselWorkflowState, merged),
+        config,
+        _outline_artifact_config(outline_updates),
+    )
+    return {**merged, **sync_result, **dropped_outline_updates(sync_result)}
 
 
 async def _content_ensure_or_reuse(
