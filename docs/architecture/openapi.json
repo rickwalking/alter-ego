@@ -10404,6 +10404,11 @@
             "title": "Repaired Codes",
             "type": "array"
           },
+          "rewritten": {
+            "default": false,
+            "title": "Rewritten",
+            "type": "boolean"
+          },
           "slide_index": {
             "anyOf": [
               {
