@@ -86,6 +86,17 @@ class GraphCaller:
             ensure_profile_can_publish()
         except PublicationRefusedError as exc:
             raise AdsCallError(exc.code, permanent=True) from exc
+        return await self._send(call)
+
+    async def withdraw(self, call: GraphCall) -> dict[str, object]:
+        """A signed form POST that only stops an ad.
+
+        It skips the check: a profile that lost its clearance must still be able to
+        stop spending.
+        """
+        return await self._send(call)
+
+    async def _send(self, call: GraphCall) -> dict[str, object]:
         response = await self._client.post(
             self._url(call.path), data=self._auth(call.params)
         )

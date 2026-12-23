@@ -6,9 +6,11 @@ Gherkin: tests/features/profile_publication_guard_ae0658.feature
 from __future__ import annotations
 
 import copy
+import inspect
 import subprocess
 import sys
-from collections.abc import Callable
+from collections.abc import Awaitable, Callable
+from unittest.mock import MagicMock
 
 import httpx
 import pytest
@@ -24,12 +26,17 @@ from rag_backend.infrastructure.external.meta_instagram_publisher import (
     MetaInstagramPublisher,
     MetaInstagramPublisherConfig,
 )
+from rag_backend.modules.autopilot.api.boost import post_boost_request
+from rag_backend.modules.autopilot.api.repost import post_repost
 from rag_backend.modules.autopilot.application.repost_tick_ports import (
     ContainerRequest,
 )
 from rag_backend.modules.autopilot.domain.exceptions import InstagramCallError
 from rag_backend.modules.autopilot.infrastructure.graph_json import GraphJson
 from rag_backend.modules.autopilot.infrastructure.meta_ads_errors import AdsCallError
+from rag_backend.modules.autopilot.infrastructure.meta_ads_gateway import (
+    MetaAdsGateway,
+)
 from rag_backend.modules.autopilot.infrastructure.meta_graph import (
     AdsConfig,
     GraphCall,
@@ -164,8 +171,8 @@ def _meta(sent: list[str]) -> tuple[MetaInstagramPublisherConfig, httpx.AsyncCli
     return config, httpx.AsyncClient(transport=httpx.MockTransport(answer))
 
 
-async def _ad(client: httpx.AsyncClient) -> object:
-    config = AdsConfig(
+def _ads() -> AdsConfig:
+    return AdsConfig(
         enabled=True,
         token="t",
         app_secret="",
@@ -174,8 +181,11 @@ async def _ad(client: httpx.AsyncClient) -> object:
         ig_user_id="3",
         graph_base="https://graph.test",
     )
+
+
+async def _ad(client: httpx.AsyncClient) -> object:
     call = GraphCall(call="campaign", path="/{account}/campaigns", params={})
-    return await GraphCaller(config, client).post(call)
+    return await GraphCaller(_ads(), client).post(call)
 
 
 # Scenario: Reels and ads of a deployment that is not cleared
@@ -223,6 +233,30 @@ async def test_nothing_reaches_meta_unless_cleared(
         assert _REFUSED in str(failed.value) or failed.value.error_code == _REFUSED
     assert await publisher.container_status("1") == "FINISHED"
     await client.aclose()
+
+
+# Scenario: A running ad can still be stopped
+async def test_an_ad_can_be_paused_without_clearance(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    serve_insurance(monkeypatch)
+    sent: list[str] = []
+    _, client = _meta(sent)
+    await MetaAdsGateway(_ads(), client).pause("9")
+    assert sent == ["POST"]
+    await client.aclose()
+
+
+# Scenario: Reels and ads of a deployment that is not cleared
+@pytest.mark.parametrize("route", [post_boost_request, post_repost])
+async def test_a_boost_or_repost_is_refused_before_it_is_stored(
+    monkeypatch: pytest.MonkeyPatch, route: Callable[..., Awaitable[object]]
+) -> None:
+    serve_insurance(monkeypatch)
+    bundle = MagicMock()
+    with pytest.raises(PublicationRefusedError):
+        await inspect.unwrap(route)(MagicMock(), bundle)
+    assert bundle.mock_calls == []
 
 
 def test_reads_of_the_account_stay_allowed(monkeypatch: pytest.MonkeyPatch) -> None:

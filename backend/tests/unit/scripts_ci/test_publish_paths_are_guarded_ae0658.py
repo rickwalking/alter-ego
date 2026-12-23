@@ -22,7 +22,6 @@ _GUARDS = frozenset({
     "ensure_profile_can_publish",
     "ensure_post_can_publish",
     "ensure_graph_write_allowed",
-    "_publishable",
 })
 _WRITES = frozenset({"post", "put", "patch", "delete", "request", "send"})
 _OWNER_CHAT = "a message to the owner's own Telegram chat"
@@ -45,6 +44,9 @@ _NOT_PUBLISHING = {
     "modules/autopilot/infrastructure/telegram_notifier.py::_request": _OWNER_CHAT,
     "modules/autopilot/infrastructure/telegram_reply.py::_post": _OWNER_CHAT,
     "modules/autopilot/scripts/set_webhook.py::_post": "the bot's own setup",
+    "modules/autopilot/infrastructure/meta_graph.py::_send": (
+        "post checks first; withdraw only stops an ad"
+    ),
     "modules/publishing/infrastructure/legacy_publishing_acl.py::_release_row": (
         "its only caller, release_public, checks first"
     ),
@@ -56,15 +58,37 @@ def _is_http_client(node: ast.expr) -> bool:
     return "client" in name.lower() or name == "httpx"
 
 
+def _is_published(node: ast.expr) -> bool:
+    text = ast.unparse(node)
+    return "BlogPostStatus.PUBLISHED" in text or text == repr("published")
+
+
 def _makes_public(node: ast.AST) -> bool:
-    if isinstance(node, ast.keyword):
-        return node.arg == "is_public" and _is_true(node.value)
+    if isinstance(node, ast.Call):
+        return _updates_to_public(node)
+    if isinstance(node, ast.Dict):
+        fields = zip(node.keys, node.values, strict=True)
+        return any(
+            isinstance(key, ast.Constant)
+            and key.value == "is_public"
+            and _is_true(value)
+            for key, value in fields
+        )
     if not isinstance(node, ast.Assign):
         return False
     names = {t.attr for t in node.targets if isinstance(t, ast.Attribute)}
     if "is_public" in names:
         return _is_true(node.value)
-    return "status" in names and "BlogPostStatus.PUBLISHED" in ast.unparse(node.value)
+    return "status" in names and _is_published(node.value)
+
+
+def _updates_to_public(call: ast.Call) -> bool:
+    is_update = isinstance(call.func, ast.Attribute) and call.func.attr == "values"
+    return any(
+        (word.arg == "is_public" and _is_true(word.value))
+        or (is_update and word.arg == "status" and _is_published(word.value))
+        for word in call.keywords
+    )
 
 
 def _is_true(node: ast.expr) -> bool:
@@ -89,13 +113,21 @@ def _called(function: ast.AST) -> set[str]:
 
 
 def unguarded(source: str) -> set[str]:
-    """Functions of ``source`` that publish or send without a check."""
+    """Functions of ``source`` that publish or send without a check.
+
+    A helper of the same file that calls a check counts as one.
+    """
+    functions = [
+        node
+        for node in ast.walk(ast.parse(source))
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
+    ]
+    guards = _GUARDS | {f.name for f in functions if _called(f) & _GUARDS}
     return {
         function.name
-        for function in ast.walk(ast.parse(source))
-        if isinstance(function, (ast.FunctionDef, ast.AsyncFunctionDef))
-        and any(_sends(node) or _makes_public(node) for node in ast.walk(function))
-        and not _called(function) & _GUARDS
+        for function in functions
+        if any(_sends(node) or _makes_public(node) for node in ast.walk(function))
+        and not _called(function) & guards
     }
 
 
@@ -122,6 +154,9 @@ def test_every_publish_path_is_guarded_or_listed() -> None:
         "project.is_public = True",
         "stmt.values(is_public=True)",
         "post.status = BlogPostStatus.PUBLISHED.value",
+        "post.status = 'published'",
+        "stmt.values(status=BlogPostStatus.PUBLISHED.value)",
+        "save({'is_public': True})",
     ],
 )
 def test_a_path_without_the_check_is_caught(body: str) -> None:
@@ -129,3 +164,15 @@ def test_a_path_without_the_check_is_caught(body: str) -> None:
     assert unguarded(seeded) == {"share"}
     guarded = f"async def share(self):\n    ensure_profile_can_publish()\n    {body}\n"
     assert unguarded(guarded) == set()
+
+
+# Scenario: A new publish path needs the check
+@pytest.mark.parametrize(
+    ("check", "caught"), [("ensure_post_can_publish()", False), ("log()", True)]
+)
+def test_a_helper_counts_only_while_it_checks(check: str, caught: bool) -> None:
+    source = (
+        f"def _allowed():\n    {check}\n"
+        "def share(post):\n    _allowed()\n    post.is_public = True\n"
+    )
+    assert unguarded(source) == ({"share"} if caught else set())

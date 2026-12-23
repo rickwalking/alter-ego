@@ -45,6 +45,11 @@ Feature: Only a cleared business profile may publish
     When a post, a story, a reel or an ad is sent
     Then nothing reaches Meta and the call fails without a retry
 
+  Scenario: A running ad can still be stopped
+    Given an ad that runs when the profile loses its clearance
+    When the owner stops it
+    Then the pause reaches Meta
+
   Scenario: Blog posts of a deployment that is not cleared
     Given an approved blog post on the insurance deployment
     When it is published, scheduled or its scheduled time arrives

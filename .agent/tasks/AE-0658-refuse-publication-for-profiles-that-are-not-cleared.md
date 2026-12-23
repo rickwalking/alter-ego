@@ -129,7 +129,19 @@ Ticket created from the generalization plan, narrowed for the presentation beta.
 
 ## QA Report
 
-Pending.
+Independent review: WARN. No way for an uncleared carousel to reach Instagram or the ads, and no regression for the personal profile. What followed:
+
+- Fixed: blog images looked only at the deployment's profile, not at the carousel's own.
+- Fixed: a public blog post was still readable when the stored profile of its carousel was damaged.
+- Fixed: one damaged row could fail the whole public list on Postgres.
+- Fixed: withdrawing publication also blocked pausing a running ad.
+- Added tests for the checks that could be removed unnoticed: Story, boost, repost, blog images and posts without a carousel.
+- Fixed: the architecture test trusted a helper by its name, and missed three ways of marking a row public.
+- Accepted: the gallery and the blog list still show the title of a carousel whose stored profile is damaged but says it may publish. Opening it is refused.
+- Accepted: one Telegram approval stores two audit rows, and a refusal inside a Meta client is on the job and in the log, without an audit row.
+- Accepted: the site has no text of its own for this refusal. A company does not see the publish buttons.
+
+These fixes have not been reviewed again.
 
 ## Decision Log
 

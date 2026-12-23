@@ -9,7 +9,7 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING
 from uuid import uuid4
 
-from sqlalchemy import ColumnElement, and_, false, or_
+from sqlalchemy import ColumnElement, String, and_, cast, false, or_
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -34,6 +34,8 @@ logger = get_logger()
 LOG_REFUSED = "publication_refused"
 LOG_AUDIT_FAILED = "publication_refusal_audit_failed"
 _PATH_ENABLED = (SNAPSHOT_PROFILE, "publication", "enabled")
+_STORED_TRUE = ("true", "1")
+"""A JSON ``true`` as text: Postgres and SQLite."""
 _PAYLOAD_CODE = "code"
 _PAYLOAD_PROFILE = "business_profile_key"
 
@@ -47,15 +49,21 @@ class PublicationRefusal:
 
 
 def cleared_carousels(profiles: CarouselProfiles) -> ColumnElement[bool]:
-    """Carousel rows whose stored profile and current profile allow publication."""
+    """Carousel rows whose stored profile and current profile allow publication.
+
+    The value is compared as text: casting it to boolean would fail the whole list on
+    one damaged row.
+    """
     from rag_backend.infrastructure.database.models.carousel import CarouselProjectModel
 
     if not profiles.is_cleared(None):
         return false()
     served = profiles.resolver.choice.key
     row = CarouselProjectModel
-    allowed = row.business_profile_snapshot[_PATH_ENABLED].as_boolean()
-    stamped = and_(row.business_profile_key == served, allowed)
+    allowed = row.business_profile_snapshot[_PATH_ENABLED].as_string()
+    stamped = and_(
+        row.business_profile_key == served, cast(allowed, String).in_(_STORED_TRUE)
+    )
     if served != DEFAULT_BUSINESS_PROFILE_KEY:
         return stamped
     return or_(row.business_profile_key.is_(None), stamped)
