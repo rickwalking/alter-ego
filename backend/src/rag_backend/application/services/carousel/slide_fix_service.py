@@ -69,6 +69,7 @@ from rag_backend.application.services.carousel.slide_fix_types import (
     SlideFixSettings,
     SlideFixTools,
     SlideTarget,
+    VoiceNotes,
 )
 from rag_backend.domain.constants.carousel_autofix import (
     AUTOFIX_STATUS_CONFLICT,
@@ -122,7 +123,9 @@ def _score_entry(previous: object, result: SlideFixResult) -> dict[str, object]:
 
 
 def _scores_patch(
-    state: Mapping[str, object], fixed: list[SlideFixResult]
+    state: Mapping[str, object],
+    fixed: list[SlideFixResult],
+    notes: VoiceNotes | None,
 ) -> dict[str, object] | None:
     raw = state.get(STATE_FIELD_PERSONA_SCORES)
     if not isinstance(raw, Mapping) or not raw:
@@ -132,16 +135,24 @@ def _scores_patch(
         if result.score is None:
             continue
         key = PERSONA_SCORE_SLIDE_KEY.format(index=result.slide_index)
-        scores[key] = _score_entry(scores.get(key), result)
+        entry = _score_entry(scores.get(key), result)
+        if notes is not None:
+            entry[KEY_VOICE_SUGGESTIONS] = list(notes.of(voice_text(result.record)))
+        scores[key] = entry
     return scores
 
 
 def fix_patch(
-    state: Mapping[str, object], fixed: list[SlideFixResult]
+    state: Mapping[str, object],
+    fixed: list[SlideFixResult],
+    notes: VoiceNotes | None = None,
 ) -> dict[str, object]:
-    """The checkpoint patch: the reviewer-edit updates plus the new scores."""
+    """The checkpoint patch: the reviewer-edit updates plus the new scores.
+
+    With ``notes`` a new score takes the judge's notes on the new copy.
+    """
     updates = apply_localized_slide_edits(state, [result.record for result in fixed])
-    scores = _scores_patch(state, fixed)
+    scores = _scores_patch(state, fixed, notes)
     if scores is not None:
         updates[STATE_FIELD_PERSONA_SCORES] = scores
     return updates
@@ -211,6 +222,7 @@ class SlideFixService:
                 policy_version=source.policy_version,
                 autofix=source.context,
                 scored=bool(slide_scores(state)),
+                state=state,
             ),
             tools=self._deps.tools,
             settings=self._deps.settings,
@@ -246,7 +258,8 @@ class SlideFixService:
     ) -> SlideFixOutcome:
         results, selection = found
         fixed = [result for result in results if result.fixed]
-        updates = fix_patch(cast(Mapping[str, object], source.state), _kept(results))
+        state = cast(Mapping[str, object], source.state)
+        updates = fix_patch(state, _kept(results), self._deps.tools.notes)
         target = LockedWrite(
             project_id=command.project_id, expected_version=command.expected_version
         )

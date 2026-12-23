@@ -24,9 +24,6 @@ from rag_backend.domain.constants.carousel_workflow import (
     PHASE_CONTENT,
     PHASE_STATUS_AWAITING_HUMAN,
 )
-from rag_backend.domain.constants.content_feedback import (
-    STATE_FIELD_CONTENT_ARTIFACTS_PARKED,
-)
 from rag_backend.domain.constants.langfuse_tracing import (
     TRACE_CONTENT_TYPE_CAROUSEL,
     TRACE_FIELD_AGENT_NAME,
@@ -58,21 +55,6 @@ def _applies(project: CarouselProjectModel) -> bool:
     return carousel_profile(project).editorial.prompt_pack != PROMPT_PACK_LEGACY
 
 
-async def _reopen_review(
-    db: AsyncSession, project_id: str, engine: EditorialWorkflowEngine
-) -> None:
-    """Open the content review again when saving the slides closed it.
-
-    A write to the checkpoint drops the open review, and the page then offers no
-    approval. Running the step again finds the saved slides, so no model is asked.
-    """
-    state = await engine.get_workflow_state(project_id) or {}
-    if state.get(STATE_FIELD_CONTENT_ARTIFACTS_PARKED) is not True:
-        return
-    if await engine.is_parked_before_node(project_id):
-        await engine.redrive_pending_phase(project_id, db)
-
-
 async def run_company_slide_fix(
     db: AsyncSession, project_id: str, engine: EditorialWorkflowEngine
 ) -> SlideFixReport | None:
@@ -98,9 +80,7 @@ async def run_company_slide_fix(
         TRACE_FIELD_CONTENT_TYPE: TRACE_CONTENT_TYPE_CAROUSEL,
     }
     with propagate_attributes(metadata=metadata):
-        report = await run_slide_fix(request)
-    await _reopen_review(db, project_id, engine)
-    return report
+        return await run_slide_fix(request)
 
 
 __all__ = ["run_company_slide_fix"]

@@ -20,6 +20,11 @@ Feature: Beta rehearsal of the insurance deployment
     When the draft goes through the author's voice
     Then the text stays blank and no model is asked
 
+  Scenario: A personal slide without a text
+    Given a slide of a personal carousel whose text is blank
+    When the draft goes through the author's voice
+    Then the model is asked, as before
+
   Scenario: The company's voice changes the wording only
     Given a slide of the insurance profile
     When it is rewritten in the company's voice
@@ -34,6 +39,21 @@ Feature: Beta rehearsal of the insurance deployment
     Given a company's carousel at the content step with a slide under the voice floor
     When the editor asks for the automatic fix
     Then that slide is rewritten and scored again, and the answer says it is fixed
+
+  Scenario: The fix button rewrites a slide the profile's rules hold
+    Given a company's slide with a phrase its profile bans and a good voice score
+    When the editor asks for the automatic fix
+    Then the slide is rewritten without the phrase
+
+  Scenario: A rewrite breaks a rule of the profile
+    Given a company's slide whose rewrite has a phrase its profile bans
+    When the automatic fix checks the rewrite
+    Then it is not saved and the answer says what still fails
+
+  Scenario: The judge gives no score for the rewrite
+    Given a company's slide held by its voice score
+    When the judge cannot score the rewrite
+    Then the answer still reports the slide as held
 
   Scenario: The fixed carousel can be approved
     Given a company's carousel whose held slide the automatic fix rewrote

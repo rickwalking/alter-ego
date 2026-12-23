@@ -13,7 +13,7 @@ from rag_backend.agents.prompts import pack_manifest
 _RELEASED = {
     "business/v1": "44155274a6881303c767e0273f71f5ce6f395afd135c33e3b70efc0b27535a43",
     "business/v2": "125554c5a74a610029196ab44000974bf9196fa198c48cdb8f7affe599593100",
-    "business/v3": "7d2612590955c4725e536472bff9c5d4892fe69935720e3ac45fc3f53c4093e7",
+    "business/v3": "769ecf262935e011e028ac8bd971e2794d87702e7daded2d96ffe4bdae6171a6",
     "legacy": "ce9d8dfcca94433ab90e9473ea49b7f40e481395e03b70361fd8d19b24c3a38d",
 }
 _HINT = (

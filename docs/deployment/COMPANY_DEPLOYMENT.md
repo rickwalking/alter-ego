@@ -28,7 +28,9 @@ own AI, Pinecone and Langfuse projects too, or its cost and texts show up in the
 1. Install git and Docker and get the code as in the [deployment guide](DEPLOYMENT_GUIDE.md), sections 3.2 and 3.3,
    then check out the release: `git checkout <commit>`. Skip section 3.1: nginx runs in a container here, and one on the
    host would hold ports 80 and 443.
-2. Put the certificate of the company's domain in `nginx/ssl/cert.pem` and `nginx/ssl/key.pem`.
+2. Nothing in front of this server may cut a request before 300 seconds. The fix button works for
+   up to four minutes, and a proxied Cloudflare domain gives up after about 100 seconds, so use
+   "DNS only" there. Put the certificate of the company's domain in `nginx/ssl/cert.pem` and `nginx/ssl/key.pem`.
 3. Create `/opt/alter-ego/.env` with mode 600 (`umask 077`):
 
    ```bash
@@ -87,6 +89,7 @@ From a computer with the repository and `npm ci` done in `frontend/`, walk a new
 downloaded images and PDFs. It creates real carousels and uses the model plan, 20 to 30 minutes each:
 
 ```bash
+npx playwright install chromium   # once per computer
 REHEARSAL_URL=https://<domain> REHEARSAL_EMAIL=<email> REHEARSAL_PASSWORD=<password> \
   npm run test:e2e:company -- --repeat-each 2
 ```

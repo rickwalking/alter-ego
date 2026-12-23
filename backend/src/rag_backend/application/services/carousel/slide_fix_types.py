@@ -7,6 +7,7 @@ agents nor the infrastructure.
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 from typing import Protocol
 
@@ -118,12 +119,16 @@ class SlideTarget:
 
 @dataclass(frozen=True)
 class DeckContext:
-    """The whole checkpoint copy a candidate slide is validated against."""
+    """The whole checkpoint copy a candidate slide is validated against.
+
+    ``state`` carries the claim rules frozen on a company's carousel.
+    """
 
     records: list[dict[str, object]]
     policy_version: str
     autofix: AutofixContext
     scored: bool
+    state: Mapping[str, object] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)

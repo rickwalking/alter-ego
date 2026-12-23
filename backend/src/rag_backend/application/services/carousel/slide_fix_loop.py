@@ -177,9 +177,8 @@ async def _evaluate(
 ) -> SlideTarget:
     repaired = plan_autofix([candidate], ctx.deck.autofix).records[0]
     deck = _with_slide(ctx.deck, repaired)
-    issues = slide_issues(deck, ctx.deck.policy_version).get(
-        state.target.slide_index, []
-    )
+    broken = slide_issues(deck, ctx.deck.policy_version, ctx.deck.state)
+    issues = broken.get(state.target.slide_index, [])
     score, judged = await _rescore(repaired, state, ctx)
     if judged and score is not None and score < ctx.settings.voice_floor:
         issues.append(_voice_issue(score, ctx.settings.voice_floor))

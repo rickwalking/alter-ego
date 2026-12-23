@@ -34,3 +34,8 @@ Feature: Beta rehearsal in the studio
     Given a carousel whose title has characters Windows does not accept
     When its images are downloaded
     Then the file and its folder have a name without them
+
+  Scenario: The personal site names the images as before
+    Given a carousel of the personal site whose title has a question mark
+    When its images are downloaded
+    Then the name keeps every character it had before

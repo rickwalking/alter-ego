@@ -12,6 +12,7 @@ import pytest
 from rag_backend.agents.persona_agent import PersonaAgent
 from rag_backend.agents.prompts.registry import render_prompt
 from rag_backend.domain.models.persona import PersonaProfile
+from rag_backend.domain.models.prompt_scope import PromptScope
 
 
 class TestPersonaAgent:
@@ -723,8 +724,17 @@ class TestPersonaAgent:
 
     @pytest.mark.parametrize("blank", ["", "  \n"])
     async def test_enforce_leaves_a_blank_text_alone(
-        self, mock_llm: AsyncMock, agent: PersonaAgent, blank: str
+        self, mock_llm: AsyncMock, persona: PersonaProfile, blank: str
     ) -> None:
         """Scenario: A slide without a text (beta_rehearsal_ae0659.feature)"""
+        prompts = PromptScope(pack="business/v3")
+        agent = PersonaAgent(persona=persona, llm=mock_llm, prompts=prompts)
         assert await agent.enforce(blank) == blank
         mock_llm.ainvoke.assert_not_called()
+
+    async def test_a_personal_blank_text_is_sent_as_before(
+        self, mock_llm: AsyncMock, agent: PersonaAgent
+    ) -> None:
+        """Scenario: A personal slide without a text (beta_rehearsal_ae0659.feature)"""
+        mock_llm.ainvoke.return_value = MagicMock(content="rewritten")
+        assert await agent.enforce("") == "rewritten"

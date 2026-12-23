@@ -14,6 +14,7 @@ from __future__ import annotations
 
 LOG_EVENT_REPAIR_APPLIED = "carousel_deterministic_repair_applied"
 LOG_EVENT_REPAIR_NOOP = "carousel_deterministic_repair_noop"
+LOG_COMPANY_REVIEW_NOT_REOPENED = "carousel_company_review_not_reopened"
 LOG_EVENT_DRIFT_DETECTED = "carousel_repair_drift_detected"
 LOG_EVENT_DRIFT_CONVERGED = "carousel_repair_drift_converged"
 
@@ -38,6 +39,7 @@ __all__ = [
     "COMPANY_FIX_ATTEMPTS",
     "COMPANY_FIX_SECONDS",
     "COMPANY_FIX_TRACE_PHASE",
+    "LOG_COMPANY_REVIEW_NOT_REOPENED",
     "LOG_EVENT_DRIFT_CONVERGED",
     "LOG_EVENT_DRIFT_DETECTED",
     "LOG_EVENT_REPAIR_APPLIED",

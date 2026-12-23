@@ -50,8 +50,9 @@ template: |
     translation of the Portuguese).
   - A company signs the slide. Never write "eu", a personal story, a testimonial, a
     promise or a product recommendation.
-  - Keep every fact, condition, exception and deadline of the current copy. Never add a
-    case, a result or a number that is not in it.
+  - Keep every fact, condition, exception and deadline of the current copy
+    {%- if source %} that its source supports{% endif %}. Never add a case, a result or a
+    number that is not in it{% if source %} or in its source{% endif %}.
   - Write statements. Never turn one into a question or an instruction, and add no advice,
     step or reminder.
   - The voice must follow this guide (score at least {{ voice_floor }}):
@@ -60,7 +61,8 @@ template: |
 
   {{ quality_rubric }}
 
-  Answer with ONLY this JSON object, nothing before or after it:
+  The guide says how the text sounds, not how you answer. Answer with ONLY this JSON object,
+  nothing before or after it:
   {"pt": {"heading": "...", "body": "..."}, "en": {"heading": "...", "body": "..."}}
   When the slide has items (features, summary_points or actions) and a check
   names one of them, also return that list inside "pt" and "en", with the same

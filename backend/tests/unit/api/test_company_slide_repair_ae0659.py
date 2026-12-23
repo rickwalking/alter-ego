@@ -6,6 +6,7 @@ Gherkin: tests/features/beta_rehearsal_ae0659.feature
 from __future__ import annotations
 
 import asyncio
+import copy
 import json
 from collections.abc import Callable, Iterator
 from unittest.mock import AsyncMock, MagicMock, patch
@@ -71,6 +72,7 @@ _REWRITTEN = "O contrato diz quem recebe e em quanto tempo o valor chega."
 _VOICE = "voice_score_low"
 _FIRST_NOTE = "Troque capital por valor"
 _SECOND_NOTE = "Troque prazo prescricional por prazo legal"
+_BANNED = "sem complicação"
 _SCORE_KEYS = (
     "tone_match",
     "sentence_structure_match",
@@ -182,6 +184,26 @@ class _Deck:
                 UUID(self.project_id), deps, MagicMock(id="editor")
             )
 
+    async def state(self) -> dict[str, object]:
+        state = await self.engine.get_workflow_state(self.project_id)
+        assert state is not None
+        return dict(state)
+
+    async def ban(self, phrase: str) -> None:
+        """The profile bans ``phrase``, and only slide 3 has it."""
+        state = await self.engine.get_workflow_state(self.project_id)
+        assert state is not None
+        slides = copy.deepcopy(state["localized_slides"])
+        slides[2]["presentation_pt"]["body"] = f"O contrato explica tudo {phrase}."
+        await self.engine.update_workflow_state(
+            self.project_id,
+            {
+                "localized_slides": slides,
+                "persona_scores": {"slide_3": {"overall": 90.0}},
+                "claim_rules": {"blocks_slop": True, "forbidden_phrases": [phrase]},
+            },
+        )
+
     async def body(self) -> str:
         state = await self.engine.get_workflow_state(self.project_id)
         assert state is not None
@@ -246,6 +268,73 @@ class TestCompanyDeck:
         )
         assert await deck.body() == _REWRITTEN
         assert len(asked) == 1
+        assert (await deck.project()).lock_version == LOCK_VERSION + 2
+
+    async def test_a_banned_phrase_is_rewritten(
+        self, deck: _Deck, models: Callable[[int], list[str]]
+    ) -> None:
+        """Scenario: The fix button rewrites a slide the profile's rules hold"""
+        asked = models(90)
+        await deck.seed("content", signed=True)
+        await deck.ban(_BANNED)
+
+        answer = await deck.click()
+
+        assert [(d.slide_index, d.remaining_codes) for d in answer.repaired] == [
+            (3, [])
+        ]
+        assert _BANNED in asked[0]
+        assert await deck.body() == _REWRITTEN
+        assert answer.validation.blocking is False
+
+    async def test_a_rewrite_that_breaks_a_rule_is_not_saved(
+        self, deck: _Deck, models: Callable[[int], list[str]]
+    ) -> None:
+        """Scenario: A rewrite breaks a rule of the profile"""
+        models(90)
+        await deck.seed("content", signed=True)
+        await deck.ban("em quanto tempo")
+        before = await deck.body()
+
+        answer = await deck.click()
+
+        assert answer.status == REPAIR_STATUS_NOOP
+        assert [d.repaired for d in answer.repaired] == [False]
+        assert answer.repaired[0].remaining_codes
+        assert await deck.body() == before
+
+    async def test_a_slide_without_a_new_score_is_still_held(
+        self,
+        deck: _Deck,
+        models: Callable[[int], list[str]],
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        """Scenario: The judge gives no score for the rewrite"""
+        models(90)
+        await deck.seed("content", signed=True)
+
+        async def _silent(self: carousel_slide_fix._PersonaScorer, text: str) -> None:
+            del self, text
+
+        monkeypatch.setattr(carousel_slide_fix._PersonaScorer, "score", _silent)
+        answer = await deck.click()
+
+        assert [(d.repaired_codes, d.remaining_codes) for d in answer.repaired] == [
+            ([], [_VOICE])
+        ]
+
+    async def test_new_notes_replace_the_old_ones(
+        self, deck: _Deck, models: Callable[[int], list[str]]
+    ) -> None:
+        """Scenario: The rewrite follows what the judge asked to change"""
+        models(90)
+        await deck.seed("content", signed=True)
+
+        await deck.click()
+
+        scores = (await deck.state())["persona_scores"]
+        assert isinstance(scores, dict)
+        assert scores["slide_3"]["suggestions"] == [_SECOND_NOTE]
 
     async def test_what_still_fails_is_reported(
         self, deck: _Deck, models: Callable[[int], list[str]]
@@ -287,21 +376,26 @@ class TestCompanyDeck:
         """Scenario: The carousel changed while the models worked"""
         models(90)
         await deck.seed("content", signed=True)
+        await deck.engine.update_workflow_state(
+            deck.project_id,
+            {"content_artifacts_parked": True, "phase_status": "approved"},
+        )
         before = await deck.body()
-        fix = company.run_slide_fix
+        rewrite = carousel_slide_fix._ModelRewriter.rewrite
 
-        async def _late(
-            request: company.SlideFixRequest,
-        ) -> company.SlideFixReport:
+        async def _meanwhile(
+            self: carousel_slide_fix._ModelRewriter, prompt: str
+        ) -> str:
             (await deck.project()).lock_version = LOCK_VERSION + 5
             await deck.db.commit()
-            return await fix(request)
+            return await rewrite(self, prompt)
 
-        monkeypatch.setattr(company, "run_slide_fix", _late)
+        monkeypatch.setattr(carousel_slide_fix._ModelRewriter, "rewrite", _meanwhile)
         with pytest.raises(CarouselConflictError) as raised:
             await deck.click()
         assert raised.value.conflict.code == CONFLICT_CODE_VERSION_CONFLICT
         assert await deck.body() == before
+        assert (await deck.state())["phase_status"] == "approved"
 
     async def test_slow_models_leave_the_slide_as_it_was(
         self,
