@@ -1,6 +1,6 @@
 # AE-0684 — Name the video and calendar services and match the button widths
 
-Status: In Development
+Status: Dev Complete
 Tier: T1
 Priority: High
 Type: Feature
@@ -31,8 +31,8 @@ The privacy policy is complete before online booking opens, and buttons next to 
 
 ## Acceptance Criteria
 
-- [ ] WHEN a visitor reads the policy in either language THE booking section SHALL name the video service and the calendar copy.
-- [ ] WHEN two buttons are next to each other THE buttons SHALL have the same width and height, without wrapping or sideways scrolling.
+- [x] WHEN a visitor reads the policy in either language THE booking section SHALL name the video service and the calendar copy.
+- [x] WHEN two buttons are next to each other THE buttons SHALL have the same width and height, without wrapping or sideways scrolling.
 
 ## Gherkin Scenarios
 
@@ -51,7 +51,7 @@ See `frontend/tests/features/public-privacy-page.feature` and `frontend/tests/fe
 
 ### 2026-12-23
 
-Texts, styles and tests written.
+Texts, styles and tests written. Full frontend gates and browser suite green.
 
 ## Files Touched
 
@@ -61,11 +61,11 @@ Texts, styles and tests written.
 
 ## Test Evidence
 
-Pending.
+`.agent/reports/AE-0684.dev-summary.md`
 
 ## QA Report
 
-Pending.
+No external QA run (see the dev summary).
 
 ## Blockers
 
