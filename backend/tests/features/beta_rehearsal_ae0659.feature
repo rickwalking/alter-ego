@@ -29,3 +29,38 @@ Feature: Beta rehearsal of the insurance deployment
     Given a deck that must cite its sources
     When the quality reviewer scores it
     Then it reads titles and points too, and has longer than a deck without sources
+
+  Scenario: The fix button rewrites a slide the voice check holds
+    Given a company's carousel at the content step with a slide under the voice floor
+    When the editor asks for the automatic fix
+    Then that slide is rewritten and scored again, and the answer says it is fixed
+
+  Scenario: The rewrite follows what the judge asked to change
+    Given a company's slide held by a low voice score with the judge's notes
+    When the automatic fix rewrites it
+    Then each attempt reads the notes on the copy it starts from
+
+  Scenario: A slide the fix could not save
+    Given a company's carousel whose slide still fails after every attempt
+    When the editor asks for the automatic fix
+    Then the slide keeps its text and the answer says what still fails
+
+  Scenario: The carousel changed while the models worked
+    Given a company's carousel that another request changed during the fix
+    When the fix tries to save
+    Then nothing is written and the editor gets the usual conflict
+
+  Scenario: The models take too long
+    Given a company's carousel whose fix outlasts its time limit
+    When the editor asks for the automatic fix
+    Then the slides fixed by then are kept and the others are reported as failing
+
+  Scenario: A personal carousel is repaired as before
+    Given a carousel of the personal profile held by its voice score
+    When the editor asks for the automatic fix
+    Then no model is asked
+
+  Scenario: A company's carousel past the content step
+    Given a company's carousel at the design step
+    When the editor asks for the automatic fix
+    Then no model is asked

@@ -31,6 +31,8 @@ import asyncio
 from collections.abc import Mapping
 from dataclasses import dataclass, replace
 
+import structlog
+
 from rag_backend.application.services.carousel.localized_slide_builder import (
     PRESENTATION_EN_KEY,
     PRESENTATION_PT_KEY,
@@ -70,13 +72,17 @@ from rag_backend.domain.constants.slide_fix import (
     ATTEMPT_UNPARSEABLE,
     ISSUE_MODEL_ERROR,
     ISSUE_MODEL_UNPARSEABLE,
+    ISSUE_VOICE_NOTE,
     ISSUE_VOICE_SCORE_LOW,
     ISSUE_VOICE_SCORE_MESSAGE,
+    LOG_SLIDE_FIX_DEADLINE,
     MODEL_ROLE_FAST,
     MODEL_ROLE_REASONING,
     SLIDE_FIX_TIMEOUT_SECONDS,
 )
 from rag_backend.domain.constants.workflow_state_fields import STATE_FIELD_SLIDE_INDEX
+
+logger = structlog.get_logger()
 
 _HEADING = "heading"
 _BODY = "body"
@@ -89,11 +95,15 @@ _MESSAGE_UNPARSEABLE = (
 
 @dataclass(frozen=True)
 class LoopContext:
-    """The deck, the injected model/scorer and the attempt budget."""
+    """The deck, the injected model/scorer and the attempt budget.
+
+    ``deadline`` is on the event loop's clock and shared by every slide of the deck.
+    """
 
     deck: DeckContext
     tools: SlideFixTools
     settings: SlideFixSettings
+    deadline: float | None = None
 
 
 @dataclass(frozen=True)
@@ -203,6 +213,15 @@ def _failed(state: _State, role: str, failure: tuple[str, SlideIssue]) -> _State
     return replace(state, attempts=(*state.attempts, attempt), feedback=(feedback,))
 
 
+def _advice(target: SlideTarget, ctx: LoopContext) -> tuple[SlideIssue, ...]:
+    """The judge's notes on a copy that is held by its voice score."""
+    held = any(issue.code == ISSUE_VOICE_SCORE_LOW for issue in target.issues)
+    if ctx.tools.notes is None or not held:
+        return ()
+    notes = ctx.tools.notes.of(voice_text(target.record))
+    return tuple(SlideIssue(code=ISSUE_VOICE_NOTE, message=note) for note in notes)
+
+
 async def _candidate(
     state: _State, ctx: LoopContext, stage: _Stage
 ) -> dict[str, object] | None:
@@ -212,7 +231,8 @@ async def _candidate(
         ctx.settings.voice_floor,
         ctx.tools.prompts,
     )
-    issues = (*state.target.issues, *state.feedback)
+    advice = _advice(state.target, ctx)
+    issues = (*state.target.issues, *advice, *state.feedback)
     prompt = render_slide_fix_prompt(state.target, issues, guide)
     answer = await asyncio.wait_for(
         stage.rewriter.rewrite(prompt), timeout=SLIDE_FIX_TIMEOUT_SECONDS
@@ -275,7 +295,8 @@ async def _judge_stale(target: SlideTarget, ctx: LoopContext) -> float | None:
     if scorer is None:
         return None
     try:
-        return await scorer.score(voice_text(target.record))
+        async with asyncio.timeout_at(ctx.deadline):
+            return await scorer.score(voice_text(target.record))
     except Exception:
         return None
 
@@ -309,17 +330,29 @@ def _fixed(state: _State) -> SlideFixResult:
     )
 
 
+async def _rounds(state: _State, ctx: LoopContext) -> _State:
+    """Attempts until the slide passes, they run out, or the deadline cuts one."""
+    rounds = [stage for stage in _stages(ctx) for _ in range(stage.attempts)]
+    try:
+        async with asyncio.timeout_at(ctx.deadline):
+            for stage in rounds:
+                state = await _one_attempt(state, ctx, stage)
+                if state.attempts[-1].outcome == ATTEMPT_FIXED:
+                    break
+    except TimeoutError:
+        logger.warning(LOG_SLIDE_FIX_DEADLINE, slide_index=state.target.slide_index)
+    return state
+
+
 async def fix_slide(target: SlideTarget, ctx: LoopContext) -> SlideFixResult:
     """Rewrite one slide until it passes, on the fast then the reasoning model."""
     rescored = await _rescore_stale(target, ctx)
     state = _State(target=rescored, base_ticks=target.unscored_ticks)
     if not rescored.issues:
         return _fixed(state)
-    rounds = [stage for stage in _stages(ctx) for _ in range(stage.attempts)]
-    for stage in rounds:
-        state = await _one_attempt(state, ctx, stage)
-        if state.attempts[-1].outcome == ATTEMPT_FIXED:
-            return _fixed(state)
+    state = await _rounds(state, ctx)
+    if state.attempts and state.attempts[-1].outcome == ATTEMPT_FIXED:
+        return _fixed(state)
     return _unfixed(rescored, state)
 
 

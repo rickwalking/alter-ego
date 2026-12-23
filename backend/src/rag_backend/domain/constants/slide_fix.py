@@ -45,6 +45,7 @@ PERSONA_SCORE_UNSCORED_TICKS_KEY = "unscored_ticks"
 PERSONA_UNSCORED_MAX_TICKS = 3
 
 ISSUE_VOICE_SCORE_LOW = "voice_score_low"
+ISSUE_VOICE_NOTE = "voice_note"
 ISSUE_VOICE_SCORE_MESSAGE = "Voice match score {score:.0f} is under {floor:.0f}"
 ISSUE_MODEL_ERROR = "model_error"
 ISSUE_MODEL_UNPARSEABLE = "model_output_unparseable"
@@ -57,6 +58,7 @@ ATTEMPT_UNPARSEABLE = "unparseable"
 
 LOG_SLIDE_FIX_APPLIED = "carousel_slide_fix_applied"
 LOG_SLIDE_FIX_CONFLICT = "carousel_slide_fix_conflict"
+LOG_SLIDE_FIX_DEADLINE = "carousel_slide_fix_deadline"
 LOG_SLIDE_FIX_NOOP = "carousel_slide_fix_noop"
 
 __all__ = [
@@ -69,10 +71,12 @@ __all__ = [
     "ISSUE_LINE",
     "ISSUE_MODEL_ERROR",
     "ISSUE_MODEL_UNPARSEABLE",
+    "ISSUE_VOICE_NOTE",
     "ISSUE_VOICE_SCORE_LOW",
     "ISSUE_VOICE_SCORE_MESSAGE",
     "LOG_SLIDE_FIX_APPLIED",
     "LOG_SLIDE_FIX_CONFLICT",
+    "LOG_SLIDE_FIX_DEADLINE",
     "LOG_SLIDE_FIX_NOOP",
     "MODEL_ROLE_FAST",
     "MODEL_ROLE_REASONING",

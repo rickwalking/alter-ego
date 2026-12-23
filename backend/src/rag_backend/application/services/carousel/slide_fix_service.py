@@ -20,6 +20,7 @@ writes nothing; one that loses the CAS writes nothing and reports a conflict.
 
 from __future__ import annotations
 
+import asyncio
 from collections.abc import Mapping
 from dataclasses import dataclass
 from functools import partial
@@ -42,6 +43,9 @@ from rag_backend.application.services.carousel.owner_autofix_source import (
     AutofixSourceRequest,
     WorkflowStateStore,
     load_gate_source,
+)
+from rag_backend.application.services.carousel.persona_slide_scoring import (
+    voice_text,
 )
 from rag_backend.application.services.carousel.presentation_review_edits import (
     apply_localized_slide_edits,
@@ -70,6 +74,7 @@ from rag_backend.domain.constants.carousel_autofix import (
     AUTOFIX_STATUS_NOTHING_TO_FIX,
 )
 from rag_backend.domain.constants.carousel_workflow import PERSONA_SCORE_OVERALL_KEY
+from rag_backend.domain.constants.persona import KEY_VOICE_SUGGESTIONS
 from rag_backend.domain.constants.slide_fix import (
     LOG_SLIDE_FIX_APPLIED,
     LOG_SLIDE_FIX_CONFLICT,
@@ -145,6 +150,11 @@ def _kept(results: tuple[SlideFixResult, ...]) -> list[SlideFixResult]:
     return [result for result in results if result.fixed or result.improved]
 
 
+def _deadline(seconds: float | None) -> float | None:
+    """When the deck's fix must end, on the event loop's clock."""
+    return None if seconds is None else asyncio.get_running_loop().time() + seconds
+
+
 class SlideFixService:
     """Fix, persist and report the failing slides of one carousel gate."""
 
@@ -188,6 +198,7 @@ class SlideFixService:
         self, source: AutofixSource, selection: TargetSelection
     ) -> tuple[SlideFixResult, ...]:
         state = cast(Mapping[str, object], source.state)
+        self._recall_notes(state, selection)
         context = LoopContext(
             deck=DeckContext(
                 records=source.records,
@@ -197,11 +208,28 @@ class SlideFixService:
             ),
             tools=self._deps.tools,
             settings=self._deps.settings,
+            deadline=_deadline(self._deps.settings.seconds),
         )
         factories = [
             partial(fix_slide, target, context) for target in selection.targets
         ]
         return tuple(await gather_bounded(factories, self._deps.settings.concurrency))
+
+    def _recall_notes(
+        self, state: Mapping[str, object], selection: TargetSelection
+    ) -> None:
+        """Start from the notes stored with the scores that hold the slides."""
+        notes = self._deps.tools.notes
+        scores = state.get(STATE_FIELD_PERSONA_SCORES)
+        if notes is None or not isinstance(scores, Mapping):
+            return
+        for target in selection.targets:
+            key = PERSONA_SCORE_SLIDE_KEY.format(index=target.slide_index)
+            entry = scores.get(key)
+            if isinstance(entry, Mapping) and target.unscored_ticks == 0:
+                notes.remember(
+                    voice_text(target.record), entry.get(KEY_VOICE_SUGGESTIONS)
+                )
 
     async def _persist(
         self,

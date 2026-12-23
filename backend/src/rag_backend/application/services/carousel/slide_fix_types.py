@@ -7,7 +7,7 @@ agents nor the infrastructure.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Protocol
 
 from rag_backend.application.services.carousel.owner_autofix_plan import (
@@ -43,24 +43,48 @@ class SlideFixSettings:
     """How hard to try: attempts per slide, parallel slides, the voice floor.
 
     ``escalation_attempts`` more attempts run on ``escalation_rewriter``
-    (the reasoning model) after ``attempts`` failed ones.
+    (the reasoning model) after ``attempts`` failed ones. ``seconds`` bounds the whole
+    deck: an attempt it cuts short is dropped, and what is fixed by then is kept.
     """
 
     attempts: int = AUTOFIX_MODEL_ATTEMPTS
     escalation_attempts: int = AUTOFIX_ESCALATION_ATTEMPTS
     concurrency: int = 1
     voice_floor: float = VOICE_MATCH_MIN_SCORE
+    seconds: float | None = None
+
+
+@dataclass(frozen=True)
+class VoiceNotes:
+    """What the judge asked to change, by the copy it read."""
+
+    by_text: dict[str, tuple[str, ...]] = field(default_factory=dict)
+
+    def remember(self, text: str, suggestions: object) -> None:
+        """Keep the judge's ``suggestions`` for ``text``; anything but text is left."""
+        if isinstance(suggestions, list):
+            notes = (note for note in suggestions if isinstance(note, str))
+            self.by_text[text] = tuple(note.strip() for note in notes if note.strip())
+
+    def of(self, text: str) -> tuple[str, ...]:
+        """The notes on ``text``; none when it was not judged."""
+        return self.by_text.get(text, ())
 
 
 @dataclass(frozen=True)
 class SlideFixTools:
-    """The models, the optional voice scorer and the persona style guide."""
+    """The models, the optional voice scorer and the persona style guide.
+
+    With ``notes`` the rewriter also reads what the judge asked to change. Only a
+    company's carousel has them.
+    """
 
     rewriter: SlideRewriter
     scorer: VoiceScorer | None = None
     style_guide: str = ""
     escalation_rewriter: SlideRewriter | None = None
     prompts: PromptScope = LEGACY_SCOPE
+    notes: VoiceNotes | None = None
 
 
 @dataclass(frozen=True)
@@ -161,5 +185,6 @@ __all__ = [
     "SlideIssue",
     "SlideRewriter",
     "SlideTarget",
+    "VoiceNotes",
     "VoiceScorer",
 ]

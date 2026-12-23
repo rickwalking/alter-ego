@@ -19,6 +19,9 @@ from rag_backend.application.services.carousel.carousel_slide_edit_service impor
     CarouselSlideEditDeps,
     CarouselSlideEditService,
 )
+from rag_backend.application.services.carousel.company_slide_repair import (
+    CompanySlideRepairDeps,
+)
 from rag_backend.application.services.carousel.refinement_service import (
     CarouselRefinementConfig,
 )
@@ -90,16 +93,24 @@ class CarouselRepairRouteDeps:
 
     db: AsyncSession
     service: CarouselRepairService
+    company: CompanySlideRepairDeps
 
 
 def get_carousel_repair_route_deps(
     request: Request,
     session: Annotated[AsyncSession, Depends(get_db)],
 ) -> CarouselRepairRouteDeps:
-    """Bundle the shared session with the repair service (PLR0913 ≤3 args)."""
+    """Bundle the shared session with both repairs (PLR0913 ≤3 args)."""
+    from rag_backend.api.routes.carousels.editorial_workflow_routes_support import (
+        build_editorial_workflow_service,
+    )
+
     return CarouselRepairRouteDeps(
         db=session,
         service=get_carousel_repair_service(request, session),
+        company=CompanySlideRepairDeps(
+            db=session, workflow=build_editorial_workflow_service(request)
+        ),
     )
 
 

@@ -129,6 +129,22 @@ function RepairSummary({
   );
 }
 
+/** A diff without a locale is a slide the models rewrote in both languages. */
+function fixedText(
+  diff: RepairSlideDiff,
+  t: ReturnType<typeof useTranslations>,
+): string {
+  const index = diff.slide_index ?? 0;
+  if (!diff.locale) {
+    return t("rewrittenSlide", { index });
+  }
+  return t("fixedSlide", {
+    index,
+    locale: diff.locale.toUpperCase(),
+    codes: diff.repaired_codes.join(", "),
+  });
+}
+
 function FixedList({
   diffs,
 }: Readonly<{
@@ -146,11 +162,7 @@ function FixedList({
           key={`${diff.slide_index ?? "all"}-${diff.locale ?? "locale"}`}
           className="text-[var(--color-text-muted)]"
         >
-          {t("fixedSlide", {
-            index: diff.slide_index ?? 0,
-            locale: (diff.locale ?? "").toUpperCase(),
-            codes: diff.repaired_codes.join(", "),
-          })}
+          {fixedText(diff, t)}
         </li>
       ))}
     </ul>
