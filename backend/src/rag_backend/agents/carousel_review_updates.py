@@ -15,6 +15,7 @@ from rag_backend.domain.constants.carousel_workflow import (
     CAROUSEL_EDITORIAL_WORKFLOW_STATUS_DRAFT,
     CAROUSEL_WORKFLOW_PHASES,
     EDITED_SLIDES_ALLOWED_PHASES,
+    PHASE_CONTENT,
     PHASE_STATUS_APPROVED,
     PHASE_STATUS_AWAITING_HUMAN,
     REVIEW_ACTION_APPROVE,
@@ -28,6 +29,7 @@ from rag_backend.domain.constants.carousel_workflow import (
 )
 from rag_backend.modules.presentation import (
     apply_localized_slide_edits_via_port,
+    person_marks_via_port,
 )
 
 
@@ -40,7 +42,8 @@ def _edited_slide_updates(
 
     Uniform semantics at every allowed phase (content, design, final_review):
     apply the edits to ``localized_slides``, re-run presentation validation,
-    and store the fresh report.
+    and store the fresh report. At the content gate of a company's carousel the slides
+    a person rewrote are marked, so their voice score does not hold them.
     """
     if phase not in EDITED_SLIDES_ALLOWED_PHASES or state is None:
         return {}
@@ -51,7 +54,10 @@ def _edited_slide_updates(
     if not isinstance(edited, list) or not edited:
         return {}
     edited_dicts = [slide for slide in edited if isinstance(slide, dict)]
-    return apply_localized_slide_edits_via_port(state, edited_dicts)
+    updates = apply_localized_slide_edits_via_port(state, edited_dicts)
+    if phase == PHASE_CONTENT:
+        updates.update(person_marks_via_port(state, structured, updates))
+    return updates
 
 
 def review_updates_from_response(

@@ -5,6 +5,8 @@ Gherkin: tests/features/beta_rehearsal_ae0659.feature
 
 from __future__ import annotations
 
+from dataclasses import replace
+
 import pytest
 
 from rag_backend.application.services.carousel.slide_fix_rank import (
@@ -55,3 +57,22 @@ def test_what_is_worth_saving(
 ) -> None:
     """Scenario: A rewrite scores higher and is still under the floor"""
     assert is_improvement(best, stored, keeps_score=keeps_score) is expected
+
+
+@pytest.mark.parametrize("keeps_score", [True, False])
+@pytest.mark.parametrize(
+    ("rules", "by_person", "expected"),
+    [
+        (("emoji",), False, False),
+        (("emoji",), True, True),
+        ((), False, True),
+    ],
+)
+def test_a_persons_words_only_give_way_to_fewer_broken_rules(
+    rules: tuple[str, ...], by_person: bool, expected: bool, keeps_score: bool
+) -> None:
+    """Scenario: The fix scores higher and breaks as many rules"""
+    best = replace(_copy(44.0, "emoji"), by_person=True)
+    candidate = replace(_copy(90.0, *rules), by_person=by_person)
+    kept = better_copy(candidate, best, keeps_score=keeps_score)
+    assert (kept is candidate) is expected

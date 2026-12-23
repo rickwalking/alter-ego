@@ -87,6 +87,7 @@ from rag_backend.modules.presentation.public import (
     WorkflowProgressPort,
     apply_localized_slide_edits_via_port,
     bootstrap_module,
+    person_marks_via_port,
 )
 
 __all__ = [
@@ -144,4 +145,5 @@ __all__ = [
     "WorkflowProgressPort",
     "apply_localized_slide_edits_via_port",
     "bootstrap_module",
+    "person_marks_via_port",
 ]

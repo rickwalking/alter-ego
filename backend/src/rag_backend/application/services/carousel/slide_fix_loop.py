@@ -1,11 +1,10 @@
 """The model fix of ONE failing slide, at most N attempts.
 
-Each attempt sends the slide's current copy and every check it still fails;
-the answer is read fence-aware, goes through the deterministic repair (the
-same plan as the owner "Fix issues"), is validated against the whole deck,
-and is voice-scored again only when its text changed. A model error, a
-timeout or an unparseable answer counts as an attempt. The next attempt
-starts from the best copy so far (fewest copy rules broken, then fewest checks)
+Each attempt sends the slide's current copy and every check it still fails; the answer
+is read fence-aware, goes through the deterministic repair (the same plan as the owner
+"Fix issues"), is validated against the whole deck, and is voice-scored again only when
+its text changed. A model error, a timeout or an unparseable answer counts as an
+attempt. The next attempt starts from the best copy so far (fewest copy rules broken, then fewest checks)
 with the checks that copy still fails, so an attempt that makes the slide worse
 is dropped instead of built on. The voice judge reads the slide's whole visible PT
 copy (``voice_text``), as the content phase scores it.
@@ -14,15 +13,13 @@ A slide no attempt fixed still returns its best copy, marked ``improved`` when i
 breaks fewer copy rules than the stored slide, so the fixes it did get are kept.
 
 After ``settings.attempts`` failed attempts on the fast model, up to
-``settings.escalation_attempts`` more run on the reasoning model (numbered
-on, 4 and 5). A judge that gives no score leaves the slide unscored: it keeps
-its previous score and gets no voice issue. A field the model rewrote with a
-correct sentence case loses its casing-repair marker.
+``settings.escalation_attempts`` more run on the reasoning model (numbered on). A judge
+that gives no score leaves the slide unscored: it keeps its previous score and gets no
+voice issue. A field rewritten with a correct sentence case loses its casing marker.
 
-An unscored slide is returned with ``unscored_ticks`` (its stored score
-is stale), and on the next tick its current copy is re-scored before any
-rewrite: a passing score fixes it as it is, a low one goes back to the
-rewrite loop, and no score counts one more unscored tick.
+An unscored slide is returned with ``unscored_ticks`` (its stored score is stale), and
+on the next tick its copy is re-scored before any rewrite: a passing score fixes it as
+it is, a low one goes back to the loop, and no score counts one more unscored tick.
 """
 
 from __future__ import annotations
@@ -56,6 +53,7 @@ from rag_backend.application.services.carousel.slide_fix_prompt import (
 from rag_backend.application.services.carousel.slide_fix_rank import (
     better_copy,
     is_improvement,
+    keeps_person_text,
     newly_broken,
 )
 from rag_backend.application.services.carousel.slide_fix_targets import (
@@ -188,7 +186,8 @@ async def _evaluate(
     issues = broken.get(state.target.slide_index, [])
     score, judged = await _rescore(repaired, state, ctx)
     low = score is not None and score < ctx.settings.voice_floor
-    if low and (judged or _keeps_score(ctx)):
+    by_person = keeps_person_text(state.target, repaired)
+    if low and not by_person and (judged or _keeps_score(ctx)):
         issues.append(_voice_issue(score, ctx.settings.voice_floor))
     return replace(
         state.target,
@@ -196,6 +195,7 @@ async def _evaluate(
         issues=tuple(issues),
         score=score,
         unscored_ticks=0 if judged else state.base_ticks + 1,
+        by_person=by_person,
     )
 
 

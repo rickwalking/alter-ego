@@ -2,11 +2,23 @@
 
 from __future__ import annotations
 
+from rag_backend.application.services.carousel.persona_slide_scoring import (
+    spoken_words,
+    voice_text,
+)
 from rag_backend.application.services.carousel.slide_fix_types import (
     SlideIssue,
     SlideTarget,
 )
 from rag_backend.domain.constants.slide_fix import ISSUE_VOICE_SCORE_LOW
+
+
+def keeps_person_text(target: SlideTarget, record: dict[str, object]) -> bool:
+    """Whether ``record`` still has the Portuguese words a person wrote."""
+    if not target.by_person:
+        return False
+    before, after = voice_text(target.record), voice_text(record)
+    return spoken_words(before) == spoken_words(after)
 
 
 def _rank(target: SlideTarget) -> tuple[int, int]:
@@ -40,9 +52,12 @@ def better_copy(
 ) -> SlideTarget:
     """The candidate when it fails less than the best so far (ties: the newer).
 
-    With ``keeps_score`` a tie goes to the higher voice score that was given.
+    With ``keeps_score`` a tie goes to the higher voice score that was given. A
+    person's words only give way to a copy that breaks fewer rules.
     """
     rank, best_rank = _rank(candidate), _rank(best)
+    if best.by_person and not candidate.by_person:
+        return candidate if rank[0] < best_rank[0] else best
     if rank == best_rank and keeps_score and _loses_tie(candidate, best):
         return best
     return candidate if rank <= best_rank else best
@@ -61,4 +76,4 @@ def is_improvement(
     return keeps_score and _scored_lower(original, best)
 
 
-__all__ = ["better_copy", "is_improvement", "newly_broken"]
+__all__ = ["better_copy", "is_improvement", "keeps_person_text", "newly_broken"]

@@ -47,6 +47,7 @@ from rag_backend.application.services.carousel.owner_autofix_source import (
 )
 from rag_backend.application.services.carousel.persona_slide_scoring import (
     VOICE_TEXT_FINGERPRINT_KEY,
+    says_person_text,
     text_fingerprint,
     voice_text,
 )
@@ -79,7 +80,10 @@ from rag_backend.domain.constants.carousel_autofix import (
     AUTOFIX_STATUS_NOTHING_TO_FIX,
 )
 from rag_backend.domain.constants.carousel_workflow import PERSONA_SCORE_OVERALL_KEY
-from rag_backend.domain.constants.persona import KEY_VOICE_SUGGESTIONS
+from rag_backend.domain.constants.persona import (
+    KEY_VOICE_SUGGESTIONS,
+    PERSON_TEXT_KEY,
+)
 from rag_backend.domain.constants.slide_fix import (
     LOG_SLIDE_FIX_APPLIED,
     LOG_SLIDE_FIX_CONFLICT,
@@ -111,8 +115,13 @@ _PENDING_KEYS = (PERSONA_SCORE_RESCORE_PENDING_KEY, PERSONA_SCORE_UNSCORED_TICKS
 
 
 def _score_entry(previous: object, result: SlideFixResult) -> dict[str, object]:
-    """Build the slide's new entry; an unjudged copy is marked for a re-score."""
+    """Build the slide's new entry; an unjudged copy is marked for a re-score.
+
+    The mark of a person's text stays only while the slide has its words.
+    """
     detail = dict(previous) if isinstance(previous, Mapping) else {}
+    if not says_person_text(detail, voice_text(result.record)):
+        detail.pop(PERSON_TEXT_KEY, None)
     if result.unscored_ticks > 0:
         return {
             **detail,

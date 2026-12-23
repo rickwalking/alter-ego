@@ -33,6 +33,7 @@ from rag_backend.modules.presentation.infrastructure.editorial_workflow_ports im
     ProgressReporter,
     WorkflowProgressCallback,
     apply_localized_slide_edits_via_port,
+    person_marks_via_port,
 )
 from rag_backend.modules.presentation.infrastructure.image_provider_adapters import (
     GeminiImageService,
@@ -63,4 +64,5 @@ __all__ = [
     "ProgressReporter",
     "WorkflowProgressCallback",
     "apply_localized_slide_edits_via_port",
+    "person_marks_via_port",
 ]

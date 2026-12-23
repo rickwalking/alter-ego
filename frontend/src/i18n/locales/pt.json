@@ -965,6 +965,8 @@
     "persona": {
       "belowThreshold": "A correspondência de voz da persona está abaixo do limite exigido. Revise o conteúdo antes de aprovar.",
       "belowThresholdSlides": "A correspondência de voz da persona está abaixo de {threshold}/100 em {slides}. Revise esses slides antes de aprovar.",
+      "belowThresholdCompany": "A correspondência de voz está abaixo de {threshold}/100 em {slides}. Use a correção automática ou reescreva o texto em português desses slides.",
+      "personText": "Texto reescrito por uma pessoa, que não precisa da nota de voz: slide {slides}. As regras legais e de linguagem continuam valendo.",
       "slideScore": "Slide {slide} ({score}/100)"
     },
     "presentation": {
