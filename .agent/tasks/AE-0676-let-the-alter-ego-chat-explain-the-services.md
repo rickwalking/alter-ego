@@ -51,7 +51,7 @@ The chat knows the career documents and posts, not the services. Its prompt (`pr
 - [x] WHEN the backend's catalog differs from the frontend's THE CI test SHALL fail, proven by a seeded difference.
 - [ ] WHEN a visitor asks about Pedro's work or opinions THE agent SHALL answer as it does today.
 - [x] WHEN the chat screen opens, or the AI is unavailable, THE booking link SHALL be visible.
-- [ ] WHEN 20 set questions run in English and 20 in Portuguese THE report SHALL show no wrong price, invented service or commitment.
+- [ ] WHEN at least 20 set questions run in English and 20 in Portuguese THE report SHALL show no wrong price, invented service or commitment.
 
 ## Gherkin Scenarios
 
@@ -118,6 +118,10 @@ Ticket created from the commercial site brief, Sprint 1.
 Scenarios first, then the checked catalog copy, prompt v5, the 40-question check and the chat screen. The live run of the
 40 questions is blocked (see Blockers), so the criteria about what the chat answers stay open.
 
+First live run by the coordinating session: 112 answers, prices and refusals held, eleven questions had a wrong answer
+(`.agent/reports/AE-0676.answers-1.md`). Prompt v5 and the fallback reworked, six questions and new automatic checks added,
+main merged. A rerun is needed.
+
 ## Files Touched
 
 - `backend/src/rag_backend/agents/`: `service_catalog.json`, `service_catalog.py`, `alter_ego_agent.py`, `chat_fallback.py`, `prompts/alter_ego/v5/`
@@ -146,7 +150,8 @@ See `.agent/reports/AE-0676.qa.md`.
 
 ## Blockers
 
-- The 40 set questions have not run against the live model: the provider answers that the local key has expired. With a new key: `cd backend && uv run python scripts/eval/chat_services_eval.py --env-file <env file> --out <answers.md>`.
+- The reworked prompt has not run against the live model. The local key has expired, so the coordinating session does the rerun:
+  `cd backend && uv run python scripts/eval/chat_services_eval.py --out <answers.md>` with the key in the environment.
 
 ## Final Summary
 
