@@ -7,10 +7,15 @@ from __future__ import annotations
 
 import shutil
 from pathlib import Path
+from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 import yaml
 
+from rag_backend.application.services.carousel import claims_policy
+from rag_backend.application.services.carousel.image_artwork import (
+    artwork_slide_numbers,
+)
 from rag_backend.bootstrap.startup_validation import (
     StartupValidationError,
     validate_deployed_profile,
@@ -43,6 +48,9 @@ from rag_backend.modules.business_profile.infrastructure.starter_kit_files impor
 from rag_backend.modules.business_profile.infrastructure.yaml_repository import (
     PROFILES_DIR,
     YamlBusinessProfileRepository,
+)
+from rag_backend.modules.editorial.infrastructure.deployed_profile_guard import (
+    ensure_deployed_profile,
 )
 from tests.support.insurance_deployment import INSURANCE_KEY
 from tests.support.served_companies import TEST_COMPANY, serve_companies
@@ -269,3 +277,38 @@ def test_the_test_company_claims_nothing() -> None:
     assert profile.identity.broker_registration is None
     assert not profile.publication.enabled
     assert yaml.safe_load(kit)["approval"] is None
+
+
+def _worker_session(project: CarouselProject) -> MagicMock:
+    return MagicMock(get=AsyncMock(return_value=project))
+
+
+# Scenario: The worker has no choice
+@pytest.mark.asyncio
+async def test_the_worker_follows_the_company_stored_in_the_carousel(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    serve_companies(monkeypatch)
+    project = _company_project()
+    await ensure_deployed_profile(_worker_session(project), "p1")
+    assert chosen_profile().key == deployed_profile().key != TEST_COMPANY
+    monkeypatch.setattr(
+        claims_policy, "load_carousel_project", AsyncMock(return_value=project)
+    )
+    policy = await claims_policy.start_claims_policy(_worker_session(project), "p1")
+    assert policy.profile is not None
+    assert policy.profile.key == TEST_COMPANY
+    assert policy.state_fields()
+    assert artwork_slide_numbers(project) == frozenset()
+
+
+# Scenario: The worker has no choice
+@pytest.mark.asyncio
+async def test_the_worker_refuses_a_company_no_longer_listed(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    serve_companies(monkeypatch)
+    project = _company_project()
+    serve_companies(monkeypatch, "")
+    with pytest.raises(ForeignProfileError):
+        await ensure_deployed_profile(_worker_session(project), "p1")
