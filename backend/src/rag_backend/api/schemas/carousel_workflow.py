@@ -169,6 +169,13 @@ class EditorialWorkflowStateResponse(BaseModel):
             "(the item title); the editor edits exactly that line."
         ),
     )
+    takes_artwork: bool = Field(
+        default=True,
+        description=(
+            "Whether any slide gets a generated image; false when the template "
+            "draws every picture itself, so no image is ever stored."
+        ),
+    )
     presentation_validation: SlideValidationReportResponse | None = None
     content_gate_validation: SlideValidationReportResponse | None = None
     design_recovery_hint: str | None = None

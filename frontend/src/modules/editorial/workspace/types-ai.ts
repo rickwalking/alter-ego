@@ -131,6 +131,8 @@ export interface EditorialWorkflowState {
   localized_slides?: LocalizedSlideReview[];
   /** Slides whose structured items render as one checklist line each. */
   checklist_slide_indexes?: number[];
+  /** False when the template draws every picture itself: no image is stored. */
+  takes_artwork?: boolean;
   presentation_validation?: SlideValidationReport | null;
   /**
    * Fail-closed content-gate report mirrored from the content
