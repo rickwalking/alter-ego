@@ -28,6 +28,7 @@ from rag_backend.api.middleware.rate_limiting import limiter
 from rag_backend.api.routes.carousels.deps import get_carousel_repo
 from rag_backend.domain.constants.rate_limits import RATE_LIMIT_WORKFLOW_ENDPOINTS
 from rag_backend.domain.models.user import UserRole
+from rag_backend.modules.business_profile import works_as_member
 from rag_backend.modules.publishing import (
     BOARD_PHASES,
     BoardColumn,
@@ -56,10 +57,12 @@ def get_board_query(
     *,
     archived: Annotated[bool, Query()] = False,
 ) -> BoardQuery:
-    """The board scope of the caller: all projects for an admin, else their own."""
-    author_filter = (
-        None if current_user.role == UserRole.ADMIN.value else current_user.id
-    )
+    """All projects for an admin or a company's user, else the caller's own.
+
+    The projection already keeps to the carousels of the caller's company.
+    """
+    shared = current_user.role == UserRole.ADMIN.value or works_as_member()
+    author_filter = None if shared else current_user.id
     return BoardQuery(author_id=author_filter, archived=archived)
 
 

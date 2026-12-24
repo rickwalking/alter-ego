@@ -14,7 +14,12 @@ from rag_backend.domain.models.user import UserRole
 class TestGetCurrentUser:
     async def test_returns_user_for_valid_payload(self) -> None:
         db = AsyncMock()
-        user = MagicMock(is_active=True, must_change_password=False, token_version=0)
+        user = MagicMock(
+            is_active=True,
+            must_change_password=False,
+            token_version=0,
+            company_key=None,
+        )
         db.get = AsyncMock(return_value=user)
 
         result = await get_current_user({"sub": "user-1"}, db)
@@ -43,7 +48,10 @@ class TestGetCurrentUser:
         db = AsyncMock()
         db.get = AsyncMock(
             return_value=MagicMock(
-                is_active=True, must_change_password=True, token_version=0
+                is_active=True,
+                must_change_password=True,
+                token_version=0,
+                company_key=None,
             )
         )
 

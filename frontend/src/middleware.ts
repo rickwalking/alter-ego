@@ -21,6 +21,7 @@ import {
   ROLES,
   clearAccessTokenCookie,
   verifyAccessToken,
+  type AccessTokenPayload,
 } from "@/modules/identity";
 
 function loginRedirectUrl(request: NextRequest, returnPath?: string): URL {
@@ -143,6 +144,39 @@ function openResponse(request: NextRequest): NextResponse {
   return response;
 }
 
+/** A page of the company's studio; its other pages lead to the create screen. */
+function studioResponse(request: NextRequest, company: string): NextResponse {
+  if (!isServedCompanyPage(request.nextUrl.pathname)) {
+    return NextResponse.redirect(new URL(DASHBOARD_ROUTES.CREATE, request.url));
+  }
+  const headers = new Headers(request.headers);
+  headers.set(COMPANY_HEADER, company);
+  return NextResponse.next({ request: { headers } });
+}
+
+/**
+ * A company's own user always works as that company, whatever choice the
+ * browser holds. When the company is no longer served here they get the
+ * refusal page, never the owner's studio, and can still sign in as another user.
+ */
+function memberResponse(
+  request: NextRequest,
+  { role, company }: AccessTokenPayload,
+): NextResponse | null {
+  if (company === undefined) {
+    return null;
+  }
+  const { pathname } = request.nextUrl;
+  const served = servedCompanies().includes(company);
+  if (!served && isAuthRoute(pathname)) {
+    return NextResponse.next();
+  }
+  if (!served || !roleCanOpen(pathname, role)) {
+    return NextResponse.redirect(new URL(FORBIDDEN_PATH, request.url));
+  }
+  return studioResponse(request, company);
+}
+
 /**
  * A signed-in user who brings a company choice. Only an administrator has one,
  * and only for a company this installation serves: any other choice is removed
@@ -164,12 +198,7 @@ function chosenCompanyResponse(
     response.cookies.set(COMPANY_COOKIE, "", { path: "/", maxAge: 0 });
     return response;
   }
-  if (!isServedCompanyPage(pathname)) {
-    return NextResponse.redirect(new URL(DASHBOARD_ROUTES.CREATE, request.url));
-  }
-  const headers = new Headers(request.headers);
-  headers.set(COMPANY_HEADER, company);
-  return NextResponse.next({ request: { headers } });
+  return studioResponse(request, company);
 }
 
 export async function middleware(request: NextRequest) {
@@ -194,6 +223,7 @@ export async function middleware(request: NextRequest) {
     return invalidSessionResponse(request, pathname);
   }
   return (
+    memberResponse(request, payload) ??
     chosenCompanyResponse(request, payload.role) ??
     authenticatedResponse(request, pathname, payload.role)
   );

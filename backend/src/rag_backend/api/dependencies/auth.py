@@ -86,7 +86,7 @@ async def require_signed_in_user(
             detail="User account is deactivated",
         )
 
-    reject_stale_token(payload, user.token_version)
+    reject_stale_token(payload, user)
     return user
 
 
@@ -212,7 +212,7 @@ async def get_optional_user(
     if user is None or not user.is_active or user.must_change_password:
         return None
 
-    return user if is_current_token(payload, user.token_version) else None
+    return user if is_current_token(payload, user) else None
 
 
 async def user_of_session(connection: HTTPConnection) -> User | None:
@@ -227,7 +227,7 @@ async def user_of_session(connection: HTTPConnection) -> User | None:
         user = await PostgresUserRepository(session).get_by_id(UUID(payload["sub"]))
     if user is None or not user.is_active:
         return None
-    return user if is_current_token(payload, user.token_version) else None
+    return user if is_current_token(payload, user) else None
 
 
 __all__ = [

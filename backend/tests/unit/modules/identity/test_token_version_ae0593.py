@@ -103,24 +103,24 @@ class TestClaimedTokenVersion:
     # Scenario: A token without a token version still works for a user at version 0
     def test_a_token_without_tv_counts_as_version_0(self) -> None:
         assert claimed_token_version({"sub": "u"}) == 0
-        assert is_current_token({"sub": "u"}, 0) is True
+        assert is_current_token({"sub": "u"}, _user(0)) is True
 
     # Scenario: A token without a token version is refused once the user changed the password
     def test_a_token_without_tv_is_stale_after_a_change(self) -> None:
-        assert is_current_token({"sub": "u"}, 1) is False
+        assert is_current_token({"sub": "u"}, _user(1)) is False
 
     # Scenario: A token whose tv is not a whole number is refused
     @pytest.mark.parametrize("value", ["0", 0.0, True, None])
     def test_a_tv_that_is_not_a_whole_number_is_malformed(self, value: object) -> None:
         assert claimed_token_version({"tv": value}) is None
-        assert is_current_token({"tv": value}, 0) is False
+        assert is_current_token({"tv": value}, _user(0)) is False
 
     # Scenario: Every other session is logged out by a password change
     def test_a_stale_token_is_refused_like_an_expired_one(self) -> None:
-        reject_stale_token({"tv": 2}, 2)
+        reject_stale_token({"tv": 2}, _user(2))
 
         with pytest.raises(HTTPException) as exc_info:
-            reject_stale_token({"tv": 1}, 2)
+            reject_stale_token({"tv": 1}, _user(2))
 
         assert exc_info.value.status_code == 401
         assert exc_info.value.detail == _STALE_DETAIL
@@ -155,7 +155,12 @@ class TestUserLoadingDependencies:
     # Scenario: Every other session is logged out by a password change
     async def test_role_guarded_user_refuses_a_stale_token(self) -> None:
         db = AsyncMock()
-        model = MagicMock(is_active=True, must_change_password=False, token_version=2)
+        model = MagicMock(
+            is_active=True,
+            must_change_password=False,
+            token_version=2,
+            company_key=None,
+        )
         db.get = AsyncMock(return_value=model)
 
         assert await get_current_user({"sub": "u", "tv": 2}, db) is model
@@ -251,4 +256,4 @@ class TestTokenWithoutVersion:
 
         assert payload is not None
         assert "tv" not in payload
-        assert is_current_token(payload, user.token_version) is True
+        assert is_current_token(payload, user) is True

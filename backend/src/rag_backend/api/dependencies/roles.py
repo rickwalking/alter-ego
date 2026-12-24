@@ -42,7 +42,7 @@ async def get_current_user(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="User account is deactivated",
         )
-    reject_stale_token(payload, int(user.token_version))
+    reject_stale_token(payload, user)
     reject_pending_password_change(must_change_password=bool(user.must_change_password))
     return user
 

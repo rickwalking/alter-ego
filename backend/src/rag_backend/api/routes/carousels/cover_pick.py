@@ -23,7 +23,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from rag_backend.api.constants import ERR_CAROUSEL_NOT_FOUND
 from rag_backend.api.dependencies.database import get_db
-from rag_backend.api.dependencies.resource_access import assert_domain_owner_or_admin
+from rag_backend.api.dependencies.resource_access import assert_carousel_access
 from rag_backend.api.dependencies.roles import EditorUser
 from rag_backend.api.middleware.rate_limiting import limiter
 from rag_backend.api.routes.carousels.editorial_workflow_routes_support import (
@@ -107,7 +107,7 @@ async def get_cover_pick_context(
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND, detail=ERR_CAROUSEL_NOT_FOUND
         )
-    assert_domain_owner_or_admin(project.owner_id, current_user.to_entity())
+    assert_carousel_access(project, current_user.to_entity())
     refuse_tenant_carousel(project)
     service = cover_pick_service(db, project_cover_offer(db))
     return CoverPickContext(db=db, project=project, service=service)

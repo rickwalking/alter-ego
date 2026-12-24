@@ -8,6 +8,7 @@ import jwt
 from rag_backend.domain.constants import (
     ENCODING_UTF8,
     JWT_ALGORITHM,
+    JWT_CLAIM_COMPANY,
     JWT_CLAIM_TOKEN_VERSION,
     JWT_TYPE_ANON,
     JWT_TYPE_AUTH,
@@ -25,6 +26,7 @@ def create_access_token(
 
     The token carries the user's token version (claim ``tv``), so a password
     change, which bumps the version, invalidates every token issued before it.
+    The token of a company's user also names the company (claim ``company``).
 
     Args:
         settings: Application settings containing the secret key.
@@ -46,6 +48,8 @@ def create_access_token(
         "exp": expire,
         "iat": datetime.now(UTC),
     }
+    if user.company_key is not None:
+        payload[JWT_CLAIM_COMPANY] = user.company_key
     return jwt.encode(
         payload, settings.secret_key.get_secret_value(), algorithm=JWT_ALGORITHM
     )

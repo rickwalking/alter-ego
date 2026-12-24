@@ -2445,7 +2445,13 @@
     "lastActiveAdminLocked": "This is the only active admin, so the role and the Active status cannot be changed. Make another user an active admin first.",
     "selfDeleteError": "You cannot delete your own account.",
     "userNotFound": "This user no longer exists. Reload the list.",
-    "loadError": "Could not load the users."
+    "loadError": "Could not load the users.",
+    "companyLabel": "Studio",
+    "ownStudio": "Your studio",
+    "companyHint": "A company's user sees only that company. This cannot be changed later.",
+    "companiesUnavailable": "The companies could not be loaded. Close this window and try again.",
+    "companyAdminError": "A company's user cannot be an administrator.",
+    "companyUnknownError": "This company is not available here."
   },
   "carousels": {
     "eyebrow": "Visual archive",

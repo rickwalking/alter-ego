@@ -28,6 +28,7 @@ from rag_backend.api.dependencies.publishing import (
     PublishingComposition,
     build_publishing_module,
 )
+from rag_backend.api.dependencies.resource_access import assert_domain_owner_or_admin
 from rag_backend.api.middleware.rate_limiting import limiter
 from rag_backend.api.schemas import (
     CarouselProjectCreate,
@@ -55,6 +56,7 @@ from rag_backend.infrastructure.database.models.carousel import CarouselProjectM
 from rag_backend.modules.business_profile import (
     ensure_profile_can_publish,
     stamp_chosen_profile,
+    works_as_member,
 )
 from rag_backend.modules.presentation import PresentationHandlers
 from rag_backend.modules.publishing import (
@@ -174,7 +176,8 @@ async def list_carousels(
     """List carousel projects; anonymous and non-admin public views get finished, redacted cards."""
     force_public = user is None or public_only is True
     owner_id: str | None = None
-    if user is not None and not user.is_admin() and not force_public:
+    shared = user is None or user.is_admin() or works_as_member()
+    if user is not None and not shared and not force_public:
         owner_id = str(user.id)
     public_view = is_public_feed_view(user, public_only=public_only)
     status_filter = public_feed_status(status_filter, public_view=public_view)
@@ -344,8 +347,12 @@ async def delete_carousel(
     repo: Annotated[CarouselRepository, Depends(get_carousel_repo)],
     session: Annotated[AsyncSession, Depends(get_session)],
 ) -> None:
-    """Delete a carousel project and its output files."""
-    await get_carousel_project_for_domain_user(session, project_id, user)
+    """Delete a carousel project and its output files.
+
+    Only who made it or an administrator: a colleague of the company archives it.
+    """
+    model = await get_carousel_project_for_domain_user(session, project_id, user)
+    assert_domain_owner_or_admin(model.owner_id, user)
     project = await repo.get_project_by_id(project_id)
     if project is None:
         raise HTTPException(status_code=404, detail=ERR_CAROUSEL_NOT_FOUND)

@@ -33,6 +33,7 @@ class UserView:
     is_active: bool
     created_at: datetime
     updated_at: datetime
+    company_key: str | None = None
 
 
 @dataclass(frozen=True)

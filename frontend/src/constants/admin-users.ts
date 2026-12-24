@@ -7,6 +7,9 @@ export const USER_FILTER_ROLE_EDITOR = "editor";
 /** The `role` value of an admin, as the admin user API sends it. */
 export const USER_ROLE_ADMIN = "admin";
 
+/** The `role` value of an editor, the only role a company's user can have. */
+export const USER_ROLE_EDITOR = "editor";
+
 export const USER_FILTER_STATUS_ALL = "all";
 
 export const USER_FILTER_STATUS_ACTIVE = "active";
@@ -32,6 +35,8 @@ export const ADMIN_USER_ERROR_CODES = {
   EMAIL_EXISTS: "user_email_exists",
   LAST_ADMIN: "last_admin",
   SELF_DELETE: "self_delete",
+  COMPANY_ADMIN: "company_admin",
+  COMPANY_UNKNOWN: "company_unknown",
 } as const;
 
 /** Below this width the user list renders as stacked cards instead of a table. */

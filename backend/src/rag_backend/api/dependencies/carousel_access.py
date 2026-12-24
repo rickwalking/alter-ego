@@ -42,10 +42,12 @@ from rag_backend.infrastructure.database.models.carousel import CarouselProjectM
 from rag_backend.infrastructure.database.models.source_comment import ContentSourceModel
 from rag_backend.modules.business_profile import (
     chosen_carousels,
+    company_opens,
     refuse_tenant_carousel,
+    works_as_member,
 )
 
-from .resource_access import assert_domain_owner_or_admin, assert_owner_or_admin
+from .resource_access import assert_carousel_access, may_open_carousel
 
 
 @dataclass(frozen=True)
@@ -69,13 +71,11 @@ def _assert_workflow_project_access(
     user: UserModel,
 ) -> None:
     """Raise a uniform 403 when the user may not access workflow routes."""
-    if _user_is_admin(user):
+    if may_open_carousel(project, user):
         return
-    if _user_is_assigned_reviewer(project.assigned_reviewer_id, user):
-        return
-    if project.owner_id == user.id:
-        return
-    _raise_workflow_access_denied()
+    reviews = _user_is_assigned_reviewer(project.assigned_reviewer_id, user)
+    if not reviews or company_opens(project) is not None:
+        _raise_workflow_access_denied()
 
 
 def _user_is_admin(user: UserModel) -> bool:
@@ -169,7 +169,7 @@ async def get_carousel_project_for_user(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=ERR_CAROUSEL_NOT_FOUND,
         )
-    assert_owner_or_admin(project.owner_id, user)
+    assert_carousel_access(project, user)
     return project
 
 
@@ -197,7 +197,7 @@ async def get_carousel_project_for_domain_user(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=ERR_CAROUSEL_NOT_FOUND,
         )
-    assert_domain_owner_or_admin(project.owner_id, user)
+    assert_carousel_access(project, user)
     return project
 
 
@@ -253,7 +253,7 @@ def _for_owner(statement: Select[_Row], user: UserModel) -> Select[_Row]:
         CarouselProjectModel,
         CarouselProjectModel.id == ContentSourceModel.project_id,
     ).where(chosen_carousels())
-    if _user_is_admin(user):
+    if _user_is_admin(user) or works_as_member():
         return joined
     return joined.where(CarouselProjectModel.owner_id == user.id)
 

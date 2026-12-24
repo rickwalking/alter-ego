@@ -38,6 +38,7 @@ from rag_backend.modules.identity.application.password_service import PasswordSe
 from rag_backend.modules.identity.application.user_service import UserNotFoundError
 from rag_backend.modules.identity.application.user_view import to_user_view
 from rag_backend.modules.identity.constants import (
+    ERR_COMPANY_ADMIN,
     ERR_INVALID_ROLE,
     ERR_LAST_ACTIVE_ADMIN_DEACTIVATION,
     ERR_LAST_ADMIN,
@@ -70,6 +71,10 @@ class InvalidRoleError(Exception):
         self.role = role
 
 
+class CompanyAdminError(Exception):
+    """Raised when a company's user would be an administrator of the installation."""
+
+
 class LastAdminError(Exception):
     """Raised when an update would demote the last active admin.
 
@@ -91,12 +96,17 @@ class SelfDeleteError(Exception):
 
 @dataclass(frozen=True)
 class CreateUserInput:
-    """Inputs to the admin create-user use case (role is a raw string)."""
+    """Inputs to the admin create-user use case (role is a raw string).
+
+    ``company_key`` arrives already checked against the companies served here. It is
+    set once: a user never moves to another company.
+    """
 
     email: str
     full_name: str
     role: str
     password: str | None = None
+    company_key: str | None = None
 
 
 @dataclass(frozen=True)
@@ -180,6 +190,7 @@ class AdminUserHandler:
         user is flagged either way, like after an admin reset.
         """
         role = _parse_role(command.role)
+        _reject_company_admin(command.company_key, role)
         temp_password, password = self._resolve_password(command.password)
         async with self._unit_of_work:
             await self._reject_existing_email(command.email)
@@ -190,6 +201,7 @@ class AdminUserHandler:
                 role=role,
                 is_active=True,
                 must_change_password=True,
+                company_key=command.company_key,
             )
             created = await self._repository.create(user)
             result = CreatedUserView(
@@ -219,6 +231,7 @@ class AdminUserHandler:
             active_admins = await self._lock_active_admins(change)
             user = await self._require_locked_user(command.user_id)
             _reject_losing_last_active_admin(user, change, active_admins)
+            _reject_company_admin(user.company_key, change.role)
             _apply_change(user, change, command.full_name)
             updated = await self._repository.update(user)
             view = to_user_view(updated)
@@ -289,6 +302,12 @@ class AdminUserHandler:
             return None, password
         generated = _generate_secure_password()
         return generated, generated
+
+
+def _reject_company_admin(company_key: str | None, role: UserRole | None) -> None:
+    """An administrator sees every company, so a company's user is never one."""
+    if company_key is not None and role == UserRole.ADMIN:
+        raise CompanyAdminError(ERR_COMPANY_ADMIN)
 
 
 def _reject_losing_last_active_admin(

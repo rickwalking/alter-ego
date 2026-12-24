@@ -37,7 +37,11 @@ class UserRole(StrEnum):
 
 @dataclass
 class User:
-    """Authenticated account with role-based access control."""
+    """Authenticated account with role-based access control.
+
+    ``company_key`` is the one company the user works for, chosen when the account is
+    created and never changed; None is a user of the installation itself.
+    """
 
     email: str
     full_name: str
@@ -49,6 +53,7 @@ class User:
     updated_at: datetime = field(default_factory=utc_now)
     must_change_password: bool = False
     token_version: int = 0
+    company_key: str | None = None
     _changed: set[UserField] = field(
         default_factory=set, init=False, repr=False, compare=False
     )

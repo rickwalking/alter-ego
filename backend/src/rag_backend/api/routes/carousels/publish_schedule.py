@@ -21,7 +21,7 @@ from rag_backend.api.constants import (
 )
 from rag_backend.api.dependencies import require_editor_or_admin
 from rag_backend.api.dependencies.database import get_db
-from rag_backend.api.dependencies.resource_access import assert_domain_owner_or_admin
+from rag_backend.api.dependencies.resource_access import assert_carousel_access
 from rag_backend.api.middleware.rate_limiting import limiter
 from rag_backend.api.schemas.publish_schedule import (
     InstagramScheduleRequest,
@@ -199,7 +199,7 @@ async def _owned_project(deps: ScheduleRouteDeps) -> CarouselProject:
     project = await deps.repo.get_project_by_id(deps.project_id)
     if project is None:
         raise HTTPException(status_code=404, detail=ERR_CAROUSEL_NOT_FOUND)
-    assert_domain_owner_or_admin(project.owner_id, deps.user)
+    assert_carousel_access(project, deps.user)
     return project
 
 

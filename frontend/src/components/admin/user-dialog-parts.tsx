@@ -12,6 +12,8 @@ export interface UserItem {
   email: string;
   full_name: string;
   role: string;
+  /** Key of the one company the user works for; none for the owner's own. */
+  company?: string | null;
   is_active: boolean;
   created_at: string;
 }

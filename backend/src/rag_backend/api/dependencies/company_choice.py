@@ -1,8 +1,13 @@
-"""Bind the company an administrator chose in the dashboard to the request.
+"""Bind the company a request works as.
 
-The choice comes in a cookie the browser writes, so nothing in it is trusted. Only an
-administrator may use one, and only for a company this deployment serves. A caller
-without a valid session gets the usual answer, because a cookie outlives a sign-out.
+A company's own user always works as that company, and reaches only the paths in
+``MEMBER_PATHS``: a new path stays closed to them until it is added there. Every
+carousel named in the path must be the company's, whatever the route checks itself.
+
+An administrator's choice comes in a cookie the browser writes, so nothing in it is
+trusted. Only an administrator may use one, and only for a company this deployment
+serves. A caller without a valid session gets the usual answer, because a cookie
+outlives a sign-out.
 
 The choice reaches the company studio's paths only. The owner's own material is
 refused in a company, and every other path ignores the choice.
@@ -11,17 +16,25 @@ refused in a company, and every other path ignores the choice.
 from __future__ import annotations
 
 from collections.abc import AsyncIterator
+from uuid import UUID
 
+from fastapi import HTTPException, status
 from fastapi.requests import HTTPConnection
 
+from rag_backend.api.constants import ERR_CAROUSEL_NOT_FOUND
 from rag_backend.api.dependencies.auth import user_of_session
+from rag_backend.api.middleware.auth import session_payload
+from rag_backend.domain.constants import JWT_CLAIM_COMPANY
 from rag_backend.domain.models.user import UserRole
 from rag_backend.modules.business_profile import (
     COOKIE_CHOSEN_COMPANY,
     CompanyChoiceError,
     NotInCompanyError,
     checked_choice,
+    checked_member_company,
     company_chosen,
+    company_member,
+    names_hidden_carousel,
     serves_companies,
 )
 
@@ -52,6 +65,14 @@ OWNER_PATHS: tuple[str, ...] = (
 )
 """The owner's material and screens, which a company does not have."""
 
+ACCOUNT_PATH = "/api/auth"
+"""Sign-in and the caller's own account, which every user has."""
+
+MEMBER_PATHS: tuple[str, ...] = tuple(
+    path for path in COMPANY_PATHS if not path.startswith("/api/admin/")
+)
+"""All that a company's own user reaches besides the account."""
+
 CHOICES_PATH = "/api/business-profile/choices"
 """Lists the companies, so it answers whatever the cookie says."""
 
@@ -73,9 +94,50 @@ async def _company(connection: HTTPConnection, key: str) -> str | None:
     return company
 
 
-async def bind_chosen_company(connection: HTTPConnection) -> AsyncIterator[None]:
-    """Work as the chosen company while the request is answered."""
+def _member_reaches(path: str) -> bool:
+    """Whether a company's own user has the path at all."""
+    closed = path == CHOICES_PATH or _under(path, OWNER_PATHS)
+    return not closed and _under(path, MEMBER_PATHS)
+
+
+def _ids_in(path: str) -> list[str]:
+    """Every id the path names, in the form it is stored."""
+    found = []
+    for part in path.split("/"):
+        try:
+            found.append(str(UUID(part)))
+        except ValueError:
+            continue
+    return found
+
+
+async def _refuse_other_carousels(path: str) -> None:
+    """404, like an unknown id, for a carousel that is not the bound company's."""
+    ids = _ids_in(path)
+    if ids and await names_hidden_carousel(ids):
+        raise HTTPException(status.HTTP_404_NOT_FOUND, ERR_CAROUSEL_NOT_FOUND)
+
+
+async def _member_company(connection: HTTPConnection) -> str | None:
+    """The company of the caller, when the caller is a company's own user."""
+    payload = session_payload(connection)
+    if payload is None or JWT_CLAIM_COMPANY not in payload:
+        return None
+    user = await user_of_session(connection)
+    return None if user is None else user.company_key
+
+
+async def bind_company(connection: HTTPConnection) -> AsyncIterator[None]:
+    """Work as the caller's company, or the chosen one, for the request."""
     path = connection.url.path
+    member = await _member_company(connection)
+    if member is not None and not _under(path, (ACCOUNT_PATH,)):
+        with company_member(checked_member_company(member)):
+            if not _member_reaches(path):
+                raise NotInCompanyError
+            await _refuse_other_carousels(path)
+            yield
+        return
     key = connection.cookies.get(COOKIE_CHOSEN_COMPANY)
     reached = path != CHOICES_PATH and _under(path, COMPANY_PATHS + OWNER_PATHS)
     if not key or not reached or not serves_companies():
@@ -85,4 +147,10 @@ async def bind_chosen_company(connection: HTTPConnection) -> AsyncIterator[None]
         yield
 
 
-__all__ = ["CHOICES_PATH", "COMPANY_PATHS", "OWNER_PATHS", "bind_chosen_company"]
+__all__ = [
+    "CHOICES_PATH",
+    "COMPANY_PATHS",
+    "MEMBER_PATHS",
+    "OWNER_PATHS",
+    "bind_company",
+]

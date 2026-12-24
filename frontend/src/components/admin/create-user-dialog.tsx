@@ -5,7 +5,9 @@ import { useTranslations } from "next-intl";
 import {
   USER_PASSWORD_FIELD,
   USER_PASSWORD_MIN_LENGTH,
+  USER_ROLE_EDITOR,
 } from "@/constants/admin-users";
+import { useDeployment } from "@/components/providers";
 import {
   adminErrorKey,
   type CreateFieldErrors,
@@ -16,6 +18,7 @@ import {
 import { responseErrorBody } from "@/lib/response-error";
 import { CreatePasswordField } from "./create-password-field";
 import { DialogDoneButton } from "./dialog-done-button";
+import { UserCompanySelect } from "./user-company";
 import {
   DIALOG_MUTED_TEXT_CLASS,
   UserDialogActions,
@@ -61,11 +64,13 @@ async function requestCreateUser(
   };
 }
 
+/** Fields left empty are not sent: the API then uses its own default. */
 function buildPayload(
   fields: Record<string, string>,
-  password: string,
+  optional: Record<string, string>,
 ): Record<string, string> {
-  return password ? { ...fields, password } : fields;
+  const filled = Object.entries(optional).filter(([, value]) => value !== "");
+  return { ...fields, ...Object.fromEntries(filled) };
 }
 
 /** The create result, with the note that the user must change the password. */
@@ -92,14 +97,21 @@ export function CreateUserDialog({
 }: Readonly<CreateUserDialogProps>) {
   const t = useTranslations("admin");
   const fieldId = useId();
+  const { switchable } = useDeployment();
   const [email, setEmail] = useState("");
   const [fullName, setFullName] = useState("");
-  const [role, setRole] = useState("editor");
+  const [role, setRole] = useState<string>(USER_ROLE_EDITOR);
+  const [company, setCompany] = useState("");
   const [password, setPassword] = useState("");
   const [fieldErrors, setFieldErrors] = useState<CreateFieldErrors>({});
   const status = useDialogStatus();
   const fieldError = (key?: string): string | undefined =>
     key === undefined ? undefined : t(key, { min: USER_PASSWORD_MIN_LENGTH });
+
+  const chooseCompany = (key: string): void => {
+    setCompany(key);
+    if (key !== "") setRole(USER_ROLE_EDITOR);
+  };
 
   const showOutcome = (outcome: CreateOutcome): void => {
     if (!outcome.ok) {
@@ -128,7 +140,9 @@ export function CreateUserDialog({
     status.begin();
     try {
       const fields = { email, full_name: fullName, role };
-      showOutcome(await requestCreateUser(buildPayload(fields, password)));
+      showOutcome(
+        await requestCreateUser(buildPayload(fields, { password, company })),
+      );
     } catch {
       status.setError(t("createError"));
     } finally {
@@ -181,7 +195,15 @@ export function CreateUserDialog({
             error={fieldError(fieldErrors.full_name)}
           />
 
-          <UserRoleSelect value={role} onChange={setRole} />
+          {switchable && (
+            <UserCompanySelect value={company} onChange={chooseCompany} />
+          )}
+
+          <UserRoleSelect
+            value={role}
+            onChange={setRole}
+            disabled={company !== ""}
+          />
 
           <CreatePasswordField
             id={`${fieldId}-password`}

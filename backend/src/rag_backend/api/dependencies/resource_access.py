@@ -30,10 +30,11 @@ from rag_backend.domain.constants.workflow_validation import (
     ERR_WORKFLOW_FIELD_IMMUTABLE,
     WORKFLOW_IMMUTABLE_UPDATE_FIELDS,
 )
-from rag_backend.domain.models import Conversation, Document, User
+from rag_backend.domain.models import CarouselProject, Conversation, Document, User
 from rag_backend.domain.models.user import UserRole
 from rag_backend.infrastructure.database.models import BlogPostModel, UserModel
 from rag_backend.infrastructure.database.models.carousel import CarouselProjectModel
+from rag_backend.modules.business_profile import company_opens
 
 
 class ContentAccessRequest(TypedDict):
@@ -76,6 +77,34 @@ def assert_domain_owner_or_admin(
         return
     owner_str = str(resource_owner_id) if resource_owner_id is not None else None
     if owner_str is None or owner_str != str(user.id):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail=ERR_ACCESS_DENIED_NOT_OWNER,
+        )
+
+
+def owns_carousel(
+    carousel: CarouselProject | CarouselProjectModel, user: User | UserModel
+) -> bool:
+    """Whether the user made the carousel, or is an administrator."""
+    if user.role == UserRole.ADMIN.value:
+        return True
+    return carousel.owner_id is not None and str(carousel.owner_id) == str(user.id)
+
+
+def may_open_carousel(
+    carousel: CarouselProject | CarouselProjectModel, user: User | UserModel
+) -> bool:
+    """A company's user opens the company's carousels; anyone else, their own."""
+    by_company = company_opens(carousel)
+    return owns_carousel(carousel, user) if by_company is None else by_company
+
+
+def assert_carousel_access(
+    carousel: CarouselProject | CarouselProjectModel, user: User | UserModel
+) -> None:
+    """Raise 403 when the user may not open the carousel."""
+    if not may_open_carousel(carousel, user):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail=ERR_ACCESS_DENIED_NOT_OWNER,
@@ -288,7 +317,7 @@ async def assert_content_owner_or_admin(
         return
     if content_type == CONTENT_TYPE_CAROUSEL:
         project = await _carousel_or_404(db, content_id)
-        assert_owner_or_admin(project.owner_id, user)
+        assert_carousel_access(project, user)
         return
     raise HTTPException(
         status_code=status.HTTP_400_BAD_REQUEST,
@@ -312,10 +341,10 @@ async def assert_content_access(
             assert_owner_or_admin(post.author_id, user)
     elif content_type == CONTENT_TYPE_CAROUSEL:
         project = await _carousel_or_404(db, content_id)
-        if not _user_is_admin(user) and not _user_is_assigned_reviewer(
+        if company_opens(project) is not None or not _user_is_assigned_reviewer(
             project.assigned_reviewer_id, user
         ):
-            assert_owner_or_admin(project.owner_id, user)
+            assert_carousel_access(project, user)
     else:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
@@ -381,6 +410,7 @@ __all__ = [
     "assert_audit_aggregate_access",
     "assert_blog_post_reviewer_or_admin",
     "assert_blog_post_status",
+    "assert_carousel_access",
     "assert_content_access",
     "assert_content_owner_or_admin",
     "assert_conversation_access",
@@ -394,6 +424,8 @@ __all__ = [
     "get_blog_post_for_user",
     "guard_blog_post_update_fields",
     "lock_blog_post",
+    "may_open_carousel",
+    "owns_carousel",
     "raise_conversation_not_found",
     "validate_reviewer_user",
 ]
