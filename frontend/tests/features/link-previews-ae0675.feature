@@ -24,6 +24,11 @@ Feature: Link previews and search entries of the commercial pages
     Then they do not mention a chat or an assistant that knows everything
     And neither does the description of a page without its own
 
+  Scenario: The old mock-up is gone
+    When "/redesign.html" is opened
+    Then the not-found page answers 404
+    And the "Back" link of the old carousel pages leads to the carousels
+
   Scenario: The policies keep their own language
     Given a visitor reading in Portuguese
     When "/privacy" is shared

@@ -54,7 +54,7 @@ describe("routes of a company deployment", () => {
     "/about-pedro.jpg",
     "/sitemap.xml",
     "/link-preview-en.png",
-    "/redesign.html",
+    "/carousel-spacex/index.html",
     "/carousel-spacex/slide_1.jpg",
   ])("does not find %s", async (path) => {
     vi.stubEnv("BUSINESS_PROFILE_KEY", COMPANY);

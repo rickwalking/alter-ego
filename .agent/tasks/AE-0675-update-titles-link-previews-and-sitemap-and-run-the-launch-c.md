@@ -102,6 +102,7 @@ Titles, link previews, canonical URLs and the sitemap are built. Both blockers, 
 - `frontend/src/lib/page-metadata.ts`, `site-url.ts`, `frontend/src/constants/site-metadata.ts`
 - `frontend/src/app/`: `layout.tsx`, `sitemap.ts`, the homepage, `/partners`, `/book`, `/privacy` and `/privacidade`
 - `frontend/public/link-preview-en.png`, `link-preview-pt.png`
+- `frontend/public/redesign.html` (deleted), `frontend/public/carousel-deepseek/index.html`, `carousel-spacex/index.html`
 - `frontend/src/i18n/locales/en.json`, `pt.json`
 - `frontend/tests/features/`, `frontend/tests/e2e/link-previews.spec.ts`, the two Playwright configs
 
@@ -117,6 +118,7 @@ See `.agent/reports/AE-0675.qa.md`.
 
 - Titles and descriptions reuse approved site texts. The pages share one image per language, with the homepage's headline.
 - No `og:url`: a network that follows it would read the page without `lang` and show a Portuguese link in English.
+- The old mock-up `/redesign.html` is deleted by the owner's decision, so this previous URL answers 404. The "Back" link of two old carousel pages leads to `/carousels` instead.
 - The company deployment already answers not found for its sitemap, in the middleware, so the sitemap itself has no check.
 
 ## Blockers

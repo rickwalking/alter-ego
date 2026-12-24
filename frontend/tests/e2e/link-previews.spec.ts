@@ -82,6 +82,19 @@ test("lists the pages in the sitemap", async ({ request }) => {
   expect(xml).not.toContain(`${SITE}/blog/`);
 });
 
+// Scenario: The old mock-up is gone
+test("the old mock-up is not found and nothing links to it", async ({
+  page,
+}) => {
+  const response = await page.goto("/redesign.html");
+  expect(response?.status()).toBe(404);
+  for (const carousel of ["deepseek", "spacex"]) {
+    await page.goto(`/carousel-${carousel}/index.html`);
+    await page.getByRole("link", { name: "Back", exact: true }).click();
+    await expect(page).toHaveURL(/\/carousels$/);
+  }
+});
+
 // Scenario: Company deployment
 test("a company has no sitemap and no preview", async ({ request }) => {
   for (const file of ["sitemap.xml", "link-preview-en.png"]) {
