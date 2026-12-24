@@ -76,7 +76,14 @@ for (const lang of LANGUAGES) {
   // Scenario: The offers are in the server HTML
   test(`${lang} offers are in the server HTML`, async ({ request }) => {
     const html = await (await request.get(`/?lang=${lang}`)).text();
-    expect(html).toContain(home.hero.titleHighlight);
+    for (const text of [
+      home.hero.titleLine1,
+      home.hero.titleHighlight,
+      home.hero.badge,
+      home.offers.title,
+    ]) {
+      expect(html).toContain(text);
+    }
     for (const offer of OFFERS) {
       expect(html).toContain(services.items[offer].name);
       expect(html).toContain(`href="/book?service=${offer}"`);

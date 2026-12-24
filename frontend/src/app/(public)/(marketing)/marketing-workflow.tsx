@@ -65,7 +65,10 @@ export function MarketingWorkflow({
         ))}
       </div>
       <label className="workflow-pause cursor-pointer items-center gap-2 border-t border-[rgba(0,212,255,0.08)] px-5 py-3 text-xs text-text-muted">
-        <input type="checkbox" className="size-4 accent-neon-cyan" />
+        <input
+          type="checkbox"
+          className="size-4 scheme-dark accent-neon-cyan"
+        />
         {t("workflow.pause")}
       </label>
     </figure>
