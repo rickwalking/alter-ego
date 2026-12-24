@@ -132,6 +132,9 @@ from rag_backend.modules.image_bridge.api.router import router as image_bridge_r
 
 logger = get_logger()
 
+_ANY_ORIGIN = "*"
+"""Any site may read, so no site may read with a visitor's cookies."""
+
 
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
@@ -269,16 +272,12 @@ def _setup_middleware(app: FastAPI, settings: Settings) -> None:
     """Configure all middleware on the app."""
     app.add_middleware(SecurityHeadersMiddleware)
     app.add_middleware(RequestLoggingMiddleware)
-    if settings.debug:
-        allowed_origins = ["*"]
-    else:
-        allowed_origins = (
-            settings.allowed_origins.split(",") if settings.allowed_origins else ["*"]
-        )
+    listed = "" if settings.debug else settings.allowed_origins
+    allowed_origins = listed.split(",") if listed else [_ANY_ORIGIN]
     app.add_middleware(
         CORSMiddleware,
         allow_origins=allowed_origins,
-        allow_credentials=True,
+        allow_credentials=_ANY_ORIGIN not in allowed_origins,
         allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
         allow_headers=["Authorization", "Content-Type", "X-Requested-With"],
     )
