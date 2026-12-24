@@ -9,9 +9,11 @@ from collections.abc import Iterator
 from uuid import uuid4
 
 import pytest
+from fastapi import HTTPException
 from httpx import AsyncClient, Response
 
 from rag_backend.api.dependencies import company_choice
+from rag_backend.api.dependencies.reviewers import validate_reviewer_user
 from rag_backend.domain.models import User, UserRole
 from rag_backend.infrastructure.auth import create_access_token
 from rag_backend.infrastructure.config.settings import get_settings
@@ -20,6 +22,8 @@ from rag_backend.infrastructure.database.models import (
     BlogPostModel,
     CarouselCreatorAssetModel,
 )
+from rag_backend.infrastructure.database.models.carousel import CarouselProjectModel
+from rag_backend.modules.business_profile import company_member
 from tests.integration.conftest import auth_headers_for, create_test_user
 from tests.support.company_users import (
     admin_headers,
@@ -148,7 +152,7 @@ async def test_a_company_names_only_its_own_people_as_reviewers(
     client: AsyncClient,
 ) -> None:
     owner = await create_test_user("owner@integration.test", UserRole.ADMIN)
-    member, colleague = await company_user(), await company_user()
+    member = await company_user()
     client.headers.update(signed_in(member))
     mine = await stored_carousel(TEST_COMPANY, member)
     body = {"content_id": mine, "content_type": "carousel", "title": "t"}
@@ -156,22 +160,41 @@ async def test_a_company_names_only_its_own_people_as_reviewers(
         who: _without_ids(
             await client.post(_REVIEW, json={**body, "reviewer_id": who}), who
         )
-        for who in (str(owner.id), str(uuid4()), str(colleague.id))
+        for who in (str(owner.id), str(uuid4()))
     }
-    of_owner, of_nobody, of_colleague = answers.values()
+    of_owner, of_nobody = answers.values()
     assert of_owner == of_nobody
     assert of_owner[0] == 400
-    assert of_colleague != of_nobody
 
 
 # Scenario: A reviewer from elsewhere
-async def test_the_owner_cannot_hand_a_post_to_a_companys_user(
+async def test_a_companys_carousel_goes_to_its_people_or_an_administrator(
     client: AsyncClient,
+) -> None:
+    admin = await create_test_user("owner@integration.test", UserRole.ADMIN)
+    editor = await create_test_user("staff@integration.test", UserRole.EDITOR)
+    colleague, stranger = await company_user(), await company_user("seguros-de-vida")
+    async with get_session_maker()() as session:
+        for accepted in (colleague, admin):
+            await validate_reviewer_user(session, str(accepted.id), TEST_COMPANY)
+        for refused in (editor, stranger):
+            with pytest.raises(HTTPException):
+                await validate_reviewer_user(session, str(refused.id), TEST_COMPANY)
+        with company_member(TEST_COMPANY), pytest.raises(HTTPException):
+            await validate_reviewer_user(session, str(admin.id), TEST_COMPANY)
+
+
+# Scenario: A reviewer from elsewhere
+@pytest.mark.parametrize("chosen", [None, TEST_COMPANY])
+async def test_the_owner_cannot_hand_a_post_to_a_companys_user(
+    client: AsyncClient, chosen: str | None
 ) -> None:
     owner = await create_test_user("owner@integration.test", UserRole.EDITOR)
     post, member = await _owners_post(owner), await company_user()
     body = {"content_id": post, "content_type": "blog_post", "title": "t"}
     client.headers.update(await admin_headers())
+    if chosen:
+        client.cookies.set("studio_company", chosen)
     refused = await client.post(_REVIEW, json={**body, "reviewer_id": str(member.id)})
     accepted = await client.post(_REVIEW, json={**body, "reviewer_id": str(owner.id)})
     assert refused.status_code == 400, refused.text
@@ -236,3 +259,20 @@ async def test_an_editor_changes_only_their_own_layout(
     url = f"{_URL}/{carousel}/strategy?name=intro_hero"
     refused = await client.put(url, headers=auth_headers_for(other))
     assert refused.status_code == 403, refused.text
+
+
+# Scenario: Another layout for someone else's carousel
+async def test_an_assigned_reviewer_still_changes_the_layout(
+    client: AsyncClient,
+) -> None:
+    author = await create_test_user("author@integration.test", UserRole.EDITOR)
+    reviewer = await create_test_user("other@integration.test", UserRole.EDITOR)
+    carousel = await stored_carousel(None, author)
+    async with get_session_maker()() as session:
+        row = await session.get(CarouselProjectModel, carousel)
+        assert row is not None
+        row.assigned_reviewer_id = str(reviewer.id)
+        await session.commit()
+    url = f"{_URL}/{carousel}/strategy?name=intro_hero"
+    answer = await client.put(url, headers=auth_headers_for(reviewer))
+    assert answer.status_code == 409, answer.text

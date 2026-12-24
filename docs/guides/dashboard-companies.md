@@ -43,7 +43,7 @@ editor. The user changes the password at the first sign-in and lands on the comp
 - A route that loads the user also refuses a company's user whose request the gate did not bind. The gate and the routes
   read the token in one place, `api/middleware/auth.py`.
 - An answer never tells whether something of the owner exists: it is that of an unknown id.
-- A reviewer must belong to the studio the request works in.
+- A company's carousel is reviewed by its own people or an administrator, and the owner's material by the owner's people.
 - They share the company's carousels: anyone may edit or archive one, only its creator deletes it for good.
 - When the company leaves `BUSINESS_PROFILE_TENANTS`, its users are refused with `company_not_served_here`.
 

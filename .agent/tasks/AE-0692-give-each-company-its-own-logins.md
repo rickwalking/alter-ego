@@ -41,7 +41,7 @@ Only an administrator can open a company's studio, and an administrator also see
 - [x] A token without the company, or with another one, is refused.
 - [x] When the company is no longer served, its users are refused and never see the owner's studio.
 - [x] The owner's users, sessions and pages behave as before.
-- [ ] An independent security review found no way across companies.
+- [x] An independent security review found no way across companies.
 
 ## Gherkin Scenarios
 
@@ -54,6 +54,8 @@ Only an administrator can open a company's studio, and an administrator also see
 ## Progress Log
 
 - 2026-12-24: requested by the owner. Built, with tests on both sides.
+- 2026-12-24: an independent review found that an unusual sign-in header passed the gate, and five smaller leaks. All are
+  closed and tested. Its second pass found no way across companies, and two small points that are closed too.
 
 ## Decision Log
 
@@ -62,10 +64,12 @@ Only an administrator can open a company's studio, and an administrator also see
 
 ## QA Report
 
-Pending.
+Security: two passes of an independent review, the second without a way across companies. Left as it is: the place in the
+queue that a retry answers with counts the carousels of every company.
 
 ## Test Evidence
 
 - `backend/tests/integration/test_company_logins_ae0692.py`
+- `backend/tests/integration/test_company_isolation_ae0692.py`: the attacks of the review
 - `frontend/src/middleware-company-member.test.ts`, `frontend/src/components/admin/user-company.test.tsx`
 - Mutation: CI only.
