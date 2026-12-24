@@ -142,6 +142,7 @@
       "title": "Pergunte sobre o meu trabalho",
       "intro": "Sou o Alter-Ego do Pedro. Respondo a partir dos projetos, textos e carreira dele, em português ou inglês.",
       "suggestionsLabel": "Experimente uma destas",
+      "services": "Quais serviços você oferece e quanto custam?",
       "s1": "No que você trabalha hoje em dia?",
       "s2": "Como você constrói com LLMs?",
       "s3": "O que você acha de microsserviços?",

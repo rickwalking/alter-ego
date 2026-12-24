@@ -7,8 +7,11 @@ import type { RefObject } from "react";
 export const STICK_TO_BOTTOM_THRESHOLD_PX = 80;
 
 export interface StickToBottomKeys {
-  /** Changes whenever the content grows (a new message or streamed text). */
-  contentKey: string;
+  /**
+   * Changes whenever the content grows (a new message or streamed text). Null
+   * without messages: the first screen is read from its top.
+   */
+  contentKey: string | null;
   /** True while a turn is in flight; each send scrolls the user's message into view. */
   sending: boolean;
 }
@@ -47,8 +50,9 @@ export function useStickToBottom<T extends HTMLElement>({
 
   useLayoutEffect(() => {
     const element = containerRef.current;
-    if (!element || !pinnedRef.current) return;
-    element.scrollTop = element.scrollHeight;
+    if (!element) return;
+    if (contentKey === null && !sending) element.scrollTop = 0;
+    else if (pinnedRef.current) element.scrollTop = element.scrollHeight;
   }, [contentKey, sending]);
 
   return containerRef;

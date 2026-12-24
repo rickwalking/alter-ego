@@ -21,7 +21,7 @@ describe("chat polish", () => {
     ).toBeInTheDocument();
     expect(screen.getByText(en.chat.empty.intro)).toBeInTheDocument();
     const suggestions = screen.getAllByRole("listitem");
-    expect(suggestions).toHaveLength(4);
+    expect(suggestions).toHaveLength(5);
 
     fireEvent.click(screen.getByRole("button", { name: en.chat.empty.s3 }));
     expect(onSuggestion).toHaveBeenCalledWith(en.chat.empty.s3);

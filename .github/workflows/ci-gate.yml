@@ -51,6 +51,7 @@ jobs:
               - '.github/workflows/deploy.yml'
             frontend:
               - 'frontend/**'
+              - 'backend/src/rag_backend/agents/service_catalog.json'
               - 'scripts/check_blog_v1_dead_code.py'
               - 'scripts/ci/**'
               - 'docs/architecture/openapi.json'

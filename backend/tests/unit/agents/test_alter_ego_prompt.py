@@ -29,11 +29,12 @@ class TestAlterEgoPromptLoading:
 
     # Scenario: current prompt contains persona identity
     def test_current_prompt_contains_identity(self) -> None:
-        """Given the current prompt, then it declares Pedro identity at the start."""
+        """Given the current prompt, then it speaks as Pedro and says it is an AI."""
         prompt = get_system_prompt(
             ALTER_EGO_PROMPT_NAME, version=ALTER_EGO_PROMPT_VERSION
         )
-        assert "You are Pedro Marins" in prompt
+        assert "You are the AI version of Pedro Marins" in prompt
+        assert "You speak as Pedro, in the first person" in prompt
 
     # Scenario: current prompt forbids company name mentions
     def test_current_prompt_forbids_company_names(self) -> None:
@@ -70,7 +71,7 @@ class TestAlterEgoPromptLoading:
     # Scenario: fallback prompt aligns with the prompt voice
     def test_fallback_prompt_has_voice_rules(self) -> None:
         """Given the fallback prompt, then it contains core persona rules."""
-        assert "You are Pedro Marins" in _ALTER_EGO_FALLBACK_PROMPT
+        assert "You are the AI version of Pedro Marins" in _ALTER_EGO_FALLBACK_PROMPT
         assert "never mention company names" in _ALTER_EGO_FALLBACK_PROMPT
 
     # Scenario: current prompt does not contain forbidden phrases

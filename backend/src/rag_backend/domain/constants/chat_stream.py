@@ -21,9 +21,9 @@ SEARCH_BUDGET_EXHAUSTED = (
 )
 NO_KNOWLEDGE_REPLY_EN = (
     "I don't have that in my knowledge yet, so I'd rather not guess. "
-    "Ask me something else about my work?"
+    "Ask me something else about my work, or [book a call](/book)."
 )
 NO_KNOWLEDGE_REPLY_PT = (
     "Ainda não tenho isso no meu conhecimento, então prefiro não chutar. "
-    "Quer perguntar outra coisa sobre o meu trabalho?"
+    "Pergunte outra coisa sobre o meu trabalho ou [agende uma conversa](/book)."
 )

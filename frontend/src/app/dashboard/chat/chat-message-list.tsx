@@ -3,7 +3,10 @@
 import type { DashboardChatMessage } from "@/modules/editorial-operations";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { useStickToBottom } from "@/lib/use-stick-to-bottom";
+import {
+  useStickToBottom,
+  type StickToBottomKeys,
+} from "@/lib/use-stick-to-bottom";
 import { ChatEmptyState } from "./chat-empty-state";
 import { ChatMessageRow, TypingIndicator } from "./chat-message-row";
 
@@ -60,10 +63,10 @@ function useReplyAnnouncement(
 function scrollKeys(
   messages: DashboardChatMessage[],
   isStreaming: boolean,
-): { contentKey: string; sending: boolean } {
-  const lastText = messages.at(-1)?.text ?? "";
+): StickToBottomKeys {
+  const last = messages.at(-1);
   return {
-    contentKey: `${messages.length}:${lastText.length}`,
+    contentKey: last ? `${messages.length}:${last.text.length}` : null,
     sending: isStreaming,
   };
 }

@@ -5,6 +5,7 @@ Gherkin: tests/features/chat_first_person_ae0499.feature
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 from unittest.mock import patch
 
@@ -46,19 +47,21 @@ _QUOTED_FORBIDDEN_LINES = (
 
 def _v4() -> str:
     """Load the v4 chat system prompt."""
-    return get_system_prompt(ALTER_EGO_PROMPT_NAME, version=ALTER_EGO_PROMPT_VERSION)
+    return get_system_prompt("alter_ego", version="v4")
 
 
 class TestPromptVersion:
-    """The agent loads v4; v3 stays loadable."""
+    """The agent loads the version of the constant; v3 stays loadable."""
 
-    # Scenario: The chat agent loads the v4 prompt
-    def test_agent_loads_the_v4_prompt(self) -> None:
-        """The agent asks the registry for alter_ego at the v4 constant."""
+    # Scenario: The chat agent loads the prompt of the version constant
+    def test_agent_loads_the_prompt_of_the_constant(self) -> None:
+        """The agent asks the registry for alter_ego at the constant's version."""
         agent = AlterEgoAgent.__new__(AlterEgoAgent)
         with patch(_REGISTRY, return_value="loaded") as loader:
             assert agent._load_system_prompt() == "loaded"
-        loader.assert_called_once_with("alter_ego", version="v4")
+        loader.assert_called_once_with(
+            ALTER_EGO_PROMPT_NAME, version=ALTER_EGO_PROMPT_VERSION
+        )
 
     # Scenario: The v3 prompt stays loadable for rollback
     def test_v3_stays_loadable_and_unchanged(self) -> None:
@@ -153,6 +156,13 @@ class TestRecordedEval:
         """A first-person reply has no finding."""
         assert third_person_reply_findings(case["good_reply"]) == []
         assert is_first_person_reply(case["good_reply"])
+
+    # Scenario: A reply that says it is Pedro's AI is not flagged
+    @pytest.mark.parametrize("case", _CASES, ids=_CASE_IDS)
+    def test_only_the_bot_questions_name_the_ai(self, case: dict[str, str]) -> None:
+        """The good reply to "is this a bot?" says so; the others do not."""
+        says_ai = bool(re.search(r"Pedro's AI|IA do Pedro", case["good_reply"]))
+        assert says_ai is case["id"].startswith("is-this-a-bot")
 
     # Scenario: Recorded third-person replies are flagged
     @pytest.mark.parametrize("case", _CASES, ids=_CASE_IDS)

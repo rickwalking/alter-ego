@@ -34,7 +34,8 @@ function webServer({ port, env }: AppServer, command: string) {
  */
 export default defineConfig({
   testDir: "./tests/e2e",
-  testMatch: /(home-resilience|booking|partners|site-copy)\.spec\.ts/,
+  testMatch:
+    /(home-resilience|booking|partners|site-copy|chat-services)\.spec\.ts/,
   fullyParallel: false,
   forbidOnly: !!process.env.CI,
   workers: 1,
