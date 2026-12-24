@@ -84,7 +84,11 @@ describe("the pages and files of a company deployment", () => {
     const slides = [1, 2, 3, 4, 5, 6, 7, 8].map(
       (n) => `/business-profiles/seguros-de-vida/slide_${n}.webp`,
     );
-    expect(served).toEqual([...slides, "/seguros-de-vida-mark.svg"]);
+    expect(served).toEqual([
+      ...slides,
+      "/company-icon.svg",
+      "/seguros-de-vida-mark.svg",
+    ]);
   });
 
   // Scenario: Only listed pages and files are served

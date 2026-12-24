@@ -25,7 +25,7 @@ const COMPANY_PAGES = [
 
 /** The files it has, by exact name. */
 const COMPANY_FILES =
-  /^\/(robots\.txt|favicon\.ico|seguros-de-vida-mark\.svg|business-profiles\/[\w-]+\/\w+\.webp)$/;
+  /^\/(robots\.txt|company-icon\.svg|seguros-de-vida-mark\.svg|business-profiles\/[\w-]+\/\w+\.webp)$/;
 
 /** A file, or a path with encoded characters: no page here has either. */
 function isFileOrEncoded(pathname: string): boolean {
