@@ -1,6 +1,11 @@
-/** Gherkin: tests/features/studio-per-deployment-ae0657.feature */
+/**
+ * Gherkin: tests/features/studio-per-deployment-ae0657.feature,
+ * tests/features/site-icon-ae0690.feature
+ */
+import { existsSync } from "node:fs";
+import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import RootLayout from "./layout";
+import RootLayout, { generateMetadata } from "./layout";
 import { dynamic } from "./robots";
 
 vi.mock("react/compiler-runtime", () => ({
@@ -10,6 +15,7 @@ vi.mock("react/compiler-runtime", () => ({
 vi.mock("next/font/google", () => ({ Inter: () => ({ variable: "inter" }) }));
 vi.mock("next-intl/server", () => ({
   getMessages: () => Promise.resolve({}),
+  getTranslations: () => Promise.resolve((key: string) => key),
 }));
 vi.mock("@/i18n/request-locale", () => ({
   getRequestLocale: () => Promise.resolve("pt"),
@@ -43,6 +49,32 @@ describe("the theme of the page", () => {
     const props = await htmlProps("pedro");
     expect(props["data-theme"]).toBeUndefined();
     expect(props.className).toBe("dark");
+  });
+});
+
+describe("the icon of the page", () => {
+  async function iconPaths(key: string): Promise<string[]> {
+    vi.stubEnv("BUSINESS_PROFILE_KEY", key);
+    const { icons } = await generateMetadata();
+    return JSON.stringify(icons).match(/\/[\w-]+\.(?:ico|svg|png)/g) ?? [];
+  }
+
+  // Scenario: The personal site shows its own icon
+  it("is the site's mark on the personal deployment", async () => {
+    const paths = await iconPaths("pedro");
+    expect(paths).toEqual([
+      "/favicon.ico",
+      "/icon.svg",
+      "/apple-touch-icon.png",
+    ]);
+    for (const path of paths) {
+      expect(existsSync(join(process.cwd(), "public", path))).toBe(true);
+    }
+  });
+
+  // Scenario: A company never shows the personal icon
+  it("is the neutral one on a company deployment", async () => {
+    expect(await iconPaths("seguros-de-vida")).toEqual(["/company-icon.svg"]);
   });
 });
 

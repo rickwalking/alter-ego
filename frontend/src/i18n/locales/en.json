@@ -142,6 +142,7 @@
       "title": "Ask me about my work",
       "intro": "I'm Pedro's Alter-Ego. I answer from his projects, his writing and his career, in English or Portuguese.",
       "suggestionsLabel": "Try one of these",
+      "services": "What services do you offer, and what do they cost?",
       "s1": "What do you work on these days?",
       "s2": "How do you build with LLMs?",
       "s3": "What's your take on microservices?",

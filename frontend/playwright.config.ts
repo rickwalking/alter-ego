@@ -35,6 +35,7 @@ export default defineConfig({
         /home-resilience\.spec\.ts/,
         /booking\.spec\.ts/,
         /partners\.spec\.ts/,
+        /chat-services\.spec\.ts/,
         /site-copy\.spec\.ts/,
       ],
     },

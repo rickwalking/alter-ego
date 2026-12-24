@@ -42,7 +42,7 @@ added freely; changing or removing a committed one fails the test.
 
 | Caller | Prompt domain and names | Version comes from | Class | Ticket |
 |---|---|---|---|---|
-| `agents/alter_ego_agent.py` | `alter_ego` system | `ALTER_EGO_PROMPT_VERSION` (v4) | legacy: speaks as Pedro | AE-0663 |
+| `agents/alter_ego_agent.py` | `alter_ego` system | `ALTER_EGO_PROMPT_VERSION` (v5) | legacy: speaks as Pedro | AE-0663 |
 | `agents/rag_agent.py` | `rag` system | literal `v1` | core | AE-0663 |
 | `agents/blog_writer/agent.py` | `blog` system, draft, rewrite, judge | `PROMPT_VERSION` (v2) | legacy | AE-0663 |
 | `agents/blog_editor_prompts.py` | `blog` image_prompt, translate_section | default `v1` | core | AE-0663 |
@@ -55,7 +55,7 @@ added freely; changing or removing a committed one fails the test.
 | `domain/constants/ai_agents.py` | `PROMPT_SOURCE_SYNTHESIS` (used by research), `PROMPT_EDITORIAL_CAPTION_FALLBACK` (caption with no headings) | core |
 | `domain/constants/ai_agents.py` | `PROMPT_OUTLINE_GENERATION`, `PROMPT_CONTENT_DRAFT`, `PROMPT_EDITORIAL_SLIDE_TRANSLATIONS` | legacy, no caller left |
 | `agents/persona_agent.py`, `agents/quality_agent.py` | one-line fallbacks when the registry fails | core; a strict pack must fail instead (AE-0650) |
-| `agents/alter_ego_agent.py` | `_ALTER_EGO_FALLBACK_PROMPT`, "You are Pedro Marins" | legacy (AE-0663) |
+| `agents/alter_ego_agent.py` | `_ALTER_EGO_FALLBACK_PROMPT`, "You are the AI version of Pedro Marins" | legacy (AE-0663) |
 | `agents/subagents/constants.py` | `RESEARCHER_PROMPT_HEADER` | core |
 | `application/services/carousel_refinement.py` | image and CSS rewrite fallbacks | core |
 | `application/services/carousel/editorial_workflow_generators.py` | re-draft notes for duplicate and unparsable slides | core |

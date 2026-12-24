@@ -6,11 +6,10 @@ Feature: The public chat speaks as Pedro, always in the first person
   checker flags replies that slip into "Pedro's", "he", "his alter ego" or
   "o alter ego dele". The eval runs on recorded replies, with no model call.
 
-  Scenario: The chat agent loads the v4 prompt
+  Scenario: The chat agent loads the prompt of the version constant
     Given the Alter-Ego agent
     When it loads its system prompt
     Then it asks the registry for the alter_ego prompt at ALTER_EGO_PROMPT_VERSION
-    And ALTER_EGO_PROMPT_VERSION is v4
 
   Scenario: The v3 prompt stays loadable for rollback
     Given the v3 prompt file
@@ -53,6 +52,11 @@ Feature: The public chat speaks as Pedro, always in the first person
 
   Scenario: A reply that mentions someone else in the third person is not flagged
     Given a first-person reply that says "he" or "ele" about a former manager, or says "I'm Pedro"
+    When the checker reads it
+    Then it is not flagged
+
+  Scenario: A reply that says it is Pedro's AI is not flagged
+    Given a reply that says "I'm Pedro's AI" or "Sou a IA do Pedro", or that Pedro confirms something on a call
     When the checker reads it
     Then it is not flagged
 
