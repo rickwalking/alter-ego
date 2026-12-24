@@ -3,13 +3,24 @@ import {
   loadPolicy,
   PrivacyPolicy,
 } from "@/app/(public)/(marketing)/privacy-policy";
-import { pageMetadata } from "@/lib/page-metadata";
+import { getTranslations } from "next-intl/server";
+import { PUBLIC_ROUTE_PATHS } from "@/constants/public-routes";
+import { sharedPageMetadata } from "@/lib/page-metadata";
 
 const POLICY_LOCALE = "pt";
 
-/** Title and Open Graph tags of the Portuguese privacy policy. */
+/** Title, link preview and canonical URL of the Portuguese privacy policy. */
 export async function generateMetadata(): Promise<Metadata> {
-  return pageMetadata("privacy", undefined, POLICY_LOCALE);
+  const t = await getTranslations({
+    locale: POLICY_LOCALE,
+    namespace: "privacy",
+  });
+  return sharedPageMetadata({
+    key: "privacy",
+    path: PUBLIC_ROUTE_PATHS.PRIVACY,
+    description: t("data.closing"),
+    locale: POLICY_LOCALE,
+  });
 }
 
 /** The Portuguese privacy policy (`/privacidade`), server-rendered for crawlers. */

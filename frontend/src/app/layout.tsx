@@ -8,10 +8,10 @@ import { DeploymentProvider, QueryProvider } from "@/components/providers";
 import { VercelInsights } from "@/components/vercel-insights";
 import { NEUTRAL_THEME } from "@/constants/theme";
 import { servedCompanies } from "@/lib/deployment";
+import { siteDescription } from "@/lib/page-metadata";
 import { getStudioCompany, isPersonalPage } from "@/lib/studio-company";
 import {
   COMPANY_ICONS,
-  SITE_DESCRIPTION,
   SITE_ICONS,
   SITE_TITLE,
 } from "@/constants/site-metadata";
@@ -21,10 +21,9 @@ const inter = Inter({
   variable: "--font-sans",
 });
 
-const PERSONAL_METADATA: Metadata = {
+const PERSONAL_METADATA = {
   referrer: "no-referrer",
   title: SITE_TITLE,
-  description: SITE_DESCRIPTION,
   icons: SITE_ICONS,
   keywords: [
     "AI",
@@ -36,17 +35,17 @@ const PERSONAL_METADATA: Metadata = {
     "Neon Shell",
   ],
   authors: [{ name: "Pedro Marins" }],
-  openGraph: {
-    title: SITE_TITLE,
-    description: SITE_DESCRIPTION,
-    type: "website",
-  },
-};
+} satisfies Metadata;
 
 /** A company's studio is a private tool: neutral title, never indexed. */
 export async function generateMetadata(): Promise<Metadata> {
   if (await isPersonalPage()) {
-    return PERSONAL_METADATA;
+    const description = await siteDescription();
+    return {
+      ...PERSONAL_METADATA,
+      description,
+      openGraph: { title: SITE_TITLE, description, type: "website" },
+    };
   }
   const t = await getTranslations("common");
   return {

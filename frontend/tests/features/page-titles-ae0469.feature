@@ -23,4 +23,4 @@ Feature: Every page has its own localized title
 
   Scenario: A page without its own description keeps the site og:description
     When I open "/login", "/403", an unknown URL or the dashboard
-    Then its Open Graph tags carry og:type "website" and the site description as og:description
+    Then its Open Graph tags carry og:type "website" and the homepage's description, in the interface language, as og:description
