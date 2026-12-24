@@ -2680,7 +2680,7 @@
   },
   "privacy": {
     "title": "Privacy Policy",
-    "updated": "Last updated: December 23, 2026",
+    "updated": "Last updated: December 24, 2026",
     "about": {
       "heading": "What this site is",
       "intro": "marinssolutions.com is the site of Pedro Marins. Here I publish articles and carousels about software engineering and AI, present the services I offer, and run a chat with an AI that answers based on my work.",
@@ -2696,7 +2696,7 @@
     },
     "booking": {
       "heading": "Booking a call",
-      "scheduler": "If you book a call online, you do it on Cal.com, a scheduling service run by Cal.com, Inc., a company in the United States. My site only links to it: the link carries the service you picked and no personal data, and this site does not store the booking.",
+      "scheduler": "If you book a call online, you do it on Cal.com, a scheduling service run by Cal.com, Inc., a company in the United States. My site links to it and asks it for my open times, without sending anything about you. The link carries the service and, if you picked one in the chat, the time, and no personal data. This site does not store the booking.",
       "data": "On Cal.com you give your name, your email address, the time you want and your answers in the booking form. Cal.com also collects technical data, such as your IP address, browser and pages viewed.",
       "use": "I see the booking in my Cal.com account and use it to prepare for the call, hold it and follow up on it. The call takes place on Cal.com's video service. The booking is also copied to my Google Calendar.",
       "policy": "Cal.com says it keeps booking data while my account is active and processes it in the United States, with some of its suppliers in other countries. The details are in the <link>Cal.com privacy policy</link>."

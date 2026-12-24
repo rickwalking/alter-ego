@@ -24,6 +24,11 @@ Feature: Public privacy policy pages
     Then it says which data a booking uses
     And it names Cal.com as the scheduler and links its privacy policy
 
+  Scenario: The policy says that the site asks for open times
+    When a visitor reads either privacy policy
+    Then it says the site asks Cal.com for open times and sends nothing about the visitor
+    And it says the link carries the service, the time picked in the chat and no personal data
+
   Scenario: The policy says where the call happens and where the booking goes
     When a visitor reads either privacy policy
     Then it says the call takes place on Cal.com's video service
