@@ -1,6 +1,7 @@
 /**
  * Gherkin: tests/features/studio-per-deployment-ae0657.feature,
- * tests/features/site-icon-ae0690.feature
+ * tests/features/site-icon-ae0690.feature,
+ * tests/features/link-previews-ae0675.feature
  */
 import { existsSync } from "node:fs";
 import { join } from "node:path";
@@ -75,6 +76,24 @@ describe("the icon of the page", () => {
   // Scenario: A company never shows the personal icon
   it("is the neutral one on a company deployment", async () => {
     expect(await iconPaths("seguros-de-vida")).toEqual(["/company-icon.svg"]);
+  });
+});
+
+describe("the description of a page without its own", () => {
+  // Scenario: No page is presented as a chatbot
+  it("is the homepage's on the personal deployment", async () => {
+    vi.stubEnv("BUSINESS_PROFILE_KEY", "pedro");
+    const { title, description, openGraph } = await generateMetadata();
+    expect(description).toBe("hero.subtitle");
+    expect(openGraph).toEqual({ title, description, type: "website" });
+  });
+
+  // Scenario: A company deployment shows no personal identity
+  it("is the company's on a company deployment", async () => {
+    vi.stubEnv("BUSINESS_PROFILE_KEY", "seguros-de-vida");
+    const { description, openGraph } = await generateMetadata();
+    expect(description).toBe("tagline");
+    expect(openGraph).toBeUndefined();
   });
 });
 

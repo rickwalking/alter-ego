@@ -38,6 +38,7 @@ export default defineConfig({
         /chat-services\.spec\.ts/,
         /site-copy\.spec\.ts/,
         /launch-homepage\.spec\.ts/,
+        /link-previews\.spec\.ts/,
       ],
     },
     {

@@ -51,10 +51,13 @@ function feeds(
 
 const PAGES = [
   SITE,
+  `${SITE}/partners`,
+  `${SITE}/book`,
   `${SITE}/blog`,
   `${SITE}/carousels`,
   `${SITE}/chat`,
   `${SITE}/privacidade`,
+  `${SITE}/privacy`,
 ];
 
 async function sitemapUrls(): Promise<string[]> {
@@ -75,6 +78,8 @@ describe("robots", () => {
 describe("sitemap", () => {
   it("lists the public pages on the production domain", async () => {
     // Scenario: The sitemap lists the public pages on the production domain
+    // Scenario: The new pages are in the sitemap
+    // Scenario: The empty blog stays in the sitemap
     feeds([], []);
 
     const urls = await sitemapUrls();

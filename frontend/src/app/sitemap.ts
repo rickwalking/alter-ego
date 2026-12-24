@@ -1,8 +1,8 @@
 import type { MetadataRoute } from "next";
-import { SITE_URL } from "@/constants/api";
 import { PUBLIC_ROUTE_PATHS } from "@/constants/public-routes";
 import { SITEMAP } from "@/constants/sitemap";
 import { fetchPublicBlogPosts, fetchPublicCarousels } from "@/lib/server-fetch";
+import { siteUrl } from "@/lib/site-url";
 
 export const revalidate = 3600;
 
@@ -15,10 +15,6 @@ interface FeedPage<T> {
 
 const FEED_CACHE = { revalidate: SITEMAP.REVALIDATE_SECONDS };
 
-function siteUrl(path: string): string {
-  return path === PUBLIC_ROUTE_PATHS.HOME ? SITE_URL : `${SITE_URL}${path}`;
-}
-
 function pageEntry(path: string, priority: number): SitemapEntry {
   return {
     url: siteUrl(path),
@@ -30,10 +26,13 @@ function pageEntry(path: string, priority: number): SitemapEntry {
 function pageEntries(): SitemapEntry[] {
   return [
     pageEntry(PUBLIC_ROUTE_PATHS.HOME, SITEMAP.HOME_PRIORITY),
+    pageEntry(PUBLIC_ROUTE_PATHS.PARTNERS, SITEMAP.SECTION_PRIORITY),
+    pageEntry(PUBLIC_ROUTE_PATHS.BOOK, SITEMAP.SECTION_PRIORITY),
     pageEntry(PUBLIC_ROUTE_PATHS.BLOG, SITEMAP.SECTION_PRIORITY),
     pageEntry(PUBLIC_ROUTE_PATHS.CAROUSELS, SITEMAP.SECTION_PRIORITY),
     pageEntry(PUBLIC_ROUTE_PATHS.CHAT, SITEMAP.SECTION_PRIORITY),
     pageEntry(PUBLIC_ROUTE_PATHS.PRIVACY, SITEMAP.LEGAL_PRIORITY),
+    pageEntry(PUBLIC_ROUTE_PATHS.PRIVACY_EN, SITEMAP.LEGAL_PRIORITY),
   ];
 }
 
@@ -71,7 +70,8 @@ async function collectFeed<T>(
  * Production URLs of the public pages, every published blog post and every
  * public completed carousel. Drafts never reach these feeds, and an
  * unavailable feed only drops its own entries. Cached for an hour so crawls
- * do not hit the rate-limited public feeds on every request.
+ * do not hit the rate-limited public feeds on every request. The middleware
+ * answers not found for it on a company deployment.
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [posts, carousels] = await Promise.all([

@@ -9,7 +9,7 @@ Feature: The sitemap and robots.txt describe the real public site
 
   Scenario: The sitemap lists the public pages on the production domain
     When the sitemap is generated
-    Then it lists the home page, the blog list, the carousel gallery and the public chat under "https://marinssolutions.com"
+    Then it lists the home page, the partner page, the booking page, the blog list, the carousel gallery, the public chat and both privacy policies under "https://marinssolutions.com"
     And it lists no dashboard page
 
   Scenario: The sitemap lists every published post and public carousel
