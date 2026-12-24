@@ -48,13 +48,12 @@ def test_without_history_there_is_nothing_to_avoid() -> None:
     assert prompt.count("<<<") == 1
 
 
-def test_the_scene_asks_for_two_ideas_and_the_button_for_six() -> None:
+def test_the_scene_asks_for_two_ideas() -> None:
     """Scenario: The scene call asks for few ideas and waits longer."""
     scene = cover_scene_prompt(())(_TOPIC, "none", IdeaLocale.PT)
 
     assert "Write 2 prompts in Brazilian Portuguese" in scene
     assert "At most one idea" not in scene
-    assert "Write 6 prompts" in cover_ideas_prompt(_TOPIC, "none", IdeaLocale.PT)
 
 
 def test_the_clothes_come_from_the_direction() -> None:
@@ -72,7 +71,7 @@ def test_the_clothes_come_from_the_direction() -> None:
 def test_the_prompts_of_a_manual_cover_stay() -> None:
     """Scenario: A cover asked for by hand does not change."""
     assert "come from the direction" not in cover_edit_prompt("numa feira")
-    assert "latest covers" not in cover_ideas_prompt(_TOPIC, "none", IdeaLocale.PT)
+    assert "latest covers" not in cover_ideas_prompt(1)(_TOPIC, "none", IdeaLocale.PT)
 
 
 def test_the_trace_names_the_carousel(monkeypatch: pytest.MonkeyPatch) -> None:

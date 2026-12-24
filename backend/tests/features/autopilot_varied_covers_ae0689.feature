@@ -51,7 +51,7 @@ Feature: Varied automatic covers (AE-0689)
     Given the fast model needs about a minute for six ideas
     When a scene is written
     Then the prompt asks for two ideas and each of the two calls may take 60 seconds
-    And "Mais ideias" still asks for six ideas in 12 seconds
+    And its calls run one after the other
 
   Scenario: A cover whose scene took two minutes is not given up
     Given a pending generation whose scene took both calls

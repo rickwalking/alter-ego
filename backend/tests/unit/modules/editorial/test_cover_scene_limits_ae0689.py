@@ -18,7 +18,6 @@ from rag_backend.application.services.carousel.cover_scene_rules import SceneRul
 from rag_backend.domain.constants.cover_generation import COVER_GENERATION_GRACE_SECONDS
 from rag_backend.domain.constants.cover_prompt_ideas import (
     IDEA_ATTEMPTS,
-    IDEAS_TIMEOUT_SECONDS,
 )
 from rag_backend.domain.constants.cover_scene import SCENE_TIMEOUT_SECONDS
 from rag_backend.domain.models import CarouselProject
@@ -50,7 +49,7 @@ def test_each_scene_call_may_take_a_minute(monkeypatch: pytest.MonkeyPatch) -> N
 
     assert [ports.timeout_seconds for ports in seen] == [60.0]
     assert IDEA_ATTEMPTS == 2
-    assert IDEAS_TIMEOUT_SECONDS == 12.0
+    assert [ports.more_prompts for ports in seen] == [()]
 
 
 def test_the_scene_fits_the_grace_of_a_pending_cover() -> None:

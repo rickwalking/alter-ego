@@ -11,6 +11,8 @@ open is skipped instantly; the first model that answers wins. On one model:
   of times (the debounce), then moves on;
 * empty answers (``CONTENT``) are re-rolled, then the call moves on.
 
+A cancelled call gives its breaker's probe back, so the model can be probed again.
+
 When no model answers, ``AllModelsUnavailableError`` names every model's state
 and the "all models down" hook fires (Telegram alert, rate-limited).
 """
@@ -185,6 +187,9 @@ class ModelQueueChatModel(BaseChatModel):
             return None
         try:
             return await self._on_model(model, breaker, call)
+        except asyncio.CancelledError:
+            breaker.release_probe()
+            raise
         except _GaveUpError as gave_up:
             states.append(f"{key}={breaker.describe()}:{gave_up}")
             return None

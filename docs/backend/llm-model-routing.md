@@ -47,10 +47,18 @@ LinkedIn and the refine image / design tools use `fast_llm_service`. All `LLMSer
 Langfuse generations.
 
 With 32000 the call's deadline is the real bound. At the measured ~117 tok/s, palette generation's
-90 s fits ~10k tokens. Cover ideas' 12 s fits only ~1.4k, about the size of the visible answer on its
-own, so a call that reasons for long ends in `cover_prompt_ideas_call_failed error=TimeoutError`, not
-in a cap hit. Cover ideas and palette generation are Langfuse generations since AE-0609. They were not
+90 s fits ~10k tokens. A call that reasons for longer than its deadline ends in
+`cover_prompt_ideas_call_failed error=TimeoutError`, not in a cap hit. Cover ideas and palette generation are Langfuse generations since AE-0609. They were not
 before, so no prod reasoning figure exists for them yet.
+
+**Cover ideas (AE-0691).** On 2026-12-24 `deepseek-v4.1-flash` took 14-27 s for two ideas, 22.5 s for six
+with the v2 prompt and about a minute for six with the longer v3 prompt while other calls ran. "Mais
+ideias" therefore runs three calls at once, two ideas each, on prompt v4, which gives each call its own
+kind of photo. A call may take 45 s. After 30 s the request answers with the ideas it has if they are at
+least three; with fewer, the calls without ideas are asked once more. The request ends within 75 s: nginx
+allows 300 s, the edge proxy about 100 s. One click makes three to six model calls, and the route allows 10
+clicks per minute and user. The scene of an automatic cover (AE-0689) makes one call at a time: two ideas,
+60 s, at most two calls.
 
 ## Model queue and circuit breaker (AE-0399)
 

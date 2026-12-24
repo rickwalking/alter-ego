@@ -240,7 +240,7 @@ async def test_an_empty_cover_ideas_answer_is_a_logged_failure() -> None:
     service = CoverPromptIdeasService(
         CoverIdeasPorts(
             llm=CoverIdeasCompletion(_always_empty()),
-            render_prompt=cover_ideas_prompt,
+            render_prompt=cover_ideas_prompt(1),
             trace=cover_ideas_trace,
         )
     )

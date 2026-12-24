@@ -1,4 +1,4 @@
-"""Versioned cover-photo idea prompts (``agents/prompts/cover_prompt/v2/``), trace and model.
+"""Versioned cover-photo idea prompts (``agents/prompts/cover_prompt/``), trace and model.
 
 The API composition edge injects these into the ideas service, so the application
 layer imports neither the prompt registry, the Langfuse adapter nor LangChain.
@@ -6,7 +6,8 @@ layer imports neither the prompt registry, the Langfuse adapter nor LangChain.
 chat model itself. The topic and the palette line are sanitised (angle brackets
 and injection phrases stripped), so neither can close the template's data markers.
 
-An automatic cover's scene uses ``ideas`` v3, which asks for fewer ideas and lists
+"Mais ideias" uses ``ideas`` v4, one prompt per concurrent call, each for its own
+kind of photo. An automatic cover's scene uses ``ideas`` v3, which asks for fewer ideas and lists
 the clothes, poses and places of the latest covers, and its own trace phase.
 """
 
@@ -21,9 +22,10 @@ from langchain_core.messages import HumanMessage
 from rag_backend.agents.input_sanitizer import sanitize_llm_input
 from rag_backend.agents.prompts.registry import render_prompt
 from rag_backend.domain.constants.cover_prompt_ideas import (
+    IDEA_CALLS,
     IDEA_MAX_LEN,
-    IDEA_REQUEST_COUNT,
     IDEAS_MAX_TOKENS,
+    IDEAS_PER_CALL,
     IDEAS_TEMPERATURE,
     LANGUAGE_BY_LOCALE,
     PROMPT_COVER_PROMPT_IDEAS,
@@ -53,31 +55,42 @@ from rag_backend.infrastructure.monitoring_langfuse import (
     propagate_attributes,
 )
 
+IdeasRenderer = Callable[[str, str, IdeaLocale], str]
+
 
 def _ideas_variables(topic: str, palette: str, locale: IdeaLocale) -> dict[str, object]:
     return {
         "topic": sanitize_llm_input(topic),
         "palette": sanitize_llm_input(palette),
         "language": LANGUAGE_BY_LOCALE[locale],
-        "count": IDEA_REQUEST_COUNT,
+        "count": IDEAS_PER_CALL,
         "max_len": IDEA_MAX_LEN,
     }
 
 
-def cover_ideas_prompt(topic: str, palette: str, locale: IdeaLocale) -> str:
-    """The prompt asking for cover-photo ideas about ``topic`` in ``palette``."""
-    prompt, _ = render_prompt(
-        PROMPT_DOMAIN_COVER_PROMPT,
-        PROMPT_COVER_PROMPT_IDEAS,
-        _ideas_variables(topic, palette, locale),
-        version=PROMPT_COVER_PROMPT_IDEAS_VERSION,
-    )
-    return prompt
+def cover_ideas_prompt(call: int) -> IdeasRenderer:
+    """The ideas prompt of concurrent call number ``call`` (from 1)."""
+
+    def _render(topic: str, palette: str, locale: IdeaLocale) -> str:
+        prompt, _ = render_prompt(
+            PROMPT_DOMAIN_COVER_PROMPT,
+            PROMPT_COVER_PROMPT_IDEAS,
+            {**_ideas_variables(topic, palette, locale), "call": call},
+            version=PROMPT_COVER_PROMPT_IDEAS_VERSION,
+        )
+        return prompt
+
+    return _render
+
+
+def cover_ideas_prompts() -> tuple[IdeasRenderer, ...]:
+    """The ideas prompts of every concurrent call, in order."""
+    return tuple(cover_ideas_prompt(call) for call in range(1, IDEA_CALLS + 1))
 
 
 def cover_scene_prompt(
     latest: tuple[CoverScene, ...],
-) -> Callable[[str, str, IdeaLocale], str]:
+) -> IdeasRenderer:
     """The ideas prompt of an automatic cover, away from the ``latest`` scenes."""
     used = [
         {
@@ -166,6 +179,7 @@ __all__ = [
     "CoverIdeasCompletion",
     "EmptyIdeasAnswerError",
     "cover_ideas_prompt",
+    "cover_ideas_prompts",
     "cover_ideas_trace",
     "cover_scene_prompt",
     "cover_scene_trace",

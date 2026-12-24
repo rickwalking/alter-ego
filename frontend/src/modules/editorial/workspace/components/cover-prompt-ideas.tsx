@@ -8,6 +8,7 @@ import type { CoverPromptIdeasProps } from "./types";
 /**
  * Three to six prompt ideas for a new cover photo: tapping one hands it to the
  * prompt field. "Outras ideias" shows a new curated set; "Mais ideias" asks for AI ideas (it needs a topic first).
+ * A status says that the AI is writing, and an error offers a retry.
  */
 export function CoverPromptIdeas({
   ideas,
@@ -56,10 +57,18 @@ export function CoverPromptIdeas({
           <span className="text-[11px] text-text-muted">{t("needsTopic")}</span>
         )}
       </div>
+      <p role="status" className="text-[11px] text-text-muted empty:hidden">
+        {loadingMore ? t("writing") : null}
+      </p>
       {moreFailed && (
-        <p role="alert" className="text-xs text-red-400">
-          {t("moreFailed")}
-        </p>
+        <div className="flex flex-wrap items-center gap-2">
+          <p role="alert" className="text-xs text-red-400">
+            {t("moreFailed")}
+          </p>
+          <NeonButton variant="secondary" size="sm" onClick={onMore}>
+            {t("retry")}
+          </NeonButton>
+        </div>
       )}
     </section>
   );
