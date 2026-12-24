@@ -119,6 +119,9 @@ def _helper(
         async def for_project(self, project_id: str) -> tuple[object, ...]:
             return self.rows
 
+        async def lock_owner(self, owner_id: str) -> None:
+            return None
+
     monkeypatch.setattr(
         cover_generations, "SqlCoverGenerationRepository", lambda _s: _Generations()
     )

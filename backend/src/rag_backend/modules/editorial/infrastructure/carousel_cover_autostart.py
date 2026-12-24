@@ -1,14 +1,15 @@
 """One automatic slide-1 cover generation for a fresh autopilot carousel.
 
 The caller (the autopilot) decides consent; this helper runs the existing
-request path unchanged: the owner's current library photos (role ``hook``, the
-newest up to three) as references, the carousel topic as the direction, the
-same caps and the same tracked background task. Every refusal of the manual
-path applies here (not a POV carousel, a cap reached, a generation already
-pending) and becomes a skip with the refusal's code as the reason; a monthly
-limit also names the limit and the owner, so the autopilot can tell them. A carousel
-that already has a generation row (any status) is skipped, so a re-driven or
-retried run never enqueues a second job.
+request path: up to three of the owner's library photos (role ``hook``), the
+least recently used first, as references, the same caps and the same tracked
+background task. That task first writes a scene about the carousel topic (see
+``carousel_cover_scene``); without one the topic is the direction. Every
+refusal of the manual path applies here (not a POV carousel, a cap reached, a
+generation already pending) and becomes a skip with the refusal's code as the
+reason; a monthly limit also names the limit and the owner, so the autopilot
+can tell them. A carousel that already has a generation row (any status) is
+skipped, so a re-driven or retried run never enqueues a second job.
 
 Once the run settles ``succeeded`` the cover becomes slide 1's cover, unless
 a cover was already chosen or the owner chose one since the job was
@@ -27,8 +28,10 @@ from uuid import UUID
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from rag_backend.application.services.carousel.cover_autoselect import cover_baseline
+from rag_backend.application.services.carousel.cover_photo_rotation import (
+    rotate_photos,
+)
 from rag_backend.domain.constants.cover_generation import (
-    COVER_GENERATION_MAX_PHOTOS,
     COVER_GENERATION_MONTHLY_ATTEMPTS,
     COVER_GENERATION_MONTHLY_CAP,
     COVER_GENERATION_PROMPT_MIN_LEN,
@@ -38,9 +41,6 @@ from rag_backend.domain.constants.cover_generation import (
 from rag_backend.domain.models import CarouselProject
 from rag_backend.modules.editorial.infrastructure.carousel_automation import (
     CarouselAutomationAcl,
-)
-from rag_backend.modules.editorial.infrastructure.carousel_cover_autoselect import (
-    selecting_cover_task,
 )
 from rag_backend.modules.editorial.infrastructure.carousel_cover_gate_select import (
     select_cover_at_gate,
@@ -116,10 +116,21 @@ def _refused(owner_id: str, code: str) -> AutoCoverOutcome:
     )
 
 
-async def _selected_photos(session: AsyncSession, owner_id: str) -> tuple[UUID, ...]:
-    """Up to three of the owner's library photos, newest first."""
-    photos = await EditorialCoverLibrary(session).photos(owner_id)
-    return tuple(asset.id for asset in photos[:COVER_GENERATION_MAX_PHOTOS])
+async def selected_photos(session: AsyncSession, owner_id: str) -> tuple[UUID, ...]:
+    """Up to three of the owner's library photos, the least recently used first.
+
+    The owner's lock is held until the generation is recorded, so two carousels
+    starting together take different photos.
+    """
+    from rag_backend.modules.editorial.infrastructure.cover_generations import (
+        SqlCoverGenerationRepository,
+    )
+    from rag_backend.modules.editorial.infrastructure.cover_history import CoverHistory
+
+    library = await EditorialCoverLibrary(session).photos(owner_id)
+    await SqlCoverGenerationRepository(session).lock_owner(owner_id)
+    last_used = await CoverHistory(session).photo_uses(owner_id)
+    return rotate_photos([asset.id for asset in library], last_used)
 
 
 async def schedule_autopilot_cover(
@@ -137,7 +148,7 @@ async def schedule_autopilot_cover(
         return _skip(REASON_AUTO_COVER_ALREADY_EXISTS)
     if len(project.topic.strip()) < COVER_GENERATION_PROMPT_MIN_LEN:
         return _skip(REASON_AUTO_COVER_NO_DIRECTION)
-    selected = await _selected_photos(session, project.owner_id)
+    selected = await selected_photos(session, project.owner_id)
     if not selected:
         return _skip(REASON_AUTO_COVER_NO_PHOTOS)
     return await _start_cover(session, project, selected)
@@ -187,12 +198,15 @@ async def _record_generation(
 def _schedule(
     wiring: CoverRunWiring, run: CoverGenerationRun, project: CarouselProject
 ) -> None:
-    """Hand the run, then the slide-1 selection, to the tracked background task."""
+    """Hand the scene, the run and the slide-1 selection to the background task."""
     from rag_backend.application.services.carousel.cover_generation_tasks import (
         schedule_cover_generation,
     )
+    from rag_backend.modules.editorial.infrastructure.carousel_cover_scene import (
+        scened_cover_task,
+    )
 
-    task = selecting_cover_task(wiring, run, project)
+    task = scened_cover_task(wiring, run, project)
     schedule_cover_generation(task, str(run.generation.id))
 
 
@@ -218,4 +232,5 @@ __all__ = [
     "MonthlyCoverLimit",
     "schedule_autopilot_cover",
     "select_cover_at_gate",
+    "selected_photos",
 ]
