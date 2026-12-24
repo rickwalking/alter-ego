@@ -121,6 +121,17 @@ describe.each(["en", "pt"] as const)("the latest carousels in %s", (locale) => {
   });
 });
 
+it("shows a carousel without a cover, with its title and link", async () => {
+  fetchFeed.mockResolvedValue(
+    feed([{ ...project("c1", "Primeiro", "First EN"), design_tokens: null }]),
+  );
+  await show("en");
+  const card = within(screen.getByRole("listitem"));
+  expect(card.queryByRole("img")).toBeNull();
+  expect(card.getByRole("heading", { name: "First EN" })).toBeInTheDocument();
+  expect(card.getByRole("link")).toHaveAttribute("href", "/carousels/c1");
+});
+
 // Scenario: The three latest carousels
 // Scenario: The feed is empty, slow or down
 it("asks the feed of the carousels page for three, with the time limit", async () => {
