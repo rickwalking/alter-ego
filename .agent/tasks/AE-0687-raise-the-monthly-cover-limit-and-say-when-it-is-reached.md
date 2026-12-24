@@ -1,6 +1,6 @@
 # AE-0687 — Raise the monthly cover limit and say when it is reached
 
-Status: Intake
+Status: Dev Complete
 Tier: T1
 Priority: High
 Type: Bug
@@ -31,10 +31,10 @@ Generated covers are capped at 40 per calendar month (UTC). The cap was reached 
 
 ## Acceptance Criteria
 
-- [ ] WHEN 40 covers were generated in a month THE 41st SHALL be accepted, and WHEN 100 were THE next SHALL be refused.
-- [ ] WHEN an automatic cover is refused by a monthly limit for the first time in a month THE owner SHALL get one Telegram message, and no second one that month, also after a restart.
-- [ ] WHEN the message cannot be sent THE run SHALL go on unaffected and the message SHALL be tried again at the next refusal.
-- [ ] WHEN an automatic cover is skipped for another reason THE owner SHALL get no message.
+- [x] WHEN 40 covers were generated in a month THE 41st SHALL be accepted, and WHEN 100 were THE next SHALL be refused.
+- [x] WHEN an automatic cover is refused by a monthly limit for the first time in a month THE owner SHALL get one Telegram message, and no second one that month, also after a restart.
+- [x] WHEN the message cannot be sent THE run SHALL go on unaffected and the message SHALL be tried again at the next refusal.
+- [x] WHEN an automatic cover is skipped for another reason THE owner SHALL get no message.
 
 ## Repro Steps
 
@@ -58,13 +58,21 @@ Generated covers are capped at 40 per calendar month (UTC). The cap was reached 
 
 Ticket created from production logs and the generation table.
 
+Implemented: cap 100 (attempts 300), one Telegram message per owner and UTC month. No schema change.
+
 ## Files Touched
 
-Pending.
+- `backend/src/rag_backend/domain/constants/cover_generation.py` (the caps)
+- `backend/src/rag_backend/modules/editorial/infrastructure/carousel_cover_autostart.py` (names the monthly limit)
+- `backend/src/rag_backend/modules/autopilot/` (`domain/cover_limit.py`, `application/cover_limit_notice.py`,
+  `infrastructure/cover_limit_claims.py`, `infrastructure/cover_limit_messenger.py`, wiring)
+- `backend/tests/features/autopilot_cover_limit_ae0687.feature` and its tests
+- `frontend/src/i18n/locales/en.json`, `pt.json` and the cover panel tests
+- `docs/architecture/grokbot-image-bridge.md`, `docs/decisions/0027-grok-cover-from-library-photos.md`
 
 ## Test Evidence
 
-Pending.
+See `.agent/reports/AE-0687.dev-summary.md`.
 
 ## QA Report
 
