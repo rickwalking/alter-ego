@@ -9,7 +9,8 @@ refusal of the manual path applies here (not a POV carousel, a cap reached, a
 generation already pending) and becomes a skip with the refusal's code as the
 reason; a monthly limit also names the limit and the owner, so the autopilot
 can tell them. A carousel that already has a generation row (any status) is
-skipped, so a re-driven or retried run never enqueues a second job.
+skipped, so a re-driven or retried run never enqueues a second job. So is a
+carousel of another company: the photo library is the owner's.
 
 Once the run settles ``succeeded`` the cover becomes slide 1's cover, unless
 a cover was already chosen or the owner chose one since the job was
@@ -39,6 +40,7 @@ from rag_backend.domain.constants.cover_generation import (
     ERR_COVER_GENERATION_MONTHLY_CAP,
 )
 from rag_backend.domain.models import CarouselProject
+from rag_backend.modules.business_profile import is_tenant_carousel
 from rag_backend.modules.editorial.infrastructure.carousel_automation import (
     CarouselAutomationAcl,
 )
@@ -62,6 +64,7 @@ if TYPE_CHECKING:
 REASON_AUTO_COVER_ALREADY_EXISTS = "already_exists"
 REASON_AUTO_COVER_NO_PROJECT = "no_project"
 REASON_AUTO_COVER_NO_PHOTOS = "no_photos"
+REASON_AUTO_COVER_OTHER_COMPANY = "other_company"
 REASON_AUTO_COVER_NO_DIRECTION = "no_direction"
 REASON_AUTO_COVER_UNAVAILABLE = "bridge_unavailable"
 REASON_AUTO_COVER_REFUSED = "refused"
@@ -133,6 +136,15 @@ async def selected_photos(session: AsyncSession, owner_id: str) -> tuple[UUID, .
     return rotate_photos([asset.id for asset in library], last_used)
 
 
+def _unfit(project: CarouselProject) -> str | None:
+    """Why the carousel itself can get no automatic cover, or None."""
+    if is_tenant_carousel(project):
+        return REASON_AUTO_COVER_OTHER_COMPANY
+    if len(project.topic.strip()) < COVER_GENERATION_PROMPT_MIN_LEN:
+        return REASON_AUTO_COVER_NO_DIRECTION
+    return None
+
+
 async def schedule_autopilot_cover(
     session: AsyncSession, project_id: str
 ) -> AutoCoverOutcome:
@@ -146,8 +158,9 @@ async def schedule_autopilot_cover(
         return _skip(REASON_AUTO_COVER_NO_PROJECT)
     if await SqlCoverGenerationRepository(session).for_project(project_id):
         return _skip(REASON_AUTO_COVER_ALREADY_EXISTS)
-    if len(project.topic.strip()) < COVER_GENERATION_PROMPT_MIN_LEN:
-        return _skip(REASON_AUTO_COVER_NO_DIRECTION)
+    unfit = _unfit(project)
+    if unfit is not None:
+        return _skip(unfit)
     selected = await selected_photos(session, project.owner_id)
     if not selected:
         return _skip(REASON_AUTO_COVER_NO_PHOTOS)
@@ -226,6 +239,7 @@ __all__ = [
     "REASON_AUTO_COVER_NO_DIRECTION",
     "REASON_AUTO_COVER_NO_PHOTOS",
     "REASON_AUTO_COVER_NO_PROJECT",
+    "REASON_AUTO_COVER_OTHER_COMPANY",
     "REASON_AUTO_COVER_REFUSED",
     "REASON_AUTO_COVER_UNAVAILABLE",
     "AutoCoverOutcome",

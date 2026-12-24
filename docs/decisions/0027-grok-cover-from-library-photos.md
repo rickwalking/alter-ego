@@ -92,5 +92,6 @@ Chosen: **option 1**. Contract: [GrokBot Image Bridge §2.4](../architecture/gro
   table `carousel_cover_scenes`. The image instruction (`cover_generation/v2/edit.yaml`) takes the
   person from the photos and the clothes, pose, place and light from the scene. Without a usable scene the
   cover is generated from the title with v1, as before. Covers asked for by hand do not change.
+  A carousel of another company gets no automatic cover, because the photo library is the owner's.
   What a photo shows is not recorded, so nothing checks whether the three photos show the same clothes.
 - Ticket: AE-0508. Related: ADR-0022 (image bridge), ADR-0024 (GrokBot cover asset).

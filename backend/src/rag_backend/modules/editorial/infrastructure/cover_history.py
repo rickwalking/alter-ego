@@ -28,7 +28,10 @@ from rag_backend.infrastructure.database.models import (
     UserModel,
 )
 from rag_backend.infrastructure.database.models.carousel import CarouselProjectModel
-from rag_backend.modules.business_profile import DEFAULT_BUSINESS_PROFILE_KEY
+from rag_backend.modules.business_profile import (
+    DEFAULT_BUSINESS_PROFILE_KEY,
+    carousel_company_key,
+)
 
 _Generation = CarouselCoverGenerationModel
 _Scene = CarouselCoverSceneModel
@@ -60,7 +63,6 @@ class CoverHistory:
 
     async def latest_scenes(self, project: CarouselProject) -> tuple[CoverScene, ...]:
         """The scenes of the latest covers that did not fail, newest first."""
-        company = project.business_profile_key or DEFAULT_BUSINESS_PROFILE_KEY
         carousel = CarouselProjectModel
         rows = await self._session.scalars(
             select(_Scene)
@@ -72,7 +74,7 @@ class CoverHistory:
                 func.coalesce(
                     carousel.business_profile_key, DEFAULT_BUSINESS_PROFILE_KEY
                 )
-                == company,
+                == carousel_company_key(project),
             )
             .order_by(_Generation.created_at.desc(), _Generation.id)
             .limit(LATEST_SCENES)

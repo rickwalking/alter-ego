@@ -34,6 +34,7 @@ from rag_backend.application.services.carousel.cover_scene_rules import SceneRul
 from rag_backend.domain.constants.cover_scene import LATEST_SCENES, TABLE_COVER_SCENES
 from rag_backend.domain.models import CarouselProject
 from rag_backend.domain.models.cover_scene import CoverScene
+from rag_backend.modules.business_profile import refuse_tenant_carousel
 from rag_backend.modules.editorial.infrastructure.carousel_automation import (
     CarouselAutomationAcl,
 )
@@ -101,6 +102,7 @@ async def _carousel(session: AsyncSession, project_id: str) -> CarouselProject:
     project = await CarouselAutomationAcl(session).load_project(project_id)
     if project is None or not project.owner_id:
         raise SystemExit(ERR_NO_CAROUSEL)
+    refuse_tenant_carousel(project)
     return project
 
 

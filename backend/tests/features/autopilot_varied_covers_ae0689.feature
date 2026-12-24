@@ -31,6 +31,11 @@ Feature: Varied automatic covers (AE-0689)
     When the latest scenes are read
     Then only those of the carousel's company are found
 
+  Scenario: A company's carousel gets no automatic cover
+    Given a carousel of a company other than the deployment's own
+    When an automatic cover or a preview is asked for
+    Then it is refused, because the photo library is the owner's
+
   Scenario: A different scene
     Given the latest cover shows a black jacket at a desk
     When the next automatic cover starts

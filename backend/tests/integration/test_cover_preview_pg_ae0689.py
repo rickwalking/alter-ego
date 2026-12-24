@@ -23,6 +23,7 @@ from rag_backend.infrastructure.database.models import (
     CarouselCoverSceneModel,
 )
 from rag_backend.infrastructure.database.models.carousel import CarouselProjectModel
+from rag_backend.modules.business_profile import NotInCompanyError
 from rag_backend.modules.editorial.infrastructure import (
     cover_preview,
 )
@@ -106,6 +107,19 @@ async def test_samples_are_offered_and_slide_one_stays(stack: CoverStack) -> Non
     assert chosen is None
     assert row is not None
     assert row.slide_cover is None
+
+
+async def test_a_company_carousel_is_refused(stack: CoverStack) -> None:
+    """Scenario: A company's carousel gets no automatic cover."""
+    project = await stack.carousel(
+        await stack.owner(photos=1), company="another-company"
+    )
+
+    with pytest.raises(NotInCompanyError):
+        await cover_preview.preview_covers(project, [])
+    with pytest.raises(NotInCompanyError):
+        await cover_preview.generate_samples(project, [])
+    assert stack.editor.jobs == []
 
 
 async def test_an_unknown_carousel_ends_the_preview(stack: CoverStack) -> None:

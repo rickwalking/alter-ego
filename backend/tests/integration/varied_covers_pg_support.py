@@ -16,7 +16,7 @@ from pathlib import Path
 from uuid import uuid4
 
 import pytest
-from sqlalchemy import func, select
+from sqlalchemy import func, select, update
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 
 from rag_backend.agents import cover_prompt_prompts
@@ -164,6 +164,16 @@ class CoverStack:
             )
             await session.commit()
         return project_id
+
+    async def move(self, project_id: str, company: str) -> None:
+        """Hand the carousel to another company."""
+        async with self.sessions() as session:
+            await session.execute(
+                update(CarouselProjectModel)
+                .where(CarouselProjectModel.id == project_id)
+                .values(business_profile_key=company)
+            )
+            await session.commit()
 
     async def start(self, project_id: str) -> str:
         """An automatic cover; the generation id."""

@@ -26,6 +26,9 @@ from rag_backend.infrastructure.database.models import (
     CarouselCoverGenerationModel,
     CarouselCoverSceneModel,
 )
+from rag_backend.modules.editorial.infrastructure.carousel_cover_autostart import (
+    schedule_autopilot_cover,
+)
 from rag_backend.modules.editorial.infrastructure.cover_history import CoverHistory
 from tests.integration.pg_schema_support import requires_postgres
 from tests.integration.varied_covers_pg_support import (
@@ -108,7 +111,9 @@ async def test_other_owners_and_companies_do_not_count(stack: CoverStack) -> Non
     """
     owner, other = await stack.owner(photos=3), await stack.owner(photos=3)
     stranger = await stack.run(await stack.carousel(other))
-    await stack.run(await stack.carousel(owner, company="another-company"))
+    moved = await stack.carousel(owner)
+    await stack.run(moved)
+    await stack.move(moved, "another-company")
     default = await stack.run(await stack.carousel(owner, company="pedro"))
     project = await stack.carousel(owner)
 
@@ -120,6 +125,21 @@ async def test_other_owners_and_companies_do_not_count(stack: CoverStack) -> Non
     assert set(uses).isdisjoint(UUID(photo) for photo in stranger.photo_ids)
     assert kept is not None
     assert latest == (kept.to_entity(),)
+
+
+async def test_a_company_carousel_never_takes_the_owners_photos(
+    stack: CoverStack,
+) -> None:
+    """Scenario: A company's carousel gets no automatic cover."""
+    project = await stack.carousel(
+        await stack.owner(photos=3), company="another-company"
+    )
+
+    async with stack.sessions() as session:
+        outcome = await schedule_autopilot_cover(session, project)
+
+    assert (outcome.scheduled, outcome.reason) == (False, "other_company")
+    assert stack.tasks == []
 
 
 async def test_a_failed_cover_is_not_avoided(stack: CoverStack) -> None:
