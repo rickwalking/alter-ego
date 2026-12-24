@@ -1,11 +1,11 @@
 # AE-0689 — Vary the photos and scenes of automatic covers
 
-Status: Intake
+Status: Dev Complete
 Tier: T2
 Priority: High
 Type: Feature
 Area: Backend
-Owner: Unassigned
+Owner: developer
 Agent Lane: architect → developer → qa → release
 Branch: feat/ae-0689-varied-covers
 Kanban Card: TBD
@@ -34,13 +34,13 @@ The autopilot sends the three newest library photos with every cover, so all 41 
 
 ## Acceptance Criteria
 
-- [ ] WHEN the library has more photos than one cover takes THE next covers SHALL use every photo before one is used again.
+- [x] WHEN the library has more photos than one cover takes THE next covers SHALL use every photo before one is used again.
 - [ ] WHEN another choice exists THE photos of one cover SHALL not all show the same clothes.
-- [ ] WHEN an automatic cover starts THE direction SHALL name clothes, a pose, a place and light, and SHALL differ from the latest covers in clothes, pose and place.
-- [ ] WHEN the scene cannot be written THE cover SHALL still be generated from the title, as today.
-- [ ] THE scene SHALL never name the person or describe their age, body or ethnicity.
-- [ ] WHEN the owner generates a cover by hand THE photos and the direction SHALL be the ones they chose.
-- [ ] THE photos and the latest covers SHALL be read only from the owner and company of the carousel.
+- [x] WHEN an automatic cover starts THE direction SHALL name clothes, a pose, a place and light, and SHALL differ from the latest covers in clothes, pose and place.
+- [x] WHEN the scene cannot be written THE cover SHALL still be generated from the title, as today.
+- [x] THE scene SHALL never name the person or describe their age, body or ethnicity.
+- [x] WHEN the owner generates a cover by hand THE photos and the direction SHALL be the ones they chose.
+- [x] THE photos and the latest covers SHALL be read only from the owner and company of the carousel.
 - [ ] A run of real covers SHALL be shown to the owner before the release.
 
 ## Gherkin Scenarios
@@ -86,11 +86,11 @@ Feature: Varied automatic covers
 
 ## QA Checklist
 
-- [ ] Security reviewed
-- [ ] Code quality reviewed
+- [x] Security reviewed
+- [x] Code quality reviewed
 - [ ] Acceptance criteria validated
-- [ ] Edge cases tested
-- [ ] Orphan/unfinished code checked
+- [x] Edge cases tested
+- [x] Orphan/unfinished code checked
 
 ## Progress Log
 
@@ -98,21 +98,36 @@ Feature: Varied automatic covers
 
 Ticket created from the December covers. The owner asked to build it after AE-0687.
 
+Implemented on top of AE-0687 (PR 414), which must be merged first.
+
 ## Files Touched
 
-Pending.
+- Rules and prompts: `cover_photo_rotation.py`, `cover_scene_rules.py`, `cover_prompt_ideas_service.py`, `cover_prompt/v3`,
+  `cover_generation/v2`, `cover_prompt_prompts.py`, `cover_generation_prompts.py`
+- Storage: `carousel_cover_scene.py` (model), revision `a8b9c0d1e2f4`, `cover_history.py`
+- Automatic cover: `carousel_cover_autostart.py`, `carousel_cover_scene.py` (editorial), `cover_preview.py`
+- Docs: ADR-0027
 
 ## Test Evidence
 
-Pending.
+See `.agent/reports/AE-0689.dev-summary.md`.
 
 ## QA Report
 
-Pending.
+See `.agent/reports/AE-0689.qa.md`.
 
 ## Decision Log
 
-Pending.
+- The scene is written in the cover's background task, not in the run: at most two calls of 25 seconds each.
+- Scenes are kept in a new table, `carousel_cover_scenes`, which production creates at startup.
+- Failed generations count as a photo's use, so an unreadable photo does not stay first in line.
+- A cover without a usable scene uses the title with the old image instruction (v1).
+- Open: "the photos of one cover do not all show the same clothes". Nothing records what a photo shows. Reading it from the
+  image would send the owner's photos to one more provider; asking the owner needs a photo library screen that does not exist. The
+  rotation mixes the photos and the image instruction takes the clothes from the scene, but neither checks this.
+- Open: the real covers for the owner. The owner decides when to generate them; the steps are in the dev summary.
+- AE-0685 reached main during this work, so main was merged in and the company rule is applied: a carousel of another company
+  gets no automatic cover, preview or sample.
 
 ## Blockers
 
@@ -120,4 +135,4 @@ None.
 
 ## Final Summary
 
-Pending.
+Automatic covers rotate the whole photo library and get a written scene with new clothes, pose, place and light. Two criteria are open.
