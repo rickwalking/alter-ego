@@ -47,7 +47,7 @@ MARKET = {
     "pose": "caminhando com uma sacola",
     "angle": "corpo inteiro, 35mm",
     "light": "sol da manhã",
-    "prompt": "Corpo inteiro numa feira livre coberta, sacola de papel com pequenos robôs",
+    "prompt": "Camisa de linho verde numa feira livre, sacola de papel com robôs",
 }
 
 
@@ -142,7 +142,7 @@ class TestScene:
         assert scene.wardrobe == "camisa de linho verde"
         assert llm.calls == 1
         assert scene.direction() == (
-            "Corpo inteiro numa feira livre coberta, sacola de papel com pequenos robôs\n"
+            "Camisa de linho verde numa feira livre, sacola de papel com robôs\n"
             "Clothes: camisa de linho verde\n"
             "Pose: caminhando com uma sacola\n"
             "Place: feira livre coberta\n"
@@ -216,6 +216,11 @@ class TestPerson:
             "Pele morena sob luz quente",
             "Corpo atlético, camiseta azul",
             "Traços asiáticos em close",
+            "Pessoa alta caminhando",
+            "Um homem muito forte na escada",
+            "a tall man by the window",
+            "Autor de cabelos grisalhos",
+            "Rosto com barba em close",
             "Fulano caminhando na praça",
             "Retrato de SOBRENOME na escada",
         ],
@@ -235,6 +240,18 @@ class TestPerson:
     def test_clothes_and_places_are_not_a_person(self, text: str) -> None:
         """Scenario: The scene never describes the person."""
         assert not describes_person(text, "Fulano de Sobrenome")
+
+    @pytest.mark.parametrize("text", ["Jo na praça", "Retrato de Li"])
+    def test_a_short_name_is_a_name_too(self, text: str) -> None:
+        """Scenario: The scene never describes the person."""
+        assert describes_person(text, "Jo de Li")
+        assert not describes_person("Rua de pedra", "Jo de Li")
+
+    async def test_a_brief_with_other_clothes_is_refused(self) -> None:
+        """Scenario: A brief that dresses the person in something else is refused."""
+        brief = "Jaqueta preta numa feira livre, sacola de papel com robôs"
+
+        assert await _scene(_LLM(_answer(_alike(prompt=brief)))) is None
 
     async def test_the_check_reads_every_field(self) -> None:
         """Scenario: The scene never describes the person."""

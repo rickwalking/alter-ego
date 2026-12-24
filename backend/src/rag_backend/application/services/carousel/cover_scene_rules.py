@@ -3,7 +3,10 @@
 Two texts look alike when they share at least half of the shorter one's words
 (accents, case and short words ignored), so "jaqueta preta" repeats "jaqueta
 preta de couro". The comparison is about words, not meaning: the prompt asks
-the model for the difference and this check catches a plain repetition.
+the model for the difference and this check catches a plain repetition. The
+same measure tells whether the brief names the clothes of the scene, so a
+brief never dresses the person in something else. The person check is a word
+list as well, behind a prompt that forbids it.
 """
 
 from __future__ import annotations
@@ -16,6 +19,7 @@ from rag_backend.domain.constants.cover_scene import (
     ALIKE_IGNORED_WORDS,
     ALIKE_SHARE,
     ALIKE_WORD_MIN_LEN,
+    NAME_PARTICLES,
     NAME_WORD_MIN_LEN,
     PERSON_PATTERN,
 )
@@ -48,6 +52,12 @@ def looks_alike(one: str, other: str) -> bool:
     return shared / min(len(first), len(second)) >= ALIKE_SHARE
 
 
+def _names(text: str, choice: str) -> bool:
+    """Whether ``text`` has at least half of the words of ``choice``."""
+    wanted = _words(choice)
+    return len(wanted & _words(text)) >= ALIKE_SHARE * len(wanted)
+
+
 def describes_person(text: str, name: str) -> bool:
     """Whether ``text`` names the person or describes their age, body or ethnicity."""
     plain = _plain(text)
@@ -56,7 +66,7 @@ def describes_person(text: str, name: str) -> bool:
     names = {
         word
         for word in _WORD.findall(_plain(name))
-        if len(word) >= NAME_WORD_MIN_LEN and word not in ALIKE_IGNORED_WORDS
+        if len(word) >= NAME_WORD_MIN_LEN and word not in NAME_PARTICLES
     }
     return not names.isdisjoint(_WORD.findall(plain))
 
@@ -69,8 +79,10 @@ class SceneRules:
     owner_name: str = ""
 
     def allows(self, scene: CoverScene) -> bool:
-        """New clothes, pose and place, and nothing about the person."""
+        """New clothes, pose and place, one outfit, nothing about the person."""
         if describes_person(f"{scene.direction()}\n{scene.angle}", self.owner_name):
+            return False
+        if not _names(scene.prompt, scene.wardrobe):
             return False
         return not any(self._repeats(scene, earlier) for earlier in self.latest)
 

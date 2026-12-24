@@ -57,6 +57,7 @@ def test_the_clothes_come_from_the_direction() -> None:
     assert "Keep their face, hair, skin tone and build exactly" in prompt
     assert "clothes, pose, place and light come from the direction" in prompt
     assert "even when the photos show other clothes" in prompt
+    assert "those lines are right" in prompt
 
 
 def test_the_prompts_of_a_manual_cover_stay() -> None:

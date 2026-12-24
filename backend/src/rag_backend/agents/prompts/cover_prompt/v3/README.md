@@ -7,4 +7,4 @@ Loaded through `agents.prompts.registry` (AE-0689). "Mais ideias" on the website
   none), which every idea must avoid. It asks for fewer jackets and no black one, for clothes that
   suit the place, and for every short field to be filled in. The answer has the shape of v2; the
   server takes the first idea that names every choice, repeats no recent clothes, pose or place and
-  says nothing about the person.
+  says nothing about the person (names, age, body, hair, skin, ethnicity).

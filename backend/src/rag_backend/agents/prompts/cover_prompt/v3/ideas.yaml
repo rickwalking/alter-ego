@@ -53,8 +53,8 @@ template: |
   - name colours in words drawn from the palette (e.g. "indigo and graphite
     tones"), never as hex codes.
   Describe only the scene: never name the person, even when the topic does, never
-  mention their age, body, skin or ethnicity, never invent their home, family,
-  workplace or any other personal detail, and do not use brand names.
+  mention their age, body, hair, skin or ethnicity, never invent their home,
+  family, workplace or any other personal detail, and do not use brand names.
 
   Return ONLY a JSON object, no markdown, in this shape. The short fields name the
   choices you made, each in at most 12 words and always filled in; the prompt is

@@ -71,6 +71,11 @@ Feature: Varied automatic covers (AE-0689)
     When the scene is checked
     Then it is refused
 
+  Scenario: A brief that dresses the person in something else is refused
+    Given the model names one outfit and its brief describes another
+    When the scene is checked
+    Then it is refused
+
   Scenario: The scene call is traced
     When a scene is written
     Then the Langfuse trace carries the phase, agent, user, carousel and content type

@@ -25,17 +25,44 @@ ALIKE_IGNORED_WORDS: frozenset[str] = frozenset({
     *("the", "and", "with", "from", "into", "over", "under", "his", "her"),
 })
 
-NAME_WORD_MIN_LEN: int = 3
+NAME_WORD_MIN_LEN: int = 2
+NAME_PARTICLES: frozenset[str] = frozenset({
+    "de",
+    "da",
+    "do",
+    "das",
+    "dos",
+    "di",
+    "du",
+    "del",
+    "la",
+    "le",
+    "van",
+    "von",
+    "e",
+})
+_PERSON_NOUNS = (
+    r"(?:homem|mulher|rapaz|moca|senhora?|autora?|pessoa|garot[oa]|menin[oa]"
+    r"|man|woman|person|author|guy|boy|girl)"
+)
+_PERSON_ADJECTIVES = (
+    r"(?:alt[oa]|baix[oa]|forte|magr|gord|branc|negr|pret|moren|loir|ruiv|velh"
+    r"|madur|calv|careca|barbud|grisalh|bonit"
+    r"|tall|short|thin|fat|strong|black|white|brown|blond|old|bald|bearded|handsome"
+    r"|beautiful)"
+)
 PERSON_PATTERN: str = (
     r"\b\d{1,3}\s*(?:anos|years?)\b"
     r"|\b(?:jove(?:m|ns)|idos[oa]s?|meia[- ]idade|young|elderly|middle[- ]aged)\b"
-    r"|\b(?:magr[oa]|gord[oa]|musculos[oa]|atletic[oa]|corpulent[oa])s?\b"
-    r"|\b(?:slim|skinny|overweight|muscular|athletic)\b"
+    r"|\b(?:quarentao|cinquentao|grisalh[oa]s?|carecas?|calv[oa]|barbud[oa])\b"
+    r"|\b(?:magr[oa]|gord[oa]|musculos[oa]|atletic[oa]|corpulent[oa]|robust[oa])s?\b"
+    r"|\b(?:slim|skinny|overweight|muscular|athletic|bald|bearded|grey-haired)\b"
+    r"|\b(?:estatura|porte fisico|barba|beard|cabelos?|hair)\b"
     r"|\b(?:pele|skin|etnia|ethnicity|asiatic[oa]s?|asian|african[oa]?s?)\b"
     r"|\b(?:caucasian[oa]?|latin[oa]|hispanic|indigena|mulat[oa]|pard[oa])s?\b"
-    r"|\b(?:homem|mulher|rapaz|moca|pessoa|man|woman|person)\s+"
-    r"(?:branc|negr|pret|moren|velh|black|white|brown|old)"
-    r"|\b(?:black|white|brown|old)\s+(?:man|woman|person)\b"
+    rf"|\b{_PERSON_NOUNS}\s+(?:muito\s+|mais\s+|very\s+)?{_PERSON_ADJECTIVES}"
+    r"|\b(?:tall|short|thin|fat|strong|black|white|brown|blond|old|handsome|beautiful)"
+    rf"\s+{_PERSON_NOUNS}\b"
 )
 
 PROMPT_COVER_SCENE_VERSION: str = "v3"
@@ -57,6 +84,7 @@ __all__ = [
     "LOG_COVER_SCENE_FAILED",
     "LOG_COVER_SCENE_FALLBACK",
     "LOG_COVER_SCENE_WRITTEN",
+    "NAME_PARTICLES",
     "NAME_WORD_MIN_LEN",
     "PERSON_PATTERN",
     "PHOTO_HISTORY_COVERS",
