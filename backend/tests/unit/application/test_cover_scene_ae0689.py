@@ -1,6 +1,6 @@
 """The photo rotation and the written scene of an automatic cover.
 
-Feature: Varied automatic covers (AE-0689)
+Feature: Varied automatic covers
 (tests/features/autopilot_varied_covers_ae0689.feature). The LLM is scripted.
 """
 

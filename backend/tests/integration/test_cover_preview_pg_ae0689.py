@@ -1,6 +1,6 @@
 """The preview and the samples of the next automatic covers, on Postgres.
 
-Feature: Varied automatic covers (AE-0689)
+Feature: Varied automatic covers
 (tests/features/autopilot_varied_covers_ae0689.feature). Only the chat model,
 the image bridge and the scheduling of the background task are stubbed. Skipped
 without a Postgres ``DATABASE_URL`` (CI sets one).

@@ -1,6 +1,6 @@
 """A cover asked for by hand keeps its photos, direction and instruction.
 
-Feature: Varied automatic covers (AE-0689)
+Feature: Varied automatic covers
 (tests/features/autopilot_varied_covers_ae0689.feature). The real app over an
 in-memory SQLite database with a fake image bridge editor.
 """
