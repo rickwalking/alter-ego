@@ -41,22 +41,24 @@ export function BookingNextStep({
         {t("about", { service: serviceName })}
       </p>
       <p>{t(schedulerHref ? "schedulerBody" : "unavailable")}</p>
-      <div className="flex flex-wrap gap-4 pt-2">
-        {schedulerHref ? (
-          <a
-            href={schedulerHref}
-            rel="noreferrer"
-            className="landing-cta-primary"
-          >
-            {t("schedulerCta")}
-          </a>
-        ) : null}
-        <LinkedInLink
-          label={t("linkedInCta")}
-          className={
-            schedulerHref ? "landing-cta-ghost" : "landing-cta-primary"
-          }
-        />
+      <div className="landing-cta-row pt-2">
+        <div className="landing-cta-pair" data-testid="booking-actions">
+          {schedulerHref ? (
+            <a
+              href={schedulerHref}
+              rel="noreferrer"
+              className="landing-cta-primary"
+            >
+              {t("schedulerCta")}
+            </a>
+          ) : null}
+          <LinkedInLink
+            label={t("linkedInCta")}
+            className={
+              schedulerHref ? "landing-cta-ghost" : "landing-cta-primary"
+            }
+          />
+        </div>
       </div>
       <p className="pt-2 text-sm">{t.rich("privacy", { link: privacy })}</p>
     </section>

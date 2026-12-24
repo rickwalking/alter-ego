@@ -37,6 +37,7 @@ from rag_backend.domain.constants.palette_types import PaletteMode
 from rag_backend.domain.models import CarouselProject
 from rag_backend.domain.models.palette import CustomPalette
 from rag_backend.domain.protocols.palette import PaletteRepository
+from rag_backend.modules.business_profile import is_tenant_carousel
 
 _logger = structlog.get_logger(__name__)
 
@@ -121,7 +122,10 @@ class PaletteResolverService:
         """Resolve ``project.theme`` to a concrete palette (never raises).
 
         Any repository failure degrades to the registry; it never fails generation.
+        Custom palettes are the owner's, so a served company's carousel has none.
         """
+        if is_tenant_carousel(project):
+            return _registry_only(project)
         try:
             return await self._resolve_union(project)
         except Exception:

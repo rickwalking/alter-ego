@@ -33,6 +33,11 @@ from rag_backend.domain.models.carousel_rubric import (
 )
 from rag_backend.domain.models.rubric import RubricCriterion
 from rag_backend.domain.rubric_scoring import normalize_criteria
+from rag_backend.modules.business_profile import (
+    chosen_profile,
+    own_rubrics,
+    rubric_name_fits,
+)
 
 
 @dataclass(frozen=True)
@@ -74,7 +79,7 @@ class CarouselRubricAcl:
         if rubric_id is None:
             return await self._default_rubric_id()
         model = await self._session.get(QualityRubricModel, rubric_id)
-        if model is None:
+        if model is None or not rubric_name_fits(str(model.name), chosen_profile().key):
             raise RubricChoiceError(ERR_RUBRIC_NOT_FOUND)
         if not _applies_to_carousels(model.applicable_content_types):
             raise RubricChoiceError(ERR_RUBRIC_NOT_FOR_CAROUSELS)
@@ -87,13 +92,27 @@ class CarouselRubricAcl:
 
         rows = await self._session.execute(
             select(QualityRubricModel.id, QualityRubricModel.applicable_content_types)
-            .where(QualityRubricModel.is_default.is_(True))
+            .where(QualityRubricModel.is_default.is_(True), own_rubrics())
             .order_by(QualityRubricModel.created_at, QualityRubricModel.id)
         )
         for rubric_id, content_types in rows:
             if _applies_to_carousels(content_types):
                 return str(rubric_id)
         return None
+
+    async def rubric_named(self, name: str) -> str | None:
+        """The oldest rubric called ``name``, or none."""
+        from rag_backend.infrastructure.database.models.persona_rubric import (
+            QualityRubricModel,
+        )
+
+        found = await self._session.scalar(
+            select(QualityRubricModel.id)
+            .where(QualityRubricModel.name == name)
+            .order_by(QualityRubricModel.created_at)
+            .limit(1)
+        )
+        return None if found is None else str(found)
 
     async def project_rubric(self, project_id: str) -> CarouselRubric | None:
         """The carousel's rubric with its criteria, or ``None``."""

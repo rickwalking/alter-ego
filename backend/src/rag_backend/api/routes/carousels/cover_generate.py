@@ -57,6 +57,7 @@ from rag_backend.domain.constants.rate_limits import (
 from rag_backend.domain.models import CarouselProject, User
 from rag_backend.domain.models.cover_generation import CoverGeneration
 from rag_backend.modules.autopilot import cover_review_hold
+from rag_backend.modules.business_profile import refuse_tenant_carousel
 from rag_backend.modules.editorial.public import (
     CarouselAutomationAcl,
     CoverReviewTarget,
@@ -97,6 +98,7 @@ async def get_cover_generation_context(
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND, detail=ERR_CAROUSEL_NOT_FOUND
         )
+    refuse_tenant_carousel(project)
     return CoverGenerationContext(
         user_id=str(current_user.id),
         project=project,

@@ -85,6 +85,7 @@ from rag_backend.domain.models.blog_generation_state import (
     generation_of,
     status_of,
 )
+from rag_backend.modules.business_profile import refuse_tenant_carousel
 
 router = APIRouter(tags=["blog_generate"])
 
@@ -128,7 +129,8 @@ async def create_blog_from_carousel(
 ) -> BlogGenerationAccepted | JSONResponse:
     """202 + a draft; 404 unknown project; 409 when the project has a blog row."""
     db, current_user = load.db, load.user
-    await get_carousel_project_for_user(db, body.project_id, current_user)
+    project = await get_carousel_project_for_user(db, body.project_id, current_user)
+    refuse_tenant_carousel(project)
     existing = await live_post_id_for_project(db, str(body.project_id))
     if existing is not None:
         return _conflict(existing)

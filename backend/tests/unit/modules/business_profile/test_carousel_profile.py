@@ -40,7 +40,7 @@ from tests.unit.modules.business_profile.profile_support import (
 
 _SRC = Path(rag_backend.__file__).parent
 _CREATE_CALL = "CarouselProject"
-_STAMP_CALL = "stamp_deployed_profile"
+_STAMP_CALLS = ("stamp_deployed_profile", "stamp_chosen_profile")
 _HYDRATION = Path("infrastructure/database/models/carousel.py")
 _E2E_SEED = Path(__file__).parents[4] / "scripts" / "seed_e2e_carousel_fixtures.py"
 _STORED = Path(__file__).parents[3] / "fixtures" / "business_profile_snapshots"
@@ -199,7 +199,10 @@ def _named_calls(function: ast.AST, name: str) -> int:
 def _creations(source: str) -> list[tuple[int, int]]:
     """Each top-level definition that creates carousels: (created, stamped)."""
     counts = [
-        (_named_calls(node, _CREATE_CALL), _named_calls(node, _STAMP_CALL))
+        (
+            _named_calls(node, _CREATE_CALL),
+            sum(_named_calls(node, name) for name in _STAMP_CALLS),
+        )
         for node in ast.parse(source).body
     ]
     return [pair for pair in counts if pair[0]]

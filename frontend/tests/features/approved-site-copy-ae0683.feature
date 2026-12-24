@@ -32,6 +32,25 @@ Feature: Homepage that opens with what I do
       | 901   | three columns |
       | 1440  | three columns |
 
+  @AE-0684
+  Scenario Outline: The buttons share one width
+    When <page> is <width> pixels wide
+    Then its two buttons have the same width and height
+    And no label wraps and nothing overflows sideways
+    Examples:
+      | page         | width |
+      | the homepage | 375   |
+      | the homepage | 1024  |
+      | the homepage | 1440  |
+      | /book        | 375   |
+      | /book        | 1024  |
+      | /book        | 1440  |
+
+  @AE-0684
+  Scenario: The buttons sit side by side on a desktop
+    When the homepage is 1440 pixels wide
+    Then its two buttons are on the same row
+
   Scenario: Company deployment
     Given a deployment that serves a company profile
     Then neither the homepage nor its links are served

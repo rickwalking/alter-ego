@@ -32,6 +32,7 @@ from rag_backend.infrastructure.database.models.carousel import CarouselProjectM
 from rag_backend.infrastructure.database.models.persona_rubric import (
     RubricEvaluationScoreModel,
 )
+from rag_backend.modules.business_profile import hidden_carousel_ids
 
 AD_HOC_EVALUATION_CONTENT_ID = str(UUID(int=0))
 QUALITY_SCORE_DECIMALS = 1
@@ -55,7 +56,8 @@ async def content_quality_summary(
     """
     score = RubricEvaluationScoreModel
     query = select(func.avg(score.overall_score), func.count(score.id)).where(
-        score.content_id != AD_HOC_EVALUATION_CONTENT_ID
+        score.content_id != AD_HOC_EVALUATION_CONTENT_ID,
+        score.content_id.not_in(hidden_carousel_ids()),
     )
     if author_id is not None:
         owned_carousels = select(CarouselProjectModel.id).where(
