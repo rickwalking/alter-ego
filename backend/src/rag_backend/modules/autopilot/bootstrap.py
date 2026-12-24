@@ -55,6 +55,7 @@ from rag_backend.modules.autopilot.constants import (
     DEFAULT_DAILY_CAP,
     SIGNAL_CACHE_TTL_SECONDS,
 )
+from rag_backend.modules.autopilot.domain.cover_limit import CoverLimitNotifier
 from rag_backend.modules.autopilot.domain.ports import RecordServedUrls
 from rag_backend.modules.autopilot.domain.publish import (
     ManualPublishCommand,
@@ -284,6 +285,7 @@ class AutopilotTickConfig:
     start_spacing_minutes: int = DEFAULT_START_SPACING_MINUTES
     daily_cap: int = DEFAULT_DAILY_CAP
     checkpointer: object | None = None
+    cover_limit_notice: CoverLimitNotifier | None = None
 
 
 class AutopilotRunnerTickAdapter:
@@ -335,7 +337,9 @@ def runner_dependencies(
 
     repo = SqlAlchemyAutopilotRepository(session)
     auto_cover = EditorialAutoCoverScheduler(
-        lambda: get_session_maker()(), consent=config.cover_consent
+        lambda: get_session_maker()(),
+        consent=config.cover_consent,
+        limit_notice=config.cover_limit_notice,
     )
     driver = InProcessEditorialDriver(
         EditorialDriverConfig(

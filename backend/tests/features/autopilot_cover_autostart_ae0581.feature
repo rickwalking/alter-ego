@@ -3,7 +3,7 @@ Feature: Autopilot auto-cover for new carousels (AE-0581)
   cover generation through the existing Grok images.edit path, with the
   owner's current library photos as references. The owner's standing consent
   (AUTOPILOT_COVER_CONSENT) gates the step: without it the step skips and logs
-  and no photo is read or sent. The existing caps (4 per carousel, 40 per
+  and no photo is read or sent. The existing caps (4 per carousel, 100 per
   month, one pending per carousel) refuse extra jobs.
 
   Scenario: A fresh autopilot carousel gets one cover job

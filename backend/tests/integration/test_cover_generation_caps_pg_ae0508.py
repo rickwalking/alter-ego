@@ -217,12 +217,12 @@ async def test_two_starts_on_a_carousel_at_three_of_four_let_one_through() -> No
 
 
 @requires_postgres
-async def test_two_starts_at_thirty_nine_of_forty_let_one_through() -> None:
+async def test_two_starts_at_ninety_nine_of_one_hundred_let_one_through() -> None:
     """Scenario: Two simultaneous starts at the last slot let exactly one through."""
     async with isolated_schema(_TABLES) as engine:
-        owner_id, (first, second) = await _seed(engine, 0, 39)
+        owner_id, (first, second) = await _seed(engine, 0, 99)
         outcomes = await _race(engine, owner_id, (first, second))
         live = await _live_rows(engine, owner_id)
 
     assert outcomes == ["cover_generation_monthly_cap", "pending"]
-    assert live == 40
+    assert live == 100

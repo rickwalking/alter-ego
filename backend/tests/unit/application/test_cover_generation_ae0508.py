@@ -249,7 +249,7 @@ class TestStart:
         [
             ([CoverGenerationStatus.PENDING], 0, "cover_generation_in_progress"),
             ([CoverGenerationStatus.SUCCEEDED] * 4, 4, "cover_generation_carousel_cap"),
-            ([CoverGenerationStatus.FAILED] * 5, 40, "cover_generation_monthly_cap"),
+            ([CoverGenerationStatus.FAILED] * 5, 100, "cover_generation_monthly_cap"),
         ],
     )
     async def test_caps(
@@ -267,28 +267,28 @@ class TestStart:
         rows = [CoverGenerationStatus.SUCCEEDED] * 3 + [
             CoverGenerationStatus.FAILED
         ] * 3
-        store = _Store(rows=[_generation(s) for s in rows], month=39)
+        store = _Store(rows=[_generation(s) for s in rows], month=99)
         run = await CoverGenerationService(store, _Photos(), _config()).start(_start())
         assert run.generation.status is CoverGenerationStatus.PENDING
 
     async def test_usage_counts_only_live_generations(self) -> None:
-        """Scenario: The monthly cap is forty."""
+        """Scenario: The monthly cap is one hundred."""
         rows = [CoverGenerationStatus.SUCCEEDED, CoverGenerationStatus.FAILED]
         store = _Store(rows=[_generation(s) for s in rows], month=7)
         usage = await CoverGenerationService(store, _Photos(), _config()).usage(
             _project(), _OWNER
         )
         assert (usage.carousel_used, usage.carousel_cap) == (1, 4)
-        assert (usage.month_used, usage.month_cap) == (7, 40)
+        assert (usage.month_used, usage.month_cap) == (7, 100)
         assert (usage.carousel_attempts, usage.carousel_attempt_cap) == (2, 12)
-        assert usage.month_attempt_cap == 120
+        assert usage.month_attempt_cap == 300
         assert store.commits == 1
 
     @pytest.mark.parametrize(
         ("failed", "month_attempts", "code"),
         [
             (12, 12, "cover_generation_carousel_attempts"),
-            (2, 120, "cover_generation_monthly_attempts"),
+            (2, 300, "cover_generation_monthly_attempts"),
         ],
     )
     async def test_attempt_ceiling_counts_failures(
@@ -304,7 +304,7 @@ class TestStart:
     async def test_below_the_attempt_ceiling_starts(self) -> None:
         """Scenario: Failed attempts are free up to a hard attempt ceiling."""
         rows = [_generation(CoverGenerationStatus.FAILED) for _ in range(11)]
-        store = _Store(rows=rows, month=0, month_attempts=119)
+        store = _Store(rows=rows, month=0, month_attempts=299)
         run = await CoverGenerationService(store, _Photos(), _config()).start(_start())
         assert run.generation.status is CoverGenerationStatus.PENDING
 

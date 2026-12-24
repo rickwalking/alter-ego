@@ -58,7 +58,7 @@ describe("CoverGeneratePanel", () => {
     const dialog = await screen.findByRole("dialog");
     expect(dialog.textContent).toContain('"count":1');
     expect(dialog.textContent).toContain('"carouselCap":4');
-    expect(dialog.textContent).toContain('"monthCap":40');
+    expect(dialog.textContent).toContain('"monthCap":100');
     expect(postBodies()).toEqual([]);
     await user.click(screen.getByRole("button", { name: "confirm.action" }));
 
@@ -188,9 +188,9 @@ describe("CoverGeneratePanel", () => {
   /** Scenario: The attempt ceiling disables the action with the reason */
   it.each([
     [{ carousel_used: 4 }, "blocked.carouselCap"],
-    [{ month_used: 40 }, "blocked.monthlyCap"],
+    [{ month_used: 100 }, "blocked.monthlyCap"],
     [{ carousel_attempts: 12 }, "blocked.carouselAttempts"],
-    [{ month_attempts: 120 }, "blocked.monthlyAttempts"],
+    [{ month_attempts: 300 }, "blocked.monthlyAttempts"],
   ])("disables the action at a cap (%o)", async (usage, reason) => {
     routeApi([list(usage)]);
     const { user } = renderPanel();
@@ -301,7 +301,7 @@ describe("cover generation copy", () => {
       const body = generate.confirm.body;
       expect(generate.usage).toContain("21:00");
       expect(generate.blocked.monthlyCap).toContain("21:00");
-      expect(generate.blocked.monthlyAttempts).toContain("120");
+      expect(generate.blocked.monthlyAttempts).toContain("300");
       expect(generate.blocked.carouselAttempts).toContain("12");
       expect(body).toContain("OpenAI (ChatGPT)");
       expect(generate.confirm.title).toContain("OpenAI (ChatGPT)");

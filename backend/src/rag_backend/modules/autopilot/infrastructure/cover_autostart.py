@@ -4,7 +4,8 @@ The runner asks for one cover generation when a queued run starts a fresh
 carousel. Without the owner's recorded consent (the ``AUTOPILOT_COVER_CONSENT``
 switch) the step skips and logs before any photo is even read — none leaves
 the app. The generation runs on its own session, so a failure can never break
-the tick's session: the run is never affected by the cover.
+the tick's session: the run is never affected by the cover. A refusal by a
+monthly limit goes to ``limit_notice`` (None without Telegram).
 
 ``apply_cover`` (the runner, at each gate before it resumes) puts the
 succeeded cover on slide 1 under the same consent; the editorial selection
@@ -14,6 +15,7 @@ writes on its own sessions and a crash is logged, never raised.
 from __future__ import annotations
 
 from collections.abc import Callable
+from datetime import UTC, datetime
 
 import structlog
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -24,6 +26,10 @@ from rag_backend.modules.autopilot.cover_constants import (
     LOG_COVER_AUTO_SKIPPED,
     LOG_COVER_AUTO_STARTED,
     SKIP_COVER_NO_CONSENT,
+)
+from rag_backend.modules.autopilot.domain.cover_limit import (
+    CoverLimitNotifier,
+    CoverLimitRefusal,
 )
 from rag_backend.modules.editorial.public import (
     AutoCoverOutcome,
@@ -37,20 +43,33 @@ logger = structlog.get_logger()
 class EditorialAutoCoverScheduler:
     """``AutoCoverScheduler`` and ``AutoCoverApplier``, both consent-gated."""
 
-    def __init__(self, sessions: Callable[[], AsyncSession], *, consent: bool) -> None:
+    def __init__(
+        self,
+        sessions: Callable[[], AsyncSession],
+        *,
+        consent: bool,
+        limit_notice: CoverLimitNotifier | None = None,
+    ) -> None:
         self._sessions = sessions
         self._consent = consent
+        self._limit_notice = limit_notice
 
     async def start_cover(self, project_id: str) -> None:
-        """Schedule the carousel's cover, or skip with a logged reason."""
+        """Schedule the carousel's cover, or skip with a logged reason.
+
+        The moment is read before the request, so a refusal at the turn of the
+        month is never reported as the new month's.
+        """
         if not self._consent:
             _log_skip(project_id, SKIP_COVER_NO_CONSENT)
             return
+        moment = datetime.now(UTC)
         outcome = await self._run(project_id)
         if outcome is None:
             return
         if not outcome.scheduled:
             _log_skip(project_id, outcome.reason)
+            await self._tell_owner(outcome, moment)
             return
         logger.info(
             LOG_COVER,
@@ -70,6 +89,20 @@ class EditorialAutoCoverScheduler:
                 LOG_COVER, action=ACTION_APPLY_COVER, project_id=project_id
             )
             return False
+
+    async def _tell_owner(self, outcome: AutoCoverOutcome, moment: datetime) -> None:
+        """The month's notice, only when a monthly limit refused the cover."""
+        limit = outcome.monthly_limit
+        if limit is None or self._limit_notice is None:
+            return
+        await self._limit_notice.refused(
+            CoverLimitRefusal(
+                owner_id=limit.owner_id,
+                limit=limit.limit,
+                counts_attempts=limit.counts_attempts,
+                moment=moment,
+            )
+        )
 
     async def _run(self, project_id: str) -> AutoCoverOutcome | None:
         """The facade call on its own session; None when it crashed."""

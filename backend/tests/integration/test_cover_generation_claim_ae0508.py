@@ -118,12 +118,12 @@ class TestAttemptCeiling:
         body = listed.json()
         assert body["carousel_used"] == 0
         assert (body["carousel_attempts"], body["carousel_attempt_cap"]) == (12, 12)
-        assert body["month_attempt_cap"] == 120
+        assert body["month_attempt_cap"] == 300
         assert response.status_code == 409
         assert response.json()["detail"] == "cover_generation_carousel_attempts"
         assert editor.jobs == []
 
-    async def test_a_hundred_twenty_attempts_block_the_month(
+    async def test_three_hundred_attempts_block_the_month(
         self, client: AsyncClient, asset_dirs: Path, editor: FakeEditor
     ) -> None:
         """Scenario: Failed attempts are free up to a hard attempt ceiling."""
@@ -132,7 +132,7 @@ class TestAttemptCeiling:
         now = datetime.now(UTC)
         for _ in range(10):
             other = await project(client, photo["id"])
-            await insert_rows(other, [("failed", now)] * 12)
+            await insert_rows(other, [("failed", now)] * 30)
 
         response = await client.post(
             f"/api/carousels/{project_id}/cover-generations",

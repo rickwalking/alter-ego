@@ -20,6 +20,10 @@ from rag_backend.application.services.carousel.cover_generation import (
 from rag_backend.domain.constants.carousel_cover_pick import ERR_COVER_PICK_NOT_POV
 from rag_backend.domain.constants.cover_generation import (
     COVER_GENERATION_MAX_PHOTOS,
+    ERR_COVER_GENERATION_CAROUSEL_ATTEMPTS,
+    ERR_COVER_GENERATION_CAROUSEL_CAP,
+    ERR_COVER_GENERATION_IN_PROGRESS,
+    ERR_COVER_GENERATION_MONTHLY_ATTEMPTS,
     ERR_COVER_GENERATION_MONTHLY_CAP,
 )
 from rag_backend.domain.models import CarouselProject
@@ -196,6 +200,41 @@ class TestScheduleAutopilotCover:
         assert not outcome.scheduled
         assert outcome.reason == f"refused:{ERR_COVER_GENERATION_MONTHLY_CAP}"
         assert scheduled == []
+
+    @pytest.mark.parametrize(
+        ("code", "expected"),
+        [
+            (ERR_COVER_GENERATION_MONTHLY_CAP, (100, False)),
+            (ERR_COVER_GENERATION_MONTHLY_ATTEMPTS, (300, True)),
+            (ERR_COVER_GENERATION_CAROUSEL_CAP, None),
+            (ERR_COVER_GENERATION_CAROUSEL_ATTEMPTS, None),
+            (ERR_COVER_GENERATION_IN_PROGRESS, None),
+        ],
+    )
+    async def test_only_monthly_refusals_name_the_limit(
+        self,
+        monkeypatch: pytest.MonkeyPatch,
+        db_session: AsyncSession,
+        code: str,
+        expected: tuple[int, bool] | None,
+    ) -> None:
+        """Feature: tests/features/autopilot_cover_limit_ae0687.feature
+
+        Scenario: Another skip reason sends nothing
+        """
+        service = _Service(error=CoverGenerationRefusedError(code))
+        _helper(
+            monkeypatch, project=_project(), photos=_Library(_PHOTOS), service=service
+        )
+
+        limit = (await schedule_autopilot_cover(db_session, _PROJECT)).monthly_limit
+
+        if expected is None:
+            assert limit is None
+            return
+        assert limit is not None
+        assert limit.owner_id == _OWNER
+        assert (limit.limit, limit.counts_attempts) == expected
 
     # Scenario: Without library photos the step skips
     @pytest.mark.asyncio
