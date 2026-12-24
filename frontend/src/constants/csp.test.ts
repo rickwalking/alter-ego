@@ -17,12 +17,23 @@ describe("buildContentSecurityPolicy (AE-0305)", () => {
     expect(prod).toContain("img-src 'self' data: blob: https:;");
   });
 
-  it("keeps every non-img-src directive identical across environments", () => {
-    const stripImgSrc = (csp: string): string[] =>
-      csp.split("; ").filter((directive) => !directive.startsWith("img-src"));
+  // Scenario: an injected script can neither evaluate text nor send data away
+  it("has no eval and names every host a production page may reach", () => {
+    const directives = buildContentSecurityPolicy(true).split("; ");
+    const connect = directives.find((one) => one.startsWith("connect-src"));
 
-    expect(stripImgSrc(buildContentSecurityPolicy(true))).toEqual(
-      stripImgSrc(buildContentSecurityPolicy(false)),
+    expect(directives.join()).not.toContain("unsafe-eval");
+    expect(connect).toBe(
+      "connect-src 'self' https://vitals.vercel-insights.com https://cloudflareinsights.com",
+    );
+  });
+
+  it("keeps every other directive identical across environments", () => {
+    const shared = (csp: string): string[] =>
+      csp.split("; ").filter((one) => !/^(img|script|connect)-src/.test(one));
+
+    expect(shared(buildContentSecurityPolicy(true))).toEqual(
+      shared(buildContentSecurityPolicy(false)),
     );
   });
 
