@@ -143,11 +143,16 @@ async def scened_cover(
 def scened_cover_task(
     wiring: CoverRunWiring, run: CoverGenerationRun, project: CarouselProject
 ) -> Callable[[], Awaitable[CoverGenerationStatus]]:
-    """The scene, then the run and the slide-1 selection."""
+    """The scene, then the run and the slide-1 selection.
+
+    The selection compares slide 1 with ``project`` as it is now, at scheduling,
+    not as it is once the scene is written.
+    """
+    scheduled = replace(project)
 
     async def _execute() -> CoverGenerationStatus:
-        chosen_wiring, chosen_run = await scened_cover(wiring, run, project)
-        return await selecting_cover_task(chosen_wiring, chosen_run, project)()
+        chosen_wiring, chosen_run = await scened_cover(wiring, run, scheduled)
+        return await selecting_cover_task(chosen_wiring, chosen_run, scheduled)()
 
     return _execute
 

@@ -51,6 +51,7 @@ from rag_backend.infrastructure.database.creator_asset_repository import (
 from rag_backend.modules.editorial.infrastructure import (
     carousel_cover_autoselect,
     carousel_cover_autostart,
+    carousel_cover_scene,
 )
 from rag_backend.modules.editorial.infrastructure.carousel_cover_autoselect import (
     with_cover_selection,
@@ -148,24 +149,37 @@ class _Run:
 @pytest.mark.unit
 class TestScheduleWiring:
     # Scenario: A succeeded autopilot cover becomes slide 1's cover
-    def test_schedules_the_wrapped_task_with_the_baseline(
+    async def test_schedules_the_wrapped_task_with_the_baseline(
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
+        """The task writes the scene first; the baseline stays the scheduling one."""
         hook = uuid4()
         project = CarouselProject(topic="T", audience="A", niche="N")
         project.hook_asset_id = hook
         wrapped: list[tuple[object, AutoCoverSelection]] = []
-        scheduled: list[tuple[object, str]] = []
+        scheduled: list[tuple[Callable[[], Awaitable[object]], str]] = []
+        steps: list[str] = []
         generation_id = uuid4()
 
         monkeypatch.setattr(
             carousel_cover_autoselect, "cover_generation_task", lambda _w, _r: "gen"
         )
 
+        async def _scene(
+            wiring: object, run: object, _project: object
+        ) -> tuple[object, object]:
+            steps.append("scene")
+            return wiring, run
+
+        async def _wrapped() -> str:
+            steps.append("run")
+            return "done"
+
         def _wrap(generate: object, selection: AutoCoverSelection) -> object:
             wrapped.append((generate, selection))
-            return "wrapped"
+            return _wrapped
 
+        monkeypatch.setattr(carousel_cover_scene, "scened_cover", _scene)
         monkeypatch.setattr(carousel_cover_autoselect, "with_cover_selection", _wrap)
         monkeypatch.setattr(
             cover_generation_tasks,
@@ -179,7 +193,10 @@ class TestScheduleWiring:
             project,
         )
 
-        assert scheduled == [("wrapped", str(generation_id))]
+        project.hook_asset_id = uuid4()
+        ((task, scheduled_id),) = scheduled
+        assert (await task(), scheduled_id) == ("done", str(generation_id))
+        assert steps == ["scene", "run"]
         generate, selection = wrapped[0]
         assert generate == "gen"
         assert selection.project_id == str(project.id)
