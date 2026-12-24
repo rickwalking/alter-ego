@@ -17,11 +17,12 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 
 from rag_backend.api.dependencies import require_authenticated_user
 from rag_backend.api.dependencies.presentation import get_presentation_handlers
+from rag_backend.api.dependencies.resource_access import assert_carousel_access
 from rag_backend.application.services.carousel.strategy_handlers import (
     ApplyStrategyResponse,
     StrategyListResponse,
 )
-from rag_backend.domain.models import CarouselStatus
+from rag_backend.domain.models import CarouselStatus, User
 from rag_backend.infrastructure.logging import get_logger
 from rag_backend.modules.presentation import PresentationHandlers
 
@@ -59,6 +60,7 @@ async def apply_strategy(
         ),
     ],
     handlers: Annotated[PresentationHandlers, Depends(get_presentation_handlers)],
+    user: Annotated[User, Depends(require_authenticated_user)],
 ) -> ApplyStrategyResponse:
     if not handlers.strategy_exists(name):
         raise HTTPException(
@@ -72,6 +74,7 @@ async def apply_strategy(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=_ERR_PROJECT_NOT_FOUND,
         )
+    assert_carousel_access(project, user)
     if project.status != CarouselStatus.COMPLETED:
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,

@@ -58,13 +58,13 @@ from rag_backend.api.dependencies.conversation import (
     get_conversation_stream_handler,
     get_legacy_chat_agent_factory,
 )
+from rag_backend.api.dependencies.conversation_access import (
+    assert_conversation_writable,
+    raise_conversation_not_found,
+)
 from rag_backend.api.dependencies.conversation_caller import (
     ConversationCaller,
     get_conversation_caller,
-)
-from rag_backend.api.dependencies.resource_access import (
-    assert_conversation_writable,
-    raise_conversation_not_found,
 )
 from rag_backend.api.middleware.rate_limiting import limiter
 from rag_backend.api.schemas import ChatRequest, ErrorResponse

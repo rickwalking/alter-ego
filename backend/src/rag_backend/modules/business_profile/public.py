@@ -5,6 +5,7 @@ Cross-module code imports only these symbols (also re-exported from the package
 """
 
 from rag_backend.modules.business_profile.application.chosen_company import (
+    chosen_company_key,
     company_chosen,
     company_member,
     works_as_member,
@@ -118,6 +119,7 @@ __all__ = [
     "checked_choice",
     "checked_member_company",
     "chosen_carousels",
+    "chosen_company_key",
     "chosen_profile",
     "company_chosen",
     "company_member",

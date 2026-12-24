@@ -49,3 +49,31 @@ Feature: A company's own users
     Given an editor of the installation itself
     When the editor lists or opens carousels
     Then it is as before, and a company's carousel stays closed
+
+  Scenario: An unusual sign-in header
+    Given a company's user with a valid session
+    When the header has extra spaces, a tab or another blank character
+    Then every path answers as it does with the usual header
+
+  Scenario: A request the company gate did not bind
+    Given a company's user whose request passed the gate without its company
+    When it asks for anything but the account
+    Then it is refused and the owner's studio never answers
+
+  Scenario: The best times to post
+    Given a company's carousel
+    When its user asks for the recommended times
+    Then it is refused, because they come from the owner's audience
+
+  Scenario: A reviewer from elsewhere
+    When a company's user names one of the owner's people as reviewer, or the owner names a company's user
+    Then the answer is that of an unknown id
+
+  Scenario: Whether something of the owner exists
+    When a company's user asks about a blog post or a photo of the owner
+    Then the answer is that of an unknown id
+
+  Scenario: Another layout for someone else's carousel
+    Given an editor of the installation
+    When the editor changes the layout of a carousel that is not theirs
+    Then it is refused

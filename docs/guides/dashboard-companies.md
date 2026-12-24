@@ -40,8 +40,15 @@ editor. The user changes the password at the first sign-in and lands on the comp
   company.
 - A carousel id in the path that is not their company's answers 404. A route that takes a carousel id in the query or the
   body checks it itself.
+- A route that loads the user also refuses a company's user whose request the gate did not bind. The gate and the routes
+  read the token in one place, `api/middleware/auth.py`.
+- An answer never tells whether something of the owner exists: it is that of an unknown id.
+- A reviewer must belong to the studio the request works in.
 - They share the company's carousels: anyone may edit or archive one, only its creator deletes it for good.
 - When the company leaves `BUSINESS_PROFILE_TENANTS`, its users are refused with `company_not_served_here`.
+
+**Going back to a version without company logins:** deactivate the companies' users first (Admin → Users). Older code does
+not know that a user belongs to a company and would treat them as the owner's editors.
 
 ## What belongs to whom
 

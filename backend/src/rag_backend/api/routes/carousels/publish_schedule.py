@@ -138,7 +138,7 @@ async def instagram_schedule_slots(
     request: Request, deps: _Deps
 ) -> InstagramSlotsResponse:
     """The picker's seven days (best ones starred) with their recommended times."""
-    await _owned_project(deps)
+    ensure_profile_can_publish(await _owned_project(deps))
     days = await site_publish_slots(deps.db, str(deps.project_id))
     return InstagramSlotsResponse(days=[_day_response(day) for day in days])
 

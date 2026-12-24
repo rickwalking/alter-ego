@@ -7,13 +7,16 @@ from unittest.mock import AsyncMock, patch
 
 import pytest
 from httpx import AsyncClient
+from sqlalchemy import select
 
 from rag_backend.domain.models import CarouselProject, CarouselStatus
 from rag_backend.infrastructure.container import get_container
+from rag_backend.infrastructure.database.models import UserModel
+from rag_backend.infrastructure.database.models.carousel import CarouselProjectModel
 
 
 async def _create_project(status: CarouselStatus) -> CarouselProject:
-    """Persist a carousel project with the given status into the test DB."""
+    """Persist a carousel of the signed-in editor with the given status."""
     from rag_backend.infrastructure.database.carousel_repository import (
         PostgresCarouselRepository,
     )
@@ -30,6 +33,11 @@ async def _create_project(status: CarouselStatus) -> CarouselProject:
         )
         project.status = status
         created = await repo.create_project(project)
+        editor = await session.scalar(select(UserModel))
+        row = await session.get(CarouselProjectModel, str(created.id))
+        assert editor is not None
+        assert row is not None
+        row.owner_id = editor.id
         await session.commit()
         return created
 

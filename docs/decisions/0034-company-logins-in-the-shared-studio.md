@@ -48,6 +48,7 @@ Chosen: **option 2**.
 
 - Good, because isolation does not depend on each route remembering it.
 - Good, because a new route is closed to companies by default.
+- Bad, because older code ignores the company of a user, so a rollback needs their users deactivated first.
 - Bad, because companies share a database, storage and model credentials.
 - Bad, because a person who works for two companies needs two users.
 

@@ -18,7 +18,11 @@ from rag_backend.application.services.carousel.creator_asset_validation import (
     CreatorAssetValidationError,
 )
 from rag_backend.domain.models import CarouselProject, User
-from rag_backend.modules.business_profile import refuse_tenant_carousel
+from rag_backend.modules.business_profile import (
+    NotInCompanyError,
+    chosen_company_key,
+    refuse_tenant_carousel,
+)
 
 from .creator_assets import default_output_root, map_validation_error
 
@@ -26,9 +30,15 @@ from .creator_assets import default_output_root, map_validation_error
 async def check_hook_photo(
     service: CreatorAssetService, user: User, request: CarouselProjectCreate
 ) -> None:
-    """The photo exists, is the caller's (or an admin's call) and is readable."""
+    """The photo exists, is the caller's (or an admin's call) and is readable.
+
+    The library is the owner's, so a company is refused before the lookup: the answer
+    must not tell whether the photo exists.
+    """
     if request.hook_asset_id is None:
         return
+    if chosen_company_key() is not None:
+        raise NotInCompanyError
     try:
         await service.library_image_path(user, request.hook_asset_id)
     except CreatorAssetValidationError as error:

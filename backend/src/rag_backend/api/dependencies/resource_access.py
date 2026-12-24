@@ -3,15 +3,14 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import NoReturn, TypedDict
+from typing import TypedDict
 from uuid import UUID
 
 from fastapi import HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from rag_backend.api.constants import ERR_CAROUSEL_NOT_FOUND, ERR_CONVERSATION_NOT_FOUND
-from rag_backend.api.dependencies.conversation_caller import ConversationCaller
+from rag_backend.api.constants import ERR_CAROUSEL_NOT_FOUND
 from rag_backend.domain.constants.access_control import ERR_ACCESS_DENIED_NOT_OWNER
 from rag_backend.domain.constants.blog_ai import ERR_BLOG_POST_NOT_FOUND
 from rag_backend.domain.constants.blog_post import BlogPostStatus
@@ -26,15 +25,14 @@ from rag_backend.domain.constants.workflow_validation import (
     ERR_INVALID_CONTENT_TYPE,
     ERR_NOT_ASSIGNED_REVIEWER,
     ERR_REVIEWER_ASSIGNMENT_UNSUPPORTED,
-    ERR_REVIEWER_INVALID,
     ERR_WORKFLOW_FIELD_IMMUTABLE,
     WORKFLOW_IMMUTABLE_UPDATE_FIELDS,
 )
-from rag_backend.domain.models import CarouselProject, Conversation, Document, User
+from rag_backend.domain.models import CarouselProject, Document, User
 from rag_backend.domain.models.user import UserRole
 from rag_backend.infrastructure.database.models import BlogPostModel, UserModel
 from rag_backend.infrastructure.database.models.carousel import CarouselProjectModel
-from rag_backend.modules.business_profile import company_opens
+from rag_backend.modules.business_profile import company_opens, works_as_member
 
 
 class ContentAccessRequest(TypedDict):
@@ -109,43 +107,6 @@ def assert_carousel_access(
             status_code=status.HTTP_403_FORBIDDEN,
             detail=ERR_ACCESS_DENIED_NOT_OWNER,
         )
-
-
-def raise_conversation_not_found() -> NoReturn:
-    """Raise the one 404 used for unknown AND inaccessible conversations."""
-    raise HTTPException(
-        status_code=status.HTTP_404_NOT_FOUND,
-        detail=ERR_CONVERSATION_NOT_FOUND,
-    )
-
-
-def _owns_or_admin(conversation: Conversation, user: User | None) -> bool:
-    if user is None:
-        return False
-    return user.is_admin() or str(conversation.user_id) == str(user.id)
-
-
-def assert_conversation_writable(
-    conversation: Conversation, caller: ConversationCaller
-) -> None:
-    """Allow chatting only in a conversation the caller holds.
-
-    An anonymous conversation needs the visitor's ``anon_token`` issued for
-    it; a signed-in user's conversation needs its owner or an admin. Anyone
-    else gets the same 404 as an unknown id, so existence is never revealed.
-    """
-    if conversation.user_id is None:
-        if str(conversation.id) not in caller.anon_conversation_ids:
-            raise_conversation_not_found()
-        return
-    if not _owns_or_admin(conversation, caller.user):
-        raise_conversation_not_found()
-
-
-def assert_conversation_access(conversation: Conversation, user: User) -> None:
-    """Require the conversation owner or an admin; anything else is a 404."""
-    if conversation.user_id is None or not _owns_or_admin(conversation, user):
-        raise_conversation_not_found()
 
 
 def assert_document_access(document: Document, user: User) -> None:
@@ -263,28 +224,12 @@ def assert_blog_post_reviewer_or_admin(post: BlogPostModel, user: UserModel) -> 
         )
 
 
-async def validate_reviewer_user(db: AsyncSession, reviewer_id: str) -> UserModel:
-    """Ensure the reviewer exists and can review content."""
-    reviewer = await db.get(UserModel, reviewer_id)
-    if reviewer is None or not reviewer.is_active:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail=ERR_REVIEWER_INVALID,
-        )
-    if reviewer.role not in {UserRole.ADMIN.value, UserRole.EDITOR.value}:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail=ERR_REVIEWER_INVALID,
-        )
-    return reviewer
-
-
 def _user_is_assigned_reviewer(reviewer_id: str | None, user: UserModel) -> bool:
     return reviewer_id is not None and reviewer_id == user.id
 
 
 async def _blog_post_or_404(db: AsyncSession, content_id: str) -> BlogPostModel:
-    post = await db.get(BlogPostModel, content_id)
+    post = None if works_as_member() else await db.get(BlogPostModel, content_id)
     if post is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
@@ -413,8 +358,6 @@ __all__ = [
     "assert_carousel_access",
     "assert_content_access",
     "assert_content_owner_or_admin",
-    "assert_conversation_access",
-    "assert_conversation_writable",
     "assert_document_access",
     "assert_domain_owner_or_admin",
     "assert_owner_or_admin",
@@ -426,6 +369,4 @@ __all__ = [
     "lock_blog_post",
     "may_open_carousel",
     "owns_carousel",
-    "raise_conversation_not_found",
-    "validate_reviewer_user",
 ]
