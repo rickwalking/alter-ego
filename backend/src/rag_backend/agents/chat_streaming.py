@@ -5,7 +5,9 @@ from collections.abc import Sequence
 from langchain_core.messages import AIMessage
 from langchain_core.runnables.schema import StreamEvent
 
+from rag_backend.domain.constants.chat_stream import SSE_EVENT_CALL_TIMES
 from rag_backend.domain.types import ChatEvent
+from rag_backend.modules.call_times import CallTimes
 
 _EVENT_TOOL_END = "on_tool_end"
 _EVENT_MODEL_STREAM = "on_chat_model_stream"
@@ -41,6 +43,20 @@ def extract_message_text(raw: object) -> str:
         return response
 
     return ""
+
+
+def call_times_event(event: StreamEvent) -> ChatEvent | None:
+    """The open call times a finished tool found for the visitor, else None."""
+    if event.get("event") != _EVENT_TOOL_END:
+        return None
+    found = getattr(event.get("data", {}).get("output"), "artifact", None)
+    if not isinstance(found, CallTimes):
+        return None
+    return {
+        "type": SSE_EVENT_CALL_TIMES,
+        "url": found.url,
+        "starts": list(found.starts),
+    }
 
 
 def chat_event_from_stream(event: StreamEvent) -> ChatEvent | None:
@@ -84,6 +100,7 @@ def last_ai_message_text(messages: Sequence[object]) -> str:
 
 
 __all__ = [
+    "call_times_event",
     "chat_event_from_stream",
     "extract_message_text",
     "extract_stream_token",

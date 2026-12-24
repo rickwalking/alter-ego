@@ -4,15 +4,15 @@ Feature: The chat explains the services
   The public chat answers from the published services: what is offered, what it
   costs and how to start. It never makes a price, a term or a promise of its own.
 
-  Scenario: The chat agent loads the v5 prompt with the published services
+  Scenario: The chat agent loads the current prompt with the published services
     Given the Alter-Ego agent
     When it loads its system prompt
-    Then it is the v5 prompt
+    Then it is the current prompt
     And it holds every published service, price, scope, partner step and partner term in both languages
     And the v4 prompt stays loadable and unchanged
 
   Scenario: Prices are written only in the catalog
-    Given the v5 prompt file as written
+    Given the prompt file as written
     When it is scanned for amounts and currencies
     Then none is found
 
@@ -73,7 +73,7 @@ Feature: The chat explains the services
     Then the rules keep the published price
 
   Scenario: No example answer claims a career fact without support
-    Given the example answers of the v5 prompt
+    Given the example answers of the prompt
     Then none mentions running a monolith, applying to Google or a content team
 
   Scenario: The prompt or the catalog cannot be loaded
@@ -88,7 +88,7 @@ Feature: The chat explains the services
     Then it says it does not know and links to the booking page
 
   Scenario: The set questions
-    Given 25 questions in English and 25 in Portuguese
+    Given 30 questions in English and 30 in Portuguese
     When their answers are checked
     Then an unpublished price, a missing disclosure, a missing booking link and an invented link are reported
     And an amount in the other currency is always reported

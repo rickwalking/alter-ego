@@ -46,8 +46,8 @@ def _load() -> str:
 
 
 def _template() -> str:
-    """The v5 prompt file as written."""
-    return get_system_prompt("alter_ego", version="v5")
+    """The current prompt file as written."""
+    return get_system_prompt("alter_ego", version="v6")
 
 
 @pytest.fixture
@@ -63,11 +63,11 @@ def catalog_file(tmp_path: Path) -> Iterator[Path]:
 class TestPublishedServices:
     """What the prompt says about the services."""
 
-    # Scenario: The chat agent loads the v5 prompt with the published services
-    def test_the_agent_uses_v5_with_every_published_text(self) -> None:
+    # Scenario: The chat agent loads the current prompt with the published services
+    def test_the_agent_uses_v6_with_every_published_text(self) -> None:
         prompt = _load()
         catalog = load_service_catalog()
-        assert 'version: "5.0.0"' in prompt
+        assert 'version: "6.0.0"' in prompt
         assert "{{" not in prompt
         assert "{%" not in prompt
         texts = [catalog.first_call, catalog.partners.intro]
@@ -80,7 +80,7 @@ class TestPublishedServices:
             assert text.en in prompt
             assert text.pt in prompt
 
-    # Scenario: The chat agent loads the v5 prompt with the published services
+    # Scenario: The chat agent loads the current prompt with the published services
     def test_the_catalog_holds_the_published_offers(self) -> None:
         catalog = load_service_catalog()
         assert [service.id for service in catalog.services] == [
@@ -104,7 +104,7 @@ class TestPublishedServices:
         assert "before you commit to a larger project" in assessment.text.en
         assert "for each project" in scope.text.en
 
-    # Scenario: The chat agent loads the v5 prompt with the published services
+    # Scenario: The chat agent loads the current prompt with the published services
     def test_v4_stays_loadable_for_rollback(self) -> None:
         with patch("rag_backend.agents.alter_ego_agent.ALTER_EGO_PROMPT_VERSION", "v4"):
             assert _load() == get_system_prompt("alter_ego", version="v4").rstrip("\n")
@@ -172,11 +172,11 @@ class TestRules:
     def test_examples_claim_no_unsupported_past(self) -> None:
         prompt = _template()
         examples = prompt[prompt.index("EXAMPLES OF YOUR VOICE:") :]
-        assert examples.count("<example>") == examples.count("</example>") == 13
+        assert examples.count("<example>") == examples.count("</example>") == 16
         assert not re.search(r"I ran|3 years|50 engineers|Google|applied", examples)
         assert "content team" not in prompt
 
-    # Scenario: The chat agent loads the v5 prompt with the published services
+    # Scenario: The chat agent loads the current prompt with the published services
     def test_only_the_known_lines_name_pedro(self) -> None:
         prompt = _template()
         naming = tuple(
@@ -199,7 +199,7 @@ class TestFallback:
         assert [
             (log["event"], log["log_level"], log["version"], log["error_type"])
             for log in logs
-        ] == [("alter_ego_prompt_fallback", "warning", "v5", "OSError")]
+        ] == [("alter_ego_prompt_fallback", "warning", "v6", "OSError")]
 
     # Scenario: The prompt or the catalog cannot be loaded
     def test_an_unknown_template_variable_uses_the_fallback(self) -> None:
