@@ -28,6 +28,7 @@ A generated cover is offered only on the carousel it was made for. On 2026-12-23
 - Telegram: the review message has a button that shows a few saved covers, least used first, and a tap puts one on slide 1.
 - When a monthly limit refuses a new cover, the autopilot uses the least used saved cover instead of the default photo.
 - The library belongs to one company (business profile). Covers without a profile belong to the personal one.
+- After AE-0685 every asset belongs to the owner's own profile and a company may use none (`refuse_tenant_carousel`). This ticket records the company of an asset, so that a company gets its own library. The column needs a deploy one-shot, kept in `scripts/deploy/` because the script in `deploy.yml` is near its length limit.
 
 ## Non-Goals
 

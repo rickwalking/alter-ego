@@ -37,6 +37,9 @@ from rag_backend.infrastructure.database.models.carousel_cover_autopilot_baselin
 from rag_backend.infrastructure.database.models.carousel_cover_generation import (
     CarouselCoverGenerationModel,
 )
+from rag_backend.infrastructure.database.models.carousel_cover_scene import (
+    CarouselCoverSceneModel,
+)
 from rag_backend.infrastructure.database.models.carousel_creator_asset import (
     CarouselCreatorAssetModel,
 )
@@ -84,6 +87,7 @@ __all__ = [
     "CarouselArtifactBuildModel",
     "CarouselCoverAutopilotBaselineModel",
     "CarouselCoverGenerationModel",
+    "CarouselCoverSceneModel",
     "CarouselCreatorAssetModel",
     "CarouselImageGenerationModel",
     "CarouselProjectModel",

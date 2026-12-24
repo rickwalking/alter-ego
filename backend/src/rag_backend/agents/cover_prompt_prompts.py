@@ -5,10 +5,14 @@ layer imports neither the prompt registry, the Langfuse adapter nor LangChain.
 :class:`CoverIdeasCompletion` binds the ideas' token cap and temperature on the fast
 chat model itself. The topic and the palette line are sanitised (angle brackets
 and injection phrases stripped), so neither can close the template's data markers.
+
+An automatic cover's scene uses ``ideas`` v3, which asks for fewer ideas and lists
+the clothes, poses and places of the latest covers, and its own trace phase.
 """
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from contextlib import AbstractContextManager
 
 from langchain_core.language_models import BaseChatModel
@@ -30,16 +34,34 @@ from rag_backend.domain.constants.cover_prompt_ideas import (
     TRACE_PHASE_COVER_PROMPT_IDEAS,
     IdeaLocale,
 )
+from rag_backend.domain.constants.cover_scene import (
+    PROMPT_COVER_SCENE_VERSION,
+    SCENE_IDEA_COUNT,
+    TRACE_AGENT_COVER_SCENE,
+    TRACE_PHASE_COVER_SCENE,
+)
 from rag_backend.domain.constants.langfuse_tracing import (
     TRACE_FIELD_AGENT_NAME,
     TRACE_FIELD_CONTENT_TYPE,
     TRACE_FIELD_PHASE,
+    TRACE_FIELD_PROJECT_ID,
     TRACE_FIELD_USER_ID,
 )
+from rag_backend.domain.models.cover_scene import CoverScene
 from rag_backend.infrastructure.monitoring_langfuse import (
     get_langfuse_runnable_config,
     propagate_attributes,
 )
+
+
+def _ideas_variables(topic: str, palette: str, locale: IdeaLocale) -> dict[str, object]:
+    return {
+        "topic": sanitize_llm_input(topic),
+        "palette": sanitize_llm_input(palette),
+        "language": LANGUAGE_BY_LOCALE[locale],
+        "count": IDEA_REQUEST_COUNT,
+        "max_len": IDEA_MAX_LEN,
+    }
 
 
 def cover_ideas_prompt(topic: str, palette: str, locale: IdeaLocale) -> str:
@@ -47,16 +69,58 @@ def cover_ideas_prompt(topic: str, palette: str, locale: IdeaLocale) -> str:
     prompt, _ = render_prompt(
         PROMPT_DOMAIN_COVER_PROMPT,
         PROMPT_COVER_PROMPT_IDEAS,
-        {
-            "topic": sanitize_llm_input(topic),
-            "palette": sanitize_llm_input(palette),
-            "language": LANGUAGE_BY_LOCALE[locale],
-            "count": IDEA_REQUEST_COUNT,
-            "max_len": IDEA_MAX_LEN,
-        },
+        _ideas_variables(topic, palette, locale),
         version=PROMPT_COVER_PROMPT_IDEAS_VERSION,
     )
     return prompt
+
+
+def cover_scene_prompt(
+    latest: tuple[CoverScene, ...],
+) -> Callable[[str, str, IdeaLocale], str]:
+    """The ideas prompt of an automatic cover, away from the ``latest`` scenes."""
+    used = [
+        {
+            "wardrobe": sanitize_llm_input(scene.wardrobe),
+            "pose": sanitize_llm_input(scene.pose),
+            "location": sanitize_llm_input(scene.location),
+        }
+        for scene in latest
+    ]
+
+    def _render(topic: str, palette: str, locale: IdeaLocale) -> str:
+        prompt, _ = render_prompt(
+            PROMPT_DOMAIN_COVER_PROMPT,
+            PROMPT_COVER_PROMPT_IDEAS,
+            {
+                **_ideas_variables(topic, palette, locale),
+                "count": SCENE_IDEA_COUNT,
+                "latest": used,
+            },
+            version=PROMPT_COVER_SCENE_VERSION,
+        )
+        return prompt
+
+    return _render
+
+
+def cover_scene_trace(
+    project_id: str,
+) -> Callable[[str], AbstractContextManager[object]]:
+    """The Langfuse phase trace of one scene call for the carousel."""
+
+    def _trace(user_id: str) -> AbstractContextManager[object]:
+        return propagate_attributes(
+            metadata={
+                TRACE_FIELD_PHASE: TRACE_PHASE_COVER_SCENE,
+                TRACE_FIELD_AGENT_NAME: TRACE_AGENT_COVER_SCENE,
+                TRACE_FIELD_USER_ID: user_id,
+                TRACE_FIELD_PROJECT_ID: project_id,
+                TRACE_FIELD_CONTENT_TYPE: TRACE_CONTENT_TYPE_CAROUSEL,
+            },
+        )
+
+    return _trace
 
 
 def cover_ideas_trace(user_id: str) -> AbstractContextManager[object]:
@@ -103,4 +167,6 @@ __all__ = [
     "EmptyIdeasAnswerError",
     "cover_ideas_prompt",
     "cover_ideas_trace",
+    "cover_scene_prompt",
+    "cover_scene_trace",
 ]

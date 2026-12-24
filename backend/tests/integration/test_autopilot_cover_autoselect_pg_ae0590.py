@@ -112,7 +112,7 @@ def _no_publish(monkeypatch: pytest.MonkeyPatch) -> list[str]:
 
 
 def _harness(engine: AsyncEngine, monkeypatch: pytest.MonkeyPatch) -> _Harness:
-    """Fake bridge, inline background task, sessions on the isolated engine."""
+    """Fake bridge, no written scene, inline task, sessions on the isolated engine."""
     harness = _Harness(engine=engine, editor=FakeEditor())
     factory = async_sessionmaker(engine, expire_on_commit=False)
     monkeypatch.setattr(db_config, "get_session_maker", lambda: factory)
@@ -126,7 +126,12 @@ def _harness(engine: AsyncEngine, monkeypatch: pytest.MonkeyPatch) -> _Harness:
         ),
     )
     from rag_backend.application.services.carousel import cover_generation_tasks
+    from rag_backend.modules.editorial.infrastructure import carousel_cover_scene
 
+    async def _no_scene(_brief: object) -> None:
+        return None
+
+    monkeypatch.setattr(carousel_cover_scene, "write_scene", _no_scene)
     monkeypatch.setattr(
         cover_generation_tasks,
         "schedule_cover_generation",

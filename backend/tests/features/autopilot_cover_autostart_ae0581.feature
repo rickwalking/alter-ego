@@ -1,7 +1,7 @@
 Feature: Autopilot auto-cover for new carousels (AE-0581)
   When the autopilot starts a fresh carousel, it enqueues exactly one slide-1
   cover generation through the existing Grok images.edit path, with the
-  owner's current library photos as references. The owner's standing consent
+  owner's least recently used library photos as references (AE-0689). The owner's standing consent
   (AUTOPILOT_COVER_CONSENT) gates the step: without it the step skips and logs
   and no photo is read or sent. The existing caps (4 per carousel, 100 per
   month, one pending per carousel) refuse extra jobs.
@@ -11,7 +11,7 @@ Feature: Autopilot auto-cover for new carousels (AE-0581)
     When a queued run creates and starts a new carousel
     Then exactly one cover generation is recorded and scheduled
     And the request is confirmed, with up to 3 of the owner's library photos
-    And the direction is the carousel topic
+    And the direction is the carousel topic until a scene is written (AE-0689)
 
   Scenario: The owner picked fewer than three photos
     Given consent is recorded and the owner has 2 library photos
