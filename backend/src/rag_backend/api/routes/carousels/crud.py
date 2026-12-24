@@ -54,7 +54,7 @@ from rag_backend.infrastructure.database.config import get_session
 from rag_backend.infrastructure.database.models.carousel import CarouselProjectModel
 from rag_backend.modules.business_profile import (
     ensure_profile_can_publish,
-    stamp_deployed_profile,
+    stamp_chosen_profile,
 )
 from rag_backend.modules.presentation import PresentationHandlers
 from rag_backend.modules.publishing import (
@@ -63,7 +63,7 @@ from rag_backend.modules.publishing import (
 )
 
 from .content_mode_fields import content_mode_fields
-from .create_hook_photo import bind_hook_photo, check_hook_photo
+from .create_hook_photo import bind_hook_photo, check_hook_photo, refuse_library_photo
 from .create_persona import create_persona_id
 from .create_rubric import create_rubric_id
 from .creator_assets import get_creator_asset_service
@@ -137,7 +137,8 @@ async def create_carousel(
         rubric_id=await create_rubric_id(session, request),
         **content_mode_fields(request),
     )
-    stamp_deployed_profile(project)
+    stamp_chosen_profile(project)
+    refuse_library_photo(project)
     created = await repo.create_project(project)
     model = await session.get(CarouselProjectModel, str(created.id))
     if model is not None:

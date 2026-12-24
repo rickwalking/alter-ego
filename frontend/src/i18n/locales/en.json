@@ -47,7 +47,13 @@
     "logout": "Logout",
     "login": "Login",
     "skipToContent": "Skip to content",
-    "breadcrumbNavLabel": "Breadcrumb"
+    "breadcrumbNavLabel": "Breadcrumb",
+    "companySwitcher": {
+      "label": "Company",
+      "loading": "Loading...",
+      "error": "The companies could not be loaded.",
+      "retry": "Try again"
+    }
   },
   "home": {
     "hero": {

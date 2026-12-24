@@ -16,6 +16,7 @@ from rag_backend.domain.protocols import CarouselRepository
 from rag_backend.modules.business_profile import (
     CarouselProfileError,
     carousel_profile,
+    refuse_tenant_carousel,
 )
 
 DefaultIdLookup = Callable[[], Awaitable[str | None]]
@@ -62,7 +63,11 @@ async def load_authorized_project(
     repository: CarouselRepository,
     access: CarouselToolAccessContext,
 ) -> tuple[UUID, CarouselProject] | str:
-    """Return the parsed id and project, or the tool error string to hand back."""
+    """Return the parsed id and project, or the tool error string to hand back.
+
+    The chat reads the owner's documents, so it never works on another company's
+    carousel.
+    """
     try:
         project_uuid = UUID(project_id)
     except ValueError:
@@ -74,6 +79,7 @@ async def load_authorized_project(
         return ERR_CAROUSEL_TOOL_ACCESS_DENIED
     try:
         carousel_profile(project)
+        refuse_tenant_carousel(project)
     except CarouselProfileError as exc:
         return exc.code
     return project_uuid, project

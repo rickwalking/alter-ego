@@ -14,10 +14,11 @@ import asyncio
 from collections.abc import AsyncIterator
 from contextlib import AsyncExitStack, asynccontextmanager
 
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from rag_backend.agents.harness import build_checkpointer
+from rag_backend.api.dependencies.company_choice import bind_chosen_company
 from rag_backend.api.middleware.carousel_conflict_handler import (
     add_carousel_conflict_handler,
 )
@@ -347,6 +348,7 @@ def create_app() -> FastAPI:
         redirect_slashes=False,
         docs_url="/docs" if settings.debug else None,
         redoc_url="/redoc" if settings.debug else None,
+        dependencies=[Depends(bind_chosen_company)],
     )
 
     _setup_middleware(app, settings)

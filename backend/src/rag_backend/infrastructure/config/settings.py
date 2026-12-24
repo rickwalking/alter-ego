@@ -62,6 +62,8 @@ class Settings(AutopilotAutofixSettings, GenerationQueueSettings):
     - ``business_profile_key`` is the one business profile this deployment serves
       (empty = the personal profile; an unknown key stops startup);
       ``business_profile_allow_draft`` lets a dev/test deployment serve a draft.
+    - ``business_profile_tenants`` lists, comma-separated, the companies the personal
+      deployment serves besides its own (empty = none).
     - ``llm_provider``: ``glm`` routes carousel/chat/RAG agents to GLM via the
       OpenCode Go OpenAI-compatible endpoint; ``anthropic`` keeps Claude. With
       ``glm`` but an empty ``glm_api_key`` the factory falls back to Anthropic
@@ -153,6 +155,7 @@ class Settings(AutopilotAutofixSettings, GenerationQueueSettings):
     environment: str = ENVIRONMENT_DEVELOPMENT
     business_profile_key: str = ""
     business_profile_allow_draft: bool = False
+    business_profile_tenants: str = ""
     allowed_origins: str = "*"
 
     database_url: str = "postgresql+asyncpg://user:password@localhost/rag_db"

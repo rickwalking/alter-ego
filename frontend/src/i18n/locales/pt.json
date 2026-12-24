@@ -47,7 +47,13 @@
     "logout": "Sair",
     "login": "Entrar",
     "skipToContent": "Pular para o conteúdo",
-    "breadcrumbNavLabel": "Trilha de navegação"
+    "breadcrumbNavLabel": "Trilha de navegação",
+    "companySwitcher": {
+      "label": "Empresa",
+      "loading": "Carregando...",
+      "error": "Não foi possível carregar as empresas.",
+      "retry": "Tentar de novo"
+    }
   },
   "home": {
     "hero": {

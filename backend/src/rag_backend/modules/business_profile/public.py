@@ -4,6 +4,9 @@ Cross-module code imports only these symbols (also re-exported from the package
 ``__init__``). The HTTP router stays off the facade, as in the other modules.
 """
 
+from rag_backend.modules.business_profile.application.chosen_company import (
+    company_chosen,
+)
 from rag_backend.modules.business_profile.application.resolver import (
     BusinessProfileResolver,
 )
@@ -33,6 +36,7 @@ from rag_backend.modules.business_profile.bootstrap import (
 )
 from rag_backend.modules.business_profile.constants import (
     COMPLIANCE_LIFE_INSURANCE,
+    COOKIE_CHOSEN_COMPANY,
     DEFAULT_BUSINESS_PROFILE_KEY,
     GATE_BLOCKING,
     SEED_SOURCE_TYPE,
@@ -40,9 +44,11 @@ from rag_backend.modules.business_profile.constants import (
 from rag_backend.modules.business_profile.domain.errors import (
     BusinessProfileError,
     CarouselProfileError,
+    CompanyChoiceError,
     ForeignProfileError,
     MissingAvatarError,
     ModeNotOfferedError,
+    NotInCompanyError,
     PublicationRefusedError,
     UnusableSnapshotError,
 )
@@ -52,9 +58,32 @@ from rag_backend.modules.business_profile.domain.models import (
     ProfilePersona,
     ProfileStatus,
 )
+from rag_backend.modules.business_profile.tenants import (
+    carousel_company_key,
+    check_tenants,
+    checked_choice,
+    chosen_carousels,
+    chosen_profile,
+    ensure_company_rows,
+    hidden_carousel_ids,
+    is_own_persona,
+    is_own_rubric,
+    is_tenant_carousel,
+    own_personas,
+    own_rubrics,
+    persona_name_fits,
+    refuse_tenant_carousel,
+    rubric_name_fits,
+    served_companies,
+    serves_companies,
+    stamp_chosen_profile,
+    tenant_rubric_name,
+    works_as_company,
+)
 
 __all__ = [
     "COMPLIANCE_LIFE_INSURANCE",
+    "COOKIE_CHOSEN_COMPANY",
     "DEFAULT_BUSINESS_PROFILE_KEY",
     "GATE_BLOCKING",
     "SEED_SOURCE_TYPE",
@@ -62,10 +91,12 @@ __all__ = [
     "BusinessProfileError",
     "BusinessProfileResolver",
     "CarouselProfileError",
+    "CompanyChoiceError",
     "ForeignProfileError",
     "LocalizedCta",
     "MissingAvatarError",
     "ModeNotOfferedError",
+    "NotInCompanyError",
     "ProfilePersona",
     "ProfileStatus",
     "PublicationRefusal",
@@ -74,20 +105,41 @@ __all__ = [
     "approval_state",
     "audit_refused_request",
     "build_business_profile_resolver",
+    "carousel_company_key",
     "carousel_profile",
+    "check_tenants",
+    "checked_choice",
+    "chosen_carousels",
+    "chosen_profile",
+    "company_chosen",
     "deployed_profile",
     "deployed_starter_material",
+    "ensure_company_rows",
     "ensure_post_can_publish",
     "ensure_profile_can_publish",
+    "hidden_carousel_ids",
+    "is_own_persona",
+    "is_own_rubric",
+    "is_tenant_carousel",
     "may_publish",
+    "own_personas",
+    "own_rubrics",
+    "persona_name_fits",
     "post_may_publish",
     "publishable_carousels",
     "record_publication_refusal",
+    "refuse_tenant_carousel",
     "review_hash",
     "review_text",
+    "rubric_name_fits",
     "seed_sources",
     "seed_starter_kit",
+    "served_companies",
+    "serves_companies",
     "serves_personal_profile",
+    "stamp_chosen_profile",
     "stamp_deployed_profile",
+    "tenant_rubric_name",
     "validate_business_profile",
+    "works_as_company",
 ]
