@@ -207,6 +207,13 @@
       "s3": "What's your take on microservices?",
       "s4": "What have you written about lately?"
     },
+    "callTimes": {
+      "title": "Open times for a call",
+      "zone": "In your time zone: {zone}.",
+      "pick": "{day}, {time}, opens Cal.com in a new tab",
+      "note": "Pick a time to open the form on Cal.com. The call is booked only when you confirm it there.",
+      "more": "See more times on Cal.com"
+    },
     "sidebar": {
       "label": "Conversations",
       "empty": "No conversations yet",

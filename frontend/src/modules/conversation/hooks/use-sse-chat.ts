@@ -10,7 +10,6 @@ import { useChatStream } from "@/lib/use-chat-stream";
 import {
   dispatchSseEvent,
   sseContentText,
-  type SseEventData,
   type SseEventHandlers,
 } from "@/lib/sse-event-data";
 import { API_ENDPOINTS } from "@/constants/api";
@@ -21,6 +20,7 @@ import {
   type ChatFailure,
 } from "../chat-errors";
 import { mergeMessages, optimisticAtTurnStart } from "./merge-messages";
+import { withCallTimes, withSources } from "./reply-extras";
 import {
   useRefreshHistory,
   useStartNewChat,
@@ -55,23 +55,6 @@ export type {
   UseSseChatOptions,
   UseSseChatReturn,
 } from "./types";
-
-/** Attach the streamed sources to the trailing assistant message. */
-function withAssistantSources(
-  prev: Message[],
-  sources: Message["sources"],
-): Message[] {
-  const last = prev[prev.length - 1];
-  if (last?.role !== "assistant") {
-    return prev;
-  }
-  return [...prev.slice(0, -1), { ...last, sources: sources ?? [] }];
-}
-
-/** Backend sends sources in data.content (e.g. {"type":"sources","content":[]}). */
-function streamedSources(data: SseEventData): Message["sources"] {
-  return data.sources ?? data.content;
-}
 
 /**
  * The persisted history when enabled (an empty list otherwise). Outside a
@@ -152,9 +135,9 @@ function chatTurnHandlers(
     [SSE_EVENT_TYPE.TOKEN]: (data) =>
       turn.appendToken(sseContentText(data, "")),
     [SSE_EVENT_TYPE.SOURCES]: (data) =>
-      turn.setOptimisticMessages((prev) =>
-        withAssistantSources(prev, streamedSources(data)),
-      ),
+      turn.setOptimisticMessages(withSources(data)),
+    [SSE_EVENT_TYPE.CALL_TIMES]: (data) =>
+      turn.setOptimisticMessages(withCallTimes(data)),
     [SSE_EVENT_TYPE.COMPLETE]: () => turn.finalizeStream(convId),
     [SSE_EVENT_TYPE.ERROR]: (data) =>
       turn.fail(classifyStreamErrorEvent(data.code)),

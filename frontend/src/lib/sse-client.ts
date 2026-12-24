@@ -11,6 +11,7 @@ export const SSE_EVENT_TYPE = {
   ERROR: "error",
   SOURCES: "sources",
   TOOL_RESULT: "tool_result",
+  CALL_TIMES: "call_times",
 } as const;
 
 /** SSE event type derived from SSE_EVENT_TYPE constant. */

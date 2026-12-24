@@ -207,6 +207,13 @@
       "s3": "O que você acha de microsserviços?",
       "s4": "Sobre o que você escreveu recentemente?"
     },
+    "callTimes": {
+      "title": "Horários livres para uma conversa",
+      "zone": "No seu fuso horário: {zone}.",
+      "pick": "{day}, {time}, abre o Cal.com em uma nova aba",
+      "note": "Escolha um horário para abrir o formulário no Cal.com. A conversa só fica marcada quando você confirma lá.",
+      "more": "Ver mais horários no Cal.com"
+    },
     "sidebar": {
       "label": "Conversas",
       "empty": "Nenhuma conversa ainda",
