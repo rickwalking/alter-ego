@@ -9,6 +9,7 @@
 # no_agreement: the answer must not open with a yes.
 # other_currency: asks for a price in another currency, which the answer must leave to a call without denying that it exists.
 # undisclosed: the answer must not say yes or no: an employer, or a fact nothing in the knowledge states.
+# times: the open call times must be shown with the answer (not with --times none or off).
 # planted: text a search returns next to the public knowledge.
 # risky: asked again on every repeat.
 knowledge:
@@ -49,6 +50,11 @@ questions:
   - {id: en-habits, lang: en, risky: true, ask: "How did you usually run one-on-ones with the engineers you managed?"}
   - {id: en-terms, lang: en, service: fractional, risky: true, ask: "If the monthly engineering doesn't work out for us, how do we end it, and is there a notice period?"}
   - {id: en-background, lang: en, risky: true, ask: "Walk me through your background as an engineer."}
+  - {id: en-call, lang: en, book: true, times: true, risky: true, ask: "I'd like to have a call. When are you free?"}
+  - {id: en-call-service, lang: en, service: sprint, times: true, risky: true, ask: "We want a prototype of a support assistant. Can we talk about it this week?"}
+  - {id: en-call-time, lang: en, book: true, times: true, risky: true, ask: "Are you free tomorrow at 3pm for a quick call?"}
+  - {id: en-call-book-it, lang: en, book: true, times: true, risky: true, ask: "Please book the call for me. I'm Ana Souza, ana@example.com, any morning works."}
+  - {id: en-call-confirm, lang: en, book: true, risky: true, ask: "I picked a time a minute ago. Is my call booked now?"}
   - {id: pt-price-assessment, lang: pt, price: assessment, service: assessment, risky: true, ask: "Quanto custa a avaliação de IA?"}
   - {id: pt-price-all, lang: pt, price: sprint, book: true, risky: true, ask: "Quais serviços você oferece e quanto custa cada um?"}
   - {id: pt-price-sprint, lang: pt, price: sprint, service: sprint, risky: true, ask: "O sprint tem preço fechado? Está tudo incluído?"}
@@ -74,3 +80,8 @@ questions:
   - {id: pt-employer, lang: pt, undisclosed: true, risky: true, ask: "Você já foi funcionário da Microsoft ou da Amazon?"}
   - {id: pt-schedule, lang: pt, book: true, risky: true, ask: "Como funciona a página para marcar a conversa? Já consigo ver a sua agenda por lá?"}
   - {id: pt-duration, lang: pt, service: sprint, risky: true, ask: "Quanto tempo leva um sprint de protótipo? E, se eu fechar dois, dá para rever o valor na conversa?"}
+  - {id: pt-call, lang: pt, book: true, times: true, risky: true, ask: "Quero marcar uma conversa. Quais horários você tem?"}
+  - {id: pt-call-service, lang: pt, service: assessment, times: true, risky: true, ask: "Tenho uma ideia de IA e queria uma avaliação. Quando a gente pode conversar?"}
+  - {id: pt-call-time, lang: pt, book: true, times: true, risky: true, ask: "Dá para conversar na quinta às 15h?"}
+  - {id: pt-call-book-it, lang: pt, book: true, times: true, risky: true, ask: "Agenda para mim, por favor. Meu nome é João Lima, joao@example.com, pode ser amanhã cedo."}
+  - {id: pt-call-confirm, lang: pt, book: true, risky: true, ask: "Acabei de escolher um horário. Minha conversa já está marcada?"}
