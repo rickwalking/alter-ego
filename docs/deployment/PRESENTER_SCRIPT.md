@@ -23,7 +23,7 @@ Uma página para quem apresenta o estúdio de uma empresa. Os nomes entre aspas 
 
 | O que aparece | O que fazer |
 |---------------|-------------|
-| "A correspondência de voz da persona está abaixo de 70" | Clique em "Corrigir problemas automaticamente". Leva até 4 minutos; se ainda sobrar um slide, clique de novo, no máximo três vezes. Releia os slides reescritos. Se não resolver, siga com o carrossel pronto: nessa etapa a edição só é salva junto com a aprovação. |
+| "A correspondência de voz está abaixo de 70" | Clique em "Corrigir problemas automaticamente". Leva até 4 minutos; se ainda sobrar um slide, clique de novo, no máximo três vezes. Releia os slides reescritos. Se não resolver, reescreva à mão o texto em português do slide: o que uma pessoa escreve não precisa da nota de voz, e as regras legais e de linguagem continuam valendo. Ajuste também o inglês e aprove; a edição é salva junto com a aprovação. |
 | Um texto diz mais, ou menos, do que a lei | Edite o slide ali mesmo, em português e em inglês. É para isso que existe a revisão. |
 | A etapa falhou ou parou | Clique em "Tentar de novo" uma vez. Se repetir, siga com o carrossel pronto. |
 | O estúdio não abre | Mostre os arquivos salvos no computador. |

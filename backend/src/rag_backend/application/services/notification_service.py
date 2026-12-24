@@ -5,7 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 
-from sqlalchemy import ColumnElement, column, exists, not_, select, table
+from sqlalchemy import ColumnElement, column, exists, not_, or_, select, table
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from rag_backend.domain.constants.notifications import (
@@ -35,6 +35,7 @@ from rag_backend.domain.constants.workflow_validation import (
 from rag_backend.infrastructure.database.models.notification import NotificationModel
 from rag_backend.infrastructure.database.models.user import UserModel
 from rag_backend.infrastructure.logging import get_logger
+from rag_backend.modules.business_profile import hidden_carousel_ids, works_as_company
 
 _CAROUSELS = table("carousel_projects", column("id"), column("archived_at"))
 
@@ -46,6 +47,20 @@ def _is_archived_carousel() -> ColumnElement[bool]:
             _CAROUSELS.c.id == NotificationModel.content_id,
             _CAROUSELS.c.archived_at.is_not(None),
         )
+    )
+
+
+def _in_this_studio() -> ColumnElement[bool]:
+    """The notification may be listed for the profile the request works as.
+
+    A carousel's belongs to its company, and any other to the deployment's own.
+    """
+    content_id, kind = NotificationModel.content_id, NotificationModel.content_type
+    listed = content_id.not_in(hidden_carousel_ids())
+    if works_as_company():
+        return (kind == CONTENT_TYPE_CAROUSEL) & listed
+    return or_(
+        kind.is_(None), kind != CONTENT_TYPE_CAROUSEL, content_id.is_(None), listed
     )
 
 
@@ -174,7 +189,9 @@ class NotificationService:
         query_params: _UserNotificationsQuery = _UserNotificationsQuery(),
     ) -> list[NotificationModel]:
         """List notifications for a user."""
-        query = select(NotificationModel).where(NotificationModel.user_id == user_id)
+        query = select(NotificationModel).where(
+            NotificationModel.user_id == user_id, _in_this_studio()
+        )
         if query_params.unread_only:
             query = query.where(NotificationModel.status == NOTIFICATION_STATUS_UNREAD)
         query = query.order_by(NotificationModel.created_at.desc()).limit(

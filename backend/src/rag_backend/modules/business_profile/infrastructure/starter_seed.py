@@ -77,10 +77,14 @@ def _compared(row: object, fields: dict[str, object]) -> SeedOutcome:
 
 
 class StarterKitSeeder:
-    """Session-scoped seed; it only flushes, the caller commits."""
+    """Session-scoped seed; it only flushes, the caller commits.
 
-    def __init__(self, session: AsyncSession) -> None:
+    ``may_be_default``: the rubric becomes the carousel default when there is none.
+    """
+
+    def __init__(self, session: AsyncSession, *, may_be_default: bool = True) -> None:
         self._session = session
+        self._may_be_default = may_be_default
 
     async def seed(self, material: StarterMaterial) -> SeedReport:
         """Create what is missing; raises when a topic has no stored source."""
@@ -127,7 +131,7 @@ class StarterKitSeeder:
         defaults = await self._session.scalars(
             select(Model.applicable_content_types).where(Model.is_default.is_(True))
         )
-        is_default = not any(
+        is_default = self._may_be_default and not any(
             RUBRIC_CONTENT_TYPE_CAROUSEL in (types or []) for types in defaults
         )
         self._session.add(Model(**fields, is_default=is_default))

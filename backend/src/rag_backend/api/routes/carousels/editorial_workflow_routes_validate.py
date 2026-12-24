@@ -13,6 +13,7 @@ from rag_backend.api.routes.carousels.editorial_workflow_routes_sanitize import 
     sanitize_structured_feedback,
 )
 from rag_backend.api.schemas.carousel_workflow import EditorialWorkflowResumeRequest
+from rag_backend.application.services.carousel.claims_approval import deck_to_approve
 from rag_backend.application.services.carousel.editorial_workflow_service import (
     EditorialWorkflowService,
 )
@@ -77,6 +78,7 @@ from rag_backend.domain.models.persona import PersonaProfile
 from rag_backend.infrastructure.database.models import PersonaProfileModel
 from rag_backend.infrastructure.database.models.carousel import CarouselProjectModel
 from rag_backend.infrastructure.database.models.user import UserModel
+from rag_backend.modules.business_profile import persona_name_fits
 from rag_backend.modules.editorial.public import (
     CarouselProjectWriteOwner,
     is_carousel_project_lock_held_session,
@@ -84,13 +86,13 @@ from rag_backend.modules.editorial.public import (
 
 
 async def load_persona(
-    db: AsyncSession, persona_id: str | None
+    db: AsyncSession, persona_id: str | None, company_key: str
 ) -> PersonaProfile | None:
-    """Load persona profile or raise when the id is invalid."""
+    """Load a persona the company may use, or raise 404."""
     if persona_id is None:
         return None
     model = await db.get(PersonaProfileModel, persona_id)
-    if model is None:
+    if model is None or not persona_name_fits(str(model.name), company_key):
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=ERR_PERSONA_NOT_FOUND,
@@ -285,8 +287,11 @@ async def validate_resume_workflow_gates(
     await ensure_final_review_avatar(ctx.db, decision)
     try:
         await ensure_final_review_claims(ctx.db, decision, workflow_state)
-        validate_content_approve_persona_score(workflow_state)
-        _validate_approve_presentation_with_edits(body, workflow_state)
+        feedback = sanitize_structured_feedback(body.structured_feedback)
+        validate_content_approve_persona_score(
+            deck_to_approve(workflow_state, feedback)
+        )
+        _validate_approve_presentation_with_edits(feedback, workflow_state)
     except ValueError as exc:
         if str(exc) == ERR_PERSONA_SCORE_TOO_LOW:
             raise HTTPException(
@@ -305,16 +310,11 @@ async def validate_resume_workflow_gates(
 
 
 def _validate_approve_presentation_with_edits(
-    body: EditorialWorkflowResumeRequest,
+    feedback: dict[str, object] | None,
     workflow_state: CarouselWorkflowState,
 ) -> None:
     """Validate presentation for approve, preferring submitted edits when present."""
-    sanitized = sanitize_structured_feedback(body.structured_feedback)
-    edited = (
-        sanitized.get(STRUCTURED_FEEDBACK_EDITED_SLIDES_KEY)
-        if sanitized is not None
-        else None
-    )
+    edited = (feedback or {}).get(STRUCTURED_FEEDBACK_EDITED_SLIDES_KEY)
     if isinstance(edited, list) and edited:
         edited_dicts = [slide for slide in edited if isinstance(slide, dict)]
         if edited_slides_block_approval(workflow_state, edited_dicts):

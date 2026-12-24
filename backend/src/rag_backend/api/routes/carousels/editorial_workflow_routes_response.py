@@ -25,6 +25,7 @@ from rag_backend.api.schemas.carousel_workflow import (
     SlideValidationReportResponse,
     SlideValidationViolationResponse,
 )
+from rag_backend.application.services.carousel.claims_approval import page_scores
 from rag_backend.application.services.carousel.design_token_utils import (
     image_asset_preview_urls,
 )
@@ -264,7 +265,7 @@ _FIELD_MAPPING: list[tuple[str, StateExtractor]] = [
     (STATE_FIELD_IMAGE_ASSETS, _image_assets_field),
     (STATE_FIELD_DESIGN_APPLIED, _bool_field(STATE_FIELD_DESIGN_APPLIED)),
     (STATE_FIELD_WORKFLOW_STATUS, _string_field(STATE_FIELD_WORKFLOW_STATUS)),
-    (STATE_FIELD_PERSONA_SCORES, _dict_field(STATE_FIELD_PERSONA_SCORES)),
+    (STATE_FIELD_PERSONA_SCORES, page_scores),
     (STATE_FIELD_CAPTION, _string_field(STATE_FIELD_CAPTION)),
     (STATE_FIELD_BLOG_MARKDOWN, _string_field(STATE_FIELD_BLOG_MARKDOWN)),
     (STATE_FIELD_LINKEDIN_POST_PT, _string_field(STATE_FIELD_LINKEDIN_POST_PT)),

@@ -27,3 +27,10 @@ def test_the_service_receives_the_search_index_name(service: str) -> None:
     services = yaml.safe_load(COMPOSE.read_text(encoding="utf-8"))["services"]
     environment = services[service]["environment"]
     assert environment["PINECONE_INDEX_NAME"] == "${PINECONE_INDEX_NAME:-rag-index}"
+
+
+@pytest.mark.parametrize("service", ["backend", "generation-worker", "frontend"])
+def test_the_service_receives_the_companies_it_serves(service: str) -> None:
+    services = yaml.safe_load(COMPOSE.read_text(encoding="utf-8"))["services"]
+    environment = services[service]["environment"]
+    assert environment["BUSINESS_PROFILE_TENANTS"] == "${BUSINESS_PROFILE_TENANTS:-}"

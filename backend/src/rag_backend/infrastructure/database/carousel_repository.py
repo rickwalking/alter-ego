@@ -34,7 +34,7 @@ from rag_backend.infrastructure.database.models.blog_post import BlogPostModel
 from rag_backend.infrastructure.database.models.carousel_creator_asset import (
     CarouselCreatorAssetModel,
 )
-from rag_backend.modules.business_profile import publishable_carousels
+from rag_backend.modules.business_profile import chosen_carousels, publishable_carousels
 
 _ERR_PROJECT_NOT_FOUND = "Carousel project {} not found"
 _ERR_SLIDE_NOT_FOUND = "Carousel slide {} not found"
@@ -170,6 +170,8 @@ class PostgresCarouselRepository(CarouselRepository):
             stmt = stmt.where(CarouselProjectModel.status == status.value)
         if query.get("public_only"):
             stmt = stmt.where(*_public_rows())
+        else:
+            stmt = stmt.where(chosen_carousels())
         owner_id = query.get("owner_id")
         if owner_id is not None:
             stmt = stmt.where(CarouselProjectModel.owner_id == owner_id)
@@ -327,6 +329,8 @@ class PostgresCarouselRepository(CarouselRepository):
             stmt = stmt.where(CarouselProjectModel.status == status.value)
         if public_only:
             stmt = stmt.where(*_public_rows())
+        else:
+            stmt = stmt.where(chosen_carousels())
         if owner_id is not None:
             stmt = stmt.where(CarouselProjectModel.owner_id == owner_id)
         result = await self._session.execute(stmt)

@@ -18,6 +18,7 @@ models ignore.
 from __future__ import annotations
 
 import hashlib
+import re
 from collections.abc import Mapping
 from dataclasses import dataclass
 from functools import partial
@@ -28,6 +29,7 @@ from rag_backend.application.services.carousel.persona_judge import (
     judge_voice,
 )
 from rag_backend.domain.constants.carousel_workflow import SLIDE_DRAFT_TEXT_KEY
+from rag_backend.domain.constants.persona import PERSON_TEXT_KEY
 from rag_backend.domain.constants.slide_fix import (
     PERSONA_SCORE_RESCORE_PENDING_KEY,
     PERSONA_SCORE_SLIDE_KEY,
@@ -44,6 +46,7 @@ _TLDR_KEY = "tldr_strip"
 _ITEM_SEPARATOR = ": "
 _LINE_SEPARATOR = "\n"
 _FINGERPRINT_LENGTH = 16
+_WORD = re.compile(r"\w+")
 
 
 def _text(source: Mapping[str, object], key: str) -> str:
@@ -86,6 +89,29 @@ def text_fingerprint(text: str) -> str:
     return hashlib.sha256(text.encode()).hexdigest()[:_FINGERPRINT_LENGTH]
 
 
+def spoken_words(text: str) -> list[str]:
+    """The words of ``text``: no bold, punctuation, spacing or capitals."""
+    return _WORD.findall(text.casefold())
+
+
+def person_mark(text: str) -> str:
+    """The mark of a text a person wrote: the fingerprint of its words."""
+    return text_fingerprint(" ".join(spoken_words(text)))
+
+
+def says_person_text(entry: object, text: str) -> bool:
+    """Whether ``text`` still has the words a person wrote, by its score entry."""
+    mark = entry.get(PERSON_TEXT_KEY) if isinstance(entry, Mapping) else None
+    return bool(mark) and mark == person_mark(text)
+
+
+def _carried_mark(previous: object, item: _ToJudge) -> dict[str, object]:
+    entry = previous.get(item.key) if isinstance(previous, Mapping) else None
+    if not says_person_text(entry, item.text):
+        return {}
+    return {PERSON_TEXT_KEY: person_mark(item.text)}
+
+
 def reusable_score(
     previous: object, key: str, fingerprint: str
 ) -> dict[str, object] | None:
@@ -109,7 +135,8 @@ def _stale_entry(previous: object, key: str) -> dict[str, object] | None:
     entry = previous.get(key) if isinstance(previous, Mapping) else None
     if not isinstance(entry, Mapping) or stored_overall(entry) is None:
         return None
-    return {**entry, PERSONA_SCORE_RESCORE_PENDING_KEY: True}
+    kept = {name: value for name, value in entry.items() if name != PERSON_TEXT_KEY}
+    return {**kept, PERSONA_SCORE_RESCORE_PENDING_KEY: True}
 
 
 @dataclass(frozen=True)
@@ -137,7 +164,7 @@ async def score_slide_voices(command: SlideVoiceScoring) -> dict[str, object]:
     fingerprint of its text. When the judge gives no score, the slide keeps its
     previous entry marked ``rescore_pending`` (still gating on its last score, so a
     judge timeout never opens the gate); a slide with no previous entry stays
-    unscored, as before.
+    unscored, as before. The mark of a person's text stays while its words do.
     """
     kept: dict[int, dict[str, object]] = {}
     pending: dict[int, _ToJudge] = {}
@@ -160,15 +187,17 @@ async def score_slide_voices(command: SlideVoiceScoring) -> dict[str, object]:
         command.concurrency,
     )
     for (index, item), result in zip(pending.items(), results, strict=True):
+        mark = _carried_mark(command.previous, item)
         if result is not None:
             kept[index] = {
                 **on_hundred_scale_entry(result),
                 VOICE_TEXT_FINGERPRINT_KEY: item.fingerprint,
+                **mark,
             }
             continue
         stale = _stale_entry(command.previous, item.key)
-        if stale is not None:
-            kept[index] = stale
+        if stale is not None or mark:
+            kept[index] = {**(stale or {}), **mark}
     return {
         PERSONA_SCORE_SLIDE_KEY.format(index=index + 1): kept[index]
         for index in sorted(kept)
@@ -178,8 +207,11 @@ async def score_slide_voices(command: SlideVoiceScoring) -> dict[str, object]:
 __all__ = [
     "VOICE_TEXT_FINGERPRINT_KEY",
     "SlideVoiceScoring",
+    "person_mark",
     "reusable_score",
+    "says_person_text",
     "score_slide_voices",
+    "spoken_words",
     "text_fingerprint",
     "voice_text",
 ]

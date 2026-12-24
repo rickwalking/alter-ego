@@ -54,6 +54,7 @@ from rag_backend.infrastructure.database.config import get_session
 from rag_backend.infrastructure.database.creator_asset_repository import (
     PostgresCreatorAssetRepository,
 )
+from rag_backend.modules.business_profile import refuse_tenant_carousel
 from rag_backend.modules.presentation import PresentationHandlers
 
 router = APIRouter()
@@ -144,6 +145,7 @@ async def load_owned_project(
             status_code=status.HTTP_404_NOT_FOUND, detail=ERR_CAROUSEL_NOT_FOUND
         )
     assert_domain_owner_or_admin(project.owner_id, ctx.user)
+    refuse_tenant_carousel(project)
     return project
 
 

@@ -87,17 +87,44 @@ export type ControlNoticesProps = Pick<
   | "designReviseBlocked"
   | "personaApproveBlocked"
   | "personaShortfallDetail"
+  | "personTextNote"
   | "presentationApproveBlocked"
   | "editBudgetBlocked"
   | "contentHasEdits"
   | "showPublishLink"
 >;
 
+/** The slides the voice check holds, and those a person rewrote. */
+function VoiceNotices({
+  blocked,
+  detail,
+  personText,
+}: Readonly<{
+  blocked: boolean;
+  detail: string | null | undefined;
+  personText: string | null | undefined;
+}>): React.JSX.Element {
+  const t = useTranslations("editorialWorkflow");
+  return (
+    <>
+      {blocked && (
+        <p className="text-destructive text-xs">
+          {detail ?? t("persona.belowThreshold")}
+        </p>
+      )}
+      {personText && (
+        <p className="text-[var(--color-text-muted)] text-xs">{personText}</p>
+      )}
+    </>
+  );
+}
+
 /** Why approve/revise is blocked, unsaved edits, and the publish-ready note. */
 export function ControlNotices({
   designReviseBlocked,
   personaApproveBlocked,
-  personaShortfallDetail = null,
+  personaShortfallDetail,
+  personTextNote,
   presentationApproveBlocked,
   editBudgetBlocked,
   contentHasEdits,
@@ -111,11 +138,11 @@ export function ControlNotices({
           {t("presentation.designReviseDisabled")}
         </p>
       )}
-      {personaApproveBlocked && (
-        <p className="text-destructive text-xs">
-          {personaShortfallDetail ?? t("persona.belowThreshold")}
-        </p>
-      )}
+      <VoiceNotices
+        blocked={personaApproveBlocked}
+        detail={personaShortfallDetail}
+        personText={personTextNote}
+      />
       {presentationApproveBlocked && (
         <p className="text-destructive text-xs">
           {t("presentation.blockedApproval")}

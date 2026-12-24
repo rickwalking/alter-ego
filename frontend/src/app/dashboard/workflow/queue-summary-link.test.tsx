@@ -5,8 +5,10 @@ import { render, screen } from "@testing-library/react";
 import { QUEUE_STATUS } from "@/constants/workflow";
 import en from "@/i18n/locales/en.json";
 import pt from "@/i18n/locales/pt.json";
+import { DeploymentProvider } from "@/components/providers";
 import {
   QueueSummaryLink,
+  QueueSummarySection,
   queueSummaryCounts,
 } from "@/app/dashboard/workflow/queue-summary-link";
 import {
@@ -15,7 +17,12 @@ import {
   queueWrapper as wrapper,
 } from "@/app/dashboard/queue/queue-panel.test-utils";
 
+const useGenerationQueue = vi.hoisted(() => vi.fn());
 vi.mock("next-intl", async (importOriginal) => importOriginal());
+vi.mock("@/modules/editorial", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/modules/editorial")>()),
+  useGenerationQueue,
+}));
 
 const labels = en.workflow.queue.summary;
 
@@ -80,5 +87,29 @@ describe("QueueSummaryLink", () => {
       expect(labels).toHaveProperty(key);
       expect(pt.workflow.queue.summary).toHaveProperty(key);
     }
+  });
+});
+
+describe("QueueSummarySection", () => {
+  function renderSection(company: string | null): void {
+    useGenerationQueue.mockClear().mockReturnValue({ board: board({}) });
+    render(
+      wrapper({
+        children: (
+          <DeploymentProvider personal={company === null} company={company}>
+            <QueueSummarySection />
+          </DeploymentProvider>
+        ),
+      }),
+    );
+  }
+
+  /** Scenario: The pages of a company (dashboard-companies-ae0685.feature) */
+  it("asks for the owner's queue in the personal studio only", () => {
+    renderSection("seguros-teste");
+    expect(screen.queryByTestId("queue-summary-link")).toBeNull();
+    expect(useGenerationQueue).not.toHaveBeenCalled();
+    renderSection(null);
+    expect(screen.getByTestId("queue-summary-link")).toBeVisible();
   });
 });

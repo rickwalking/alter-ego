@@ -7,10 +7,14 @@ personal server, and a merge to `main` never deploys a company server.
 > Not rehearsed yet. The host, its cost and the domain are the owner's decision, and nothing has been created. The
 > profile is a `beta`: it starts in production and cannot publish.
 
+To try a company without a server, use the personal one: see
+[Companies in the personal dashboard](../guides/dashboard-companies.md). It is for test companies only.
+
 ## What the application enforces
 
 For any profile other than the personal one, startup fails and names the variable when:
 
+- `BUSINESS_PROFILE_TENANTS` lists any company;
 - a personal channel, credential or switch is set: `META_*`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_OWNER_CHAT_ID`,
   `TELEGRAM_WEBHOOK_SECRET`, `GROKBOT_*`, `CREDENTIALS_ENCRYPTION_KEY`, `AUTOPILOT_*`, `BOOST_*`,
   `IMAGE_BRIDGE_ENABLED`, `WRITING_STYLE_URLS` (full list: `bootstrap/deployment_isolation.py`);

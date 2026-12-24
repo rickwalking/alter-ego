@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { NeonBadge } from "@/components/atoms/neon-badge";
+import { useDeployment } from "@/components/providers";
 import { DASHBOARD_ROUTES } from "@/constants/dashboard-routes";
 import { QUEUE_STATUS } from "@/constants/workflow";
 import { NEON_RED, TEXT_MUTED } from "@/constants/neon";
@@ -102,11 +103,16 @@ export function QueueSummaryLink({
   );
 }
 
-/**
- * The board's queue summary wired to the queue API. Rendered only on the
- * active board, so the archived board never polls the queue.
- */
-export function QueueSummarySection(): React.ReactElement | null {
+function LoadedQueueSummary(): React.ReactElement | null {
   const { board } = useGenerationQueue();
   return <QueueSummaryLink board={board} />;
+}
+
+/**
+ * The board's queue summary wired to the queue API. Rendered only on the
+ * active board, so the archived board never polls the queue. The queue is the
+ * owner's: a company of the personal installation does not ask for it.
+ */
+export function QueueSummarySection(): React.ReactElement | null {
+  return useDeployment().company === null ? <LoadedQueueSummary /> : null;
 }

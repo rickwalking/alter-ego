@@ -13,6 +13,7 @@ from rag_backend.agents.carousel_editorial_orchestrator import (
 )
 from rag_backend.application.services.carousel.claims_approval import (
     deck_to_approve,
+    held_scores,
 )
 from rag_backend.application.services.carousel.claims_gate import (
     claims_block_approval,
@@ -114,13 +115,13 @@ class ResumeContext(TypedDict):
 def validate_content_approve_persona_score(prior: CarouselWorkflowState) -> None:
     """Reject content approval when persona voice match is below threshold.
 
-    Scores use the 0-100 scale and unscored entries are skipped, as the autopilot reads
-    them.
+    Scores use the 0-100 scale. Unscored entries, and a text a person wrote on a
+    company's carousel, are skipped.
     """
     current_phase = str(prior.get("current_phase", ""))
     if current_phase != PHASE_CONTENT:
         return
-    min_score = lowest_overall(prior.get("persona_scores"))
+    min_score = lowest_overall(held_scores(prior))
     if min_score is not None and min_score < VOICE_MATCH_MIN_SCORE:
         raise ValueError(ERR_PERSONA_SCORE_TOO_LOW)
 
@@ -303,10 +304,9 @@ async def prepare_resume_workflow(
         return
     action = context["action"]
     if action == REVIEW_ACTION_APPROVE:
-        validate_content_approve_persona_score(prior)
-        validate_content_approve_presentation(
-            deck_to_approve(prior, context.get("structured_feedback"))
-        )
+        deck = deck_to_approve(prior, context.get("structured_feedback"))
+        validate_content_approve_persona_score(deck)
+        validate_content_approve_presentation(deck)
     engine = context["orchestrator"].engine
     prior = await settle_feedback_before_resume(engine, prior, action)
     if action == REVIEW_ACTION_REVISE:

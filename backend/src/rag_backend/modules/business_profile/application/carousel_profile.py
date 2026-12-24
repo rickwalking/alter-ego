@@ -48,9 +48,11 @@ class CarouselProfiles:
 
     resolver: BusinessProfileResolver
 
-    def stamp(self, project: CarouselProject) -> None:
-        """Freeze the deployment's profile on a carousel about to be created."""
-        profile = self.resolver.deployed()
+    def stamp(
+        self, project: CarouselProject, profile: BusinessProfile | None = None
+    ) -> None:
+        """Freeze ``profile``, by default the deployment's, on a new carousel."""
+        profile = profile or self.resolver.deployed()
         if (
             project.content_mode or DEFAULT_CONTENT_MODE
         ) not in profile.editorial.modes:
@@ -59,13 +61,13 @@ class CarouselProfiles:
         project.business_profile_snapshot = freeze(profile)
 
     def read(self, carousel: ProfiledCarousel) -> BusinessProfile:
-        """The profile the carousel was created with, refused when it is not ours.
+        """The profile the carousel was created with, refused when not served here.
 
         A carousel without a key predates profiles and is a personal one; it reads
         the personal profile and its row is left as it is.
         """
         key = carousel.business_profile_key
-        if (key or DEFAULT_BUSINESS_PROFILE_KEY) != self.resolver.choice.key:
+        if not self.resolver.choice.serves(key or DEFAULT_BUSINESS_PROFILE_KEY):
             raise ForeignProfileError
         if key is None:
             return self.resolver.resolve(None)
@@ -75,13 +77,16 @@ class CarouselProfiles:
         """Raise ``PublicationRefusedError`` unless publishing is allowed now.
 
         The profile this deployment runs must allow it, and so must the one frozen
-        with ``carousel``. A profile that cannot be read does not allow it. None is
-        a post that belongs to no carousel.
+        with ``carousel``, which must be that same profile: nothing of a company the
+        deployment serves besides its own is published. A profile that cannot be read
+        does not allow it. None is a post that belongs to no carousel.
         """
         try:
             cleared = self.resolver.deployed().publication.enabled
             if cleared and carousel is not None:
-                cleared = self.read(carousel).publication.enabled
+                own = self.read(carousel)
+                is_ours = own.key == self.resolver.choice.key
+                cleared = is_ours and own.publication.enabled
         except CarouselProfileError as exc:
             raise PublicationRefusedError(exc.code) from exc
         except BusinessProfileError as exc:

@@ -1,5 +1,6 @@
 "use client";
 
+import { storeCompany } from "@/lib/company-choice";
 import { useCallback } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 
@@ -17,6 +18,7 @@ export function useAuth(): UseAuthResult {
   const logoutMutation = useMutation({
     mutationFn: () => postLogout().catch(() => undefined),
     onSettled: () => {
+      storeCompany(null);
       window.location.href = PUBLIC_ROUTE_PATHS.LOGIN;
     },
   });

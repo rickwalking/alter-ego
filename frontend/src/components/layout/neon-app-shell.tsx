@@ -13,6 +13,7 @@ import { BG_CARD, NEON_BORDER_SUBTLE, NEON_CYAN, TEXT } from "@/constants/neon";
 import { useOffCanvas } from "@/lib/use-off-canvas";
 import { SkipLink } from "@/components/atoms/skip-link";
 import { MAIN_CONTENT_ID } from "@/constants/a11y";
+import { CompanySync } from "./company-sync";
 import { PasswordChangeGate } from "./password-change-gate";
 
 const SIDEBAR_ID = "dashboard-sidebar";
@@ -43,6 +44,7 @@ export function NeonAppShell({
 
   return (
     <>
+      <CompanySync />
       <SkipLink />
       <NeonGridBackground />
       <NeonScanlineOverlay />

@@ -4,8 +4,11 @@ from __future__ import annotations
 
 from rag_backend.modules.business_profile.constants import (
     ERR_AVATAR_MISSING,
+    ERR_COMPANY_CHOICE_REFUSED,
+    ERR_COMPANY_NOT_SERVED,
     ERR_FOREIGN_PROFILE,
     ERR_MODE_NOT_OFFERED,
+    ERR_NOT_IN_COMPANY,
     ERR_PUBLICATION_REFUSED,
     ERR_UNUSABLE_SNAPSHOT,
 )
@@ -61,6 +64,24 @@ class ModeNotOfferedError(CarouselProfileError):
     code = ERR_MODE_NOT_OFFERED
 
 
+class CompanyChoiceError(CarouselProfileError):
+    """The request may not work as the company it asks for."""
+
+    code = ERR_COMPANY_CHOICE_REFUSED
+
+
+class CompanyNotServedError(CompanyChoiceError):
+    """The request asks for a company this deployment does not serve."""
+
+    code = ERR_COMPANY_NOT_SERVED
+
+
+class NotInCompanyError(CompanyChoiceError):
+    """The owner's material or screen, asked for in a company."""
+
+    code = ERR_NOT_IN_COMPANY
+
+
 class PublicationRefusedError(CarouselProfileError):
     """The deployment's or the carousel's profile does not allow publication.
 
@@ -75,9 +96,12 @@ class PublicationRefusedError(CarouselProfileError):
 __all__ = [
     "BusinessProfileError",
     "CarouselProfileError",
+    "CompanyChoiceError",
+    "CompanyNotServedError",
     "ForeignProfileError",
     "MissingAvatarError",
     "ModeNotOfferedError",
+    "NotInCompanyError",
     "PublicationRefusedError",
     "UnusableSnapshotError",
 ]

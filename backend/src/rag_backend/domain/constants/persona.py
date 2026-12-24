@@ -2,7 +2,8 @@
 
 A stored persona overall in (0, 10] is a 0-10 answer and is read x10. A persona
 judge call that errors, times out or answers no usable overall is retried once;
-a second failure leaves the slide unscored.
+a second failure leaves the slide unscored. ``PERSON_TEXT_KEY`` holds, in a slide's
+score entry, the fingerprint of the text a person wrote on a company's carousel.
 """
 
 TONE_CONVERSATIONAL = 0.8
@@ -21,6 +22,7 @@ PERSONA_SCORE_TEN_POINT_MAX = 10.0
 PERSONA_SCORE_TEN_TO_HUNDRED = 10.0
 
 KEY_VOICE_SUGGESTIONS = "suggestions"
+PERSON_TEXT_KEY = "person_text_sha256"
 
 PERSONA_JUDGE_CALLS = 2
 PERSONA_JUDGE_TEMPERATURE = 0.0
@@ -45,6 +47,7 @@ __all__ = [
     "PERSONA_JUDGE_TIMEOUT_SECONDS",
     "PERSONA_SCORE_TEN_POINT_MAX",
     "PERSONA_SCORE_TEN_TO_HUNDRED",
+    "PERSON_TEXT_KEY",
     "TONE_CONVERSATIONAL",
     "TONE_FORMAL",
     "TONE_HUMOROUS",

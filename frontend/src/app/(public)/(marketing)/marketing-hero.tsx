@@ -26,7 +26,7 @@ export function MarketingHero({
 }: Readonly<MarketingHeroProps>): React.ReactElement {
   return (
     <section className="relative z-[1] min-h-[85vh] flex overflow-x-clip items-center py-[60px] max-[600px]:min-h-0 max-[600px]:py-10">
-      <div className="max-w-[1200px] w-full mx-auto px-6 grid grid-cols-2 gap-[60px] items-center max-[900px]:grid-cols-1 max-[900px]:gap-10">
+      <div className="max-w-[1200px] w-full mx-auto px-6 grid grid-cols-[1.2fr_1fr] gap-[60px] items-center max-[900px]:grid-cols-1 max-[900px]:gap-10">
         <div className="min-w-0">
           <h1
             className="text-[clamp(40px,6vw,72px)] font-black leading-[1.05] tracking-[-0.03em] mb-5 text-text-primary break-words"
@@ -56,23 +56,28 @@ export function MarketingHero({
           >
             {t("hero.subtitle")}
           </p>
-          <div className="flex gap-4 flex-wrap" data-testid="hero-actions">
-            <Link
-              href={PUBLIC_ROUTE_PATHS.BOOK}
-              className="landing-cta-primary"
-              data-testid="cta-primary"
-            >
-              <CtaIcon>
-                <path d="M3 5h18v16H3zM16 3v4M8 3v4M3 11h18" />
-              </CtaIcon>
-              {t("hero.bookCall")}
-            </Link>
-            <Link href={PUBLIC_ROUTE_PATHS.CHAT} className="landing-cta-ghost">
-              <CtaIcon>
-                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-              </CtaIcon>
-              {t("hero.chat")}
-            </Link>
+          <div className="landing-cta-row">
+            <div className="landing-cta-pair" data-testid="hero-actions">
+              <Link
+                href={PUBLIC_ROUTE_PATHS.BOOK}
+                className="landing-cta-primary"
+                data-testid="cta-primary"
+              >
+                <CtaIcon>
+                  <path d="M3 5h18v16H3zM16 3v4M8 3v4M3 11h18" />
+                </CtaIcon>
+                {t("hero.bookCall")}
+              </Link>
+              <Link
+                href={PUBLIC_ROUTE_PATHS.CHAT}
+                className="landing-cta-ghost"
+              >
+                <CtaIcon>
+                  <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                </CtaIcon>
+                {t("hero.chat")}
+              </Link>
+            </div>
           </div>
         </div>
 

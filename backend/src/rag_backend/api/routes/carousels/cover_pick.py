@@ -68,6 +68,7 @@ from rag_backend.domain.models.carousel_conflict import (
     CarouselConflictError,
 )
 from rag_backend.modules.autopilot import cover_review_hold, project_cover_offer
+from rag_backend.modules.business_profile import refuse_tenant_carousel
 from rag_backend.modules.editorial.public import (
     CarouselAutomationAcl,
     cover_pick_service,
@@ -107,6 +108,7 @@ async def get_cover_pick_context(
             status_code=status.HTTP_404_NOT_FOUND, detail=ERR_CAROUSEL_NOT_FOUND
         )
     assert_domain_owner_or_admin(project.owner_id, current_user.to_entity())
+    refuse_tenant_carousel(project)
     service = cover_pick_service(db, project_cover_offer(db))
     return CoverPickContext(db=db, project=project, service=service)
 
