@@ -2,7 +2,11 @@
 
 The scene is written in the cover's background task by the "Mais ideias"
 service: ``IDEA_ATTEMPTS`` calls of at most ``SCENE_TIMEOUT_SECONDS`` each, so
-the run never waits and the bridge job starts at most 50 seconds later.
+the run never waits and the bridge job starts at most two minutes later. That is
+no more than ``COVER_GENERATION_GRACE_SECONDS``, so a generation that has not
+started keeps the whole bridge time before it counts as stale.
+Each call asks for ``SCENE_IDEA_COUNT`` ideas, one of which is used: the fast
+model needed about a minute for six and up to 27 seconds for two.
 ``PHOTO_HISTORY_COVERS`` bounds the generations read for the photo rotation: a
 full turn of the largest library (100 photos, three per cover) is 34 covers.
 """
@@ -13,7 +17,8 @@ TABLE_COVER_SCENES: str = "carousel_cover_scenes"
 
 SCENE_FIELD_MIN_LEN: int = 3
 SCENE_FIELD_MAX_LEN: int = 160
-SCENE_TIMEOUT_SECONDS: float = 25.0
+SCENE_IDEA_COUNT: int = 2
+SCENE_TIMEOUT_SECONDS: float = 60.0
 LATEST_SCENES: int = 5
 PHOTO_HISTORY_COVERS: int = 300
 
@@ -92,6 +97,7 @@ __all__ = [
     "PROMPT_COVER_SCENE_VERSION",
     "SCENE_FIELD_MAX_LEN",
     "SCENE_FIELD_MIN_LEN",
+    "SCENE_IDEA_COUNT",
     "SCENE_TIMEOUT_SECONDS",
     "TABLE_COVER_SCENES",
     "TRACE_AGENT_COVER_SCENE",

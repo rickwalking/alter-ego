@@ -6,8 +6,8 @@ layer imports neither the prompt registry, the Langfuse adapter nor LangChain.
 chat model itself. The topic and the palette line are sanitised (angle brackets
 and injection phrases stripped), so neither can close the template's data markers.
 
-An automatic cover's scene uses ``ideas`` v3, which also lists the clothes, poses
-and places of the latest covers, and its own trace phase.
+An automatic cover's scene uses ``ideas`` v3, which asks for fewer ideas and lists
+the clothes, poses and places of the latest covers, and its own trace phase.
 """
 
 from __future__ import annotations
@@ -36,6 +36,7 @@ from rag_backend.domain.constants.cover_prompt_ideas import (
 )
 from rag_backend.domain.constants.cover_scene import (
     PROMPT_COVER_SCENE_VERSION,
+    SCENE_IDEA_COUNT,
     TRACE_AGENT_COVER_SCENE,
     TRACE_PHASE_COVER_SCENE,
 )
@@ -91,7 +92,11 @@ def cover_scene_prompt(
         prompt, _ = render_prompt(
             PROMPT_DOMAIN_COVER_PROMPT,
             PROMPT_COVER_PROMPT_IDEAS,
-            {**_ideas_variables(topic, palette, locale), "latest": used},
+            {
+                **_ideas_variables(topic, palette, locale),
+                "count": SCENE_IDEA_COUNT,
+                "latest": used,
+            },
             version=PROMPT_COVER_SCENE_VERSION,
         )
         return prompt

@@ -34,14 +34,14 @@ template: |
   a different kind of place. Another word for the same thing is not different.
   {% endif %}
   Write {{ count }} prompts in {{ language }}, each one at most {{ max_len }} characters.
-  Make them clearly different photos, not variations of one:
+  Make them clearly different photos, not variations of the same one:
   - every idea has its own location (real places such as a street in a historic
     town centre, a covered market, a rooftop, a coffee shop, a park, a bookshop, a
     metro station, a beach promenade, a workshop; avoid plain studio backdrops);
   - every idea has its own clothes, with the garment, its colour and its fabric
     (e.g. a linen shirt, a knit sweater, a plain t-shirt, a polo shirt, a hoodie,
-    an overshirt, a raincoat). At most one idea wears a jacket or a blazer, and
-    none wears a black one;
+    an overshirt, a raincoat). Prefer clothes other than a jacket or a blazer, and
+    never use a black one;
   - every idea has its own pose or action (walking, writing, laughing
     mid-conversation, leaning, pointing, sitting on stairs), its own camera angle
     and its own light (golden hour, blue hour, overcast, window light, neon,

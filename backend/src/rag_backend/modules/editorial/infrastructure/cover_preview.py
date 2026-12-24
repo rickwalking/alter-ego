@@ -1,24 +1,14 @@
 """Preview the photos and the scenes of the next automatic covers.
 
-Usage, where the backend runs (one ``--topic`` per cover)::
-
-    python -m rag_backend.modules.editorial.infrastructure.cover_preview \\
-        --project <carousel id> --topic "First topic" --topic "Second topic"
-
-The carousel gives the owner, the company and the language; without ``--topic``
-its own title is used. For each topic it prints the photo ids and the direction,
-as if the covers before it had been generated. Only the text model is called:
-nothing is stored and no image is asked for.
-
-``--generate`` asks the Grok Bot for each cover instead, one at a time and
-under the usual caps. The covers are offered in the carousel's cover picker and
-slide 1 does not change.
+The command is ``rag_backend.scripts.cover_preview``. The carousel gives the
+owner, the company and the language; without topics its own title is used. A
+preview reads the database and calls only the text model: nothing is stored and
+no image is asked for. Samples go through the usual request, caps and image
+service, are offered in the carousel's cover picker and leave slide 1 alone.
 """
 
 from __future__ import annotations
 
-import argparse
-import asyncio
 from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import datetime
@@ -197,30 +187,4 @@ async def _sample(project: CarouselProject, topic: str) -> CoverPreview:
     )
 
 
-async def _run(args: argparse.Namespace) -> None:
-    from rag_backend.infrastructure.config.settings import get_settings
-    from rag_backend.infrastructure.database.config import attach_db, close_db
-
-    attach_db(get_settings().database_url)
-    make = generate_samples if args.generate else preview_covers
-    try:
-        for preview in await make(args.project, args.topic):
-            print(preview.text())
-    finally:
-        await close_db()
-
-
-def main(argv: Sequence[str] | None = None) -> None:
-    """Parse the arguments and print the covers."""
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--project", required=True)
-    parser.add_argument("--topic", action="append", default=[])
-    parser.add_argument("--generate", action="store_true")
-    asyncio.run(_run(parser.parse_args(argv)))
-
-
-if __name__ == "__main__":
-    main()
-
-
-__all__ = ["CoverPreview", "generate_samples", "main", "preview_covers"]
+__all__ = ["CoverPreview", "generate_samples", "preview_covers"]

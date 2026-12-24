@@ -98,14 +98,19 @@ Feature: Varied automatic covers
 
 Ticket created from the December covers. The owner asked to build it after AE-0687.
 
-Implemented on top of AE-0687 (PR 414), which must be merged first.
+Implemented on top of AE-0687 (PR 414), now on main.
+
+### 2026-12-24
+
+A run on the live server found two defects, both fixed: every scene call timed out, and the documented preview command did not start.
 
 ## Files Touched
 
 - Rules and prompts: `cover_photo_rotation.py`, `cover_scene_rules.py`, `cover_prompt_ideas_service.py`, `cover_prompt/v3`,
   `cover_generation/v2`, `cover_prompt_prompts.py`, `cover_generation_prompts.py`
 - Storage: `carousel_cover_scene.py` (model), revision `a8b9c0d1e2f4`, `cover_history.py`
-- Automatic cover: `carousel_cover_autostart.py`, `carousel_cover_scene.py` (editorial), `cover_preview.py`
+- Automatic cover: `carousel_cover_autostart.py`, `carousel_cover_scene.py` (editorial), `cover_preview.py` (editorial) and its command
+  `scripts/cover_preview.py`
 - Docs: ADR-0027
 
 ## Test Evidence
@@ -118,7 +123,12 @@ See `.agent/reports/AE-0689.qa.md`.
 
 ## Decision Log
 
-- The scene is written in the cover's background task, not in the run: at most two calls of 25 seconds each.
+- The scene is written in the cover's background task, not in the run: at most two calls of 60 seconds each.
+- A scene call asks for two ideas, not six like "Mais ideias". On the live server six ideas took the fast model about a minute, so
+  every call ran into the first limit of 25 seconds; two ideas took 14 and 27 seconds.
+- The two calls fit the two minutes of grace of a pending cover, so a cover that has not started keeps the whole bridge time.
+- The preview command is `python -m rag_backend.scripts.cover_preview`. The first one, the editorial module itself, did not start: it
+  hit the autopilot/editorial import cycle. The cycle is not changed here.
 - Scenes are kept in a new table, `carousel_cover_scenes`, which production creates at startup.
 - Failed generations count as a photo's use, so an unreadable photo does not stay first in line.
 - A cover without a usable scene uses the title with the old image instruction (v1).

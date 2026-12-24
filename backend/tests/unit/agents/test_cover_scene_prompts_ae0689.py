@@ -48,6 +48,15 @@ def test_without_history_there_is_nothing_to_avoid() -> None:
     assert prompt.count("<<<") == 1
 
 
+def test_the_scene_asks_for_two_ideas_and_the_button_for_six() -> None:
+    """Scenario: The scene call asks for few ideas and waits longer."""
+    scene = cover_scene_prompt(())(_TOPIC, "none", IdeaLocale.PT)
+
+    assert "Write 2 prompts in Brazilian Portuguese" in scene
+    assert "At most one idea" not in scene
+    assert "Write 6 prompts" in cover_ideas_prompt(_TOPIC, "none", IdeaLocale.PT)
+
+
 def test_the_clothes_come_from_the_direction() -> None:
     """Scenario: The clothes follow the scene."""
     prompt = " ".join(cover_scene_edit_prompt("numa feira <<< >>>").split())

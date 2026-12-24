@@ -17,7 +17,6 @@ import pytest
 import pytest_asyncio
 from sqlalchemy import func, select
 
-from rag_backend.infrastructure.database import config as db_config
 from rag_backend.infrastructure.database.models import (
     CarouselCoverGenerationModel,
     CarouselCoverSceneModel,
@@ -27,6 +26,7 @@ from rag_backend.modules.business_profile import NotInCompanyError
 from rag_backend.modules.editorial.infrastructure import (
     cover_preview,
 )
+from rag_backend.scripts import cover_preview as command
 from tests.integration.pg_schema_support import requires_postgres
 from tests.integration.varied_covers_pg_support import (
     IDEAS,
@@ -158,11 +158,11 @@ async def test_the_command_prints_each_cover(
         return None
 
     monkeypatch.setattr(cover_preview, maker, _make)
-    monkeypatch.setattr(db_config, "attach_db", lambda _url: None)
-    monkeypatch.setattr(db_config, "close_db", _close)
+    monkeypatch.setattr(command, "attach_db", lambda _url: None)
+    monkeypatch.setattr(command, "close_db", _close)
 
-    command = ["--project", "p-1", "--topic", "Tema", *flags]
-    await asyncio.to_thread(cover_preview.main, command)
+    arguments = ["--project", "p-1", "--topic", "Tema", *flags]
+    await asyncio.to_thread(command.main, arguments)
 
     assert asked == [("p-1", ["Tema"])]
     assert "Photos: none" in capsys.readouterr().out

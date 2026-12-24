@@ -47,6 +47,17 @@ Feature: Varied automatic covers (AE-0689)
     When the scene prompt is rendered
     Then it lists their clothes, poses and places as data
 
+  Scenario: The scene call asks for few ideas and waits longer
+    Given the fast model needs about a minute for six ideas
+    When a scene is written
+    Then the prompt asks for two ideas and each of the two calls may take 60 seconds
+    And "Mais ideias" still asks for six ideas in 12 seconds
+
+  Scenario: A cover whose scene took two minutes is not given up
+    Given a pending generation whose scene took both calls
+    When stale generations are failed
+    Then it still has the whole bridge time to start
+
   Scenario: The clothes follow the scene
     When the instruction of an automatic cover with a scene is rendered
     Then clothes, pose, place and light come from the direction
@@ -94,6 +105,10 @@ Feature: Varied automatic covers (AE-0689)
     When the preview runs
     Then it prints the photos and the direction of each topic
     And nothing is stored and no image is asked for
+
+  Scenario: The documented command starts on its own
+    When the documented command runs with --help in a new process
+    Then it prints its options
 
   Scenario: Samples are generated for the owner
     Given a finished carousel of the owner
