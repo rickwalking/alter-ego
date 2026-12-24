@@ -11,6 +11,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from rag_backend.modules.autopilot.domain.queue_board import GenerationRow
 from rag_backend.modules.autopilot.infrastructure.models import AutopilotRunModel
 from rag_backend.modules.autopilot.queue_constants import GENERATION_STATUS_RUNNING
+from rag_backend.modules.business_profile import hidden_carousel_ids, serves_companies
 from rag_backend.modules.editorial.public import (
     ProjectQueueMetadata,
     project_queue_metadata,
@@ -30,7 +31,10 @@ class QueueBoardProjects:
         self._session = session
 
     async def enrich(self, rows: list[GenerationRow]) -> list[GenerationRow]:
-        """Attach project phase, lock and running-only heartbeat to each row."""
+        """Attach project phase, lock and running-only heartbeat to each row.
+
+        Rows of a served company's carousels are left out: the queue is the owner's.
+        """
         attribution = await self._attribution(rows)
         project_ids = {
             _project_id(row, attribution)
@@ -39,7 +43,19 @@ class QueueBoardProjects:
         }
         projects = await self._projects(project_ids)
         context = _ProjectContext(attribution=attribution, projects=projects)
-        return [_project_row(row, context) for row in rows]
+        hidden = await self._of_other_companies(project_ids)
+        return [
+            _project_row(row, context)
+            for row in rows
+            if _project_id(row, attribution) not in hidden
+        ]
+
+    async def _of_other_companies(self, ids: set[str | None]) -> set[str]:
+        """The carousels among ``ids`` that belong to a served company."""
+        if not serves_companies():
+            return set()
+        found = await self._session.scalars(hidden_carousel_ids())
+        return {project_id for project_id in found if project_id in ids}
 
     async def _attribution(self, rows: list[GenerationRow]) -> dict[str, str | None]:
         run_ids = tuple(dict.fromkeys(row.autopilot_run_id for row in rows))

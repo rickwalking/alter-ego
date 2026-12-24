@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { getTranslations } from "next-intl/server";
 import { SITE_DESCRIPTION } from "@/constants/site-metadata";
 import type { SupportedLocale } from "@/i18n/config";
-import { isPersonalDeployment } from "@/lib/deployment";
+import { isPersonalPage } from "@/lib/studio-company";
 
 const PAGE_TITLES_NAMESPACE = "pageTitles";
 const SITE_SUFFIX_KEY = "suffix";
@@ -12,7 +12,7 @@ const OG_TYPE_WEBSITE = "website";
 
 /** The og:description of a page without its own. */
 async function siteDescription(): Promise<string> {
-  if (isPersonalDeployment()) {
+  if (await isPersonalPage()) {
     return SITE_DESCRIPTION;
   }
   const t = await getTranslations("common");

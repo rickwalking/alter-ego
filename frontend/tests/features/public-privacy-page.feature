@@ -24,6 +24,11 @@ Feature: Public privacy policy pages
     Then it says which data a booking uses
     And it names Cal.com as the scheduler and links its privacy policy
 
+  Scenario: The policy says where the call happens and where the booking goes
+    When a visitor reads either privacy policy
+    Then it says the call takes place on Cal.com's video service
+    And it says the booking is also copied to Google Calendar
+
   Scenario: The only contact is the LinkedIn profile
     When a visitor reads the privacy policy
     Then the only contact offered is the LinkedIn profile

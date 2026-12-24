@@ -12,6 +12,25 @@ const OWNER_RESOURCE_TIMEOUT_MS = 3000;
 export type OwnerResourceCheck = "found" | "missing" | "unknown";
 
 /**
+ * Read an owner-only resource server side, with the visitor's session cookie.
+ * Null when the backend is unreachable or slower than 3 s.
+ */
+export async function fetchOwnerResource(
+  apiPath: string,
+): Promise<Response | null> {
+  const cookieHeader = (await cookies()).toString();
+  try {
+    return await fetch(`${resolveBackendUrl()}${apiPath}`, {
+      headers: { cookie: cookieHeader },
+      cache: "no-store",
+      signal: AbortSignal.timeout(OWNER_RESOURCE_TIMEOUT_MS),
+    });
+  } catch {
+    return null;
+  }
+}
+
+/**
  * Ask the backend (server side, with the visitor's session cookie) whether the
  * resource at `apiPath` exists. Only a 404 counts as missing; auth errors,
  * server errors, an unreachable backend and a check slower than 3 s (it never
@@ -21,20 +40,11 @@ export type OwnerResourceCheck = "found" | "missing" | "unknown";
 export async function checkOwnerResource(
   apiPath: string,
 ): Promise<OwnerResourceCheck> {
-  const cookieHeader = (await cookies()).toString();
-  try {
-    const response = await fetch(`${resolveBackendUrl()}${apiPath}`, {
-      headers: { cookie: cookieHeader },
-      cache: "no-store",
-      signal: AbortSignal.timeout(OWNER_RESOURCE_TIMEOUT_MS),
-    });
-    if (response.ok) {
-      return "found";
-    }
-    return response.status === HTTP_NOT_FOUND ? "missing" : "unknown";
-  } catch {
-    return "unknown";
+  const response = await fetchOwnerResource(apiPath);
+  if (response?.ok) {
+    return "found";
   }
+  return response?.status === HTTP_NOT_FOUND ? "missing" : "unknown";
 }
 
 /**

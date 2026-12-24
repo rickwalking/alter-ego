@@ -9,3 +9,18 @@ export function isPersonalDeployment(): boolean {
   const key = process.env.BUSINESS_PROFILE_KEY?.trim();
   return !key || key === PERSONAL_PROFILE_KEY;
 }
+
+/**
+ * The companies the personal installation serves besides its own, an empty list
+ * by default. The backend reads the same variable and checks every choice.
+ */
+export function servedCompanies(): readonly string[] {
+  if (!isPersonalDeployment()) {
+    return [];
+  }
+  const listed = process.env.BUSINESS_PROFILE_TENANTS ?? "";
+  return listed
+    .split(",")
+    .map((key) => key.trim())
+    .filter((key) => key !== "");
+}

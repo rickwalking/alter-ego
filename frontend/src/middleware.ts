@@ -6,8 +6,9 @@ import { FORBIDDEN_PATH, PUBLIC_ROUTE_PATHS } from "@/constants/public-routes";
 import { DASHBOARD_ROUTES } from "@/constants/dashboard-routes";
 import { linkedLocale } from "@/i18n/language-link";
 import { LOCALE_COOKIE, LOCALE_COOKIE_MAX_AGE } from "@/i18n/locale";
-import { companyRoute } from "@/lib/company-routes";
-import { isPersonalDeployment } from "@/lib/deployment";
+import { COMPANY_COOKIE, COMPANY_HEADER } from "@/constants/studio-company";
+import { companyRoute, isServedCompanyPage } from "@/lib/company-routes";
+import { isPersonalDeployment, servedCompanies } from "@/lib/deployment";
 import {
   isPublicRoute,
   isAuthRoute,
@@ -142,6 +143,35 @@ function openResponse(request: NextRequest): NextResponse {
   return response;
 }
 
+/**
+ * A signed-in user who brings a company choice. Only an administrator has one,
+ * and only for a company this installation serves: any other choice is removed
+ * and the page is the personal one. A company has a few pages; the others lead
+ * to its create screen. Without served companies the cookie means nothing.
+ */
+function chosenCompanyResponse(
+  request: NextRequest,
+  role: string,
+): NextResponse | null {
+  const company = request.cookies.get(COMPANY_COOKIE)?.value;
+  const served = servedCompanies();
+  if (company === undefined || served.length === 0) {
+    return null;
+  }
+  const { pathname } = request.nextUrl;
+  if (role !== ROLES.ADMIN || !served.includes(company)) {
+    const response = authenticatedResponse(request, pathname, role);
+    response.cookies.set(COMPANY_COOKIE, "", { path: "/", maxAge: 0 });
+    return response;
+  }
+  if (!isServedCompanyPage(pathname)) {
+    return NextResponse.redirect(new URL(DASHBOARD_ROUTES.CREATE, request.url));
+  }
+  const headers = new Headers(request.headers);
+  headers.set(COMPANY_HEADER, company);
+  return NextResponse.next({ request: { headers } });
+}
+
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const company = companyResponse(request);
@@ -163,7 +193,10 @@ export async function middleware(request: NextRequest) {
   if (!payload) {
     return invalidSessionResponse(request, pathname);
   }
-  return authenticatedResponse(request, pathname, payload.role);
+  return (
+    chosenCompanyResponse(request, payload.role) ??
+    authenticatedResponse(request, pathname, payload.role)
+  );
 }
 
 export const config = {

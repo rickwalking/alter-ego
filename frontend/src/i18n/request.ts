@@ -1,6 +1,6 @@
 import type { AbstractIntlMessages } from "next-intl";
 import { getRequestConfig } from "next-intl/server";
-import { isPersonalDeployment } from "@/lib/deployment";
+import { isPersonalPage } from "@/lib/studio-company";
 import { companyMessages } from "./company-messages";
 import type { SupportedLocale } from "./config";
 import { isSupportedLocale } from "./locale";
@@ -10,11 +10,13 @@ interface MessageFile {
   default: AbstractIntlMessages;
 }
 
-async function loadMessages(
+/** The interface text of the personal site and studio, or of a company's studio. */
+export async function loadMessages(
   locale: SupportedLocale,
+  personal: boolean,
 ): Promise<AbstractIntlMessages> {
   const base = (await import(`./locales/${locale}.json`)) as MessageFile;
-  if (isPersonalDeployment()) {
+  if (personal) {
     return base.default;
   }
   const company = (await import(
@@ -33,5 +35,8 @@ export default getRequestConfig(async ({ locale: explicit }) => {
     ? explicit
     : await getRequestLocale();
 
-  return { locale, messages: await loadMessages(locale) };
+  return {
+    locale,
+    messages: await loadMessages(locale, await isPersonalPage()),
+  };
 });

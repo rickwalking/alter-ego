@@ -21,6 +21,7 @@ from rag_backend.infrastructure.database.models.carousel_archive import (
     archive_refusals,
     heartbeat_stale_seconds,
 )
+from rag_backend.modules.business_profile import chosen_carousels
 from rag_backend.modules.publishing.domain.projections import BoardCard, BoardQuery
 
 
@@ -30,6 +31,7 @@ async def board_projects(
     """The board's rows (owner-or-reviewer scope), active or archived only."""
     archived = CarouselProjectModel.archived_at
     query = select(CarouselProjectModel).where(
+        chosen_carousels(),
         CarouselProjectModel.phase_status != PHASE_STATUS_PENDING,
         archived.is_not(None) if board.archived else archived.is_(None),
     )

@@ -66,6 +66,7 @@ from rag_backend.infrastructure.database.document_repository import (
     PostgresDocumentRepository,
 )
 from rag_backend.infrastructure.logging import get_logger
+from rag_backend.modules.business_profile import is_tenant_carousel
 from rag_backend.modules.editorial.public import CarouselRubricAcl
 from rag_backend.modules.knowledge import (
     KnowledgeAdapters,
@@ -221,6 +222,8 @@ async def _assert_carousel_project_access(
     project = await carousel_repo.get_project_by_id(project_uuid)
     if project is None:
         raise ValueError(ERR_CAROUSEL_TOOL_PROJECT_NOT_FOUND)
+    if is_tenant_carousel(project):
+        raise ValueError(ERR_CAROUSEL_TOOL_ACCESS_DENIED)
     access_error = access.verify_access(project, access.tool_access)
     if access_error is not None:
         raise ValueError(access_error)

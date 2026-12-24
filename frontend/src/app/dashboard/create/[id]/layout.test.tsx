@@ -1,7 +1,20 @@
 import { describe, expect, it, vi } from "vitest";
 
+vi.mock("react/compiler-runtime", () => ({
+  c: (size: number) =>
+    Array.from({ length: size }, () => Symbol.for("react.memo_cache_sentinel")),
+}));
 const guard = vi.hoisted(() => vi.fn(() => Promise.resolve()));
 vi.mock("@/lib/owner-resource", () => ({ notFoundUnlessOwnerResource: guard }));
+const otherStudio = vi.hoisted(() =>
+  vi.fn<() => Promise<{ company: string | null } | null>>(() =>
+    Promise.resolve(null),
+  ),
+);
+vi.mock("@/lib/carousel-company", () => ({ otherStudioOf: otherStudio }));
+vi.mock("@/i18n/request-locale", () => ({
+  getRequestLocale: () => Promise.resolve("pt"),
+}));
 
 import CreateProjectLayout from "./layout";
 import BlogPostLayout from "@/app/dashboard/blog-posts/[id]/layout";
@@ -38,5 +51,24 @@ describe("dashboard id layouts", () => {
       (id: string) => string,
     ];
     expect(path(ID)).toBe(`/api/blog-posts/${ID}`);
+  });
+});
+
+describe("a carousel of another company", () => {
+  // Scenario: A carousel of another company
+  it("renders the workspace with that company's wording and rules", async () => {
+    otherStudio.mockResolvedValueOnce({ company: "seguros-teste" });
+    const result = (await CreateProjectLayout({
+      children: <p>workspace</p>,
+      params: Promise.resolve({ id: ID }),
+    })) as React.ReactElement<{
+      messages: { common: { appName: string } };
+      children: React.ReactElement;
+    }>;
+    expect(result.props.messages.common.appName).toBe("Estúdio");
+    expect(result.props.children.props).toMatchObject({
+      personal: false,
+      company: "seguros-teste",
+    });
   });
 });
