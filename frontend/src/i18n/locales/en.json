@@ -778,7 +778,9 @@
       "use": "Use the idea: {idea}",
       "more": "More ideas",
       "needsTopic": "Write the carousel topic to ask for more ideas.",
+      "writing": "The AI is writing ideas. This usually takes up to 30 seconds.",
       "moreFailed": "Could not generate ideas right now. Try again; the suggestions are still available.",
+      "retry": "Try again",
       "shuffle": "Other ideas",
       "template": "{shot}, {pose}, {wardrobe}, {location}, {light}, {colors}; {prop}; empty space at the top for the headline",
       "colors": "in {background} and {accent} tones",
@@ -2488,6 +2490,7 @@
   },
   "pageTitles": {
     "suffix": "Pedro Marins",
+    "home": "I build AI into your product",
     "blog": "Blog",
     "login": "Sign in",
     "forbidden": "Access denied",

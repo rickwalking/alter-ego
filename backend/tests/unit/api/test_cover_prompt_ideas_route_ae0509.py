@@ -32,7 +32,7 @@ from rag_backend.application.services.carousel.cover_prompt_ideas_service import
     CoverPromptIdeasService,
 )
 from rag_backend.bootstrap.app_factory import create_app
-from rag_backend.domain.constants.cover_prompt_ideas import IdeaLocale
+from rag_backend.domain.constants.cover_prompt_ideas import IDEA_CALLS, IdeaLocale
 from rag_backend.domain.models import User
 from rag_backend.domain.models.user import UserRole
 from rag_backend.infrastructure.config.settings import get_settings
@@ -289,4 +289,4 @@ class TestComposition:
         )
 
         assert ideas == _IDEAS
-        assert len(log.kwargs) == 1
+        assert len(log.kwargs) == IDEA_CALLS

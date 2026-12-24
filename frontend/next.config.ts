@@ -1,7 +1,10 @@
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
 
-import { resolveBackendUrl } from "./src/constants/api";
+import {
+  BACKEND_PROXY_TIMEOUT_MS,
+  resolveBackendUrl,
+} from "./src/constants/api";
 import { buildContentSecurityPolicy } from "./src/constants/csp";
 
 const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
@@ -45,6 +48,7 @@ const nextConfig: NextConfig = {
 
   experimental: {
     optimizePackageImports: ["lucide-react", "@radix-ui/react-icons"],
+    proxyTimeout: BACKEND_PROXY_TIMEOUT_MS,
   },
 
   compress: true,

@@ -14,7 +14,6 @@ from contextlib import AbstractContextManager, contextmanager, nullcontext
 import pytest
 from structlog.testing import capture_logs
 
-import rag_backend.application.services.carousel.cover_prompt_ideas_service as svc
 from rag_backend.application.services.carousel.cover_prompt_ideas_service import (
     CoverIdeasPalette,
     CoverIdeasPorts,
@@ -24,7 +23,6 @@ from rag_backend.application.services.carousel.cover_prompt_ideas_service import
     parse_ideas,
 )
 from rag_backend.domain.constants.cover_prompt_ideas import (
-    IDEA_ATTEMPTS,
     IDEA_MAX_LEN,
     NO_PALETTE_HINT,
     IdeaLocale,
@@ -191,11 +189,8 @@ class TestUnavailable:
         assert llm.calls == 2
 
     @pytest.mark.asyncio
-    async def test_a_timeout_counts_as_no_ideas(
-        self, monkeypatch: pytest.MonkeyPatch
-    ) -> None:
+    async def test_a_timeout_counts_as_no_ideas(self) -> None:
         """Scenario: The ideas are unavailable when the LLM fails."""
-        monkeypatch.setattr(svc, "IDEAS_TIMEOUT_SECONDS", 0.01)
 
         class _Slow:
             calls = 0
@@ -208,18 +203,16 @@ class TestUnavailable:
         slow = _Slow()
         service = CoverPromptIdeasService(
             CoverIdeasPorts(
-                llm=slow, render_prompt=_Recorder().render, trace=_Recorder().trace
+                llm=slow,
+                render_prompt=_Recorder().render,
+                trace=_Recorder().trace,
+                timeout_seconds=0.01,
             )
         )
 
         with pytest.raises(CoverPromptIdeasError):
             await service.suggest(_request())
         assert slow.calls == 2
-
-
-def test_two_timed_out_attempts_end_within_25_seconds() -> None:
-    """Scenario: The ideas answer within half a minute."""
-    assert svc.IDEAS_TIMEOUT_SECONDS * IDEA_ATTEMPTS < 25
 
 
 class TestParseIdeas:

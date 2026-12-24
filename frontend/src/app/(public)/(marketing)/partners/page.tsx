@@ -1,10 +1,17 @@
 import type { Metadata } from "next";
-import { pageMetadata } from "@/lib/page-metadata";
+import { getTranslations } from "next-intl/server";
+import { PUBLIC_ROUTE_PATHS } from "@/constants/public-routes";
+import { sharedPageMetadata } from "@/lib/page-metadata";
 import { PartnersView, loadPartners } from "./partners-view";
 
-/** Title and Open Graph tags of the partner page. */
+/** Title, link preview and canonical URL of the partner page. */
 export async function generateMetadata(): Promise<Metadata> {
-  return pageMetadata("partners");
+  const t = await getTranslations("partners");
+  return sharedPageMetadata({
+    key: "partners",
+    path: PUBLIC_ROUTE_PATHS.PARTNERS,
+    description: t("intro"),
+  });
 }
 
 /**

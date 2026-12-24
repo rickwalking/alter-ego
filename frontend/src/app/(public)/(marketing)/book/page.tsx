@@ -1,14 +1,21 @@
 import type { Metadata } from "next";
-import { pageMetadata } from "@/lib/page-metadata";
+import { getTranslations } from "next-intl/server";
+import { PUBLIC_ROUTE_PATHS } from "@/constants/public-routes";
+import { sharedPageMetadata } from "@/lib/page-metadata";
 import { BookingView, loadBooking } from "./booking-view";
 
 interface BookingPageProps {
   searchParams: Promise<{ service?: string | string[] }>;
 }
 
-/** Title and Open Graph tags of the booking page. */
+/** Title, link preview and canonical URL of the booking page. */
 export async function generateMetadata(): Promise<Metadata> {
-  return pageMetadata("book");
+  const t = await getTranslations("booking");
+  return sharedPageMetadata({
+    key: "book",
+    path: PUBLIC_ROUTE_PATHS.BOOK,
+    description: t("intro"),
+  });
 }
 
 /**

@@ -1,4 +1,7 @@
-/** Gherkin: tests/features/studio-per-deployment-ae0657.feature */
+/**
+ * Gherkin: tests/features/studio-per-deployment-ae0657.feature,
+ * tests/features/link-previews-ae0675.feature
+ */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
 import robots from "@/app/robots";
@@ -46,10 +49,12 @@ describe("routes of a company deployment", () => {
   });
 
   // Scenario: The personal site is off on a company deployment
+  // Scenario: Company deployment
   it.each([
     "/about-pedro.jpg",
     "/sitemap.xml",
-    "/redesign.html",
+    "/link-preview-en.png",
+    "/carousel-spacex/index.html",
     "/carousel-spacex/slide_1.jpg",
   ])("does not find %s", async (path) => {
     vi.stubEnv("BUSINESS_PROFILE_KEY", COMPANY);

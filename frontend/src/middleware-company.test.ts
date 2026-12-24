@@ -65,11 +65,13 @@ describe("a signed-in user on a company deployment", () => {
 
 describe("the addresses the middleware sees", () => {
   // Scenario: Only listed pages and files are served
-  it.each(["/about-pedro.jpg", "/redesign.html", "/sitemap.xml", "/blog"])(
-    "includes %s",
-    (path) => {
-      const [matcher = ""] = config.matcher;
-      expect(new RegExp(`^${matcher}$`).test(path)).toBe(true);
-    },
-  );
+  it.each([
+    "/about-pedro.jpg",
+    "/carousel-spacex/index.html",
+    "/sitemap.xml",
+    "/blog",
+  ])("includes %s", (path) => {
+    const [matcher = ""] = config.matcher;
+    expect(new RegExp(`^${matcher}$`).test(path)).toBe(true);
+  });
 });

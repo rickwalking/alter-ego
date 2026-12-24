@@ -226,6 +226,13 @@ export const DEFAULT_BACKEND_URL =
  */
 export const PRODUCTION_BACKEND_URL = "http://backend:8000";
 
+/**
+ * How long the Next.js rewrites wait for the backend (their default is 30 s).
+ * Only setups without nginx use them. The slowest answers take longer than that:
+ * "Mais ideias" may take 75 s.
+ */
+export const BACKEND_PROXY_TIMEOUT_MS = 120_000;
+
 /** Production Node environment name. */
 const PRODUCTION_NODE_ENV = "production";
 

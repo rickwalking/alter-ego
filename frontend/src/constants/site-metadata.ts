@@ -1,7 +1,20 @@
-/** Site-wide `<title>` and description (root layout, and the og:description fallback). */
+import type { SupportedLocale } from "@/i18n/config";
+
+/** The title of a page without its own: the chat, which is Alter Ego. */
 export const SITE_TITLE = "Pedro Marins · Alter Ego";
-export const SITE_DESCRIPTION =
-  "An intelligent assistant that knows everything about my career, experience, and skills. Dive into my knowledge base, explore carousels, and read curated tech content.";
+
+/** The image of a shared link (`public/`), with the homepage's headline in each language. */
+export const LINK_PREVIEW_IMAGES: Record<SupportedLocale, string> = {
+  en: "/link-preview-en.png",
+  pt: "/link-preview-pt.png",
+};
+export const LINK_PREVIEW_SIZE = { width: 1200, height: 630 } as const;
+
+/** The languages as Open Graph names them. */
+export const OG_LOCALES: Record<SupportedLocale, string> = {
+  en: "en_US",
+  pt: "pt_BR",
+};
 
 /** The tab and home screen icons of the personal site (`public/`). */
 export const SITE_ICONS = {

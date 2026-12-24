@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 const locale = vi.hoisted(() => ({ value: "en" }));
 vi.mock("next-intl/server", async () => {
@@ -10,6 +10,7 @@ vi.mock("next-intl/server", async () => {
       const byNamespace: Record<string, Record<string, unknown>> = {
         pageTitles: messages.pageTitles,
         blog: messages.blog,
+        home: { "hero.subtitle": messages.home.hero.subtitle },
       };
       return Promise.resolve((key: string) => {
         const value = byNamespace[namespace]?.[key];
@@ -19,8 +20,11 @@ vi.mock("next-intl/server", async () => {
   };
 });
 
-import { SITE_DESCRIPTION } from "@/constants/site-metadata";
+import en from "@/i18n/locales/en.json";
+import pt from "@/i18n/locales/pt.json";
 import { pageMetadata } from "./page-metadata";
+
+afterEach(() => vi.unstubAllEnvs());
 
 describe("pageMetadata", () => {
   // Scenario: Dashboard pages have their own titles
@@ -48,10 +52,27 @@ describe("pageMetadata", () => {
       const metadata = await pageMetadata(key);
       expect(metadata.openGraph).toEqual({
         title: metadata.title,
-        description: SITE_DESCRIPTION,
+        description: en.home.hero.subtitle,
         type: "website",
       });
       expect(metadata.description).toBeUndefined();
     },
   );
+
+  // Scenario: A company deployment shows no personal identity
+  it("gives a company page the company's description", async () => {
+    vi.stubEnv("BUSINESS_PROFILE_KEY", "seguros-de-vida");
+    expect((await pageMetadata("login")).openGraph?.description).toBe(
+      "tagline",
+    );
+  });
+
+  // Scenario: A page without its own description keeps the site og:description
+  it("describes the site in the interface language", async () => {
+    locale.value = "pt";
+    expect((await pageMetadata("login")).openGraph?.description).toBe(
+      pt.home.hero.subtitle,
+    );
+    locale.value = "en";
+  });
 });
