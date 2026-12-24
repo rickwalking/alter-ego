@@ -9,7 +9,12 @@ import { VercelInsights } from "@/components/vercel-insights";
 import { NEUTRAL_THEME } from "@/constants/theme";
 import { servedCompanies } from "@/lib/deployment";
 import { getStudioCompany, isPersonalPage } from "@/lib/studio-company";
-import { SITE_DESCRIPTION, SITE_TITLE } from "@/constants/site-metadata";
+import {
+  COMPANY_ICONS,
+  SITE_DESCRIPTION,
+  SITE_ICONS,
+  SITE_TITLE,
+} from "@/constants/site-metadata";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -20,6 +25,7 @@ const PERSONAL_METADATA: Metadata = {
   referrer: "no-referrer",
   title: SITE_TITLE,
   description: SITE_DESCRIPTION,
+  icons: SITE_ICONS,
   keywords: [
     "AI",
     "Blog",
@@ -48,6 +54,7 @@ export async function generateMetadata(): Promise<Metadata> {
     title: t("appName"),
     description: t("tagline"),
     robots: { index: false, follow: false },
+    icons: COMPANY_ICONS,
   };
 }
 
