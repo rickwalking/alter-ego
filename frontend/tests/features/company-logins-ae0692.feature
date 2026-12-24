@@ -53,3 +53,9 @@ Feature: A company's own users in the studio
     Given a user of the test company in the list
     Then the row names the company
     And editing the user keeps the role locked
+
+  Scenario: The first sign-in of a company's user
+    Given a company's user who must change the password
+    When the change-password page asks for the company's name and is refused
+    Then the page stays open and the password can be changed
+    And the company's name appears once it is changed

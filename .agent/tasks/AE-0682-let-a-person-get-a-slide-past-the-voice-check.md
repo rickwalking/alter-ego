@@ -1,6 +1,6 @@
 # AE-0682 — Let a person get a slide past the voice check
 
-Status: In Development
+Status: Done
 Tier: T2
 Priority: High
 Type: Bugfix
@@ -82,3 +82,7 @@ page can open the approval and the server then refuses it.
 - `backend/tests/unit/agents/test_person_text_passes_voice_ae0682.py` (real workflow engine, fake models)
 - `frontend/src/app/dashboard/create/workspace/person-text.test.tsx`
 - Mutation: CI only.
+
+## Final Summary
+
+Shipped to production on 2026-12-23.
