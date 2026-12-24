@@ -6,7 +6,11 @@
     "goHome": "Ir para o Início",
     "tryAgain": "Tentar Novamente",
     "nav": {
-      "chat": "Chat",
+      "services": "Serviços",
+      "work": "Projetos",
+      "partners": "Parceiros",
+      "about": "Sobre",
+      "bookCall": "Agendar uma conversa",
       "knowledgeBase": "Base de Conhecimento",
       "blog": "Blog",
       "create": "Criar",
@@ -19,7 +23,6 @@
       "calendar": "Calendário",
       "analytics": "Analytics",
       "admin": "Admin",
-      "carousels": "Carrosséis",
       "openMenu": "Abrir menu",
       "closeMenu": "Fechar menu"
     },
@@ -56,69 +59,125 @@
     }
   },
   "home": {
+    "bookCall": "Agendar uma conversa",
     "hero": {
       "badge": "Engenharia de IA",
       "titleLine1": "Eu coloco IA no",
       "titleHighlight": "seu produto",
       "subtitle": "Sou Pedro Marins, engenheiro de IA no Rio de Janeiro. Avalio ideias de IA, desenvolvo protótipos e trabalho em tempo parcial com times e agências.",
-      "bookCall": "Agendar uma conversa",
-      "chat": "Converse com meu Alter-Ego"
+      "services": "Ver os serviços"
     },
-    "stats": {
-      "years": "Anos de Engenharia",
-      "carousels": "Carrosséis publicados"
+    "workflow": {
+      "label": "Fluxo ilustrativo",
+      "pause": "Pausar animação",
+      "scenarios": {
+        "documents": {
+          "question": "Pergunta de um cliente",
+          "search": "busca nos seus documentos",
+          "answer": "resposta com a fonte",
+          "handover": "sem fonte: passa para uma pessoa"
+        },
+        "reply": {
+          "request": "Pedido chega",
+          "draft": "a IA escreve a resposta",
+          "approval": "uma pessoa aprova",
+          "sent": "é enviada e registrada"
+        },
+        "prompt": {
+          "version": "Nova versão de um prompt",
+          "run": "roda as perguntas de teste",
+          "compare": "compara com a versão anterior",
+          "release": "publica ou volta atrás"
+        }
+      }
     },
-    "capabilities": {
-      "label": "Capacidades"
-    },
-    "terminal": {
-      "ready": "pronto. Pergunte o que quiser."
-    },
-    "posts": {
-      "titlePrefix": "Posts",
-      "titleHighlight": "Recentes",
-      "title": "Posts Recentes",
-      "feedLabel": "Feed",
-      "subtitle": "Carrosséis visuais sobre tecnologia, engenharia de software e o futuro do desenvolvimento.",
-      "viewAll": "Ver todos os posts"
-    },
-    "features": {
-      "titlePrefix": "O que Você Pode",
-      "titleHighlight": "Explorar",
-      "title": "O que Você Pode Explorar",
-      "chat": {
-        "title": "Converse com Meu Alter-Ego",
-        "description": "Tenha conversas naturais com uma IA que conhece toda minha carreira, habilidades e experiência. Pergunte sobre meu trabalho, projetos ou opiniões sobre tecnologia."
-      },
-      "blog": {
-        "title": "Posts de Blog",
-        "description": "Leia artigos longos sobre tecnologia, IA e engenharia de software — pesquisados, escritos e desenhados com cuidado."
-      },
-      "carousels": {
-        "title": "Carrosséis Visuais",
-        "description": "Navegue por carrosséis visuais no estilo Instagram que quebram tópicos complexos de tecnologia em slides bonitos e fáceis de entender."
-      },
+    "offers": {
+      "title": "Como podemos trabalhar juntos",
       "agencies": {
         "title": "Para Agências",
         "description": "O cliente continua sendo seu. Eu desenvolvo a parte de IA do projeto como parte do seu time, com a sua marca."
       }
     },
+    "capabilities": {
+      "title": "O que eu posso construir",
+      "items": {
+        "documents": {
+          "name": "Respostas a partir dos seus documentos",
+          "text": "Busca e chat sobre o seu conteúdo, com a fonte ao lado de cada resposta."
+        },
+        "agents": {
+          "name": "Agentes e fluxos de trabalho",
+          "text": "IA que executa várias etapas e para onde a aprovação de uma pessoa importa."
+        },
+        "product": {
+          "name": "IA dentro do seu produto",
+          "text": "Funcionalidades de IA no aplicativo web e nas APIs que você já tem."
+        },
+        "tests": {
+          "name": "Testes para respostas de IA",
+          "text": "Um conjunto de perguntas que mostra se uma mudança melhorou ou piorou as respostas."
+        },
+        "tracking": {
+          "name": "Acompanhamento de custo e qualidade",
+          "text": "Um registro do que cada chamada de IA fez, quanto demorou e quanto custou."
+        },
+        "backend": {
+          "name": "Backend e nuvem",
+          "text": "Os serviços, os bancos de dados e a implantação de que a parte de IA precisa para funcionar."
+        }
+      }
+    },
+    "technologies": {
+      "title": "Tecnologias",
+      "groups": {
+        "ai": "IA",
+        "backend": "Backend",
+        "frontend": "Frontend",
+        "cloud": "Nuvem"
+      }
+    },
+    "work": {
+      "title": "Meus próprios projetos",
+      "tryAlterEgo": "Testar o Alter-Ego",
+      "repository": "Ver no GitHub",
+      "items": {
+        "alterEgo": {
+          "name": "Alter-Ego",
+          "text": "Meu próprio produto. Um assistente de IA que responde perguntas sobre o meu trabalho e os meus serviços, e o estúdio onde escrevo meus posts e carrosséis com IA e aprovo cada um."
+        },
+        "benchmark": {
+          "name": "LLM Benchmark",
+          "text": "Cinco modelos de programação criam o mesmo aplicativo a partir da mesma especificação. Testes e IAs avaliadoras dão as notas. Uma execução por modelo: leia como um retrato do momento."
+        },
+        "reels": {
+          "name": "Telegram Reels Pipeline",
+          "text": "Envie o link de um podcast do YouTube pelo Telegram e receba um vídeo vertical para o Instagram, com descrição e hashtags."
+        },
+        "carona": {
+          "name": "Carona Solidária",
+          "text": "Um aplicativo sem fins lucrativos para dividir caronas até eventos da igreja. Endereços exatos e telefones só aparecem para as duas pessoas de uma carona confirmada."
+        }
+      }
+    },
+    "posts": {
+      "title": "Posts Recentes",
+      "subtitle": "Carrosséis visuais sobre tecnologia, engenharia de software e o futuro do desenvolvimento."
+    },
     "about": {
-      "label": "Sobre",
-      "titlePrefix": "Por Trás do ",
-      "titleHighlight": "Código",
-      "greeting": "Oi, eu sou o Pedro Marins 👋",
-      "paragraph1": "Sou Arquiteto de Soluções de IA e engenheiro full stack no Rio de Janeiro, Brasil, com mais de 8 anos de experiência projetando e entregando aplicações em produção.",
-      "paragraph2": "Sou especializado em Angular (7 anos), TypeScript, Python e orquestração de LLMs com LangChain e LangGraph. Meu foco atual é construir pipelines RAG, sistemas multiagente e fluxos de desenvolvimento nativos de IA para clientes enterprise.",
-      "paragraph3": "Minha trajetória abrange desenvolvimento full stack, arquitetura de sistemas e liderança técnica. Já liderei equipes construindo aplicações Angular que atendiam milhões de usuários, construí microserviços Node.js na AWS e implementei arquiteturas serverless para clientes dos Estados Unidos.",
-      "paragraph4": "Este projeto é meu Alter-Ego — um assistente inteligente baseado em RAG que conhece toda a minha carreira, habilidades e projetos. Ele responde perguntas sobre meu trabalho, gera conteúdo na minha voz e mantém consistência em tudo que publico.",
-      "badgeYears": "8+",
-      "badgeLabel": "anos de engenharia",
-      "socialLinkedIn": "LinkedIn",
-      "socialGitHub": "GitHub",
-      "socialInstagram": "Instagram"
+      "title": "Sobre mim",
+      "intro": "Sou Pedro Marins, engenheiro de IA no Rio de Janeiro, com mais de 8 anos em software.",
+      "career": "Comecei no front-end, liderei um time de front-end e passei para serviços de backend e arquitetura em nuvem na AWS. Desde 2025 trabalho com IA: busca em documentos de empresas, chatbots e agentes.",
+      "direct": "Você trabalha direto comigo. Eu escrevo o código e digo quando IA não é a resposta certa."
+    },
+    "closing": {
+      "title": "Tem uma ideia ou um protótipo de IA?",
+      "text": "Conte para mim em uma conversa gratuita de 30 minutos."
     },
     "footer": {
+      "services": "Serviços",
+      "partners": "Parceiros",
+      "blog": "Blog",
+      "carousels": "Carrosséis",
       "privacy": "Privacidade"
     }
   },

@@ -1,9 +1,9 @@
 import { NEON_CYAN } from "@/constants/neon";
 
 /**
- * The shared "eyebrow" label that sits above each marketing section heading:
+ * The shared "eyebrow" label that sits above a public page heading:
  * a short neon rule followed by an uppercase mono label. Identical markup is
- * used by the Features, Latest Posts, and About sections.
+ * used by the public carousel pages.
  */
 export function MarketingSectionEyebrow({
   label,

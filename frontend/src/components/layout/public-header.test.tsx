@@ -1,61 +1,66 @@
 import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { PublicHeaderNav } from "@/components/layout/public-header";
+import { PublicHeaderBar } from "@/components/layout/public-header";
+import en from "@/i18n/locales/en.json";
+import pt from "@/i18n/locales/pt.json";
 
 vi.mock("@/components/language-switcher", () => ({
   LanguageSwitcher: () => <div data-testid="language-switcher" />,
 }));
 
-vi.mock("next/link", () => ({
-  default: ({
-    children,
-    href,
-    ...rest
-  }: {
-    children: React.ReactNode;
-    href: string;
-    [key: string]: unknown;
-  }) => (
-    <a href={href} {...rest}>
-      {children}
-    </a>
-  ),
-}));
+const { createTranslator } =
+  await vi.importActual<typeof import("next-intl")>("next-intl");
 
-const MESSAGES: Record<string, string> = {
-  "nav.chat": "Chat",
-  "nav.blog": "Blog",
-  "nav.carousels": "Carousels",
-  login: "Login",
-};
-
-function t(key: string): string {
-  return MESSAGES[key] ?? key;
+function show(locale: "en" | "pt"): HTMLElement {
+  const t = createTranslator({
+    locale,
+    messages: { en, pt }[locale],
+    namespace: "common",
+  }) as (key: string) => string;
+  return render(<PublicHeaderBar t={t} locale={locale} />).container;
 }
 
-describe("PublicHeaderNav", () => {
-  // Scenario: The public header links to Carousels next to Blog
-  it("puts the Carousels link after Blog and points it at /carousels", () => {
-    render(<PublicHeaderNav t={t} locale="en" />);
+const MENU = {
+  en: ["Services", "Work", "Partners", "Blog", "About"],
+  pt: ["Serviços", "Projetos", "Parceiros", "Blog", "Sobre"],
+};
+const TARGETS = ["/#services", "/#work", "/partners", "/blog", "/#about"];
 
-    const nav = screen.getByRole("navigation");
-    const labels = within(nav)
-      .getAllByRole("link")
-      .map((link) => link.textContent);
-
-    expect(labels).toEqual(["Chat", "Blog", "Carousels"]);
-    expect(screen.getByRole("link", { name: "Carousels" })).toHaveAttribute(
-      "href",
-      "/carousels",
-    );
+describe.each(["en", "pt"] as const)("PublicHeaderBar in %s", (locale) => {
+  // Scenario: The menu
+  it("lists the same pages in the menu bar and the small-screen menu", () => {
+    const container = show(locale);
+    const menus = Array.from(container.querySelectorAll("nav"));
+    expect(menus).toHaveLength(2);
+    for (const menu of menus) {
+      expect(
+        Array.from(menu.querySelectorAll("a")).map((link) => [
+          link.textContent,
+          link.getAttribute("href"),
+        ]),
+      ).toEqual(MENU[locale].map((label, index) => [label, TARGETS[index]]));
+    }
   });
 
+  // Scenario: The menu has a booking button
+  it("has one booking button, outside both menus", () => {
+    show(locale);
+    const button = screen.getByRole("link", {
+      name: { en: "Book a call", pt: "Agendar uma conversa" }[locale],
+    });
+    expect(button).toHaveAttribute("href", "/book");
+    expect(button.closest("nav")).toBeNull();
+    expect(button.closest("details")).toBeNull();
+  });
+});
+
+describe("PublicHeaderBar", () => {
   // Scenario: The public header does not offer Login
   it("does not render a Login link", () => {
-    render(<PublicHeaderNav t={t} locale="en" />);
-
+    show("en");
+    const header = within(screen.getByRole("banner"));
     expect(
-      screen.queryByRole("link", { name: "Login" }),
+      header.queryByRole("link", { name: "Login", hidden: true }),
     ).not.toBeInTheDocument();
   });
 });

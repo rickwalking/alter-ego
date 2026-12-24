@@ -2,7 +2,7 @@ import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import type { Translator } from "@/app/(public)/(marketing)/types";
-import { AboutBio } from "./marketing-about-bio";
+import { MarketingAbout } from "./marketing-about";
 import { MarketingHero } from "./marketing-hero";
 
 const t = ((key: string): string => key) as unknown as Translator;
@@ -10,11 +10,9 @@ const t = ((key: string): string => key) as unknown as Translator;
 describe("marketing sections on narrow screens", () => {
   // Scenario: The social links wrap instead of overflowing
   it("lets the social links wrap", () => {
-    render(<AboutBio t={t} />);
-    const row = screen.getByRole("link", {
-      name: /about.socialInstagram/,
-    }).parentElement!;
-    expect(row.style.flexWrap).toBe("wrap");
+    render(<MarketingAbout t={t} />);
+    const row = screen.getByRole("link", { name: "Instagram" }).closest("ul");
+    expect(row).toHaveClass("flex-wrap");
   });
 
   // Scenario: The homepage fits a 375 px screen

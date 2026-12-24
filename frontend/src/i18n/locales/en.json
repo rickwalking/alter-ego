@@ -6,7 +6,11 @@
     "goHome": "Go Home",
     "tryAgain": "Try Again",
     "nav": {
-      "chat": "Chat",
+      "services": "Services",
+      "work": "Work",
+      "partners": "Partners",
+      "about": "About",
+      "bookCall": "Book a call",
       "knowledgeBase": "Knowledge Base",
       "blog": "Blog",
       "create": "Create",
@@ -19,7 +23,6 @@
       "calendar": "Calendar",
       "analytics": "Analytics",
       "admin": "Admin",
-      "carousels": "Carousels",
       "openMenu": "Open menu",
       "closeMenu": "Close menu"
     },
@@ -56,69 +59,125 @@
     }
   },
   "home": {
+    "bookCall": "Book a call",
     "hero": {
       "badge": "AI Engineering",
       "titleLine1": "I build AI into",
       "titleHighlight": "your product",
       "subtitle": "I'm Pedro Marins, an AI engineer in Rio de Janeiro. I review AI ideas, build prototypes and work part-time with teams and agencies.",
-      "bookCall": "Book a call",
-      "chat": "Chat with my Alter-Ego"
+      "services": "See the services"
     },
-    "stats": {
-      "years": "Years Engineering",
-      "carousels": "Published Carousels"
+    "workflow": {
+      "label": "Illustrative workflow",
+      "pause": "Pause animation",
+      "scenarios": {
+        "documents": {
+          "question": "Question from a customer",
+          "search": "search your documents",
+          "answer": "answer with its source",
+          "handover": "no source found: hand over to a person"
+        },
+        "reply": {
+          "request": "Request arrives",
+          "draft": "AI drafts the reply",
+          "approval": "a person approves",
+          "sent": "it is sent and logged"
+        },
+        "prompt": {
+          "version": "New version of a prompt",
+          "run": "run the test questions",
+          "compare": "compare with the last version",
+          "release": "release or go back"
+        }
+      }
     },
-    "capabilities": {
-      "label": "Capabilities"
-    },
-    "terminal": {
-      "ready": "ready. Ask me anything."
-    },
-    "posts": {
-      "titlePrefix": "Latest",
-      "titleHighlight": "Posts",
-      "title": "Latest Posts",
-      "feedLabel": "Feed",
-      "subtitle": "Visual carousels about tech, software engineering, and the future of development.",
-      "viewAll": "View all posts"
-    },
-    "features": {
-      "titlePrefix": "What You Can",
-      "titleHighlight": "Explore",
-      "title": "What You Can Explore",
-      "chat": {
-        "title": "Chat with My Alter-Ego",
-        "description": "Have natural conversations with an AI that knows my entire career, skills, and experience. Ask anything about my work, projects, or tech opinions."
-      },
-      "blog": {
-        "title": "Blog Posts",
-        "description": "Read long-form articles about tech, AI, and software engineering — researched, drafted, and designed with care."
-      },
-      "carousels": {
-        "title": "Visual Carousels",
-        "description": "Browse visually rich Instagram-style carousels that break down complex tech topics into beautiful, easy-to-digest slides."
-      },
+    "offers": {
+      "title": "How we can work together",
       "agencies": {
         "title": "For Agencies",
         "description": "You keep the client. I build the AI part of the project as part of your team, under your brand."
       }
     },
+    "capabilities": {
+      "title": "What I can build",
+      "items": {
+        "documents": {
+          "name": "Answers from your documents",
+          "text": "Search and chat over your own content, with the source shown next to each answer."
+        },
+        "agents": {
+          "name": "Agents and workflows",
+          "text": "AI that carries out several steps and stops for a person's approval where it matters."
+        },
+        "product": {
+          "name": "AI inside your product",
+          "text": "AI features added to the web app and the APIs you already have."
+        },
+        "tests": {
+          "name": "Tests for AI answers",
+          "text": "A set of questions that shows whether a change made the answers better or worse."
+        },
+        "tracking": {
+          "name": "Cost and quality tracking",
+          "text": "A record of what each AI call did, how long it took and what it cost."
+        },
+        "backend": {
+          "name": "Backend and cloud",
+          "text": "The services, databases and deployment that the AI part needs to run."
+        }
+      }
+    },
+    "technologies": {
+      "title": "Technologies",
+      "groups": {
+        "ai": "AI",
+        "backend": "Backend",
+        "frontend": "Frontend",
+        "cloud": "Cloud"
+      }
+    },
+    "work": {
+      "title": "My own projects",
+      "tryAlterEgo": "Try Alter-Ego",
+      "repository": "View on GitHub",
+      "items": {
+        "alterEgo": {
+          "name": "Alter-Ego",
+          "text": "My own product. An AI assistant that answers questions about my work and services, plus the studio where I write my posts and carousels with AI and approve each one."
+        },
+        "benchmark": {
+          "name": "LLM Benchmark",
+          "text": "Five coding models build the same app from the same specification. Tests and AI judges score the results. One run per model, so read it as a snapshot."
+        },
+        "reels": {
+          "name": "Telegram Reels Pipeline",
+          "text": "Send a YouTube podcast link on Telegram and get back a vertical video for Instagram, with a description and hashtags."
+        },
+        "carona": {
+          "name": "Carona Solidária",
+          "text": "A non-profit app for sharing rides to church events. Exact places and phone numbers are shown only to the two people of a confirmed ride."
+        }
+      }
+    },
+    "posts": {
+      "title": "Latest Posts",
+      "subtitle": "Visual carousels about tech, software engineering, and the future of development."
+    },
     "about": {
-      "label": "About",
-      "titlePrefix": "Behind the ",
-      "titleHighlight": "Code",
-      "greeting": "Hi, I'm Pedro Marins 👋",
-      "paragraph1": "I'm an AI Solutions Architect and full stack engineer based in Rio de Janeiro, Brazil, with more than 8 years of experience designing and shipping production grade applications.",
-      "paragraph2": "I specialize in Angular (7 years), TypeScript, Python, and LLM orchestration with LangChain and LangGraph. My current focus is building RAG pipelines, multi agent systems, and AI native development workflows for enterprise clients.",
-      "paragraph3": "My background spans full stack development, system architecture, and technical leadership. I have led teams building Angular applications serving millions of users, built Node.js microservices on AWS, and implemented serverless architectures for US based clients.",
-      "paragraph4": "This project is my Alter-Ego — an intelligent assistant powered by RAG that knows my entire career, skills, and projects. It answers questions about my work, generates content in my voice, and maintains consistency across everything I publish.",
-      "badgeYears": "8+",
-      "badgeLabel": "yrs engineering",
-      "socialLinkedIn": "LinkedIn",
-      "socialGitHub": "GitHub",
-      "socialInstagram": "Instagram"
+      "title": "About me",
+      "intro": "I'm Pedro Marins, an AI engineer in Rio de Janeiro with more than 8 years in software.",
+      "career": "I started in front-end, led a front-end team, and moved on to backend services and cloud architecture on AWS. Since 2025 I have worked on AI: search over company documents, chatbots and agents.",
+      "direct": "You work with me directly. I write the code, and I tell you when AI is not the right answer."
+    },
+    "closing": {
+      "title": "Have an AI idea or a prototype?",
+      "text": "Tell me about it in a free 30-minute call."
     },
     "footer": {
+      "services": "Services",
+      "partners": "Partners",
+      "blog": "Blog",
+      "carousels": "Carousels",
       "privacy": "Privacy"
     }
   },

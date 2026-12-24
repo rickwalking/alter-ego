@@ -65,9 +65,9 @@ Feature: Service catalog and booking page
     When the booking page or the English privacy page is requested
     Then it is not served
 
-  Scenario: Not in the menu yet
+  Scenario: The menu has a booking button
     When the public header is shown
-    Then it does not link to the booking page
+    Then its button opens the booking page
 
   Scenario: The scheduler setting reaches production
     When a deploy writes the settings of the frontend container

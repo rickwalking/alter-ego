@@ -137,7 +137,7 @@ export function PrivacyPolicy({
         <p className="mt-4 text-sm">{t("updated")}</p>
         <PolicyBody t={t} />
       </article>
-      <MarketingFooter privacyLabel={home("footer.privacy")} locale={locale} />
+      <MarketingFooter t={home} locale={locale} />
     </>
   );
 }

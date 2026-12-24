@@ -171,10 +171,14 @@ for (const width of WIDTHS) {
   }
 }
 
-// Scenario: Not in the menu yet
-test("is not linked from the menu", async ({ page }) => {
-  await page.goto("/");
-  await expect(page.locator('header a[href^="/partners"]')).toHaveCount(0);
+// Scenario: In the menu
+test("is linked from the menu", async ({ page }) => {
+  await page.goto("/?lang=en");
+  await page
+    .getByRole("banner")
+    .getByRole("link", { name: "Partners" })
+    .click();
+  await expect(heading(page)).toHaveText(TEXT.en.title);
 });
 
 // Scenario: Company deployment

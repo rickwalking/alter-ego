@@ -24,7 +24,8 @@ export interface BookingViewProps {
   choice: ServiceChoice;
   locale: SupportedLocale;
   schedulerHref: string | null;
-  privacyLabel: string;
+  /** The footer's translator. */
+  home: Translator;
 }
 
 export interface BookingNextStepProps {

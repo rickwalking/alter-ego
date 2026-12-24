@@ -6,7 +6,7 @@ import { createServer, type RequestListener, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { http, passthrough } from "msw";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { loadLandingFeeds } from "@/app/(public)/(marketing)/marketing-latest-posts-data";
+import { loadLatestPostCards } from "@/app/(public)/(marketing)/marketing-latest-posts-data";
 import { API_ENDPOINTS } from "@/constants/api";
 import { server as mswServer } from "@/test/mocks/server";
 
@@ -14,7 +14,6 @@ const LOOPBACK = "127.0.0.1";
 const LOCAL_BACKEND = /^http:\/\/127\.0\.0\.1:/;
 const LOCALE = "en";
 const RENDER_BUDGET_MS = 3000;
-const NO_FEEDS = { cards: [], carouselTotal: 0 };
 const JSON_HEADERS = { "Content-Type": "application/json" };
 const POST_TITLE = "Published post";
 const POST_FEED = {
@@ -49,9 +48,9 @@ async function startBackend(reply: RequestListener): Promise<void> {
 }
 
 /** The feeds, or a failure when they outlive the homepage's render budget. */
-function loadWithinBudget(): ReturnType<typeof loadLandingFeeds> {
+function loadWithinBudget(): ReturnType<typeof loadLatestPostCards> {
   return Promise.race([
-    loadLandingFeeds(LOCALE),
+    loadLatestPostCards(LOCALE),
     new Promise<never>((_resolve, reject) => {
       setTimeout(() => {
         reject(new Error(`feeds still pending after ${RENDER_BUDGET_MS} ms`));
@@ -77,7 +76,7 @@ describe("homepage feeds time limit (AE-0671)", () => {
   it("gives up on a backend that accepts connections and never replies", async () => {
     await startBackend(() => undefined);
 
-    await expect(loadWithinBudget()).resolves.toEqual(NO_FEEDS);
+    await expect(loadWithinBudget()).resolves.toEqual([]);
     expect(requests).toHaveLength(2);
   });
 
@@ -88,7 +87,7 @@ describe("homepage feeds time limit (AE-0671)", () => {
       res.flushHeaders();
     });
 
-    await expect(loadWithinBudget()).resolves.toEqual(NO_FEEDS);
+    await expect(loadWithinBudget()).resolves.toEqual([]);
     expect(requests).toHaveLength(2);
   });
 
@@ -100,9 +99,8 @@ describe("homepage feeds time limit (AE-0671)", () => {
       res.end(JSON.stringify(POST_FEED));
     });
 
-    const { cards, carouselTotal } = await loadWithinBudget();
+    const cards = await loadWithinBudget();
 
     expect(cards.map((card) => card.title)).toEqual([POST_TITLE]);
-    expect(carouselTotal).toBe(0);
   });
 });

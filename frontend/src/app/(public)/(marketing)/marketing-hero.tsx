@@ -1,10 +1,12 @@
 import Link from "next/link";
-import { TEXT_MUTED } from "@/constants/neon";
+import { MarketingWorkflow } from "@/app/(public)/(marketing)/marketing-workflow";
+import type { MarketingSectionTextProps } from "@/app/(public)/(marketing)/types";
+import { NeonBadge } from "@/components/atoms/neon-badge";
+import { HomeSectionLink } from "@/components/layout/home-section-link";
+import { HOME_SECTION } from "@/constants/home-sections";
 import { PUBLIC_ROUTE_PATHS } from "@/constants/public-routes";
-import { MarketingHeroTerminal } from "@/app/(public)/(marketing)/marketing-hero-terminal";
-import type { MarketingHeroProps } from "@/app/(public)/(marketing)/types";
 
-function CtaIcon({ children }: Readonly<{ children: React.ReactNode }>) {
+function CtaIcon({ path }: Readonly<{ path: string }>): React.ReactElement {
   return (
     <svg
       width="16"
@@ -15,73 +17,79 @@ function CtaIcon({ children }: Readonly<{ children: React.ReactNode }>) {
       strokeWidth="2.5"
       strokeLinecap="round"
       strokeLinejoin="round"
+      aria-hidden="true"
     >
-      {children}
+      <path d={path} />
     </svg>
   );
 }
 
+function HeroHeading({
+  t,
+}: Readonly<MarketingSectionTextProps>): React.ReactElement {
+  return (
+    <h1
+      className="text-[clamp(40px,6vw,72px)] font-black leading-[1.05] tracking-[-0.03em] mb-5 text-text-primary break-words"
+      data-testid="hero-heading"
+    >
+      <span className="sr-only">{t("hero.titleLine1")}</span>
+      <span
+        aria-hidden="true"
+        className="hero-glitch"
+        data-text={t("hero.titleLine1")}
+      >
+        {t("hero.titleLine1")}
+      </span>
+      <br />
+      <span className="bg-gradient-to-br from-neon-cyan to-neon-magenta bg-clip-text text-transparent">
+        {t("hero.titleHighlight")}
+      </span>
+    </h1>
+  );
+}
+
+function HeroActions({
+  t,
+}: Readonly<MarketingSectionTextProps>): React.ReactElement {
+  return (
+    <div className="landing-cta-row">
+      <div className="landing-cta-pair" data-testid="hero-actions">
+        <Link
+          href={PUBLIC_ROUTE_PATHS.BOOK}
+          className="landing-cta-primary"
+          data-testid="cta-primary"
+        >
+          <CtaIcon path="M3 5h18v16H3zM16 3v4M8 3v4M3 11h18" />
+          {t("bookCall")}
+        </Link>
+        <HomeSectionLink
+          section={HOME_SECTION.SERVICES}
+          className="landing-cta-ghost"
+        >
+          <CtaIcon path="M12 5v14M5 12l7 7 7-7" />
+          {t("hero.services")}
+        </HomeSectionLink>
+      </div>
+    </div>
+  );
+}
+
+/** What I do, the way to book, and an illustrative workflow after them. */
 export function MarketingHero({
   t,
-}: Readonly<MarketingHeroProps>): React.ReactElement {
+}: Readonly<MarketingSectionTextProps>): React.ReactElement {
   return (
-    <section className="relative z-[1] min-h-[85vh] flex overflow-x-clip items-center py-[60px] max-[600px]:min-h-0 max-[600px]:py-10">
+    <section className="relative z-[1] min-h-[85vh] flex overflow-x-clip items-center py-[60px] max-[900px]:min-h-0 max-[600px]:py-10">
       <div className="max-w-[1200px] w-full mx-auto px-6 grid grid-cols-[1.2fr_1fr] gap-[60px] items-center max-[900px]:grid-cols-1 max-[900px]:gap-10">
         <div className="min-w-0">
-          <h1
-            className="text-[clamp(40px,6vw,72px)] font-black leading-[1.05] tracking-[-0.03em] mb-5 text-text-primary break-words"
-            data-testid="hero-heading"
-          >
-            <span className="sr-only">{t("hero.titleLine1")}</span>
-            <span
-              aria-hidden="true"
-              className="hero-glitch"
-              data-text={t("hero.titleLine1")}
-            >
-              {t("hero.titleLine1")}
-            </span>
-            <br />
-            <span className="bg-gradient-to-br from-neon-cyan to-neon-magenta bg-clip-text text-transparent">
-              {t("hero.titleHighlight")}
-            </span>
-          </h1>
-          <p
-            style={{
-              fontSize: "18px",
-              color: TEXT_MUTED,
-              maxWidth: "480px",
-              lineHeight: 1.7,
-              marginBottom: "36px",
-            }}
-          >
+          <NeonBadge className="mb-5">{t("hero.badge")}</NeonBadge>
+          <HeroHeading t={t} />
+          <p className="mb-9 max-w-[480px] text-lg leading-[1.7] text-text-muted">
             {t("hero.subtitle")}
           </p>
-          <div className="landing-cta-row">
-            <div className="landing-cta-pair" data-testid="hero-actions">
-              <Link
-                href={PUBLIC_ROUTE_PATHS.BOOK}
-                className="landing-cta-primary"
-                data-testid="cta-primary"
-              >
-                <CtaIcon>
-                  <path d="M3 5h18v16H3zM16 3v4M8 3v4M3 11h18" />
-                </CtaIcon>
-                {t("hero.bookCall")}
-              </Link>
-              <Link
-                href={PUBLIC_ROUTE_PATHS.CHAT}
-                className="landing-cta-ghost"
-              >
-                <CtaIcon>
-                  <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-                </CtaIcon>
-                {t("hero.chat")}
-              </Link>
-            </div>
-          </div>
+          <HeroActions t={t} />
         </div>
-
-        <MarketingHeroTerminal t={t} />
+        <MarketingWorkflow t={t} />
       </div>
     </section>
   );

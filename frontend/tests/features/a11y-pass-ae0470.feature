@@ -13,7 +13,7 @@ Feature: Public and admin pages pass the basic accessibility checks
     Then its contrast ratio is at least 4.5:1
 
   Scenario: Links are named by their visible text
-    Given the header logo link and the homepage capability cards
+    Given the header logo link and the homepage links
     Then each link's accessible name contains the text it shows
 
   Scenario: The homepage heading is announced once

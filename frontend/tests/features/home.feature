@@ -14,22 +14,15 @@ Feature: Home Page
     When I click the "Book a call" button
     Then I am on the booking page
 
-  Scenario: Navigate to chat from the second button
+  Scenario: Navigate to the services from the second button
     Given I am on the home page
-    When I click the "Chat with my Alter-Ego" button
-    Then I am on the chat page
-
-  Scenario: Feature cards are displayed
-    Given I am on the home page
-    Then I see the "Chat with My Alter-Ego" feature card
-    And I see the "Blog Posts" feature card
-    And I see the "Visual Carousels" feature card
-    And I see the "For Agencies" feature card
+    When I click the "See the services" button
+    Then I see the services section
 
   Scenario: Header navigation works
     Given I am on any page
-    When I click the "Chat" link in the header
-    Then I am on the chat page
+    When I click the "Partners" link in the header
+    Then I am on the partners page
     When I click the "Blog" link in the header
     Then I am on the blog page
 
@@ -53,8 +46,3 @@ Feature: Home Page
     Given a completed project has no hero image in design tokens
     When I am on the home page
     Then the card image src contains "/api/carousels/{id}/images/slide_1.jpg"
-
-  Scenario: View all posts link navigates to blog
-    Given I am on the home page
-    When I click "View all posts"
-    Then I am on the blog page
