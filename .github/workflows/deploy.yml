@@ -36,6 +36,7 @@ jobs:
             # Untracked server state (nginx/ssl certs, .env, docker volumes) lives
             # OUTSIDE these dirs and is preserved.
             rm -rf /opt/alter-ego/frontend/src \
+                   /opt/alter-ego/frontend/public \
                    /opt/alter-ego/frontend/scripts \
                    /opt/alter-ego/backend/src
 
