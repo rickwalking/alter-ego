@@ -163,6 +163,7 @@ class TestValidateCarouselConversationMetadata:
         with patch(
             "rag_backend.api.dependencies.carousel_access.get_carousel_project_for_workflow_user",
             new_callable=AsyncMock,
+            return_value=CarouselProjectModel(id=str(project_id)),
         ) as workflow_get:
             await validate_carousel_conversation_metadata(
                 db,
