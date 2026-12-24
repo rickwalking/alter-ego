@@ -49,6 +49,8 @@ const POLICIES = [
     ],
     footer: "Privacidade",
     storesNothing: /este site não guarda o agendamento/,
+    video: "A conversa acontece no serviço de vídeo do Cal.com.",
+    calendar: "O agendamento também é copiado para o meu Google Agenda.",
   },
   {
     page: english,
@@ -65,6 +67,8 @@ const POLICIES = [
     ],
     footer: "Privacy",
     storesNothing: /this site does not store the booking/,
+    video: "The call takes place on Cal.com's video service.",
+    calendar: "The booking is also copied to my Google Calendar.",
   },
 ] as const;
 
@@ -101,6 +105,13 @@ describe.each(POLICIES)("the $locale privacy policy", (policy) => {
     expect(container.querySelector('a[href="https://cal.com/privacy"]')).toBe(
       screen.getByRole("link", { name: /Cal\.com/ }),
     );
+  });
+
+  // Scenario: The policy says where the call happens and where the booking goes
+  it("names the video service and the calendar copy", async () => {
+    const container = await open();
+    expect(container).toHaveTextContent(policy.video);
+    expect(container).toHaveTextContent(policy.calendar);
   });
 
   // Scenario: The only contact is the LinkedIn profile

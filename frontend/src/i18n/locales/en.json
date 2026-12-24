@@ -2622,7 +2622,7 @@
       "heading": "Booking a call",
       "scheduler": "If you book a call online, you do it on Cal.com, a scheduling service run by Cal.com, Inc., a company in the United States. My site only links to it: the link carries the service you picked and no personal data, and this site does not store the booking.",
       "data": "On Cal.com you give your name, your email address, the time you want and your answers in the booking form. Cal.com also collects technical data, such as your IP address, browser and pages viewed.",
-      "use": "I see the booking in my Cal.com account and use it to prepare for the call, hold it and follow up on it.",
+      "use": "I see the booking in my Cal.com account and use it to prepare for the call, hold it and follow up on it. The call takes place on Cal.com's video service. The booking is also copied to my Google Calendar.",
       "policy": "Cal.com says it keeps booking data while my account is active and processes it in the United States, with some of its suppliers in other countries. The details are in the <link>Cal.com privacy policy</link>."
     },
     "retention": {

@@ -16,6 +16,18 @@ const CARD_COLUMNS = [
   [901, 3],
   [1440, 3],
 ] as const;
+const BUTTON_WIDTHS = [375, 1024, 1440] as const;
+const DESKTOP_WIDTH = 1440;
+/** The pages with two buttons next to each other. /book has two only with a scheduler link. */
+const BUTTON_PAIRS = [
+  { path: "/", testId: "hero-actions" },
+  {
+    path: `${appUrl(APP_SERVERS.CONFIGURED)}/book`,
+    testId: "booking-actions",
+  },
+] as const;
+/** A button with one line of text is never this tall. */
+const TWO_LINE_HEIGHT = 65;
 const LANGUAGES = ["en", "pt"] as const;
 const TEXT = {
   en: {
@@ -99,6 +111,31 @@ for (const [width, columns] of CARD_COLUMNS) {
       expect(new Set(others.map(({ left }) => left)).size).toBe(columns);
       expect(await sidewaysOverflow(page)).toBe(0);
     });
+  }
+}
+
+// Scenario: The buttons share one width
+// Scenario: The buttons sit side by side on a desktop
+for (const { path, testId } of BUTTON_PAIRS) {
+  for (const width of BUTTON_WIDTHS) {
+    for (const lang of LANGUAGES) {
+      test(`${lang} ${testId} match at ${width} px`, async ({ page }) => {
+        await page.setViewportSize({ width, height: 900 });
+        await page.goto(`${path}?lang=${lang}`);
+        const buttons = page.getByTestId(testId).getByRole("link");
+        await expect(buttons).toHaveCount(2);
+        const first = await buttons.nth(0).boundingBox();
+        const second = await buttons.nth(1).boundingBox();
+        if (!first || !second) throw new Error("a button is not visible");
+        expect(Math.abs(first.width - second.width)).toBeLessThan(1);
+        expect(Math.abs(first.height - second.height)).toBeLessThan(1);
+        expect(second.height).toBeLessThan(TWO_LINE_HEIGHT);
+        if (width === DESKTOP_WIDTH) {
+          expect(Math.abs(first.y - second.y)).toBeLessThan(1);
+        }
+        expect(await sidewaysOverflow(page)).toBe(0);
+      });
+    }
   }
 }
 
