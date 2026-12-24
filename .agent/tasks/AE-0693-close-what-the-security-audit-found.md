@@ -1,6 +1,6 @@
 # AE-0693 — Close what the security audit found
 
-Status: In Development
+Status: Dev Complete
 Tier: T1
 Priority: High
 Type: Bug
