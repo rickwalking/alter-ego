@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import type { getTranslations } from "next-intl/server";
 import type { HomeSection } from "@/constants/home-sections";
 import type { SupportedLocale } from "@/i18n/config";
+import type { PublicCarouselCard } from "@/lib/public-carousels";
 import type { NeonBlogPostCardProps } from "@/schemas/neon-blog-post-card";
 
 export type Translator = Awaited<ReturnType<typeof getTranslations>>;
@@ -42,6 +43,16 @@ export interface HomeViewProps extends MarketingOffersProps {
   /** A translator of the `blog` messages. */
   tb: Translator;
   cards: NeonBlogPostCardProps[];
+  /** A translator of the `carousels` messages. */
+  tc: Translator;
+  carousels: PublicCarouselCard[];
+}
+
+export interface MarketingLatestCarouselsProps extends MarketingSectionTextProps {
+  /** A translator of the `carousels` messages. */
+  tc: Translator;
+  carousels: PublicCarouselCard[];
+  locale: SupportedLocale;
 }
 
 export interface MarketingLatestPostsProps extends MarketingSectionTextProps {

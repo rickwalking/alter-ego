@@ -1,8 +1,12 @@
-/** Gherkin: tests/features/launch-homepage-ae0674.feature */
+/**
+ * Gherkin: tests/features/launch-homepage-ae0674.feature,
+ * tests/features/latest-carousels-on-homepage-ae0694.feature
+ */
 import { render, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import en from "@/i18n/locales/en.json";
 import pt from "@/i18n/locales/pt.json";
+import type { PublicCarouselCard } from "@/lib/public-carousels";
 import type { NeonBlogPostCardProps } from "@/schemas/neon-blog-post-card";
 import { HomeView, loadHome } from "./home-view";
 
@@ -13,6 +17,15 @@ const POST: NeonBlogPostCardProps = {
   title: "A published post",
   href: "/blog/p1",
   createdAt: "2026-10-20T00:00:00Z",
+};
+const CAROUSEL: PublicCarouselCard = {
+  id: "c1",
+  title: "A published carousel",
+  coverUrl: null,
+  createdAt: "2026-10-20T00:00:00Z",
+  language: "pt",
+  slideCount: 7,
+  href: "/carousels/c1",
 };
 const PRICES = {
   en: ["$1,500", "$5,000", "$3,000"],
@@ -36,6 +49,9 @@ vi.mock("next-intl/server", async () => {
       ),
   };
 });
+vi.mock("./marketing-latest-carousels-data", () => ({
+  loadLatestCarousels: () => Promise.resolve([CAROUSEL]),
+}));
 vi.mock("./marketing-latest-posts-data", () => ({
   loadLatestPostCards: () => Promise.resolve([POST]),
 }));
@@ -61,6 +77,7 @@ describe.each(["en", "pt"] as const)("the homepage in %s", (locale) => {
   const { home, services } = MESSAGES[locale];
 
   // Scenario: The sections follow one order
+  // Scenario: The three latest carousels
   it("shows the sections in order", async () => {
     await open(locale);
     expect(
@@ -70,6 +87,7 @@ describe.each(["en", "pt"] as const)("the homepage in %s", (locale) => {
       home.capabilities.title,
       home.technologies.title,
       home.work.title,
+      home.carousels.title,
       home.posts.title,
       home.about.title,
       home.closing.title,

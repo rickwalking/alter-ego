@@ -9,6 +9,7 @@
       "services": "Services",
       "work": "Work",
       "partners": "Partners",
+      "carousels": "Carousels",
       "about": "About",
       "bookCall": "Book a call",
       "knowledgeBase": "Knowledge Base",
@@ -158,6 +159,10 @@
           "text": "A non-profit app for sharing rides to church events. Exact places and phone numbers are shown only to the two people of a confirmed ride."
         }
       }
+    },
+    "carousels": {
+      "title": "Latest carousels",
+      "seeAll": "See all carousels"
     },
     "posts": {
       "title": "Latest Posts",

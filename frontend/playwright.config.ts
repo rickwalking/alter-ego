@@ -39,6 +39,8 @@ export default defineConfig({
         /site-copy\.spec\.ts/,
         /launch-homepage\.spec\.ts/,
         /link-previews\.spec\.ts/,
+        /public-menu\.spec\.ts/,
+        /latest-carousels\.spec\.ts/,
       ],
     },
     {
