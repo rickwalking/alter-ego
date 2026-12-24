@@ -72,8 +72,8 @@ and about a minute with a longer prompt while other calls ran. Two ideas took 14
 
 ### 2026-12-24
 
-Ticket created after the live timings of AE-0689. Implemented on top of that branch (PR 416), which must be merged first. The time on
-the live model is still to be measured.
+Ticket created after the live timings of AE-0689. Implemented on top of that branch (PR 416), then rebased
+onto main once it was merged. On the live model three runs took 29 to 31 seconds and gave 4, 4 and 6 ideas.
 
 ## Files Touched
 
