@@ -1,6 +1,7 @@
 """SQL read of the owner's recent slide-1 openings (the RecentHookReader port).
 
-Two queries over the owner's carousels: the newest non-blank slide-1 headings
+Two queries over the owner's carousels of the same company: the newest non-blank
+slide-1 headings
 (the given project excluded, capped) and their total count, which seeds the
 hook rotation. An unknown or ownerless project yields the empty result.
 """
@@ -18,6 +19,7 @@ from rag_backend.infrastructure.database.models.carousel import (
     CarouselProjectModel,
     CarouselSlideModel,
 )
+from rag_backend.modules.business_profile import DEFAULT_BUSINESS_PROFILE_KEY
 
 _HOOK_SLIDE_NUMBER = 1
 
@@ -34,6 +36,14 @@ class SqlRecentHookReader:
             .where(CarouselProjectModel.id == query.project_id)
             .scalar_subquery()
         )
+        company = func.coalesce(
+            CarouselProjectModel.business_profile_key, DEFAULT_BUSINESS_PROFILE_KEY
+        )
+        same_company = (
+            select(company)
+            .where(CarouselProjectModel.id == query.project_id)
+            .scalar_subquery()
+        )
         base = (
             select(CarouselSlideModel.heading)
             .join(
@@ -42,6 +52,7 @@ class SqlRecentHookReader:
             )
             .where(CarouselSlideModel.slide_number == _HOOK_SLIDE_NUMBER)
             .where(CarouselProjectModel.owner_id == owner)
+            .where(company == same_company)
             .where(CarouselProjectModel.id != query.project_id)
             .where(func.trim(CarouselSlideModel.heading) != "")
         )

@@ -100,7 +100,7 @@ from rag_backend.domain.constants.rate_limits import (
     RATE_LIMIT_SSE_STREAM,
 )
 from rag_backend.domain.constants.workflow_validation import ERR_SELF_REVIEW
-from rag_backend.modules.business_profile import carousel_profile
+from rag_backend.modules.business_profile import carousel_company_key, carousel_profile
 from rag_backend.modules.editorial import (
     EditorialWorkflowHandlers,
     StartWorkflowCommand,
@@ -190,9 +190,9 @@ async def start_editorial_workflow(
     synchronous start surfaces as a structured retryable error, not a generic 500; other
     errors re-raise unchanged.
     """
-    project_persona_id = (
-        await get_carousel_project_for_user(db, project_id, current_user)
-    ).persona_id
+    project = await get_carousel_project_for_user(db, project_id, current_user)
+    project_persona_id, company_key = project.persona_id, carousel_company_key(project)
+    del project
     if body.reviewer_id is not None:
         await validate_reviewer_user(db, body.reviewer_id)
         if body.reviewer_id == current_user.id:
@@ -201,7 +201,7 @@ async def start_editorial_workflow(
                 detail=ERR_SELF_REVIEW,
             )
     engine = build_editorial_workflow_service(request)
-    persona = await load_persona(db, body.persona_id or project_persona_id)
+    persona = await load_persona(db, body.persona_id or project_persona_id, company_key)
     sanitized_sources = [
         {
             **source.model_dump(),

@@ -33,6 +33,7 @@ from rag_backend.domain.protocols import CarouselRepository
 from rag_backend.infrastructure.database.creator_asset_repository import (
     PostgresCreatorAssetRepository,
 )
+from rag_backend.modules.business_profile import refuse_tenant_carousel
 
 
 @dataclass(frozen=True)
@@ -369,6 +370,7 @@ class CreatorAssetService:
         project: CarouselProject,
         user: User,
     ) -> None:
+        refuse_tenant_carousel(project)
         if user.is_admin():
             return
         if asset.owner_id == str(user.id):

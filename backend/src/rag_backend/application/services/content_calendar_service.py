@@ -14,6 +14,7 @@ from rag_backend.domain.constants.content_calendar import (
 )
 from rag_backend.infrastructure.database.models.blog_post import BlogPostModel
 from rag_backend.infrastructure.database.models.carousel import CarouselProjectModel
+from rag_backend.modules.business_profile import chosen_carousels
 
 
 @dataclass
@@ -58,7 +59,8 @@ class ContentCalendarService:
             })
 
         carousel_query = select(CarouselProjectModel).where(
-            CarouselProjectModel.updated_at.between(params.start, params.end)
+            chosen_carousels(),
+            CarouselProjectModel.updated_at.between(params.start, params.end),
         )
         if params.author_id:
             carousel_query = carousel_query.where(

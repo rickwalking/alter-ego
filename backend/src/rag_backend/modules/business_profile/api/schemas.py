@@ -34,8 +34,11 @@ class BusinessProfileResponse(BaseModel):
     publication_enabled: bool
 
     @classmethod
-    def of(cls, profile: BusinessProfile) -> Self:
-        """The public part of a profile: no prompt, phrase list or approval."""
+    def of(cls, profile: BusinessProfile, *, publishes: bool) -> Self:
+        """The public part of a profile: no prompt, phrase list or approval.
+
+        ``publishes`` says whether the deployment may publish for the profile.
+        """
         fonts = profile.visual.fonts
         return cls(
             key=profile.key,
@@ -52,8 +55,15 @@ class BusinessProfileResponse(BaseModel):
             blocks_slop=profile.gates.slop == GATE_BLOCKING,
             template=profile.visual.template,
             fonts=[] if fonts is None else [fonts.type, fonts.hand],
-            publication_enabled=profile.publication.enabled,
+            publication_enabled=publishes and profile.publication.enabled,
         )
 
 
-__all__ = ["BusinessProfileResponse"]
+class CompanyChoiceResponse(BaseModel):
+    """One company an administrator can choose in the dashboard."""
+
+    key: str
+    display_name: str
+
+
+__all__ = ["BusinessProfileResponse", "CompanyChoiceResponse"]

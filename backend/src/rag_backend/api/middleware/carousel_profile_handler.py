@@ -6,6 +6,7 @@ from fastapi.responses import JSONResponse
 from rag_backend.api.middleware.coded_error_handler import CODE_FIELD, DETAIL_FIELD
 from rag_backend.modules.business_profile import (
     CarouselProfileError,
+    CompanyChoiceError,
     ModeNotOfferedError,
     PublicationRefusal,
     PublicationRefusedError,
@@ -23,8 +24,18 @@ def _subject(request: Request) -> str:
     return next(found, _NO_SUBJECT)
 
 
+def _status(refusal: CarouselProfileError) -> int:
+    if isinstance(refusal, ModeNotOfferedError):
+        return status.HTTP_422_UNPROCESSABLE_CONTENT
+    if isinstance(refusal, CompanyChoiceError):
+        return status.HTTP_403_FORBIDDEN
+    return status.HTTP_409_CONFLICT
+
+
 async def carousel_profile_handler(request: Request, exc: Exception) -> JSONResponse:
-    """422 for a mode the profile does not offer, 409 for a foreign carousel.
+    """422 for a mode the profile does not offer, 403 for a refused company choice.
+
+    Any other refusal is a 409: the carousel is not this deployment's.
 
     A refused publication is also stored in the audit log.
     """
@@ -35,13 +46,8 @@ async def carousel_profile_handler(request: Request, exc: Exception) -> JSONResp
         await audit_refused_request(
             PublicationRefusal(subject_id=subject, code=exc.code)
         )
-    refused_input = isinstance(exc, ModeNotOfferedError)
     return JSONResponse(
-        status_code=(
-            status.HTTP_422_UNPROCESSABLE_CONTENT
-            if refused_input
-            else status.HTTP_409_CONFLICT
-        ),
+        status_code=_status(exc),
         content={DETAIL_FIELD: exc.code, CODE_FIELD: exc.code},
     )
 

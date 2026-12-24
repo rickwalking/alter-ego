@@ -7,8 +7,14 @@ import "./globals.css";
 import { DeploymentProvider, QueryProvider } from "@/components/providers";
 import { VercelInsights } from "@/components/vercel-insights";
 import { NEUTRAL_THEME } from "@/constants/theme";
-import { isPersonalDeployment } from "@/lib/deployment";
-import { SITE_DESCRIPTION, SITE_TITLE } from "@/constants/site-metadata";
+import { servedCompanies } from "@/lib/deployment";
+import { getStudioCompany, isPersonalPage } from "@/lib/studio-company";
+import {
+  COMPANY_ICONS,
+  SITE_DESCRIPTION,
+  SITE_ICONS,
+  SITE_TITLE,
+} from "@/constants/site-metadata";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -19,6 +25,7 @@ const PERSONAL_METADATA: Metadata = {
   referrer: "no-referrer",
   title: SITE_TITLE,
   description: SITE_DESCRIPTION,
+  icons: SITE_ICONS,
   keywords: [
     "AI",
     "Blog",
@@ -36,9 +43,9 @@ const PERSONAL_METADATA: Metadata = {
   },
 };
 
-/** A company deployment is a private tool: neutral title, never indexed. */
+/** A company's studio is a private tool: neutral title, never indexed. */
 export async function generateMetadata(): Promise<Metadata> {
-  if (isPersonalDeployment()) {
+  if (await isPersonalPage()) {
     return PERSONAL_METADATA;
   }
   const t = await getTranslations("common");
@@ -47,13 +54,14 @@ export async function generateMetadata(): Promise<Metadata> {
     title: t("appName"),
     description: t("tagline"),
     robots: { index: false, follow: false },
+    icons: COMPANY_ICONS,
   };
 }
 
 /**
  * Root layout. The personal app is dark-mode only: Tailwind's ``dark:`` variant resolves
  * against the ``.dark`` class on ``<html>``, so setting it once here keeps every
- * dark-styled rule active without a toggle or provider. A company deployment
+ * dark-styled rule active without a toggle or provider. A company's studio
  * is light and takes the neutral theme of `globals.css` instead.
  */
 export default async function RootLayout({
@@ -63,7 +71,8 @@ export default async function RootLayout({
 }>) {
   const messages = await getMessages();
   const locale = await getRequestLocale();
-  const personal = isPersonalDeployment();
+  const personal = await isPersonalPage();
+  const company = await getStudioCompany();
 
   return (
     <html
@@ -77,7 +86,11 @@ export default async function RootLayout({
         suppressHydrationWarning
       >
         <NextIntlClientProvider messages={messages}>
-          <DeploymentProvider personal={personal}>
+          <DeploymentProvider
+            personal={personal}
+            company={company}
+            switchable={servedCompanies().length > 0}
+          >
             <QueryProvider>{children}</QueryProvider>
           </DeploymentProvider>
         </NextIntlClientProvider>

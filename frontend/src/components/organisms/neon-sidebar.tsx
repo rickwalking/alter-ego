@@ -12,11 +12,13 @@ import { BG_SIDEBAR, NEON_BORDER_SUBTLE } from "@/constants/neon";
 import type { SidebarSection } from "@/schemas/neon-sidebar";
 import { useAuth } from "@/modules/identity";
 
-import { usePersonalDeployment } from "@/components/providers";
+import { useDeployment } from "@/components/providers";
+import { CompanySwitcher } from "@/components/organisms/company-switcher";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import {
   SidebarBrand,
   SidebarNav,
+  servedCompanySections,
   visibleSidebarSections,
 } from "@/components/organisms/neon-sidebar-parts";
 import { SidebarUserFooter } from "@/components/organisms/neon-sidebar-user-footer";
@@ -46,7 +48,8 @@ export function NeonSidebar({
 }: Readonly<NeonSidebarProps>): React.ReactElement {
   const t = useTranslations("common.sidebar");
   const locale = useLocale();
-  const personal = usePersonalDeployment();
+  const { personal, company } = useDeployment();
+  const offered = company ? servedCompanySections(sections) : sections;
   const { user, logout, isLoading, isAdmin } = useAuth();
   const asideRef = useRef<HTMLElement>(null);
   const isOpen = open === true;
@@ -72,9 +75,10 @@ export function NeonSidebar({
       }}
     >
       <SidebarBrand />
+      <CompanySwitcher isAdmin={isAdmin} />
 
       <SidebarNav
-        sections={visibleSidebarSections(sections, isAdmin, personal)}
+        sections={visibleSidebarSections(offered, isAdmin, personal)}
       />
 
       <div

@@ -1,0 +1,42 @@
+"use client";
+
+import { useEffect } from "react";
+import { usePathname } from "next/navigation";
+import { useDeployment } from "@/components/providers";
+import { storedCompany } from "@/lib/company-choice";
+
+const EVENT_FOCUS = "focus";
+const EVENT_VISIBILITY = "visibilitychange";
+
+/**
+ * Loads the page again when the browser's choice is no longer the one the page
+ * was made for: another tab chose a company, or the choice was removed. Every
+ * request already follows the new choice, so the page may not stay on the old.
+ */
+export function CompanySync(): null {
+  const { company, switchable } = useDeployment();
+  const pathname = usePathname();
+
+  useEffect(() => {
+    if (!switchable) {
+      return;
+    }
+    const check = (): void => {
+      if (
+        document.visibilityState === "visible" &&
+        storedCompany() !== company
+      ) {
+        window.location.reload();
+      }
+    };
+    check();
+    window.addEventListener(EVENT_FOCUS, check);
+    document.addEventListener(EVENT_VISIBILITY, check);
+    return () => {
+      window.removeEventListener(EVENT_FOCUS, check);
+      document.removeEventListener(EVENT_VISIBILITY, check);
+    };
+  }, [company, switchable, pathname]);
+
+  return null;
+}

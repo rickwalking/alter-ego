@@ -62,6 +62,10 @@ def _repository() -> YamlBusinessProfileRepository:
     return YamlBusinessProfileRepository()
 
 
+def _listed(keys: str) -> tuple[str, ...]:
+    return tuple(key.strip() for key in keys.split(",") if key.strip())
+
+
 def build_business_profile_resolver(settings: Settings) -> BusinessProfileResolver:
     """The resolver for this deployment.
 
@@ -77,6 +81,7 @@ def build_business_profile_resolver(settings: Settings) -> BusinessProfileResolv
                 settings.business_profile_allow_draft
                 and not settings.is_production_like
             ),
+            tenants=_listed(settings.business_profile_tenants),
         ),
     )
 
@@ -94,13 +99,19 @@ def validate_business_profile(settings: Settings) -> BusinessProfile:
     return profile
 
 
-def _carousel_profiles() -> CarouselProfiles:
-    return CarouselProfiles(build_business_profile_resolver(get_settings()))
+def current_resolver() -> BusinessProfileResolver:
+    """The deployment's choice, read from the current settings."""
+    return build_business_profile_resolver(get_settings())
+
+
+def carousel_profiles() -> CarouselProfiles:
+    """The profile rules of this deployment's carousels."""
+    return CarouselProfiles(current_resolver())
 
 
 def deployed_profile() -> BusinessProfile:
-    """The one profile this deployment serves."""
-    return _carousel_profiles().resolver.deployed()
+    """The deployment's own profile, whatever company is chosen."""
+    return carousel_profiles().resolver.deployed()
 
 
 def stamp_deployed_profile(project: CarouselProject) -> None:
@@ -108,15 +119,15 @@ def stamp_deployed_profile(project: CarouselProject) -> None:
 
     Raises ``ModeNotOfferedError`` when the profile does not publish its mode.
     """
-    _carousel_profiles().stamp(project)
+    carousel_profiles().stamp(project)
 
 
 def carousel_profile(carousel: ProfiledCarousel) -> BusinessProfile:
     """The profile a stored carousel was created with.
 
-    Raises ``ForeignProfileError`` when another deployment serves that profile.
+    Raises ``ForeignProfileError`` when this deployment does not serve that profile.
     """
-    return _carousel_profiles().read(carousel)
+    return carousel_profiles().read(carousel)
 
 
 def ensure_profile_can_publish(carousel: ProfiledCarousel | None = None) -> None:
@@ -125,12 +136,12 @@ def ensure_profile_can_publish(carousel: ProfiledCarousel | None = None) -> None
     Every publish path calls it: with the carousel where there is one, and without
     it right before the call to the provider.
     """
-    _carousel_profiles().ensure_cleared(carousel)
+    carousel_profiles().ensure_cleared(carousel)
 
 
 def may_publish(carousel: ProfiledCarousel | None = None) -> bool:
     """Whether the carousel, or a post without one, may be public now."""
-    return _carousel_profiles().is_cleared(carousel)
+    return carousel_profiles().is_cleared(carousel)
 
 
 async def ensure_post_can_publish(session: AsyncSession, post: BlogPostModel) -> None:
@@ -145,19 +156,19 @@ async def post_may_publish(session: AsyncSession, post: BlogPostModel) -> bool:
 
 def publishable_carousels() -> ColumnElement[bool]:
     """The SQL condition for the carousels public pages may show."""
-    return cleared_carousels(_carousel_profiles())
+    return cleared_carousels(carousel_profiles())
 
 
 def record_publication_refusal(
     session: AsyncSession, refusal: PublicationRefusal
 ) -> None:
     """Stage the audit row of a refused publication; the caller commits."""
-    add_refusal(session, _carousel_profiles().resolver.choice.key, refusal)
+    add_refusal(session, carousel_profiles().resolver.choice.key, refusal)
 
 
 async def audit_refused_request(refusal: PublicationRefusal) -> None:
     """Store the refusal of a publication an API request asked for."""
-    await store_refusal(_carousel_profiles().resolver.choice.key, refusal)
+    await store_refusal(carousel_profiles().resolver.choice.key, refusal)
 
 
 def seed_sources(profile: BusinessProfile) -> list[dict[str, str]]:
@@ -193,6 +204,7 @@ __all__ = [
     "audit_refused_request",
     "build_business_profile_resolver",
     "carousel_profile",
+    "carousel_profiles",
     "deployed_profile",
     "deployed_starter_material",
     "ensure_post_can_publish",

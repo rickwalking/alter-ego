@@ -40,6 +40,9 @@ AVAILABLE_COMPLIANCE_GATES: frozenset[str] = frozenset({
 })
 
 PATH_BUSINESS_PROFILE = "/business-profile"
+PATH_BUSINESS_PROFILE_CHOICES = "/business-profile/choices"
+COOKIE_CHOSEN_COMPANY = "studio_company"
+"""The company an administrator chose in the dashboard, which also reads it."""
 BUSINESS_PROFILE_TAG = "business-profile"
 
 ERR_CREDENTIAL = "looks like a credential; profiles never hold secrets"
@@ -57,6 +60,9 @@ ERR_NO_RECHECK = (
     "right before publishing"
 )
 ERR_MISSING_COLOR = "the {template} template needs the color {name!r}"
+ERR_TENANTS_OF_COMPANY = "only the personal deployment may serve more companies"
+ERR_TENANT_REPEATED = "{value!r} is listed twice or is the deployment's own profile"
+ERR_TENANT_NAMES = "two served companies share a persona or rubric name"
 ERR_DRAFT_REFUSED = "a draft profile cannot serve this deployment"
 ERR_SNAPSHOT_KEY = "the stored key and the stored profile disagree"
 ERR_SNAPSHOT_MISSING = "a carousel with a profile key has no stored profile"
@@ -67,6 +73,9 @@ SNAPSHOT_HASH = "content_hash"
 SNAPSHOT_PROFILE = "profile"
 
 ERR_FOREIGN_PROFILE = "carousel_profile_not_served_here"
+ERR_COMPANY_CHOICE_REFUSED = "company_choice_not_allowed"
+ERR_COMPANY_NOT_SERVED = "company_not_served_here"
+ERR_NOT_IN_COMPANY = "not_available_in_company"
 ERR_PUBLICATION_REFUSED = "profile_publication_not_allowed"
 EVENT_PUBLICATION_REFUSED = "publication.refused"
 AGGREGATE_PUBLICATION = "publication"

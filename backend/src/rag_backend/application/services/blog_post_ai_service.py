@@ -41,6 +41,7 @@ from rag_backend.domain.constants.input_sanitizer import MAX_LLM_INPUT_LENGTH
 from rag_backend.domain.models.persona import PersonaProfile
 from rag_backend.domain.protocols.ai import EmptyLLMResponseError
 from rag_backend.infrastructure.database.models import PersonaProfileModel
+from rag_backend.modules.business_profile import own_personas
 
 
 @dataclass(frozen=True)
@@ -240,6 +241,7 @@ class BlogPostAIService:
             return await self._load_persona(db, input_data.persona_id)
         result = await db.execute(
             select(PersonaProfileModel)
+            .where(own_personas())
             .order_by(PersonaProfileModel.created_at)
             .limit(1)
         )

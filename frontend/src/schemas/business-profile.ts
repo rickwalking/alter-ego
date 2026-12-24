@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { CONTENT_MODE_VALUES } from "@/schemas/carousel";
 
-/** `GET /api/business-profile`: the one profile this deployment serves. */
+/** `GET /api/business-profile`: the profile the studio works with. */
 export const businessProfileSchema = z.object({
   key: z.string(),
   display_name: z.string(),
@@ -21,3 +21,10 @@ export const businessProfileSchema = z.object({
 });
 
 export type BusinessProfile = z.infer<typeof businessProfileSchema>;
+
+/** `GET /api/business-profile/choices`: the installation's own profile first. */
+export const companyChoicesSchema = z.array(
+  z.object({ key: z.string(), display_name: z.string() }),
+);
+
+export type CompanyChoice = z.infer<typeof companyChoicesSchema>[number];

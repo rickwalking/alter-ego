@@ -1,5 +1,5 @@
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
-import { usePersonalDeployment } from "@/components/providers";
+import { useDeployment } from "@/components/providers";
 import { API_ENDPOINTS } from "@/constants/api";
 import { apiCall } from "@/lib/api-client";
 import {
@@ -7,29 +7,34 @@ import {
   type BusinessProfile,
 } from "@/schemas/business-profile";
 
-const BUSINESS_PROFILE_KEY = ["business-profile"] as const;
+const BUSINESS_PROFILE_KEY = "business-profile";
 
-/** The deployment's profile. The personal studio never asks for it. */
-export function useBusinessProfile(): UseQueryResult<BusinessProfile> {
-  const personal = usePersonalDeployment();
+function useProfileQuery(enabled: boolean): UseQueryResult<BusinessProfile> {
+  const { company } = useDeployment();
   return useQuery({
-    queryKey: BUSINESS_PROFILE_KEY,
+    queryKey: [BUSINESS_PROFILE_KEY, company],
     queryFn: () =>
       apiCall<BusinessProfile>(
         API_ENDPOINTS.BUSINESS_PROFILE,
         businessProfileSchema,
       ),
-    enabled: !personal,
+    enabled,
     staleTime: Infinity,
   });
 }
 
+/** The company's profile. The personal studio never asks for it. */
+export function useBusinessProfile(): UseQueryResult<BusinessProfile> {
+  return useProfileQuery(!useDeployment().personal);
+}
+
 /**
  * Whether the studio offers publishing. A company's profile must say so: while
- * it loads, or when it cannot be read, nothing is offered.
+ * it loads, or when it cannot be read, nothing is offered. A company the
+ * personal installation serves never publishes, whatever its profile says.
  */
 export function usePublicationAllowed(): boolean {
-  const personal = usePersonalDeployment();
-  const { data } = useBusinessProfile();
-  return personal || data?.publication_enabled === true;
+  const { personal, company } = useDeployment();
+  const { data } = useProfileQuery(!personal && company === null);
+  return personal || (company === null && data?.publication_enabled === true);
 }
