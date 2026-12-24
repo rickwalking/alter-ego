@@ -164,27 +164,6 @@
     transform: rotateX(60deg) translateY(60px);
   }
 }
-@keyframes terminal-type {
-  0% {
-    opacity: 0;
-    transform: translateX(-8px);
-  }
-  100% {
-    opacity: 1;
-    transform: translateX(0);
-  }
-}
-@keyframes ring-pulse {
-  0%,
-  100% {
-    transform: scale(1);
-    opacity: 0.5;
-  }
-  50% {
-    transform: scale(1.1);
-    opacity: 1;
-  }
-}
 @keyframes pulse-dot {
   0%,
   100% {
@@ -207,15 +186,6 @@
       inset 0 0 24px rgba(0, 212, 255, 0.2);
   }
 }
-@keyframes blink-cursor {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0;
-  }
-}
 @keyframes glitch-offset {
   0% {
     transform: translate(0);
@@ -234,6 +204,74 @@
   }
   100% {
     transform: translate(0);
+  }
+}
+
+/* The particles of the homepage. */
+@keyframes particle-float-landing {
+  0% {
+    transform: translateY(0) translateX(0);
+    opacity: 0;
+  }
+  10%,
+  90% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-100vh) translateX(100px);
+    opacity: 0;
+  }
+}
+
+/*
+ * The homepage's example workflows take turns in one 27 s loop, 9 s each. The
+ * steps of a scenario appear one after the other and leave together.
+ */
+@keyframes workflow-step-1 {
+  0%,
+  33.3%,
+  100% {
+    opacity: 0;
+  }
+  1.5%,
+  32% {
+    opacity: 1;
+  }
+}
+@keyframes workflow-step-2 {
+  0%,
+  4%,
+  33.3%,
+  100% {
+    opacity: 0;
+  }
+  5.5%,
+  32% {
+    opacity: 1;
+  }
+}
+@keyframes workflow-step-3 {
+  0%,
+  8%,
+  33.3%,
+  100% {
+    opacity: 0;
+  }
+  9.5%,
+  32% {
+    opacity: 1;
+  }
+}
+@keyframes workflow-step-4 {
+  0%,
+  12%,
+  33.3%,
+  100% {
+    opacity: 0;
+  }
+  13.5%,
+  32% {
+    opacity: 1;
   }
 }
 
@@ -290,6 +328,52 @@
     }
   }
 
+  .workflow-scenario:not(:first-child) {
+    visibility: hidden;
+  }
+
+  .workflow-pause {
+    display: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .workflow-scenario:not(:first-child) {
+      visibility: visible;
+    }
+
+    .workflow-pause {
+      display: flex;
+    }
+
+    .workflow-step {
+      animation: workflow-step-1 27s linear infinite both;
+    }
+
+    .workflow-step:nth-child(2) {
+      animation-name: workflow-step-2;
+    }
+
+    .workflow-step:nth-child(3) {
+      animation-name: workflow-step-3;
+    }
+
+    .workflow-step:nth-child(4) {
+      animation-name: workflow-step-4;
+    }
+
+    .workflow-scenario:nth-child(2) .workflow-step {
+      animation-delay: 9s;
+    }
+
+    .workflow-scenario:nth-child(3) .workflow-step {
+      animation-delay: 18s;
+    }
+
+    .workflow:has(.workflow-pause :checked) .workflow-step {
+      animation-play-state: paused;
+    }
+  }
+
   .landing-cta-primary {
     @apply inline-flex transform items-center gap-2.5 rounded-md border-0 bg-gradient-to-br from-neon-cyan to-[var(--color-neon-cyan-teal-end)] py-3.5 px-7 text-[15px] font-semibold text-bg-deep no-underline cursor-pointer font-[inherit] shadow-[0_0_20px_rgba(0,212,255,0.15)] transition-all duration-[250ms] ease-[cubic-bezier(0.25,1,0.5,1)] max-[600px]:py-3 max-[600px]:px-5 max-[600px]:text-sm;
   }
@@ -329,12 +413,12 @@
     }
   }
 
-  .landing-feature-secondary {
+  .landing-card-link {
     @apply transform;
   }
 
-  .landing-feature-secondary:hover,
-  .landing-feature-secondary:active {
+  .landing-card-link:hover,
+  .landing-card-link:active {
     transform: translateY(-4px);
   }
 
@@ -343,8 +427,8 @@
     .landing-cta-primary:active,
     .landing-cta-ghost:hover,
     .landing-cta-ghost:active,
-    .landing-feature-secondary:hover,
-    .landing-feature-secondary:active {
+    .landing-card-link:hover,
+    .landing-card-link:active {
       transform: none;
     }
   }
@@ -359,6 +443,12 @@ body {
   background: #060a12;
   color: var(--color-foreground);
   font-family: var(--font-sans);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .neon-decoration * {
+    animation: none !important;
+  }
 }
 
 /* Focus visible styles */

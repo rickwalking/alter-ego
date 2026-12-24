@@ -30,8 +30,8 @@ function latestPosts(page: Page): Locator {
 function staticSections(page: Page): Locator[] {
   return [
     page.getByTestId("hero-heading"),
-    page.getByTestId("stats-carousels"),
-    page.getByTestId("feature-secondary-0"),
+    page.getByTestId("offer-grid"),
+    page.getByTestId("agencies-card"),
     page.getByRole("heading", { level: 2 }).last(),
     page.locator("footer"),
   ];

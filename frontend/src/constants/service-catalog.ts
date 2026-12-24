@@ -15,6 +15,9 @@ export const PRICE_CURRENCY: Record<SupportedLocale, string> = {
 
 export type ServiceId = "assessment" | "sprint" | "fractional" | "partner";
 
+/** The partnership with agencies, which has its own page and no published price. */
+export const AGENCY_SERVICE = "partner" satisfies ServiceId;
+
 /** A service, or `unsure`. */
 export type ServiceChoice = ServiceId | typeof UNSURE;
 

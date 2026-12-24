@@ -106,10 +106,9 @@ describe("the booking page", () => {
     const container = await open("sprint");
     expect(screen.queryByText(en.booking.schedulerCta)).toBeNull();
     expect(screen.getByText(en.booking.unavailable)).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /LinkedIn/ })).toHaveAttribute(
-      "href",
-      LINKEDIN,
-    );
+    expect(
+      screen.getByRole("link", { name: en.booking.linkedInCta }),
+    ).toHaveAttribute("href", LINKEDIN);
     for (const link of container.querySelectorAll("a")) {
       expect(link.getAttribute("href")).toMatch(/^(\/|https:\/\/)/);
     }

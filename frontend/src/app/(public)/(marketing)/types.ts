@@ -1,4 +1,6 @@
+import type { ReactNode } from "react";
 import type { getTranslations } from "next-intl/server";
+import type { HomeSection } from "@/constants/home-sections";
 import type { SupportedLocale } from "@/i18n/config";
 import type { NeonBlogPostCardProps } from "@/schemas/neon-blog-post-card";
 
@@ -10,35 +12,46 @@ export interface PrivacyPolicyProps {
   locale: SupportedLocale;
 }
 
-export interface MarketingHeroProps {
+export interface MarketingFooterProps {
+  /** A translator of the `home` messages, in the language of the page. */
+  t: Translator;
+  locale: SupportedLocale;
+}
+
+export interface MarketingSectionProps {
+  /** Set when other pages link to the section. */
+  id?: HomeSection;
+  title: string;
+  intro?: string;
+  testId?: string;
+  children: ReactNode;
+}
+
+export interface MarketingSectionTextProps {
+  /** A translator of the `home` messages. */
   t: Translator;
 }
 
-export interface MarketingStatsProps {
-  t: Translator;
-  carouselTotal: number;
+export interface MarketingOffersProps extends MarketingSectionTextProps {
+  /** A translator of the `services` messages. */
+  services: Translator;
+  locale: SupportedLocale;
 }
 
-export interface MarketingFeaturesProps {
-  t: Translator;
+export interface HomeViewProps extends MarketingOffersProps {
+  /** A translator of the `blog` messages. */
+  tb: Translator;
+  cards: NeonBlogPostCardProps[];
 }
 
-export interface MarketingLatestPostsProps {
-  t: Translator;
+export interface MarketingLatestPostsProps extends MarketingSectionTextProps {
+  /** A translator of the `blog` messages. */
   tb: Translator;
   cards: NeonBlogPostCardProps[];
   locale: string;
 }
 
-export interface MarketingAboutProps {
-  t: Translator;
-}
-
 export interface MarketingPostProps {
   card: NeonBlogPostCardProps;
   locale: string;
-}
-
-export interface LatestPostsHeaderProps {
-  t: Translator;
 }

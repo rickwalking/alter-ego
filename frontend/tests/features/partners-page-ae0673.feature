@@ -51,9 +51,9 @@ Feature: Partner page
     When the partner page opens at 375, 768 or 1440 pixels
     Then nothing overflows sideways
 
-  Scenario: Not in the menu yet
+  Scenario: In the menu
     When the homepage opens
-    Then its menu does not link the partner page
+    Then its menu links the partner page
 
   Scenario: Company deployment
     Given a deployment that serves a company profile

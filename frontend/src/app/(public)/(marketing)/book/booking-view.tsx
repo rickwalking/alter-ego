@@ -24,7 +24,7 @@ export async function loadBooking(
     choice,
     locale,
     schedulerHref: schedulerLink(choice),
-    privacyLabel: home("footer.privacy"),
+    home,
   };
 }
 
@@ -35,7 +35,7 @@ export function BookingView({
   choice,
   locale,
   schedulerHref,
-  privacyLabel,
+  home,
 }: Readonly<BookingViewProps>): React.ReactElement {
   return (
     <>
@@ -59,7 +59,7 @@ export function BookingView({
           privacyPath={PRIVACY_POLICY_PATHS[locale]}
         />
       </div>
-      <MarketingFooter privacyLabel={privacyLabel} locale={locale} />
+      <MarketingFooter t={home} locale={locale} />
     </>
   );
 }

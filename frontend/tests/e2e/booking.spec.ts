@@ -139,7 +139,7 @@ test.describe("without a working backend", () => {
       await page.goto(`${CONFIGURED}/book?lang=en`, {
         timeout: RENDER_BUDGET_MS,
       });
-      await expect(page.locator("main li")).toHaveCount(5);
+      await expect(page.locator('main li a[href^="/book"]')).toHaveCount(5);
       await expect(
         page.getByRole("link", { name: TEXT.en.scheduler }),
       ).toBeVisible();
@@ -209,10 +209,15 @@ test("is not served on a company deployment", async ({ request }) => {
   }
 });
 
-// Scenario: Not in the menu yet
-test("is not linked from the menu", async ({ page }) => {
-  await page.goto("/");
-  await expect(page.locator('header a[href^="/book"]')).toHaveCount(0);
+// Scenario: The menu has a booking button
+test("is one click away from the header", async ({ page }) => {
+  await page.goto("/partners?lang=en");
+  await page
+    .getByRole("banner")
+    .getByRole("link", { name: "Book a call" })
+    .click();
+  await expect(page).toHaveURL(/\/book$/);
+  await expect(heading(page)).toHaveText(TEXT.en.title);
 });
 
 test.describe("language links for a Portuguese visitor", () => {

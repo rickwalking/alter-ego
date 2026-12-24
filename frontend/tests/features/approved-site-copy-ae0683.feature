@@ -1,14 +1,14 @@
 # language: en
 @AE-0683 @frontend @public
 Feature: Homepage that opens with what I do
-  The homepage says what I offer and leads to a call, to the chat and to the
-  page for agencies.
+  The homepage says what I offer and leads to a call, to the services and to
+  the page for agencies.
 
   Scenario Outline: The homepage opens with what I do
     Given a visitor reading in <language>
     When the homepage opens
     Then its headline reads "<headline>"
-    And the main button books a call and the second one opens the chat
+    And the main button books a call and the second one shows the services
     And no button leads to the blog
     Examples:
       | language   | headline                     |
@@ -21,8 +21,8 @@ Feature: Homepage that opens with what I do
 
   Scenario Outline: The cards line up
     When the homepage is <width> pixels wide
-    Then the chat card fills the first row
-    And the other three cards share <columns> of equal width and nothing overflows sideways
+    Then the three offers share <columns> of equal width
+    And the card for agencies fills the row below them and nothing overflows sideways
     Examples:
       | width | columns       |
       | 375   | one column    |

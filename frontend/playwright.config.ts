@@ -37,6 +37,7 @@ export default defineConfig({
         /partners\.spec\.ts/,
         /chat-services\.spec\.ts/,
         /site-copy\.spec\.ts/,
+        /launch-homepage\.spec\.ts/,
       ],
     },
     {

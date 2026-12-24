@@ -18,7 +18,7 @@ export async function loadPartners(): Promise<PartnersViewProps> {
     getTranslations("partners"),
     getTranslations("home"),
   ]);
-  return { t, locale, privacyLabel: home("footer.privacy") };
+  return { t, locale, home };
 }
 
 function BookCall({ t }: Readonly<PartnersSectionProps>): React.ReactElement {
@@ -94,7 +94,7 @@ function Terms({ t }: Readonly<PartnersSectionProps>): React.ReactElement {
 export function PartnersView({
   t,
   locale,
-  privacyLabel,
+  home,
 }: Readonly<PartnersViewProps>): React.ReactElement {
   return (
     <>
@@ -111,7 +111,7 @@ export function PartnersView({
         <SampleDeliverable t={t} />
         <BookCall t={t} />
       </div>
-      <MarketingFooter privacyLabel={privacyLabel} locale={locale} />
+      <MarketingFooter t={home} locale={locale} />
     </>
   );
 }

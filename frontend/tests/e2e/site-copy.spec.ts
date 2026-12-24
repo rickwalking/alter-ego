@@ -1,13 +1,13 @@
 /**
- * The homepage's headline, buttons and cards in both languages.
+ * The homepage's headline, buttons and offers in both languages.
  * Run: npm run test:e2e:resilience (backend-free, own production servers).
  * Gherkin: tests/features/approved-site-copy-ae0683.feature
  */
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 import { APP_SERVERS, appUrl } from "./helpers/app-servers";
 
 const COMPANY = appUrl(APP_SERVERS.COMPANY);
-/** Screen width, and how many columns the three small cards take in it. */
+/** Screen width, and how many columns the three offers take in it. */
 const CARD_COLUMNS = [
   [375, 1],
   [768, 1],
@@ -33,14 +33,14 @@ const TEXT = {
   en: {
     headline: "I build AI into your product",
     call: "Book a call",
-    chat: "Chat with my Alter-Ego",
+    services: "See the services",
     agencies: /^For Agencies/,
     partners: "AI engineering for agencies",
   },
   pt: {
     headline: "Eu coloco IA no seu produto",
     call: "Agendar uma conversa",
-    chat: "Converse com meu Alter-Ego",
+    services: "Ver os serviços",
     agencies: /^Para Agências/,
     partners: "Engenharia de IA para agências",
   },
@@ -68,9 +68,9 @@ for (const javaScriptEnabled of [true, false]) {
           page.getByRole("heading", { level: 1, name: text.headline }),
         ).toBeVisible();
         const buttons = page.getByTestId("hero-actions").getByRole("link");
-        await expect(buttons).toHaveText([text.call, text.chat]);
+        await expect(buttons).toHaveText([text.call, text.services]);
         await expect(buttons.nth(0)).toHaveAttribute("href", "/book");
-        await expect(buttons.nth(1)).toHaveAttribute("href", "/chat");
+        await expect(buttons.nth(1)).toHaveAttribute("href", "/#services");
       });
 
       // Scenario: An agency finds its page
@@ -92,23 +92,23 @@ for (const [width, columns] of CARD_COLUMNS) {
     test(`${lang} cards line up at ${width} px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
       await page.goto(`/?lang=${lang}`);
-      const grid = page.getByTestId("feature-grid");
-      const cards = await grid.getByRole("link").evaluateAll((links) =>
-        links.map((link) => {
-          const { left, width: cardWidth } = link.getBoundingClientRect();
-          return { left: Math.round(left), width: Math.round(cardWidth) };
-        }),
-      );
-      const [chat, ...others] = cards;
-      const gridWidth = await grid.evaluate((node) =>
-        Math.round(node.getBoundingClientRect().width),
-      );
-      expect(others).toHaveLength(3);
-      expect(chat?.width).toBe(gridWidth);
-      for (const card of others) {
-        expect(Math.abs(card.width - (others[0]?.width ?? 0))).toBeLessThan(2);
+      const grid = page.getByTestId("offer-grid");
+      const box = (locator: Locator) =>
+        locator.evaluateAll((nodes) =>
+          nodes.map((node) => {
+            const { left, width: boxWidth } = node.getBoundingClientRect();
+            return { left: Math.round(left), width: Math.round(boxWidth) };
+          }),
+        );
+      const offers = await box(grid.getByRole("listitem"));
+      expect(offers).toHaveLength(3);
+      for (const offer of offers) {
+        expect(Math.abs(offer.width - (offers[0]?.width ?? 0))).toBeLessThan(2);
       }
-      expect(new Set(others.map(({ left }) => left)).size).toBe(columns);
+      expect(new Set(offers.map(({ left }) => left)).size).toBe(columns);
+      expect(await box(page.getByTestId("agencies-card"))).toEqual(
+        await box(grid),
+      );
       expect(await sidewaysOverflow(page)).toBe(0);
     });
   }

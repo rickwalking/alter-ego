@@ -33,35 +33,31 @@ test.describe("Home Page", () => {
   test("the main button opens the booking page", async ({ page }) => {
     await page.goto("/");
 
-    await page.getByRole("link", { name: "Book a call" }).click();
+    await page.getByTestId("cta-primary").click();
     await expect(page).toHaveURL("/book");
   });
 
-  // Scenario: Navigate to chat from the second button
-  test("the second button opens the chat", async ({ page }) => {
+  // Scenario: Navigate to the services from the second button
+  test("the second button shows the services", async ({ page }) => {
     await page.goto("/");
-    await page
-      .getByRole("link", { name: "Chat with my Alter-Ego", exact: true })
-      .click();
-    await expect(page).toHaveURL("/chat");
+    await page.getByRole("link", { name: "See the services" }).click();
+    await expect(page).toHaveURL("/#services");
+    await expect(
+      page.getByRole("heading", { name: "How we can work together" }),
+    ).toBeInViewport();
   });
 
-  // Scenario: Homepage hero stacks on mobile with terminal first
-  test("hero terminal appears above heading on mobile", async ({ page }) => {
+  // Scenario: Homepage hero stacks on mobile with the headline first
+  test("the headline appears above the workflow on mobile", async ({
+    page,
+  }) => {
     await page.setViewportSize({ width: 375, height: 812 });
     await page.goto("/");
 
-    const terminal = page.getByText("alter-ego/session");
-    const heading = page.getByRole("heading", { level: 1 });
-
-    const terminalBox = await terminal.boundingBox();
-    const headingBox = await heading.boundingBox();
-
-    expect(terminalBox).not.toBeNull();
-    expect(headingBox).not.toBeNull();
-    if (terminalBox && headingBox) {
-      expect(terminalBox.y).toBeLessThan(headingBox.y);
-    }
+    const heading = await page.getByRole("heading", { level: 1 }).boundingBox();
+    const workflow = await page.getByTestId("hero-workflow").boundingBox();
+    if (!heading || !workflow) throw new Error("the hero is not visible");
+    expect(heading.y).toBeLessThan(workflow.y);
   });
 
   // Scenario: Primary CTA has hover lift on desktop
@@ -74,14 +70,14 @@ test.describe("Home Page", () => {
     await expect(cta).toHaveCSS("transform", /matrix/);
   });
 
-  // Scenario: Secondary feature card lifts on hover
-  test("secondary feature card lifts on hover at desktop width", async ({
+  // Scenario: The agencies card lifts on hover
+  test("the agencies card lifts on hover at desktop width", async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto("/");
 
-    const card = page.getByTestId("feature-secondary-0");
+    const card = page.getByTestId("agencies-card");
     await card.scrollIntoViewIfNeeded();
     await card.hover();
     await expect(card).toHaveCSS("transform", /matrix/);
@@ -95,7 +91,7 @@ test.describe("Home Page", () => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto("/");
 
-    const cta = page.getByRole("link", { name: "Book a call" });
+    const cta = page.getByTestId("cta-primary");
     await cta.hover();
 
     const transform = await cta.evaluate(
@@ -118,9 +114,9 @@ test.describe("Home Page", () => {
     await page.goto("/");
     await page
       .getByRole("navigation")
-      .getByRole("link", { name: "Chat" })
+      .getByRole("link", { name: "Partners" })
       .click();
-    await expect(page).toHaveURL("/chat");
+    await expect(page).toHaveURL("/partners");
     await page.goto("/");
     await expect(page.getByTestId("hero-heading")).toBeVisible();
 

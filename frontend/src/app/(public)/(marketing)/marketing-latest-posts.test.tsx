@@ -17,7 +17,7 @@ import {
   fetchPublicBlogPosts,
 } from "@/lib/server-fetch";
 import { MarketingLatestPosts } from "@/app/(public)/(marketing)/marketing-latest-posts";
-import { loadLandingFeeds } from "@/app/(public)/(marketing)/marketing-latest-posts-data";
+import { loadLatestPostCards } from "@/app/(public)/(marketing)/marketing-latest-posts-data";
 import type { Translator } from "@/app/(public)/(marketing)/types";
 
 const mockProjects = vi.mocked(fetchCompletedProjects);
@@ -80,7 +80,7 @@ function postFeed(items: PublicBlogPostSummary[]) {
 }
 
 async function renderLatestPosts(): Promise<void> {
-  const { cards } = await loadLandingFeeds(LOCALE);
+  const cards = await loadLatestPostCards(LOCALE);
   render(
     <MarketingLatestPosts
       t={translator("home")}
@@ -169,18 +169,12 @@ describe("landing Latest Posts (AE-0449)", () => {
     expect(screen.queryByText(/Draft carousel/)).not.toBeInTheDocument();
   });
 
-  it("keeps the public carousel total for the stats", async () => {
-    mockProjects.mockResolvedValue(
-      carouselFeed([
-        project(DRAFT_SOURCE_ID, "Draft carousel"),
-        project(PUBLISHED_SOURCE_ID, "Published carousel"),
-      ]),
-    );
+  it("asks for the five latest posts", async () => {
+    mockProjects.mockResolvedValue(carouselFeed([]));
     mockPosts.mockResolvedValue(postFeed([]));
 
-    const feeds = await loadLandingFeeds(LOCALE);
+    await loadLatestPostCards(LOCALE);
 
-    expect(feeds.carouselTotal).toBe(2);
     expect(mockPosts.mock.calls[0]?.[0]).toBe(5);
   });
 

@@ -4,7 +4,8 @@ import type { SupportedLocale } from "@/i18n/config";
 export interface PartnersViewProps {
   t: Translator;
   locale: SupportedLocale;
-  privacyLabel: string;
+  /** The footer's translator. */
+  home: Translator;
 }
 
 export interface PartnersSectionProps {

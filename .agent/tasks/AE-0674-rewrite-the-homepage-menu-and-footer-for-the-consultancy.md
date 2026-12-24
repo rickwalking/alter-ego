@@ -1,18 +1,18 @@
 # AE-0674 — Rewrite the homepage, menu and footer for the consultancy
 
-Status: Intake
+Status: Dev Complete
 Tier: T2
 Priority: High
 Type: Feature
 Area: Frontend
-Owner: Unassigned
+Owner: Claude Code
 Agent Lane: planner → architect → developer → qa → release
-Branch: TBD
+Branch: feat/ae-0674-launch-homepage
 Kanban Card: TBD
 Parent: AE-0670
 Plan Item: S1.3
 Created: 2026-12-22
-Updated: 2026-12-22
+Updated: 2026-12-24
 
 ## Goal
 
@@ -39,13 +39,13 @@ The hero invites visitors to chat. The menu has only chat, blog and carousels.
 
 ## Acceptance Criteria
 
-- [ ] WHEN the homepage opens THE hero, offers and booking links SHALL be in the server HTML.
-- [ ] WHEN a visitor chooses an offer THE booking page SHALL open with it selected.
-- [ ] WHEN reduced motion is on THE terminal SHALL be still; otherwise it SHALL have a pause control.
-- [ ] WHEN a screen reader reaches the terminal THE page SHALL give one description, not each frame.
-- [ ] WHEN the page is 375, 768 or 1440 px wide THE text and buttons SHALL be readable without horizontal scrolling, with visible keyboard focus.
-- [ ] WHEN the menu is used on a small screen THE booking button SHALL stay visible.
-- [ ] WHEN any menu or card link is followed THE target SHALL exist.
+- [x] WHEN the homepage opens THE hero, offers and booking links SHALL be in the server HTML.
+- [x] WHEN a visitor chooses an offer THE booking page SHALL open with it selected.
+- [x] WHEN reduced motion is on THE terminal SHALL be still; otherwise it SHALL have a pause control.
+- [x] WHEN a screen reader reaches the terminal THE page SHALL give one description, not each frame.
+- [x] WHEN the page is 375, 768 or 1440 px wide THE text and buttons SHALL be readable without horizontal scrolling, with visible keyboard focus.
+- [x] WHEN the menu is used on a small screen THE booking button SHALL stay visible.
+- [x] WHEN any menu or card link is followed THE target SHALL exist.
 - [ ] WHEN this ticket is merged THE scheduler link SHALL be configured and the owner SHALL have approved the copy and privacy texts.
 
 ## Gherkin Scenarios
@@ -102,21 +102,31 @@ Feature: Commercial homepage
 
 Ticket created from the commercial site brief, Sprint 1.
 
+### 2026-12-24
+
+Built with the texts the owner approved. External review: two rounds.
+
 ## Files Touched
 
-Pending.
+- `frontend/src/app/(public)/(marketing)/`: the homepage sections, the footer and the pages that use it
+- `frontend/src/components/layout/`: `public-header.tsx`, `public-menu.tsx`, `home-section-link.tsx`
+- `frontend/src/constants/`: `home-sections.ts`, `social.ts`, `service-catalog.ts`
+- `frontend/src/app/globals.css`, `frontend/src/components/particle-background.tsx`
+- `frontend/src/i18n/locales/en.json`, `pt.json`
+- `frontend/tests/features/`, `frontend/tests/e2e/`, the two Playwright configs, `scripts/gherkin_refs_baseline.json`
 
 ## Test Evidence
 
-Pending.
+See `.agent/reports/AE-0674.dev-summary.md`.
 
 ## QA Report
 
-Pending.
+See `.agent/reports/AE-0674.qa.md`.
 
 ## Decision Log
 
-Pending.
+- The approved texts name the carousels only in the footer, which the homepage has, so there is no second link in the page.
+- The pause control is a checkbox and the motion is CSS, so both work without JavaScript.
 
 ## Blockers
 
@@ -124,4 +134,4 @@ None.
 
 ## Final Summary
 
-Pending.
+The homepage, menu and footer sell the consultancy and lead to a booking. The last criterion waits for the owner.

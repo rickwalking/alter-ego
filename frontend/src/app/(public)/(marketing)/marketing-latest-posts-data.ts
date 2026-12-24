@@ -14,28 +14,22 @@ const FEED_OPTIONS = {
   timeoutMs: SERVER_FETCH.HOME_FEED_TIMEOUT_MS,
 } as const;
 
-export interface LandingFeeds {
-  cards: NeonBlogPostCardProps[];
-  carouselTotal: number;
-}
-
 /**
- * Landing data: "Latest Posts" cards come from the published-only public
- * blog feed (the /blog list source); public carousels only enrich those
- * cards with localized copy and give the stats their total. Each feed has its
- * own time limit, so a backend that hangs reads as an unavailable feed.
+ * The "Latest Posts" cards. They come from the published-only public blog feed
+ * (the /blog list source); public carousels only enrich them with localized
+ * copy. Each feed has its own time limit, so a backend that hangs reads as an
+ * unavailable feed.
  */
-export async function loadLandingFeeds(locale: string): Promise<LandingFeeds> {
+export async function loadLatestPostCards(
+  locale: string,
+): Promise<NeonBlogPostCardProps[]> {
   const [publicFeed, carouselFeed] = await Promise.all([
     fetchPublicBlogPosts(LATEST_POSTS_LIMIT, 0, FEED_OPTIONS),
     fetchCompletedProjects(CAROUSEL_COPY_LIMIT, FEED_OPTIONS),
   ]);
-  return {
-    cards: buildPublicBlogCards({
-      publicFeed,
-      carouselFeed,
-      locale: cardLocale(locale),
-    }),
-    carouselTotal: carouselFeed.total,
-  };
+  return buildPublicBlogCards({
+    publicFeed,
+    carouselFeed,
+    locale: cardLocale(locale),
+  });
 }

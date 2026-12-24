@@ -37,7 +37,7 @@ export function ParticleBackground() {
   return (
     <div
       ref={containerRef}
-      className="fixed inset-0 pointer-events-none z-[2]"
+      className="neon-decoration fixed inset-0 pointer-events-none z-[2] motion-reduce:hidden"
       aria-hidden="true"
     />
   );
