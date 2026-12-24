@@ -27,6 +27,8 @@ const COLUMNS = [
   [768, 3],
   [1440, 3],
 ] as const;
+/** Where the section is far below the screen; a browser loads what is near. */
+const PHONE = { width: 375, height: 667 };
 const COVER_RATIO = 1.25;
 
 let backend: Server | undefined;
@@ -86,6 +88,7 @@ test.describe("with published carousels", () => {
 
   // Scenario: The covers do not slow the page
   test("loads a cover near the screen, into its place", async ({ page }) => {
+    await page.setViewportSize(PHONE);
     const covers: string[] = [];
     page.on("request", (request) => {
       if (request.url().includes("/images/slide_1.jpg"))
@@ -100,7 +103,9 @@ test.describe("with published carousels", () => {
       1,
     );
 
-    await section(page).scrollIntoViewIfNeeded();
+    for (const cover of await section(page).getByRole("img").all()) {
+      await cover.scrollIntoViewIfNeeded();
+    }
     await expect.poll(() => covers.length).toBe(SHOWN);
     await expect(image).toHaveJSProperty("complete", true);
     const after = await image.boundingBox();
