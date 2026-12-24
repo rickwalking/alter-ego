@@ -1,6 +1,6 @@
 # Cover prompt prompts v3
 
-Loaded through `agents.prompts.registry` (AE-0689). "Mais ideias" on the website stays on v2.
+Loaded through `agents.prompts.registry` (AE-0689). "Mais ideias" on the website does not use it.
 
 - `ideas.yaml` — the scene of an automatic cover. The inputs of v2 plus `latest`, the clothes, pose
   and place of the owner's latest covers (sanitised, delimited as data; left out when there are

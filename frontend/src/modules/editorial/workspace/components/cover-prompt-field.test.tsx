@@ -212,6 +212,49 @@ describe("CoverPromptField", () => {
     expect(screen.getByRole("button", { name: "More ideas" })).toBeEnabled();
   });
 
+  /** Scenario: The form says that ideas are being written */
+  it("says that the AI is writing while the ideas load", async () => {
+    const later = deferred();
+    authenticatedFetch.mockReturnValueOnce(later.promise);
+    const user = renderField();
+    expect(screen.queryByText(/^The AI is writing ideas/)).toBeNull();
+
+    await user.click(screen.getByRole("button", { name: "More ideas" }));
+
+    expect(
+      screen.getByText(
+        "The AI is writing ideas. This usually takes up to 30 seconds.",
+      ),
+    ).toHaveAttribute("role", "status");
+    const picked = suggestions("Suggestions")[0]!;
+    await user.click(picked);
+    expect(screen.getByLabelText("Prompt for the new photo")).toHaveValue(
+      picked.textContent,
+    );
+
+    later.resolve(json({ ideas: AI_IDEAS }));
+    await screen.findByRole("region", { name: "AI ideas for your topic" });
+    expect(screen.queryByText(/^The AI is writing ideas/)).toBeNull();
+  });
+
+  /** Scenario: A failed request can be tried again */
+  it("sends the request again from the error", async () => {
+    authenticatedFetch
+      .mockResolvedValueOnce(
+        json({ detail: "cover_prompt_ideas_unavailable" }, 503),
+      )
+      .mockResolvedValueOnce(json({ ideas: AI_IDEAS }));
+    const user = renderField();
+    await user.click(screen.getByRole("button", { name: "More ideas" }));
+
+    await user.click(await screen.findByRole("button", { name: "Try again" }));
+
+    await screen.findByRole("region", { name: "AI ideas for your topic" });
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Try again" })).toBeNull();
+    expect(authenticatedFetch).toHaveBeenCalledTimes(2);
+  });
+
   /** Scenario: AI ideas stay on screen while more load */
   it("keeps the previous AI ideas while more load", async () => {
     const later = deferred();
