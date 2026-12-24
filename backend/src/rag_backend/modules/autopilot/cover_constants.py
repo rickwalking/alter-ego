@@ -19,6 +19,10 @@ cover through ``POST /api/autopilot/assets`` and names it on a topic
   scheduled run keeps its time (``REASON_COVER_REVIEW_REOPENED``). The due tick
   recovers a lost request after ``REOPEN_RECOVERY_GRACE_SECONDS`` (an owner's
   schedule tap claims ``scheduled`` before its approve lands).
+- The first automatic cover a monthly limit refuses in a calendar month (UTC) sends
+  the owner one message. Its claim is a row of the notify-cursor table named
+  ``COVER_LIMIT_NOTICE_KEY`` (at most 32 characters: the month and
+  ``COVER_LIMIT_OWNER_CHARS`` of the owner id's SHA-256).
 - The thesis-time cover photo is sent once per run (a notice-ledger key).
 """
 
@@ -149,6 +153,24 @@ REASON_REVIEW_OUTDATED = "review_outdated"
 COVER_NOTICE_KEY = "cover:{scope}:{run_id}"
 COVER_SCOPE_THESIS = "thesis"
 
+COVER_LIMIT_NOTICE_KEY = "cover_cap:{month}:{owner}"
+COVER_LIMIT_OWNER_CHARS = 14
+COVER_LIMIT_MONTH_FORMAT = "%Y-%m"
+COVER_LIMIT_DAY_FORMAT = "%d/%m"
+COVER_LIMIT_TIME_FORMAT = "%H:%M"
+COVER_LIMIT_CLAIM_EVENT = "cover_limit_notice"
+TEXT_COVER_LIMIT_GENERATED = (
+    "🖼️ Limite de {limit} capas geradas neste mês atingido. {renewal}"
+)
+TEXT_COVER_LIMIT_ATTEMPTS = (
+    "🖼️ Limite de {limit} tentativas de gerar capa neste mês atingido "
+    "(falhas contam). {renewal}"
+)
+TEXT_COVER_LIMIT_RENEWAL = (
+    "Renova em {day} às {time}, horário de Brasília. Até lá, os novos carrosséis "
+    "usam uma foto da sua biblioteca na capa."
+)
+
 LOG_COVER = "autopilot.cover"
 LOG_COVER_UPLOADED = "uploaded"
 LOG_COVER_REJECTED = "rejected"
@@ -157,6 +179,9 @@ LOG_COVER_PHOTO_FAILED = "photo_failed"
 LOG_COVER_RENDER_FAILED = "render_failed"
 LOG_COVER_AUTO_STARTED = "auto_started"
 LOG_COVER_AUTO_SKIPPED = "auto_skipped"
+LOG_COVER_LIMIT_NOTIFIED = "limit_notified"
+LOG_COVER_LIMIT_NOTICE_FAILED = "limit_notice_failed"
+LOG_COVER_LIMIT_NOTICE_UNKNOWN = "limit_notice_unknown"
 ACTION_APPLY_COVER = "apply_cover"
 
 SKIP_COVER_NO_CONSENT = "no_consent"
@@ -181,6 +206,12 @@ __all__ = [
     "CAPTION_COVER_AI_IMAGE",
     "CAPTION_COVER_SCREENSHOT",
     "COVER_ASSET_ID_MAX_CHARS",
+    "COVER_LIMIT_CLAIM_EVENT",
+    "COVER_LIMIT_DAY_FORMAT",
+    "COVER_LIMIT_MONTH_FORMAT",
+    "COVER_LIMIT_NOTICE_KEY",
+    "COVER_LIMIT_OWNER_CHARS",
+    "COVER_LIMIT_TIME_FORMAT",
     "COVER_MAX_AGE_HOURS",
     "COVER_NOTICE_KEY",
     "COVER_REVIEW_HOLD_MAX_SECONDS",
@@ -209,6 +240,9 @@ __all__ = [
     "LOG_COVER",
     "LOG_COVER_AUTO_SKIPPED",
     "LOG_COVER_AUTO_STARTED",
+    "LOG_COVER_LIMIT_NOTICE_FAILED",
+    "LOG_COVER_LIMIT_NOTICE_UNKNOWN",
+    "LOG_COVER_LIMIT_NOTIFIED",
     "LOG_COVER_PHOTO_FAILED",
     "LOG_COVER_REJECTED",
     "LOG_COVER_RENDER_FAILED",
@@ -238,6 +272,9 @@ __all__ = [
     "SKIP_COVER_REFUSED",
     "SKIP_COVER_UNAVAILABLE",
     "TABLE_COVER_ASSETS",
+    "TEXT_COVER_LIMIT_ATTEMPTS",
+    "TEXT_COVER_LIMIT_GENERATED",
+    "TEXT_COVER_LIMIT_RENEWAL",
     "TEXT_COVER_RENDER_FAILED",
     "TEXT_COVER_REQUIRES_REVIEW",
     "TEXT_COVER_REVIEW_INTERRUPTED",

@@ -354,7 +354,10 @@ class InstagramStoryModel(AutopilotOrmBase):
 
 
 class NotifyCursorModel(AutopilotOrmBase):
-    """The Telegram notifier's position in the outbox (created_at, event_id)."""
+    """The Telegram notifier's position in the outbox (created_at, event_id).
+
+    Rows named ``cover_cap:…`` are claims of the monthly cover limit notice, not
+    positions (see ``cover_limit_claims``)."""
 
     __tablename__ = TABLE_NOTIFY_CURSOR
 

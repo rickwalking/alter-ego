@@ -2,12 +2,12 @@
 
 ``CoverGenerationService.start`` checks the request (confirmed, a Ponto de
 Vista carousel, the owner, their own photos), then, under the owner's row
-lock, the caps (4 per carousel, 40 per calendar month, one pending per
+lock, the caps (4 per carousel, 100 per calendar month, one pending per
 carousel), records a ``pending`` generation and commits. The route hands the
 run to a tracked background task (a Grok Bot job takes minutes).
 
 Failed, timed-out and interrupted attempts use no success slot, but a hard
-attempt ceiling of 3x the caps (12 per carousel, 120 per month) counts every
+attempt ceiling of 3x the caps (12 per carousel, 300 per month) counts every
 attempt. The background run lives in ``cover_generation_runner``. Each step is
 logged with the carousel, prompt hash, model and cost, never the prompt text
 or the image bytes.

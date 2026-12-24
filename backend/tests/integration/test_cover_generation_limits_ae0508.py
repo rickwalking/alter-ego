@@ -160,16 +160,16 @@ class TestCaps:
         assert response.status_code == 409
         assert response.json()["detail"] == "cover_generation_carousel_cap"
 
-    async def test_monthly_cap_is_forty(
+    async def test_monthly_cap_is_one_hundred(
         self, client: AsyncClient, asset_dirs: Path, editor: FakeEditor
     ) -> None:
-        """Scenario: The monthly cap is forty."""
+        """Scenario: The monthly cap is one hundred."""
         photo = await upload_photo(client, RED)
         project_id = await project(client, photo["id"])
         now = datetime.now(UTC)
         for _ in range(10):
             other = await project(client, photo["id"])
-            await insert_rows(other, [("succeeded", now)] * 4)
+            await insert_rows(other, [("succeeded", now)] * 10)
         last_month = now.replace(day=1) - timedelta(days=1)
         await insert_rows(project_id, [("failed", now), ("succeeded", last_month)])
 
@@ -179,7 +179,7 @@ class TestCaps:
             json=request_body([photo["id"]]),
         )
 
-        assert listed.json()["month_used"] == 40
+        assert listed.json()["month_used"] == 100
         assert response.status_code == 409
         assert response.json()["detail"] == "cover_generation_monthly_cap"
 

@@ -197,7 +197,7 @@ class TestSameRules:
         """Scenario: A text-only generation follows the same caps and lock."""
         project_id = await _carousel(client)
         now = datetime.now(UTC)
-        per_carousel = 4 if status == "succeeded" else 12
+        per_carousel = 10 if status == "succeeded" else 30
         for _ in range(10):
             other = await _carousel(client)
             await insert_rows(other, [(status, now)] * per_carousel)

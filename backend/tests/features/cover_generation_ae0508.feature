@@ -75,8 +75,8 @@ Feature: Generate a slide-1 cover from library photos with Grok
     When the owner asks for another cover
     Then the API answers 409 with cover_generation_carousel_cap
 
-  Scenario: The monthly cap is forty
-    Given forty generations by the owner this month on other carousels
+  Scenario: The monthly cap is one hundred
+    Given one hundred generations by the owner this month on other carousels
     When the owner asks for a cover
     Then the API answers 409 with cover_generation_monthly_cap
 
@@ -92,12 +92,12 @@ Feature: Generate a slide-1 cover from library photos with Grok
     And nothing is billed or stored
 
   Scenario: Failed attempts are free up to a hard attempt ceiling
-    Given 12 attempts on the carousel or 120 attempts by the owner this month, failures and timeouts included
+    Given 12 attempts on the carousel or 300 attempts by the owner this month, failures and timeouts included
     When the owner asks for another cover
     Then the API answers 409 with cover_generation_carousel_attempts or cover_generation_monthly_attempts
 
   Scenario: Two simultaneous starts at the last slot let exactly one through
-    Given 3 of 4 generations on the carousel, or 39 of 40 this month
+    Given 3 of 4 generations on the carousel, or 99 of 100 this month
     When two starts arrive at the same time
     Then exactly one is recorded as pending and the other is refused
 

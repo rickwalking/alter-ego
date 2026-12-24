@@ -5,7 +5,8 @@ request path unchanged: the owner's current library photos (role ``hook``, the
 newest up to three) as references, the carousel topic as the direction, the
 same caps and the same tracked background task. Every refusal of the manual
 path applies here (not a POV carousel, a cap reached, a generation already
-pending) and becomes a skip with the refusal's code as the reason. A carousel
+pending) and becomes a skip with the refusal's code as the reason; a monthly
+limit also names the limit and the owner, so the autopilot can tell them. A carousel
 that already has a generation row (any status) is skipped, so a re-driven or
 retried run never enqueues a second job.
 
@@ -28,7 +29,11 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from rag_backend.application.services.carousel.cover_autoselect import cover_baseline
 from rag_backend.domain.constants.cover_generation import (
     COVER_GENERATION_MAX_PHOTOS,
+    COVER_GENERATION_MONTHLY_ATTEMPTS,
+    COVER_GENERATION_MONTHLY_CAP,
     COVER_GENERATION_PROMPT_MIN_LEN,
+    ERR_COVER_GENERATION_MONTHLY_ATTEMPTS,
+    ERR_COVER_GENERATION_MONTHLY_CAP,
 )
 from rag_backend.domain.models import CarouselProject
 from rag_backend.modules.editorial.infrastructure.carousel_automation import (
@@ -62,17 +67,53 @@ REASON_AUTO_COVER_UNAVAILABLE = "bridge_unavailable"
 REASON_AUTO_COVER_REFUSED = "refused"
 
 
+@dataclass(frozen=True, kw_only=True)
+class MonthlyCoverLimit:
+    """The monthly limit that refused the owner's cover.
+
+    ``counts_attempts`` is True for the attempt ceiling (failures included).
+    """
+
+    owner_id: str
+    limit: int
+    counts_attempts: bool
+
+
 @dataclass(frozen=True)
 class AutoCoverOutcome:
-    """Whether the job was recorded and scheduled, and why not."""
+    """Whether the job was recorded and scheduled, and why not.
+
+    ``monthly_limit`` is set only when a monthly limit refused the job.
+    """
 
     scheduled: bool
     reason: str = ""
     generation_id: str = ""
+    monthly_limit: MonthlyCoverLimit | None = None
 
 
 def _skip(reason: str) -> AutoCoverOutcome:
     return AutoCoverOutcome(scheduled=False, reason=reason)
+
+
+def _refused(owner_id: str, code: str) -> AutoCoverOutcome:
+    """The skip of a refused request, with the monthly limit when that was it."""
+    limits = {
+        ERR_COVER_GENERATION_MONTHLY_CAP: COVER_GENERATION_MONTHLY_CAP,
+        ERR_COVER_GENERATION_MONTHLY_ATTEMPTS: COVER_GENERATION_MONTHLY_ATTEMPTS,
+    }
+    reason = f"{REASON_AUTO_COVER_REFUSED}:{code}"
+    if code not in limits:
+        return _skip(reason)
+    return AutoCoverOutcome(
+        scheduled=False,
+        reason=reason,
+        monthly_limit=MonthlyCoverLimit(
+            owner_id=owner_id,
+            limit=limits[code],
+            counts_attempts=code == ERR_COVER_GENERATION_MONTHLY_ATTEMPTS,
+        ),
+    )
 
 
 async def _selected_photos(session: AsyncSession, owner_id: str) -> tuple[UUID, ...]:
@@ -110,16 +151,16 @@ async def _start_cover(
     if wiring is None:
         return _skip(REASON_AUTO_COVER_UNAVAILABLE)
     run = await _record_generation(session, project, photos)
-    if isinstance(run, str):
-        return _skip(run)
+    if isinstance(run, AutoCoverOutcome):
+        return run
     _schedule(wiring, run, project)
     return AutoCoverOutcome(scheduled=True, generation_id=str(run.generation.id))
 
 
 async def _record_generation(
     session: AsyncSession, project: CarouselProject, photos: tuple[UUID, ...]
-) -> CoverGenerationRun | str:
-    """The pending generation, or the refusal as a skip reason."""
+) -> CoverGenerationRun | AutoCoverOutcome:
+    """The pending generation, or the refusal as a skip."""
     from rag_backend.application.services.carousel.cover_generation import (
         CoverGenerationError,
         StartCoverGeneration,
@@ -140,7 +181,7 @@ async def _record_generation(
             )
         )
     except CoverGenerationError as exc:
-        return f"{REASON_AUTO_COVER_REFUSED}:{exc.code}"
+        return _refused(project.owner_id or "", exc.code)
 
 
 def _schedule(
@@ -174,6 +215,7 @@ __all__ = [
     "REASON_AUTO_COVER_REFUSED",
     "REASON_AUTO_COVER_UNAVAILABLE",
     "AutoCoverOutcome",
+    "MonthlyCoverLimit",
     "schedule_autopilot_cover",
     "select_cover_at_gate",
 ]

@@ -4,9 +4,9 @@ The owner of a Ponto de Vista carousel sends up to three of their library
 photos to the Grok Bot (image-to-image, linked from the webhook), or none for
 a cover from the direction alone (a text-only job), after an explicit
 confirmation, at most 4 generations per carousel and
-40 per calendar month (UTC). Succeeded and pending generations count; failed
+100 per calendar month (UTC). Succeeded and pending generations count; failed
 ones do not, so a retry is free, up to a hard ceiling of 3x the caps that
-counts every attempt (12 per carousel, 120 per month).
+counts every attempt (12 per carousel, 300 per month).
 
 The error codes are the public API contract. The result is a creator asset
 with role ``cover`` and kind ``ai_image`` (full-bleed slide 1).
@@ -20,7 +20,7 @@ INDEX_COVER_GENERATIONS_OWNER_CREATED = "idx_carousel_cover_generations_owner_cr
 TABLE_COVER_AUTOPILOT_BASELINES = "carousel_cover_autopilot_baselines"
 
 COVER_GENERATION_PER_CAROUSEL_CAP = 4
-COVER_GENERATION_MONTHLY_CAP = 40
+COVER_GENERATION_MONTHLY_CAP = 100
 COVER_GENERATION_ATTEMPT_FACTOR = 3
 COVER_GENERATION_PER_CAROUSEL_ATTEMPTS = (
     COVER_GENERATION_ATTEMPT_FACTOR * COVER_GENERATION_PER_CAROUSEL_CAP

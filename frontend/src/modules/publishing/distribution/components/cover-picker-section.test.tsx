@@ -69,11 +69,11 @@ const GENERATIONS = {
   carousel_used: 0,
   carousel_cap: 4,
   month_used: 0,
-  month_cap: 40,
+  month_cap: 100,
   carousel_attempts: 0,
   carousel_attempt_cap: 12,
   month_attempts: 0,
-  month_attempt_cap: 120,
+  month_attempt_cap: 300,
   generations: [],
 };
 

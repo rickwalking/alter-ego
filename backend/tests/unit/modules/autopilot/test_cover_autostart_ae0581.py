@@ -15,6 +15,7 @@ from rag_backend.modules.autopilot.application.runner import (
     AutopilotRunner,
     RunnerDependencies,
 )
+from rag_backend.modules.autopilot.domain.cover_limit import CoverLimitRefusal
 from rag_backend.modules.autopilot.domain.gate import StartStatus
 from rag_backend.modules.autopilot.domain.models import AutopilotRunState
 from rag_backend.modules.autopilot.infrastructure.cover_autostart import (
@@ -22,6 +23,7 @@ from rag_backend.modules.autopilot.infrastructure.cover_autostart import (
 )
 from rag_backend.modules.editorial.infrastructure.carousel_cover_autostart import (
     AutoCoverOutcome,
+    MonthlyCoverLimit,
 )
 from tests.unit.modules.autopilot.project_inputs_fake import FakeProjectInputs
 from tests.unit.modules.autopilot.test_autopilot_runner import (
@@ -112,13 +114,76 @@ class TestEditorialAutoCoverScheduler:
         assert any(log.get("outcome") == "auto_skipped" for log in logs)
 
 
+@dataclass
+class _LimitNotice:
+    refusals: list[CoverLimitRefusal] = field(default_factory=list)
+
+    async def refused(self, refusal: CoverLimitRefusal) -> None:
+        self.refusals.append(refusal)
+
+
+@pytest.mark.unit
+class TestLimitNotice:
+    """Feature: tests/features/autopilot_cover_limit_ae0687.feature"""
+
+    @staticmethod
+    async def _start(
+        monkeypatch: pytest.MonkeyPatch,
+        outcome: AutoCoverOutcome,
+        notice: _LimitNotice | None,
+    ) -> None:
+        async def _facade(_session: object, _project_id: str) -> AutoCoverOutcome:
+            return outcome
+
+        monkeypatch.setattr(
+            "rag_backend.modules.autopilot.infrastructure.cover_autostart.schedule_autopilot_cover",
+            _facade,
+        )
+        scheduler = EditorialAutoCoverScheduler(
+            lambda: _SessionCtx(None), consent=True, limit_notice=notice
+        )
+        await scheduler.start_cover(_PROJECT)
+
+    async def test_a_monthly_refusal_reaches_the_notice(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """Scenario: The owner is told once when a monthly limit refuses a cover."""
+        notice = _LimitNotice()
+        limit = MonthlyCoverLimit(owner_id=_OWNER, limit=100, counts_attempts=False)
+        await self._start(
+            monkeypatch, AutoCoverOutcome(scheduled=False, monthly_limit=limit), notice
+        )
+        assert [(r.owner_id, r.limit) for r in notice.refusals] == [(_OWNER, 100)]
+
+    async def test_another_skip_sends_nothing(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """Scenario: Another skip reason sends nothing."""
+        notice = _LimitNotice()
+        outcome = AutoCoverOutcome(
+            scheduled=False, reason="refused:cover_generation_carousel_cap"
+        )
+        await self._start(monkeypatch, outcome, notice)
+        assert notice.refusals == []
+
+    async def test_without_telegram_the_skip_is_only_logged(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """Scenario: A deployment without Telegram stays silent."""
+        limit = MonthlyCoverLimit(owner_id=_OWNER, limit=100, counts_attempts=False)
+        outcome = AutoCoverOutcome(scheduled=False, monthly_limit=limit)
+        with capture_logs() as logs:
+            await self._start(monkeypatch, outcome, None)
+        assert [log["outcome"] for log in logs] == ["auto_skipped"]
+
+
 class _SessionCtx:
     """An async-context wrapper that never closes the shared test session."""
 
-    def __init__(self, session: AsyncSession) -> None:
+    def __init__(self, session: AsyncSession | None) -> None:
         self._session = session
 
-    async def __aenter__(self) -> AsyncSession:
+    async def __aenter__(self) -> AsyncSession | None:
         return self._session
 
     async def __aexit__(self, *exc: object) -> bool:

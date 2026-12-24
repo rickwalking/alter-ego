@@ -219,8 +219,8 @@ side 512–4096 px. Statuses: `202` accepted, `401` bad token or unknown job, `4
 The image is fitted to 1080×1350, passes the `ai_image` cover rules (ADR-0024) and is stored as a
 private creator asset with role `cover`. There is no OpenAI fallback for edit jobs. Each generation
 follows an explicit confirmation by the owner, which names OpenAI (ChatGPT), with at most 4 per
-carousel and 40 per calendar month (UTC; resets at 21:00 BRT on the last day of the month). Failures
-don't count toward those, but there is a hard ceiling of 12 attempts per carousel and 120 per month
+carousel and 100 per calendar month (UTC; resets at 21:00 BRT on the last day of the month). Failures
+don't count toward those, but there is a hard ceiling of 12 attempts per carousel and 300 per month
 that counts every attempt. A queued job claims its generation once it has a bridge slot, right before
 the webhook. A generation failed meanwhile cancels the job, so no photo is sent. See
 [ADR-0027](../decisions/0027-grok-cover-from-library-photos.md).
@@ -235,6 +235,16 @@ image: `size` is `"1024x1536"`, `metadata.content_type` is `"carousel_cover"`, a
 reference-photo instructions). The model, callback, confirmation, caps, attempt ceilings, claim
 before the webhook and the absence of an OpenAI fallback are the same as for an edit job. No photo
 link exists for such a job (every `/inputs/{n}` is 404).
+
+## 2.6 The owner hears about a monthly limit (AE-0687)
+
+The first automatic cover that the monthly cap or the monthly attempt ceiling refuses in a UTC month
+sends the owner one Telegram message: the limit, when it renews, and that new carousels use a library
+photo until then. The month is claimed first, as a committed `autopilot_notify_cursor` row named
+`cover_cap:<YYYY-MM>:<owner hash>` (primary key), so a restart or a second process never sends it
+again. A message Telegram did not take gives the claim back and the next refusal tries again; when
+the answer was lost the message may have arrived, so the claim stays. The run is never affected, and
+without a bot token or an owner chat nothing is sent or recorded.
 
 ## 3. Backend design
 
