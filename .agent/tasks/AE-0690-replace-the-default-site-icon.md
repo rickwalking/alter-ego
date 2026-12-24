@@ -1,6 +1,6 @@
 # AE-0690 — Replace the default site icon
 
-Status: In Development
+Status: Dev Complete
 Tier: T1
 Priority: Medium
 Type: Feature
@@ -30,8 +30,8 @@ The browser tab shows the site's own mark.
 
 ## Acceptance Criteria
 
-- [ ] WHEN a page of the personal site opens THE tab SHALL show the P mark, readable at 16 px on light and dark tabs.
-- [ ] WHEN a company deployment opens THE tab SHALL show the neutral icon and the personal icon files SHALL not be found.
+- [x] WHEN a page of the personal site opens THE tab SHALL show the P mark, readable at 16 px on light and dark tabs.
+- [x] WHEN a company deployment opens THE tab SHALL show the neutral icon and the personal icon files SHALL not be found.
 
 ## Gherkin Scenarios
 
@@ -50,7 +50,7 @@ See `frontend/tests/features/site-icon-ae0690.feature`.
 
 ### 2026-12-23
 
-Requested by the owner. Icons, links and tests written.
+Requested by the owner. Icons, links and tests written. Full frontend gates green.
 
 ## Files Touched
 
@@ -59,11 +59,11 @@ Requested by the owner. Icons, links and tests written.
 
 ## Test Evidence
 
-Pending.
+`.agent/reports/AE-0690.dev-summary.md`
 
 ## QA Report
 
-Pending.
+No external QA run (see the dev summary).
 
 ## Blockers
 
