@@ -15,14 +15,13 @@ const EVENT_VISIBILITY = "visibilitychange";
  * request already follows the new choice, so the page may not stay on the old.
  * Only an administrator chooses: a company's own user has no choice to follow.
  */
-export function CompanySync(): null {
-  const { company, switchable } = useDeployment();
+function CompanyChoiceFollower(): null {
+  const { company } = useDeployment();
   const { isAdmin } = useAuth();
-  const following = switchable && isAdmin;
   const pathname = usePathname();
 
   useEffect(() => {
-    if (!following) {
+    if (!isAdmin) {
       return;
     }
     const check = (): void => {
@@ -40,7 +39,12 @@ export function CompanySync(): null {
       window.removeEventListener(EVENT_FOCUS, check);
       document.removeEventListener(EVENT_VISIBILITY, check);
     };
-  }, [company, following, pathname]);
+  }, [company, isAdmin, pathname]);
 
   return null;
+}
+
+/** Follows the choice on an installation that serves companies, and only there. */
+export function CompanySync(): React.ReactElement | null {
+  return useDeployment().switchable ? <CompanyChoiceFollower /> : null;
 }
