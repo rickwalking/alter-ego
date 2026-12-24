@@ -55,6 +55,9 @@ PROMPT_COVER_PROMPT_IDEAS_VERSION: str = "v2"
 KEY_IDEA_PROMPT: str = "prompt"
 KEY_IDEA_LOCATION: str = "location"
 KEY_IDEA_POSE: str = "pose"
+KEY_IDEA_WARDROBE: str = "wardrobe"
+KEY_IDEA_ANGLE: str = "angle"
+KEY_IDEA_LIGHT: str = "light"
 IDEA_HEX_PATTERN: str = r"#[0-9a-fA-F]{3,8}\b"
 TRACE_PHASE_COVER_PROMPT_IDEAS: str = "cover_prompt_ideas"
 TRACE_AGENT_COVER_PROMPT_IDEAS: str = "cover_prompt_ideas"
@@ -79,9 +82,12 @@ __all__ = [
     "IDEA_MIN_LEN",
     "IDEA_REQUEST_COUNT",
     "KEY_IDEAS",
+    "KEY_IDEA_ANGLE",
+    "KEY_IDEA_LIGHT",
     "KEY_IDEA_LOCATION",
     "KEY_IDEA_POSE",
     "KEY_IDEA_PROMPT",
+    "KEY_IDEA_WARDROBE",
     "LANGUAGE_BY_LOCALE",
     "LOG_COVER_IDEAS_CALL_FAILED",
     "NO_PALETTE_HINT",

@@ -9,6 +9,9 @@ markup characters or hex codes, not repeating another idea, and (for the v2
 object ideas) not repeating another idea's location and pose. Fewer than ``IDEA_MIN_COUNT`` usable
 ideas gets one more call; still fewer, or any LLM failure with nothing kept, raises
 :class:`CoverPromptIdeasError`. Nothing is stored.
+
+An automatic cover asks the same service for one ``scene``: the first object
+idea with every choice named that its rules allow, or None.
 """
 
 from __future__ import annotations
@@ -24,6 +27,7 @@ from typing import Protocol
 import structlog
 
 from rag_backend.application.services.blog.ai_envelope import strip_code_fence
+from rag_backend.application.services.carousel.cover_scene_rules import SceneRules
 from rag_backend.domain.constants.cover_prompt_ideas import (
     ERR_COVER_PROMPT_IDEAS_UNAVAILABLE,
     IDEA_ATTEMPTS,
@@ -34,19 +38,29 @@ from rag_backend.domain.constants.cover_prompt_ideas import (
     IDEA_MIN_COUNT,
     IDEA_MIN_LEN,
     IDEAS_TIMEOUT_SECONDS,
+    KEY_IDEA_ANGLE,
+    KEY_IDEA_LIGHT,
     KEY_IDEA_LOCATION,
     KEY_IDEA_POSE,
     KEY_IDEA_PROMPT,
+    KEY_IDEA_WARDROBE,
     KEY_IDEAS,
     LOG_COVER_IDEAS_CALL_FAILED,
     NO_PALETTE_HINT,
     IdeaLocale,
 )
+from rag_backend.domain.constants.cover_scene import (
+    SCENE_FIELD_MAX_LEN,
+    SCENE_FIELD_MIN_LEN,
+)
 from rag_backend.domain.constants.palette_types import PaletteMode
+from rag_backend.domain.models.cover_scene import CoverScene
 
 logger = structlog.get_logger(__name__)
 
 _HEX = re.compile(IDEA_HEX_PATTERN)
+_IDEA_LENGTHS = (IDEA_MIN_LEN, IDEA_MAX_LEN)
+_FIELD_LENGTHS = (SCENE_FIELD_MIN_LEN, SCENE_FIELD_MAX_LEN)
 
 
 class CoverIdeasLLM(Protocol):
@@ -69,11 +83,15 @@ class CoverPromptIdeasError(RuntimeError):
 
 @dataclass(frozen=True)
 class CoverIdeasPorts:
-    """The LLM, the prompt renderer (topic, palette line, locale) and the trace."""
+    """The LLM, the prompt renderer (topic, palette line, locale) and the trace.
+
+    ``timeout_seconds`` bounds each call; None is the interactive default.
+    """
 
     llm: CoverIdeasLLM
     render_prompt: IdeasPromptRenderer
     trace: IdeasTraceScope
+    timeout_seconds: float | None = None
 
 
 @dataclass(frozen=True)
@@ -104,11 +122,12 @@ class CoverIdeasRequest:
     user_id: str
 
 
-def _clean(raw: object) -> str | None:
+def _clean(raw: object, lengths: tuple[int, int] = _IDEA_LENGTHS) -> str | None:
     if not isinstance(raw, str):
         return None
     idea = " ".join(raw.split())
-    if not IDEA_MIN_LEN <= len(idea) <= IDEA_MAX_LEN:
+    shortest, longest = lengths
+    if not shortest <= len(idea) <= longest:
         return None
     if any(char in idea for char in IDEA_FORBIDDEN_CHARS):
         return None
@@ -153,17 +172,48 @@ def _add_new(kept: list[str], fresh: list[str]) -> list[str]:
     return merged[:IDEA_MAX_COUNT]
 
 
-def parse_ideas(answer: str) -> list[str]:
-    """The usable, distinct ideas of an LLM answer (at most six); [] if unparsable."""
+def _items(answer: str) -> list[object]:
+    """The raw ideas of an LLM answer; [] if unparsable."""
     try:
         data = json.loads(strip_code_fence(answer))
     except json.JSONDecodeError:
         return []
     items = data.get(KEY_IDEAS) if isinstance(data, dict) else data
-    if not isinstance(items, list):
-        return []
-    cleaned = [_clean(item) for item in _distinct_scenes(items)]
+    return items if isinstance(items, list) else []
+
+
+def parse_ideas(answer: str) -> list[str]:
+    """The usable, distinct ideas of an LLM answer (at most six); [] if unparsable."""
+    cleaned = [_clean(item) for item in _distinct_scenes(_items(answer))]
     return _add_new([], [idea for idea in cleaned if idea is not None])
+
+
+def _cover_scene(item: object) -> CoverScene | None:
+    """An object idea with its brief and every choice usable, else None."""
+    if not isinstance(item, dict):
+        return None
+    prompt = _clean(item.get(KEY_IDEA_PROMPT))
+    location = _clean(item.get(KEY_IDEA_LOCATION), _FIELD_LENGTHS)
+    wardrobe = _clean(item.get(KEY_IDEA_WARDROBE), _FIELD_LENGTHS)
+    pose = _clean(item.get(KEY_IDEA_POSE), _FIELD_LENGTHS)
+    angle = _clean(item.get(KEY_IDEA_ANGLE), _FIELD_LENGTHS)
+    light = _clean(item.get(KEY_IDEA_LIGHT), _FIELD_LENGTHS)
+    if not (prompt and location and wardrobe and pose and angle and light):
+        return None
+    return CoverScene(
+        location=location,
+        wardrobe=wardrobe,
+        pose=pose,
+        angle=angle,
+        light=light,
+        prompt=prompt,
+    )
+
+
+def parse_scenes(answer: str) -> list[CoverScene]:
+    """The complete scenes of an LLM answer, in order; [] if unparsable."""
+    scenes = [_cover_scene(item) for item in _items(answer)]
+    return [scene for scene in scenes if scene is not None]
 
 
 class CoverPromptIdeasService:
@@ -174,8 +224,7 @@ class CoverPromptIdeasService:
 
     async def suggest(self, request: CoverIdeasRequest) -> list[str]:
         """Three to six distinct ideas; raises :class:`CoverPromptIdeasError`."""
-        palette = request.palette.describe() if request.palette else NO_PALETTE_HINT
-        prompt = self._ports.render_prompt(request.topic, palette, request.locale)
+        prompt = self._prompt(request)
         ideas: list[str] = []
         with self._ports.trace(request.user_id):
             for _ in range(IDEA_ATTEMPTS):
@@ -185,11 +234,28 @@ class CoverPromptIdeasService:
                     return ideas
         raise CoverPromptIdeasError
 
+    async def scene(
+        self, request: CoverIdeasRequest, rules: SceneRules
+    ) -> CoverScene | None:
+        """The first scene ``rules`` allow; None after two answers without one."""
+        prompt = self._prompt(request)
+        with self._ports.trace(request.user_id):
+            for _ in range(IDEA_ATTEMPTS):
+                for scene in parse_scenes(await self._answer(prompt)):
+                    if rules.allows(scene):
+                        return scene
+        return None
+
+    def _prompt(self, request: CoverIdeasRequest) -> str:
+        palette = request.palette.describe() if request.palette else NO_PALETTE_HINT
+        return self._ports.render_prompt(request.topic, palette, request.locale)
+
     async def _answer(self, prompt: str) -> str:
         """The model's answer, or "" when it fails or times out (counts as no ideas)."""
         try:
             answer = await asyncio.wait_for(
-                self._ports.llm.complete(prompt), timeout=IDEAS_TIMEOUT_SECONDS
+                self._ports.llm.complete(prompt),
+                timeout=self._ports.timeout_seconds or IDEAS_TIMEOUT_SECONDS,
             )
         except Exception as exc:
             logger.warning(LOG_COVER_IDEAS_CALL_FAILED, error=type(exc).__name__)
@@ -205,4 +271,5 @@ __all__ = [
     "CoverPromptIdeasError",
     "CoverPromptIdeasService",
     "parse_ideas",
+    "parse_scenes",
 ]
