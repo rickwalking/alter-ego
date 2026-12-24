@@ -1,6 +1,6 @@
 # AE-0691 — Give "Mais ideias" time to answer
 
-Status: In Progress
+Status: Dev Complete
 Tier: T1
 Priority: High
 Type: Bug
@@ -35,14 +35,14 @@ and about a minute with a longer prompt while other calls ran. Two ideas took 14
 
 ## Acceptance Criteria
 
-- [ ] WHEN the user asks for ideas THE server SHALL ask for two ideas in each of three concurrent calls, each about another kind of photo.
-- [ ] WHEN a call fails or is late THE server SHALL keep the ideas of the other calls.
-- [ ] WHEN 30 seconds have passed and three ideas are usable THE server SHALL answer without the late calls.
-- [ ] WHEN fewer than three ideas are usable THE server SHALL ask once more, and the request SHALL end within 75 seconds.
-- [ ] WHEN two calls give the same idea, or the same place and pose, THE server SHALL keep one.
-- [ ] WHILE the ideas load THE form SHALL say so and keep the suggestions; WHEN the request fails THE form SHALL offer a retry.
-- [ ] The scene of an automatic cover SHALL not change.
-- [ ] WHEN a model call is cancelled THE model's circuit breaker SHALL accept a new probe.
+- [x] WHEN the user asks for ideas THE server SHALL ask for two ideas in each of three concurrent calls, each about another kind of photo.
+- [x] WHEN a call fails or is late THE server SHALL keep the ideas of the other calls.
+- [x] WHEN 30 seconds have passed and three ideas are usable THE server SHALL answer without the late calls.
+- [x] WHEN fewer than three ideas are usable THE server SHALL ask once more, and the request SHALL end within 75 seconds.
+- [x] WHEN two calls give the same idea, or the same place and pose, THE server SHALL keep one.
+- [x] WHILE the ideas load THE form SHALL say so and keep the suggestions; WHEN the request fails THE form SHALL offer a retry.
+- [x] The scene of an automatic cover SHALL not change.
+- [x] WHEN a model call is cancelled THE model's circuit breaker SHALL accept a new probe.
 
 ## Gherkin Scenarios
 
@@ -62,17 +62,18 @@ and about a minute with a longer prompt while other calls ran. Two ideas took 14
 
 ## QA Checklist
 
-- [ ] Security reviewed
-- [ ] Code quality reviewed
-- [ ] Acceptance criteria validated
-- [ ] Edge cases tested
-- [ ] Orphan/unfinished code checked
+- [x] Security reviewed
+- [x] Code quality reviewed
+- [x] Acceptance criteria validated
+- [x] Edge cases tested
+- [x] Orphan/unfinished code checked
 
 ## Progress Log
 
 ### 2026-12-24
 
-Ticket created after the live timings of AE-0689.
+Ticket created after the live timings of AE-0689. Implemented on top of that branch (PR 416), which must be merged first. The time on
+the live model is still to be measured.
 
 ## Files Touched
 
