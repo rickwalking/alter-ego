@@ -103,6 +103,8 @@ Ticket created. The owner chose this over booking inside the chat, so names and 
 Scenarios first, then the Cal.com lookup, the chat tool with prompt v6, the times in the chat window, and ten chat questions
 about calls. The questions have not run on the live model yet.
 
+The owner approved the texts of the call times and the new privacy text. Privacy page changed, main merged (AE-0693).
+
 ## Files Touched
 
 - `backend/src/rag_backend/modules/call_times/`: the lookup and the chat tool
@@ -111,6 +113,7 @@ about calls. The questions have not run on the live model yet.
 - `backend/scripts/eval/`: the new questions and checks
 - `frontend/src/lib/call-times.ts`, `frontend/src/app/dashboard/chat/chat-call-times.tsx`, `frontend/src/modules/conversation/hooks/reply-extras.ts`, `frontend/src/i18n/locales/`
 - `docker-compose.prod.yml`, the env templates, the deployment guide and the SSE event inventory
+- The privacy page: `privacy.updated` and `privacy.booking.scheduler` in both languages, its test and feature
 - Tests, features, `frontend/tests/e2e/chat-call-times.spec.ts`
 
 ## Test Evidence
@@ -126,12 +129,12 @@ See `.agent/reports/AE-0686.qa.md`.
 - 2026-12-24: the model only learns that times are shown. The times go to the browser as their own stream event.
 - 2026-12-24: only the live chat of a visitor without an account shows times. Everyone else gets the link to `/book`.
 - 2026-12-24: only links of the form `https://cal.com/<user>/<event>` are looked up. A team or organization link still works on `/book`.
-- 2026-12-24: the privacy page says the site only links to the scheduler. That is no longer exact. The text is not changed here; the owner decides on the wording.
+- 2026-12-24: the privacy page says the site only links to the scheduler. That is no longer exact. The owner approved a new wording and the new date the same day.
 
 ## Blockers
 
 - The live run of the chat questions needs a valid key (command in the dev summary).
-- The owner's decision on the privacy sentence.
+- The owner's decision on finding 1 of the QA report: rules in the prompt, or a filter on the streamed text.
 
 ## Final Summary
 
