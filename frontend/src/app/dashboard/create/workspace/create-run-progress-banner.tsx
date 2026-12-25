@@ -3,6 +3,9 @@
 /**
  * Live "revision in progress" banner for the create flow.
  *
+ * While the step waits for its turn it says so instead, with how many are ahead and
+ * no clock.
+ *
  * Rendered on EVERY step while `phase_status === in_progress`: shows the
  * running phase, the coarse stage, when the run started, and a live elapsed
  * timer. Past the stale threshold it offers "Check again" (a state refetch —
@@ -12,7 +15,7 @@
  * `run.started` SSE event.
  */
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import {
   NeonAlert,
@@ -22,6 +25,7 @@ import {
 import { NeonButton } from "@/components/atoms/neon-button";
 import {
   EDITORIAL_RUN_CHECK_AGAIN_AFTER_MS,
+  EDITORIAL_RUN_REFRESH_MS,
   EDITORIAL_RUN_STAGES,
 } from "@/constants/editorial-workflow";
 import { EDITORIAL_REVIEW_ACTIONS } from "@/constants/blog-ai";
@@ -34,6 +38,8 @@ const ELAPSED_TICK_MS = 1_000;
 const KNOWN_STAGES: readonly string[] = Object.values(EDITORIAL_RUN_STAGES);
 
 export interface CreateRunProgressBannerProps {
+  /** How many carousels run before this step; null once it has started. */
+  waitingAhead?: number | null;
   currentPhase: string;
   runStartedAt?: string | null;
   runStage?: string | null;
@@ -44,6 +50,12 @@ export interface CreateRunProgressBannerProps {
   runningAction?: string | null;
   onCheckAgain: () => void;
   checkAgainDisabled?: boolean;
+}
+
+type RunningBannerProps = Omit<CreateRunProgressBannerProps, "waitingAhead">;
+
+interface WaitingBannerProps {
+  ahead: number;
 }
 
 function parseStartedAt(runStartedAt: string | null | undefined): Date | null {
@@ -129,14 +141,58 @@ function useElapsed(startedAtMs: number | null): Elapsed | null {
   return startedAtMs === null ? null : elapsedSince(startedAtMs, now);
 }
 
+/** Read the state again while the banner shows: no event tells the place in line. */
+function useRefreshing(refresh: () => void): void {
+  const latest = useRef(refresh);
+  useEffect(() => {
+    latest.current = refresh;
+  }, [refresh]);
+  useEffect(() => {
+    latest.current();
+    const interval = window.setInterval(() => {
+      latest.current();
+    }, EDITORIAL_RUN_REFRESH_MS);
+    return () => {
+      window.clearInterval(interval);
+    };
+  }, []);
+}
+
+function WaitingBanner({
+  ahead,
+}: Readonly<WaitingBannerProps>): React.JSX.Element {
+  const t = useTranslations("editorialWorkflow.runProgress");
+  return (
+    <NeonAlert role="status" data-testid="run-waiting-banner">
+      <NeonAlertTitle>{t("waitingTitle")}</NeonAlertTitle>
+      <NeonAlertDescription>
+        <p>{t("waitingAhead", { count: ahead })}</p>
+        <p>{t("waitingHint")}</p>
+      </NeonAlertDescription>
+    </NeonAlert>
+  );
+}
+
 export function CreateRunProgressBanner({
+  waitingAhead,
+  ...running
+}: Readonly<CreateRunProgressBannerProps>): React.JSX.Element {
+  useRefreshing(running.onCheckAgain);
+  return typeof waitingAhead === "number" ? (
+    <WaitingBanner ahead={waitingAhead} />
+  ) : (
+    <RunningBanner {...running} />
+  );
+}
+
+function RunningBanner({
   currentPhase,
   runStartedAt,
   runStage,
   runningAction,
   onCheckAgain,
   checkAgainDisabled = false,
-}: Readonly<CreateRunProgressBannerProps>): React.JSX.Element {
+}: Readonly<RunningBannerProps>): React.JSX.Element {
   const t = useTranslations("editorialWorkflow.runProgress");
   const phaseLabel = usePhaseLabel();
   const copy = bannerCopy(currentPhase, runningAction);

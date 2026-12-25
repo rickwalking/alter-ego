@@ -8,7 +8,7 @@ would replace those adapters, not the callers.
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from typing import Literal
 from uuid import UUID
 
@@ -36,6 +36,12 @@ _ACCELERATE_SQL = (
 _RAISE_SQL = (
     "UPDATE {table} SET priority = GREATEST(priority, $2)"
     " WHERE id = $1 AND dedupe_key = $3 AND status = 'queued'"
+)
+_PLACE_SQL = (
+    "UPDATE {table} AS job SET priority = place.number"
+    " FROM unnest($1::bigint[], $2::int[]) AS place(id, number)"
+    " WHERE job.id = place.id AND job.status = 'queued'"
+    " AND job.priority <> place.number"
 )
 _PICKED_SQL = (
     "SELECT id FROM {table} WHERE id = $1 AND dedupe_key = $2"
@@ -121,6 +127,14 @@ class PgQueuerJobQueue:
             run.pgq_job_id,
             priority_of(run.payload),
             run.dedupe_key,
+        )
+
+    async def place(self, places: Mapping[int, int]) -> None:
+        """Order waiting jobs; PgQueuer picks the highest number that is due."""
+        await self._queries.driver.execute(
+            _PLACE_SQL.format(table=self._table),
+            list(places.keys()),
+            list(places.values()),
         )
 
     async def _accelerate(self, run: GenerationRun) -> bool:

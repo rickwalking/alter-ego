@@ -432,6 +432,7 @@ class RunMetadataInput:
 
     run_started_at: datetime | None
     run_stage: str | None
+    waiting_ahead: int | None = None
 
 
 def apply_run_metadata(
@@ -449,6 +450,7 @@ def apply_run_metadata(
         update={
             "run_started_at": run.run_started_at,
             "run_stage": run.run_stage,
+            "waiting_ahead": run.waiting_ahead,
         }
     )
 

@@ -141,6 +141,7 @@ export interface WorkflowEventPayload {
   /** Run lifecycle payload field (``run.started`` / ``run.stage_changed`` / ``run.finished``). */
   run_started_at?: string | null;
   run_stage?: string | null;
+  waiting_ahead?: number | null;
   reason?: string;
 }
 

@@ -31,6 +31,9 @@ export type EditorialRunStage =
  */
 export const EDITORIAL_RUN_CHECK_AGAIN_AFTER_MS = 5 * 60_000;
 
+/** How often the banner reads the state again: the place in line has no event. */
+export const EDITORIAL_RUN_REFRESH_MS = 15_000;
+
 /** Editorial workflow phase identifiers (mirror backend PHASE_*). */
 export const EDITORIAL_PHASES = {
   RESEARCH: "research",

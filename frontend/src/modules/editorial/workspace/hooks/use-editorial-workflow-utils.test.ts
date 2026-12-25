@@ -1030,6 +1030,34 @@ describe("run metadata merge (AE-0315)", () => {
     expect(merged.run_stage).toBeNull();
   });
 
+  it("keeps the place in line until the work starts", () => {
+    const waiting = { ...runningState, run_stage: null, waiting_ahead: 2 };
+    const progress = {
+      event: EDITORIAL_WORKFLOW_SSE_EVENTS.PROGRESS,
+      project_id: "project-1",
+      phase: "content",
+    };
+
+    expect(mergeWorkflowState("p", waiting, progress).waiting_ahead).toBe(2);
+    expect(
+      mergeWorkflowState("p", waiting, { ...progress, waiting_ahead: 0 })
+        .waiting_ahead,
+    ).toBe(0);
+    expect(
+      mergeWorkflowState("p", waiting, {
+        event: EDITORIAL_WORKFLOW_SSE_EVENTS.RUN_STAGE_CHANGED,
+        project_id: "project-1",
+        run_stage: "generating",
+      }).waiting_ahead,
+    ).toBeNull();
+    expect(
+      mergeWorkflowState("p", waiting, {
+        event: EDITORIAL_WORKFLOW_SSE_EVENTS.RUN_FINISHED,
+        project_id: "project-1",
+      }).waiting_ahead,
+    ).toBeNull();
+  });
+
   it("unrelated events carry the run metadata forward", () => {
     const merged = mergeWorkflowState("project-1", runningState, {
       event: EDITORIAL_WORKFLOW_SSE_EVENTS.PROGRESS,

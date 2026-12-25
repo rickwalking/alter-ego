@@ -125,6 +125,7 @@ def _generation_row(row: BoardRow) -> GenerationRow:
         finished_at=row.finished_at,
         pgq_job_id=row.pgq_job_id,
         priority=row.priority,
+        line=row.line,
         superseded=row.superseded,
     )
 

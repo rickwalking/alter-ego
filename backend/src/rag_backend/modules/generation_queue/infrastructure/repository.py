@@ -102,7 +102,7 @@ def _attempt_matches(attempt_id: UUID) -> ColumnElement[bool]:
     return value == str(attempt_id)
 
 
-def _payload_with(
+def payload_with(
     dialect: str, key: str, value: str | int
 ) -> ColumnElement[dict[str, object]]:
     if dialect == "postgresql":
@@ -198,7 +198,7 @@ class SqlGenerationRunStore:
                     GenerationRunModel.status.in_(WAITING_STATUSES),
                 )
                 .values(
-                    payload=_payload_with(
+                    payload=payload_with(
                         session.get_bind().dialect.name,
                         PAYLOAD_MANUAL_PRIORITY,
                         priority,
@@ -329,7 +329,7 @@ class SqlGenerationRunStore:
                     status=STATUS_RUNNING,
                     started_at=self._clock.now(),
                     next_attempt_at=None,
-                    payload=_payload_with(
+                    payload=payload_with(
                         session.get_bind().dialect.name,
                         ATTEMPT_ID_KEY,
                         str(attempt_id),
@@ -383,4 +383,4 @@ class SqlGenerationRunStore:
             return cast(CursorResult[object], result).rowcount == 1
 
 
-__all__ = ["SessionFactory", "SqlGenerationRunStore", "run_from_row"]
+__all__ = ["SessionFactory", "SqlGenerationRunStore", "payload_with", "run_from_row"]

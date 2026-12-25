@@ -82,6 +82,7 @@ if TYPE_CHECKING:
     from rag_backend.application.services.carousel.editorial_workflow_service import (
         EditorialWorkflowService,
     )
+    from rag_backend.modules.generation_queue.infrastructure.lines import RunTurn
     from rag_backend.modules.generation_queue.infrastructure.queue_board import (
         BoardRow,
         RunFacts,
@@ -126,6 +127,7 @@ __all__ = [
     "register_persistence_models",
     "requeue_autopilot_dead_letter",
     "run_queue_monitor",
+    "run_turn",
     "stage_workflow_resume",
     "verify_queue_schema",
 ]
@@ -332,6 +334,13 @@ async def active_queue(session: AsyncSession) -> list[QueuedWork]:
     )
 
     return await active_work(session)
+
+
+async def run_turn(session: AsyncSession, project_id: str) -> RunTurn:
+    """Whether the carousel's step waits for its turn, and since when it runs."""
+    from rag_backend.modules.generation_queue.infrastructure import lines
+
+    return await lines.run_turn(session, project_id)
 
 
 async def recent_drive_minutes(session: AsyncSession, limit: int) -> list[float]:

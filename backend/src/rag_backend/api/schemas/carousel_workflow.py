@@ -181,6 +181,13 @@ class EditorialWorkflowStateResponse(BaseModel):
     design_recovery_hint: str | None = None
     run_started_at: datetime | None = None
     run_stage: str | None = None
+    waiting_ahead: int | None = Field(
+        default=None,
+        description=(
+            "While the step waits for its turn: how many carousels run before it. "
+            "Null once the step has started."
+        ),
+    )
 
 
 __all__ = [

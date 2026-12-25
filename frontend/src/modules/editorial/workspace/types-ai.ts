@@ -153,4 +153,6 @@ export interface EditorialWorkflowState {
    */
   run_started_at?: string | null;
   run_stage?: EditorialRunStage | (string & {}) | null;
+  /** While the step waits for its turn: how many carousels run before it. */
+  waiting_ahead?: number | null;
 }

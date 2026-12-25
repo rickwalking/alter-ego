@@ -79,6 +79,12 @@ Guards we add around it:
 - `heartbeat_timeout` 300 s and CPU-heavy steps off the event loop (`asyncio.to_thread`), so heartbeats are never starved.
 - Pedro (2026-10-25): explicit owner recovery uses PgQueuer priority 1 without preempting the active drive; ordinary work stays at 0 and FIFO holds within each priority class. Accelerating an already-queued retry keeps its original job id, so class FIFO follows original job creation rather than the Reprocessar click. A separate deduped maintenance entrypoint kicks dispatch or runs promote-only (08:05), scan-only (04:00), or full promotion/recovery/dispatch (on demand) through the same execution and advisory-lock path. Maintenance concurrency is one; scheduled work yields to an active full pass, and a successful full pass cancels queued scheduled modes it subsumes while preserving run-specific dispatch.
 - AE-0617 (2026-11-04): a `reworking` run whose only remaining work is the final-review stop also runs at priority 1, without preempting the active drive, so a one-click change does not wait behind full drives. A drive already waiting at 0 is raised and keeps its job and any retry delay. Every other drive, including reworks with content, fix or cover work left, stays at 0.
+- AE-0700 (2026-12-25): each company has its own line. The company of a job is the business profile of its carousel; no
+  profile is the owner's studio. On every pass the dispatcher works out one order over all waiting jobs and writes it as
+  their PgQueuer priority: companies take turns, the one served longest ago first. Inside a company, jobs that may run
+  now come first, then the priority classes above (1 before 0), then steps a person approved, then arrival. The class
+  stays in the run's payload; the PgQueuer priority is only the place in line. Nothing is preempted, a retry never starts
+  before its time, and a failed pass leaves the last order in place.
 
 Not chosen: 1 (in-house table) — roughly the same surface minus PgQueuer's dequeue/heartbeat/requeue/schedule
 primitives (our run table, outbox dispatcher and attempt counter exist either way); it stays the fallback if PgQueuer is ever abandoned, behind the same
