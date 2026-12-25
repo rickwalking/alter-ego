@@ -1,6 +1,6 @@
 # AE-0699 — Keep a slide's notes and image prompt when its text is edited
 
-Status: In Progress
+Status: Dev Complete
 Tier: T1
 Priority: High
 Type: Bug
