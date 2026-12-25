@@ -6,8 +6,8 @@ layer imports neither the prompt registry, the Langfuse adapter nor LangChain.
 chat model itself. The topic and the palette line are sanitised (angle brackets
 and injection phrases stripped), so neither can close the template's data markers.
 
-"Mais ideias" uses ``ideas`` v4, one prompt per concurrent call, each for its own
-kind of photo. An automatic cover's scene uses ``ideas`` v3, which asks for fewer ideas and lists
+"Mais ideias" uses ``ideas`` v6, one prompt per concurrent call, each for its own
+kind of photo. An automatic cover's scene uses ``ideas`` v5, which asks for fewer ideas and lists
 the clothes, poses and places of the latest covers, and its own trace phase.
 """
 

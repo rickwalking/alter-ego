@@ -2,7 +2,8 @@
 
 An answer is ``{"ideas": [...]}`` (or the bare list). An idea is kept when it is
 ``IDEA_MIN_LEN``-``IDEA_MAX_LEN`` characters once whitespace is collapsed, has no
-markup characters or hex codes, and repeats neither the text nor the location
+markup characters or hex codes, names no clothes outside the usual kinds
+(``cover_scene_rules``), and repeats neither the text nor the location
 and pose of an earlier one, whichever answer that came in.
 """
 
@@ -13,6 +14,10 @@ import re
 from collections.abc import Iterable
 
 from rag_backend.application.services.blog.ai_envelope import strip_code_fence
+from rag_backend.application.services.carousel.cover_scene_rules import (
+    names_other_clothes,
+    usual_wardrobe,
+)
 from rag_backend.domain.constants.cover_prompt_ideas import (
     IDEA_FORBIDDEN_CHARS,
     IDEA_HEX_PATTERN,
@@ -75,6 +80,14 @@ def _marks(item: object, idea: str) -> set[tuple[str, ...]]:
     return marks
 
 
+def _usual_clothes(item: object, idea: str) -> bool:
+    """Whether the brief, and the clothes field when there is one, may be offered."""
+    if names_other_clothes(idea):
+        return False
+    wardrobe = item.get(KEY_IDEA_WARDROBE) if isinstance(item, dict) else None
+    return not wardrobe or usual_wardrobe(str(wardrobe))
+
+
 def merge_ideas(answers: Iterable[str]) -> list[str]:
     """The usable, distinct ideas of the answers in order, at most six."""
     ideas: list[str] = []
@@ -82,7 +95,7 @@ def merge_ideas(answers: Iterable[str]) -> list[str]:
     for item in (item for answer in answers for item in _items(answer)):
         raw = item.get(KEY_IDEA_PROMPT) if isinstance(item, dict) else item
         idea = _clean(raw)
-        if idea is None:
+        if idea is None or not _usual_clothes(item, idea):
             continue
         marks = _marks(item, idea)
         if marks & seen:
