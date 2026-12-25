@@ -13,6 +13,7 @@ from rag_backend.modules.autopilot.domain.owner_ports import (
     CallbackAnswer,
     ForceReplyPrompt,
     MessageEdit,
+    OwnerAlbum,
     OwnerMessenger,
     OwnerText,
 )
@@ -42,6 +43,10 @@ class DeferredOwnerMessenger:
     async def tell(self, command: OwnerText) -> None:
         """Queue one text message."""
         self._queued.append(lambda: self._inner.tell(command))
+
+    async def show(self, command: OwnerAlbum) -> None:
+        """Queue one album."""
+        self._queued.append(lambda: self._inner.show(command))
 
     async def deliver(self) -> int:
         """Send the queued replies in order. Returns how many were sent."""

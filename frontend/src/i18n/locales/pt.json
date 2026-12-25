@@ -754,8 +754,10 @@
         "custom_visual_details": "Direção de imagem",
         "pov_thesis": "Tese",
         "pov_personal_proof": "Prova pessoal",
-        "hook_asset_id": "Foto do slide 1"
-      }
+        "hook_asset_id": "Foto do slide 1",
+        "saved_cover_id": "Capa salva"
+      },
+      "savedCoverGone": "Esta capa salva não está mais disponível. Escolha outra."
     },
     "topBar": {
       "title": "Criar carrossel",
@@ -944,6 +946,27 @@
           "11": "uma garrafa de água na mão"
         }
       }
+    },
+    "cover": {
+      "title": "Capa do slide 1",
+      "photo": {
+        "name": "Foto da biblioteca",
+        "desc": "Sua foto ao lado do gancho."
+      },
+      "saved": {
+        "name": "Capa salva",
+        "desc": "Uma capa feita para outro carrossel."
+      },
+      "new": {
+        "name": "Capa nova",
+        "desc": "Feita com o Grok a partir da sua descrição."
+      },
+      "savedRequired": "Escolha uma capa para continuar.",
+      "newHint": "Descreva a capa. Ela é gerada depois que você cria o carrossel e entra no slide 1 quando fica pronta.",
+      "promptHint": "Esta descrição é usada para gerar a capa.",
+      "consent": "Concordo em enviar esta descrição e a foto escolhida abaixo ao Grok Bot, para processamento pela OpenAI (ChatGPT). A capa nova conta no limite do mês.",
+      "refused": "O carrossel foi criado, mas não foi possível gerar a capa. {reason} Por enquanto, o slide 1 usa a foto da sua biblioteca. Você pode escolher outra capa na etapa de publicação.",
+      "open": "Abrir o carrossel"
     }
   },
   "blogEditorial": {
@@ -1758,6 +1781,21 @@
       "title": "A publicação está desligada neste perfil",
       "export": "Baixe as imagens e o PDF abaixo.",
       "later": "Quando a revisão final terminar, as imagens e o PDF ficam aqui para baixar."
+    },
+    "savedCovers": {
+      "title": "Capas salvas",
+      "description": "Capas feitas para seus outros carrosséis, começando pelas menos usadas. Usar uma delas não conta nos limites.",
+      "empty": "Nenhuma capa salva ainda. Toda capa que você gera fica guardada aqui.",
+      "loading": "Carregando as capas…",
+      "loadFailed": "Não foi possível carregar as capas salvas.",
+      "label": "Capa salva {number}",
+      "uses": "{count, plural, =0 {Ainda não usada} one {Em # carrossel} other {Em # carrosséis}}",
+      "hide": "Ocultar",
+      "hideLabel": "Ocultar a capa salva {number}",
+      "hidden": "Capa oculta. Os carrosséis que já a usam continuam com ela.",
+      "undo": "Desfazer",
+      "hideFailed": "Não foi possível salvar a mudança. Tente de novo.",
+      "more": "Mostrar mais ({count})"
     }
   },
   "auth": {

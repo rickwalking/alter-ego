@@ -78,6 +78,7 @@ from rag_backend.domain.protocols.repositories import CarouselRepository
 from rag_backend.modules.editorial.public import (
     carousel_project_lock,
 )
+from rag_backend.modules.presentation import PresentationWriteOwner
 
 logger = structlog.get_logger(__name__)
 
@@ -200,7 +201,7 @@ class CarouselRepairService:
         """CAS → projection commit → checkpoint write → reconcile → report."""
         await self._take_cas(command)
         updated_numbers = await apply_localized_to_slides(
-            self._repo, source.slides, computation.repaired_slides
+            PresentationWriteOwner(self._db), source.slides, computation.repaired_slides
         )
         await self._emit_audit(command, computation, updated_numbers)
         await self._db.commit()

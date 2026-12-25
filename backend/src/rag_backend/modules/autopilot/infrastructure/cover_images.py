@@ -23,12 +23,14 @@ from rag_backend.modules.autopilot.cover_constants import (
 from rag_backend.modules.autopilot.domain.cover_ports import (
     CoverImage,
     CoverSwitchCommand,
+    CoverSwitcher,
     CoverSwitchStatus,
     StoredImage,
 )
 from rag_backend.modules.editorial.public import (
     AUTOFIX_STATUS_CONFLICT,
     AUTOFIX_STATUS_FIXED,
+    CheckpointEngineReopener,
     CheckpointReopener,
     CoverImageRequest,
     CoverSwitchRequest,
@@ -120,4 +122,9 @@ class EditorialCoverSwitcher:
         return status
 
 
-__all__ = ["EditorialCoverImages", "EditorialCoverSwitcher"]
+def cover_switcher(session: AsyncSession, checkpointer: object) -> CoverSwitcher:
+    """The switch that may reopen an approved review through ``checkpointer``."""
+    return EditorialCoverSwitcher(session, CheckpointEngineReopener(checkpointer))
+
+
+__all__ = ["EditorialCoverImages", "EditorialCoverSwitcher", "cover_switcher"]

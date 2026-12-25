@@ -239,8 +239,8 @@ link exists for such a job (every `/inputs/{n}` is 404).
 ## 2.6 The owner hears about a monthly limit (AE-0687)
 
 The first automatic cover that the monthly cap or the monthly attempt ceiling refuses in a UTC month
-sends the owner one Telegram message: the limit, when it renews, and that new carousels use a library
-photo until then. The month is claimed first, as a committed `autopilot_notify_cursor` row named
+sends the owner one Telegram message: the limit, when it renews, and that until then new
+carousels use the least used saved cover, or a library photo when there is none. The month is claimed first, as a committed `autopilot_notify_cursor` row named
 `cover_cap:<YYYY-MM>:<owner hash>` (primary key), so a restart or a second process never sends it
 again. A message Telegram did not take gives the claim back and the next refusal tries again; when
 the answer was lost the message may have arrived, so the claim stays. The run is never affected, and

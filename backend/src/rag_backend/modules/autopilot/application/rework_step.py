@@ -10,8 +10,9 @@ re-render, then hands the run to the normal final-review stop, which moves it
 back to ``awaiting_owner`` and stages the fresh review (new lock version).
 
 "Usar capa do Grok" also applies on an approved carousel (a cancelled
-schedule): the switch drops the approval with the write, and the final-review
-stop then sends the review of the new render (Pedro's decision, 2026-11-02).
+schedule), and so does a saved cover: the switch drops the approval with the
+write, and the final-review stop then sends the review of the new render
+(Pedro's decision, 2026-11-02).
 
 A website cover switching slide 1 holds the run (phase marker
 ``COVER_REVIEW_HOLD_PHASE``): the tick waits until the switch releases it, or,
@@ -22,6 +23,7 @@ may then carry a cover no render shows.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from uuid import UUID
 
 from rag_backend.modules.autopilot.application.publish_job import SystemClock
 from rag_backend.modules.autopilot.application.run_recovery import RunRecovery
@@ -66,7 +68,11 @@ from rag_backend.modules.autopilot.domain.models import (
 )
 from rag_backend.modules.autopilot.domain.ports import AutopilotRunRepository, Clock
 from rag_backend.modules.autopilot.domain.recovery import RunRecoveryStore
+from rag_backend.modules.autopilot.domain.saved_cover import SavedCoverShelf
 from rag_backend.modules.autopilot.recovery_constants import REASON_REWORK_RETRY
+from rag_backend.modules.autopilot.saved_cover_constants import (
+    SAVED_COVER_REWORK_PHASE,
+)
 from rag_backend.modules.autopilot.webhook_constants import AUTOFIX_REWORK_PHASE
 from rag_backend.modules.editorial.public import REVIEW_ACTION_REVISE
 
@@ -76,7 +82,8 @@ class ReworkDependencies:
     """Ports the rework step shares with the runner.
 
     ``covers`` / ``cover_switch`` are the owner's GrokBot cover choice and the
-    slide-1 re-render; ``clock`` ages a website cover hold.
+    slide-1 re-render, ``saved_covers`` the covers of earlier carousels; ``clock``
+    ages a website cover hold.
     """
 
     runs: AutopilotRunRepository
@@ -85,6 +92,7 @@ class ReworkDependencies:
     escalations: RunRecovery
     autofix: ContentAutofixer | None = None
     covers: CoverOffers | None = None
+    saved_covers: SavedCoverShelf | None = None
     cover_switch: CoverSwitcher | None = None
     clock: Clock = field(default_factory=SystemClock)
 
@@ -129,6 +137,7 @@ class ReworkStep:
         special = {
             AUTOFIX_REWORK_PHASE: self._autofix,
             COVER_REWORK_PHASE: self._cover,
+            SAVED_COVER_REWORK_PHASE: self._cover,
             COVER_REVIEW_HOLD_PHASE: self._held,
         }.get(rework_phase)
         if special is not None:
@@ -170,17 +179,10 @@ class ReworkStep:
         gone sends the run back to the owner's review unchanged; a failed
         re-render is escalated (the owner is told), never reported as done.
         """
-        switcher = self._deps.cover_switch
-        covers = self._deps.covers
-        if switcher is None or covers is None:
+        status = await self._switch(run, snapshot, project_id)
+        if status is None:
             await self._end(run, AutopilotRunState.AWAITING_OWNER, REASON_REWORK_RETRY)
             return 1
-        command = CoverSwitchCommand(
-            project_id=project_id,
-            expected_version=snapshot.lock_version,
-            cover=await covers.chosen_cover(run),
-        )
-        status = await switcher.switch(command)
         if status is CoverSwitchStatus.CONFLICT:
             return 1
         back = _BACK_TO_OWNER.get(status)
@@ -192,6 +194,35 @@ class ReworkStep:
             return 1
         await self._deps.recovery.clear_rework(run.run_id)
         return None
+
+    async def _switch(
+        self, run: AutopilotRun, snapshot: GateSnapshot, project_id: str
+    ) -> CoverSwitchStatus | None:
+        """Put the owner's choice on slide 1; None when nothing here can.
+
+        A saved cover is looked up again: one hidden since the tap, or of another
+        company, is ``MISSING`` and slide 1 stays.
+        """
+        switcher, covers = self._deps.cover_switch, self._deps.covers
+        if switcher is None or covers is None:
+            return None
+        cover = await covers.chosen_cover(run)
+        if run.rework_phase == SAVED_COVER_REWORK_PHASE:
+            chosen, shelf = run.rework_feedback, self._deps.saved_covers
+            cover = (
+                await shelf.slide_cover(project_id, UUID(chosen))
+                if chosen and shelf is not None
+                else None
+            )
+            if chosen and cover is None:
+                return CoverSwitchStatus.MISSING
+        return await switcher.switch(
+            CoverSwitchCommand(
+                project_id=project_id,
+                expected_version=snapshot.lock_version,
+                cover=cover,
+            )
+        )
 
     async def _held(
         self,
@@ -270,7 +301,8 @@ def _approved_meanwhile(snapshot: GateSnapshot, rework_phase: str) -> bool:
     )
 
 
-_APPROVED_REWORKS = frozenset({COVER_REWORK_PHASE, COVER_REVIEW_HOLD_PHASE})
+_OWNER_COVERS = frozenset({COVER_REWORK_PHASE, SAVED_COVER_REWORK_PHASE})
+_APPROVED_REWORKS = _OWNER_COVERS | {COVER_REVIEW_HOLD_PHASE}
 
 
 def _at_final_review(snapshot: GateSnapshot, rework_phase: str) -> bool:
@@ -280,8 +312,7 @@ def _at_final_review(snapshot: GateSnapshot, rework_phase: str) -> bool:
     if snapshot.phase_status == PHASE_STATUS_AWAITING:
         return True
     return (
-        rework_phase == COVER_REWORK_PHASE
-        and snapshot.phase_status == PHASE_STATUS_APPROVED
+        rework_phase in _OWNER_COVERS and snapshot.phase_status == PHASE_STATUS_APPROVED
     )
 
 

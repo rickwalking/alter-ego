@@ -22,6 +22,10 @@ from rag_backend.modules.autopilot.application.owner_steps import (
     COVER_STEP,
     OwnerStep,
 )
+from rag_backend.modules.autopilot.application.saved_cover_actions import (
+    SavedCoverHost,
+    saved_cover_tap,
+)
 from rag_backend.modules.autopilot.cover_constants import (
     ANSWER_COVER_NOT_NOW,
     ANSWER_COVER_OFF,
@@ -51,6 +55,7 @@ from rag_backend.modules.autopilot.domain.ports import (
     TopicCandidateRepository,
 )
 from rag_backend.modules.autopilot.domain.recovery import ReworkIntent, RunRecoveryStore
+from rag_backend.modules.autopilot.domain.saved_cover import SavedCoverShelf
 from rag_backend.modules.autopilot.domain.thesis import (
     thesis_keyboard,
     thesis_prompt_text,
@@ -74,8 +79,11 @@ class _CoverDeps(Protocol):
     @property
     def cover_choices(self) -> CoverChoiceStore | None: ...
 
+    @property
+    def saved_covers(self) -> SavedCoverShelf | None: ...
 
-class _Host(Protocol):
+
+class _Host(SavedCoverHost, Protocol):
     """What the mixin needs from ``OwnerActionService``."""
 
     @property
@@ -96,7 +104,9 @@ class CoverOwnerActions:
     """Switch slide 1 to the GrokBot cover, or back to the default."""
 
     async def _cover_callback(self: _Host, update: WebhookUpdate) -> bool:
-        """Handle a cover button. False when ``update`` is not one."""
+        """Handle a cover button, saved covers too. False when it is not one."""
+        if await saved_cover_tap(self, update):
+            return True
         parsed = parse_cover_callback(update.data)
         if parsed is None:
             return False

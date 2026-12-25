@@ -73,6 +73,10 @@ export const API_ENDPOINTS = {
   /** The POV slide-1 cover picker on the publish step. */
   CAROUSEL_COVER_OPTIONS: (id: string) => `/api/carousels/${id}/cover-options`,
   CAROUSEL_COVER: (id: string) => `/api/carousels/${id}/cover`,
+  /** The covers generated for earlier carousels, to use again. */
+  SAVED_COVERS: "/api/carousels/saved-covers",
+  SAVED_COVER: (id: string) => `/api/carousels/saved-covers/${id}`,
+  SAVED_COVER_IMAGE: (id: string) => `/api/carousels/saved-covers/${id}/image`,
   /** Grok covers generated from the owner's library photos. */
   CAROUSEL_COVER_GENERATIONS: (id: string) =>
     `/api/carousels/${id}/cover-generations`,
