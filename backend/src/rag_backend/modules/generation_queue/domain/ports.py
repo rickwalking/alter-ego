@@ -146,7 +146,7 @@ class GenerationLines(Protocol):
     """Who waits for which company, and who was served when."""
 
     async def waiting(self) -> list[WaitingJob]:
-        """Every job handed over and not running."""
+        """All work that is not running, handed over or not, oldest first."""
         ...
 
     async def served(self) -> dict[str, datetime]:

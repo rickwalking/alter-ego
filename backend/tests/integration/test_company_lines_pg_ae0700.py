@@ -207,6 +207,19 @@ async def test_the_worker_takes_turns_between_companies(queue: _Queue) -> None:
     assert picked == [acme[0], owner[0], acme[1], owner[1], owner[2]]
 
 
+async def test_an_idle_worker_starts_with_the_right_company(queue: _Queue) -> None:
+    """Scenario: Work that arrives together is handed over in turn"""
+    owner, acme = await queue.carousel(OWNER_ROW), await queue.carousel(ACME)
+    for project_id in (owner, acme):
+        await queue.store.stage(autopilot_stage(str(uuid4()), project_id))
+    await queue.served(owner, timedelta(minutes=1))
+    new = await queue.store.undispatched(_BATCH)
+    assert [run.carousel_project_id for run in new] == [owner, acme]
+    await queue.dispatch()
+    handed = sorted(await queue.runs(), key=lambda run: run.pgq_job_id or 0)
+    assert [run.carousel_project_id for run in handed] == [acme, owner]
+
+
 async def test_a_row_without_a_profile_is_in_the_owners_line(queue: _Queue) -> None:
     """Scenario: One company alone keeps the arrival order"""
     order = [

@@ -56,13 +56,14 @@ class SqlGenerationLines:
         self._clock = clock
 
     async def waiting(self) -> list[WaitingJob]:
-        """Every run with a job that is queued or waits for a retry."""
+        """Every run that is queued or waits for a retry, oldest first."""
         soon = self._clock.now() + timedelta(seconds=DISPATCH_INTERVAL_SECONDS)
         async with self._sessions() as session:
             result = await session.execute(
                 select(_G, _C.business_profile_key)
                 .outerjoin(_C, _C.id == _G.carousel_project_id)
-                .where(_G.status.in_(WAITING_STATUSES), _G.pgq_job_id.is_not(None))
+                .where(_G.status.in_(WAITING_STATUSES))
+                .order_by(_G.created_at)
             )
             return [
                 _waiting_job(run, key or DEFAULT_BUSINESS_PROFILE_KEY, soon)
@@ -180,7 +181,7 @@ def _waiting_job(run: GenerationRunModel, company: str, soon: datetime) -> Waiti
     payload = run.payload or {}
     return WaitingJob(
         run_id=run.id,
-        job_id=int(run.pgq_job_id or 0),
+        job_id=run.pgq_job_id,
         company=company,
         line=line_of(payload),
         priority=priority_of(payload),

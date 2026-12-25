@@ -38,12 +38,12 @@ OWNER, ACME = "pedro", "acme"
 EARLIER = NOW - timedelta(minutes=30)
 
 
-def job(job_id: int, company: str = OWNER, **fields: object) -> WaitingJob:
+def job(job_id: int | None, company: str = OWNER, **fields: object) -> WaitingJob:
     base = WaitingJob(run_id=uuid4(), job_id=job_id, company=company)
     return replace(base, **fields)
 
 
-def ids(jobs: tuple[WaitingJob, ...]) -> list[int]:
+def ids(jobs: tuple[WaitingJob, ...]) -> list[int | None]:
     return [waiting.job_id for waiting in jobs]
 
 
@@ -169,4 +169,24 @@ async def test_work_is_handed_over_when_the_line_fails() -> None:
     report = await _dispatcher(store, queue, _Lines(broken=True)).run_once()
     assert report.dispatched == 1
     assert store.runs[run.id].pgq_job_id is not None
+    assert queue.places == {}
+
+
+# Scenario: Work that arrives together is handed over in turn
+async def test_new_work_is_handed_over_in_the_order_of_its_turns() -> None:
+    store, queue = FakeStore(), _PlacingQueue()
+    runs = [
+        store.add(
+            make_run(status=GenerationStatus.QUEUED, pgq_job_id=None, dedupe_key=key)
+        )
+        for key in "abc"
+    ]
+    people = [False, False, True]
+    lines = _Lines([
+        WaitingJob(run_id=run.id, job_id=None, company=OWNER, by_person=person)
+        for run, person in zip(runs, people, strict=True)
+    ])
+    await _dispatcher(store, queue, lines).run_once()
+    given_out = sorted(runs, key=lambda run: store.runs[run.id].pgq_job_id or 0)
+    assert [runs.index(run) for run in given_out] == [2, 0, 1]
     assert queue.places == {}

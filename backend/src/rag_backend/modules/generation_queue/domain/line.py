@@ -8,6 +8,7 @@ so it does not use up the company's turn.
 
 from __future__ import annotations
 
+import sys
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime
@@ -24,10 +25,10 @@ _NEVER = datetime(1970, 1, 1, tzinfo=UTC)
 
 @dataclass(frozen=True, kw_only=True)
 class WaitingJob:
-    """One job handed to the queue and not running."""
+    """Work that waits; ``job_id`` is None until the queue has it."""
 
     run_id: UUID
-    job_id: int
+    job_id: int | None
     company: str
     line: int = 0
     priority: int = ORDINARY_PRIORITY
@@ -72,11 +73,15 @@ def line_of(payload: Mapping[str, object]) -> int:
 
 
 def _place_in_company(job: WaitingJob) -> tuple[bool, int, bool, int]:
-    return (not job.ready, -job.priority, not job.by_person, job.job_id)
+    return (not job.ready, -job.priority, not job.by_person, _arrival(job))
 
 
 def _oldest(line: Sequence[WaitingJob]) -> int:
-    return min(job.job_id for job in line)
+    return min(_arrival(job) for job in line)
+
+
+def _arrival(job: WaitingJob) -> int:
+    return sys.maxsize if job.job_id is None else job.job_id
 
 
 __all__ = ["WaitingJob", "fair_order", "line_numbers", "line_of"]
