@@ -13,13 +13,12 @@ class RepairSlideDiffResponse(BaseModel):
     slide_index: int | None = None
     locale: str | None = None
     repaired: bool = False
-    rewritten: bool = False
     repaired_codes: list[str] = Field(default_factory=list)
     remaining_codes: list[str] = Field(default_factory=list)
 
 
 class CarouselRepairResponse(BaseModel):
-    """Result of a deterministic repair: per-slide diffs + fresh report."""
+    """Per-slide diffs and the fresh report; ``queued`` when models go on from there."""
 
     project_id: str
     status: str

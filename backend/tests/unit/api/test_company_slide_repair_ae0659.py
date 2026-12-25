@@ -1,6 +1,7 @@
 """The fix button on a company's carousel held by its voice score.
 
-Gherkin: tests/features/beta_rehearsal_ae0659.feature
+Gherkin: tests/features/beta_rehearsal_ae0659.feature and, for the queue,
+tests/features/company_fix_in_queue_ae0703.feature.
 """
 
 from __future__ import annotations
@@ -13,21 +14,22 @@ from unittest.mock import AsyncMock, MagicMock, patch
 from uuid import UUID
 
 import pytest
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession
 
 from rag_backend.api.routes.carousels.deps import CarouselRepairRouteDeps
 from rag_backend.api.routes.carousels.repair import repair_carousel
 from rag_backend.api.schemas.carousel_repair import CarouselRepairResponse
-from rag_backend.application.services.carousel import carousel_repair_service
+from rag_backend.application.services.carousel import (
+    carousel_repair_service,
+    company_slide_repair,
+)
 from rag_backend.application.services.carousel.carousel_repair_service import (
     CarouselRepairDeps,
     CarouselRepairService,
 )
 from rag_backend.application.services.carousel.claims_approval import (
     written_by_person,
-)
-from rag_backend.application.services.carousel.company_slide_repair import (
-    CompanySlideRepairDeps,
 )
 from rag_backend.application.services.carousel.editorial_workflow_service import (
     EditorialWorkflowService,
@@ -38,16 +40,31 @@ from rag_backend.application.services.carousel.persona_slide_scoring import (
     text_fingerprint,
     voice_text,
 )
+from rag_backend.application.services.carousel.resume_phase import (
+    BackgroundResumeParams,
+    run_phase,
+)
+from rag_backend.domain.constants.carousel_autofix import (
+    AUTOFIX_STATUS_CONFLICT,
+    AUTOFIX_STATUS_FIXED,
+    AUTOFIX_STATUS_NOTHING_TO_FIX,
+)
 from rag_backend.domain.constants.carousel_conflicts import (
-    CONFLICT_CODE_VERSION_CONFLICT,
+    CONFLICT_CODE_RUN_IN_PROGRESS,
 )
 from rag_backend.domain.constants.carousel_repair import (
     REPAIR_STATUS_NOOP,
-    REPAIR_STATUS_REPAIRED,
+    REPAIR_STATUS_QUEUED,
+)
+from rag_backend.domain.constants.carousel_workflow import (
+    PHASE_STATUS_AWAITING_HUMAN,
+    PHASE_STATUS_IN_PROGRESS,
+    RUN_ACTION_COMPANY_FIX,
 )
 from rag_backend.domain.constants.persona import PERSON_TEXT_KEY
 from rag_backend.domain.models.carousel import CarouselStatus
 from rag_backend.domain.models.carousel_conflict import CarouselConflictError
+from rag_backend.domain.models.carousel_run import StaleRunEpochError
 from rag_backend.domain.models.persona import PersonaProfile
 from rag_backend.infrastructure.config.settings import get_settings
 from rag_backend.infrastructure.database.carousel_repository import (
@@ -57,9 +74,20 @@ from rag_backend.infrastructure.database.models.carousel import CarouselProjectM
 from rag_backend.infrastructure.external import chat_model_factory
 from rag_backend.modules.business_profile import deployed_profile
 from rag_backend.modules.business_profile.domain.snapshot import freeze
+from rag_backend.modules.editorial import EditorialWorkflowHandlers
 from rag_backend.modules.editorial.infrastructure import carousel_slide_fix
 from rag_backend.modules.editorial.infrastructure import company_slide_fix as company
+from rag_backend.modules.editorial.infrastructure.legacy_carousel_acl import (
+    LegacyCarouselAcl,
+)
 from rag_backend.modules.editorial.infrastructure.pov_inputs import PovInputsAcl
+from rag_backend.modules.editorial.public import (
+    CarouselProjectWriteOwner,
+    SlideFixReport,
+)
+from rag_backend.modules.generation_queue.infrastructure.models import (
+    GenerationRunModel,
+)
 from tests.unit.application.content_gate_fixtures_ae0392 import GateSeed, seed_gate
 from tests.unit.application.owner_autofix_fixtures_ae0367 import (
     LOCK_VERSION,
@@ -187,12 +215,42 @@ class _Deck:
                     repo=PostgresCarouselRepository(self.db),
                 )
             ),
-            company=CompanySlideRepairDeps(db=self.db, workflow=self.engine),
+            workflow=self.engine,
+            handlers=EditorialWorkflowHandlers(
+                LegacyCarouselAcl(self.db, CarouselProjectWriteOwner(self.db))
+            ),
         )
         with patch(_ACCESS, AsyncMock(return_value=await self.project())):
             return await repair_carousel(
                 UUID(self.project_id), deps, MagicMock(id="editor")
             )
+
+    async def queued(self) -> list[dict[str, object]]:
+        """What waits for the generation worker."""
+        rows = await self.db.scalars(select(GenerationRunModel.payload))
+        return [dict(each) for each in rows]
+
+    async def fix(self) -> SlideFixReport:
+        """The request, then the worker's run of what it queued."""
+        assert (await self.click()).status == REPAIR_STATUS_QUEUED
+        assert (await self.project()).phase_status == PHASE_STATUS_IN_PROGRESS
+        (payload,) = await self.queued()
+        reports: list[SlideFixReport | None] = []
+        run = company_slide_repair.run_company_slide_fix
+
+        async def _kept(
+            db: AsyncSession, project_id: str, engine: EditorialWorkflowService
+        ) -> SlideFixReport | None:
+            reports.append(await run(db, project_id, engine))
+            return reports[-1]
+
+        with patch.object(company_slide_repair, "run_company_slide_fix", _kept):
+            params = BackgroundResumeParams(**payload)
+            await run_phase(self.engine, params, self.db)
+        assert (await self.project()).phase_status == PHASE_STATUS_AWAITING_HUMAN
+        (report,) = reports
+        assert report is not None
+        return report
 
     async def state(self) -> dict[str, object]:
         state = await self.engine.get_workflow_state(self.project_id)
@@ -249,17 +307,15 @@ class TestCompanyDeck:
         models(90)
         await deck.seed("content", signed=True)
 
-        answer = await deck.click()
+        report = await deck.fix()
 
-        assert answer.status == REPAIR_STATUS_REPAIRED
-        assert [
-            (d.slide_index, d.repaired_codes, d.remaining_codes)
-            for d in answer.repaired
-        ] == [(3, [_VOICE], [])]
-        assert answer.validation.blocking is False
+        assert report.status == AUTOFIX_STATUS_FIXED
+        assert [(s.slide_index, s.fixed, s.rules) for s in report.slides] == [
+            (3, True, ())
+        ]
         assert await deck.body() == _REWRITTEN
         assert await deck.score() == 90
-        assert (await deck.project()).lock_version == LOCK_VERSION + 1
+        assert (await deck.project()).lock_version == LOCK_VERSION + 2
 
     async def test_the_review_is_open_again_after_the_fix(
         self, deck: _Deck, models: Callable[[int], list[str]]
@@ -272,7 +328,7 @@ class TestCompanyDeck:
             {"content_artifacts_parked": True, "phase_status": "approved"},
         )
 
-        await deck.click()
+        await deck.fix()
 
         state = await deck.engine.get_workflow_state(deck.project_id)
         assert state is not None
@@ -292,14 +348,11 @@ class TestCompanyDeck:
         await deck.seed("content", signed=True)
         await deck.ban(_BANNED)
 
-        answer = await deck.click()
+        report = await deck.fix()
 
-        assert [(d.slide_index, d.remaining_codes) for d in answer.repaired] == [
-            (3, [])
-        ]
+        assert [(s.slide_index, s.rules) for s in report.slides] == [(3, ())]
         assert _BANNED in asked[0]
         assert await deck.body() == _REWRITTEN
-        assert answer.validation.blocking is False
 
     async def test_a_rewrite_that_breaks_a_rule_is_not_saved(
         self, deck: _Deck, models: Callable[[int], list[str]]
@@ -310,11 +363,11 @@ class TestCompanyDeck:
         await deck.ban("em quanto tempo")
         before = await deck.body()
 
-        answer = await deck.click()
+        report = await deck.fix()
 
-        assert answer.status == REPAIR_STATUS_NOOP
-        assert [d.repaired for d in answer.repaired] == [False]
-        assert answer.repaired[0].remaining_codes
+        assert report.status == AUTOFIX_STATUS_NOTHING_TO_FIX
+        assert [s.fixed for s in report.slides] == [False]
+        assert report.slides[0].rules
         assert await deck.body() == before
 
     async def test_fewer_broken_rules_do_not_excuse_a_new_one(
@@ -327,11 +380,11 @@ class TestCompanyDeck:
         await deck.ban(_BANNED, "sem enrolação", used, allowed=used)
         before = await deck.body()
 
-        answer = await deck.click()
+        report = await deck.fix()
 
-        assert answer.status == REPAIR_STATUS_NOOP
+        assert report.status == AUTOFIX_STATUS_NOTHING_TO_FIX
         assert await deck.body() == before
-        assert [used in prompt for prompt in asked] == [False, True]
+        assert [used in prompt for prompt in asked[:2]] == [False, True]
 
     async def test_a_missing_score_does_not_hold_a_slide_that_passed(
         self,
@@ -348,9 +401,9 @@ class TestCompanyDeck:
             del self, text
 
         monkeypatch.setattr(carousel_slide_fix._PersonaScorer, "score", _silent)
-        answer = await deck.click()
+        report = await deck.fix()
 
-        assert [d.remaining_codes for d in answer.repaired] == [[]]
+        assert [s.rules for s in report.slides] == [()]
 
     async def test_a_slide_without_a_new_score_is_still_held(
         self,
@@ -366,11 +419,10 @@ class TestCompanyDeck:
             del self, text
 
         monkeypatch.setattr(carousel_slide_fix._PersonaScorer, "score", _silent)
-        answer = await deck.click()
+        report = await deck.fix()
 
-        assert [(d.repaired_codes, d.remaining_codes) for d in answer.repaired] == [
-            ([], [_VOICE])
-        ]
+        assert [(s.fixed, s.rules) for s in report.slides] == [(False, (_VOICE,))]
+        assert await deck.score() == 55.0
 
     async def test_new_notes_replace_the_old_ones(
         self, deck: _Deck, models: Callable[[int], list[str]]
@@ -379,7 +431,7 @@ class TestCompanyDeck:
         models(90)
         await deck.seed("content", signed=True)
 
-        await deck.click()
+        await deck.fix()
 
         scores = (await deck.state())["persona_scores"]
         assert isinstance(scores, dict)
@@ -393,12 +445,10 @@ class TestCompanyDeck:
         await deck.seed("content", signed=True)
         before = await deck.body()
 
-        answer = await deck.click()
+        report = await deck.fix()
 
-        assert answer.status == REPAIR_STATUS_NOOP
-        assert [(d.repaired, d.remaining_codes) for d in answer.repaired] == [
-            (False, [_VOICE])
-        ]
+        assert report.status == AUTOFIX_STATUS_NOTHING_TO_FIX
+        assert [(s.fixed, s.rules) for s in report.slides] == [(False, (_VOICE,))]
         assert await deck.body() == before
 
     async def test_a_higher_score_is_kept_for_the_next_fix(
@@ -408,12 +458,12 @@ class TestCompanyDeck:
         models(67)
         await deck.seed("content", signed=True)
 
-        answer = await deck.click()
+        report = await deck.fix()
 
-        assert answer.status == REPAIR_STATUS_REPAIRED
-        assert [
-            (d.repaired, d.rewritten, d.remaining_codes) for d in answer.repaired
-        ] == [(False, True, [_VOICE])]
+        assert report.status == AUTOFIX_STATUS_FIXED
+        assert [(s.fixed, s.saved, s.rules) for s in report.slides] == [
+            (False, True, (_VOICE,))
+        ]
         assert await deck.body() == _REWRITTEN
         assert await deck.score() == 67
 
@@ -441,11 +491,11 @@ class TestCompanyDeck:
 
         monkeypatch.setattr(carousel_slide_fix._ModelRewriter, "rewrite", _next)
         monkeypatch.setattr(carousel_slide_fix._PersonaScorer, "score", _score)
-        answer = await deck.click()
+        report = await deck.fix()
 
         assert await deck.body() == _REWRITTEN
         assert await deck.score() == 67
-        assert [d.remaining_codes for d in answer.repaired] == [[_VOICE]]
+        assert [s.rules for s in report.slides] == [(_VOICE,)]
         entries = (await deck.state())["persona_scores"]
         slides = (await deck.state())["localized_slides"]
         assert isinstance(entries, dict)
@@ -486,12 +536,12 @@ class TestCompanyDeck:
             return json.dumps({"pt": {"body": _REWRITTEN}})
 
         monkeypatch.setattr(carousel_slide_fix._ModelRewriter, "rewrite", _next)
-        answer = await deck.click()
+        report = await deck.fix()
 
         assert len(asked) == 1
         assert _VOICE not in asked[0]
         assert await deck.body() == written
-        assert [d.remaining_codes for d in answer.repaired] == [[]]
+        assert [s.rules for s in report.slides] == [()]
         assert written_by_person(await deck.state()) == {"slide_3"}
 
     async def test_each_attempt_reads_the_last_notes(
@@ -501,13 +551,14 @@ class TestCompanyDeck:
         asked = models(60)
         await deck.seed("content", signed=True)
 
-        await deck.click()
+        await deck.fix()
 
         notes = [
             [note for note in (_FIRST_NOTE, _SECOND_NOTE) if note in prompt]
             for prompt in asked
         ]
-        assert notes == [[_FIRST_NOTE], [_SECOND_NOTE]]
+        assert notes[:2] == [[_FIRST_NOTE], [_SECOND_NOTE]]
+        assert notes[2:] == [[_SECOND_NOTE]] * (len(notes) - 2)
 
     async def test_a_concurrent_change_wins(
         self,
@@ -533,11 +584,10 @@ class TestCompanyDeck:
             return await rewrite(self, prompt)
 
         monkeypatch.setattr(carousel_slide_fix._ModelRewriter, "rewrite", _meanwhile)
-        with pytest.raises(CarouselConflictError) as raised:
-            await deck.click()
-        assert raised.value.conflict.code == CONFLICT_CODE_VERSION_CONFLICT
+        report = await deck.fix()
+
+        assert report.status == AUTOFIX_STATUS_CONFLICT
         assert await deck.body() == before
-        assert (await deck.state())["phase_status"] == "approved"
 
     async def test_slow_models_leave_the_slide_as_it_was(
         self,
@@ -557,10 +607,10 @@ class TestCompanyDeck:
 
         monkeypatch.setattr(company, "COMPANY_FIX_SECONDS", 0.05)
         monkeypatch.setattr(carousel_slide_fix._ModelRewriter, "rewrite", _slow)
-        answer = await deck.click()
+        report = await deck.fix()
 
-        assert answer.status == REPAIR_STATUS_NOOP
-        assert [d.remaining_codes for d in answer.repaired] == [[_VOICE]]
+        assert report.status == AUTOFIX_STATUS_NOTHING_TO_FIX
+        assert [s.rules for s in report.slides] == [(_VOICE,)]
         assert await deck.body() == before
 
     async def test_a_slide_fixed_in_time_is_kept(
@@ -594,14 +644,101 @@ class TestCompanyDeck:
         monkeypatch.setattr(carousel_slide_fix._ModelRewriter, "rewrite", _slow_on_4)
         monkeypatch.setenv("CONTENT_DRAFT_CONCURRENCY", "2")
         get_settings.cache_clear()
-        answer = await deck.click()
+        report = await deck.fix()
 
-        assert answer.status == REPAIR_STATUS_REPAIRED
-        assert [(d.slide_index, d.repaired) for d in answer.repaired] == [
+        assert report.status == AUTOFIX_STATUS_FIXED
+        assert [(s.slide_index, s.fixed) for s in report.slides] == [
             (3, True),
             (4, False),
         ]
         assert await deck.body() == _REWRITTEN
+
+    async def test_the_request_only_queues_the_fix(
+        self, deck: _Deck, models: Callable[[int], list[str]]
+    ) -> None:
+        """Scenario: The fix waits its turn instead of holding the request"""
+        asked = models(90)
+        await deck.seed("content", signed=True)
+
+        answer = await deck.click()
+
+        assert answer.status == REPAIR_STATUS_QUEUED
+        assert not asked
+        (payload,) = await deck.queued()
+        assert (payload["action"], payload["reviewer_id"]) == (
+            RUN_ACTION_COMPANY_FIX,
+            "editor",
+        )
+        assert (await deck.project()).phase_status == PHASE_STATUS_IN_PROGRESS
+
+    async def test_a_second_click_queues_nothing_more(
+        self, deck: _Deck, models: Callable[[int], list[str]]
+    ) -> None:
+        """Scenario: The fix is asked for twice"""
+        models(90)
+        await deck.seed("content", signed=True)
+        await deck.click()
+
+        with pytest.raises(CarouselConflictError) as raised:
+            await deck.click()
+
+        assert raised.value.conflict.code == CONFLICT_CODE_RUN_IN_PROGRESS
+        assert len(await deck.queued()) == 1
+
+    async def test_a_carousel_without_held_slides_is_not_queued(
+        self, deck: _Deck, models: Callable[[int], list[str]]
+    ) -> None:
+        """Scenario: No check holds the company's carousel"""
+        asked = models(90)
+        await deck.seed("content", signed=True)
+        await deck.engine.update_workflow_state(
+            deck.project_id, {"persona_scores": {"slide_3": {"overall": 90.0}}}
+        )
+
+        assert (await deck.click()).status == REPAIR_STATUS_NOOP
+        assert not asked
+        assert not await deck.queued()
+
+    async def test_a_broken_fix_gives_the_review_back(
+        self, deck: _Deck, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """Scenario: The fix itself breaks"""
+        await deck.seed("content", signed=True)
+        before = await deck.body()
+        assert (await deck.click()).status == REPAIR_STATUS_QUEUED
+        (payload,) = await deck.queued()
+        monkeypatch.setattr(
+            company_slide_repair,
+            "run_company_slide_fix",
+            AsyncMock(side_effect=RuntimeError("no model")),
+        )
+        undone = AsyncMock()
+        monkeypatch.setattr(deck.db, "rollback", undone)
+
+        params = BackgroundResumeParams(**payload)
+        state = await run_phase(deck.engine, params, deck.db)
+
+        undone.assert_awaited_once()
+        assert state["phase_status"] == PHASE_STATUS_AWAITING_HUMAN
+        assert (await deck.project()).phase_status == PHASE_STATUS_AWAITING_HUMAN
+        assert await deck.body() == before
+
+    async def test_a_fix_that_lost_the_carousel_touches_nothing(
+        self, deck: _Deck, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """Scenario: Another run took the carousel over"""
+        await deck.seed("content", signed=True)
+        await deck.click()
+        (payload,) = await deck.queued()
+        monkeypatch.setattr(
+            company_slide_repair,
+            "run_company_slide_fix",
+            AsyncMock(side_effect=StaleRunEpochError(deck.project_id)),
+        )
+
+        with pytest.raises(StaleRunEpochError):
+            await run_phase(deck.engine, BackgroundResumeParams(**payload), deck.db)
+        assert (await deck.project()).phase_status == PHASE_STATUS_IN_PROGRESS
 
     async def test_other_steps_ask_no_model(
         self, deck: _Deck, models: Callable[[int], list[str]]

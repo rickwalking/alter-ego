@@ -13,12 +13,9 @@ the reaper already owns the row and has published ``run.finished(stale)``.
 from __future__ import annotations
 
 import asyncio
-from dataclasses import dataclass
 
 import structlog
-from sqlalchemy.ext.asyncio import AsyncSession
 
-from rag_backend.application.services.carousel import resume_persona
 from rag_backend.application.services.carousel.editorial_workflow_resume_failures import (
     FailedResume,
     MarkFailedParams,
@@ -47,15 +44,15 @@ from rag_backend.application.services.carousel.editorial_workflow_service import
     flush_workflow_traces,
 )
 from rag_backend.application.services.carousel.editorial_workflow_support import (
-    ResumeWorkflowInput,
     publish_workflow_sse_updates,
     resolve_background_resume_sse_error_message,
 )
+from rag_backend.application.services.carousel.resume_phase import (
+    BackgroundResumeParams,
+    run_phase,
+)
 from rag_backend.application.services.carousel.workflow_failure_cause import (
     failure_cause,
-)
-from rag_backend.application.services.carousel.workflow_state import (
-    CarouselWorkflowState,
 )
 from rag_backend.domain.constants.carousel_run import (
     LOG_EVENT_RUN_FENCED,
@@ -68,7 +65,6 @@ from rag_backend.domain.constants.carousel_workflow import (
     ERR_BACKGROUND_RESUME_FAILED,
     ERR_PERSONA_SCORE_TOO_LOW,
     ERR_REVISION_CAP_EXCEEDED,
-    RUN_ACTION_REDRIVE,
 )
 from rag_backend.domain.models.carousel_run import (
     CarouselRunContext,
@@ -99,18 +95,6 @@ _ERROR_RESUME_STUCK = "background_resume_stuck"
 _ERROR_RESUME_VALIDATION = "resume_validation_failed"
 _ERROR_STALE_EPOCH = "stale_run_epoch"
 _CAUSE_CANCELLED = "CancelledError: background_resume_cancelled"
-
-
-@dataclass(frozen=True)
-class BackgroundResumeParams:
-    """Inputs for a review resume or a parked-node re-drive."""
-
-    project_id: str
-    action: str
-    reviewer_id: str
-    feedback: str | None
-    project_title: str
-    structured_feedback: dict[str, object] | None
 
 
 def schedule_background_resume(
@@ -229,7 +213,7 @@ async def _run_background_resume(
             )
             await _beat_and_stage(ctx, RUN_STAGE_GENERATING)
 
-            state = await _run_phase(service, params, db)
+            state = await run_phase(service, params, db)
             await _beat_and_stage(ctx, RUN_STAGE_VALIDATING)
 
             if detect_resume_stuck(
@@ -363,32 +347,6 @@ async def _revert_background_resume_stuck(
 
 async def _mark_background_resume_failed(params: MarkFailedParams) -> None:
     await _mark_failed_with_factory(params, get_session_maker(), publish_run_finished)
-
-
-async def _run_phase(
-    service: EditorialWorkflowService,
-    params: BackgroundResumeParams,
-    db: AsyncSession,
-) -> CarouselWorkflowState:
-    """Apply the review decision, or re-run the parked node.
-
-    The re-driven phase drafts and scores with the project's persona too.
-    """
-    if params.action == RUN_ACTION_REDRIVE:
-        persona = await resume_persona.load_project_persona(db, params.project_id)
-        return await service.redrive_pending_phase(params.project_id, db, persona)
-    return await service.resume_workflow(
-        ResumeWorkflowInput(
-            project_id=params.project_id,
-            action=params.action,
-            reviewer_id=params.reviewer_id,
-            feedback=params.feedback,
-            db=db,
-            persona=await resume_persona.load_project_persona(db, params.project_id),
-            project_title=params.project_title,
-            structured_feedback=params.structured_feedback,
-        ),
-    )
 
 
 __all__ = [

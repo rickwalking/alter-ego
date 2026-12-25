@@ -104,3 +104,5 @@ export const VIOLATION_LOCALE_TO_PRESENTATION_KEY: Readonly<
 
 /** ``POST /repair`` status when nothing could be changed. */
 export const REPAIR_STATUS_NOOP = "noop";
+/** A company's held slides wait for the generation worker to rewrite them. */
+export const REPAIR_STATUS_QUEUED = "queued";

@@ -159,7 +159,7 @@ def run_doubles() -> Iterator[_RunDoubles]:
             patch(f"{_RUNNER}.publish_workflow_sse_updates", new=AsyncMock()),
             patch(f"{_RUNNER}.publish_run_finished", new=AsyncMock()) as finished,
             patch(f"{_RUNNER}._beat_and_stage", new=AsyncMock()) as beat,
-            patch(f"{_RUNNER}._run_phase", new=AsyncMock()) as run_phase,
+            patch(f"{_RUNNER}.run_phase", new=AsyncMock()) as run_phase,
             patch(
                 f"{_RUNNER}._mark_background_resume_failed", new=AsyncMock()
             ) as mark_failed,

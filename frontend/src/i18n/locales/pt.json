@@ -1153,9 +1153,9 @@
         "pending": "Corrigindo…",
         "failed": "A correção automática não pôde ser aplicada. Tente novamente.",
         "conflictInProgress": "Uma revisão está em andamento; verifique novamente em instantes.",
+        "queued": "A correção automática está na fila. Esta página atualiza quando ela terminar.",
         "noChanges": "Não havia nada para corrigir automaticamente.",
         "fixedSlide": "Slide {index} · {locale}: corrigido {codes}",
-        "rewrittenSlide": "Slide {index}: texto reescrito",
         "remaining": "{count, plural, one {Não foi possível corrigir # problema automaticamente.} other {Não foi possível corrigir # problemas automaticamente.}} Edite os campos destacados ou solicite uma revisão."
       },
       "outlineSlides": "{count, plural, one {# slide no outline} other {# slides no outline}}",

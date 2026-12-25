@@ -186,6 +186,28 @@ def _deadline(seconds: float | None) -> float | None:
     return None if seconds is None else asyncio.get_running_loop().time() + seconds
 
 
+async def gate_selection(request: AutofixSourceRequest, phase: str) -> TargetSelection:
+    """What a fix of this gate would work on; no model is asked."""
+    source = await load_gate_source(request)
+    if source is None or source.state is None:
+        return TargetSelection(targets=(), unfixable_rules=())
+    return _selection(source, phase, SlideFixSettings().voice_floor)
+
+
+def _selection(
+    source: AutofixSource, phase: str, voice_floor: float
+) -> TargetSelection:
+    return select_targets(
+        TargetQuery(
+            records=source.records,
+            state=cast(Mapping[str, object], source.state),
+            policy_version=source.policy_version,
+            phase=phase,
+            voice_floor=voice_floor,
+        )
+    )
+
+
 class SlideFixService:
     """Fix, persist and report the failing slides of one carousel gate."""
 
@@ -203,7 +225,7 @@ class SlideFixService:
         )
         if source is None or source.state is None:
             return SlideFixOutcome(status=AUTOFIX_STATUS_NOTHING_TO_FIX)
-        selection = self._select(source, command.phase)
+        selection = _selection(source, command.phase, self._deps.settings.voice_floor)
         results = await self._run(source, selection)
         if not _kept(results):
             logger.info(LOG_SLIDE_FIX_NOOP, project_id=command.project_id)
@@ -213,17 +235,6 @@ class SlideFixService:
                 unfixable_rules=selection.unfixable_rules,
             )
         return await self._persist(command, source, (results, selection))
-
-    def _select(self, source: AutofixSource, phase: str) -> TargetSelection:
-        return select_targets(
-            TargetQuery(
-                records=source.records,
-                state=cast(Mapping[str, object], source.state),
-                policy_version=source.policy_version,
-                phase=phase,
-                voice_floor=self._deps.settings.voice_floor,
-            )
-        )
 
     async def _run(
         self, source: AutofixSource, selection: TargetSelection
@@ -307,4 +318,4 @@ class SlideFixService:
         await workflow.update_workflow_state(project_id, updates)
 
 
-__all__ = ["SlideFixDeps", "SlideFixService", "fix_patch"]
+__all__ = ["SlideFixDeps", "SlideFixService", "fix_patch", "gate_selection"]
