@@ -227,7 +227,8 @@ class _Deck:
 
     async def queued(self) -> list[dict[str, object]]:
         """What waits for the generation worker."""
-        rows = await self.db.scalars(select(GenerationRunModel.payload))
+        own = GenerationRunModel.carousel_project_id == self.project_id
+        rows = await self.db.scalars(select(GenerationRunModel.payload).where(own))
         return [dict(each) for each in rows]
 
     async def fix(self) -> SlideFixReport:
