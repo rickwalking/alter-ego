@@ -13,7 +13,7 @@ phase-progress label during image generation.
 
 from __future__ import annotations
 
-from collections.abc import Iterable
+from collections.abc import Iterable, Mapping
 from contextlib import suppress
 from dataclasses import dataclass
 from typing import TypedDict
@@ -29,6 +29,9 @@ MAX_FEATURE_ITEMS = 4
 
 MAX_SLIDES = 10
 LEGACY_SLIDE_COUNT = 7
+
+CARD_FIELDS: tuple[str, ...] = ("features", "stats", "insight", "summary_points")
+COPY_EXTRAS_FIELDS: tuple[str, ...] = (*CARD_FIELDS, "tldr_strip")
 
 EXTRAS_FIELDS: tuple[str, ...] = (
     "features",
@@ -204,6 +207,20 @@ def unpack_extras(slide: CarouselSlide) -> SlideData:
     )
 
 
+def english_body(translation: Mapping[str, object], portuguese: str) -> str:
+    """The body a slide has in English; ``portuguese`` stands in for a missing one.
+
+    An empty body beside English cards is a choice (the cards say it all) and stays
+    empty. Without cards it is a missing translation: the Portuguese text shows, and
+    the validator reports it.
+    """
+    body = str(translation.get("body") or "")
+    has_cards = any(translation.get(field) for field in CARD_FIELDS)
+    if body or ("body" in translation and has_cards):
+        return body
+    return portuguese
+
+
 def slides_data_for_language(
     slides: list[SlideData],
     language: str,
@@ -237,9 +254,7 @@ def slides_data_for_language(
         en_heading = repair_text_sentence_case_en(
             str(en.get("heading") or sd.heading), allowlist
         )
-        en_body = repair_text_sentence_case_en(
-            str(en.get("body") or sd.body), allowlist
-        )
+        en_body = repair_text_sentence_case_en(english_body(en, sd.body), allowlist)
         swapped.append(
             SlideData(
                 slide_number=sd.slide_number,
