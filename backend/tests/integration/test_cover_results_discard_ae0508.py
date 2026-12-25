@@ -9,6 +9,7 @@ discarded (row and file) rather than rolled back.
 
 from __future__ import annotations
 
+from datetime import UTC, datetime
 from pathlib import Path
 from uuid import UUID, uuid4
 
@@ -16,6 +17,10 @@ import pytest
 from httpx import AsyncClient
 
 from rag_backend.domain.models import UserRole
+from rag_backend.domain.models.cover_generation import (
+    CoverGeneration,
+    CoverGenerationStatus,
+)
 from rag_backend.infrastructure.database.config import get_session_maker
 from rag_backend.modules.editorial.infrastructure.carousel_cover_generation import (
     EditorialCoverResults,
@@ -41,9 +46,26 @@ async def _row_exists(asset_id: UUID) -> bool:
         return await session.get(CarouselCreatorAssetModel, str(asset_id)) is not None
 
 
+def _generation(owner_id: str) -> CoverGeneration:
+    """A pending generation of a carousel that is gone."""
+    return CoverGeneration(
+        id=uuid4(),
+        project_id="",
+        owner_id=owner_id,
+        status=CoverGenerationStatus.PENDING,
+        prompt_sha256="0" * 64,
+        photo_count=1,
+        model="m",
+        cost_usd=0.0,
+        created_at=datetime.now(UTC),
+    )
+
+
 async def _store(owner_id: str, image: bytes) -> UUID:
     async with get_session_maker()() as session:
-        asset_id = await EditorialCoverResults(session).store(owner_id, image)
+        asset_id = await EditorialCoverResults(session).store(
+            _generation(owner_id), image
+        )
         await session.commit()
         return asset_id
 
@@ -62,7 +84,9 @@ class TestDiscard:
         """Scenario: A bridge failure leaves no asset and can be retried."""
         owner = await _owner_id(client)
         async with get_session_maker()() as session:
-            asset_id = await EditorialCoverResults(session).store(owner, cover_png())
+            asset_id = await EditorialCoverResults(session).store(
+                _generation(owner), cover_png()
+            )
             await session.rollback()
 
         assert await _row_exists(asset_id)

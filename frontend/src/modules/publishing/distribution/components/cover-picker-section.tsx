@@ -17,6 +17,7 @@ import {
 } from "@/modules/publishing/distribution/hooks/use-cover-picker";
 import { CoverGeneratePanel } from "./cover-generate-panel";
 import { CoverOptionGrid } from "./cover-option-grid";
+import { SavedCoverOptions } from "./saved-cover-options";
 import type {
   CoverPick,
   CoverPickDeps,
@@ -25,6 +26,7 @@ import type {
 } from "./types";
 
 const SOURCE_LIBRARY = "library";
+const SOURCE_SAVED = "saved";
 
 type FailureKey =
   | "requiresReview"
@@ -113,7 +115,8 @@ function PickStatus({
 /**
  * "Capa (slide 1)" on the publish step of a Ponto de Vista carousel.
  * Lists the owner's library photos, the covers Grok generated from them (and
- * the GrokBot offer), marks the current one, and swaps slide 1 on a pick: the
+ * the GrokBot offer) and the covers saved from other carousels, marks the
+ * current one, and swaps slide 1 on a pick: the
  * server re-renders slides + PDFs, then `onSwitched` refreshes the previews
  * with the new artifact version. Below it, "Gerar capa com Grok" makes new
  * covers from a prompt, with library photos or a freshly uploaded one.
@@ -133,7 +136,9 @@ export function CoverPickerSection({
     onSwitched,
   });
 
-  const items = options.data?.options ?? [];
+  const listed = options.data?.options ?? [];
+  const items = listed.filter((item) => item.source !== SOURCE_SAVED);
+  const saved = listed.filter((item) => item.source === SOURCE_SAVED);
   const libraryPhotos = items.filter((item) => item.source === SOURCE_LIBRARY);
   return (
     <section style={SECTION_CARD_STYLE} aria-labelledby="cover-picker-title">
@@ -161,6 +166,12 @@ export function CoverPickerSection({
           onChoose={handleChoose}
         />
       )}
+      <SavedCoverOptions
+        allowed={saved}
+        currentAssetId={currentAssetId}
+        disabled={pick.isPending}
+        onChoose={handleChoose}
+      />
       <div className="mt-3 text-xs" aria-live="polite">
         <PickStatus
           pending={pick.isPending}

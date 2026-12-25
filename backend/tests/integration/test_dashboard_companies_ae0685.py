@@ -19,6 +19,7 @@ from rag_backend.api.routes.carousels.create_hook_photo import refuse_library_ph
 from rag_backend.application.services.carousel.palette_resolver_service import (
     PaletteResolverService,
 )
+from rag_backend.domain.constants.carousel_cover_pick import ERR_COVER_PICK_NOT_POV
 from rag_backend.domain.models import UserRole
 from rag_backend.infrastructure.config.settings import get_settings
 from rag_backend.infrastructure.database.config import get_session_maker
@@ -74,6 +75,12 @@ def _choose(client: AsyncClient, key: str | None) -> None:
     client.cookies.clear()
     if key is not None:
         client.cookies.set(_COOKIE, key)
+
+
+def _not_pov(response: Response) -> None:
+    """A company has no format with a cover, so there is no cover to choose."""
+    assert response.status_code == 422, response.text
+    assert response.json()["detail"] == ERR_COVER_PICK_NOT_POV
 
 
 def _refused(response: Response, code: str) -> None:
@@ -313,7 +320,7 @@ async def test_a_company_carousel_opens_without_the_choice(
         f"{_URL}/{created['id']}/cover",
         json={"asset_id": str(created["id"]), "expected_version": 1},
     )
-    _refused(photo, _NOT_HERE)
+    _not_pov(photo)
     blog = {"project_id": str(created["id"]), "language": "pt"}
     _refused(await admin.post("/api/blog-posts/from-carousel", json=blog), _NOT_HERE)
 
@@ -345,8 +352,9 @@ async def test_a_company_carousel_uses_no_library_photo_or_palette(
         body = {"creator_asset_id": str(uuid4())}
         hook = f"{_URL}/{company['id']}/hook-photo"
         _refused(await admin.put(hook, json=body), _NOT_HERE)
-        for path in ("cover-options", "cover-generations"):
-            _refused(await admin.get(f"{_URL}/{company['id']}/{path}"), _NOT_HERE)
+        _not_pov(await admin.get(f"{_URL}/{company['id']}/cover-options"))
+        generations = f"{_URL}/{company['id']}/cover-generations"
+        _refused(await admin.get(generations), _NOT_HERE)
 
 
 # Scenario: The owner's chat and a company's carousel

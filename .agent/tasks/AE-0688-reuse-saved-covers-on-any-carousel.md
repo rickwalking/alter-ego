@@ -1,16 +1,16 @@
 # AE-0688 — Reuse saved covers on any carousel
 
-Status: Intake
+Status: Dev Complete
 Tier: T2
 Priority: High
 Type: Feature
 Area: Cross-cutting
 Owner: Unassigned
 Agent Lane: planner → architect → developer → qa → release
-Branch: TBD
+Branch: feat/ae-0688-saved-covers
 Kanban Card: TBD
 Created: 2026-12-23
-Updated: 2026-12-23
+Updated: 2026-12-24
 
 ## Goal
 
@@ -37,14 +37,14 @@ A generated cover is offered only on the carousel it was made for. On 2026-12-23
 
 ## Acceptance Criteria
 
-- [ ] WHEN a cover was generated for one carousel THE owner SHALL be able to choose it on another, when creating and at the publish step.
-- [ ] WHEN the owner taps a saved cover on Telegram THE review SHALL come back with it on slide 1, and an approval of the old review SHALL be refused.
-- [ ] WHEN a new cover is refused by a monthly limit THE autopilot SHALL use the least used visible cover, and the default photo when there is none.
-- [ ] WHEN the owner chose a cover THE autopilot SHALL never replace it.
-- [ ] WHEN a cover is hidden THE carousels that use it SHALL keep it and it SHALL not be offered again.
-- [ ] WHEN a company is active THE library SHALL show, accept and pick only that company's covers; a forged id of another company SHALL be refused.
-- [ ] WHEN a company has no covers THE studio and the autopilot SHALL work as today.
-- [ ] Choosing a saved cover SHALL not count against the generation limits.
+- [x] WHEN a cover was generated for one carousel THE owner SHALL be able to choose it on another, when creating and at the publish step.
+- [x] WHEN the owner taps a saved cover on Telegram THE review SHALL come back with it on slide 1, and an approval of the old review SHALL be refused.
+- [x] WHEN a new cover is refused by a monthly limit THE autopilot SHALL use the least used visible cover, and the default photo when there is none.
+- [x] WHEN the owner chose a cover THE autopilot SHALL never replace it.
+- [x] WHEN a cover is hidden THE carousels that use it SHALL keep it and it SHALL not be offered again.
+- [x] WHEN a company is active THE library SHALL show, accept and pick only that company's covers; a forged id of another company SHALL be refused.
+- [x] WHEN a company has no covers THE studio and the autopilot SHALL work as today.
+- [x] Choosing a saved cover SHALL not count against the generation limits.
 
 ## Gherkin Scenarios
 
@@ -100,13 +100,24 @@ Feature: Saved covers
 
 Ticket created. The owner approved the scope, including automatic reuse at the limit.
 
+### 2026-12-24
+
+Built in the order of the plan: library, creation and publish step, Telegram, autopilot fallback, then the deploy step.
+
 ## Files Touched
 
-Pending.
+- Library: `modules/editorial/infrastructure/saved_covers.py`, `modules/business_profile/company_assets.py`, `domain/models/saved_cover.py`
+- API: `api/routes/carousels/saved_covers.py`, `create_saved_cover.py`, `crud.py`, `cover_pick.py`
+- Autopilot: `modules/autopilot/{application/saved_cover_actions,domain/saved_cover,infrastructure/saved_covers}.py`, `modules/editorial/infrastructure/saved_cover_fallback.py`
+- Database: revision `c0d1e2f3a4b6`, `scripts/deploy/saved-cover-columns.sh`, `rag_backend.scripts.saved_cover_columns`, `deploy.yml`
+- Studio: `create-cover-section.tsx`, `use-create-with-cover.ts`, `saved-cover-library.tsx`, `cover-picker-section.tsx`
+- Docs: ADR-0035, `docs/guides/dashboard-companies.md`
 
 ## Test Evidence
 
-Pending.
+- `backend/tests/features/saved_covers_ae0688.feature`, with integration, Postgres, Telegram and deploy tests named `*ae0688*`
+- `frontend/tests/features/saved-covers-ae0688.feature`, with unit tests and `tests/e2e/saved-covers.spec.ts` (English and Portuguese, 1440 and 375 px)
+- Gates: `.agent/reports/AE-0688.dev-summary.md`
 
 ## QA Report
 
@@ -114,7 +125,13 @@ Pending.
 
 ## Decision Log
 
-Pending.
+- The use count is read from the carousels, not stored, so only two columns are added.
+- Only covers made by a generation are offered: a picture sent with a topic can carry text.
+- Failed carousels do not count as a use, because their cover was never seen.
+- The library follows the formats with a cover (Ponto de Vista). No company has one yet, so a company's library starts empty,
+  and uploading, binding a photo or generating stays refused for a company's carousel.
+- A library photo is still required under a saved cover; slide 1 shows it if the cover is taken off.
+- Telegram shows the five least used covers, without pages.
 
 ## Blockers
 
@@ -122,4 +139,5 @@ None.
 
 ## Final Summary
 
-Pending.
+A generated cover can be used again when creating a carousel, on its publish step and from the Telegram review. At a monthly
+limit the autopilot takes the least used one. Each company has its own library. QA is pending.

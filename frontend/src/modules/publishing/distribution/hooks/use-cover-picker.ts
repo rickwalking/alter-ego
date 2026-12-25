@@ -10,17 +10,18 @@ import { apiCall } from "@/lib/api-client";
 import { API_ENDPOINTS, HTTP_METHODS } from "@/constants/api";
 import { carouselKeys } from "@/modules/carousel-presentation";
 import type { CoverPickInput } from "./types";
+import { savedCoverKeys } from "./use-saved-covers";
 
 /**
  * The slide-1 cover picker of a Ponto de Vista carousel on the
  * publish step. The options are the owner's library photos, the covers Grok
- * generated from them for this carousel and, when the autopilot run has one,
- * the GrokBot cover offer; a pick re-renders the
+ * generated from them for this carousel, the covers saved from other carousels
+ * and, when the autopilot run has one, the GrokBot cover offer; a pick re-renders the
  * slides + PDFs server-side and returns the fresh artifact version.
  */
 const coverOptionSchema = z.object({
   asset_id: z.string(),
-  source: z.enum(["library", "generated", "offer"]),
+  source: z.enum(["library", "generated", "offer", "saved"]),
   kind: z.string().optional(),
 });
 
@@ -95,6 +96,7 @@ export function usePickCover(): UseMutationResult<
       void queryClient.invalidateQueries({
         queryKey: carouselKeys.detail(projectId),
       });
+      void queryClient.invalidateQueries({ queryKey: savedCoverKeys.all });
     },
   });
 }

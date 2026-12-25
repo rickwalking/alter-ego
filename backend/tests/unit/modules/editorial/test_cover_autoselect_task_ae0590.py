@@ -211,15 +211,12 @@ class TestLockedStore:
     """The write's outcomes with the lock and the database faked."""
 
     @staticmethod
-    def _store() -> carousel_cover_autoselect._CoverStore:
-        return carousel_cover_autoselect._CoverStore(
-            command=AutoCoverWrite(
-                project_id="p-1",
-                asset_id=uuid4(),
-                expected_version=3,
-                baseline=_SELECTION.baseline,
-            ),
+    def _store() -> carousel_cover_autoselect.CoverAtBaseline:
+        return carousel_cover_autoselect.CoverAtBaseline(
+            project=CarouselProject(topic="T", audience="A", niche="N"),
             cover=SlideCover(asset_id=uuid4(), kind="ai_image", staged_path="c.webp"),
+            expected_version=3,
+            baseline=_SELECTION.baseline,
         )
 
     # Scenario: A lock-version conflict is skipped and logged, never retried
@@ -298,6 +295,7 @@ class TestLockedStore:
 class _AssetRow:
     id: object
     relative_path: str
+    business_profile_key: str | None = None
 
 
 @pytest.mark.unit

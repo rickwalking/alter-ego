@@ -172,6 +172,8 @@ export interface CoverPromptFieldProps {
   topic: string;
   palette: CoverIdeasPalette | null;
   value: string;
+  /** What the text is for; defaults to shooting or making a photo. */
+  hint?: string;
   onChange: (value: string) => void;
 }
 

@@ -70,6 +70,7 @@ from rag_backend.modules.editorial.public import (
     CarouselProjectWriteOwner,
     carousel_project_lock,
 )
+from rag_backend.modules.presentation import PresentationWriteOwner
 
 logger = structlog.get_logger(__name__)
 
@@ -133,7 +134,9 @@ class CarouselSlideEditService:
             validate_localized_slides(merged, policy_version=command.policy_version)
         )
         await self._take_cas(command)
-        updated = await apply_localized_to_slides(self._repo, slides, merged)
+        updated = await apply_localized_to_slides(
+            PresentationWriteOwner(self._db), slides, merged
+        )
         await CarouselProjectWriteOwner(self._db).mark_needs_republish(
             command.project_id
         )

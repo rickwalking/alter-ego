@@ -83,12 +83,15 @@ not know that a user belongs to a company and would treat them as the owner's ed
 | Carousels: list, count, board | Those of the chosen company; with none chosen, the owner's |
 | Calendar, queue, analytics, search, documents | The owner's; 403 in a company |
 | Personas and rubrics | A company has one of each, told apart by the name in its profile and starter kit; stored with its first carousel |
-| Photos, saved covers, cover generation (`carousel_creator_assets`) | The owner's. A company's carousel can neither list, use, upload nor generate one |
+| Photos and cover generation (`carousel_creator_assets`) | The owner's. A company's carousel can neither list, use, upload nor generate one |
+| Saved covers (`carousel_creator_assets.business_profile_key`) | Those of the chosen company, or of the user's own company; with none, the owner's. A company's library is empty until it can generate covers |
 | Palettes | The owner's. A company's carousel uses its template's colors |
 | Notifications | A company shows those of its own carousels, and the owner's studio shows the others |
 | Chat | The owner's. It cannot be opened on, or change, a company's carousel |
 | Blog, autopilot, reposts, boosts, Telegram | The owner's |
 | Publication and public pages | Off for every listed company, whatever its profile says |
 
-`carousel_creator_assets` has an owner and no company, so the whole table is the owner's. Code that binds an asset to a
-carousel calls `refuse_tenant_carousel(project)` first. To give a company its own assets, store the company on the row.
+`carousel_creator_assets.business_profile_key` holds the company of an image; NULL is the personal profile. Read it with
+`asset_fits_carousel(asset, project)` or `assets_of(company)`, never by comparing the column. Saved covers go through
+`SavedCovers`, which only sees one company ([ADR-0035](../decisions/0035-saved-covers-per-company.md)). Code that uploads,
+binds or generates an image for a carousel still calls `refuse_tenant_carousel(project)` first.

@@ -3,7 +3,7 @@
 ``EditorialCoverLibrary`` reads the owner's slide-1 photos (role ``hook``,
 stored file present) and stages one where a project's slides render;
 ``cover_pick_service`` builds the picker over it, the given GrokBot offer
-source, the covers Grok generated for the carousel, the cover switch
+source, the covers Grok generated for the carousel, the saved ones, the cover switch
 (lock-version CAS + republish) and ``EditorialReviewState``, the approval the
 picker and the switch check: a published carousel is refused, an approved one
 has its review reopened.
@@ -91,6 +91,7 @@ def cover_pick_service(
     from rag_backend.modules.editorial.infrastructure.cover_review_state import (
         EditorialReviewState,
     )
+    from rag_backend.modules.editorial.infrastructure.saved_covers import SavedCovers
 
     return CoverPickService(
         CoverPickDeps(
@@ -99,6 +100,7 @@ def cover_pick_service(
             switcher=slide_cover_switch_service(session, checkpoint),
             review=EditorialReviewState(session),
             generated=EditorialGeneratedCovers(session),
+            saved=SavedCovers(session),
         )
     )
 

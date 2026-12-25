@@ -150,8 +150,8 @@ class _Results:
     discarded: list[UUID] = field(default_factory=list)
     invalid: bool = False
 
-    async def store(self, owner_id: str, image: bytes) -> UUID:
-        del owner_id, image
+    async def store(self, generation: CoverGeneration, image: bytes) -> UUID:
+        del generation, image
         if self.invalid:
             raise CoverAssetError("asset_too_small")
         asset_id = uuid4()

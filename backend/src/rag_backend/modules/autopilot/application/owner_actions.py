@@ -92,6 +92,7 @@ from rag_backend.modules.autopilot.domain.ports import (
 from rag_backend.modules.autopilot.domain.queue_position import QueueControl
 from rag_backend.modules.autopilot.domain.recovery import ReworkIntent, RunRecoveryStore
 from rag_backend.modules.autopilot.domain.repost_ports import RepostStore
+from rag_backend.modules.autopilot.domain.saved_cover import SavedCoverShelf
 from rag_backend.modules.autopilot.domain.schedule_ports import ScheduleSignalsSource
 from rag_backend.modules.autopilot.domain.webhook_update import WebhookUpdate, is_owner
 from rag_backend.modules.autopilot.recovery_constants import NO_RETRY_REASONS
@@ -143,7 +144,7 @@ class OwnerActionDeps:
     - ``topics`` holds the POV draft thesis on the topic candidate.
     - ``schedule_signals`` gives the schedule picker audience and post engagement.
     - ``covers`` / ``cover_choices`` are the GrokBot cover offer and the owner's
-      slide-1 choice.
+      slide-1 choice; ``saved_covers`` are the covers of earlier carousels.
     - ``queue``, ``backlog`` and ``dead_letters`` serve the queue buttons.
     - ``carousel_retrier`` runs "Tentar de novo" on an escalated run's carousel.
     """
@@ -165,6 +166,7 @@ class OwnerActionDeps:
     schedule_signals: ScheduleSignalsSource | None = None
     covers: CoverOffers | None = None
     cover_choices: CoverChoiceStore | None = None
+    saved_covers: SavedCoverShelf | None = None
     queue: QueueControl | None = None
     backlog: BacklogStore | None = None
     dead_letters: DeadLetterRuns | None = None

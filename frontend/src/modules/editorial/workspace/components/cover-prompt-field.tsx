@@ -17,6 +17,7 @@ export function CoverPromptField({
   topic,
   palette,
   value,
+  hint,
   onChange,
 }: Readonly<CoverPromptFieldProps>): React.ReactElement {
   const t = useTranslations("create.coverIdeas");
@@ -34,7 +35,7 @@ export function CoverPromptField({
         onChange={(e) => onChange(e.target.value)}
       />
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="text-[11px] text-text-muted">{t("hint")}</span>
+        <span className="text-[11px] text-text-muted">{hint ?? t("hint")}</span>
         <CoverPromptCopy text={value} />
       </div>
       <CoverPromptSuggestions

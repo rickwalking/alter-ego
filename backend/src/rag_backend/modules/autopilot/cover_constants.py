@@ -168,7 +168,8 @@ TEXT_COVER_LIMIT_ATTEMPTS = (
 )
 TEXT_COVER_LIMIT_RENEWAL = (
     "Renova em {day} às {time}, horário de Brasília. Até lá, os novos carrosséis "
-    "usam uma foto da sua biblioteca na capa."
+    "usam a capa salva que você menos usou. Sem capas salvas, usam uma foto da sua "
+    "biblioteca."
 )
 
 LOG_COVER = "autopilot.cover"
@@ -178,11 +179,13 @@ LOG_COVER_SWEPT = "swept"
 LOG_COVER_PHOTO_FAILED = "photo_failed"
 LOG_COVER_RENDER_FAILED = "render_failed"
 LOG_COVER_AUTO_STARTED = "auto_started"
+LOG_COVER_SAVED_USED = "saved_cover_used"
 LOG_COVER_AUTO_SKIPPED = "auto_skipped"
 LOG_COVER_LIMIT_NOTIFIED = "limit_notified"
 LOG_COVER_LIMIT_NOTICE_FAILED = "limit_notice_failed"
 LOG_COVER_LIMIT_NOTICE_UNKNOWN = "limit_notice_unknown"
 ACTION_APPLY_COVER = "apply_cover"
+ACTION_SAVED_COVER = "saved_cover"
 
 SKIP_COVER_NO_CONSENT = "no_consent"
 SKIP_COVER_NO_PHOTOS = "no_photos"
@@ -192,6 +195,7 @@ SKIP_COVER_UNAVAILABLE = "bridge_unavailable"
 
 __all__ = [
     "ACTION_APPLY_COVER",
+    "ACTION_SAVED_COVER",
     "ANSWER_COVER_NOT_NOW",
     "ANSWER_COVER_OFF",
     "ANSWER_COVER_ON",
@@ -246,6 +250,7 @@ __all__ = [
     "LOG_COVER_PHOTO_FAILED",
     "LOG_COVER_REJECTED",
     "LOG_COVER_RENDER_FAILED",
+    "LOG_COVER_SAVED_USED",
     "LOG_COVER_SWEPT",
     "LOG_COVER_UPLOADED",
     "PATH_ASSETS",

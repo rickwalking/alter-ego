@@ -115,6 +115,7 @@ class AutopilotRunner:
                 escalations=self._recovery,
                 autofix=deps.autofix,
                 covers=deps.covers,
+                saved_covers=deps.saved_covers,
                 cover_switch=deps.cover_switch,
                 clock=deps.clock,
             )

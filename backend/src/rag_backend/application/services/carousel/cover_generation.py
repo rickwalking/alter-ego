@@ -108,8 +108,8 @@ class OwnerPhotos(Protocol):
 class CoverResults(Protocol):
     """Store a generated image as a private ``cover`` creator asset."""
 
-    async def store(self, owner_id: str, image: bytes) -> UUID:
-        """The asset id; raises ``CoverAssetError`` for an unusable image."""
+    async def store(self, generation: CoverGeneration, image: bytes) -> UUID:
+        """The asset id, in the company of the generation's carousel; raises ``CoverAssetError`` for an unusable image."""
         ...
 
     async def discard(self, asset_id: UUID) -> None:

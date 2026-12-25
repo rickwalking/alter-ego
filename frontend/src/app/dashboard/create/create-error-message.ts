@@ -25,6 +25,8 @@ const COMPANY_DAILY_LIMIT = "company_daily_limit_reached";
 const ISSUE_TOO_LONG = "string_too_long";
 const ISSUE_TOO_SHORT = "string_too_short";
 const ISSUE_MISSING = "missing";
+/** The chosen saved cover was hidden or removed since the page loaded. */
+const SAVED_COVER_NOT_FOUND = "saved_cover_not_found";
 const ISSUE_SEPARATOR = " · ";
 
 /** Request fields the form can name (create.errors.fields.*). */
@@ -36,6 +38,7 @@ const KNOWN_FIELDS: ReadonlySet<string> = new Set([
   "pov_thesis",
   "pov_personal_proof",
   "hook_asset_id",
+  "saved_cover_id",
 ]);
 
 function fieldOf(issue: ValidationIssue): string {
@@ -72,6 +75,9 @@ function describeValidation(detail: unknown, t: Translate): string | null {
 export function createErrorMessage(error: unknown, t: Translate): string {
   if (!(error instanceof ApiError)) {
     return t("errors.createFailed");
+  }
+  if (error.detail === SAVED_COVER_NOT_FOUND) {
+    return t("errors.savedCoverGone");
   }
   if (error.status === HTTP_STATUS.UNPROCESSABLE_ENTITY) {
     return describeValidation(error.detail, t) ?? t("errors.validation");

@@ -185,6 +185,8 @@ export const carouselCreateRequestSchema = z
     rubric_id: z.uuid().nullable().optional(),
     /** Required by the API when content_mode is "pov" or "pov_news". */
     hook_asset_id: z.uuid().optional(),
+    /** POV only: a saved cover shown on slide 1 instead of the photo. */
+    saved_cover_id: z.uuid().optional(),
   })
   .refine(
     (data) =>

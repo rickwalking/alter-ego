@@ -18,6 +18,7 @@ from rag_backend.modules.autopilot.application.runner import (
 from rag_backend.modules.autopilot.domain.cover_limit import CoverLimitRefusal
 from rag_backend.modules.autopilot.domain.gate import StartStatus
 from rag_backend.modules.autopilot.domain.models import AutopilotRunState
+from rag_backend.modules.autopilot.infrastructure import cover_autostart
 from rag_backend.modules.autopilot.infrastructure.cover_autostart import (
     EditorialAutoCoverScheduler,
 )
@@ -139,6 +140,11 @@ class TestLimitNotice:
             "rag_backend.modules.autopilot.infrastructure.cover_autostart.schedule_autopilot_cover",
             _facade,
         )
+
+        async def _no_cover(_sessions: object, _project_id: str) -> None:
+            return None
+
+        monkeypatch.setattr(cover_autostart, "use_least_used_cover", _no_cover)
         scheduler = EditorialAutoCoverScheduler(
             lambda: _SessionCtx(None), consent=True, limit_notice=notice
         )

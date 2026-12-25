@@ -356,6 +356,7 @@ def _review_notice(
         issues=job.facts.issues,
         fixable=job.facts.fixable,
         cover=job.facts.cover,
+        cover_menu=job.facts.cover_menu,
     )
 
 
