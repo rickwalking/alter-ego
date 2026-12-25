@@ -27,6 +27,7 @@ from rag_backend.domain.constants.creator_asset import CREATOR_ASSET_ROLE_COVER
 from rag_backend.domain.constants.slide_cover import COVER_PURPOSE_CAROUSEL
 from rag_backend.domain.models.carousel_creator_asset import CarouselCreatorAsset
 from rag_backend.domain.models.slide_cover import SlideCover
+from rag_backend.modules.business_profile import asset_fits_carousel
 from rag_backend.modules.editorial.domain.models import CarouselProject
 from rag_backend.modules.editorial.infrastructure.pov_inputs import (
     creator_asset_service,
@@ -46,13 +47,15 @@ if TYPE_CHECKING:
 
 @dataclass(frozen=True, kw_only=True)
 class CoverImageRequest:
-    """One upload: the bytes, its kind and purpose, and the owning user."""
+    """One upload: the bytes, its kind and purpose, the owning user and the
+    company it is for (None: the deployment's own profile)."""
 
     session: AsyncSession
     owner_id: str
     content: bytes
     kind: str
     purpose: str = COVER_PURPOSE_CAROUSEL
+    company: str | None = None
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -90,7 +93,7 @@ async def store_cover_image(request: CoverImageRequest) -> StoredCoverImage:
         )
     )
     service = creator_asset_service(request.session)
-    asset = await service.store_cover(request.owner_id, normalized)
+    asset = await service.store_cover(request.owner_id, normalized, request.company)
     return StoredCoverImage(
         creator_asset_id=asset.id, width=normalized.width, height=normalized.height
     )
@@ -168,7 +171,8 @@ async def _delete_row(session: AsyncSession, asset: CarouselCreatorAsset) -> Non
 async def stage_slide_cover(session: AsyncSession, project: CarouselProject) -> bool:
     """Copy the project's chosen cover where its slides render.
 
-    False when the project has no cover or its stored file is gone.
+    False when the project has no cover, its stored file is gone, or the cover
+    belongs to another company.
     """
     cover = project.slide_cover
     if cover is None:
@@ -179,7 +183,9 @@ async def stage_slide_cover(session: AsyncSession, project: CarouselProject) -> 
 
     service = creator_asset_service(session)
     asset = await creator_assets(session).get_by_id(cover.asset_id)
-    if asset is None or not service.has_stored_file(asset):
+    if asset is None or not asset_fits_carousel(asset, project):
+        return False
+    if not service.has_stored_file(asset):
         return False
     service.stage_into_candidate_artifact(
         StageCreatorAssetCommand(asset=asset, staging_root=project_output_root(project))

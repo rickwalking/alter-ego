@@ -30,11 +30,13 @@ from rag_backend.domain.constants.slide_cover import (
 )
 from rag_backend.domain.models.carousel_creator_asset import CarouselCreatorAsset
 from rag_backend.domain.models.cover_generation import (
+    CoverGeneration,
     CoverGenerationStatus,
     ReferencePhoto,
 )
 from rag_backend.domain.models.slide_cover import CoverAssetError
 from rag_backend.domain.protocols import CoverImageEditor
+from rag_backend.modules.business_profile import carousel_company_key
 from rag_backend.modules.editorial.infrastructure.carousel_cover import (
     CoverImageRequest,
     delete_cover_images,
@@ -102,20 +104,31 @@ class EditorialCoverResults:
     def __init__(self, session: AsyncSession) -> None:
         self._session = session
 
-    async def store(self, owner_id: str, image: bytes) -> UUID:
+    async def store(self, generation: CoverGeneration, image: bytes) -> UUID:
         """Validate (``ai_image`` rules), re-encode and store; the asset id.
 
-        The asset store commits the new row.
+        The image belongs to the company of the carousel it was made for. The
+        asset store commits the new row.
         """
         stored = await store_cover_image(
             CoverImageRequest(
                 session=self._session,
-                owner_id=owner_id,
+                owner_id=generation.owner_id,
                 content=image,
                 kind=COVER_KIND_AI_IMAGE,
+                company=await self._company(generation.project_id),
             )
         )
         return stored.creator_asset_id
+
+    async def _company(self, project_id: str) -> str | None:
+        """The company of the carousel; None when it was deleted meanwhile."""
+        from rag_backend.infrastructure.database.models.carousel import (
+            CarouselProjectModel,
+        )
+
+        project = await self._session.get(CarouselProjectModel, project_id)
+        return None if project is None else carousel_company_key(project)
 
     async def discard(self, asset_id: UUID) -> None:
         """Delete a stored result (row and file) no generation will reference.
@@ -163,7 +176,7 @@ class EditorialGeneratedCovers:
         self._session = session
 
     async def covers(self, project_id: str) -> tuple[CarouselCreatorAsset, ...]:
-        """The carousel's generated covers, newest first."""
+        """The carousel's generated covers that are not hidden, newest first."""
         from rag_backend.infrastructure.database.models import (
             CarouselCoverGenerationModel as Row,
         )
@@ -182,7 +195,9 @@ class EditorialGeneratedCovers:
         found: list[CarouselCreatorAsset] = []
         for asset_id in ids:
             asset = await repo.get_by_id(UUID(str(asset_id)))
-            if asset is not None and service.has_stored_file(asset):
+            if asset is None or asset.hidden_at is not None:
+                continue
+            if service.has_stored_file(asset):
                 found.append(asset)
         return tuple(found)
 

@@ -8,10 +8,10 @@ from pydantic import BaseModel, Field
 
 
 class CoverOptionResponse(BaseModel):
-    """One image slide 1 may show: a library photo or the GrokBot offer."""
+    """One image slide 1 may show: a photo, a generated or saved cover, the offer."""
 
     asset_id: UUID
-    source: str = Field(..., description="library | offer")
+    source: str = Field(..., description="library | generated | offer | saved")
     kind: str = Field("", description="GrokBot cover kind (ai_image | screenshot)")
 
 

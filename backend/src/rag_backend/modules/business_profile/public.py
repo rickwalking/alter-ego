@@ -34,6 +34,14 @@ from rag_backend.modules.business_profile.bootstrap import (
     stamp_deployed_profile,
     validate_business_profile,
 )
+from rag_backend.modules.business_profile.company_assets import (
+    asset_company_key,
+    asset_fits_carousel,
+    assets_of,
+    is_own_asset,
+    same_company,
+    working_company_key,
+)
 from rag_backend.modules.business_profile.constants import (
     COMPLIANCE_LIFE_INSURANCE,
     COOKIE_CHOSEN_COMPANY,
@@ -57,6 +65,9 @@ from rag_backend.modules.business_profile.domain.models import (
     LocalizedCta,
     ProfilePersona,
     ProfileStatus,
+)
+from rag_backend.modules.business_profile.infrastructure.company_rows import (
+    carousels_of,
 )
 from rag_backend.modules.business_profile.tenants import (
     carousel_company_key,
@@ -103,10 +114,14 @@ __all__ = [
     "PublicationRefusedError",
     "UnusableSnapshotError",
     "approval_state",
+    "asset_company_key",
+    "asset_fits_carousel",
+    "assets_of",
     "audit_refused_request",
     "build_business_profile_resolver",
     "carousel_company_key",
     "carousel_profile",
+    "carousels_of",
     "check_tenants",
     "checked_choice",
     "chosen_carousels",
@@ -118,6 +133,7 @@ __all__ = [
     "ensure_post_can_publish",
     "ensure_profile_can_publish",
     "hidden_carousel_ids",
+    "is_own_asset",
     "is_own_persona",
     "is_own_rubric",
     "is_tenant_carousel",
@@ -132,6 +148,7 @@ __all__ = [
     "review_hash",
     "review_text",
     "rubric_name_fits",
+    "same_company",
     "seed_sources",
     "seed_starter_kit",
     "served_companies",
@@ -141,5 +158,6 @@ __all__ = [
     "stamp_deployed_profile",
     "tenant_rubric_name",
     "validate_business_profile",
+    "working_company_key",
     "works_as_company",
 ]

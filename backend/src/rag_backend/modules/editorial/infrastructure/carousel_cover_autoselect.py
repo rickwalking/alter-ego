@@ -29,6 +29,7 @@ from rag_backend.application.services.carousel.cover_autoselect import (
     AutoCoverSelection,
     AutoCoverSelector,
     AutoCoverWrite,
+    CoverBaseline,
     ProjectAtVersion,
     choice_refusal,
     cover_baseline,
@@ -127,30 +128,47 @@ async def _write(session: AsyncSession, command: AutoCoverWrite) -> str:
     cover = SlideCover(
         asset_id=asset.id, kind=COVER_KIND_AI_IMAGE, staged_path=asset.relative_path
     )
-    if not await _stage(session, (project, cover)):
+    return await store_cover_if_unchanged(
+        session,
+        CoverAtBaseline(
+            project=project,
+            cover=cover,
+            expected_version=command.expected_version,
+            baseline=command.baseline,
+        ),
+    )
+
+
+async def store_cover_if_unchanged(
+    session: AsyncSession, choice: CoverAtBaseline
+) -> str:
+    """Stage the cover, then store it unless slide 1 moved since the baseline."""
+    if not await _stage(session, choice):
         return REASON_AUTO_SELECT_ASSET_GONE
-    return await _locked_store(session, _CoverStore(command=command, cover=cover))
+    return await _locked_store(session, choice)
 
 
-async def _stage(
-    session: AsyncSession, target: tuple[CarouselProject, SlideCover]
-) -> bool:
+async def _stage(session: AsyncSession, choice: CoverAtBaseline) -> bool:
     """Copy the cover where the slides render (nothing is persisted)."""
     from rag_backend.modules.editorial.infrastructure.carousel_cover import (
         stage_slide_cover,
     )
 
-    project, cover = target
-    return await stage_slide_cover(session, replace(project, slide_cover=cover))
+    covered = replace(choice.project, slide_cover=choice.cover)
+    return await stage_slide_cover(session, covered)
 
 
 @dataclass(frozen=True, kw_only=True)
-class _CoverStore:
-    command: AutoCoverWrite
+class CoverAtBaseline:
+    """A cover for a carousel, and what the carousel was when it was chosen."""
+
+    project: CarouselProject
     cover: SlideCover
+    expected_version: int
+    baseline: CoverBaseline
 
 
-async def _locked_store(session: AsyncSession, store: _CoverStore) -> str:
+async def _locked_store(session: AsyncSession, choice: CoverAtBaseline) -> str:
     """Project lock + the unchanged lock-version CAS, then the conditional write.
 
     A held lock or a moved version is ``conflict``; a cover field that moved
@@ -164,19 +182,19 @@ async def _locked_store(session: AsyncSession, store: _CoverStore) -> str:
     )
 
     target = LockedWrite(
-        project_id=store.command.project_id,
-        expected_version=store.command.expected_version,
+        project_id=str(choice.project.id),
+        expected_version=choice.expected_version,
     )
     try:
         stored = await write_locked(
-            session, target, lambda: _store_if_unchanged(session, store)
+            session, target, lambda: _store_if_unchanged(session, choice)
         )
     except AutofixConflictError:
         return AUTOFIX_STATUS_CONFLICT
     return AUTOFIX_STATUS_FIXED if stored else REASON_AUTO_SELECT_MANUAL_CHOICE
 
 
-async def _store_if_unchanged(session: AsyncSession, store: _CoverStore) -> bool:
+async def _store_if_unchanged(session: AsyncSession, choice: CoverAtBaseline) -> bool:
     """Set only ``slide_cover``, only while both cover fields match the baseline.
 
     ``hook_asset_id`` is never written. The match is evaluated by the database
@@ -187,15 +205,15 @@ async def _store_if_unchanged(session: AsyncSession, store: _CoverStore) -> bool
         CarouselProjectModel as Row,
     )
 
-    hook = store.command.baseline.hook_asset_id
+    hook = choice.baseline.hook_asset_id
     result = await session.execute(
         update(Row)
         .where(
-            Row.id == store.command.project_id,
+            Row.id == str(choice.project.id),
             or_(Row.slide_cover.is_(None), cast(Row.slide_cover, Text) == _JSON_NULL),
             Row.hook_asset_id.is_not_distinct_from(str(hook) if hook else None),
         )
-        .values(slide_cover=slide_cover_row(store.cover))
+        .values(slide_cover=slide_cover_row(choice.cover))
         .execution_options(synchronize_session=False)
     )
     if typing.cast("CursorResult[object]", result).rowcount != 1:
@@ -274,8 +292,10 @@ def selecting_cover_task(
 
 
 __all__ = [
+    "CoverAtBaseline",
     "EditorialAutoCoverStore",
     "auto_cover_selector",
     "selecting_cover_task",
+    "store_cover_if_unchanged",
     "with_cover_selection",
 ]

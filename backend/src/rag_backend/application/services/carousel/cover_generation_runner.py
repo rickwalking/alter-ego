@@ -118,7 +118,7 @@ class CoverGenerationRunner:
         except RuntimeError as exc:
             return await self._fail(generation, FAILURE_BRIDGE, str(exc))
         try:
-            asset_id = await self._deps.results.store(generation.owner_id, image)
+            asset_id = await self._deps.results.store(generation, image)
         except CoverAssetError:
             return await self._fail(generation, FAILURE_INVALID_IMAGE)
         return await self._succeed(generation, asset_id)

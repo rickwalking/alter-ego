@@ -1,8 +1,8 @@
 """Publish-step slide-1 cover picker of a Ponto de Vista carousel.
 
 Thin HTTP adapter. The project owner (or an admin) lists the images slide 1
-may show (``GET /{id}/cover-options``: library photos, then the autopilot
-run's GrokBot cover offer) and picks one (``PUT /{id}/cover``) at the
+may show (``GET /{id}/cover-options``: library photos, its generated covers, the
+autopilot run's GrokBot cover offer, then the company's saved covers) and picks one (``PUT /{id}/cover``) at the
 workflow lock version the page read. The pick is staged, stored under the
 lock-version CAS and re-rendered through the republish path; typed
 409s (stale version, held lock, active run, build in progress) go through the
@@ -68,7 +68,6 @@ from rag_backend.domain.models.carousel_conflict import (
     CarouselConflictError,
 )
 from rag_backend.modules.autopilot import cover_review_hold, project_cover_offer
-from rag_backend.modules.business_profile import refuse_tenant_carousel
 from rag_backend.modules.editorial.public import (
     CarouselAutomationAcl,
     cover_pick_service,
@@ -101,14 +100,16 @@ async def get_cover_pick_context(
     db: Annotated[AsyncSession, Depends(get_db)],
     current_user: EditorUser,
 ) -> CoverPickContext:
-    """404 for an unknown carousel, 403 unless the caller owns it (or is admin)."""
+    """404 for an unknown carousel, 403 unless the caller owns it (or is admin).
+
+    A company's carousel is offered that company's saved covers only.
+    """
     project = await CarouselAutomationAcl(db).load_project(str(project_id))
     if project is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND, detail=ERR_CAROUSEL_NOT_FOUND
         )
     assert_domain_owner_or_admin(project.owner_id, current_user.to_entity())
-    refuse_tenant_carousel(project)
     service = cover_pick_service(db, project_cover_offer(db))
     return CoverPickContext(db=db, project=project, service=service)
 
@@ -150,7 +151,7 @@ def raise_unless_switched(result: SlideCoverSwitchResult) -> None:
 async def list_cover_options(
     ctx: Annotated[CoverPickContext, Depends(get_cover_pick_context)],
 ) -> CoverOptionsResponse:
-    """Library photos (file present), then the GrokBot offer; current marked."""
+    """What slide 1 may show (files present), with the current one marked."""
     try:
         found = await ctx.service.options(ctx.project)
     except CoverPickError as error:

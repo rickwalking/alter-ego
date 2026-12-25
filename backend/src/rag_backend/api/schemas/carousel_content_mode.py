@@ -56,6 +56,7 @@ _POV_ONLY_FIELDS: tuple[str, ...] = (
     "pov_personal_proof",
     "pov_format",
     "hook_asset_id",
+    "saved_cover_id",
 )
 _SLIDE_RANGES: dict[str, tuple[int, int]] = {
     CONTENT_MODE_POV: (POV_SLIDE_COUNT_MIN, POV_SLIDE_COUNT_MAX),
@@ -79,6 +80,7 @@ class ContentModeRequestFields(BaseModel):
     """Optional create fields; ``resolved_*`` give the stored values.
 
     hook_asset_id, the slide-1 photo (role hook), is required for POV.
+    saved_cover_id, a saved cover shown on slide 1 instead of it, is optional.
     """
 
     content_mode: str | None = Field(None, max_length=CONTENT_MODE_MAX_CHARS)
@@ -91,6 +93,7 @@ class ContentModeRequestFields(BaseModel):
     cta_goal: str | None = Field(None, max_length=CTA_GOAL_MAX_CHARS)
     persona_id: UUID | None = None
     hook_asset_id: UUID | None = None
+    saved_cover_id: UUID | None = None
 
     @field_validator("pov_thesis", "pov_personal_proof", "pov_format")
     @classmethod

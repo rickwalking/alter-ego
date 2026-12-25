@@ -7,6 +7,13 @@ from dataclasses import dataclass
 from pathlib import Path
 from uuid import UUID
 
+from rag_backend.application.services.carousel.creator_asset_commands import (
+    CreatorAssetSelectCommand,
+    CreatorAssetUploadCommand,
+    HookPhotoCommand,
+    LibraryUploadCommand,
+    StageCreatorAssetCommand,
+)
 from rag_backend.application.services.carousel.creator_asset_validation import (
     CreatorAssetUpload,
     CreatorAssetValidationError,
@@ -33,7 +40,12 @@ from rag_backend.domain.protocols import CarouselRepository
 from rag_backend.infrastructure.database.creator_asset_repository import (
     PostgresCreatorAssetRepository,
 )
-from rag_backend.modules.business_profile import refuse_tenant_carousel
+from rag_backend.modules.business_profile import (
+    asset_fits_carousel,
+    is_own_asset,
+    refuse_tenant_carousel,
+    same_company,
+)
 
 
 @dataclass(frozen=True)
@@ -54,52 +66,10 @@ class CreatorAssetInUseError(CreatorAssetValidationError):
 
 
 @dataclass(frozen=True)
-class StageCreatorAssetCommand:
-    asset: CarouselCreatorAsset
-    staging_root: Path
-
-
-@dataclass(frozen=True)
 class StagedCreatorAssetPaths:
     relative_path: str
     standard_relative_path: str
     hd_relative_path: str
-
-
-@dataclass(frozen=True)
-class CreatorAssetUploadCommand:
-    project: CarouselProject
-    user: User
-    content: bytes
-    declared_mime: str
-
-
-@dataclass(frozen=True)
-class CreatorAssetSelectCommand:
-    project: CarouselProject
-    user: User
-    creator_asset_id: UUID
-
-
-@dataclass(frozen=True)
-class LibraryUploadCommand:
-    """A photo for the owner's library (no project binding)."""
-
-    user: User
-    content: bytes
-    declared_mime: str
-    role: str | None = None
-    pose_tag: str | None = None
-
-
-@dataclass(frozen=True)
-class HookPhotoCommand:
-    """Bind a library photo as the project's slide-1 photo."""
-
-    project: CarouselProject
-    user: User
-    creator_asset_id: UUID
-    output_root: Path
 
 
 class CreatorAssetService:
@@ -197,7 +167,7 @@ class CreatorAssetService:
     async def library_image_path(self, user: User, asset_id: UUID) -> Path:
         """The stored WebP of one of the caller's photos."""
         asset = await self._asset_repo.get_by_id(asset_id)
-        if asset is None:
+        if asset is None or not is_own_asset(asset):
             raise CreatorAssetValidationError(ERR_CREATOR_ASSET_NOT_FOUND)
         if not user.is_admin() and asset.owner_id != str(user.id):
             raise CreatorAssetValidationError(ERR_CREATOR_ASSET_FORBIDDEN)
@@ -248,17 +218,21 @@ class CreatorAssetService:
         return self._canonical_storage_path(asset.content_sha256)
 
     async def store_cover(
-        self, owner_id: str, normalized: NormalizedCreatorAsset
+        self,
+        owner_id: str,
+        normalized: NormalizedCreatorAsset,
+        company: str | None = None,
     ) -> CarouselCreatorAsset:
-        """Store a validated GrokBot cover with role ``cover``.
+        """Store a validated GrokBot cover with role ``cover`` for ``company``.
 
         Bytes the owner already has as a library photo reuse that row and keep
-        its role (the owner's photo is never re-tagged).
+        its role (the owner's photo is never re-tagged). ``company`` None is the
+        deployment's own profile.
         """
         existing = await self._asset_repo.get_by_owner_and_content_sha256(
             owner_id, normalized.content_sha256
         )
-        asset = await self._persist_normalized_asset(owner_id, normalized)
+        asset = await self._persist_normalized_asset(owner_id, normalized, company)
         if existing is not None:
             return asset
         tagged = await self._asset_repo.set_tags(
@@ -302,11 +276,15 @@ class CreatorAssetService:
         self,
         owner_id: str,
         normalized: NormalizedCreatorAsset,
+        company: str | None = None,
     ) -> CarouselCreatorAsset:
+        """The owner's row for these bytes, which never moves to another company."""
         existing = await self._asset_repo.get_by_owner_and_content_sha256(
             owner_id,
             normalized.content_sha256,
         )
+        if existing is not None and not same_company(existing, company):
+            raise CreatorAssetValidationError(ERR_CREATOR_ASSET_FORBIDDEN)
         self._write_canonical_file(normalized)
         if existing is not None and existing.owner_id == owner_id:
             return existing
@@ -317,6 +295,7 @@ class CreatorAssetService:
             width=normalized.width,
             height=normalized.height,
             relative_path=normalized.relative_path,
+            business_profile_key=company,
         )
         return await self._asset_repo.create(asset)
 
@@ -371,6 +350,8 @@ class CreatorAssetService:
         user: User,
     ) -> None:
         refuse_tenant_carousel(project)
+        if not asset_fits_carousel(asset, project):
+            raise CreatorAssetValidationError(ERR_CREATOR_ASSET_NOT_FOUND)
         if user.is_admin():
             return
         if asset.owner_id == str(user.id):
@@ -386,6 +367,8 @@ __all__ = [
     "CreatorAssetService",
     "CreatorAssetUploadCommand",
     "CreatorAssetUses",
+    "HookPhotoCommand",
+    "LibraryUploadCommand",
     "StageCreatorAssetCommand",
     "StagedCreatorAssetPaths",
 ]

@@ -66,6 +66,7 @@ from .content_mode_fields import content_mode_fields
 from .create_hook_photo import bind_hook_photo, check_hook_photo, refuse_library_photo
 from .create_persona import create_persona_id
 from .create_rubric import create_rubric_id
+from .create_saved_cover import saved_cover, with_saved_cover
 from .creator_assets import get_creator_asset_service
 from .deps import get_carousel_repo
 from .helpers import assert_carousel_artifacts_healthy
@@ -111,14 +112,15 @@ async def create_carousel(
     """Create a new carousel project.
 
     A preset whose image provider key is unconfigured is rejected before any workflow
-    spend (422 in production-like environments). A POV project's slide-1 photo is
-    checked before insert. theme is a string reference (root key, "auto" or a
+    spend (422 in production-like environments). A POV project's slide-1 photo and
+    saved cover are checked before insert. theme is a string reference (root key, "auto" or a
     custom-palette UUID) already validated by the schema; a custom palette is resolved
     and snapshotted at generation. New carousels are stamped with their mode's
     presentation policy version (legacy NULL-version rows stay v1), and the wizard's
     template, persona and quality rubric are stored.
     """
     await check_hook_photo(assets, user, request)
+    cover = await saved_cover(session, user, request.saved_cover_id)
     theme = request.theme
     project = CarouselProject(
         topic=request.topic,
@@ -146,6 +148,7 @@ async def create_carousel(
         await session.commit()
     created.owner_id = str(user.id)
     created = await bind_hook_photo(assets, created, user)
+    created = await with_saved_cover(session, created, cover)
     return CarouselProjectResponse.model_validate(created)
 
 
