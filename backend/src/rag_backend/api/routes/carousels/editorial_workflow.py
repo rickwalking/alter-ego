@@ -112,6 +112,7 @@ from rag_backend.modules.editorial import (
 from rag_backend.modules.generation_queue import (
     WorkflowResumePayload,
     hold_project_drive,
+    run_turn,
     stage_workflow_resume,
 )
 
@@ -157,11 +158,13 @@ async def get_editorial_workflow_state(
         lock_version=view.lock_version,
     )
     response = apply_checklist_slides(response, project.to_entity())
+    turn = await run_turn(db, str(project_id))
     return apply_run_metadata(
         response,
         RunMetadataInput(
-            run_started_at=project.run_started_at,
+            run_started_at=turn.started_at or project.run_started_at,
             run_stage=get_run_stage(str(project_id)),
+            waiting_ahead=turn.ahead,
         ),
     )
 

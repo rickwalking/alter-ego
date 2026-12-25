@@ -15,6 +15,7 @@ from rag_backend.modules.generation_queue.domain.maintenance import (
     MaintenanceMode,
 )
 from rag_backend.modules.generation_queue.events_public import read_generation_log
+from rag_backend.modules.generation_queue.infrastructure.lines import run_turn
 from rag_backend.modules.generation_queue.infrastructure.maintenance_gateway import (
     WebMaintenanceGateway,
 )
@@ -43,6 +44,7 @@ __all__ = [
     "hold_project_drive",
     "read_generation_log",
     "register_persistence_models",
+    "run_turn",
     "stage_workflow_resume",
     "verify_queue_schema",
 ]

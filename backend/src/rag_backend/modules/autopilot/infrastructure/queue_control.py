@@ -209,6 +209,7 @@ def _active_entry(work: QueuedWork) -> QueueEntry:
         created_at=work.created_at,
         pgq_job_id=work.pgq_job_id,
         priority=work.priority,
+        line=work.line,
         started_at=work.started_at,
         next_attempt_at=work.next_attempt_at,
         staged=work.staged,

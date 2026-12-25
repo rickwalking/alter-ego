@@ -36,6 +36,7 @@ class QueueEntry:
     created_at: datetime
     pgq_job_id: int | None = None
     priority: int = 0
+    line: int = 0
     started_at: datetime | None = None
     next_attempt_at: datetime | None = None
     staged: bool = True
@@ -186,9 +187,10 @@ def _legacy_entry(entry_id: str, run_id: str | None, index: int) -> QueueEntry:
     )
 
 
-def _order_key(entry: QueueEntry) -> tuple[int, int, int, int, datetime, str]:
+def _order_key(entry: QueueEntry) -> tuple[int, int, int, int, int, datetime, str]:
     return (
         int(not _running(entry)),
+        -entry.line,
         -entry.priority,
         int(entry.pgq_job_id is None),
         entry.pgq_job_id or 0,

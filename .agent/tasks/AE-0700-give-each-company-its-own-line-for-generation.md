@@ -45,13 +45,14 @@ so one carousel waits several times. Meanwhile the screen said "Generating: Outl
 - [ ] WHILE a company has five carousels waiting WHEN another company adds one THE new one SHALL run after the job that is
       running now, not after the five.
 - [ ] WHEN a person approves a step THE step SHALL run before automatic carousels of the same company.
-- [ ] WHEN only the owner's studio has work THE order SHALL be the same as before this change.
+- [ ] WHEN only the owner's studio has work THE order SHALL be the same as before this change, except that a step a person
+      approved goes before automatic carousels.
 - [ ] WHEN a job waits for a retry THE new order SHALL NOT start it earlier than its retry time.
 - [ ] WHILE a carousel waits THE screen SHALL say that it is waiting and how many are ahead, and SHALL NOT count the wait as
       generation time.
 - [ ] THE count SHALL NOT reveal another company's name, topic or number of carousels in progress by company.
-- [ ] THE owner's Queue page SHALL show the same order that the worker follows, and count work of other companies without
-      its topic.
+- [ ] THE owner's Queue page SHALL show the owner's carousels in the order that the worker follows, and SHALL keep hiding
+      other companies' carousels.
 - [ ] IF working out the order fails THEN generation SHALL go on in the last known order and the failure SHALL be logged.
 
 ## Gherkin Scenarios

@@ -66,6 +66,9 @@ from rag_backend.modules.generation_queue.infrastructure.escalation_renotifier i
 from rag_backend.modules.generation_queue.infrastructure.generation_events import (
     SqlGenerationEventRecorder,
 )
+from rag_backend.modules.generation_queue.infrastructure.lines import (
+    SqlGenerationLines,
+)
 from rag_backend.modules.generation_queue.infrastructure.notices import (
     OwnerDeadLetterNotices,
 )
@@ -204,6 +207,7 @@ def compose_worker(parts: HandlerParts, queries: Queries) -> WorkerComposition:
             queue=PgQueuerJobQueue(queries),
             autopilot=parts.bridge if parts.drive_autopilot else _NoAutopilot(),
             notices=OwnerDeadLetterNotices(parts.bridge, parts.sessions),
+            lines=SqlGenerationLines(parts.sessions),
             events=SqlGenerationEventRecorder(parts.sessions),
             completion=SseGenerationRunCompletion(),
         )

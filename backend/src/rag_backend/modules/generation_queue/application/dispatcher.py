@@ -16,6 +16,9 @@ One pass (every 10 s in the worker):
    is dropped (the row is the record; a retry stages a fresh job). A held job is
    mirrored only onto the row that still points at it: a row the owner already
    requeued has moved on to a new job and is left alone.
+5. Lines: the waiting jobs are put in order, one line per company taking turns. The
+   order is stored on the rows and given to PgQueuer. When this fails, the last
+   order stays and work goes on.
 
 Each step is idempotent, so two dispatchers or a re-run pass change nothing twice.
 """
@@ -42,6 +45,7 @@ from rag_backend.modules.generation_queue.constants import (
     EVENT_RUN_LOST,
     EVENT_RUN_QUEUED,
     LOG_DISPATCHED,
+    LOG_LINE_FAILED,
     MESSAGE_GENERATION_FAILED,
     MESSAGE_GENERATION_QUEUED,
     MESSAGE_GENERATION_RETRY,
@@ -54,6 +58,10 @@ from rag_backend.modules.generation_queue.domain.generation_events import (
     GenerationEventRecorder,
     GenerationRunCompletion,
 )
+from rag_backend.modules.generation_queue.domain.line import (
+    fair_order,
+    line_numbers,
+)
 from rag_backend.modules.generation_queue.domain.models import (
     DeadLetterCommand,
     GenerationRun,
@@ -64,8 +72,10 @@ from rag_backend.modules.generation_queue.domain.models import (
     review_refresh_stage,
 )
 from rag_backend.modules.generation_queue.domain.ports import (
+    NO_LINES,
     ActiveAutopilotSource,
     DeadLetterNotices,
+    GenerationLines,
     GenerationRunStore,
     JobQueue,
 )
@@ -92,6 +102,7 @@ class DispatcherDependencies:
     queue: JobQueue
     autopilot: ActiveAutopilotSource
     notices: DeadLetterNotices
+    lines: GenerationLines = NO_LINES
     events: GenerationEventRecorder = NO_EVENT_RECORDER
     completion: GenerationRunCompletion = NO_RUN_COMPLETION
 
@@ -122,16 +133,36 @@ class Dispatcher:
                 details={"action": "manual_kick"},
             ),
         )
+        await self._line_up()
         return True
 
     async def run_once(self) -> DispatchReport:
         """One idempotent pass."""
-        return DispatchReport(
+        report = DispatchReport(
             staged=await self._stage_missing(),
             dispatched=await self._hand_over(),
             lost=await self._recover_lost(),
             dead_lettered=await self._mirror_held(),
         )
+        await self._line_up()
+        return report
+
+    async def _line_up(self) -> None:
+        try:
+            waiting = await self._deps.lines.waiting()
+            if not waiting:
+                return
+            numbers = line_numbers(fair_order(waiting, await self._deps.lines.served()))
+            await self._deps.queue.place({
+                job.job_id: number for job, number in numbers.items()
+            })
+            await self._deps.lines.save({
+                job.run_id: number
+                for job, number in numbers.items()
+                if job.line != number
+            })
+        except Exception as exc:
+            logger.warning(LOG_LINE_FAILED, error_type=type(exc).__name__)
 
     async def _stage_missing(self) -> int:
         staged = await self._stage_refreshes()

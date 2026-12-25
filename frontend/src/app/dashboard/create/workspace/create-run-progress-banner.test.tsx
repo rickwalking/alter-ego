@@ -8,6 +8,7 @@ import { render, screen, fireEvent } from "@testing-library/react";
 import { CreateRunProgressBanner } from "./create-run-progress-banner";
 import {
   EDITORIAL_RUN_CHECK_AGAIN_AFTER_MS,
+  EDITORIAL_RUN_REFRESH_MS,
   EDITORIAL_RUN_STAGES,
 } from "@/constants/editorial-workflow";
 
@@ -97,6 +98,7 @@ describe("CreateRunProgressBanner", () => {
       />,
     );
     expect(screen.getByText("stillRunningHint")).toBeInTheDocument();
+    onCheckAgain.mockClear();
     fireEvent.click(screen.getByText("checkAgain"));
     expect(onCheckAgain).toHaveBeenCalledTimes(1);
   });
@@ -127,5 +129,54 @@ describe("CreateRunProgressBanner", () => {
     );
     const banner = screen.getByTestId("run-progress-banner");
     expect(banner).not.toHaveTextContent("stage.brand_new_stage");
+  });
+
+  // Scenario: The screen says how many are ahead
+  it("says how many are ahead instead of counting time", () => {
+    render(
+      <CreateRunProgressBanner
+        currentPhase="outline"
+        runningAction="approve"
+        runStartedAt={isoMinutesAgo(30)}
+        waitingAhead={2}
+        onCheckAgain={() => undefined}
+      />,
+    );
+    const banner = screen.getByTestId("run-waiting-banner");
+    expect(banner).toHaveTextContent('waitingAhead:{"count":2}');
+    expect(banner).not.toHaveTextContent("elapsed");
+    expect(screen.queryByTestId("run-progress-banner")).toBeNull();
+    expect(screen.queryByRole("button")).toBeNull();
+  });
+
+  it("says that the next carousel waits, too", () => {
+    render(
+      <CreateRunProgressBanner
+        currentPhase="outline"
+        waitingAhead={0}
+        onCheckAgain={() => undefined}
+      />,
+    );
+    expect(screen.getByTestId("run-waiting-banner")).toHaveTextContent(
+      'waitingAhead:{"count":0}',
+    );
+  });
+
+  it("reads the state again while it shows, and stops when it goes away", () => {
+    vi.useFakeTimers();
+    const refresh = vi.fn();
+    const { unmount } = render(
+      <CreateRunProgressBanner
+        currentPhase="outline"
+        waitingAhead={1}
+        onCheckAgain={refresh}
+      />,
+    );
+    expect(refresh).toHaveBeenCalledTimes(1);
+    vi.advanceTimersByTime(EDITORIAL_RUN_REFRESH_MS * 2);
+    expect(refresh).toHaveBeenCalledTimes(3);
+    unmount();
+    vi.advanceTimersByTime(EDITORIAL_RUN_REFRESH_MS * 2);
+    expect(refresh).toHaveBeenCalledTimes(3);
   });
 });

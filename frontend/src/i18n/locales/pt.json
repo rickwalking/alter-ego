@@ -1319,6 +1319,9 @@
       "retry": "Tentar de novo"
     },
     "runProgress": {
+      "waitingTitle": "Esperando na fila",
+      "waitingAhead": "{count, plural, =0 {Este carrossel é o próximo.} one {Há 1 carrossel na frente deste.} other {Há # carrosséis na frente deste.}}",
+      "waitingHint": "Ele começa sozinho. Você pode sair desta página e voltar depois.",
       "title": "Revisão em andamento",
       "phase": "Fase em execução: {phase}",
       "stage": {

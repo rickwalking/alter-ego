@@ -56,6 +56,7 @@ export function WorkflowRunNotices({
           currentPhase={state.current_phase}
           runStartedAt={state.run_started_at}
           runStage={state.run_stage}
+          waitingAhead={state.waiting_ahead}
           runningAction={workflow.runningAction}
           onCheckAgain={() => {
             void refreshState();

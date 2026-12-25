@@ -25,6 +25,7 @@ from rag_backend.modules.generation_queue.constants import (
     STATUS_RETRY_WAIT,
 )
 from rag_backend.modules.generation_queue.domain.clock import UTC_CLOCK
+from rag_backend.modules.generation_queue.domain.line import line_of
 from rag_backend.modules.generation_queue.domain.priority import priority_of
 from rag_backend.modules.generation_queue.infrastructure.models import (
     GenerationRunModel,
@@ -48,6 +49,7 @@ class BoardRow:
     last_phase: str | None
     last_error_code: str | None
     priority: int
+    line: int
     created_at: datetime
     started_at: datetime | None
     next_attempt_at: datetime | None
@@ -134,6 +136,7 @@ def _row(model: GenerationRunModel, latest: dict[str, datetime]) -> BoardRow:
         last_phase=model.last_phase,
         last_error_code=model.last_error_code,
         priority=priority_of(payload),
+        line=line_of(payload),
         created_at=model.created_at,
         started_at=model.started_at,
         next_attempt_at=model.next_attempt_at,

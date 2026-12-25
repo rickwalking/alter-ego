@@ -51,6 +51,13 @@ editor. The user changes the password at the first sign-in and lands on the comp
   On production, set the repository variable of that name; the next deploy writes it to the server.
 - When the company leaves `BUSINESS_PROFILE_TENANTS`, its users are refused with `company_not_served_here`.
 
+## Waiting for generation
+
+Each company has its own line and the lines take turns, so one company's carousels never hold up another company. A step
+that a person approved goes before the automatic carousels of the same company. While a step waits, the carousel's page
+says so and tells how many run before it, and nothing about whose they are. The clock starts with the work. The rules are
+in ADR-0026, the code in `modules/generation_queue/domain/line.py`.
+
 ## The studio's own address
 
 Companies can sign in at an address of their own, for example `studio.example.com`, instead of the owner's site. It is

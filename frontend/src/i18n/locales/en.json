@@ -1319,6 +1319,9 @@
       "retry": "Retry"
     },
     "runProgress": {
+      "waitingTitle": "Waiting in line",
+      "waitingAhead": "{count, plural, =0 {This carousel is next.} one {1 carousel is ahead of this one.} other {# carousels are ahead of this one.}}",
+      "waitingHint": "It starts by itself. You can leave this page and come back later.",
       "title": "Revision in progress",
       "phase": "Running phase: {phase}",
       "stage": {
