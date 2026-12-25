@@ -7,7 +7,7 @@ Feature: Commercial homepage
   Scenario Outline: The sections follow one order
     Given a visitor reading in <language>
     When the homepage opens
-    Then it shows the services, what I can build, the technologies, my projects, the latest posts, about me and the closing call, in this order
+    Then it shows the services, what I can build, the technologies, my projects, the latest carousels, the latest posts, about me and the closing call, in this order
     Examples:
       | language   |
       | English    |
@@ -68,7 +68,7 @@ Feature: Commercial homepage
 
   Scenario: The menu
     When the public header is shown
-    Then it lists services, work, partners, blog and about, and a button to book a call
+    Then it lists services, work, partners, carousels, blog and about, and a button to book a call
 
   Scenario: The small-screen menu
     Given a small screen

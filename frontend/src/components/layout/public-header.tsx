@@ -19,6 +19,7 @@ const PUBLIC_HEADER_NAV_ITEMS = [
   { section: HOME_SECTION.SERVICES, labelKey: "nav.services" },
   { section: HOME_SECTION.WORK, labelKey: "nav.work" },
   { href: PUBLIC_ROUTE_PATHS.PARTNERS, labelKey: "nav.partners" },
+  { href: PUBLIC_ROUTE_PATHS.CAROUSELS, labelKey: "nav.carousels" },
   { href: PUBLIC_ROUTE_PATHS.BLOG, labelKey: "nav.blog" },
   { section: HOME_SECTION.ABOUT, labelKey: "nav.about" },
 ] as const;

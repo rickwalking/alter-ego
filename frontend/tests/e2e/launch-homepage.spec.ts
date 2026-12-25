@@ -134,7 +134,14 @@ for (const lang of LANGUAGES) {
     const { nav } = TEXT[lang].common;
     await expect(
       header(page).getByRole("navigation").getByRole("link"),
-    ).toHaveText([nav.services, nav.work, nav.partners, nav.blog, nav.about]);
+    ).toHaveText([
+      nav.services,
+      nav.work,
+      nav.partners,
+      nav.carousels,
+      nav.blog,
+      nav.about,
+    ]);
     await expect(
       header(page).getByRole("link", { name: nav.bookCall }),
     ).toBeInViewport();
@@ -189,7 +196,7 @@ for (const lang of LANGUAGES) {
       await expect(links).toHaveCount(0);
 
       await menuButton(page).click();
-      await expect(links).toHaveCount(5);
+      await expect(links).toHaveCount(6);
       await expect(links.last()).toBeInViewport({ ratio: 1 });
       await expect(book).toBeInViewport({ ratio: 1 });
       expect(await sidewaysOverflow(page)).toBe(0);

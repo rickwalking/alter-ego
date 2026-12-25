@@ -10,3 +10,9 @@ export const SERVER_FETCH = {
   /** Homepage feed time limit; leaves a second of its 3 s render budget. */
   HOME_FEED_TIMEOUT_MS: 2000,
 } as const;
+
+/** Every homepage feed: fresh, and given up in time. */
+export const HOME_FEED_OPTIONS = {
+  cache: "no-store",
+  timeoutMs: SERVER_FETCH.HOME_FEED_TIMEOUT_MS,
+} as const;

@@ -21,13 +21,21 @@ function show(locale: "en" | "pt"): HTMLElement {
 }
 
 const MENU = {
-  en: ["Services", "Work", "Partners", "Blog", "About"],
-  pt: ["Serviços", "Projetos", "Parceiros", "Blog", "Sobre"],
+  en: ["Services", "Work", "Partners", "Carousels", "Blog", "About"],
+  pt: ["Serviços", "Projetos", "Parceiros", "Carrosséis", "Blog", "Sobre"],
 };
-const TARGETS = ["/#services", "/#work", "/partners", "/blog", "/#about"];
+const TARGETS = [
+  "/#services",
+  "/#work",
+  "/partners",
+  "/carousels",
+  "/blog",
+  "/#about",
+];
 
 describe.each(["en", "pt"] as const)("PublicHeaderBar in %s", (locale) => {
   // Scenario: The menu
+  // Scenario: The menu links the carousels
   it("lists the same pages in the menu bar and the small-screen menu", () => {
     const container = show(locale);
     const menus = Array.from(container.querySelectorAll("nav"));

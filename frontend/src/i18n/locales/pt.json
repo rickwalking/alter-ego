@@ -9,6 +9,7 @@
       "services": "Serviços",
       "work": "Projetos",
       "partners": "Parceiros",
+      "carousels": "Carrosséis",
       "about": "Sobre",
       "bookCall": "Agendar uma conversa",
       "knowledgeBase": "Base de Conhecimento",
@@ -158,6 +159,10 @@
           "text": "Um aplicativo sem fins lucrativos para dividir caronas até eventos da igreja. Endereços exatos e telefones só aparecem para as duas pessoas de uma carona confirmada."
         }
       }
+    },
+    "carousels": {
+      "title": "Últimos carrosséis",
+      "seeAll": "Ver todos os carrosséis"
     },
     "posts": {
       "title": "Posts Recentes",
