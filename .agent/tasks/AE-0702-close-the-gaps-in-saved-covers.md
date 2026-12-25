@@ -1,6 +1,6 @@
 # AE-0702 — Close the gaps in saved covers
 
-Status: In Development
+Status: Dev Complete
 Tier: T1
 Priority: Medium
 Type: Bug
@@ -78,7 +78,7 @@ Ticket created and implemented.
 
 - Autopilot: `saved_cover_fallback.py`, `saved_cover_actions.py`, `owner_ports.py`, `telegram_reply.py`
 - Generation: `cover_generation.py`, `cover_generation_runner.py`, `carousel_cover_generation.py`
-- Studio: `saved-cover-options.tsx`, `saved-cover-choice.tsx`, `saved-cover-library.tsx`, `saved-cover-load-state.tsx`,
+- Studio: `saved-cover-options.tsx`, `saved-cover-choice.tsx`, `saved-cover-library.tsx`, `saved-cover-load-state.tsx`, `cover-block.tsx`,
   `use-saved-cover-focus.ts`, `use-saved-cover-hiding.ts`
 - Docs: ADR-0035
 
