@@ -1,6 +1,6 @@
 # AE-0703 — Run a company's automatic slide fix in the generation queue
 
-Status: In Development
+Status: Dev Complete
 Tier: T2
 Priority: High
 Type: Bug
@@ -55,7 +55,7 @@ approve and had to rewrite the slides by hand. Only carousels of a company use t
 
 ## QA Checklist
 
-- [ ] Backend and frontend gates
+- [x] Backend and frontend gates
 - [ ] On production: the fix of a held slide ends and the review opens
 
 ## Progress Log
