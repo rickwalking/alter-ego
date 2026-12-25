@@ -149,6 +149,7 @@ from rag_backend.modules.editorial.infrastructure.carousel_cover_autoselect impo
 )
 from rag_backend.modules.editorial.infrastructure.carousel_cover_autostart import (
     AutoCoverOutcome,
+    MonthlyCoverLimit,
     schedule_autopilot_cover,
     select_cover_at_gate,
 )
@@ -250,6 +251,16 @@ from rag_backend.modules.editorial.infrastructure.review_reopen import (
 from rag_backend.modules.editorial.infrastructure.run_trace_scope import (
     open_run_trace_scope,
 )
+from rag_backend.modules.editorial.infrastructure.saved_cover_fallback import (
+    use_least_used_cover,
+)
+from rag_backend.modules.editorial.infrastructure.saved_covers import (
+    SavedCoverChoice,
+    SavedCovers,
+    bind_saved_cover,
+    carousel_shelf,
+    request_shelf,
+)
 
 __all__ = [
     "AUTOFIX_STATUS_CONFLICT",
@@ -330,6 +341,7 @@ __all__ = [
     "EngineSourceMaterialAdapter",
     "GateRepairReport",
     "LegacyCarouselAcl",
+    "MonthlyCoverLimit",
     "OptimisticLockingPort",
     "OwnerAutofixReport",
     "OwnerAutofixRequest",
@@ -348,6 +360,8 @@ __all__ = [
     "RubricChoiceError",
     "RubricUser",
     "RunHeartbeat",
+    "SavedCoverChoice",
+    "SavedCovers",
     "SlideFixAttemptReport",
     "SlideFixModelFactory",
     "SlideFixReport",
@@ -360,11 +374,13 @@ __all__ = [
     "WorkflowEngine",
     "WorkflowStateView",
     "as_uuid",
+    "bind_saved_cover",
     "bootstrap_module",
     "build_resume_input",
     "build_start_input",
     "carousel_project_lock",
     "carousel_project_lock_key",
+    "carousel_shelf",
     "claim_automation_phase",
     "content_approve_blocker",
     "cover_generation_input",
@@ -387,6 +403,7 @@ __all__ = [
     "read_project_owner_id",
     "read_run_fence",
     "redrive_automation_phase",
+    "request_shelf",
     "review_reopened",
     "reviewing_cover_task",
     "run_automation_phase",
@@ -402,6 +419,7 @@ __all__ = [
     "slides_in_config",
     "store_cover_image",
     "switch_slide_cover",
+    "use_least_used_cover",
     "write_run_heartbeat",
     "write_run_heartbeat_once",
     "write_run_heartbeat_with_retry",

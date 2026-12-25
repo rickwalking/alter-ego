@@ -36,6 +36,7 @@ from rag_backend.modules.autopilot.notify_constants import (
     TELEGRAM_PHOTO_MIME,
     TELEGRAM_RETRY_AFTER_DEFAULT,
 )
+from rag_backend.modules.autopilot.saved_cover_constants import ALBUM_COVER_WIDTH
 from rag_backend.modules.autopilot.webhook_constants import (
     FIELD_FORCE_REPLY,
     FIELD_SELECTIVE,
@@ -80,6 +81,36 @@ def cover_photo_file(path: str) -> dict[str, _File]:
         image.convert(_RGB).save(buffer, format=_JPEG_FORMAT, quality=_JPEG_QUALITY)
     name = source.with_suffix(_JPEG_SUFFIX).name
     return {MEDIA_TYPE_PHOTO: (name, buffer.getvalue(), TELEGRAM_PHOTO_MIME)}
+
+
+def cover_album(
+    paths: tuple[str, ...], caption: str
+) -> tuple[dict[str, _File], list[dict[str, str]]]:
+    """Stored WebP covers as small JPEGs, each captioned with its number."""
+    files: dict[str, _File] = {}
+    media: list[dict[str, str]] = []
+    for number, path in enumerate(paths, start=1):
+        field = f"{FILE_FIELD_PREFIX}{number}"
+        files[field] = _small_jpeg(path)
+        media.append({
+            FIELD_TYPE: MEDIA_TYPE_PHOTO,
+            FIELD_MEDIA: f"{ATTACH_SCHEME}{field}",
+            FIELD_CAPTION: caption.format(number=number),
+        })
+    return files, media
+
+
+def _small_jpeg(path: str) -> _File:
+    from PIL import Image
+
+    source = Path(path)
+    buffer = BytesIO()
+    with Image.open(source) as image:
+        picture = image.convert(_RGB)
+        picture.thumbnail((ALBUM_COVER_WIDTH, picture.height))
+        picture.save(buffer, format=_JPEG_FORMAT, quality=_JPEG_QUALITY)
+    name = source.with_suffix(_JPEG_SUFFIX).name
+    return (name, buffer.getvalue(), TELEGRAM_PHOTO_MIME)
 
 
 def photo_data(

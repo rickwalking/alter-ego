@@ -36,6 +36,8 @@ export interface CreateSidebarProps {
   onSubmit: () => void;
   isPending: boolean;
   error: string | null;
+  /** Takes the place of the button once the carousel is created. */
+  notice?: React.ReactNode;
 }
 
 function modeKey(form: CreateCarouselFormState): string {
@@ -64,6 +66,7 @@ export function CreateSidebar({
   onSubmit,
   isPending,
   error,
+  notice,
 }: Readonly<CreateSidebarProps>): React.ReactElement {
   const t = useTranslations("create");
   const templateName = useTemplateName(form);
@@ -146,31 +149,33 @@ export function CreateSidebar({
         </p>
       )}
 
-      <button
-        type="button"
-        onClick={onSubmit}
-        disabled={isPending || !canSubmitCreateForm(form)}
-        style={{
-          width: "100%",
-          padding: "12px",
-          borderRadius: "6px",
-          border: "none",
-          background: CYAN_GRADIENT,
-          color: BG_DEEP,
-          fontSize: "13px",
-          fontWeight: 700,
-          cursor: isPending ? "wait" : "pointer",
-          opacity: isPending ? 0.7 : 1,
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          gap: "8px",
-          fontFamily: "inherit",
-        }}
-      >
-        {isPending ? <NeonSpinner size="sm" /> : null}
-        {t("form.startCarousel")}
-      </button>
+      {notice ?? (
+        <button
+          type="button"
+          onClick={onSubmit}
+          disabled={isPending || !canSubmitCreateForm(form)}
+          style={{
+            width: "100%",
+            padding: "12px",
+            borderRadius: "6px",
+            border: "none",
+            background: CYAN_GRADIENT,
+            color: BG_DEEP,
+            fontSize: "13px",
+            fontWeight: 700,
+            cursor: isPending ? "wait" : "pointer",
+            opacity: isPending ? 0.7 : 1,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            gap: "8px",
+            fontFamily: "inherit",
+          }}
+        >
+          {isPending ? <NeonSpinner size="sm" /> : null}
+          {t("form.startCarousel")}
+        </button>
+      )}
     </div>
   );
 }

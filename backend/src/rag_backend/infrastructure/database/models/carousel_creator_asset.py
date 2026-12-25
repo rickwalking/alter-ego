@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import uuid
+from datetime import datetime
 
 from sqlalchemy import (
     Column,
@@ -18,12 +19,17 @@ from sqlalchemy.sql import func
 
 from rag_backend.domain.models.carousel_creator_asset import CarouselCreatorAsset
 from rag_backend.infrastructure.database.config import Base
+from rag_backend.infrastructure.database.models.carousel_business_profile import (
+    BUSINESS_PROFILE_KEY_CHARS,
+)
 
 
 class CarouselCreatorAssetModel(Base):
     """Persisted normalized creator avatar/branding asset.
 
     ``role`` is the photo-library role (hook/cta/pov); ``pose_tag`` is optional.
+    ``business_profile_key`` is the company it belongs to (NULL: the deployment's own
+    profile); ``hidden_at`` is set while a saved cover is hidden from the choices.
     """
 
     __tablename__ = "carousel_creator_assets"
@@ -41,6 +47,12 @@ class CarouselCreatorAssetModel(Base):
     relative_path = Column(String(500), nullable=False)
     role: Mapped[str | None] = mapped_column(String(16), nullable=True)
     pose_tag: Mapped[str | None] = mapped_column(String(40), nullable=True)
+    business_profile_key: Mapped[str | None] = mapped_column(
+        String(BUSINESS_PROFILE_KEY_CHARS), nullable=True
+    )
+    hidden_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(
         DateTime(timezone=True),
@@ -68,6 +80,8 @@ class CarouselCreatorAssetModel(Base):
             relative_path=str(self.relative_path),
             role=self.role,
             pose_tag=self.pose_tag,
+            business_profile_key=self.business_profile_key,
+            hidden_at=self.hidden_at,
             created_at=self.created_at,
             updated_at=self.updated_at,
         )
@@ -84,6 +98,8 @@ class CarouselCreatorAssetModel(Base):
             relative_path=entity.relative_path,
             role=entity.role,
             pose_tag=entity.pose_tag,
+            business_profile_key=entity.business_profile_key,
+            hidden_at=entity.hidden_at,
             created_at=entity.created_at,
             updated_at=entity.updated_at,
         )

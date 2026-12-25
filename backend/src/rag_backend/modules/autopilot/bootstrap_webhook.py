@@ -61,6 +61,9 @@ from rag_backend.modules.autopilot.infrastructure.repost_store import SqlRepostS
 from rag_backend.modules.autopilot.infrastructure.run_recovery_store import (
     SqlRunRecoveryStore,
 )
+from rag_backend.modules.autopilot.infrastructure.saved_covers import (
+    EditorialSavedCovers,
+)
 from rag_backend.modules.autopilot.infrastructure.schedule_signals import (
     ScheduleSignalsConfig,
     SqlScheduleSignals,
@@ -83,7 +86,8 @@ class OwnerActionBuild:
 def build_owner_action_service(build: OwnerActionBuild) -> OwnerActionService:
     """Compose the webhook use case from the request session.
 
-    The cover service backs “Usar capa do Grok” on the thesis and review messages.
+    The cover service backs “Usar capa do Grok” on the thesis and review messages,
+    and the saved covers “Trocar a capa” on the review.
     """
     repo = SqlAlchemyAutopilotRepository(build.session)
     driver = editorial_driver(
@@ -116,6 +120,7 @@ def build_owner_action_service(build: OwnerActionBuild) -> OwnerActionService:
         schedule_signals=_schedule_signals(build),
         covers=cover_offers(build.session),
         cover_choices=SqlCoverChoices(build.session),
+        saved_covers=EditorialSavedCovers(build.session),
         queue=SqlQueueControl(build.session, deferred=True),
         backlog=SqlBacklogStore(build.session),
         dead_letters=SqlDeadLetterRuns(build.session),

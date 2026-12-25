@@ -1,7 +1,7 @@
 """Aggregated carousel API router.
 
-The creator-asset library and cover-prompt-ideas routers are included before CRUD so
-"/creator-assets" and "/cover-prompt-ideas" are not read as "/{project_id}".
+The creator-asset library, cover-prompt-ideas and saved-covers routers are included before CRUD so
+"/creator-assets", "/cover-prompt-ideas" and "/saved-covers" are not read as "/{project_id}".
 """
 
 from fastapi import APIRouter
@@ -26,6 +26,7 @@ from .publish_schedule import router as publish_schedule_router
 from .publishing import router as publishing_router
 from .repair import router as repair_router
 from .republish import router as republish_router
+from .saved_covers import router as saved_covers_router
 from .slide_edit import router as slide_edit_router
 from .story_image import router as story_image_router
 from .strategies import router as strategies_router
@@ -37,6 +38,7 @@ router.include_router(admin_router, prefix="")
 router.include_router(strategies_router, prefix=PREFIX)
 router.include_router(creator_asset_library_router, prefix=PREFIX)
 router.include_router(cover_prompt_ideas_router, prefix=PREFIX)
+router.include_router(saved_covers_router, prefix=PREFIX)
 router.include_router(crud_router, prefix=PREFIX)
 router.include_router(creator_assets_router, prefix=PREFIX)
 router.include_router(copy_edit_router, prefix=PREFIX)

@@ -34,6 +34,7 @@ from rag_backend.modules.autopilot.domain.recovery import (
     CarouselSettler,
     RunRecoveryStore,
 )
+from rag_backend.modules.autopilot.domain.saved_cover import SavedCoverShelf
 
 
 def _never_retryable(_exc: BaseException) -> bool:
@@ -68,6 +69,7 @@ class RunnerDependencies:
     gate_repair: GateRepairer | None = None
     slide_fix: SlideFixer | None = None
     covers: CoverOffers | None = None
+    saved_covers: SavedCoverShelf | None = None
     cover_switch: CoverSwitcher | None = None
     auto_cover: AutoCoverScheduler | None = None
     cover_apply: AutoCoverApplier | None = None

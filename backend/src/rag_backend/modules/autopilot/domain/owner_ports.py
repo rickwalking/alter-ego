@@ -69,6 +69,15 @@ class OwnerText:
     keyboard: InlineKeyboard | None = None
 
 
+@dataclass(frozen=True, kw_only=True)
+class OwnerAlbum:
+    """Stored pictures sent together; ``caption`` numbers them (``{number}``)."""
+
+    chat_id: str
+    paths: tuple[str, ...]
+    caption: str
+
+
 class UpdateClaimStore(Protocol):
     """Inserts ``update_id``. False means this delivery was already stored."""
 
@@ -114,4 +123,8 @@ class OwnerMessenger(Protocol):
 
     async def tell(self, command: OwnerText) -> None:
         """Send one text message."""
+        ...
+
+    async def show(self, command: OwnerAlbum) -> None:
+        """Send pictures."""
         ...

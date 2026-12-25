@@ -35,6 +35,7 @@ from rag_backend.modules.autopilot.domain.ports import (
     ReviewFactsSource,
     TopicCandidateRepository,
 )
+from rag_backend.modules.autopilot.domain.saved_cover import SavedCoverShelf
 from rag_backend.modules.autopilot.infrastructure.cover_images import (
     EditorialCoverImages,
 )
@@ -42,6 +43,9 @@ from rag_backend.modules.autopilot.infrastructure.cover_store import SqlCoverAss
 from rag_backend.modules.autopilot.infrastructure.models import AutopilotRunModel
 from rag_backend.modules.autopilot.infrastructure.repository import (
     SqlAlchemyAutopilotRepository,
+)
+from rag_backend.modules.autopilot.infrastructure.saved_covers import (
+    EditorialSavedCovers,
 )
 
 
@@ -128,29 +132,34 @@ class SqlCoverChoices:
 
 @dataclass(frozen=True, kw_only=True)
 class CoverFactsSources:
-    """Where the review facts find the run and its cover offer."""
+    """Where the review facts find the run, its cover offer and the saved covers."""
 
     runs: AutopilotRunRepository
     offers: CoverOffers
+    saved: SavedCoverShelf
 
 
 class CoverReviewFacts:
-    """Review facts plus the run's cover offer (decorates the facts loader)."""
+    """Review facts plus the covers slide 1 may show (decorates the facts loader)."""
 
     def __init__(self, inner: ReviewFactsSource, sources: CoverFactsSources) -> None:
         self._inner = inner
         self._runs = sources.runs
         self._offers = sources.offers
+        self._saved = sources.saved
 
     async def load(self, project_id: str) -> ReviewFacts | None:
-        """The inner facts with ``cover`` set when the topic has one."""
+        """The inner facts, with ``cover`` set when the topic has one."""
         facts = await self._inner.load(project_id)
         if facts is None:
             return None
         run = await self._runs.find_by_carousel(project_id)
         if run is None:
             return facts
-        return replace(facts, cover=await self._offers.offer(run))
+        menu = await self._saved.menu(project_id)
+        return replace(
+            facts, cover=await self._offers.offer(run), cover_menu=not menu.is_empty
+        )
 
 
 def cover_review_facts(
@@ -160,7 +169,9 @@ def cover_review_facts(
     return CoverReviewFacts(
         inner,
         CoverFactsSources(
-            runs=SqlAlchemyAutopilotRepository(session), offers=cover_offers(session)
+            runs=SqlAlchemyAutopilotRepository(session),
+            offers=cover_offers(session),
+            saved=EditorialSavedCovers(session),
         ),
     )
 

@@ -22,6 +22,7 @@ import type {
   ScheduleSlotDay,
   UploadLibraryPhoto,
 } from "@/modules/publishing/distribution/hooks/types";
+import type { SavedCover } from "@/modules/publishing/distribution/hooks/use-saved-covers";
 import type { usePickCover } from "@/modules/publishing/distribution/hooks/use-cover-picker";
 import type { LocalizedSlideReview } from "@/modules/publishing/blog/types-ai";
 import type {
@@ -87,11 +88,57 @@ export interface LeaveGuardDialogProps {
   guard: LeaveGuard;
 }
 
-/** One slide-1 cover option (library photo, Grok-generated cover or GrokBot offer). */
+/** One slide-1 cover option (library photo, Grok-generated or saved cover, or GrokBot offer). */
 export interface CoverOptionView {
   asset_id: string;
-  source: "library" | "generated" | "offer";
+  source: "library" | "generated" | "offer" | "saved";
   kind?: string;
+}
+
+/** One saved cover: its picture, how often it is used, and "Hide". */
+export interface SavedCoverCardProps {
+  cover: SavedCover;
+  number: number;
+  selected: boolean;
+  disabled: boolean;
+  onChoose: (assetId: string) => void;
+  onHide: (assetId: string) => void;
+}
+
+/** Hiding a saved cover: the last one hidden can come back. */
+export interface SavedCoverHiding {
+  hide: (assetId: string) => void;
+  undo: () => void;
+  hiddenId: string | null;
+  pending: boolean;
+  failed: boolean;
+}
+
+export interface SavedCoverStatusProps {
+  hiding: SavedCoverHiding;
+}
+
+/** The saved covers as thumbnails; ``onHidden`` runs once one is hidden. */
+export interface SavedCoverLibraryProps {
+  covers: readonly SavedCover[];
+  selectedId: string | null;
+  disabled: boolean;
+  onChoose: (assetId: string) => void;
+  onHidden?: (assetId: string) => void;
+}
+
+/** The saved cover of a new carousel ("" for none). */
+export interface SavedCoverChoiceProps {
+  selectedId: string;
+  onSelect: (assetId: string) => void;
+}
+
+/** The saved covers of the publish step, limited to the carousel's options. */
+export interface SavedCoverOptionsProps {
+  allowed: readonly CoverOptionView[];
+  currentAssetId: string | null;
+  disabled: boolean;
+  onChoose: (assetId: string) => void;
 }
 
 /**

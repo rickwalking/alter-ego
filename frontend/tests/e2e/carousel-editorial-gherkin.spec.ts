@@ -23,30 +23,44 @@ async function newGuestContext(browser: Browser) {
 }
 
 /** Hard reload so Docker rebuilds do not serve stale client chunks. */
-async function openCreateWorkspace(page: Page, projectId: string): Promise<void> {
+async function openCreateWorkspace(
+  page: Page,
+  projectId: string,
+): Promise<void> {
   await page.goto(`/dashboard/create/${projectId}`);
   await page.waitForLoadState("domcontentloaded");
   await page.reload({ waitUntil: "domcontentloaded" });
-  await expect(page.getByRole("heading", { name: "Create Carousel" })).toBeVisible({
+  await expect(
+    page.getByRole("heading", { name: "Create Carousel" }),
+  ).toBeVisible({
     timeout: 15_000,
   });
 }
 
-
 test.describe("Carousel editorial consolidation — browser E2E", () => {
   // Scenario: Research gate shows findings and feedback composer
-  test("research gate shows findings and feedback composer", async ({ page }) => {
+  test("research gate shows findings and feedback composer", async ({
+    page,
+  }) => {
     await openCreateWorkspace(page, E2E_FIXTURES.research);
 
     await expect(page.getByText("Research findings")).toBeVisible();
-    await expect(page.getByText("Researchers found 3,800 internal repositories exposed")).toBeVisible();
+    await expect(
+      page.getByText("Researchers found 3,800 internal repositories exposed"),
+    ).toBeVisible();
     await expect(page.locator("#editorial-feedback")).toBeVisible();
-    await expect(page.getByRole("button", { name: "Approve Phase" })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Request revision" })).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Approve Phase" }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Request revision" }),
+    ).toBeVisible();
   });
 
   // Scenario: Mount hydrates workflow state once then opens SSE (@cp-sse-primary)
-  test("mount hydrates workflow state once then opens SSE", async ({ page }) => {
+  test("mount hydrates workflow state once then opens SSE", async ({
+    page,
+  }) => {
     const stateRequests: string[] = [];
     const streamRequests: string[] = [];
 
@@ -60,7 +74,9 @@ test.describe("Carousel editorial consolidation — browser E2E", () => {
     });
 
     await openCreateWorkspace(page, E2E_FIXTURES.research);
-    await expect(page.getByText("Research findings")).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByText("Research findings")).toBeVisible({
+      timeout: 15_000,
+    });
 
     expect(stateRequests.length).toBeGreaterThanOrEqual(1);
     expect(stateRequests.length).toBeLessThanOrEqual(2);
@@ -68,7 +84,9 @@ test.describe("Carousel editorial consolidation — browser E2E", () => {
   });
 
   // Scenario: Request revision requires feedback text
-  test("request revision requires feedback text at outline gate", async ({ page }) => {
+  test("request revision requires feedback text at outline gate", async ({
+    page,
+  }) => {
     await openCreateWorkspace(page, E2E_FIXTURES.outline);
 
     await page.getByRole("button", { name: "Request revision" }).click();
@@ -79,7 +97,9 @@ test.describe("Carousel editorial consolidation — browser E2E", () => {
   });
 
   // Scenario: Content approve disabled when persona score below threshold
-  test("content approve disabled when persona score below threshold", async ({ page }) => {
+  test("content approve disabled when persona score below threshold", async ({
+    page,
+  }) => {
     await openCreateWorkspace(page, E2E_FIXTURES.contentPersona);
 
     const approve = page.getByRole("button", { name: "Approve Phase" });
@@ -91,7 +111,9 @@ test.describe("Carousel editorial consolidation — browser E2E", () => {
   });
 
   // Scenario: Final review tab shows carousel blog caption and quality scores
-  test("final review tabs show carousel blog caption and quality scores", async ({ page }) => {
+  test("final review tabs show carousel blog caption and quality scores", async ({
+    page,
+  }) => {
     await openCreateWorkspace(page, E2E_FIXTURES.finalReview);
 
     await expect(page.getByRole("tab", { name: "Carousel" })).toBeVisible();
@@ -101,7 +123,9 @@ test.describe("Carousel editorial consolidation — browser E2E", () => {
 
     await page.getByRole("tab", { name: "Blog" }).click();
     await expect(page.getByText("E2E Published Blog")).toBeVisible();
-    await expect(page).toHaveURL(new RegExp(`/dashboard/create/${E2E_FIXTURES.finalReview}`));
+    await expect(page).toHaveURL(
+      new RegExp(`/dashboard/create/${E2E_FIXTURES.finalReview}`),
+    );
 
     await page.getByRole("tab", { name: "Quality" }).click();
     await expect(page.getByText("voice match")).toBeVisible();
@@ -109,7 +133,9 @@ test.describe("Carousel editorial consolidation — browser E2E", () => {
   });
 
   // Scenario: No progress polling loop at awaiting_human gate
-  test("no legacy stream polling at design awaiting_human gate", async ({ page }) => {
+  test("no legacy stream polling at design awaiting_human gate", async ({
+    page,
+  }) => {
     const requests: string[] = [];
     page.on("request", (req) => {
       const url = req.url();
@@ -126,7 +152,9 @@ test.describe("Carousel editorial consolidation — browser E2E", () => {
     );
     expect(legacyStream).toHaveLength(0);
 
-    const statePolls = requests.filter((url) => url.includes("/workflow/state"));
+    const statePolls = requests.filter((url) =>
+      url.includes("/workflow/state"),
+    );
     expect(statePolls.length).toBeLessThanOrEqual(2);
 
     await expect(page.getByText("awaiting_human")).toBeVisible();
@@ -134,14 +162,18 @@ test.describe("Carousel editorial consolidation — browser E2E", () => {
   });
 
   // Scenario: Progress strip active during in_progress only
-  test("progress message visible during images in_progress", async ({ page }) => {
+  test("progress message visible during images in_progress", async ({
+    page,
+  }) => {
     await openCreateWorkspace(page, E2E_FIXTURES.imagesProgress);
 
     await expect(page.getByText("Generating slide 5 of 10")).toBeVisible();
   });
 
   // Scenario: Reload restores persisted phase progress snapshot
-  test("reload restores persisted image progress snapshot", async ({ page }) => {
+  test("reload restores persisted image progress snapshot", async ({
+    page,
+  }) => {
     await openCreateWorkspace(page, E2E_FIXTURES.imagesProgress);
     await expect(page.getByText("Generating slide 5 of 10")).toBeVisible();
 
@@ -153,25 +185,37 @@ test.describe("Carousel editorial consolidation — browser E2E", () => {
   test("admin sees 404 on public blog for draft carousel", async ({ page }) => {
     await page.goto(`/blog/${E2E_FIXTURES.outline}`);
     await expect(page.getByRole("heading", { name: "404" })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Page Not Found" })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "Page Not Found" }),
+    ).toBeVisible();
   });
 
   // Scenario: Editor previews draft blog inside create workspace
-  test("editor previews draft blog inside create workspace", async ({ page }) => {
+  test("editor previews draft blog inside create workspace", async ({
+    page,
+  }) => {
     await openCreateWorkspace(page, E2E_FIXTURES.finalReview);
 
-    await expect(page.getByRole("heading", { name: "Draft blog preview" })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "Draft blog preview" }),
+    ).toBeVisible();
     await page.getByRole("button", { name: "Load preview" }).click();
     await expect(page.getByText("E2E Published Blog")).toBeVisible();
-    expect(page.url()).toContain(`/dashboard/create/${E2E_FIXTURES.finalReview}`);
+    expect(page.url()).toContain(
+      `/dashboard/create/${E2E_FIXTURES.finalReview}`,
+    );
     expect(page.url()).not.toContain("/blog/");
   });
 
   // Scenario: Public blog page has no admin publish panel
   test("public blog page has no admin publish panel", async ({ page }) => {
     await page.goto(`/blog/${E2E_FIXTURES.publicBlog}`);
-    await expect(page.getByText("E2E Published Blog")).toBeVisible({ timeout: 15_000 });
-    await expect(page.getByRole("button", { name: "Publish to site" })).toHaveCount(0);
+    await expect(page.getByText("E2E Published Blog")).toBeVisible({
+      timeout: 15_000,
+    });
+    await expect(
+      page.getByRole("button", { name: "Publish to site" }),
+    ).toHaveCount(0);
     await expect(page.getByText("Publish to Instagram")).toHaveCount(0);
   });
 
@@ -179,32 +223,48 @@ test.describe("Carousel editorial consolidation — browser E2E", () => {
   test("publish panel shows Instagram LinkedIn and Publish to site when approved", async ({
     page,
   }) => {
-    await page.goto(`/dashboard/create/${E2E_FIXTURES.approvedPublish}/publish`);
+    await page.goto(
+      `/dashboard/create/${E2E_FIXTURES.approvedPublish}/publish`,
+    );
     await page.reload({ waitUntil: "domcontentloaded" });
 
     await expect(page.getByRole("tab", { name: "Instagram" })).toBeVisible();
     await expect(page.getByRole("tab", { name: "LinkedIn" })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Publish to site" })).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Publish to site" }),
+    ).toBeVisible();
   });
 
   // Scenario: Publish panel gated before approval
-  test("publish panel hides Publish to site before final approval", async ({ page }) => {
+  test("publish panel hides Publish to site before final approval", async ({
+    page,
+  }) => {
     await page.goto(`/dashboard/create/${E2E_FIXTURES.outline}/publish`);
     await page.reload({ waitUntil: "domcontentloaded" });
 
-    await expect(page.getByText("Complete final review in the create workspace")).toBeVisible();
-    await expect(page.getByRole("button", { name: "Publish to site" })).toHaveCount(0);
+    await expect(
+      page.getByText("Complete final review in the create workspace"),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Publish to site" }),
+    ).toHaveCount(0);
     await expect(page.getByRole("tab", { name: "Instagram" })).toBeVisible();
   });
 
   // Scenario: Send final review back to content phase (UI controls)
-  test("final review exposes send-back phase selector and revision flow", async ({ page }) => {
+  test("final review exposes send-back phase selector and revision flow", async ({
+    page,
+  }) => {
     await openCreateWorkspace(page, E2E_FIXTURES.finalReview);
 
     await expect(page.getByLabel("Send back to phase")).toBeVisible();
     await page.getByLabel("Send back to phase").selectOption("content");
-    await page.locator("#editorial-feedback").fill("Intro slide needs a personal anecdote");
-    await expect(page.getByRole("button", { name: "Request revision" })).toBeEnabled();
+    await page
+      .locator("#editorial-feedback")
+      .fill("Intro slide needs a personal anecdote");
+    await expect(
+      page.getByRole("button", { name: "Request revision" }),
+    ).toBeEnabled();
   });
 
   // Scenario: Create workspace requires authentication
@@ -217,7 +277,9 @@ test.describe("Carousel editorial consolidation — browser E2E", () => {
   });
 
   // Scenario: Outline revise structured reorder (CP-017) — expected fail until implemented
-  test("outline reorder UI is not yet available (CP-017 deferred)", async ({ page }) => {
+  test("outline reorder UI is not yet available (CP-017 deferred)", async ({
+    page,
+  }) => {
     await openCreateWorkspace(page, E2E_FIXTURES.outline);
 
     const draggable = page.locator('[draggable="true"]');
@@ -244,7 +306,9 @@ test.describe("Resume gap — @cp-resume-gap", () => {
   ];
 
   // Scenario: Outline artifacts appear without manual page refresh after research approval
-  test("@cp-resume-gap outline artifacts appear without manual refresh", async ({ page }) => {
+  test("@cp-resume-gap outline artifacts appear without manual refresh", async ({
+    page,
+  }) => {
     await page.route("**/workflow/resume", async (route) => {
       if (route.request().method() !== "POST") {
         await route.continue();
@@ -310,7 +374,8 @@ test.describe("Resume gap — @cp-resume-gap", () => {
           research_findings: [
             {
               source: "E2E security report",
-              summary: "Synthetic research findings for Playwright E2E validation.",
+              summary:
+                "Synthetic research findings for Playwright E2E validation.",
             },
           ],
           outline: OUTLINE_SLIDES,
@@ -324,7 +389,9 @@ test.describe("Resume gap — @cp-resume-gap", () => {
     await page.getByRole("button", { name: "Approve Phase" }).click();
 
     await expect(page.getByText("Hook slide")).toBeVisible({ timeout: 20_000 });
-    await expect(page.getByText("Failed to resume editorial workflow")).toHaveCount(0);
+    await expect(
+      page.getByText("Failed to resume editorial workflow"),
+    ).toHaveCount(0);
   });
 });
 
@@ -342,7 +409,9 @@ test.describe("Async resume — @cp-async-resume", () => {
   ];
 
   // Scenario: Approve clears loading via SSE not resume HTTP response
-  test("@cp-async-resume approve returns 202 without interval state polling", async ({ page }) => {
+  test("@cp-async-resume approve returns 202 without interval state polling", async ({
+    page,
+  }) => {
     const stateRequests: string[] = [];
 
     page.on("request", (request) => {
@@ -386,7 +455,9 @@ test.describe("Async resume — @cp-async-resume", () => {
   });
 
   // Scenario: Double-click approve does not enqueue duplicate background jobs
-  test("@cp-async-resume double-click sends at most one successful resume", async ({ page }) => {
+  test("@cp-async-resume double-click sends at most one successful resume", async ({
+    page,
+  }) => {
     const resumeStatuses: number[] = [];
 
     await page.route("**/workflow/resume", async (route) => {
@@ -423,18 +494,24 @@ test.describe("Publish to site — full browser flow", () => {
     page,
     browser,
   }) => {
-    await page.goto(`/dashboard/create/${E2E_FIXTURES.approvedPublish}/publish`);
+    await page.goto(
+      `/dashboard/create/${E2E_FIXTURES.approvedPublish}/publish`,
+    );
     await page.reload({ waitUntil: "domcontentloaded" });
 
     const publishButton = page.getByRole("button", { name: "Publish to site" });
     await expect(publishButton).toBeVisible({ timeout: 15_000 });
     await publishButton.click();
-    await expect(page.getByText(/public on the blog/i)).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByText(/public on the blog/i)).toBeVisible({
+      timeout: 15_000,
+    });
 
     const guestContext = await newGuestContext(browser);
     const guestPage = await guestContext.newPage();
     await guestPage.goto(`/blog/${E2E_FIXTURES.approvedPublish}`);
-    await expect(guestPage.getByText("E2E Published Blog")).toBeVisible({ timeout: 15_000 });
+    await expect(guestPage.getByText("E2E Published Blog")).toBeVisible({
+      timeout: 15_000,
+    });
     await guestContext.close();
   });
 });

@@ -104,6 +104,12 @@ export interface CoverPickInput {
   assetId: string;
 }
 
+/** Hide a saved cover from the choices, or offer it again. */
+export interface CoverHiddenInput {
+  assetId: string;
+  hidden: boolean;
+}
+
 /** ``useState`` pair holding the publish chat's conversation id. */
 export type ConversationIdState = [
   string | null,

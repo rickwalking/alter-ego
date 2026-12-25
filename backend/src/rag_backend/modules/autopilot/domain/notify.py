@@ -18,7 +18,8 @@ class ReviewNotice:
 
     ``profile`` is the ``Audience · Niche · Style`` line above the caption preview.
     ``fixable`` adds the “Fix issues” button under the quality issue lines.
-    ``cover`` drives the GrokBot cover preview and the slide-1 toggle.
+    ``cover`` drives the GrokBot cover preview and the slide-1 toggle;
+    ``cover_menu`` adds the button that opens the saved covers.
     """
 
     chat_id: str
@@ -33,6 +34,7 @@ class ReviewNotice:
     issues: tuple[str, ...] = ()
     fixable: bool = False
     cover: CoverOffer | None = None
+    cover_menu: bool = False
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -89,6 +91,7 @@ class ReviewFacts:
     issues: tuple[str, ...] = ()
     fixable: bool = False
     cover: CoverOffer | None = None
+    cover_menu: bool = False
 
 
 @dataclass(frozen=True, kw_only=True)

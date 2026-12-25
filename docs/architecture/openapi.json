@@ -2515,6 +2515,18 @@
             ],
             "title": "Rubric Id"
           },
+          "saved_cover_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Saved Cover Id"
+          },
           "slide_count": {
             "anyOf": [
               {
@@ -4450,7 +4462,7 @@
         "type": "object"
       },
       "CoverOptionResponse": {
-        "description": "One image slide 1 may show: a library photo or the GrokBot offer.",
+        "description": "One image slide 1 may show: a photo, a generated or saved cover, the offer.",
         "properties": {
           "asset_id": {
             "format": "uuid",
@@ -4464,7 +4476,7 @@
             "type": "string"
           },
           "source": {
-            "description": "library | offer",
+            "description": "library | generated | offer | saved",
             "title": "Source",
             "type": "string"
           }
@@ -11061,6 +11073,65 @@
         "title": "RubricEvaluationScore",
         "type": "object"
       },
+      "SavedCoverListResponse": {
+        "description": "The covers that may be chosen, least used first.",
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/SavedCoverResponse"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "SavedCoverListResponse",
+        "type": "object"
+      },
+      "SavedCoverResponse": {
+        "description": "One generated cover and how many carousels use it.",
+        "properties": {
+          "asset_id": {
+            "format": "uuid",
+            "title": "Asset Id",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "uses": {
+            "description": "Carousels with this cover on slide 1",
+            "minimum": 0.0,
+            "title": "Uses",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "asset_id",
+          "uses",
+          "created_at"
+        ],
+        "title": "SavedCoverResponse",
+        "type": "object"
+      },
+      "SavedCoverUpdateRequest": {
+        "description": "Hide the cover from every choice, or offer it again.",
+        "properties": {
+          "hidden": {
+            "title": "Hidden",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "hidden"
+        ],
+        "title": "SavedCoverUpdateRequest",
+        "type": "object"
+      },
       "SchedulePublishRequest": {
         "description": "Schedule a blog post for future publication.",
         "properties": {
@@ -15908,7 +15979,7 @@
         ]
       },
       "post": {
-        "description": "Create a new carousel project.\n\nA preset whose image provider key is unconfigured is rejected before any workflow\nspend (422 in production-like environments). A POV project's slide-1 photo is\nchecked before insert. theme is a string reference (root key, \"auto\" or a\ncustom-palette UUID) already validated by the schema; a custom palette is resolved\nand snapshotted at generation. New carousels are stamped with their mode's\npresentation policy version (legacy NULL-version rows stay v1), and the wizard's\ntemplate, persona and quality rubric are stored.",
+        "description": "Create a new carousel project.\n\nA preset whose image provider key is unconfigured is rejected before any workflow\nspend (422 in production-like environments). A POV project's slide-1 photo and\nsaved cover are checked before insert. theme is a string reference (root key, \"auto\" or a\ncustom-palette UUID) already validated by the schema; a custom palette is resolved\nand snapshotted at generation. New carousels are stamped with their mode's\npresentation policy version (legacy NULL-version rows stay v1), and the wizard's\ntemplate, persona and quality rubric are stored.",
         "operationId": "create_carousel_api_carousels_post",
         "requestBody": {
           "content": {
@@ -16244,6 +16315,144 @@
           }
         ],
         "summary": "Creator Asset Image",
+        "tags": [
+          "carousels"
+        ]
+      }
+    },
+    "/api/carousels/saved-covers": {
+      "get": {
+        "description": "The covers generated for earlier carousels, least used first.",
+        "operationId": "list_saved_covers_api_carousels_saved_covers_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SavedCoverListResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Not authenticated"
+          },
+          "403": {
+            "description": "Forbidden"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Saved Covers",
+        "tags": [
+          "carousels"
+        ]
+      }
+    },
+    "/api/carousels/saved-covers/{asset_id}": {
+      "patch": {
+        "description": "Hide a cover, or offer it again; carousels that use it keep it.",
+        "operationId": "update_saved_cover_api_carousels_saved_covers__asset_id__patch",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SavedCoverUpdateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Not authenticated"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "404": {
+            "description": "saved_cover_not_found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Update Saved Cover",
+        "tags": [
+          "carousels"
+        ]
+      }
+    },
+    "/api/carousels/saved-covers/{asset_id}/image": {
+      "get": {
+        "description": "The picture of one saved cover.",
+        "operationId": "saved_cover_image_api_carousels_saved_covers__asset_id__image_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "asset_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Asset Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Not authenticated"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "404": {
+            "description": "saved_cover_not_found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Saved Cover Image",
         "tags": [
           "carousels"
         ]
@@ -17124,7 +17333,7 @@
     },
     "/api/carousels/{project_id}/cover-options": {
       "get": {
-        "description": "Library photos (file present), then the GrokBot offer; current marked.",
+        "description": "What slide 1 may show (files present), with the current one marked.",
         "operationId": "list_cover_options_api_carousels__project_id__cover_options_get",
         "parameters": [
           {

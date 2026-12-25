@@ -8,7 +8,11 @@ cover offer:
   and any GrokBot cover is cleared, so the default POV slide 1 shows it;
 - the GrokBot offer is stored as ``slide_cover`` (the Telegram semantics);
 - a cover Grok generated from the owner's photos for this carousel is stored
-  as an ``ai_image`` ``slide_cover`` too.
+  as an ``ai_image`` ``slide_cover`` too, and so is a saved cover, one
+  generated for another carousel of the same company.
+
+A carousel of another company than the deployment's own is offered its company's
+saved covers only: the photos and the GrokBot offer are the owner's.
 
 Both write through ``SlideCoverSwitchService``: lock-version CAS under the
 project lock, then the republish (slides + PDFs, hero images reused).
@@ -44,6 +48,7 @@ from rag_backend.domain.constants.cover_generation import COVER_SOURCE_GENERATED
 from rag_backend.domain.constants.cover_review_switch import (
     ERR_COVER_SWITCH_REQUIRES_REVIEW,
 )
+from rag_backend.domain.constants.saved_cover import COVER_SOURCE_SAVED
 from rag_backend.domain.constants.slide_cover import COVER_KIND_AI_IMAGE
 from rag_backend.domain.content_mode import is_pov_family
 from rag_backend.domain.models import CarouselProject, CarouselStatus
@@ -52,7 +57,9 @@ from rag_backend.domain.models.carousel_conflict import (
     CarouselConflictError,
 )
 from rag_backend.domain.models.carousel_creator_asset import CarouselCreatorAsset
+from rag_backend.domain.models.saved_cover import saved_slide_cover
 from rag_backend.domain.models.slide_cover import SlideCover
+from rag_backend.modules.business_profile import is_tenant_carousel
 
 
 class CoverPickError(ValueError):
@@ -89,6 +96,26 @@ class GeneratedCoverSource(Protocol):
     async def covers(self, project_id: str) -> tuple[CarouselCreatorAsset, ...]: ...
 
 
+class SavedCoverSource(Protocol):
+    """The covers a carousel may use again, least used first."""
+
+    async def for_carousel(
+        self, project: CarouselProject
+    ) -> tuple[CarouselCreatorAsset, ...]: ...
+
+
+class _NoSavedCovers:
+    """No saved covers (a picker built without the library)."""
+
+    @staticmethod
+    async def for_carousel(
+        project: CarouselProject,
+    ) -> tuple[CarouselCreatorAsset, ...]:
+        """Always empty."""
+        del project
+        return ()
+
+
 class _NoGeneratedCovers:
     """No generated covers (a picker built without the generation store)."""
 
@@ -116,6 +143,7 @@ class CoverPickDeps:
     switcher: CoverSwitcher
     review: ReviewStateSource
     generated: GeneratedCoverSource = field(default_factory=_NoGeneratedCovers)
+    saved: SavedCoverSource = field(default_factory=_NoSavedCovers)
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -149,6 +177,12 @@ class _Candidates:
     library: tuple[CarouselCreatorAsset, ...]
     offer: SlideCover | None
     generated: tuple[CarouselCreatorAsset, ...] = ()
+    saved: tuple[CarouselCreatorAsset, ...] = ()
+
+    @property
+    def covers(self) -> tuple[CarouselCreatorAsset, ...]:
+        """The generated images: this carousel's, then the saved ones."""
+        return (*self.generated, *self.saved)
 
 
 def current_cover_asset(project: CarouselProject) -> UUID | None:
@@ -181,21 +215,18 @@ class CoverPickService:
         self._deps = deps
 
     async def options(self, project: CarouselProject) -> CoverOptions:
-        """Library photos, generated covers, then the GrokBot offer; 422 for non-POV."""
+        """Photos, own generated covers, the GrokBot offer, then the saved covers.
+
+        422 for a carousel without a slide-1 photo.
+        """
         _assert_pov(project)
         found = await self._candidates(project)
         library = tuple(
             CoverOption(asset_id=asset.id, source=COVER_SOURCE_LIBRARY)
             for asset in found.library
         )
-        generated = tuple(
-            CoverOption(
-                asset_id=asset.id,
-                source=COVER_SOURCE_GENERATED,
-                kind=COVER_KIND_AI_IMAGE,
-            )
-            for asset in found.generated
-        )
+        generated = _image_options(found.generated, COVER_SOURCE_GENERATED)
+        saved = _image_options(found.saved, COVER_SOURCE_SAVED)
         offer = found.offer
         offered = (
             (
@@ -208,7 +239,7 @@ class CoverPickService:
         )
         return CoverOptions(
             current_asset_id=current_cover_asset(project),
-            options=(*library, *generated, *offered),
+            options=(*library, *generated, *offered, *saved),
         )
 
     async def pick(self, command: CoverPickCommand) -> SlideCoverSwitchResult:
@@ -228,14 +259,11 @@ class CoverPickService:
         offer = found.offer
         if offer is not None and offer.asset_id == command.asset_id:
             return await self._deps.switcher.switch(_switch_command(command, offer))
-        made = next((a for a in found.generated if a.id == command.asset_id), None)
+        made = next((a for a in found.covers if a.id == command.asset_id), None)
         if made is not None:
-            cover = SlideCover(
-                asset_id=made.id,
-                kind=COVER_KIND_AI_IMAGE,
-                staged_path=made.relative_path,
+            return await self._deps.switcher.switch(
+                _switch_command(command, saved_slide_cover(made))
             )
-            return await self._deps.switcher.switch(_switch_command(command, cover))
         photo = next((a for a in found.library if a.id == command.asset_id), None)
         if photo is None:
             raise CoverPickError(ERR_COVER_PICK_ASSET_NOT_ALLOWED)
@@ -244,11 +272,42 @@ class CoverPickService:
         return await self._deps.switcher.switch(_switch_command(command, None, choice))
 
     async def _candidates(self, project: CarouselProject) -> _Candidates:
+        """What slide 1 may show; each image once, under its first source."""
+        project_id = str(project.id)
+        generated = await self._deps.generated.covers(project_id)
+        saved = await self._deps.saved.for_carousel(project)
+        if is_tenant_carousel(project):
+            return _Candidates(
+                library=(),
+                offer=None,
+                generated=generated,
+                saved=_others(saved, generated),
+            )
         owner_id = project.owner_id or ""
         library = await self._deps.library.photos(owner_id) if owner_id else ()
-        offer = await self._deps.offers.offer(str(project.id))
-        generated = await self._deps.generated.covers(str(project.id))
-        return _Candidates(library=library, offer=offer, generated=generated)
+        return _Candidates(
+            library=library,
+            offer=await self._deps.offers.offer(project_id),
+            generated=generated,
+            saved=_others(saved, generated),
+        )
+
+
+def _others(
+    saved: tuple[CarouselCreatorAsset, ...], generated: tuple[CarouselCreatorAsset, ...]
+) -> tuple[CarouselCreatorAsset, ...]:
+    """The saved covers that were not made for this carousel."""
+    own = {asset.id for asset in generated}
+    return tuple(asset for asset in saved if asset.id not in own)
+
+
+def _image_options(
+    assets: tuple[CarouselCreatorAsset, ...], source: str
+) -> tuple[CoverOption, ...]:
+    return tuple(
+        CoverOption(asset_id=asset.id, source=source, kind=COVER_KIND_AI_IMAGE)
+        for asset in assets
+    )
 
 
 def _switch_command(
@@ -275,5 +334,6 @@ __all__ = [
     "CoverPickService",
     "CoverSwitcher",
     "GeneratedCoverSource",
+    "SavedCoverSource",
     "current_cover_asset",
 ]

@@ -420,9 +420,9 @@ def _before_write(
     factory = async_sessionmaker(engine, expire_on_commit=False)
 
     async def _stage_then_owner_write(
-        session: object, target: tuple[object, object]
+        session: object, choice: carousel_cover_autoselect.CoverAtBaseline
     ) -> bool:
-        project_id = str(target[0].id)
+        project_id = str(choice.project.id)
         async with factory() as other:
             await other.execute(
                 update(CarouselProjectModel)
@@ -430,7 +430,7 @@ def _before_write(
                 .values(**values)
             )
             await other.commit()
-        return await original(session, target)
+        return await original(session, choice)
 
     monkeypatch.setattr(carousel_cover_autoselect, "_stage", _stage_then_owner_write)
 

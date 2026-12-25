@@ -41,6 +41,7 @@ from rag_backend.modules.autopilot.domain.review_issues import (
     review_keyboard_with_fix,
     with_issues,
 )
+from rag_backend.modules.autopilot.domain.saved_cover import with_saved_covers_row
 from rag_backend.modules.autopilot.infrastructure.telegram_payload import (
     accepted_payload,
     cover_photo_file,
@@ -148,10 +149,14 @@ class TelegramNotifier:
                 with_profile(notice.profile, caption_preview(notice.caption)),
                 notice.issues,
             ),
-            keyboard=with_cover_row(
-                review_keyboard_with_fix(notice.run_id, fixable=notice.fixable),
+            keyboard=with_saved_covers_row(
+                with_cover_row(
+                    review_keyboard_with_fix(notice.run_id, fixable=notice.fixable),
+                    notice.run_id,
+                    notice.cover,
+                ),
                 notice.run_id,
-                notice.cover,
+                offered=notice.cover_menu,
             ),
         )
         payload = await self._message(status)
