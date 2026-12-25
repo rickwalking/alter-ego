@@ -15,6 +15,9 @@
 #   scripts/ci/gates.sh all                     # backend + frontend
 #   scripts/ci/gates.sh backend:mutation        # run a single gate by name
 #   scripts/ci/gates.sh backend --changed-only  # fast local subset (no DB, no slow)
+#   scripts/ci/gates.sh backend --except=mutation  # every gate but one, which
+#                                               # another CI job runs (AE-0698)
+#   scripts/ci/gates.sh backend --list          # print the gates, run nothing
 #
 # Per-gate exit status (also reflected in the JSON summary line):
 #   0   PASS      — gate ran and succeeded
@@ -350,6 +353,15 @@ lookup_fn() {
   return 1
 }
 
+# Print the gates a scope would run, one per line, without running them.
+list_scope() {
+  local scope="$1" entry
+  local -n registry="$([[ "$scope" == backend ]] && echo BACKEND_GATES || echo FRONTEND_GATES)"
+  for entry in "${registry[@]}"; do
+    [[ "${entry%%:*}" == "$EXCEPT_GATE" ]] || echo "${scope}:${entry%%:*}"
+  done
+}
+
 run_scope() {
   local scope="$1" changed_only="$2" entry name fn
   local -n registry="$([[ "$scope" == backend ]] && echo BACKEND_GATES || echo FRONTEND_GATES)"
@@ -357,6 +369,9 @@ run_scope() {
     name="${entry%%:*}"; fn="${entry#*:}"
     if [[ "$changed_only" == "1" && "$CHANGED_ONLY_SKIP" == *" $name "* ]]; then
       echo ">>> ${scope}:${name}: SKIP (--changed-only)"; record "${scope}:${name}" "SKIP"; continue
+    fi
+    if [[ "$name" == "$EXCEPT_GATE" ]]; then
+      echo ">>> ${scope}:${name}: SKIP (--except)"; record "${scope}:${name}" "SKIP"; continue
     fi
     run_gate "${scope}:${name}" "$fn"
   done
@@ -386,11 +401,25 @@ print_summary() {
 # -----------------------------------------------------------------------------
 TARGET="${1:-}"
 CHANGED_ONLY=0
+LIST_ONLY=0
+EXCEPT_GATE=""
 for arg in "${@:2}"; do
   [[ "$arg" == "--changed-only" ]] && CHANGED_ONLY=1
+  [[ "$arg" == "--list" ]] && LIST_ONLY=1
+  [[ "$arg" == --except=* ]] && EXCEPT_GATE="${arg#--except=}"
 done
 
-[[ -z "$TARGET" ]] && { echo "Usage: gates.sh <backend|frontend|all|scope:gate> [--changed-only]" >&2; exit 2; }
+[[ -z "$TARGET" ]] && { echo "Usage: gates.sh <backend|frontend|all|scope:gate> [--changed-only] [--except=<gate>] [--list]" >&2; exit 2; }
+
+if [[ -n "$EXCEPT_GATE" ]]; then
+  [[ "$TARGET" == backend || "$TARGET" == frontend ]] || { echo "--except needs the backend or frontend scope" >&2; exit 2; }
+  lookup_fn "$TARGET" "$EXCEPT_GATE" >/dev/null || { echo "Unknown gate: ${TARGET}:${EXCEPT_GATE}" >&2; exit 2; }
+fi
+
+if [[ "$LIST_ONLY" == 1 ]]; then
+  [[ "$TARGET" == backend || "$TARGET" == frontend ]] || { echo "--list needs the backend or frontend scope" >&2; exit 2; }
+  list_scope "$TARGET"; exit 0
+fi
 
 case "$TARGET" in
   all)
