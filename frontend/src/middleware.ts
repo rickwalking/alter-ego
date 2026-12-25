@@ -1,14 +1,22 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { HTTP_STATUS } from "@/constants/api";
-import { AUTH_LOGIN_REDIRECT_PARAM } from "@/constants/auth";
+import { AUTH_LOGIN_REDIRECT_PARAM, HTTP_HEADER_HOST } from "@/constants/auth";
 import { FORBIDDEN_PATH, PUBLIC_ROUTE_PATHS } from "@/constants/public-routes";
 import { DASHBOARD_ROUTES } from "@/constants/dashboard-routes";
 import { linkedLocale } from "@/i18n/language-link";
 import { LOCALE_COOKIE, LOCALE_COOKIE_MAX_AGE } from "@/i18n/locale";
 import { COMPANY_COOKIE, COMPANY_HEADER } from "@/constants/studio-company";
-import { companyRoute, isServedCompanyPage } from "@/lib/company-routes";
-import { isPersonalDeployment, servedCompanies } from "@/lib/deployment";
+import {
+  companyRoute,
+  isServedCompanyPage,
+  studioHostRoute,
+} from "@/lib/company-routes";
+import {
+  isPersonalDeployment,
+  isStudioHost,
+  servedCompanies,
+} from "@/lib/deployment";
 import {
   isPublicRoute,
   isAuthRoute,
@@ -201,12 +209,50 @@ function chosenCompanyResponse(
   return studioResponse(request, company);
 }
 
-export async function middleware(request: NextRequest) {
+/**
+ * Who opens a page of the studio's own address: a company's own user. Anyone
+ * else signed in is refused, an administrator too, and may sign in as another user.
+ */
+async function studioSessionResponse(
+  request: NextRequest,
+): Promise<NextResponse> {
   const { pathname } = request.nextUrl;
-  const company = companyResponse(request);
-  if (company) {
-    return company;
+  const token = request.cookies.get(COOKIE_ACCESS_TOKEN)?.value;
+  if (!token) {
+    return anonymousResponse(request, pathname);
   }
+  const payload = await verifyAccessToken(token);
+  if (!payload) {
+    return invalidSessionResponse(request, pathname);
+  }
+  const member = memberResponse(request, payload);
+  if (member) {
+    return member;
+  }
+  return isAuthRoute(pathname)
+    ? openResponse(request)
+    : NextResponse.redirect(new URL(FORBIDDEN_PATH, request.url));
+}
+
+/** The answer of the studio's own address, which has none of the owner's site. */
+async function studioHostResponse(request: NextRequest): Promise<NextResponse> {
+  switch (studioHostRoute(request.nextUrl.pathname)) {
+    case "open":
+      return openResponse(request);
+    case "missing":
+      return new NextResponse(null, { status: HTTP_STATUS.NOT_FOUND });
+    case "studio":
+      return NextResponse.redirect(
+        new URL(DASHBOARD_ROUTES.CREATE, request.url),
+      );
+    case "guarded":
+      return studioSessionResponse(request);
+  }
+}
+
+/** The answer of the owner's own address, or of a company's deployment. */
+async function siteResponse(request: NextRequest): Promise<NextResponse> {
+  const { pathname } = request.nextUrl;
   if (
     isPublicRoute(pathname) ||
     isStaticAsset(pathname) ||
@@ -227,6 +273,16 @@ export async function middleware(request: NextRequest) {
     chosenCompanyResponse(request, payload.role) ??
     authenticatedResponse(request, pathname, payload.role)
   );
+}
+
+export async function middleware(request: NextRequest) {
+  const company = companyResponse(request);
+  if (company) {
+    return company;
+  }
+  return isStudioHost(request.headers.get(HTTP_HEADER_HOST))
+    ? studioHostResponse(request)
+    : siteResponse(request);
 }
 
 export const config = {

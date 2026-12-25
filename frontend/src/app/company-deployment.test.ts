@@ -83,14 +83,16 @@ describe("routes of a company deployment", () => {
 
 describe("robots.txt", () => {
   // Scenario: The personal site is off on a company deployment
-  it("keeps a company deployment out of search engines", () => {
+  it("keeps a company deployment out of search engines", async () => {
     vi.stubEnv("BUSINESS_PROFILE_KEY", COMPANY);
-    expect(robots()).toEqual({ rules: { userAgent: "*", disallow: "/" } });
+    expect(await robots()).toEqual({
+      rules: { userAgent: "*", disallow: "/" },
+    });
   });
 
   // Scenario: Personal deployment looks the same
-  it("is unchanged on the personal deployment", () => {
-    expect(robots()).toEqual({
+  it("is unchanged on the personal deployment", async () => {
+    expect(await robots()).toEqual({
       rules: { userAgent: "*", allow: "/", disallow: "/api/" },
       sitemap: "https://marinssolutions.com/sitemap.xml",
     });

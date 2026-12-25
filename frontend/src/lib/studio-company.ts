@@ -1,6 +1,12 @@
 import { headers } from "next/headers";
 import { COMPANY_HEADER } from "@/constants/studio-company";
-import { isPersonalDeployment, servedCompanies } from "@/lib/deployment";
+import { HTTP_HEADER_HOST } from "@/constants/auth";
+import {
+  isPersonalDeployment,
+  isStudioHost,
+  servedCompanies,
+  studioHost,
+} from "@/lib/deployment";
 
 /**
  * The company this page works as, or null for the installation's own profile.
@@ -16,7 +22,16 @@ export async function getStudioCompany(): Promise<string | null> {
   return company && served.includes(company) ? company : null;
 }
 
-/** Whether this page is the personal site or studio. */
+/**
+ * Whether this page is the personal site or studio. The request is read only when
+ * the studio has an address of its own, so other installations render as before.
+ */
 export async function isPersonalPage(): Promise<boolean> {
-  return isPersonalDeployment() && (await getStudioCompany()) === null;
+  if (!isPersonalDeployment() || (await getStudioCompany()) !== null) {
+    return false;
+  }
+  return (
+    studioHost() === null ||
+    !isStudioHost((await headers()).get(HTTP_HEADER_HOST))
+  );
 }

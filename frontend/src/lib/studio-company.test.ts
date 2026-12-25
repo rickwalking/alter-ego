@@ -1,13 +1,16 @@
 /** Gherkin: tests/features/dashboard-companies-ae0685.feature */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-const request = vi.hoisted(() => ({ company: null as string | null }));
+const request = vi.hoisted(() => ({
+  company: null as string | null,
+  host: "owner.example.com",
+}));
 const fetchOwnerResource = vi.hoisted(() => vi.fn());
 vi.mock("next/headers", () => ({
   headers: () =>
     Promise.resolve({
       get: (name: string) =>
-        name === "x-studio-company" ? request.company : null,
+        name === "x-studio-company" ? request.company : request.host,
     }),
 }));
 vi.mock("@/lib/owner-resource", () => ({ fetchOwnerResource }));
@@ -27,6 +30,7 @@ function carouselOf(key: string | null): void {
 
 beforeEach(() => {
   request.company = null;
+  request.host = "owner.example.com";
   fetchOwnerResource.mockReset();
   vi.stubEnv("BUSINESS_PROFILE_KEY", "");
   vi.stubEnv("BUSINESS_PROFILE_TENANTS", COMPANY);
@@ -39,6 +43,15 @@ describe("the company of a page", () => {
     request.company = COMPANY;
     expect(await getStudioCompany()).toBe(COMPANY);
     expect(await isPersonalPage()).toBe(false);
+  });
+
+  // Scenario: A visitor of the studio address
+  it("is neutral on the studio's own address before anyone signs in", async () => {
+    vi.stubEnv("STUDIO_HOST", "studio.example.com");
+    expect(await isPersonalPage()).toBe(true);
+    request.host = "studio.example.com";
+    expect(await isPersonalPage()).toBe(false);
+    expect(await getStudioCompany()).toBeNull();
   });
 
   // Scenario: A choice that is not served
