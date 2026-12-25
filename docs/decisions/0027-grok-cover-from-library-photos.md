@@ -94,4 +94,6 @@ Chosen: **option 1**. Contract: [GrokBot Image Bridge §2.4](../architecture/gro
   cover is generated from the title with v1, as before. Covers asked for by hand do not change.
   A carousel of another company gets no automatic cover, because the photo library is the owner's.
   What a photo shows is not recorded, so nothing checks whether the three photos show the same clothes.
+- Follow-up (AE-0688, 2026-12-24): a generated cover can be used on other carousels of the same company, and stands in for a new
+  one at a monthly limit ([ADR-0035](0035-saved-covers-per-company.md)).
 - Ticket: AE-0508. Related: ADR-0022 (image bridge), ADR-0024 (GrokBot cover asset).

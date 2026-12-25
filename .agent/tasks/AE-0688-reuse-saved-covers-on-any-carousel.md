@@ -1,6 +1,6 @@
 # AE-0688 — Reuse saved covers on any carousel
 
-Status: Intake
+Status: In Development
 Tier: T2
 Priority: High
 Type: Feature
