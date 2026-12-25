@@ -165,6 +165,17 @@ function isFullWorkflowState(
   );
 }
 
+/** A stage means the work has started, so the step no longer waits. */
+function mergeWaitingAhead(
+  prev: EditorialWorkflowState | null,
+  payload: WorkflowEventPayload,
+): number | null {
+  if (payload.run_stage) {
+    return null;
+  }
+  return payload.waiting_ahead ?? prev?.waiting_ahead ?? null;
+}
+
 /**
  * Run metadata merge — run.finished ends the run (fields cleared);
  * other events carry forward the payload's run fields or the previous state.
@@ -172,13 +183,17 @@ function isFullWorkflowState(
 function mergeRunMetadata(
   prev: EditorialWorkflowState | null,
   payload: WorkflowEventPayload,
-): Pick<EditorialWorkflowState, "run_started_at" | "run_stage"> {
+): Pick<
+  EditorialWorkflowState,
+  "run_started_at" | "run_stage" | "waiting_ahead"
+> {
   if (payload.event === EDITORIAL_WORKFLOW_SSE_EVENTS.RUN_FINISHED) {
-    return { run_started_at: null, run_stage: null };
+    return { run_started_at: null, run_stage: null, waiting_ahead: null };
   }
   return {
     run_started_at: payload.run_started_at ?? prev?.run_started_at ?? null,
     run_stage: payload.run_stage ?? prev?.run_stage ?? null,
+    waiting_ahead: mergeWaitingAhead(prev, payload),
   };
 }
 
@@ -192,6 +207,7 @@ type CarriedWorkflowFields = Omit<
   | "slide_drafts"
   | "run_started_at"
   | "run_stage"
+  | "waiting_ahead"
 >;
 
 type CarryKey = keyof CarriedWorkflowFields & keyof WorkflowEventPayload;

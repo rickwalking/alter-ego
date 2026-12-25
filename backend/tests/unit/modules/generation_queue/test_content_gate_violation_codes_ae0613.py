@@ -69,10 +69,9 @@ def _warning(code: str) -> dict[str, object]:
 
 
 def _is_storable_rule_id(code: str) -> bool:
-    return (
-        _RULE_ID.fullmatch(code) is not None
-        and sanitize_event_details({_CODES: code}) == {_CODES: code}
-    )
+    return _RULE_ID.fullmatch(code) is not None and sanitize_event_details({
+        _CODES: code
+    }) == {_CODES: code}
 
 
 def _report(violations: list[object]) -> dict[str, object]:

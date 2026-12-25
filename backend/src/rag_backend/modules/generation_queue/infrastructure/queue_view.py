@@ -26,6 +26,7 @@ from rag_backend.modules.generation_queue.constants import (
 from rag_backend.modules.generation_queue.domain import budget
 from rag_backend.modules.generation_queue.domain.budget import AttemptCounts
 from rag_backend.modules.generation_queue.domain.clock import UTC_CLOCK
+from rag_backend.modules.generation_queue.domain.line import line_of
 from rag_backend.modules.generation_queue.domain.models import GenerationRun
 from rag_backend.modules.generation_queue.domain.priority import priority_of
 from rag_backend.modules.generation_queue.infrastructure.models import (
@@ -47,6 +48,7 @@ class QueuedWork:
     id: str = ""
     status: str = STATUS_QUEUED
     priority: int = 0
+    line: int = 0
     pgq_job_id: int | None = None
     started_at: datetime | None = None
     next_attempt_at: datetime | None = None
@@ -71,6 +73,7 @@ def _queued_work(row: GenerationRunModel) -> QueuedWork:
         created_at=row.created_at,
         status=row.status,
         priority=priority_of(row.payload or {}),
+        line=line_of(row.payload or {}),
         pgq_job_id=row.pgq_job_id,
         started_at=row.started_at,
         next_attempt_at=row.next_attempt_at,

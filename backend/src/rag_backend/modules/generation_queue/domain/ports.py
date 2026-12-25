@@ -7,13 +7,14 @@ of work. Every port is async and owns its own session or connection.
 
 from __future__ import annotations
 
-from collections.abc import Awaitable, Callable, Sequence
+from collections.abc import Awaitable, Callable, Mapping, Sequence
 from contextlib import AbstractAsyncContextManager
 from datetime import datetime
 from enum import StrEnum
 from typing import Protocol
 from uuid import UUID
 
+from rag_backend.modules.generation_queue.domain.line import WaitingJob
 from rag_backend.modules.generation_queue.domain.models import (
     AttemptDeadLetterCommand,
     CountsUpdate,
@@ -124,6 +125,10 @@ class JobQueue(Protocol):
         """Raise a queued job to the run's priority; its due time stays."""
         ...
 
+    async def place(self, places: Mapping[int, int]) -> None:
+        """Give waiting jobs (by job id) their line number; due times stay."""
+        ...
+
     async def existing(self, job_ids: Sequence[int]) -> set[int]:
         """Which of these job ids still exist in the queue table."""
         ...
@@ -135,6 +140,44 @@ class JobQueue(Protocol):
     async def forget(self, job_id: int) -> None:
         """Delete a held job once it is mirrored as a dead letter."""
         ...
+
+
+class GenerationLines(Protocol):
+    """Who waits for which company, and who was served when."""
+
+    async def waiting(self) -> list[WaitingJob]:
+        """All work that is not running, handed over or not, oldest first."""
+        ...
+
+    async def served(self) -> dict[str, datetime]:
+        """When each company last had work done; absent when not recently."""
+        ...
+
+    async def save(self, places: Mapping[UUID, int]) -> None:
+        """Store the line number of runs that still wait."""
+        ...
+
+
+class _NoLines:
+    """Nobody waits: the queue keeps its own order."""
+
+    @staticmethod
+    async def waiting() -> list[WaitingJob]:
+        """No job to place."""
+        return []
+
+    @staticmethod
+    async def served() -> dict[str, datetime]:
+        """No company was served."""
+        return {}
+
+    @staticmethod
+    async def save(places: Mapping[UUID, int]) -> None:
+        """Nothing to store."""
+        del places
+
+
+NO_LINES: GenerationLines = _NoLines()
 
 
 class DeadLetterNotices(Protocol):

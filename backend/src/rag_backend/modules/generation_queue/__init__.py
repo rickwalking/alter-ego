@@ -25,6 +25,7 @@ from rag_backend.modules.generation_queue.public import (
     format_queue_schema_report,
     hold_project_drive,
     register_persistence_models,
+    run_turn,
     stage_workflow_resume,
     verify_queue_schema,
 )
@@ -43,6 +44,7 @@ __all__ = [
     "hold_project_drive",
     "read_generation_log",
     "register_persistence_models",
+    "run_turn",
     "stage_workflow_resume",
     "verify_queue_schema",
 ]

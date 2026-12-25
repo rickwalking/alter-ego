@@ -53,6 +53,7 @@
     "slide_image_prompts": null,
     "status": "draft",
     "takes_artwork": true,
+    "waiting_ahead": null,
     "workflow_status": "running"
   },
   "cookies": {},

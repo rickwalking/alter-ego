@@ -66,3 +66,27 @@ async def test_resume_queues_one_run_and_runs_nothing(client: AsyncClient) -> No
     )
     assert state.json()["phase_status"] == PHASE_STATUS_IN_PROGRESS
     assert state.json()["current_phase"] == PHASE_RESEARCH
+    assert state.json()["waiting_ahead"] == 0
+
+
+@pytest.mark.asyncio
+async def test_a_carousel_with_nothing_queued_does_not_wait(
+    client: AsyncClient,
+) -> None:
+    """Scenario: The screen says how many are ahead"""
+    editor = await create_user("not-waiting@example.com", UserRole.EDITOR)
+    project_id = await create_carousel(editor, is_public=False)
+    await seed_workflow_phase(
+        client,
+        project_id,
+        phase=PHASE_RESEARCH,
+        phase_status=PHASE_STATUS_AWAITING_HUMAN,
+        extra_state={"research_findings": [{"title": "F", "summary": "D"}]},
+    )
+
+    state = await client.get(
+        f"/api/carousels/{project_id}/workflow/state", headers=auth_header(editor)
+    )
+
+    assert state.status_code == 200
+    assert state.json()["waiting_ahead"] is None
