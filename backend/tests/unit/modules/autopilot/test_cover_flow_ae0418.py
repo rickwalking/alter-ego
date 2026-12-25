@@ -61,6 +61,7 @@ from rag_backend.modules.autopilot.domain.notify import (
     StatusNotice,
     StatusSendResult,
 )
+from rag_backend.modules.autopilot.domain.saved_cover import SavedCoverMenu
 from rag_backend.modules.autopilot.infrastructure.cover_offers import (
     CoverFactsSources,
     CoverReviewFacts,
@@ -463,10 +464,25 @@ class _ByCarousel:
         return self.run
 
 
+class _SavedCovers:
+    """A library with one way to change slide 1."""
+
+    async def menu(self, project_id: str) -> SavedCoverMenu:
+        del project_id
+        return SavedCoverMenu(photo_back=True)
+
+    async def slide_cover(self, project_id: str, asset_id: UUID) -> None:
+        del project_id, asset_id
+
+
 def _decorated(inner: ReviewFacts | None, run: AutopilotRun | None) -> CoverReviewFacts:
     return CoverReviewFacts(
         _Facts(facts=inner),
-        CoverFactsSources(runs=_ByCarousel(run=run), offers=_Offers(offer_for=_OFFER)),
+        CoverFactsSources(
+            runs=_ByCarousel(run=run),
+            offers=_Offers(offer_for=_OFFER),
+            saved=_SavedCovers(),
+        ),
     )
 
 
@@ -478,6 +494,7 @@ class TestReviewFacts:
         loaded = await _decorated(base, _run(_S.AWAITING_OWNER)).load("p")
         assert loaded is not None
         assert loaded.cover == _OFFER
+        assert loaded.cover_menu
 
     @pytest.mark.asyncio
     async def test_passes_through_without_a_run_or_facts(self) -> None:

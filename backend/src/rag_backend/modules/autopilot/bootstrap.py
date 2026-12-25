@@ -323,7 +323,7 @@ def runner_dependencies(
         EditorialAutoCoverScheduler,
     )
     from rag_backend.modules.autopilot.infrastructure.cover_images import (
-        EditorialCoverSwitcher,
+        cover_switcher,
     )
     from rag_backend.modules.autopilot.infrastructure.cover_offers import cover_offers
     from rag_backend.modules.autopilot.infrastructure.editorial_driver import (
@@ -333,7 +333,9 @@ def runner_dependencies(
     from rag_backend.modules.autopilot.infrastructure.project_inputs import (
         SqlProjectInputs,
     )
-    from rag_backend.modules.editorial.public import CheckpointEngineReopener
+    from rag_backend.modules.autopilot.infrastructure.saved_covers import (
+        EditorialSavedCovers,
+    )
 
     repo = SqlAlchemyAutopilotRepository(session)
     auto_cover = EditorialAutoCoverScheduler(
@@ -371,9 +373,8 @@ def runner_dependencies(
         gate_repair=autofixer,
         slide_fix=autofixer,
         covers=cover_offers(session),
-        cover_switch=EditorialCoverSwitcher(
-            session, CheckpointEngineReopener(config.checkpointer)
-        ),
+        saved_covers=EditorialSavedCovers(session),
+        cover_switch=cover_switcher(session, config.checkpointer),
         auto_cover=auto_cover,
         cover_apply=auto_cover,
         spacing=StartSpacing(

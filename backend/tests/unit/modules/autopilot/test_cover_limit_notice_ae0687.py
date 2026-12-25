@@ -58,8 +58,9 @@ _TOKEN = "bot-token"
 _MESSAGE_URL = f"https://api.telegram.org/bot{_TOKEN}/sendMessage"
 _CAP_TEXT = (
     "🖼️ Limite de 100 capas geradas neste mês atingido. Renova em 31/12 às 21:00, "
-    "horário de Brasília. Até lá, os novos carrosséis usam uma foto da sua "
-    "biblioteca na capa."
+    "horário de Brasília. Até lá, os novos carrosséis usam a capa "
+    "salva que você menos usou. Sem capas salvas, usam uma foto da sua "
+    "biblioteca."
 )
 
 

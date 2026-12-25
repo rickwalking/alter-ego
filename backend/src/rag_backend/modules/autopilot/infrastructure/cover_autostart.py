@@ -5,7 +5,8 @@ carousel. Without the owner's recorded consent (the ``AUTOPILOT_COVER_CONSENT``
 switch) the step skips and logs before any photo is even read — none leaves
 the app. The generation runs on its own session, so a failure can never break
 the tick's session: the run is never affected by the cover. A refusal by a
-monthly limit goes to ``limit_notice`` (None without Telegram).
+monthly limit puts the least used saved cover on slide 1, when there is one, and
+goes to ``limit_notice`` (None without Telegram).
 
 ``apply_cover`` (the runner, at each gate before it resumes) puts the
 succeeded cover on slide 1 under the same consent; the editorial selection
@@ -22,9 +23,11 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from rag_backend.modules.autopilot.cover_constants import (
     ACTION_APPLY_COVER,
+    ACTION_SAVED_COVER,
     LOG_COVER,
     LOG_COVER_AUTO_SKIPPED,
     LOG_COVER_AUTO_STARTED,
+    LOG_COVER_SAVED_USED,
     SKIP_COVER_NO_CONSENT,
 )
 from rag_backend.modules.autopilot.domain.cover_limit import (
@@ -33,8 +36,10 @@ from rag_backend.modules.autopilot.domain.cover_limit import (
 )
 from rag_backend.modules.editorial.public import (
     AutoCoverOutcome,
+    MonthlyCoverLimit,
     schedule_autopilot_cover,
     select_cover_at_gate,
+    use_least_used_cover,
 )
 
 logger = structlog.get_logger()
@@ -69,7 +74,9 @@ class EditorialAutoCoverScheduler:
             return
         if not outcome.scheduled:
             _log_skip(project_id, outcome.reason)
-            await self._tell_owner(outcome, moment)
+            if outcome.monthly_limit is not None:
+                await self._use_saved_cover(project_id)
+                await self._tell_owner(outcome.monthly_limit, moment)
             return
         logger.info(
             LOG_COVER,
@@ -90,10 +97,27 @@ class EditorialAutoCoverScheduler:
             )
             return False
 
-    async def _tell_owner(self, outcome: AutoCoverOutcome, moment: datetime) -> None:
-        """The month's notice, only when a monthly limit refused the cover."""
-        limit = outcome.monthly_limit
-        if limit is None or self._limit_notice is None:
+    async def _use_saved_cover(self, project_id: str) -> None:
+        """Slide 1 takes the least used saved cover; the photo stays without one."""
+        try:
+            asset_id = await use_least_used_cover(self._sessions, project_id)
+        except Exception:
+            logger.exception(
+                LOG_COVER, action=ACTION_SAVED_COVER, project_id=project_id
+            )
+            return
+        if asset_id is None:
+            return
+        logger.info(
+            LOG_COVER,
+            outcome=LOG_COVER_SAVED_USED,
+            project_id=project_id,
+            asset_id=str(asset_id),
+        )
+
+    async def _tell_owner(self, limit: MonthlyCoverLimit, moment: datetime) -> None:
+        """The month's notice, once."""
+        if self._limit_notice is None:
             return
         await self._limit_notice.refused(
             CoverLimitRefusal(
