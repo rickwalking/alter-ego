@@ -24,7 +24,8 @@ const EMPTY_VALUES: PasswordChangeValues = {
 
 /**
  * The change-password form: validates, sends, then refreshes the session.
- * After a forced change (`forced`) the user is sent on to the dashboard; a
+ * After a forced change (`forced`) everything refused until then is asked for
+ * again, and the user is sent on to the dashboard; a
  * normal change shows a success message and clears the form.
  */
 export function useChangePassword(forced: boolean): ChangePasswordController {
@@ -40,7 +41,9 @@ export function useChangePassword(forced: boolean): ChangePasswordController {
   };
 
   const finishSuccess = async (): Promise<void> => {
-    await queryClient.invalidateQueries({ queryKey: authKeys.currentUser() });
+    await queryClient.invalidateQueries(
+      forced ? {} : { queryKey: authKeys.currentUser() },
+    );
     setValues(EMPTY_VALUES);
     setSucceeded(true);
     if (forced) {

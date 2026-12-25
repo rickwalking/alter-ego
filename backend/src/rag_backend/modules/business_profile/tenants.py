@@ -7,7 +7,7 @@ reads the profile stored on it.
 
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Collection
 
 from sqlalchemy import ColumnElement, Select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -20,6 +20,7 @@ from rag_backend.modules.business_profile.application.carousel_profile import (
 )
 from rag_backend.modules.business_profile.application.chosen_company import (
     chosen_company_key,
+    works_as_member,
 )
 from rag_backend.modules.business_profile.application.resolver import (
     BusinessProfileResolver,
@@ -39,6 +40,7 @@ from rag_backend.modules.business_profile.domain.errors import (
 )
 from rag_backend.modules.business_profile.domain.models import BusinessProfile
 from rag_backend.modules.business_profile.infrastructure.company_rows import (
+    any_outside,
     carousels_of,
     ids_outside,
     personas_without,
@@ -89,6 +91,17 @@ def checked_choice(key: str) -> str | None:
     return key
 
 
+def checked_member_company(key: str) -> str:
+    """The company of one of its own users, when this deployment still serves it.
+
+    Raises ``CompanyNotServedError`` otherwise: the user then has nothing here, and
+    never the deployment's own studio.
+    """
+    if key not in {profile.key for profile in bootstrap.current_resolver().tenants()}:
+        raise CompanyNotServedError
+    return key
+
+
 def carousel_company_key(carousel: ProfiledCarousel) -> str:
     """The key of the company the carousel belongs to."""
     return carousel.business_profile_key or DEFAULT_BUSINESS_PROFILE_KEY
@@ -97,6 +110,17 @@ def carousel_company_key(carousel: ProfiledCarousel) -> str:
 def is_tenant_carousel(carousel: ProfiledCarousel) -> bool:
     """Whether the carousel belongs to a company other than the deployment's own."""
     return carousel_company_key(carousel) != bootstrap.current_resolver().choice.key
+
+
+def company_opens(carousel: ProfiledCarousel) -> bool | None:
+    """Whether the company alone decides who opens the carousel, and how.
+
+    A company's user opens every carousel of the company and no other. For anyone else
+    the answer is None, and the caller asks who owns the carousel.
+    """
+    if not works_as_member():
+        return None
+    return carousel_company_key(carousel) == chosen_company_key()
 
 
 def refuse_tenant_carousel(carousel: ProfiledCarousel) -> None:
@@ -121,6 +145,12 @@ def chosen_carousels() -> ColumnElement[bool]:
 def hidden_carousel_ids() -> Select[tuple[str]]:
     """The ids of the carousels a list may not show, for rows that only name one."""
     return ids_outside(chosen_company_key() or bootstrap.current_resolver().choice.key)
+
+
+async def names_hidden_carousel(ids: Collection[str]) -> bool:
+    """Whether one of ``ids`` is a carousel the request may not see."""
+    own = bootstrap.current_resolver().choice.key
+    return await any_outside(ids, chosen_company_key() or own)
 
 
 def _materials(resolver: BusinessProfileResolver) -> dict[str, StarterMaterial]:
@@ -216,13 +246,16 @@ __all__ = [
     "carousel_company_key",
     "check_tenants",
     "checked_choice",
+    "checked_member_company",
     "chosen_carousels",
     "chosen_profile",
+    "company_opens",
     "ensure_company_rows",
     "hidden_carousel_ids",
     "is_own_persona",
     "is_own_rubric",
     "is_tenant_carousel",
+    "names_hidden_carousel",
     "own_personas",
     "own_rubrics",
     "persona_name_fits",

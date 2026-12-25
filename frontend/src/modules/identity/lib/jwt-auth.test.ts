@@ -84,4 +84,19 @@ describe("verifyAccessToken", () => {
     verified({ sub: SUB, role: 7, type: JWT_TYPE_AUTH });
     expect(await verifyAccessToken(TOKEN)).toBeNull();
   });
+
+  // Scenario: A company's user opens the studio
+  it("carries the company of a company's own user", async () => {
+    verified({ role: ROLE, type: JWT_TYPE_AUTH, company: "seguros-teste" });
+    expect((await verifyAccessToken(TOKEN))?.company).toBe("seguros-teste");
+  });
+
+  // Scenario: A malformed company in the session
+  it.each([null, 7, ["seguros-teste"]])(
+    "refuses a session whose company is %j",
+    async (company) => {
+      verified({ role: ROLE, type: JWT_TYPE_AUTH, company });
+      expect(await verifyAccessToken(TOKEN)).toBeNull();
+    },
+  );
 });

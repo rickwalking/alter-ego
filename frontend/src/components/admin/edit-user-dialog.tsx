@@ -117,7 +117,9 @@ export function EditUserDialog({
 }: Readonly<EditUserDialogProps>) {
   const t = useTranslations("admin");
   const lockHintId = useId();
+  const companyHintId = useId();
   const lockedBy = isLastActiveAdmin ? lockHintId : undefined;
+  const worksForCompany = Boolean(user.company);
   const [role, setRole] = useState(user.role);
   const [isActive, setIsActive] = useState(user.is_active);
   const [fullName, setFullName] = useState(user.full_name);
@@ -176,9 +178,14 @@ export function EditUserDialog({
         <UserRoleSelect
           value={role}
           onChange={setRole}
-          disabled={isLastActiveAdmin}
-          describedBy={lockedBy}
+          disabled={isLastActiveAdmin || worksForCompany}
+          describedBy={worksForCompany ? companyHintId : lockedBy}
         />
+        {worksForCompany && (
+          <p id={companyHintId} className={DIALOG_MUTED_TEXT_CLASS}>
+            {t("companyAdminError")}
+          </p>
+        )}
 
         <UserActiveField
           checked={isActive}

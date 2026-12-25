@@ -21,9 +21,11 @@ from rag_backend.application.services.carousel.strategy_handlers import (
     ApplyStrategyResponse,
     StrategyListResponse,
 )
-from rag_backend.domain.models import CarouselStatus
+from rag_backend.domain.models import CarouselStatus, User
 from rag_backend.infrastructure.logging import get_logger
 from rag_backend.modules.presentation import PresentationHandlers
+
+from .carousel_access import assert_carousel_project_access
 
 logger = get_logger()
 
@@ -59,6 +61,7 @@ async def apply_strategy(
         ),
     ],
     handlers: Annotated[PresentationHandlers, Depends(get_presentation_handlers)],
+    user: Annotated[User, Depends(require_authenticated_user)],
 ) -> ApplyStrategyResponse:
     if not handlers.strategy_exists(name):
         raise HTTPException(
@@ -72,6 +75,8 @@ async def apply_strategy(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=_ERR_PROJECT_NOT_FOUND,
         )
+    reviewer_id = await handlers.get_assigned_reviewer_id(project_id)
+    assert_carousel_project_access(project, user, assigned_reviewer_id=reviewer_id)
     if project.status != CarouselStatus.COMPLETED:
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,

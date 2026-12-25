@@ -16,4 +16,5 @@ def to_user_view(user: User) -> UserView:
         is_active=user.is_active,
         created_at=user.created_at,
         updated_at=user.updated_at,
+        company_key=user.company_key,
     )

@@ -18,7 +18,7 @@ from rag_backend.api.dependencies.publishing import (
     PublishingComposition,
     build_publishing_module,
 )
-from rag_backend.api.dependencies.resource_access import assert_domain_owner_or_admin
+from rag_backend.api.dependencies.resource_access import assert_carousel_access
 from rag_backend.api.middleware.rate_limiting import limiter
 from rag_backend.api.schemas import (
     CarouselCaptionResponse,
@@ -135,7 +135,7 @@ async def generate_caption(
     project = await repo.get_project_by_id(project_id)
     if project is None:
         raise HTTPException(status_code=404, detail=ERR_CAROUSEL_NOT_FOUND)
-    assert_domain_owner_or_admin(project.owner_id, user)
+    assert_carousel_access(project, user)
     caption = await publishing.service.read_caption(Publication(project=project))
     return CarouselCaptionResponse(
         caption=caption,
@@ -179,7 +179,7 @@ async def publish_to_instagram(
     project = await repo.get_project_by_id(project_id)
     if project is None:
         raise HTTPException(status_code=404, detail=ERR_CAROUSEL_NOT_FOUND)
-    assert_domain_owner_or_admin(project.owner_id, user)
+    assert_carousel_access(project, user)
     model = await db.get(CarouselProjectModel, str(project_id))
     if model is None:
         raise HTTPException(status_code=404, detail=ERR_CAROUSEL_NOT_FOUND)
@@ -270,7 +270,7 @@ async def instagram_publish_status(
     project = await deps.repo.get_project_by_id(project_id)
     if project is None:
         raise HTTPException(status_code=404, detail=ERR_CAROUSEL_NOT_FOUND)
-    assert_domain_owner_or_admin(project.owner_id, deps.user)
+    assert_carousel_access(project, deps.user)
     module = bootstrap_module(AutopilotBootstrapDeps(session=deps.db))
     view = await module.instagram_status(str(project_id))
     return InstagramPublishStatusResponse(

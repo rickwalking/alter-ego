@@ -2,7 +2,7 @@
 
 Thin HTTP adapters. Each endpoint reads the project/slides through the
 presentation :class:`PresentationHandlers` (via the presentation facade), applies
-the access check at the edge (``assert_domain_owner_or_admin`` /
+the access check at the edge (``assert_carousel_access`` /
 ``assert_carousel_public``), and builds the FileResponse / response schema. The
 design-token merge is reached through the handler (the presentation
 read) instead of importing the merge utility directly; the routes no longer
@@ -44,7 +44,7 @@ from rag_backend.api.dependencies.publishing import (
     PublishingComposition,
     build_publishing_module,
 )
-from rag_backend.api.dependencies.resource_access import assert_domain_owner_or_admin
+from rag_backend.api.dependencies.resource_access import assert_carousel_access
 from rag_backend.api.middleware.rate_limiting import limiter
 from rag_backend.api.schemas import (
     CarouselBlogI18nResponse,
@@ -164,7 +164,7 @@ async def get_carousel_pdf(
 ) -> FileResponse:
     """Stream the carousel.pdf file for LinkedIn document posting."""
     project = await _load_project_or_404(handlers, project_id)
-    assert_domain_owner_or_admin(project.owner_id, user)
+    assert_carousel_access(project, user)
     pdf_file = _resolve_pdf_file(project, lang)
     if pdf_file is None:
         raise HTTPException(status_code=404, detail=ERR_PDF_NOT_GENERATED)
@@ -361,7 +361,7 @@ async def get_carousel_slides(
 ) -> list[CarouselSlideResponse]:
     """Get all slides for a carousel project."""
     project = await _load_project_or_404(handlers, project_id)
-    assert_domain_owner_or_admin(project.owner_id, user)
+    assert_carousel_access(project, user)
     slides = await handlers.get_slides(project_id)
     return [CarouselSlideResponse.model_validate(s) for s in slides]
 
@@ -383,7 +383,7 @@ async def download_carousel(
 ) -> dict[str, list[str]]:
     """Get download info for carousel files."""
     project = await _load_project_or_404(handlers, project_id)
-    assert_domain_owner_or_admin(project.owner_id, user)
+    assert_carousel_access(project, user)
     if project.output_dir is None:
         raise HTTPException(status_code=404, detail=ERR_CAROUSEL_NOT_GENERATED)
     output_path = Path(project.output_dir).resolve()

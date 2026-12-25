@@ -23,9 +23,12 @@ from fastapi import APIRouter, Depends, HTTPException, Request, status
 from pydantic import BaseModel, EmailStr, Field, StringConstraints
 
 from rag_backend.api.constants import (
+    ERR_CODE_COMPANY_ADMIN,
+    ERR_CODE_COMPANY_UNKNOWN,
     ERR_CODE_LAST_ADMIN,
     ERR_CODE_SELF_DELETE,
     ERR_CODE_USER_EMAIL_EXISTS,
+    ERR_COMPANY_UNKNOWN,
     ERR_LAST_ACTIVE_ADMIN_DEACTIVATE,
     ERR_LAST_ADMIN_DEMOTE,
 )
@@ -36,7 +39,12 @@ from rag_backend.api.middleware.rate_limiting import limiter
 from rag_backend.api.schemas.coded_error import CodedErrorResponse
 from rag_backend.domain.constants import MIN_PASSWORD_LENGTH
 from rag_backend.domain.constants.auth import FULL_NAME_MAX_LENGTH, VALID_ROLES
+from rag_backend.modules.business_profile import (
+    CompanyNotServedError,
+    checked_member_company,
+)
 from rag_backend.modules.identity import (
+    CompanyAdminError,
     CreateUserInput,
     DeleteUserInput,
     IdentityServices,
@@ -56,12 +64,17 @@ router = APIRouter(prefix="/admin/users", tags=["admin"])
 
 
 class CreateUserRequest(BaseModel):
-    """Request body for creating a user."""
+    """Request body for creating a user.
+
+    ``company`` is the key of the one company the user works for, among those this
+    installation serves besides its own; left out, the user is the installation's.
+    """
 
     email: EmailStr
     full_name: str = Field(..., min_length=2, max_length=255)
     role: str = Field(default="editor")
     password: str | None = Field(None, min_length=MIN_PASSWORD_LENGTH)
+    company: str | None = Field(None, max_length=64)
 
 
 class UpdateUserRequest(BaseModel):
@@ -94,6 +107,7 @@ class UserResponse(BaseModel):
     role: str
     is_active: bool
     created_at: str
+    company: str | None = None
 
 
 class UserListResponse(BaseModel):
@@ -125,6 +139,27 @@ def _invalid_role(exc: InvalidRoleError) -> HTTPException:
     )
 
 
+def _company_admin(exc: CompanyAdminError) -> CodedHTTPException:
+    """Map a company's user who would be an administrator to a 409."""
+    return CodedHTTPException(
+        status.HTTP_409_CONFLICT, str(exc), ERR_CODE_COMPANY_ADMIN
+    )
+
+
+def _served_company(key: str | None) -> str | None:
+    """The company to create the user in, or 422 when it is not served here."""
+    if key is None:
+        return None
+    try:
+        return checked_member_company(key)
+    except CompanyNotServedError as exc:
+        raise CodedHTTPException(
+            status.HTTP_422_UNPROCESSABLE_CONTENT,
+            ERR_COMPANY_UNKNOWN,
+            ERR_CODE_COMPANY_UNKNOWN,
+        ) from exc
+
+
 def _not_found(user_id: UUID) -> HTTPException:
     """Map a missing-user domain error to the legacy 404 response."""
     return HTTPException(
@@ -142,6 +177,7 @@ def _to_response(view: UserView) -> UserResponse:
         role=view.role,
         is_active=view.is_active,
         created_at=view.created_at.isoformat(),
+        company=view.company_key,
     )
 
 
@@ -178,7 +214,10 @@ async def list_users(
         403: {"description": "Admin access required"},
         409: {
             "model": CodedErrorResponse,
-            "description": "User already exists (code user_email_exists)",
+            "description": (
+                "User already exists (code user_email_exists), or a company's user"
+                " as an administrator (code company_admin)"
+            ),
         },
     },
 )
@@ -201,8 +240,11 @@ async def create_user(
                 full_name=body.full_name,
                 role=body.role,
                 password=body.password,
+                company_key=_served_company(body.company),
             )
         )
+    except CompanyAdminError as exc:
+        raise _company_admin(exc) from exc
     except InvalidRoleError as exc:
         raise _invalid_role(exc) from exc
     except UserAlreadyExistsError as exc:
@@ -228,7 +270,8 @@ async def create_user(
         409: {
             "model": CodedErrorResponse,
             "description": (
-                "Cannot demote or deactivate the last active admin (code last_admin)"
+                "Cannot demote or deactivate the last active admin (code last_admin),"
+                " or make a company's user an administrator (code company_admin)"
             ),
         },
     },
@@ -255,6 +298,8 @@ async def update_user(
         raise _invalid_role(exc) from exc
     except UserNotFoundError as exc:
         raise _not_found(user_id) from exc
+    except CompanyAdminError as exc:
+        raise _company_admin(exc) from exc
     except LastActiveAdminDeactivationError as exc:
         raise CodedHTTPException(
             status.HTTP_409_CONFLICT,

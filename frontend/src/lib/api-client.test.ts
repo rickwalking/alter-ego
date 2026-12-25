@@ -9,9 +9,13 @@ import {
 } from "./api-client";
 import { z } from "zod";
 
-function mockWindowLocation(): { get href(): string; set href(value: string) } {
+function mockWindowLocation(pathname = "/"): {
+  get href(): string;
+  set href(value: string);
+} {
   let href = "";
   const location = {
+    pathname,
     get href() {
       return href;
     },
@@ -319,6 +323,22 @@ describe("API Client Module", () => {
           expect(location.href).toBe("/dashboard/account/password");
         },
       );
+
+      // Scenario: The first sign-in of a company's user
+      it("Then the change-password page itself is not loaded again", async () => {
+        const location = mockWindowLocation("/dashboard/account/password");
+        vi.stubGlobal(
+          "fetch",
+          vi.fn().mockResolvedValue({
+            ok: false,
+            status: 403,
+            json: () => Promise.resolve({ code: "password_change_required" }),
+          }),
+        );
+
+        await expect(apiCall("/api/test", testSchema)).rejects.toThrow();
+        expect(location.href).toBe("");
+      });
     });
 
     describe("When the API returns an HTTP error", () => {

@@ -35,7 +35,7 @@ from rag_backend.api.dependencies.carousel_access import (
 from rag_backend.api.dependencies.database import get_db
 from rag_backend.api.dependencies.editorial import get_editorial_workflow_handlers
 from rag_backend.api.dependencies.feature_flags import RequireEditorialWorkflow
-from rag_backend.api.dependencies.resource_access import validate_reviewer_user
+from rag_backend.api.dependencies.reviewers import validate_reviewer_user
 from rag_backend.api.dependencies.roles import EditorUser
 from rag_backend.api.middleware.rate_limiting import limiter
 from rag_backend.api.routes.carousels.editorial_workflow_routes_layouts import (
@@ -100,7 +100,11 @@ from rag_backend.domain.constants.rate_limits import (
     RATE_LIMIT_SSE_STREAM,
 )
 from rag_backend.domain.constants.workflow_validation import ERR_SELF_REVIEW
-from rag_backend.modules.business_profile import carousel_company_key, carousel_profile
+from rag_backend.modules.business_profile import (
+    carousel_company_key,
+    carousel_profile,
+    is_tenant_carousel,
+)
 from rag_backend.modules.editorial import (
     EditorialWorkflowHandlers,
     StartWorkflowCommand,
@@ -192,9 +196,10 @@ async def start_editorial_workflow(
     """
     project = await get_carousel_project_for_user(db, project_id, current_user)
     project_persona_id, company_key = project.persona_id, carousel_company_key(project)
+    reviewing_company = company_key if is_tenant_carousel(project) else None
     del project
     if body.reviewer_id is not None:
-        await validate_reviewer_user(db, body.reviewer_id)
+        await validate_reviewer_user(db, body.reviewer_id, reviewing_company)
         if body.reviewer_id == current_user.id:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,

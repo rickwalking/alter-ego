@@ -11,6 +11,7 @@ from sqlalchemy import (
     false,
     text,
 )
+from sqlalchemy.orm import relationship
 
 from rag_backend.domain.models import (
     User as UserEntity,
@@ -21,6 +22,7 @@ from rag_backend.infrastructure.database.models.columns import (
     created_at_column,
     updated_at_column,
 )
+from rag_backend.infrastructure.database.models.user_company import UserCompanyModel
 
 
 class UserModel(Base):
@@ -40,11 +42,23 @@ class UserModel(Base):
     token_version = Column(Integer, default=0, server_default=text("0"), nullable=False)
     created_at = created_at_column()
     updated_at = updated_at_column()
+    company = relationship(
+        UserCompanyModel,
+        cascade="all, delete-orphan",
+        lazy="selectin",
+        passive_deletes=True,
+        uselist=False,
+    )
 
     __table_args__ = (
         Index("idx_users_email", "email"),
         Index("idx_users_role", "role"),
     )
+
+    @property
+    def company_key(self) -> str | None:
+        """The company the user works for; None for the installation's own users."""
+        return self.company.company_key if self.company else None
 
     def to_entity(self) -> UserEntity:
         """Convert ORM model to domain entity."""
@@ -61,6 +75,7 @@ class UserModel(Base):
             updated_at=self.updated_at,
             must_change_password=bool(self.must_change_password),
             token_version=int(self.token_version or 0),
+            company_key=self.company_key,
         )
 
     @classmethod
@@ -77,4 +92,9 @@ class UserModel(Base):
             updated_at=entity.updated_at,
             must_change_password=entity.must_change_password,
             token_version=entity.token_version,
+            company=(
+                UserCompanyModel(company_key=entity.company_key)
+                if entity.company_key
+                else None
+            ),
         )

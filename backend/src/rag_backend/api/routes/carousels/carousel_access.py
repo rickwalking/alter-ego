@@ -7,7 +7,7 @@ from collections.abc import Sequence
 from fastapi import HTTPException
 
 from rag_backend.api.constants import ERR_CAROUSEL_NOT_FOUND
-from rag_backend.api.dependencies.resource_access import assert_domain_owner_or_admin
+from rag_backend.api.dependencies.resource_access import assert_carousel_access
 from rag_backend.application.services.carousel.artifact_health import (
     CarouselArtifactHealthRequest,
     evaluate_carousel_artifacts,
@@ -15,7 +15,7 @@ from rag_backend.application.services.carousel.artifact_health import (
 )
 from rag_backend.domain.models import CarouselProject, CarouselSlide, User
 from rag_backend.domain.models.carousel import CarouselStatus
-from rag_backend.modules.business_profile import may_publish
+from rag_backend.modules.business_profile import company_opens, may_publish
 
 
 def assert_carousel_public(project: CarouselProject) -> None:
@@ -47,12 +47,14 @@ def assert_carousel_project_access(
     *,
     assigned_reviewer_id: str | None = None,
 ) -> None:
-    """Allow project owners, admins, and assigned reviewers on preview routes."""
-    if user.is_admin():
+    """Allow project owners, admins, and assigned reviewers on preview routes.
+
+    A company's user opens the company's carousels only, whoever reviews them.
+    """
+    reviews = bool(assigned_reviewer_id) and str(user.id) == assigned_reviewer_id
+    if reviews and company_opens(project) is None:
         return
-    if assigned_reviewer_id and str(user.id) == assigned_reviewer_id:
-        return
-    assert_domain_owner_or_admin(project.owner_id, user)
+    assert_carousel_access(project, user)
 
 
 def assert_carousel_public_or_editor(

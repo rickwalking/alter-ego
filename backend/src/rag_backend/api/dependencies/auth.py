@@ -15,6 +15,8 @@ from rag_backend.api.constants import (
 )
 from rag_backend.api.dependencies.token_version import (
     is_current_token,
+    is_outside_company,
+    reject_outside_company,
     reject_stale_token,
 )
 from rag_backend.api.middleware.auth import (
@@ -86,7 +88,7 @@ async def require_signed_in_user(
             detail="User account is deactivated",
         )
 
-    reject_stale_token(payload, user.token_version)
+    reject_stale_token(payload, user)
     return user
 
 
@@ -111,6 +113,7 @@ async def require_authenticated_user(
     Raises:
         HTTPException: 401 if not signed in, 403 if the password must change.
     """
+    reject_outside_company(user)
     reject_pending_password_change(must_change_password=user.must_change_password)
     return user
 
@@ -211,8 +214,10 @@ async def get_optional_user(
 
     if user is None or not user.is_active or user.must_change_password:
         return None
+    if is_outside_company(user):
+        return None
 
-    return user if is_current_token(payload, user.token_version) else None
+    return user if is_current_token(payload, user) else None
 
 
 async def user_of_session(connection: HTTPConnection) -> User | None:
@@ -227,7 +232,7 @@ async def user_of_session(connection: HTTPConnection) -> User | None:
         user = await PostgresUserRepository(session).get_by_id(UUID(payload["sub"]))
     if user is None or not user.is_active:
         return None
-    return user if is_current_token(payload, user.token_version) else None
+    return user if is_current_token(payload, user) else None
 
 
 __all__ = [

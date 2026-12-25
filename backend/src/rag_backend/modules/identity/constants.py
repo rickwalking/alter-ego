@@ -21,6 +21,7 @@ ERR_CREDENTIAL_UNCHANGED = "New password must differ from the current one"
 ERR_CREDENTIAL_TOO_SHORT = "Password does not meet the minimum length policy"
 
 ERR_USER_ALREADY_EXISTS = "User already exists"
+ERR_COMPANY_ADMIN = "A company's user cannot be an administrator"
 ERR_INVALID_ROLE = "Invalid role"
 ERR_LAST_ADMIN = "Cannot modify the last admin"
 ERR_LAST_ACTIVE_ADMIN_DEACTIVATION = "Cannot deactivate the last active admin"

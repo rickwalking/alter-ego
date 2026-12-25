@@ -93,6 +93,19 @@ function navigateInBrowser(path: string): void {
   window.location.href = path;
 }
 
+/**
+ * Open the change-password page, unless it is the page already open: loading it
+ * again would repeat the refused request, and the user could never type.
+ */
+function openPasswordChange(): void {
+  if (
+    typeof window !== "undefined" &&
+    window.location.pathname !== DASHBOARD_ROUTES.ACCOUNT_PASSWORD
+  ) {
+    navigateInBrowser(DASHBOARD_ROUTES.ACCOUNT_PASSWORD);
+  }
+}
+
 /** A 403 telling the user to change an admin-issued password first. */
 function isPasswordChangeRequired(
   status: number,
@@ -119,7 +132,7 @@ function redirectForAuthStatus(
     return;
   }
   if (isPasswordChangeRequired(status, code)) {
-    navigateInBrowser(DASHBOARD_ROUTES.ACCOUNT_PASSWORD);
+    openPasswordChange();
     return;
   }
   if (

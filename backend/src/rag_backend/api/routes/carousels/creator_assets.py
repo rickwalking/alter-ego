@@ -1,7 +1,7 @@
 """Owner/admin routes for managed carousel creator branding assets.
 
 Thin HTTP adapters. Each endpoint access-checks the request at the edge
-(``assert_domain_owner_or_admin``), reads/validates the upload, then delegates the
+(``assert_carousel_access``), reads/validates the upload, then delegates the
 upload/select use case to the presentation :class:`PresentationHandlers` (via the
 presentation facade), and maps the result to the response. The routes no longer
 construct the creator-asset service or the carousel repository directly and never
@@ -25,7 +25,7 @@ from rag_backend.api.constants import (
 )
 from rag_backend.api.dependencies import require_authenticated_user
 from rag_backend.api.dependencies.presentation import get_presentation_handlers
-from rag_backend.api.dependencies.resource_access import assert_domain_owner_or_admin
+from rag_backend.api.dependencies.resource_access import assert_carousel_access
 from rag_backend.api.middleware.rate_limiting import limiter
 from rag_backend.api.schemas.carousel_creator_asset import (
     CreatorAssetResponse,
@@ -144,7 +144,7 @@ async def load_owned_project(
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND, detail=ERR_CAROUSEL_NOT_FOUND
         )
-    assert_domain_owner_or_admin(project.owner_id, ctx.user)
+    assert_carousel_access(project, ctx.user)
     refuse_tenant_carousel(project)
     return project
 

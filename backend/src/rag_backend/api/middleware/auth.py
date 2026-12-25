@@ -3,6 +3,7 @@
 from fastapi import Depends, HTTPException, Request, status
 from fastapi.requests import HTTPConnection
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from fastapi.security.utils import get_authorization_scheme_param
 
 from rag_backend.api.constants import (
     ERR_INVALID_OR_EXPIRED_TOKEN,
@@ -17,13 +18,20 @@ from rag_backend.infrastructure.auth import (
 from rag_backend.infrastructure.config.settings import Settings, get_settings
 
 security = HTTPBearer(auto_error=False)
+"""Documents the scheme in the API schema. The token itself is never read from it."""
+
+_BEARER = "bearer"
 
 
 def _extract_token_from_request(request: HTTPConnection) -> str | None:
-    """Extract JWT token from Authorization header or cookie."""
-    auth_header = request.headers.get("authorization")
-    if auth_header and auth_header.lower().startswith("bearer "):
-        return auth_header[7:]
+    """The access token from the Authorization header or the cookie.
+
+    The only place that reads it. The company gate and the routes must see the same
+    token, or a header that only one of them accepts would pass the gate unchecked.
+    """
+    scheme, token = get_authorization_scheme_param(request.headers.get("authorization"))
+    if scheme.lower() == _BEARER and token.strip():
+        return token.strip()
 
     cookie_token = request.cookies.get(COOKIE_ACCESS_TOKEN)
     if cookie_token:
@@ -34,7 +42,7 @@ def _extract_token_from_request(request: HTTPConnection) -> str | None:
 
 async def get_current_user(
     request: Request,
-    credentials: HTTPAuthorizationCredentials | None = Depends(security),
+    _scheme: HTTPAuthorizationCredentials | None = Depends(security),
     settings: Settings = Depends(get_settings),
 ) -> dict[str, str]:
     """Validate JWT token and return current user payload.
@@ -46,7 +54,6 @@ async def get_current_user(
 
     Args:
         request: FastAPI request object.
-        credentials: HTTP Bearer token credentials.
         settings: Application settings.
 
     Returns:
@@ -55,9 +62,7 @@ async def get_current_user(
     Raises:
         HTTPException: If token is missing or invalid.
     """
-    token = (
-        credentials.credentials if credentials else _extract_token_from_request(request)
-    )
+    token = _extract_token_from_request(request)
 
     if not token:
         raise HTTPException(
@@ -79,22 +84,19 @@ async def get_current_user(
 
 async def get_current_user_optional(
     request: Request,
-    credentials: HTTPAuthorizationCredentials | None = Depends(security),
+    _scheme: HTTPAuthorizationCredentials | None = Depends(security),
     settings: Settings = Depends(get_settings),
 ) -> dict[str, str] | None:
     """Validate JWT token if present, otherwise return None.
 
     Args:
         request: FastAPI request object.
-        credentials: HTTP Bearer token credentials.
         settings: Application settings.
 
     Returns:
         Token payload dict if valid, None otherwise.
     """
-    token = (
-        credentials.credentials if credentials else _extract_token_from_request(request)
-    )
+    token = _extract_token_from_request(request)
 
     if not token:
         return None

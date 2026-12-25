@@ -42,6 +42,7 @@ from rag_backend.modules.identity.api.views import (
 from rag_backend.modules.identity.application.admin_handlers import (
     AdminUserDeps,
     AdminUserHandler,
+    CompanyAdminError,
     CreatedUserView,
     CreateUserInput,
     DeleteUserInput,
@@ -102,6 +103,7 @@ __all__ = [
     "AuthenticationDeps",
     "AuthenticationService",
     "ChangePasswordCommand",
+    "CompanyAdminError",
     "CreateUserCommand",
     "CreateUserInput",
     "CreatedUserView",
