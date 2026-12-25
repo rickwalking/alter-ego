@@ -1,8 +1,9 @@
 """The generation worker settings.
 
 A mixin of ``Settings``, split out to keep ``settings.py`` under 400 lines.
-``GENERATION_WORKER_CONCURRENCY`` is how many carousels generate at a time
-(Pedro: 1); the worker's own DB pool stays small so the web pool is never starved.
+``GENERATION_WORKER_CONCURRENCY`` is how many carousels generate at a time, never two
+of one company and never two automatic ones. The worker's own DB pool stays small so
+the web pool is never starved.
 The drain and busy files are how a deploy pauses the worker and sees it idle.
 """
 

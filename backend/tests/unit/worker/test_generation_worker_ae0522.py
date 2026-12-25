@@ -36,6 +36,7 @@ from rag_backend.worker.main import (
     job_entrypoint,
     require_postgres_checkpointer,
 )
+from tests.unit.modules.generation_queue.seat_fakes import one_place
 
 _NOW = "2026-10-23T12:00:00+00:00"
 
@@ -101,14 +102,14 @@ async def test_entrypoint_maps_verdicts_to_pgqueuer_signals(tmp_path: Path) -> N
     run_id = uuid4()
     gate = _gate(tmp_path)
     done = _Handler(Verdict(VerdictKind.DONE))
-    await job_entrypoint(done, gate)(_job(job_payload(run_id)))
+    await job_entrypoint(done, gate, one_place())(_job(job_payload(run_id)))
     assert done.seen == [run_id]
     retry = _Handler(Verdict(VerdictKind.RETRY, timedelta(seconds=60)))
     with pytest.raises(RetryRequested) as raised:
-        await job_entrypoint(retry, gate)(_job(job_payload(run_id)))
+        await job_entrypoint(retry, gate, one_place())(_job(job_payload(run_id)))
     assert raised.value.delay == timedelta(seconds=60)
     with pytest.raises(DeadLetteredError):
-        await job_entrypoint(_Handler(Verdict(VerdictKind.HOLD)), gate)(
+        await job_entrypoint(_Handler(Verdict(VerdictKind.HOLD)), gate, one_place())(
             _job(job_payload(run_id))
         )
 
@@ -117,8 +118,8 @@ async def test_entrypoint_ignores_a_foreign_payload(tmp_path: Path) -> None:
     """Scenario: A permanent failure parks the run with its reason"""
     handler = _Handler(Verdict(VerdictKind.DONE))
     gate = _gate(tmp_path)
-    await job_entrypoint(handler, gate)(_job(b"not-a-uuid"))
-    await job_entrypoint(handler, gate)(_job(None))
+    await job_entrypoint(handler, gate, one_place())(_job(b"not-a-uuid"))
+    await job_entrypoint(handler, gate, one_place())(_job(None))
     assert handler.seen == []
     assert run_id_of(b"\xff") is None
 

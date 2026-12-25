@@ -20,6 +20,7 @@ from rag_backend.infrastructure.database.models.carousel import CarouselProjectM
 from rag_backend.modules.business_profile import DEFAULT_BUSINESS_PROFILE_KEY
 from rag_backend.modules.generation_queue.constants import (
     DISPATCH_INTERVAL_SECONDS,
+    KIND_AUTOPILOT_DRIVE,
     KIND_WORKFLOW_RESUME,
     LINE_SERVED_DAYS,
     PAYLOAD_LINE,
@@ -31,6 +32,7 @@ from rag_backend.modules.generation_queue.domain.clock import UTC_CLOCK
 from rag_backend.modules.generation_queue.domain.line import WaitingJob, line_of
 from rag_backend.modules.generation_queue.domain.ports import Clock
 from rag_backend.modules.generation_queue.domain.priority import priority_of
+from rag_backend.modules.generation_queue.domain.seats import Seat
 from rag_backend.modules.generation_queue.infrastructure.models import (
     CarouselGenerationEventModel,
     GenerationRunModel,
@@ -91,6 +93,22 @@ class SqlGenerationLines:
             company = key or DEFAULT_BUSINESS_PROFILE_KEY
             latest[company] = max(moment, latest.get(company, moment))
         return latest
+
+    async def seat(self, run_id: UUID) -> Seat:
+        """The company of the run and whether it is automatic."""
+        async with self._sessions() as session:
+            row = (
+                await session.execute(
+                    select(_G.kind, _C.business_profile_key)
+                    .outerjoin(_C, _C.id == _G.carousel_project_id)
+                    .where(_G.id == run_id)
+                )
+            ).one_or_none()
+        kind, key = row if row is not None else (None, None)
+        return Seat(
+            company=key or DEFAULT_BUSINESS_PROFILE_KEY,
+            automatic=kind == KIND_AUTOPILOT_DRIVE,
+        )
 
     async def save(self, places: Mapping[UUID, int]) -> None:
         """Store the numbers; a run that started in the meantime keeps its own."""

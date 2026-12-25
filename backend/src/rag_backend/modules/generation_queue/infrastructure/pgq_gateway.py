@@ -43,6 +43,10 @@ _PLACE_SQL = (
     " WHERE job.id = place.id AND job.status = 'queued'"
     " AND job.priority <> place.number"
 )
+_WAKE_SQL = (
+    "UPDATE {table} SET execute_after = NOW()"
+    " WHERE id = ANY($1::bigint[]) AND status = 'queued'"
+)
 _PICKED_SQL = (
     "SELECT id FROM {table} WHERE id = $1 AND dedupe_key = $2"
     " AND status = 'picked' FOR UPDATE"
@@ -135,6 +139,12 @@ class PgQueuerJobQueue:
             _PLACE_SQL.format(table=self._table),
             list(places.keys()),
             list(places.values()),
+        )
+
+    async def wake(self, job_ids: Sequence[int]) -> None:
+        """Make jobs due that were put back for want of a place."""
+        await self._queries.driver.execute(
+            _WAKE_SQL.format(table=self._table), list(job_ids)
         )
 
     async def _accelerate(self, run: GenerationRun) -> bool:

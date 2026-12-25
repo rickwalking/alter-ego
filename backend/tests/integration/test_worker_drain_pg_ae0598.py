@@ -64,6 +64,7 @@ from tests.unit.modules.generation_queue.queue_fakes import (
     FakeNotices,
     FixedClock,
 )
+from tests.unit.modules.generation_queue.seat_fakes import one_place
 
 pytestmark = [
     pytest.mark.integration,
@@ -144,7 +145,7 @@ async def test_a_drained_worker_puts_the_job_back_and_claims_it_after_clear(
     switch.request()
     async with asyncpg_connection(engine) as connection:
         pgq = PgQueuer(AsyncpgDriver(connection))
-        entry = main.job_entrypoint(handler, JobGate(switch))
+        entry = main.job_entrypoint(handler, JobGate(switch), one_place())
         refused = asyncio.Event()
 
         async def watched(job: Job) -> None:

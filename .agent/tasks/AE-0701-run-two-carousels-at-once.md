@@ -1,12 +1,12 @@
 # AE-0701 — Run two carousels at once
 
-Status: Intake
+Status: In Development
 Tier: T2
 Priority: High
 Type: Feature
 Area: Backend
 Owner: Unassigned
-Branch: TBD
+Branch: feat/ae-0701-two-at-once
 Created: 2026-12-25
 Updated: 2026-12-25
 

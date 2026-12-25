@@ -50,6 +50,7 @@ from tests.unit.modules.generation_queue.queue_fakes import (
     FakeStore,
     make_run,
 )
+from tests.unit.modules.generation_queue.seat_fakes import one_place
 
 _NOW = "2026-11-02T12:00:00+00:00"
 
@@ -99,7 +100,7 @@ async def test_a_drained_worker_refuses_the_job_and_puts_it_back(
     switch.request()
     handler = _Handler(switch)
     with pytest.raises(RetryRequested) as raised:
-        await job_entrypoint(handler, JobGate(switch))(_job(uuid4()))
+        await job_entrypoint(handler, JobGate(switch), one_place())(_job(uuid4()))
     assert raised.value.delay == DRAIN_RETRY_DELAY
     assert raised.value.reason == DRAIN_REASON
     assert DRAIN_RETRY_DELAY.total_seconds() > 0
@@ -113,7 +114,7 @@ async def test_the_worker_claims_again_once_the_drain_is_cleared(
     """Scenario: The worker claims jobs again once the drain is cleared"""
     switch = DrainSwitch(_files(tmp_path))
     handler = _Handler(switch)
-    entry = job_entrypoint(handler, JobGate(switch))
+    entry = job_entrypoint(handler, JobGate(switch), one_place())
     run_id = uuid4()
     switch.request()
     with pytest.raises(RetryRequested):
@@ -127,10 +128,10 @@ async def test_the_worker_is_busy_while_a_job_is_in_flight(tmp_path: Path) -> No
     """Scenario: The worker reports busy while a job is in flight"""
     switch = DrainSwitch(_files(tmp_path))
     handler = _Handler(switch)
-    await job_entrypoint(handler, JobGate(switch))(_job(uuid4()))
+    await job_entrypoint(handler, JobGate(switch), one_place())(_job(uuid4()))
     failing = _Handler(switch, fail=True)
     with pytest.raises(RuntimeError):
-        await job_entrypoint(failing, JobGate(switch))(_job(uuid4()))
+        await job_entrypoint(failing, JobGate(switch), one_place())(_job(uuid4()))
     assert handler.busy_inside == [True]
     assert failing.busy_inside == [True]
     assert not switch.is_busy()
@@ -173,7 +174,7 @@ async def test_a_stale_drain_flag_no_longer_pauses_the_worker(
     assert not stale.is_draining()
     handler = _Handler(stale)
     run_id = uuid4()
-    await job_entrypoint(handler, JobGate(stale))(_job(run_id))
+    await job_entrypoint(handler, JobGate(stale), one_place())(_job(run_id))
     assert handler.seen == [run_id]
 
 
