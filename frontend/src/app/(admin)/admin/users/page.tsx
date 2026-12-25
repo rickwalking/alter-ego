@@ -19,6 +19,7 @@ interface UserItem {
   email: string;
   full_name: string;
   role: string;
+  company?: string | null;
   is_active: boolean;
   created_at: string;
 }

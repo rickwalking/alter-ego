@@ -82,6 +82,11 @@ Feature: Saved covers
     When the owner asks for it by id in the personal studio
     Then the image, the photo choices and the saved covers refuse it
 
+  Scenario: A company's own user has only that company's covers
+    Given covers of the personal profile, of a company and of another company
+    When a user of the company reads, shows, hides or chooses a cover by id
+    Then only their company's covers work and any other answer is that of an unknown cover
+
   Scenario: A company without covers
     Given a company that has no covers
     When it opens the library or creates a carousel

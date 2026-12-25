@@ -11,6 +11,8 @@ export interface AccessTokenPayload {
   email: string;
   role: string;
   type: string;
+  /** The one company the user works for; absent for the owner's own users. */
+  company?: string;
   exp: number;
   iat: number;
 }

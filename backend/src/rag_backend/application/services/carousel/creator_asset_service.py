@@ -111,6 +111,7 @@ class CreatorAssetService:
     ) -> tuple[CarouselCreatorAsset, CarouselProject]:
         """Bind an existing managed asset to a carousel project."""
         self._assert_owner_or_admin(command.project, command.user)
+        refuse_tenant_carousel(command.project)
         asset = await self._asset_repo.get_by_id(command.creator_asset_id)
         if asset is None:
             raise CreatorAssetValidationError(ERR_CREATOR_ASSET_NOT_FOUND)
@@ -258,6 +259,7 @@ class CreatorAssetService:
         """The photo the command may bind; raises ``CreatorAssetValidationError``
         before anything is written."""
         self._assert_owner_or_admin(command.project, command.user)
+        refuse_tenant_carousel(command.project)
         asset = await self._asset_repo.get_by_id(command.creator_asset_id)
         if asset is None:
             raise CreatorAssetValidationError(ERR_CREATOR_ASSET_NOT_FOUND)

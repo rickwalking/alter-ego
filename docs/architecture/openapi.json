@@ -4658,8 +4658,20 @@
         "type": "object"
       },
       "CreateUserRequest": {
-        "description": "Request body for creating a user.",
+        "description": "Request body for creating a user.\n\n``company`` is the key of the one company the user works for, among those this\ninstallation serves besides its own; left out, the user is the installation's.",
         "properties": {
+          "company": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Company"
+          },
           "email": {
             "format": "email",
             "title": "Email",
@@ -12195,6 +12207,17 @@
       "UserResponse": {
         "description": "Response body for user.",
         "properties": {
+          "company": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Company"
+          },
           "created_at": {
             "title": "Created At",
             "type": "string"
@@ -12687,7 +12710,7 @@
                 }
               }
             },
-            "description": "User already exists (code user_email_exists)"
+            "description": "User already exists (code user_email_exists), or a company's user as an administrator (code company_admin)"
           },
           "422": {
             "content": {
@@ -12818,7 +12841,7 @@
                 }
               }
             },
-            "description": "Cannot demote or deactivate the last active admin (code last_admin)"
+            "description": "Cannot demote or deactivate the last active admin (code last_admin), or make a company's user an administrator (code company_admin)"
           },
           "422": {
             "content": {
@@ -16461,7 +16484,7 @@
     },
     "/api/carousels/{project_id}": {
       "delete": {
-        "description": "Delete a carousel project and its output files.",
+        "description": "Delete a carousel project and its output files.\n\nOnly who made it or an administrator: a colleague of the company archives it.",
         "operationId": "delete_carousel_api_carousels__project_id__delete",
         "parameters": [
           {

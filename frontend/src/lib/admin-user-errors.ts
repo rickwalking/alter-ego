@@ -13,6 +13,8 @@ const CODE_MESSAGE_KEYS: Readonly<Record<string, string>> = {
   [ADMIN_USER_ERROR_CODES.EMAIL_EXISTS]: "emailTaken",
   [ADMIN_USER_ERROR_CODES.LAST_ADMIN]: "lastAdminError",
   [ADMIN_USER_ERROR_CODES.SELF_DELETE]: "selfDeleteError",
+  [ADMIN_USER_ERROR_CODES.COMPANY_ADMIN]: "companyAdminError",
+  [ADMIN_USER_ERROR_CODES.COMPANY_UNKNOWN]: "companyUnknownError",
 };
 
 const USER_NOT_FOUND_KEY = "userNotFound";

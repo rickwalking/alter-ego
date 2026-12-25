@@ -1,7 +1,8 @@
 # Companies in the personal dashboard
 
-An administrator of the personal installation can switch the dashboard to a test company
-([ADR-0033](../decisions/0033-company-tenants-in-one-dashboard.md)). A real client gets its
+The personal installation can serve more companies. An administrator switches the dashboard between them
+([ADR-0033](../decisions/0033-company-tenants-in-one-dashboard.md)), and a company's own users sign in to that company
+only ([ADR-0034](../decisions/0034-company-logins-in-the-shared-studio.md)). A company can also have its
 [own deployment](../deployment/COMPANY_DEPLOYMENT.md).
 
 ## Turn it on
@@ -28,6 +29,27 @@ company, and answers 403 otherwise. The frontend middleware removes a cookie tha
 The choice decides what a new carousel belongs to and what the lists show. A stored carousel follows
 `carousel_projects.business_profile_key`, whatever is chosen. The worker has no choice.
 
+## A company's own users
+
+An administrator picks the company in **Admin → Users → Create user**. It cannot be changed later, and the role is always
+editor. The user changes the password at the first sign-in and lands on the company's create screen.
+
+- Every request of theirs works as their company. The switcher's cookie is ignored.
+- They reach only the paths in `MEMBER_PATHS` (`api/dependencies/company_choice.py`) and their own account. **A new route
+  is closed to them until its path is added there.** Add one only when it can show nothing of the owner or of another
+  company.
+- A carousel id in the path that is not their company's answers 404. A route that takes a carousel id in the query or the
+  body checks it itself.
+- A route that loads the user also refuses a company's user whose request the gate did not bind. The gate and the routes
+  read the token in one place, `api/middleware/auth.py`.
+- An answer never tells whether something of the owner exists: it is that of an unknown id.
+- A company's carousel is reviewed by its own people or an administrator, and the owner's material by the owner's people.
+- They share the company's carousels: anyone may edit or archive one, only its creator deletes it for good.
+- When the company leaves `BUSINESS_PROFILE_TENANTS`, its users are refused with `company_not_served_here`.
+
+**Going back to a version without company logins:** deactivate the companies' users first (Admin → Users). Older code does
+not know that a user belongs to a company and would treat them as the owner's editors.
+
 ## What belongs to whom
 
 | Material | Rule |
@@ -36,7 +58,7 @@ The choice decides what a new carousel belongs to and what the lists show. A sto
 | Calendar, queue, analytics, search, documents | The owner's; 403 in a company |
 | Personas and rubrics | A company has one of each, told apart by the name in its profile and starter kit; stored with its first carousel |
 | Photos and cover generation (`carousel_creator_assets`) | The owner's. A company's carousel can neither list, use, upload nor generate one |
-| Saved covers (`carousel_creator_assets.business_profile_key`) | Those of the chosen company; with none chosen, the owner's. A company's library is empty until it can generate covers |
+| Saved covers (`carousel_creator_assets.business_profile_key`) | Those of the chosen company, or of the user's own company; with none, the owner's. A company's library is empty until it can generate covers |
 | Palettes | The owner's. A company's carousel uses its template's colors |
 | Notifications | A company shows those of its own carousels, and the owner's studio shows the others |
 | Chat | The owner's. It cannot be opened on, or change, a company's carousel |

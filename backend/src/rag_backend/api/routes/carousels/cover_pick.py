@@ -2,8 +2,8 @@
 
 Thin HTTP adapter. The project owner (or an admin) lists the images slide 1
 may show (``GET /{id}/cover-options``: library photos, its generated covers, the
-autopilot run's GrokBot cover offer, then the company's saved covers) and picks one (``PUT /{id}/cover``) at the
-workflow lock version the page read. The pick is staged, stored under the
+autopilot run's GrokBot cover offer, then the company's saved covers) and picks
+one (``PUT /{id}/cover``) at the workflow lock version the page read. The pick is staged, stored under the
 lock-version CAS and re-rendered through the republish path; typed
 409s (stale version, held lock, active run, build in progress) go through the
 app-wide carousel-conflict handler. A pick on an approved (or scheduled)
@@ -23,7 +23,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from rag_backend.api.constants import ERR_CAROUSEL_NOT_FOUND
 from rag_backend.api.dependencies.database import get_db
-from rag_backend.api.dependencies.resource_access import assert_domain_owner_or_admin
+from rag_backend.api.dependencies.resource_access import assert_carousel_access
 from rag_backend.api.dependencies.roles import EditorUser
 from rag_backend.api.middleware.rate_limiting import limiter
 from rag_backend.api.routes.carousels.editorial_workflow_routes_support import (
@@ -109,7 +109,7 @@ async def get_cover_pick_context(
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND, detail=ERR_CAROUSEL_NOT_FOUND
         )
-    assert_domain_owner_or_admin(project.owner_id, current_user.to_entity())
+    assert_carousel_access(project, current_user.to_entity())
     service = cover_pick_service(db, project_cover_offer(db))
     return CoverPickContext(db=db, project=project, service=service)
 

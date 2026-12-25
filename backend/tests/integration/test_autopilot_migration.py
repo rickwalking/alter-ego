@@ -35,6 +35,7 @@ _BOOSTS_REVISION = "a8b9c0d1e2f3"
 _FLAG_REVISION = "b9c0d1e2f3a4"
 _TOKEN_VERSION_REVISION = "c0d1e2f3a4b5"
 ALEMBIC_HEAD = "c0d1e2f3a4b6"
+_COMPANIES_REVISION = "b9c0d1e2f3a5"
 _SCENES_REVISION = "a8b9c0d1e2f4"
 _PROFILE_REVISION = "f6a7b8c9d0e2"
 _SCHEDULES_REVISION = "e5f6a7b8c9d1"
@@ -107,7 +108,10 @@ def test_autopilot_revision_is_the_only_head() -> None:
     assert list(script.get_heads()) == [ALEMBIC_HEAD]
     saved_covers = script.get_revision(ALEMBIC_HEAD)
     assert saved_covers is not None
-    assert saved_covers.down_revision == _SCENES_REVISION
+    assert saved_covers.down_revision == _COMPANIES_REVISION
+    companies = script.get_revision(_COMPANIES_REVISION)
+    assert companies is not None
+    assert companies.down_revision == _SCENES_REVISION
     scenes = script.get_revision(_SCENES_REVISION)
     assert scenes is not None
     assert scenes.down_revision == _PROFILE_REVISION

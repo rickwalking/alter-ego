@@ -27,8 +27,8 @@ from rag_backend.api.dependencies.resource_access import (
     get_blog_post_by_id,
     get_blog_post_for_user,
     lock_blog_post,
-    validate_reviewer_user,
 )
+from rag_backend.api.dependencies.reviewers import validate_reviewer_user
 from rag_backend.api.dependencies.roles import EditorUser
 from rag_backend.api.middleware.rate_limiting import limiter
 from rag_backend.api.routes.carousels.deps import get_carousel_repo

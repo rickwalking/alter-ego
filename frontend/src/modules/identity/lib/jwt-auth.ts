@@ -51,6 +51,11 @@ export function decodeJwtPayloadUnsafe(
   }
 }
 
+/** Whether the claim names a company or is absent, as for the owner's users. */
+function isCompanyClaim(claim: unknown): claim is string | undefined {
+  return claim === undefined || typeof claim === "string";
+}
+
 /** Verify access_token the same way the backend does (signature + expiry). */
 export async function verifyAccessToken(
   token: string,
@@ -69,11 +74,16 @@ export async function verifyAccessToken(
     if (typeof role !== "string") {
       return null;
     }
+    const company = payload.company;
+    if (!isCompanyClaim(company)) {
+      return null;
+    }
     return {
       sub: payload.sub ?? "",
       email: typeof payload.email === "string" ? payload.email : "",
       role,
       type: payload.type,
+      company,
       exp: payload.exp ?? 0,
       iat: payload.iat ?? 0,
     };

@@ -11,8 +11,8 @@ from rag_backend.api.dependencies.resource_access import (
     ContentTarget,
     assert_content_owner_or_admin,
     assign_content_reviewer,
-    validate_reviewer_user,
 )
+from rag_backend.api.dependencies.reviewers import validate_reviewer_user
 from rag_backend.api.dependencies.roles import EditorUser
 from rag_backend.api.middleware.rate_limiting import limiter
 from rag_backend.api.schemas.notifications import (

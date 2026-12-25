@@ -38,7 +38,8 @@ Option 3 fails once a carousel is deleted, because its generation keeps no link 
   (a post's picture, a Reel cover) can carry text; no generation made them, so they are not in the library.
 - **Whose it is.** A cover takes the company of its carousel. The personal library also belongs to one user; a company's
   library is shared inside the company. Listing, showing, hiding, creating, picking, staging, Telegram and the autopilot
-  all read through the same shelf, and an id from elsewhere is "not found".
+  all read through the same shelf, and an id from elsewhere is "not found". A company's own user
+  ([ADR-0034](0034-company-logins-in-the-shared-studio.md)) reaches the library of their company only.
 - **How often it is used** is counted from slide 1 of the company's carousels, not stored. A failed carousel does not count.
   "Least used" is the fewest carousels, then the longest unused, then the newest.
 - **At a monthly limit** the autopilot puts the least used cover on slide 1 through the write of the automatic cover: the

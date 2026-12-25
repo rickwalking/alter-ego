@@ -1,6 +1,6 @@
 # AE-0685 — Switch between companies in the dashboard
 
-Status: In Development
+Status: Done
 Tier: T2
 Priority: High
 Type: Feature
@@ -10,7 +10,7 @@ Agent Lane: architect → developer → qa → release
 Branch: feat/ae-0685-dashboard-tenants
 Kanban Card: TBD
 Created: 2026-12-23
-Updated: 2026-12-23
+Updated: 2026-12-24
 
 ## Goal
 
@@ -75,6 +75,7 @@ Feature: Companies in one dashboard
 
 - 2026-12-23: requested by the owner. Written, build started.
 - 2026-12-23: built. Backend and frontend tests added, and the test company taken from the brief to the PDF in a browser with stand-in models.
+- 2026-12-24: merged in #413 and live.
 
 ## Decision Log
 
@@ -98,3 +99,7 @@ owner's documents. It is closed, and so is reading or changing a company's perso
   `backend/tests/unit/modules/business_profile/test_served_companies.py`
 - `frontend/src/components/organisms/company-switcher.test.tsx`, `frontend/src/middleware-served-company.test.ts`
 - Mutation: CI only.
+
+## Final Summary
+
+Shipped to production on 2026-12-23.

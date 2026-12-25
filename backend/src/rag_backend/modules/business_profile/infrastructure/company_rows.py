@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from collections.abc import Collection
 
-from sqlalchemy import ColumnElement, Select, func, not_, or_, select, true
+from sqlalchemy import ColumnElement, Select, and_, func, not_, or_, select, true
 
 from rag_backend.modules.business_profile.constants import (
     DEFAULT_BUSINESS_PROFILE_KEY,
@@ -17,12 +17,15 @@ from rag_backend.modules.business_profile.constants import (
 
 
 def carousels_of(key: str) -> ColumnElement[bool]:
-    """The carousels of one profile; a row without a key is a personal one."""
+    """The carousels of one profile; a row without a key is a personal one.
+
+    The condition is never NULL, so its negation finds the rows without a key too.
+    """
     from rag_backend.infrastructure.database.models.carousel import CarouselProjectModel
 
     stored = CarouselProjectModel.business_profile_key
     if key != DEFAULT_BUSINESS_PROFILE_KEY:
-        return stored == key
+        return and_(stored.is_not(None), stored == key)
     return or_(stored.is_(None), stored == key)
 
 
@@ -31,6 +34,19 @@ def ids_outside(key: str) -> Select[tuple[str]]:
     from rag_backend.infrastructure.database.models.carousel import CarouselProjectModel
 
     return select(CarouselProjectModel.id).where(not_(carousels_of(key)))
+
+
+async def any_outside(ids: Collection[str], key: str) -> bool:
+    """Whether one of ``ids`` is a carousel that is not of the profile ``key``.
+
+    It reads in a session of its own, so nothing stays checked out during a stream.
+    """
+    from rag_backend.infrastructure.database.config import get_session_maker
+    from rag_backend.infrastructure.database.models.carousel import CarouselProjectModel
+
+    named = ids_outside(key).where(CarouselProjectModel.id.in_(sorted(ids))).limit(1)
+    async with get_session_maker()() as session:
+        return await session.scalar(named) is not None
 
 
 def personas_without(names: Collection[str]) -> ColumnElement[bool]:
@@ -55,4 +71,10 @@ def rubrics_without(names: Collection[str]) -> ColumnElement[bool]:
     return func.lower(QualityRubricModel.name).not_in(sorted(names))
 
 
-__all__ = ["carousels_of", "ids_outside", "personas_without", "rubrics_without"]
+__all__ = [
+    "any_outside",
+    "carousels_of",
+    "ids_outside",
+    "personas_without",
+    "rubrics_without",
+]

@@ -209,6 +209,14 @@ describe("a page made for another choice", () => {
     expect(reload).not.toHaveBeenCalled();
   });
 
+  // Scenario: No choice to follow
+  it("never loads again for a company's own user", () => {
+    session.isAdmin = false;
+    show(CHOSEN, <CompanySync />);
+    window.dispatchEvent(new Event("focus"));
+    expect(reload).not.toHaveBeenCalled();
+  });
+
   // Scenario: No companies listed
   it("ignores a leftover choice when no company is listed", () => {
     document.cookie = `studio_company=${COMPANY}; path=/`;

@@ -11,6 +11,7 @@ import { userActionKey } from "@/lib/refocus-user-action";
 import { formatLocaleDate } from "@/lib/locale-format";
 import { cn } from "@/lib/utils";
 import { RoleBadge } from "./role-badge";
+import { UserCompany } from "./user-company";
 import type { UserItem } from "./user-dialog-parts";
 
 /** The three row actions, each opening its dialog for the user. */
@@ -118,7 +119,10 @@ export function UserTableView({ users, handlers }: Readonly<UserRowsProps>) {
               </td>
               <td className={cn(CELL_CLASS, "break-all")}>{user.email}</td>
               <td className={CELL_CLASS}>
-                <RoleBadge role={user.role} />
+                <div className="flex flex-col items-start gap-1">
+                  <RoleBadge role={user.role} />
+                  <UserCompany company={user.company} />
+                </div>
               </td>
               <td className={CELL_CLASS}>{statusLabel(user)}</td>
               <td className={cn(CELL_CLASS, "whitespace-nowrap")}>
@@ -155,6 +159,7 @@ export function UserCardList({ users, handlers }: Readonly<UserRowsProps>) {
           <p className="mt-1 break-all text-sm text-text-muted">{user.email}</p>
           <div className="mt-3 flex flex-wrap items-center gap-2 text-sm text-text-muted">
             <RoleBadge role={user.role} />
+            <UserCompany company={user.company} />
             <span>{statusLabel(user)}</span>
             <span aria-hidden="true">·</span>
             <span>

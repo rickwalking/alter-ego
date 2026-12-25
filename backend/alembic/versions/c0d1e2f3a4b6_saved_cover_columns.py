@@ -1,7 +1,7 @@
 """saved cover columns
 
 Revision ID: c0d1e2f3a4b6
-Revises: a8b9c0d1e2f4
+Revises: b9c0d1e2f3a5
 Create Date: 2026-12-24
 
 ADDITIVE. Two nullable columns on ``carousel_creator_assets``:
@@ -21,7 +21,7 @@ import sqlalchemy as sa
 from alembic import op
 
 revision = "c0d1e2f3a4b6"
-down_revision = "a8b9c0d1e2f4"
+down_revision = "b9c0d1e2f3a5"
 branch_labels = None
 depends_on = None
 
