@@ -36,7 +36,8 @@ Option 3 fails once a carousel is deleted, because its generation keeps no link 
 - **What is a saved cover.** An asset with the role `cover` that a succeeded generation stored. The prompts ask for a
   picture without text and the slide template draws the headline, so the stored file is clean. Covers sent with a topic
   (a post's picture, a Reel cover) can carry text; no generation made them, so they are not in the library.
-- **Whose it is.** A cover takes the company of its carousel. The personal library also belongs to one user; a company's
+- **Whose it is.** A cover takes the company of its carousel. The run that generates it remembers that company, so a carousel
+  deleted meanwhile changes nothing; without a known company the image is not stored. The personal library also belongs to one user; a company's
   library is shared inside the company. Listing, showing, hiding, creating, picking, staging, Telegram and the autopilot
   all read through the same shelf, and an id from elsewhere is "not found". A company's own user
   ([ADR-0034](0034-company-logins-in-the-shared-studio.md)) reaches the library of their company only.
@@ -45,6 +46,7 @@ Option 3 fails once a carousel is deleted, because its generation keeps no link 
 - **At a monthly limit** the autopilot puts the least used cover on slide 1 through the write of the automatic cover: the
   project lock, the lock-version check, and only while no cover was chosen. The owner's row is locked meanwhile, so two
   carousels started together take different covers.
+  A carousel that another change holds is tried again twice, within two seconds; giving up is logged with its reason.
 - **Telegram** reuses the review rework: a tap on a saved cover makes a new review version, so an approval of the old
   message is refused.
 - **Creating with a saved cover** still binds a library photo under it, which slide 1 shows if the cover is taken off.
@@ -62,4 +64,4 @@ Option 3 fails once a carousel is deleted, because its generation keeps no link 
 
 ## More Information
 
-- Ticket: AE-0688. Related: [ADR-0024](0024-grok-cover-asset.md), ADR-0027, ADR-0032, ADR-0033.
+- Tickets: AE-0688, AE-0702. Related: [ADR-0024](0024-grok-cover-asset.md), ADR-0027, ADR-0032, ADR-0033.

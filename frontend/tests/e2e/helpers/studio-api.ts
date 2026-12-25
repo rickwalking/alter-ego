@@ -24,6 +24,9 @@ export interface Studio {
   coverIds: string[];
 }
 
+/** How the studio answers the list of saved covers. */
+export type SavedCoversAnswer = "listed" | "loading" | "failed" | "not mine";
+
 function picture(index: number): string {
   const color = COLORS[index % COLORS.length] ?? "#0f766e";
   return `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1350"><rect width="1080" height="1350" fill="${color}"/><circle cx="540" cy="560" r="230" fill="#ffffff55"/><rect x="250" y="850" width="580" height="500" rx="200" fill="#ffffff55"/></svg>`;
@@ -88,8 +91,15 @@ function coverId(index: number): string {
   return `ee11bb22-0000-4000-8000-0000000000${String(index + 10)}`;
 }
 
-/** Sign an admin in and answer the studio's API with ``covers`` saved covers. */
-export async function openStudio(page: Page, covers: number): Promise<Studio> {
+/**
+ * Sign an admin in and answer the studio's API with ``covers`` saved covers.
+ * With "not mine" the carousel offers them but the admin's own library is empty.
+ */
+export async function openStudio(
+  page: Page,
+  covers: number,
+  library: SavedCoversAnswer = "listed",
+): Promise<Studio> {
   const coverIds = Array.from({ length: covers }, (_, index) => coverId(index));
   const studio: Studio = { calls: [], coverIds };
   let current = STUDIO_PHOTO;
@@ -99,7 +109,7 @@ export async function openStudio(page: Page, covers: number): Promise<Studio> {
     const answers: Record<string, unknown> = {
       "/api/auth/me": ME,
       "/api/carousels/saved-covers": {
-        items: offered.map((asset_id) => ({
+        items: (library === "listed" ? offered : []).map((asset_id) => ({
           asset_id,
           uses: Math.floor(coverIds.indexOf(asset_id) / 4),
           created_at: CREATED_AT,
@@ -159,6 +169,13 @@ export async function openStudio(page: Page, covers: number): Promise<Studio> {
         contentType: "image/svg+xml",
         body: picture(index < 0 ? COLORS.length - 1 : index),
       });
+      return;
+    }
+    if (path === "/api/carousels/saved-covers" && library === "loading") {
+      return;
+    }
+    if (path === "/api/carousels/saved-covers" && library === "failed") {
+      await route.fulfill({ status: 500, json: { detail: "down" } });
       return;
     }
     if (request.method() !== "GET") {

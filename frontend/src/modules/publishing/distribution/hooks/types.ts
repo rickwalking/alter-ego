@@ -1,5 +1,6 @@
 import type { UPLOAD_FAILURE } from "@/modules/publishing/distribution/constants";
-import type { Dispatch, SetStateAction } from "react";
+import type { Dispatch, KeyboardEvent, SetStateAction } from "react";
+import type { UseMutationResult } from "@tanstack/react-query";
 import type { ChatStream } from "@/lib/use-chat-stream";
 /**
  * Distribution hook return/payload types (colocated `types.ts`).
@@ -108,6 +109,39 @@ export interface CoverPickInput {
 export interface CoverHiddenInput {
   assetId: string;
   hidden: boolean;
+}
+
+/** The covers shown, the chosen one, and whether a change is still running. */
+export interface SavedCoverStops {
+  ids: readonly string[];
+  selectedId: string | null;
+  settling: boolean;
+}
+
+/** Where the keyboard is among the saved covers, and how it moves. */
+export interface SavedCoverFocus {
+  /** The one cover the Tab key stops at. */
+  tabStopId: string | undefined;
+  onVisit: (id: string) => void;
+  onKeyDown: (event: KeyboardEvent<HTMLElement>) => void;
+  /** Focus what the selector finds once the change has settled (null: nothing). */
+  focusAfter: (selector: string | null) => void;
+}
+
+/** Hiding a saved cover: the last one hidden can come back. */
+export interface SavedCoverHiding {
+  hide: (assetId: string) => void;
+  undo: () => void;
+  hiddenId: string | null;
+  pending: boolean;
+  failed: boolean;
+}
+
+/** The request that hides a cover, and who is told about it. */
+export interface SavedCoverHidingDeps {
+  change: UseMutationResult<void, Error, CoverHiddenInput>;
+  focusAfter: SavedCoverFocus["focusAfter"];
+  onHidden: ((assetId: string) => void) | undefined;
 }
 
 /** ``useState`` pair holding the publish chat's conversation id. */

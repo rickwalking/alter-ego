@@ -60,6 +60,7 @@ ERR_COVER_GENERATION_CAROUSEL_ATTEMPTS = "cover_generation_carousel_attempts"
 ERR_COVER_GENERATION_MONTHLY_ATTEMPTS = "cover_generation_monthly_attempts"
 ERR_COVER_GENERATION_UNAVAILABLE = "cover_generation_unavailable"
 ERR_COVER_GENERATION_PROMPT = "prompt must have at least 3 non-blank characters"
+ERR_COVER_COMPANY_UNKNOWN = "cover_company_unknown"
 
 FAILURE_BRIDGE = "cover_generation_bridge_failed"
 FAILURE_INVALID_IMAGE = "cover_generation_invalid_image"
@@ -92,6 +93,7 @@ __all__ = [
     "DEFAULT_GROK_COVER_COST_USD",
     "ERROR_CODE_LENGTH",
     "ERROR_DETAIL_LENGTH",
+    "ERR_COVER_COMPANY_UNKNOWN",
     "ERR_COVER_GENERATION_CAROUSEL_ATTEMPTS",
     "ERR_COVER_GENERATION_CAROUSEL_CAP",
     "ERR_COVER_GENERATION_IN_PROGRESS",

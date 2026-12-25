@@ -23,6 +23,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from rag_backend.domain.constants.cover_generation import (
     COVER_GENERATION_GRACE_SECONDS,
+    ERR_COVER_COMPANY_UNKNOWN,
     FAILURE_PHOTO_UNREADABLE,
 )
 from rag_backend.domain.constants.slide_cover import (
@@ -30,7 +31,6 @@ from rag_backend.domain.constants.slide_cover import (
 )
 from rag_backend.domain.models.carousel_creator_asset import CarouselCreatorAsset
 from rag_backend.domain.models.cover_generation import (
-    CoverGeneration,
     CoverGenerationStatus,
     ReferencePhoto,
 )
@@ -104,7 +104,7 @@ class EditorialCoverResults:
     def __init__(self, session: AsyncSession) -> None:
         self._session = session
 
-    async def store(self, generation: CoverGeneration, image: bytes) -> UUID:
+    async def store(self, run: CoverGenerationRun, image: bytes) -> UUID:
         """Validate (``ai_image`` rules), re-encode and store; the asset id.
 
         The image belongs to the company of the carousel it was made for. The
@@ -113,22 +113,32 @@ class EditorialCoverResults:
         stored = await store_cover_image(
             CoverImageRequest(
                 session=self._session,
-                owner_id=generation.owner_id,
+                owner_id=run.generation.owner_id,
                 content=image,
                 kind=COVER_KIND_AI_IMAGE,
-                company=await self._company(generation.project_id),
+                company=await self._company(run),
             )
         )
         return stored.creator_asset_id
 
-    async def _company(self, project_id: str) -> str | None:
-        """The company of the carousel; None when it was deleted meanwhile."""
+    async def _company(self, run: CoverGenerationRun) -> str:
+        """The company of the carousel, or the one it had when it is gone.
+
+        Raises ``RuntimeError`` when neither is known: an image stored without a
+        company would belong to the personal profile.
+        """
         from rag_backend.infrastructure.database.models.carousel import (
             CarouselProjectModel,
         )
 
-        project = await self._session.get(CarouselProjectModel, project_id)
-        return None if project is None else carousel_company_key(project)
+        project = await self._session.get(
+            CarouselProjectModel, run.generation.project_id
+        )
+        if project is not None:
+            return carousel_company_key(project)
+        if not run.company:
+            raise RuntimeError(ERR_COVER_COMPANY_UNKNOWN)
+        return run.company
 
     async def discard(self, asset_id: UUID) -> None:
         """Delete a stored result (row and file) no generation will reference.

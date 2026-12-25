@@ -31,6 +31,8 @@ import type {
   CopySaveStatus,
   LeaveGuard,
   SaveCopy,
+  SavedCoverFocus,
+  SavedCoverHiding,
 } from "@/modules/publishing/distribution/hooks/types";
 
 export interface CaptionEditorProps {
@@ -101,16 +103,13 @@ export interface SavedCoverCardProps {
   number: number;
   selected: boolean;
   disabled: boolean;
+  focus: SavedCoverFocus;
   onChoose: (assetId: string) => void;
   onHide: (assetId: string) => void;
 }
 
-/** Hiding a saved cover: the last one hidden can come back. */
-export interface SavedCoverHiding {
-  hide: (assetId: string) => void;
-  undo: () => void;
-  hiddenId: string | null;
-  pending: boolean;
+/** Whether the saved covers failed to load; they are loading otherwise. */
+export interface SavedCoverLoadStateProps {
   failed: boolean;
 }
 

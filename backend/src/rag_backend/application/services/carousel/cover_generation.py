@@ -49,6 +49,7 @@ from rag_backend.domain.models.cover_generation import (
     CoverGenerationStatus,
     ReferencePhoto,
 )
+from rag_backend.modules.business_profile import carousel_company_key
 
 logger = structlog.get_logger(__name__)
 
@@ -108,8 +109,12 @@ class OwnerPhotos(Protocol):
 class CoverResults(Protocol):
     """Store a generated image as a private ``cover`` creator asset."""
 
-    async def store(self, generation: CoverGeneration, image: bytes) -> UUID:
-        """The asset id, in the company of the generation's carousel; raises ``CoverAssetError`` for an unusable image."""
+    async def store(self, run: CoverGenerationRun, image: bytes) -> UUID:
+        """The asset id, in the company of ``run``.
+
+        Raises ``CoverAssetError`` for an unusable image, ``RuntimeError`` when the
+        company is not known.
+        """
         ...
 
     async def discard(self, asset_id: UUID) -> None:
@@ -163,11 +168,16 @@ class CoverGenerationUsage:
 
 @dataclass(frozen=True, kw_only=True)
 class CoverGenerationRun:
-    """What the background run needs: the row and the request."""
+    """What the background run needs: the row, the request and the company.
+
+    ``company`` is the one the carousel had when the generation started: the carousel
+    may be deleted before the image arrives.
+    """
 
     generation: CoverGeneration
     photo_ids: tuple[UUID, ...]
     prompt: str
+    company: str
 
 
 def prompt_digest(prompt: str) -> str:
@@ -236,7 +246,10 @@ class CoverGenerationService:
         await self._store.commit()
         log_generation(generation, LOG_COVER_GENERATION_STARTED)
         return CoverGenerationRun(
-            generation=generation, photo_ids=command.photo_ids, prompt=command.prompt
+            generation=generation,
+            photo_ids=command.photo_ids,
+            prompt=command.prompt,
+            company=carousel_company_key(project),
         )
 
     def _new(self, command: StartCoverGeneration) -> CoverGeneration:
