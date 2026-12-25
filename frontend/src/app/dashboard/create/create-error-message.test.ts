@@ -28,6 +28,12 @@ describe("createErrorMessage", () => {
     );
   });
 
+  // Scenario: The company sees why
+  it("says that the company has no carousel left today", () => {
+    const error = apiError(429, "company_daily_limit_reached");
+    expect(createErrorMessage(error, t)).toBe("errors.companyDailyLimit");
+  });
+
   it("joins several fields and maps missing / too-short to required", () => {
     const error = apiError(422, [
       { type: "missing", loc: ["body", "topic"], msg: "Field required" },

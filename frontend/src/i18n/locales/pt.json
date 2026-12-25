@@ -741,6 +741,7 @@
     "errors": {
       "createFailed": "Não foi possível criar o carrossel. Tente novamente.",
       "createFailedDetail": "Não foi possível criar o carrossel: {detail}",
+      "companyDailyLimit": "Sua empresa já criou todos os carrosséis de hoje. Você pode criar outro amanhã.",
       "validation": "Alguns campos são inválidos. Revise e tente novamente.",
       "tooLong": "{field}: no máximo {max} caracteres",
       "required": "{field} é obrigatório",

@@ -46,6 +46,9 @@ from rag_backend.infrastructure.database.models.carousel_creator_asset import (
 from rag_backend.infrastructure.database.models.carousel_image_generation import (
     CarouselImageGenerationModel,
 )
+from rag_backend.infrastructure.database.models.company_daily_carousels import (
+    CompanyDailyCarouselsModel,
+)
 from rag_backend.infrastructure.database.models.content_lock import ContentLockModel
 from rag_backend.infrastructure.database.models.conversation import (
     ConversationModel,
@@ -93,6 +96,7 @@ __all__ = [
     "CarouselImageGenerationModel",
     "CarouselProjectModel",
     "CarouselSlideModel",
+    "CompanyDailyCarouselsModel",
     "ContentLockModel",
     "ContentSourceModel",
     "ContentVersionModel",

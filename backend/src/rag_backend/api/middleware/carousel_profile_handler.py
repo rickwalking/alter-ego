@@ -7,6 +7,7 @@ from rag_backend.api.middleware.coded_error_handler import CODE_FIELD, DETAIL_FI
 from rag_backend.modules.business_profile import (
     CarouselProfileError,
     CompanyChoiceError,
+    CompanyDailyLimitError,
     ModeNotOfferedError,
     PublicationRefusal,
     PublicationRefusedError,
@@ -29,13 +30,16 @@ def _status(refusal: CarouselProfileError) -> int:
         return status.HTTP_422_UNPROCESSABLE_CONTENT
     if isinstance(refusal, CompanyChoiceError):
         return status.HTTP_403_FORBIDDEN
+    if isinstance(refusal, CompanyDailyLimitError):
+        return status.HTTP_429_TOO_MANY_REQUESTS
     return status.HTTP_409_CONFLICT
 
 
 async def carousel_profile_handler(request: Request, exc: Exception) -> JSONResponse:
     """422 for a mode the profile does not offer, 403 for a refused company choice.
 
-    Any other refusal is a 409: the carousel is not this deployment's.
+    429 when the company has no carousel left today. Any other refusal is a 409: the
+    carousel is not this deployment's.
 
     A refused publication is also stored in the audit log.
     """
