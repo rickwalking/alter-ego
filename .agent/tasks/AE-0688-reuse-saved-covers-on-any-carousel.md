@@ -1,6 +1,6 @@
 # AE-0688 — Reuse saved covers on any carousel
 
-Status: In Development
+Status: Dev Complete
 Tier: T2
 Priority: High
 Type: Feature
@@ -117,7 +117,7 @@ Built in the order of the plan: library, creation and publish step, Telegram, au
 
 - `backend/tests/features/saved_covers_ae0688.feature`, with integration, Postgres, Telegram and deploy tests named `*ae0688*`
 - `frontend/tests/features/saved-covers-ae0688.feature`, with unit tests and `tests/e2e/saved-covers.spec.ts` (English and Portuguese, 1440 and 375 px)
-- Gates: `.agent/reports/AE-0688.dev-summary.md`. One stale test list was fixed after the full backend run; the set runs again after AE-0695.
+- Gates: `.agent/reports/AE-0688.dev-summary.md`
 
 ## QA Report
 
