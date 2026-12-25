@@ -746,8 +746,10 @@
         "custom_visual_details": "Image guidance",
         "pov_thesis": "Thesis",
         "pov_personal_proof": "Personal proof",
-        "hook_asset_id": "Slide 1 photo"
-      }
+        "hook_asset_id": "Slide 1 photo",
+        "saved_cover_id": "Saved cover"
+      },
+      "savedCoverGone": "This saved cover is no longer available. Choose another one."
     },
     "topBar": {
       "title": "Create Carousel",
@@ -936,6 +938,27 @@
           "11": "a water bottle in hand"
         }
       }
+    },
+    "cover": {
+      "title": "Slide 1 cover",
+      "photo": {
+        "name": "Library photo",
+        "desc": "Your photo next to the hook."
+      },
+      "saved": {
+        "name": "Saved cover",
+        "desc": "A cover made for another carousel."
+      },
+      "new": {
+        "name": "New cover",
+        "desc": "Made with Grok from your description."
+      },
+      "savedRequired": "Choose a cover to continue.",
+      "newHint": "Describe the cover. It is generated after you create the carousel and goes on slide 1 when it is ready.",
+      "promptHint": "This description is used to generate the cover.",
+      "consent": "I agree to send this description and the photo selected below to the Grok Bot, to be processed by OpenAI (ChatGPT). The new cover counts towards the monthly limit.",
+      "refused": "The carousel was created, but the cover could not be generated. {reason} Slide 1 uses your library photo for now. You can choose another cover on the publish step.",
+      "open": "Open the carousel"
     }
   },
   "blogEditorial": {
@@ -1747,6 +1770,21 @@
       "title": "Publishing is off for this profile",
       "export": "Download the images and the PDF below.",
       "later": "Once the final review is done, the images and the PDF will be here to download."
+    },
+    "savedCovers": {
+      "title": "Saved covers",
+      "description": "Covers made for your other carousels, least used first. Using one does not count towards the limits.",
+      "empty": "No saved covers yet. Every cover you generate is kept here.",
+      "loading": "Loading the covers…",
+      "loadFailed": "Could not load the saved covers.",
+      "label": "Saved cover {number}",
+      "uses": "{count, plural, =0 {Not used yet} one {In # carousel} other {In # carousels}}",
+      "hide": "Hide",
+      "hideLabel": "Hide saved cover {number}",
+      "hidden": "Cover hidden. The carousels that use it keep it.",
+      "undo": "Undo",
+      "hideFailed": "Could not save the change. Try again.",
+      "more": "Show more ({count})"
     }
   },
   "auth": {

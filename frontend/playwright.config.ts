@@ -41,6 +41,7 @@ export default defineConfig({
         /link-previews\.spec\.ts/,
         /public-menu\.spec\.ts/,
         /latest-carousels\.spec\.ts/,
+        /saved-covers\.spec\.ts/,
       ],
     },
     {

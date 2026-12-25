@@ -7,6 +7,7 @@ import {
 } from "@/constants/create";
 import type { CarouselCreateRequest } from "@/schemas/carousel";
 import {
+  COVER_SOURCES,
   isPovForm,
   showsFormatPicker,
   type CreateCarouselFormState,
@@ -57,6 +58,7 @@ type ContentModeRequest = Pick<
   | "slide_count"
   | "cta_goal"
   | "hook_asset_id"
+  | "saved_cover_id"
 >;
 
 /**
@@ -78,7 +80,16 @@ function contentModeFields(form: CreateCarouselFormState): ContentModeRequest {
     slide_count: form.slideCount,
     cta_goal: form.ctaGoal,
     hook_asset_id: form.hookAssetId,
+    ...savedCoverField(form),
   };
+}
+
+/** The saved cover, only while it is the chosen source. */
+function savedCoverField(
+  form: CreateCarouselFormState,
+): Pick<CarouselCreateRequest, "saved_cover_id"> {
+  const chosen = form.coverSource === COVER_SOURCES.SAVED && form.savedCoverId;
+  return chosen ? { saved_cover_id: form.savedCoverId } : {};
 }
 
 function templateStrategy(form: CreateCarouselFormState): string {
@@ -122,7 +133,24 @@ function rubricField(
   return { rubric_id: rubricId === RUBRIC_POLICY_ONLY ? null : rubricId };
 }
 
-/** The wizard can submit (POV needs a thesis and the slide-1 photo). */
+/** A new cover needs a description. */
+const COVER_PROMPT_MIN_LENGTH = 3;
+
+/** The chosen source has what it needs: a cover, or a description and a yes. */
+function coverReady(form: CreateCarouselFormState): boolean {
+  if (form.coverSource === COVER_SOURCES.SAVED) {
+    return form.savedCoverId.length > 0;
+  }
+  if (form.coverSource === COVER_SOURCES.NEW) {
+    return (
+      form.coverConsent &&
+      form.coverPrompt.trim().length >= COVER_PROMPT_MIN_LENGTH
+    );
+  }
+  return true;
+}
+
+/** The wizard can submit (POV needs a thesis, the photo and its cover). */
 export function canSubmitCreateForm(form: CreateCarouselFormState): boolean {
   if (!form.topic.trim() || !form.audience.trim()) {
     return false;
@@ -130,5 +158,9 @@ export function canSubmitCreateForm(form: CreateCarouselFormState): boolean {
   if (!isPovForm(form)) {
     return true;
   }
-  return form.povThesis.trim().length > 0 && form.hookAssetId.length > 0;
+  return (
+    form.povThesis.trim().length > 0 &&
+    form.hookAssetId.length > 0 &&
+    coverReady(form)
+  );
 }

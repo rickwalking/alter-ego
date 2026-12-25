@@ -332,3 +332,63 @@ describe("CoverPickerSection", () => {
     );
   });
 });
+
+describe("the saved covers of the publish step", () => {
+  const SAVED = {
+    ...OPTIONS,
+    options: [
+      ...OPTIONS.options,
+      { asset_id: "s1", source: "saved", kind: "ai_image" },
+    ],
+  };
+  const LIBRARY = {
+    items: ["s1", "other"].map((asset_id) => ({
+      asset_id,
+      uses: 1,
+      created_at: "2026-10-01T00:00:00Z",
+    })),
+  };
+  const PICKED = {
+    project_id: PROJECT,
+    status: "completed",
+    current_asset_id: "s1",
+    artifact_version: "v2",
+  };
+
+  function routeSaved(options: unknown): void {
+    routeApi(options, PICKED);
+    const route = mockApiCall.getMockImplementation();
+    mockApiCall.mockImplementation((url, ...rest) =>
+      url === API_ENDPOINTS.SAVED_COVERS
+        ? Promise.resolve(LIBRARY)
+        : (route?.(url, ...rest) ?? Promise.reject(new Error(url))),
+    );
+  }
+
+  /** Scenario: Use a saved cover on the publish step (saved-covers-ae0688.feature) */
+  it("puts a saved cover on slide 1 and leaves the others out", async () => {
+    routeSaved(SAVED);
+    const { onSwitched } = renderSection();
+    const cover = await screen.findByRole("radio", { name: /^label/ });
+    expect(screen.getAllByRole("radio")).toHaveLength(4);
+
+    await userEvent.setup().click(cover);
+    await waitFor(() => expect(onSwitched).toHaveBeenCalledWith("v2"));
+    expect(mockApiCall).toHaveBeenCalledWith(
+      API_ENDPOINTS.CAROUSEL_COVER(PROJECT),
+      expect.anything(),
+      {
+        method: HTTP_METHODS.PUT,
+        body: JSON.stringify({ asset_id: "s1", expected_version: 7 }),
+      },
+    );
+  });
+
+  /** Scenario: The publish step without saved covers (saved-covers-ae0688.feature) */
+  it("shows no saved covers when the carousel has none to use", async () => {
+    routeSaved(OPTIONS);
+    renderSection();
+    expect(await screen.findAllByRole("radio")).toHaveLength(3);
+    expect(screen.queryByRole("radio", { name: /^label/ })).toBeNull();
+  });
+});

@@ -152,6 +152,11 @@ export { PublishFailedNotice } from "./distribution/components/publish-failed-no
 export { RegenerateStrategySection } from "./distribution/components/regenerate-strategy-section";
 export { RebuildPdfSection } from "./distribution/components/rebuild-pdf-section";
 export { CoverPickerSection } from "./distribution/components/cover-picker-section";
+export { SavedCoverChoice } from "./distribution/components/saved-cover-choice";
+export { savedCoverKeys } from "./distribution/hooks/use-saved-covers";
+export { useStartCoverGeneration } from "./distribution/hooks/use-cover-generation";
+export { apiErrorCode } from "./distribution/hooks/use-cover-generate-form";
+export { generationErrorKey } from "./distribution/components/cover-generate-parts";
 export { SlideTextEditSection } from "./distribution/components/slide-text-edit-section";
 
 export { mergePublishProjectWithWorkflow } from "./distribution/lib/merge-publish-project";

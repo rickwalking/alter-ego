@@ -1,3 +1,5 @@
+"use client";
+
 import { useEffect, useRef } from "react";
 import {
   useMutation,
@@ -17,6 +19,7 @@ import {
 } from "./cover-generation-schema";
 import type { CoverGenerationInput } from "./types";
 import { coverOptionKeys } from "./use-cover-picker";
+import { savedCoverKeys } from "./use-saved-covers";
 
 export type { CoverGenerationInput } from "./types";
 export {
@@ -83,6 +86,7 @@ export function useCoverGenerations(
       void queryClient.invalidateQueries({
         queryKey: coverOptionKeys.detail(projectId),
       });
+      void queryClient.invalidateQueries({ queryKey: savedCoverKeys.all });
     }
     seen.current = newest;
   }, [loaded, newest, projectId, queryClient]);

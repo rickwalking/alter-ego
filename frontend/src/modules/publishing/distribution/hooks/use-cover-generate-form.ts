@@ -1,3 +1,5 @@
+"use client";
+
 import { useCallback, useState } from "react";
 import { HTTP_STATUS } from "@/constants/api";
 import { ApiError } from "@/lib/api-client";
