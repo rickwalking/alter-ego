@@ -9,6 +9,7 @@ import {
   useCoverGenerateForm,
 } from "@/modules/publishing/distribution/hooks/use-cover-generate-form";
 import { useCoverPhotoUpload } from "@/modules/publishing/distribution/hooks/use-cover-photo-upload";
+import { CoverBlock } from "./cover-block";
 import {
   CoverGenerateAction,
   CoverGenerationStatus,
@@ -125,11 +126,7 @@ export function CoverGeneratePanel({
     ) : null;
   }
   return (
-    <div className="mt-4 border-t border-white/10 pt-3">
-      <h4 className="mb-1 text-xs font-semibold">{t("title")}</h4>
-      <p className="mb-3 text-xs" style={{ color: TEXT_DIM }}>
-        {t("description")}
-      </p>
+    <CoverBlock title={t("title")} description={t("description")}>
       {photos.length > 0 && (
         <CoverPhotoChecklist
           photos={photos}
@@ -150,6 +147,6 @@ export function CoverGeneratePanel({
         onAsk={form.ask}
       />
       <CoverGenerateOutcome form={form} />
-    </div>
+    </CoverBlock>
   );
 }

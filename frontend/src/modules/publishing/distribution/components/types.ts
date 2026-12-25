@@ -132,6 +132,13 @@ export interface SavedCoverChoiceProps {
   onSelect: (assetId: string) => void;
 }
 
+/** A titled block of the cover step. */
+export interface CoverBlockProps {
+  title: string;
+  description: string;
+  children: React.ReactNode;
+}
+
 /** The saved covers of the publish step, limited to the carousel's options. */
 export interface SavedCoverOptionsProps {
   allowed: readonly CoverOptionView[];

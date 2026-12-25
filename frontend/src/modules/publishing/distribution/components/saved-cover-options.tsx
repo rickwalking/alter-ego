@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { TEXT_DIM } from "@/constants/neon";
 import { useSavedCovers } from "@/modules/publishing/distribution/hooks/use-saved-covers";
+import { CoverBlock } from "./cover-block";
 import { SavedCoverLibrary } from "./saved-cover-library";
 import { SavedCoverLoadState } from "./saved-cover-load-state";
 import type { SavedCoverOptionsProps } from "./types";
@@ -30,23 +30,21 @@ export function SavedCoverOptions({
   if (isEmpty && !hasHidden) {
     return null;
   }
+  const list =
+    covers === undefined ? (
+      <SavedCoverLoadState failed={isError} />
+    ) : (
+      <SavedCoverLibrary
+        covers={covers}
+        selectedId={currentAssetId}
+        disabled={disabled}
+        onChoose={onChoose}
+        onHidden={() => setHasHidden(true)}
+      />
+    );
   return (
-    <div className="mt-4 border-t border-white/10 pt-3">
-      <h4 className="mb-1 text-xs font-semibold">{t("title")}</h4>
-      <p className="mb-3 text-xs" style={{ color: TEXT_DIM }}>
-        {t("description")}
-      </p>
-      {covers === undefined ? (
-        <SavedCoverLoadState failed={isError} />
-      ) : (
-        <SavedCoverLibrary
-          covers={covers}
-          selectedId={currentAssetId}
-          disabled={disabled}
-          onChoose={onChoose}
-          onHidden={() => setHasHidden(true)}
-        />
-      )}
-    </div>
+    <CoverBlock title={t("title")} description={t("description")}>
+      {list}
+    </CoverBlock>
   );
 }

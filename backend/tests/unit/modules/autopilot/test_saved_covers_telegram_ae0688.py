@@ -454,7 +454,6 @@ async def test_a_lone_cover_is_one_photo(tmp_path: Path) -> None:
 
 
 # Scenario: The pictures of the saved covers cannot be sent
-# (tests/features/saved_covers_follow_ups_ae0702.feature)
 async def test_an_unreadable_cover_sends_only_the_failure(tmp_path: Path) -> None:
     (only,) = await _sent((str(tmp_path / "gone.webp"),))
     assert _message(only) == "failed"

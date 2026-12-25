@@ -211,7 +211,6 @@ async def _started(
 
 # Scenario: The carousel is deleted while its cover is generated
 # Scenario: A generated cover belongs to the company of its carousel
-# (tests/features/saved_covers_ae0688.feature)
 @pytest.mark.parametrize("deleted", [True, False])
 @pytest.mark.parametrize(
     ("key", "stored"),
