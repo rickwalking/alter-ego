@@ -85,6 +85,11 @@ Guards we add around it:
   now come first, then the priority classes above (1 before 0), then steps a person approved, then arrival. The class
   stays in the run's payload; the PgQueuer priority is only the place in line. Nothing is preempted, a retry never starts
   before its time, and a failed pass leaves the last order in place.
+- AE-0701 (2026-12-25): the worker can run two jobs at once (`GENERATION_WORKER_CONCURRENCY=2`, a repository variable on
+  production; 1 stays the default and checks nothing). Never two jobs of one company, and never two automatic ones, so a
+  long automatic carousel leaves a place for work that a person waits for. A picked job that may not start is put back
+  untouched and is due again when a place is free (`application/seats.py`). The places live in the worker process: there
+  must be one worker. The export lock of one stays, so only one browser renders at a time.
 
 Not chosen: 1 (in-house table) — roughly the same surface minus PgQueuer's dequeue/heartbeat/requeue/schedule
 primitives (our run table, outbox dispatcher and attempt counter exist either way); it stays the fallback if PgQueuer is ever abandoned, behind the same

@@ -1,12 +1,12 @@
 # AE-0701 — Run two carousels at once
 
-Status: Intake
+Status: Dev Complete
 Tier: T2
 Priority: High
 Type: Feature
 Area: Backend
 Owner: Unassigned
-Branch: TBD
+Branch: feat/ae-0701-two-at-once
 Created: 2026-12-25
 Updated: 2026-12-25
 
@@ -33,12 +33,12 @@ for the owner's automatic carousel to finish.
 
 ## Acceptance Criteria
 
-- [ ] WHILE a company's job runs WHEN another job of the same company is next THE worker SHALL pick another company's job.
-- [ ] WHILE an automatic carousel runs THE second place SHALL be free for work that a person approved.
-- [ ] WHEN two jobs run at once THE events, texts and images of one SHALL never reach the other.
-- [ ] BEFORE production changes, two real carousels SHALL run at once in a test setup with the production memory limits, and
+- [x] WHILE a company's job runs WHEN another job of the same company is next THE worker SHALL pick another company's job.
+- [x] WHILE an automatic carousel runs THE second place SHALL be free for work that a person approved.
+- [x] WHEN two jobs run at once THE events, texts and images of one SHALL never reach the other.
+- [x] BEFORE production changes, two real carousels SHALL run at once in a test setup with the production memory limits, and
       the worker SHALL stay under 1200 MB without provider rate-limit failures.
-- [ ] WHEN the setting is 1 THE worker SHALL behave as before.
+- [x] WHEN the setting is 1 THE worker SHALL behave as before.
 
 ## Dependencies
 

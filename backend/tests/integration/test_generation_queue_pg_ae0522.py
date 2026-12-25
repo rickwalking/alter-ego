@@ -97,6 +97,7 @@ from tests.unit.modules.generation_queue.queue_fakes import (
     FakeNotices,
     FixedClock,
 )
+from tests.unit.modules.generation_queue.seat_fakes import one_place
 
 pytestmark = [pytest.mark.integration, requires_postgres]
 
@@ -251,7 +252,7 @@ async def _run_worker(
     async with asyncpg_connection(engine) as connection:
         pgq = PgQueuer(AsyncpgDriver(connection))
         pgq.entrypoint(ENTRYPOINT, concurrency_limit=1, on_failure="hold")(
-            job_entrypoint(handler, _open_gate())
+            job_entrypoint(handler, _open_gate(), one_place())
         )
         dispatcher = Dispatcher(
             DispatcherDependencies(

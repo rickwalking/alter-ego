@@ -28,7 +28,7 @@ from rag_backend.modules.generation_queue.infrastructure.pgq_gateway import (
     job_payload,
     run_id_of,
 )
-from rag_backend.worker import healthcheck, periodic
+from rag_backend.worker import healthcheck, main, periodic
 from rag_backend.worker.drain import DrainFiles, DrainSwitch, JobGate
 from rag_backend.worker.main import (
     WorkerConfigError,
@@ -36,6 +36,7 @@ from rag_backend.worker.main import (
     job_entrypoint,
     require_postgres_checkpointer,
 )
+from tests.unit.modules.generation_queue.seat_fakes import one_place
 
 _NOW = "2026-10-23T12:00:00+00:00"
 
@@ -101,14 +102,14 @@ async def test_entrypoint_maps_verdicts_to_pgqueuer_signals(tmp_path: Path) -> N
     run_id = uuid4()
     gate = _gate(tmp_path)
     done = _Handler(Verdict(VerdictKind.DONE))
-    await job_entrypoint(done, gate)(_job(job_payload(run_id)))
+    await job_entrypoint(done, gate, one_place())(_job(job_payload(run_id)))
     assert done.seen == [run_id]
     retry = _Handler(Verdict(VerdictKind.RETRY, timedelta(seconds=60)))
     with pytest.raises(RetryRequested) as raised:
-        await job_entrypoint(retry, gate)(_job(job_payload(run_id)))
+        await job_entrypoint(retry, gate, one_place())(_job(job_payload(run_id)))
     assert raised.value.delay == timedelta(seconds=60)
     with pytest.raises(DeadLetteredError):
-        await job_entrypoint(_Handler(Verdict(VerdictKind.HOLD)), gate)(
+        await job_entrypoint(_Handler(Verdict(VerdictKind.HOLD)), gate, one_place())(
             _job(job_payload(run_id))
         )
 
@@ -117,8 +118,8 @@ async def test_entrypoint_ignores_a_foreign_payload(tmp_path: Path) -> None:
     """Scenario: A permanent failure parks the run with its reason"""
     handler = _Handler(Verdict(VerdictKind.DONE))
     gate = _gate(tmp_path)
-    await job_entrypoint(handler, gate)(_job(b"not-a-uuid"))
-    await job_entrypoint(handler, gate)(_job(None))
+    await job_entrypoint(handler, gate, one_place())(_job(b"not-a-uuid"))
+    await job_entrypoint(handler, gate, one_place())(_job(None))
     assert handler.seen == []
     assert run_id_of(b"\xff") is None
 
@@ -231,3 +232,22 @@ def test_healthcheck_reads_the_worker_alive_file_setting() -> None:
     assert healthcheck.alive_file({"GENERATION_WORKER_ALIVE_FILE": ""}) == (
         healthcheck.DEFAULT_WORKER_ALIVE_FILE
     )
+
+
+@pytest.mark.parametrize(("places", "pool"), [(1, (3, 2)), (2, (6, 4))])
+def test_every_place_has_its_own_connections(
+    places: int, pool: tuple[int, int], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Scenario: Two carousels do not run out of database connections"""
+    asked: list[tuple[int, int]] = []
+
+    def attach(_url: str, size: int, overflow: int) -> None:
+        asked.append((size, overflow))
+
+    monkeypatch.setattr(main, "attach_db", attach)
+    main.attach_worker_db(
+        Settings(
+            secret_key="s", anon_secret_key="a", generation_worker_concurrency=places
+        )
+    )
+    assert asked == [pool]
