@@ -24,3 +24,5 @@ class ChatEvent(TypedDict, total=False):
     tool: str
     result: str
     sources: list[dict[str, object]]
+    url: str
+    starts: list[str]

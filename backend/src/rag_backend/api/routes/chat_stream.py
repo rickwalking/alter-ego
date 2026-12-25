@@ -34,7 +34,11 @@ from fastapi.responses import StreamingResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from rag_backend.agents.alter_ego_agent import AlterEgoAgent
-from rag_backend.agents.chat_knowledge import KnowledgeAudience, KnowledgeScope
+from rag_backend.agents.chat_knowledge import (
+    KnowledgeAudience,
+    KnowledgeScope,
+    live_chat_scope,
+)
 from rag_backend.agents.rag_agent import RAGAgent
 from rag_backend.api.constants import (
     ERR_NOT_AUTHENTICATED,
@@ -221,15 +225,13 @@ async def chat_stream(
         content=body.content,
         last_event_id=_parse_last_event_id(request),
     )
+    audience = KnowledgeAudience(
+        owner_id=conversation.user_id,
+        caller_id=caller.user.id if caller.user is not None else None,
+    )
+    scope = conversation_knowledge_scope(audience, agent_factory.container)
     agent_builder = _AlterEgoAgentBuilder(
-        agent_factory,
-        conversation_knowledge_scope(
-            KnowledgeAudience(
-                owner_id=conversation.user_id,
-                caller_id=caller.user.id if caller.user is not None else None,
-            ),
-            agent_factory.container,
-        ),
+        agent_factory, live_chat_scope(scope, audience.caller_id)
     )
 
     async def event_generator() -> AsyncIterator[str]:

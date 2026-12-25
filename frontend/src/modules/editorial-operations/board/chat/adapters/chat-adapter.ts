@@ -32,5 +32,6 @@ export function mapMessageToDashboard(
     role,
     text: message.content,
     time: formatLocaleTime(message.created_at, locale),
+    callTimes: message.callTimes,
   };
 }

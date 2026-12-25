@@ -1,6 +1,7 @@
 /**
  * Gherkin: tests/features/conversation-sse-chat.feature,
- * tests/features/chat-stream-state.feature, tests/features/dashboard-chat.feature
+ * tests/features/chat-stream-state.feature, tests/features/dashboard-chat.feature,
+ * tests/features/chat-call-times-ae0686.feature
  *
  * Race/lifecycle-focused tests for useSseChat using a CONTROLLABLE fake SSE
  * stream (events are driven by the test, not auto-fired) and a REAL QueryClient
@@ -22,6 +23,7 @@ vi.mock("@/lib/sse-client", () => ({
     ERROR: "error",
     SOURCES: "sources",
     TOOL_RESULT: "tool_result",
+    CALL_TIMES: "call_times",
   },
 }));
 
@@ -77,6 +79,38 @@ describe("useSseChat", () => {
     await waitFor(() => expect(result.current.isStreaming).toBe(false));
     expect(invalidateSpy).not.toHaveBeenCalled();
     expect(result.current.messages.map((m) => m.content)).toEqual(["hi", "yo"]);
+  });
+
+  // Scenario: The times are shown under the answer
+  it("keeps the open call times on their reply when the chat goes on", async () => {
+    const stream = controllableStream();
+    const { result } = renderChat({
+      conversationId: CONV_ID,
+      enableHistory: false,
+    });
+    const callTimes = {
+      url: "https://cal.com/someone/intro?service=unsure",
+      starts: ["2026-12-28T12:00:00.000Z"],
+    };
+
+    await act(() => Promise.resolve(void result.current.sendMessage("call?")));
+    stream.emit("token", { content: "Below." });
+    stream.emit("call_times", callTimes);
+    stream.complete();
+    await waitFor(() => expect(result.current.isStreaming).toBe(false));
+    await act(() => Promise.resolve(void result.current.sendMessage("thanks")));
+    stream.emit("token", { content: "Bye." });
+    stream.complete();
+
+    await waitFor(() => expect(result.current.isStreaming).toBe(false));
+    expect(
+      result.current.messages.map((m) => [m.content, m.callTimes]),
+    ).toEqual([
+      ["call?", undefined],
+      ["Below.", callTimes],
+      ["thanks", undefined],
+      ["Bye.", undefined],
+    ]);
   });
 
   it("surfaces an error and stops streaming on ERROR event", async () => {

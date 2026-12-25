@@ -20,7 +20,8 @@
         "SSE_EVENT_SOURCES": "sources",
         "SSE_EVENT_COMPLETE": "complete",
         "SSE_EVENT_ERROR": "error",
-        "SSE_EVENT_TOOL_RESULT": "tool_result"
+        "SSE_EVENT_TOOL_RESULT": "tool_result",
+        "SSE_EVENT_CALL_TIMES": "call_times"
       }
     },
     "domain/constants/workflow_events.py": {
@@ -61,7 +62,8 @@
         "COMPLETE": "complete",
         "ERROR": "error",
         "SOURCES": "sources",
-        "TOOL_RESULT": "tool_result"
+        "TOOL_RESULT": "tool_result",
+        "CALL_TIMES": "call_times"
       }
     }
   }

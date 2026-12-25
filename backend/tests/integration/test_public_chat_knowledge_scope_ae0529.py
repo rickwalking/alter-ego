@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import AsyncIterator, Iterator
+from dataclasses import replace
 from pathlib import Path
 from unittest.mock import MagicMock
 
@@ -107,7 +108,8 @@ async def test_anonymous_conversation_reads_public_knowledge_only(
         response = await call_endpoint(visitor, endpoint, conversation_id)
 
     assert response.status_code == 200
-    assert recorder.scopes == [PUBLIC_KNOWLEDGE]
+    live = endpoint == STREAM
+    assert recorder.scopes == [replace(PUBLIC_KNOWLEDGE, shows_call_times=live)]
 
 
 @pytest.mark.asyncio

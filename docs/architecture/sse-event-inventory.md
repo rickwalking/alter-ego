@@ -70,6 +70,7 @@ and consumed by the frontend `SSE_EVENT_TYPE` map.
 | `SSE_EVENT_COMPLETE` | `complete` | domain |
 | `SSE_EVENT_ERROR` | `error` | domain |
 | `SSE_EVENT_TOOL_RESULT` | `tool_result` | domain |
+| `SSE_EVENT_CALL_TIMES` | `call_times` | domain |
 
 ## 3. Redis stream name and workflow event types
 
@@ -127,6 +128,10 @@ Consumed by `src/modules/conversation/hooks/use-sse-chat.ts`.
 | `ERROR` | `error` | `SSE_EVENT_ERROR` |
 | `SOURCES` | `sources` | `SSE_EVENT_SOURCES` |
 | `TOOL_RESULT` | `tool_result` | `SSE_EVENT_TOOL_RESULT` |
+| `CALL_TIMES` | `call_times` | `SSE_EVENT_CALL_TIMES` |
+
+`call_times` carries `url` (the public Cal.com page with the service filled in) and `starts` (open times in UTC, ISO 8601).
+It is sent at most once per answer, after its text, and only when there are times to show.
 
 ## Inline event-name literals outside the constant modules
 

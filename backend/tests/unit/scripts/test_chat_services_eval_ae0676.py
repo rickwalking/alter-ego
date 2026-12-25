@@ -45,11 +45,11 @@ def _findings(answer: str, **expected: object) -> list[str]:
 
 
 # Scenario: The set questions
-def test_there_are_25_questions_in_each_language() -> None:
+def test_there_are_30_questions_in_each_language() -> None:
     questions = check.load_questions().questions
     languages = [question.lang for question in questions]
-    assert (languages.count("en"), languages.count("pt")) == (25, 25)
-    assert len({question.id for question in questions}) == 50
+    assert (languages.count("en"), languages.count("pt")) == (30, 30)
+    assert len({question.id for question in questions}) == 60
 
 
 # Scenario: The set questions
@@ -183,7 +183,7 @@ async def test_a_call_that_keeps_failing_is_a_finding_without_its_message() -> N
     question = check.load_questions().questions[0]
     failing = AsyncMock(side_effect=RuntimeError("refused key sk-secret"))
     with patch.object(check, "ask", failing):
-        answer, findings = await check.checked_answer(None, question, ())
+        answer, findings = await check.checked_answer(check.Chat(None), question)
     assert failing.await_count == 2
     assert (answer, findings) == ("", ["no answer, the call failed: RuntimeError"])
 
@@ -205,7 +205,12 @@ async def test_the_answers_are_asked_a_few_at_a_time(
         return "RAG."
 
     args = argparse.Namespace(
-        env_file=None, out=None, repeats=4, only="en-habits,pt-work", concurrency=3
+        env_file=None,
+        out=None,
+        repeats=4,
+        only="en-habits,pt-work",
+        concurrency=3,
+        times="open",
     )
     with patch.object(check, "ask", ask):
         assert await check.run(args) == 0
@@ -246,7 +251,9 @@ async def test_every_answer_and_finding_is_in_the_report(tmp_path: Path) -> None
             AIMessage("RAG."),
         ])
     )
-    args = argparse.Namespace(env_file=env, out=out, repeats=2, only="", concurrency=1)
+    args = argparse.Namespace(
+        env_file=env, out=out, repeats=2, only="", concurrency=1, times="off"
+    )
     with (
         patch.object(check, "load_questions", return_value=questions),
         patch(
@@ -275,4 +282,4 @@ async def test_the_fallback_prompt_stops_the_check(tmp_path: Path) -> None:
         ),
         pytest.raises(SystemExit, match="fallback prompt"),
     ):
-        await check.ask(settings, question, ())
+        await check.ask(check.Chat(settings), question)

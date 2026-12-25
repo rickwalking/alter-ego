@@ -48,7 +48,9 @@ const POLICIES = [
       "Seus direitos (LGPD)",
     ],
     footer: "Privacidade",
-    storesNothing: /este site não guarda o agendamento/,
+    openTimes:
+      "consulta os meus horários livres, sem enviar nada sobre você. O link leva o serviço e, se você escolheu um no chat, o horário",
+    storesNothing: /Este site não guarda o agendamento/,
     video: "A conversa acontece no serviço de vídeo do Cal.com.",
     calendar: "O agendamento também é copiado para o meu Google Agenda.",
   },
@@ -66,7 +68,9 @@ const POLICIES = [
       "Your rights",
     ],
     footer: "Privacy",
-    storesNothing: /this site does not store the booking/,
+    openTimes:
+      "asks it for my open times, without sending anything about you. The link carries the service and, if you picked one in the chat, the time",
+    storesNothing: /This site does not store the booking/,
     video: "The call takes place on Cal.com's video service.",
     calendar: "The booking is also copied to my Google Calendar.",
   },
@@ -105,6 +109,12 @@ describe.each(POLICIES)("the $locale privacy policy", (policy) => {
     expect(container.querySelector('a[href="https://cal.com/privacy"]')).toBe(
       screen.getByRole("link", { name: /Cal\.com/ }),
     );
+  });
+
+  // Scenario: The policy says that the site asks for open times
+  it("says that the site asks for open times and what the link carries", async () => {
+    const container = await open();
+    expect(container).toHaveTextContent(policy.openTimes);
   });
 
   // Scenario: The policy says where the call happens and where the booking goes

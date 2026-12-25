@@ -212,6 +212,13 @@
       "s3": "O que você acha de microsserviços?",
       "s4": "Sobre o que você escreveu recentemente?"
     },
+    "callTimes": {
+      "title": "Horários livres para uma conversa",
+      "zone": "No seu fuso horário: {zone}.",
+      "pick": "{day}, {time}, abre o Cal.com em uma nova aba",
+      "note": "Escolha um horário para abrir o formulário no Cal.com. A conversa só fica marcada quando você confirma lá.",
+      "more": "Ver mais horários no Cal.com"
+    },
     "sidebar": {
       "label": "Conversas",
       "empty": "Nenhuma conversa ainda",
@@ -2622,7 +2629,7 @@
   },
   "privacy": {
     "title": "Política de Privacidade",
-    "updated": "Última atualização: 23/12/2026",
+    "updated": "Última atualização: 24/12/2026",
     "about": {
       "heading": "O que é este site",
       "intro": "O marinssolutions.com é o site de Pedro Marins. Aqui eu publico artigos e carrosséis sobre engenharia de software e IA, apresento os serviços que ofereço, e há um chat com uma IA que responde com base no meu trabalho.",
@@ -2638,7 +2645,7 @@
     },
     "booking": {
       "heading": "Agendamento de conversas",
-      "scheduler": "Se você agendar uma conversa online, isso acontece no Cal.com, um serviço de agendamento da Cal.com, Inc., uma empresa dos Estados Unidos. Meu site só tem um link para ele: o link leva o serviço que você escolheu e nenhum dado pessoal, e este site não guarda o agendamento.",
+      "scheduler": "Se você agendar uma conversa online, isso acontece no Cal.com, um serviço de agendamento da Cal.com, Inc., uma empresa dos Estados Unidos. Meu site tem um link para ele e consulta os meus horários livres, sem enviar nada sobre você. O link leva o serviço e, se você escolheu um no chat, o horário, e nenhum dado pessoal. Este site não guarda o agendamento.",
       "data": "No Cal.com você informa seu nome, seu email, o horário que quer e suas respostas no formulário de agendamento. O Cal.com também coleta dados técnicos, como endereço IP, navegador e páginas acessadas.",
       "use": "Eu vejo o agendamento na minha conta do Cal.com e uso esses dados para preparar a conversa, fazê-la e dar continuidade a ela. A conversa acontece no serviço de vídeo do Cal.com. O agendamento também é copiado para o meu Google Agenda.",
       "policy": "O Cal.com informa que guarda os dados de agendamento enquanto a minha conta estiver ativa e que os processa nos Estados Unidos, com alguns fornecedores em outros países. Os detalhes estão na <link>política de privacidade do Cal.com</link>."

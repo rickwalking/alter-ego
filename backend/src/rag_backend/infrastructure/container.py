@@ -65,6 +65,7 @@ from rag_backend.infrastructure.retrieval.document_processor import (
     RecursiveDocumentProcessor,
 )
 from rag_backend.infrastructure.retrieval.hybrid_retriever import HybridRetrieverWithRRF
+from rag_backend.modules.call_times import build_call_times_lookup
 from rag_backend.modules.image_bridge import build_carousel_openai_service
 
 
@@ -235,6 +236,8 @@ class Container(containers.DeclarativeContainer):
         _build_carousel_refinement_service,
         carousel_refinement_config,
     )
+
+    call_times = providers.Singleton(build_call_times_lookup, settings=settings)
 
     alter_ego_agent = providers.Factory(
         AlterEgoAgent,

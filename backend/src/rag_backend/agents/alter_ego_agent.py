@@ -21,6 +21,7 @@ from langgraph.errors import GraphRecursionError
 from rag_backend.agents.chat_fallback import no_knowledge_reply
 from rag_backend.agents.chat_knowledge import ChatKnowledge
 from rag_backend.agents.chat_streaming import (
+    call_times_event,
     chat_event_from_stream,
     is_token_event,
     last_ai_message_text,
@@ -64,6 +65,7 @@ from rag_backend.domain.types import ChatEvent
 from rag_backend.infrastructure.config.settings import Settings
 from rag_backend.infrastructure.external.chat_model_factory import build_chat_model
 from rag_backend.infrastructure.logging import get_logger
+from rag_backend.modules.call_times import CallTimesLookup, build_call_times_tool
 from rag_backend.modules.knowledge import (
     KnowledgeSearchPort,
     RetrieverSearchAdapter,
@@ -105,8 +107,11 @@ class AlterEgoAgent:
     Security-critical: this agent has ZERO carousel tools. It can only
     search and list the knowledge base, limited to its knowledge scope:
     the site owner in the site owner's own conversation gets personal and
-    public knowledge; every other caller gets public knowledge only.
+    public knowledge; every other caller gets public knowledge only. With a
+    lookup of open call times it can also show those, and still not book.
     """
+
+    _call_times: CallTimesLookup | None = None
 
     def __init__(
         self,
@@ -123,7 +128,8 @@ class AlterEgoAgent:
         routes this chat config through that guard, and the summarization middleware
         caps context-window growth without touching message_repository persistence. No
         subagents are registered: chat never delegates to the carousel pipeline.
-        Without ``knowledge`` the agent reads public knowledge only.
+        Without ``knowledge`` the agent reads public knowledge only. The fallback
+        prompt has no rules for call times, so the agent then offers none.
         """
         knowledge = knowledge if knowledge is not None else ChatKnowledge()
         self._settings = settings
@@ -131,6 +137,7 @@ class AlterEgoAgent:
         self._message_repository = message_repository
         self._document_repository = document_repository
         self._scope = knowledge.scope
+        self._call_times = knowledge.call_times
         self._knowledge_search: KnowledgeSearchPort = (
             knowledge.search
             if knowledge.search is not None
@@ -138,12 +145,15 @@ class AlterEgoAgent:
         )
 
         self._llm = build_chat_model(settings)
+        system_prompt = self._load_system_prompt()
+        if system_prompt == _ALTER_EGO_FALLBACK_PROMPT:
+            self._call_times = None
 
         self._agent = build_deep_agent(
             DeepAgentConfig(
                 model=self._llm,
                 name="alter-ego-agent",
-                system_prompt=self._load_system_prompt(),
+                system_prompt=system_prompt,
                 agent_kind=AGENT_KIND_CHAT,
                 tools=self._build_tools(),
                 subagents=(),
@@ -164,7 +174,8 @@ class AlterEgoAgent:
             )
             environment = prompt_environment().overlay(undefined=StrictUndefined)
             return environment.from_string(template).render(
-                catalog=load_service_catalog()
+                catalog=load_service_catalog(),
+                call_times=self._call_times is not None,
             )
         except Exception as exc:
             logger.warning(
@@ -175,8 +186,8 @@ class AlterEgoAgent:
             return _ALTER_EGO_FALLBACK_PROMPT
 
     def _build_tools(self) -> list[BaseTool]:
-        """Assemble Alter-Ego tools, limited to the agent's knowledge scope."""
-        return [
+        """The knowledge tools within the agent's scope, and the open call times."""
+        tools = [
             build_search_documents_tool(
                 self._knowledge_search,
                 SearchToolOptions(
@@ -190,6 +201,10 @@ class AlterEgoAgent:
                 scope_filter=self._scope.document_scopes,
             ),
         ]
+        if self._call_times is None:
+            return tools
+        services = tuple(service.id for service in load_service_catalog().services)
+        return [*tools, build_call_times_tool(self._call_times, services)]
 
     async def chat(
         self,
@@ -236,6 +251,27 @@ class AlterEgoAgent:
             ):
                 yield event
 
+    async def _answer_events(
+        self, messages: list[BaseMessage], config: RunnableConfig
+    ) -> AsyncIterator[ChatEvent]:
+        """What the agent streams, then the open call times it found, if any.
+
+        The times come last, so they follow the text they belong to.
+        """
+        call_times: ChatEvent | None = None
+        async for event in self._agent.astream_events(
+            {"messages": messages}, config, version="v2"
+        ):
+            found = call_times_event(event)
+            if found is not None:
+                call_times = found
+                continue
+            chat_event = chat_event_from_stream(event)
+            if chat_event is not None:
+                yield chat_event
+        if call_times is not None:
+            yield call_times
+
     async def _chat_stream(
         self,
         message: str,
@@ -259,14 +295,9 @@ class AlterEgoAgent:
             lf_config["callbacks"] = [callbacks]
 
         try:
-            async for event in self._agent.astream_events(
-                {"messages": [*chat_history, HumanMessage(content=message)]},
-                lf_config,
-                version="v2",
+            async for chat_event in self._answer_events(
+                [*chat_history, HumanMessage(content=message)], lf_config
             ):
-                chat_event = chat_event_from_stream(event)
-                if chat_event is None:
-                    continue
                 if is_token_event(chat_event):
                     full_response += chat_event.get("content", "")
                 yield chat_event
