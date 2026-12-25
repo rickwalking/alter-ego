@@ -44,10 +44,12 @@ from rag_backend.modules.business_profile.constants import (
     GATE_BLOCKING,
     SEED_SOURCE_TYPE,
 )
+from rag_backend.modules.business_profile.daily_limit import take_daily_carousel
 from rag_backend.modules.business_profile.domain.errors import (
     BusinessProfileError,
     CarouselProfileError,
     CompanyChoiceError,
+    CompanyDailyLimitError,
     CompanyNotServedError,
     ForeignProfileError,
     MissingAvatarError,
@@ -99,6 +101,7 @@ __all__ = [
     "BusinessProfileResolver",
     "CarouselProfileError",
     "CompanyChoiceError",
+    "CompanyDailyLimitError",
     "CompanyNotServedError",
     "ForeignProfileError",
     "LocalizedCta",
@@ -152,6 +155,7 @@ __all__ = [
     "serves_personal_profile",
     "stamp_chosen_profile",
     "stamp_deployed_profile",
+    "take_daily_carousel",
     "tenant_rubric_name",
     "validate_business_profile",
     "works_as_company",

@@ -741,6 +741,7 @@
     "errors": {
       "createFailed": "Could not create the carousel. Please try again.",
       "createFailedDetail": "Could not create the carousel: {detail}",
+      "companyDailyLimit": "Your company has created all its carousels for today. You can create another one tomorrow.",
       "validation": "Some fields are invalid. Check them and try again.",
       "tooLong": "{field}: at most {max} characters",
       "required": "{field} is required",

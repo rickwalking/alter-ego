@@ -45,6 +45,10 @@ editor. The user changes the password at the first sign-in and lands on the comp
 - An answer never tells whether something of the owner exists: it is that of an unknown id.
 - A company's carousel is reviewed by its own people or an administrator, and the owner's material by the owner's people.
 - They share the company's carousels: anyone may edit or archive one, only its creator deletes it for good.
+- Together they create at most `COMPANY_DAILY_CAROUSEL_LIMIT` carousels per company and day (America/Sao_Paulo, 5 unless
+  set, 0 for none), because the owner's model accounts pay for them. The next one is refused with 429
+  `company_daily_limit_reached`. Deleting a carousel does not give its place back, and an administrator is not counted.
+  On production, set the repository variable of that name; the next deploy writes it to the server.
 - When the company leaves `BUSINESS_PROFILE_TENANTS`, its users are refused with `company_not_served_here`.
 
 **Going back to a version without company logins:** deactivate the companies' users first (Admin → Users). Older code does

@@ -5,6 +5,7 @@ from __future__ import annotations
 from rag_backend.modules.business_profile.constants import (
     ERR_AVATAR_MISSING,
     ERR_COMPANY_CHOICE_REFUSED,
+    ERR_COMPANY_DAILY_LIMIT,
     ERR_COMPANY_NOT_SERVED,
     ERR_FOREIGN_PROFILE,
     ERR_MODE_NOT_OFFERED,
@@ -82,6 +83,12 @@ class NotInCompanyError(CompanyChoiceError):
     code = ERR_NOT_IN_COMPANY
 
 
+class CompanyDailyLimitError(CarouselProfileError):
+    """The company's users created all the carousels they may in one day."""
+
+    code = ERR_COMPANY_DAILY_LIMIT
+
+
 class PublicationRefusedError(CarouselProfileError):
     """The deployment's or the carousel's profile does not allow publication.
 
@@ -97,6 +104,7 @@ __all__ = [
     "BusinessProfileError",
     "CarouselProfileError",
     "CompanyChoiceError",
+    "CompanyDailyLimitError",
     "CompanyNotServedError",
     "ForeignProfileError",
     "MissingAvatarError",
