@@ -94,4 +94,7 @@ Chosen: **option 1**. Contract: [GrokBot Image Bridge §2.4](../architecture/gro
   cover is generated from the title with v1, as before. Covers asked for by hand do not change.
   A carousel of another company gets no automatic cover, because the photo library is the owner's.
   What a photo shows is not recorded, so nothing checks whether the three photos show the same clothes.
+- Follow-up (AE-0696, 2026-12-25): the clothes of a written scene are of everyday kinds only (shirt, t-shirt, polo
+  shirt, knit sweater, hoodie or sweatshirt, overshirt, coat, raincoat, jacket that is not black). The prompt lists
+  them and `cover_scene_rules.py` refuses a scene that names other clothes; "Mais ideias" follows the same rule.
 - Ticket: AE-0508. Related: ADR-0022 (image bridge), ADR-0024 (GrokBot cover asset).

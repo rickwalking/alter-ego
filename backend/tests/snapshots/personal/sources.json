@@ -34,7 +34,7 @@
     "cover_prompt_ideas.ERR_COVER_PROMPT_IDEAS_UNAVAILABLE": "cover_prompt_ideas_unavailable",
     "cover_prompt_ideas.KEY_IDEA_PROMPT": "prompt",
     "cover_prompt_ideas.PROMPT_COVER_PROMPT_IDEAS": "ideas",
-    "cover_prompt_ideas.PROMPT_COVER_PROMPT_IDEAS_VERSION": "v4",
+    "cover_prompt_ideas.PROMPT_COVER_PROMPT_IDEAS_VERSION": "v6",
     "cover_prompt_ideas.PROMPT_DOMAIN_COVER_PROMPT": "cover_prompt",
     "cover_prompt_ideas.TRACE_AGENT_COVER_PROMPT_IDEAS": "cover_prompt_ideas",
     "cover_prompt_ideas.TRACE_PHASE_COVER_PROMPT_IDEAS": "cover_prompt_ideas",

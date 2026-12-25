@@ -5,7 +5,7 @@ The create form shows a curated catalogue of prompts for a new cover photo;
 and palette. Only the topic and the palette reach the model, never personal data.
 ``IDEA_CALLS`` calls run at the same time and ask for ``IDEAS_PER_CALL`` ideas
 each: the fast model took 14-27 seconds for two ideas and up to a minute for six.
-The v4 prompt gives each call its own kind of photo. An answer with fewer than
+The prompt gives each call its own kind of photo. An answer with fewer than
 ``IDEA_MIN_COUNT`` usable ideas gets ``IDEA_ATTEMPTS`` rounds in all; the response
 carries at most ``IDEA_MAX_COUNT``. ``IDEA_MAX_LEN`` bounds one prompt so it fits
 the prompt field. Ideas are objects (``location``, ``pose``, ..., ``prompt``): one
@@ -57,7 +57,7 @@ NO_PALETTE_HINT: str = "no fixed palette; pick colours that suit the topic"
 
 PROMPT_DOMAIN_COVER_PROMPT: str = "cover_prompt"
 PROMPT_COVER_PROMPT_IDEAS: str = "ideas"
-PROMPT_COVER_PROMPT_IDEAS_VERSION: str = "v4"
+PROMPT_COVER_PROMPT_IDEAS_VERSION: str = "v6"
 KEY_IDEA_PROMPT: str = "prompt"
 KEY_IDEA_LOCATION: str = "location"
 KEY_IDEA_POSE: str = "pose"
