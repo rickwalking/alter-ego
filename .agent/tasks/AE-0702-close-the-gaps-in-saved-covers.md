@@ -98,6 +98,8 @@ Pending.
 - Later gates do not ask for a saved cover. A refused start leaves no generation row, so a gate could not tell a carousel that missed
   its saved cover from one whose owner went back to the photo. That needs a stored mark.
 - The arrow keys only move the focus, unlike in the board's view switch: on the publish step a choice renders slide 1 again at once.
+- The pause suits the line per company (AE-0700). It is spent inside the job that already runs, at most two seconds, with no lock or
+  database session held. The order of the waiting jobs, their retry times and the turns of the companies do not depend on it.
 
 ## Blockers
 
