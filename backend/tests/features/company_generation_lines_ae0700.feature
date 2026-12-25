@@ -39,6 +39,12 @@ Feature: Each company has its own line for generation
     When the line is worked out
     Then the queue hands out the jobs in that order
 
+  Scenario: Work that arrives together is handed over in turn
+    Given the worker is idle
+    And the owner's studio and another company add work at the same moment
+    When the work is handed to the queue
+    Then the first job is the one whose turn it is
+
   Scenario: Generation goes on when the line cannot be worked out
     Given reading the line fails
     When the dispatcher runs

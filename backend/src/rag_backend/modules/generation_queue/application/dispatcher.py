@@ -59,6 +59,7 @@ from rag_backend.modules.generation_queue.domain.generation_events import (
     GenerationRunCompletion,
 )
 from rag_backend.modules.generation_queue.domain.line import (
+    WaitingJob,
     fair_order,
     line_numbers,
 )
@@ -82,6 +83,7 @@ from rag_backend.modules.generation_queue.domain.ports import (
 
 logger = structlog.get_logger()
 _ERROR_LOST_JOB = "job_lost"
+_SEVERAL = 2
 
 
 @dataclass(frozen=True)
@@ -149,12 +151,14 @@ class Dispatcher:
 
     async def _line_up(self) -> None:
         try:
-            waiting = await self._deps.lines.waiting()
-            if not waiting:
+            placed = [job for job in await self._order() if job.job_id is not None]
+            if not placed:
                 return
-            numbers = line_numbers(fair_order(waiting, await self._deps.lines.served()))
+            numbers = line_numbers(placed)
             await self._deps.queue.place({
-                job.job_id: number for job, number in numbers.items()
+                job.job_id: number
+                for job, number in numbers.items()
+                if job.job_id is not None
             })
             await self._deps.lines.save({
                 job.run_id: number
@@ -163,6 +167,22 @@ class Dispatcher:
             })
         except Exception as exc:
             logger.warning(LOG_LINE_FAILED, error_type=type(exc).__name__)
+
+    async def _order(self) -> tuple[WaitingJob, ...]:
+        waiting = await self._deps.lines.waiting()
+        return fair_order(waiting, await self._deps.lines.served()) if waiting else ()
+
+    async def _in_turn(self, runs: list[GenerationRun]) -> list[GenerationRun]:
+        """New work in turn order, because an idle worker takes the first at once."""
+        if len(runs) < _SEVERAL:
+            return runs
+        try:
+            turns = [job.run_id for job in await self._order()]
+        except Exception as exc:
+            logger.warning(LOG_LINE_FAILED, error_type=type(exc).__name__)
+            return runs
+        place = {run_id: index for index, run_id in enumerate(turns)}
+        return sorted(runs, key=lambda run: place.get(run.id, len(place)))
 
     async def _stage_missing(self) -> int:
         staged = await self._stage_refreshes()
@@ -192,7 +212,8 @@ class Dispatcher:
 
     async def _hand_over(self) -> int:
         dispatched = 0
-        for run in await self._deps.store.undispatched(DISPATCH_BATCH):
+        new = await self._deps.store.undispatched(DISPATCH_BATCH)
+        for run in await self._in_turn(new):
             job_id = await self._job_for(run)
             if job_id is None:
                 continue
