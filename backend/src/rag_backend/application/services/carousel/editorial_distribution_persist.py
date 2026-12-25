@@ -1,6 +1,6 @@
 """Database persistence for editorial distribution.
 
-_COPY_EXTRAS_KEYS are the extras keys carrying visible copy (replaced, or dropped when
+COPY_EXTRAS_FIELDS are the extras keys carrying visible copy (replaced, or dropped when
 the edited copy no longer has them); image_prompt, long_form_notes and any other extras
 are left untouched by a copy projection.
 """
@@ -39,6 +39,7 @@ from rag_backend.application.services.carousel.slide_copy_casing import (
     repair_slide_data_casing,
 )
 from rag_backend.application.services.carousel.types import (
+    COPY_EXTRAS_FIELDS,
     MAX_SLIDES,
     SlideData,
     pack_extras,
@@ -212,13 +213,6 @@ def _project_policy(project: CarouselProject) -> CarouselPresentationPolicy:
     return project_policy(project)
 
 
-_COPY_EXTRAS_KEYS: tuple[str, ...] = (
-    "features",
-    "stats",
-    "insight",
-    "summary_points",
-    "tldr_strip",
-)
 _TRANSLATION_EN_KEY = "translation_en"
 _CONTENT_KIND_KEY = "content_kind"
 
@@ -229,7 +223,7 @@ def _merged_extras(
 ) -> dict[str, object] | None:
     extras = dict(current or {})
     fresh = pack_extras(slide_data) or {}
-    for key in _COPY_EXTRAS_KEYS:
+    for key in COPY_EXTRAS_FIELDS:
         if key in fresh:
             extras[key] = fresh[key]
         else:
@@ -261,7 +255,7 @@ def _symmetric_translation(
     ``content_kind`` either and the fresh copy brings none, so the old translation's
     goes too: a re-drafted slide kept ``insight`` after its card was gone.
     """
-    for key in _COPY_EXTRAS_KEYS:
+    for key in COPY_EXTRAS_FIELDS:
         value = merged.get(key)
         stale = key not in extras and key not in fresh
         if not value or stale:
