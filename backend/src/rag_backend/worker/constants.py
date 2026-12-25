@@ -12,6 +12,8 @@ from typing import Final
 
 DRAIN_TTL_SECONDS: Final = 900.0
 DRAIN_RETRY_DELAY_SECONDS: Final = 30
+SEAT_RETRY_DELAY_SECONDS: Final = 60
+SEAT_REASON: Final = "no place for this job yet"
 DRAIN_FILE_ENV: Final = "GENERATION_WORKER_DRAIN_FILE"
 BUSY_FILE_ENV: Final = "GENERATION_WORKER_BUSY_FILE"
 DRAIN_REASON: Final = "worker draining for a deploy"
@@ -42,5 +44,7 @@ __all__ = [
     "EXIT_USAGE",
     "LOG_DRAIN_CLEARED",
     "LOG_DRAIN_REFUSED",
+    "SEAT_REASON",
+    "SEAT_RETRY_DELAY_SECONDS",
     "USAGE",
 ]

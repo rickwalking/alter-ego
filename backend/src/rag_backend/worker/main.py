@@ -3,9 +3,10 @@
 Builds what the web app builds for carousel work (settings, observability, DB
 engine without ``create_all``, the Postgres checkpointer, the editorial engine)
 but starts no HTTP server. It registers one PgQueuer entrypoint for every kind of
-generation work, so ``concurrency_limit`` (``GENERATION_WORKER_CONCURRENCY``,
-Pedro: 1) is global and FIFO holds across kinds, and runs the dispatcher and the
-heavy periodic steps next to it. On SIGTERM PgQueuer stops dequeuing; a drive
+generation work, so ``concurrency_limit`` (``GENERATION_WORKER_CONCURRENCY``) is
+global across kinds, and runs the dispatcher and the heavy periodic steps next to it.
+With more than one place, ``Seats`` keeps two jobs of one company, or two automatic
+ones, from running together. On SIGTERM PgQueuer stops dequeuing; a drive
 stops at its next phase boundary and comes back at once on the next worker. A
 deploy drain (``worker.drain``) does the same without stopping the process: a
 drained worker puts every job it picks back untouched, and the deploy waits
@@ -33,6 +34,7 @@ from pgqueuer.adapters.drivers.asyncpg import AsyncpgDriver
 from pgqueuer.adapters.persistence.queries import Queries
 from pgqueuer.domain.errors import RetryRequested
 from pgqueuer.domain.models import Job
+from sqlalchemy.ext.asyncio import AsyncEngine
 
 from rag_backend.agents.harness import build_checkpointer
 from rag_backend.application.services.carousel.provider_errors import (
@@ -70,6 +72,7 @@ from rag_backend.modules.generation_queue.application.job_handler import (
     GenerationJobHandler,
     VerdictKind,
 )
+from rag_backend.modules.generation_queue.application.seats import Seats
 from rag_backend.modules.generation_queue.bootstrap import (
     HandlerParts,
     compose_worker,
@@ -94,6 +97,8 @@ from rag_backend.worker.constants import (
     DRAIN_RETRY_DELAY_SECONDS,
     LOG_DRAIN_CLEARED,
     LOG_DRAIN_REFUSED,
+    SEAT_REASON,
+    SEAT_RETRY_DELAY_SECONDS,
 )
 from rag_backend.worker.drain import (
     DrainFiles,
@@ -110,6 +115,7 @@ CHECKPOINT_BACKEND_POSTGRES = "postgres"
 ON_FAILURE_HOLD: Final = "hold"
 SET_APPLICATION_NAME = f"SET application_name = '{WORKER_APPLICATION_NAME}'"
 DRAIN_RETRY_DELAY = timedelta(seconds=DRAIN_RETRY_DELAY_SECONDS)
+SEAT_RETRY_DELAY = timedelta(seconds=SEAT_RETRY_DELAY_SECONDS)
 ERR_CHECKPOINTER = (
     "generation worker needs CAROUSEL_CHECKPOINT_BACKEND=postgres, got {backend!r}"
 )
@@ -124,6 +130,16 @@ def require_postgres_checkpointer(settings: Settings) -> None:
     backend = settings.carousel_checkpoint_backend.lower()
     if backend != CHECKPOINT_BACKEND_POSTGRES:
         raise WorkerConfigError(ERR_CHECKPOINTER.format(backend=backend))
+
+
+def attach_worker_db(settings: Settings) -> AsyncEngine:
+    """The worker's engine; one carousel uses most of a pool, so each place has one."""
+    places = settings.generation_worker_concurrency
+    return attach_db(
+        settings.database_url,
+        settings.generation_worker_db_pool_size * places,
+        settings.generation_worker_db_max_overflow * places,
+    )
 
 
 def start_drain_switch(settings: Settings) -> DrainSwitch:
@@ -145,12 +161,13 @@ def is_provider_error(exc: BaseException) -> bool:
 
 
 def job_entrypoint(
-    handler: GenerationJobHandler, gate: JobGate
+    handler: GenerationJobHandler, gate: JobGate, seats: Seats
 ) -> Callable[[Job], Awaitable[None]]:
     """The PgQueuer entrypoint: turn the handler's verdict into PgQueuer signals.
 
     While the worker is drained the job is put back after ``DRAIN_RETRY_DELAY``
-    before the handler sees it, so the run is neither claimed nor counted.
+    before the handler sees it, so the run is neither claimed nor counted. The same
+    goes for a job that finds no place; it is due again when a place is free.
     """
 
     async def run(job: Job) -> None:
@@ -161,7 +178,10 @@ def job_entrypoint(
             if not admitted:
                 logger.info(LOG_DRAIN_REFUSED, generation_run_id=str(run_id))
                 raise RetryRequested(delay=DRAIN_RETRY_DELAY, reason=DRAIN_REASON)
-            verdict = await handler.handle(run_id)
+            async with seats.take(job.id, run_id) as seated:
+                if not seated:
+                    raise RetryRequested(delay=SEAT_RETRY_DELAY, reason=SEAT_REASON)
+                verdict = await handler.handle(run_id)
         if verdict.kind is VerdictKind.RETRY:
             raise RetryRequested(delay=verdict.delay, reason=str(run_id))
         if verdict.kind is VerdictKind.HOLD:
@@ -177,11 +197,7 @@ async def create_pgqueuer() -> AsyncIterator[PgQueuer]:
     validate_deployed_profile(settings)
     init_observability(settings)
     require_postgres_checkpointer(settings)
-    engine = attach_db(
-        settings.database_url,
-        settings.generation_worker_db_pool_size,
-        settings.generation_worker_db_max_overflow,
-    )
+    engine = attach_worker_db(settings)
     install_workflow_sse_hub(RelayingWorkflowSseHub(engine_notifier(engine)))
     drain = start_drain_switch(settings)
     async with AsyncExitStack() as stack:
@@ -208,6 +224,7 @@ async def create_pgqueuer() -> AsyncIterator[PgQueuer]:
                 is_provider_error=is_provider_error,
                 stopping=drive_stopping(pgq.shutdown, drain),
                 drive_autopilot=settings.autopilot_enabled,
+                places=settings.generation_worker_concurrency,
             ),
             Queries(pgq.connection),
         )
@@ -215,7 +232,7 @@ async def create_pgqueuer() -> AsyncIterator[PgQueuer]:
             ENTRYPOINT,
             concurrency_limit=settings.generation_worker_concurrency,
             on_failure=ON_FAILURE_HOLD,
-        )(job_entrypoint(composition.handler, JobGate(drain)))
+        )(job_entrypoint(composition.handler, JobGate(drain), composition.seats))
         register_maintenance(
             WorkerMaintenance(
                 pgq=pgq,
