@@ -1,6 +1,6 @@
 # AE-0696 — Keep covers to the author's usual kinds of clothes
 
-Status: In Development
+Status: Dev Complete
 Tier: T1
 Priority: High
 Type: Bug
