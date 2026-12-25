@@ -97,6 +97,22 @@ Feature: Saved covers
     When the image is stored
     Then the cover belongs to that company
 
+  Scenario: A cover made from a written scene joins its company's library
+    Given an automatic cover whose scene the assistant wrote
+    When its image is stored
+    Then only the company of its carousel is offered the cover
+
+  Scenario: Saved covers and the daily carousels of a company
+    Given a company that used all its carousels of the day
+    When its user chooses a saved cover for a finished carousel
+    Then slide 1 uses it and the day's count stays the same
+    And a request refused for its cover does not count either
+
+  Scenario: The saved covers are closed to a company until they are allowed
+    Given a company's own user and an installation that does not list the carousels for companies
+    When the user reads, shows or hides a saved cover
+    Then every request is refused
+
   # Telegram
 
   Scenario: Reuse a cover on Telegram
