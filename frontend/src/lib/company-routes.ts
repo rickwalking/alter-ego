@@ -52,6 +52,33 @@ export function isServedCompanyPage(pathname: string): boolean {
   return SERVED_COMPANY_PAGES.some((page) => isUnder(pathname, page));
 }
 
+/** The pages of the studio's own address that need no session. */
+const STUDIO_OPEN_PAGES = [
+  PUBLIC_ROUTE_PATHS.LOGOUT,
+  "/auth/login",
+  FORBIDDEN_PATH,
+] as const;
+
+/**
+ * What the studio's own address does with a path: `open` serves it to everyone,
+ * `guarded` asks who is signed in, `missing` answers not found, and `studio`
+ * leads to the create screen. A new page stays off it until it is added here.
+ */
+export function studioHostRoute(
+  pathname: string,
+): "open" | "guarded" | "missing" | "studio" {
+  if (isFileOrEncoded(pathname)) {
+    return COMPANY_FILES.test(pathname) ? "open" : "missing";
+  }
+  if (STUDIO_OPEN_PAGES.some((page) => isUnder(pathname, page))) {
+    return "open";
+  }
+  const guarded =
+    isUnder(pathname, PUBLIC_ROUTE_PATHS.LOGIN) ||
+    isServedCompanyPage(pathname);
+  return guarded ? "guarded" : "studio";
+}
+
 /** Whether a company deployment has a page. */
 export function isCompanyPage(pathname: string): boolean {
   return (
