@@ -31,6 +31,10 @@ interface CarouselCardProps {
   card: PublicCarouselCard;
   labels: CarouselCardLabels;
   locale: SupportedLocale;
+  /** The level of the title: one below the heading of the page or section. */
+  heading?: "h2" | "h3";
+  /** The tag of the language the carousel was written in. */
+  showLanguage?: boolean;
 }
 
 function CoverPlaceholder(): React.ReactElement {
@@ -58,6 +62,8 @@ export function CarouselCard({
   card,
   labels,
   locale,
+  heading: Heading = "h2",
+  showLanguage = true,
 }: Readonly<CarouselCardProps>): React.ReactElement {
   const date = formatPublicDate(card.createdAt, locale);
   return (
@@ -87,19 +93,21 @@ export function CarouselCard({
           ) : (
             <CoverPlaceholder />
           )}
-          <div className="absolute left-3 top-3 flex items-center gap-2">
-            <NeonBadge size="sm" variant="cyan">
-              {carouselLanguageTag(card.language)}
-            </NeonBadge>
-          </div>
+          {showLanguage ? (
+            <div className="absolute left-3 top-3 flex items-center gap-2">
+              <NeonBadge size="sm" variant="cyan">
+                {carouselLanguageTag(card.language)}
+              </NeonBadge>
+            </div>
+          ) : null}
         </div>
         <div className="flex flex-1 flex-col p-4">
-          <h2
+          <Heading
             className="line-clamp-2 text-base font-bold leading-snug tracking-tight"
             style={{ color: TEXT }}
           >
             {card.title}
-          </h2>
+          </Heading>
           <div
             className="mt-auto flex flex-wrap items-center gap-2 pt-4 text-xs"
             style={{ color: TEXT_DIM }}

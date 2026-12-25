@@ -9,6 +9,7 @@ import { fetchPublicCarousels } from "@/lib/server-fetch";
 import { buildPublicCarouselCards } from "@/lib/public-carousels";
 import { CarouselBackLink } from "@/app/(public)/carousels/carousel-back-link";
 import { CarouselCard } from "@/app/(public)/carousels/carousel-card";
+import { carouselCardLabels } from "@/app/(public)/carousels/carousel-card-labels";
 import { CarouselEmptyState } from "@/app/(public)/carousels/carousel-empty-state";
 import { CarouselPageBackground } from "@/app/(public)/carousels/carousel-page-background";
 import { CarouselPagination } from "@/app/(public)/carousels/carousel-pagination";
@@ -118,12 +119,7 @@ export default async function PublicCarouselsPage({
                 key={card.id}
                 card={card}
                 locale={locale}
-                labels={{
-                  slides: t("slideCount", { count: card.slideCount ?? 0 }),
-                  open: t("openCarousel", { title: card.title }),
-                  view: t("viewCarousel"),
-                  coverAlt: t("coverAlt", { title: card.title }),
-                }}
+                labels={carouselCardLabels(t, card)}
               />
             ))}
           </div>
