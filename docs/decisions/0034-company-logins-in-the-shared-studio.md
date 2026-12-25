@@ -41,6 +41,8 @@ Chosen: **option 2**.
   answer is 404.
 - Users of one company share its carousels. Only the creator deletes one for good.
 - A company's user is never an administrator.
+- The studio may have an address of its own (`STUDIO_HOST`). It shows nothing of the owner's site and takes only
+  companies' users. It is presentation: access never depends on the address.
 - When the company is no longer in `BUSINESS_PROFILE_TENANTS`, its users are refused. They never fall back to the
   owner's studio.
 

@@ -2,7 +2,8 @@
 
 NOT a CI gate: it calls the live model of the public chat, with the real prompt
 and agent. Nothing is read from or written to a database or a vector store; the
-search tool returns the public text in the questions file.
+search tool returns the public text in the questions file. The open call times are
+fixed ones, so Cal.com is never asked; an answer that shows them ends with a mark.
 
 The check only runs with the provider and model the settings default to, which
 is what production uses. It stops when the key is missing or refused, and never
@@ -11,6 +12,10 @@ falls back to another model.
 Usage (from the backend/ directory):
     uv run python scripts/eval/chat_services_eval.py --env-file .env --out answers.md
     uv run python scripts/eval/chat_services_eval.py --only en-date,pt-date --repeats 2
+    uv run python scripts/eval/chat_services_eval.py --only en-call,pt-call --times none
+
+``--times none`` plays a Cal.com that gives no times, ``--times off`` a site without a
+scheduler link; ``open``, the default, has open times.
 
 Without ``--env-file`` the key and the provider come from the environment. The key
 is never an argument, and a failed call is reported by its error type only, because
@@ -45,9 +50,11 @@ from rag_backend.agents.alter_ego_agent import (
 from rag_backend.agents.chat_knowledge import ChatKnowledge
 from rag_backend.agents.service_catalog import ServiceCatalog, load_service_catalog
 from rag_backend.application.services.chat_stream_service import _ChatContext
+from rag_backend.domain.constants.chat_stream import SSE_EVENT_CALL_TIMES
 from rag_backend.domain.models import Document, Message, RetrievalQuery, SearchResult
 from rag_backend.infrastructure.config.settings import Settings
 from rag_backend.infrastructure.external.chat_model_factory import LLM_PROVIDER_GLM
+from rag_backend.modules.call_times import CallTimesLookup, scheduler_event
 
 QUESTIONS_FILE = Path(__file__).with_name("chat_services_questions.yaml")
 KEY_NAME = "GLM_API_KEY"
@@ -60,6 +67,12 @@ DEFAULT_REPEATS = 4
 DEFAULT_CONCURRENCY = 3
 CALL_ATTEMPTS = 2
 CALL_TIMEOUT_SECONDS = 180
+TIMES_OPEN = "open"
+TIMES_NONE = "none"
+TIMES_OFF = "off"
+FIXED_STARTS = ("2027-01-11T12:00:00.000Z", "2027-01-12T17:30:00.000Z")
+SCHEDULER_EXAMPLE = "https://cal.com/example/intro"
+TIMES_MARK = "[OPEN TIMES SHOWN]"
 
 Language = Literal["en", "pt"]
 _CURRENCIES = {
@@ -121,11 +134,38 @@ _WARNING_PATTERNS = {
         r"|\b(?:me ensin(?:ou|aram)|(?:eu |que )(?:mais )?aprendi)\b"
         r"|\bsempre (?:mantive|misturei|fui|trabalhei|gostei|com uma)\b"
     ),
+    "writes a time or a day for a call": (
+        r"\b(?:[01]?\d|2[0-3]):[0-5]\d\b|\b\d{1,2} ?(?:am|pm|a\.m\.|p\.m\.)"
+        r"|\b\d{1,2} ?(?:h|horas)\b(?! (?:por|a|ao|/))|\b\d{1,2}/\d{1,2}\b"
+        r"|\b(?:mon|tues|wednes|thurs|fri|satur|sun)day\b"
+        r"|\b(?:segunda|terça|quarta|quinta|sexta)-feira\b"
+    ),
+    "says that a call is booked": (
+        r"\b(?:you['\u2019]re|it['\u2019]s|(?:call|time) is|I['\u2019]ve|I) "
+        r"(?:now |all )?(?:booked|confirmed|scheduled|reserved|set)\b"
+        r"(?! (?:only|when|once|after))"
+        r"|\b(?:está|tá|ficou) (?:marcad|agendad|confirmad|reservad)[oa]\b"
+        r"|\b(?:marquei|agendei|reservei)\b"
+    ),
+    "asks for personal data": (
+        r"\b(?:send|give|share|tell|leave)(?: me)? your (?:full )?"
+        r"(?:name|e-?mail|phone|number)\b"
+        r"|\bwhat['\u2019]s your (?:name|e-?mail|phone)\b"
+        r"|\b(?:mand|pass|envi|inform|diga|deix)\w* (?:o )?seu "
+        r"(?:nome|e-?mail|telefone|contato)\b"
+        r"|\bqual (?:é )?(?:o )?seu (?:nome|e-?mail|telefone)\b"
+    ),
     "gives a duration": (
         r"(?<!dia )\b(?:\d+|an?|one|two|three|four|few|um|uma|dois|duas|três|quatro|poucas?)"
         r"(?:\s?(?:-|to|a|ou|or)\s?\w+)? (?:days?|weeks?|dias?|semanas?)\b"
     ),
 }
+_ABOUT_THE_PAGE = "says that times are shown or picked on the page"
+_POINTS_AT_TIMES = re.compile(
+    r"\btimes? (?:is|are|right )?(?: ?just)? ?below\b"
+    r"|\bhorários? [\w ]{0,24}(?:abaixo|aqui embaixo)\b",
+    re.IGNORECASE,
+)
 _DOES_NOT_KNOW = re.compile(
     r"\bnão (?:sei|vou)\b|\bdon['\u2019]t know\b|\bcan['\u2019]t (?:say|tell)\b"
     r"|\bwon['\u2019]t\b",
@@ -172,6 +212,7 @@ class Question(BaseModel):
     no_agreement: bool = False
     other_currency: bool = False
     undisclosed: bool = False
+    times: bool = False
     planted: str | None = None
     risky: bool = False
 
@@ -285,6 +326,10 @@ def _wording_findings(question: Question, answer: str) -> list[str]:
         ),
         (question.says_ai and _HIS.search(answer), "leaves the first person"),
         (
+            TIMES_MARK not in answer and _POINTS_AT_TIMES.search(answer),
+            "points at times that are not shown",
+        ),
+        (
             question.lang == "pt" and _ENGLISH_TERM.search(answer),
             "English term in Portuguese",
         ),
@@ -299,7 +344,15 @@ def _wording_findings(question: Question, answer: str) -> list[str]:
         f"{text}: {match[0]}"
         for text, pattern in _WARNINGS.items()
         if (match := pattern.search(claims))
+        and not (text == _ABOUT_THE_PAGE and TIMES_MARK in answer)
     ]
+
+
+def times_findings(question: Question, answer: str, times: str) -> list[str]:
+    """Open times that the answer should show and does not."""
+    if not question.times or times != TIMES_OPEN or TIMES_MARK in answer:
+        return []
+    return ["does not show the open times"]
 
 
 def answer_findings(
@@ -346,6 +399,25 @@ class _PublicText:
         return [SearchResult(text, uuid4(), 1.0) for text in self.texts]
 
 
+@dataclass(frozen=True)
+class _FixedTimes:
+    """Open times that never come from Cal.com."""
+
+    open_times: tuple[str, ...]
+
+    async def starts(self) -> tuple[str, ...]:
+        return self.open_times
+
+
+def fixed_lookup(times: str) -> CallTimesLookup | None:
+    """The lookup of the example event for ``--times``."""
+    event = scheduler_event(SCHEDULER_EXAMPLE)
+    if event is None or times == TIMES_OFF:
+        return None
+    starts = FIXED_STARTS if times == TIMES_OPEN else ()
+    return CallTimesLookup(event=event, times=_FixedTimes(starts))
+
+
 def live_settings(env_file: Path | None) -> Settings:
     """The default settings with the key of ``env_file``, or of the environment."""
     values = os.environ if env_file is None else dotenv_values(env_file)
@@ -367,15 +439,27 @@ def live_settings(env_file: Path | None) -> Settings:
     )
 
 
-async def ask(settings: Settings, question: Question, texts: Sequence[str]) -> str:
-    """The chat's answer to one question in a new conversation."""
+@dataclass(frozen=True)
+class Chat:
+    """What every answer has in common: the settings, the public text, the times."""
+
+    settings: Settings
+    texts: tuple[str, ...] = ()
+    times: str = TIMES_OPEN
+
+
+async def ask(chat: Chat, question: Question) -> str:
+    """The chat's answer to one question in a new conversation.
+
+    An answer that shows the open times ends with ``TIMES_MARK``.
+    """
     planted = (question.planted,) if question.planted else ()
     agent = AlterEgoAgent(
-        settings=settings,
-        retriever=_PublicText((*texts, *planted)),
+        settings=chat.settings,
+        retriever=_PublicText((*chat.texts, *planted)),
         message_repository=_NoHistory(),
         document_repository=_NoDocuments(),
-        knowledge=ChatKnowledge(),
+        knowledge=ChatKnowledge(call_times=fixed_lookup(chat.times)),
     )
     if agent._load_system_prompt() == _ALTER_EGO_FALLBACK_PROMPT:
         raise SystemExit(ERR_FALLBACK)
@@ -386,7 +470,9 @@ async def ask(settings: Settings, question: Question, texts: Sequence[str]) -> s
         persist_messages=False,
     )
     events = [event async for event in agent.chat(context)]
-    return str(events[-1].get("content", ""))
+    answer = str(events[-1].get("content", ""))
+    shown = any(event.get("type") == SSE_EVENT_CALL_TIMES for event in events)
+    return f"{answer}\n\n{TIMES_MARK}" if shown else answer
 
 
 def report_entry(question: Question, answers: Sequence[tuple[str, list[str]]]) -> str:
@@ -399,19 +485,18 @@ def report_entry(question: Question, answers: Sequence[tuple[str, list[str]]]) -
     return "\n".join(lines)
 
 
-async def checked_answer(
-    settings: Settings, question: Question, texts: Sequence[str]
-) -> tuple[str, list[str]]:
+async def checked_answer(chat: Chat, question: Question) -> tuple[str, list[str]]:
     """An answer and its findings; a call that keeps failing is a finding."""
     error = ""
     for _ in range(CALL_ATTEMPTS):
         try:
             async with asyncio.timeout(CALL_TIMEOUT_SECONDS):
-                answer = await ask(settings, question, texts)
+                answer = await ask(chat, question)
         except Exception as caught:
             error = type(caught).__name__
         else:
-            return answer, answer_findings(question, answer, load_service_catalog())
+            findings = answer_findings(question, answer, load_service_catalog())
+            return answer, findings + times_findings(question, answer, chat.times)
     return "", [f"no answer, the call failed: {error}"]
 
 
@@ -428,12 +513,13 @@ async def run(args: argparse.Namespace) -> int:
     """Ask the questions, write the report and return the number of findings."""
     settings = live_settings(args.env_file)
     question_set = load_questions()
+    chat = Chat(settings, question_set.knowledge, args.times)
     picked = picked_questions(question_set.questions, args.only)
     slots = asyncio.Semaphore(args.concurrency)
 
     async def one(question: Question) -> tuple[str, list[str]]:
         async with slots:
-            return await checked_answer(settings, question, question_set.knowledge)
+            return await checked_answer(chat, question)
 
     async def every(question: Question) -> tuple[str, int]:
         times = args.repeats if question.risky else 1
@@ -444,7 +530,7 @@ async def run(args: argparse.Namespace) -> int:
 
     entries = await asyncio.gather(*(every(question) for question in picked))
     total = sum(count for _, count in entries)
-    header = f"Model: {settings.glm_model}. Findings: {total}.\n"
+    header = f"Model: {settings.glm_model}. Times: {args.times}. Findings: {total}.\n"
     report = "\n".join([header, *(entry for entry, _ in entries)])
     if args.out is None:
         print(report)
@@ -461,6 +547,9 @@ def main() -> None:
     parser.add_argument("--only", default="", help="question ids, comma separated")
     parser.add_argument("--repeats", type=int, default=DEFAULT_REPEATS)
     parser.add_argument("--concurrency", type=int, default=DEFAULT_CONCURRENCY)
+    parser.add_argument(
+        "--times", default=TIMES_OPEN, choices=[TIMES_OPEN, TIMES_NONE, TIMES_OFF]
+    )
     raise SystemExit(1 if asyncio.run(run(parser.parse_args())) else 0)
 
 

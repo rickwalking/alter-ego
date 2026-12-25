@@ -10,6 +10,7 @@ import {
   DASHBOARD_CHAT_TEXT_MUTED,
 } from "@/modules/editorial-operations";
 import { ChatAvatar } from "./chat-avatar";
+import { ChatCallTimes } from "./chat-call-times";
 import { ChatMarkdown } from "./chat-markdown";
 import type { DashboardChatMessage } from "@/modules/editorial-operations";
 
@@ -52,6 +53,7 @@ export function ChatMessageRow({
         >
           {assistant ? <ChatMarkdown text={msg.text} /> : msg.text}
         </div>
+        {msg.callTimes && <ChatCallTimes callTimes={msg.callTimes} />}
         <div
           style={{
             fontFamily: DASHBOARD_CHAT_MONO_FONT,

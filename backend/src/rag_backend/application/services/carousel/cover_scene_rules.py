@@ -6,7 +6,8 @@ preta de couro". The comparison is about words, not meaning: the prompt asks
 the model for the difference and this check catches a plain repetition. The
 same measure tells whether the brief names the clothes of the scene, so a
 brief never dresses the person in something else. The person check is a word
-list as well, behind a prompt that forbids it.
+list as well, behind a prompt that forbids it, and so is the clothes check: see
+``domain/constants/cover_clothes.py`` for what it takes as a garment.
 """
 
 from __future__ import annotations
@@ -15,6 +16,15 @@ import re
 import unicodedata
 from dataclasses import dataclass
 
+from rag_backend.domain.constants.cover_clothes import (
+    BLACK_JACKET_PATTERN,
+    DRESSED_IN_PATTERN,
+    FIELD_GARMENTS_PATTERN,
+    NOT_GARMENTS_PATTERN,
+    OTHER_GARMENTS_PATTERN,
+    TOPS_PATTERN,
+    WORN_GARMENTS_PATTERN,
+)
 from rag_backend.domain.constants.cover_scene import (
     ALIKE_IGNORED_WORDS,
     ALIKE_SHARE,
@@ -27,6 +37,15 @@ from rag_backend.domain.models.cover_scene import CoverScene
 
 _PERSON = re.compile(PERSON_PATTERN)
 _WORD = re.compile(r"\w+")
+_TOPS = re.compile(TOPS_PATTERN)
+_DRESSED_IN = re.compile(DRESSED_IN_PATTERN)
+_NOT_GARMENTS = re.compile(f"{DRESSED_IN_PATTERN}|{NOT_GARMENTS_PATTERN}")
+_REFUSED_IN_FIELD = re.compile(
+    f"{OTHER_GARMENTS_PATTERN}|{FIELD_GARMENTS_PATTERN}|{BLACK_JACKET_PATTERN}"
+)
+_REFUSED_IN_TEXT = re.compile(
+    f"{OTHER_GARMENTS_PATTERN}|{WORN_GARMENTS_PATTERN}|{BLACK_JACKET_PATTERN}"
+)
 
 
 def _plain(text: str) -> str:
@@ -71,6 +90,19 @@ def describes_person(text: str, name: str) -> bool:
     return not names.isdisjoint(_WORD.findall(plain))
 
 
+def usual_wardrobe(wardrobe: str) -> bool:
+    """Whether the clothes field names a usual garment and no other kind."""
+    plain = _plain(wardrobe)
+    if not _TOPS.search(plain):
+        return False
+    return not _REFUSED_IN_FIELD.search(_DRESSED_IN.sub(" ", plain))
+
+
+def names_other_clothes(text: str) -> bool:
+    """Whether a free text names a garment outside the usual kinds."""
+    return bool(_REFUSED_IN_TEXT.search(_NOT_GARMENTS.sub(" ", _plain(text))))
+
+
 @dataclass(frozen=True, kw_only=True)
 class SceneRules:
     """The scenes to stay away from and the owner's name."""
@@ -79,8 +111,12 @@ class SceneRules:
     owner_name: str = ""
 
     def allows(self, scene: CoverScene) -> bool:
-        """New clothes, pose and place, one outfit, nothing about the person."""
+        """Usual and new clothes, new pose and place, nothing about the person."""
         if describes_person(f"{scene.direction()}\n{scene.angle}", self.owner_name):
+            return False
+        if not usual_wardrobe(scene.wardrobe):
+            return False
+        if names_other_clothes(f"{scene.prompt}\n{scene.pose}"):
             return False
         if not _names(scene.prompt, scene.wardrobe):
             return False
@@ -95,4 +131,10 @@ class SceneRules:
         )
 
 
-__all__ = ["SceneRules", "describes_person", "looks_alike"]
+__all__ = [
+    "SceneRules",
+    "describes_person",
+    "looks_alike",
+    "names_other_clothes",
+    "usual_wardrobe",
+]

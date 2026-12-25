@@ -23,7 +23,8 @@ export type SseEventName =
   | "complete"
   | "error"
   | "sources"
-  | "tool_result";
+  | "tool_result"
+  | "call_times";
 
 /** A controllable fake stream: captures each call's callbacks for the test to drive. */
 export function controllableStream() {

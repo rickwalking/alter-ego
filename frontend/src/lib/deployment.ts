@@ -24,3 +24,19 @@ export function servedCompanies(): readonly string[] {
     .map((key) => key.trim())
     .filter((key) => key !== "");
 }
+
+/**
+ * The host name of the studio's own address, where companies sign in and nothing
+ * of the owner's site exists; without a scheme or port. Null, the default, means
+ * there is no such address.
+ */
+export function studioHost(): string | null {
+  const host = process.env.STUDIO_HOST?.trim().toLowerCase();
+  return host && isPersonalDeployment() ? host : null;
+}
+
+/** Whether a request came to the studio's own address. */
+export function isStudioHost(host: string | null): boolean {
+  const studio = studioHost();
+  return studio !== null && host?.toLowerCase().replace(/:\d+$/, "") === studio;
+}

@@ -194,7 +194,8 @@ def build_alter_ego_agent(
     """Build an AlterEgoAgent bound to the given per-request session.
 
     This agent searches and lists the knowledge base within ``scope`` ONLY.
-    It has ZERO carousel tools and cannot create or edit content.
+    It has ZERO carousel tools and cannot create or edit content. In the live
+    chat of a visitor it can also show open call times.
     """
     return AlterEgoAgent(
         settings=container.settings(),
@@ -202,7 +203,9 @@ def build_alter_ego_agent(
         message_repository=PostgresMessageRepository(db),
         document_repository=PostgresDocumentRepository(db),
         knowledge=ChatKnowledge(
-            search=_build_knowledge_search(db, container), scope=scope
+            search=_build_knowledge_search(db, container),
+            scope=scope,
+            call_times=container.call_times() if scope.shows_call_times else None,
         ),
     )
 

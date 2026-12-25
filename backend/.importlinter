@@ -367,6 +367,41 @@ forbidden_modules =
     rag_backend.modules.publishing.bootstrap
     rag_backend.modules.publishing.constants
 
+# Contract: call times application/domain exit-gate (AE-0686)
+[importlinter:contract:call-times-application-isolation]
+name = Call times application/domain must not import frameworks, the global container, or infrastructure
+type = forbidden
+allow_indirect_imports = true
+unmatched_ignore_imports_alerting = none
+source_modules =
+    rag_backend.modules.call_times.application
+    rag_backend.modules.call_times.domain
+forbidden_modules =
+    sqlalchemy
+    fastapi
+    httpx
+    rag_backend.infrastructure
+    rag_backend.modules.call_times.infrastructure
+
+# Contract: call times internals are private (import via the facade only)
+[importlinter:contract:call-times-public-facade]
+name = call times internals are private (import via the facade only)
+type = forbidden
+allow_indirect_imports = true
+unmatched_ignore_imports_alerting = none
+source_modules =
+    rag_backend.api
+    rag_backend.agents
+    rag_backend.application
+    rag_backend.domain
+    rag_backend.infrastructure
+forbidden_modules =
+    rag_backend.modules.call_times.domain
+    rag_backend.modules.call_times.application
+    rag_backend.modules.call_times.infrastructure
+    rag_backend.modules.call_times.bootstrap
+    rag_backend.modules.call_times.constants
+
 # Contract: image bridge application/domain exit-gate (AE-0393)
 # The bridge's inner layers stay free of frameworks, the global container and
 # concrete infrastructure (the SQL repository, httpx, Pillow live in

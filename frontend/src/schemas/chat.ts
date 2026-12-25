@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { CHAT_MESSAGE_MAX_LENGTH } from "@/constants/chat";
+import { isSchedulerAddress } from "@/lib/booking";
 
 /** @public Read by name by scripts/check-schema-drift.mjs (OpenAPI drift gate). */
 export const messageSourceSchema = z.object({
@@ -8,6 +9,15 @@ export const messageSourceSchema = z.object({
   document_title: z.string(),
   content: z.string(),
   score: z.number(),
+});
+
+/**
+ * Open times for a call: the scheduler's address with the service filled in,
+ * and the start of each time in UTC.
+ */
+export const callTimesSchema = z.object({
+  url: z.string().refine(isSchedulerAddress),
+  starts: z.array(z.iso.datetime()).min(1),
 });
 
 export const messageSchema = z.object({
@@ -49,7 +59,12 @@ export const chatResponseSchema = z.object({
   conversation_id: z.string(),
 });
 
-export type Message = z.infer<typeof messageSchema>;
+export type CallTimes = z.infer<typeof callTimesSchema>;
+
+/** A message; the open call times come with a streamed reply and are not saved. */
+export type Message = z.infer<typeof messageSchema> & {
+  callTimes?: CallTimes;
+};
 export type Conversation = z.infer<typeof conversationSchema>;
 export type ConversationListResponse = z.infer<
   typeof conversationListResponseSchema

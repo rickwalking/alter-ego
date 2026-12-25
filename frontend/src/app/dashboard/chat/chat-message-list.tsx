@@ -66,7 +66,9 @@ function scrollKeys(
 ): StickToBottomKeys {
   const last = messages.at(-1);
   return {
-    contentKey: last ? `${messages.length}:${last.text.length}` : null,
+    contentKey: last
+      ? `${messages.length}:${last.text.length}:${last.callTimes?.starts.length ?? 0}`
+      : null,
     sending: isStreaming,
   };
 }

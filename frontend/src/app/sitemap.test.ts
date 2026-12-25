@@ -69,9 +69,9 @@ beforeEach(() => {
 });
 
 describe("robots", () => {
-  it("points at the production sitemap", () => {
+  it("points at the production sitemap", async () => {
     // Scenario: robots.txt points at the production sitemap
-    expect(robots().sitemap).toBe(`${SITE}/sitemap.xml`);
+    expect((await robots()).sitemap).toBe(`${SITE}/sitemap.xml`);
   });
 });
 

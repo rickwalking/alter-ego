@@ -7,4 +7,4 @@ under ``agents/prompts/alter_ego``. Older versions stay on disk for rollback.
 from __future__ import annotations
 
 ALTER_EGO_PROMPT_NAME = "alter_ego"
-ALTER_EGO_PROMPT_VERSION = "v5"
+ALTER_EGO_PROMPT_VERSION = "v6"

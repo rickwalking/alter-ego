@@ -64,6 +64,11 @@ class Settings(AutopilotAutofixSettings, GenerationQueueSettings):
       ``business_profile_allow_draft`` lets a dev/test deployment serve a draft.
     - ``business_profile_tenants`` lists, comma-separated, the companies the personal
       deployment serves besides its own (empty = none).
+    - ``scheduler_url`` is the owner's public Cal.com event, the same link the
+      booking page uses. The public chat shows its open times. Empty, or anything
+      but ``https://cal.com/<user>/<event>``: no times and no request.
+    - ``company_daily_carousel_limit`` is how many carousels the users of one company
+      may create per America/Sao_Paulo day (0 = none).
     - ``llm_provider``: ``glm`` routes carousel/chat/RAG agents to GLM via the
       OpenCode Go OpenAI-compatible endpoint; ``anthropic`` keeps Claude. With
       ``glm`` but an empty ``glm_api_key`` the factory falls back to Anthropic
@@ -156,7 +161,9 @@ class Settings(AutopilotAutofixSettings, GenerationQueueSettings):
     business_profile_key: str = ""
     business_profile_allow_draft: bool = False
     business_profile_tenants: str = ""
+    company_daily_carousel_limit: int = Field(default=5, ge=0)
     allowed_origins: str = "*"
+    scheduler_url: str = ""
 
     database_url: str = "postgresql+asyncpg://user:password@localhost/rag_db"
     db_pool_size: int = 5

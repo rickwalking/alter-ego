@@ -70,7 +70,7 @@ PERSON_PATTERN: str = (
     rf"\s+{_PERSON_NOUNS}\b"
 )
 
-PROMPT_COVER_SCENE_VERSION: str = "v3"
+PROMPT_COVER_SCENE_VERSION: str = "v5"
 PROMPT_COVER_SCENE_EDIT_VERSION: str = "v2"
 TRACE_PHASE_COVER_SCENE: str = "cover_scene"
 TRACE_AGENT_COVER_SCENE: str = "cover_scene"

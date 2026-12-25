@@ -9,6 +9,7 @@ without a Postgres ``DATABASE_URL`` (CI sets one).
 from __future__ import annotations
 
 import asyncio
+import json
 from collections.abc import AsyncIterator, Callable
 from pathlib import Path
 from uuid import UUID
@@ -172,6 +173,22 @@ async def test_without_a_scene_the_title_is_used(
 
     assert row.status == "succeeded"
     assert row.prompt_sha256 == prompt_digest(TOPIC)
+    assert stack.editor.jobs[0].prompt == cover_edit_prompt(TOPIC)
+    assert await stack.scenes() == 0
+
+
+async def test_only_other_clothes_use_the_title(stack: CoverStack) -> None:
+    """Scenario: No idea has usual clothes.
+
+    Feature: tests/features/cover_clothes_ae0696.feature.
+    """
+    dressed = {**IDEAS[0], "wardrobe": "vestido de linho", "prompt": "Vestido de linho"}
+    stack.answer = lambda _prompt: json.dumps({"ideas": [dressed, dressed]})
+
+    row = await stack.run(await stack.carousel(await stack.owner(photos=1)))
+
+    assert row.status == "succeeded"
+    assert len(stack.prompts) == 2
     assert stack.editor.jobs[0].prompt == cover_edit_prompt(TOPIC)
     assert await stack.scenes() == 0
 

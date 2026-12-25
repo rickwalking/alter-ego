@@ -56,6 +56,7 @@ from rag_backend.infrastructure.database.models.carousel import CarouselProjectM
 from rag_backend.modules.business_profile import (
     ensure_profile_can_publish,
     stamp_chosen_profile,
+    take_daily_carousel,
     works_as_member,
 )
 from rag_backend.modules.presentation import PresentationHandlers
@@ -102,6 +103,7 @@ def get_publishing_module_for_carousel(
     responses={
         401: {"description": ERR_NOT_AUTHENTICATED},
         403: {"description": ERR_FORBIDDEN},
+        429: {"description": "The company's users have no carousel left today"},
     },
 )
 async def create_carousel(
@@ -143,6 +145,7 @@ async def create_carousel(
     )
     stamp_chosen_profile(project)
     refuse_library_photo(project)
+    await take_daily_carousel(session)
     created = await repo.create_project(project)
     model = await session.get(CarouselProjectModel, str(created.id))
     if model is not None:

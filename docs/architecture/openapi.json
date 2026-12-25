@@ -16017,6 +16017,9 @@
               }
             },
             "description": "Validation Error"
+          },
+          "429": {
+            "description": "The company's users have no carousel left today"
           }
         },
         "security": [

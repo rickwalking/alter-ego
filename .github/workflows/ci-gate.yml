@@ -60,13 +60,23 @@ jobs:
               - 'scripts/agent_tasks/**'
 
   backend-gate:
-    name: backend-gate
+    name: backend-gate (${{ matrix.part }})
     needs: detect
     if: needs.detect.outputs.backend == 'true'
     # Pinned: ubuntu-latest is now 26.04, which Playwright has no browsers for.
     runs-on: ubuntu-24.04
-    # AE-0417: the full backend gate set (tests + mutation) takes 40-55 min;
-    # a hung test must not hold the runner for hours.
+    # AE-0698: tests and mutation one after the other passed 90 min on a slow
+    # runner. The two parts together run every backend gate, and ci-gate waits
+    # for both (test_ci_gate_parts_ae0698.py).
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - part: checks
+            gates: backend --except=mutation
+          - part: mutation
+            gates: backend:mutation
+    # AE-0417: a hung test must not hold the runner for hours.
     timeout-minutes: 90
     services:
       postgres:
@@ -118,7 +128,7 @@ jobs:
 
       - name: Run backend gates
         working-directory: .
-        run: bash scripts/ci/gates.sh backend
+        run: bash scripts/ci/gates.sh ${{ matrix.gates }}
         env:
           GATES_REQUIRE_ALL: "1"
           DATABASE_URL: postgresql+asyncpg://test:test@localhost:5432/rag_test

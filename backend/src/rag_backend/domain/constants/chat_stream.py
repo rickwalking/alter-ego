@@ -7,6 +7,7 @@ SSE_EVENT_SOURCES = "sources"
 SSE_EVENT_COMPLETE = "complete"
 SSE_EVENT_ERROR = "error"
 SSE_EVENT_TOOL_RESULT = "tool_result"
+SSE_EVENT_CALL_TIMES = "call_times"
 SSE_KEEP_ALIVE_INTERVAL_SECONDS = 15
 ERR_EMPTY_MESSAGE = "Message content cannot be empty"
 CHAT_FAILED_REPLY = "Sorry, I couldn't answer that one. Please try again."
