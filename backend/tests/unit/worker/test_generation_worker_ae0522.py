@@ -28,7 +28,7 @@ from rag_backend.modules.generation_queue.infrastructure.pgq_gateway import (
     job_payload,
     run_id_of,
 )
-from rag_backend.worker import healthcheck, periodic
+from rag_backend.worker import healthcheck, main, periodic
 from rag_backend.worker.drain import DrainFiles, DrainSwitch, JobGate
 from rag_backend.worker.main import (
     WorkerConfigError,
@@ -232,3 +232,22 @@ def test_healthcheck_reads_the_worker_alive_file_setting() -> None:
     assert healthcheck.alive_file({"GENERATION_WORKER_ALIVE_FILE": ""}) == (
         healthcheck.DEFAULT_WORKER_ALIVE_FILE
     )
+
+
+@pytest.mark.parametrize(("places", "pool"), [(1, (3, 2)), (2, (6, 4))])
+def test_every_place_has_its_own_connections(
+    places: int, pool: tuple[int, int], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Scenario: Two carousels do not run out of database connections"""
+    asked: list[tuple[int, int]] = []
+
+    def attach(_url: str, size: int, overflow: int) -> None:
+        asked.append((size, overflow))
+
+    monkeypatch.setattr(main, "attach_db", attach)
+    main.attach_worker_db(
+        Settings(
+            secret_key="s", anon_secret_key="a", generation_worker_concurrency=places
+        )
+    )
+    assert asked == [pool]

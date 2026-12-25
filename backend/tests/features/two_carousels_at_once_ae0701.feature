@@ -32,3 +32,8 @@ Feature: The worker runs two carousels at once
     Given the worker has one place
     When a job is picked
     Then it runs without any check
+
+  Scenario: Two carousels do not run out of database connections
+    Given one carousel uses most of the worker's connections
+    When the worker has two places
+    Then it has twice as many connections

@@ -34,6 +34,7 @@ from pgqueuer.adapters.drivers.asyncpg import AsyncpgDriver
 from pgqueuer.adapters.persistence.queries import Queries
 from pgqueuer.domain.errors import RetryRequested
 from pgqueuer.domain.models import Job
+from sqlalchemy.ext.asyncio import AsyncEngine
 
 from rag_backend.agents.harness import build_checkpointer
 from rag_backend.application.services.carousel.provider_errors import (
@@ -131,6 +132,16 @@ def require_postgres_checkpointer(settings: Settings) -> None:
         raise WorkerConfigError(ERR_CHECKPOINTER.format(backend=backend))
 
 
+def attach_worker_db(settings: Settings) -> AsyncEngine:
+    """The worker's engine; one carousel uses most of a pool, so each place has one."""
+    places = settings.generation_worker_concurrency
+    return attach_db(
+        settings.database_url,
+        settings.generation_worker_db_pool_size * places,
+        settings.generation_worker_db_max_overflow * places,
+    )
+
+
 def start_drain_switch(settings: Settings) -> DrainSwitch:
     """The worker's drain switch, with any flag or marker of an older process gone."""
     switch = DrainSwitch(
@@ -186,11 +197,7 @@ async def create_pgqueuer() -> AsyncIterator[PgQueuer]:
     validate_deployed_profile(settings)
     init_observability(settings)
     require_postgres_checkpointer(settings)
-    engine = attach_db(
-        settings.database_url,
-        settings.generation_worker_db_pool_size,
-        settings.generation_worker_db_max_overflow,
-    )
+    engine = attach_worker_db(settings)
     install_workflow_sse_hub(RelayingWorkflowSseHub(engine_notifier(engine)))
     drain = start_drain_switch(settings)
     async with AsyncExitStack() as stack:
