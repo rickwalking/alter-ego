@@ -1,6 +1,6 @@
 # AE-0709 — Ask the writer to change a small piece
 
-Status: Ready
+Status: Review
 Tier: T2
 Priority: High
 Type: Feature
@@ -83,13 +83,14 @@ Feature: Ask the writer to change a small piece
 
 ## QA Checklist
 
-- [ ] Security reviewed
-- [ ] Code quality reviewed
-- [ ] Acceptance criteria validated
-- [ ] Edge cases tested
-- [ ] Orphan/unfinished code checked
+- [x] Security reviewed
+- [x] Code quality reviewed
+- [x] Acceptance criteria validated
+- [x] Edge cases tested
+- [x] Orphan/unfinished code checked
 
 ## Progress Log
 
 - 2026-12-25: Written from the approved editor design.
 - 2026-12-26: Implemented, backend and page; dev summary in `.agent/reports/AE-0709.dev-summary.md`. Waiting for QA.
+- 2026-12-26: Rebased onto the autopilot; all suites and static gates pass. QA report added.
