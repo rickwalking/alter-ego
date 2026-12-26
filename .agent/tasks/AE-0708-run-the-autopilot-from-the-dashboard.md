@@ -1,6 +1,6 @@
 # AE-0708 — Run the autopilot from the dashboard
 
-Status: Dev Complete
+Status: Review
 Tier: T2
 Priority: High
 Type: Feature
@@ -60,6 +60,11 @@ Feature: Run the autopilot from the dashboard
     When a step ends with a check that failed
     Then the carousel waits and shows the reason
 
+  Scenario: Changes in the editor are not skipped
+    Given someone changed a slide in the editor and did not apply it
+    When the checks of the step pass
+    Then the autopilot waits and says so until the change is applied or undone
+
   Scenario: Switching it off
     Given a step is running with the autopilot on
     When it is switched off
@@ -85,13 +90,14 @@ Feature: Run the autopilot from the dashboard
 
 ## QA Checklist
 
-- [ ] Security reviewed
-- [ ] Code quality reviewed
-- [ ] Acceptance criteria validated
-- [ ] Edge cases tested
-- [ ] Orphan/unfinished code checked
+- [x] Security reviewed
+- [x] Code quality reviewed
+- [x] Acceptance criteria validated
+- [x] Edge cases tested
+- [x] Orphan/unfinished code checked
 
 ## Progress Log
 
 - 2026-12-25: Written from the approved editor design.
 - 2026-12-26: Implemented, backend and page; dev summary in `.agent/reports/AE-0708.dev-summary.md`. Waiting for QA.
+- 2026-12-26: Independent review: the autopilot now waits for slide edits that were not applied and skips archived carousels. QA report added.
