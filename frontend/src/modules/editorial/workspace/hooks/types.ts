@@ -270,3 +270,12 @@ export interface PollWhileFallbackDeps {
   clearPollTimeout: () => void;
   schedulePollFallback: () => void;
 }
+
+/** What reading the drawn parts of the slides again needs. */
+export interface DrawnRefreshDeps extends Pick<
+  WorkflowCore,
+  "state" | "setState"
+> {
+  projectId: string;
+  read: (projectId: string) => Promise<EditorialWorkflowState | null>;
+}

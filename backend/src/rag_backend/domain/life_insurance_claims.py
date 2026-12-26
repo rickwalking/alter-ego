@@ -33,7 +33,8 @@ _LAW = re.compile(r"\b\d{1,3}(?:[.,]\d{3})+/\d{4}\b|\b\d{4,6}/\d{4}\b")
 _LAW_NUMBER = re.compile(r"\blei\b[^\n]{0,20}\d", re.IGNORECASE)
 _CODE = re.compile(r"\bcódigo (?:d[eo]s? )?\w+|\b(?:CDC|CC)\b", re.IGNORECASE)
 _STATES_LAW = re.compile(
-    r"\b(?:a|na|pela|da|por|em)\s+lei\b|\blei\s+(?:n[ºo°.]|\d)|\bart(?:igo|\.)\s*\d"
+    r"\b(?:a|na|pela|da|por|em)\s+lei\b|\blei\s+(?:n[ºo°.]|\d)|\bart(?:igo|\.)\s*\d[\d.]*\b"
+    r"(?!\s+d(?:a|esta|essa|e\s+sua|a\s+sua)\s+apólice)"
     r"|\bcódigo\s+(?:civil|de\s+defesa|d[eo]s?\s+seguros?)\b|\blegalmente\b",
     re.IGNORECASE,
 )

@@ -131,6 +131,8 @@ def test_the_content_step_warns_of_a_law_without_source(
         ("Veja o que diz o art. 115.", True),
         ("O Código Civil trata disso.", True),
         ("O beneficiário é legalmente definido.", True),
+        ("O art. 12 da sua apólice descreve a cobertura.", False),
+        ("O art. 12 da apólice repete o Código Civil.", True),
         ("Leia a apólice e guarde a carta.", False),
         ("O parente mais próximo pode ajudar.", False),
         ("Um código de acesso abre o arquivo.", False),

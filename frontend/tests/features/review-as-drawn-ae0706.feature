@@ -17,6 +17,11 @@ Feature: The review shows a company's slides as they are drawn
     Given a slide that names a source
     Then the review shows that source under the slide's copy
 
+  Scenario: New slides show their own source without a reload
+    Given a review page that is open while the slides are written again
+    When the run reaches its review
+    Then the page shows the sources of the new slides
+
   Scenario: A law without a source is explained in the reader's language
     Given a warning about a slide that says what a law requires and names no source
     Then the review explains it in words

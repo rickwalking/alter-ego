@@ -1,6 +1,7 @@
 """The business pack names no sector and no person.
 
-Gherkin: tests/features/business_prompt_pack.feature
+Gherkin: tests/features/business_prompt_pack.feature and
+tests/features/review_as_drawn_ae0706.feature
 """
 
 from __future__ import annotations
@@ -155,7 +156,6 @@ def test_only_a_rule_deck_asks_for_a_citation() -> None:
     assert "source_id" in _render(PromptCapability.OUTLINE)
 
 
-# Feature: tests/features/review_as_drawn_ae0706.feature
 # Scenario: Slides with points are asked for their source
 def test_the_outline_asks_slides_with_points_for_a_source() -> None:
     asked = _render(PromptCapability.OUTLINE)
