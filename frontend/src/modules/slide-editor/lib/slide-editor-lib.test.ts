@@ -209,6 +209,7 @@ describe("the texts in the drawing", () => {
   });
 
   // Scenario: Typing on the slide
+  // Scenario: Enter while typing on a slide
   it("tells what is done in it until it is let go", () => {
     const { page, actions } = drawing();
     const stop = listen(page, actions);
