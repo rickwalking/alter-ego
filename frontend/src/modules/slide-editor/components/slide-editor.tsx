@@ -5,7 +5,7 @@ import { SAVE_STATUS, STAGE } from "../constants";
 import { useEditorView } from "../hooks/use-editor-view";
 import { useFinish } from "../hooks/use-finish";
 import { useSlideEditing } from "../hooks/use-slide-editing";
-import type { SlideEditing, SlideEditorProps } from "../types";
+import type { FilesMade, SlideEditing, SlideEditorProps } from "../types";
 import { EditorNotices } from "./editor-notices";
 import { EditorTopBar } from "./editor-top-bar";
 import { SidePanel } from "./side-panel";
@@ -16,7 +16,7 @@ import { SlideStage } from "./slide-stage";
 function useRunEnd(
   running: boolean,
   editing: SlideEditing,
-  onReload: (filesMade: boolean) => void,
+  onReload: (made: FilesMade | null) => void,
 ): void {
   const before = useRef(running);
   const { status, save } = editing;
@@ -27,7 +27,7 @@ function useRunEnd(
       return;
     }
     if (status === SAVE_STATUS.SAVED) {
-      onReload(false);
+      onReload(null);
     } else {
       void save();
     }
@@ -39,7 +39,7 @@ export function SlideEditor({
   projectId,
   initial,
   running,
-  filesMade,
+  made,
   onBusy,
   onReload,
 }: Readonly<SlideEditorProps>): React.ReactElement {
@@ -71,7 +71,7 @@ export function SlideEditor({
         view={view}
         projectId={projectId}
         running={running}
-        filesMade={filesMade}
+        made={made}
         finish={finish}
       />
       <div className="flex min-h-0 flex-1 flex-col lg:flex-row">

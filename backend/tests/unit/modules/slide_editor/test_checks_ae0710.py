@@ -58,8 +58,10 @@ def _finished(
     return open_deck(CarouselSource(project, rows or slide_rows(project), {}))
 
 
-def _with_title(slides: tuple[SlideWork, ...], index: int) -> tuple[SlideWork, ...]:
-    sent = SlideWork(index, {"pt": {"heading": _LONG}})
+def _with_title(
+    slides: tuple[SlideWork, ...], index: int, title: str = _LONG
+) -> tuple[SlideWork, ...]:
+    sent = SlideWork(index, {"pt": {"heading": title}})
     return accept([replace(each, approved=False) for each in slides], [sent])
 
 
@@ -148,6 +150,15 @@ async def test_texts_at_their_own_size_fit(company: str | None) -> None:
     deck = _finished(company)
     page = Painter(deck, bootstrap_strategies()).final_page(deck.current.slides, "pt")
     assert await overflowing(deck, page) == frozenset()
+
+
+# Scenario: A word too long for the slide is not approved
+@pytest.mark.parametrize("company", STUDIOS)
+async def test_a_word_wider_than_the_slide_is_found(company: str | None) -> None:
+    deck = _finished(company)
+    slides = _with_title(deck.current.slides, 3, "Beneficiário" + "s" * 60)
+    page = Painter(deck, bootstrap_strategies()).final_page(slides, "pt")
+    assert await overflowing(deck, page) == {3}
 
 
 def _no_file(_name: str) -> None:

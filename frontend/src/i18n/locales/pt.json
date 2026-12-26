@@ -3127,12 +3127,17 @@
       "refused": "O slide {number} não foi aprovado. A lista ao lado diz o que corrigir.",
       "finishing": "Gerando os arquivos. Pode levar alguns minutos; os anteriores ficam até os novos estarem prontos.",
       "filesMade": "Os novos arquivos estão prontos.",
+      "approvalNeeded": "Os novos arquivos estão prontos. Os textos mudaram, então o carrossel precisa ser aprovado de novo antes de ser publicado.",
+      "approveAgain": "Revisar e aprovar",
       "seeFiles": "Ver e publicar"
     },
     "finish": {
       "slides_held": "Ainda há algo a corrigir neste slide antes de finalizar.",
       "slides_not_approved": "Aprove todos os slides antes.",
       "slide_photo_missing": "Falta a foto do primeiro slide. Escolha de novo na página do carrossel.",
+      "text_too_large_for_slide": "Um texto não cabe neste slide, por isso os arquivos não foram gerados. Reabra o slide e encurte o texto.",
+      "carousel_published": "Este carrossel já foi publicado, por isso os textos dele não podem mudar.",
+      "review_not_reopened": "Este carrossel não pode mais ser aprovado de novo, por isso os textos dele não podem mudar.",
       "nothing_to_finish": "Nada mudou desde os últimos arquivos.",
       "waiting_for_pictures": "As imagens precisam ser aprovadas antes.",
       "persona_score_too_low": "Os textos ainda não soam como a persona. Reescreva aqui ou peça uma nova versão na página do carrossel.",

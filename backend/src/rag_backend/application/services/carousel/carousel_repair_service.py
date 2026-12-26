@@ -48,6 +48,10 @@ from rag_backend.application.services.carousel.carousel_repair_projection import
 from rag_backend.application.services.carousel.carousel_republish import (
     engine_from_session,
 )
+from rag_backend.application.services.carousel.edited_text_review import (
+    EditedTextReview,
+    TextChange,
+)
 from rag_backend.application.services.carousel.editorial_workflow_service import (
     EditorialWorkflowService,
 )
@@ -105,6 +109,7 @@ class RepairResult:
     needs_republish: bool
     projection_updated: bool
     checkpoint_updated: bool
+    approval_withdrawn: bool = False
 
 
 @dataclass(frozen=True)
@@ -132,6 +137,7 @@ class CarouselRepairDeps:
     db: AsyncSession
     workflow_service: EditorialWorkflowService
     repo: CarouselRepository
+    text_review: EditedTextReview
     events: WorkflowEventService | None = None
 
 
@@ -142,6 +148,7 @@ class CarouselRepairService:
         self._db = deps.db
         self._workflow = deps.workflow_service
         self._repo = deps.repo
+        self._text_review = deps.text_review
         self._events = deps.events
 
     async def repair(self, command: RepairCarouselCommand) -> RepairResult:
@@ -200,6 +207,14 @@ class CarouselRepairService:
     ) -> RepairResult:
         """CAS → projection commit → checkpoint write → reconcile → report."""
         await self._take_cas(command)
+        withdrawn = False
+        if source.completed:
+            review = await self._text_review.follow(
+                TextChange(
+                    command.project_id, source.localized, computation.repaired_slides
+                )
+            )
+            withdrawn = review.approval_withdrawn
         updated_numbers = await apply_localized_to_slides(
             PresentationWriteOwner(self._db), source.slides, computation.repaired_slides
         )
@@ -218,6 +233,7 @@ class CarouselRepairService:
             needs_republish=source.completed,
             projection_updated=True,
             checkpoint_updated=checkpoint_updated,
+            approval_withdrawn=withdrawn,
         )
 
     async def _take_cas(self, command: RepairCarouselCommand) -> None:

@@ -6317,6 +6317,7 @@
           "outcome": {
             "enum": [
               "files_made",
+              "approval_needed",
               "review_continues"
             ],
             "title": "Outcome",

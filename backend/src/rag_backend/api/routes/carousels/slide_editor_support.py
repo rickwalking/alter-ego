@@ -34,6 +34,9 @@ from rag_backend.api.schemas.slide_editor import (
     TextLimitResponse,
 )
 from rag_backend.application.services.carousel.copy_budget_limits import FieldLimit
+from rag_backend.application.services.carousel.cover_switch_guard import (
+    ReopenRefusedError,
+)
 from rag_backend.domain.constants.carousel_conflicts import (
     CONFLICT_CODE_RUN_IN_PROGRESS,
     CONFLICT_CODE_SLIDE_DRAFT_CHANGED,
@@ -160,6 +163,8 @@ def named_refusals() -> Iterator[None]:
         ) from exc
     except SlidesHeldError as exc:
         raise _refusal(exc.code, exc.slide_index, exc.issues) from exc
+    except ReopenRefusedError as exc:
+        raise _refusal(exc.reason, None, ()) from exc
     except EditorRefusalError as exc:
         raise _refusal(exc.code, exc.slide_index, ()) from exc
 

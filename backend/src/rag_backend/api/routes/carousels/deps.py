@@ -132,6 +132,7 @@ def get_carousel_repair_service(
     from rag_backend.api.routes.carousels.editorial_workflow_routes_support import (
         build_editorial_workflow_service,
     )
+    from rag_backend.api.routes.carousels.text_review import edited_text_review
 
     workflow = build_editorial_workflow_service(request)
     return CarouselRepairService(
@@ -139,6 +140,7 @@ def get_carousel_repair_service(
             db=session,
             workflow_service=workflow,
             repo=PostgresCarouselRepository(session),
+            text_review=edited_text_review(request, session),
             events=workflow.events,
         )
     )
@@ -174,6 +176,7 @@ def get_carousel_slide_edit_service(
     from rag_backend.api.routes.carousels.editorial_workflow_routes_support import (
         build_editorial_workflow_service,
     )
+    from rag_backend.api.routes.carousels.text_review import edited_text_review
 
     workflow = build_editorial_workflow_service(request)
     return CarouselSlideEditService(
@@ -181,6 +184,7 @@ def get_carousel_slide_edit_service(
             db=session,
             workflow_service=workflow,
             repo=PostgresCarouselRepository(session),
+            text_review=edited_text_review(request, session),
             events=workflow.events,
         )
     )

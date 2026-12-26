@@ -3127,12 +3127,17 @@
       "refused": "Slide {number} was not approved. The list beside it says what to fix.",
       "finishing": "Making the files. This can take a few minutes; the earlier files stay until the new ones are ready.",
       "filesMade": "The new files are ready.",
+      "approvalNeeded": "The new files are ready. The texts changed, so the carousel has to be approved again before it can be published.",
+      "approveAgain": "Review and approve it",
       "seeFiles": "See and publish them"
     },
     "finish": {
       "slides_held": "Something still has to be fixed on this slide before you finish.",
       "slides_not_approved": "Approve every slide first.",
       "slide_photo_missing": "The photo of the first slide is missing. Choose it again on the carousel page.",
+      "text_too_large_for_slide": "A text does not fit on this slide, so the files could not be made. Reopen the slide and make the text shorter.",
+      "carousel_published": "This carousel is already published, so its texts cannot change.",
+      "review_not_reopened": "This carousel can no longer be approved again, so its texts cannot change.",
       "nothing_to_finish": "Nothing changed since the last files.",
       "waiting_for_pictures": "The pictures have to be approved first.",
       "persona_score_too_low": "The texts do not sound like the persona yet. Rewrite them here, or ask for a new version on the carousel page.",

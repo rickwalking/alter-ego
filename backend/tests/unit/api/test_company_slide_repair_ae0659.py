@@ -88,6 +88,7 @@ from rag_backend.modules.editorial.public import (
 from rag_backend.modules.generation_queue.infrastructure.models import (
     GenerationRunModel,
 )
+from tests.support.text_review import text_review
 from tests.unit.application.content_gate_fixtures_ae0392 import GateSeed, seed_gate
 from tests.unit.application.owner_autofix_fixtures_ae0367 import (
     LOCK_VERSION,
@@ -213,6 +214,7 @@ class _Deck:
                     db=self.db,
                     workflow_service=self.engine,
                     repo=PostgresCarouselRepository(self.db),
+                    text_review=text_review(self.db),
                 )
             ),
             workflow=self.engine,

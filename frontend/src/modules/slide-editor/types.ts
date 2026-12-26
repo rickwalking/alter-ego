@@ -1,5 +1,6 @@
 import type { RefObject } from "react";
 import type {
+  FinishSlides,
   SlideEditorState,
   SlideIssue,
   SlideSuggestion,
@@ -127,17 +128,26 @@ export interface WaitingEditsProps {
   step: string;
 }
 
+/** New files, and whether the carousel has to be approved again. */
+export type FilesMade = Exclude<FinishSlides["outcome"], "review_continues">;
+
+/** How often the editor opened, and what the last finish did. */
+export interface OpenedEditor {
+  times: number;
+  made: FilesMade | null;
+}
+
 export interface SlideEditorProps {
   projectId: string;
   initial: SlideEditorState;
   /** Whether a run is changing the carousel right now. */
   running: boolean;
-  /** Files were made just before this editor opened again. */
-  filesMade: boolean;
+  /** What finishing did just before this editor opened again. */
+  made: FilesMade | null;
   /** Ask whether a run is on. */
   onBusy: () => void;
   /** Open the slides again as they are saved. */
-  onReload: (filesMade: boolean) => void;
+  onReload: (made: FilesMade | null) => void;
 }
 
 /** What the parts of the editor share. */
@@ -295,10 +305,15 @@ export interface EditorUnavailableProps {
   onRetry: () => void;
 }
 
+export interface FilesNoticeProps {
+  made: FilesMade;
+  projectId: string;
+}
+
 export interface EditorNoticesProps extends EditorPartProps {
   projectId: string;
   running: boolean;
-  filesMade: boolean;
+  made: FilesMade | null;
   finish: FinishControls;
 }
 

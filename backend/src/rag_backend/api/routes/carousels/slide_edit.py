@@ -31,6 +31,10 @@ from rag_backend.api.routes.carousels.editorial_workflow_routes_sanitize import 
 from rag_backend.api.routes.carousels.slide_edit_violations import (
     field_violations_from_report,
 )
+from rag_backend.api.routes.carousels.text_review import (
+    announce_withdrawal,
+    approval_kept_refusals,
+)
 from rag_backend.api.schemas.carousel_conflict import CarouselConflictResponse
 from rag_backend.api.schemas.carousel_slide_edit import (
     CarouselSlideEditRequest,
@@ -101,7 +105,9 @@ async def edit_carousel_slides(
         actor_user_id=str(deps.current_user.id),
         edited_slides=sanitize_edited_slides(payload.edited_slides),
     )
-    result = await deps.service.edit(command)
+    with approval_kept_refusals():
+        result = await deps.service.edit(command)
+    await announce_withdrawal(str(project_id), withdrawn=result.approval_withdrawn)
     return _to_response(str(project_id), result)
 
 

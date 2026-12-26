@@ -39,6 +39,7 @@ ERR_RUBRIC_SCORES_INVALID: Final = "rubric_scores_invalid"
 ERR_RUBRIC_SCORE_TOO_LOW: Final = "rubric_score_too_low"
 
 LOG_EVENT_FINAL_APPROVAL_HELD: Final = "carousel_final_approval_held"
+LOG_EVENT_APPROVAL_WITHDRAWN = "carousel_approval_withdrawn"
 LOG_EVENT_RUBRIC_SCORED: Final = "carousel_rubric_scored"
 LOG_EVENT_RUBRIC_SCORING_FAILED: Final = "carousel_rubric_scoring_failed"
 LOG_EVENT_RUBRIC_SCORING_SKIPPED: Final = "carousel_rubric_scoring_skipped"
@@ -49,6 +50,7 @@ __all__ = [
     "ERR_RUBRIC_NOT_FOUND",
     "ERR_RUBRIC_SCORES_INVALID",
     "ERR_RUBRIC_SCORE_TOO_LOW",
+    "LOG_EVENT_APPROVAL_WITHDRAWN",
     "LOG_EVENT_FINAL_APPROVAL_HELD",
     "LOG_EVENT_RUBRIC_SCORED",
     "LOG_EVENT_RUBRIC_SCORING_FAILED",

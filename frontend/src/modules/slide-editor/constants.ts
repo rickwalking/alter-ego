@@ -93,6 +93,9 @@ export const FINISH_REFUSALS: ReadonlySet<string> = new Set([
   "rubric_score_too_low",
   "presentation_validation_blocked",
   "not_assigned_reviewer",
+  "text_too_large_for_slide",
+  "carousel_published",
+  "review_not_reopened",
 ]);
 
 /** The checks `slideEditor.issues` explains; the others have their own texts. */
@@ -122,5 +125,6 @@ export const OWN_ISSUE_CODES: ReadonlySet<string> = new Set([
 /** What finishing did, as the API names it. */
 export const FINISH_OUTCOMES = {
   FILES_MADE: "files_made",
+  APPROVAL_NEEDED: "approval_needed",
   REVIEW_CONTINUES: "review_continues",
 } as const;

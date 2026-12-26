@@ -199,7 +199,7 @@ class SlideVersionSlidesResponse(SlideVersionResponse):
 class FinishSlidesResponse(BaseModel):
     """What finishing did: new files, or the review goes on."""
 
-    outcome: Literal["files_made", "review_continues"]
+    outcome: Literal["files_made", "approval_needed", "review_continues"]
 
 
 class SlideEditorRefusal(BaseModel):
