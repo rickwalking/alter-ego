@@ -12,6 +12,11 @@ import type { StudioRole } from "@/schemas/studio-team";
 export const NAME_MAX_CHARS = 40;
 export const WAY_OF_WORKING_MAX_CHARS = 500;
 
+export const AUTOPILOT_ROLE: StudioRole = "autopilot";
+
+/** How often the state is read while the autopilot may decide a waiting step. */
+export const AUTOPILOT_REFRESH_MS = 5_000;
+
 /** The color of each member's initial. */
 export const ROLE_COLORS: Readonly<Record<StudioRole, string>> = {
   research: NEON_CYAN,

@@ -4,10 +4,15 @@ import { useTranslations } from "next-intl";
 import { NeonSpinner } from "@/components/atoms";
 import { BG_CARD, NEON_CARD_BORDER, TEXT_DIM } from "@/constants/neon";
 import { useStudioTeam } from "../hooks/use-studio-team";
+import { AUTOPILOT_ROLE } from "../constants";
+import type { StudioTeamCardProps } from "../types";
+import { CarouselAutopilotSwitch } from "./carousel-autopilot-switch";
 import { StudioAgentRow } from "./studio-agent-row";
 
-/** Who does each step of the studio's carousels. */
-export function StudioTeamCard(): React.ReactElement {
+/** Who does each step of the studio's carousels, and the autopilot of `carousel`. */
+export function StudioTeamCard({
+  carousel,
+}: Readonly<StudioTeamCardProps>): React.ReactElement {
   const t = useTranslations("studioTeam");
   const team = useStudioTeam();
   return (
@@ -28,7 +33,11 @@ export function StudioTeamCard(): React.ReactElement {
       )}
       <ul className="mt-2 divide-y divide-[var(--color-neon-input-border)]">
         {team.data?.map((agent) => (
-          <StudioAgentRow key={agent.role} agent={agent} />
+          <StudioAgentRow key={agent.role} agent={agent}>
+            {carousel && agent.role === AUTOPILOT_ROLE && (
+              <CarouselAutopilotSwitch carousel={carousel} name={agent.name} />
+            )}
+          </StudioAgentRow>
         ))}
       </ul>
     </section>

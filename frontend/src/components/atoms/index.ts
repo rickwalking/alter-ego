@@ -14,6 +14,7 @@ export {
   Spinner,
   type SpinnerProps,
 } from "./neon-spinner";
+export { NeonSwitch, type NeonSwitchProps } from "./neon-switch";
 export { NeonSkeleton, type NeonSkeletonProps } from "./neon-skeleton";
 export { NeonLabel, type NeonLabelProps } from "./neon-label";
 export { NeonLink, type NeonLinkProps } from "./neon-link";

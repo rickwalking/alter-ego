@@ -29,6 +29,9 @@ vi.mock("@/lib/api-client", async (importOriginal) => ({
 vi.mock("@/modules/editorial", () => ({
   useCreateCarousel: () => ({ mutateAsync: m.create, isPending: false }),
 }));
+vi.mock("@/modules/studio-team", () => ({
+  AutopilotDefaultSwitch: () => <div>autopilot default</div>,
+}));
 vi.mock("@/app/dashboard/create/personal-create", () => ({
   PersonalCreate: () => <div>personal wizard</div>,
 }));
@@ -79,6 +82,7 @@ describe("the create screen of a company", () => {
       screen.getByRole("radio", { name: /^Notícia do setor/ }),
     ).not.toBeChecked();
     expect(screen.queryByText("personal wizard")).not.toBeInTheDocument();
+    expect(screen.getByText("autopilot default")).toBeVisible();
   });
 
   // Scenario: Insurance deployment

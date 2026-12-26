@@ -68,6 +68,15 @@ function slidesAreWritten(state: EditorialWorkflowState | null): boolean {
   );
 }
 
+/** Changes whenever the workflow moves. */
+function stepOf(state: EditorialWorkflowState | null): string {
+  return [
+    state?.current_phase,
+    state?.phase_status,
+    state?.lock_version,
+  ].join();
+}
+
 /** The running phase with its status badge, once a workflow has a phase. */
 function ActivePhaseCard({
   workflowState,
@@ -157,7 +166,9 @@ export function CreateWorkspaceSidebar({
         ready={slidesAreWritten(workflowState)}
       />
 
-      <StudioTeamCard />
+      <StudioTeamCard
+        carousel={{ id: projectId, step: stepOf(workflowState) }}
+      />
 
       <CreateGenerationLog query={generationLog} />
 

@@ -18,6 +18,7 @@ import {
   showsFormatPicker,
   type CreateCarouselFormState,
 } from "@/app/dashboard/create/types";
+import { AutopilotDefaultSwitch } from "@/modules/studio-team";
 import {
   CONTENT_MODES,
   IMAGE_PRESETS,
@@ -141,6 +142,10 @@ export function CreateSidebar({
             )}
           </div>
         ))}
+      </div>
+
+      <div style={sidebarCardStyle}>
+        <AutopilotDefaultSwitch />
       </div>
 
       {error && (

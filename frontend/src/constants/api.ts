@@ -122,6 +122,8 @@ export const API_ENDPOINTS = {
   BUSINESS_PROFILE: "/api/business-profile",
   BUSINESS_PROFILE_CHOICES: "/api/business-profile/choices",
   STUDIO_TEAM: "/api/studio-team",
+  STUDIO_AUTOPILOT_DEFAULT: "/api/studio-team/autopilot/default",
+  CAROUSEL_AUTOPILOT: (id: string) => `/api/carousels/${id}/autopilot`,
   STUDIO_TEAM_ROLE: (role: string) => `/api/studio-team/${role}`,
   PERSONAS: "/api/personas",
   PERSONA_VOICE_SCORE: (id: string) => `/api/personas/${id}/voice-score`,

@@ -7,6 +7,7 @@ import { NeonButton } from "@/components/atoms/neon-button";
 import { createErrorMessage } from "@/app/dashboard/create/create-error-message";
 import { DASHBOARD_ROUTES } from "@/constants/dashboard-routes";
 import { useCreateCarousel } from "@/modules/editorial";
+import { AutopilotDefaultSwitch } from "@/modules/studio-team";
 import type { BusinessProfile } from "@/schemas/business-profile";
 import {
   canCreate,
@@ -90,6 +91,7 @@ export function CompanyCreateForm({
         onChange={(audience) => change({ audience })}
       />
       <CompanyProfileFacts profile={profile} />
+      <AutopilotDefaultSwitch />
       {error && (
         <p role="alert" className="text-sm text-neon-red">
           {error}
