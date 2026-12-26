@@ -100,6 +100,7 @@ Pending.
 - The arrow keys only move the focus, unlike in the board's view switch: on the publish step a choice renders slide 1 again at once.
 - The pause suits the line per company (AE-0700). It is spent inside the job that already runs, at most two seconds, with no lock or
   database session held. The order of the waiting jobs, their retry times and the turns of the companies do not depend on it.
+  With two carousels at once (AE-0701) it holds up nobody else, and two automatic carousels never run together.
 
 ## Blockers
 
