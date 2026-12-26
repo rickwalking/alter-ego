@@ -52,6 +52,13 @@ _LINES = """
 }
 """
 
+_HOLD_STILL = """
+() => document.getAnimations().forEach((moving) => {
+  moving.pause();
+  moving.currentTime = 0;
+})
+"""
+"""The swipe hint pulses, so two pages are measured at the same moment of it."""
 
 _EXPORT_RULES = {
     None: f"<style>{EXPORT_CANVAS_CSS}{pov_export_css(hd=False)}</style>",
@@ -72,6 +79,7 @@ async def _lines(browser: Browser, painter: Painter, page_html: str) -> list[Lin
     project = painter.deck.project
     await open_with_files(page, page_html, lambda name: drawing_file(project, name))
     await page.evaluate("document.fonts.ready")
+    await page.evaluate(_HOLD_STILL)
     return cast(list[Line], await page.evaluate(_LINES))
 
 

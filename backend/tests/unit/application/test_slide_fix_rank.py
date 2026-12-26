@@ -45,7 +45,10 @@ def test_a_tie_goes_to_the_higher_score_of_a_company(
     ("best", "stored", "keeps_score", "expected"),
     [
         (_copy(67.0), _copy(44.0), True, True),
+        (_copy(54.0), _copy(44.0), True, True),
+        (_copy(53.9), _copy(44.0), True, False),
         (_copy(67.0), _copy(44.0), False, False),
+        (_copy(67.0), _copy(None), True, False),
         (_copy(44.0), _copy(44.0), True, False),
         (_copy(None), _copy(44.0), True, False),
         (_copy(90.0, "emoji"), _copy(44.0), True, False),
@@ -55,8 +58,16 @@ def test_a_tie_goes_to_the_higher_score_of_a_company(
 def test_what_is_worth_saving(
     best: SlideTarget, stored: SlideTarget, keeps_score: bool, expected: bool
 ) -> None:
-    """Scenario: A rewrite scores higher and is still under the floor"""
+    """Scenario: A rewrite gains only a few points and is still under the floor"""
     assert is_improvement(best, stored, keeps_score=keeps_score) is expected
+
+
+@pytest.mark.parametrize("stale", ["best", "stored"])
+def test_a_score_of_an_earlier_text_is_no_gain(stale: str) -> None:
+    """Scenario: A rewrite gains only a few points and is still under the floor"""
+    copies = {"best": _copy(67.0), "stored": _copy(44.0)}
+    copies[stale] = replace(copies[stale], unscored_ticks=1)
+    assert not is_improvement(copies["best"], copies["stored"], keeps_score=True)
 
 
 @pytest.mark.parametrize("keeps_score", [True, False])

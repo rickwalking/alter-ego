@@ -468,6 +468,22 @@ class TestCompanyDeck:
         assert await deck.body() == _REWRITTEN
         assert await deck.score() == 67
 
+    async def test_a_few_points_do_not_replace_the_text(
+        self, deck: _Deck, models: Callable[[int], list[str]]
+    ) -> None:
+        """Scenario: A rewrite gains only a few points and is still under the floor"""
+        await deck.seed("content", signed=True)
+        body, stored = await deck.body(), await deck.score()
+        models(int(stored) + 9)
+
+        report = await deck.fix()
+
+        assert report.status == AUTOFIX_STATUS_NOTHING_TO_FIX
+        assert [(s.fixed, s.saved, s.rules) for s in report.slides] == [
+            (False, False, (_VOICE,))
+        ]
+        assert (await deck.body(), await deck.score()) == (body, stored)
+
     async def test_an_unscored_rewrite_does_not_replace_a_scored_one(
         self,
         deck: _Deck,

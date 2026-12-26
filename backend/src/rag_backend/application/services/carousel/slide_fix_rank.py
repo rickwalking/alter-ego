@@ -10,7 +10,10 @@ from rag_backend.application.services.carousel.slide_fix_types import (
     SlideIssue,
     SlideTarget,
 )
-from rag_backend.domain.constants.slide_fix import ISSUE_VOICE_SCORE_LOW
+from rag_backend.domain.constants.slide_fix import (
+    ISSUE_VOICE_SCORE_LOW,
+    VOICE_GAIN_WORTH_SAVING,
+)
 
 
 def keeps_person_text(target: SlideTarget, record: dict[str, object]) -> bool:
@@ -36,6 +39,15 @@ def _scored_lower(candidate: SlideTarget, best: SlideTarget) -> bool:
     if candidate.score is None or best.score is None:
         return False
     return candidate.score < best.score
+
+
+def _voice_gain(original: SlideTarget, best: SlideTarget) -> float:
+    """The points gained; none when a score belongs to an earlier text."""
+    if original.unscored_ticks or best.unscored_ticks:
+        return 0.0
+    if original.score is None or best.score is None:
+        return 0.0
+    return best.score - original.score
 
 
 def newly_broken(candidate: SlideTarget, best: SlideTarget) -> tuple[SlideIssue, ...]:
@@ -68,12 +80,14 @@ def is_improvement(
 ) -> bool:
     """Whether an unfixed slide's ``best`` copy is worth saving.
 
-    It breaks fewer copy rules or, with ``keeps_score``, as many with a higher score.
+    It breaks fewer copy rules or, with ``keeps_score``, as many with a clearly higher
+    score. A few points are within what the judge varies, and are not worth a text that
+    somebody already read.
     """
     rules, stored_rules = _rank(best)[0], _rank(original)[0]
     if rules != stored_rules:
         return rules < stored_rules
-    return keeps_score and _scored_lower(original, best)
+    return keeps_score and _voice_gain(original, best) >= VOICE_GAIN_WORTH_SAVING
 
 
 __all__ = ["better_copy", "is_improvement", "keeps_person_text", "newly_broken"]
