@@ -1,0 +1,197 @@
+import { http, HttpResponse } from "msw";
+import { API_ENDPOINTS } from "@/constants/api";
+import type {
+  SlideEditorState,
+  SlideIssue,
+  SlideVersionSlides,
+  SlideWork,
+} from "@/schemas/slide-editor";
+import { server } from "./mocks/server";
+
+export const EDITED_PROJECT = "550e8400-e29b-41d4-a716-446655440000";
+const LONGEST_TITLE = 30;
+const LIMIT = {
+  max_characters: LONGEST_TITLE,
+  max_lines: null,
+  max_words: null,
+  min_words: null,
+};
+const HELD = 422;
+const CONFLICT = 409;
+
+function slide(index: number, title: string): SlideWork {
+  return {
+    index,
+    texts: {
+      pt: {
+        heading: title,
+        body: "Um **fato** curto.",
+        "actions[0].title": "",
+      },
+      en: { heading: `${title} EN`, body: "A <strong>short</strong> fact." },
+    },
+    sizes: {},
+    approved: false,
+  };
+}
+
+function tooLong(slides: SlideWork[]): SlideIssue[] {
+  return slides
+    .filter((one) => (one.texts.pt?.heading ?? "").length > LONGEST_TITLE)
+    .map(({ index }) => ({
+      code: "slop_cliche",
+      message: 'Generic: "descubra tudo". Say it.',
+      slide_index: index,
+      locale: "pt",
+      field: "heading",
+      blocking: true,
+    }));
+}
+
+/** The editor's API with one draft, as strict about revisions and approvals. */
+export class SlideEditorApi {
+  revision = 1;
+  basedOn = "first";
+  slides = [slide(1, "Quem recebe"), slide(2, "O que a lei diz")];
+  versions: SlideVersionSlides[] = [];
+  stage: SlideEditorState["stage"] = "review";
+  languages = ["pt", "en"];
+  running = false;
+  changed = false;
+  saves: SlideWork[][] = [];
+  finished = 0;
+  /** Answers given instead of the usual one, by request. */
+  readonly instead: {
+    open?: () => Response;
+    save?: () => Response;
+    draw?: () => Response;
+    finish?: () => Response;
+    versions?: () => Response;
+    version?: () => Response;
+  } = {};
+
+  approveAll(): void {
+    this.slides = this.slides.map((one) => ({ ...one, approved: true }));
+  }
+
+  state(): SlideEditorState {
+    return {
+      revision: this.revision,
+      based_on: this.basedOn,
+      saved_at: null,
+      title: "Seguro de vida",
+      stage: this.stage,
+      languages: this.languages,
+      running: this.running,
+      changed: this.changed,
+      files_pending: false,
+      slides: this.slides.map((one) => ({
+        ...one,
+        slide_type: "content",
+        limits: { pt: { heading: LIMIT }, en: { heading: LIMIT } },
+      })),
+      issues: tooLong(this.slides),
+    };
+  }
+
+  /** Save as someone else would. */
+  saveElsewhere(index: number, title: string): void {
+    this.write([{ ...slide(index, title) }]);
+  }
+
+  private write(sent: SlideWork[]): void {
+    this.slides = this.slides.map(
+      (one) => sent.find((each) => each.index === one.index) ?? one,
+    );
+    this.revision += 1;
+    this.changed = true;
+  }
+
+  private save(body: { revision: number; slides: SlideWork[] }): Response {
+    if (body.revision !== this.revision) {
+      return HttpResponse.json(
+        { detail: "slide_draft_changed" },
+        { status: CONFLICT },
+      );
+    }
+    const issues = tooLong(body.slides.filter((one) => one.approved));
+    if (issues.length > 0) {
+      return HttpResponse.json(
+        { detail: { code: "slides_held", slide_index: null, issues } },
+        { status: HELD },
+      );
+    }
+    this.saves.push(body.slides);
+    this.write(body.slides);
+    return HttpResponse.json(this.state());
+  }
+
+  private page(language: string): string {
+    const drawn = this.slides.map(
+      ({ index, texts }) =>
+        `<li><div class="slide" id="s${index}"><h2><slide-text data-edit="heading">${texts[language]?.heading ?? ""}</slide-text></h2>` +
+        `<p><slide-text data-edit="body">${texts[language]?.body ?? ""}</slide-text></p></div></li>`,
+    );
+    return `<!doctype html><html><head><link rel="stylesheet" href="https://fonts.example/x"><style>h2{color:red}</style></head><body><ul>${drawn.join("")}</ul><footer>f</footer></body></html>`;
+  }
+
+  /** Answer the page's requests from this draft. */
+  serve(): void {
+    const { instead } = this;
+    const at = (path: string): string => `*${path}`;
+    server.use(
+      http.get(at(API_ENDPOINTS.SLIDE_EDITOR(EDITED_PROJECT)), () =>
+        instead.open ? instead.open() : HttpResponse.json(this.state()),
+      ),
+      http.put(
+        at(API_ENDPOINTS.SLIDE_EDITOR(EDITED_PROJECT)),
+        async ({ request }) => {
+          const body = (await request.json()) as Parameters<
+            SlideEditorApi["save"]
+          >[0];
+          return instead.save ? instead.save() : this.save(body);
+        },
+      ),
+      http.get(
+        at(API_ENDPOINTS.SLIDE_EDITOR_DRAWING(EDITED_PROJECT, ":language")),
+        ({ params }) =>
+          instead.draw
+            ? instead.draw()
+            : HttpResponse.json({
+                revision: this.revision,
+                page: this.page(String(params.language)),
+                slide_selector: ".slide",
+                page_width: 1400,
+                page_height: 1800,
+              }),
+      ),
+      http.get(at(API_ENDPOINTS.SLIDE_EDITOR_VERSIONS(EDITED_PROJECT)), () =>
+        instead.versions
+          ? instead.versions()
+          : HttpResponse.json(this.versions),
+      ),
+      http.get(
+        at(`${API_ENDPOINTS.SLIDE_EDITOR_VERSIONS(EDITED_PROJECT)}/:number`),
+        ({ params }) =>
+          instead.version
+            ? instead.version()
+            : HttpResponse.json(
+                this.versions.find(
+                  (one) => String(one.number) === params.number,
+                ),
+              ),
+      ),
+      http.post(at(API_ENDPOINTS.SLIDE_EDITOR_FINISH(EDITED_PROJECT)), () => {
+        if (instead.finish) {
+          return instead.finish();
+        }
+        this.finished += 1;
+        this.changed = false;
+        return HttpResponse.json({
+          outcome:
+            this.stage === "finished" ? "files_made" : "review_continues",
+        });
+      }),
+    );
+  }
+}

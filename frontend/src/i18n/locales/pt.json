@@ -2914,5 +2914,148 @@
       "design": "Exemplo: poucos objetos e bastante espaço vazio.",
       "review": "Exemplo: rigor com frases vagas."
     }
+  },
+  "slideEditor": {
+    "open": {
+      "link": "Editar os slides",
+      "linkHint": "Mude textos e tamanhos no próprio slide e depois finalize.",
+      "loading": "Abrindo os slides",
+      "notReady": "Os slides ainda não foram escritos. Volte quando os textos estiverem prontos.",
+      "failed": "Não foi possível abrir os slides.",
+      "retry": "Tentar de novo",
+      "back": "Voltar ao carrossel"
+    },
+    "leave": {
+      "back": "Carrossel",
+      "title": "Sair sem salvar?",
+      "body": "Suas últimas mudanças não foram salvas. Se você sair agora, elas se perdem.",
+      "confirm": "Sair",
+      "stay": "Ficar"
+    },
+    "bar": {
+      "undo": "Desfazer",
+      "redo": "Refazer",
+      "language": "Idioma dos slides",
+      "saved": "Tudo salvo",
+      "saving": "Salvando…",
+      "failed": "Não salvo",
+      "conflict": "Não salvo",
+      "approved": "{approved} de {count} aprovados",
+      "unchanged": "Nada novo para finalizar",
+      "finish": "Finalizar",
+      "finishAndContinue": "Finalizar e continuar"
+    },
+    "rail": {
+      "label": "Slides",
+      "slide": "Slide {number}: {state}",
+      "drawing": "Miniatura do slide {number}",
+      "approved": "Aprovado",
+      "draft": "Rascunho",
+      "toFix": "{count} a corrigir"
+    },
+    "stage": {
+      "label": "Slide",
+      "drawing": "Slide {number}, digite sobre um texto para mudar",
+      "previous": "Slide anterior",
+      "next": "Próximo slide",
+      "position": "Slide {number} de {count}",
+      "approve": "Aprovar slide",
+      "reopen": "Reabrir slide",
+      "failed": "Não foi possível desenhar o slide.",
+      "retry": "Tentar de novo"
+    },
+    "text": {
+      "title": "Textos",
+      "hint": "Digite no slide ou abra um texto aqui. Dois asteriscos em volta das palavras deixam em **negrito**.",
+      "hintApproved": "Este slide está aprovado. Reabra para mudar.",
+      "hintLocked": "Este slide não pode ser mudado agora.",
+      "words": "Texto",
+      "empty": "Vazio",
+      "notShown": "{name} (não aparece neste slide)",
+      "size": "Tamanho",
+      "smaller": "Menor",
+      "larger": "Maior",
+      "pixels": "{pixels} px",
+      "step": "{step, plural, =0 {Normal} other {{step, number, ::sign-always}}}",
+      "length": "Comprimento",
+      "lengthOf": "{length} de {max}",
+      "tooLong": "{over, plural, one {# caractere a mais} other {# caracteres a mais}}"
+    },
+    "texts": {
+      "title": "Título",
+      "text": "Texto principal",
+      "point": "Ponto {number}",
+      "pointText": "Ponto {number}, texto",
+      "action": "Passo {number}",
+      "actionText": "Passo {number}, texto",
+      "number": "Número {number}",
+      "numberLabel": "Número {number}, legenda",
+      "numberText": "Número {number}, detalhe"
+    },
+    "checks": {
+      "title": "Antes de aprovar",
+      "titleApproved": "Verificações",
+      "none": "Nada a corrigir neste slide.",
+      "open": "Ir para o texto"
+    },
+    "issues": {
+      "slop_cliche": "Esta frase é bloqueada. Diga o fato concreto.",
+      "slop_stock_phrase": "Esta frase não diz nada. Apague ou diga algo específico.",
+      "slop_contrast": "Tire a forma “não é só X, é Y” e diga Y direto.",
+      "slop_triad": "Três frases curtas só pelo ritmo. Escreva uma que diga algo.",
+      "slop_generic_heading": "Este título serve para qualquer assunto. Diga do que trata o slide.",
+      "slop_heading_off_topic": "O título não cita o assunto. Confira se ele diz do que trata o slide.",
+      "text_too_large_for_slide": "Um texto não cabe no slide. Diminua o tamanho ou encurte.",
+      "hook_word_limit": "O título do primeiro slide tem palavras demais.",
+      "first_person_missing": "Nada nos slides está em primeira pessoa.",
+      "citation_missing": "Este slide precisa da fonte.",
+      "claim_guarantee": "Isto promete um resultado. Tire a promessa.",
+      "claim_price": "Preço ou desconto não é permitido aqui.",
+      "claim_urgency": "Isto pressiona o leitor. Tire.",
+      "claim_comparison": "Isto compara com outra empresa ou produto. Tire.",
+      "claim_advice": "Isto dá conselho pessoal. Escreva como informação.",
+      "claim_testimonial": "Isto parece depoimento de cliente. Tire.",
+      "claim_statistic_unsourced": "Este número não está na fonte.",
+      "claim_article_not_in_source": "Este artigo de lei não está na fonte.",
+      "claim_forbidden_phrase": "Esta frase não é permitida."
+    },
+    "versions": {
+      "title": "Versões",
+      "close": "Fechar",
+      "none": "Nenhuma versão guardada ainda. A primeira é guardada com a sua primeira mudança.",
+      "failed": "Não foi possível ler as versões. Tente de novo.",
+      "start": "Antes da primeira mudança",
+      "edit": "Mudança",
+      "finish": "Finalizado",
+      "see": "Ver",
+      "seeOf": "Ver a versão de {when}",
+      "seeing": "Você está vendo a versão de {when}.",
+      "putBack": "Voltar para esta versão",
+      "closeVersion": "Voltar aos meus slides"
+    },
+    "notices": {
+      "conflict": "Outra pessoa mudou estes slides. Suas últimas mudanças não foram salvas.",
+      "loadNewer": "Carregar os slides mais novos",
+      "keepMine": "Pôr as minhas mudanças por cima",
+      "notSaved": "Não foi possível salvar suas últimas mudanças. Elas continuam nesta página.",
+      "saveAgain": "Salvar de novo",
+      "running": "O carrossel está sendo feito. Você pode mudar os slides quando terminar.",
+      "pictures": "As imagens estão em revisão. Aprove-as na página do carrossel e depois mude os slides aqui.",
+      "refused": "O slide {number} não foi aprovado. A lista ao lado diz o que corrigir.",
+      "finishing": "Gerando os arquivos. Pode levar alguns minutos; os anteriores ficam até os novos estarem prontos.",
+      "filesMade": "Os novos arquivos estão prontos.",
+      "seeFiles": "Ver e publicar"
+    },
+    "finish": {
+      "slides_held": "Ainda há algo a corrigir neste slide antes de finalizar.",
+      "slides_not_approved": "Aprove todos os slides antes.",
+      "slide_photo_missing": "Falta a foto do primeiro slide. Escolha de novo na página do carrossel.",
+      "nothing_to_finish": "Nada mudou desde os últimos arquivos.",
+      "waiting_for_pictures": "As imagens precisam ser aprovadas antes.",
+      "persona_score_too_low": "Os textos ainda não soam como a persona. Reescreva aqui ou peça uma nova versão na página do carrossel.",
+      "presentation_validation_blocked": "Ainda há algo a corrigir nos slides antes de finalizar.",
+      "not_assigned_reviewer": "Só o revisor deste carrossel pode finalizar.",
+      "failed": "Não foi possível gerar os arquivos. Os anteriores não mudaram. Tente de novo."
+    }
   }
 }

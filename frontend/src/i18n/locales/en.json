@@ -2914,5 +2914,148 @@
       "design": "Example: few objects and a lot of empty space.",
       "review": "Example: be strict about vague sentences."
     }
+  },
+  "slideEditor": {
+    "open": {
+      "link": "Edit the slides",
+      "linkHint": "Change texts and sizes on the slide itself, then finish.",
+      "loading": "Opening the slides",
+      "notReady": "The slides are not written yet. Come back when the texts are ready.",
+      "failed": "The slides could not be opened.",
+      "retry": "Try again",
+      "back": "Back to the carousel"
+    },
+    "leave": {
+      "back": "Carousel",
+      "title": "Leave without saving?",
+      "body": "Your last changes are not saved. They are lost if you leave now.",
+      "confirm": "Leave",
+      "stay": "Stay"
+    },
+    "bar": {
+      "undo": "Undo",
+      "redo": "Redo",
+      "language": "Language of the slides",
+      "saved": "All changes saved",
+      "saving": "Saving…",
+      "failed": "Not saved",
+      "conflict": "Not saved",
+      "approved": "{approved} of {count} approved",
+      "unchanged": "No changes to finish",
+      "finish": "Finish",
+      "finishAndContinue": "Finish and continue"
+    },
+    "rail": {
+      "label": "Slides",
+      "slide": "Slide {number}: {state}",
+      "drawing": "Small view of slide {number}",
+      "approved": "Approved",
+      "draft": "Draft",
+      "toFix": "{count} to fix"
+    },
+    "stage": {
+      "label": "Slide",
+      "drawing": "Slide {number}, type on a text to change it",
+      "previous": "Previous slide",
+      "next": "Next slide",
+      "position": "Slide {number} of {count}",
+      "approve": "Approve slide",
+      "reopen": "Reopen slide",
+      "failed": "The slide could not be drawn.",
+      "retry": "Try again"
+    },
+    "text": {
+      "title": "Texts",
+      "hint": "Type on the slide, or open a text here. Two asterisks around words make them **bold**.",
+      "hintApproved": "This slide is approved. Reopen it to change it.",
+      "hintLocked": "This slide cannot be changed now.",
+      "words": "Text",
+      "empty": "Empty",
+      "notShown": "{name} (not shown on this slide)",
+      "size": "Size",
+      "smaller": "Smaller",
+      "larger": "Larger",
+      "pixels": "{pixels} px",
+      "step": "{step, plural, =0 {Normal} other {{step, number, ::sign-always}}}",
+      "length": "Length",
+      "lengthOf": "{length} of {max}",
+      "tooLong": "{over, plural, one {# character too many} other {# characters too many}}"
+    },
+    "texts": {
+      "title": "Title",
+      "text": "Main text",
+      "point": "Point {number}",
+      "pointText": "Point {number}, text",
+      "action": "Step {number}",
+      "actionText": "Step {number}, text",
+      "number": "Number {number}",
+      "numberLabel": "Number {number}, label",
+      "numberText": "Number {number}, detail"
+    },
+    "checks": {
+      "title": "Before you approve",
+      "titleApproved": "Checks",
+      "none": "Nothing to fix on this slide.",
+      "open": "Go to the text"
+    },
+    "issues": {
+      "slop_cliche": "This phrase is blocked. Say the concrete fact instead.",
+      "slop_stock_phrase": "This phrase says nothing. Delete it or say something specific.",
+      "slop_contrast": "Leave out the “not just X, but Y” form and say Y directly.",
+      "slop_triad": "Three short sentences only for rhythm. Write one that says something.",
+      "slop_generic_heading": "This title fits any subject. Name what the slide is about.",
+      "slop_heading_off_topic": "The title does not mention the subject. Check that it says what the slide is about.",
+      "text_too_large_for_slide": "A text does not fit on the slide. Make it smaller or shorter.",
+      "hook_word_limit": "The title of the first slide has too many words.",
+      "first_person_missing": "Nothing on the slides is said in the first person.",
+      "citation_missing": "This slide needs its source.",
+      "claim_guarantee": "This promises a result. Take the promise out.",
+      "claim_price": "A price or a discount is not allowed here.",
+      "claim_urgency": "This puts pressure on the reader. Take it out.",
+      "claim_comparison": "This compares with another company or product. Take it out.",
+      "claim_advice": "This gives personal advice. Say it as information.",
+      "claim_testimonial": "This reads as a customer's story. Take it out.",
+      "claim_statistic_unsourced": "This number is not in the source.",
+      "claim_article_not_in_source": "This article of law is not in the source.",
+      "claim_forbidden_phrase": "This phrase is not allowed."
+    },
+    "versions": {
+      "title": "Versions",
+      "close": "Close",
+      "none": "No version is kept yet. The first one is kept with your first change.",
+      "failed": "The versions could not be read. Try again.",
+      "start": "Before the first change",
+      "edit": "Changed",
+      "finish": "Finished",
+      "see": "See",
+      "seeOf": "See the version of {when}",
+      "seeing": "You are looking at the version of {when}.",
+      "putBack": "Put it back",
+      "closeVersion": "Back to my slides"
+    },
+    "notices": {
+      "conflict": "Someone else changed these slides. Your last changes are not saved.",
+      "loadNewer": "Load the newer slides",
+      "keepMine": "Put my changes on top",
+      "notSaved": "Your last changes could not be saved. They are still on this page.",
+      "saveAgain": "Save again",
+      "running": "The carousel is being made. You can change the slides when it is done.",
+      "pictures": "The pictures are being reviewed. Approve them on the carousel page, then change the slides here.",
+      "refused": "Slide {number} was not approved. The list beside it says what to fix.",
+      "finishing": "Making the files. This can take a few minutes; the earlier files stay until the new ones are ready.",
+      "filesMade": "The new files are ready.",
+      "seeFiles": "See and publish them"
+    },
+    "finish": {
+      "slides_held": "Something still has to be fixed on this slide before you finish.",
+      "slides_not_approved": "Approve every slide first.",
+      "slide_photo_missing": "The photo of the first slide is missing. Choose it again on the carousel page.",
+      "nothing_to_finish": "Nothing changed since the last files.",
+      "waiting_for_pictures": "The pictures have to be approved first.",
+      "persona_score_too_low": "The texts do not sound like the persona yet. Rewrite them here, or ask for a new version on the carousel page.",
+      "presentation_validation_blocked": "Something still has to be fixed on the slides before you finish.",
+      "not_assigned_reviewer": "Only the reviewer of this carousel can finish it.",
+      "failed": "The files could not be made. The earlier ones are unchanged. Try again."
+    }
   }
 }

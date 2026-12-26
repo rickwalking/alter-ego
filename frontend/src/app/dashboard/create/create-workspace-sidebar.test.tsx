@@ -102,4 +102,28 @@ describe("CreateWorkspaceSidebar", () => {
     expect(badge).toBeDefined();
     expect(badge).toHaveStyle({ color: NEON_MAGENTA });
   });
+
+  // Scenario: The way to the editor
+  it.each([
+    ["outline", WORKFLOW_PHASE_STATUS.AWAITING_HUMAN, false],
+    ["content", WORKFLOW_PHASE_STATUS.IN_PROGRESS, false],
+    ["content", WORKFLOW_PHASE_STATUS.AWAITING_HUMAN, true],
+    ["images", WORKFLOW_PHASE_STATUS.IN_PROGRESS, true],
+    ["final_review", WORKFLOW_PHASE_STATUS.APPROVED, true],
+  ])("offers to edit the slides at %s, %s: %s", (phase, status, offered) => {
+    render(
+      <CreateWorkspaceSidebar
+        project={project}
+        workflowState={{
+          ...baseState,
+          current_phase: phase,
+          phase_status: status,
+        }}
+        activeStepId="outline"
+        projectId="p1"
+      />,
+    );
+    const link = screen.queryByRole("link", { name: /Edit the slides/ });
+    expect(link !== null).toBe(offered);
+  });
 });

@@ -1,0 +1,93 @@
+"use client";
+
+import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { NeonButton } from "@/components/atoms/neon-button";
+import { DASHBOARD_ROUTES } from "@/constants/dashboard-routes";
+import { SAVE_STATUS, STAGE } from "../constants";
+import { Notice, NOTICE_BUTTON } from "./notice";
+import { VersionNotice } from "./version-notice";
+import type { EditorNoticesProps, EditorPartProps } from "../types";
+
+/** A save that did not work, with what to do about it. */
+function SaveNotice({
+  view,
+}: Readonly<EditorPartProps>): React.ReactElement | null {
+  const t = useTranslations("slideEditor.notices");
+  const { status, save, loadNewer } = view.editing;
+  if (status === SAVE_STATUS.CONFLICT) {
+    return (
+      <Notice urgent>
+        <p>{t("conflict")}</p>
+        <NeonButton
+          className={NOTICE_BUTTON}
+          onClick={() => void loadNewer(false)}
+        >
+          {t("loadNewer")}
+        </NeonButton>
+        <NeonButton
+          variant="outline"
+          className={NOTICE_BUTTON}
+          onClick={() => void loadNewer(true)}
+        >
+          {t("keepMine")}
+        </NeonButton>
+      </Notice>
+    );
+  }
+  if (status !== SAVE_STATUS.FAILED) {
+    return null;
+  }
+  return (
+    <Notice urgent>
+      <p>{t("notSaved")}</p>
+      <NeonButton className={NOTICE_BUTTON} onClick={() => void save()}>
+        {t("saveAgain")}
+      </NeonButton>
+    </Notice>
+  );
+}
+
+/** What a person has to know now: a run, a refusal, a conflict, new files. */
+export function EditorNotices({
+  view,
+  projectId,
+  running,
+  filesMade,
+  finish,
+}: Readonly<EditorNoticesProps>): React.ReactElement {
+  const t = useTranslations("slideEditor.notices");
+  const tFinish = useTranslations("slideEditor.finish");
+  const { server, refused } = view.editing;
+  const [held] = refused;
+  return (
+    <>
+      <SaveNotice view={view} />
+      <VersionNotice view={view} />
+      {running ? <Notice>{t("running")}</Notice> : null}
+      {!running && server.stage === STAGE.PICTURES ? (
+        <Notice>{t("pictures")}</Notice>
+      ) : null}
+      {held ? (
+        <Notice urgent>
+          {t("refused", { number: held.slide_index ?? view.current })}
+        </Notice>
+      ) : null}
+      {finish.refused ? (
+        <Notice urgent>{tFinish(finish.refused)}</Notice>
+      ) : null}
+      {finish.finishing ? <Notice>{t("finishing")}</Notice> : null}
+      {filesMade && !server.changed ? (
+        <Notice>
+          <p>{t("filesMade")}</p>
+          <Link
+            href={DASHBOARD_ROUTES.CREATE_PUBLISH(projectId)}
+            className="inline-flex min-h-11 items-center text-neon-cyan underline underline-offset-4 lg:min-h-6"
+          >
+            {t("seeFiles")}
+          </Link>
+        </Notice>
+      ) : null}
+    </>
+  );
+}

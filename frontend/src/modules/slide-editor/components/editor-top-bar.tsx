@@ -1,0 +1,132 @@
+"use client";
+
+import { useTranslations } from "next-intl";
+import { NeonButton } from "@/components/atoms/neon-button";
+import { cn } from "@/lib/utils";
+import { SAVE_STATUS, STAGE } from "../constants";
+import type { EditorPartProps, EditorTopBarProps } from "../types";
+import { BackLink } from "./back-link";
+import { VersionsMenu } from "./versions-menu";
+
+const PROGRESS_ID = "slide-editor-progress";
+const BAR_BUTTON = "h-11 px-2 max-lg:order-1 lg:h-10 lg:px-3";
+
+function UndoButtons({ view }: Readonly<EditorPartProps>): React.ReactElement {
+  const t = useTranslations("slideEditor.bar");
+  const { editing, readOnly, undo, redo } = view;
+  return (
+    <>
+      <NeonButton
+        variant="ghost"
+        className={BAR_BUTTON}
+        aria-keyshortcuts="Control+Z Meta+Z"
+        disabled={readOnly || !editing.canUndo}
+        onClick={undo}
+      >
+        {t("undo")}
+      </NeonButton>
+      <NeonButton
+        variant="ghost"
+        className={BAR_BUTTON}
+        aria-keyshortcuts="Control+Shift+Z Meta+Shift+Z Control+Y"
+        disabled={readOnly || !editing.canRedo}
+        onClick={redo}
+      >
+        {t("redo")}
+      </NeonButton>
+    </>
+  );
+}
+
+function LanguageChoice({
+  view,
+}: Readonly<EditorPartProps>): React.ReactElement | null {
+  const t = useTranslations("slideEditor.bar");
+  const { languages } = view.editing.server;
+  if (languages.length < 2) {
+    return null;
+  }
+  return (
+    <div
+      role="group"
+      aria-label={t("language")}
+      className="flex overflow-hidden rounded-md border border-[var(--color-neon-card-border)]"
+    >
+      {languages.map((language) => (
+        <button
+          key={language}
+          type="button"
+          aria-pressed={language === view.language}
+          className={cn(
+            "h-11 min-w-10 px-2 text-sm uppercase lg:h-9",
+            language === view.language
+              ? "bg-neon-cyan-dim font-semibold text-neon-cyan"
+              : "text-text-primary",
+          )}
+          onClick={() => view.setLanguage(language)}
+        >
+          {language}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** What can be done with all slides: undo, versions, language and finishing. */
+export function EditorTopBar({
+  view,
+  projectId,
+  finish,
+}: Readonly<EditorTopBarProps>): React.ReactElement {
+  const t = useTranslations("slideEditor.bar");
+  const { editing } = view;
+  const { server, slides, status } = editing;
+  const approved = slides.filter((slide) => slide.approved).length;
+  const last = server.stage === STAGE.FINISHED ? "finish" : "finishAndContinue";
+  return (
+    <header className="flex flex-wrap items-center gap-x-2 border-b border-[var(--color-neon-card-border)] bg-bg-card px-2 py-1 lg:gap-x-3 lg:px-5 lg:py-2">
+      <div className="flex min-w-0 items-center gap-3 max-lg:basis-[calc(100%-6rem)] max-lg:pl-12 lg:max-w-[34%]">
+        <BackLink
+          projectId={projectId}
+          unsaved={
+            status === SAVE_STATUS.FAILED || status === SAVE_STATUS.CONFLICT
+          }
+        />
+        <h1 className="truncate text-sm font-semibold lg:text-base">
+          {server.title}
+        </h1>
+      </div>
+      <UndoButtons view={view} />
+      <p
+        role="status"
+        className="min-w-0 text-xs text-text-muted max-lg:order-1 max-lg:flex-1 lg:text-sm"
+      >
+        {t(status)}
+      </p>
+      <div className="ml-auto items-center gap-2 max-lg:contents lg:flex">
+        <VersionsMenu projectId={projectId} onVersion={view.seeVersion} />
+        <LanguageChoice view={view} />
+        <span
+          id={PROGRESS_ID}
+          className="text-sm text-text-muted max-lg:sr-only"
+        >
+          {finish.unchanged
+            ? t("unchanged")
+            : t("approved", { approved, count: slides.length })}
+        </span>
+        <NeonButton
+          className="h-11 max-lg:order-1 lg:h-10"
+          aria-describedby={PROGRESS_ID}
+          disabled={!finish.ready || view.version !== null}
+          loading={finish.finishing}
+          onClick={finish.finish}
+        >
+          <span className="max-lg:sr-only">{t(last)}</span>
+          <span aria-hidden="true" className="lg:hidden">
+            {t("finish")}
+          </span>
+        </NeonButton>
+      </div>
+    </header>
+  );
+}

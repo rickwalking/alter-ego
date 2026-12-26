@@ -1,0 +1,89 @@
+/** The size steps the API accepts. */
+export const MIN_SIZE_STEP = -3;
+export const MAX_SIZE_STEP = 3;
+
+/** How long the page waits after the last change before it saves. */
+export const AUTOSAVE_DELAY_MS = 700;
+
+/** Typing in one text without such a pause is undone at once. */
+export const TYPING_PAUSE_MS = 1500;
+
+/** How many changes can be undone. */
+export const MAX_UNDO_STEPS = 200;
+
+/** How often a carousel that is being made is asked about. */
+export const RUNNING_POLL_MS = 5000;
+
+export const LANGUAGE_PT = "pt";
+export const LANGUAGE_EN = "en";
+
+export const SAVE_STATUS = {
+  SAVED: "saved",
+  SAVING: "saving",
+  FAILED: "failed",
+  CONFLICT: "conflict",
+} as const;
+
+/** What the API answers when it refuses a request. */
+export const REFUSAL_CODES = {
+  HELD: "slides_held",
+  NOT_READY: "slides_not_ready",
+  DRAFT_CHANGED: "slide_draft_changed",
+} as const;
+
+/** The attribute the drawing puts on each text, with its path. */
+export const EDIT_ATTRIBUTE = "data-edit";
+
+/** The families a drawing asks for that the page serves itself. */
+export const DRAWING_FONT_FAMILIES = ["Inter", "JetBrains Mono"] as const;
+
+/** What can be done with the slides, as the API names it. */
+export const STAGE = {
+  REVIEW: "review",
+  PICTURES: "pictures",
+  FINISHED: "finished",
+} as const;
+
+/** Any other failure to finish, as a key of `slideEditor.finish`. */
+export const FINISH_FAILED = "failed";
+
+/** The refusals to finish that `slideEditor.finish` explains. */
+export const FINISH_REFUSALS: ReadonlySet<string> = new Set([
+  "slides_held",
+  "slides_not_approved",
+  "slide_photo_missing",
+  "nothing_to_finish",
+  "waiting_for_pictures",
+  "persona_score_too_low",
+  "presentation_validation_blocked",
+  "not_assigned_reviewer",
+]);
+
+/** The checks `slideEditor.issues` explains; the others have their own texts. */
+export const OWN_ISSUE_CODES: ReadonlySet<string> = new Set([
+  "slop_cliche",
+  "slop_stock_phrase",
+  "slop_contrast",
+  "slop_triad",
+  "slop_generic_heading",
+  "slop_heading_off_topic",
+  "text_too_large_for_slide",
+  "hook_word_limit",
+  "first_person_missing",
+  "citation_missing",
+  "claim_guarantee",
+  "claim_price",
+  "claim_urgency",
+  "claim_comparison",
+  "claim_advice",
+  "claim_testimonial",
+  "claim_statistic_unsourced",
+  "claim_article_not_in_source",
+  "claim_forbidden_phrase",
+]);
+
+/** What finishing did, as the API names it. */
+export const FINISH_OUTCOMES = {
+  FILES_MADE: "files_made",
+  REVIEW_CONTINUES: "review_continues",
+} as const;

@@ -47,6 +47,13 @@ export const API_ENDPOINTS = {
     return `/api/carousels/${id}/design${query}`;
   },
   CAROUSEL_SLIDES: (id: string) => `/api/carousels/${id}/slides`,
+  SLIDE_EDITOR: (id: string) => `/api/carousels/${id}/editor`,
+  SLIDE_EDITOR_DRAWING: (id: string, lang: string) =>
+    `/api/carousels/${id}/editor/drawing/${lang}`,
+  SLIDE_EDITOR_VERSIONS: (id: string) => `/api/carousels/${id}/editor/versions`,
+  SLIDE_EDITOR_VERSION: (id: string, version: number) =>
+    `/api/carousels/${id}/editor/versions/${version}`,
+  SLIDE_EDITOR_FINISH: (id: string) => `/api/carousels/${id}/editor/finish`,
   CAROUSEL_COPY: (id: string) => `/api/carousels/${id}/copy`,
   CAROUSEL_COPY_VERSIONS: (id: string) => `/api/carousels/${id}/copy/versions`,
   CAROUSEL_GENERATION_LOG: (id: string) =>

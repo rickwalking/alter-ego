@@ -1,0 +1,218 @@
+import type { SlideEditorState, SlideWork } from "@/schemas/slide-editor";
+import type { TextPlace } from "../types";
+
+type ByLanguage<Value> = Record<string, Record<string, Value>>;
+
+function sameValues<Value>(
+  one: Record<string, Value>,
+  other: Record<string, Value>,
+): boolean {
+  const keys = new Set([...Object.keys(one), ...Object.keys(other)]);
+  return [...keys].every((key) => one[key] === other[key]);
+}
+
+function sameByLanguage<Value>(
+  one: ByLanguage<Value>,
+  other: ByLanguage<Value>,
+): boolean {
+  const languages = new Set([...Object.keys(one), ...Object.keys(other)]);
+  return [...languages].every((each) =>
+    sameValues(one[each] ?? {}, other[each] ?? {}),
+  );
+}
+
+/** The texts as the API stores them: without the spaces around them. */
+function trimmed(texts: ByLanguage<string>): ByLanguage<string> {
+  return mapTexts(texts, (text) => text.trim());
+}
+
+function mapTexts(
+  texts: ByLanguage<string>,
+  change: (text: string, language: string, path: string) => string,
+): ByLanguage<string> {
+  return Object.fromEntries(
+    Object.entries(texts).map(([language, own]) => [
+      language,
+      Object.fromEntries(
+        Object.entries(own).map(([path, text]) => [
+          path,
+          change(text, language, path),
+        ]),
+      ),
+    ]),
+  );
+}
+
+/** Whether both slides would be drawn alike, approved or not. */
+export function sameContent(one: SlideWork, other: SlideWork): boolean {
+  return (
+    sameByLanguage(trimmed(one.texts), trimmed(other.texts)) &&
+    sameByLanguage(one.sizes, other.sizes)
+  );
+}
+
+function sameSlide(one: SlideWork, other: SlideWork): boolean {
+  return one.approved === other.approved && sameContent(one, other);
+}
+
+export function slideAt<Slide extends SlideWork>(
+  slides: Slide[],
+  index: number,
+): Slide | undefined {
+  return slides.find((slide) => slide.index === index);
+}
+
+/** Only the work of each slide, without what the API adds to it. */
+export function workOf(slides: SlideWork[]): SlideWork[] {
+  return slides.map(({ index, texts, sizes, approved }) => ({
+    index,
+    texts,
+    sizes,
+    approved,
+  }));
+}
+
+/** The slides of `after` that `before` does not have like that. */
+export function changedSlides(
+  before: SlideWork[],
+  after: SlideWork[],
+): SlideWork[] {
+  return after.filter((slide) => {
+    const known = slideAt(before, slide.index);
+    return !known || !sameSlide(known, slide);
+  });
+}
+
+function withSlide(
+  slides: SlideWork[],
+  index: number,
+  change: (slide: SlideWork) => SlideWork,
+): SlideWork[] {
+  return slides.map((slide) => (slide.index === index ? change(slide) : slide));
+}
+
+export function withText(
+  slides: SlideWork[],
+  { slide, language, path }: TextPlace,
+  text: string,
+): SlideWork[] {
+  return withSlide(slides, slide, (each) => ({
+    ...each,
+    texts: {
+      ...each.texts,
+      [language]: { ...each.texts[language], [path]: text },
+    },
+  }));
+}
+
+/** A text at its own size has no step. */
+export function withStep(
+  slides: SlideWork[],
+  { slide, language, path }: TextPlace,
+  step: number,
+): SlideWork[] {
+  return withSlide(slides, slide, (each) => {
+    const others = Object.entries(each.sizes[language] ?? {}).filter(
+      ([other]) => other !== path,
+    );
+    const steps = Object.fromEntries(
+      step === 0 ? others : [...others, [path, step]],
+    );
+    return { ...each, sizes: { ...each.sizes, [language]: steps } };
+  });
+}
+
+export function withApproval(
+  slides: SlideWork[],
+  index: number,
+  approved: boolean,
+): SlideWork[] {
+  return withSlide(slides, index, (each) => ({ ...each, approved }));
+}
+
+/** The slides approved now that were not in `saved`. */
+export function newlyApproved(
+  saved: SlideWork[],
+  slides: SlideWork[],
+): SlideWork[] {
+  return slides.filter(
+    (slide) => slide.approved && !slideAt(saved, slide.index)?.approved,
+  );
+}
+
+/**
+ * What to send next. An approved slide takes no change, so one that was reopened,
+ * changed and approved again between two saves is sent open first.
+ */
+export function nextSave(saved: SlideWork[], slides: SlideWork[]): SlideWork[] {
+  const changed = changedSlides(saved, slides);
+  const reopened = changed.filter((slide) => {
+    const before = slideAt(saved, slide.index);
+    return before?.approved && slide.approved && !sameContent(before, slide);
+  });
+  return reopened.length > 0
+    ? reopened.map((slide) => ({ ...slide, approved: false }))
+    : changed;
+}
+
+/**
+ * The slides as the API stored them, where nothing was changed meanwhile. Spaces at
+ * the end stay, since the next word may be on its way.
+ */
+export function adopted(
+  slides: SlideWork[],
+  sent: SlideWork[],
+  stored: SlideEditorState,
+): SlideWork[] {
+  return slides.map((slide) => {
+    const before = slideAt(sent, slide.index);
+    const after = slideAt(stored.slides, slide.index);
+    if (!before || !after || !sameSlide(slide, before)) {
+      return slide;
+    }
+    return sameSlide(slide, after) ? slide : (workOf([after])[0] ?? slide);
+  });
+}
+
+/** An older version of the slides; a slide it changes has to be approved again. */
+export function putBack(
+  slides: SlideWork[],
+  version: SlideWork[],
+): SlideWork[] {
+  return slides.map((slide) => {
+    const older = slideAt(version, slide.index);
+    return !older || sameContent(slide, older)
+      ? slide
+      : { ...older, approved: false };
+  });
+}
+
+/**
+ * The newer slides with the changes made here on top. A slide changed here is open
+ * again; one changed only by the other person is theirs.
+ */
+export function onTopOf(
+  newer: SlideWork[],
+  base: SlideWork[],
+  mine: SlideWork[],
+): SlideWork[] {
+  return newer.map((theirs) => {
+    const before = slideAt(base, theirs.index);
+    const own = slideAt(mine, theirs.index);
+    if (!before || !own || sameContent(before, own)) {
+      return theirs;
+    }
+    const typed = (text: string, language: string, path: string): string => {
+      const now = own.texts[language]?.[path];
+      return now === undefined || now === before.texts[language]?.[path]
+        ? text
+        : now;
+    };
+    return {
+      ...theirs,
+      texts: mapTexts(theirs.texts, typed),
+      sizes: sameByLanguage(before.sizes, own.sizes) ? theirs.sizes : own.sizes,
+      approved: false,
+    };
+  });
+}

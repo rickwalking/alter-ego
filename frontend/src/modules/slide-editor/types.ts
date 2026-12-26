@@ -1,0 +1,251 @@
+import type {
+  SlideEditorState,
+  SlideIssue,
+  SlideVersion,
+  SlideVersionSlides,
+  SlideWork,
+} from "@/schemas/slide-editor";
+import type { SAVE_STATUS } from "./constants";
+
+export type SaveStatus = (typeof SAVE_STATUS)[keyof typeof SAVE_STATUS];
+
+/** One text of one slide in one language. */
+export interface TextPlace {
+  slide: number;
+  language: string;
+  path: string;
+}
+
+/** The slides before a change, and the slide it was made on. */
+export interface HistoryStep {
+  slides: SlideWork[];
+  slide: number;
+}
+
+/** What is on the page, and the steps around it. */
+export interface History {
+  slides: SlideWork[];
+  past: HistoryStep[];
+  future: HistoryStep[];
+  /** The text being typed, so that a word is one step and not one per letter. */
+  typing: { key: string; at: number } | null;
+}
+
+export interface Change {
+  slides: SlideWork[];
+  slide: number;
+  typing?: { key: string; at: number };
+}
+
+/** A drawing taken apart: its head once, and a body for each slide. */
+export interface DrawnDeck {
+  shell: string;
+  bodies: string[];
+  selector: string;
+  width: number;
+  height: number;
+}
+
+/** What a person does in the drawing. */
+export interface DrawingActions {
+  select: (path: string | null) => void;
+  type: (path: string, text: string) => void;
+  undo: () => void;
+  redo: () => void;
+}
+
+/** What the drawing shows of the work: its texts and whether they can change. */
+export interface DrawingContent {
+  texts: Record<string, string>;
+  names: (path: string) => string;
+  selected: string | null;
+  locked: boolean;
+}
+
+/** The slide shown large, with how to edit it. */
+export interface LiveDrawing extends DrawingContent, DrawingActions {
+  onMeasured: (pixels: number | null) => void;
+}
+
+/** The slides on the page and everything that can be done with them. */
+export interface SlideEditing {
+  server: SlideEditorState;
+  slides: SlideWork[];
+  status: SaveStatus;
+  refused: SlideIssue[];
+  canUndo: boolean;
+  canRedo: boolean;
+  type: (place: TextPlace, text: string) => void;
+  resize: (place: TextPlace, step: number) => void;
+  setApproved: (slide: number, approved: boolean) => void;
+  putBack: (slides: SlideWork[]) => void;
+  undo: () => number | null;
+  redo: () => number | null;
+  save: () => Promise<SlideEditorState | null>;
+  loadNewer: (keepMine: boolean) => Promise<void>;
+  /** Someone else saved first: the page has to ask what to keep. */
+  meetConflict: () => void;
+}
+
+export interface SlideEditorPageProps {
+  projectId: string;
+  /** The class of a font the drawings use and the page has to load. */
+  fontClassName: string;
+}
+
+export interface OpenEditorLinkProps {
+  projectId: string;
+  /** Whether the slides are written; nothing is offered before. */
+  ready: boolean;
+}
+
+export interface SlideEditorProps {
+  projectId: string;
+  initial: SlideEditorState;
+  /** Whether a run is changing the carousel right now. */
+  running: boolean;
+  /** Files were made just before this editor opened again. */
+  filesMade: boolean;
+  /** Ask whether a run is on. */
+  onBusy: () => void;
+  /** Open the slides again as they are saved. */
+  onReload: (filesMade: boolean) => void;
+}
+
+/** What the parts of the editor share. */
+export interface EditorView {
+  editing: SlideEditing;
+  /** The slides on the page: the work, or the version that is seen. */
+  slides: SlideWork[];
+  slide: SlideWork;
+  current: number;
+  language: string;
+  selected: string | null;
+  version: SlideVersionSlides | null;
+  /** No slide takes a change: a run is on, pictures are reviewed or a version is seen. */
+  readOnly: boolean;
+  drawing: DrawnDeck | null;
+  drawingFailed: boolean;
+  retryDrawing: () => void;
+  show: (slide: number) => void;
+  setLanguage: (language: string) => void;
+  select: (path: string | null) => void;
+  seeVersion: (version: SlideVersionSlides | null) => void;
+  undo: () => void;
+  redo: () => void;
+}
+
+export interface EditorPartProps {
+  view: EditorView;
+}
+
+export interface FinishControls {
+  finishing: boolean;
+  /** Whether it can be finished now. */
+  ready: boolean;
+  /** A finished carousel that nobody changed since its files were made. */
+  unchanged: boolean;
+  /** Why the last try was refused, as a message key. */
+  refused: string | null;
+  finish: () => void;
+}
+
+export interface EditorTopBarProps extends EditorPartProps {
+  projectId: string;
+  finish: FinishControls;
+}
+
+export interface BackLinkProps {
+  projectId: string;
+  unsaved: boolean;
+}
+
+export interface VersionsMenuProps {
+  projectId: string;
+  onVersion: (version: SlideVersionSlides) => void;
+}
+
+export interface VersionRowProps {
+  version: SlideVersion;
+  onSee: () => void;
+}
+
+export interface SlideThumbProps {
+  slide: SlideWork;
+  toFix: number;
+  drawing: DrawnDeck | null;
+  position: number;
+  current: boolean;
+  onShow: () => void;
+}
+
+export interface SlideFrameProps {
+  drawing: DrawnDeck;
+  position: number;
+  /** The room the slide may take. */
+  room: { width: number; height: number };
+  title: string;
+  live?: LiveDrawing;
+}
+
+export interface SlideStageProps extends EditorPartProps {
+  onMeasured: (pixels: number | null) => void;
+}
+
+export interface TextPanelProps extends EditorPartProps {
+  path: string;
+  pixels: number | null;
+}
+
+export interface SidePanelProps extends EditorPartProps {
+  pixels: number | null;
+}
+
+export interface TextRowProps extends TextPanelProps {
+  name: string;
+  /** False for a text the carousel keeps and this slide does not show. */
+  shown: boolean;
+}
+
+export interface IssueRowProps {
+  issue: SlideIssue;
+  /** Go to the text it is about; null when that is not known. */
+  onOpen: (() => void) | null;
+}
+
+export interface SizeControlProps {
+  step: number;
+  pixels: number | null;
+  disabled: boolean;
+  onStep: (step: number) => void;
+}
+
+export interface LengthMeterProps {
+  length: number;
+  max: number;
+}
+
+export interface NoticeProps {
+  children: React.ReactNode;
+  /** Said at once by a screen reader. */
+  urgent?: boolean;
+}
+
+export interface EditorUnavailableProps {
+  projectId: string;
+  notReady: boolean;
+  onRetry: () => void;
+}
+
+export interface EditorNoticesProps extends EditorPartProps {
+  projectId: string;
+  running: boolean;
+  filesMade: boolean;
+  finish: FinishControls;
+}
+
+export interface DrawingQuery {
+  drawing: DrawnDeck | null;
+  failed: boolean;
+  retry: () => void;
+}
