@@ -63,6 +63,7 @@ from rag_backend.infrastructure.database.models.event_outbox import EventOutboxM
 from rag_backend.infrastructure.database.models.workflow_audit_log import (
     WorkflowAuditLogModel,
 )
+from tests.support.text_review import text_review
 
 pytestmark = pytest.mark.usefixtures("no_outbox_relay")
 
@@ -197,6 +198,7 @@ async def test_editor_edit_saved_through_patch_renders_on_the_slide(
                 db=db,
                 workflow_service=cast(EditorialWorkflowService, _ParkedCheckpoint()),
                 repo=PostgresCarouselRepository(db),
+                text_review=text_review(db),
             )
         )
         request = CarouselSlideEditRequest.model_validate({

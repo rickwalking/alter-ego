@@ -4,10 +4,14 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { NeonButton } from "@/components/atoms/neon-button";
 import { DASHBOARD_ROUTES } from "@/constants/dashboard-routes";
-import { SAVE_STATUS, STAGE } from "../constants";
+import { FINISH_OUTCOMES, SAVE_STATUS, STAGE } from "../constants";
 import { Notice, NOTICE_BUTTON } from "./notice";
 import { VersionNotice } from "./version-notice";
-import type { EditorNoticesProps, EditorPartProps } from "../types";
+import type {
+  EditorNoticesProps,
+  EditorPartProps,
+  FilesNoticeProps,
+} from "../types";
 
 /** A save that did not work, with what to do about it. */
 function SaveNotice({
@@ -48,12 +52,35 @@ function SaveNotice({
   );
 }
 
+/** The new files are ready, or wait for an approval of the new texts. */
+function FilesNotice({
+  made,
+  projectId,
+}: Readonly<FilesNoticeProps>): React.ReactElement {
+  const t = useTranslations("slideEditor.notices");
+  const waits = made === FINISH_OUTCOMES.APPROVAL_NEEDED;
+  const href = waits
+    ? DASHBOARD_ROUTES.CREATE_WORKSPACE(projectId)
+    : DASHBOARD_ROUTES.CREATE_PUBLISH(projectId);
+  return (
+    <Notice urgent={waits}>
+      <p>{t(waits ? "approvalNeeded" : "filesMade")}</p>
+      <Link
+        href={href}
+        className="inline-flex min-h-11 items-center text-neon-cyan underline underline-offset-4 lg:min-h-6"
+      >
+        {t(waits ? "approveAgain" : "seeFiles")}
+      </Link>
+    </Notice>
+  );
+}
+
 /** What a person has to know now: a run, a refusal, a conflict, new files. */
 export function EditorNotices({
   view,
   projectId,
   running,
-  filesMade,
+  made,
   finish,
 }: Readonly<EditorNoticesProps>): React.ReactElement {
   const t = useTranslations("slideEditor.notices");
@@ -77,16 +104,8 @@ export function EditorNotices({
         <Notice urgent>{tFinish(finish.refused)}</Notice>
       ) : null}
       {finish.finishing ? <Notice>{t("finishing")}</Notice> : null}
-      {filesMade && !server.changed ? (
-        <Notice>
-          <p>{t("filesMade")}</p>
-          <Link
-            href={DASHBOARD_ROUTES.CREATE_PUBLISH(projectId)}
-            className="inline-flex min-h-11 items-center text-neon-cyan underline underline-offset-4 lg:min-h-6"
-          >
-            {t("seeFiles")}
-          </Link>
-        </Notice>
+      {made && !server.changed ? (
+        <FilesNotice made={made} projectId={projectId} />
       ) : null}
     </>
   );

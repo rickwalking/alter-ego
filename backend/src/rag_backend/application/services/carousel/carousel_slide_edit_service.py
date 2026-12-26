@@ -12,6 +12,8 @@ republish). The sequence mirrors the repair two-commit contract:
    edits by slide index, and re-validate (severity-aware, policy-versioned).
 3. ``lock_version`` compare-and-swap, then write the projection + stamp the
    persisted ``needs_republish`` marker in ONE transaction.
+   A changed text of a company's carousel takes its approval back in the same
+   transaction (``edited_text_review``).
 4. Converge the checkpoint (source-of-truth option (a), pinned): write the edited
    copy + fresh report through ``patch_parked_checkpoint`` (``as_node=None`` so
    the approved-hold park is preserved). Legacy END-state/absent threads skip the
@@ -37,6 +39,10 @@ from rag_backend.application.services.carousel.carousel_repair_projection import
 from rag_backend.application.services.carousel.carousel_republish import (
     engine_from_session,
 )
+from rag_backend.application.services.carousel.edited_text_review import (
+    EditedTextReview,
+    TextChange,
+)
 from rag_backend.application.services.carousel.editorial_workflow_service import (
     EditorialWorkflowService,
 )
@@ -55,6 +61,7 @@ from rag_backend.domain.constants.carousel_conflicts import (
     CONFLICT_CODE_RUN_IN_PROGRESS,
 )
 from rag_backend.domain.constants.carousel_repair import AUDIT_AGGREGATE_CAROUSEL
+from rag_backend.domain.constants.carousel_rubric import STATE_KEY_RUBRIC_SCORES
 from rag_backend.domain.constants.carousel_slide_edit import (
     AUDIT_EVENT_SLIDE_EDITED,
     LOG_EVENT_SLIDE_EDITED,
@@ -96,6 +103,16 @@ class SlideEditResult:
     updated_slides: tuple[int, ...]
     needs_republish: bool
     checkpoint_updated: bool
+    approval_withdrawn: bool = False
+
+
+@dataclass(frozen=True)
+class _EditedCopy:
+    """The merged slides with their report, and whether their scores were dropped."""
+
+    slides: list[dict[str, object]]
+    report: dict[str, object]
+    scores_dropped: bool
 
 
 @dataclass(frozen=True)
@@ -105,6 +122,7 @@ class CarouselSlideEditDeps:
     db: AsyncSession
     workflow_service: EditorialWorkflowService
     repo: CarouselRepository
+    text_review: EditedTextReview
     events: WorkflowEventService | None = None
 
 
@@ -115,6 +133,7 @@ class CarouselSlideEditService:
         self._db = deps.db
         self._workflow = deps.workflow_service
         self._repo = deps.repo
+        self._text_review = deps.text_review
         self._events = deps.events
 
     async def edit(self, command: SlideEditCommand) -> SlideEditResult:
@@ -127,13 +146,15 @@ class CarouselSlideEditService:
     async def _edit_locked(self, command: SlideEditCommand) -> SlideEditResult:
         """Gather → merge → validate → persist inside the critical section."""
         slides = await self._repo.get_slides_by_project(UUID(command.project_id))
-        merged = merge_localized_slide_edits(
-            localized_from_slides(slides), command.edited_slides
-        )
+        before = localized_from_slides(slides)
+        merged = merge_localized_slide_edits(before, command.edited_slides)
         report = validation_report_to_dict(
             validate_localized_slides(merged, policy_version=command.policy_version)
         )
         await self._take_cas(command)
+        review = await self._text_review.follow(
+            TextChange(command.project_id, before, merged)
+        )
         updated = await apply_localized_to_slides(
             PresentationWriteOwner(self._db), slides, merged
         )
@@ -142,7 +163,9 @@ class CarouselSlideEditService:
         )
         await self._emit_audit(command, updated)
         await self._db.commit()
-        checkpoint_updated = await self._write_checkpoint(command, merged, report)
+        checkpoint_updated = await self._write_checkpoint(
+            command, _EditedCopy(merged, report, review.scores_dropped)
+        )
         logger.info(
             LOG_EVENT_SLIDE_EDITED,
             project_id=command.project_id,
@@ -155,6 +178,7 @@ class CarouselSlideEditService:
             updated_slides=updated,
             needs_republish=True,
             checkpoint_updated=checkpoint_updated,
+            approval_withdrawn=review.approval_withdrawn,
         )
 
     async def _take_cas(self, command: SlideEditCommand) -> None:
@@ -162,16 +186,15 @@ class CarouselSlideEditService:
         await take_lock_version_cas(self._db, command.project_id, command.lock_version)
 
     async def _write_checkpoint(
-        self,
-        command: SlideEditCommand,
-        merged: list[dict[str, object]],
-        report: dict[str, object],
+        self, command: SlideEditCommand, edited: _EditedCopy
     ) -> bool:
         """Converge the parked checkpoint (option (a); park-preserving write)."""
         values: dict[str, object] = {
-            WORKFLOW_STATE_LOCALIZED_SLIDES_KEY: merged,
-            WORKFLOW_STATE_PRESENTATION_VALIDATION_KEY: report,
+            WORKFLOW_STATE_LOCALIZED_SLIDES_KEY: edited.slides,
+            WORKFLOW_STATE_PRESENTATION_VALIDATION_KEY: edited.report,
         }
+        if edited.scores_dropped:
+            values[STATE_KEY_RUBRIC_SCORES] = {}
         if command.policy_version:
             values[WORKFLOW_STATE_PRESENTATION_POLICY_VERSION_KEY] = (
                 command.policy_version

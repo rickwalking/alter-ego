@@ -13,6 +13,10 @@ from fastapi import APIRouter, HTTPException, Query, status
 from fastapi.responses import FileResponse
 
 from rag_backend.api.constants import ERR_IMAGE_NOT_FOUND
+from rag_backend.api.routes.carousels.slide_editor_fit import (
+    unfit_texts,
+    worked_on,
+)
 from rag_backend.api.routes.carousels.slide_editor_support import (
     REFUSALS,
     OpenCarouselDep,
@@ -32,16 +36,13 @@ from rag_backend.api.schemas.slide_editor import (
     SlideWorkResponse,
 )
 from rag_backend.modules.slide_editor.public import (
-    CODE_TEXT_TOO_LARGE,
     DraftChangedError,
     DraftVersion,
-    SlideIssue,
     SlidesHeldError,
     SlideWork,
     accept,
     drawing_file,
     newly_approved,
-    overflowing,
     placed_on,
     refuse_held,
 )
@@ -50,7 +51,6 @@ router = APIRouter(tags=["carousel-slide-editor"], responses=REFUSALS)
 
 PATH_EDITOR = "/{project_id}/editor"
 ERR_VERSION_NOT_FOUND = "slide_version_not_found"
-_MSG_TOO_LARGE = "The text does not fit its place at this size."
 _FILE_CACHE_HEADERS = {"Cache-Control": "private, max-age=60"}
 _FILES_URL = "/api/carousels/{project_id}/editor/files/"
 
@@ -91,21 +91,11 @@ async def save_slides(
 async def _refuse_unfit(
     editor: OpenEditor, slides: tuple[SlideWork, ...], approving: frozenset[int]
 ) -> None:
-    """Refuse an approval the checks hold, or whose resized text the export refuses."""
+    """Refuse an approval the checks hold, or whose new text the export refuses."""
     refuse_held(editor.deck, slides, approving)
-    resized = {
-        slide.index for slide in slides if slide.index in approving and slide.sizes
-    }
-    if not resized:
-        return
-    for language in editor.deck.languages:
-        page = await asyncio.to_thread(editor.painter.final_page, slides, language)
-        found = await overflowing(editor.deck, page) & resized
-        if found:
-            raise SlidesHeldError([
-                SlideIssue(CODE_TEXT_TOO_LARGE, _MSG_TOO_LARGE, index, language)
-                for index in sorted(found)
-            ])
+    found = await unfit_texts(editor, slides, approving & worked_on(editor, slides))
+    if found:
+        raise SlidesHeldError(found)
 
 
 async def _version(editor: OpenEditor, number: int) -> DraftVersion:

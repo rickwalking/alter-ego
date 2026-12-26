@@ -21,13 +21,14 @@ serialization domain shared with republish and slide edit):
 
 Authority rule: completed → projection authoritative (a projection-only
 success already serves correct PDFs, and ``needs_republish`` tells the client
-to rebuild); in-flight → the checkpoint is what the workflow reads next, so it
-is converged in the same call.
+to rebuild), except that a company's text whose scores are dropped is also written
+to the checkpoint, which its next final review reads; in-flight → the checkpoint is
+what the workflow reads next, so it is converged in the same call.
 """
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from uuid import UUID
 
 import structlog
@@ -47,6 +48,10 @@ from rag_backend.application.services.carousel.carousel_repair_projection import
 )
 from rag_backend.application.services.carousel.carousel_republish import (
     engine_from_session,
+)
+from rag_backend.application.services.carousel.edited_text_review import (
+    EditedTextReview,
+    TextChange,
 )
 from rag_backend.application.services.carousel.editorial_workflow_service import (
     EditorialWorkflowService,
@@ -68,6 +73,7 @@ from rag_backend.domain.constants.carousel_repair import (
     REPAIR_STATUS_NOOP,
     REPAIR_STATUS_REPAIRED,
 )
+from rag_backend.domain.constants.carousel_rubric import STATE_KEY_RUBRIC_SCORES
 from rag_backend.domain.constants.carousel_workflow import PHASE_STATUS_IN_PROGRESS
 from rag_backend.domain.models.carousel import CarouselSlide, CarouselStatus
 from rag_backend.domain.models.carousel_conflict import (
@@ -105,6 +111,7 @@ class RepairResult:
     needs_republish: bool
     projection_updated: bool
     checkpoint_updated: bool
+    approval_withdrawn: bool = False
 
 
 @dataclass(frozen=True)
@@ -115,6 +122,7 @@ class _RepairSource:
     policy_version: str | None
     slides: list[CarouselSlide]
     completed: bool
+    scores_dropped: bool = False
 
 
 @dataclass(frozen=True)
@@ -132,6 +140,7 @@ class CarouselRepairDeps:
     db: AsyncSession
     workflow_service: EditorialWorkflowService
     repo: CarouselRepository
+    text_review: EditedTextReview
     events: WorkflowEventService | None = None
 
 
@@ -142,6 +151,7 @@ class CarouselRepairService:
         self._db = deps.db
         self._workflow = deps.workflow_service
         self._repo = deps.repo
+        self._text_review = deps.text_review
         self._events = deps.events
 
     async def repair(self, command: RepairCarouselCommand) -> RepairResult:
@@ -200,6 +210,15 @@ class CarouselRepairService:
     ) -> RepairResult:
         """CAS → projection commit → checkpoint write → reconcile → report."""
         await self._take_cas(command)
+        withdrawn = False
+        if source.completed:
+            review = await self._text_review.follow(
+                TextChange(
+                    command.project_id, source.localized, computation.repaired_slides
+                )
+            )
+            withdrawn = review.approval_withdrawn
+            source = replace(source, scores_dropped=review.scores_dropped)
         updated_numbers = await apply_localized_to_slides(
             PresentationWriteOwner(self._db), source.slides, computation.repaired_slides
         )
@@ -218,6 +237,7 @@ class CarouselRepairService:
             needs_republish=source.completed,
             projection_updated=True,
             checkpoint_updated=checkpoint_updated,
+            approval_withdrawn=withdrawn,
         )
 
     async def _take_cas(self, command: RepairCarouselCommand) -> None:
@@ -230,7 +250,16 @@ class CarouselRepairService:
         source: _RepairSource,
         computation: RepairComputation,
     ) -> bool:
-        """Converge the checkpoint for in-flight projects (one update_state)."""
+        """Converge the checkpoint in one call; a finished text only when rescored.
+
+        The final review that opens again reads the texts from the checkpoint.
+        """
+        if source.scores_dropped:
+            values = _checkpoint_values(source, computation)
+            values[STATE_KEY_RUBRIC_SCORES] = {}
+            return await self._workflow.patch_parked_checkpoint(
+                command.project_id, values
+            )
         if source.completed:
             return False
         await self._workflow.update_workflow_state(

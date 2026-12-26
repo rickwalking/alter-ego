@@ -26,8 +26,10 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from rag_backend.domain.constants.carousel_slide_edit import (
     LOG_EVENT_REPUBLISH_COVER_REFUSED,
+    LOG_EVENT_REPUBLISH_FAILED,
     LOG_EVENT_REPUBLISH_PROFILE_REFUSED,
     LOG_EVENT_REPUBLISH_SWEPT,
+    REPUBLISH_RETRY_SECONDS,
 )
 from rag_backend.domain.constants.cover_review_switch import (
     ERR_COVER_CHANGE_REQUIRES_REVIEW,
@@ -55,12 +57,21 @@ class CarouselRepublishSweeperConfig:
     min_age_seconds: int
 
 
+@dataclass(frozen=True)
+class _Failure:
+    """The version whose files could not be made, and when to try it again."""
+
+    version: int
+    retry_at: datetime
+
+
 class CarouselRepublishSweeperRepository:
     """ORM-backed implementation of :class:`CarouselRepublishSweeper`."""
 
     def __init__(self, config: CarouselRepublishSweeperConfig) -> None:
         self._config = config
         self._refused: dict[str, int] = {}
+        self._failed: dict[str, _Failure] = {}
 
     async def sweep(self, db: AsyncSession) -> int:
         """Republish every overdue-marked completed carousel; return the count.
@@ -68,39 +79,75 @@ class CarouselRepublishSweeperRepository:
         A row is logged once and skipped until its lock version moves when its
         slide-1 cover would change unreviewed on an approved or public carousel, or
         when this deployment does not serve its business profile (worker-scoped
-        memory, like the stale-run reaper's counts). The rows behind it still run.
+        memory, like the stale-run reaper's counts). One whose files cannot be made is
+        logged and tried again later, or at once when its version moves. The rows
+        behind it still run; clearing a finished row's marker commits it.
         """
         cutoff = datetime.now(UTC) - timedelta(seconds=self._config.min_age_seconds)
-        rows = await self._overdue_rows(db)
         republished = 0
-        for row in rows:
+        for row in await self._overdue_rows(db):
             marker = row.needs_republish_since
             if marker is None or _as_utc(marker) > cutoff:
                 continue
             project_id, version = str(row.id), int(row.lock_version or 1)
-            if self._refused.get(project_id) == version:
+            if self._waits(project_id, version):
                 continue
             if _profile_refused(row):
                 self._refused[project_id] = version
                 continue
-            errors = await _republish_row(db, project_id)
-            if errors is None:
-                republished += 1
-                self._refused.pop(project_id, None)
-            elif ERR_COVER_CHANGE_REQUIRES_REVIEW in errors:
-                self._refused[project_id] = version
-                logger.error(LOG_EVENT_REPUBLISH_COVER_REFUSED, project_id=project_id)
+            republished += await self._try_row(db, project_id, version)
         return republished
+
+    def _waits(self, project_id: str, version: int) -> bool:
+        """Whether this version was refused, or failed a short time ago."""
+        if self._refused.get(project_id) == version:
+            return True
+        failure = self._failed.get(project_id)
+        return (
+            failure is not None
+            and failure.version == version
+            and datetime.now(UTC) < failure.retry_at
+        )
+
+    async def _try_row(self, db: AsyncSession, project_id: str, version: int) -> bool:
+        """Republish one row; a failure is remembered and stops no other row."""
+        try:
+            errors = await _republish_row(db, project_id)
+        except Exception:
+            await db.rollback()
+            self._try_later(project_id, version)
+            logger.exception(LOG_EVENT_REPUBLISH_FAILED, project_id=project_id)
+            return False
+        self._failed.pop(project_id, None)
+        if errors is None:
+            self._refused.pop(project_id, None)
+        elif ERR_COVER_CHANGE_REQUIRES_REVIEW in errors:
+            self._refused[project_id] = version
+            logger.error(LOG_EVENT_REPUBLISH_COVER_REFUSED, project_id=project_id)
+        elif errors:
+            self._try_later(project_id, version)
+            logger.error(
+                LOG_EVENT_REPUBLISH_FAILED, project_id=project_id, errors=errors
+            )
+        return errors is None
+
+    def _try_later(self, project_id: str, version: int) -> None:
+        retry_at = datetime.now(UTC) + timedelta(seconds=REPUBLISH_RETRY_SECONDS)
+        self._failed[project_id] = _Failure(version, retry_at)
 
     @staticmethod
     async def _overdue_rows(db: AsyncSession) -> list[CarouselProjectModel]:
+        """The marked rows, detached: a later rollback must not empty them."""
         result = await db.execute(
             select(CarouselProjectModel).where(
                 CarouselProjectModel.needs_republish_since.is_not(None),
                 CarouselProjectModel.status == CarouselStatus.COMPLETED.value,
             )
         )
-        return list(result.scalars().all())
+        rows = list(result.scalars().all())
+        for row in rows:
+            db.expunge(row)
+        return rows
 
 
 def _profile_refused(row: CarouselProjectModel) -> bool:
@@ -118,8 +165,8 @@ def _profile_refused(row: CarouselProjectModel) -> bool:
 async def _republish_row(db: AsyncSession, project_id: str) -> tuple[str, ...] | None:
     """Republish one marked project + clear the marker; None on success.
 
-    Otherwise the errors; a conflict means a client republish holds the lock and
-    it is retried next tick.
+    Otherwise the errors. A conflict has none: a client republish holds the lock, so
+    the row is tried again at the next tick.
     """
     from rag_backend.application.services.carousel.carousel_republish import (
         republish_completed_carousel,
@@ -129,8 +176,8 @@ async def _republish_row(db: AsyncSession, project_id: str) -> tuple[str, ...] |
     rendered_from = datetime.now(UTC)
     try:
         result = await republish_completed_carousel(db, project_id)
-    except CarouselConflictError as exc:
-        return (exc.conflict.code,)
+    except CarouselConflictError:
+        return ()
     if not result.completed:
         return result.errors
     await CarouselProjectWriteOwner(db).clear_needs_republish(project_id, rendered_from)

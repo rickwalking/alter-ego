@@ -75,7 +75,7 @@ export const slideVersionSlidesSchema = slideVersionSchema.extend({
 
 /** `POST /api/carousels/{id}/editor/finish`. */
 export const finishSlidesSchema = z.object({
-  outcome: z.enum(["files_made", "review_continues"]),
+  outcome: z.enum(["files_made", "approval_needed", "review_continues"]),
 });
 
 /** `POST /api/carousels/{id}/editor/reword`. */

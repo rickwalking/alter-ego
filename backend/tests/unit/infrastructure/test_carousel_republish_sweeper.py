@@ -1,7 +1,8 @@
 """Unit tests for the server-guaranteed republish sweeper.
 
-Gherkin: tests/features/carousel_text_edit_no_regen.feature and
-tests/features/business_profile_snapshot.feature
+Gherkin: tests/features/carousel_text_edit_no_regen.feature,
+tests/features/business_profile_snapshot.feature and
+tests/features/republish_goes_on_ae0716.feature
 
 The sweep republishes any completed carousel whose ``needs_republish_since``
 marker is older than the configured window and clears the marker on success —
@@ -29,6 +30,7 @@ from rag_backend.domain.models.carousel_conflict import (
     CarouselConflict,
     CarouselConflictError,
 )
+from rag_backend.infrastructure.database import carousel_republish_sweeper
 from rag_backend.infrastructure.database.carousel_republish_sweeper import (
     CarouselRepublishSweeperConfig,
     CarouselRepublishSweeperRepository,
@@ -127,7 +129,10 @@ class TestRepublishSweeper:
     ) -> None:
         """A concurrent client republish holds the lock, so the sweeper retries next tick."""
 
+        asked: list[str] = []
+
         async def _fake_republish(_db: AsyncSession, _pid: str) -> object:
+            asked.append(_pid)
             raise CarouselConflictError(
                 CarouselConflict.for_code(CONFLICT_CODE_BUILD_IN_PROGRESS)
             )
@@ -137,8 +142,10 @@ class TestRepublishSweeper:
         )
         async with _factory(test_engine)() as db:
             pid = await _add_project(db, marker_age_seconds=600)
-            count = await _sweeper().sweep(db)
-            assert count == 0
+            sweeper = _sweeper()
+            assert await sweeper.sweep(db) == 0
+            assert await sweeper.sweep(db) == 0
+            assert asked == [pid, pid]
             assert await _marker(db, pid) is not None
 
 
@@ -168,3 +175,56 @@ async def test_a_foreign_carousel_is_skipped_and_the_next_one_republished(
         assert await sweeper.sweep(db) == 0
         assert rendered == [served]
         assert await _marker(db, foreign) is not None
+
+
+# Scenario: Files that cannot be made do not stop the next carousel
+# Scenario: A failed carousel is tried again
+@pytest.mark.asyncio
+@pytest.mark.parametrize("raised", [True, False])
+async def test_failed_files_stop_no_other_carousel(
+    test_engine: AsyncEngine, monkeypatch: pytest.MonkeyPatch, raised: bool
+) -> None:
+    asked: list[str] = []
+    async with _factory(test_engine)() as db:
+        ids = [await _add_project(db, marker_age_seconds=600) for _ in range(3)]
+
+        async def _republish(session: AsyncSession, project_id: str) -> SimpleNamespace:
+            asked.append(project_id)
+            if project_id == broken and not raised:
+                return SimpleNamespace(completed=False, errors=("render_failed",))
+            if project_id == broken:
+                await session.execute(delete(CarouselProjectModel))
+                raise RuntimeError("text does not fit")
+            return SimpleNamespace(completed=True, errors=())
+
+        monkeypatch.setattr(
+            carousel_republish, "republish_completed_carousel", _republish
+        )
+        order = [
+            str(row.id)
+            for row in await CarouselRepublishSweeperRepository._overdue_rows(db)
+        ]
+        broken = order[1]
+        sweeper = _sweeper()
+
+        assert await sweeper.sweep(db) == 2
+        assert asked == order
+        waiting = {each for each in ids if await _marker(db, each) is not None}
+        assert waiting == {broken}
+
+        assert await sweeper.sweep(db) == 0
+        assert asked == order
+
+        row = await db.get(CarouselProjectModel, broken, populate_existing=True)
+        assert row is not None
+        row.lock_version = int(row.lock_version or 1) + 1
+        await db.commit()
+        await sweeper.sweep(db)
+        await sweeper.sweep(db)
+        assert asked == [*order, broken]
+
+        monkeypatch.setattr(carousel_republish_sweeper, "REPUBLISH_RETRY_SECONDS", 0)
+        later = _sweeper()
+        await later.sweep(db)
+        await later.sweep(db)
+        assert asked == [*order, broken, broken, broken]

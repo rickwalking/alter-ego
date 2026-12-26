@@ -1,4 +1,4 @@
-/** Gherkin: tests/features/slide-editor-ae0710.feature */
+/** Gherkin: tests/features/slide-editor-ae0710.feature, edit-after-approval-ae0716.feature */
 import { fireEvent, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { HttpResponse } from "msw";
@@ -65,6 +65,28 @@ describe("finishing", () => {
     expect(finishButton()).toBeDisabled();
   });
 
+  // Scenario: A finished carousel that needs an approval again
+  it("says that the new texts have to be approved", async () => {
+    api.stage = "finished";
+    api.approveAll();
+    api.changed = true;
+    api.instead.finish = () => {
+      api.changed = false;
+      return HttpResponse.json({ outcome: "approval_needed" });
+    };
+    await open();
+    await press(/^Finish/);
+    await screen.findByText(/has to be approved again/);
+    expect(
+      screen.getByRole("link", { name: "Review and approve it" }),
+    ).toHaveAttribute(
+      "href",
+      DASHBOARD_ROUTES.CREATE_WORKSPACE(EDITED_PROJECT),
+    );
+    expect(screen.queryByText("The new files are ready.")).toBeNull();
+    expect(push).not.toHaveBeenCalled();
+  });
+
   // Scenario: Finishing before the final approval
   it("goes back to the carousel while its review goes on", async () => {
     await open();
@@ -88,6 +110,26 @@ describe("finishing", () => {
       REFUSED,
       /still has to be fixed on this slide/,
       "Slide 2 of 2",
+    ],
+    // Scenario: A text that stops the files is named
+    [
+      {
+        detail: {
+          code: "text_too_large_for_slide",
+          slide_index: 2,
+          issues: [],
+        },
+      },
+      REFUSED,
+      /does not fit on this slide/,
+      "Slide 2 of 2",
+    ],
+    // Scenario: A published carousel keeps its texts
+    [
+      { detail: { code: "carousel_published", slide_index: null, issues: [] } },
+      REFUSED,
+      /already published/,
+      "Slide 1 of 2",
     ],
     [
       { detail: "persona_score_too_low" },

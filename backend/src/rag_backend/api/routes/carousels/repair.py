@@ -33,6 +33,10 @@ from rag_backend.api.routes.carousels.deps import (
     get_carousel_repair_route_deps,
 )
 from rag_backend.api.routes.carousels.repair_queue import queue_company_fix
+from rag_backend.api.routes.carousels.text_review import (
+    announce_withdrawal,
+    approval_kept_refusals,
+)
 from rag_backend.api.schemas.carousel_conflict import CarouselConflictResponse
 from rag_backend.api.schemas.carousel_repair import (
     CarouselRepairResponse,
@@ -100,7 +104,9 @@ async def repair_carousel(
         policy_version=project.presentation_policy_version,
         actor_user_id=str(current_user.id),
     )
-    result = await deps.service.repair(command)
+    with approval_kept_refusals():
+        result = await deps.service.repair(command)
+    await announce_withdrawal(str(project_id), withdrawn=result.approval_withdrawn)
     if await queue_company_fix(deps, str(project_id), str(current_user.id)):
         result = replace(result, status=REPAIR_STATUS_QUEUED)
     return _to_response(str(project_id), result)

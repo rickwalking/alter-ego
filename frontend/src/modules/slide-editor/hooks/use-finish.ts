@@ -81,8 +81,8 @@ export function useFinish(input: FinishInput): FinishControls {
     try {
       const saved = await save();
       const made = saved && (await finishSlides(projectId, saved));
-      if (made?.outcome === FINISH_OUTCOMES.FILES_MADE) {
-        onReload(true);
+      if (made && made.outcome !== FINISH_OUTCOMES.REVIEW_CONTINUES) {
+        onReload(made.outcome);
       } else if (made) {
         router.push(DASHBOARD_ROUTES.CREATE_WORKSPACE(projectId));
       }
