@@ -1,4 +1,4 @@
-/** Gherkin: tests/features/slide-editor-ae0710.feature, edit-after-approval-ae0716.feature, true-states-ae0718.feature */
+/** Gherkin: tests/features/slide-editor-ae0710.feature, edit-after-approval-ae0716.feature, true-states-ae0718.feature, finish-after-reload-ae0723.feature */
 import { fireEvent, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { HttpResponse } from "msw";
@@ -152,12 +152,6 @@ describe("finishing", () => {
       "Slide 1 of 2",
     ],
     [{}, 500, /files could not be made/, "Slide 1 of 2"],
-    [
-      { detail: "slide_draft_changed" },
-      CONFLICT,
-      /Someone else changed/,
-      "Slide 1 of 2",
-    ],
   ])("says why: %j", async (...[body, status, message, position]) => {
     api.approveAll();
     api.instead.finish = () => HttpResponse.json(body, { status });
@@ -166,6 +160,53 @@ describe("finishing", () => {
     expect(await screen.findByText(message)).toBeInTheDocument();
     expect(screen.getByText(position)).toBeInTheDocument();
     expect(push).not.toHaveBeenCalled();
+  });
+
+  // Scenario: The slides changed after the page was opened
+  it("shows the slides as they are now, with nothing lost", async () => {
+    api.stage = "finished";
+    api.approveAll();
+    api.changed = true;
+    api.instead.finish = () => {
+      api.saveElsewhere(1, "De outra pessoa");
+      return HttpResponse.json(
+        { detail: "slide_draft_changed" },
+        { status: CONFLICT },
+      );
+    };
+    await open();
+    await press(/^Finish/);
+    await screen.findByText(/changed after this page was opened/);
+    await screen.findByRole("button", { name: /Title\s*De outra pessoa/ });
+    expect(screen.queryByText(/Someone else changed/)).toBeNull();
+    expect(screen.getByText("All changes saved")).toBeInTheDocument();
+    expect(api.saves).toEqual([]);
+  });
+
+  // Scenario: The page is loaded again while the files are made
+  it("waits for the files of a finish it did not see", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    api.stage = "finished";
+    api.approveAll();
+    api.changed = true;
+    api.instead.finish = () => {
+      api.changed = false;
+      api.filesPending = true;
+      return HttpResponse.json(
+        { detail: "slide_draft_changed" },
+        { status: CONFLICT },
+      );
+    };
+    await open();
+    fireEvent.click(finishButton());
+    await screen.findByText(/new files are being made/);
+    expect(finishButton()).toBeEnabled();
+    api.filesPending = false;
+    await vi.advanceTimersByTimeAsync(RUNNING_POLL_MS);
+    await screen.findByText("No changes to finish");
+    expect(screen.queryByText(/new files are being made/)).toBeNull();
+    expect(finishButton()).toBeDisabled();
+    vi.useRealTimers();
   });
 
   it("does not finish while the last change cannot be saved", async () => {

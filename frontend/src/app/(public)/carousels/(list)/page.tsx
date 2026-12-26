@@ -6,6 +6,7 @@ import { PUBLIC_ROUTE_PATHS } from "@/constants/public-routes";
 import { SERVER_FETCH } from "@/constants/server-fetch";
 import { getRequestLocale } from "@/i18n/request-locale";
 import { fetchPublicCarousels } from "@/lib/server-fetch";
+import { pageMetadata } from "@/lib/page-metadata";
 import { buildPublicCarouselCards } from "@/lib/public-carousels";
 import { CarouselBackLink } from "@/app/(public)/carousels/carousel-back-link";
 import { CarouselCard } from "@/app/(public)/carousels/carousel-card";
@@ -37,15 +38,7 @@ function pageHref(page: number): string {
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("carousels");
-  return {
-    title: t("metaTitle"),
-    description: t("metaDescription"),
-    openGraph: {
-      title: t("metaTitle"),
-      description: t("metaDescription"),
-      type: "website",
-    },
-  };
+  return pageMetadata("carousels", t("metaDescription"));
 }
 
 export default async function PublicCarouselsPage({

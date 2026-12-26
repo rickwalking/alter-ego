@@ -1834,6 +1834,11 @@
     "serverUnreachable": "Couldn't reach the server. Try again in a moment."
   },
   "notFound": {
+    "carousel": {
+      "title": "Carousel not found",
+      "description": "It may have been deleted, or it belongs to another company.",
+      "back": "See the carousels"
+    },
     "code": "404",
     "title": "Page Not Found",
     "description": "The page you are looking for does not exist.",
@@ -2525,7 +2530,6 @@
     "backHome": "Back to home",
     "backToCarousels": "Back to carousels",
     "viewerEyebrow": "Carousel",
-    "metaTitle": "Visual Carousels",
     "metaDescription": "Browse published visual carousels and step through every slide.",
     "metaTitleSuffix": "Pedro Marins · Visual Carousels",
     "noCarousels": "No public carousels yet.",
@@ -2559,6 +2563,8 @@
   },
   "pageTitles": {
     "suffix": "Pedro Marins",
+    "carousels": "Visual Carousels",
+    "carouselNotFound": "Carousel not found",
     "home": "I build AI into your product",
     "blog": "Blog",
     "login": "Sign in",
@@ -3126,6 +3132,7 @@
       "pictures": "The pictures are being reviewed. Approve them on the carousel page, then change the slides here.",
       "refused": "Slide {number} was not approved. The list beside it says what to fix.",
       "finishing": "Making the files. This can take a few minutes; the earlier files stay until the new ones are ready.",
+      "filesPending": "The new files are being made; the earlier ones stay until they are ready. If this takes more than a few minutes, finish again.",
       "filesMade": "The new files are ready.",
       "textsFinal": "This carousel is already published, so its Portuguese texts can no longer change.",
       "approvalNeeded": "The new files are ready. The texts changed, so the carousel has to be approved again before it can be published.",
@@ -3133,6 +3140,7 @@
       "seeFiles": "See and publish them"
     },
     "finish": {
+      "slide_draft_changed": "The carousel changed after this page was opened. These are the slides as they are now.",
       "slides_held": "Something still has to be fixed on this slide before you finish.",
       "slides_not_approved": "Approve every slide first.",
       "slide_photo_missing": "The photo of the first slide is missing. Choose it again on the carousel page.",

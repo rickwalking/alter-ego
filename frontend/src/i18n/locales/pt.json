@@ -1834,6 +1834,11 @@
     "serverUnreachable": "Não foi possível falar com o servidor. Tente de novo em instantes."
   },
   "notFound": {
+    "carousel": {
+      "title": "Carrossel não encontrado",
+      "description": "Ele pode ter sido excluído ou pertencer a outra empresa.",
+      "back": "Ver os carrosséis"
+    },
     "code": "404",
     "title": "Página Não Encontrada",
     "description": "A página que você está procurando não existe.",
@@ -2525,7 +2530,6 @@
     "backHome": "Voltar ao início",
     "backToCarousels": "Voltar aos carrosséis",
     "viewerEyebrow": "Carrossel",
-    "metaTitle": "Carrosséis Visuais",
     "metaDescription": "Navegue pelos carrosséis visuais publicados e veja cada slide.",
     "metaTitleSuffix": "Pedro Marins · Carrosséis Visuais",
     "noCarousels": "Ainda não há carrosséis públicos.",
@@ -2559,6 +2563,8 @@
   },
   "pageTitles": {
     "suffix": "Pedro Marins",
+    "carousels": "Carrosséis Visuais",
+    "carouselNotFound": "Carrossel não encontrado",
     "home": "Eu coloco IA no seu produto",
     "blog": "Blog",
     "login": "Entrar",
@@ -3126,6 +3132,7 @@
       "pictures": "As imagens estão em revisão. Aprove-as na página do carrossel e depois mude os slides aqui.",
       "refused": "O slide {number} não foi aprovado. A lista ao lado diz o que corrigir.",
       "finishing": "Gerando os arquivos. Pode levar alguns minutos; os anteriores ficam até os novos estarem prontos.",
+      "filesPending": "Os novos arquivos estão sendo gerados; os anteriores ficam até eles estarem prontos. Se passar de alguns minutos, finalize de novo.",
       "filesMade": "Os novos arquivos estão prontos.",
       "textsFinal": "Este carrossel já foi publicado, por isso os textos em português não podem mais mudar.",
       "approvalNeeded": "Os novos arquivos estão prontos. Os textos mudaram, então o carrossel precisa ser aprovado de novo antes de ser publicado.",
@@ -3133,6 +3140,7 @@
       "seeFiles": "Ver e publicar"
     },
     "finish": {
+      "slide_draft_changed": "O carrossel mudou depois que esta página foi aberta. Estes são os slides como estão agora.",
       "slides_held": "Ainda há algo a corrigir neste slide antes de finalizar.",
       "slides_not_approved": "Aprove todos os slides antes.",
       "slide_photo_missing": "Falta a foto do primeiro slide. Escolha de novo na página do carrossel.",

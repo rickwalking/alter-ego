@@ -142,6 +142,8 @@ export interface SlideEditorProps {
   initial: SlideEditorState;
   /** Whether a run is changing the carousel right now. */
   running: boolean;
+  /** Whether saved slides still wait to be made into files. */
+  filesPending: boolean;
   /** What finishing did just before this editor opened again. */
   made: FilesMade | null;
   /** Ask whether a run is on. */
@@ -315,6 +317,7 @@ export type StateNoticesProps = Pick<EditorNoticesProps, "view" | "running">;
 export interface EditorNoticesProps extends EditorPartProps {
   projectId: string;
   running: boolean;
+  filesPending: boolean;
   made: FilesMade | null;
   finish: FinishControls;
 }
