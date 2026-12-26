@@ -1,6 +1,6 @@
 # AE-0714 — Refuse text nobody can store, hide other companies' ids, and keep worker connections
 
-Status: In Development
+Status: Review
 Tier: T2
 Priority: Medium
 Type: Bug
@@ -41,8 +41,8 @@ The three server problems found by the adversarial test of the studio are gone.
 
 ## QA Checklist
 
-- [ ] Gates of the touched side
-- [ ] Ten carousels with the autopilot on and one place in the worker, on the local test copy
+- [x] Gates of the touched side
+- [x] Ten carousels with the autopilot on and one place in the worker, on the local test copy
 
 ## Progress Log
 
