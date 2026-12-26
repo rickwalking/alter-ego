@@ -82,6 +82,7 @@ export const FIELD_ERROR_MESSAGE_CODES: ReadonlySet<string> = new Set([
   "structured_payload_in_copy",
   "summary_points_missing",
   "wrong_language",
+  "claim_law_unsourced",
 ]);
 
 /** Codes whose message needs the ``{limit}`` read from the backend. */

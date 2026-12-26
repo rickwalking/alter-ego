@@ -1,14 +1,14 @@
 # AE-0706 — Review the closing slide and the sources as they are drawn
 
-Status: Ready
+Status: Review
 Tier: T2
 Priority: Medium
 Type: Bug
 Area: Backend, Frontend
 Owner: Unassigned
-Branch: TBD
+Branch: fix/ae-0706-review-as-drawn
 Created: 2026-12-25
-Updated: 2026-12-25
+Updated: 2026-12-26
 
 ## Goal
 
@@ -30,19 +30,22 @@ apólice". Slide 2 states what the law says and carries no source, because that 
 
 ## Acceptance Criteria
 
-- [ ] THE review SHALL show the sentence that the closing slide draws.
-- [ ] WHERE a slide with points cites a source THE slide SHALL show it.
-- [ ] IF a slide states a rule of law without a source THEN the content step SHALL say so.
+- [x] THE review SHALL show the sentence that the closing slide draws.
+- [x] WHERE a slide with points cites a source THE slide SHALL show it.
+- [x] IF a slide states a rule of law without a source THEN the content step SHALL say so.
 
 ## Gherkin Scenarios
 
-To be written before the code, one per criterion.
+- `backend/tests/features/review_as_drawn_ae0706.feature`
+- `frontend/tests/features/review-as-drawn-ae0706.feature`
 
 ## QA Checklist
 
-- [ ] Gates of the touched side
+- [x] Gates of the touched side
 - [ ] On production, with the test company
 
 ## Progress Log
 
 - 2026-12-25: found while making a carousel for the test company on production; confirmed on screen.
+- 2026-12-26: the slides already drew any source they were given; the prompt never asked for one on slides with points.
+  The new prompt pack `business/v4` asks. A carousel already started keeps the pack it began with.

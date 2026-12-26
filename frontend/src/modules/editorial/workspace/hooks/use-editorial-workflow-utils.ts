@@ -258,6 +258,7 @@ const OPTIONAL_CARRIED_KEYS = [
   "presentation_policy_version",
   "localized_slides",
   "checklist_slide_indexes",
+  "drawn_slides",
   "takes_artwork",
   "lock_version",
   "presentation_validation",

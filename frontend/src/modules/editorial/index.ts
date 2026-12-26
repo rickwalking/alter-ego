@@ -31,6 +31,7 @@ export type {
   SlideValidationViolation,
   ViolationSeverity,
   SlideValidationReport,
+  DrawnSlide,
   LocalizedSlideReview,
   SlideImagePrompt,
   WorkflowPhaseStatus,

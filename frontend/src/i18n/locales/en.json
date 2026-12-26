@@ -1121,6 +1121,11 @@
       "localePt": "Portuguese",
       "localeEn": "English",
       "slideLabel": "Slide {index}",
+      "drawn": {
+        "sentence": "This is the sentence on the slide.",
+        "fieldsNotShown": "This is the sentence on the slide. The fields below do not appear on it.",
+        "source": "Source in the slide footer: {source}"
+      },
       "presentationPolicy": "Policy {version}",
       "contentGateBlocked": "Automatic drafting could not produce valid copy for some slides after repair and one retry. Review the violations below before approving.",
       "presentationBlocked": "Approval is blocked until all presentation violations are resolved.",
@@ -1255,7 +1260,8 @@
           "structured_item_split": "A structured item was split in two; join its title and body",
           "structured_payload_in_copy": "Remove the JSON or structure that showed up inside the text",
           "summary_points_missing": "The summary slide needs its summary points",
-          "wrong_language": "The text is in the wrong language for this column"
+          "wrong_language": "The text is in the wrong language for this column",
+          "claim_law_unsourced": "It says what the law requires but shows no source. Remove the statement or ask for a revision with the source."
         },
         "fields": {
           "heading": "heading",
@@ -3090,6 +3096,7 @@
       "claim_testimonial": "This reads as a customer's story. Take it out.",
       "claim_statistic_unsourced": "This number is not in the source.",
       "claim_article_not_in_source": "This article of law is not in the source.",
+      "claim_law_unsourced": "It says what the law requires but shows no source. Remove the statement or ask for a revision with the source.",
       "claim_forbidden_phrase": "This phrase is not allowed."
     },
     "versions": {

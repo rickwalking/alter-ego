@@ -61,6 +61,7 @@ from rag_backend.domain.life_insurance_claims import (
     SlideClaims,
     cited_passage,
     claim_findings,
+    law_without_source,
 )
 from rag_backend.domain.models.carousel_presentation import (
     SlideValidationViolation,
@@ -255,11 +256,32 @@ def _with_claims(
     }
 
 
+def _unsourced_law(state: Mapping[str, object]) -> list[SlideValidationViolation]:
+    """The slides that say what the law says and name no source, as warnings.
+
+    Every slide draws the source it names, so one without it shows the company's name.
+    """
+    if not checks_claims(state):
+        return []
+    found: list[SlideValidationViolation] = []
+    for slide in _localized(state):
+        cited = clean_citation(slide.get(CITATION_KEY)) or {}
+        words = SlideClaims(
+            tuple(_strings(slide.get(PRESENTATION_PT_KEY))),
+            cited.get(CITATION_LABEL, ""),
+        )
+        finding, index = law_without_source(words), slide.get(SLIDE_INDEX_KEY)
+        if finding is not None and isinstance(index, int):
+            found.append(_violation(finding, index, (LANGUAGE_PT, None)))
+    return found
+
+
 def add_claims(state: Mapping[str, object], updates: dict[str, object]) -> None:
     """Show the claim rules in the validation report of ``updates`` (in place).
 
     A caption or post is a warning here: it is edited later, and the final approval
-    checks the saved text.
+    checks the saved text. A law stated without a source is a warning too: a person
+    says whether the slide needs one.
     """
     current = {**state, **updates}
     report = as_dict(current.get(STATE_FIELD_PRESENTATION_VALIDATION))
@@ -267,7 +289,7 @@ def add_claims(state: Mapping[str, object], updates: dict[str, object]) -> None:
         return
     warned = [
         each.model_copy(update={"severity": SEVERITY_WARNING})
-        for each in post_violations(current)
+        for each in [*post_violations(current), *_unsourced_law(current)]
     ]
     updates[STATE_FIELD_PRESENTATION_VALIDATION] = _with_claims(
         report, [*slide_violations(current, _localized(current)), *warned]

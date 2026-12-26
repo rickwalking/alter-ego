@@ -5392,6 +5392,35 @@
         "title": "DraftTokenBody",
         "type": "object"
       },
+      "DrawnSlide": {
+        "description": "What the template writes on a slide that its copy does not say.",
+        "properties": {
+          "sentence_en": {
+            "default": "",
+            "title": "Sentence En",
+            "type": "string"
+          },
+          "sentence_pt": {
+            "default": "",
+            "title": "Sentence Pt",
+            "type": "string"
+          },
+          "slide_index": {
+            "title": "Slide Index",
+            "type": "integer"
+          },
+          "source": {
+            "default": "",
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "slide_index"
+        ],
+        "title": "DrawnSlide",
+        "type": "object"
+      },
       "EditorSlideResponse": {
         "description": "One slide with what its texts may hold.",
         "properties": {
@@ -6001,6 +6030,14 @@
               }
             ],
             "title": "Design Recovery Hint"
+          },
+          "drawn_slides": {
+            "description": "What a company's slide draws besides its reviewed copy: the sentence of the last slide and the source in the footer. Empty on personal carousels.",
+            "items": {
+              "$ref": "#/components/schemas/DrawnSlide"
+            },
+            "title": "Drawn Slides",
+            "type": "array"
           },
           "error_message": {
             "anyOf": [

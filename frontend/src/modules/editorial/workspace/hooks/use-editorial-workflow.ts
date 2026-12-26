@@ -15,6 +15,7 @@ import {
   appendUniquePhase,
   readApiError,
 } from "./use-editorial-workflow-utils";
+import { useDrawnRefresh } from "./use-drawn-refresh";
 import {
   useEditorialWorkflowResume,
   type EditorialReviseOptions,
@@ -253,6 +254,7 @@ export function useEditorialWorkflow(
     sseEnabled: Boolean(state?.current_phase),
   });
   useInitialRefresh(options?.initialFetch ?? true, refreshState);
+  useDrawnRefresh({ ...core, projectId, read: fetchWorkflowState });
   const { workflowStateRef } = sse;
   const { resume } = useEditorialWorkflowResume({
     ...core,
