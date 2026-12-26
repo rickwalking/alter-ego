@@ -1,6 +1,6 @@
 # AE-0725 — No part scores of an earlier text after the automatic fix
 
-Status: In Development
+Status: Review
 Tier: T1
 Priority: Medium
 Type: Bug
@@ -33,10 +33,10 @@ Two small finds go with it: the footer of the English privacy page has no langua
 
 ## Acceptance Criteria
 
-- [ ] WHEN the automatic fix scores a new text THE slide SHALL have its overall and none of the old part scores.
-- [ ] WHEN the Portuguese text did not change THE slide SHALL keep its part scores.
-- [ ] WHEN no score comes back THE slide SHALL keep the old score as a whole, marked for a new one.
-- [ ] WHEN a privacy page is shown THE footer SHALL carry the language of the page.
+- [x] WHEN the automatic fix scores a new text THE slide SHALL have its overall and none of the old part scores.
+- [x] WHEN the Portuguese text did not change THE slide SHALL keep its part scores.
+- [x] WHEN no score comes back THE slide SHALL keep the old score as a whole, marked for a new one.
+- [x] WHEN a privacy page is shown THE footer SHALL carry the language of the page.
 
 ## Gherkin Scenarios
 
