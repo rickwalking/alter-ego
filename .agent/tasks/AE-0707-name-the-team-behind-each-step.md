@@ -34,11 +34,11 @@ The steps are named after machine phases. People cannot tell who did what, nor t
 
 ## Acceptance Criteria
 
-- [ ] The team is the same six roles for the personal studio and every company, with default names until changed
-- [ ] A company changes only its own team; its users never see or change another one
-- [ ] With no way of working set, the prompts are byte for byte what they are today
-- [ ] A way of working is length-limited, passed as data and never overrides the profile rules, sources or gates
-- [ ] A test adds a made-up new company with no settings of its own and proves the feature works for it; no code names a company
+- [x] The team is the same six roles for the personal studio and every company, with default names until changed
+- [x] A company changes only its own team; its users never see or change another one
+- [x] With no way of working set, the prompts are byte for byte what they are today
+- [x] A way of working is length-limited, passed as data and never overrides the profile rules, sources or gates
+- [x] A test adds a made-up new company with no settings of its own and proves the feature works for it; no code names a company
 
 ## Gherkin Scenarios
 
@@ -101,3 +101,4 @@ Feature: Name the team behind each step
 ## Progress Log
 
 - 2026-12-25: Written from the approved editor design.
+- 2026-12-25: Implemented, backend and frontend. Changes reach a carousel from its next step, not only new carousels.
