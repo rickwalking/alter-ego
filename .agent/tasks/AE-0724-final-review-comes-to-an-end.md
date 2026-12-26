@@ -1,6 +1,6 @@
 # AE-0724 — A final review that comes to an end
 
-Status: In Development
+Status: Review
 Tier: T2
 Priority: High
 Type: Bug
@@ -30,13 +30,13 @@ The final review of a company's carousel reads the whole text again after each c
 
 ## Acceptance Criteria
 
-- [ ] WHEN a corrected text is scored again THE reviewer SHALL get its last scores and comments and the slides that changed.
-- [ ] IF a review adds a point on a slide that did not change THEN THE system SHALL leave it out of the scores.
-- [ ] WHEN two reviews in a row fail THE final review SHALL let a person approve the scored text with a written reason.
-- [ ] THE reason, the person, the time and the low scores SHALL be stored with the scores and in the audit log.
-- [ ] IF a claim rule is broken THEN the approval SHALL be refused, with or without a reason.
-- [ ] IF the text changed after it was scored THEN the new scores SHALL decide, with or without a reason.
-- [ ] THE autopilot and a publish SHALL not be able to give a reason.
+- [x] WHEN a corrected text is scored again THE reviewer SHALL get its last scores and comments and the slides that changed.
+- [x] IF a review adds a point on a slide that did not change THEN THE system SHALL leave it out of the scores.
+- [x] WHEN two reviews in a row fail THE final review SHALL let a person approve the scored text with a written reason.
+- [x] THE reason, the person, the time and the low scores SHALL be stored with the scores and in the audit log.
+- [x] IF a claim rule is broken THEN the approval SHALL be refused, with or without a reason.
+- [x] IF the text changed after it was scored THEN the new scores SHALL decide, with or without a reason.
+- [x] THE autopilot and a publish SHALL not be able to give a reason.
 
 ## Gherkin Scenarios
 
@@ -45,7 +45,7 @@ The final review of a company's carousel reads the whole text again after each c
 
 ## QA Checklist
 
-- [ ] Gates of the touched sides
+- [x] Gates of the touched sides
 - [ ] On a local copy, then on production, with a carousel of the test company
 
 ## Notes
@@ -57,3 +57,4 @@ The final review of a company's carousel reads the whole text again after each c
 ## Progress Log
 
 - 2026-12-26: found by the testers; a carousel of the test company got new objections in every round.
+- 2026-12-26: built; suites and gates pass locally, mutation is read from the pull request.
