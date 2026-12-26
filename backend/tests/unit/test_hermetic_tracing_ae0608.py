@@ -81,9 +81,7 @@ def test_startup_settings_ignore_keys_in_a_dotenv_file(
     monkeypatch.setattr(langfuse_client, "Langfuse", constructor)
     monkeypatch.setattr(langfuse_client, "LANGFUSE_CLIENT", None)
 
-    settings = Settings(
-        _env_file=dotenv, secret_key="s" * 40, anon_secret_key="a" * 40
-    )
+    settings = Settings(_env_file=dotenv, secret_key="s" * 40, anon_secret_key="a" * 40)
     secret = settings.langfuse_secret_key or SecretStr("")
 
     assert settings.otel_enabled is False

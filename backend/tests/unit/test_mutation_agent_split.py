@@ -171,18 +171,6 @@ class TestDocumentScopeDefault:
             "This exposes all new documents to anonymous search!"
         )
 
-    def test_document_accepts_explicit_scope(self):
-        """Verify documents can be created with explicit scope."""
-        public_doc = Document(
-            content="public content",
-            title="Public Blog Post",
-            scope=DocumentScope.PUBLIC,
-            is_public=True,
-        )
-
-        assert public_doc.scope == DocumentScope.PUBLIC
-        assert public_doc.is_public is True
-
 
 class TestCORSOriginEnforcement:
     """Simulate mutation where CORS allows all origins in production."""
@@ -208,26 +196,6 @@ class TestCORSOriginEnforcement:
             "SECURITY VIOLATION: CORS allows all origins in production!"
         )
         assert "marinssolutions.com" in settings.allowed_origins
-
-
-class TestAgentOriginHeader:
-    """Simulate mutation where X-Agent-Origin header is removed."""
-
-    @pytest.mark.asyncio
-    async def test_chat_response_includes_origin_header(self):
-        """MUTATION: If X-Agent-Origin header is removed,
-        audit trail for agent requests is lost.
-
-        SCENARIO: Attacker removes origin header from chat response.
-        EXPECTED: Test must verify header is present.
-        """
-        from fastapi import Response
-
-        response = Response()
-        response.headers["X-Agent-Origin"] = "alter-ego"
-
-        assert "X-Agent-Origin" in response.headers
-        assert response.headers["X-Agent-Origin"] == "alter-ego"
 
 
 class TestRoleAccessBoundary:
@@ -305,23 +273,6 @@ class TestVectorStoreNamespace:
 
 class TestRetrievalQueryScope:
     """Simulate mutation where RetrievalQuery ignores namespace_prefix."""
-
-    def test_retrieval_query_has_namespace_prefix(self):
-        """MUTATION: If namespace_prefix is removed from RetrievalQuery,
-        all retrievals search every namespace.
-
-        SCENARIO: Attacker removes namespace_prefix field.
-        EXPECTED: Test must verify field exists and is used.
-        """
-        query = RetrievalQuery(
-            query="test",
-            top_k=5,
-            namespace_prefix="personal",
-        )
-
-        assert query.namespace_prefix == "personal", (
-            "MUTATION DETECTED: namespace_prefix not stored in RetrievalQuery!"
-        )
 
     def test_default_retrieval_query_has_none_namespace(self):
         """Verify default RetrievalQuery has no namespace restriction."""

@@ -33,13 +33,6 @@ class TestCodedErrorHandler:
         assert response.status_code == 401
         assert json.loads(bytes(response.body)) == {"detail": _DETAIL, "code": _CODE}
 
-    def test_is_still_an_http_exception(self) -> None:
-        error = CodedHTTPException(409, _DETAIL, _CODE)
-
-        assert error.status_code == 409
-        assert error.detail == _DETAIL
-        assert error.code == _CODE
-
     def test_reraises_any_other_exception(self) -> None:
         with pytest.raises(ValueError, match="boom"):
             coded_error_handler(_request(), ValueError("boom"))

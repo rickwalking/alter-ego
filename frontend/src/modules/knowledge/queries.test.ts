@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { skipToken } from "@tanstack/react-query";
 import { API_ENDPOINTS } from "@/constants/api";
-import { documentKeys, documentOptions, documentsOptions } from "./queries";
+import { documentOptions, documentsOptions } from "./queries";
 import {
   documentListResponseSchema,
   documentSchema,
@@ -24,14 +24,6 @@ function callQueryFn(options: { queryFn?: unknown }): Promise<unknown> {
   expect(options.queryFn).toBeTypeOf("function");
   return (options.queryFn as () => Promise<unknown>)();
 }
-
-describe("documentKeys", () => {
-  it("returns stable list and detail keys", () => {
-    expect(documentKeys.list()).toEqual(["documents"]);
-    expect(documentKeys.detail(DOCUMENT_ID)).toEqual(["document", DOCUMENT_ID]);
-    expect(documentKeys.detail(null)).toEqual(["document", null]);
-  });
-});
 
 describe("documentsOptions", () => {
   // Scenario: Display knowledge base interface

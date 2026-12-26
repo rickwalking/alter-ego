@@ -10,6 +10,9 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
+/** Scans the whole source tree in a child process, which passes the 10 s unit default on a busy machine. */
+const SOURCE_TREE_TIMEOUT_MS = 60_000;
+
 const FRONTEND_ROOT = join(import.meta.dirname, "..", "..");
 const SCRIPT = join(FRONTEND_ROOT, "scripts", "check-comments.mjs");
 
@@ -115,11 +118,15 @@ describe("comment policy check", () => {
     rmSync(featuresDir, { recursive: true, force: true });
   });
 
-  it("passes on the real source tree", () => {
-    const { status, output } = run();
-    expect(status, output).toBe(0);
-    expect(output).toContain("comment policy OK");
-  });
+  it(
+    "passes on the real source tree",
+    () => {
+      const { status, output } = run();
+      expect(status, output).toBe(0);
+      expect(output).toContain("comment policy OK");
+    },
+    SOURCE_TREE_TIMEOUT_MS,
+  );
 
   it("passes JSDoc, tool directives and Gherkin references", () => {
     writeFileSync(join(dir, "clean.ts"), CLEAN);

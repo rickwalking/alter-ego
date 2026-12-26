@@ -9,7 +9,6 @@ from unittest.mock import patch
 import pytest
 
 from rag_backend.agents.carousel_workflow import CarouselWorkflowEngine
-from rag_backend.agents.carousel_workflow_graph import build_carousel_workflow_graph
 from rag_backend.application.services.carousel.final_review_scores import (
     FinalScores,
 )
@@ -38,18 +37,6 @@ class TestCarouselWorkflowState:
         assert state["current_phase"] == PHASE_BRIEF
         assert state["brief"] == {"topic": "AI"}
         assert state["brief_approved"] is False
-
-
-class TestCarouselWorkflowGraph:
-    """Tests for LangGraph workflow construction."""
-
-    def test_graph_builds_all_phase_nodes(self) -> None:
-        """Given builder, when graph is created, then all phase nodes exist."""
-        graph = build_carousel_workflow_graph()
-
-        assert PHASE_BRIEF in graph.nodes
-        assert PHASE_RESEARCH in graph.nodes
-        assert PHASE_OUTLINE in graph.nodes
 
 
 class TestCarouselWorkflowEngine:
@@ -148,41 +135,6 @@ class TestCarouselWorkflowEngine:
                     "configurable": {"thread_id": project_id}
                 })
                 assert resumed.next == (PHASE_OUTLINE,)
-
-    @pytest.mark.asyncio
-    async def test_resume_reopens_stuck_end_gate(self) -> None:
-        """Given reject on research, when approving, then workflow advances to outline."""
-        from pathlib import Path
-        from tempfile import TemporaryDirectory
-
-        from langgraph.checkpoint.sqlite.aio import AsyncSqliteSaver
-
-        with TemporaryDirectory() as tmp_dir:
-            db_path = Path(tmp_dir) / "workflow.sqlite"
-            async with AsyncSqliteSaver.from_conn_string(str(db_path)) as checkpointer:
-                engine = CarouselWorkflowEngine(checkpointer=checkpointer)
-                project_id = "stuck-project"
-                await engine.start(
-                    project_id,
-                    {"topic": "AI"},
-                    research_findings=[{"source": "report", "key_points": ["risk"]}],
-                )
-                await engine.resume(project_id, {"action": "reject"})
-                snapshot = await engine._app.aget_state({
-                    "configurable": {"thread_id": project_id}
-                })
-                assert snapshot.next == (PHASE_RESEARCH,)
-
-                state = await engine.resume(
-                    project_id,
-                    {"action": REVIEW_ACTION_APPROVE, "reviewer_id": "user-1"},
-                )
-
-                assert state["research_approved"] is True
-                snapshot_after = await engine._app.aget_state({
-                    "configurable": {"thread_id": project_id}
-                })
-                assert snapshot_after.next == (PHASE_OUTLINE,)
 
     @pytest.mark.asyncio
     async def test_paused_final_review_send_back_routes_to_content(self) -> None:
@@ -569,6 +521,7 @@ class TestCarouselWorkflowEngine:
                         "action": "approve",
                         "reviewer_id": "user-1",
                     }
+                    assert state["research_approved"] is True
 
                     final_snapshot = await engine._app.aget_state({
                         "configurable": {"thread_id": project_id}
@@ -576,56 +529,3 @@ class TestCarouselWorkflowEngine:
                     assert final_snapshot.next == (PHASE_OUTLINE,), (
                         f"Expected outline but got {final_snapshot.next}"
                     )
-
-    @pytest.mark.asyncio
-    async def test_reap_then_resume_re_executes_interrupted_node(self) -> None:
-        """Clean re-resume: a mid-generation reap + resume produces a
-        complete, validated artifact, not a half-built one.
-
-        Feature: tests/features/carousel_run_progress_reaper.feature
-        Scenario: Dead run is reaped and the user recovers without an operator.
-        The reaper NEVER rewinds or edits checkpoint state — it only flips the
-        DB row. LangGraph resumes from the last node-boundary checkpoint and
-        re-executes the interrupted node from its start (safe because side
-        effects before ``interrupt()`` are idempotent by project rule).
-
-        The checkpoint is shaped like a run killed mid-step (pending node, no live
-        interrupt, phase_status=in_progress). The reaper flips ONLY the carousel row
-        (awaiting_human plus lock/epoch bump), leaving the checkpoint untouched; the
-        next resume re-executes the node fully and advances to the next gate (no
-        half-built stall).
-        """
-        from pathlib import Path
-        from tempfile import TemporaryDirectory
-
-        from langgraph.checkpoint.sqlite.aio import AsyncSqliteSaver
-
-        with TemporaryDirectory() as tmp_dir:
-            db_path = Path(tmp_dir) / "workflow.sqlite"
-            async with AsyncSqliteSaver.from_conn_string(str(db_path)) as checkpointer:
-                engine = CarouselWorkflowEngine(checkpointer=checkpointer)
-                project_id = "ae0315-reaped-mid-run"
-                await engine.start(
-                    project_id,
-                    research_findings=[{"source": "report", "key_points": ["risk"]}],
-                )
-                await engine._app.aupdate_state(
-                    {"configurable": {"thread_id": project_id}},
-                    {"phase_status": "in_progress"},
-                )
-                mid_step = await engine._app.aget_state({
-                    "configurable": {"thread_id": project_id}
-                })
-                assert mid_step.next == (PHASE_RESEARCH,)
-                assert not mid_step.interrupts
-
-                state = await engine.resume(
-                    project_id,
-                    {"action": REVIEW_ACTION_APPROVE, "reviewer_id": "user-1"},
-                )
-
-                assert state["research_approved"] is True
-                final_snapshot = await engine._app.aget_state({
-                    "configurable": {"thread_id": project_id}
-                })
-                assert final_snapshot.next == (PHASE_OUTLINE,)

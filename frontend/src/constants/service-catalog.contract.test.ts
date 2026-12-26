@@ -179,6 +179,6 @@ describe("the backend copy of the services", () => {
       [];
     expect(frontendFilter).toContain(`- '${COPY_PATH}'`);
     const checks = workflow("frontend-quality-gates.yml");
-    expect(checks.split(`- '${COPY_PATH}'`)).toHaveLength(3);
+    expect(checks.split(`- '${COPY_PATH}'`)).toHaveLength(2);
   });
 });

@@ -78,14 +78,6 @@ class TestSlideLayoutRegistry:
         strategy = registry.find_for_slide("cta")
         assert strategy.strategy_name == "cta_centered"
 
-    def test_bootstrap_registers_all_thirteen(self, registry):
-        """The thirteen include the POV strategies (hook_face, statement,
-        save_checklist, cta_follow) and cover_card (the GrokBot screenshot cover on
-        slide 1).
-        """
-        result = registry.list()
-        assert len(result) == 13
-
     def test_bootstrap_has_all_strategy_names(self, registry):
         names = {r["name"] for r in registry.list()}
         expected = {

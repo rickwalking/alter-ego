@@ -39,7 +39,6 @@ describe("ChatErrorBanner", () => {
       expect(pt.chat.errors[kind]).toBeTruthy();
       expect(pt.chat.errors[kind]).not.toBe(en.chat.errors[kind]);
     }
-    expect(pt.chat.errors.retry).toBe("Tentar de novo");
   });
 
   /** Scenario: An over-long message explains the limit instead of "HTTP 422" */

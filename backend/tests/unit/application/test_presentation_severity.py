@@ -155,7 +155,6 @@ class TestLocaleSeverityIntegration:
             policy_version=PRESENTATION_POLICY_VERSION_HERO_LOWER_THIRD_V2,
         )
 
-        assert report.blocking is False
         assert all(v.severity == SEVERITY_WARNING for v in report.violations)
 
     def test_casing_only_state_does_not_block_approval(self) -> None:

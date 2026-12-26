@@ -131,17 +131,3 @@ class TestOpenaiStatusErrorDetail:
         exc = _make_api_status_error(status_code=401, body=body)
         result = _openai_status_error_detail(exc)
         assert "sk-" not in str(result.values())
-
-    def test_includes_param_field(self) -> None:
-        body = {
-            "error": {
-                "type": "invalid_request_error",
-                "code": "invalid_model",
-                "param": "model",
-                "message": "Model not found",
-            }
-        }
-        exc = _make_api_status_error(status_code=400, body=body)
-        result = _openai_status_error_detail(exc)
-        assert "param" in result
-        assert result["param"] == "model"

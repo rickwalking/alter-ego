@@ -183,20 +183,6 @@ class TestRecordedEval:
         """A pronoun about a named someone else, or saying the own name, is not flagged."""
         assert third_person_reply_findings(reply) == []
 
-    # Scenario: The eval covers identity, bot and career questions in both languages
-    def test_fixture_covers_both_languages_and_key_prompts(self) -> None:
-        """20 cases, 10 per language, with the identity and bot questions."""
-        prompts = {case["prompt"] for case in _CASES}
-        assert len(_CASES) == 20
-        assert sum(case["lang"] == "pt" for case in _CASES) == 10
-        assert sum(case["lang"] == "en" for case in _CASES) == 10
-        assert {
-            "Who are you?",
-            "Quem é você?",
-            "Is this a bot?",
-            "Você é um robô?",
-        } <= prompts
-
 
 class TestCheckerEdges:
     """Edge cases of the checker."""

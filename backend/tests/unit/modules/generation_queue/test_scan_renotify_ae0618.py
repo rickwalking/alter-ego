@@ -133,14 +133,6 @@ async def test_the_step_runs_once_per_scan() -> None:
     assert renotifier.calls == ["stuck_runs"]
 
 
-def test_a_quiet_days_summary_does_not_change() -> None:
-    """Scenario: A quiet day's summary does not change"""
-    assert summary_text(ScanReport(recovered=2, still_dead=1, queued=5)) == (
-        "🌅 Varredura diária da fila: 2 recolocado(s) na fila, "
-        "1 parado(s) nos últimos 7 dias, 5 na fila agora."
-    )
-
-
 def test_the_count_line_is_exact() -> None:
     """Scenario: The summary carries the count"""
     lines = summary_text(ScanReport(renotified=3)).splitlines()

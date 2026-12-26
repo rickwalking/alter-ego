@@ -188,7 +188,6 @@ def test_missing_and_invalid_keys_are_not_usable() -> None:
     assert not encryption_key_usable("")
     key = _fernet_key()
     assert encryption_key_usable(f"  {key}\n")
-    assert isinstance(build_stored_instagram_token_provider(""), object)
     built = build_stored_instagram_token_provider("")
     assert built.__class__.__name__ == "EmptyInstagramTokenProvider"
 

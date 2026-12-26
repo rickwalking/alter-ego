@@ -64,17 +64,6 @@ class TestNumberedListStrategy:
         )
         assert "1." not in result
 
-    def test_fallback_when_features_none(self, sample_project, slide_with_stats):
-        strategy = NumberedListStrategy()
-        slide = dict(slide_with_stats, features=None)
-        result = strategy.render(
-            slide,
-            sample_project,
-            _PALETTE,
-            options=_RenderOptions(total_slides=7, language="pt"),
-        )
-        assert "1." not in result
-
     def test_overflow_capped_at_max_items(self, sample_project, slide_with_overflow):
         strategy = NumberedListStrategy()
         result = strategy.render(

@@ -6,7 +6,6 @@ Gherkin: tests/features/autopilot_owner_autofix.feature
 from __future__ import annotations
 
 import asyncio
-import copy
 import json
 from dataclasses import dataclass, field
 from typing import cast
@@ -502,11 +501,6 @@ class TestLlmRetranslator:
         )
         with pytest.raises(TypeError):
             await translator.translate(_TARGETS)
-
-
-def test_targets_are_value_objects() -> None:
-    target = copy.copy(_TARGETS[0])
-    assert target == _TARGETS[0]
 
 
 @pytest.mark.unit

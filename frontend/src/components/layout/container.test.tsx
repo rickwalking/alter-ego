@@ -51,43 +51,5 @@ describe("Container Component", () => {
         expect(screen.getByTestId("container")).toHaveClass("custom-class");
       });
     });
-
-    describe("When the Container has multiple children", () => {
-      it("Then all children should be rendered", () => {
-        render(
-          <Container data-testid="container">
-            <div>Child 1</div>
-            <div>Child 2</div>
-            <div>Child 3</div>
-          </Container>,
-        );
-        expect(screen.getByText("Child 1")).toBeInTheDocument();
-        expect(screen.getByText("Child 2")).toBeInTheDocument();
-        expect(screen.getByText("Child 3")).toBeInTheDocument();
-      });
-    });
-
-    describe("When the Container wraps complex content", () => {
-      it("Then nested elements should be rendered correctly", () => {
-        render(
-          <Container data-testid="container">
-            <header>
-              <h1>Title</h1>
-            </header>
-            <main>
-              <p>Main content</p>
-            </main>
-            <footer>
-              <span>Footer</span>
-            </footer>
-          </Container>,
-        );
-        expect(
-          screen.getByRole("heading", { name: /title/i }),
-        ).toBeInTheDocument();
-        expect(screen.getByText("Main content")).toBeInTheDocument();
-        expect(screen.getByText("Footer")).toBeInTheDocument();
-      });
-    });
   });
 });

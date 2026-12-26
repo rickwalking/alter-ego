@@ -18,6 +18,8 @@ import shutil
 import subprocess  # noqa: S404  # integrity-ok: a test for a jscpd gate must invoke the binary (mirrors test_require_tool.py)
 from pathlib import Path
 
+import yaml
+
 REPO_ROOT = Path(__file__).resolve().parents[4]
 CONFIG = REPO_ROOT / "backend" / ".jscpd.json"
 GATES = REPO_ROOT / "scripts" / "ci" / "gates.sh"
@@ -52,7 +54,16 @@ def test_gate_skips_when_jscpd_is_hidden(tmp_path: Path) -> None:
 
 # Scenario: every CI job that runs backend:duplication installs jscpd
 def test_ci_jobs_running_the_gate_install_jscpd() -> None:
-    workflows = REPO_ROOT / ".github" / "workflows"
-    for name in ("ci-gate.yml", "backend-quality-gates.yml"):
-        text = (workflows / name).read_text(encoding="utf-8")
-        assert "Install jscpd (frontend devDependencies)" in text, name
+    workflow = REPO_ROOT / ".github" / "workflows" / "backend-quality-gates.yml"
+    jobs = yaml.safe_load(workflow.read_text(encoding="utf-8"))["jobs"].values()
+    steps = [
+        job["steps"]
+        for job in jobs
+        if any("backend:duplication" in step.get("run", "") for step in job["steps"])
+    ]
+
+    assert steps
+    for job_steps in steps:
+        assert "Install jscpd (frontend devDependencies)" in [
+            step.get("name") for step in job_steps
+        ]

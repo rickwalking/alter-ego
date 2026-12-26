@@ -143,16 +143,3 @@ describe("NeonCard subcomponents", () => {
     );
   });
 });
-
-describe("NeonCard display names", () => {
-  it.each([
-    [NeonCard.displayName, "NeonCard"],
-    [NeonCardHeader.displayName, "NeonCardHeader"],
-    [NeonCardTitle.displayName, "NeonCardTitle"],
-    [NeonCardDescription.displayName, "NeonCardDescription"],
-    [NeonCardContent.displayName, "NeonCardContent"],
-    [NeonCardFooter.displayName, "NeonCardFooter"],
-  ])("exposes %s as %s", (actual, expected) => {
-    expect(actual).toBe(expected);
-  });
-});

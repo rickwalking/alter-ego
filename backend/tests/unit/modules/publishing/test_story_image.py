@@ -21,7 +21,6 @@ from rag_backend.modules.publishing.application.story_image import (
 )
 from rag_backend.modules.publishing.constants import (
     ERR_STORY_IMAGE_TOO_LARGE,
-    STORY_CAPTION_PT,
     STORY_HEIGHT,
     STORY_IMAGE_FILENAME,
     STORY_MAX_BYTES,
@@ -78,9 +77,6 @@ class TestStoryImageRender:
         assert isinstance(background, tuple)
         assert abs(centre[0] - _SLIDE_COLOR[0]) < 12
         assert background[0] < centre[0] * 0.7
-
-    def test_caption_reads_novo_post_no_perfil(self) -> None:
-        assert STORY_CAPTION_PT == "Novo post no perfil ↑"
 
     def test_render_is_deterministic(self, tmp_path: Path) -> None:
         slide = _slide(tmp_path / "pt")

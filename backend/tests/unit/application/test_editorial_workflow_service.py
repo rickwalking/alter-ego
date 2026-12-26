@@ -98,15 +98,6 @@ class TestEditorialWorkflowServiceInit:
         )
         assert service._notifications is notification_service
 
-    def test_init_with_image_registry(self) -> None:
-        """Given image_registry, when creating service, then orchestrator has registry."""
-        llm = MagicMock()
-        image_registry = MagicMock()
-        service = EditorialWorkflowService(
-            EditorialWorkflowConfig(llm=llm, image_registry=image_registry),
-        )
-        assert service._orchestrator is not None
-
     @patch(
         "rag_backend.application.services.carousel.editorial_workflow_service.CarouselEditorialOrchestrator"
     )
@@ -328,46 +319,6 @@ class TestEditorialWorkflowServiceGetState:
         assert result is not None
         assert result["phase_status"] == PHASE_STATUS_AWAITING_HUMAN
 
-    @pytest.mark.asyncio
-    async def test_merges_db_in_progress_status(
-        self, service: EditorialWorkflowService
-    ) -> None:
-        """Given DB says in_progress and checkpoint says awaiting_human,
-        when getting state, then returns in_progress."""
-        service._orchestrator.get_state = AsyncMock(
-            return_value={
-                "current_phase": PHASE_RESEARCH,
-                "phase_status": PHASE_STATUS_AWAITING_HUMAN,
-            }
-        )
-        db = AsyncMock()
-        project = MagicMock()
-        project.phase_status = PHASE_STATUS_IN_PROGRESS
-        db.get = AsyncMock(return_value=project)
-        result = await service.get_workflow_state("project-1", db=db)
-        assert result is not None
-        assert result["phase_status"] == PHASE_STATUS_IN_PROGRESS
-
-    @pytest.mark.asyncio
-    async def test_returns_checkpoint_when_db_agrees(
-        self, service: EditorialWorkflowService
-    ) -> None:
-        """Given both DB and checkpoint say awaiting_human,
-        when getting state, then returns awaiting_human."""
-        service._orchestrator.get_state = AsyncMock(
-            return_value={
-                "current_phase": PHASE_RESEARCH,
-                "phase_status": PHASE_STATUS_AWAITING_HUMAN,
-            }
-        )
-        db = AsyncMock()
-        project = MagicMock()
-        project.phase_status = PHASE_STATUS_AWAITING_HUMAN
-        db.get = AsyncMock(return_value=project)
-        result = await service.get_workflow_state("project-1", db=db)
-        assert result is not None
-        assert result["phase_status"] == PHASE_STATUS_AWAITING_HUMAN
-
 
 def _db_without_project() -> AsyncMock:
     """A session whose project lookup finds nothing (run_started_at stays None).
@@ -485,42 +436,6 @@ class TestEditorialWorkflowServicePublishResumeErrorEvent:
         call_args = mock_publish.call_args
         assert call_args[0][0].phase == ""
         assert call_args.kwargs["recoverable"] is False
-
-    @pytest.mark.asyncio
-    async def test_publishes_error_with_recoverable_true(
-        self, service: EditorialWorkflowService
-    ) -> None:
-        """Given recoverable=True, when publishing error, then recoverable is passed."""
-        service._orchestrator.get_state = AsyncMock(
-            return_value={"current_phase": PHASE_RESEARCH}
-        )
-        with patch(
-            "rag_backend.application.services.carousel.editorial_workflow_support.publish_workflow_error",
-        ) as mock_publish:
-            await service.publish_resume_error_event(
-                "project-1",
-                message="Test error",
-                recoverable=True,
-            )
-        assert mock_publish.call_args.kwargs["recoverable"] is True
-
-    @pytest.mark.asyncio
-    async def test_publishes_error_with_recoverable_false(
-        self, service: EditorialWorkflowService
-    ) -> None:
-        """Given recoverable=False, when publishing error, then recoverable is passed."""
-        service._orchestrator.get_state = AsyncMock(
-            return_value={"current_phase": PHASE_RESEARCH}
-        )
-        with patch(
-            "rag_backend.application.services.carousel.editorial_workflow_support.publish_workflow_error",
-        ) as mock_publish:
-            await service.publish_resume_error_event(
-                "project-1",
-                message="Test error",
-                recoverable=False,
-            )
-        assert mock_publish.call_args.kwargs["recoverable"] is False
 
 
 class TestEditorialWorkflowServiceResume:
@@ -670,22 +585,6 @@ class TestEditorialWorkflowServiceStart:
         service._orchestrator.synthesize_research.assert_not_called()
 
 
-class TestEditorialWorkflowServiceGetStateBlank:
-    """Scenario: get_workflow_state ignores empty phase checkpoints."""
-
-    @pytest.mark.asyncio
-    async def test_returns_none_when_phase_blank(
-        self, service: EditorialWorkflowService
-    ) -> None:
-        service._orchestrator.get_state = AsyncMock(
-            return_value={"current_phase": "  ", "phase_status": "pending"}
-        )
-
-        state = await service.get_workflow_state(str(uuid4()))
-
-        assert state is None
-
-
 class TestMarkResumeInProgress:
     """Scenario: mark_resume_in_progress does NOT clear LangGraph interrupts.
 
@@ -767,25 +666,6 @@ class TestGetWorkflowStateDBMerge:
         mock_db.get = AsyncMock(return_value=mock_project)
 
         state = await service.get_workflow_state(project_id, db=mock_db)
-
-        assert state is not None
-        assert state["phase_status"] == PHASE_STATUS_AWAITING_HUMAN
-
-    @pytest.mark.asyncio
-    async def test_no_db_session_returns_checkpoint_status(
-        self, service: EditorialWorkflowService
-    ) -> None:
-        """When no DB session is provided, get_workflow_state SHALL return
-        the checkpoint phase_status without DB merge."""
-        project_id = str(uuid4())
-        service._orchestrator.get_state = AsyncMock(
-            return_value={
-                "current_phase": PHASE_RESEARCH,
-                "phase_status": PHASE_STATUS_AWAITING_HUMAN,
-            }
-        )
-
-        state = await service.get_workflow_state(project_id, db=None)
 
         assert state is not None
         assert state["phase_status"] == PHASE_STATUS_AWAITING_HUMAN

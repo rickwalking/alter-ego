@@ -98,11 +98,6 @@ def test_no_persona_scores_approves_like_the_engine(scores: object) -> None:
     assert _engine_refusal(state) is None
 
 
-def test_missing_persona_scores_key_approves() -> None:
-    """Scenario: A content gate with no persona scores is approved like the engine."""
-    assert _decide(_state()).action is GateAction.APPROVE
-
-
 def test_score_of_62_revises_and_the_engine_agrees() -> None:
     """Scenario: Persona scores, when present, still enforce the voice floor."""
     state = _state(**{

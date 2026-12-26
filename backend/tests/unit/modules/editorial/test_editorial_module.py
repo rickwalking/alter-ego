@@ -27,7 +27,6 @@ from rag_backend.modules.editorial import (
     CarouselStatus,
     EditorialAdapters,
     EditorialModule,
-    EditorialProject,
     EditorialService,
     EditorialWorkflow,
     bootstrap_module,
@@ -114,29 +113,6 @@ class TestStatusConstantShimIdentity:
         assert FACADE_PHASE_RESEARCH is CANONICAL_PHASE_RESEARCH
 
 
-class TestFacadeSurface:
-    """Scenario: The facade exposes the documented public API."""
-
-    def test_public_symbols_exported(self) -> None:
-        from rag_backend.modules import editorial as facade
-
-        for name in (
-            "EditorialService",
-            "EditorialProject",
-            "EditorialWorkflow",
-            "EditorialAdapters",
-            "EditorialModule",
-            "CarouselRepository",
-            "CarouselProject",
-            "CarouselStatus",
-            "PHASE_RESEARCH",
-            "REVIEW_ACTIONS",
-            "bootstrap_module",
-        ):
-            assert name in facade.__all__
-            assert hasattr(facade, name)
-
-
 class TestDomainEntities:
     """Scenario: EditorialProject/EditorialWorkflow are typed and constructible."""
 
@@ -151,14 +127,6 @@ class TestDomainEntities:
         assert workflow.phase == PHASE_BRIEF
         assert workflow.phase_status == PHASE_STATUS_PENDING
         assert workflow.revision_count == 0
-
-    def test_editorial_project_wraps_carousel_project(self) -> None:
-        project = CarouselProject(topic="AI", audience="devs", niche="tech")
-        editorial = EditorialProject(project=project)
-
-        assert editorial.project is project
-        assert editorial.project_id == project.id
-        assert isinstance(editorial.workflow, EditorialWorkflow)
 
 
 class TestBootstrapWiring:

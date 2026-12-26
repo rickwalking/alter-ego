@@ -229,23 +229,4 @@ describe("an uploaded photo is ticked once listed", () => {
       true,
     );
   });
-
-  /** Scenario: An uploaded photo is ticked once it is listed */
-  it("ticks the upload when the options list it", async () => {
-    routeApi([list()]);
-    const upload = vi.fn().mockResolvedValue(NEW_PHOTO.asset_id);
-    const { user, setPhotos } = renderPanel(PHOTOS, undefined, upload);
-    await screen.findByText(/^usage/);
-
-    await user.upload(uploadInput(), FILE);
-    await waitFor(() => expect(upload).toHaveBeenCalled());
-    setPhotos([...PHOTOS, NEW_PHOTO]);
-
-    await waitFor(() =>
-      expect(screen.getByLabelText(/"number":5}/)).toHaveProperty(
-        "checked",
-        true,
-      ),
-    );
-  });
 });

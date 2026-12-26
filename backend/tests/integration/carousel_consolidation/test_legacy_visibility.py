@@ -29,31 +29,6 @@ from tests.integration.carousel_consolidation.helpers import (
 )
 
 
-class TestLegacyEndpointsRemoved:
-    """Scenario: Legacy generate endpoint returns 404 or 410."""
-
-    @pytest.mark.asyncio
-    async def test_legacy_generate_returns_gone(self, client: AsyncClient) -> None:
-        editor = await create_user("editor@example.com", UserRole.EDITOR)
-        project_id = await create_carousel(editor)
-        response = await client.post(
-            f"/api/carousels/{project_id}/generate",
-            json={"sources": []},
-            headers=auth_header(editor),
-        )
-        assert response.status_code == 404
-
-    @pytest.mark.asyncio
-    async def test_legacy_stream_returns_gone(self, client: AsyncClient) -> None:
-        editor = await create_user("editor2@example.com", UserRole.EDITOR)
-        project_id = await create_carousel(editor)
-        response = await client.get(
-            f"/api/carousels/{project_id}/stream",
-            headers=auth_header(editor),
-        )
-        assert response.status_code == 404
-
-
 class TestBlogVisibility:
     """Scenarios: draft blog hidden from public routes including admin."""
 

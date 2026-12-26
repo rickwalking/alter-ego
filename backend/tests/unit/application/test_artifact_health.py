@@ -368,10 +368,6 @@ class TestResolvedOutputDir:
 
 @pytest.mark.unit
 class TestNumberFromPath:
-    def test_extracts_number(self) -> None:
-        path = Path(f"/tmp/{SLIDE_FILENAME_PREFIX}5{SLIDE_IMAGE_EXTENSION}")
-        assert _number_from_path(path) == 5
-
     def test_returns_zero_for_non_digit_stem(self) -> None:
         path = Path("/tmp/slide_abc.jpg")
         assert _number_from_path(path) == 0

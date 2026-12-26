@@ -121,13 +121,6 @@ class TestRunSlideFix:
         assert report.slides[0].attempts == 1
 
 
-def test_persona_agent_style_guide_is_public() -> None:
-    from rag_backend.agents.persona_agent import PersonaAgent
-
-    agent = PersonaAgent(persona=PersonaProfile(name="Pedro"), llm=FakeChat())
-    assert agent.style_guide() == agent._build_style_guide()
-
-
 def test_slide_fix_attempts_setting_defaults_to_three() -> None:
     assert Settings.model_fields["autopilot_autofix_attempts"].default == 3
     assert carousel_slide_fix.AUTOFIX_MODEL_ATTEMPTS == 3

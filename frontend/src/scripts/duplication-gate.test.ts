@@ -15,6 +15,9 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
+/** Scans the whole source tree in a child process, which passes the 10 s unit default on a busy machine. */
+const SOURCE_TREE_TIMEOUT_MS = 60_000;
+
 const FRONTEND_ROOT = join(import.meta.dirname, "..", "..");
 const JSCPD_BIN = join(FRONTEND_ROOT, "node_modules", ".bin", "jscpd");
 const JSCPD_CONFIG = join(FRONTEND_ROOT, ".jscpd.json");
@@ -138,22 +141,26 @@ describe("Frontend duplication gate (AE-0149)", () => {
       );
     });
 
-    it("Then the measured source duplication does not exceed the threshold", () => {
-      const { status, output } = (() => {
-        try {
-          const out = execFileSync(JSCPD_BIN, ["src"], {
-            cwd: FRONTEND_ROOT,
-            encoding: "utf8",
-            stdio: ["pipe", "pipe", "pipe"],
-          });
-          return { status: 0, output: out };
-        } catch (err) {
-          const e = err as { status?: number; stdout?: string };
-          return { status: e.status ?? 1, output: e.stdout ?? "" };
-        }
-      })();
+    it(
+      "Then the measured source duplication does not exceed the threshold",
+      () => {
+        const { status, output } = (() => {
+          try {
+            const out = execFileSync(JSCPD_BIN, ["src"], {
+              cwd: FRONTEND_ROOT,
+              encoding: "utf8",
+              stdio: ["pipe", "pipe", "pipe"],
+            });
+            return { status: 0, output: out };
+          } catch (err) {
+            const e = err as { status?: number; stdout?: string };
+            return { status: e.status ?? 1, output: e.stdout ?? "" };
+          }
+        })();
 
-      expect(status, output).toBe(0);
-    });
+        expect(status, output).toBe(0);
+      },
+      SOURCE_TREE_TIMEOUT_MS,
+    );
   });
 });

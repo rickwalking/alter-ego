@@ -2,18 +2,16 @@ name: CI Gate
 
 # AE-0203 Phase 2: a single ALWAYS-running aggregator check.
 #
-# The existing gate workflows (backend-quality-gates, frontend-quality-gates,
-# agent-ticket-hygiene) are PATH-FILTERED, so none of them runs on every PR.
-# GitHub blocks a PR on any REQUIRED check that does not run, so requiring those
-# path-scoped checks would permanently deadlock scope-limited PRs. This workflow
-# has NO `paths:` filter on `pull_request`, so the `ci-gate` job runs on EVERY
-# PR and is the single required status check for `main`.
+# The gates of a scope only matter to a PR that touches it, and GitHub blocks a
+# PR on any REQUIRED check that does not run, so requiring path-scoped checks
+# would permanently deadlock scope-limited PRs. This workflow has NO `paths:`
+# filter on `pull_request`: it calls the backend and frontend quality-gate
+# workflows for the scopes a PR touches, and its `ci-gate` job runs on EVERY PR
+# and is the single required status check for `main`.
 #
 # Skipped == pass: a gate job whose scope a PR does not touch is `skipped`, which
 # `ci-gate` treats as success. A docs-only PR skips all gates and still goes
 # green (never deadlocks); a real gate `failure`/`cancelled` makes `ci-gate` red.
-#
-# This file is ADDITIVE — it does not modify the existing gate workflows.
 
 on:
   pull_request:
@@ -43,8 +41,12 @@ jobs:
           filters: |
             backend:
               - 'backend/**'
-              - 'scripts/check_blog_v1_dead_code.py'
+              - 'scripts/check_*.py'
+              - 'scripts/gherkin_refs_baseline.json'
+              - 'scripts/lib/**'
               - 'scripts/ci/**'
+              - '.github/workflows/backend-quality-gates.yml'
+              - '.github/workflows/ci-gate.yml'
               - 'scripts/metrics/**'
               - 'docs/architecture/openapi.json'
               - 'docker-compose.prod.yml'
@@ -52,115 +54,38 @@ jobs:
             frontend:
               - 'frontend/**'
               - 'backend/src/rag_backend/agents/service_catalog.json'
-              - 'scripts/check_blog_v1_dead_code.py'
+              - 'scripts/check_*.py'
+              - 'scripts/gherkin_refs_baseline.json'
+              - 'scripts/lib/**'
               - 'scripts/ci/**'
+              - '.github/workflows/frontend-quality-gates.yml'
+              - '.github/workflows/ci-gate.yml'
               - 'docs/architecture/openapi.json'
             agent:
               - '.agent/**'
               - 'scripts/agent_tasks/**'
 
+  # The quality-gate workflows ARE the gate. This file used to run every gate a
+  # second time beside them, which doubled the runners and the chances of a false
+  # failure without checking anything more. test_ci_gate_parts_ae0698.py proves
+  # that the called workflows run every gate gates.sh knows.
   backend-gate:
-    name: backend-gate (${{ matrix.part }})
     needs: detect
     if: needs.detect.outputs.backend == 'true'
-    # Pinned: ubuntu-latest is now 26.04, which Playwright has no browsers for.
-    runs-on: ubuntu-24.04
-    # AE-0698: tests and mutation one after the other passed 90 min on a slow
-    # runner. The two parts together run every backend gate, and ci-gate waits
-    # for both (test_ci_gate_parts_ae0698.py).
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - part: checks
-            gates: backend --except=mutation
-          - part: mutation
-            gates: backend:mutation
-    # AE-0417: a hung test must not hold the runner for hours.
-    timeout-minutes: 90
-    services:
-      postgres:
-        image: postgres:16-alpine
-        env:
-          POSTGRES_USER: test
-          POSTGRES_PASSWORD: test
-          POSTGRES_DB: rag_test
-        options: >-
-          --health-cmd pg_isready
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 5
-        ports:
-          - 5432:5432
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-
-      - name: Install uv
-        uses: astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86 # v5
-        with:
-          version: "0.13.5"
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-
-      - name: Install dependencies
-        working-directory: backend
-        run: uv sync --locked
-
-      - name: Install the slide export browser
-        working-directory: backend
-        run: uv run playwright install --with-deps chromium-headless-shell
-
-      - name: Setup Node.js (jscpd for backend:duplication)
-        uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-          cache: npm
-          cache-dependency-path: frontend/package-lock.json
-
-      - name: Install jscpd (frontend devDependencies)
-        working-directory: frontend
-        run: npm ci
-
-      - name: Run backend gates
-        working-directory: .
-        run: bash scripts/ci/gates.sh ${{ matrix.gates }}
-        env:
-          GATES_REQUIRE_ALL: "1"
-          DATABASE_URL: postgresql+asyncpg://test:test@localhost:5432/rag_test
-          SECRET_KEY: test-secret-key-for-ci-tests!!
-          ANON_SECRET_KEY: test-anon-secret-for-ci-tests!
+    permissions:
+      contents: read
+      pull-requests: write
+    uses: ./.github/workflows/backend-quality-gates.yml
+    secrets: inherit
 
   frontend-gate:
-    name: frontend-gate
     needs: detect
     if: needs.detect.outputs.frontend == 'true'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-          cache: npm
-          cache-dependency-path: frontend/package-lock.json
-
-      - name: Install dependencies
-        working-directory: frontend
-        run: npm ci
-
-      - name: Run frontend gates
-        working-directory: .
-        run: bash scripts/ci/gates.sh frontend
-        env:
-          GATES_REQUIRE_ALL: "1"
+    permissions:
+      contents: read
+      pull-requests: write
+    uses: ./.github/workflows/frontend-quality-gates.yml
+    secrets: inherit
 
   agent-gate:
     name: agent-gate
@@ -194,7 +119,7 @@ jobs:
       - name: Aggregate gate results (skipped = not-applicable scope = pass)
         if: always()
         run: |
-          results='${{ needs.backend-gate.result }} ${{ needs.frontend-gate.result }} ${{ needs.agent-gate.result }}'
+          results='${{ needs.detect.result }} ${{ needs.backend-gate.result }} ${{ needs.frontend-gate.result }} ${{ needs.agent-gate.result }}'
           echo "results: $results"
           for r in $results; do
             if [ "$r" = "failure" ] || [ "$r" = "cancelled" ]; then

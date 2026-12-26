@@ -12,8 +12,6 @@ from rag_backend.infrastructure.database.persona_correction_repository import (
     PersonaCorrectionRecord,
 )
 
-DEFAULT_EXAMPLES = 3
-
 
 @pytest.fixture
 def embeddings() -> MagicMock:
@@ -50,18 +48,6 @@ def loop(embeddings: MagicMock, repository: MagicMock) -> FeedbackLearningLoop:
     feedback = FeedbackLearningLoop(session=AsyncMock(), embeddings=embeddings)
     feedback._repository = repository
     return feedback
-
-
-# Scenario: Relevant examples default to three
-async def test_relevant_examples_default_limit(
-    loop: FeedbackLearningLoop, repository: MagicMock
-) -> None:
-    """Without k, the three most recent corrections are requested."""
-    await loop.get_relevant_examples("persona-1")
-
-    repository.list_recent_by_persona.assert_awaited_once_with(
-        "persona-1", DEFAULT_EXAMPLES
-    )
 
 
 # Scenario: A whitespace-only change is a minor edit

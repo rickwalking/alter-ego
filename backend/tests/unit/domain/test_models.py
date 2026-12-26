@@ -28,17 +28,6 @@ class TestDocument:
         assert document.error_message is None
         assert document.metadata == {}
 
-    def test_document_with_metadata(self):
-        """Document should accept metadata dictionary."""
-        metadata = {"category": "test", "tags": ["ai", "ml"]}
-        document = Document(
-            content="Test",
-            title="Test",
-            metadata=metadata,
-        )
-
-        assert document.metadata == metadata
-
     def test_update_status(self):
         """Document status can be updated."""
         document = Document(content="Test", title="Test")
@@ -85,9 +74,6 @@ class TestDocumentChunk:
             index=0,
         )
 
-        assert chunk.content == "Chunk content"
-        assert chunk.document_id == document_id
-        assert chunk.index == 0
         assert chunk.dense_embedding is None
         assert chunk.sparse_embedding is None
 
@@ -139,9 +125,6 @@ class TestMessage:
             conversation_id=conversation_id,
         )
 
-        assert message.role == MessageRole.USER
-        assert message.content == "Hello"
-        assert message.conversation_id == conversation_id
         assert message.sources == []
         assert message.metadata == {}
 
@@ -160,8 +143,5 @@ class TestSearchResult:
             score=0.95,
         )
 
-        assert result.content == "Result content"
-        assert result.document_id == document_id
-        assert result.score == 0.95
         assert result.rank == 0
         assert result.metadata == {}

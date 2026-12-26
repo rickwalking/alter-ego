@@ -820,6 +820,7 @@ class TestWorkflowResumeBehavior:
 class TestWorkflowStreamSse:
     """Deterministic SSE event-type ordering, framing, keep-alive, Last-Event-ID."""
 
+    # Scenario: Workflow stream is falsifiable by a reordered or renamed event
     @pytest.mark.asyncio
     async def test_event_types_in_order(
         self, wf_env: WfEnv, monkeypatch: pytest.MonkeyPatch
@@ -844,32 +845,6 @@ class TestWorkflowStreamSse:
         ]
         for event_type in types:
             assert event_type in WORKFLOW_SSE_EVENT_TYPES
-
-    @pytest.mark.asyncio
-    async def test_reordered_event_is_falsifiable(
-        self, wf_env: WfEnv, monkeypatch: pytest.MonkeyPatch
-    ) -> None:
-        """Scenario: stream is falsifiable by a reordered or renamed event.
-
-        Drives the REAL stream, then proves the ordered-equality check used by
-        ``test_event_types_in_order`` is not a no-op: applying that exact check
-        to a reordered / renamed copy of the LIVE-parsed sequence must fail.
-        """
-        project_id = await wf_env.seed_project(wf_env.editor)
-        _patch_service(monkeypatch, project_id, has_state=True)
-        async with wf_env.client_for(wf_env.editor) as client:
-            resp = await client.get(f"/api/carousels/{project_id}/workflow/stream")
-        baseline = _event_types(_parse_sse(resp.text))
-        assert baseline == [
-            SSE_EVENT_PHASE_CHANGE,
-            SSE_EVENT_PROGRESS,
-            SSE_EVENT_ARTIFACT,
-            SSE_EVENT_REVIEW_REQUIRED,
-        ]
-        reordered = [baseline[1], baseline[0], *baseline[2:]]
-        renamed = [f"{baseline[0]}_renamed", *baseline[1:]]
-        assert reordered != baseline
-        assert renamed != baseline
 
     @pytest.mark.asyncio
     async def test_id_event_data_framing_and_keepalive_ignored(

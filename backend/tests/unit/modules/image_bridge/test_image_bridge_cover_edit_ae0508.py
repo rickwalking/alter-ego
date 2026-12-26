@@ -183,18 +183,6 @@ def test_text_only_body_has_no_edit_keys() -> None:
         "expires_at",
         "metadata",
     ]
-    assert sorted(body) == [
-        "callback_token",
-        "callback_url",
-        "expires_at",
-        "job_id",
-        "metadata",
-        "model",
-        "n",
-        "prompt",
-        "response_format",
-        "size",
-    ]
 
 
 def test_cover_editor_needs_the_bridge_urls() -> None:

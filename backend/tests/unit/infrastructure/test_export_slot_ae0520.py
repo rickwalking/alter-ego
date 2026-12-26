@@ -216,7 +216,9 @@ async def test_assets_and_pdf_build_run_in_worker_threads(tmp_path: Path) -> Non
         patch.object(
             export_node,
             "prepare_carousel_export_assets",
-            side_effect=lambda _dir, _project: asset_threads.append(threading.get_ident()),
+            side_effect=lambda _dir, _project: asset_threads.append(
+                threading.get_ident()
+            ),
         ),
         patch.object(PdfSlideBuilder, "build", side_effect=build),
     ):

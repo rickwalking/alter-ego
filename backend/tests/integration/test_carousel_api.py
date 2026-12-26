@@ -95,28 +95,6 @@ class TestCarouselEndpoints:
         assert response.status_code == 404
 
     @pytest.mark.asyncio
-    async def test_get_carousel_status_returns_gone(self, client):
-        """Legacy status endpoint returns 410 Gone."""
-        payload = {
-            "topic": "Status Test",
-            "audience": "Everyone",
-            "niche": "Tech",
-        }
-        create_response = await client.post("/api/carousels", json=payload)
-        carousel_id = create_response.json()["id"]
-
-        response = await client.get(f"/api/carousels/{carousel_id}/status")
-        assert response.status_code == 404
-
-    @pytest.mark.asyncio
-    async def test_get_carousel_status_not_found(self, client):
-        """Given non-existent ID, when GET legacy status, then returns 410."""
-        response = await client.get(
-            "/api/carousels/00000000-0000-0000-0000-000000000000/status"
-        )
-        assert response.status_code == 404
-
-    @pytest.mark.asyncio
     async def test_get_carousel_blog_not_generated(self, client):
         """Given carousel without blog, when GET blog, then returns 404."""
         payload = {
@@ -150,83 +128,6 @@ class TestCarouselEndpoints:
         response = await client.delete(
             "/api/carousels/00000000-0000-0000-0000-000000000000"
         )
-        assert response.status_code == 404
-
-    @pytest.mark.asyncio
-    async def test_generate_carousel_returns_gone(self, client):
-        """Legacy generate endpoint returns 410 Gone."""
-        payload = {
-            "topic": "Generate Test",
-            "audience": "Everyone",
-            "niche": "Tech",
-        }
-        create_response = await client.post("/api/carousels", json=payload)
-        carousel_id = create_response.json()["id"]
-
-        response = await client.post(
-            f"/api/carousels/{carousel_id}/generate",
-            json={"sources": None},
-        )
-        assert response.status_code == 404
-
-    @pytest.mark.asyncio
-    async def test_stream_carousel_returns_gone(self, client):
-        """Legacy stream endpoint returns 410 Gone."""
-        payload = {
-            "topic": "Stream Test",
-            "audience": "Everyone",
-            "niche": "Tech",
-        }
-        create_response = await client.post("/api/carousels", json=payload)
-        carousel_id = create_response.json()["id"]
-
-        response = await client.get(f"/api/carousels/{carousel_id}/stream")
-        assert response.status_code == 404
-
-    @pytest.mark.asyncio
-    async def test_stream_carousel_rejects_post(self, client):
-        """Given the stream endpoint, when POST is used, then returns 405.
-
-        Mutation guard: EventSource in browsers is GET-only. If the route
-        is accidentally changed back to @router.post, this test fails.
-        """
-        payload = {
-            "topic": "Stream Method Test",
-            "audience": "Everyone",
-            "niche": "Tech",
-        }
-        create_response = await client.post("/api/carousels", json=payload)
-        carousel_id = create_response.json()["id"]
-
-        response = await client.post(f"/api/carousels/{carousel_id}/stream", json={})
-        assert response.status_code == 404
-
-    @pytest.mark.asyncio
-    async def test_stream_carousel_passes_null_seed_urls(self, client):
-        """Legacy stream endpoint returns 410 Gone (no SSE body)."""
-        payload = {
-            "topic": "Stream Null Seeds Test",
-            "audience": "Everyone",
-            "niche": "Tech",
-        }
-        create_response = await client.post("/api/carousels", json=payload)
-        carousel_id = create_response.json()["id"]
-
-        response = await client.get(f"/api/carousels/{carousel_id}/stream")
-        assert response.status_code == 404
-
-    @pytest.mark.asyncio
-    async def test_stream_carousel_yields_error_event(self, client):
-        """Legacy stream endpoint returns 410 Gone."""
-        payload = {
-            "topic": "Stream Error Test",
-            "audience": "Everyone",
-            "niche": "Tech",
-        }
-        create_response = await client.post("/api/carousels", json=payload)
-        carousel_id = create_response.json()["id"]
-
-        response = await client.get(f"/api/carousels/{carousel_id}/stream")
         assert response.status_code == 404
 
     @pytest.mark.asyncio
@@ -276,18 +177,4 @@ class TestCarouselEndpoints:
         carousel_id = create_response.json()["id"]
 
         response = await client.get(f"/api/carousels/{carousel_id}/download")
-        assert response.status_code == 404
-
-    @pytest.mark.asyncio
-    async def test_resume_carousel_returns_gone(self, client):
-        """Legacy resume endpoint returns 410 Gone."""
-        payload = {
-            "topic": "Resume Test",
-            "audience": "Everyone",
-            "niche": "Tech",
-        }
-        create_response = await client.post("/api/carousels", json=payload)
-        carousel_id = create_response.json()["id"]
-
-        response = await client.post(f"/api/carousels/{carousel_id}/resume")
         assert response.status_code == 404

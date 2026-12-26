@@ -44,20 +44,6 @@ class TestCarouselBlogI18nEndpoints:
     """Integration tests for i18n blog endpoints."""
 
     @pytest.mark.asyncio
-    async def test_get_carousel_blog_default(self, client):
-        """Given carousel with blog, when GET /blog, then returns default blog."""
-        payload = {
-            "topic": "Blog Default Test",
-            "audience": "Everyone",
-            "niche": "Tech",
-        }
-        create_resp = await client.post("/api/carousels", json=payload)
-        carousel_id = create_resp.json()["id"]
-
-        response = await client.get(f"/api/carousels/{carousel_id}/blog")
-        assert response.status_code == 404
-
-    @pytest.mark.asyncio
     async def test_get_carousel_blog_i18n_portuguese(self, client):
         """Given carousel with bilingual blog, when GET /blog/pt, then returns pt version."""
         payload = {

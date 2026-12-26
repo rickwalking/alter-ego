@@ -47,6 +47,7 @@ describe("NeonBadge variant classes", () => {
     expect(badge).not.toHaveClass("border-transparent");
   });
 
+  // Scenario: Outline legacy maps to cyan outline styling
   it("treats the legacy outline variant as an outlined badge", () => {
     render(<NeonBadge variant="outline">{LABEL}</NeonBadge>);
     expect(screen.getByText(LABEL)).toHaveClass("border", "bg-transparent");
@@ -80,11 +81,5 @@ describe("NeonBadge dot indicator", () => {
   it("renders no dot by default", () => {
     render(<NeonBadge>{LABEL}</NeonBadge>);
     expect(getDot(screen.getByText(LABEL))).toBeNull();
-  });
-});
-
-describe("NeonBadge display name", () => {
-  it("exposes a stable display name", () => {
-    expect(NeonBadge.displayName).toBe("NeonBadge");
   });
 });

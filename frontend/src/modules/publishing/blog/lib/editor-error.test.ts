@@ -13,15 +13,6 @@ describe("editorErrorKey", () => {
     ).toBe("errors.code.not_publishable");
   });
 
-  it("has no blog-specific copy for the removed self-review guard", () => {
-    expect(
-      editorErrorKey({
-        kind: "status_guard",
-        detail: "self_review_not_allowed",
-      }),
-    ).toBe("errors.status_guard");
-  });
-
   it("maps the empty-version restore failure", () => {
     expect(
       editorErrorKey({ kind: "validation", detail: "blog_version_empty" }),

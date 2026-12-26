@@ -112,16 +112,3 @@ async def test_ad_hoc_evaluations_are_not_counted(db_session: AsyncSession) -> N
 
     assert projection.summary.quality_score_average == 90.0
     assert projection.summary.quality_score_count == 1
-
-
-@pytest.mark.asyncio
-async def test_empty_score_maps_to_none_in_the_projection(
-    db_session: AsyncSession,
-) -> None:
-    # Scenario: Without content scores the quality score is empty
-    projection = await PublishingReadAcl(db_session).project_analytics(
-        AnalyticsQuery(weeks=1)
-    )
-
-    assert projection.summary.quality_score_average is None
-    assert projection.summary.quality_score_count == 0

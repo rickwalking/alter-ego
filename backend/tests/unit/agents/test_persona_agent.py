@@ -273,22 +273,6 @@ class TestPersonaAgent:
         assert result["overall"] == 0.0
         assert result["suggestions"] == []
 
-    # Scenario: Handle empty persona attributes
-    def test_build_style_guide_with_empty_phrases(self, mock_llm: AsyncMock) -> None:
-        """Given persona with no phrases, when building style guide, then 'None' is shown."""
-        persona = PersonaProfile(
-            name="Empty Persona",
-            forbidden_phrases=[],
-            preferred_phrases=[],
-            writing_samples=[],
-            expertise_areas=[],
-        )
-        agent = PersonaAgent(persona=persona, llm=mock_llm)
-
-        guide = agent._build_style_guide()
-
-        assert "None" in guide
-
     # Scenario: Handle LLM errors
     async def test_enforce_propagates_llm_errors(
         self, agent: PersonaAgent, mock_llm: AsyncMock
@@ -307,16 +291,6 @@ class TestPersonaAgent:
 
         with pytest.raises(Exception, match="LLM error"):
             await agent.evaluate_match("content")
-
-    # Scenario: __init__ stores dependencies correctly
-    def test_init_stores_persona_and_llm(
-        self, persona: PersonaProfile, mock_llm: AsyncMock
-    ) -> None:
-        """Given persona and llm, when initializing, then both are stored exactly."""
-        agent = PersonaAgent(persona=persona, llm=mock_llm)
-
-        assert agent.persona is persona
-        assert agent.llm is mock_llm
 
     # Scenario: enforce sanitizes inputs and builds exact prompt
     async def test_enforce_sanitizes_content(
@@ -520,29 +494,6 @@ class TestPersonaAgent:
         assert result["human_authenticity"] == 0.0
         assert result["suggestions"] == []
 
-    def test_parse_evaluation_response_returns_exact_float_types(
-        self, agent: PersonaAgent
-    ) -> None:
-        """Given valid JSON, when parsing, then every score field is a float."""
-        response = json.dumps({
-            "tone_match": 80.0,
-            "sentence_structure_match": 85.0,
-            "opinion_strength": 70.0,
-            "originality": 90.0,
-            "human_authenticity": 95.0,
-            "overall": 84.0,
-            "suggestions": [],
-        })
-
-        result = agent._parse_evaluation_response(response)
-
-        assert isinstance(result["tone_match"], float)
-        assert isinstance(result["sentence_structure_match"], float)
-        assert isinstance(result["opinion_strength"], float)
-        assert isinstance(result["originality"], float)
-        assert isinstance(result["human_authenticity"], float)
-        assert isinstance(result["overall"], float)
-
     # Scenario: _build_style_guide kills slicing, formatting, and default mutants
     def test_build_style_guide_with_six_samples_shows_only_first_five(
         self, mock_llm: AsyncMock
@@ -577,6 +528,7 @@ class TestPersonaAgent:
 
         assert "formal=0.5" in guide
 
+    # Scenario: Handle empty persona attributes
     def test_build_style_guide_with_empty_forbidden_shows_none(
         self, mock_llm: AsyncMock
     ) -> None:

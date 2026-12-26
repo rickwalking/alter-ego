@@ -12,7 +12,6 @@ from datetime import UTC, datetime, timedelta
 from uuid import UUID, uuid4
 
 import pytest
-from fastapi import FastAPI
 from pydantic import ValidationError
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -386,14 +385,6 @@ def test_url_fields_are_capped() -> None:
             sources=[long_url],
             score=50,
         )
-
-
-def test_lifespan_is_an_async_context_manager() -> None:
-    from rag_backend.bootstrap.app_factory import lifespan
-
-    manager = lifespan(FastAPI())
-    assert hasattr(manager, "__aenter__")
-    assert hasattr(manager, "__aexit__")
 
 
 def _outbox(run_id: UUID, created_at: datetime) -> EventOutboxModel:

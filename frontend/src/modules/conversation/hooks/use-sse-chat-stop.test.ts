@@ -121,6 +121,8 @@ describe("useSseChat stop", () => {
       "first",
       "second",
     ]);
+    expect(stream.count).toBe(2);
+    expect(result.current.isStreaming).toBe(true);
     expect(result.current.awaitingReply).toBe(false);
   });
 

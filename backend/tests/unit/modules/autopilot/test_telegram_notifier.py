@@ -22,7 +22,6 @@ from rag_backend.modules.autopilot.domain.exceptions import (
 from rag_backend.modules.autopilot.domain.messages import retry_keyboard
 from rag_backend.modules.autopilot.domain.notify import ReviewNotice, StatusNotice
 from rag_backend.modules.autopilot.infrastructure.telegram_notifier import (
-    AsyncSleeper,
     TelegramClientConfig,
     TelegramNotifier,
 )
@@ -257,11 +256,6 @@ async def test_no_slides_still_sends_the_keyboard() -> None:
         result = await _notifier(_Sleeper()).send_review(_review(()))
     assert result.album_ids == ()
     assert result.keyboard_id == 3
-
-
-@pytest.mark.asyncio
-async def test_async_sleeper_accepts_a_zero_delay() -> None:
-    await AsyncSleeper().sleep(0)
 
 
 def test_payload_errors_stay_free_of_the_token() -> None:

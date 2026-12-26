@@ -1,8 +1,11 @@
-"""The CI gate runs the backend gates in parallel parts and drops none of them.
+"""A pull request runs every gate once, in parallel parts, and drops none of them.
 
 Feature: the backend gate finishes in time without losing a check
-  Scenario: the parts together run every backend gate exactly once
+  Scenario: the called workflows run every gate
   Scenario: every part blocks the merge
+  Scenario: the parts of the tests together are the whole suite
+  Scenario: the parts of the mutation run together are every mutant
+  Scenario: a failed part turns the documented check red
   Scenario: a gate left out of a run is reported as skipped
   Scenario: an unknown gate name is refused
 """
@@ -10,6 +13,7 @@ Feature: the backend gate finishes in time without losing a check
 from __future__ import annotations
 
 import os
+import re
 import shutil
 import subprocess
 from pathlib import Path
@@ -19,9 +23,14 @@ import yaml
 
 REPO_ROOT = Path(__file__).resolve().parents[4]
 GATES = REPO_ROOT / "scripts" / "ci" / "gates.sh"
-WORKFLOW = REPO_ROOT / ".github" / "workflows" / "ci-gate.yml"
+WORKFLOWS = REPO_ROOT / ".github" / "workflows"
 BASH = shutil.which("bash") or "bash"
-BACKEND_JOB = "backend-gate"
+SCOPES = ("backend", "frontend")
+ADVISORY = {
+    "duplication-tests-advisory",
+    "dead-files-advisory",
+    "mutation-advisory",
+}
 EXIT_USAGE = 2
 
 
@@ -36,38 +45,85 @@ def _gates(script: Path, *args: str) -> subprocess.CompletedProcess[str]:
     )
 
 
-def _listed(*args: str) -> list[str]:
-    result = _gates(GATES, *args, "--list")
-    assert result.returncode == 0, result.stderr
-    return result.stdout.split()
+def _jobs(name: str) -> dict[str, dict]:
+    return yaml.safe_load((WORKFLOWS / name).read_text(encoding="utf-8"))["jobs"]
 
 
-def _part_gates(gates: str) -> list[str]:
-    target = gates.split()[0]
-    return [target] if ":" in target else _listed(*gates.split())
+def _quality(scope: str) -> dict[str, dict]:
+    return _jobs(f"{scope}-quality-gates.yml")
 
 
-# Scenario: the parts together run every backend gate exactly once
-def test_the_parts_cover_every_backend_gate_once() -> None:
-    job = yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))["jobs"][BACKEND_JOB]
-    parts = job["strategy"]["matrix"]["include"]
+# Scenario: the called workflows run every gate
+@pytest.mark.parametrize("scope", SCOPES)
+def test_the_called_workflow_runs_every_gate(scope: str) -> None:
+    runs = [
+        step.get("run", "") for job in _quality(scope).values() for step in job["steps"]
+    ]
+    ran = {gate for run in runs for gate in re.findall(rf"{scope}:[\w-]+", run)}
 
-    ran = [gate for part in parts for gate in _part_gates(part["gates"])]
+    listed = _gates(GATES, scope, "--list")
 
-    assert sorted(ran) == sorted(_listed("backend"))
-    assert "backend:mutation" in ran
-    assert any("${{ matrix.gates }}" in step.get("run", "") for step in job["steps"])
+    assert listed.returncode == 0, listed.stderr
+    assert ran == set(listed.stdout.split())
 
 
 # Scenario: every part blocks the merge
-def test_every_part_blocks_the_merge() -> None:
-    jobs = yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))["jobs"]
-    job = jobs[BACKEND_JOB]
+@pytest.mark.parametrize("scope", SCOPES)
+def test_every_part_blocks_the_merge(scope: str) -> None:
+    jobs = _jobs("ci-gate.yml")
+    call = jobs[f"{scope}-gate"]
 
-    assert BACKEND_JOB in jobs["ci-gate"]["needs"]
-    assert "needs.backend-gate.result" in jobs["ci-gate"]["steps"][0]["run"]
-    assert "continue-on-error" not in job
-    assert all("continue-on-error" not in step for step in job["steps"])
+    assert call["uses"] == f"./.github/workflows/{scope}-quality-gates.yml"
+    assert "continue-on-error" not in call
+    assert f"{scope}-gate" in jobs["ci-gate"]["needs"]
+    assert f"needs.{scope}-gate.result" in jobs["ci-gate"]["steps"][0]["run"]
+    assert "needs.detect.result" in jobs["ci-gate"]["steps"][0]["run"]
+    lenient = {n for n, job in _quality(scope).items() if "continue-on-error" in job}
+    assert lenient <= ADVISORY
+
+
+# Scenario: the parts of the tests together are the whole suite
+@pytest.mark.parametrize(
+    ("scope", "job", "variable"),
+    [
+        ("backend", "test-part", "BACKEND_TEST_PART"),
+        ("frontend", "test", "FRONTEND_TEST_PART"),
+    ],
+)
+def test_the_test_parts_are_the_whole_suite(
+    scope: str, job: str, variable: str
+) -> None:
+    part = _quality(scope)[job]
+    numbers = part["strategy"]["matrix"]["part"]
+    specs = [
+        step["env"][variable]
+        for step in part["steps"]
+        if variable in step.get("env", {})
+    ]
+
+    assert specs == [f"${{{{ matrix.part }}}}/{len(numbers)}"]
+    assert numbers == list(range(1, len(numbers) + 1))
+
+
+# Scenario: the parts of the mutation run together are every mutant
+def test_the_mutation_parts_are_every_mutant() -> None:
+    digits = _quality("backend")["mutation-part"]["strategy"]["matrix"]["digits"]
+
+    assert sorted("".join(digits)) == list("0123456789")
+
+
+# Scenario: a failed part turns the documented check red
+@pytest.mark.parametrize(
+    ("job", "part"), [("test", "test-part"), ("mutation", "mutation-part")]
+)
+def test_a_failed_part_turns_the_documented_check_red(job: str, part: str) -> None:
+    verdict = _quality("backend")[job]
+
+    assert verdict["needs"] == [part]
+    assert verdict["if"] == "${{ !cancelled() }}"
+    assert verdict["steps"][0]["run"] == (
+        f'test "${{{{ needs.{part}.result }}}}" = success'
+    )
 
 
 # Scenario: a gate left out of a run is reported as skipped

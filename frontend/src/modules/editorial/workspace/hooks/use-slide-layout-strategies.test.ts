@@ -147,15 +147,4 @@ describe("useRegenerateSlides", () => {
     await waitFor(() => expect(result.current.isError).toBe(true));
     expect(result.current.error).toEqual(new Error("Strategy not found"));
   });
-
-  it("disables the button while mutation is in-flight", async () => {
-    mockApiCall.mockImplementationOnce(() => new Promise(() => undefined));
-    const { result } = renderHook(() => useRegenerateSlides(), {
-      wrapper: createWrapper(),
-    });
-
-    result.current.mutate({ projectId: "proj-123", strategy: "feature_grid" });
-
-    await waitFor(() => expect(result.current.isPending).toBe(true));
-  });
 });

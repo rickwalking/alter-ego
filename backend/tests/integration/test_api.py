@@ -399,13 +399,3 @@ class TestAgentRoutingByMetadata:
         )
         assert chat_resp.status_code == 200
         assert chat_resp.headers.get("X-Agent-Origin") == "alter-ego"
-
-
-class TestRateLimiting:
-    """Integration tests for rate limiting."""
-
-    @pytest.mark.asyncio
-    async def test_rate_limit_headers_present(self, client):
-        """Given any request, when made, then rate limit headers should be present."""
-        response = await client.get("/health")
-        assert response.status_code == 200

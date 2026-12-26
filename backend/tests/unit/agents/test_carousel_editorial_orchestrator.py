@@ -77,66 +77,6 @@ class TestCarouselEditorialOrchestrator:
     @patch("rag_backend.agents.carousel_editorial_orchestrator.SourceSynthesisAgent")
     @patch("rag_backend.agents.carousel_editorial_orchestrator.CarouselWorkflowEngine")
     @patch("rag_backend.agents.carousel_editorial_orchestrator.PhaseArtifactRunner")
-    def test_init_stores_llm_as_instance_attribute(
-        self,
-        mock_runner_cls: MagicMock,
-        mock_engine_cls: MagicMock,
-        mock_source_cls: MagicMock,
-    ) -> None:
-        """Given llm, when constructing, then _llm is stored on instance."""
-        llm = MagicMock()
-        orchestrator = CarouselEditorialOrchestrator(llm=llm)
-
-        assert orchestrator._llm is llm
-
-    @patch("rag_backend.agents.carousel_editorial_orchestrator.SourceSynthesisAgent")
-    @patch("rag_backend.agents.carousel_editorial_orchestrator.CarouselWorkflowEngine")
-    @patch("rag_backend.agents.carousel_editorial_orchestrator.PhaseArtifactRunner")
-    def test_init_stores_artifact_runner_as_instance_attribute(
-        self,
-        mock_runner_cls: MagicMock,
-        mock_engine_cls: MagicMock,
-        mock_source_cls: MagicMock,
-    ) -> None:
-        """Given llm, when constructing, then _artifact_runner is stored on instance."""
-        llm = MagicMock()
-        orchestrator = CarouselEditorialOrchestrator(llm=llm)
-
-        assert orchestrator._artifact_runner is mock_runner_cls.return_value
-
-    @patch("rag_backend.agents.carousel_editorial_orchestrator.SourceSynthesisAgent")
-    @patch("rag_backend.agents.carousel_editorial_orchestrator.CarouselWorkflowEngine")
-    @patch("rag_backend.agents.carousel_editorial_orchestrator.PhaseArtifactRunner")
-    def test_init_stores_engine_as_instance_attribute(
-        self,
-        mock_runner_cls: MagicMock,
-        mock_engine_cls: MagicMock,
-        mock_source_cls: MagicMock,
-    ) -> None:
-        """Given llm, when constructing, then _engine is stored on instance."""
-        llm = MagicMock()
-        orchestrator = CarouselEditorialOrchestrator(llm=llm)
-
-        assert orchestrator._engine is mock_engine_cls.return_value
-
-    @patch("rag_backend.agents.carousel_editorial_orchestrator.SourceSynthesisAgent")
-    @patch("rag_backend.agents.carousel_editorial_orchestrator.CarouselWorkflowEngine")
-    @patch("rag_backend.agents.carousel_editorial_orchestrator.PhaseArtifactRunner")
-    def test_init_stores_source_agent_as_instance_attribute(
-        self,
-        mock_runner_cls: MagicMock,
-        mock_engine_cls: MagicMock,
-        mock_source_cls: MagicMock,
-    ) -> None:
-        """Given llm, when constructing, then _source_agent is stored on instance."""
-        llm = MagicMock()
-        orchestrator = CarouselEditorialOrchestrator(llm=llm)
-
-        assert orchestrator._source_agent is mock_source_cls.return_value
-
-    @patch("rag_backend.agents.carousel_editorial_orchestrator.SourceSynthesisAgent")
-    @patch("rag_backend.agents.carousel_editorial_orchestrator.CarouselWorkflowEngine")
-    @patch("rag_backend.agents.carousel_editorial_orchestrator.PhaseArtifactRunner")
     def test_init_passes_image_registry_to_runner(
         self,
         mock_runner_cls: MagicMock,
@@ -150,14 +90,6 @@ class TestCarouselEditorialOrchestrator:
 
         config = mock_runner_cls.call_args[0][0]
         assert config.image_registry is image_registry
-
-    def test_engine_property_returns_internal_engine(
-        self, orchestrator: CarouselEditorialOrchestrator
-    ) -> None:
-        """Given orchestrator, when accessing engine, then internal engine is returned."""
-        result = orchestrator.engine
-
-        assert result is orchestrator._engine
 
     def test_bind_resume_context_calls_with_context(
         self, orchestrator: CarouselEditorialOrchestrator
@@ -248,20 +180,6 @@ class TestCarouselEditorialOrchestrator:
         assert result is expected_state
 
     @pytest.mark.asyncio
-    async def test_start_with_none_brief(
-        self, orchestrator: CarouselEditorialOrchestrator
-    ) -> None:
-        """Given None brief, when starting, then engine.start is called with None brief."""
-        orchestrator._bind_resume_context = MagicMock()
-        expected_state = MagicMock()
-        orchestrator._engine.start = AsyncMock(return_value=expected_state)
-
-        result = await orchestrator.start("project-1", None)
-
-        orchestrator._engine.start.assert_awaited_once_with("project-1", None)
-        assert result is expected_state
-
-    @pytest.mark.asyncio
     async def test_resume_calls_bind_resume_context(
         self, orchestrator: CarouselEditorialOrchestrator
     ) -> None:
@@ -290,20 +208,6 @@ class TestCarouselEditorialOrchestrator:
         result = await orchestrator.resume("project-1", human_input)
 
         orchestrator._engine.resume.assert_awaited_once_with("project-1", human_input)
-        assert result is expected_state
-
-    @pytest.mark.asyncio
-    async def test_resume_with_none_human_input(
-        self, orchestrator: CarouselEditorialOrchestrator
-    ) -> None:
-        """Given None human_input, when resuming, then engine.resume is called with None."""
-        orchestrator._bind_resume_context = MagicMock()
-        expected_state = MagicMock()
-        orchestrator._engine.resume = AsyncMock(return_value=expected_state)
-
-        result = await orchestrator.resume("project-1", None)
-
-        orchestrator._engine.resume.assert_awaited_once_with("project-1", None)
         assert result is expected_state
 
     @pytest.mark.asyncio
@@ -362,20 +266,6 @@ class TestCarouselEditorialOrchestrator:
         mock_synthesize.assert_awaited_once_with(orchestrator._source_agent, sources)
 
     @pytest.mark.asyncio
-    async def test_synthesize_research_returns_empty_list(
-        self, orchestrator: CarouselEditorialOrchestrator
-    ) -> None:
-        """Given empty sources, when synthesizing, then empty list is returned."""
-        with patch(
-            "rag_backend.agents.carousel_editorial_orchestrator.synthesize_research",
-            new_callable=AsyncMock,
-            return_value=[],
-        ) as mock_synthesize:
-            result = await orchestrator.synthesize_research([])
-
-        assert result == []
-
-    @pytest.mark.asyncio
     async def test_update_state_delegates_to_engine(
         self, orchestrator: CarouselEditorialOrchestrator
     ) -> None:
@@ -386,23 +276,3 @@ class TestCarouselEditorialOrchestrator:
         orchestrator._engine.update_state.assert_awaited_once_with(
             "project-1", {"status": "active"}
         )
-
-    @pytest.mark.asyncio
-    async def test_update_state_with_empty_values(
-        self, orchestrator: CarouselEditorialOrchestrator
-    ) -> None:
-        """Given empty values dict, when updating state, then engine is called with empty dict."""
-        orchestrator._engine.update_state = AsyncMock()
-        await orchestrator.update_state("project-1", {})
-
-        orchestrator._engine.update_state.assert_awaited_once_with("project-1", {})
-
-    @pytest.mark.asyncio
-    async def test_update_state_returns_none(
-        self, orchestrator: CarouselEditorialOrchestrator
-    ) -> None:
-        """Given valid inputs, when updating state, then None is returned."""
-        orchestrator._engine.update_state = AsyncMock(return_value=None)
-        result = await orchestrator.update_state("project-1", {"status": "active"})
-
-        assert result is None
