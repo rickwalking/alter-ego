@@ -16,6 +16,25 @@ const LIMIT = {
   max_words: null,
   min_words: null,
 };
+/** Who writes in the studio of the tests. */
+const WRITER = {
+  role: "writing",
+  name: "Bia",
+  default_name: "Lia",
+  way_of_working: "",
+  takes_instructions: true,
+};
+
+interface RewordRequest {
+  revision: number;
+  slide_index: number;
+  language: string;
+  path: string;
+  selection: { start: number; end: number; words: string };
+  wish: string;
+  feedback: string;
+}
+
 const HELD = 422;
 const CONFLICT = 409;
 
@@ -68,7 +87,11 @@ export class SlideEditorApi {
     finish?: () => Response;
     versions?: () => Response;
     version?: () => Response;
+    reword?: () => Response;
   } = {};
+  /** What the writer was asked, and the words they answer with. */
+  asked: RewordRequest[] = [];
+  suggested = "Outras palavras";
 
   approveAll(): void {
     this.slides = this.slides.map((one) => ({ ...one, approved: true }));
@@ -126,6 +149,25 @@ export class SlideEditorApi {
     return HttpResponse.json(this.state());
   }
 
+  /** Put the suggested words where the request says. */
+  private reword(body: RewordRequest): Response {
+    this.asked.push(body);
+    const { start, end } = body.selection;
+    const texts = this.slides.find((one) => one.index === body.slide_index)
+      ?.texts[body.language];
+    const text = Array.from(texts?.[body.path] ?? "");
+    const [before, words, after] = [
+      text.slice(0, start),
+      text.slice(start, end),
+      text.slice(end),
+    ].map((part) => part.join(""));
+    return HttpResponse.json({
+      before: words,
+      after: this.suggested,
+      text: `${before ?? ""}${this.suggested}${after ?? ""}`,
+    });
+  }
+
   private page(language: string): string {
     const drawn = this.slides.map(
       ({ index, texts }) =>
@@ -180,6 +222,16 @@ export class SlideEditorApi {
                   (one) => String(one.number) === params.number,
                 ),
               ),
+      ),
+      http.get(at(API_ENDPOINTS.STUDIO_TEAM), () =>
+        HttpResponse.json([WRITER]),
+      ),
+      http.post(
+        at(API_ENDPOINTS.SLIDE_EDITOR_REWORD(EDITED_PROJECT)),
+        async ({ request }) => {
+          const body = (await request.json()) as RewordRequest;
+          return instead.reword ? instead.reword() : this.reword(body);
+        },
       ),
       http.post(at(API_ENDPOINTS.SLIDE_EDITOR_FINISH(EDITED_PROJECT)), () => {
         if (instead.finish) {

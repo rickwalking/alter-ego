@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { SlideVersionSlides, SlideWork } from "@/schemas/slide-editor";
 import { LANGUAGE_PT } from "../constants";
+import { toTyped } from "../lib/inline-text";
 import { undoOnKey } from "../lib/live-texts";
+import { wholeWords } from "../lib/selection";
 import { slideAt } from "../lib/slides";
-import type { EditorView, SlideEditing } from "../types";
+import type { EditorView, SlideEditing, TextPart, TextRange } from "../types";
 import { useDrawing } from "./use-slide-queries";
 import type { EditorViewInput } from "./types";
 
@@ -37,6 +39,30 @@ function usePlace({ server, slides }: SlideEditing): Place {
     select,
     seeVersion,
   };
+}
+
+type Part = Pick<EditorView, "part" | "choose">;
+
+/** The words selected in the open text, forgotten once it is another text. */
+function usePart(place: Place, slide: SlideWork): Part {
+  const { language, selected } = place;
+  const [chosen, setChosen] = useState<TextPart | null>(null);
+  const texts = slide.texts[language];
+  const { index } = slide;
+  const choose = useCallback(
+    (path: string, range: TextRange | null): void => {
+      const text = toTyped(texts?.[path] ?? "");
+      const words = range && wholeWords(text, range);
+      setChosen(words && { slide: index, language, path, text, ...words });
+    },
+    [texts, index, language],
+  );
+  const known =
+    chosen?.slide === index &&
+    chosen.language === language &&
+    chosen.path === selected &&
+    chosen.text === toTyped(texts?.[chosen.path] ?? "");
+  return { part: known ? chosen : null, choose };
 }
 
 /** Undo and redo, by button and keyboard; the slide they change is shown. */
@@ -93,7 +119,9 @@ export function useEditorView(input: EditorViewInput): EditorView {
     [slides, current],
   );
   return {
+    projectId,
     ...place,
+    ...usePart(place, slide),
     ...steps,
     editing,
     slides,

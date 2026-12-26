@@ -53,6 +53,7 @@ export const API_ENDPOINTS = {
   SLIDE_EDITOR_VERSIONS: (id: string) => `/api/carousels/${id}/editor/versions`,
   SLIDE_EDITOR_VERSION: (id: string, version: number) =>
     `/api/carousels/${id}/editor/versions/${version}`,
+  SLIDE_EDITOR_REWORD: (id: string) => `/api/carousels/${id}/editor/reword`,
   SLIDE_EDITOR_FINISH: (id: string) => `/api/carousels/${id}/editor/finish`,
   CAROUSEL_COPY: (id: string) => `/api/carousels/${id}/copy`,
   CAROUSEL_COPY_VERSIONS: (id: string) => `/api/carousels/${id}/copy/versions`,

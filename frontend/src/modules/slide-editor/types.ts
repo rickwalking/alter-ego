@@ -1,19 +1,35 @@
+import type { RefObject } from "react";
 import type {
   SlideEditorState,
   SlideIssue,
+  SlideSuggestion,
   SlideVersion,
   SlideVersionSlides,
   SlideWork,
 } from "@/schemas/slide-editor";
-import type { SAVE_STATUS } from "./constants";
+import type { SAVE_STATUS, WISHES } from "./constants";
 
 export type SaveStatus = (typeof SAVE_STATUS)[keyof typeof SAVE_STATUS];
+
+/** What is asked of the writer. */
+export type Wish = (typeof WISHES)[keyof typeof WISHES];
 
 /** One text of one slide in one language. */
 export interface TextPlace {
   slide: number;
   language: string;
   path: string;
+}
+
+/** A stretch of a text as it is typed, by its characters. */
+export interface TextRange {
+  start: number;
+  end: number;
+}
+
+/** Whole words a person selected in a text, and the text they are in. */
+export interface TextPart extends TextPlace, TextRange {
+  text: string;
 }
 
 /** The slides before a change, and the slide it was made on. */
@@ -49,6 +65,8 @@ export interface DrawnDeck {
 /** What a person does in the drawing. */
 export interface DrawingActions {
   select: (path: string | null) => void;
+  /** The words selected in a text; null when only a caret is left. */
+  choose: (path: string, range: TextRange | null) => void;
   type: (path: string, text: string) => void;
   undo: () => void;
   redo: () => void;
@@ -76,6 +94,8 @@ export interface SlideEditing {
   canUndo: boolean;
   canRedo: boolean;
   type: (place: TextPlace, text: string) => void;
+  /** Put a text in place of another, as one step to undo. */
+  replace: (place: TextPlace, text: string) => void;
   resize: (place: TextPlace, step: number) => void;
   setApproved: (slide: number, approved: boolean) => void;
   putBack: (slides: SlideWork[]) => void;
@@ -85,6 +105,8 @@ export interface SlideEditing {
   loadNewer: (keepMine: boolean) => Promise<void>;
   /** Someone else saved first: the page has to ask what to keep. */
   meetConflict: () => void;
+  /** A run is on: the page has to look at it. */
+  meetBusy: () => void;
 }
 
 export interface SlideEditorPageProps {
@@ -114,6 +136,7 @@ export interface SlideEditorProps {
 
 /** What the parts of the editor share. */
 export interface EditorView {
+  projectId: string;
   editing: SlideEditing;
   /** The slides on the page: the work, or the version that is seen. */
   slides: SlideWork[];
@@ -121,6 +144,8 @@ export interface EditorView {
   current: number;
   language: string;
   selected: string | null;
+  /** The words selected in the open text, while the text is as it was then. */
+  part: TextPart | null;
   version: SlideVersionSlides | null;
   /** No slide takes a change: a run is on, pictures are reviewed or a version is seen. */
   readOnly: boolean;
@@ -130,6 +155,7 @@ export interface EditorView {
   show: (slide: number) => void;
   setLanguage: (language: string) => void;
   select: (path: string | null) => void;
+  choose: (path: string, range: TextRange | null) => void;
   seeVersion: (version: SlideVersionSlides | null) => void;
   undo: () => void;
   redo: () => void;
@@ -195,6 +221,32 @@ export interface SlideStageProps extends EditorPartProps {
 export interface TextPanelProps extends EditorPartProps {
   path: string;
   pixels: number | null;
+}
+
+export interface TextInPlaceProps extends EditorPartProps {
+  place: TextPlace;
+}
+
+export interface AskFormProps {
+  name: string;
+  part: TextPart | null;
+  asking: boolean;
+  feedback: string;
+  feedbackRef: RefObject<HTMLTextAreaElement | null>;
+  onFeedback: (feedback: string) => void;
+  onAsk: (wish: Wish) => void;
+  onWholeText: () => void;
+}
+
+export interface SuggestionProps {
+  suggestion: SlideSuggestion;
+  onUse: () => void;
+  onKeep: () => void;
+  onAgain: () => void;
+}
+
+export interface InlineTextProps {
+  text: string;
 }
 
 export interface SidePanelProps extends EditorPartProps {

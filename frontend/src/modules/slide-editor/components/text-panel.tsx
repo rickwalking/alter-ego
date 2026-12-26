@@ -5,12 +5,26 @@ import { useTranslations } from "next-intl";
 import { NeonTextarea } from "@/components/atoms/neon-textarea";
 import { toStored, toTyped } from "../lib/inline-text";
 import { lengthOf } from "../lib/length";
-import { slideAt } from "../lib/slides";
-import type { TextPanelProps } from "../types";
+import { rangeOf } from "../lib/selection";
+import { placeKey, slideAt } from "../lib/slides";
+import type { TextInPlaceProps, TextPanelProps } from "../types";
+import { AskWriter } from "./ask-writer";
 import { LengthMeter } from "./length-meter";
 import { SizeControl } from "./size-control";
 
-/** One text beside the slide: its words, its size and its length. */
+function RoomLeft({
+  view: { editing, slide },
+  place: { language, path },
+}: Readonly<TextInPlaceProps>): React.ReactElement | null {
+  const saved = slideAt(editing.server.slides, slide.index);
+  const limit = saved?.limits[language]?.[path];
+  const text = slide.texts[language]?.[path] ?? "";
+  return limit ? (
+    <LengthMeter length={lengthOf(text)} max={limit.max_characters} />
+  ) : null;
+}
+
+/** One text beside the slide: its words, size and length, and who can rewrite it. */
 export function TextPanel({
   view,
   path,
@@ -22,8 +36,6 @@ export function TextPanel({
   const place = { slide: slide.index, language, path };
   const text = slide.texts[language]?.[path] ?? "";
   const locked = view.readOnly || slide.approved;
-  const saved = slideAt(editing.server.slides, slide.index);
-  const limit = saved?.limits[language]?.[path];
   return (
     <div className="flex flex-col gap-4 px-3 pb-4 pt-1">
       <div>
@@ -37,6 +49,9 @@ export function TextPanel({
           lang={language}
           rows={4}
           className="text-base lg:text-sm"
+          onSelect={({ currentTarget }) =>
+            view.choose(path, rangeOf(currentTarget))
+          }
           onChange={(event) =>
             editing.type(place, toStored(event.target.value, language))
           }
@@ -48,9 +63,10 @@ export function TextPanel({
         disabled={locked}
         onStep={(step) => editing.resize(place, step)}
       />
-      {limit ? (
-        <LengthMeter length={lengthOf(text)} max={limit.max_characters} />
-      ) : null}
+      <RoomLeft view={view} place={place} />
+      {locked || lengthOf(text) === 0 ? null : (
+        <AskWriter key={placeKey(place)} view={view} place={place} />
+      )}
     </div>
   );
 }

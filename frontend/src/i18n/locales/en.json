@@ -3015,6 +3015,36 @@
       "lengthOf": "{length} of {max}",
       "tooLong": "{over, plural, one {# character too many} other {# characters too many}}"
     },
+    "ask": {
+      "writer": "the writer",
+      "title": "Ask {name} to change it",
+      "suggests": "{name} suggests",
+      "only": "Only",
+      "whole": "The whole text. Select words to change only those.",
+      "wholeInstead": "Change the whole text instead",
+      "wishes": {
+        "shorter": "Shorter",
+        "simpler": "Simpler",
+        "more_direct": "More direct"
+      },
+      "feedback": "What to change",
+      "placeholder": "For example: say it the way a client would",
+      "send": "Ask {name}",
+      "asking": "{name} is writing…",
+      "before": "Now:",
+      "after": "Suggested:",
+      "use": "Use this",
+      "keep": "Keep mine",
+      "again": "Try again",
+      "problems": {
+        "no_suggestion": "{name} found no wording that passes the checks. Say it in another way, or select other words.",
+        "words_changed": "The text changed meanwhile. Select the words and ask again.",
+        "no_words_selected": "There are no words in the selection. Select some and ask again.",
+        "writer_unavailable": "{name} cannot answer now. Your text is as it was. Try again in a moment.",
+        "tooOften": "Too many requests in a short time. Wait a minute and ask again.",
+        "failed": "The request did not work. Your text is as it was. Try again."
+      }
+    },
     "texts": {
       "title": "Title",
       "text": "Main text",

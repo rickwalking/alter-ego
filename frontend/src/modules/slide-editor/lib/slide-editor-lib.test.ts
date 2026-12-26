@@ -183,6 +183,7 @@ describe("the texts in the drawing", () => {
       '<b data-edit="heading">Um <br>título</b><i>fora</i><u data-edit="tldr">x</u>';
     const made = {
       select: vi.fn(),
+      choose: vi.fn(),
       type: vi.fn(),
       undo: vi.fn(),
       redo: vi.fn(),

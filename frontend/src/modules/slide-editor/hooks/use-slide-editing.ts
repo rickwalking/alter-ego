@@ -2,6 +2,7 @@ import { useCallback, useMemo } from "react";
 import type { SlideWork } from "@/schemas/slide-editor";
 import {
   onTopOf,
+  placeKey,
   putBack,
   withApproval,
   withStep,
@@ -13,11 +14,11 @@ import { useAutosave } from "./use-autosave";
 import { useSlideHistory } from "./use-slide-history";
 import type { Autosave, SlideEditingInput, SlideHistory } from "./types";
 
-type SlideActions = Pick<SlideEditing, "type" | "resize" | "setApproved">;
+type SlideActions = Pick<
+  SlideEditing,
+  "type" | "replace" | "resize" | "setApproved"
+>;
 type DeckActions = Pick<SlideEditing, "putBack" | "loadNewer">;
-
-const placeKey = ({ slide, language, path }: TextPlace): string =>
-  [slide, language, path].join(" ");
 
 /** The slide to look at after `slides` replaced what was there. */
 function firstChanged(before: SlideWork[], slides: SlideWork[]): number {
@@ -25,7 +26,7 @@ function firstChanged(before: SlideWork[], slides: SlideWork[]): number {
   return (found ?? slides[0])?.index ?? 1;
 }
 
-/** Changes of one slide. A size and an approval are saved at once, to be checked. */
+/** Changes of one slide. All but typing are saved at once, to be checked. */
 function useSlideActions(
   { now, change }: SlideHistory,
   { save, forgetRefused }: Autosave,
@@ -47,6 +48,11 @@ function useSlideActions(
     },
     [change, save, forgetRefused],
   );
+  const replace = useCallback(
+    (place: TextPlace, text: string): void =>
+      apply(withText(now(), place, text), place.slide),
+    [apply, now],
+  );
   const resize = useCallback(
     (place: TextPlace, step: number): void =>
       apply(withStep(now(), place, step), place.slide),
@@ -57,7 +63,7 @@ function useSlideActions(
       apply(withApproval(now(), slide, approved), slide),
     [apply, now],
   );
-  return { type, resize, setApproved };
+  return { type, replace, resize, setApproved };
 }
 
 /** Changes of all slides at once; each can be undone. */
@@ -112,5 +118,6 @@ export function useSlideEditing(input: SlideEditingInput): SlideEditing {
     redo: slides.redo,
     save: saving.save,
     meetConflict: saving.meetConflict,
+    meetBusy: onBusy,
   };
 }

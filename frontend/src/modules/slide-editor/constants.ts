@@ -31,6 +31,38 @@ export const REFUSAL_CODES = {
   DRAFT_CHANGED: "slide_draft_changed",
 } as const;
 
+/** What can be asked of the writer, as the API names it. */
+export const WISHES = {
+  SHORTER: "shorter",
+  SIMPLER: "simpler",
+  MORE_DIRECT: "more_direct",
+  OTHER: "other",
+} as const;
+
+/** The requests that need no words of the person. */
+export const READY_WISHES = [
+  WISHES.SHORTER,
+  WISHES.SIMPLER,
+  WISHES.MORE_DIRECT,
+] as const;
+
+export const MAX_FEEDBACK_LENGTH = 500;
+
+/** Why no suggestion came, as keys of `slideEditor.ask.problems`. */
+export const ASK_PROBLEMS = {
+  WORDS_CHANGED: "words_changed",
+  TOO_OFTEN: "tooOften",
+  FAILED: "failed",
+} as const;
+
+/** The refusals `slideEditor.ask.problems` explains. */
+export const ASK_REFUSALS: ReadonlySet<string> = new Set([
+  ASK_PROBLEMS.WORDS_CHANGED,
+  "no_words_selected",
+  "no_suggestion",
+  "writer_unavailable",
+]);
+
 /** The attribute the drawing puts on each text, with its path. */
 export const EDIT_ATTRIBUTE = "data-edit";
 

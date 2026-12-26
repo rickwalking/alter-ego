@@ -11,11 +11,13 @@ import {
   finishSlidesSchema,
   slideDrawingSchema,
   slideEditorSchema,
+  slideSuggestionSchema,
   slideVersionSlidesSchema,
   slideVersionsSchema,
   type FinishSlides,
   type SlideDrawing,
   type SlideEditorState,
+  type SlideSuggestion,
   type SlideVersion,
   type SlideVersionSlides,
   type SlideWork,
@@ -23,7 +25,7 @@ import {
 import { RUNNING_POLL_MS } from "../constants";
 import { pageFonts, takeApart } from "../lib/drawing";
 import type { DrawingQuery } from "../types";
-import type { DrawingRequest } from "./types";
+import type { DrawingRequest, RewordInput } from "./types";
 
 const EDITOR_KEY = "slide-editor";
 const DRAWING_KEY = "drawing";
@@ -84,6 +86,22 @@ export function finishSlides(
     {
       method: HTTP_METHODS.POST,
       body: JSON.stringify({ revision, based_on }),
+    },
+  );
+}
+
+/** Ask the writer for other words; nothing is saved by it. */
+export function rewordSlide(
+  projectId: string,
+  { seen, ...asked }: RewordInput,
+): Promise<SlideSuggestion> {
+  const { revision, based_on } = seen;
+  return apiCall<SlideSuggestion>(
+    API_ENDPOINTS.SLIDE_EDITOR_REWORD(projectId),
+    slideSuggestionSchema,
+    {
+      method: HTTP_METHODS.POST,
+      body: JSON.stringify({ revision, based_on, ...asked }),
     },
   );
 }
