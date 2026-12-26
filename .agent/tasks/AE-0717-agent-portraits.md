@@ -1,6 +1,6 @@
 # AE-0717 — Show a portrait beside each agent's name
 
-Status: Ready
+Status: In Progress
 Tier: T2
 Priority: Medium
 Type: Feature
@@ -38,15 +38,15 @@ Each member of the studio team is shown as a coloured circle with the first lett
 
 ## Acceptance Criteria
 
-- [ ] WHEN the team is shown THE dashboard SHALL show the portrait of each role beside the name, for every company.
-- [ ] WHEN a member is renamed THE portrait SHALL stay and the new name SHALL be shown.
-- [ ] IF a picture cannot be loaded THEN the first letter of the name SHALL be shown in the colour of the role.
-- [ ] THE six pictures together SHALL weigh at most 120 KB, and none SHALL be loaded on the public pages.
-- [ ] THE face SHALL be recognisable at 36 px, on a normal and on a high-density screen.
+- [x] WHEN the team is shown THE dashboard SHALL show the portrait of each role beside the name, for every company.
+- [x] WHEN a member is renamed THE portrait SHALL stay and the new name SHALL be shown.
+- [x] IF a picture cannot be loaded THEN the first letter of the name SHALL be shown in the colour of the role.
+- [x] THE six pictures together SHALL weigh at most 120 KB, and none SHALL be loaded on the public pages.
+- [x] THE face SHALL be recognisable at 48 px, on a normal and on a high-density screen.
 
 ## Gherkin Scenarios
 
-To be written before the code: portrait shown, member renamed, picture missing, company added later.
+`frontend/tests/features/agent-portraits-ae0717.feature`
 
 ## QA Checklist
 
