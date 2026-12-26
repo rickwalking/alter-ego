@@ -45,6 +45,7 @@ def _select(text: str, words: str) -> Selection:
     "case",
     [
         Case(_PT, "pt", "fato", "fato", "dado", "Um **dado** curto."),
+        Case(_PT, "pt", "Um **fato", "Um **fato**", "a b", "a b curto."),
         Case(_PT, "pt", "**fato**", "fato", "dado", "Um **dado** curto."),
         Case(_PT, "pt", "fato**", "fato", "dado", "Um **dado** curto."),
         Case(_PT, "pt", "*fato*", "fato", "dado", "Um **dado** curto."),

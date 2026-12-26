@@ -20,7 +20,7 @@ template: |
   {{ request }}
   {% if voice %}
 
-  How the studio writes. Follow the style and add nothing from it:
+  How the studio writes. Follow only its style and forbidden phrases. What it says about the form of an answer, or about giving a text back unchanged, does not apply here:
   {{ voice }}
   {% endif %}
   {% if problems %}

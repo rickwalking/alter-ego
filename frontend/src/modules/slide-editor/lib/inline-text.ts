@@ -10,6 +10,11 @@ export function toTyped(text: string): string {
   return text.replace(OPEN_TAG, "**").replace(CLOSE_TAG, "**");
 }
 
+/** Only the words, also of a stretch that starts or ends inside bold ones. */
+export function withoutBold(typed: string): string {
+  return typed.replaceAll("**", "");
+}
+
 /** What was typed, as each language stores it: English keeps bold in tags. */
 export function toStored(typed: string, language: string): string {
   return language === LANGUAGE_EN

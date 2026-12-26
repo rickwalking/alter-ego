@@ -3,9 +3,9 @@
 import { useId } from "react";
 import { useTranslations } from "next-intl";
 import { NeonTextarea } from "@/components/atoms/neon-textarea";
+import { useFieldSelection } from "../hooks/use-field-selection";
 import { toStored, toTyped } from "../lib/inline-text";
 import { lengthOf } from "../lib/length";
-import { rangeOf } from "../lib/selection";
 import { placeKey, slideAt } from "../lib/slides";
 import type { TextInPlaceProps, TextPanelProps } from "../types";
 import { AskWriter } from "./ask-writer";
@@ -32,6 +32,7 @@ export function TextPanel({
 }: Readonly<TextPanelProps>): React.ReactElement {
   const t = useTranslations("slideEditor.text");
   const fieldId = useId();
+  const field = useFieldSelection((range) => view.choose(path, range));
   const { editing, slide, language } = view;
   const place = { slide: slide.index, language, path };
   const text = slide.texts[language]?.[path] ?? "";
@@ -44,14 +45,12 @@ export function TextPanel({
         </label>
         <NeonTextarea
           id={fieldId}
+          ref={field}
           value={toTyped(text)}
           readOnly={locked}
           lang={language}
           rows={4}
           className="text-base lg:text-sm"
-          onSelect={({ currentTarget }) =>
-            view.choose(path, rangeOf(currentTarget))
-          }
           onChange={(event) =>
             editing.type(place, toStored(event.target.value, language))
           }

@@ -2,8 +2,8 @@ import { useTranslations } from "next-intl";
 import { NeonButton } from "@/components/atoms/neon-button";
 import { NeonTextarea } from "@/components/atoms/neon-textarea";
 import { MAX_FEEDBACK_LENGTH, READY_WISHES, WISHES } from "../constants";
+import { withoutBold } from "../lib/inline-text";
 import type { AskFormProps } from "../types";
-import { InlineText } from "./inline-text";
 
 /** What to change, the whole text or some words, and how. */
 export function AskForm({
@@ -25,7 +25,7 @@ export function AskForm({
             <p className="break-words">
               {t("only")}{" "}
               <mark className="bg-neon-cyan-dim text-text-primary">
-                <InlineText text={part.text.slice(part.start, part.end)} />
+                {withoutBold(part.text.slice(part.start, part.end))}
               </mark>
             </p>
             <button

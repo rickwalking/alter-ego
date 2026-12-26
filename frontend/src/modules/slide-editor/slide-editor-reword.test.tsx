@@ -70,7 +70,7 @@ function selectOnSlide(path: string, start: number, end: number): void {
 function selectBeside(start: number, end: number): void {
   act(() => field().focus());
   field().setSelectionRange(start, end);
-  fireEvent.select(field());
+  fireEvent(document, new Event("selectionchange"));
 }
 
 beforeEach(() => {
@@ -111,6 +111,8 @@ it("changes only the words selected on the slide, as one step", async () => {
 // Scenario: Words selected beside the slide
 it("takes whole words, and the whole text when asked to", async () => {
   await open();
+  selectBeside(6, 15);
+  expect(within(await box()).getByText("fato curto")).toBeInTheDocument();
   selectBeside(13, 15);
   expect(within(await box()).getByText("curto")).toBeInTheDocument();
   await press("Change the whole text instead");
