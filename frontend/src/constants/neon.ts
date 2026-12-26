@@ -41,7 +41,8 @@ export const NEON_BORDER_DASHED = "rgb(var(--rgb-accent) / 0.15)";
 export const NEON_BORDER_DASHED_HOVER = "rgb(var(--rgb-accent) / 0.35)";
 export const NEON_BG_OVERLAY = "rgb(var(--rgb-ground) / 0.3)";
 export const NEON_BG_OVERLAY_LIGHT = "rgb(var(--rgb-ground) / 0.15)";
-export const NEON_BG_HEADER = "rgb(var(--rgb-ground) / 0.6)";
+export const NEON_BG_HEADER =
+  "rgb(var(--rgb-ground) / var(--alpha-header, 0.6))";
 export const NEON_BG_INPUT_BAR = "rgb(var(--rgb-ground) / 0.4)";
 export const NEON_BG_INPUT_DARK = "rgb(var(--rgb-shade) / 0.2)";
 export const NEON_BG_INPUT_DARKER = "rgb(var(--rgb-shade) / 0.25)";

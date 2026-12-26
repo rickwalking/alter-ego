@@ -26,6 +26,7 @@ from rag_backend.domain.constants.presentation_roles import (
 )
 from rag_backend.domain.slide_objects import (
     OBJECT_KEYS,
+    SLIDE_OBJECTS,
     VISUAL_OBJECT,
     clean_visual,
     label_texts,
@@ -62,6 +63,7 @@ _FALLBACKS: Mapping[str, str] = {
     ROLE_TWIST: "envelope",
     ROLE_VERDICT: "folder",
 }
+_LABEL_PLACES = {item.key: len(item.labels) for item in SLIDE_OBJECTS}
 _ROLE_CYCLE = ("sheet", "folder", "calendar", "notebook")
 
 
@@ -105,6 +107,12 @@ def requested_object(visual: object) -> str:
     """The object key the slide asked for, known or not."""
     cleaned = clean_visual(visual)
     return str(cleaned[VISUAL_OBJECT]) if cleaned else ""
+
+
+def object_labels(visual: object, language: str) -> tuple[str, ...]:
+    """The label texts the slide's object has a place for."""
+    places = _LABEL_PLACES.get(requested_object(visual), 0)
+    return label_texts(visual, language)[:places]
 
 
 @lru_cache(maxsize=len(OBJECT_KEYS))
@@ -156,5 +164,6 @@ __all__ = [
     "chosen_object",
     "draw_object",
     "label_texts",
+    "object_labels",
     "requested_object",
 ]

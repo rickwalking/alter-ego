@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { usePersonalDeployment } from "@/components/providers";
 import {
   isWarningViolation,
   useFieldErrorMessage,
@@ -13,6 +14,7 @@ import {
  * The content gate's violation list. Each line shows the
  * translated message and field label (pt/en) instead of the backend's English
  * message and raw field path; unknown codes keep the backend message.
+ * The code itself is shown in the personal studio only.
  */
 export function ContentViolationList({
   violations,
@@ -20,6 +22,7 @@ export function ContentViolationList({
   violations: SlideValidationViolation[];
 }>): React.ReactElement | null {
   const t = useTranslations("editorialWorkflow.review");
+  const personal = usePersonalDeployment();
   const message = useFieldErrorMessage();
   const fieldLabel = useViolationFieldLabel();
   if (violations.length === 0) {
@@ -48,10 +51,14 @@ export function ContentViolationList({
                 : ""}
               {label ? `${label}: ` : ""}
               {message(violation)}
-              {" · "}
-              <span className="font-mono text-[var(--color-text-muted)]">
-                {violation.code}
-              </span>
+              {personal ? (
+                <>
+                  {" · "}
+                  <span className="font-mono text-[var(--color-text-muted)]">
+                    {violation.code}
+                  </span>
+                </>
+              ) : null}
             </li>
           );
         })}

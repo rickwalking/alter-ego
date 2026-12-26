@@ -48,3 +48,29 @@ export function DrawnSource({
     </p>
   );
 }
+
+/** The words written by hand inside the drawing, in both languages. */
+export function DrawnLabels({
+  drawn,
+}: Readonly<{ drawn: DrawnSlide }>): React.ReactElement | null {
+  const t = useTranslations("editorialWorkflow.review");
+  const labels = [
+    { label: t("localePt"), lang: "pt-BR", texts: drawn.labels_pt ?? [] },
+    { label: t("localeEn"), lang: "en", texts: drawn.labels_en ?? [] },
+  ].filter((each) => each.texts.length > 0);
+  if (labels.length === 0) {
+    return null;
+  }
+  return (
+    <dl className="space-y-0.5 text-[var(--color-text-muted)] text-xs">
+      {labels.map((each) => (
+        <div key={each.lang} className="flex flex-wrap gap-x-1">
+          <dt>{t("drawn.labels", { language: each.label })}</dt>
+          <dd lang={each.lang} className="text-[var(--color-text)]">
+            {each.texts.join(" · ")}
+          </dd>
+        </div>
+      ))}
+    </dl>
+  );
+}

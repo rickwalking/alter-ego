@@ -3,7 +3,10 @@ import { render, screen } from "@testing-library/react";
 import type { EditorialWorkflowState } from "@/modules/editorial";
 import { ContentPhaseReview } from "./content-phase-review";
 
-/** Gherkin: tests/features/review-as-drawn-ae0706.feature. */
+/**
+ * Gherkin: tests/features/review-as-drawn-ae0706.feature and
+ * tests/features/review-labels-ae0715.feature.
+ */
 
 const SENTENCE = "Siga a Mercado Aurora para a próxima.";
 const ENGLISH = "Follow Mercado Aurora for the next one.";
@@ -92,6 +95,33 @@ describe("the review of a company's slides", () => {
     render(<ContentPhaseReview state={warned} />);
     expect(screen.getByText(/shows no source/)).toBeInTheDocument();
     expect(screen.queryByText(/raw/)).toBeNull();
+  });
+
+  /** Scenario: A slide shows the handwritten labels of its drawing */
+  it("lists the handwritten labels in both languages", () => {
+    const labelled = {
+      ...STATE,
+      drawn_slides: [
+        {
+          slide_index: 2,
+          sentence_pt: "",
+          sentence_en: "",
+          source: "",
+          labels_pt: ["Bia", "Rodrigo"],
+          labels_en: ["Bea", "Rod"],
+        },
+      ],
+    };
+    render(<ContentPhaseReview state={labelled} />);
+    expect(screen.getByText("Bia · Rodrigo")).toHaveAttribute("lang", "pt-BR");
+    expect(screen.getByText("Bea · Rod")).toHaveAttribute("lang", "en");
+    expect(screen.getAllByText(/Handwritten in the drawing/)).toHaveLength(2);
+  });
+
+  /** Scenario: A drawing without labels adds nothing */
+  it("does not mention labels when the drawing has none", () => {
+    render(<ContentPhaseReview state={STATE} />);
+    expect(screen.queryByText(/Handwritten in the drawing/)).toBeNull();
   });
 
   /** Scenario: A carousel that draws only its copy is reviewed as before */

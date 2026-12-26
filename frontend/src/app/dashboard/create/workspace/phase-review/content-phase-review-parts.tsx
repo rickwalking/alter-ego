@@ -22,7 +22,7 @@ import {
   CONTENT_REVIEW_ID_PREFIX,
   ContentLocaleFields,
 } from "./content-phase-locale-fields";
-import { DrawnSentence, DrawnSource } from "./drawn-slide";
+import { DrawnLabels, DrawnSentence, DrawnSource } from "./drawn-slide";
 import type { contentEditHandlers } from "./content-edit-handlers";
 
 /** Title, policy badge, the image-prompt count and the blocking alerts. */
@@ -179,6 +179,7 @@ export function ContentSlideRow({
           handlers={handlers}
         />
       ) : null}
+      {drawn ? <DrawnLabels drawn={drawn} /> : null}
       {drawn?.source ? <DrawnSource source={drawn.source} /> : null}
       {handlers ? (
         <SlideViolationSummary

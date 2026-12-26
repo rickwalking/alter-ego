@@ -96,6 +96,9 @@ export interface DrawnSlide {
   sentence_en: string;
   /** The source in the footer; empty when the slide names none. */
   source: string;
+  /** The handwritten labels in the drawing. */
+  labels_pt?: string[];
+  labels_en?: string[];
 }
 
 export interface SlideImagePrompt {

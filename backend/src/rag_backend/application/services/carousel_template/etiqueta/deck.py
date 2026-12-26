@@ -48,6 +48,7 @@ _COMPOSITION_GROUNDS = {
 _REPEATED_GROUND = 100
 _SAME_IN_A_ROW = 2
 _SEND_TO = (("quem precisa", "ver isto"), ("who needs", "to see this"))
+_NO_OBJECT = library.DrawnObject("")
 _COUNTER = {True: "{} of {}", False: "{} de {}"}
 
 
@@ -59,7 +60,7 @@ class _Plan:
     number: int
     role: str
     composition: str
-    item: library.DrawnObject
+    item: library.DrawnObject = _NO_OBJECT
     ground: str = ""
 
 
@@ -116,19 +117,29 @@ def spread_grounds(choices: Sequence[tuple[str, ...]]) -> list[str]:
     return min(paths.values())[1]
 
 
-def _plan(deck: _Deck, slides: Sequence[SlideDict]) -> list[_Plan]:
-    """The slides in order, with their compositions, objects and grounds."""
+def _composed(deck: _Deck, slides: Sequence[SlideDict]) -> list[_Plan]:
+    """The slides in order, each with its composition."""
     roles = _roles(deck.project, deck.total)
     plans: list[_Plan] = []
     for slide in slides:
         number = int(slide["number"])
         role = roles.get(number, "")
-        composition = _composition(slide, role, plans)
-        item = library.DrawnObject("")
-        if composition in {_OBJECT, _OBJECT_BELOW}:
-            request = library.ObjectRequest(role, number, deck.language)
-            item = library.chosen_object(slide.get(VISUAL_KEY), request)
-        plans.append(_Plan(slide, number, role, composition, item))
+        plans.append(_Plan(slide, number, role, _composition(slide, role, plans)))
+    return plans
+
+
+def _with_object(deck: _Deck, plan: _Plan) -> _Plan:
+    """The plan with the object its composition draws, if it draws one."""
+    if plan.composition not in {_OBJECT, _OBJECT_BELOW}:
+        return plan
+    request = library.ObjectRequest(plan.role, plan.number, deck.language)
+    item = library.chosen_object(plan.slide.get(VISUAL_KEY), request)
+    return replace(plan, item=item)
+
+
+def _plan(deck: _Deck, slides: Sequence[SlideDict]) -> list[_Plan]:
+    """The slides in order, with their compositions, objects and grounds."""
+    plans = [_with_object(deck, plan) for plan in _composed(deck, slides)]
     grounds = spread_grounds([
         _COMPOSITION_GROUNDS.get(plan.composition)
         or library.OBJECT_GROUNDS[plan.item.key]
@@ -158,14 +169,26 @@ def _default_labels(deck: _Deck) -> tuple[str, ...]:
     return _SEND_TO[deck.language == LANGUAGE_EN]
 
 
+def _labels(deck: _Deck, slide: SlideDict, composition: str) -> tuple[str, ...]:
+    """The handwritten texts the slide's composition draws."""
+    visual = slide.get(VISUAL_KEY)
+    if composition == _CHECKLIST:
+        return ()
+    if composition in {_OBJECT, _OBJECT_BELOW}:
+        return library.object_labels(visual, deck.language)
+    labels = library.label_texts(visual, deck.language)
+    if composition == _CTA:
+        return labels[: compositions.SIGN_OFF_LINES] or _default_labels(deck)
+    if library.requested_object(visual) != _TAGS:
+        return ()
+    return labels[: len(compositions.copy_of(slide).points)]
+
+
 def _inner(deck: _Deck, plan: _Plan) -> str:
     copy = compositions.copy_of(plan.slide)
-    labels = library.label_texts(plan.slide.get(VISUAL_KEY), deck.language)
+    labels = _labels(deck, plan.slide, plan.composition)
     if plan.composition == _TAGS:
-        written_for_points = library.requested_object(plan.slide.get(VISUAL_KEY))
-        return compositions.tags_slide(
-            copy, labels if written_for_points == _TAGS else ()
-        )
+        return compositions.tags_slide(copy, labels)
     if plan.composition == _CHECKLIST:
         return compositions.checklist_slide(copy)
     if plan.composition == _CTA:
@@ -174,7 +197,7 @@ def _inner(deck: _Deck, plan: _Plan) -> str:
             compositions.SignOff(
                 sentence=identity.cta_sentence(deck.project.cta_goal, deck.language),
                 identity=identity,
-                labels=labels or _default_labels(deck),
+                labels=labels,
                 language=deck.language,
             )
         )
@@ -195,6 +218,17 @@ def _slide_html(deck: _Deck, plan: _Plan) -> str:
     )
 
 
+def drawn_labels(
+    project: CarouselProject, slides: Sequence[SlideDict], language: str
+) -> dict[int, tuple[str, ...]]:
+    """Slide number to the handwritten texts its drawing shows."""
+    deck = _Deck(project, carousel_profile(project), language, len(slides))
+    return {
+        plan.number: _labels(deck, plan.slide, plan.composition)
+        for plan in _composed(deck, slides)
+    }
+
+
 def render_etiqueta_deck(
     project: CarouselProject, slides: Sequence[SlideDict], language: str
 ) -> str:
@@ -212,4 +246,4 @@ def render_etiqueta_deck(
     )
 
 
-__all__ = ["render_etiqueta_deck"]
+__all__ = ["drawn_labels", "render_etiqueta_deck"]

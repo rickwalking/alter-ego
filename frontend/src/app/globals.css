@@ -534,6 +534,7 @@ html[data-theme="neutral"] {
   --rgb-purple: 77 92 87;
   --rgb-shade: 23 37 33;
   --alpha-muted: 0.8;
+  --alpha-header: 1;
   --alpha-dim: 0.78;
   --opacity-outside: 0.85;
   --color-white: rgb(var(--rgb-fg));
