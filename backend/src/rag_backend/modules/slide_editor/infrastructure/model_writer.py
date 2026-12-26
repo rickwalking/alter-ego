@@ -43,7 +43,7 @@ from rag_backend.modules.slide_editor.constants import (
 
 logger = structlog.get_logger(__name__)
 
-_DOMAIN, _NAME, _VERSION = "slide_reword", "reword", "v1"
+_DOMAIN, _NAME, _VERSION = "slide_reword", "reword", "v2"
 _TRACE_PHASE = "slide_reword"
 _TRACE_AGENT = "slide_writer"
 _LOG_MODEL_FAILED = "slide_reword_model_failed"
