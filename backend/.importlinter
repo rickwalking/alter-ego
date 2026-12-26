@@ -518,6 +518,42 @@ forbidden_modules =
     rag_backend.modules.studio_team.bootstrap
     rag_backend.modules.studio_team.constants
 
+# Contract: Slide editor module application/domain exit-gate
+# The slide_editor inner layers must stay free of frameworks, the global
+# container, and concrete infrastructure (incl. Postgres repos).
+# Currently clean — no ignore_imports; any NEW such import breaks CI.
+[importlinter:contract:slide_editor-application-isolation]
+name = Slide editor application/domain must not import frameworks, the global container, or infrastructure
+type = forbidden
+allow_indirect_imports = true
+unmatched_ignore_imports_alerting = none
+source_modules =
+    rag_backend.modules.slide_editor.application
+    rag_backend.modules.slide_editor.domain
+forbidden_modules =
+    sqlalchemy
+    fastapi
+    rag_backend.infrastructure
+
+# Contract: slide_editor internals are private (import via the facade only)
+[importlinter:contract:slide_editor-public-facade]
+name = slide_editor internals are private (import via the facade only)
+type = forbidden
+allow_indirect_imports = true
+unmatched_ignore_imports_alerting = none
+source_modules =
+    rag_backend.api
+    rag_backend.agents
+    rag_backend.application
+    rag_backend.domain
+    rag_backend.infrastructure
+forbidden_modules =
+    rag_backend.modules.slide_editor.domain
+    rag_backend.modules.slide_editor.application
+    rag_backend.modules.slide_editor.infrastructure
+    rag_backend.modules.slide_editor.bootstrap
+    rag_backend.modules.slide_editor.constants
+
 # Contract: presentation must not import the editorial module (editorial -> presentation only)
 # AE-0122 — locks the acyclic module direction.
 [importlinter:contract:presentation-no-editorial]

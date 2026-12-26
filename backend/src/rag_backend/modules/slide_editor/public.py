@@ -1,0 +1,85 @@
+"""Public facade of the slide editor bounded context."""
+
+from __future__ import annotations
+
+from rag_backend.modules.slide_editor.application.checks import (
+    SlideLimits,
+    refuse_held,
+    refuse_unfinished,
+    slide_issues,
+    text_limits,
+)
+from rag_backend.modules.slide_editor.application.deck import (
+    CarouselSource,
+    EditorDeck,
+    open_deck,
+)
+from rag_backend.modules.slide_editor.application.drafts import OpenDraft, SlideDrafts
+from rag_backend.modules.slide_editor.application.drawing import (
+    Drawing,
+    Painter,
+    drawing_file,
+)
+from rag_backend.modules.slide_editor.application.work import (
+    accept,
+    changed_slides,
+    newly_approved,
+    placed_on,
+)
+from rag_backend.modules.slide_editor.bootstrap import overflowing, slide_drafts
+from rag_backend.modules.slide_editor.constants import (
+    CODE_NOTHING_TO_FINISH,
+    CODE_SLIDES_NOT_APPROVED,
+    CODE_TEXT_TOO_LARGE,
+    CODE_WAITING_FOR_PICTURES,
+    MAX_TEXTS_PER_LANGUAGE,
+    TEXT_MAX_CHARS,
+    EditorStage,
+    VersionKind,
+)
+from rag_backend.modules.slide_editor.domain.models import (
+    DraftChangedError,
+    DraftToken,
+    DraftVersion,
+    EditorRefusalError,
+    SlideIssue,
+    SlidesHeldError,
+    SlideWork,
+)
+
+__all__ = [
+    "CODE_NOTHING_TO_FINISH",
+    "CODE_SLIDES_NOT_APPROVED",
+    "CODE_TEXT_TOO_LARGE",
+    "CODE_WAITING_FOR_PICTURES",
+    "MAX_TEXTS_PER_LANGUAGE",
+    "TEXT_MAX_CHARS",
+    "CarouselSource",
+    "DraftChangedError",
+    "DraftToken",
+    "DraftVersion",
+    "Drawing",
+    "EditorDeck",
+    "EditorRefusalError",
+    "EditorStage",
+    "OpenDraft",
+    "Painter",
+    "SlideDrafts",
+    "SlideIssue",
+    "SlideLimits",
+    "SlideWork",
+    "SlidesHeldError",
+    "VersionKind",
+    "accept",
+    "changed_slides",
+    "drawing_file",
+    "newly_approved",
+    "open_deck",
+    "overflowing",
+    "placed_on",
+    "refuse_held",
+    "refuse_unfinished",
+    "slide_drafts",
+    "slide_issues",
+    "text_limits",
+]

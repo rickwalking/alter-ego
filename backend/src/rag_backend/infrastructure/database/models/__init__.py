@@ -72,6 +72,10 @@ from rag_backend.infrastructure.database.models.persona_rubric import (
     QualityRubricModel,
     RubricEvaluationScoreModel,
 )
+from rag_backend.infrastructure.database.models.slide_editor import (
+    SlideDraftModel,
+    SlideDraftVersionModel,
+)
 from rag_backend.infrastructure.database.models.source_comment import (
     ContentSourceModel,
     ContentVersionModel,
@@ -113,6 +117,8 @@ __all__ = [
     "QualityRubricModel",
     "ResearchSourceModel",
     "RubricEvaluationScoreModel",
+    "SlideDraftModel",
+    "SlideDraftVersionModel",
     "StudioAgentModel",
     "UserCompanyModel",
     "UserModel",

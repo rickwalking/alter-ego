@@ -34,7 +34,8 @@ _IG_MEDIA_PARENT = "e7a91c4d2f60"
 _BOOSTS_REVISION = "a8b9c0d1e2f3"
 _FLAG_REVISION = "b9c0d1e2f3a4"
 _TOKEN_VERSION_REVISION = "c0d1e2f3a4b5"
-ALEMBIC_HEAD = "d2e3f4a5b6c8"
+ALEMBIC_HEAD = "e3f4a5b6c8d9"
+_STUDIO_AGENTS_REVISION = "d2e3f4a5b6c8"
 _SAVED_COVERS_REVISION = "c0d1e2f3a4b6"
 _DAILY_CAROUSELS_REVISION = "d1e2f3a4b5c7"
 _COMPANIES_REVISION = "b9c0d1e2f3a5"
@@ -108,7 +109,10 @@ def test_autopilot_revision_is_the_only_head() -> None:
     _command, cfg, script_cls = _alembic_config()
     script = script_cls.from_config(cfg)
     assert list(script.get_heads()) == [ALEMBIC_HEAD]
-    studio_agents = script.get_revision(ALEMBIC_HEAD)
+    slide_drafts = script.get_revision(ALEMBIC_HEAD)
+    assert slide_drafts is not None
+    assert slide_drafts.down_revision == _STUDIO_AGENTS_REVISION
+    studio_agents = script.get_revision(_STUDIO_AGENTS_REVISION)
     assert studio_agents is not None
     assert studio_agents.down_revision == _SAVED_COVERS_REVISION
     saved_covers = script.get_revision(_SAVED_COVERS_REVISION)
