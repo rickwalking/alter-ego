@@ -62,6 +62,14 @@ def test_what_is_worth_saving(
     assert is_improvement(best, stored, keeps_score=keeps_score) is expected
 
 
+@pytest.mark.parametrize("stale", ["best", "stored"])
+def test_a_score_of_an_earlier_text_is_no_gain(stale: str) -> None:
+    """Scenario: A rewrite gains only a few points and is still under the floor"""
+    copies = {"best": _copy(67.0), "stored": _copy(44.0)}
+    copies[stale] = replace(copies[stale], unscored_ticks=1)
+    assert not is_improvement(copies["best"], copies["stored"], keeps_score=True)
+
+
 @pytest.mark.parametrize("keeps_score", [True, False])
 @pytest.mark.parametrize(
     ("rules", "by_person", "expected"),

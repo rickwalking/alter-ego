@@ -42,6 +42,9 @@ def _scored_lower(candidate: SlideTarget, best: SlideTarget) -> bool:
 
 
 def _voice_gain(original: SlideTarget, best: SlideTarget) -> float:
+    """The points gained; none when a score belongs to an earlier text."""
+    if original.unscored_ticks or best.unscored_ticks:
+        return 0.0
     if original.score is None or best.score is None:
         return 0.0
     return best.score - original.score
