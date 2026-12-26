@@ -1,7 +1,8 @@
 """Finish the edited slides: the files of a finished carousel, or the open review.
 
-Gherkin: tests/features/slide_editor_ae0710.feature and
-tests/features/edit_after_approval_ae0716.feature
+Gherkin: tests/features/slide_editor_ae0710.feature,
+tests/features/edit_after_approval_ae0716.feature and
+tests/features/editor_waits_and_states_ae0718.feature
 """
 
 from __future__ import annotations
@@ -290,6 +291,21 @@ async def test_finishing_with_another_text_needs_an_approval(
         "awaiting_human",
     )
     assert studio.still.patched[page.project_id]["rubric_scores"] == {}
+
+
+# Scenario: The editor says that published texts stay
+@pytest.mark.parametrize(
+    ("company", "is_public"),
+    [(TEST_COMPANY, True), (TEST_COMPANY, False), (None, True)],
+)
+async def test_the_editor_says_which_texts_are_final(
+    studio: Studio, company: str | None, is_public: bool
+) -> None:
+    page = await studio.page(company, finished=True)
+    assert page.seen["texts_final"] is False
+    await _give_approval(page, is_public=is_public)
+    final = company is not None and is_public
+    assert (await page.load())["texts_final"] is final
 
 
 # Scenario: An approval that cannot be taken back keeps the text

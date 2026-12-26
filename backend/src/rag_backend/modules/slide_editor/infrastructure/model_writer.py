@@ -6,9 +6,10 @@ What the person asked and every text of the slide go in as delimited data.
 from __future__ import annotations
 
 import asyncio
-from collections.abc import Iterator
+from collections.abc import Awaitable, Callable, Iterator, Sequence
 from contextlib import AbstractContextManager
 from dataclasses import dataclass
+from functools import partial
 
 import structlog
 from langchain_core.language_models import BaseChatModel
@@ -34,7 +35,11 @@ from rag_backend.modules.slide_editor.application.reword import (
     WriterTask,
     WriterUnavailableError,
 )
-from rag_backend.modules.slide_editor.constants import REWORD_MODEL_SECONDS, Wish
+from rag_backend.modules.slide_editor.constants import (
+    REWORD_MODEL_SECONDS,
+    REWORD_PATIENCE_SECONDS,
+    Wish,
+)
 
 logger = structlog.get_logger(__name__)
 
@@ -117,7 +122,7 @@ def _new_words(answer: str) -> str:
 
 @dataclass(frozen=True)
 class ModelWriter:
-    """``Writer`` on the fast model, and on its fallback when that one fails."""
+    """``Writer`` on the fast model, helped by its fallback when it fails or is slow."""
 
     model: BaseChatModel
     brief: WriterBrief
@@ -126,10 +131,11 @@ class ModelWriter:
         """The new words of the first model that answers."""
         prompt, settings = reword_prompt(task, self.brief)
         with self.brief.trace():
-            for model in self._models():
-                answer = await _answer(model, prompt, settings)
-                if answer:
-                    return _new_words(answer)
+            answer = await _first_answer([
+                partial(_answer, model, prompt, settings) for model in self._models()
+            ])
+        if answer:
+            return _new_words(answer)
         raise WriterUnavailableError
 
     def _models(self) -> Iterator[BaseChatModel]:
@@ -141,6 +147,32 @@ class ModelWriter:
         )
         if other is not None:
             yield other
+
+
+async def _first_answer(asks: Sequence[Callable[[], Awaitable[str]]]) -> str:
+    """The first answer there is; empty when nobody has one.
+
+    The next model is asked when the ones before it fail, or are still silent after
+    ``REWORD_PATIENCE_SECONDS``. Whoever is late is no longer waited for.
+    """
+    waiting = list(asks)
+    asked: set[asyncio.Future[str]] = set()
+    try:
+        while waiting or asked:
+            if waiting:
+                asked.add(asyncio.ensure_future(waiting.pop(0)()))
+            answered, asked = await asyncio.wait(
+                asked,
+                timeout=REWORD_PATIENCE_SECONDS if waiting else None,
+                return_when=asyncio.FIRST_COMPLETED,
+            )
+            for each in answered:
+                if words := each.result():
+                    return words
+    finally:
+        for each in asked:
+            each.cancel()
+    return ""
 
 
 async def _answer(

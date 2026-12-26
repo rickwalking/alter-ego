@@ -45,6 +45,7 @@ export const slideEditorSchema = z.object({
   running: z.boolean(),
   changed: z.boolean(),
   files_pending: z.boolean(),
+  texts_final: z.boolean(),
   slides: z.array(editorSlideSchema),
   issues: z.array(slideIssueSchema),
 });

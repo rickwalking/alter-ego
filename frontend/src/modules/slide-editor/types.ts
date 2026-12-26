@@ -310,6 +310,8 @@ export interface FilesNoticeProps {
   projectId: string;
 }
 
+export type StateNoticesProps = Pick<EditorNoticesProps, "view" | "running">;
+
 export interface EditorNoticesProps extends EditorPartProps {
   projectId: string;
   running: boolean;

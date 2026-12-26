@@ -3127,6 +3127,7 @@
       "refused": "O slide {number} não foi aprovado. A lista ao lado diz o que corrigir.",
       "finishing": "Gerando os arquivos. Pode levar alguns minutos; os anteriores ficam até os novos estarem prontos.",
       "filesMade": "Os novos arquivos estão prontos.",
+      "textsFinal": "Este carrossel já foi publicado, por isso os textos em português não podem mais mudar.",
       "approvalNeeded": "Os novos arquivos estão prontos. Os textos mudaram, então o carrossel precisa ser aprovado de novo antes de ser publicado.",
       "approveAgain": "Revisar e aprovar",
       "seeFiles": "Ver e publicar"
