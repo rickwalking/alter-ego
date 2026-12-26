@@ -2948,7 +2948,7 @@
       "reasons": {
         "research": "A pesquisa encontrou poucas fontes. Veja a pesquisa e aprove ou peça mais.",
         "outline": "O roteiro não tem o número certo de slides. Peça outro ou aprove.",
-        "voice_score": "O texto parece pouco com a sua voz: {detail} de 100. Mude o texto ou aprove você.",
+        "voice_score": "O texto parece pouco com a sua voz: {detail} de 100. Use a correção automática ou reescreva você, depois aprove.",
         "voice_not_scored": "A voz do texto não foi medida. Leia o texto e aprove você.",
         "blocked_phrase": "Há uma frase que você não permite: {detail}. Mude o texto.",
         "quality": "{detail, select, none {Uma verificação encontrou algo nos slides} other {Uma verificação encontrou algo no slide {detail}}}. Abra a etapa para ver o que mudar.",

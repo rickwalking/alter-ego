@@ -2948,7 +2948,7 @@
       "reasons": {
         "research": "The research found too few sources. Look at the research, then approve it or ask for more.",
         "outline": "The outline does not have the right number of slides. Ask for a new one or approve it.",
-        "voice_score": "The text sounds too little like your voice: {detail} of 100. Change the text or approve it yourself.",
+        "voice_score": "The text sounds too little like your voice: {detail} of 100. Use the automatic fix or rewrite it yourself, then approve.",
         "voice_not_scored": "The voice of the text was not measured. Read the text, then approve it yourself.",
         "blocked_phrase": "There is a phrase you do not allow: {detail}. Change the text.",
         "quality": "{detail, select, none {A check found something in the slides} other {A check found something in slide {detail}}}. Open the step to see what to change.",

@@ -23,3 +23,9 @@ Feature: The editor and the workspace say how things are
     When its slides are opened
     Then the answer says that its texts are final
     And a personal carousel or one not published may still change
+
+  Scenario: Later rewrites follow the writer's instruction too
+    Given a studio that told its writer how to work
+    When a first draft is put in the studio's voice, shortened or repaired
+    Then the model reads that instruction again
+    And the voice score is given without it

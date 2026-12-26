@@ -14,6 +14,7 @@ from langchain_core.messages import BaseMessage, HumanMessage
 from rag_backend.agents.constants import KEY_OVERALL
 from rag_backend.agents.input_sanitizer import sanitize_llm_input
 from rag_backend.agents.prompts.registry import render_prompt, render_scoped_prompt
+from rag_backend.agents.prompts.team_notes import with_note
 from rag_backend.domain.constants.persona import (
     LOG_EVALUATE_PROMPT_FALLBACK,
     PERSONA_JUDGE_TEMPERATURE,
@@ -47,6 +48,15 @@ _EVALUATE_PROMPT_FALLBACK = (
 _MAX_SAMPLES = 5
 
 
+def rewriting_guide(prompts: PromptScope, style_guide: str) -> str:
+    """``style_guide`` for whoever rewrites a text, after the writer's note.
+
+    The first draft follows the note, so a later rewrite must not undo it. The voice
+    score reads the guide without it.
+    """
+    return with_note(prompts.notes.writing, style_guide)
+
+
 class PersonaAgent:
     """Enforces the persona's writing voice on all AI-generated content.
 
@@ -74,7 +84,7 @@ class PersonaAgent:
         content = sanitize_llm_input(content)
         context = sanitize_llm_input(context)
 
-        style_guide = self._build_style_guide()
+        style_guide = rewriting_guide(self.prompts, self._build_style_guide())
         prompt = (
             f"{style_guide}\n\nCONTEXT: {context}\n\nCONTENT TO REWRITE:\n{content}"
         )
@@ -203,7 +213,7 @@ class PersonaAgent:
         ).text
 
 
-__all__ = ["PersonaAgent"]
+__all__ = ["PersonaAgent", "rewriting_guide"]
 
 
 _SCORE_FIELDS = (
