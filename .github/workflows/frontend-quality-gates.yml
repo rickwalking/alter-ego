@@ -6,8 +6,13 @@ on:
     paths:
       - 'frontend/**'
       - 'backend/src/rag_backend/agents/service_catalog.json'
+      - 'scripts/check_*.py'
+      - 'scripts/gherkin_refs_baseline.json'
+      - 'scripts/lib/**'
       - 'scripts/ci/**'
       - '.github/workflows/frontend-quality-gates.yml'
+      - '.github/workflows/ci-gate.yml'
+      - 'docs/architecture/openapi.json'
   # Pull requests: ci-gate.yml calls this workflow, so each gate runs once per PR
   # and the required check waits for these very jobs.
   workflow_call:

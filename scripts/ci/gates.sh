@@ -197,7 +197,7 @@ gate_backend_test() {
   local -x COVERAGE_CORE="${COVERAGE_CORE:-sysmon}"
   cd "$REPO_ROOT/backend" || return "$EXIT_FAIL"
   if [[ -n "${BACKEND_COVERAGE_PARTS:-}" ]]; then
-    uv run coverage combine --keep "$BACKEND_COVERAGE_PARTS" \
+    uv run coverage combine --keep "$BACKEND_COVERAGE_PARTS"/coverage-part-* \
       && uv run coverage xml && uv run coverage report
     return $?
   fi

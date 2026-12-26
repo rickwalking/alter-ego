@@ -5,9 +5,16 @@ on:
     branches: [main]
     paths:
       - 'backend/**'
+      - 'scripts/check_*.py'
+      - 'scripts/gherkin_refs_baseline.json'
+      - 'scripts/lib/**'
       - 'scripts/ci/**'
-      - 'docs/architecture/openapi.json'
       - '.github/workflows/backend-quality-gates.yml'
+      - '.github/workflows/ci-gate.yml'
+      - 'scripts/metrics/**'
+      - 'docs/architecture/openapi.json'
+      - 'docker-compose.prod.yml'
+      - '.github/workflows/deploy.yml'
   # Pull requests: ci-gate.yml calls this workflow, so each gate runs once per PR
   # and the required check waits for these very jobs.
   workflow_call:
