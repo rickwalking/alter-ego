@@ -139,12 +139,18 @@ def require_postgres_checkpointer(settings: Settings) -> None:
 
 
 def attach_worker_db(settings: Settings) -> AsyncEngine:
-    """The worker's engine; one carousel uses most of a pool, so each place has one."""
+    """The worker's engine.
+
+    One carousel uses most of a pool, so each place has one. The work beside the
+    carousels (the autopilot's checks, the heartbeat, the sweeps) has its own share, or
+    it waits for connections that a waiting step holds.
+    """
     places = settings.generation_worker_concurrency
     return attach_db(
         settings.database_url,
         settings.generation_worker_db_pool_size * places,
-        settings.generation_worker_db_max_overflow * places,
+        settings.generation_worker_db_max_overflow * places
+        + settings.generation_worker_db_shared,
     )
 
 

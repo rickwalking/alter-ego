@@ -18,6 +18,7 @@ from pydantic_settings import BaseSettings
 DEFAULT_WORKER_CONCURRENCY = 1
 DEFAULT_WORKER_DB_POOL_SIZE = 3
 DEFAULT_WORKER_DB_MAX_OVERFLOW = 2
+DEFAULT_WORKER_DB_SHARED = 5
 ALIVE_FILE_NAME = "generation-worker.alive"
 DEFAULT_WORKER_ALIVE_FILE = str(Path(tempfile.gettempdir()) / ALIVE_FILE_NAME)
 DRAIN_FILE_NAME = "generation-worker.drain"
@@ -48,6 +49,13 @@ class GenerationQueueSettings(BaseSettings):
         ge=0,
         validation_alias=AliasChoices(
             "GENERATION_WORKER_DB_MAX_OVERFLOW", "generation_worker_db_max_overflow"
+        ),
+    )
+    generation_worker_db_shared: int = Field(
+        default=DEFAULT_WORKER_DB_SHARED,
+        ge=0,
+        validation_alias=AliasChoices(
+            "GENERATION_WORKER_DB_SHARED", "generation_worker_db_shared"
         ),
     )
     generation_worker_alive_file: str = Field(

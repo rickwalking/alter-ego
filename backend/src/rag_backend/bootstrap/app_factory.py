@@ -31,6 +31,7 @@ from rag_backend.api.middleware.no_cors_job_inputs import NoCorsOnJobInputsMiddl
 from rag_backend.api.middleware.rate_limiting import setup_rate_limiting
 from rag_backend.api.middleware.request_logging import RequestLoggingMiddleware
 from rag_backend.api.middleware.security_headers import SecurityHeadersMiddleware
+from rag_backend.api.middleware.storable_text import StorableTextMiddleware
 from rag_backend.api.routes import (
     admin,
     admin_migration,
@@ -274,6 +275,7 @@ async def _check_openai(
 
 def _setup_middleware(app: FastAPI, settings: Settings) -> None:
     """Configure all middleware on the app."""
+    app.add_middleware(StorableTextMiddleware)
     app.add_middleware(SecurityHeadersMiddleware)
     app.add_middleware(RequestLoggingMiddleware)
     listed = "" if settings.debug else settings.allowed_origins
