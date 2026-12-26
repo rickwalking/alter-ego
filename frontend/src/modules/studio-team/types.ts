@@ -48,6 +48,7 @@ export interface StudioTeamCardProps {
 
 export interface CarouselAutopilotSwitchProps {
   carousel: AutopilotCarousel;
+  name: string;
 }
 
 export interface AgentFaceProps {
