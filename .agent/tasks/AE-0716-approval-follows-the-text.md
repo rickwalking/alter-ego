@@ -1,6 +1,6 @@
 # AE-0716 — Ask for approval again when an approved text changes, and name the slide that stops the files
 
-Status: In Development
+Status: Review
 Tier: T2
 Priority: High
 Type: Bug
@@ -55,8 +55,8 @@ Three findings of the browser testers, and one that came with them:
 
 ## QA Checklist
 
-- [ ] Gates of the touched sides
-- [ ] In the testers' browser
+- [x] Gates of the touched sides
+- [x] In the testers' browser: approval, editor and English-only change
 
 ## Progress Log
 

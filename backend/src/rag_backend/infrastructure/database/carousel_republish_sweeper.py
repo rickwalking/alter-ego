@@ -81,7 +81,7 @@ class CarouselRepublishSweeperRepository:
         when this deployment does not serve its business profile (worker-scoped
         memory, like the stale-run reaper's counts). One whose files cannot be made is
         logged and tried again later, or at once when its version moves. The rows
-        behind it still run; each finished row is committed on its own.
+        behind it still run; clearing a finished row's marker commits it.
         """
         cutoff = datetime.now(UTC) - timedelta(seconds=self._config.min_age_seconds)
         republished = 0
@@ -113,7 +113,6 @@ class CarouselRepublishSweeperRepository:
         """Republish one row; a failure is remembered and stops no other row."""
         try:
             errors = await _republish_row(db, project_id)
-            await db.commit()
         except Exception:
             await db.rollback()
             self._try_later(project_id, version)
