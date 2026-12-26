@@ -1,6 +1,6 @@
 # AE-0715 — Show the handwritten labels in the review, and problems without codes
 
-Status: In Development
+Status: Review
 Tier: T2
 Priority: Low
 Type: Bug
@@ -47,8 +47,8 @@ Three findings of the browser testers on a company's studio:
 
 ## QA Checklist
 
-- [ ] Gates of the touched sides
-- [ ] In the testers' browser
+- [x] Gates of the touched sides
+- [x] In the testers' browser
 
 ## Progress Log
 
