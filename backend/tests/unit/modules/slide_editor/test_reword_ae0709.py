@@ -11,6 +11,11 @@ from dataclasses import replace
 import pytest
 from langchain_core.language_models import BaseChatModel
 
+from rag_backend.domain.constants.workflow_state_fields import (
+    CLAIM_RULES_FORBIDDEN,
+    CLAIM_RULES_SLOP,
+    STATE_FIELD_CLAIM_RULES,
+)
 from rag_backend.modules.slide_editor.application import reword
 from rag_backend.modules.slide_editor.infrastructure import model_writer
 from rag_backend.modules.slide_editor.public import (
@@ -130,6 +135,18 @@ async def test_a_held_answer_is_followed_by_another(deck: EditorDeck) -> None:
     assert first == ()
     assert any("dash" in each for each in second)
     assert any("characters" in each for each in third)
+
+
+async def test_one_blocked_phrase_is_not_swapped_for_another(
+    deck: EditorDeck,
+) -> None:
+    rules = {CLAIM_RULES_SLOP: True, CLAIM_RULES_FORBIDDEN: ["é um dom", "é de lei"]}
+    state = {STATE_FIELD_CLAIM_RULES: rules}
+    strict = replace(deck, source=replace(deck.source, state=state))
+    rewording = _start(strict, "é um dom", text=_BODY.replace("é livre", "é um dom"))
+    found, writer = await _ask(rewording, ["é de lei", "é só sua"])
+    assert found.after == "é só sua"
+    assert any("é de lei" in each for each in writer.tasks[1].problems)
 
 
 async def test_shorter_has_to_be_shorter(deck: EditorDeck) -> None:

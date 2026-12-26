@@ -7,6 +7,7 @@ only when the slides have no problem with it that they did not have before.
 from __future__ import annotations
 
 import asyncio
+import re
 from collections import Counter
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
@@ -42,6 +43,7 @@ from rag_backend.modules.slide_editor.domain.selection import (
 )
 
 _FULL_STOP = "."
+_MEASURED = re.compile(r"\(got \d+\)")
 _SAME = "The answer is empty, has unpaired bold marks or repeats the selected words."
 _NOT_SHORTER = "The answer is not shorter than the selected words."
 _TOO_LONG = "The whole text gets {length} characters and may have {limit}."
@@ -192,8 +194,9 @@ class Rewording:
 
 
 def _kind(issue: SlideIssue) -> tuple[object, ...]:
-    """What the issue is about; its message may quote the text."""
-    return issue.code, issue.slide_index, issue.locale, issue.field
+    """What the issue is about and says, without how long the text is now."""
+    message = _MEASURED.sub("", issue.message)
+    return issue.code, issue.slide_index, issue.locale, issue.field, message
 
 
 def _kinds(issues: Sequence[SlideIssue]) -> Counter[tuple[object, ...]]:
