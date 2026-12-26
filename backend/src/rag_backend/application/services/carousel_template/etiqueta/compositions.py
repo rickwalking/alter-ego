@@ -72,6 +72,8 @@ _NUMBER_WITH_HYPHEN = re.compile(r"\d+(?:-\w+)+")
 
 _PointStyles: TypeAlias = tuple[TextStyle, TextStyle]
 
+SIGN_OFF_LINES = 2
+
 
 @dataclass(frozen=True)
 class SlideCopy:
@@ -332,7 +334,9 @@ def cta_slide(sign: SignOff) -> str:
     esc = html.escape
     field = ("to" if sign.language == LANGUAGE_EN else "para") if sign.labels else ""
     label = paper_label(
-        LabelText(lines=sign.labels[:2] or (sign.identity.name,), field=field),
+        LabelText(
+            lines=sign.labels[:SIGN_OFF_LINES] or (sign.identity.name,), field=field
+        ),
         LabelBox(92, 120, 896, 560, -3),
     )
     mark = (
@@ -350,6 +354,7 @@ def cta_slide(sign: SignOff) -> str:
 
 
 __all__ = [
+    "SIGN_OFF_LINES",
     "SignOff",
     "SlideCopy",
     "checklist_slide",

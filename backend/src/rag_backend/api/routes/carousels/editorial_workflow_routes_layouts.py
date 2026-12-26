@@ -1,5 +1,6 @@
 """What the editor must know about how the project's template draws its slides."""
 
+from typing import cast
 from uuid import UUID
 
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -16,6 +17,8 @@ from rag_backend.application.services.carousel.localized_slide_builder import (
     resolve_slide_index,
     resolve_slide_type,
 )
+from rag_backend.application.services.carousel.types import SlideDict
+from rag_backend.application.services.carousel_template.etiqueta import drawn_labels
 from rag_backend.application.services.carousel_template.identity import slide_identity
 from rag_backend.application.services.carousel_template.prompts import project_prompts
 from rag_backend.application.services.carousel_template.role_layouts import (
@@ -25,7 +28,10 @@ from rag_backend.domain.citations import CITATION_KEY, CITATION_LABEL, clean_cit
 from rag_backend.domain.constants import SLIDE_TYPE_CTA
 from rag_backend.domain.constants.carousel import LANGUAGE_EN, LANGUAGE_PT
 from rag_backend.domain.constants.prompt_packs import PROMPT_PACK_LEGACY
+from rag_backend.domain.constants.visual_templates import TEMPLATE_ETIQUETA
 from rag_backend.domain.models import CarouselProject
+from rag_backend.domain.slide_objects import VISUAL_KEY, clean_visual
+from rag_backend.modules.business_profile import carousel_profile
 
 
 def _slide_types(response: EditorialWorkflowStateResponse) -> dict[int, str]:
@@ -51,15 +57,54 @@ def _sources(response: EditorialWorkflowStateResponse) -> dict[int, str]:
     return found
 
 
+def _slides_as_drawn(
+    response: EditorialWorkflowStateResponse, language: str
+) -> list[SlideDict]:
+    """The reviewed copy in one language, as the template is handed it."""
+    objects = {
+        resolve_slide_index(draft, position): clean_visual(draft.get(VISUAL_KEY))
+        for position, draft in enumerate(response.slide_drafts, start=1)
+    }
+    slides: list[SlideDict] = []
+    for reviewed in sorted(
+        response.localized_slides, key=lambda each: each.slide_index
+    ):
+        english = language == LANGUAGE_EN
+        copy = reviewed.presentation_en if english else reviewed.presentation_pt
+        slides.append(
+            cast(
+                SlideDict,
+                {
+                    **copy,
+                    "number": reviewed.slide_index,
+                    "type": reviewed.slide_type,
+                    VISUAL_KEY: objects.get(reviewed.slide_index),
+                },
+            )
+        )
+    return slides
+
+
+def _labels(
+    response: EditorialWorkflowStateResponse, project: CarouselProject, language: str
+) -> dict[int, tuple[str, ...]]:
+    """Slide number -> the handwritten labels in its drawing."""
+    if carousel_profile(project).visual.template != TEMPLATE_ETIQUETA:
+        return {}
+    return drawn_labels(project, _slides_as_drawn(response, language), language)
+
+
 def _drawn(
     response: EditorialWorkflowStateResponse, project: CarouselProject
 ) -> list[DrawnSlide]:
-    """The closing sentence and the sources a company's slides show."""
+    """The closing sentence, the labels and the sources a company's slides show."""
     if project_prompts(project).pack == PROMPT_PACK_LEGACY:
         return []
     identity, goal = slide_identity(project), project.cta_goal
     types = _slide_types(response)
     sources = _sources(response)
+    labels_pt = _labels(response, project, LANGUAGE_PT)
+    labels_en = _labels(response, project, LANGUAGE_EN)
     drawn = []
     for number, slide_type in sorted(types.items()):
         closes = slide_type == SLIDE_TYPE_CTA
@@ -69,9 +114,11 @@ def _drawn(
                 sentence_pt=identity.cta_sentence(goal, LANGUAGE_PT) if closes else "",
                 sentence_en=identity.cta_sentence(goal, LANGUAGE_EN) if closes else "",
                 source=sources.get(number, ""),
+                labels_pt=list(labels_pt.get(number, ())),
+                labels_en=list(labels_en.get(number, ())),
             )
         )
-    return [each for each in drawn if each.sentence_pt or each.source]
+    return [each for each in drawn if each.sentence_pt or each.source or each.labels_pt]
 
 
 def apply_checklist_slides(

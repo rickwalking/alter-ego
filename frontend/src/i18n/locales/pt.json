@@ -1124,7 +1124,8 @@
       "drawn": {
         "sentence": "É esta frase que aparece no slide.",
         "fieldsNotShown": "É esta frase que aparece no slide. Os campos abaixo não aparecem nele.",
-        "source": "Fonte no rodapé do slide: {source}"
+        "source": "Fonte no rodapé do slide: {source}",
+        "labels": "Escrito à mão no desenho ({language}):"
       },
       "presentationPolicy": "Política {version}",
       "contentGateBlocked": "A geração automática não produziu texto válido para alguns slides mesmo após reparo e uma nova tentativa. Revise as violações abaixo antes de aprovar.",

@@ -55,6 +55,8 @@ class DrawnSlide(BaseModel):
     sentence_pt: str = ""
     sentence_en: str = ""
     source: str = ""
+    labels_pt: list[str] = Field(default_factory=list)
+    labels_en: list[str] = Field(default_factory=list)
 
 
 class EditorialStructuredFeedback(BaseModel):
@@ -190,7 +192,8 @@ class EditorialWorkflowStateResponse(BaseModel):
         exclude_if=lambda drawn: not drawn,
         description=(
             "What a company's slide draws besides its reviewed copy: the sentence of "
-            "the last slide and the source in the footer. Empty on personal carousels."
+            "the last slide, the handwritten labels and the source in the footer. "
+            "Empty on personal carousels."
         ),
     )
     takes_artwork: bool = Field(

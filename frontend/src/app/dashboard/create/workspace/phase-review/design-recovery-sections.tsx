@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { NeonButton } from "@/components/atoms/neon-button";
 import { NeonTextarea } from "@/components/atoms/neon-textarea";
+import { usePersonalDeployment } from "@/components/providers";
 
 import type {
   LocalizedSlideReview,
@@ -41,6 +42,7 @@ export function ViolationList({
   slideLabel,
   severityLabel,
 }: Readonly<ViolationListProps>): React.ReactElement {
+  const personal = usePersonalDeployment();
   return (
     <ul className="space-y-1 text-xs">
       {violations.map((violation) => (
@@ -57,7 +59,9 @@ export function ViolationList({
             <span className="mr-1 font-medium uppercase tracking-wide">
               {severityLabel(violation)}
             </span>
-            <span className="font-mono">{violation.code}</span>
+            {personal ? (
+              <span className="font-mono">{violation.code}</span>
+            ) : null}
             {typeof violation.slide_index === "number"
               ? ` · ${slideLabel(violation.slide_index)}`
               : ""}
