@@ -43,3 +43,8 @@ Feature: Public privacy policy pages
     Given a page with the marketing footer
     When the visitor reaches the footer
     Then the privacy link next to the copyright opens the policy in the language of the page
+
+  Scenario: The footer is marked with the language it is written in
+    Given a visitor with the site in Portuguese
+    When they open /privacy
+    Then the footer is marked as English, so that a screen reader says it in English

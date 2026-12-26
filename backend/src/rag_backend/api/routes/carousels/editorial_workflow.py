@@ -166,6 +166,7 @@ async def get_editorial_workflow_state(
             run_started_at=turn.started_at or project.run_started_at,
             run_stage=get_run_stage(str(project_id)),
             waiting_ahead=turn.ahead,
+            running=project.phase_status == PHASE_STATUS_IN_PROGRESS,
         ),
     )
 

@@ -6,20 +6,22 @@ import {
   FINISH_FAILED,
   FINISH_OUTCOMES,
   FINISH_REFUSALS,
+  REFUSAL_CODES,
   STAGE,
 } from "../constants";
 import { isBusy, isDraftChanged, refusalCode, refusalOf } from "../lib/refusal";
 import { changedSlides } from "../lib/slides";
-import type { FinishControls, SlideEditing } from "../types";
+import type { FinishControls } from "../types";
 import { finishSlides } from "./use-slide-queries";
 import type { FinishInput } from "./types";
 
 /** Whether a finished carousel is still as its files show it. */
-function isUnchanged({ server, slides }: SlideEditing): boolean {
+function isUnchanged({ editing, filesPending }: FinishInput): boolean {
+  const { server, slides } = editing;
   return (
     server.stage === STAGE.FINISHED &&
     !server.changed &&
-    !server.files_pending &&
+    !filesPending &&
     changedSlides(server.slides, slides).length === 0
   );
 }
@@ -38,16 +40,20 @@ function slideOf(refusal: SlideRefusal | null): number | null {
   return refusal?.slide_index ?? refusal?.issues[0]?.slide_index ?? null;
 }
 
-/** Says why finishing was refused, and shows the slide it is about. */
+/**
+ * Says why finishing was refused, and shows the slide it is about. Everything was saved
+ * before the request, so a draft that changed meanwhile is opened and nothing is lost.
+ */
 function useExplain(
   { editing, onBusy, show }: FinishInput,
   setRefused: (key: string) => void,
-): (error: unknown) => void {
-  const { meetConflict } = editing;
+): (error: unknown) => Promise<void> {
+  const { loadNewer } = editing;
   return useCallback(
-    (error) => {
+    async (error) => {
       if (isDraftChanged(error)) {
-        meetConflict();
+        await loadNewer(false);
+        setRefused(REFUSAL_CODES.DRAFT_CHANGED);
         return;
       }
       if (isBusy(error)) {
@@ -62,7 +68,7 @@ function useExplain(
       const known = code !== null && FINISH_REFUSALS.has(code);
       setRefused(known ? code : FINISH_FAILED);
     },
-    [meetConflict, onBusy, show, setRefused],
+    [loadNewer, onBusy, show, setRefused],
   );
 }
 
@@ -87,13 +93,13 @@ export function useFinish(input: FinishInput): FinishControls {
         router.push(DASHBOARD_ROUTES.CREATE_WORKSPACE(projectId));
       }
     } catch (error) {
-      explain(error);
+      await explain(error);
     } finally {
       setFinishing(false);
     }
   }, [save, projectId, onReload, router, explain]);
 
-  const unchanged = isUnchanged(editing);
+  const unchanged = isUnchanged(input);
   return {
     finishing,
     refused,

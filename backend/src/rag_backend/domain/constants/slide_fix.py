@@ -59,6 +59,7 @@ ATTEMPT_STILL_FAILING = "still_failing"
 ATTEMPT_MODEL_ERROR = "model_error"
 ATTEMPT_UNPARSEABLE = "unparseable"
 
+LOG_SLIDE_FIX_ATTEMPT = "carousel_slide_fix_attempt"
 LOG_SLIDE_FIX_APPLIED = "carousel_slide_fix_applied"
 LOG_SLIDE_FIX_CONFLICT = "carousel_slide_fix_conflict"
 LOG_SLIDE_FIX_DEADLINE = "carousel_slide_fix_deadline"
@@ -78,6 +79,7 @@ __all__ = [
     "ISSUE_VOICE_SCORE_LOW",
     "ISSUE_VOICE_SCORE_MESSAGE",
     "LOG_SLIDE_FIX_APPLIED",
+    "LOG_SLIDE_FIX_ATTEMPT",
     "LOG_SLIDE_FIX_CONFLICT",
     "LOG_SLIDE_FIX_DEADLINE",
     "LOG_SLIDE_FIX_NOOP",

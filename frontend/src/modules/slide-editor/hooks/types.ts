@@ -75,6 +75,7 @@ export interface FinishInput {
   projectId: string;
   editing: SlideEditing;
   running: boolean;
+  filesPending: boolean;
   onBusy: () => void;
   onReload: (made: FilesMade | null) => void;
   show: (slide: number) => void;

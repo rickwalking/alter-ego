@@ -83,6 +83,7 @@ from rag_backend.domain.constants.carousel_workflow import PERSONA_SCORE_OVERALL
 from rag_backend.domain.constants.persona import (
     KEY_VOICE_SUGGESTIONS,
     PERSON_TEXT_KEY,
+    PERSONA_SCORE_PART_KEYS,
 )
 from rag_backend.domain.constants.slide_fix import (
     LOG_SLIDE_FIX_APPLIED,
@@ -117,10 +118,12 @@ _PENDING_KEYS = (PERSONA_SCORE_RESCORE_PENDING_KEY, PERSONA_SCORE_UNSCORED_TICKS
 def _score_entry(previous: object, result: SlideFixResult) -> dict[str, object]:
     """Build the slide's new entry; an unjudged copy is marked for a re-score.
 
-    The mark of a person's text stays only while the slide has its words.
+    The mark of a person's text stays only while the slide has its words. A new score
+    has no part scores, so the old ones stay only with the text they judged.
     """
     detail = dict(previous) if isinstance(previous, Mapping) else {}
-    if not says_person_text(detail, voice_text(result.record)):
+    text = voice_text(result.record)
+    if not says_person_text(detail, text):
         detail.pop(PERSON_TEXT_KEY, None)
     if result.unscored_ticks > 0:
         return {
@@ -129,7 +132,9 @@ def _score_entry(previous: object, result: SlideFixResult) -> dict[str, object]:
             PERSONA_SCORE_RESCORE_PENDING_KEY: True,
             PERSONA_SCORE_UNSCORED_TICKS_KEY: result.unscored_ticks,
         }
-    kept = {key: value for key, value in detail.items() if key not in _PENDING_KEYS}
+    same_text = detail.get(VOICE_TEXT_FINGERPRINT_KEY) == text_fingerprint(text)
+    dropped = _PENDING_KEYS if same_text else (*_PENDING_KEYS, *PERSONA_SCORE_PART_KEYS)
+    kept = {key: value for key, value in detail.items() if key not in dropped}
     return {**kept, PERSONA_SCORE_OVERALL_KEY: result.score}
 
 
@@ -257,7 +262,8 @@ class SlideFixService:
             partial(fix_slide, _with_source(target, state), context)
             for target in selection.targets
         ]
-        return tuple(await gather_bounded(factories, self._deps.settings.concurrency))
+        results = await gather_bounded(factories, self._deps.settings.concurrency)
+        return tuple(results)
 
     def _recall_notes(
         self, state: Mapping[str, object], selection: TargetSelection

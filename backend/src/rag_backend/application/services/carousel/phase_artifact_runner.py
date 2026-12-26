@@ -616,15 +616,18 @@ class PhaseArtifactRunner:
         return updates
 
     def _style_guide(self, resolved: EditorialWorkflowStartInput) -> str:
-        """The style guide for the field rewrites.
+        """The style guide for the field rewrites, after what the writer was told.
 
         Without a persona the personal pack has none; a company's comes from its profile.
         """
-        if resolved.prompts.pack != PROMPT_PACK_LEGACY:
-            return PersonaAgent.company_style_guide(resolved.prompts, resolved.persona)
-        if resolved.persona is None:
-            return ""
-        return PersonaAgent(resolved.persona, self._llm, resolved.prompts).style_guide()
+        prompts, persona, guide = resolved.prompts, resolved.persona, ""
+        if prompts.pack != PROMPT_PACK_LEGACY:
+            guide = PersonaAgent.company_style_guide(prompts, persona)
+        elif persona is not None:
+            guide = PersonaAgent(persona, self._llm, prompts).style_guide()
+        if prompts.notes.writing:
+            return PersonaAgent.rewriting_guide(prompts, guide)
+        return guide
 
     async def _repair_content_gate(
         self,

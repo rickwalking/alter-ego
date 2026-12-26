@@ -33,6 +33,8 @@ export interface EditorialReviseOptions {
   targetPhase?: string;
   editedText?: string;
   editedLocalizedSlides?: LocalizedSlideReview[];
+  /** Why a person approves a carousel whose scores are below the minimum. */
+  approvalReason?: string;
 }
 
 export interface UseEditorialWorkflowResumeParams {

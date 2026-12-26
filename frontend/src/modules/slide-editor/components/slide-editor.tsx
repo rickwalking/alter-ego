@@ -39,6 +39,7 @@ export function SlideEditor({
   projectId,
   initial,
   running,
+  filesPending,
   made,
   onBusy,
   onReload,
@@ -56,6 +57,7 @@ export function SlideEditor({
     projectId,
     editing,
     running,
+    filesPending,
     onBusy,
     onReload,
     show: view.show,
@@ -71,6 +73,7 @@ export function SlideEditor({
         view={view}
         projectId={projectId}
         running={running}
+        filesPending={filesPending}
         made={made}
         finish={finish}
       />

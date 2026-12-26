@@ -11,7 +11,11 @@ from rag_backend.application.services.notification_service import (
     _WorkflowUpdateParams,
 )
 from rag_backend.application.services.workflow_event_service import WorkflowEventService
+from rag_backend.domain.constants.carousel_rubric import STATE_KEY_RUBRIC_SCORES
 from rag_backend.domain.constants.carousel_workflow import REVIEW_ACTION_APPROVE
+from rag_backend.domain.constants.final_review_rounds import (
+    SCORES_APPROVED_WITH_KEY,
+)
 from rag_backend.domain.constants.notifications import (
     NOTIFICATION_TYPE_PHASE_APPROVED,
     NOTIFICATION_TYPE_PHASE_REJECTED,
@@ -77,6 +81,15 @@ async def emit_phase_event(
     )
 
 
+def _reason_record(ctx: ReviewEventEmitContext) -> dict[str, object]:
+    """For the audit log: the reason this approval was given below the minimum."""
+    scores = ctx.state.get(STATE_KEY_RUBRIC_SCORES)
+    record = scores.get(SCORES_APPROVED_WITH_KEY) if isinstance(scores, dict) else None
+    if ctx.action != REVIEW_ACTION_APPROVE or not record:
+        return {}
+    return {SCORES_APPROVED_WITH_KEY: record}
+
+
 async def emit_review_event(request: ReviewEventEmitRequest) -> None:
     if request.db is None or request.event_service is None:
         return
@@ -92,6 +105,7 @@ async def emit_review_event(request: ReviewEventEmitRequest) -> None:
             "action": ctx.action,
             "feedback": ctx.feedback or "",
             "phase": new_phase,
+            **_reason_record(ctx),
         },
         metadata={
             "reviewer_id": ctx.reviewer_id,

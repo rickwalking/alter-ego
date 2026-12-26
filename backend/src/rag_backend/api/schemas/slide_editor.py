@@ -142,6 +142,7 @@ class SlideEditorResponse(BaseModel):
 
     ``changed`` tells whether they differ from the carousel's own slides, and
     ``files_pending`` that saved slides still wait to be made into files.
+    ``texts_final`` tells that the carousel is public and its scored texts must stay.
     """
 
     revision: int
@@ -153,6 +154,7 @@ class SlideEditorResponse(BaseModel):
     running: bool
     changed: bool
     files_pending: bool
+    texts_final: bool
     slides: list[EditorSlideResponse]
     issues: list[SlideIssueResponse]
 

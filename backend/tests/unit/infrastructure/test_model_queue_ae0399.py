@@ -1,6 +1,7 @@
 """Model queue, circuit breaker, OpenCode sidecar and alerts.
 
-Gherkin: tests/features/llm_model_queue_ae0399.feature
+Gherkin: tests/features/llm_model_queue_ae0399.feature and
+tests/features/room_to_think_ae0721.feature
 """
 
 from __future__ import annotations
@@ -11,9 +12,12 @@ from dataclasses import dataclass, field
 
 import httpx
 import pytest
+from langchain_core.messages import AIMessage
 from pydantic import SecretStr
+from structlog.testing import capture_logs
 
 from rag_backend.agents.llm_json_retry import JsonRetryPolicy, ainvoke_json
+from rag_backend.infrastructure.config.llm_queue_constants import LOG_MODEL_RETRY
 from rag_backend.infrastructure.config.llm_routing_constants import LLM_ROLE_FAST
 from rag_backend.infrastructure.config.settings import Settings
 from rag_backend.infrastructure.external import model_queue_chat_model as queue_module
@@ -188,6 +192,29 @@ async def test_empty_answer_is_rerolled_then_moves_on() -> None:
     assert (await model.ainvoke(PROMPT)).content == "filled"
     assert log.models.count("m0") == 3
     assert registry.get("m0").state is BreakerState.CLOSED
+
+
+class _OutOfTokens(FakeChat):
+    """A model whose thinking used up its tokens: no words, and it says why."""
+
+    async def ainvoke(self, *_args: object, **_kwargs: object) -> AIMessage:
+        return AIMessage(content="", response_metadata={"finish_reason": "length"})
+
+
+# Scenario: The log says why an answer was empty
+async def test_the_log_says_why_an_answer_was_empty() -> None:
+    log, clock = CallLog(), _Clock()
+    model = _queue([_Script([]), _Script([], reply="ok")], _registry(clock), log)
+    model.models[0] = _OutOfTokens(model_name="m0")
+    with capture_logs() as logs:
+        assert (await model.ainvoke(PROMPT)).content == "ok"
+    tries = [each for each in logs if each["event"] == LOG_MODEL_RETRY]
+    assert [each["finish_reason"] for each in tries] == ["length", "length"]
+
+    silent = _queue([_Script([], reply=""), _Script([])], _registry(clock), log)
+    with capture_logs() as logs:
+        await silent.ainvoke(PROMPT)
+    assert {each.get("finish_reason", "") for each in logs} == {""}
 
 
 # Scenario: Only one probe passes a half-open breaker

@@ -46,7 +46,10 @@ REWORD_ATTEMPTS = 3
 """How many answers of the writer are checked before giving up."""
 
 REWORD_MODEL_SECONDS = 25.0
-"""How long one model may take; the next one is asked after that."""
+"""How long one model may take before it is given up."""
+
+REWORD_PATIENCE_SECONDS = 8.0
+"""How long the first model is alone; after that the second one is asked as well."""
 
 REWORD_TOTAL_SECONDS = 90.0
 
@@ -83,6 +86,7 @@ __all__ = [
     "MAX_VERSIONS",
     "REWORD_ATTEMPTS",
     "REWORD_MODEL_SECONDS",
+    "REWORD_PATIENCE_SECONDS",
     "REWORD_TOTAL_SECONDS",
     "SAME_VERSION_WINDOW",
     "TEXT_MAX_CHARS",

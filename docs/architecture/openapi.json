@@ -5776,8 +5776,20 @@
         "type": "object"
       },
       "EditorialStructuredFeedback": {
-        "description": "Phase-specific structured feedback for workflow resume (CP-019).",
+        "description": "Phase-specific structured feedback for workflow resume (CP-019).\n\n``approval_reason`` is why a person approves a company's carousel below a minimum\nscore; it counts at the final review only, after two failed rounds.",
         "properties": {
+          "approval_reason": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approval Reason"
+          },
           "edited_localized_slides": {
             "anyOf": [
               {
@@ -11863,7 +11875,7 @@
         "type": "object"
       },
       "SlideEditorResponse": {
-        "description": "The slides open in the editor and what can be done with them.\n\n``changed`` tells whether they differ from the carousel's own slides, and\n``files_pending`` that saved slides still wait to be made into files.",
+        "description": "The slides open in the editor and what can be done with them.\n\n``changed`` tells whether they differ from the carousel's own slides, and\n``files_pending`` that saved slides still wait to be made into files.\n``texts_final`` tells that the carousel is public and its scored texts must stay.",
         "properties": {
           "based_on": {
             "title": "Based On",
@@ -11921,6 +11933,10 @@
           "stage": {
             "$ref": "#/components/schemas/EditorStage"
           },
+          "texts_final": {
+            "title": "Texts Final",
+            "type": "boolean"
+          },
           "title": {
             "title": "Title",
             "type": "string"
@@ -11936,6 +11952,7 @@
           "running",
           "changed",
           "files_pending",
+          "texts_final",
           "slides",
           "issues"
         ],

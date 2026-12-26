@@ -16,6 +16,7 @@ from rag_backend.domain.constants.carousel_workflow import (
     CAROUSEL_WORKFLOW_PHASES,
     EDITED_SLIDES_ALLOWED_PHASES,
     PHASE_CONTENT,
+    PHASE_FINAL_REVIEW,
     PHASE_STATUS_APPROVED,
     PHASE_STATUS_AWAITING_HUMAN,
     REVIEW_ACTION_APPROVE,
@@ -26,6 +27,16 @@ from rag_backend.domain.constants.carousel_workflow import (
     STRUCTURED_FEEDBACK_EDITED_SLIDES_KEY,
     STRUCTURED_FEEDBACK_KEY,
     STRUCTURED_FEEDBACK_TARGET_PHASE_KEY,
+)
+from rag_backend.domain.constants.content_feedback import (
+    FEEDBACK_SOURCE_AUTOPILOT,
+    STRUCTURED_FEEDBACK_SOURCE_KEY,
+)
+from rag_backend.domain.constants.final_review_rounds import (
+    APPROVAL_GIVEN_KEY,
+    APPROVAL_REASON_KEY,
+    APPROVAL_REVIEWER_KEY,
+    STRUCTURED_FEEDBACK_APPROVAL_REASON_KEY,
 )
 from rag_backend.modules.presentation import (
     apply_localized_slide_edits_via_port,
@@ -60,6 +71,26 @@ def _edited_slide_updates(
     return updates
 
 
+def _given_reason(review: dict[str, object], phase: str | None) -> dict[str, object]:
+    """A person's reason to approve below the minimum, for this decision only.
+
+    The key is outside the workflow schema, so it is never stored: the scores keep the
+    record once the reason counted.
+    """
+    structured = review.get(STRUCTURED_FEEDBACK_KEY)
+    if phase != PHASE_FINAL_REVIEW or not isinstance(structured, dict):
+        return {}
+    reason = structured.get(STRUCTURED_FEEDBACK_APPROVAL_REASON_KEY)
+    source = structured.get(STRUCTURED_FEEDBACK_SOURCE_KEY)
+    if not isinstance(reason, str) or source == FEEDBACK_SOURCE_AUTOPILOT:
+        return {}
+    given = {
+        APPROVAL_REASON_KEY: reason,
+        APPROVAL_REVIEWER_KEY: review.get("reviewer_id"),
+    }
+    return {APPROVAL_GIVEN_KEY: given}
+
+
 def review_updates_from_response(
     review: dict[str, object],
     *,
@@ -78,7 +109,11 @@ def review_updates_from_response(
     action = review.get("action")
     edit_updates = _edited_slide_updates(review, state, phase)
     if action == REVIEW_ACTION_APPROVE:
-        return {**edit_updates, "phase_status": PHASE_STATUS_APPROVED}
+        return {
+            **edit_updates,
+            **_given_reason(review, phase),
+            "phase_status": PHASE_STATUS_APPROVED,
+        }
     if action == REVIEW_ACTION_REOPEN:
         return reopen_review_updates()
     if action not in {REVIEW_ACTION_REVISE, REVIEW_ACTION_REJECT}:

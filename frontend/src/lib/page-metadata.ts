@@ -32,6 +32,8 @@ export async function siteDescription(): Promise<string> {
 export type PageTitleKey =
   | "home"
   | "blog"
+  | "carousels"
+  | "carouselNotFound"
   | "login"
   | "forbidden"
   | "notFound"

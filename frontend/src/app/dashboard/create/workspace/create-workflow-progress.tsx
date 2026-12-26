@@ -50,6 +50,23 @@ function isProgressOfPhase(
   return phase === currentPhase;
 }
 
+/** Whether a step is being made now: a run that waits in line makes nothing yet. */
+function isMaking(
+  state: EditorialWorkflowState | null,
+  loading: boolean,
+): boolean {
+  if (typeof state?.waiting_ahead === "number") {
+    return false;
+  }
+  return loading || state?.phase_status === WORKFLOW_PHASE_STATUS.IN_PROGRESS;
+}
+
+/** The progress worth showing; a step with nothing to count, 0 of 0, has none. */
+function progressOf(state: EditorialWorkflowState | null): LiveProgress | null {
+  const progress = parseProgress(state?.phase_progress);
+  return progress?.total === 0 ? null : progress;
+}
+
 /**
  * Fine-grained progress of the running editorial phase (label, counter,
  * per-slide grid) under the running banner.
@@ -64,13 +81,11 @@ export function CreateWorkflowProgress({
   state,
   loading,
 }: Readonly<EditorialWorkflowProgressProps>): React.JSX.Element | null {
-  const isActiveWork =
-    loading || state?.phase_status === WORKFLOW_PHASE_STATUS.IN_PROGRESS;
-  const progress = parseProgress(state?.phase_progress);
+  const progress = progressOf(state);
   const label = progress?.label.trim();
 
   if (
-    !isActiveWork ||
+    !isMaking(state, loading) ||
     !progress ||
     !label ||
     !isProgressOfPhase(progress, state?.current_phase)

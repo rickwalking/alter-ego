@@ -450,6 +450,33 @@ class TestWorkflowStateBehavior:
         assert body["design_applied"] is True
 
     @pytest.mark.asyncio
+    @pytest.mark.parametrize("running", [True, False])
+    async def test_a_running_step_is_not_shown_as_approved(
+        self, wf_env: WfEnv, monkeypatch: pytest.MonkeyPatch, running: bool
+    ) -> None:
+        """Scenario: A step that runs is not shown as approved."""
+        from rag_backend.infrastructure.database.config import get_session_maker
+        from rag_backend.infrastructure.database.models.carousel import (
+            CarouselProjectModel,
+        )
+
+        row = "in_progress" if running else "approved"
+        project_id = await wf_env.seed_project(wf_env.editor)
+        async with get_session_maker()() as session:
+            stored = await session.get(CarouselProjectModel, project_id)
+            assert stored is not None
+            stored.phase_status = row
+            await session.commit()
+        stub = _patch_service(monkeypatch, project_id, has_state=True)
+        assert stub._state is not None
+        stub._state["phase_status"] = "approved"
+        async with wf_env.client_for(wf_env.editor) as client:
+            resp = await client.get(f"/api/carousels/{project_id}/workflow/state")
+        body = resp.json()
+        assert body["phase_status"] == row
+        assert (body["run_started_at"] is not None) is running
+
+    @pytest.mark.asyncio
     async def test_state_returns_404_when_no_checkpoint(
         self, wf_env: WfEnv, monkeypatch: pytest.MonkeyPatch
     ) -> None:

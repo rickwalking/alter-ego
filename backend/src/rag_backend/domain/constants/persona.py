@@ -23,6 +23,14 @@ PERSONA_SCORE_TEN_TO_HUNDRED = 10.0
 
 KEY_VOICE_SUGGESTIONS = "suggestions"
 PERSON_TEXT_KEY = "person_text_sha256"
+PERSONA_SCORE_PART_KEYS = (
+    "tone_match",
+    "sentence_structure_match",
+    "opinion_strength",
+    "originality",
+    "human_authenticity",
+)
+"""The judge's part scores, beside its overall."""
 
 PERSONA_JUDGE_CALLS = 2
 PERSONA_JUDGE_TEMPERATURE = 0.0
@@ -45,6 +53,7 @@ __all__ = [
     "PERSONA_JUDGE_REASON_NO_SCORE",
     "PERSONA_JUDGE_TEMPERATURE",
     "PERSONA_JUDGE_TIMEOUT_SECONDS",
+    "PERSONA_SCORE_PART_KEYS",
     "PERSONA_SCORE_TEN_POINT_MAX",
     "PERSONA_SCORE_TEN_TO_HUNDRED",
     "PERSON_TEXT_KEY",

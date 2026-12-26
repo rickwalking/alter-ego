@@ -11,6 +11,9 @@ from collections.abc import Mapping
 from dataclasses import dataclass, field
 from typing import Protocol
 
+from rag_backend.application.services.carousel.copy_budget_fit_llm import (
+    CopyBudgetFitter,
+)
 from rag_backend.application.services.carousel.owner_autofix_plan import (
     AutofixContext,
 )
@@ -73,11 +76,19 @@ class VoiceNotes:
 
 
 @dataclass(frozen=True)
+class SlideShortener:
+    """The model that shortens an over-long field, and the phrases it may not add."""
+
+    fitter: CopyBudgetFitter
+    forbidden_phrases: tuple[str, ...] = ()
+
+
+@dataclass(frozen=True)
 class SlideFixTools:
     """The models, the optional voice scorer and the persona style guide.
 
     With ``notes`` the rewriter also reads what the judge asked to change. Only a
-    company's carousel has them.
+    company's carousel has them. ``shortener`` cuts what a rewrite left over its limit.
     """
 
     rewriter: SlideRewriter
@@ -86,6 +97,7 @@ class SlideFixTools:
     escalation_rewriter: SlideRewriter | None = None
     prompts: PromptScope = LEGACY_SCOPE
     notes: VoiceNotes | None = None
+    shortener: SlideShortener | None = None
 
 
 @dataclass(frozen=True)
@@ -139,7 +151,10 @@ class DeckContext:
 
 @dataclass(frozen=True)
 class FixAttempt:
-    """One model attempt on one slide, for the per-attempt log."""
+    """One model attempt on one slide, for the per-attempt log.
+
+    ``score`` is the voice score of its copy, ``refused`` the rules it newly broke.
+    """
 
     slide_index: int
     attempt: int
@@ -147,6 +162,9 @@ class FixAttempt:
     rules_after: tuple[str, ...]
     outcome: str
     model_role: str = MODEL_ROLE_FAST
+    score: float | None = None
+    refused: tuple[str, ...] = ()
+    seconds: float = 0.0
 
 
 @dataclass(frozen=True)
@@ -198,6 +216,7 @@ __all__ = [
     "SlideFixTools",
     "SlideIssue",
     "SlideRewriter",
+    "SlideShortener",
     "SlideTarget",
     "VoiceNotes",
     "VoiceScorer",

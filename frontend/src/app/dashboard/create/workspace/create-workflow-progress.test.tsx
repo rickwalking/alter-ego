@@ -67,7 +67,8 @@ describe("CreateWorkflowProgress", () => {
 });
 
 /**
- * Scenarios: tests/features/workflow-stream-recovery-ae0440.feature.
+ * Scenarios: tests/features/workflow-stream-recovery-ae0440.feature and
+ * tests/features/true-states-ae0718.feature.
  * In production phase_progress was never cleared when the images phase ended.
  */
 describe("CreateWorkflowProgress stale phase progress (AE-0440)", () => {
@@ -134,6 +135,21 @@ describe("CreateWorkflowProgress stale phase progress (AE-0440)", () => {
       screen.getByText("Generating 4 slide images in parallel"),
     ).toBeInTheDocument();
     expect(screen.getByText("4 / 4")).toBeInTheDocument();
+  });
+
+  // Scenario: A carousel that waits in line makes nothing yet
+  // Scenario: A step without pictures to make shows no count of them
+  it.each([
+    [{ waiting_ahead: 1, phase_progress: imagesProgress }],
+    [{ phase_progress: { ...imagesProgress, current: 0, total: 0 } }],
+  ])("shows no pictures being made for %j", (given) => {
+    const { container } = render(
+      <CreateWorkflowProgress
+        state={state({ current_phase: "images", ...given })}
+        loading
+      />,
+    );
+    expect(container).toBeEmptyDOMElement();
   });
 
   // Scenario: Progress without a phase tag is shown for the running phase

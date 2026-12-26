@@ -20,7 +20,7 @@ export const AUTOPILOT_REFRESH_MS = 5_000;
 /** The same while it is off: another page or person may turn it on. */
 export const AUTOPILOT_IDLE_REFRESH_MS = 30_000;
 
-/** The color of each member's initial. */
+/** The color of the ring around each member's portrait, and of the initial without it. */
 export const ROLE_COLORS: Readonly<Record<StudioRole, string>> = {
   research: NEON_CYAN,
   story: NEON_AMBER,
@@ -28,4 +28,17 @@ export const ROLE_COLORS: Readonly<Record<StudioRole, string>> = {
   design: NEON_PURPLE,
   review: NEON_GREEN,
   autopilot: NEON_TEAL,
+};
+
+/** The portraits are stored at three times the size they are shown at. */
+export const PORTRAIT_SIZE_PX = 144;
+
+/** The portrait belongs to the role: a member who gets another name keeps it. */
+export const ROLE_PORTRAITS: Readonly<Record<StudioRole, string>> = {
+  research: "/studio-team/research.webp",
+  story: "/studio-team/story.webp",
+  writing: "/studio-team/writing.webp",
+  design: "/studio-team/design.webp",
+  review: "/studio-team/review.webp",
+  autopilot: "/studio-team/autopilot.webp",
 };

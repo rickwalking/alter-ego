@@ -40,7 +40,10 @@ from rag_backend.application.services.carousel.workflow_state_sanitize import (
     sanitize_workflow_state_artifacts,
 )
 from rag_backend.domain.constants.carousel_presentation import SEVERITY_BLOCKER
-from rag_backend.domain.constants.carousel_workflow import PHASE_STATUS_IN_PROGRESS
+from rag_backend.domain.constants.carousel_workflow import (
+    PHASE_STATUS_APPROVED,
+    PHASE_STATUS_IN_PROGRESS,
+)
 from rag_backend.domain.constants.content_feedback import STATE_FIELD_FEEDBACK_HISTORY
 from rag_backend.domain.constants.workflow_state_fields import (
     STATE_DEFAULT_STATUS,
@@ -433,6 +436,7 @@ class RunMetadataInput:
     run_started_at: datetime | None
     run_stage: str | None
     waiting_ahead: int | None = None
+    running: bool = False
 
 
 def apply_run_metadata(
@@ -442,8 +446,13 @@ def apply_run_metadata(
     """Attach run metadata ONLY while the workflow reports in_progress.
 
     The reload path reconstructs the in-progress banner from this response
-    alone (no dependency on having witnessed the run.started SSE event).
+    alone (no dependency on having witnessed the run.started SSE event). A run after an
+    approval leaves "approved" in the workflow until its step ends; the row knows better.
     """
+    if run.running and response.phase_status == PHASE_STATUS_APPROVED:
+        response = response.model_copy(
+            update={"phase_status": PHASE_STATUS_IN_PROGRESS}
+        )
     if response.phase_status != PHASE_STATUS_IN_PROGRESS:
         return response
     return response.model_copy(

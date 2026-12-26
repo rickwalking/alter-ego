@@ -16,6 +16,8 @@ from rag_backend.agents.carousel_rubric_judge import (
 )
 from rag_backend.domain.models.carousel_rubric import (
     CarouselRubric,
+    EarlierCriterion,
+    EarlierReview,
     RubricJudgeRequest,
 )
 
@@ -80,3 +82,21 @@ async def test_the_drafts_are_judged_as_before() -> None:
     assert "slide number" not in llm.ainvoke.await_args.args[0][0].content
     [scored] = evaluation.to_state()["criteria"]
     assert "slides" not in scored
+
+
+# Scenario: The reviewer goes on from its last review
+async def test_a_later_review_reads_the_earlier_one() -> None:
+    llm = MagicMock(ainvoke=AsyncMock(return_value=MagicMock(content=_answer([3]))))
+    earlier = EarlierReview(
+        (EarlierCriterion("clarity", 60, False, "Encurte.", (2, 3)),), frozenset({3, 1})
+    )
+    await CarouselRubricJudge(llm).score(
+        RubricJudgeRequest(_RUBRIC, "Slide 1: Oi", names_slides=True, earlier=earlier)
+    )
+    prompt = llm.ainvoke.await_args.args[0][0].content
+    assert "Slides that changed since: 1, 3." in prompt
+    assert (
+        "- id: clarity | score 60 | below its minimum | slides 2, 3 | Encurte."
+        in prompt
+    )
+    assert '"slides": [<slide number>]' in prompt

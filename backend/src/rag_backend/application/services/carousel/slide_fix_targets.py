@@ -142,7 +142,8 @@ def _roles(state: Mapping[str, object]) -> dict[int, str]:
     return roles
 
 
-def _voice_issue(score: float, floor: float) -> SlideIssue:
+def voice_issue(score: float, floor: float) -> SlideIssue:
+    """The voice score of a slide is under the floor."""
     message = ISSUE_VOICE_SCORE_MESSAGE.format(score=score, floor=floor)
     return SlideIssue(code=ISSUE_VOICE_SCORE_LOW, message=message)
 
@@ -151,7 +152,7 @@ def _voice_issues(query: TargetQuery) -> dict[int, tuple[float, SlideIssue]]:
     if query.phase != PHASE_CONTENT:
         return {}
     return {
-        index: (score, _voice_issue(score, query.voice_floor))
+        index: (score, voice_issue(score, query.voice_floor))
         for index, score in slide_scores(query.state).items()
         if score < query.voice_floor
     }
@@ -207,4 +208,5 @@ __all__ = [
     "slide_issues",
     "slide_scores",
     "unscored_ticks",
+    "voice_issue",
 ]

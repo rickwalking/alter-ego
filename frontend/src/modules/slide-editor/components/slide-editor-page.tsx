@@ -71,6 +71,7 @@ export function SlideEditorPage({
             projectId={projectId}
             initial={data}
             running={data.running}
+            filesPending={data.files_pending}
             made={opened.made}
             onBusy={ask}
             onReload={reload}
