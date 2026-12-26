@@ -1,6 +1,6 @@
 # AE-0705 — Hold the final approval while a required score is below its minimum
 
-Status: In Development
+Status: Review
 Tier: T2
 Priority: High
 Type: Bug
@@ -40,7 +40,7 @@ approved. The note on clarity still quoted words that a person had already chang
 
 ## QA Checklist
 
-- [ ] Gates of the touched side
+- [x] Gates of the touched side
 - [ ] On production, with the test company
 
 ## Progress Log
