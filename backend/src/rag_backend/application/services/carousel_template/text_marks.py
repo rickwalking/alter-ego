@@ -24,6 +24,9 @@ from rag_backend.domain.text_sizes import (
 )
 
 EDIT_ATTRIBUTE = "data-edit"
+TEXT_ELEMENT = "slide-text"
+"""An element no template styles: its rules for ``span`` must not reach a text."""
+
 _OPEN, _CLOSE = "\ue000", "\ue001"
 _FIRST_PATH, _FIRST_STEP = 0xE100, 0xE200
 _MAX_PATHS = _FIRST_STEP - _FIRST_PATH
@@ -136,13 +139,16 @@ def resolve_marks(page: str, paths: Sequence[str], use: MarkUse) -> str:
         if factor != 1:
             attributes += f' style="display:block;font-size:{factor:.3f}em"'
         words = match.group(3)
-        return f"<span{attributes}>{words}</span>" if attributes else words
+        if not attributes:
+            return words
+        return f"<{TEXT_ELEMENT}{attributes}>{words}</{TEXT_ELEMENT}>"
 
     return _OWN.sub("", _MARKED.sub(element, page))
 
 
 __all__ = [
     "EDIT_ATTRIBUTE",
+    "TEXT_ELEMENT",
     "MarkUse",
     "MarkedDeck",
     "has_marks",

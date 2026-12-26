@@ -71,7 +71,7 @@ async def test_a_typed_title_is_drawn_and_kept(
     drawn = await page.client.get(f"{page.url}/drawing/pt", headers=page.headers)
     assert drawn.status_code == 200, drawn.text
     assert drawn.json()["revision"] == page.seen["revision"]
-    assert f'data-edit="heading">{HEADING}</span>' in drawn.json()["page"]
+    assert f'data-edit="heading">{HEADING}</slide-text>' in drawn.json()["page"]
 
     reloaded = await studio.other_person(page, company)
     texts = cast(dict[str, Json], reloaded.slide(3)["texts"])

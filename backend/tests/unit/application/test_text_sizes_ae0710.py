@@ -41,7 +41,7 @@ pytestmark = pytest.mark.unit
 
 STUDIOS = (None, TEST_COMPANY)
 _EDITED = re.compile(r'data-edit="([^"]+)"')
-_SPAN = re.compile(r'<span data-edit="[^"]+">(.*?)</span>', re.DOTALL)
+_TEXT = re.compile(r'<slide-text data-edit="[^"]+">(.*?)</slide-text>', re.DOTALL)
 _FILES = "/files/"
 
 
@@ -80,7 +80,8 @@ def test_the_drawing_is_the_final_page_with_its_texts_marked(
     final = painter.final_page(deck.current.slides, language)
     assert "data-edit" not in final
     drawn = painter.drawing(deck.current.slides, language, _FILES).page
-    unmarked = _SPAN.sub(r"\1", drawn)
+    unmarked = _TEXT.sub(r"\1", drawn)
+    assert "slide-text" not in unmarked
     assert re.findall(r">([^<>]+)<", unmarked[unmarked.index("</head>") :]) == (
         re.findall(r">([^<>]+)<", final[final.index("</head>") :])
     )
