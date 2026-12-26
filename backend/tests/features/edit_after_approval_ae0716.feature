@@ -15,6 +15,11 @@ Feature: An approval counts for the text it was given to
     Then the next approval is held
     And it is given once the text reaches its minimum
 
+  Scenario: A repaired text is the one its review shows
+    Given an approved carousel of a company whose finished text needs a repair
+    When it is repaired
+    Then the carousel waits in its final review with the repaired text
+
   Scenario: A change that nobody scores keeps the approval
     Given an approved carousel of a company
     When only a size or the English text changes

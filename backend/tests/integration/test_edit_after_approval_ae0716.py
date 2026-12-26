@@ -6,7 +6,14 @@ Gherkin: tests/features/edit_after_approval_ae0716.feature
 from __future__ import annotations
 
 import pytest
+from sqlalchemy import update
 
+from rag_backend.application.services.carousel.carousel_repair_service import (
+    CarouselRepairDeps,
+    CarouselRepairService,
+    RepairCarouselCommand,
+    RepairResult,
+)
 from rag_backend.application.services.carousel.carousel_slide_edit_service import (
     CarouselSlideEditDeps,
     CarouselSlideEditService,
@@ -28,6 +35,7 @@ from rag_backend.infrastructure.database.carousel_repository import (
     PostgresCarouselRepository,
 )
 from rag_backend.infrastructure.database.config import get_session_maker
+from rag_backend.infrastructure.database.models.carousel import CarouselSlideModel
 from rag_backend.modules.editorial.public import (
     CheckpointEngineReopener,
     CheckpointReopener,
@@ -50,6 +58,7 @@ from tests.support.text_review import StillCheckpoint, text_review
 __all__ = ["review"]
 
 pytestmark = pytest.mark.integration
+_DRAFT_MARKS = f"## PT\n**Heading:** Quem recebe\n**Body:** {_CLEAR}"
 
 
 async def _approved(
@@ -87,6 +96,31 @@ async def _edit(
                 policy_version=None,
                 actor_user_id=ME,
                 edited_slides=[slide],
+            )
+        )
+
+
+async def _repair(world: ReviewWorld) -> RepairResult:
+    """Repair the finished slides, as the publish page does."""
+    row = await world.world.row(world.project_id)
+    async with get_session_maker()() as session:
+        reopener = CheckpointEngineReopener(world.world.checkpoints)
+        service = CarouselRepairService(
+            CarouselRepairDeps(
+                db=session,
+                workflow_service=world.world.service,
+                repo=PostgresCarouselRepository(session),
+                text_review=text_review(session, reopener),
+            )
+        )
+        return await service.repair(
+            RepairCarouselCommand(
+                project_id=world.project_id,
+                status=str(row.status),
+                phase_status=str(row.phase_status),
+                lock_version=row.lock_version,
+                policy_version=None,
+                actor_user_id=ME,
             )
         )
 
@@ -135,6 +169,32 @@ async def test_a_changed_text_needs_another_approval(
     again = await _edit(review, _slide(_CLEAR))
     assert not again.approval_withdrawn
     assert _final(await review.approve()) == _APPROVED
+
+
+# Scenario: A repaired text is the one its review shows
+async def test_a_repaired_text_is_shown_and_scored(review: ReviewWorld) -> None:
+    await _approved(review, TEST_COMPANY)
+    async with get_session_maker()() as session:
+        await session.execute(
+            update(CarouselSlideModel)
+            .where(CarouselSlideModel.project_id == review.project_id)
+            .values(body=_DRAFT_MARKS)
+        )
+        await session.commit()
+
+    result = await _repair(review)
+
+    assert result.approval_withdrawn
+    assert result.checkpoint_updated
+    assert await _shown(review) == ("awaiting_human", "draft")
+    state = await review.state()
+    assert _final(state) == ("awaiting_human", "draft")
+    assert state["current_phase"] == PHASE_FINAL_REVIEW
+    assert state["rubric_scores"] == {}
+    [stored] = await stored_rows(review.project_id)
+    [shown] = state["localized_slides"]
+    assert shown["presentation_pt"]["body"] == stored.body
+    assert "## PT" not in stored.body
 
 
 # Scenario: A change that nobody scores keeps the approval
