@@ -1,6 +1,6 @@
 # AE-0726 — Stop asking the search engine that answers with unrelated pages
 
-Status: In Development
+Status: Review
 Tier: T1
 Priority: High
 Type: Bug
@@ -30,8 +30,8 @@ On 2026-12-26 a run stopped with `research_sources_insufficient`: it had two sou
 
 ## Acceptance Criteria
 
-- [ ] WHEN a topic is searched THE search SHALL NOT ask Yahoo.
-- [ ] WHEN the engines are named THE search library SHALL know every one, because an unknown name makes it use them all.
+- [x] WHEN a topic is searched THE search SHALL NOT ask Yahoo.
+- [x] WHEN the engines are named THE search library SHALL know every one, because an unknown name makes it use them all.
 
 ## Gherkin Scenarios
 
