@@ -13,6 +13,11 @@ Feature: Odd requests and busy workers get the right answer
     When it reaches the API
     Then the body arrives as it was sent
 
+  Scenario: The bots' API cleans its own text
+    Given a request to the autopilot's API with a null character in its text
+    When it reaches the API
+    Then the route gets it as sent and takes the character out as before
+
   Scenario: Another company's carousel answers like an unknown id
     Given a user of one company
     When the user asks about a carousel of another company and about an unknown id

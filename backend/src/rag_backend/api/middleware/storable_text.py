@@ -25,6 +25,8 @@ _NULL = "\x00"
 _NULL_BYTE = b"\x00"
 _SUSPECT = re.compile(rb"\\u(?:0000|d[89a-f])", re.IGNORECASE)
 _UNPROCESSABLE = 422
+_CLEANS_ITS_TEXT = "/api/autopilot/"
+"""The bots' API takes control characters out of its text itself."""
 
 
 def _is_storable(text: str) -> bool:
@@ -55,7 +57,8 @@ def is_storable_json(body: bytes) -> bool:
 
 
 def _sends_json(scope: Scope) -> bool:
-    return any(
+    """Whether the request has a JSON body that no route cleans."""
+    return not scope["path"].startswith(_CLEANS_ITS_TEXT) and any(
         name == _CONTENT_TYPE and _JSON_TYPE in value.lower()
         for name, value in scope["headers"]
     )
@@ -66,22 +69,25 @@ def _names_null(scope: Scope) -> bool:
     return _NULL in scope["path"] or _NULL_BYTE in unquote_to_bytes(query)
 
 
-async def _read(receive: Receive) -> list[Message]:
-    """The messages of the request body, up to its end or a disconnect."""
-    messages = [await receive()]
-    while messages[-1]["type"] == _BODY and messages[-1].get("more_body", False):
-        messages.append(await receive())
-    return messages
+async def _read(receive: Receive) -> tuple[bytes, Message]:
+    """The whole request body, and the one message that hands it on."""
+    parts: list[bytes] = []
+    while True:
+        message = await receive()
+        if message["type"] != _BODY:
+            return b"", message
+        parts.append(message.get("body", b""))
+        if not message.get("more_body", False):
+            body = b"".join(parts)
+            return body, {"type": _BODY, "body": body, "more_body": False}
 
 
-def _replay(messages: list[Message], receive: Receive) -> Receive:
-    """Hand out ``messages`` again, then go on with ``receive``."""
-    left = iter(messages)
+def _replay(first: Message, receive: Receive) -> Receive:
+    """Hand out ``first``, then go on with ``receive``."""
+    waiting = [first]
 
     async def _next() -> Message:
-        for message in left:
-            return message
-        return await receive()
+        return waiting.pop() if waiting else await receive()
 
     return _next
 
@@ -99,11 +105,9 @@ class StorableTextMiddleware:
             return
         refused = _names_null(scope)
         if not refused and _sends_json(scope):
-            messages = await _read(receive)
-            refused = not is_storable_json(
-                b"".join(each.get("body", b"") for each in messages)
-            )
-            receive = _replay(messages, receive)
+            body, whole = await _read(receive)
+            refused = not is_storable_json(body)
+            receive = _replay(whole, receive)
         if refused:
             answer = JSONResponse(
                 {

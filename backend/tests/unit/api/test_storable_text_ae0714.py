@@ -14,6 +14,7 @@ from starlette.applications import Starlette
 from starlette.requests import Request
 from starlette.responses import Response
 from starlette.routing import Route
+from starlette.types import Receive
 
 from rag_backend.api.middleware.storable_text import (
     ERR_TEXT_NOT_STORABLE,
@@ -93,6 +94,12 @@ async def test_other_bodies_pass_unchanged(client: AsyncClient, body: bytes) -> 
     assert (answer.status_code, answer.content) == (200, body)
 
 
+# Scenario: The bots' API cleans its own text
+async def test_the_autopilot_api_gets_the_text_as_sent(client: AsyncClient) -> None:
+    answer = await client.post("/api/autopilot/topics", content=_NULL, headers=_JSON)
+    assert (answer.status_code, answer.content) == (200, _NULL)
+
+
 # Scenario: Whole emoji and odd but storable text pass unchanged
 async def test_a_file_is_not_read_as_text(client: AsyncClient) -> None:
     answer = await client.post(
@@ -107,3 +114,29 @@ def test_a_plain_body_is_not_parsed(monkeypatch: pytest.MonkeyPatch) -> None:
 
     monkeypatch.setattr(json, "loads", refuse)
     assert is_storable_json(b'{"a": "caf\\u00e9"}')
+
+
+# Scenario: Whole emoji and odd but storable text pass unchanged
+async def test_a_caller_who_leaves_is_told_to_the_app() -> None:
+    left = [
+        {"type": "http.request", "body": b"{", "more_body": True},
+        {"type": "http.disconnect"},
+    ]
+    seen: list[object] = []
+
+    async def receive() -> dict[str, object]:
+        return left.pop(0)
+
+    async def send(_message: object) -> None:
+        raise AssertionError
+
+    async def app(_scope: object, receive: Receive, _send: object) -> None:
+        seen.append(await receive())
+
+    scope = {
+        "type": "http",
+        "path": "/x",
+        "headers": [(b"content-type", b"application/json")],
+    }
+    await StorableTextMiddleware(app)(scope, receive, send)
+    assert seen == [{"type": "http.disconnect"}]
