@@ -183,10 +183,10 @@ async def _answer(
         get_langfuse_runnable_config,
     )
 
-    call = model.bind(**settings).ainvoke(
-        [HumanMessage(content=prompt)], get_langfuse_runnable_config()
-    )
     try:
+        call = model.bind(**settings).ainvoke(
+            [HumanMessage(content=prompt)], get_langfuse_runnable_config()
+        )
         message = await asyncio.wait_for(call, REWORD_MODEL_SECONDS)
     except Exception as exc:
         logger.warning(_LOG_MODEL_FAILED, error=type(exc).__name__)
