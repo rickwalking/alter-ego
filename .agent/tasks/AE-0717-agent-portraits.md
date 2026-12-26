@@ -1,6 +1,6 @@
 # AE-0717 — Show a portrait beside each agent's name
 
-Status: In Progress
+Status: In Development
 Tier: T2
 Priority: Medium
 Type: Feature
