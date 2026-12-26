@@ -19,6 +19,7 @@ from rag_backend.application.services.carousel.content_mode_brief import (
     brief_for_project,
 )
 from rag_backend.application.services.carousel.editorial_distribution_generation import (
+    CaptionDrafts,
     _generate_caption,
 )
 from rag_backend.application.services.carousel.editorial_workflow_support import (
@@ -292,7 +293,7 @@ _CAPTION_DRAFTS: list[dict[str, object]] = [
 async def _caption_prompt(project: CarouselProject) -> str:
     llm = MagicMock()
     llm.ainvoke = AsyncMock(return_value=MagicMock(content="legenda"))
-    await _generate_caption(llm, project, _CAPTION_DRAFTS)
+    await _generate_caption(llm, project, CaptionDrafts(_CAPTION_DRAFTS))
     return str(llm.ainvoke.call_args.args[0][0].content)
 
 

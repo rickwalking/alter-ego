@@ -324,6 +324,11 @@ async def _started(
     monkeypatch.setattr(
         service, "_resolve_presentation_policy_version", AsyncMock(return_value=None)
     )
+    monkeypatch.setattr(
+        editorial_workflow_service,
+        "load_content_mode_brief",
+        AsyncMock(return_value=None),
+    )
     await service.start_workflow(_ID, _start(_ORDER, _BLOG), MagicMock())
     return orchestrator
 

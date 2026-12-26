@@ -1,4 +1,5 @@
 import { EDITORIAL_PHASES } from "@/constants/editorial-workflow";
+import type { StudioRole } from "@/schemas/studio-team";
 
 /** Tab identifiers for the neon create workspace (7 steps). */
 export const CREATE_STEP_IDS = {
@@ -43,6 +44,15 @@ export const CREATE_STEP_TO_EDITORIAL_PHASE: Partial<
   [CREATE_STEP_IDS.CONTENT]: EDITORIAL_PHASES.CONTENT,
   [CREATE_STEP_IDS.IMAGES]: EDITORIAL_PHASES.IMAGES,
   [CREATE_STEP_IDS.REVIEW]: EDITORIAL_PHASES.FINAL_REVIEW,
+};
+
+/** Who of the team does each tab; the brief and publishing are the user's. */
+export const CREATE_STEP_TO_ROLE: Partial<Record<CreateStepId, StudioRole>> = {
+  [CREATE_STEP_IDS.RESEARCH]: "research",
+  [CREATE_STEP_IDS.OUTLINE]: "story",
+  [CREATE_STEP_IDS.CONTENT]: "writing",
+  [CREATE_STEP_IDS.IMAGES]: "design",
+  [CREATE_STEP_IDS.REVIEW]: "review",
 };
 
 export function isCreateStepId(value: string): value is CreateStepId {

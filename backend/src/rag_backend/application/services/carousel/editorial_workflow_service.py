@@ -14,6 +14,10 @@ from rag_backend.agents.carousel_editorial_orchestrator import (
 from rag_backend.application.services.carousel.claims_policy import (
     start_claims_policy,
 )
+from rag_backend.application.services.carousel.content_mode_brief import (
+    load_content_mode_brief,
+    prompts_of,
+)
 from rag_backend.application.services.carousel.edited_slide_persist import (
     EditedSlidePersistCommand,
     persist_edited_slide_copy,
@@ -174,8 +178,10 @@ class EditorialWorkflowService:
             await ensure_citable_sources(
                 db, project_id, replace(workflow_input, sources=enriched_sources)
             )
+            brief = await load_content_mode_brief(db, project_id)
             research_findings = await self._orchestrator.synthesize_research(
                 enriched_sources,
+                prompts_of(brief).notes.research,
             )
 
         initial_brief = {

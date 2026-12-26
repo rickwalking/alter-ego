@@ -51,9 +51,10 @@ from rag_backend.application.services.carousel.presentation_rubric import (
     RUBRIC_AUDIENCE_TRANSLATION,
 )
 from rag_backend.application.services.carousel.types import MAX_SLIDES
-from rag_backend.application.services.carousel_template import CarouselTemplateBuilder
 from rag_backend.application.services.carousel_template.prompts import (
+    CaptionSource,
     build_slide_translation_prompt,
+    caption_prompt,
 )
 from rag_backend.domain.constants.ai_agents import PROMPT_EDITORIAL_CAPTION_FALLBACK
 from rag_backend.domain.constants.carousel import LANGUAGE_EN
@@ -68,6 +69,7 @@ from rag_backend.domain.models.prompt_scope import (
     PromptScope,
     RenderedPrompt,
 )
+from rag_backend.domain.models.team_notes import NO_NOTES, TeamNotes
 from rag_backend.domain.prompt_trace import prompt_trace
 from rag_backend.infrastructure.llm.json_utils import extract_json
 from rag_backend.infrastructure.monitoring_langfuse import get_langfuse_runnable_config
@@ -109,17 +111,31 @@ def _slide_texts_for_caption(slide_drafts: list[dict[str, object]]) -> tuple[str
     return tuple(texts)
 
 
+@dataclass(frozen=True)
+class CaptionDrafts:
+    """The slides a caption is about, and how the studio asked for the writing."""
+
+    slides: list[dict[str, object]]
+    notes: TeamNotes = NO_NOTES
+
+
 async def _generate_caption(
     llm: BaseChatModel,
     project: CarouselProject,
-    slide_drafts: list[dict[str, object]],
+    drafts: CaptionDrafts,
 ) -> str:
+    slide_drafts = drafts.slides
     headings = _slide_headings_for_caption(slide_drafts)
     safe_title = sanitize_model_copy(project.title or project.topic)
-    template = CarouselTemplateBuilder()
     if headings:
-        texts = _slide_texts_for_caption(slide_drafts)
-        prompt = template.build_caption_prompt(project, headings, texts)
+        prompt = caption_prompt(
+            project,
+            CaptionSource(
+                headings=headings,
+                texts=_slide_texts_for_caption(slide_drafts),
+                notes=drafts.notes,
+            ),
+        )
     else:
         prompt = RenderedPrompt(
             PROMPT_EDITORIAL_CAPTION_FALLBACK.format(

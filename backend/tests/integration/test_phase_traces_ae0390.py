@@ -277,7 +277,9 @@ async def test_autopilot_start_traces_research_as_autopilot(
     seen: list[RecordedTrace | None] = []
 
     async def _synthesize(
-        _orchestrator: CarouselEditorialOrchestrator, _sources: object
+        _orchestrator: CarouselEditorialOrchestrator,
+        _sources: object,
+        _note: str = "",
     ) -> list[dict[str, object]]:
         seen.append(world.llm.collector.current())
         return [{"content": "finding"}]
@@ -308,7 +310,9 @@ async def test_http_start_traces_research_with_the_creator(
     seen: list[RecordedTrace | None] = []
 
     async def _synthesize(
-        _orchestrator: CarouselEditorialOrchestrator, _sources: object
+        _orchestrator: CarouselEditorialOrchestrator,
+        _sources: object,
+        _note: str = "",
     ) -> list[dict[str, object]]:
         seen.append(world.llm.collector.current())
         return []

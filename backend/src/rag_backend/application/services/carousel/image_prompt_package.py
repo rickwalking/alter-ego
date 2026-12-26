@@ -36,9 +36,12 @@ METADATA_STYLE = "image_generation_style"
 
 @dataclass(frozen=True)
 class ImagePromptPackageRequest:
+    """One slide's picture; ``note`` is how the studio asked for the design."""
+
     project: CarouselProject
     slide: SlideData
     theme: Mapping[str, str] | None = None
+    note: str = ""
 
 
 @dataclass(frozen=True)
@@ -58,7 +61,7 @@ def render_image_prompt_package(
     request: ImagePromptPackageRequest,
 ) -> ImagePromptPackage:
     raw_prompt = request.slide.image_prompt or ""
-    raw_prompt = _compose_scene(raw_prompt, request.project.custom_visual_details)
+    raw_prompt = _compose_scene(raw_prompt, _visual_direction(request))
     if request.project.image_model == IMAGE_MODEL_OPENAI:
         raw_prompt = sanitize_image_prompt(raw_prompt)
     theme = request.theme or resolve_theme(request.project)
@@ -83,6 +86,17 @@ def render_image_prompt_package(
 
 
 _VISUAL_DIRECTION_PREFIX = "Visual direction:"
+_NOTE_PREFIX = "Studio preference, only where the style rules allow it:"
+
+
+def _visual_direction(request: ImagePromptPackageRequest) -> str | None:
+    """The carousel's visual details, then the studio's standing note."""
+    note = " ".join(request.note.split())
+    if not note:
+        return request.project.custom_visual_details
+    preference = f"{_NOTE_PREFIX} {note}"
+    details = (request.project.custom_visual_details or "").strip()
+    return f"{details}. {preference}" if details else preference
 
 
 def _compose_scene(scene: str, custom_visual_details: str | None) -> str:

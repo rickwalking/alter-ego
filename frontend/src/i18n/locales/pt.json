@@ -2888,5 +2888,31 @@
         "text": "Isto vem da leitura do código e da execução dos testes dele. Não mede com que frequência os modelos falham."
       }
     }
+  },
+  "studioTeam": {
+    "title": "Sua equipe",
+    "intro": "Clique em um nome para mudar. O que você disser aqui vale a partir da próxima etapa de cada carrossel.",
+    "nameOf": "Nome para {role}",
+    "wayOfWorking": "Como {name} deve trabalhar",
+    "count": "{used} de {max}",
+    "save": "Salvar",
+    "saved": "Salvo",
+    "saveFailed": "Não foi salvo. Tente de novo.",
+    "loadFailed": "Não foi possível carregar a equipe.",
+    "roles": {
+      "research": "Pesquisa",
+      "story": "História",
+      "writing": "Texto",
+      "design": "Design",
+      "review": "Revisão",
+      "autopilot": "Piloto automático"
+    },
+    "examples": {
+      "research": "Exemplo: datas e números primeiro.",
+      "story": "Exemplo: comece com uma pergunta do leitor.",
+      "writing": "Exemplo: frases curtas, sem jargão.",
+      "design": "Exemplo: poucos objetos e bastante espaço vazio.",
+      "review": "Exemplo: rigor com frases vagas."
+    }
   }
 }

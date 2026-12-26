@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import copy
 import json
 from typing import cast
 
@@ -9,6 +10,7 @@ from langchain_core.language_models import BaseChatModel
 from langchain_core.messages import AIMessage, BaseMessage, HumanMessage
 
 from rag_backend.agents.input_sanitizer import sanitize_llm_input
+from rag_backend.agents.prompts.team_notes import with_note
 from rag_backend.domain.constants.ai_agents import (
     ERR_INVALID_JSON,
     PROMPT_SOURCE_SYNTHESIS,
@@ -28,6 +30,15 @@ class SourceSynthesisAgent:
         self.llm = llm
         self.model_id = model_id
         self._cache = get_ai_response_cache()
+        self._note = ""
+
+    def told(self, note: str) -> SourceSynthesisAgent:
+        """This agent working the way the studio asked; a copy, for one carousel."""
+        if not note:
+            return self
+        scoped = copy.copy(self)
+        scoped._note = note
+        return scoped
 
     async def extract_key_points(
         self,
@@ -44,10 +55,13 @@ class SourceSynthesisAgent:
         content = sanitize_llm_input(content)
         source_type = sanitize_llm_input(source_type)
 
-        prompt = PROMPT_SOURCE_SYNTHESIS.format(
-            title=title,
-            source_type=source_type,
-            content=content,
+        prompt = with_note(
+            self._note,
+            PROMPT_SOURCE_SYNTHESIS.format(
+                title=title,
+                source_type=source_type,
+                content=content,
+            ),
         )
         cached = self._parse_cached(prompt)
         if cached is not None:

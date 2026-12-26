@@ -132,3 +132,12 @@ def render_scoped_prompt(
     from rag_backend.agents.prompts.pack_render import render_scoped
 
     return render_scoped(scope, capability, variables)
+
+
+def with_team_notes(
+    scope: PromptScope, capability: PromptCapability, prompt: str
+) -> str:
+    """``prompt`` after what the studio told whoever does that step."""
+    from rag_backend.agents.prompts.team_notes import with_scope_notes
+
+    return with_scope_notes(scope, capability, prompt)

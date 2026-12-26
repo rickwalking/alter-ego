@@ -34,6 +34,7 @@ from rag_backend.domain.content_mode import is_pov_family
 from rag_backend.domain.models import CarouselProject
 from rag_backend.domain.models.news_quote import NewsQuote
 from rag_backend.domain.models.prompt_scope import LEGACY_SCOPE, PromptScope
+from rag_backend.modules.studio_team import carousel_notes
 
 logger = structlog.get_logger(__name__)
 
@@ -46,7 +47,8 @@ class ContentModeBrief:
 
     cta_sentence is the last slide's sentence for its goal (PT);
     quotes are the scout-verified quotes of a pov_news project;
-    scope is the pack of the project's business profile, with its voice;
+    scope is the pack of the project's business profile, with its voice and how the
+    studio asked its team to work;
     cited_sources are the texts a slide may cite, by id, when its claims are checked.
     """
 
@@ -123,12 +125,14 @@ async def load_content_mode_brief(
     if project is None:
         return None
     try:
-        return brief_for_project(project)
+        brief = brief_for_project(project)
     except PresentationPolicyError:
         if project_prompts(project).pack != PROMPT_PACK_LEGACY:
             raise
         logger.warning(LOG_BRIEF_UNAVAILABLE, project_id=project_id)
         return None
+    notes = await carousel_notes(db, project)
+    return replace(brief, scope=replace(brief.scope, notes=notes))
 
 
 __all__ = [

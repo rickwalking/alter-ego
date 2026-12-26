@@ -521,6 +521,7 @@ class PhaseArtifactRunner:
                     regenerated=regenerated,
                     previous_scores=state.get(STATE_KEY_RUBRIC_SCORES),
                     passages=cited_passages(state, outline),
+                    note=prompts_of(regen.mode).notes.review,
                 )
             )
         )

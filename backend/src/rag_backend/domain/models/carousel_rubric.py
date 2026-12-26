@@ -102,12 +102,14 @@ class RubricJudgeRequest:
     """Score ``content`` (the carousel's slides, in order) against ``rubric``.
 
     ``passages`` is the source text behind each slide, when the slides must cite.
+    ``note`` is how the studio asked for the review to be done.
     """
 
     rubric: CarouselRubric
     content: str
     project_id: str = ""
     passages: str = ""
+    note: str = ""
 
 
 @dataclass(frozen=True)

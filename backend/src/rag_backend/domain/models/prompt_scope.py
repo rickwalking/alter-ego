@@ -9,6 +9,7 @@ from rag_backend.domain.constants.content_mode import (
     DEFAULT_CONTENT_MODE,
 )
 from rag_backend.domain.constants.prompt_packs import PROMPT_PACK_LEGACY
+from rag_backend.domain.models.team_notes import NO_NOTES, TeamNotes
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -43,12 +44,14 @@ class PromptScope:
 
     The legacy pack has no ``voice``: its prompts name their author themselves.
     ``draws_objects`` is true when the slide template draws from the object library.
+    ``notes`` is how the studio asked its team to work.
     """
 
     pack: str = PROMPT_PACK_LEGACY
     mode: str = DEFAULT_CONTENT_MODE
     voice: PackVoice | None = None
     draws_objects: bool = False
+    notes: TeamNotes = NO_NOTES
 
     def speaks_as(self, persona_name: str) -> bool:
         """Whether that persona's texts and corrections belong in these prompts.

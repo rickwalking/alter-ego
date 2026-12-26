@@ -1,10 +1,14 @@
 import { render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { CreateWorkspaceSidebar } from "./create-workspace-sidebar";
 import { WORKFLOW_PHASE_STATUS } from "@/constants/workflow";
 import { NEON_CYAN, NEON_MAGENTA, NEON_RED } from "@/constants/neon";
 import type { CarouselProjectResponse } from "@/schemas/carousel";
 import type { EditorialWorkflowState } from "@/modules/publishing";
+
+vi.mock("@/modules/studio-team", () => ({
+  StudioTeamCard: () => <div>team</div>,
+}));
 
 /**
  * The active-phase status badge renders the phase name ("Content",
@@ -56,6 +60,7 @@ describe("CreateWorkspaceSidebar", () => {
     const badge = phaseBadge();
     expect(badge).toBeDefined();
     expect(badge).toHaveStyle({ color: NEON_RED });
+    expect(screen.getByText("team")).toBeInTheDocument();
   });
 
   /**

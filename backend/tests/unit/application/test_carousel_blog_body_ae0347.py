@@ -235,7 +235,7 @@ async def _run_pack(
     ):
         return await build_editorial_distribution_updates(
             DistributionBuildContext(
-                db=MagicMock(),
+                db=AsyncMock(),
                 llm=llm,
                 project_id=str(project.id),
                 outline=outline,

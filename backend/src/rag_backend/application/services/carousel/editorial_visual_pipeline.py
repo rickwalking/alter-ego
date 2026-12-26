@@ -40,6 +40,7 @@ from rag_backend.infrastructure.database.carousel_repository import (
 from rag_backend.infrastructure.database.palette_repository import (  # integrity-ok: human-approved app->infra edge (image pipeline already builds repos inline here; baseline 61->62)
     PostgresPaletteRepository,
 )
+from rag_backend.modules.studio_team import carousel_notes
 
 
 @dataclass(frozen=True)
@@ -191,6 +192,7 @@ async def generate_carousel_images(
             progress_port=EditorialProgressReporter(repo, project),
             concurrency=settings.carousel_image_concurrency,
             max_attempts=settings.carousel_image_max_attempts,
+            note=(await carousel_notes(db, project)).design,
         )
     )
     return await _collect_generated_image_paths(repo, project.id, output_dir)

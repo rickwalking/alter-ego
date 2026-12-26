@@ -20,6 +20,7 @@ from rag_backend.application.services.carousel.editorial_distribution_constants 
     OUTLINE_LEGACY_HEADING_KEY,
 )
 from rag_backend.application.services.carousel.editorial_distribution_generation import (
+    CaptionDrafts,
     TranslationOptions,
     _generate_caption,
     _generate_en_translations,
@@ -56,6 +57,7 @@ from rag_backend.domain.source_footer import with_source_footer
 from rag_backend.infrastructure.database.carousel_repository import (
     PostgresCarouselRepository,
 )
+from rag_backend.modules.studio_team import carousel_notes
 
 INTRO_SLIDE_INDEX = 1
 
@@ -188,7 +190,10 @@ async def build_editorial_distribution_updates(
         BLOG_LANG_ENGLISH: blog_en or blog_pt,
     }
 
-    caption = await _generate_caption(context.llm, project, context.slide_drafts)
+    notes = await carousel_notes(context.db, project)
+    caption = await _generate_caption(
+        context.llm, project, CaptionDrafts(context.slide_drafts, notes)
+    )
     project.caption = _with_news_footer(project, caption)
 
     if linkedin_generator is not None and blog_pt.strip():

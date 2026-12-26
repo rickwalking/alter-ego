@@ -1,6 +1,6 @@
 """Prompt building functions for carousel template generation."""
 
-from dataclasses import replace
+from dataclasses import dataclass, replace
 
 from rag_backend.application.services.carousel_template.identity import slide_identity
 from rag_backend.domain.constants.carousel import LANGUAGE_PT
@@ -18,6 +18,7 @@ from rag_backend.domain.models.prompt_scope import (
     RenderedPrompt,
     VoiceStyle,
 )
+from rag_backend.domain.models.team_notes import NO_NOTES, TeamNotes
 from rag_backend.modules.business_profile import ProfilePersona, carousel_profile
 
 
@@ -75,6 +76,22 @@ def build_caption_prompt(
     slide_headings: list[tuple[int, str]],
     slide_texts: tuple[str, ...] = (),
 ) -> RenderedPrompt:
+    """The caption prompt of a studio that told its writer nothing."""
+    return caption_prompt(
+        project, CaptionSource(headings=slide_headings, texts=slide_texts)
+    )
+
+
+@dataclass(frozen=True, kw_only=True)
+class CaptionSource:
+    """What a caption is written from, and how the studio asked for the writing."""
+
+    headings: list[tuple[int, str]]
+    texts: tuple[str, ...] = ()
+    notes: TeamNotes = NO_NOTES
+
+
+def caption_prompt(project: CarouselProject, source: CaptionSource) -> RenderedPrompt:
     """The caption prompt of the project's pack and mode.
 
     A "Ponto de Vista" project gives the slide-1 hook and the owner's thesis; the
@@ -87,6 +104,7 @@ def build_caption_prompt(
     from rag_backend.domain.constants.carousel_cta import DEFAULT_CTA_GOAL
     from rag_backend.domain.content_mode import is_pov_family
 
+    slide_headings = source.headings
     cta_goal = project.cta_goal or DEFAULT_CTA_GOAL
     variables: dict[str, object] = {
         "title": project.title,
@@ -101,9 +119,9 @@ def build_caption_prompt(
             "slide_headings": slide_headings,
             "cta_goal": cta_goal,
         }
-    scope = project_prompts(project)
+    scope = replace(project_prompts(project), notes=source.notes)
     if scope.pack != PROMPT_PACK_LEGACY:
-        variables["slide_texts"] = slide_texts
+        variables["slide_texts"] = source.texts
     return render_scoped_prompt(scope, PromptCapability.CAPTION, variables)
 
 
@@ -191,6 +209,7 @@ def build_slide_fix_prompt(
     from rag_backend.agents.prompts.registry import (  # integrity-ok: baselined pair
         render_prompt,
         render_scoped_prompt,
+        with_team_notes,
     )
     from rag_backend.domain.constants.slide_fix import (
         SLIDE_FIX_PROMPT_DOMAIN,
@@ -206,7 +225,7 @@ def build_slide_fix_prompt(
         variables=variables,
         version=SLIDE_FIX_PROMPT_VERSION,
     )
-    return prompt_text
+    return with_team_notes(prompts, PromptCapability.SLIDE_FIX, prompt_text)
 
 
 def build_gate_field_repair_prompt(variables: dict[str, object]) -> str:

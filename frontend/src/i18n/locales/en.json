@@ -2888,5 +2888,31 @@
         "text": "This comes from reading the code and running its tests. It does not measure how often the models fail."
       }
     }
+  },
+  "studioTeam": {
+    "title": "Your team",
+    "intro": "Click a name to change it. What you tell someone here applies from the next step of every carousel.",
+    "nameOf": "Name for {role}",
+    "wayOfWorking": "How {name} should work",
+    "count": "{used} of {max}",
+    "save": "Save",
+    "saved": "Saved",
+    "saveFailed": "Not saved. Try again.",
+    "loadFailed": "The team could not be loaded.",
+    "roles": {
+      "research": "Research",
+      "story": "Story",
+      "writing": "Writing",
+      "design": "Design",
+      "review": "Review",
+      "autopilot": "Autopilot"
+    },
+    "examples": {
+      "research": "Example: put dates and numbers first.",
+      "story": "Example: open with a question the reader asks.",
+      "writing": "Example: short sentences, no jargon.",
+      "design": "Example: few objects and a lot of empty space.",
+      "review": "Example: be strict about vague sentences."
+    }
   }
 }

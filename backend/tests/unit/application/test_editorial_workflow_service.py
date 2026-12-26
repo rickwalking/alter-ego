@@ -989,6 +989,6 @@ class TestStartWorkflowResearchEnrichment:
         assert enrich_call.args[0] == raw_sources
         assert enrich_call.args[1].topic == "topic"
         assert enrich_call.args[1].research_tool is research_tool
-        orchestrator.synthesize_research.assert_awaited_once_with(enriched_sources)
+        orchestrator.synthesize_research.assert_awaited_once_with(enriched_sources, "")
         initial_brief = orchestrator.start.await_args.args[1]
         assert initial_brief["sources"] == enriched_sources
