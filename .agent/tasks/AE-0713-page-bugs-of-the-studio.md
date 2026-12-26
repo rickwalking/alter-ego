@@ -1,6 +1,6 @@
 # AE-0713 — Lose no change, key press or click on the studio's pages
 
-Status: In Development
+Status: Review
 Tier: T2
 Priority: High
 Type: Bug
@@ -49,7 +49,7 @@ The page problems found by the adversarial test of the studio are gone.
 
 ## QA Checklist
 
-- [ ] Gates of the touched side
+- [x] Gates of the touched side
 - [ ] On production, with the test company
 
 ## Progress Log
