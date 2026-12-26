@@ -51,9 +51,10 @@ Each member of the studio team is shown as a coloured circle with the first lett
 ## QA Checklist
 
 - [ ] `gates.sh frontend` (mutation in CI)
-- [ ] Screens at 1440 and 390 wide, in a company and in the personal studio
+- [x] Screens at 1440 and 390 wide, in a company and in the personal studio
 - [ ] The owner sees the screens before the merge
 
 ## Progress Log
 
 - 2026-12-26: the owner approved the six portraits and this ticket.
+- 2026-12-26: built; screens checked at 1440 and 390 wide in a company and in the personal studio.
