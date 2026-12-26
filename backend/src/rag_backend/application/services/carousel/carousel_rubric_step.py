@@ -48,6 +48,7 @@ class RubricScoreInput:
     """The drafts to score, whether they are new, and the scores already held.
 
     ``passages`` is what each slide's source says, for a deck that must cite.
+    ``note`` is how the studio asked for the review to be done.
     """
 
     project_id: str
@@ -56,6 +57,7 @@ class RubricScoreInput:
     regenerated: bool
     previous_scores: object = None
     passages: str = ""
+    note: str = ""
 
 
 def _whole_slide(slide: dict[str, object]) -> str:
@@ -154,6 +156,7 @@ class CarouselRubricStep:
                         content=content,
                         project_id=request.project_id,
                         passages=request.passages,
+                        note=request.note,
                     )
                 ),
                 timeout=timeout,

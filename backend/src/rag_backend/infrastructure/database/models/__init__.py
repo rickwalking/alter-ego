@@ -77,6 +77,7 @@ from rag_backend.infrastructure.database.models.source_comment import (
     ContentVersionModel,
     EditorialCommentModel,
 )
+from rag_backend.infrastructure.database.models.studio_agent import StudioAgentModel
 from rag_backend.infrastructure.database.models.user import UserModel
 from rag_backend.infrastructure.database.models.user_company import UserCompanyModel
 from rag_backend.infrastructure.database.models.workflow_audit_log import (
@@ -112,6 +113,7 @@ __all__ = [
     "QualityRubricModel",
     "ResearchSourceModel",
     "RubricEvaluationScoreModel",
+    "StudioAgentModel",
     "UserCompanyModel",
     "UserModel",
     "WorkflowAuditLogModel",

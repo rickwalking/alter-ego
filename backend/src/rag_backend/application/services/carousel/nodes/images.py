@@ -126,7 +126,7 @@ class ImageGenerationConfig:
     write and SSE; when absent (direct callers, unit tests) the node writes progress
     itself. ``concurrency`` and the retry controls default from settings when None (org
     cap of 5/min gives concurrency 5 and 5 retry-after-honoring attempts); tests inject
-    small values.
+    small values. ``note`` is how the studio asked for the design to be done.
     """
 
     project: CarouselProject
@@ -138,6 +138,7 @@ class ImageGenerationConfig:
     progress_port: WorkflowProgressPort | None = None
     concurrency: int | None = None
     max_attempts: int | None = None
+    note: str = ""
 
 
 @dataclass(frozen=True)
@@ -412,6 +413,7 @@ class _ImageRunContext:
     progress_port: WorkflowProgressPort | None
     semaphore: asyncio.Semaphore
     max_attempts: int
+    note: str = ""
 
 
 def _resolve_rate_limit_settings(
@@ -480,6 +482,7 @@ async def _build_image_run_context(
         progress_port=config.progress_port,
         semaphore=build_image_semaphore(concurrency),
         max_attempts=max_attempts,
+        note=config.note,
     )
 
 
@@ -546,6 +549,7 @@ async def _run_one_image(
             project=ctx.project,
             slide=slide,
             theme=ctx.theme,
+            note=ctx.note,
         )
     )
     persisted_slide = ctx.slides_by_number.get(slide.slide_number)

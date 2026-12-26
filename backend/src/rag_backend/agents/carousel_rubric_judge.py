@@ -16,6 +16,7 @@ from langchain_core.messages import HumanMessage
 
 from rag_backend.agents.input_sanitizer import sanitize_llm_input
 from rag_backend.agents.prompts.registry import render_prompt
+from rag_backend.agents.prompts.team_notes import with_note
 from rag_backend.domain.carousel_rubric_scoring import build_rubric_evaluation
 from rag_backend.domain.constants.carousel_rubric import (
     ERR_RUBRIC_SCORES_INVALID,
@@ -129,7 +130,7 @@ class CarouselRubricJudge:
             ),
         )
         response = await self._llm.ainvoke(
-            [HumanMessage(content=prompt)],
+            [HumanMessage(content=with_note(request.note, prompt))],
             get_langfuse_runnable_config(_RUN_DETAIL),
         )
         answers, feedback = parse_judge_answer(str(response.content))

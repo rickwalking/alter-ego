@@ -8,7 +8,6 @@ Values are never compiled as templates, so ``{{ }}`` inside one stays plain text
 
 from __future__ import annotations
 
-import re
 from collections.abc import Mapping
 
 import yaml
@@ -16,6 +15,7 @@ from jinja2 import StrictUndefined, TemplateSyntaxError, UndefinedError
 from jinja2.meta import find_undeclared_variables
 from yaml import YAMLError
 
+from rag_backend.agents.prompts.delimiting import delimited
 from rag_backend.agents.prompts.pack_errors import (
     PromptPackError,
     PromptVariablesError,
@@ -37,6 +37,7 @@ from rag_backend.agents.prompts.registry import (
     prompt_environment,
     render_prompt,
 )
+from rag_backend.agents.prompts.team_notes import with_scope_notes
 from rag_backend.domain.constants.prompt_packs import PromptCapability
 from rag_backend.domain.models.prompt_scope import PromptScope, RenderedPrompt
 from rag_backend.domain.slide_objects import object_choices
@@ -46,24 +47,8 @@ MODEL_KEY = "model"
 _ERR_TEMPLATE = "strict prompt {} is not a valid template: {}"
 _ERR_UNKNOWN_NAMES = "strict prompt {} uses unknown variables: {}"
 _ERR_UNDELIMITED = "strict prompt {} prints outside text without data(): {}"
-_INVISIBLE = "\u00ad\u180e\u034f\u115f\u1160\u200b-\u200f\u3164\ufe00-\ufe0f\uffa0\u202a-\u202e\u2060-\u206f\ufeff"
 _ERR_REFUSED = "strict prompt {} uses tags the check cannot follow: {}"
 _ERR_CAPABILITY = "strict prompt {} serves {}, which has no variables model"
-
-
-def delimited(value: object, tag: str) -> str:
-    """``value`` between ``<tag>`` lines it cannot open or close itself.
-
-    Characters that do not show, such as a zero-width space, do not hide a tag.
-    """
-    name = f"[{_INVISIBLE}]*".join(re.escape(letter) for letter in tag)
-    inner = re.sub(
-        rf"[<\uff1c\ufe64](?=[\s/\uff0f{_INVISIBLE}]*{name}(?!\w))",
-        "&lt;",
-        str(value),
-        flags=re.IGNORECASE,
-    )
-    return f"<{tag}>\n{inner}\n</{tag}>"
 
 
 _strict_env = prompt_environment().overlay(undefined=StrictUndefined)
@@ -103,7 +88,8 @@ def render_scoped(
             prompt.domain, prompt.name, dict(values), version=prompt.version
         )
     )
-    return RenderedPrompt(text, model, _trace(pack, prompt))
+    noted = with_scope_notes(scope, capability, text)
+    return RenderedPrompt(noted, model, _trace(pack, prompt))
 
 
 def _voice(scope: PromptScope) -> dict[str, object]:

@@ -88,8 +88,10 @@ class CarouselEditorialOrchestrator:
     async def synthesize_research(
         self,
         sources: list[dict[str, str]],
+        note: str = "",
     ) -> list[dict[str, object]]:
-        return await synthesize_research(self._source_agent, sources)
+        """Sum up the sources, the way the studio asked in ``note``."""
+        return await synthesize_research(self._source_agent.told(note), sources)
 
     async def enrich_research_sources(
         self,

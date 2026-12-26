@@ -11898,6 +11898,77 @@
         "title": "StrategyListResponse",
         "type": "object"
       },
+      "StudioAgentResponse": {
+        "description": "One member; ``default_name`` is who it was before any change.",
+        "properties": {
+          "default_name": {
+            "title": "Default Name",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "role": {
+            "$ref": "#/components/schemas/StudioRole"
+          },
+          "takes_instructions": {
+            "title": "Takes Instructions",
+            "type": "boolean"
+          },
+          "way_of_working": {
+            "title": "Way Of Working",
+            "type": "string"
+          }
+        },
+        "required": [
+          "role",
+          "name",
+          "default_name",
+          "way_of_working",
+          "takes_instructions"
+        ],
+        "title": "StudioAgentResponse",
+        "type": "object"
+      },
+      "StudioAgentUpdate": {
+        "additionalProperties": false,
+        "description": "The member as it should be from now on.",
+        "properties": {
+          "name": {
+            "maxLength": 40,
+            "minLength": 1,
+            "pattern": "^[^\\x00-\\x1f\\x7f\\u2028\\u2029]+$",
+            "title": "Name",
+            "type": "string"
+          },
+          "way_of_working": {
+            "default": "",
+            "maxLength": 500,
+            "pattern": "^[^\\x00-\\x08\\x0b\\x0c\\x0e-\\x1f\\x7f]*$",
+            "title": "Way Of Working",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "title": "StudioAgentUpdate",
+        "type": "object"
+      },
+      "StudioRole": {
+        "description": "Who does each step. The autopilot approves steps and writes nothing.",
+        "enum": [
+          "research",
+          "story",
+          "writing",
+          "design",
+          "review",
+          "autopilot"
+        ],
+        "title": "StudioRole",
+        "type": "string"
+      },
       "TokenResponse": {
         "description": "Response body containing JWT token.",
         "properties": {
@@ -23201,6 +23272,94 @@
         "summary": "Search Documents",
         "tags": [
           "search"
+        ]
+      }
+    },
+    "/api/studio-team": {
+      "get": {
+        "description": "The six members, in the order of the steps.",
+        "operationId": "list_studio_team_api_studio_team_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/StudioAgentResponse"
+                  },
+                  "title": "Response List Studio Team Api Studio Team Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List who does each step of a carousel",
+        "tags": [
+          "studio-team"
+        ]
+      }
+    },
+    "/api/studio-team/{role}": {
+      "put": {
+        "description": "Store the member; it is read again at the next step of each carousel.",
+        "operationId": "change_studio_agent_api_studio_team__role__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "role",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/StudioRole"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StudioAgentUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudioAgentResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Rename a member of the team or tell them how to work",
+        "tags": [
+          "studio-team"
         ]
       }
     },

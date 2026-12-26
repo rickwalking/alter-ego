@@ -16,6 +16,7 @@ from rag_backend.application.services.carousel.content_mode_brief import (
     brief_for_project,
 )
 from rag_backend.application.services.carousel.editorial_distribution_generation import (
+    CaptionDrafts,
     _generate_caption,
     _generate_en_translations,
 )
@@ -109,7 +110,7 @@ async def _content(project: CarouselProject, outline: list) -> tuple[str, list]:
 
 async def _distribution(project: CarouselProject, drafts: list) -> dict[str, str]:
     caption = RecordingModel(["Legenda."])
-    await _generate_caption(_as_llm(caption), project, drafts)
+    await _generate_caption(_as_llm(caption), project, CaptionDrafts(drafts))
     translation = RecordingModel(['{"slides_en": []}'])
     await _generate_en_translations(_as_llm(translation), drafts)
     return {"caption": caption.text(), "translation_en": translation.text()}

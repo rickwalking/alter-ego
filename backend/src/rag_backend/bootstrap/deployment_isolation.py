@@ -73,6 +73,7 @@ COMPANY_PATHS: tuple[str, ...] = (
     "/api/personas",
     "/api/projects",
     "/api/rubrics",
+    "/api/studio-team",
     "/api/workflow-audit",
     "/api/workflow-board",
 )

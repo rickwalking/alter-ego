@@ -141,7 +141,7 @@ async def test_build_editorial_distribution_updates_persists_fields() -> None:
     ):
         updates = await build_editorial_distribution_updates(
             DistributionBuildContext(
-                db=MagicMock(),
+                db=AsyncMock(),
                 llm=mock_llm,
                 project_id=str(project_id),
                 outline=outline,
