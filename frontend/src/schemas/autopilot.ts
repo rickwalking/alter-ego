@@ -24,6 +24,7 @@ export const AUTOPILOT_STOP_REASONS = [
   "came_back",
   "other_reviewer",
   "rejected",
+  "unapplied_edit",
   "check_failed",
 ] as const;
 

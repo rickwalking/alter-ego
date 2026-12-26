@@ -37,6 +37,7 @@ class StopReason(StrEnum):
     CAME_BACK = "came_back"
     OTHER_REVIEWER = "other_reviewer"
     REJECTED = "rejected"
+    UNAPPLIED_EDIT = "unapplied_edit"
     CHECK_FAILED = "check_failed"
 
 

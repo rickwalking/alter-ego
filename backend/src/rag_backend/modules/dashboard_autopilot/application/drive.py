@@ -17,6 +17,7 @@ from rag_backend.modules.dashboard_autopilot.constants import (
     LOG_APPROVED,
     LOG_STEP_FAILED,
     LOG_STOPPED,
+    StopReason,
 )
 from rag_backend.modules.dashboard_autopilot.domain.models import (
     StepMark,
@@ -79,6 +80,9 @@ async def _act(desk: Desk, project_id: str, mark: StepMark) -> int:
         await _stop(desk, project_id, stop)
         return 0
     ensure_approvable(mark.phase)
+    if await desk.has_unapplied_edit(project_id):
+        await _stop(desk, project_id, Stop(reason=StopReason.UNAPPLIED_EDIT, at=mark))
+        return 0
     version = await desk.approve(project_id, mark)
     if version is None:
         return 0
@@ -90,6 +94,8 @@ async def _act(desk: Desk, project_id: str, mark: StepMark) -> int:
 
 
 async def _stop(desk: Desk, project_id: str, stop: Stop) -> None:
+    if (await desk.switches.read(project_id)).stop == stop:
+        return
     await desk.switches.stopped(project_id, stop)
     await desk.commit()
     logger.info(

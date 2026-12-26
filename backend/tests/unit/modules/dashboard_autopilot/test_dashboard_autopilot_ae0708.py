@@ -90,6 +90,8 @@ class _World:
     busy: bool = False
     driven: bool = False
     refused: bool = False
+    archived: bool = False
+    edited: bool = False
     asked: list[str] = field(default_factory=list)
     commits: int = 0
 
@@ -130,7 +132,10 @@ class _World:
 
     async def step(self, _id: str) -> CarouselStep | None:
         return CarouselStep(
-            mark=self.mark, status=self.status, assigned_reviewer=self.reviewer
+            mark=self.mark,
+            status=self.status,
+            assigned_reviewer=self.reviewer,
+            is_archived=self.archived,
         )
 
     async def is_owners(self, _id: str) -> bool:
@@ -142,6 +147,9 @@ class _World:
     async def check(self, _id: str) -> Checked:
         self.asked.append("check")
         return self.checked or Checked(verdict=Verdict.PASSED, mark=self.mark)
+
+    async def has_unapplied_edit(self, _id: str) -> bool:
+        return self.edited
 
     async def approve(self, _id: str, mark: StepMark) -> int | None:
         if self.refused:
@@ -222,6 +230,22 @@ async def test_the_same_step_is_not_approved_twice_in_a_row() -> None:
     assert world.asked.count(f"approve:{PHASE_CONTENT}") == 1
 
 
+# Scenario: Changes in the editor are not skipped
+async def test_an_edit_that_was_not_applied_is_waited_for() -> None:
+    world = _World(edited=True)
+    for _look in range(3):
+        assert await world.scan() == 0
+    shown = view_of(world.switch, await _step(world))
+    assert (shown.state, shown.reason) == (
+        AutopilotState.STOPPED,
+        StopReason.UNAPPLIED_EDIT,
+    )
+    assert world.commits == 1
+    world.edited = False
+    assert await world.scan() == 1
+    assert world.switch.stop is None
+
+
 # Scenario: Someone else was asked to review
 async def test_a_step_of_another_reviewer_is_theirs() -> None:
     world = _World(reviewer="someone")
@@ -232,6 +256,7 @@ async def test_a_step_of_another_reviewer_is_theirs() -> None:
 
 
 # Scenario: Switching it off
+# Scenario: An archived carousel is left alone
 # Scenario: The owner's autopilot keeps its carousels
 # Scenario: A step never starts twice
 @pytest.mark.parametrize(
@@ -243,12 +268,23 @@ async def test_a_step_of_another_reviewer_is_theirs() -> None:
         _World(busy=True),
         _World(driven=True),
         _World(refused=True),
+        _World(archived=True),
         _World(
             checked=Checked(verdict=Verdict.WAITING, mark=StepMark(PHASE_CONTENT, 3))
         ),
         _World(checked=Checked(verdict=Verdict.PASSED, mark=StepMark(PHASE_DESIGN, 3))),
     ],
-    ids=["off", "running", "owner", "busy", "driven", "refused", "wait", "moved"],
+    ids=[
+        "off",
+        "running",
+        "owner",
+        "busy",
+        "driven",
+        "refused",
+        "archived",
+        "wait",
+        "moved",
+    ],
 )
 async def test_a_step_that_is_not_its_own_is_left_alone(world: _World) -> None:
     before = world.switch

@@ -40,6 +40,9 @@ from rag_backend.modules.dashboard_autopilot.infrastructure.carousels import (
     SqlCarousels,
     waiting_carousels,
 )
+from rag_backend.modules.dashboard_autopilot.infrastructure.open_edits import (
+    has_unapplied_edit,
+)
 from rag_backend.modules.dashboard_autopilot.infrastructure.switch_rows import (
     SqlSwitchRows,
 )
@@ -110,6 +113,10 @@ class SqlDesk:
             reason=StopReason(found.held_by or StopReason.CHECK_FAILED),
             detail=found.detail,
         )
+
+    async def has_unapplied_edit(self, project_id: str) -> bool:
+        """Someone's changes in the editor wait; no more are saved until this ends."""
+        return await has_unapplied_edit(self._session, self._engine, project_id)
 
     async def approve(self, project_id: str, mark: StepMark) -> int | None:
         """Queue the approval of ``mark`` as made by the autopilot."""

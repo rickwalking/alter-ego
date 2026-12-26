@@ -43,6 +43,8 @@ hides the pause from the queue, the limits and the audit log, and cannot be swit
   the line, in one transaction. The reviewer is `dashboard-autopilot`, so the log shows who approved.
 - **Stopping.** A stop belongs to a step at one `lock_version`. Nothing is tried again until a person acts, which raises the
   version. A step that comes back without that after an approval is a stop too.
+- **Edits.** A step whose slides have changes in the editor that were not applied waits, because approving it would leave them
+  behind. This stop is looked at again on every pass, so applying or undoing the changes is enough. Archived carousels are skipped.
 - **The final review** is refused in two places: the module approves only the steps before it, and the queue refuses a
   final review whose reviewer is the autopilot. Nothing in the module can publish.
 - **The owner's runs.** A carousel with a run of the Telegram autopilot, finished or not, has no switch and is never picked up.

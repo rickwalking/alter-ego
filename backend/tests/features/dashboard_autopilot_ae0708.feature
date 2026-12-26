@@ -35,6 +35,16 @@ Feature: Run the autopilot from the dashboard
     When the same step waits again and nobody did anything
     Then the autopilot stops and says so
 
+  Scenario: Changes in the editor are not skipped
+    Given someone changed a slide in the editor and did not apply it
+    When the checks of the step pass
+    Then the autopilot waits and says so until the change is applied or undone
+
+  Scenario: An archived carousel is left alone
+    Given a carousel with the autopilot on that was archived
+    When the worker looks for waiting steps
+    Then nothing starts
+
   Scenario: Switching it off
     Given a step is running with the autopilot on
     When it is switched off

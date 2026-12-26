@@ -84,12 +84,14 @@ class CarouselStep:
     mark: StepMark
     status: str
     assigned_reviewer: str | None = None
+    is_archived: bool = False
 
     @property
     def waits(self) -> bool:
         """It waits for an approval the autopilot may give."""
         return (
-            self.status == PHASE_STATUS_AWAITING_HUMAN
+            not self.is_archived
+            and self.status == PHASE_STATUS_AWAITING_HUMAN
             and self.mark.phase in APPROVABLE_PHASES
         )
 
@@ -112,8 +114,13 @@ def ensure_approvable(phase: str) -> None:
 
 
 def is_due(switch: Switch, step: CarouselStep) -> bool:
-    """The step waits, and the autopilot did not stop at this very one already."""
-    return switch.is_on and step.waits and not _stopped_at(switch, step)
+    """The step waits, and the autopilot did not stop at this very one already.
+
+    An edit that was not applied is looked at again: dropping it changes no version.
+    """
+    if not (switch.is_on and step.waits):
+        return False
+    return not _stopped_at(switch, step) or _stopped_for_an_edit(switch)
 
 
 def person_needed(switch: Switch, step: CarouselStep) -> StopReason | None:
@@ -153,6 +160,10 @@ def _waiting_view(switch: Switch, step: CarouselStep) -> AutopilotView:
 def _stopped_at(switch: Switch, step: CarouselStep) -> bool:
     """It stopped at this very step and nobody did anything since."""
     return switch.stop is not None and switch.stop.at == step.mark
+
+
+def _stopped_for_an_edit(switch: Switch) -> bool:
+    return switch.stop is not None and switch.stop.reason is StopReason.UNAPPLIED_EDIT
 
 
 _BROKEN = {

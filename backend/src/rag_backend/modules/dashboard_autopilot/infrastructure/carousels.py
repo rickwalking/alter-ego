@@ -9,7 +9,10 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from rag_backend.domain.constants.carousel_workflow import PHASE_STATUS_AWAITING_HUMAN
 from rag_backend.modules.autopilot.public import driven_by_owner_autopilot
-from rag_backend.modules.dashboard_autopilot.constants import APPROVABLE_PHASES
+from rag_backend.modules.dashboard_autopilot.constants import (
+    APPROVABLE_PHASES,
+    StopReason,
+)
 from rag_backend.modules.dashboard_autopilot.domain.models import (
     CarouselStep,
     StepMark,
@@ -37,16 +40,18 @@ class SqlCarousels:
                     CarouselProjectModel.phase_status,
                     CarouselProjectModel.lock_version,
                     CarouselProjectModel.assigned_reviewer_id,
+                    CarouselProjectModel.archived_at,
                 ).where(CarouselProjectModel.id == project_id)
             )
         ).one_or_none()
         if found is None:
             return None
-        phase, status, version, reviewer = found
+        phase, status, version, reviewer, archived_at = found
         return CarouselStep(
             mark=StepMark(phase or "", int(version or _FIRST_VERSION)),
             status=status or "",
             assigned_reviewer=reviewer,
+            is_archived=archived_at is not None,
         )
 
     async def is_owners(self, project_id: str) -> bool:
@@ -61,7 +66,10 @@ class SqlCarousels:
 
 
 async def waiting_carousels(session: AsyncSession) -> list[str]:
-    """Switched on, waiting before the final review, and not stopped at that step."""
+    """Switched on, waiting before the final review, and not stopped at that step.
+
+    A stop for an edit in the editor is looked at again until the edit is gone.
+    """
     from rag_backend.infrastructure.database.models import (
         CarouselAutopilotModel,
         CarouselProjectModel,
@@ -73,10 +81,12 @@ async def waiting_carousels(session: AsyncSession) -> list[str]:
         .join(carousel, carousel.id == switch.project_id)
         .where(
             switch.is_on.is_(True),
+            carousel.archived_at.is_(None),
             carousel.phase_status == PHASE_STATUS_AWAITING_HUMAN,
             carousel.current_phase.in_(APPROVABLE_PHASES),
             or_(
                 switch.stop_version.is_(None),
+                switch.stop_reason == StopReason.UNAPPLIED_EDIT.value,
                 switch.stop_version != carousel.lock_version,
                 switch.stop_phase != carousel.current_phase,
             ),

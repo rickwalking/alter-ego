@@ -2942,6 +2942,7 @@
         "came_back": "This step came back after it was approved. Look at it, then approve it yourself.",
         "other_reviewer": "Someone else was asked to review this carousel. They approve the step or turn the autopilot on themselves.",
         "rejected": "This carousel was rejected.",
+        "unapplied_edit": "There are changes in the slide editor that were not applied. Apply them or undo them, and the team goes on.",
         "check_failed": "A check did not pass. Open the step and decide yourself."
       },
       "loadFailed": "The autopilot could not be loaded.",

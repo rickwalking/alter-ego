@@ -105,6 +105,13 @@ class Desk(Protocol):
         """Read the checks of the step it waits at."""
         ...
 
+    async def has_unapplied_edit(self, project_id: str) -> bool:
+        """Someone changed slides in the editor and did not apply them yet.
+
+        No edit can be saved from here until this unit of work ends.
+        """
+        ...
+
     async def approve(self, project_id: str, mark: StepMark) -> int | None:
         """Approve like a person would; the new version, or None when refused."""
         ...

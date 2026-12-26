@@ -2942,6 +2942,7 @@
         "came_back": "Esta etapa voltou depois de aprovada. Veja o que houve e aprove você.",
         "other_reviewer": "Outra pessoa foi escolhida para revisar este carrossel. Ela aprova a etapa ou liga o piloto automático.",
         "rejected": "Este carrossel foi rejeitado.",
+        "unapplied_edit": "Há mudanças no editor de slides que não foram aplicadas. Aplique ou desfaça, e a equipe continua.",
         "check_failed": "Uma verificação não passou. Abra a etapa e decida você."
       },
       "loadFailed": "Não foi possível carregar o piloto automático.",
