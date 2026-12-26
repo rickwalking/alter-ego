@@ -1,14 +1,14 @@
 # AE-0704 — Show the way to the files after the final approval
 
-Status: Ready
+Status: Dev Complete
 Tier: T2
 Priority: High
 Type: Bug
 Area: Frontend
 Owner: Unassigned
-Branch: TBD
+Branch: fix/ae-0704-show-the-files
 Created: 2026-12-25
-Updated: 2026-12-25
+Updated: 2026-12-26
 
 ## Goal
 
@@ -30,12 +30,12 @@ company cannot do.
 
 ## Acceptance Criteria
 
-- [ ] WHEN the final approval ends THE page SHALL show the carousel as ready and the button to the files, without a reload.
-- [ ] WHERE publishing is off for the profile THE page SHALL speak of downloading, not of publishing.
+- [x] WHEN the final approval ends THE page SHALL show the carousel as ready and the button to the files, without a reload.
+- [x] WHERE publishing is off for the profile THE page SHALL speak of downloading, not of publishing.
 
 ## Gherkin Scenarios
 
-To be written before the code, one per criterion.
+See `frontend/tests/features/files-after-final-approval-ae0704.feature`.
 
 ## QA Checklist
 
@@ -45,3 +45,4 @@ To be written before the code, one per criterion.
 ## Progress Log
 
 - 2026-12-25: found while making a carousel for the test company on production; confirmed on screen.
+- 2026-12-26: Implemented; dev summary added.

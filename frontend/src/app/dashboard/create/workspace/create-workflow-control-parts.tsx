@@ -1,7 +1,10 @@
 "use client";
 
+import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { NeonTextarea } from "@/components/atoms/neon-textarea";
+import { CYAN_GRADIENT } from "@/constants/neon";
+import { DASHBOARD_ROUTES } from "@/constants/dashboard-routes";
 import {
   FINAL_REVIEW_SEND_BACK_PHASES,
   type FinalReviewSendBackPhase,
@@ -91,7 +94,6 @@ export type ControlNoticesProps = Pick<
   | "presentationApproveBlocked"
   | "editBudgetBlocked"
   | "contentHasEdits"
-  | "showPublishLink"
 >;
 
 /** The slides the voice check holds, and those a person rewrote. */
@@ -119,7 +121,7 @@ function VoiceNotices({
   );
 }
 
-/** Why approve/revise is blocked, unsaved edits, and the publish-ready note. */
+/** Why approve/revise is blocked, and unsaved edits. */
 export function ControlNotices({
   designReviseBlocked,
   personaApproveBlocked,
@@ -128,7 +130,6 @@ export function ControlNotices({
   presentationApproveBlocked,
   editBudgetBlocked,
   contentHasEdits,
-  showPublishLink,
 }: Readonly<ControlNoticesProps>): React.JSX.Element {
   const t = useTranslations("editorialWorkflow");
   return (
@@ -158,11 +159,29 @@ export function ControlNotices({
           {t("presentation.unsavedEdits")}
         </p>
       )}
-      {showPublishLink && (
-        <p className="text-[var(--color-text-muted)] text-xs">
-          {t("publishReady")}
-        </p>
-      )}
     </>
+  );
+}
+
+/** The end of the workflow: nothing is left to approve, the files are there. */
+export function CarouselReady({
+  projectId,
+}: Readonly<{ projectId: string }>): React.JSX.Element {
+  const t = useTranslations("editorialWorkflow");
+  const tCreate = useTranslations("create");
+  return (
+    <div className="space-y-3" role="status">
+      <p className="text-sm">{t("publishReady")}</p>
+      <Link
+        href={DASHBOARD_ROUTES.CREATE_PUBLISH(projectId)}
+        className="inline-block rounded-md px-4 py-2 text-sm font-bold"
+        style={{
+          background: CYAN_GRADIENT,
+          color: "rgb(var(--rgb-ground))",
+        }}
+      >
+        {tCreate("publishCta")}
+      </Link>
+    </div>
   );
 }

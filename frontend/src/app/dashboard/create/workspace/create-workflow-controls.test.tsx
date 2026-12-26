@@ -1,5 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@/test/utils";
+import companyEn from "@/i18n/locales/company/en.json";
+import companyPt from "@/i18n/locales/company/pt.json";
 import type { CreateWorkflowControlsProps } from "@/modules/editorial";
 import { CreateWorkflowControls } from "./create-workflow-controls";
 
@@ -63,5 +65,42 @@ describe("CreateWorkflowControls copy guard (AE-0505)", () => {
     expect(current.approve).toHaveBeenCalledTimes(1);
     expect(current.handleRevise).toHaveBeenCalledTimes(1);
     expect(screen.queryByText(COPY_NOTE)).not.toBeInTheDocument();
+  });
+});
+
+/** Gherkin: tests/features/files-after-final-approval-ae0704.feature. */
+describe("CreateWorkflowControls once the carousel is ready", () => {
+  const finished = props({ showLiveControls: false, showPublishLink: true });
+
+  /** Scenario: The final approval ends while the page is open */
+  it("shows the way to the files instead of the buttons", () => {
+    render(<CreateWorkflowControls {...finished} />);
+
+    expect(screen.getByRole("status")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Open Publish" })).toHaveAttribute(
+      "href",
+      "/dashboard/create/p1/publish",
+    );
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
+  });
+
+  /** Scenario: The final approval ends while the page is open */
+  it("keeps the buttons while something still runs or waits", () => {
+    const { rerender } = render(
+      <CreateWorkflowControls {...finished} loading />,
+    );
+    expect(screen.getAllByRole("button")).toHaveLength(2);
+    rerender(<CreateWorkflowControls {...finished} showLiveControls />);
+    expect(screen.getAllByRole("button")).toHaveLength(2);
+  });
+
+  /** Scenario: A company finishes a carousel */
+  it.each([
+    [companyEn, /files.*download/i, /publish|public site/i],
+    [companyPt, /arquivos.*baixad/i, /publica|site p/i],
+  ])("speaks of files in a company studio", (messages, files, publishing) => {
+    const text = messages.editorialWorkflow.publishReady;
+    expect(text).toMatch(files);
+    expect(text).not.toMatch(publishing);
   });
 });

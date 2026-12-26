@@ -5,6 +5,7 @@ import { NeonButton } from "@/components/atoms/neon-button";
 import { EDITORIAL_PHASES } from "@/constants/editorial-workflow";
 import type { CreateWorkflowControlsProps } from "@/modules/editorial";
 import {
+  CarouselReady,
   ControlNotices,
   FeedbackFields,
 } from "./create-workflow-control-parts";
@@ -60,7 +61,7 @@ function CopyBlockedNotice({
   );
 }
 
-export function CreateWorkflowControls({
+function ReviewControls({
   state,
   showLiveControls,
   loading,
@@ -80,7 +81,6 @@ export function CreateWorkflowControls({
   presentationApproveBlocked,
   editBudgetBlocked,
   designReviseBlocked,
-  showPublishLink,
   copyBlocked,
 }: Readonly<CreateWorkflowControlsProps>): React.JSX.Element {
   const t = useTranslations("editorialWorkflow");
@@ -145,9 +145,19 @@ export function CreateWorkflowControls({
           presentationApproveBlocked={presentationApproveBlocked}
           editBudgetBlocked={editBudgetBlocked}
           contentHasEdits={contentHasEdits}
-          showPublishLink={showPublishLink}
         />
       </div>
     </div>
   );
+}
+
+/** What a person decides at a step, or the way to the files once all are done. */
+export function CreateWorkflowControls(
+  props: Readonly<CreateWorkflowControlsProps>,
+): React.JSX.Element {
+  const { state, showPublishLink, showLiveControls, loading } = props;
+  if (state && showPublishLink && !showLiveControls && !loading) {
+    return <CarouselReady projectId={state.project_id} />;
+  }
+  return <ReviewControls {...props} />;
 }
