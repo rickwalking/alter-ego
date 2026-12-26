@@ -1,6 +1,6 @@
 # AE-0727 — The reviewer judges what a slide draws
 
-Status: In Development
+Status: Review
 Tier: T1
 Priority: Medium
 Type: Bug
@@ -29,9 +29,9 @@ The scores of the final review read every saved text of a slide. The company's t
 
 ## Acceptance Criteria
 
-- [ ] WHEN a company's carousel is scored for its approval THE reviewer SHALL get the words the template draws, and no other.
-- [ ] WHEN only a text that is not drawn changes THE scores SHALL still count.
-- [ ] WHERE a template does not tell what it draws THE reviewer SHALL get every saved text.
+- [x] WHEN a company's carousel is scored for its approval THE reviewer SHALL get the words the template draws, and no other.
+- [x] WHEN only a text that is not drawn changes THE scores SHALL still count.
+- [x] WHERE a template does not tell what it draws THE reviewer SHALL get every saved text.
 
 ## Gherkin Scenarios
 
@@ -40,3 +40,4 @@ The scores of the final review read every saved text of a slide. The company's t
 ## Progress Log
 
 - 2026-12-26: found in a live test of the final review.
+- 2026-12-26: built. Tests, gates and the Python 3.11 import pass; in review.
