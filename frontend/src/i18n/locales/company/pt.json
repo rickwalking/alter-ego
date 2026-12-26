@@ -79,5 +79,8 @@
   "publish": {
     "pageTitle": "Arquivos",
     "breadcrumb": "arquivos"
+  },
+  "editorialWorkflow": {
+    "publishReady": "O carrossel está aprovado e pronto. Os arquivos já podem ser baixados."
   }
 }

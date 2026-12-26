@@ -23,6 +23,7 @@ export type {
 
 export {
   hasPhaseArtifacts,
+  isWorkflowFinished,
   isWorkflowReady,
   waitUntilWorkflowReadyWithTransport,
 } from "./workflow-readiness";

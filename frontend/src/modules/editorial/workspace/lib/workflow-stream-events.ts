@@ -42,6 +42,12 @@ const STATE_EVENTS: ReadonlySet<string> = new Set([
   EDITORIAL_WORKFLOW_SSE_EVENTS.ARTIFACT,
 ]);
 
+/** Statuses that end a run, read again before they are shown. */
+const CONFIRMED_STATUSES: ReadonlySet<string> = new Set([
+  WORKFLOW_PHASE_STATUS.AWAITING_HUMAN,
+  WORKFLOW_PHASE_STATUS.APPROVED,
+]);
+
 /** What applying one stream event needs. */
 export type StreamEventContext = Pick<
   UseEditorialWorkflowSseParams,
@@ -56,6 +62,8 @@ export type StreamEventContext = Pick<
  * therefore confirmed against GET workflow/state (the DB-merged source of
  * truth) before it is applied, so a reload mid-run keeps the running banner and
  * hides the actions. A flip to another phase is a real new gate: applied as is.
+ * The end of the final review is read the same way: its event has no
+ * ``workflow_status``, which says that the files are ready.
  */
 export function needsReadyConfirmation(
   prev: EditorialWorkflowState | null,
@@ -63,7 +71,7 @@ export function needsReadyConfirmation(
 ): boolean {
   return (
     prev?.phase_status === WORKFLOW_PHASE_STATUS.IN_PROGRESS &&
-    next.phase_status === WORKFLOW_PHASE_STATUS.AWAITING_HUMAN &&
+    CONFIRMED_STATUSES.has(next.phase_status) &&
     prev.current_phase === next.current_phase
   );
 }

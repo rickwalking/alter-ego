@@ -46,8 +46,17 @@ export function hasPhaseArtifacts(state: EditorialWorkflowState): boolean {
   return check ? check(state) : true;
 }
 
+/** The final review was approved, so no other gate will open. */
+export function isWorkflowFinished(state: EditorialWorkflowState): boolean {
+  return (
+    state.current_phase === EDITORIAL_PHASES.FINAL_REVIEW &&
+    state.phase_status === WORKFLOW_PHASE_STATUS.APPROVED
+  );
+}
+
 export function isWorkflowReady(state: EditorialWorkflowState): boolean {
   if (
+    isWorkflowFinished(state) ||
     state.phase_status === WORKFLOW_PHASE_STATUS.FAILED ||
     state.phase_status === WORKFLOW_PHASE_STATUS.REJECTED
   ) {

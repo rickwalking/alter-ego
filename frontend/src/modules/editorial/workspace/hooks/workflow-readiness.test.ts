@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { WORKFLOW_PHASE_STATUS } from "@/constants/workflow";
 import type { EditorialWorkflowState } from "@/modules/editorial";
 import { mergeWorkflowState } from "./use-editorial-workflow-utils";
-import { isWorkflowReady } from "./workflow-readiness";
+import { isWorkflowFinished, isWorkflowReady } from "./workflow-readiness";
 
 const IMAGES_GATE: EditorialWorkflowState = {
   project_id: "project-1",
@@ -44,4 +44,29 @@ describe("the images gate", () => {
     expect(isWorkflowReady(state)).toBe(false);
     expect(isWorkflowReady({ ...state, image_assets: ["/1.png"] })).toBe(true);
   });
+});
+
+/** Gherkin: frontend/tests/features/files-after-final-approval-ae0704.feature */
+describe("an approved step", () => {
+  const approved = {
+    ...IMAGES_GATE,
+    phase_status: WORKFLOW_PHASE_STATUS.APPROVED,
+  };
+
+  /** Scenario: The page missed the live event */
+  it("ends the wait at the final review", () => {
+    const state = { ...approved, current_phase: "final_review" };
+    expect(isWorkflowFinished(state)).toBe(true);
+    expect(isWorkflowReady(state)).toBe(true);
+  });
+
+  /** Scenario: An earlier step is approved */
+  it.each(["research", "outline", "content", "design", "images"])(
+    "goes on waiting at %s",
+    (phase) => {
+      const state = { ...approved, current_phase: phase };
+      expect(isWorkflowFinished(state)).toBe(false);
+      expect(isWorkflowReady(state)).toBe(false);
+    },
+  );
 });

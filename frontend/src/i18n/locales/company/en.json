@@ -79,5 +79,8 @@
   "publish": {
     "pageTitle": "Files",
     "breadcrumb": "files"
+  },
+  "editorialWorkflow": {
+    "publishReady": "The carousel is approved and ready. The files are there to download."
   }
 }

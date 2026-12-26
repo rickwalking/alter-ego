@@ -21,6 +21,7 @@ import {
   isResumeAcceptedResponse,
   isResumeClientErrorStatus,
   isResumeTransportFailure,
+  isWorkflowFinished,
   isWorkflowReady,
   readApiError,
   waitUntilWorkflowReadyWithTransport,
@@ -169,7 +170,10 @@ function adoptReady(
   { deps }: ResumeContext,
   ready: EditorialWorkflowState,
 ): EditorialWorkflowState {
-  if (ready.phase_status === WORKFLOW_PHASE_STATUS.AWAITING_HUMAN) {
+  if (
+    ready.phase_status === WORKFLOW_PHASE_STATUS.AWAITING_HUMAN ||
+    isWorkflowFinished(ready)
+  ) {
     deps.stopPollingFallback();
   }
   return ready;

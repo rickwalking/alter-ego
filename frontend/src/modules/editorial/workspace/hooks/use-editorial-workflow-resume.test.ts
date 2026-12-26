@@ -576,6 +576,36 @@ describe("useEditorialWorkflowResume", () => {
     expect(setError).toHaveBeenCalledWith("forbidden");
   });
 
+  /** Gherkin: files-after-final-approval-ae0704.feature */
+  // Scenario: The page missed the live event
+  it("stops waiting when the answer is an approved final review", async () => {
+    mockAuthenticatedFetch.mockResolvedValue({
+      ok: true,
+      status: HTTP_STATUS.OK,
+      json: () =>
+        Promise.resolve({
+          ...baseState,
+          current_phase: "final_review",
+          phase_status: WORKFLOW_PHASE_STATUS.APPROVED,
+        }),
+    } as Response);
+    const {
+      hookParams,
+      setLoading,
+      enterPollingFallback,
+      stopPollingFallback,
+    } = createHookOptions();
+    const { result } = renderHook(() => useEditorialWorkflowResume(hookParams));
+
+    await act(async () => {
+      await result.current.resume("approve");
+    });
+
+    expect(enterPollingFallback).not.toHaveBeenCalled();
+    expect(stopPollingFallback).toHaveBeenCalled();
+    expect(setLoading).toHaveBeenLastCalledWith(false);
+  });
+
   it("stops polling fallback after polled resume completes at human gate", async () => {
     const readyState: EditorialWorkflowState = {
       ...baseState,

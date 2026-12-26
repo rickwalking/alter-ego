@@ -222,6 +222,31 @@ describe("useEditorialWorkflowSse", () => {
     expect(setState).not.toHaveBeenCalled();
   });
 
+  /** Gherkin: files-after-final-approval-ae0704.feature */
+  // Scenario: The final approval ends while the page is open
+  it("reads the workflow again when the running step ends as approved", async () => {
+    const { setState, refreshState } = renderSseHook();
+    await waitFor(() => {
+      expect(MockEventSource.instances).toHaveLength(1);
+    });
+    setState.mockClear();
+    refreshState.mockClear();
+
+    act(() => {
+      MockEventSource.instances[0]?.emit(
+        EDITORIAL_WORKFLOW_SSE_EVENTS.PHASE_CHANGED,
+        {
+          event: EDITORIAL_WORKFLOW_SSE_EVENTS.PHASE_CHANGED,
+          phase: "research",
+          phase_status: WORKFLOW_PHASE_STATUS.APPROVED,
+        },
+      );
+    });
+
+    expect(refreshState).toHaveBeenCalled();
+    expect(setState).not.toHaveBeenCalled();
+  });
+
   it("applies a running -> ready flip to another phase at once", async () => {
     const { setState, refreshState } = renderSseHook();
 
