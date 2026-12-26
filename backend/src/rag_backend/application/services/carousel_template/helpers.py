@@ -4,6 +4,9 @@ import html as html_module
 import re
 from collections.abc import Mapping
 
+from rag_backend.application.services.carousel_template.text_marks import (
+    without_marks,
+)
 from rag_backend.domain.models import CarouselProject
 
 _BOLD_RE = re.compile(r"\*\*(.+?)\*\*", re.DOTALL)
@@ -20,7 +23,7 @@ def _normalize_inline_markup(text: str) -> str:
 
 def _plain_text_for_attribute(text: str) -> str:
     """Strip inline markup for image alt text and other plain attributes."""
-    without_tags = _HTML_TAG_RE.sub("", text)
+    without_tags = _HTML_TAG_RE.sub("", without_marks(text))
     plain = _normalize_inline_markup(without_tags)
     without_bold = _BOLD_RE.sub(r"\1", plain)
     without_code = _CODE_RE.sub(r"\1", without_bold)

@@ -32,6 +32,12 @@ from rag_backend.application.services.carousel_template.strategies.cover_card im
 from rag_backend.application.services.carousel_template.strategies.registry import (
     SlideLayoutRegistry,
 )
+from rag_backend.application.services.carousel_template.text_marks import (
+    MarkUse,
+    has_marks,
+    mark_deck,
+    resolve_marks,
+)
 from rag_backend.domain.constants import (
     SLIDE_TYPE_CLOSING,
     SLIDE_TYPE_CTA,
@@ -180,6 +186,40 @@ def _wrap_slide(ctx: SlideWrapContext) -> str:
 
 
 def build_carousel_html(
+    project: CarouselProject,
+    slides: list[SlideDict],
+    theme: dict[str, str],
+    design_overrides: str | None = None,
+    language: str | None = None,
+    strategy_registry: SlideLayoutRegistry | None = None,
+    strategy_name: str | None = None,
+    *,
+    editing: bool = False,
+) -> str:
+    """The page of the deck, with the text sizes a person set.
+
+    A deck nobody resized or edits is drawn exactly as ``_draw_deck`` returns it. The
+    ``etiqueta`` template sizes a text while it lays the slide out, so its marks carry
+    no size of their own.
+    """
+    marked = mark_deck(slides) if has_marks(slides) else None
+    page = _draw_deck(
+        project,
+        slides if marked is None else marked.slides,
+        theme,
+        design_overrides=design_overrides,
+        language=language,
+        strategy_registry=strategy_registry,
+        strategy_name=strategy_name,
+    )
+    if marked is None:
+        return page
+    sized_by_layout = carousel_profile(project).visual.template == TEMPLATE_ETIQUETA
+    use = MarkUse(editing=editing, scaling=not sized_by_layout)
+    return resolve_marks(page, marked.paths, use)
+
+
+def _draw_deck(
     project: CarouselProject,
     slides: list[SlideDict],
     theme: dict[str, str],

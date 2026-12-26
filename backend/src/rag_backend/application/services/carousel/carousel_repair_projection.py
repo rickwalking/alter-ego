@@ -19,6 +19,8 @@ under the wrong key).
 from __future__ import annotations
 
 from collections.abc import Mapping
+from copy import deepcopy
+from dataclasses import replace
 from typing import Protocol
 
 from rag_backend.application.services.carousel.closing_actions import (
@@ -45,6 +47,10 @@ from rag_backend.application.services.carousel.types import (
 from rag_backend.domain.citations import with_citation
 from rag_backend.domain.models.carousel import CarouselSlide
 from rag_backend.domain.slide_objects import with_visual
+from rag_backend.domain.text_sizes import (
+    TEXT_SIZES_KEY,
+    with_text_sizes,
+)
 
 _SLIDE_TYPE_KEY = "slide_type"
 _HEADING_KEY = "heading"
@@ -99,7 +105,7 @@ def _localized_record_from_slide(slide: CarouselSlide) -> dict[str, object]:
             translation_en,
         ),
     }
-    return with_visual(with_citation(record, extras), extras)
+    return with_text_sizes(with_visual(with_citation(record, extras), extras), extras)
 
 
 def localized_from_slides(slides: list[CarouselSlide]) -> list[dict[str, object]]:
@@ -166,12 +172,22 @@ def _apply_record_to_slide(slide: CarouselSlide, record: dict[str, object]) -> b
     )
     if translation != stored_en:
         copy[_TRANSLATION_EN_KEY] = translation
+    if TEXT_SIZES_KEY in record:
+        copy.pop(TEXT_SIZES_KEY, None)
+        copy = with_text_sizes(copy, record)
     if copy == stored:
         return False
     slide.heading = str(copy.pop(_HEADING_KEY))
     slide.body = str(copy.pop(_BODY_KEY))
     slide.extras = copy or None
     return True
+
+
+def slide_with_copy(slide: CarouselSlide, record: dict[str, object]) -> CarouselSlide:
+    """``slide`` as it would be stored with ``record``; the given row is untouched."""
+    written = replace(slide, extras=deepcopy(slide.extras))
+    _apply_record_to_slide(written, record)
+    return written
 
 
 async def apply_localized_to_slides(
@@ -196,4 +212,5 @@ async def apply_localized_to_slides(
 __all__ = [
     "apply_localized_to_slides",
     "localized_from_slides",
+    "slide_with_copy",
 ]

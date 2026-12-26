@@ -18,7 +18,7 @@ from rag_backend.application.services.carousel_template import CarouselTemplateB
 from rag_backend.application.services.carousel_template.strategies.registry import (
     SlideLayoutRegistry,
 )
-from rag_backend.domain.constants import ENCODING_UTF8
+from rag_backend.domain.constants import ENCODING_UTF8, LANGUAGE_EN, LANGUAGE_PT
 from rag_backend.domain.models import CarouselProject
 
 OVERRIDES_FILENAME = "design_overrides.css"
@@ -45,8 +45,13 @@ def run_design(
     language: str | None = None,
     strategy_registry: SlideLayoutRegistry | None = None,
     strategy_name: str | None = None,
+    editing: bool = False,
 ) -> str:
-    """Resolve theme, stamp design tokens on the project, and build HTML."""
+    """Resolve theme, stamp design tokens on the project, and build HTML.
+
+    With ``editing``, every text named in a slide's ``text_sizes`` can be found in the
+    page by its path.
+    """
     theme = resolve_theme(project)
     project.set_theme_colors(
         primary=theme["primary"],
@@ -56,6 +61,7 @@ def run_design(
 
     project.design_tokens = CarouselTemplateBuilder.generate_design_tokens(project)
 
+    locale = LANGUAGE_EN if language == LANGUAGE_EN else LANGUAGE_PT
     slide_dicts: list[SlideDict] = [
         {
             "number": str(s.slide_number),
@@ -69,6 +75,7 @@ def run_design(
             "tldr_strip": s.tldr_strip,
             "citation": s.citation,
             "visual": s.visual,
+            "text_sizes": (s.text_sizes or {}).get(locale),
         }
         for s in slides
     ]
@@ -83,4 +90,5 @@ def run_design(
         language=language,
         strategy_registry=strategy_registry,
         strategy_name=strategy_name,
+        editing=editing,
     )
