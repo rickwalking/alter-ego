@@ -1,6 +1,6 @@
 Feature: Content autofix escalates to a stronger model, and the bugs that stalled be190a0c (AE-0407)
   After 3 failed fast-model attempts on a slide, the autopilot slide fix
-  tries the stronger reasoning model up to 2 more times before it escalates
+  tries the stronger reasoning model once more, or as often as set, before it escalates
   to the owner. Persona scores are read on one 0-100 scale, a failed judge
   call is never a verdict, a correct model rewrite clears a stale casing
   marker, and @handles and URLs keep their case.
@@ -24,8 +24,16 @@ Feature: Content autofix escalates to a stronger model, and the bugs that stalle
     And attempt 4 is logged with model role "reasoning" and outcome "fixed"
     And the gate is approved
 
-  Scenario: Still failing after 5 attempts escalates with every attempt counted
+  Scenario: The reasoning model gets one attempt unless set otherwise
     Given slide 3's PT body has an emoji
+    And both models always answer with an emoji
+    When the runner ticks
+    Then the escalation lists "(4 fix attempts)"
+    And only attempt 4 is logged with model role "reasoning"
+
+  Scenario: Still failing after 5 attempts escalates with every attempt counted
+    Given AUTOPILOT_AUTOFIX_ESCALATION_ATTEMPTS is 2
+    And slide 3's PT body has an emoji
     And both models always answer with an emoji
     When the runner ticks
     Then the run is escalated with reason "content_quality"

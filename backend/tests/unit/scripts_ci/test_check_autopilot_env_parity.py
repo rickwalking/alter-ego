@@ -292,8 +292,8 @@ _ESCALATION = "AUTOPILOT_AUTOFIX_ESCALATION_ATTEMPTS"
 def test_fires_when_escalation_attempts_is_missing(tmp_path: Path, side: str) -> None:
     """The escalation attempts missing on either side fails the gate."""
     deploy_values, compose_values = _canonical_values()
-    assert deploy_values[_ESCALATION] == "${{ vars." + _ESCALATION + " || '2' }}"
-    assert compose_values[_ESCALATION] == "${" + _ESCALATION + ":-2}"
+    assert deploy_values[_ESCALATION] == "${{ vars." + _ESCALATION + " || '1' }}"
+    assert compose_values[_ESCALATION] == "${" + _ESCALATION + ":-1}"
     del (deploy_values if side == "deploy" else compose_values)[_ESCALATION]
     deploy, compose = _write_pair(tmp_path, deploy_values, compose_values)
 

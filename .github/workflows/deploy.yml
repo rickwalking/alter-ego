@@ -193,7 +193,7 @@ jobs:
             AUTOPILOT_PERSONA_ID=${{ secrets.AUTOPILOT_PERSONA_ID }}
             # AE-0407: reasoning-model slide-fix attempts after the 3 fast ones.
             # Set the AUTOPILOT_AUTOFIX_ESCALATION_ATTEMPTS variable to 0 to turn off.
-            AUTOPILOT_AUTOFIX_ESCALATION_ATTEMPTS=${{ vars.AUTOPILOT_AUTOFIX_ESCALATION_ATTEMPTS || '2' }}
+            AUTOPILOT_AUTOFIX_ESCALATION_ATTEMPTS=${{ vars.AUTOPILOT_AUTOFIX_ESCALATION_ATTEMPTS || '1' }}
             # AE-0393 GrokBot image bridge (owner decision 2026-10-15): ON in prod,
             # OpenAI only when a bridge job fails. Rollback = set ENABLED=false here.
             # Without the two secrets the backend logs image_bridge_misconfigured and

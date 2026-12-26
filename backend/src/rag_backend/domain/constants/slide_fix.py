@@ -18,7 +18,7 @@ slow call before the fallback could answer and counted it as a model error.
 from __future__ import annotations
 
 AUTOFIX_MODEL_ATTEMPTS = 3
-AUTOFIX_ESCALATION_ATTEMPTS = 2
+AUTOFIX_ESCALATION_ATTEMPTS = 1
 MODEL_ROLE_FAST = "fast"
 MODEL_ROLE_REASONING = "reasoning"
 SLIDE_FIX_TIMEOUT_SECONDS = 720.0

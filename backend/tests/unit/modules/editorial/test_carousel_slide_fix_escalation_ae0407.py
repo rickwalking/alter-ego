@@ -71,9 +71,9 @@ async def test_escalation_off_builds_only_the_fast_model(
     assert report.slides[0].attempts == 3
 
 
-def test_escalation_setting_defaults_to_two_and_allows_zero() -> None:
+def test_escalation_setting_defaults_to_one_and_allows_zero() -> None:
     field = Settings.model_fields["autopilot_autofix_escalation_attempts"]
-    assert field.default == AUTOFIX_ESCALATION_ATTEMPTS == 2
+    assert field.default == AUTOFIX_ESCALATION_ATTEMPTS == 1
     settings = Settings(autopilot_autofix_escalation_attempts=0)
     assert settings.autopilot_autofix_escalation_attempts == 0
     with pytest.raises(ValueError, match="greater than or equal to 0"):
