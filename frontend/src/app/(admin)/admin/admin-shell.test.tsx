@@ -13,6 +13,7 @@ vi.mock("next/navigation", () => ({
 const auth = vi.hoisted(() => ({ isAdmin: true }));
 
 vi.mock("@/modules/identity", () => ({
+  useSignInRenewal: () => undefined,
   useAuth: () => ({
     user: {
       id: "user-1",
