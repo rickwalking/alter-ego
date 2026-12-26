@@ -1,0 +1,199 @@
+"""The scores of a company's carousel hold its final approval.
+
+The drafts are scored in the content step, and people change texts after it. So the
+saved Portuguese text is scored when the images are approved, and again when an approval
+brings another text. A score below its minimum, or no score at all, holds the approval.
+A personal carousel, and a deck without a rubric, are never scored or held here.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Iterator, Mapping, Sequence
+from dataclasses import dataclass, field, replace
+from uuid import UUID
+
+import structlog
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from rag_backend.application.services.carousel.carousel_repair_projection import (
+    localized_from_slides,
+)
+from rag_backend.application.services.carousel.carousel_rubric_step import (
+    CarouselRubricStep,
+    RubricScoreInput,
+    content_hash,
+)
+from rag_backend.application.services.carousel.claims_gate import cited_passages
+from rag_backend.application.services.carousel.editorial_distribution_constants import (
+    SLIDE_INDEX_KEY,
+)
+from rag_backend.application.services.carousel.editorial_distribution_pack import (
+    load_carousel_project,
+    load_carousel_slides,
+)
+from rag_backend.application.services.carousel.final_review_avatar import (
+    ReviewDecision,
+)
+from rag_backend.application.services.carousel.localized_slide_builder import (
+    PRESENTATION_PT_KEY,
+    as_dict,
+)
+from rag_backend.application.services.carousel.owner_autofix_paths import (
+    text_at,
+    visible_paths,
+)
+from rag_backend.application.services.carousel.presentation_review_edits import (
+    merge_localized_slide_edits,
+)
+from rag_backend.application.services.carousel_template.prompts import project_prompts
+from rag_backend.domain.constants.carousel import LANGUAGE_PT
+from rag_backend.domain.constants.carousel_rubric import (
+    ERR_RUBRIC_SCORE_TOO_LOW,
+    LOG_EVENT_FINAL_APPROVAL_HELD,
+    STATE_KEY_CONTENT_HASH,
+    STATE_KEY_NOT_SCORED,
+    STATE_KEY_RUBRIC_SCORES,
+)
+from rag_backend.domain.constants.prompt_packs import PROMPT_PACK_LEGACY
+from rag_backend.domain.models import CarouselProject
+from rag_backend.domain.models.carousel_rubric import CarouselRubric
+from rag_backend.domain.slide_objects import VISUAL_KEY, label_texts
+from rag_backend.modules.editorial.public import CarouselRubricAcl
+from rag_backend.modules.studio_team import carousel_notes
+
+logger = structlog.get_logger(__name__)
+
+Record = Mapping[str, object]
+_STATS, _STAT_TEXTS = "stats", ("value", "label", "detail")
+_CRITERIA, _PASSED = "criteria", "passed"
+
+
+@dataclass(frozen=True)
+class FinalScores:
+    """What to store in the workflow, and whether the approval has to wait."""
+
+    updates: dict[str, object] = field(default_factory=dict)
+    held: bool = False
+
+
+@dataclass(frozen=True)
+class _SavedDeck:
+    """A company's carousel as it is saved, with the rubric it must pass."""
+
+    project: CarouselProject
+    rubric: CarouselRubric
+    records: list[dict[str, object]]
+
+    @property
+    def text(self) -> str:
+        return saved_text(self.records)
+
+    def holds(self, scores: object) -> bool:
+        """Whether ``scores`` are of this text and one is below its minimum."""
+        return self.is_scored_by(scores) and any(
+            isinstance(each, Mapping) and not each.get(_PASSED)
+            for each in _listed(as_dict(scores), _CRITERIA)
+        )
+
+    def is_scored_by(self, scores: object) -> bool:
+        """Whether ``scores`` were given to this text under this rubric."""
+        held = as_dict(scores) or {}
+        return held.get(STATE_KEY_CONTENT_HASH) == content_hash(self.rubric, self.text)
+
+
+def _listed(source: Record | None, key: str) -> list[object]:
+    raw = (source or {}).get(key)
+    return raw if isinstance(raw, list) else []
+
+
+def _slide_texts(record: Record) -> Iterator[str]:
+    """Every Portuguese text a reader sees on a slide."""
+    payload = as_dict(record.get(PRESENTATION_PT_KEY)) or {}
+    for path in visible_paths(payload):
+        yield text_at(payload, path)
+    for stat in _listed(payload, _STATS):
+        if isinstance(stat, Mapping):
+            yield from (str(stat.get(name) or "") for name in _STAT_TEXTS)
+    yield from label_texts(record.get(VISUAL_KEY), LANGUAGE_PT)
+
+
+def saved_text(records: Sequence[Record]) -> str:
+    """The saved slides as one text, slide by slide, for the judge."""
+    slides = []
+    for record in records:
+        lines = [text.strip() for text in _slide_texts(record) if text.strip()]
+        if lines:
+            slides.append(f"Slide {record.get(SLIDE_INDEX_KEY)}: " + "\n".join(lines))
+    return "\n\n".join(slides)
+
+
+async def _saved_deck(db: AsyncSession | None, project_id: str) -> _SavedDeck | None:
+    """The deck to score; None for a personal carousel or one without a rubric."""
+    project = None if db is None else await load_carousel_project(db, project_id)
+    if db is None or project is None:
+        return None
+    if project_prompts(project).pack == PROMPT_PACK_LEGACY:
+        return None
+    rubric = await CarouselRubricAcl(db).project_rubric(project_id)
+    if rubric is None or not rubric.criteria:
+        return None
+    slides = await load_carousel_slides(db, UUID(project_id))
+    return _SavedDeck(project, rubric, localized_from_slides(slides))
+
+
+async def score_final_text(step: CarouselRubricStep, state: Record) -> FinalScores:
+    """Score the saved text, unless the scores held are already of that text."""
+    project_id = str(state.get("project_id", ""))
+    deck = await _saved_deck(step.db, project_id)
+    if step.db is None or deck is None:
+        return FinalScores()
+    previous = state.get(STATE_KEY_RUBRIC_SCORES)
+    if deck.is_scored_by(previous):
+        return FinalScores(held=deck.holds(previous))
+    notes = await carousel_notes(step.db, deck.project)
+    updates = await step.score(
+        RubricScoreInput(
+            project_id=project_id,
+            rubric=deck.rubric,
+            slide_drafts=None,
+            regenerated=True,
+            previous_scores=previous,
+            passages=cited_passages(state, deck.records),
+            note=notes.review,
+            final_text=deck.text,
+        )
+    )
+    scores = updates.get(STATE_KEY_RUBRIC_SCORES)
+    if not deck.is_scored_by(scores):
+        updates, held = {STATE_KEY_RUBRIC_SCORES: {STATE_KEY_NOT_SCORED: True}}, True
+    else:
+        held = deck.holds(scores)
+    if held:
+        logger.info(LOG_EVENT_FINAL_APPROVAL_HELD, project_id=project_id)
+    return FinalScores(updates, held)
+
+
+async def ensure_final_review_scores(
+    db: AsyncSession | None, decision: ReviewDecision, state: Record
+) -> None:
+    """Raise ``ValueError`` when the text approved already has a score too low.
+
+    A text not scored yet passes here: the approval itself scores it first.
+    """
+    if not decision.is_final_approve:
+        return
+    deck = await _saved_deck(db, decision.project_id)
+    if deck is None:
+        return
+    records = merge_localized_slide_edits(deck.records, decision.edited)
+    approved = replace(deck, records=records)
+    if approved.holds(state.get(STATE_KEY_RUBRIC_SCORES)):
+        raise ValueError(ERR_RUBRIC_SCORE_TOO_LOW)
+
+
+__all__ = [
+    "FinalScores",
+    "ensure_final_review_scores",
+    "saved_text",
+    "score_final_text",
+]

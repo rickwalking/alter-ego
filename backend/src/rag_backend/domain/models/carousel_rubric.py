@@ -23,7 +23,8 @@ class CriterionScore:
     """One criterion's 0-100 score against its 0-100 threshold.
 
     ``description``, ``scale`` and ``weight`` are the criterion as it was when it
-    was scored, so a later rubric edit never re-reads an old score.
+    was scored, so a later rubric edit never re-reads an old score. ``slides`` are
+    the slides that lower the score, when the judge was asked to name them.
     """
 
     criterion_id: str
@@ -35,6 +36,7 @@ class CriterionScore:
     description: str = ""
     scale: str = ""
     weight: float = 1.0
+    slides: tuple[int, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -72,6 +74,7 @@ class CarouselRubricEvaluation:
                     "description": c.description,
                     "scale": c.scale,
                     "weight": c.weight,
+                    **({"slides": list(c.slides)} if c.slides else {}),
                 }
                 for c in self.criteria
             ],
@@ -102,7 +105,8 @@ class RubricJudgeRequest:
     """Score ``content`` (the carousel's slides, in order) against ``rubric``.
 
     ``passages`` is the source text behind each slide, when the slides must cite.
-    ``note`` is how the studio asked for the review to be done.
+    ``note`` is how the studio asked for the review to be done. ``names_slides`` asks
+    which slides lower each score.
     """
 
     rubric: CarouselRubric
@@ -110,6 +114,7 @@ class RubricJudgeRequest:
     project_id: str = ""
     passages: str = ""
     note: str = ""
+    names_slides: bool = False
 
 
 @dataclass(frozen=True)
@@ -119,6 +124,7 @@ class JudgedCriterion:
     criterion_id: str
     score: float
     feedback: str = ""
+    slides: tuple[int, ...] = ()
 
 
 class RubricScopedAgent(Protocol):

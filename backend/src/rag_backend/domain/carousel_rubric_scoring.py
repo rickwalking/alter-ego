@@ -48,6 +48,7 @@ def _criterion_score(
         description=str(criterion.get("description", "")),
         scale=str(criterion.get("scoring_scale", "")),
         weight=_weight(criterion),
+        slides=answer.slides if answer else (),
     )
 
 

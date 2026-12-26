@@ -179,6 +179,7 @@ export const EDITORIAL_RESUME_ERROR_CODES: ReadonlySet<string> = new Set([
   "send_back_target_phase_not_allowed",
   "revise_feedback_required",
   "persona_score_too_low",
+  "rubric_score_too_low",
   "presentation_validation_blocked",
   "unsupported_review_action",
   "not_assigned_reviewer",

@@ -10,6 +10,9 @@ import pytest
 
 from rag_backend.agents.carousel_workflow import CarouselWorkflowEngine
 from rag_backend.agents.carousel_workflow_graph import build_carousel_workflow_graph
+from rag_backend.application.services.carousel.final_review_scores import (
+    FinalScores,
+)
 from rag_backend.application.services.carousel.workflow_state import (
     CarouselWorkflowState,
     get_initial_carousel_state,
@@ -279,6 +282,9 @@ class TestCarouselWorkflowEngine:
 
             def __init__(self) -> None:
                 self.content_runs = 0
+
+            async def score_final_text(self, _state: object) -> FinalScores:
+                return FinalScores()
 
             async def ensure_for_phase(
                 self, state: CarouselWorkflowState

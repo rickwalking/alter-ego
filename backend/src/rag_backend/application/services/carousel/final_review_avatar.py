@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -28,11 +28,15 @@ from rag_backend.modules.business_profile import MissingAvatarError, carousel_pr
 
 @dataclass(frozen=True)
 class ReviewDecision:
-    """The review action a carousel is about to take, and the phase it is in."""
+    """The review action a carousel is about to take, and the phase it is in.
+
+    ``edited`` are the slides sent along with the decision.
+    """
 
     project_id: str
     action: str
     phase: str
+    edited: list[dict[str, object]] = field(default_factory=list)
 
     @property
     def is_final_approve(self) -> bool:

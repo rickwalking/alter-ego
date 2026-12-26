@@ -16,6 +16,7 @@ from langgraph.types import interrupt
 
 from rag_backend.agents.carousel_content_park import manual_fixes_park_updates
 from rag_backend.agents.carousel_outline_park import dropped_outline_updates
+from rag_backend.agents.carousel_review_reopen import reopen_review_updates
 from rag_backend.agents.carousel_review_updates import review_updates_from_response
 from rag_backend.application.services.carousel.workflow_state import (
     CarouselWorkflowState,
@@ -159,6 +160,22 @@ async def ensure_artifacts(
             TRACE_OUTPUT_UPDATED_KEYS: sorted(result),
         })
         return result
+
+
+async def _final_scores(
+    state: CarouselWorkflowState, config: RunnableConfig | None
+) -> tuple[dict[str, object], bool]:
+    """The new scores of the saved text, and whether they hold the approval."""
+    runner = artifact_runner_from_config(config)
+    if runner is None:
+        return {}, False
+    fields = {
+        TRACE_FIELD_PHASE: PHASE_FINAL_REVIEW,
+        TRACE_FIELD_PROJECT_ID: str(state.get("project_id", "")),
+    }
+    with phase_trace(fields, trace_input=fields):
+        scores = await runner.score_final_text(state)
+    return scores.updates, scores.held
 
 
 def brief_phase(_state: CarouselWorkflowState) -> dict[str, object]:
@@ -481,7 +498,11 @@ async def images_phase_async(
     merged = dict(state)
     merged.update(await ensure_artifacts(state, config, PHASE_IMAGES))
     sync_result = images_phase(cast(CarouselWorkflowState, merged), config)
-    return {**merged, **sync_result}
+    result = {**merged, **sync_result}
+    if not sync_result.get("images_approved"):
+        return result
+    scores, _held = await _final_scores(cast(CarouselWorkflowState, result), config)
+    return {**result, **scores}
 
 
 def final_review_phase(state: CarouselWorkflowState) -> dict[str, object]:
@@ -527,6 +548,23 @@ def final_review_phase(state: CarouselWorkflowState) -> dict[str, object]:
     return result
 
 
+async def final_review_phase_async(
+    state: CarouselWorkflowState,
+    config: RunnableConfig,
+) -> dict[str, object]:
+    """The final review, whose approval counts once the approved text is scored.
+
+    The scoring runs after the decision, so its scores are stored whatever they are. A
+    company's carousel below a minimum goes back to this review with them.
+    """
+    result = final_review_phase(state)
+    if not result.get("quality_passed"):
+        return result
+    reviewed = cast(CarouselWorkflowState, {**state, **result})
+    scores, held = await _final_scores(reviewed, config)
+    return {**result, **scores, **(reopen_review_updates() if held else {})}
+
+
 def approved_hold_phase(state: CarouselWorkflowState) -> dict[str, object]:
     """Hold an approved carousel at an interrupt so it stays resumable.
 
@@ -558,6 +596,7 @@ __all__ = [
     "content_phase_async",
     "design_phase_async",
     "final_review_phase",
+    "final_review_phase_async",
     "images_phase_async",
     "outline_phase_async",
     "research_phase",

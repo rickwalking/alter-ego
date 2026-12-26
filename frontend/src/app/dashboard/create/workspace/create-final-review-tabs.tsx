@@ -24,6 +24,7 @@ import {
 } from "./phase-review/use-final-review-copy";
 import { resolveBlogMarkdown } from "./create-phase-review-helpers";
 import { QualityTab } from "./phase-review/final-review-quality-tab";
+import { ScoreHold } from "./phase-review/score-hold";
 
 interface FinalReviewTabsProps {
   projectId: string;
@@ -126,6 +127,7 @@ export function CreateFinalReviewTabs({
   return (
     <div className="space-y-3 rounded-md border border-[var(--color-border)] bg-[var(--color-background)] p-3 text-sm">
       <p className="font-medium">{t("title")}</p>
+      {!personal && <ScoreHold state={state} />}
       <div className="flex flex-wrap gap-1" role="tablist">
         {shownTabs.map((tab) => (
           <button

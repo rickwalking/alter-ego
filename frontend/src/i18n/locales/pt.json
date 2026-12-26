@@ -1191,6 +1191,14 @@
         "copyRetry": "Tentar de novo",
         "copyBlocked": "Salve ou descarte a edição da legenda ou do LinkedIn antes de aprovar ou pedir mudanças.",
         "qualityEmpty": "Pontuações de qualidade ainda não estão disponíveis.",
+        "scoreHold": {
+          "title": "A aprovação espera estas notas",
+          "row": "{name}: {score} de 100, mínimo {threshold}",
+          "oneSlide": "slide {slides}",
+          "slides": "slides {slides}",
+          "how": "Corrija os textos e aprove de novo. O carrossel é avaliado outra vez antes de a aprovação valer.",
+          "notScored": "Não foi possível avaliar o carrossel. Aprove de novo para repetir a avaliação."
+        },
         "rubric": {
           "summary": "Rubrica {name}: nota geral {score}/100",
           "passed": "Todos os critérios atingiram o mínimo.",
@@ -1329,6 +1337,7 @@
         "send_back_target_phase_not_allowed": "Não é possível devolver o fluxo para essa etapa a partir daqui.",
         "revise_feedback_required": "Escreva o feedback antes de solicitar uma revisão.",
         "persona_score_too_low": "A aprovação está bloqueada: o texto ainda não soa como a sua voz.",
+        "rubric_score_too_low": "A aprovação espera: há nota abaixo do mínimo. Veja quais no alto da revisão final.",
         "presentation_validation_blocked": "A aprovação está bloqueada até que as violações de apresentação sejam resolvidas.",
         "unsupported_review_action": "Esta ação de revisão não é suportada.",
         "not_assigned_reviewer": "Você não é o revisor deste carrossel.",
@@ -3117,6 +3126,7 @@
       "nothing_to_finish": "Nada mudou desde os últimos arquivos.",
       "waiting_for_pictures": "As imagens precisam ser aprovadas antes.",
       "persona_score_too_low": "Os textos ainda não soam como a persona. Reescreva aqui ou peça uma nova versão na página do carrossel.",
+      "rubric_score_too_low": "Há nota de qualidade abaixo do mínimo. Reescreva os slides que a página do carrossel aponta.",
       "presentation_validation_blocked": "Ainda há algo a corrigir nos slides antes de finalizar.",
       "not_assigned_reviewer": "Só o revisor deste carrossel pode finalizar.",
       "failed": "Não foi possível gerar os arquivos. Os anteriores não mudaram. Tente de novo."

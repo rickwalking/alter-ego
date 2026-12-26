@@ -18,11 +18,13 @@ RUBRIC_SCORE_SCALE: Final = 100
 RUBRIC_PROMPT_DOMAIN: Final = "carousel_rubric"
 RUBRIC_PROMPT_VERSION: Final = "v1"
 RUBRIC_PROMPT_VERSION_SOURCED: Final = "v2"
+RUBRIC_PROMPT_VERSION_SLIDES: Final = "v3"
 RUBRIC_PROMPT_CRITERIA: Final = "content_criteria"
 RUBRIC_PROMPT_EVALUATE: Final = "evaluate"
 
 STATE_KEY_RUBRIC_SCORES: Final = "rubric_scores"
 STATE_KEY_CONTENT_HASH: Final = "content_hash"
+STATE_KEY_NOT_SCORED: Final = "not_scored"
 
 RUBRIC_JUDGE_TIMEOUT_SECONDS: Final = 90.0
 RUBRIC_SOURCED_JUDGE_TIMEOUT_SECONDS: Final = 240.0
@@ -34,7 +36,9 @@ ERR_RUBRIC_NOT_FOUND: Final = "rubric_not_found"
 ERR_RUBRIC_NOT_FOR_CAROUSELS: Final = "rubric_not_for_carousels"
 ERR_RUBRIC_IN_USE: Final = "rubric_in_use"
 ERR_RUBRIC_SCORES_INVALID: Final = "rubric_scores_invalid"
+ERR_RUBRIC_SCORE_TOO_LOW: Final = "rubric_score_too_low"
 
+LOG_EVENT_FINAL_APPROVAL_HELD: Final = "carousel_final_approval_held"
 LOG_EVENT_RUBRIC_SCORED: Final = "carousel_rubric_scored"
 LOG_EVENT_RUBRIC_SCORING_FAILED: Final = "carousel_rubric_scoring_failed"
 LOG_EVENT_RUBRIC_SCORING_SKIPPED: Final = "carousel_rubric_scoring_skipped"
@@ -44,6 +48,8 @@ __all__ = [
     "ERR_RUBRIC_NOT_FOR_CAROUSELS",
     "ERR_RUBRIC_NOT_FOUND",
     "ERR_RUBRIC_SCORES_INVALID",
+    "ERR_RUBRIC_SCORE_TOO_LOW",
+    "LOG_EVENT_FINAL_APPROVAL_HELD",
     "LOG_EVENT_RUBRIC_SCORED",
     "LOG_EVENT_RUBRIC_SCORING_FAILED",
     "LOG_EVENT_RUBRIC_SCORING_SKIPPED",
@@ -56,9 +62,11 @@ __all__ = [
     "RUBRIC_PROMPT_DOMAIN",
     "RUBRIC_PROMPT_EVALUATE",
     "RUBRIC_PROMPT_VERSION",
+    "RUBRIC_PROMPT_VERSION_SLIDES",
     "RUBRIC_PROMPT_VERSION_SOURCED",
     "RUBRIC_SCORE_SCALE",
     "RUBRIC_SOURCED_JUDGE_TIMEOUT_SECONDS",
     "STATE_KEY_CONTENT_HASH",
+    "STATE_KEY_NOT_SCORED",
     "STATE_KEY_RUBRIC_SCORES",
 ]

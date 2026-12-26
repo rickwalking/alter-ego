@@ -134,6 +134,7 @@ from .editorial_workflow_support import (
     EditorialWorkflowStartInput,
     publish_workflow_artifacts_from_updates,
 )
+from .final_review_scores import FinalScores, score_final_text
 from .json_answers import JsonAnswers
 from .localized_rows_sync import sync_rows_to_localized
 from .outline_by_mode import ModeOutlineRequest, picked_hook_updates
@@ -723,6 +724,10 @@ class PhaseArtifactRunner:
             state.get(STATE_FIELD_SLIDE_DRAFTS),
             state.get(STATE_FIELD_PERSONA_SCORES),
         )
+
+    async def score_final_text(self, state: CarouselWorkflowState) -> FinalScores:
+        """Score the saved text of a company's carousel, unless it is scored already."""
+        return await score_final_text(self._rubric, state)
 
     async def _score_content_drafts(
         self,

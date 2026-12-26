@@ -1,14 +1,14 @@
 # AE-0705 — Hold the final approval while a required score is below its minimum
 
-Status: Ready
+Status: Review
 Tier: T2
 Priority: High
 Type: Bug
 Area: Backend, Frontend
 Owner: Unassigned
-Branch: TBD
+Branch: fix/ae-0705-hold-low-scores
 Created: 2026-12-25
-Updated: 2026-12-25
+Updated: 2026-12-26
 
 ## Goal
 
@@ -29,19 +29,22 @@ approved. The note on clarity still quoted words that a person had already chang
 
 ## Acceptance Criteria
 
-- [ ] WHILE a required score is below its minimum THE final approval SHALL be refused, naming the score and the slides.
-- [ ] WHEN a person changed the text after the score THE carousel SHALL be scored again before the final review.
-- [ ] A personal carousel SHALL be approved as before.
+- [x] WHILE a required score is below its minimum THE final approval SHALL be refused, naming the score and the slides.
+- [x] WHEN a person changed the text after the score THE carousel SHALL be scored again before the final review.
+- [x] A personal carousel SHALL be approved as before.
 
 ## Gherkin Scenarios
 
-To be written before the code, one per criterion.
+- `backend/tests/features/final_score_hold_ae0705.feature`
+- `frontend/tests/features/final-score-hold-ae0705.feature`
 
 ## QA Checklist
 
-- [ ] Gates of the touched side
+- [x] Gates of the touched side
 - [ ] On production, with the test company
 
 ## Progress Log
 
 - 2026-12-25: found while making a carousel for the test company on production; confirmed on screen.
+- 2026-12-26: the saved text is scored when the images are approved, and again in the final approval when the text is
+  another one. A score below its minimum, or a scoring that failed, sends the carousel back to its final review.

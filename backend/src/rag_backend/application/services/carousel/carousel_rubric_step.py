@@ -48,7 +48,9 @@ class RubricScoreInput:
     """The drafts to score, whether they are new, and the scores already held.
 
     ``passages`` is what each slide's source says, for a deck that must cite.
-    ``note`` is how the studio asked for the review to be done.
+    ``note`` is how the studio asked for the review to be done. ``final_text`` is the
+    saved text of a finished deck: it is judged in place of the drafts, and the judge
+    names the slides.
     """
 
     project_id: str
@@ -58,6 +60,7 @@ class RubricScoreInput:
     previous_scores: object = None
     passages: str = ""
     note: str = ""
+    final_text: str = ""
 
 
 def _whole_slide(slide: dict[str, object]) -> str:
@@ -120,7 +123,9 @@ class CarouselRubricStep:
         previous = _previous(request.previous_scores)
         if previous and not request.regenerated:
             return {}
-        content = slides_text(request.slide_drafts, whole=bool(request.passages))
+        content = request.final_text or slides_text(
+            request.slide_drafts, whole=bool(request.passages)
+        )
         if not content:
             return {}
         scored_for = content_hash(rubric, content)
@@ -157,6 +162,7 @@ class CarouselRubricStep:
                         project_id=request.project_id,
                         passages=request.passages,
                         note=request.note,
+                        names_slides=bool(request.final_text),
                     )
                 ),
                 timeout=timeout,

@@ -31,6 +31,9 @@ from rag_backend.application.services.carousel.final_review_avatar import (
 from rag_backend.application.services.carousel.final_review_claims import (
     ensure_final_review_claims,
 )
+from rag_backend.application.services.carousel.final_review_scores import (
+    ensure_final_review_scores,
+)
 from rag_backend.application.services.carousel.presentation_review_edits import (
     edited_slides_block_approval,
 )
@@ -47,6 +50,7 @@ from rag_backend.domain.constants.carousel_conflicts import (
     CONFLICT_CODE_RUN_IN_PROGRESS,
     CONFLICT_CODE_VERSION_CONFLICT,
 )
+from rag_backend.domain.constants.carousel_rubric import ERR_RUBRIC_SCORE_TOO_LOW
 from rag_backend.domain.constants.carousel_workflow import (
     DESIGN_SEND_BACK_PHASES,
     EDITED_SLIDES_ALLOWED_PHASES,
@@ -83,6 +87,12 @@ from rag_backend.modules.editorial.public import (
     CarouselProjectWriteOwner,
     is_carousel_project_lock_held_session,
 )
+
+_APPROVAL_REFUSALS = frozenset({
+    ERR_PERSONA_SCORE_TOO_LOW,
+    ERR_PRESENTATION_VALIDATION_BLOCKED,
+    ERR_RUBRIC_SCORE_TOO_LOW,
+})
 
 
 async def load_persona(
@@ -281,27 +291,25 @@ async def validate_resume_workflow_gates(
             ) from None
     if body.action != REVIEW_ACTION_APPROVE:
         return
+    feedback = sanitize_structured_feedback(body.structured_feedback)
     decision = ReviewDecision(
-        ctx.project_id, body.action, str(workflow_state.get("current_phase", ""))
+        ctx.project_id,
+        body.action,
+        str(workflow_state.get("current_phase", "")),
+        _edited_slides(feedback),
     )
     await ensure_final_review_avatar(ctx.db, decision)
     try:
         await ensure_final_review_claims(ctx.db, decision, workflow_state)
-        feedback = sanitize_structured_feedback(body.structured_feedback)
+        await ensure_final_review_scores(ctx.db, decision, workflow_state)
         validate_content_approve_persona_score(
             deck_to_approve(workflow_state, feedback)
         )
         _validate_approve_presentation_with_edits(feedback, workflow_state)
     except ValueError as exc:
-        if str(exc) == ERR_PERSONA_SCORE_TOO_LOW:
+        if str(exc) in _APPROVAL_REFUSALS:
             raise HTTPException(
-                status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
-                detail=ERR_PERSONA_SCORE_TOO_LOW,
-            ) from None
-        if str(exc) == ERR_PRESENTATION_VALIDATION_BLOCKED:
-            raise HTTPException(
-                status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
-                detail=ERR_PRESENTATION_VALIDATION_BLOCKED,
+                status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(exc)
             ) from None
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
@@ -309,15 +317,22 @@ async def validate_resume_workflow_gates(
         ) from None
 
 
+def _edited_slides(feedback: dict[str, object] | None) -> list[dict[str, object]]:
+    """The slides sent along with a decision."""
+    edited = (feedback or {}).get(STRUCTURED_FEEDBACK_EDITED_SLIDES_KEY)
+    if not isinstance(edited, list):
+        return []
+    return [slide for slide in edited if isinstance(slide, dict)]
+
+
 def _validate_approve_presentation_with_edits(
     feedback: dict[str, object] | None,
     workflow_state: CarouselWorkflowState,
 ) -> None:
     """Validate presentation for approve, preferring submitted edits when present."""
-    edited = (feedback or {}).get(STRUCTURED_FEEDBACK_EDITED_SLIDES_KEY)
-    if isinstance(edited, list) and edited:
-        edited_dicts = [slide for slide in edited if isinstance(slide, dict)]
-        if edited_slides_block_approval(workflow_state, edited_dicts):
+    edited = _edited_slides(feedback)
+    if edited:
+        if edited_slides_block_approval(workflow_state, edited):
             raise ValueError(ERR_PRESENTATION_VALIDATION_BLOCKED)
         return
     validate_content_approve_presentation(workflow_state)
