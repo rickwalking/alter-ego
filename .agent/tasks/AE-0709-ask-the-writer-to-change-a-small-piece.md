@@ -1,0 +1,94 @@
+# AE-0709 — Ask the writer to change a small piece
+
+Status: Ready
+Tier: T2
+Priority: High
+Type: Feature
+Area: Cross-cutting
+Owner: Unassigned
+Agent Lane: planner → architect → developer → qa → release
+Branch: feat/ae-0707-carousel-editor
+Kanban Card: TBD
+Created: 2026-12-25
+Updated: 2026-12-25
+
+## Goal
+
+A person selects a few words, says what should change, and accepts or refuses the new wording.
+
+## Problem
+
+Today a change is either typed by hand or a whole step is done again.
+
+## Scope
+
+- Feedback on a whole text or on selected words
+- Shorter, simpler and more direct as ready requests
+- The suggestion is shown next to the current text and nothing changes until it is accepted
+
+## Non-Goals
+
+- Rewriting several slides at once
+
+## Acceptance Criteria
+
+- [ ] Only the selected words change; the text around them is identical
+- [ ] A suggestion passes the same limits, blocked phrases and source rules as the slide, or is not offered
+- [ ] Nothing is saved by asking
+- [ ] The slide text and the feedback are passed to the model as data
+- [ ] Requests are rate-limited and traced
+- [ ] A test adds a made-up new company with no settings of its own and proves the feature works for it; no code names a company
+
+## Gherkin Scenarios
+
+```gherkin
+Feature: Ask the writer to change a small piece
+
+  Scenario: Only the selected words change
+    Given two selected words
+    When a simpler wording is asked and accepted
+    Then the rest of the text is identical
+
+  Scenario: Nothing changes until it is accepted
+    Given a suggestion on screen
+    When it is refused
+    Then the slide is as before
+
+  Scenario: A suggestion that breaks a rule is not offered
+    Given the model answers with a blocked phrase
+    When the suggestion is checked
+    Then it is not offered and the person is told
+
+  Scenario: The text changed meanwhile
+    Given the selected words are no longer in the text
+    When a suggestion is asked
+    Then it is refused
+```
+
+## Affected Areas
+
+- Backend: reword route and service, prompt file
+- Frontend: feedback box in the editor
+- Tests: unit, integration, feature file
+
+## Dependencies
+
+- Blocked by: AE-0707, AE-0710
+
+## Implementation Plan
+
+1. Prompt and service with the checks
+2. Route
+3. Feedback box
+
+## QA Checklist
+
+- [ ] Security reviewed
+- [ ] Code quality reviewed
+- [ ] Acceptance criteria validated
+- [ ] Edge cases tested
+- [ ] Orphan/unfinished code checked
+
+## Progress Log
+
+- 2026-12-25: Written from the approved editor design.
