@@ -72,6 +72,7 @@ from rag_backend.infrastructure.llm.model_breaker import (
 logger = structlog.get_logger(__name__)
 
 _LLM_TYPE = "model-queue"
+_FINISH_REASON = "finish_reason"
 _ERROR_PREVIEW_CHARS = 200
 _GIVE_UP_AT_ONCE = frozenset({FailureClass.FATAL, FailureClass.QUOTA})
 
@@ -130,6 +131,10 @@ def _is_empty(message: BaseMessage) -> bool:
     if isinstance(message, AIMessage) and message.tool_calls:
         return False
     return not str(message.content).strip()
+
+
+def _finish_reason(message: BaseMessage) -> str:
+    return str(message.response_metadata.get(_FINISH_REASON) or "")
 
 
 class ModelQueueChatModel(BaseChatModel):
@@ -219,7 +224,7 @@ class ModelQueueChatModel(BaseChatModel):
             self.timeout_seconds,
         )
         if _is_empty(message):
-            raise EmptyModelAnswerError(model_id_of(model))
+            raise EmptyModelAnswerError(model_id_of(model), _finish_reason(message))
         if isinstance(message, AIMessage):
             return message
         return AIMessage(content=message.content)
@@ -247,6 +252,9 @@ class ModelQueueChatModel(BaseChatModel):
             model=breaker.model,
             failure=failure.value,
             wait=round(wait, 2),
+            finish_reason=(
+                exc.finish_reason if isinstance(exc, EmptyModelAnswerError) else ""
+            ),
         )
         await _sleep(wait)
 

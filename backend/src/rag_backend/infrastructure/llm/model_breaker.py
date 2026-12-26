@@ -55,7 +55,15 @@ class BreakerState(StrEnum):
 
 
 class EmptyModelAnswerError(RuntimeError):
-    """The model answered with no content and no tool call."""
+    """The model answered with no content and no tool call.
+
+    ``finish_reason`` is what the provider gives: ``length`` when the model used up its
+    tokens before it wrote an answer.
+    """
+
+    def __init__(self, model: str, finish_reason: str = "") -> None:
+        super().__init__(f"{model} {finish_reason}".strip())
+        self.finish_reason = finish_reason
 
 
 @dataclass(frozen=True)
