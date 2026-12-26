@@ -116,8 +116,7 @@ class CarouselRepublishSweeperRepository:
             await db.commit()
         except Exception:
             await db.rollback()
-            retry_at = datetime.now(UTC) + timedelta(seconds=REPUBLISH_RETRY_SECONDS)
-            self._failed[project_id] = _Failure(version, retry_at)
+            self._try_later(project_id, version)
             logger.exception(LOG_EVENT_REPUBLISH_FAILED, project_id=project_id)
             return False
         self._failed.pop(project_id, None)
@@ -126,7 +125,16 @@ class CarouselRepublishSweeperRepository:
         elif ERR_COVER_CHANGE_REQUIRES_REVIEW in errors:
             self._refused[project_id] = version
             logger.error(LOG_EVENT_REPUBLISH_COVER_REFUSED, project_id=project_id)
+        elif errors:
+            self._try_later(project_id, version)
+            logger.error(
+                LOG_EVENT_REPUBLISH_FAILED, project_id=project_id, errors=errors
+            )
         return errors is None
+
+    def _try_later(self, project_id: str, version: int) -> None:
+        retry_at = datetime.now(UTC) + timedelta(seconds=REPUBLISH_RETRY_SECONDS)
+        self._failed[project_id] = _Failure(version, retry_at)
 
     @staticmethod
     async def _overdue_rows(db: AsyncSession) -> list[CarouselProjectModel]:
@@ -158,8 +166,8 @@ def _profile_refused(row: CarouselProjectModel) -> bool:
 async def _republish_row(db: AsyncSession, project_id: str) -> tuple[str, ...] | None:
     """Republish one marked project + clear the marker; None on success.
 
-    Otherwise the errors; a conflict means a client republish holds the lock and
-    it is retried next tick.
+    Otherwise the errors. A conflict has none: a client republish holds the lock, so
+    the row is tried again at the next tick.
     """
     from rag_backend.application.services.carousel.carousel_republish import (
         republish_completed_carousel,
@@ -169,8 +177,8 @@ async def _republish_row(db: AsyncSession, project_id: str) -> tuple[str, ...] |
     rendered_from = datetime.now(UTC)
     try:
         result = await republish_completed_carousel(db, project_id)
-    except CarouselConflictError as exc:
-        return (exc.conflict.code,)
+    except CarouselConflictError:
+        return ()
     if not result.completed:
         return result.errors
     await CarouselProjectWriteOwner(db).clear_needs_republish(project_id, rendered_from)

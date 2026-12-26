@@ -129,7 +129,10 @@ class TestRepublishSweeper:
     ) -> None:
         """A concurrent client republish holds the lock, so the sweeper retries next tick."""
 
+        asked: list[str] = []
+
         async def _fake_republish(_db: AsyncSession, _pid: str) -> object:
+            asked.append(_pid)
             raise CarouselConflictError(
                 CarouselConflict.for_code(CONFLICT_CODE_BUILD_IN_PROGRESS)
             )
@@ -139,8 +142,10 @@ class TestRepublishSweeper:
         )
         async with _factory(test_engine)() as db:
             pid = await _add_project(db, marker_age_seconds=600)
-            count = await _sweeper().sweep(db)
-            assert count == 0
+            sweeper = _sweeper()
+            assert await sweeper.sweep(db) == 0
+            assert await sweeper.sweep(db) == 0
+            assert asked == [pid, pid]
             assert await _marker(db, pid) is not None
 
 
@@ -175,8 +180,9 @@ async def test_a_foreign_carousel_is_skipped_and_the_next_one_republished(
 # Scenario: Files that cannot be made do not stop the next carousel
 # Scenario: A failed carousel is tried again
 @pytest.mark.asyncio
+@pytest.mark.parametrize("raised", [True, False])
 async def test_failed_files_stop_no_other_carousel(
-    test_engine: AsyncEngine, monkeypatch: pytest.MonkeyPatch
+    test_engine: AsyncEngine, monkeypatch: pytest.MonkeyPatch, raised: bool
 ) -> None:
     asked: list[str] = []
     async with _factory(test_engine)() as db:
@@ -184,6 +190,8 @@ async def test_failed_files_stop_no_other_carousel(
 
         async def _republish(session: AsyncSession, project_id: str) -> SimpleNamespace:
             asked.append(project_id)
+            if project_id == broken and not raised:
+                return SimpleNamespace(completed=False, errors=("render_failed",))
             if project_id == broken:
                 await session.execute(delete(CarouselProjectModel))
                 raise RuntimeError("text does not fit")
