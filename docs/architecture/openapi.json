@@ -3276,7 +3276,7 @@
         "type": "object"
       },
       "CarouselRepairResponse": {
-        "description": "Result of a deterministic repair: per-slide diffs + fresh report.",
+        "description": "Per-slide diffs and the fresh report; ``queued`` when models go on from there.",
         "properties": {
           "needs_republish": {
             "default": false,
@@ -10458,11 +10458,6 @@
             },
             "title": "Repaired Codes",
             "type": "array"
-          },
-          "rewritten": {
-            "default": false,
-            "title": "Rewritten",
-            "type": "boolean"
           },
           "slide_index": {
             "anyOf": [
@@ -18597,7 +18592,7 @@
     },
     "/api/carousels/{project_id}/repair": {
       "post": {
-        "description": "Run the bounded deterministic repair and return per-slide diffs.",
+        "description": "Run the deterministic repair, and queue a company's model fix when needed.",
         "operationId": "repair_carousel_api_carousels__project_id__repair_post",
         "parameters": [
           {

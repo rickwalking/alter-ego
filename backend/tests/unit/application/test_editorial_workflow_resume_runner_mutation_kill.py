@@ -191,7 +191,7 @@ class TestBackgroundResumePriorPhaseFallback:
         with (
             patch(f"{_RUNNER}.get_session_maker", return_value=fake_session),
             patch(f"{_RUNNER}.carousel_run_epoch_var") as epoch_var,
-            patch(f"{_RUNNER}._run_phase", new=AsyncMock(return_value={})),
+            patch(f"{_RUNNER}.run_phase", new=AsyncMock(return_value={})),
             patch(f"{_RUNNER}.detect_resume_stuck", return_value=False) as detect,
             patch(f"{_RUNNER}.CarouselProjectWriteOwner") as owner,
             patch(f"{_RUNNER}.publish_workflow_sse_updates", new=AsyncMock()),

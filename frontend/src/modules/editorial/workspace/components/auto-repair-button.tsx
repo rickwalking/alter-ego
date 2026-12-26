@@ -6,7 +6,10 @@ import { NeonButton } from "@/components/atoms/neon-button";
 import { HTTP_STATUS } from "@/constants/api";
 import { EDITORIAL_WORKFLOW_CONFLICT_CODES } from "@/constants/editorial-workflow";
 import { ApiError } from "@/lib/api-client";
-import { REPAIR_STATUS_NOOP } from "@/modules/editorial/workspace/constants";
+import {
+  REPAIR_STATUS_NOOP,
+  REPAIR_STATUS_QUEUED,
+} from "@/modules/editorial/workspace/constants";
 import { VIOLATION_SEVERITY_WARNING } from "@/modules/editorial/workspace/lib/presentation-review-utils";
 import {
   useRepairCarousel,
@@ -37,12 +40,15 @@ function repairOutcome(response: RepairCarouselResponse): RepairOutcome {
     0,
   );
   return {
-    fixed: response.repaired.filter((diff) => diff.repaired || diff.rewritten),
+    fixed: response.repaired.filter((diff) => diff.repaired),
     remaining: blockers > 0 ? blockers : remainingCodes,
   };
 }
 
-/** Runs the deterministic repair; a no-op wrote nothing, so the state is not re-read. */
+/**
+ * Runs the deterministic repair; a no-op wrote nothing, so the state is not re-read.
+ * A company's fix is only queued: the re-read state shows it as a running step.
+ */
 export function AutoRepairButton({
   projectId,
   onRepaired,
@@ -52,9 +58,15 @@ export function AutoRepairButton({
   const repair = useRepairCarousel();
   const [summary, setSummary] = useState<RepairOutcome | null>(null);
   const [inProgress, setInProgress] = useState(false);
+  const [queued, setQueued] = useState(false);
 
   const finish = useCallback(
     (response: RepairCarouselResponse): void => {
+      if (response.status === REPAIR_STATUS_QUEUED) {
+        setQueued(true);
+        onRepaired?.();
+        return;
+      }
       setSummary(repairOutcome(response));
       if (response.status === REPAIR_STATUS_NOOP) {
         return;
@@ -70,6 +82,7 @@ export function AutoRepairButton({
 
   const handleClick = useCallback(() => {
     setInProgress(false);
+    setQueued(false);
     setSummary(null);
     repair.reset();
     repair.mutate(
@@ -94,6 +107,11 @@ export function AutoRepairButton({
       {inProgress && (
         <span className="text-[var(--color-text-muted)] text-xs" role="status">
           {t("conflictInProgress")}
+        </span>
+      )}
+      {queued && (
+        <span className="text-[var(--color-text-muted)] text-xs" role="status">
+          {t("queued")}
         </span>
       )}
       {repair.isError && !inProgress && (
@@ -129,22 +147,6 @@ function RepairSummary({
   );
 }
 
-/** A diff without a locale is a slide the models rewrote in both languages. */
-function fixedText(
-  diff: RepairSlideDiff,
-  t: ReturnType<typeof useTranslations>,
-): string {
-  const index = diff.slide_index ?? 0;
-  if (!diff.locale) {
-    return t("rewrittenSlide", { index });
-  }
-  return t("fixedSlide", {
-    index,
-    locale: diff.locale.toUpperCase(),
-    codes: diff.repaired_codes.join(", "),
-  });
-}
-
 function FixedList({
   diffs,
 }: Readonly<{
@@ -162,7 +164,11 @@ function FixedList({
           key={`${diff.slide_index ?? "all"}-${diff.locale ?? "locale"}`}
           className="text-[var(--color-text-muted)]"
         >
-          {fixedText(diff, t)}
+          {t("fixedSlide", {
+            index: diff.slide_index ?? 0,
+            locale: (diff.locale ?? "").toUpperCase(),
+            codes: diff.repaired_codes.join(", "),
+          })}
         </li>
       ))}
     </ul>

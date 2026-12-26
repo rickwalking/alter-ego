@@ -128,7 +128,7 @@ async def test_run_phase_redrive_never_sends_a_review() -> None:
         new_callable=AsyncMock,
         return_value=persona,
     ) as load:
-        state = await resume_runner._run_phase(service, _params(RUN_ACTION_REDRIVE), db)
+        state = await resume_runner.run_phase(service, _params(RUN_ACTION_REDRIVE), db)
     assert state == _PERSISTED
     load.assert_awaited_once_with(db, _PROJECT)
     service.redrive_pending_phase.assert_awaited_once_with(_PROJECT, db, persona)
@@ -147,7 +147,7 @@ async def test_run_phase_review_passes_every_field() -> None:
         new_callable=AsyncMock,
         return_value=None,
     ):
-        await resume_runner._run_phase(service, _params(REVIEW_ACTION_APPROVE), db)
+        await resume_runner.run_phase(service, _params(REVIEW_ACTION_APPROVE), db)
     service.redrive_pending_phase.assert_not_awaited()
     service.resume_workflow.assert_awaited_once_with(
         ResumeWorkflowInput(

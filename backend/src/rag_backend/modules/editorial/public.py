@@ -214,6 +214,7 @@ from rag_backend.modules.editorial.infrastructure.carousel_slide_fix import (
     run_slide_fix,
 )
 from rag_backend.modules.editorial.infrastructure.company_slide_fix import (
+    company_fix_needed,
     run_company_slide_fix,
 )
 from rag_backend.modules.editorial.infrastructure.cover_review_state import (
@@ -382,6 +383,7 @@ __all__ = [
     "carousel_project_lock_key",
     "carousel_shelf",
     "claim_automation_phase",
+    "company_fix_needed",
     "content_approve_blocker",
     "cover_generation_input",
     "cover_generation_runner",

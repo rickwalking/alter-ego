@@ -5,9 +5,9 @@ low voice score had no way forward but a new draft of every slide. Here the fail
 slides are rewritten one by one, with the fixer the autopilot uses. Personal carousels
 keep the deterministic repair alone.
 
-No lock is held while a model runs, and the write is refused when the carousel changed.
-``COMPANY_FIX_SECONDS`` ends the fix before the proxy drops the request, and keeps the
-slides fixed by then.
+The generation worker runs the fix. No lock is held while a model works, the write is
+refused when the carousel changed, and ``COMPANY_FIX_SECONDS`` ends the fix and keeps
+the slides fixed by then.
 """
 
 from __future__ import annotations
@@ -16,7 +16,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from rag_backend.domain.constants.carousel_repair import (
     COMPANY_FIX_AGENT_NAME,
-    COMPANY_FIX_ATTEMPTS,
     COMPANY_FIX_SECONDS,
     COMPANY_FIX_TRACE_PHASE,
 )
@@ -47,12 +46,37 @@ from rag_backend.modules.editorial.infrastructure.carousel_slide_fix import (
 
 
 def _applies(project: CarouselProjectModel) -> bool:
-    """A company's carousel that waits for a person at the content step."""
+    """A company's carousel at the content step."""
     if project.current_phase != PHASE_CONTENT:
         return False
-    if project.phase_status != PHASE_STATUS_AWAITING_HUMAN:
-        return False
     return carousel_profile(project).editorial.prompt_pack != PROMPT_PACK_LEGACY
+
+
+async def company_fix_needed(
+    db: AsyncSession, project_id: str, engine: EditorialWorkflowEngine
+) -> bool:
+    """A check holds a slide of a company's carousel that waits for a person."""
+    from rag_backend.application.services.carousel.owner_autofix_source import (
+        AutofixSourceRequest,
+    )
+    from rag_backend.application.services.carousel.slide_fix_service import (
+        gate_selection,
+    )
+    from rag_backend.infrastructure.database.carousel_repository import (
+        PostgresCarouselRepository,
+    )
+
+    project = await db.get(CarouselProjectModel, project_id, populate_existing=True)
+    if project is None or project.phase_status != PHASE_STATUS_AWAITING_HUMAN:
+        return False
+    if not _applies(project):
+        return False
+    source = AutofixSourceRequest(
+        repo=PostgresCarouselRepository(session=db),
+        project_id=project_id,
+        workflow=engine,
+    )
+    return bool((await gate_selection(source, PHASE_CONTENT)).targets)
 
 
 async def run_company_slide_fix(
@@ -68,8 +92,6 @@ async def run_company_slide_fix(
         expected_version=int(project.lock_version or 1),
         phase=PHASE_CONTENT,
         engine=engine,
-        attempts=COMPANY_FIX_ATTEMPTS,
-        escalation_attempts=0,
         seconds=COMPANY_FIX_SECONDS,
     )
     metadata = {
@@ -83,4 +105,4 @@ async def run_company_slide_fix(
         return await run_slide_fix(request)
 
 
-__all__ = ["run_company_slide_fix"]
+__all__ = ["company_fix_needed", "run_company_slide_fix"]

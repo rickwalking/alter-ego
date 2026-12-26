@@ -12,11 +12,13 @@ Read-gap contract: between the projection commit and the checkpoint write the
 workflow-state fast path still serves the old stored report, so the response
 carries the FRESH report and the client re-fetches workflow state after a 200.
 
-A company's carousel held at the content step then gets ``repair_company_slides``.
+A company's carousel that a check still holds at the content step is then queued for
+the generation worker, and the answer says ``queued``.
 """
 
 from __future__ import annotations
 
+from dataclasses import replace
 from typing import Annotated
 from uuid import UUID
 
@@ -30,6 +32,7 @@ from rag_backend.api.routes.carousels.deps import (
     CarouselRepairRouteDeps,
     get_carousel_repair_route_deps,
 )
+from rag_backend.api.routes.carousels.repair_queue import queue_company_fix
 from rag_backend.api.schemas.carousel_conflict import CarouselConflictResponse
 from rag_backend.api.schemas.carousel_repair import (
     CarouselRepairResponse,
@@ -39,9 +42,7 @@ from rag_backend.application.services.carousel.carousel_repair_service import (
     RepairCarouselCommand,
     RepairResult,
 )
-from rag_backend.application.services.carousel.company_slide_repair import (
-    repair_company_slides,
-)
+from rag_backend.domain.constants.carousel_repair import REPAIR_STATUS_QUEUED
 from rag_backend.domain.models.carousel_presentation import SlideValidationReport
 
 router = APIRouter(tags=["carousels-repair"])
@@ -57,7 +58,6 @@ def _to_response(project_id: str, result: RepairResult) -> CarouselRepairRespons
                 slide_index=diff.slide_index,
                 locale=diff.locale,
                 repaired=diff.repaired,
-                rewritten=diff.rewritten,
                 repaired_codes=list(diff.repaired_codes),
                 remaining_codes=list(diff.remaining_codes),
             )
@@ -88,7 +88,7 @@ async def repair_carousel(
     deps: Annotated[CarouselRepairRouteDeps, Depends(get_carousel_repair_route_deps)],
     current_user: EditorUser,
 ) -> CarouselRepairResponse:
-    """Run the bounded deterministic repair and return per-slide diffs."""
+    """Run the deterministic repair, and queue a company's model fix when needed."""
     project = await get_carousel_project_for_workflow_user(
         deps.db, project_id, current_user
     )
@@ -101,7 +101,8 @@ async def repair_carousel(
         actor_user_id=str(current_user.id),
     )
     result = await deps.service.repair(command)
-    result = await repair_company_slides(deps.company, str(project_id), result)
+    if await queue_company_fix(deps, str(project_id), str(current_user.id)):
+        result = replace(result, status=REPAIR_STATUS_QUEUED)
     return _to_response(str(project_id), result)
 
 

@@ -1153,9 +1153,9 @@
         "pending": "Fixing…",
         "failed": "The automatic fix could not be applied. Try again.",
         "conflictInProgress": "A revision run is in progress; check again in a moment.",
+        "queued": "The automatic fix is in the queue. This page updates when it is done.",
         "noChanges": "There was nothing to fix automatically.",
         "fixedSlide": "Slide {index} · {locale}: fixed {codes}",
-        "rewrittenSlide": "Slide {index}: text rewritten",
         "remaining": "{count, plural, one {Could not fix # issue automatically.} other {Could not fix # issues automatically.}} Edit the highlighted fields or request a revision."
       },
       "outlineSlides": "{count, plural, one {# slide in outline} other {# slides in outline}}",
