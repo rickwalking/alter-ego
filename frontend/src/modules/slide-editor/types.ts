@@ -121,6 +121,12 @@ export interface OpenEditorLinkProps {
   ready: boolean;
 }
 
+export interface WaitingEditsProps {
+  projectId: string;
+  /** The step that waits; the slides are asked for again at each one. */
+  step: string;
+}
+
 export interface SlideEditorProps {
   projectId: string;
   initial: SlideEditorState;

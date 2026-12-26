@@ -103,3 +103,36 @@ async def test_the_drawing_places_every_line_like_the_final_files(
         await browser.close()
     assert len(final) > len(slides)
     assert drawn == final
+
+
+_COVERED = """() => [...document.querySelectorAll('[data-edit]')].flatMap(each => {
+  const line = each.getClientRects()[0];
+  if (!line || !each.textContent.trim()) return [];
+  const range = document.createRange();
+  range.selectNodeContents(each);
+  const text = range.getClientRects()[0] ?? line;
+  const hit = document.elementFromPoint(
+    text.left + text.width / 2, text.top + text.height / 2);
+  return hit?.closest('[data-edit]') === each ? [] : [each.dataset.edit];
+})"""
+"""The texts whose first line cannot be clicked, because something lies over it."""
+
+
+# Scenario: Every text on a slide can be clicked
+@pytest.mark.parametrize("company", [None, TEST_COMPANY])
+async def test_every_text_can_be_clicked(company: str | None) -> None:
+    project = new_project(company)
+    project.status = "completed"
+    deck = open_deck(CarouselSource(project, slide_rows(project), {}))
+    painter = Painter(deck, bootstrap_strategies())
+    drawing = painter.drawing(deck.current.slides, "pt", "").page
+    async with async_playwright() as playwright:
+        browser = await playwright.chromium.launch()
+        page = await browser.new_page(viewport={"width": 1400, "height": 14_000})
+        await page.route("https://**", lambda route: route.abort())
+        await open_with_files(page, drawing, lambda name: drawing_file(project, name))
+        covered = await page.evaluate(_COVERED)
+        texts = await page.locator("[data-edit]").count()
+        await browser.close()
+    assert texts > len(deck.current.slides)
+    assert covered == []

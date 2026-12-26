@@ -289,6 +289,25 @@ describe("saving", () => {
     expect(api.slides[0]?.texts.pt?.heading).toBe("Sem rede");
   });
 
+  // Scenario: The connection returns
+  it("saves by itself when the connection returns", async () => {
+    await open();
+    api.instead.save = () => HttpResponse.error();
+    await openText();
+    typeBeside("Sem rede");
+    await screen.findByText(/could not be saved/, {}, { timeout: 4000 });
+    delete api.instead.save;
+    act(() => {
+      window.dispatchEvent(new Event("online"));
+    });
+    await saved();
+    expect(api.slides[0]?.texts.pt?.heading).toBe("Sem rede");
+    act(() => {
+      window.dispatchEvent(new Event("online"));
+    });
+    expect(api.saves).toHaveLength(1);
+  });
+
   // Scenario: Someone else saved first
   it("loads the newer slides when the person chooses them", async () => {
     await open();
@@ -411,6 +430,25 @@ describe("versions", () => {
     );
     await press("Undo");
     await waitFor(() => expect(drawn()).toHaveTextContent("Quem recebe"));
+  });
+
+  // Scenario: Two versions of the same minute
+  it("names two versions of the same minute apart", async () => {
+    const [first] = api.versions;
+    if (!first) {
+      throw new Error("The API has no version");
+    }
+    api.versions = [
+      { ...first, number: 1, saved_at: "2026-12-26T07:45:10Z" },
+      { ...first, number: 2, saved_at: "2026-12-26T07:45:40Z" },
+    ];
+    await open();
+    await press("Versions");
+    const names = (
+      await screen.findAllByRole("button", { name: /^See the version/ })
+    ).map((each) => each.getAttribute("aria-label"));
+    expect(new Set(names).size).toBe(2);
+    expect(names[0]).toContain("(Before the first change)");
   });
 
   it("says when there is none and when they cannot be read", async () => {

@@ -128,6 +128,16 @@ describe("the autopilot of a carousel", () => {
     expect(sentTo(CAROUSEL_URL)).toEqual([{ is_on: false }]);
   });
 
+  // Scenario: The autopilot is turned on in another tab
+  it("shows what was chosen elsewhere when the page is looked at", async () => {
+    render(page(card(), { client: newClient() }));
+    const pilot = await screen.findByRole("switch", { name: NAME });
+    expect(pilot).not.toBeChecked();
+    serve({ ...OFF, state: "on" });
+    window.dispatchEvent(new Event("visibilitychange"));
+    await waitFor(() => expect(pilot).toBeChecked());
+  });
+
   // Scenario: The autopilot stopped
   it.each<["en" | "pt", Pick<CarouselAutopilot, "reason" | "detail">, RegExp]>([
     ["en", { reason: "voice_score", detail: "55" }, /your voice: 55 of 100/],

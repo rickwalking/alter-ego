@@ -209,6 +209,7 @@ describe("the texts in the drawing", () => {
   });
 
   // Scenario: Typing on the slide
+  // Scenario: Enter while typing on a slide
   it("tells what is done in it until it is let go", () => {
     const { page, actions } = drawing();
     const stop = listen(page, actions);
@@ -237,7 +238,23 @@ describe("the texts in the drawing", () => {
       bubbles: true,
       cancelable: true,
     });
+    const letGo = vi.spyOn(heading, "blur");
     expect(send(heading, enter)).toBe(false);
+    expect(letGo).not.toHaveBeenCalled();
+    const chosen = new KeyboardEvent("keydown", {
+      key: "Enter",
+      isComposing: true,
+      bubbles: true,
+      cancelable: true,
+    });
+    expect(send(heading, chosen)).toBe(true);
+    const escape = new KeyboardEvent("keydown", {
+      key: "Escape",
+      bubbles: true,
+      cancelable: true,
+    });
+    expect(send(heading, escape)).toBe(false);
+    expect(letGo).toHaveBeenCalledOnce();
     const letter = new KeyboardEvent("keydown", {
       key: "a",
       ctrlKey: true,

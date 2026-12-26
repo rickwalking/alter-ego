@@ -14,6 +14,12 @@ import type { EditorialWorkflowState } from "@/modules/publishing";
 import type { useEditorialWorkflow } from "@/modules/editorial";
 import { CreateWorkflowPanel } from "./create-workflow-panel";
 
+vi.mock("@/modules/slide-editor", () => ({
+  WaitingEditsNotice: ({ step }: { step: string }) => (
+    <p>edits wait at {step}</p>
+  ),
+}));
+
 const stateWithPrompts: EditorialWorkflowState = {
   project_id: "project-1",
   current_phase: EDITORIAL_PHASES.IMAGES,
@@ -77,6 +83,23 @@ function renderPanel(
     />,
   );
 }
+
+/** Gherkin: tests/features/page-bugs-ae0713.feature */
+describe("CreateWorkflowPanel changes in the slide editor", () => {
+  // Scenario: Approving while changes wait in the slide editor
+  it.each([
+    [EDITORIAL_PHASES.IMAGES, CREATE_STEP_IDS.IMAGES, true],
+    [EDITORIAL_PHASES.OUTLINE, CREATE_STEP_IDS.OUTLINE, false],
+  ])("looks for them at %s: %s %s", (phase, step, looks) => {
+    renderPanel(
+      { ...stateWithPrompts, current_phase: phase, lock_version: 4 },
+      step,
+      step,
+    );
+    const notice = screen.queryByText(`edits wait at ${phase}:4`);
+    expect(notice !== null).toBe(looks);
+  });
+});
 
 describe("CreateWorkflowPanel image prompts", () => {
   it("shows image prompts and prompt artifact count on the images tab", () => {

@@ -16,7 +16,7 @@ import {
   type AutopilotSwitchValue,
   type CarouselAutopilot,
 } from "@/schemas/autopilot";
-import { AUTOPILOT_REFRESH_MS } from "../constants";
+import { AUTOPILOT_IDLE_REFRESH_MS, AUTOPILOT_REFRESH_MS } from "../constants";
 import type { AutopilotCarousel } from "../types";
 
 const CAROUSEL_AUTOPILOT_KEY = "carousel-autopilot";
@@ -32,7 +32,8 @@ function carouselKey(id: string): QueryKey {
 
 /**
  * What the autopilot of a carousel does. Read again at every step, and every few
- * seconds while it may still decide the step that waits. The autopilot moves a
+ * seconds while it may still decide the step that waits. It is read slowly while it is
+ * off, and when the page is looked at again, since it can be turned on elsewhere. The autopilot moves a
  * carousel without the page asking for it, so each answer also tells whether the
  * page is behind.
  */
@@ -49,7 +50,10 @@ export function useCarouselAutopilot(
       ),
     placeholderData: (before) => before,
     refetchInterval: ({ state }) =>
-      state.data?.state === "on" ? AUTOPILOT_REFRESH_MS : false,
+      state.data?.state === "on"
+        ? AUTOPILOT_REFRESH_MS
+        : AUTOPILOT_IDLE_REFRESH_MS,
+    refetchOnWindowFocus: "always",
   });
   const { data, dataUpdatedAt, isPlaceholderData } = query;
   const isBehind =

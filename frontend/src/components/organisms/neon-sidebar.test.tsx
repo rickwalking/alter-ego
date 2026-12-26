@@ -85,6 +85,27 @@ describe("NeonSidebar", () => {
     expect(aside?.className).toContain("w-[240px]");
   });
 
+  // Scenario: The closed menu on a phone
+  it.each([
+    { narrow: true, open: false, inert: true },
+    { narrow: true, open: true, inert: false },
+    { narrow: false, open: false, inert: false },
+  ])("is out of reach only when closed: %o", ({ narrow, open, inert }) => {
+    vi.stubGlobal(
+      "matchMedia",
+      vi.fn(() => ({
+        matches: narrow,
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+      })),
+    );
+    const { container } = render(
+      <NeonSidebar sections={DASHBOARD_SIDEBAR_SECTIONS} open={open} />,
+    );
+    expect(container.querySelector("aside")?.hasAttribute("inert")).toBe(inert);
+    vi.unstubAllGlobals();
+  });
+
   it("slides into view when open", () => {
     const { container } = render(
       <NeonSidebar sections={DASHBOARD_SIDEBAR_SECTIONS} open />,

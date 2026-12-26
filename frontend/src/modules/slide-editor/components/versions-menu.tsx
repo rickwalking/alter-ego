@@ -15,7 +15,7 @@ function VersionRow({
   const t = useTranslations("slideEditor.versions");
   const when = new Intl.DateTimeFormat(useLocale(), {
     dateStyle: "medium",
-    timeStyle: "short",
+    timeStyle: "medium",
   }).format(new Date(version.saved_at));
   const by = version.saved_by;
   return (
@@ -29,7 +29,7 @@ function VersionRow({
       <NeonButton
         variant="outline"
         className="h-11 shrink-0 lg:h-9"
-        aria-label={t("seeOf", { when })}
+        aria-label={`${t("seeOf", { when })} (${t(version.kind)})`}
         onClick={onSee}
       >
         {t("see")}

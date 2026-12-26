@@ -147,11 +147,20 @@ function showTyped(element: HTMLElement): void {
   }
 }
 
+/** Enter adds no line and keeps the caret, so what is typed next is not lost.
+ * A key that an input method is using is left to it. */
 function onKey(
   event: KeyboardEvent,
   actions: DrawingActions | undefined,
 ): void {
-  if (event.key === "Enter" || event.key === "Escape") {
+  if (event.isComposing) {
+    return;
+  }
+  if (event.key === "Enter") {
+    event.preventDefault();
+    return;
+  }
+  if (event.key === "Escape") {
     event.preventDefault();
     textOf(event.target)?.blur();
     return;

@@ -79,6 +79,9 @@ export const STAGE = {
 /** Any other failure to finish, as a key of `slideEditor.finish`. */
 export const FINISH_FAILED = "failed";
 
+/** How often a waiting approval looks for changes made in another window. */
+export const WAITING_EDITS_POLL_MS = 15_000;
+
 /** The refusals to finish that `slideEditor.finish` explains. */
 export const FINISH_REFUSALS: ReadonlySet<string> = new Set([
   "slides_held",
