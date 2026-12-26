@@ -61,6 +61,12 @@ from rag_backend.modules.autopilot.site_schedule_constants import (
     STATUS_TIME_PAST,
     STATUS_TIME_TOO_FAR,
 )
+from rag_backend.modules.autopilot.step_check import (
+    StepCheck,
+    StepCheckConfig,
+    StepVerdict,
+    check_step,
+)
 
 if TYPE_CHECKING:
     from uuid import UUID
@@ -103,6 +109,9 @@ __all__ = [
     "SiteScheduleResult",
     "SiteSlot",
     "SiteSlotDay",
+    "StepCheck",
+    "StepCheckConfig",
+    "StepVerdict",
     "TelegramNotifyTickAdapter",
     "TelegramTickConfig",
     "TransitionCommand",
@@ -113,9 +122,11 @@ __all__ = [
     "build_instagram_publish_tick",
     "build_stored_instagram_token_provider",
     "build_telegram_notify_tick",
+    "check_step",
     "cover_review_hold",
     "cover_topics_using",
     "credential_tick_config",
+    "driven_by_owner_autopilot",
     "drop_site_schedule",
     "encryption_key_usable",
     "manual_instagram_publish",
@@ -286,6 +297,20 @@ async def cover_topics_using(
     )
 
     return await SqlCoverAssetStore(session).topics_using(creator_asset_id)
+
+
+async def driven_by_owner_autopilot(session: AsyncSession, project_id: str) -> bool:
+    """Whether a run of the owner's autopilot made or drives the carousel."""
+    from sqlalchemy import select
+
+    from rag_backend.modules.autopilot.infrastructure.models import AutopilotRunModel
+
+    run = await session.scalar(
+        select(AutopilotRunModel.id)
+        .where(AutopilotRunModel.carousel_project_id == project_id)
+        .limit(1)
+    )
+    return run is not None
 
 
 def register_persistence_models() -> tuple[str, ...]:
