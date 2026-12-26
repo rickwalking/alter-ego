@@ -1,5 +1,7 @@
 """Authentication and authorization FastAPI dependencies."""
 
+from collections.abc import Mapping
+from dataclasses import dataclass
 from typing import Annotated
 from uuid import UUID
 
@@ -57,7 +59,7 @@ async def require_signed_in_user(
 ) -> User:
     """Require a signed-in, active user, even one who must change the password.
 
-    Only ``/api/auth/me`` and ``/api/auth/change-password`` use this directly;
+    Only ``/api/auth/me``, ``/renew`` and ``/change-password`` use this directly;
     every other protected endpoint goes through
     :func:`require_authenticated_user`, which also refuses a user who must
     change the password first. A token issued before the user's last password
@@ -90,6 +92,22 @@ async def require_signed_in_user(
 
     reject_stale_token(payload, user)
     return user
+
+
+@dataclass(frozen=True)
+class SignedInSession:
+    """A signed-in user with the claims of the token that says so."""
+
+    user: User
+    payload: Mapping[str, object]
+
+
+async def require_signed_in_session(
+    payload: Annotated[dict[str, str], Depends(get_current_user)],
+    user: Annotated[User, Depends(require_signed_in_user)],
+) -> SignedInSession:
+    """The checked user of :func:`require_signed_in_user`, with their token's claims."""
+    return SignedInSession(user=user, payload=payload)
 
 
 def reject_pending_password_change(*, must_change_password: bool) -> None:

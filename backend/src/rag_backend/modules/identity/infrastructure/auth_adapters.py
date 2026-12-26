@@ -17,10 +17,13 @@ The infrastructure layer is the legal place to import the concrete
 
 from __future__ import annotations
 
+from collections.abc import Mapping
+
 from rag_backend.infrastructure.auth import (
     create_access_token,
     decode_access_token,
     hash_password,
+    renew_access_token,
     verify_password,
 )
 from rag_backend.infrastructure.config.settings import Settings
@@ -61,6 +64,12 @@ class JwtTokenIssuer:
     def create_access_token(self, user: User) -> str:
         """Issue a signed JWT access token for ``user`` (delegates, no reimpl)."""
         return create_access_token(self._settings, user)
+
+    def renew_access_token(
+        self, user: User, payload: Mapping[str, object]
+    ) -> str | None:
+        """Issue a fresh token for the same sign-in (delegates, no reimpl)."""
+        return renew_access_token(self._settings, user, payload)
 
     def decode_access_token(self, token: str) -> dict[str, object] | None:
         """Decode/validate a JWT access token (delegates, no reimpl)."""

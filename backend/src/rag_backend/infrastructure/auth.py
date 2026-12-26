@@ -1,5 +1,6 @@
 """JWT authentication utilities."""
 
+from collections.abc import Mapping
 from datetime import UTC, datetime, timedelta
 
 import bcrypt
@@ -9,10 +10,13 @@ from rag_backend.domain.constants import (
     ENCODING_UTF8,
     JWT_ALGORITHM,
     JWT_CLAIM_COMPANY,
+    JWT_CLAIM_ISSUED_AT,
+    JWT_CLAIM_SIGNED_IN_AT,
     JWT_CLAIM_TOKEN_VERSION,
     JWT_TYPE_ANON,
     JWT_TYPE_AUTH,
 )
+from rag_backend.domain.constants.auth import SIGN_IN_MAX_HOURS
 from rag_backend.domain.models import User
 from rag_backend.infrastructure.config.settings import Settings
 
@@ -36,23 +40,60 @@ def create_access_token(
     Returns:
         Encoded JWT token string.
     """
-    expire = datetime.now(UTC) + (
+    now = datetime.now(UTC)
+    expire = now + (
         expires_delta or timedelta(minutes=settings.access_token_expire_minutes)
     )
-    payload = {
+    return _signed(settings, {**_claims(user, now), "exp": expire})
+
+
+def _claims(user: User, signed_in_at: datetime) -> dict[str, object]:
+    """What a token says about its user and their sign-in, without its end."""
+    claims: dict[str, object] = {
         "sub": str(user.id),
         "email": user.email,
         "role": user.role.value,
         "type": JWT_TYPE_AUTH,
         JWT_CLAIM_TOKEN_VERSION: user.token_version,
-        "exp": expire,
-        "iat": datetime.now(UTC),
+        JWT_CLAIM_ISSUED_AT: datetime.now(UTC),
+        JWT_CLAIM_SIGNED_IN_AT: int(signed_in_at.timestamp()),
     }
     if user.company_key is not None:
-        payload[JWT_CLAIM_COMPANY] = user.company_key
+        claims[JWT_CLAIM_COMPANY] = user.company_key
+    return claims
+
+
+def _signed(settings: Settings, payload: dict[str, object]) -> str:
     return jwt.encode(
         payload, settings.secret_key.get_secret_value(), algorithm=JWT_ALGORITHM
     )
+
+
+def _signed_in_at(payload: Mapping[str, object]) -> datetime | None:
+    """When the password was entered; for a token from before renewals, its start."""
+    value = payload.get(JWT_CLAIM_SIGNED_IN_AT, payload.get(JWT_CLAIM_ISSUED_AT))
+    if isinstance(value, bool) or not isinstance(value, int | float):
+        return None
+    return datetime.fromtimestamp(value, UTC)
+
+
+def renew_access_token(
+    settings: Settings, user: User, payload: Mapping[str, object]
+) -> str | None:
+    """A fresh token for the sign-in of a valid ``payload``.
+
+    It lasts as long as a new one, but never past ``SIGN_IN_MAX_HOURS`` from the
+    password. None when that moment has passed or the token does not say when it began.
+    """
+    signed_in_at = _signed_in_at(payload)
+    if signed_in_at is None:
+        return None
+    now = datetime.now(UTC)
+    last = signed_in_at + timedelta(hours=SIGN_IN_MAX_HOURS)
+    if last <= now:
+        return None
+    expire = now + timedelta(minutes=settings.access_token_expire_minutes)
+    return _signed(settings, {**_claims(user, signed_in_at), "exp": min(expire, last)})
 
 
 def create_anonymous_token(

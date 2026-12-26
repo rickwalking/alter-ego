@@ -117,6 +117,7 @@
   "POST /api/admin/users/{user_id}/reset-password",
   "POST /api/auth/change-password",
   "POST /api/auth/logout",
+  "POST /api/auth/renew",
   "POST /api/auth/token",
   "POST /api/autopilot/assets",
   "POST /api/autopilot/assets/video",

@@ -4,7 +4,8 @@ Scenarios: ``tests/features/change_own_password_ae0511.feature``. Walks the
 dependency tree of every HTTP and websocket route of the real app: the raw
 token payload (``api.middleware.auth``) may only be reached through a
 dependency that applies the ``must_change_password`` check, except on
-``/api/auth/me`` and ``/api/auth/change-password``.
+``/api/auth/me``, ``/api/auth/change-password`` and ``/api/auth/renew``, which
+gives nothing but a longer sign-in.
 """
 
 from __future__ import annotations
@@ -30,7 +31,11 @@ _RAW_TOKEN: frozenset[Callable[..., object]] = frozenset({
     middleware_auth.get_current_user,
     middleware_auth.get_current_user_optional,
 })
-_ALLOWED_UNCHECKED = frozenset({"/api/auth/me", "/api/auth/change-password"})
+_ALLOWED_UNCHECKED = frozenset({
+    "/api/auth/me",
+    "/api/auth/change-password",
+    "/api/auth/renew",
+})
 
 
 def _reaches_raw_token_unchecked(dependant: Dependant) -> bool:
@@ -53,7 +58,7 @@ def unchecked_paths(app: FastAPI) -> set[str]:
 
 
 # Scenario: A user with a temporary password is refused on protected endpoints
-def test_only_me_and_change_password_skip_the_flag_check() -> None:
+def test_only_the_account_routes_skip_the_flag_check() -> None:
     from rag_backend.api.app import create_app
 
     assert unchecked_paths(create_app()) == _ALLOWED_UNCHECKED

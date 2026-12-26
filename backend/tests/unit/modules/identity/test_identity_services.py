@@ -15,6 +15,7 @@ _VALID_PASSWORD meets MIN_PASSWORD_LENGTH (12).
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from types import TracebackType
 from uuid import UUID, uuid4
 
@@ -148,6 +149,11 @@ class _FakeTokenIssuer:
 
     def create_access_token(self, user: User) -> str:
         return _TOKEN_PREFIX + str(user.id)
+
+    def renew_access_token(
+        self, user: User, payload: Mapping[str, object]
+    ) -> str | None:
+        return self.create_access_token(user) if payload else None
 
     def decode_access_token(self, token: str) -> dict[str, object] | None:
         if not token.startswith(_TOKEN_PREFIX):
