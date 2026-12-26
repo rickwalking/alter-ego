@@ -31,6 +31,8 @@ from rag_backend.domain.constants.carousel_workflow import (
     ERR_RESUME_CAROUSEL_REJECTED,
     ERR_RESUME_RENDER_PENDING,
     ERR_REVISION_CAP_EXCEEDED,
+    PHASE_STATUS_AWAITING_HUMAN,
+    REVIEW_ACTION_APPROVE,
     STRUCTURED_FEEDBACK_TARGET_PHASE_KEY,
 )
 from rag_backend.domain.constants.content_feedback import (
@@ -48,6 +50,7 @@ from rag_backend.modules.autopilot.constants import (
     FIELD_CURRENT_PHASE,
     FIELD_IMAGE_ASSETS,
     FIELD_PHASE_STATUS,
+    GATE_FINAL_REVIEW,
     LANGUAGE_PT_BR,
     PHASE_STATUS_FAILED,
     PHASE_STATUS_IN_PROGRESS,
@@ -231,8 +234,12 @@ class InProcessEditorialDriver:
         )
 
     async def resume(self, command: ResumeCommand) -> ResumeResult:
-        """Approve or revise once through the run-owned editorial path."""
-        return await self._run(
+        """Approve or revise once through the run-owned editorial path.
+
+        A final approval that ran may leave the carousel at its review, held by its
+        scores: that is not an approval, and nothing may be published on it.
+        """
+        result = await self._run(
             run_automation_phase,
             AutomationRun(
                 engine=self._config.engine_factory(),
@@ -245,6 +252,18 @@ class InProcessEditorialDriver:
                 structured_feedback=_structured_feedback(command),
             ),
         )
+        is_final = (command.phase, command.action) == (
+            GATE_FINAL_REVIEW,
+            REVIEW_ACTION_APPROVE,
+        )
+        if not is_final or result.status is not ResumeStatus.APPLIED:
+            return result
+        gate = await self.read_gate(command.project_id)
+        waits = (gate.phase, gate.phase_status) == (
+            GATE_FINAL_REVIEW,
+            PHASE_STATUS_AWAITING_HUMAN,
+        )
+        return ResumeResult(status=ResumeStatus.REVIEW_HELD) if waits else result
 
     async def redrive(self, command: RedriveCommand) -> ResumeResult:
         """Re-run a parked pending node once. No review is sent."""

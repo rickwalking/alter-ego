@@ -48,7 +48,8 @@ class ResumeStatus(StrEnum):
     rejected (only the owner's Retry brings it back). ``AVATAR_MISSING``: a
     final-review approve without the avatar the last slide needs.
     ``PUBLICATION_REFUSED``: the business profile may not publish. None changes
-    anything.
+    anything. ``REVIEW_HELD``: the approve ran and the carousel waits for its review
+    again, because its text did not reach a minimum score.
     """
 
     APPLIED = "applied"
@@ -61,6 +62,7 @@ class ResumeStatus(StrEnum):
     CAROUSEL_REJECTED = "carousel_rejected"
     AVATAR_MISSING = "avatar_missing"
     PUBLICATION_REFUSED = "publication_refused"
+    REVIEW_HELD = "review_held"
 
 
 @dataclass(frozen=True, kw_only=True)

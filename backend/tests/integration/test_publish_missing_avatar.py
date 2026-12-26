@@ -102,7 +102,11 @@ async def _approve(project_id: str, version: int) -> ResumeStatus:
         driver = InProcessEditorialDriver(
             EditorialDriverConfig(
                 session=session,
-                engine_factory=lambda: MagicMock(mark_resume_in_progress=AsyncMock()),
+                engine_factory=lambda: MagicMock(
+                    mark_resume_in_progress=AsyncMock(),
+                    get_workflow_state=AsyncMock(return_value=None),
+                    is_parked_before_node=AsyncMock(return_value=False),
+                ),
                 clock=_Clock(),
                 stale_after_seconds=180,
             )

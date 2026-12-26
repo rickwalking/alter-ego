@@ -13,6 +13,7 @@ from uuid import UUID
 import pytest
 import pytest_asyncio
 from fastapi import HTTPException
+from sqlalchemy import update
 
 from rag_backend.api.routes.carousels.editorial_workflow_routes_validate import (
     _ResumeGateContext,
@@ -46,9 +47,15 @@ from rag_backend.infrastructure.database.carousel_repository import (
     PostgresCarouselRepository,
 )
 from rag_backend.infrastructure.database.config import get_session_maker
+from rag_backend.infrastructure.database.models import CarouselSlideModel
 from rag_backend.infrastructure.database.models.persona_rubric import (
     QualityRubricModel,
 )
+from rag_backend.modules.autopilot.bootstrap_site_publish import (
+    EditorialBuild,
+    editorial_driver,
+)
+from rag_backend.modules.autopilot.domain.gate import ResumeCommand, ResumeStatus
 from tests.integration.dashboard_autopilot_support import (
     ME,
     AutopilotWorld,
@@ -162,6 +169,31 @@ class ReviewWorld:
         assert found is not None
         return found
 
+    async def publish_approval(self, body: str) -> ResumeStatus:
+        """The approval a publish gives, after the saved text became ``body``."""
+        async with get_session_maker()() as session:
+            await session.execute(
+                update(CarouselSlideModel)
+                .where(CarouselSlideModel.project_id == self.project_id)
+                .values(body=body)
+            )
+            await session.commit()
+            driver = editorial_driver(
+                EditorialBuild(
+                    session=session,
+                    settings=get_settings(),
+                    engine_factory=lambda: self.world.service,
+                )
+            )
+            command = ResumeCommand(
+                project_id=self.project_id,
+                action=REVIEW_ACTION_APPROVE,
+                expected_version=(await self.world.row(self.project_id)).lock_version,
+                feedback="",
+                phase=PHASE_FINAL_REVIEW,
+            )
+            return (await driver.resume(command)).status
+
     async def ask(self, body: str = "") -> None:
         """The request's half of an approval: what refuses it at once."""
         feedback = {"edited_localized_slides": [_slide(body)]} if body else None
@@ -256,6 +288,19 @@ async def test_a_changed_text_is_scored_and_then_approved(review: ReviewWorld) -
     assert _final(await review.approve(_CLEAR)) == _APPROVED
     assert review.judge.read[-1].content.endswith(_CLEAR)
     assert (await review.state())["rubric_scores"]["passed"] is True
+
+
+# Scenario: Nothing is published on an approval the scores held
+async def test_a_publish_does_not_take_a_held_approval_for_one(
+    review: ReviewWorld,
+) -> None:
+    await review.open(TEST_COMPANY, _CLEAR)
+    await review.to_final_review()
+
+    assert await review.publish_approval(_UNCLEAR) is ResumeStatus.REVIEW_HELD
+    assert (await review.state())["workflow_status"] != "approved_for_publish"
+    assert await review.publish_approval(_CLEAR) is ResumeStatus.APPLIED
+    assert _final(await review.state()) == _APPROVED
 
 
 # Scenario: The same text is not scored twice

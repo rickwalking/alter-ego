@@ -22,6 +22,12 @@ Feature: A company's carousel is approved only when it passes its own quality ru
     And the carousel is approved when every score reaches its minimum
     And it stays at the final review with the new scores when one does not
 
+  Scenario: Nothing is published on an approval the scores held
+    Given a company's carousel at the final review whose saved text is not scored yet
+    When a publish approves it and the text scores below its minimum
+    Then the approval counts as held, not as given
+    And the same publish is approved once the text reaches its minimum
+
   Scenario: The same text is not scored twice
     Given a company's carousel at the final review with every score at its minimum
     When a person approves it without a change
