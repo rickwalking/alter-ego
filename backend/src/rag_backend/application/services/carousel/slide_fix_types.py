@@ -139,7 +139,10 @@ class DeckContext:
 
 @dataclass(frozen=True)
 class FixAttempt:
-    """One model attempt on one slide, for the per-attempt log."""
+    """One model attempt on one slide, for the per-attempt log.
+
+    ``score`` is the voice score of its copy, ``refused`` the rules it newly broke.
+    """
 
     slide_index: int
     attempt: int
@@ -147,6 +150,9 @@ class FixAttempt:
     rules_after: tuple[str, ...]
     outcome: str
     model_role: str = MODEL_ROLE_FAST
+    score: float | None = None
+    refused: tuple[str, ...] = ()
+    seconds: float = 0.0
 
 
 @dataclass(frozen=True)

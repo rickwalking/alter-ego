@@ -256,7 +256,9 @@ def _with_claims(
     }
 
 
-def _unsourced_law(state: Mapping[str, object]) -> list[SlideValidationViolation]:
+def unsourced_law(
+    state: Mapping[str, object], slides: Sequence[Mapping[str, object]]
+) -> list[SlideValidationViolation]:
     """The slides that say what the law says and name no source, as warnings.
 
     Every slide draws the source it names, so one without it shows the company's name.
@@ -264,7 +266,7 @@ def _unsourced_law(state: Mapping[str, object]) -> list[SlideValidationViolation
     if not checks_claims(state):
         return []
     found: list[SlideValidationViolation] = []
-    for slide in _localized(state):
+    for slide in slides:
         cited = clean_citation(slide.get(CITATION_KEY)) or {}
         words = SlideClaims(
             tuple(_strings(slide.get(PRESENTATION_PT_KEY))),
@@ -272,7 +274,8 @@ def _unsourced_law(state: Mapping[str, object]) -> list[SlideValidationViolation
         )
         finding, index = law_without_source(words), slide.get(SLIDE_INDEX_KEY)
         if finding is not None and isinstance(index, int):
-            found.append(_violation(finding, index, (LANGUAGE_PT, None)))
+            warned = _violation(finding, index, (LANGUAGE_PT, None))
+            found.append(warned.model_copy(update={"severity": SEVERITY_WARNING}))
     return found
 
 
@@ -289,11 +292,27 @@ def add_claims(state: Mapping[str, object], updates: dict[str, object]) -> None:
         return
     warned = [
         each.model_copy(update={"severity": SEVERITY_WARNING})
-        for each in [*post_violations(current), *_unsourced_law(current)]
+        for each in post_violations(current)
     ]
+    slides = _localized(current)
     updates[STATE_FIELD_PRESENTATION_VALIDATION] = _with_claims(
-        report, [*slide_violations(current, _localized(current)), *warned]
+        report,
+        [*slide_violations(current, slides), *warned, *unsourced_law(current, slides)],
     )
+
+
+def report_with_claims(
+    state: Mapping[str, object],
+    slides: Sequence[Mapping[str, object]],
+    report: dict[str, object],
+) -> dict[str, object]:
+    """The validation ``report`` of finished ``slides`` with the claim rules in it."""
+    updates: dict[str, object] = {
+        STATE_FIELD_LOCALIZED_SLIDES: list(slides),
+        STATE_FIELD_PRESENTATION_VALIDATION: report,
+    }
+    add_claims(state, updates)
+    return as_dict(updates[STATE_FIELD_PRESENTATION_VALIDATION]) or report
 
 
 def _cited(slide: object, sources: Mapping[str, str]) -> tuple[str, str] | None:
@@ -332,8 +351,10 @@ __all__ = [
     "cited_passages",
     "claims_block_approval",
     "post_violations",
+    "report_with_claims",
     "slide_source",
     "slide_violations",
+    "unsourced_law",
     "with_cited_sources",
     "without_refused_labels",
 ]

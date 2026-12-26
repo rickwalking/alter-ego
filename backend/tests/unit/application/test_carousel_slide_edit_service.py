@@ -80,6 +80,9 @@ class _FakeWorkflow:
         self.parked = parked
         self.writes: list[dict[str, object]] = []
 
+    async def get_workflow_state(self, project_id: str) -> None:
+        """These carousels have no workflow state."""
+
     async def patch_parked_checkpoint(
         self, project_id: str, values: dict[str, object]
     ) -> bool:

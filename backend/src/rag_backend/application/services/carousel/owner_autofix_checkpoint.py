@@ -11,6 +11,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 
+from rag_backend.application.services.carousel.claims_gate import report_with_claims
 from rag_backend.application.services.carousel.localized_slide_builder import (
     PRESENTATION_EN_KEY,
     PRESENTATION_PT_KEY,
@@ -84,7 +85,9 @@ def checkpoint_patch(
     report = validate_localized_slides(patched, policy_version=policy_version)
     return {
         WORKFLOW_STATE_LOCALIZED_SLIDES_KEY: patched,
-        WORKFLOW_STATE_PRESENTATION_VALIDATION_KEY: validation_report_to_dict(report),
+        WORKFLOW_STATE_PRESENTATION_VALIDATION_KEY: report_with_claims(
+            state, patched, validation_report_to_dict(report)
+        ),
     }
 
 

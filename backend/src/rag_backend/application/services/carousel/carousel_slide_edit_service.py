@@ -39,6 +39,7 @@ from rag_backend.application.services.carousel.carousel_repair_projection import
 from rag_backend.application.services.carousel.carousel_republish import (
     engine_from_session,
 )
+from rag_backend.application.services.carousel.claims_gate import report_with_claims
 from rag_backend.application.services.carousel.edited_text_review import (
     EditedTextReview,
     TextChange,
@@ -148,9 +149,7 @@ class CarouselSlideEditService:
         slides = await self._repo.get_slides_by_project(UUID(command.project_id))
         before = localized_from_slides(slides)
         merged = merge_localized_slide_edits(before, command.edited_slides)
-        report = validation_report_to_dict(
-            validate_localized_slides(merged, policy_version=command.policy_version)
-        )
+        report = await self._report(command, merged)
         await self._take_cas(command)
         review = await self._text_review.follow(
             TextChange(command.project_id, before, merged)
@@ -180,6 +179,16 @@ class CarouselSlideEditService:
             checkpoint_updated=checkpoint_updated,
             approval_withdrawn=review.approval_withdrawn,
         )
+
+    async def _report(
+        self, command: SlideEditCommand, slides: list[dict[str, object]]
+    ) -> dict[str, object]:
+        """What the checks and the carousel's claim rules find in ``slides``."""
+        report = validate_localized_slides(
+            slides, policy_version=command.policy_version
+        )
+        state = await self._workflow.get_workflow_state(command.project_id) or {}
+        return report_with_claims(state, slides, validation_report_to_dict(report))
 
     async def _take_cas(self, command: SlideEditCommand) -> None:
         """Atomic ``lock_version`` compare-and-swap; a lost race raises 409."""

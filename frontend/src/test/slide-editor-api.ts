@@ -77,6 +77,7 @@ export class SlideEditorApi {
   languages = ["pt", "en"];
   running = false;
   changed = false;
+  textsFinal = false;
   saves: SlideWork[][] = [];
   finished = 0;
   /** Answers given instead of the usual one, by request. */
@@ -108,6 +109,7 @@ export class SlideEditorApi {
       running: this.running,
       changed: this.changed,
       files_pending: false,
+      texts_final: this.textsFinal,
       slides: this.slides.map((one) => ({
         ...one,
         slide_type: "content",

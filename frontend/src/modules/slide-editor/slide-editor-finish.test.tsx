@@ -1,4 +1,4 @@
-/** Gherkin: tests/features/slide-editor-ae0710.feature, edit-after-approval-ae0716.feature */
+/** Gherkin: tests/features/slide-editor-ae0710.feature, edit-after-approval-ae0716.feature, true-states-ae0718.feature */
 import { fireEvent, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { HttpResponse } from "msw";
@@ -64,6 +64,20 @@ describe("finishing", () => {
     ).toHaveAttribute("href", DASHBOARD_ROUTES.CREATE_PUBLISH(EDITED_PROJECT));
     expect(finishButton()).toBeDisabled();
   });
+
+  // Scenario: A published carousel is opened
+  it.each([true, false])(
+    "says at once whether texts stay: %s",
+    async (final) => {
+      api.stage = "finished";
+      api.textsFinal = final;
+      await open();
+      const notice = screen.queryByText(
+        /Portuguese texts can no longer change/,
+      );
+      expect(notice !== null).toBe(final);
+    },
+  );
 
   // Scenario: A finished carousel that needs an approval again
   it("says that the new texts have to be approved", async () => {

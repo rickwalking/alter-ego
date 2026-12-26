@@ -28,7 +28,8 @@ what the workflow reads next, so it is converged in the same call.
 
 from __future__ import annotations
 
-from dataclasses import dataclass, replace
+from collections.abc import Mapping
+from dataclasses import dataclass, field, replace
 from uuid import UUID
 
 import structlog
@@ -49,6 +50,7 @@ from rag_backend.application.services.carousel.carousel_repair_projection import
 from rag_backend.application.services.carousel.carousel_republish import (
     engine_from_session,
 )
+from rag_backend.application.services.carousel.claims_gate import report_with_claims
 from rag_backend.application.services.carousel.edited_text_review import (
     EditedTextReview,
     TextChange,
@@ -122,6 +124,7 @@ class _RepairSource:
     policy_version: str | None
     slides: list[CarouselSlide]
     completed: bool
+    state: Mapping[str, object] = field(default_factory=dict)
     scores_dropped: bool = False
 
 
@@ -167,6 +170,10 @@ class CarouselRepairService:
         computation = await compute_localized_repairs(
             source.localized, policy_version=source.policy_version
         )
+        report = report_with_claims(
+            source.state, computation.repaired_slides, computation.report
+        )
+        computation = replace(computation, report=report)
         if not computation.changed:
             logger.info(
                 LOG_EVENT_REPAIR_NOOP,
@@ -187,19 +194,21 @@ class CarouselRepairService:
         """Read the repair source: projection for completed, checkpoint else."""
         completed = command.status == CarouselStatus.COMPLETED.value
         slides = await self._repo.get_slides_by_project(UUID(command.project_id))
+        state = await self._workflow.get_workflow_state(command.project_id) or {}
         if completed:
             return _RepairSource(
                 localized=localized_from_slides(slides),
                 policy_version=command.policy_version,
                 slides=slides,
                 completed=True,
+                state=state,
             )
-        state = await self._workflow.get_workflow_state(command.project_id)
         return _RepairSource(
             localized=_localized_from_state(state),
             policy_version=_policy_from_state(state) or command.policy_version,
             slides=slides,
             completed=False,
+            state=state,
         )
 
     async def _mutate(
