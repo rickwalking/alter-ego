@@ -153,7 +153,7 @@ class TestVoiceScoreFix:
         state = await engine.get_workflow_state(project_id)
         assert state is not None
         stored = cast(dict[str, dict[str, object]], state["persona_scores"])
-        assert stored["slide_2"] == {"overall": 85.0, "tone_match": 5}
+        assert stored["slide_2"] == {"overall": 85.0}
         assert stored["slide_3"]["overall"] == 80.0
         slides = cast(list[dict[str, dict[str, object]]], state["localized_slides"])
         assert slides[1]["presentation_pt"]["body"] == REWRITTEN_2

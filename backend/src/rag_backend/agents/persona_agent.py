@@ -18,6 +18,7 @@ from rag_backend.agents.prompts.team_notes import with_note
 from rag_backend.domain.constants.persona import (
     LOG_EVALUATE_PROMPT_FALLBACK,
     PERSONA_JUDGE_TEMPERATURE,
+    PERSONA_SCORE_PART_KEYS,
     PERSONA_SCORE_TEN_POINT_MAX,
     PERSONA_SCORE_TEN_TO_HUNDRED,
 )
@@ -216,14 +217,7 @@ class PersonaAgent:
 __all__ = ["PersonaAgent"]
 
 
-_SCORE_FIELDS = (
-    "tone_match",
-    "sentence_structure_match",
-    "opinion_strength",
-    "originality",
-    "human_authenticity",
-    "overall",
-)
+_SCORE_FIELDS = (*PERSONA_SCORE_PART_KEYS, KEY_OVERALL)
 
 
 def _on_hundred_point_scale(scores: dict[str, float]) -> dict[str, float]:

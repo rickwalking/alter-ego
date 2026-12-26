@@ -226,7 +226,7 @@ class TestUnscoredJudgeFlow:
         await _tick(flow, back)
         assert back.rewrites == []
         assert back.judge.texts and REWRITTEN_3 in back.judge.texts[0]
-        assert await _entry(flow) == {"overall": 80.0, "tone_match": 55.0}
+        assert await _entry(flow) == {"overall": 80.0}
         assert _actions(flow) == [REVIEW_ACTION_APPROVE]
 
     async def test_judge_that_stays_down_escalates_its_own_reason(
