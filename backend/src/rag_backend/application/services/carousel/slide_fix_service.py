@@ -21,8 +21,8 @@ writes nothing; one that loses the CAS writes nothing and reports a conflict.
 from __future__ import annotations
 
 import asyncio
-from collections.abc import Mapping, Sequence
-from dataclasses import asdict, dataclass, replace
+from collections.abc import Mapping
+from dataclasses import dataclass, replace
 from functools import partial
 from typing import cast
 
@@ -86,7 +86,6 @@ from rag_backend.domain.constants.persona import (
 )
 from rag_backend.domain.constants.slide_fix import (
     LOG_SLIDE_FIX_APPLIED,
-    LOG_SLIDE_FIX_ATTEMPT,
     LOG_SLIDE_FIX_CONFLICT,
     LOG_SLIDE_FIX_NOOP,
     PERSONA_SCORE_RESCORE_PENDING_KEY,
@@ -95,7 +94,6 @@ from rag_backend.domain.constants.slide_fix import (
 )
 from rag_backend.domain.constants.workflow_state_fields import (
     STATE_FIELD_PERSONA_SCORES,
-    STATE_FIELD_PROJECT_ID,
 )
 from rag_backend.domain.protocols.repositories import CarouselRepository
 
@@ -196,13 +194,6 @@ async def gate_selection(request: AutofixSourceRequest, phase: str) -> TargetSel
     return _selection(source, phase, SlideFixSettings().voice_floor)
 
 
-def _log_attempts(project_id: str, results: Sequence[SlideFixResult]) -> None:
-    """Say what each attempt did, so that a slide nobody could fix can be explained."""
-    for result in results:
-        for attempt in result.attempts:
-            logger.info(LOG_SLIDE_FIX_ATTEMPT, project_id=project_id, **asdict(attempt))
-
-
 def _selection(
     source: AutofixSource, phase: str, voice_floor: float
 ) -> TargetSelection:
@@ -267,7 +258,6 @@ class SlideFixService:
             for target in selection.targets
         ]
         results = await gather_bounded(factories, self._deps.settings.concurrency)
-        _log_attempts(str(state.get(STATE_FIELD_PROJECT_ID) or ""), results)
         return tuple(results)
 
     def _recall_notes(
