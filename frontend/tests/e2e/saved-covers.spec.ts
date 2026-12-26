@@ -2,7 +2,8 @@
  * Using a saved cover again, in the create form and on the publish step.
  * Run: npm run test:e2e:resilience (backend-free, own production servers).
  * Set SAVED_COVERS_SHOTS to a folder to keep a picture of each screen.
- * Gherkin: tests/features/saved-covers-ae0688.feature
+ * Gherkin: tests/features/saved-covers-ae0688.feature and
+ * tests/features/saved-covers-follow-ups-ae0702.feature
  */
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import en from "../../src/i18n/locales/en.json" with { type: "json" };
@@ -24,6 +25,8 @@ const WIDTHS = [
 ] as const;
 const HEIGHT = 900;
 const PAGE_SIZE = 12;
+/** A failed list is asked for again a few times before the page says so. */
+const RETRIES_MS = 20_000;
 const SHOTS = process.env.SAVED_COVERS_SHOTS;
 
 /** The card that holds the cover choices. */
@@ -64,6 +67,11 @@ async function openForm(page: Page, lang: Lang): Promise<void> {
   await field(page, form.topicLabel).fill("Agentes");
   await field(page, form.audienceLabel).fill("Devs");
   await field(page, pov.thesisLabel).fill("Testes");
+}
+
+async function openPublish(page: Page, lang: Lang): Promise<void> {
+  await chooseLanguage(page, lang);
+  await page.goto(`/dashboard/create/${STUDIO_PROJECT}/publish`);
 }
 
 function source(page: Page, lang: Lang, kind: "saved" | "new"): Locator {
@@ -158,8 +166,7 @@ for (const lang of LANGS) {
       }) => {
         const studio = await openStudio(page, 5);
         const copy = TEXT[lang].publish.savedCovers;
-        await chooseLanguage(page, lang);
-        await page.goto(`/dashboard/create/${STUDIO_PROJECT}/publish`);
+        await openPublish(page, lang);
         await expect(covers(page, lang)).toHaveCount(5);
         await page
           .getByRole("button", {
@@ -185,6 +192,70 @@ for (const lang of LANGS) {
             expected_version: LOCK_VERSION,
           },
         });
+      });
+
+      // Scenario: The saved covers are loading on the publish step
+      // Scenario: The saved covers do not load on the publish step
+      for (const [answer, key] of [
+        ["loading", "loading"],
+        ["failed", "loadFailed"],
+      ] as const) {
+        test(`publish step with the saved covers ${answer}`, async ({
+          page,
+        }) => {
+          await openStudio(page, 5, answer);
+          await openPublish(page, lang);
+          const copy = TEXT[lang].publish.savedCovers;
+          await expect(page.getByText(copy[key])).toBeVisible({
+            timeout: RETRIES_MS,
+          });
+          await fits(page);
+          await shot(options(page, lang), `publish-${answer}-${lang}-${size}`);
+        });
+      }
+
+      // Scenario: No empty block on someone else's carousel
+      test("shows no empty block without covers of one's own", async ({
+        page,
+      }) => {
+        await openStudio(page, 5, "not mine");
+        const answered = page.waitForResponse("**/api/carousels/saved-covers");
+        await openPublish(page, lang);
+        await answered;
+        const { title } = TEXT[lang].publish.savedCovers;
+        await expect(page.getByRole("heading", { name: title })).toHaveCount(0);
+        await shot(options(page, lang), `publish-not-mine-${lang}-${size}`);
+      });
+
+      // Scenario: The arrow keys move between the covers
+      // Scenario: The keyboard keeps its place after "Hide"
+      // Scenario: The last cover can be taken back
+      test("keeps the keyboard's place", async ({ page }) => {
+        const studio = await openStudio(page, 2);
+        await openPublish(page, lang);
+        const copy = TEXT[lang].publish.savedCovers;
+        const undo = page.getByRole("button", { name: copy.undo });
+        await covers(page, lang).first().focus();
+        await page.keyboard.press("ArrowRight");
+        await expect(covers(page, lang).nth(1)).toBeFocused();
+        expect(studio.calls).toEqual([]);
+
+        await page.keyboard.press("Tab");
+        await page.keyboard.press("Enter");
+        await expect(covers(page, lang)).toHaveCount(1);
+        await expect(undo).toBeFocused();
+        await shot(options(page, lang), `publish-focus-${lang}-${size}`);
+        await page.keyboard.press("Enter");
+        await expect(covers(page, lang).nth(1)).toBeFocused();
+
+        await page.keyboard.press("ArrowLeft");
+        await page.keyboard.press("Tab");
+        await page.keyboard.press("Enter");
+        await expect(undo).toBeFocused();
+        await page.keyboard.press("Shift+Tab");
+        await page.keyboard.press("Enter");
+        await expect(covers(page, lang)).toHaveCount(0);
+        await expect(undo).toBeFocused();
       });
     });
   }

@@ -71,11 +71,17 @@ class OwnerText:
 
 @dataclass(frozen=True, kw_only=True)
 class OwnerAlbum:
-    """Stored pictures sent together; ``caption`` numbers them (``{number}``)."""
+    """Stored pictures sent together; ``caption`` numbers them (``{number}``).
+
+    ``then`` follows pictures that arrived, ``otherwise`` takes its place when they
+    did not, so buttons that name the pictures never come alone.
+    """
 
     chat_id: str
     paths: tuple[str, ...]
     caption: str
+    then: OwnerText
+    otherwise: OwnerText
 
 
 class UpdateClaimStore(Protocol):
@@ -126,5 +132,5 @@ class OwnerMessenger(Protocol):
         ...
 
     async def show(self, command: OwnerAlbum) -> None:
-        """Send pictures."""
+        """Send pictures, then the message that fits how it went."""
         ...

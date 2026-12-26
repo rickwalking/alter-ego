@@ -1,14 +1,15 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { API_ENDPOINTS } from "@/constants/api";
 import { BG_CARD, NEON_CYAN, TEXT_DIM } from "@/constants/neon";
+import { useSavedCoverFocus } from "@/modules/publishing/distribution/hooks/use-saved-cover-focus";
+import { useSavedCoverHiding } from "@/modules/publishing/distribution/hooks/use-saved-cover-hiding";
 import { useHideSavedCover } from "@/modules/publishing/distribution/hooks/use-saved-covers";
 import type {
   SavedCoverCardProps,
-  SavedCoverHiding,
   SavedCoverLibraryProps,
   SavedCoverStatusProps,
 } from "./types";
@@ -26,6 +27,7 @@ function SavedCoverCard({
   number,
   selected,
   disabled,
+  focus,
   onChoose,
   onHide,
 }: Readonly<SavedCoverCardProps>): React.ReactElement {
@@ -36,6 +38,9 @@ function SavedCoverCard({
       <button
         type="button"
         role="radio"
+        data-saved-cover={cover.asset_id}
+        tabIndex={focus.tabStopId === cover.asset_id ? 0 : -1}
+        onFocus={() => focus.onVisit(cover.asset_id)}
         aria-checked={selected}
         aria-label={`${t("label", { number })}: ${uses}`}
         disabled={disabled}
@@ -72,6 +77,7 @@ function SavedCoverCard({
       <button
         type="button"
         aria-label={t("hideLabel", { number })}
+        data-saved-cover-hide={cover.asset_id}
         disabled={disabled}
         onClick={() => onHide(cover.asset_id)}
         className={`min-h-6 px-1 text-[11px] underline ${FOCUS_RING}`}
@@ -100,6 +106,7 @@ function SavedCoverStatus({
           {t("hidden")}{" "}
           <button
             type="button"
+            data-saved-cover-undo
             className={`underline ${FOCUS_RING}`}
             disabled={hiding.pending}
             onClick={hiding.undo}
@@ -112,41 +119,10 @@ function SavedCoverStatus({
   );
 }
 
-/** Hide a cover and take the last hide back. */
-function useHiding(onHidden?: (assetId: string) => void): SavedCoverHiding {
-  const change = useHideSavedCover();
-  const [hiddenId, setHiddenId] = useState<string | null>(null);
-  const hide = (assetId: string): void =>
-    change.mutate(
-      { assetId, hidden: true },
-      {
-        onSuccess: () => {
-          setHiddenId(assetId);
-          onHidden?.(assetId);
-        },
-      },
-    );
-  const undo = (): void => {
-    if (hiddenId === null) {
-      return;
-    }
-    change.mutate(
-      { assetId: hiddenId, hidden: false },
-      { onSuccess: () => setHiddenId(null) },
-    );
-  };
-  return {
-    hide,
-    undo,
-    hiddenId,
-    pending: change.isPending,
-    failed: change.isError,
-  };
-}
-
 /**
  * The saved covers as a radio group of thumbnails, a page at a time, each with
- * how many carousels use it and a "Hide" that can be undone.
+ * how many carousels use it and a "Hide" that can be undone. The arrow keys move
+ * between the covers; Enter or Space chooses one.
  */
 export function SavedCoverLibrary({
   covers,
@@ -157,22 +133,36 @@ export function SavedCoverLibrary({
 }: Readonly<SavedCoverLibraryProps>): React.ReactElement {
   const t = useTranslations("publish.savedCovers");
   const [shown, setShown] = useState(PAGE_SIZE);
-  const hiding = useHiding(onHidden);
+  const change = useHideSavedCover();
+  const page = covers.slice(0, shown);
+  const areaRef = useRef<HTMLDivElement>(null);
+  const focus = useSavedCoverFocus(areaRef, {
+    ids: page.map((cover) => cover.asset_id),
+    selectedId,
+    settling: change.isPending,
+  });
+  const hiding = useSavedCoverHiding({
+    change,
+    focusAfter: focus.focusAfter,
+    onHidden,
+  });
   const left = covers.length - shown;
   return (
-    <div>
+    <div ref={areaRef} onFocus={() => focus.focusAfter(null)}>
       <div
         role="radiogroup"
         aria-label={t("title")}
+        onKeyDown={focus.onKeyDown}
         className="flex flex-wrap gap-3"
       >
-        {covers.slice(0, shown).map((cover, index) => (
+        {page.map((cover, index) => (
           <SavedCoverCard
             key={cover.asset_id}
             cover={cover}
             number={index + 1}
             selected={cover.asset_id === selectedId}
             disabled={disabled || hiding.pending}
+            focus={focus}
             onChoose={onChoose}
             onHide={hiding.hide}
           />

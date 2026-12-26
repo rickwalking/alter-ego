@@ -15,16 +15,9 @@ from httpx import AsyncClient, Response
 from rag_backend.domain.models import UserRole
 from rag_backend.infrastructure.config.settings import get_settings
 from rag_backend.infrastructure.database.config import get_session_maker
-from rag_backend.modules.editorial.infrastructure.carousel_cover_generation import (
-    EditorialCoverResults,
-)
-from rag_backend.modules.editorial.infrastructure.cover_generations import (
-    SqlCoverGenerationRepository,
-)
 from tests.integration.conftest import auth_headers_for, create_test_user
 from tests.integration.cover_generation_support import (
     THESIS,
-    cover_png,
     install_renders,
     project,
     set_project,
@@ -400,23 +393,6 @@ async def test_a_company_without_covers(
         },
     )
     assert created.status_code == 201, created.text
-
-
-# Scenario: A generated cover belongs to the company of its carousel
-@pytest.mark.parametrize("key", [None, "pedro", TEST_COMPANY])
-async def test_a_generated_cover_gets_the_company_of_its_carousel(
-    client: AsyncClient, owner: str, company: str, key: str | None
-) -> None:
-    placeholder = await save_cover(CoverSeed(owner_id=owner, color=1))
-    project_id = await put_on_slide_one(placeholder, business_profile_key=key)
-    await save_cover(CoverSeed(owner_id=owner, color=1, project_id=project_id))
-    async with get_session_maker()() as session:
-        (generation,) = await SqlCoverGenerationRepository(session).for_project(
-            project_id
-        )
-        stored = await EditorialCoverResults(session).store(generation, cover_png())
-
-    assert (await asset_row(str(stored))).business_profile_key == (key or "pedro")
 
 
 # Scenario: The personal studio never reaches a company's cover

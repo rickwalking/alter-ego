@@ -150,8 +150,8 @@ class _Results:
     discarded: list[UUID] = field(default_factory=list)
     invalid: bool = False
 
-    async def store(self, generation: CoverGeneration, image: bytes) -> UUID:
-        del generation, image
+    async def store(self, run: CoverGenerationRun, image: bytes) -> UUID:
+        del run, image
         if self.invalid:
             raise CoverAssetError("asset_too_small")
         asset_id = uuid4()
@@ -326,7 +326,10 @@ def _runner(
 
 def _run() -> CoverGenerationRun:
     return CoverGenerationRun(
-        generation=_generation(), photo_ids=(_PHOTO,), prompt="no parque"
+        generation=_generation(),
+        photo_ids=(_PHOTO,),
+        prompt="no parque",
+        company="pedro",
     )
 
 

@@ -127,7 +127,12 @@ class TelegramOwnerMessenger:
         await self._send_json(TELEGRAM_METHOD_MESSAGE, data)
 
     async def show(self, command: OwnerAlbum) -> None:
-        """Send the pictures as one album; a lone one as a photo.
+        """Send the pictures, then ``then``; only ``otherwise`` when they failed."""
+        sent = await self._pictures(command)
+        await self.tell(command.then if sent else command.otherwise)
+
+    async def _pictures(self, command: OwnerAlbum) -> bool:
+        """One album, or a photo when there is only one; whether Telegram took it.
 
         An unreadable picture is logged and nothing is sent.
         """
@@ -137,28 +142,27 @@ class TelegramOwnerMessenger:
             )
         except (OSError, ValueError) as exc:
             _log_failure(TELEGRAM_METHOD_MEDIA_GROUP, exc)
-            return
+            return False
         data = {FIELD_CHAT_ID: command.chat_id}
         if len(media) >= TELEGRAM_ALBUM_MIN:
             data[FIELD_MEDIA] = json.dumps(media)
-            await self._post(TELEGRAM_METHOD_MEDIA_GROUP, _Form(data=data, files=files))
-            return
-        for item, picture in zip(media, files.values(), strict=True):
-            await self._post(
-                TELEGRAM_METHOD_PHOTO,
-                _Form(
-                    data={**data, FIELD_CAPTION: item[FIELD_CAPTION]},
-                    files={MEDIA_TYPE_PHOTO: picture},
-                ),
-            )
+            album = _Form(data=data, files=files)
+            return await self._post(TELEGRAM_METHOD_MEDIA_GROUP, album)
+        (item,), (picture,) = media, files.values()
+        photo = _Form(
+            data={**data, FIELD_CAPTION: item[FIELD_CAPTION]},
+            files={MEDIA_TYPE_PHOTO: picture},
+        )
+        return await self._post(TELEGRAM_METHOD_PHOTO, photo)
 
     async def _send_json(self, method: str, data: dict[str, object]) -> None:
         await self._post(method, _Json(data=data))
 
-    async def _post(self, method: str, body: _Json | _Form) -> None:
+    async def _post(self, method: str, body: _Json | _Form) -> bool:
+        """True when Telegram accepted the request; a failure is logged."""
         if not self._token:
             logger.info(LOG_WEBHOOK_REPLY_FAILED, method=method, reason="no_token")
-            return
+            return False
         client = self._client or httpx.AsyncClient(
             timeout=TELEGRAM_HTTP_TIMEOUT_SECONDS,
         )
@@ -172,9 +176,11 @@ class TelegramOwnerMessenger:
             response.raise_for_status()
         except httpx.HTTPError as exc:
             _log_failure(method, exc)
+            return False
         finally:
             if self._owned and self._client is None:
                 await client.aclose()
+        return True
 
 
 def _log_failure(method: str, exc: Exception) -> None:

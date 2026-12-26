@@ -112,25 +112,30 @@ async def saved_cover_tap(host: SavedCoverHost, update: WebhookUpdate) -> bool:
 async def _open(
     host: SavedCoverHost, update: WebhookUpdate, menu: SavedCoverMenu
 ) -> None:
-    """Send the covers as numbered photos, then their buttons."""
+    """Send the covers as numbered photos, then their buttons.
+
+    Without the pictures the numbers say nothing, so the owner is told instead.
+    """
     parsed = parse_saved_cover_callback(update.data)
     if parsed is None or menu.is_empty:
         await host._answer(update, ANSWER_COVER_GONE)
         return
     await host._answer(update, ANSWER_CHOOSE_COVER)
-    if menu.shown:
-        await host._replies.show(
-            OwnerAlbum(
-                chat_id=update.chat_id,
-                paths=tuple(cover.path for cover in menu.shown),
-                caption=CAPTION_SAVED_COVER,
-            )
-        )
-    await host._replies.tell(
-        OwnerText(
+    choice = OwnerText(
+        chat_id=update.chat_id,
+        text=TEXT_CHOOSE_COVER if menu.shown else TEXT_ONLY_PHOTO,
+        keyboard=saved_cover_keyboard(parsed.run_id, menu),
+    )
+    if not menu.shown:
+        await host._replies.tell(choice)
+        return
+    await host._replies.show(
+        OwnerAlbum(
             chat_id=update.chat_id,
-            text=TEXT_CHOOSE_COVER if menu.shown else TEXT_ONLY_PHOTO,
-            keyboard=saved_cover_keyboard(parsed.run_id, menu),
+            paths=tuple(cover.path for cover in menu.shown),
+            caption=CAPTION_SAVED_COVER,
+            then=choice,
+            otherwise=OwnerText(chat_id=update.chat_id, text=ANSWER_COVER_NOT_NOW),
         )
     )
 

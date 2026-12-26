@@ -355,12 +355,15 @@ describe("the saved covers of the publish step", () => {
     artifact_version: "v2",
   };
 
-  function routeSaved(options: unknown): void {
+  function routeSaved(
+    options: unknown,
+    library: () => Promise<unknown> = () => Promise.resolve(LIBRARY),
+  ): void {
     routeApi(options, PICKED);
     const route = mockApiCall.getMockImplementation();
     mockApiCall.mockImplementation((url, ...rest) =>
       url === API_ENDPOINTS.SAVED_COVERS
-        ? Promise.resolve(LIBRARY)
+        ? library()
         : (route?.(url, ...rest) ?? Promise.reject(new Error(url))),
     );
   }
@@ -390,5 +393,40 @@ describe("the saved covers of the publish step", () => {
     renderSection();
     expect(await screen.findAllByRole("radio")).toHaveLength(3);
     expect(screen.queryByRole("radio", { name: /^label/ })).toBeNull();
+  });
+
+  /** Scenario: The saved covers are loading on the publish step (saved-covers-follow-ups-ae0702.feature) */
+  it("says that the saved covers are loading", async () => {
+    routeSaved(SAVED, () => new Promise(() => undefined));
+    renderSection();
+    expect(await screen.findByRole("status")).toHaveTextContent("loading");
+    expect(screen.queryByRole("radio", { name: /^label/ })).toBeNull();
+  });
+
+  /** Scenario: The saved covers do not load on the publish step (saved-covers-follow-ups-ae0702.feature) */
+  it("says that the saved covers did not load", async () => {
+    routeSaved(SAVED, () => Promise.reject(new Error("offline")));
+    renderSection();
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Não foi possível carregar",
+    );
+    expect(screen.getAllByRole("radio")).toHaveLength(3);
+  });
+
+  /** Scenario: No empty block on someone else's carousel (saved-covers-follow-ups-ae0702.feature) */
+  it("shows no block when the library has none of the covers", async () => {
+    const request = { answer: vi.fn<(library: unknown) => void>() };
+    routeSaved(
+      SAVED,
+      () =>
+        new Promise((resolve) => request.answer.mockImplementation(resolve)),
+    );
+    renderSection();
+    expect(await screen.findAllByRole("radio")).toHaveLength(3);
+    expect(screen.getAllByRole("heading", { level: 4 })).toHaveLength(2);
+    request.answer({ items: [] });
+    await waitFor(() =>
+      expect(screen.getAllByRole("heading", { level: 4 })).toHaveLength(1),
+    );
   });
 });

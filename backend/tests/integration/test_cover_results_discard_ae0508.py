@@ -16,6 +16,9 @@ from uuid import UUID, uuid4
 import pytest
 from httpx import AsyncClient
 
+from rag_backend.application.services.carousel.cover_generation import (
+    CoverGenerationRun,
+)
 from rag_backend.domain.models import UserRole
 from rag_backend.domain.models.cover_generation import (
     CoverGeneration,
@@ -46,9 +49,9 @@ async def _row_exists(asset_id: UUID) -> bool:
         return await session.get(CarouselCreatorAssetModel, str(asset_id)) is not None
 
 
-def _generation(owner_id: str) -> CoverGeneration:
-    """A pending generation of a carousel that is gone."""
-    return CoverGeneration(
+def _run(owner_id: str) -> CoverGenerationRun:
+    """The run of a pending generation whose carousel is gone."""
+    generation = CoverGeneration(
         id=uuid4(),
         project_id="",
         owner_id=owner_id,
@@ -59,13 +62,14 @@ def _generation(owner_id: str) -> CoverGeneration:
         cost_usd=0.0,
         created_at=datetime.now(UTC),
     )
+    return CoverGenerationRun(
+        generation=generation, photo_ids=(), prompt="", company="pedro"
+    )
 
 
 async def _store(owner_id: str, image: bytes) -> UUID:
     async with get_session_maker()() as session:
-        asset_id = await EditorialCoverResults(session).store(
-            _generation(owner_id), image
-        )
+        asset_id = await EditorialCoverResults(session).store(_run(owner_id), image)
         await session.commit()
         return asset_id
 
@@ -85,7 +89,7 @@ class TestDiscard:
         owner = await _owner_id(client)
         async with get_session_maker()() as session:
             asset_id = await EditorialCoverResults(session).store(
-                _generation(owner), cover_png()
+                _run(owner), cover_png()
             )
             await session.rollback()
 

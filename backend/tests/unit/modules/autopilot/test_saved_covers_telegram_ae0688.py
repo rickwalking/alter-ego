@@ -5,6 +5,7 @@ Gherkin: tests/features/saved_covers_ae0688.feature
 
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass, field, replace
 from io import BytesIO
 from pathlib import Path
@@ -38,7 +39,7 @@ from rag_backend.modules.autopilot.domain.cover_ports import (
 from rag_backend.modules.autopilot.domain.gate import GateSnapshot
 from rag_backend.modules.autopilot.domain.messages import InlineKeyboard
 from rag_backend.modules.autopilot.domain.models import AutopilotRunState
-from rag_backend.modules.autopilot.domain.owner_ports import OwnerAlbum
+from rag_backend.modules.autopilot.domain.owner_ports import OwnerAlbum, OwnerText
 from rag_backend.modules.autopilot.domain.saved_cover import (
     SavedCoverFile,
     SavedCoverMenu,
@@ -117,8 +118,11 @@ def albums(monkeypatch: pytest.MonkeyPatch) -> list[OwnerAlbum]:
 
     sent: list[OwnerAlbum] = []
 
-    async def _show(_self: object, command: OwnerAlbum) -> None:
-        sent.append(command)
+    async def _show(
+        messenger: test_owner_actions._Messenger, album: OwnerAlbum
+    ) -> None:
+        sent.append(album)
+        await messenger.tell(album.then)
 
     monkeypatch.setattr(test_owner_actions._Messenger, "show", _show, raising=False)
     return sent
@@ -398,15 +402,31 @@ def _webp(folder: Path, name: str) -> str:
     return str(path)
 
 
-async def _sent(paths: tuple[str, ...]) -> list[httpx.Request]:
+def _message(request: httpx.Request) -> object:
+    assert request.url.path.endswith("/sendMessage")
+    return json.loads(request.content)["text"]
+
+
+async def _sent(paths: tuple[str, ...], status: int = 200) -> list[httpx.Request]:
+    """The requests of one album; ``status`` is Telegram's answer to its pictures."""
     with respx.mock(assert_all_called=False) as router:
-        route = router.route(host="api.telegram.org").respond(200, json={"ok": True})
+        route = router.route(host="api.telegram.org").mock(
+            side_effect=lambda request: httpx.Response(
+                200 if request.url.path.endswith("/sendMessage") else status
+            )
+        )
         async with httpx.AsyncClient() as client:
             messenger = TelegramOwnerMessenger(
                 ReplyClientConfig(token="t", client=client)
             )
             await messenger.show(
-                OwnerAlbum(chat_id="42", paths=paths, caption="Capa {number}")
+                OwnerAlbum(
+                    chat_id="42",
+                    paths=paths,
+                    caption="Capa {number}",
+                    then=OwnerText(chat_id="42", text="buttons"),
+                    otherwise=OwnerText(chat_id="42", text="failed"),
+                )
             )
         return [call.request for call in route.calls]
 
@@ -415,21 +435,48 @@ async def _sent(paths: tuple[str, ...]) -> list[httpx.Request]:
 async def test_the_album_is_uploaded_as_numbered_photos(tmp_path: Path) -> None:
     paths = tuple(_webp(tmp_path, f"{number}.webp") for number in range(2))
 
-    (request,) = await _sent(paths)
+    request, after = await _sent(paths)
 
     assert request.url.path.endswith("/sendMediaGroup")
     body = request.content
     assert b"Capa 1" in body
     assert b"Capa 2" in body
     assert body.count(b"image/jpeg") == 2
+    assert _message(after) == "buttons"
 
 
 # Scenario: A few covers at a time
 async def test_a_lone_cover_is_one_photo(tmp_path: Path) -> None:
-    (request,) = await _sent((_webp(tmp_path, "one.webp"),))
+    request, after = await _sent((_webp(tmp_path, "one.webp"),))
     assert request.url.path.endswith("/sendPhoto")
     assert b"Capa 1" in request.content
+    assert _message(after) == "buttons"
 
 
-async def test_an_unreadable_cover_sends_nothing(tmp_path: Path) -> None:
-    assert await _sent((str(tmp_path / "gone.webp"),)) == []
+# Scenario: The pictures of the saved covers cannot be sent
+async def test_an_unreadable_cover_sends_only_the_failure(tmp_path: Path) -> None:
+    (only,) = await _sent((str(tmp_path / "gone.webp"),))
+    assert _message(only) == "failed"
+
+
+# Scenario: The pictures of the saved covers cannot be sent
+@pytest.mark.parametrize("count", [1, 3])
+async def test_refused_pictures_send_no_buttons(tmp_path: Path, count: int) -> None:
+    paths = tuple(_webp(tmp_path, f"{number}.webp") for number in range(count))
+    _, after = await _sent(paths, status=400)
+    assert _message(after) == "failed"
+
+
+# Scenario: The pictures of the saved covers cannot be sent
+async def test_the_failure_is_an_existing_message_without_buttons(
+    albums: list[OwnerAlbum],
+) -> None:
+    world = _review(_Shelf(SavedCoverMenu(covers=_files(2), photo_back=True)))
+
+    await _tap_cover(world, "sc")
+
+    (album,) = albums
+    assert (album.otherwise.text, album.otherwise.keyboard) == (
+        ANSWER_COVER_NOT_NOW,
+        None,
+    )
