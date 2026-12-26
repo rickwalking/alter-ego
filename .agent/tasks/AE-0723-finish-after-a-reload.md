@@ -6,7 +6,7 @@ Priority: Medium
 Type: Bug
 Area: Frontend
 Owner: Unassigned
-Branch: fix/ae-0723-finish-after-reload
+Branch: fix/ae-0722-shorten-in-fix
 Created: 2026-12-26
 Updated: 2026-12-26
 
