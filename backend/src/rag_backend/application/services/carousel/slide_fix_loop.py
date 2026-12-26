@@ -58,6 +58,10 @@ from rag_backend.application.services.carousel.slide_fix_rank import (
     keeps_person_text,
     newly_broken,
 )
+from rag_backend.application.services.carousel.slide_fix_stages import (
+    FixStage,
+    fix_stages,
+)
 from rag_backend.application.services.carousel.slide_fix_targets import (
     slide_issues,
 )
@@ -68,7 +72,6 @@ from rag_backend.application.services.carousel.slide_fix_types import (
     SlideFixSettings,
     SlideFixTools,
     SlideIssue,
-    SlideRewriter,
     SlideTarget,
 )
 from rag_backend.domain.constants.carousel import LANGUAGE_EN
@@ -83,8 +86,6 @@ from rag_backend.domain.constants.slide_fix import (
     ISSUE_VOICE_SCORE_LOW,
     ISSUE_VOICE_SCORE_MESSAGE,
     LOG_SLIDE_FIX_DEADLINE,
-    MODEL_ROLE_FAST,
-    MODEL_ROLE_REASONING,
     SLIDE_FIX_TIMEOUT_SECONDS,
 )
 from rag_backend.domain.constants.workflow_state_fields import STATE_FIELD_SLIDE_INDEX
@@ -111,15 +112,6 @@ class LoopContext:
     tools: SlideFixTools
     settings: SlideFixSettings
     deadline: float | None = None
-
-
-@dataclass(frozen=True)
-class _Stage:
-    """One model and how many attempts it gets."""
-
-    rewriter: SlideRewriter
-    role: str
-    attempts: int
 
 
 @dataclass(frozen=True)
@@ -231,7 +223,7 @@ def _advice(target: SlideTarget, ctx: LoopContext) -> tuple[SlideIssue, ...]:
 
 
 async def _candidate(
-    state: _State, ctx: LoopContext, stage: _Stage
+    state: _State, ctx: LoopContext, stage: FixStage
 ) -> dict[str, object] | None:
     guide = SlideFixGuide(
         ctx.deck.autofix.policy,
@@ -252,7 +244,7 @@ async def _candidate(
     return clear_rewritten_casing_markers(candidate, clear)
 
 
-async def _one_attempt(state: _State, ctx: LoopContext, stage: _Stage) -> _State:
+async def _one_attempt(state: _State, ctx: LoopContext, stage: FixStage) -> _State:
     """A provider, timeout or scorer failure counts as an attempt."""
     try:
         candidate = await _candidate(state, ctx, stage)
@@ -284,18 +276,6 @@ async def _one_attempt(state: _State, ctx: LoopContext, stage: _Stage) -> _State
 def _keeps_score(ctx: LoopContext) -> bool:
     """A company's slide keeps a higher voice score, so the next fix goes on from it."""
     return ctx.tools.notes is not None
-
-
-def _stages(ctx: LoopContext) -> tuple[_Stage, ...]:
-    """The fast model, then the reasoning model when one is wired."""
-    fast = _Stage(ctx.tools.rewriter, MODEL_ROLE_FAST, max(1, ctx.settings.attempts))
-    stronger = ctx.tools.escalation_rewriter
-    if stronger is None or ctx.settings.escalation_attempts <= 0:
-        return (fast,)
-    escalation = _Stage(
-        stronger, MODEL_ROLE_REASONING, ctx.settings.escalation_attempts
-    )
-    return (fast, escalation)
 
 
 async def _judge_stale(target: SlideTarget, ctx: LoopContext) -> float | None:
@@ -348,7 +328,11 @@ def _timed(state: _State, started: float) -> _State:
 
 async def _rounds(state: _State, ctx: LoopContext) -> _State:
     """Attempts until the slide passes, they run out, or the deadline cuts one."""
-    rounds = [stage for stage in _stages(ctx) for _ in range(stage.attempts)]
+    rounds = [
+        stage
+        for stage in fix_stages(ctx.tools, ctx.settings)
+        for _ in range(stage.attempts)
+    ]
     try:
         async with asyncio.timeout_at(ctx.deadline):
             for stage in rounds:

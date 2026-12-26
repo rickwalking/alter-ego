@@ -1,8 +1,9 @@
 """Finish the edited slides: the files of a finished carousel, or the open review.
 
 Gherkin: tests/features/slide_editor_ae0710.feature,
-tests/features/edit_after_approval_ae0716.feature and
-tests/features/editor_waits_and_states_ae0718.feature
+tests/features/edit_after_approval_ae0716.feature,
+tests/features/editor_waits_and_states_ae0718.feature and
+tests/features/law_warning_stays_ae0720.feature
 """
 
 from __future__ import annotations
@@ -30,6 +31,11 @@ from rag_backend.modules.generation_queue.infrastructure.models import (
     GenerationRunModel,
 )
 from tests.integration.test_final_score_hold_ae0705 import _CRITERION as CLARITY
+from tests.support.claim_rules import (
+    LAW_WITHOUT_SOURCE,
+    insurer_state,
+    warnings_of,
+)
 from tests.support.served_companies import TEST_COMPANY
 from tests.support.slide_editor import stored_rows
 from tests.support.slide_editor_pages import (
@@ -291,6 +297,27 @@ async def test_finishing_with_another_text_needs_an_approval(
         "awaiting_human",
     )
     assert studio.still.patched[page.project_id]["rubric_scores"] == {}
+
+
+# Scenario: The warning is still there after finishing
+async def test_the_review_after_finishing_still_warns_about_a_law(
+    studio: Studio, files: AsyncMock, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(
+        text_review, "checkpoint_reopener", lambda _request: StillCheckpoint()
+    )
+    page = await studio.page(TEST_COMPANY, finished=True)
+    studio.still.states[page.project_id] = insurer_state()
+    await _give_approval(page)
+    law = {"index": 7, "texts": {"pt": {"body": LAW_WITHOUT_SOURCE}}}
+    assert (await page.put(law)).status_code == 200
+    await page.approve_all()
+
+    assert (await page.finish()).json() == {"outcome": "approval_needed"}
+
+    files.assert_awaited_once()
+    stored = studio.still.patched[page.project_id]["presentation_validation"]
+    assert warnings_of(stored) == [(2, "warning"), (7, "warning")]
 
 
 # Scenario: The editor says that published texts stay
