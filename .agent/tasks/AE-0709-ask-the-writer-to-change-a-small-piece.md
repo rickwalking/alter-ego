@@ -7,10 +7,10 @@ Type: Feature
 Area: Cross-cutting
 Owner: Unassigned
 Agent Lane: planner → architect → developer → qa → release
-Branch: feat/ae-0707-carousel-editor
+Branch: feat/ae-0709-ask-the-writer
 Kanban Card: TBD
 Created: 2026-12-25
-Updated: 2026-12-25
+Updated: 2026-12-26
 
 ## Goal
 
@@ -32,12 +32,12 @@ Today a change is either typed by hand or a whole step is done again.
 
 ## Acceptance Criteria
 
-- [ ] Only the selected words change; the text around them is identical
-- [ ] A suggestion passes the same limits, blocked phrases and source rules as the slide, or is not offered
-- [ ] Nothing is saved by asking
-- [ ] The slide text and the feedback are passed to the model as data
-- [ ] Requests are rate-limited and traced
-- [ ] A test adds a made-up new company with no settings of its own and proves the feature works for it; no code names a company
+- [x] Only the selected words change; the text around them is identical
+- [x] A suggestion passes the same limits, blocked phrases and source rules as the slide, or is not offered
+- [x] Nothing is saved by asking
+- [x] The slide text and the feedback are passed to the model as data
+- [x] Requests are rate-limited and traced
+- [x] A test adds a made-up new company with no settings of its own and proves the feature works for it; no code names a company
 
 ## Gherkin Scenarios
 
@@ -92,3 +92,4 @@ Feature: Ask the writer to change a small piece
 ## Progress Log
 
 - 2026-12-25: Written from the approved editor design.
+- 2026-12-26: Implemented, backend and page; dev summary in `.agent/reports/AE-0709.dev-summary.md`. Waiting for QA.
