@@ -25,6 +25,11 @@ from rag_backend.domain.protocols.carousel_run import (
     CarouselStaleRunReaper,
 )
 from rag_backend.modules.autopilot.queue_bridge import AutopilotQueueBridge
+from rag_backend.modules.dashboard_autopilot import (
+    SCAN_INTERVAL_SECONDS,
+    DashboardAutopilotConfig,
+    dashboard_autopilot_pass,
+)
 from rag_backend.modules.generation_queue.application.dispatcher import Dispatcher
 from rag_backend.modules.generation_queue.constants import (
     DISPATCH_INTERVAL_SECONDS,
@@ -36,6 +41,7 @@ logger = structlog.get_logger()
 
 DbStep = Callable[[AsyncSession], Awaitable[int]]
 StopSignal = Callable[[], asyncio.Event]
+DASHBOARD_AUTOPILOT_STEP = "dashboard_autopilot"
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -84,6 +90,23 @@ async def run_periodic(steps: PeriodicSteps, stop: StopSignal, interval: float) 
         await _sleep_or_stop(stop, interval)
 
 
+async def run_dashboard_autopilot(
+    config: DashboardAutopilotConfig, stop: StopSignal
+) -> None:
+    """Let the autopilot decide the waiting steps every few seconds until ``stop``.
+
+    A loop of its own: the heavy steps take minutes, and a carousel would wait for them.
+    """
+    while not stop().is_set():
+        try:
+            await dashboard_autopilot_pass(config)
+        except Exception:
+            logger.exception(
+                LOG_PERIODIC_FAILED, step=DASHBOARD_AUTOPILOT_STEP, exc_info=True
+            )
+        await _sleep_or_stop(stop, SCAN_INTERVAL_SECONDS)
+
+
 async def run_dispatcher(
     dispatcher: Dispatcher, stop: StopSignal, alive_file: str
 ) -> None:
@@ -100,6 +123,7 @@ async def run_dispatcher(
 __all__ = [
     "PeriodicSteps",
     "StopSignal",
+    "run_dashboard_autopilot",
     "run_dispatcher",
     "run_periodic",
     "run_periodic_once",
