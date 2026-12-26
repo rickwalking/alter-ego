@@ -1,0 +1,234 @@
+"""Request and response bodies of the slide editor."""
+
+from __future__ import annotations
+
+from collections.abc import Mapping
+from datetime import datetime
+from typing import Annotated, Literal, Self
+
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints
+
+from rag_backend.domain.text_sizes import MAX_SIZE_STEP, MIN_SIZE_STEP
+from rag_backend.modules.slide_editor.public import (
+    MAX_TEXTS_PER_LANGUAGE,
+    TEXT_MAX_CHARS,
+    DraftToken,
+    DraftVersion,
+    EditorStage,
+    SlideIssue,
+    SlideWork,
+    VersionKind,
+)
+
+MAX_SLIDES_IN_A_SAVE = 20
+
+Language = Literal["pt", "en"]
+TextPath = Annotated[str, StringConstraints(max_length=64)]
+SlideText = Annotated[str, StringConstraints(max_length=TEXT_MAX_CHARS)]
+SizeStep = Annotated[int, Field(ge=MIN_SIZE_STEP, le=MAX_SIZE_STEP)]
+Texts = Annotated[dict[TextPath, SlideText], Field(max_length=MAX_TEXTS_PER_LANGUAGE)]
+Sizes = Annotated[dict[TextPath, SizeStep], Field(max_length=MAX_TEXTS_PER_LANGUAGE)]
+
+
+class SlideWorkBody(BaseModel):
+    """One slide as a person left it.
+
+    A text left out keeps what is saved. ``sizes`` names every text that is not at its
+    own size.
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    index: int
+    texts: dict[Language, Texts] = Field(default_factory=dict)
+    sizes: dict[Language, Sizes] = Field(default_factory=dict)
+    approved: bool = False
+
+    def to_work(self) -> SlideWork:
+        """The slide in the editor's own terms."""
+        texts = {str(language): each for language, each in self.texts.items()}
+        sizes = {str(language): each for language, each in self.sizes.items()}
+        return SlideWork(self.index, texts, sizes, self.approved)
+
+
+class DraftTokenBody(BaseModel):
+    """The draft the page has open, as the last answer named it."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    revision: int = Field(ge=0)
+    based_on: str = Field(max_length=32)
+
+    def to_token(self) -> DraftToken:
+        """The token in the editor's own terms."""
+        return DraftToken(self.revision, self.based_on)
+
+
+class SaveSlidesRequest(DraftTokenBody):
+    """The slides to save; one left out stays as it is saved."""
+
+    slides: list[SlideWorkBody] = Field(max_length=MAX_SLIDES_IN_A_SAVE)
+
+
+class TextLimitResponse(BaseModel):
+    """How long one text may be, from the contract the validator uses."""
+
+    max_characters: int
+    max_lines: int | None = None
+    max_words: int | None = None
+    min_words: int | None = None
+
+
+class SlideIssueResponse(BaseModel):
+    """Something a check found; ``field`` is the text's path when it is known."""
+
+    code: str
+    message: str
+    slide_index: int | None
+    locale: str | None
+    field: str | None
+    blocking: bool
+
+    @classmethod
+    def of(cls, issue: SlideIssue) -> Self:
+        """The response for ``issue``."""
+        return cls(
+            code=issue.code,
+            message=issue.message,
+            slide_index=issue.slide_index,
+            locale=issue.locale,
+            field=issue.field,
+            blocking=issue.blocking,
+        )
+
+
+class SlideWorkResponse(BaseModel):
+    """The texts, size steps and approval of one slide."""
+
+    index: int
+    texts: dict[str, dict[str, str]]
+    sizes: dict[str, dict[str, int]]
+    approved: bool
+
+    @staticmethod
+    def values(slide: SlideWork) -> dict[str, object]:
+        """The fields of ``slide``."""
+        return {
+            "index": slide.index,
+            "texts": _plain(slide.texts),
+            "sizes": _plain(slide.sizes),
+            "approved": slide.approved,
+        }
+
+    @classmethod
+    def of(cls, slide: SlideWork) -> Self:
+        """The response for ``slide``."""
+        return cls.model_validate(cls.values(slide))
+
+
+def _plain(by_language: Mapping[str, Mapping[str, object]]) -> dict[str, object]:
+    return {language: dict(each) for language, each in by_language.items()}
+
+
+class EditorSlideResponse(SlideWorkResponse):
+    """One slide with what its texts may hold."""
+
+    slide_type: str
+    limits: dict[str, dict[str, TextLimitResponse]]
+
+
+class SlideEditorResponse(BaseModel):
+    """The slides open in the editor and what can be done with them.
+
+    ``changed`` tells whether they differ from the carousel's own slides, and
+    ``files_pending`` that saved slides still wait to be made into files.
+    """
+
+    revision: int
+    based_on: str
+    saved_at: datetime | None
+    title: str
+    stage: EditorStage
+    languages: list[str]
+    running: bool
+    changed: bool
+    files_pending: bool
+    slides: list[EditorSlideResponse]
+    issues: list[SlideIssueResponse]
+
+
+class SlideDrawingResponse(BaseModel):
+    """A page with every slide drawn as in the final files.
+
+    ``slide_selector`` finds the slides in it, in order. The page is meant for a frame
+    of ``page_width`` by ``page_height`` without scripts.
+    """
+
+    revision: int
+    page: str
+    slide_selector: str
+    page_width: int
+    page_height: int
+
+
+class SlideVersionResponse(BaseModel):
+    """One kept version."""
+
+    number: int
+    kind: VersionKind
+    saved_at: datetime
+    saved_by: str | None
+
+    @classmethod
+    def of(cls, version: DraftVersion) -> Self:
+        """The response for ``version``."""
+        return cls(
+            number=version.number,
+            kind=version.kind,
+            saved_at=version.saved_at,
+            saved_by=version.saved_by_name,
+        )
+
+
+class SlideVersionSlidesResponse(SlideVersionResponse):
+    """One kept version with its slides, on the slides there are now."""
+
+    slides: list[SlideWorkResponse]
+
+
+class FinishSlidesResponse(BaseModel):
+    """What finishing did: new files, or the review goes on."""
+
+    outcome: Literal["files_made", "review_continues"]
+
+
+class SlideEditorRefusal(BaseModel):
+    """Why a request was refused, with what the checks found."""
+
+    code: str
+    slide_index: int | None = None
+    issues: list[SlideIssueResponse] = Field(default_factory=list)
+
+
+class SlideEditorRefusalResponse(BaseModel):
+    """The body of a refused request."""
+
+    detail: SlideEditorRefusal
+
+
+__all__ = [
+    "DraftTokenBody",
+    "EditorSlideResponse",
+    "FinishSlidesResponse",
+    "Language",
+    "SaveSlidesRequest",
+    "SlideDrawingResponse",
+    "SlideEditorRefusal",
+    "SlideEditorRefusalResponse",
+    "SlideEditorResponse",
+    "SlideIssueResponse",
+    "SlideVersionResponse",
+    "SlideVersionSlidesResponse",
+    "SlideWorkResponse",
+    "TextLimitResponse",
+]

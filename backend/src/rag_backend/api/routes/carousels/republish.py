@@ -74,6 +74,19 @@ def raise_republish_failure(errors: tuple[str, ...]) -> None:
     )
 
 
+async def republish_carousel_files(db: AsyncSession, project_id: str) -> None:
+    """Make the files again from the stored slides, or raise and keep the earlier ones.
+
+    A success clears the rebuild marker of a slide edit.
+    """
+    rendered_from = datetime.now(UTC)
+    result = await republish_completed_carousel(db, project_id)
+    if not result.completed:
+        raise_republish_failure(result.errors)
+    await CarouselProjectWriteOwner(db).clear_needs_republish(project_id, rendered_from)
+    await db.commit()
+
+
 @router.post(
     "/{project_id}/republish",
     response_model=CarouselRepublishResponse,
@@ -109,16 +122,7 @@ async def republish_carousel(
         )
     _reject_if_run_active(project.phase_status)
 
-    rendered_from = datetime.now(UTC)
-    result = await republish_completed_carousel(db, str(project_id))
-    if not result.completed:
-        raise_republish_failure(result.errors)
-
-    await CarouselProjectWriteOwner(db).clear_needs_republish(
-        str(project_id), rendered_from
-    )
-    await db.commit()
-
+    await republish_carousel_files(db, str(project_id))
     return CarouselRepublishResponse(
         project_id=str(project_id),
         status=REPUBLISH_STATUS_REPUBLISHED,
@@ -128,4 +132,4 @@ async def republish_carousel(
     )
 
 
-__all__ = ["raise_republish_failure", "router"]
+__all__ = ["raise_republish_failure", "republish_carousel_files", "router"]

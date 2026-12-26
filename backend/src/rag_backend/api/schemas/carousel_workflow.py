@@ -33,12 +33,19 @@ class EditorialWorkflowStartRequest(BaseModel):
 
 
 class LocalizedSlideReview(BaseModel):
-    """Bilingual slide copy exposed at content review."""
+    """Bilingual slide copy exposed at content review.
+
+    ``text_sizes`` is sent with an edit only: a size step per language and text. Without
+    it the stored sizes stay; an empty one puts every text back to its own size.
+    """
 
     slide_index: int
     slide_type: str
     presentation_pt: dict[str, object] = Field(default_factory=dict)
     presentation_en: dict[str, object] = Field(default_factory=dict)
+    text_sizes: dict[str, dict[str, int]] | None = Field(
+        default=None, exclude_if=lambda sizes: sizes is None
+    )
 
 
 class EditorialStructuredFeedback(BaseModel):

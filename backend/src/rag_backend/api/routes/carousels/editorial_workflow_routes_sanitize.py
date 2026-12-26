@@ -13,6 +13,7 @@ from rag_backend.domain.constants.carousel_workflow import (
     STRUCTURED_FEEDBACK_TARGET_PHASE_KEY,
 )
 from rag_backend.domain.copy_sanitize import sanitize_edited_copy
+from rag_backend.domain.text_sizes import TEXT_SIZES_KEY, clean_text_sizes
 
 
 def _sanitize_payload_strings(value: object) -> object:
@@ -49,12 +50,15 @@ def sanitize_edited_slides(
     sanitized: list[dict[str, object]] = []
     for slide in edited_slides:
         payload = slide.model_dump()
-        sanitized.append({
+        edited: dict[str, object] = {
             "slide_index": payload["slide_index"],
             "slide_type": sanitize_llm_input(str(payload["slide_type"])).lower(),
             "presentation_pt": _sanitize_payload_strings(payload["presentation_pt"]),
             "presentation_en": _sanitize_payload_strings(payload["presentation_en"]),
-        })
+        }
+        if slide.text_sizes is not None:
+            edited[TEXT_SIZES_KEY] = clean_text_sizes(slide.text_sizes) or {}
+        sanitized.append(edited)
     return sanitized
 
 
