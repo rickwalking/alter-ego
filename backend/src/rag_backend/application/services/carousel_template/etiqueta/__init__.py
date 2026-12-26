@@ -2,7 +2,8 @@
 
 from rag_backend.application.services.carousel_template.etiqueta.deck import (
     drawn_labels,
+    drawn_words,
     render_etiqueta_deck,
 )
 
-__all__ = ["drawn_labels", "render_etiqueta_deck"]
+__all__ = ["drawn_labels", "drawn_words", "render_etiqueta_deck"]
