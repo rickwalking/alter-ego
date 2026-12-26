@@ -53,6 +53,7 @@ from rag_backend.infrastructure.database.models.carousel import (
     CarouselSlideModel,
 )
 from rag_backend.modules.editorial.public import CarouselProjectWriteOwner
+from tests.support.text_review import text_review
 from tests.unit.application.owner_autofix_fixtures_ae0367 import (
     LOCK_VERSION,
     V3,
@@ -86,6 +87,9 @@ class _Workflow:
 
     def __init__(self) -> None:
         self.written: dict[str, object] = {}
+
+    async def get_workflow_state(self, project_id: str) -> None:
+        """These carousels have no workflow state."""
 
     async def patch_parked_checkpoint(
         self, project_id: str, values: dict[str, object]
@@ -175,6 +179,7 @@ async def _edit(
             db=db,
             workflow_service=cast(EditorialWorkflowService, workflow),
             repo=PostgresCarouselRepository(db),
+            text_review=text_review(db),
         )
     )
     command = SlideEditCommand(
@@ -194,6 +199,7 @@ async def _repair(db: AsyncSession, project_id: str) -> RepairResult:
             db=db,
             workflow_service=cast(EditorialWorkflowService, _Workflow()),
             repo=PostgresCarouselRepository(db),
+            text_review=text_review(db),
         )
     )
     return await service.repair(

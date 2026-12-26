@@ -60,6 +60,12 @@ from rag_backend.infrastructure.database.models.event_outbox import EventOutboxM
 from rag_backend.infrastructure.database.models.workflow_audit_log import (
     WorkflowAuditLogModel,
 )
+from tests.support.claim_rules import (
+    LAW_WITHOUT_SOURCE,
+    insurer_state,
+    warnings_of,
+)
+from tests.support.text_review import text_review
 
 pytestmark = pytest.mark.usefixtures("no_outbox_relay")
 
@@ -188,6 +194,7 @@ def _service(
             db=db,
             workflow_service=cast(EditorialWorkflowService, workflow),
             repo=PostgresCarouselRepository(db),
+            text_review=text_review(db),
             events=events,
         )
     )
@@ -237,6 +244,34 @@ class TestRepairService:
             body = await _slide_body(db, pid)
             assert "## PT" not in body and "**Body:**" not in body
             assert workflow.writes and "localized_slides" in workflow.writes[0]
+
+    async def test_a_repair_keeps_the_law_warning(
+        self, test_engine: AsyncEngine
+    ) -> None:
+        # Scenario: The warning is still there after an automatic repair
+        law: dict[str, object] = {
+            "slide_index": 5,
+            "slide_type": "content",
+            "presentation_pt": {
+                "slide_type": "content",
+                "heading": "O que contar",
+                "body": LAW_WITHOUT_SOURCE,
+            },
+        }
+        async with _factory(test_engine)() as db:
+            project = await _add_project(db)
+            state = {
+                **insurer_state(),
+                "phase_status": PHASE_STATUS_AWAITING_HUMAN,
+                "presentation_policy_version": _V1,
+                "localized_slides": [_scaffold_localized(), law],
+                "presentation_validation": _blocking_report(),
+            }
+            workflow = _FakeWorkflow(state)
+            result = await _service(db, workflow).repair(_command(project))
+            assert warnings_of(result.report) == [(5, "warning")]
+            stored = workflow.writes[0]["presentation_validation"]
+            assert warnings_of(stored) == [(5, "warning")]
 
     async def test_idempotent_noop_on_clean_content(
         self, test_engine: AsyncEngine

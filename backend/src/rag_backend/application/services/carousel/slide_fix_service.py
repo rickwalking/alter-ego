@@ -257,7 +257,8 @@ class SlideFixService:
             partial(fix_slide, _with_source(target, state), context)
             for target in selection.targets
         ]
-        return tuple(await gather_bounded(factories, self._deps.settings.concurrency))
+        results = await gather_bounded(factories, self._deps.settings.concurrency)
+        return tuple(results)
 
     def _recall_notes(
         self, state: Mapping[str, object], selection: TargetSelection

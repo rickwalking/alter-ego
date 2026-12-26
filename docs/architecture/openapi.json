@@ -6317,6 +6317,7 @@
           "outcome": {
             "enum": [
               "files_made",
+              "approval_needed",
               "review_continues"
             ],
             "title": "Outcome",
@@ -11862,7 +11863,7 @@
         "type": "object"
       },
       "SlideEditorResponse": {
-        "description": "The slides open in the editor and what can be done with them.\n\n``changed`` tells whether they differ from the carousel's own slides, and\n``files_pending`` that saved slides still wait to be made into files.",
+        "description": "The slides open in the editor and what can be done with them.\n\n``changed`` tells whether they differ from the carousel's own slides, and\n``files_pending`` that saved slides still wait to be made into files.\n``texts_final`` tells that the carousel is public and its scored texts must stay.",
         "properties": {
           "based_on": {
             "title": "Based On",
@@ -11920,6 +11921,10 @@
           "stage": {
             "$ref": "#/components/schemas/EditorStage"
           },
+          "texts_final": {
+            "title": "Texts Final",
+            "type": "boolean"
+          },
           "title": {
             "title": "Title",
             "type": "string"
@@ -11935,6 +11940,7 @@
           "running",
           "changed",
           "files_pending",
+          "texts_final",
           "slides",
           "issues"
         ],

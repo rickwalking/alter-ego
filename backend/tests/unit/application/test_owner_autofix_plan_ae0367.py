@@ -51,6 +51,11 @@ from rag_backend.application.services.carousel.presentation_review_pipeline impo
 from rag_backend.domain.constants.presentation_policy import (
     PRESENTATION_POLICY_VERSION_HERO_LOWER_THIRD_V3,
 )
+from tests.support.claim_rules import (
+    LAW_WITHOUT_SOURCE,
+    insurer_state,
+    warnings_of,
+)
 
 _V3 = PRESENTATION_POLICY_VERSION_HERO_LOWER_THIRD_V3
 _POLICY = load_presentation_policy(_V3)
@@ -384,6 +389,14 @@ class TestCheckpointPatch:
         assert CASING_REPAIRS_KEY not in slides[0]
         assert slides[1] == other
         assert "violations" in cast(dict[str, object], patch["presentation_validation"])
+
+    def test_the_law_warning_survives_the_patch(self) -> None:
+        # Scenario: The warning is still there after an automatic repair
+        slide = {"slide_index": 5, "presentation_pt": {"body": LAW_WITHOUT_SOURCE}}
+        state = {**insurer_state(), "localized_slides": [slide]}
+        patch = checkpoint_patch(state, [], _V3)
+        assert patch is not None
+        assert warnings_of(patch["presentation_validation"]) == [(5, "warning")]
 
     def test_no_presentation_copy_means_no_patch(self) -> None:
         assert checkpoint_patch({}, [], _V3) is None

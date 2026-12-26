@@ -34,11 +34,18 @@ from rag_backend.api.schemas.slide_editor import (
     TextLimitResponse,
 )
 from rag_backend.application.services.carousel.copy_budget_limits import FieldLimit
+from rag_backend.application.services.carousel.cover_switch_guard import (
+    ReopenRefusedError,
+)
+from rag_backend.application.services.carousel.final_review_scores import is_scored
 from rag_backend.domain.constants.carousel_conflicts import (
     CONFLICT_CODE_RUN_IN_PROGRESS,
     CONFLICT_CODE_SLIDE_DRAFT_CHANGED,
 )
-from rag_backend.domain.constants.carousel_workflow import PHASE_STATUS_IN_PROGRESS
+from rag_backend.domain.constants.carousel_workflow import (
+    PHASE_STATUS_IN_PROGRESS,
+    WORKFLOW_STATUS_APPROVED_FOR_PUBLISH,
+)
 from rag_backend.domain.models import CarouselProject
 from rag_backend.domain.models.carousel_conflict import (
     CarouselConflict,
@@ -82,6 +89,7 @@ class CarouselMark:
     phase_status: str
     lock_version: int
     files_pending: bool
+    texts_final: bool = False
 
 
 @dataclass(frozen=True)
@@ -160,6 +168,8 @@ def named_refusals() -> Iterator[None]:
         ) from exc
     except SlidesHeldError as exc:
         raise _refusal(exc.code, exc.slide_index, exc.issues) from exc
+    except ReopenRefusedError as exc:
+        raise _refusal(exc.reason, None, ()) from exc
     except EditorRefusalError as exc:
         raise _refusal(exc.code, exc.slide_index, ()) from exc
 
@@ -194,10 +204,16 @@ async def open_editor(
     """The carousel, for a user who may open it."""
     db, user, request = call.db, call.user, call.request
     row = await get_carousel_project_for_workflow_user(db, project_id, user)
+    texts_final = (
+        bool(row.is_public)
+        and row.workflow_status == WORKFLOW_STATUS_APPROVED_FOR_PUBLISH
+        and await is_scored(db, str(project_id))
+    )
     mark = CarouselMark(
         phase_status=str(row.phase_status or ""),
         lock_version=int(row.lock_version or 1),
         files_pending=row.needs_republish_since is not None,
+        texts_final=texts_final,
     )
     project = await _carousel(db, project_id)
     rows = await get_carousel_repo(db).get_slides_by_project(project_id)
@@ -243,6 +259,7 @@ def editor_response(editor: OpenEditor, draft: OpenDraft) -> SlideEditorResponse
         running=editor.running,
         changed=bool(changed_slides(deck.current.slides, draft.slides)),
         files_pending=editor.mark.files_pending,
+        texts_final=editor.mark.texts_final,
         slides=[
             EditorSlideResponse.model_validate({
                 **SlideWorkResponse.values(slide),

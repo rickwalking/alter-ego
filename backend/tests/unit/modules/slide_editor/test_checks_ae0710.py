@@ -1,6 +1,7 @@
 """What holds a slide in the editor, and what the export says of its size.
 
-Gherkin: tests/features/slide_editor_ae0710.feature
+Gherkin: tests/features/slide_editor_ae0710.feature and
+tests/features/law_warning_stays_ae0720.feature
 """
 
 from __future__ import annotations
@@ -36,6 +37,11 @@ from rag_backend.modules.slide_editor.public import (
     slide_issues,
     text_limits,
 )
+from tests.support.claim_rules import (
+    LAW_WARNING,
+    LAW_WITHOUT_SOURCE,
+    insurer_state,
+)
 from tests.support.personal_baseline.render import deck_html
 from tests.support.served_companies import TEST_COMPANY, serve_companies
 from tests.support.slide_editor import new_project, slide_rows
@@ -58,8 +64,36 @@ def _finished(
     return open_deck(CarouselSource(project, rows or slide_rows(project), {}))
 
 
-def _with_title(slides: tuple[SlideWork, ...], index: int) -> tuple[SlideWork, ...]:
-    sent = SlideWork(index, {"pt": {"heading": _LONG}})
+def _law_warnings(state: dict[str, object]) -> list[tuple[int | None, bool]]:
+    """The slide of each law warning, and whether it holds the slide."""
+    project = new_project(TEST_COMPANY)
+    project.status = "completed"
+    deck = open_deck(CarouselSource(project, slide_rows(project), state))
+    sent = SlideWork(7, {"pt": {"body": LAW_WITHOUT_SOURCE}})
+    own = [replace(each, approved=False) for each in deck.current.slides]
+    changed = accept(own, [sent])
+    refuse_held(deck, changed, {7})
+    return [
+        (each.slide_index, each.blocking)
+        for each in slide_issues(deck, changed)
+        if each.code == LAW_WARNING
+    ]
+
+
+# Scenario: The editor warns about a law without a source
+def test_a_law_without_a_source_is_a_warning() -> None:
+    assert _law_warnings(insurer_state()) == [(2, False), (7, False)]
+
+
+# Scenario: A studio without claim rules is not warned
+def test_a_studio_without_claim_rules_is_not_warned() -> None:
+    assert _law_warnings({}) == []
+
+
+def _with_title(
+    slides: tuple[SlideWork, ...], index: int, title: str = _LONG
+) -> tuple[SlideWork, ...]:
+    sent = SlideWork(index, {"pt": {"heading": title}})
     return accept([replace(each, approved=False) for each in slides], [sent])
 
 
@@ -148,6 +182,15 @@ async def test_texts_at_their_own_size_fit(company: str | None) -> None:
     deck = _finished(company)
     page = Painter(deck, bootstrap_strategies()).final_page(deck.current.slides, "pt")
     assert await overflowing(deck, page) == frozenset()
+
+
+# Scenario: A word too long for the slide is not approved
+@pytest.mark.parametrize("company", STUDIOS)
+async def test_a_word_wider_than_the_slide_is_found(company: str | None) -> None:
+    deck = _finished(company)
+    slides = _with_title(deck.current.slides, 3, "Beneficiário" + "s" * 60)
+    page = Painter(deck, bootstrap_strategies()).final_page(slides, "pt")
+    assert await overflowing(deck, page) == {3}
 
 
 def _no_file(_name: str) -> None:

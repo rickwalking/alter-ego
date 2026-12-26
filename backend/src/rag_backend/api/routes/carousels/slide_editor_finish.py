@@ -21,12 +21,14 @@ from rag_backend.api.routes.carousels.editorial_workflow import (
     accept_resume,
 )
 from rag_backend.api.routes.carousels.republish import republish_carousel_files
+from rag_backend.api.routes.carousels.slide_editor_fit import unfit_texts
 from rag_backend.api.routes.carousels.slide_editor_support import (
     REFUSALS,
     OpenEditor,
     OpenEditorDep,
     named_refusals,
 )
+from rag_backend.api.routes.carousels.text_review import announce_withdrawal
 from rag_backend.api.schemas.carousel_conflict import CarouselConflictResponse
 from rag_backend.api.schemas.carousel_workflow import (
     EditorialStructuredFeedback,
@@ -49,6 +51,7 @@ from rag_backend.modules.editorial import EditorialWorkflowHandlers
 from rag_backend.modules.slide_editor.public import (
     CODE_NOTHING_TO_FINISH,
     CODE_SLIDES_NOT_APPROVED,
+    CODE_TEXT_TOO_LARGE,
     DraftChangedError,
     EditorRefusalError,
     OpenDraft,
@@ -97,8 +100,10 @@ async def finish_slides(
         if edited:
             await drafts.finish(opened.token, opened.slides, str(editor.user.id))
         if editor.deck.finished:
-            await _make_files(editor, project_id, edited)
-            return FinishSlidesResponse(outcome="files_made")
+            withdrawn = await _make_files(editor, opened, edited)
+            return FinishSlidesResponse(
+                outcome="approval_needed" if withdrawn else "files_made"
+            )
     call = ResumeCall(
         request, editor.db, editor.user, finishing.handlers, _feedback(edited)
     )
@@ -118,18 +123,22 @@ def _edited(editor: OpenEditor, opened: OpenDraft) -> EditedSlides:
 
 
 async def _make_files(
-    editor: OpenEditor, project_id: str, edited: EditedSlides
-) -> None:
-    """Store the edited slides and make the files again.
+    editor: OpenEditor, opened: OpenDraft, edited: EditedSlides
+) -> bool:
+    """Store the edited slides and make the files again; True without an approval now.
+
+    A changed text of a company's carousel takes the approval back: it was given to
+    another text, whose scores no longer count.
 
     Slides stored by a finish whose files failed have nothing to edit any more, only
     files to make.
     """
     if not edited and not editor.mark.files_pending:
         raise EditorRefusalError(CODE_NOTHING_TO_FINISH)
+    project_id, withdrawn = str(editor.deck.project.id), False
     if edited:
         service = get_carousel_slide_edit_service(editor.request, editor.db)
-        await service.edit(
+        result = await service.edit(
             SlideEditCommand(
                 project_id=project_id,
                 phase_status=editor.mark.phase_status,
@@ -139,7 +148,23 @@ async def _make_files(
                 edited_slides=edited,
             )
         )
-    await republish_carousel_files(editor.db, project_id)
+        withdrawn = result.approval_withdrawn
+        await announce_withdrawal(project_id, withdrawn=withdrawn)
+    try:
+        await republish_carousel_files(editor.db, project_id)
+    except RuntimeError as exc:
+        await _name_unfit(editor, opened, exc)
+        raise
+    return withdrawn
+
+
+async def _name_unfit(
+    editor: OpenEditor, opened: OpenDraft, cause: RuntimeError
+) -> None:
+    """Name the slide whose text stopped the export, when that is what did."""
+    every = [slide.index for slide in opened.slides]
+    for issue in await unfit_texts(editor, opened.slides, every):
+        raise EditorRefusalError(CODE_TEXT_TOO_LARGE, issue.slide_index) from cause
 
 
 def _feedback(edited: EditedSlides) -> dict[str, object] | None:

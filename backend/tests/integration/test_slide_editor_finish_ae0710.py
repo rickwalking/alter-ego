@@ -1,6 +1,9 @@
 """Finish the edited slides: the files of a finished carousel, or the open review.
 
-Gherkin: tests/features/slide_editor_ae0710.feature
+Gherkin: tests/features/slide_editor_ae0710.feature,
+tests/features/edit_after_approval_ae0716.feature,
+tests/features/editor_waits_and_states_ae0718.feature and
+tests/features/law_warning_stays_ae0720.feature
 """
 
 from __future__ import annotations
@@ -11,14 +14,27 @@ from unittest.mock import AsyncMock
 import pytest
 from sqlalchemy import select
 
-from rag_backend.api.routes.carousels import republish, slide_editor
+from rag_backend.api.routes.carousels import (
+    republish,
+    slide_editor_fit,
+    text_review,
+)
 from rag_backend.application.services.carousel.editorial_finalize import (
     CarouselFinalizeResult,
 )
 from rag_backend.infrastructure.database.config import get_session_maker
 from rag_backend.infrastructure.database.models.carousel import CarouselProjectModel
+from rag_backend.infrastructure.database.models.persona_rubric import (
+    QualityRubricModel,
+)
 from rag_backend.modules.generation_queue.infrastructure.models import (
     GenerationRunModel,
+)
+from tests.integration.test_final_score_hold_ae0705 import _CRITERION as CLARITY
+from tests.support.claim_rules import (
+    LAW_WITHOUT_SOURCE,
+    insurer_state,
+    warnings_of,
 )
 from tests.support.served_companies import TEST_COMPANY
 from tests.support.slide_editor import stored_rows
@@ -33,6 +49,7 @@ from tests.support.slide_editor_pages import (
     titled,
     workflow,
 )
+from tests.support.text_review import StillCheckpoint
 
 __all__ = ["companies", "studio", "workflow"]
 
@@ -75,7 +92,7 @@ async def _edited(page: Page) -> None:
 @pytest.fixture(autouse=True)
 def _every_text_fits(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(
-        slide_editor, "overflowing", AsyncMock(return_value=frozenset())
+        slide_editor_fit, "overflowing", AsyncMock(return_value=frozenset())
     )
 
 
@@ -192,7 +209,7 @@ async def test_a_text_larger_than_its_place_is_not_approved(
 ) -> None:
     page = await studio.page(company)
     found = AsyncMock(return_value=frozenset({3, 5}))
-    monkeypatch.setattr(slide_editor, "overflowing", found)
+    monkeypatch.setattr(slide_editor_fit, "overflowing", found)
     larger = {"index": 3, "approved": True, "sizes": {"pt": {"body": 3}}}
 
     refused = await page.put(larger)
@@ -206,3 +223,139 @@ async def test_a_text_larger_than_its_place_is_not_approved(
     )
     assert (await page.put({"index": 5, "approved": True})).status_code == 200
     found.assert_awaited_once()
+
+
+# Scenario: A word too long for the slide is not approved
+@pytest.mark.parametrize("company", STUDIOS)
+async def test_a_word_too_long_for_the_slide_is_not_approved(
+    studio: Studio, monkeypatch: pytest.MonkeyPatch, company: str | None
+) -> None:
+    page = await studio.page(company)
+    found = AsyncMock(return_value=frozenset({3}))
+    monkeypatch.setattr(slide_editor_fit, "overflowing", found)
+    refused = await page.put({**titled(3), "approved": True})
+    assert refused.status_code == 422
+    (issue,) = refused.json()["detail"]["issues"]
+    assert (issue["code"], issue["slide_index"]) == ("text_too_large_for_slide", 3)
+
+
+# Scenario: Files that a text stops name the slide
+async def test_files_stopped_by_a_text_name_its_slide(
+    studio: Studio, files: AsyncMock, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    page = await studio.page(TEST_COMPANY, finished=True)
+    await _edited(page)
+    files.side_effect = RuntimeError("export_preflight_failed")
+    found = AsyncMock(return_value=frozenset({3}))
+    monkeypatch.setattr(slide_editor_fit, "overflowing", found)
+
+    for _attempt in range(2):
+        refused = await page.finish()
+        assert refused.status_code == 422, refused.text
+        detail = refused.json()["detail"]
+        assert (detail["code"], detail["slide_index"]) == (
+            "text_too_large_for_slide",
+            3,
+        )
+        await page.load()
+        assert page.seen["files_pending"] is True
+
+
+async def _give_approval(page: Page, **values: object) -> None:
+    """The carousel has a rubric and the final approval."""
+    async with get_session_maker()() as session:
+        made = QualityRubricModel(name="QA", criteria=[dict(CLARITY)])
+        session.add(made)
+        await session.flush()
+        project = await session.get(CarouselProjectModel, page.project_id)
+        assert project is not None
+        project.rubric_id = str(made.id)
+        project.workflow_status = "approved_for_publish"
+        for name, value in values.items():
+            setattr(project, name, value)
+        await session.commit()
+
+
+# Scenario: Finishing in the editor says that an approval is needed
+async def test_finishing_with_another_text_needs_an_approval(
+    studio: Studio, files: AsyncMock, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    checkpoint = StillCheckpoint()
+    monkeypatch.setattr(text_review, "checkpoint_reopener", lambda _request: checkpoint)
+    page = await studio.page(TEST_COMPANY, finished=True)
+    await _give_approval(page)
+    await _edited(page)
+
+    done = await page.finish()
+
+    assert done.json() == {"outcome": "approval_needed"}
+    files.assert_awaited_once()
+    assert checkpoint.asked == [page.project_id]
+    project = await _project(page)
+    assert (project.workflow_status, project.phase_status) == (
+        "draft",
+        "awaiting_human",
+    )
+    assert studio.still.patched[page.project_id]["rubric_scores"] == {}
+
+
+# Scenario: The warning is still there after finishing
+async def test_the_review_after_finishing_still_warns_about_a_law(
+    studio: Studio, files: AsyncMock, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(
+        text_review, "checkpoint_reopener", lambda _request: StillCheckpoint()
+    )
+    page = await studio.page(TEST_COMPANY, finished=True)
+    studio.still.states[page.project_id] = insurer_state()
+    await _give_approval(page)
+    law = {"index": 7, "texts": {"pt": {"body": LAW_WITHOUT_SOURCE}}}
+    assert (await page.put(law)).status_code == 200
+    await page.approve_all()
+
+    assert (await page.finish()).json() == {"outcome": "approval_needed"}
+
+    files.assert_awaited_once()
+    stored = studio.still.patched[page.project_id]["presentation_validation"]
+    assert warnings_of(stored) == [(2, "warning"), (7, "warning")]
+
+
+# Scenario: The editor says that published texts stay
+@pytest.mark.parametrize(
+    ("company", "is_public"),
+    [(TEST_COMPANY, True), (TEST_COMPANY, False), (None, True)],
+)
+async def test_the_editor_says_which_texts_are_final(
+    studio: Studio, company: str | None, is_public: bool
+) -> None:
+    page = await studio.page(company, finished=True)
+    assert page.seen["texts_final"] is False
+    await _give_approval(page, is_public=is_public)
+    final = company is not None and is_public
+    assert (await page.load())["texts_final"] is final
+
+
+# Scenario: An approval that cannot be taken back keeps the text
+async def test_a_published_carousel_keeps_its_text(
+    studio: Studio, files: AsyncMock
+) -> None:
+    page = await studio.page(TEST_COMPANY, finished=True)
+    await _give_approval(page, is_public=True)
+    await _edited(page)
+    before = await stored_rows(page.project_id)
+    refused = await page.finish()
+    assert refused.status_code == 422
+    assert refused.json()["detail"]["code"] == "carousel_published"
+    assert await stored_rows(page.project_id) == before
+    files.assert_not_awaited()
+    assert (await page.load())["changed"] is True
+    record = {
+        "slide_index": 3,
+        "slide_type": "content",
+        "presentation_pt": {"heading": "Outro", "body": "Texto."},
+        "presentation_en": {"heading": "Other", "body": "Text."},
+    }
+    body = {"edited_slides": [record]}
+    url = f"/api/carousels/{page.project_id}/slides"
+    direct = await page.client.patch(url, json=body, headers=page.headers)
+    assert (direct.status_code, direct.json()["detail"]) == (409, "carousel_published")

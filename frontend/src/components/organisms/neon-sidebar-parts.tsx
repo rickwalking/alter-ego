@@ -18,11 +18,14 @@ import {
   TEXT_MUTED,
 } from "@/constants/neon";
 import { usePersonalDeployment } from "@/components/providers";
+import { cn } from "@/lib/utils";
 import { isCompanyPage, isServedCompanyPage } from "@/lib/company-routes";
 import { useBusinessProfile } from "@/modules/business-profile";
 import type { SidebarSection } from "@/schemas/neon-sidebar";
 import { DASHBOARD_ROUTES } from "@/constants/dashboard-routes";
 
+/** Below lg the menu button lies over the start of the open menu. */
+const CLEAR_OF_MENU_BUTTON = "max-lg:pl-16";
 const CREATE_WORKSPACE_PREFIX = `${DASHBOARD_ROUTES.CREATE}/`;
 
 /**
@@ -49,7 +52,7 @@ function CompanyBrand(): React.ReactElement {
   const { data: profile } = useBusinessProfile();
   return (
     <div
-      className="flex h-14 items-center px-5"
+      className={cn("flex h-14 items-center px-5", CLEAR_OF_MENU_BUTTON)}
       style={{ borderBottom: `1px solid ${NEON_BORDER_SUBTLE}` }}
     >
       <strong className="truncate text-base" style={{ color: TEXT }}>
@@ -63,13 +66,8 @@ function CompanyBrand(): React.ReactElement {
 function PersonalBrand(): React.ReactElement {
   return (
     <div
-      style={{
-        height: "56px",
-        borderBottom: `1px solid ${NEON_BORDER_SUBTLE}`,
-        display: "flex",
-        alignItems: "center",
-        padding: "0 20px",
-      }}
+      className={cn("flex h-14 items-center px-5", CLEAR_OF_MENU_BUTTON)}
+      style={{ borderBottom: `1px solid ${NEON_BORDER_SUBTLE}` }}
     >
       <NeonLogoMark boxShadow={NEON_SIDEBAR_LOGO_SHADOW} />
       <div style={{ marginLeft: "12px" }}>

@@ -38,15 +38,15 @@ const editorKey = (projectId: string): readonly string[] => [
   projectId,
 ];
 
-/** The saved slides of a carousel; asked again while a run is changing them. */
+/** The saved slides of a carousel; asked again while a run or new files are on the way. */
 export function useSlideEditorQuery(
   projectId: string,
 ): UseQueryResult<SlideEditorState> {
   return useQuery({
     queryKey: editorKey(projectId),
     queryFn: () => readSlides(projectId),
-    refetchInterval: (query) =>
-      query.state.data?.running ? RUNNING_POLL_MS : false,
+    refetchInterval: ({ state: { data } }) =>
+      data?.running || data?.files_pending ? RUNNING_POLL_MS : false,
     refetchOnWindowFocus: false,
     refetchOnMount: "always",
     retry: false,

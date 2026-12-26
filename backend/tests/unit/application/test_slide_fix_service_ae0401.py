@@ -13,6 +13,7 @@ from typing import cast
 
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
+from structlog.testing import capture_logs
 
 from rag_backend.application.services.carousel.owner_autofix_plan import (
     AutofixContext,
@@ -56,6 +57,7 @@ from rag_backend.domain.constants.carousel_autofix import (
     AUTOFIX_STATUS_NOTHING_TO_FIX,
 )
 from rag_backend.domain.constants.carousel_workflow import PHASE_CONTENT, PHASE_DESIGN
+from rag_backend.domain.constants.slide_fix import LOG_SLIDE_FIX_ATTEMPT
 from rag_backend.infrastructure.database.carousel_repository import (
     PostgresCarouselRepository,
 )
@@ -131,13 +133,17 @@ class TestVoiceScoreFix:
                 settings=SlideFixSettings(concurrency=2),
             )
         )
-        outcome = await service.fix(
-            SlideFixCommand(
-                project_id=project_id,
-                expected_version=LOCK_VERSION,
-                phase=PHASE_CONTENT,
-            )
+        command = SlideFixCommand(
+            project_id=project_id, expected_version=LOCK_VERSION, phase=PHASE_CONTENT
         )
+        # Scenario: Every attempt of the automatic fix can be read afterwards
+        with capture_logs() as logs:
+            outcome = await service.fix(command)
+        (tried,) = [each for each in logs if each["event"] == LOG_SLIDE_FIX_ATTEMPT]
+        assert (tried["slide_index"], tried["score"]) == (2, 85.0)
+        assert tried["rules_before"] == ("voice_score_low",)
+        assert (tried["rules_after"], tried["refused"]) == ((), ())
+        assert tried["seconds"] >= 0
         assert outcome.status == AUTOFIX_STATUS_FIXED
         assert [r.slide_index for r in outcome.results] == [2]
         assert "voice_score_low" in rewriter.prompts[0]

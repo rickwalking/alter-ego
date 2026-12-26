@@ -14,6 +14,7 @@ from langchain_core.messages import BaseMessage, HumanMessage
 from rag_backend.agents.constants import KEY_OVERALL
 from rag_backend.agents.input_sanitizer import sanitize_llm_input
 from rag_backend.agents.prompts.registry import render_prompt, render_scoped_prompt
+from rag_backend.agents.prompts.team_notes import with_note
 from rag_backend.domain.constants.persona import (
     LOG_EVALUATE_PROMPT_FALLBACK,
     PERSONA_JUDGE_TEMPERATURE,
@@ -74,7 +75,7 @@ class PersonaAgent:
         content = sanitize_llm_input(content)
         context = sanitize_llm_input(context)
 
-        style_guide = self._build_style_guide()
+        style_guide = self.rewriting_guide(self.prompts, self._build_style_guide())
         prompt = (
             f"{style_guide}\n\nCONTEXT: {context}\n\nCONTENT TO REWRITE:\n{content}"
         )
@@ -142,6 +143,15 @@ class PersonaAgent:
     def style_guide(self) -> str:
         """The persona style guide (the slide prompt embeds it)."""
         return self._build_style_guide()
+
+    @staticmethod
+    def rewriting_guide(prompts: PromptScope, style_guide: str) -> str:
+        """``style_guide`` for whoever rewrites a text, after the writer's note.
+
+        The first draft follows the note, so a later rewrite must not undo it. The
+        voice score reads the guide without it.
+        """
+        return with_note(prompts.notes.writing, style_guide)
 
     def _build_style_guide(self) -> str:
         """Build the style guide via the prompt registry.

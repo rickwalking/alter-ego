@@ -4,7 +4,10 @@ from __future__ import annotations
 
 from collections.abc import Collection, Sequence
 
-from rag_backend.application.services.carousel.claims_gate import slide_violations
+from rag_backend.application.services.carousel.claims_gate import (
+    slide_violations,
+    unsourced_law,
+)
 from rag_backend.application.services.carousel.copy_budget_limits import (
     FieldLimit,
     LimitScope,
@@ -43,6 +46,8 @@ def slide_issues(
 ) -> tuple[SlideIssue, ...]:
     """Everything the validator, the claim rules and the slop gate find.
 
+    A law stated without a source is a warning; a person says whether it needs one.
+
     A deck made in Portuguese only is not held for the English it does not have.
     """
     records, state = deck.records_of(slides), deck.source.state
@@ -50,7 +55,9 @@ def slide_issues(
         records, policy_version=deck.project.presentation_policy_version
     )
     judged = (
-        slide_violations(state, records) if state.get(STATE_FIELD_CLAIM_RULES) else []
+        [*slide_violations(state, records), *unsourced_law(state, records)]
+        if state.get(STATE_FIELD_CLAIM_RULES)
+        else []
     )
     return tuple(
         SlideIssue(

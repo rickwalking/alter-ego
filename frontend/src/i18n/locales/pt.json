@@ -1834,6 +1834,11 @@
     "serverUnreachable": "Não foi possível falar com o servidor. Tente de novo em instantes."
   },
   "notFound": {
+    "carousel": {
+      "title": "Carrossel não encontrado",
+      "description": "Ele pode ter sido excluído ou pertencer a outra empresa.",
+      "back": "Ver os carrosséis"
+    },
     "code": "404",
     "title": "Página Não Encontrada",
     "description": "A página que você está procurando não existe.",
@@ -2525,7 +2530,6 @@
     "backHome": "Voltar ao início",
     "backToCarousels": "Voltar aos carrosséis",
     "viewerEyebrow": "Carrossel",
-    "metaTitle": "Carrosséis Visuais",
     "metaDescription": "Navegue pelos carrosséis visuais publicados e veja cada slide.",
     "metaTitleSuffix": "Pedro Marins · Carrosséis Visuais",
     "noCarousels": "Ainda não há carrosséis públicos.",
@@ -2559,6 +2563,8 @@
   },
   "pageTitles": {
     "suffix": "Pedro Marins",
+    "carousels": "Carrosséis Visuais",
+    "carouselNotFound": "Carrossel não encontrado",
     "home": "Eu coloco IA no seu produto",
     "blog": "Blog",
     "login": "Entrar",
@@ -2948,7 +2954,7 @@
       "reasons": {
         "research": "A pesquisa encontrou poucas fontes. Veja a pesquisa e aprove ou peça mais.",
         "outline": "O roteiro não tem o número certo de slides. Peça outro ou aprove.",
-        "voice_score": "O texto parece pouco com a sua voz: {detail} de 100. Mude o texto ou aprove você.",
+        "voice_score": "O texto parece pouco com a sua voz: {detail} de 100. Use a correção automática ou reescreva você, depois aprove.",
         "voice_not_scored": "A voz do texto não foi medida. Leia o texto e aprove você.",
         "blocked_phrase": "Há uma frase que você não permite: {detail}. Mude o texto.",
         "quality": "{detail, select, none {Uma verificação encontrou algo nos slides} other {Uma verificação encontrou algo no slide {detail}}}. Abra a etapa para ver o que mudar.",
@@ -3126,13 +3132,21 @@
       "pictures": "As imagens estão em revisão. Aprove-as na página do carrossel e depois mude os slides aqui.",
       "refused": "O slide {number} não foi aprovado. A lista ao lado diz o que corrigir.",
       "finishing": "Gerando os arquivos. Pode levar alguns minutos; os anteriores ficam até os novos estarem prontos.",
+      "filesPending": "Os novos arquivos estão sendo gerados; os anteriores ficam até eles estarem prontos. Se passar de alguns minutos, finalize de novo.",
       "filesMade": "Os novos arquivos estão prontos.",
+      "textsFinal": "Este carrossel já foi publicado, por isso os textos em português não podem mais mudar.",
+      "approvalNeeded": "Os novos arquivos estão prontos. Os textos mudaram, então o carrossel precisa ser aprovado de novo antes de ser publicado.",
+      "approveAgain": "Revisar e aprovar",
       "seeFiles": "Ver e publicar"
     },
     "finish": {
+      "slide_draft_changed": "O carrossel mudou depois que esta página foi aberta. Estes são os slides como estão agora.",
       "slides_held": "Ainda há algo a corrigir neste slide antes de finalizar.",
       "slides_not_approved": "Aprove todos os slides antes.",
       "slide_photo_missing": "Falta a foto do primeiro slide. Escolha de novo na página do carrossel.",
+      "text_too_large_for_slide": "Um texto não cabe neste slide, por isso os arquivos não foram gerados. Reabra o slide e encurte o texto.",
+      "carousel_published": "Este carrossel já foi publicado, por isso os textos dele não podem mudar.",
+      "review_not_reopened": "Este carrossel não pode mais ser aprovado de novo, por isso os textos dele não podem mudar.",
       "nothing_to_finish": "Nada mudou desde os últimos arquivos.",
       "waiting_for_pictures": "As imagens precisam ser aprovadas antes.",
       "persona_score_too_low": "Os textos ainda não soam como a persona. Reescreva aqui ou peça uma nova versão na página do carrossel.",

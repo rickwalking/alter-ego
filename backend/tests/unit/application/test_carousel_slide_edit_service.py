@@ -59,6 +59,7 @@ from rag_backend.infrastructure.database.models.event_outbox import EventOutboxM
 from rag_backend.infrastructure.database.models.workflow_audit_log import (
     WorkflowAuditLogModel,
 )
+from tests.support.text_review import text_review
 
 pytestmark = pytest.mark.usefixtures("no_outbox_relay")
 
@@ -78,6 +79,9 @@ class _FakeWorkflow:
     def __init__(self, *, parked: bool = True) -> None:
         self.parked = parked
         self.writes: list[dict[str, object]] = []
+
+    async def get_workflow_state(self, project_id: str) -> None:
+        """These carousels have no workflow state."""
 
     async def patch_parked_checkpoint(
         self, project_id: str, values: dict[str, object]
@@ -151,6 +155,7 @@ def _service(
             db=db,
             workflow_service=cast(EditorialWorkflowService, workflow),
             repo=PostgresCarouselRepository(db),
+            text_review=text_review(db),
             events=events,
         )
     )

@@ -10,7 +10,12 @@ import { cn } from "@/lib/utils";
 import { REFUSAL_CODES } from "../constants";
 import { useSlideEditorQuery } from "../hooks/use-slide-queries";
 import { refusalOf } from "../lib/refusal";
-import type { EditorUnavailableProps, SlideEditorPageProps } from "../types";
+import type {
+  EditorUnavailableProps,
+  FilesMade,
+  OpenedEditor,
+  SlideEditorPageProps,
+} from "../types";
 import { SlideEditor } from "./slide-editor";
 
 function EditorUnavailable({
@@ -44,12 +49,15 @@ export function SlideEditorPage({
 }: Readonly<SlideEditorPageProps>): React.ReactElement {
   const t = useTranslations("slideEditor.open");
   const { data, error, refetch } = useSlideEditorQuery(projectId);
-  const [opened, setOpened] = useState({ times: 0, filesMade: false });
+  const [opened, setOpened] = useState<OpenedEditor>({
+    times: 0,
+    made: null,
+  });
   const ask = useCallback(() => void refetch(), [refetch]);
   const reload = useCallback(
-    (filesMade: boolean): void => {
+    (made: FilesMade | null): void => {
       void refetch().then(() =>
-        setOpened(({ times }) => ({ times: times + 1, filesMade })),
+        setOpened(({ times }) => ({ times: times + 1, made })),
       );
     },
     [refetch],
@@ -63,7 +71,8 @@ export function SlideEditorPage({
             projectId={projectId}
             initial={data}
             running={data.running}
-            filesMade={opened.filesMade}
+            filesPending={data.files_pending}
+            made={opened.made}
             onBusy={ask}
             onReload={reload}
           />

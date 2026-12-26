@@ -14,6 +14,7 @@ import type {
   SlideEditing,
   TextPlace,
   Wish,
+  FilesMade,
 } from "../types";
 
 export interface SlideHistory {
@@ -74,8 +75,9 @@ export interface FinishInput {
   projectId: string;
   editing: SlideEditing;
   running: boolean;
+  filesPending: boolean;
   onBusy: () => void;
-  onReload: (filesMade: boolean) => void;
+  onReload: (made: FilesMade | null) => void;
   show: (slide: number) => void;
 }
 

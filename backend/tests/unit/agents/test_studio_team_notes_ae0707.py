@@ -1,15 +1,18 @@
 """How a studio wants a step done reaches that step's prompts and no other.
 
-Gherkin: tests/features/studio_team_ae0707.feature
+Gherkin: tests/features/studio_team_ae0707.feature and
+tests/features/editor_waits_and_states_ae0718.feature
 """
 
 from __future__ import annotations
 
 from dataclasses import replace
+from unittest.mock import MagicMock
 
 import pytest
 
 from rag_backend.agents.carousel_rubric_judge import CarouselRubricJudge
+from rag_backend.agents.persona_agent import PersonaAgent
 from rag_backend.agents.prompts import pack_render
 from rag_backend.agents.prompts.registry import render_scoped_prompt
 from rag_backend.agents.prompts.team_notes import with_note, with_scope_notes
@@ -17,6 +20,9 @@ from rag_backend.agents.source_synthesis_agent import SourceSynthesisAgent
 from rag_backend.application.services.carousel.image_prompt_package import (
     ImagePromptPackageRequest,
     render_image_prompt_package,
+)
+from rag_backend.application.services.carousel.phase_artifact_runner import (
+    PhaseArtifactRunner,
 )
 from rag_backend.application.services.carousel.types import SlideData
 from rag_backend.application.services.carousel_template.prompts import (
@@ -27,6 +33,7 @@ from rag_backend.application.services.carousel_template.prompts import (
 from rag_backend.domain.constants.prompt_packs import PromptCapability
 from rag_backend.domain.models import CarouselProject
 from rag_backend.domain.models.carousel_rubric import RubricJudgeRequest
+from rag_backend.domain.models.persona import PersonaProfile
 from rag_backend.domain.models.prompt_scope import LEGACY_SCOPE, PromptScope
 from rag_backend.domain.models.team_notes import TeamNotes
 from rag_backend.infrastructure.cache.ai_response_cache import get_ai_response_cache
@@ -207,3 +214,34 @@ async def test_the_review_text_reaches_the_judge() -> None:
     plain, told = _asked(model)
     assert _seen(told) == {_NOTES.review}
     assert told.endswith(plain)
+
+
+# Scenario: Later rewrites follow the writer's instruction too
+@pytest.mark.parametrize("scope", [LEGACY_SCOPE, _SCOPE], ids=["personal", "company"])
+async def test_a_text_rewritten_in_the_voice_keeps_the_writers_note(
+    scope: PromptScope,
+) -> None:
+    model, persona = RecordingModel(["a", "b"]), PersonaProfile(name="N")
+    await PersonaAgent(persona, model, scope).enforce("Copy")
+    told = PersonaAgent(persona, model, replace(scope, notes=_NOTES))
+    await told.enforce("Copy")
+    before, after = _asked(model)
+    assert after.endswith(before)
+    assert _seen(after) == {_NOTES.writing}
+    assert _seen(told.style_guide() + told._evaluate_prompt("Copy")) == set()
+
+
+# Scenario: Later rewrites follow the writer's instruction too
+@pytest.mark.parametrize("scope", [LEGACY_SCOPE, _SCOPE], ids=["personal", "company"])
+@pytest.mark.parametrize("persona", [PersonaProfile(name="N"), None])
+def test_shortening_and_repairs_follow_the_writers_note(
+    scope: PromptScope, persona: PersonaProfile | None
+) -> None:
+    def guide(prompts: PromptScope) -> str:
+        resolved = MagicMock(prompts=prompts, persona=persona)
+        return PhaseArtifactRunner._style_guide(MagicMock(), resolved)
+
+    plain, told = guide(scope), guide(replace(scope, notes=_NOTES))
+    assert told.endswith(plain)
+    assert _seen(told) == {_NOTES.writing}
+    assert _seen(plain) == set()
