@@ -1,6 +1,6 @@
 # AE-0728 — One try on the slower model in the automatic fix
 
-Status: In Development
+Status: Review
 Tier: T1
 Priority: Medium
 Type: Task
@@ -28,8 +28,8 @@ A slide that no try fixes gets three tries on the fast model and two on the reas
 
 ## Acceptance Criteria
 
-- [ ] WHEN the fast model did not fix a slide THE automatic fix SHALL try the reasoning model once.
-- [ ] WHEN the variable is set THE automatic fix SHALL use its value, and 0 SHALL turn the reasoning model off.
+- [x] WHEN the fast model did not fix a slide THE automatic fix SHALL try the reasoning model once.
+- [x] WHEN the variable is set THE automatic fix SHALL use its value, and 0 SHALL turn the reasoning model off.
 
 ## Gherkin Scenarios
 
@@ -38,3 +38,4 @@ A slide that no try fixes gets three tries on the fast model and two on the reas
 ## Progress Log
 
 - 2026-12-26: approved by the owner. A few more slides will go to a person.
+- 2026-12-26: built. Tests, gates and the Python 3.11 import pass; in review.
