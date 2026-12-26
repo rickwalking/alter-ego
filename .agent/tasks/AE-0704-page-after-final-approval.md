@@ -1,6 +1,6 @@
 # AE-0704 — Show the way to the files after the final approval
 
-Status: Dev Complete
+Status: Review
 Tier: T2
 Priority: High
 Type: Bug
@@ -39,7 +39,7 @@ See `frontend/tests/features/files-after-final-approval-ae0704.feature`.
 
 ## QA Checklist
 
-- [ ] Gates of the touched side
+- [x] Gates of the touched side
 - [ ] On production, with the test company
 
 ## Progress Log
