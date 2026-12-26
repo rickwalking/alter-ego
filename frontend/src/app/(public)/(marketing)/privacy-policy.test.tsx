@@ -139,6 +139,14 @@ describe.each(POLICIES)("the $locale privacy policy", (policy) => {
     expect(container.querySelector('a[href^="mailto:"]')).toBeNull();
   });
 
+  // Scenario: The footer is marked with the language it is written in
+  it("marks the footer with the language of the policy", async () => {
+    await open();
+    expect(
+      screen.getByRole("contentinfo").closest(`[lang="${policy.lang}"]`),
+    ).not.toBeNull();
+  });
+
   // Scenario: The marketing footer links the privacy policy
   it("ends with the marketing footer and its own privacy link", async () => {
     await open();
