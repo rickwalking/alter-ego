@@ -30,7 +30,7 @@ from rag_backend.infrastructure.database.models.persona_rubric import (
 from rag_backend.modules.generation_queue.infrastructure.models import (
     GenerationRunModel,
 )
-from tests.integration.test_final_score_hold_ae0705 import _CRITERION as CLARITY
+from tests.integration.final_review_support import CRITERION as CLARITY
 from tests.support.claim_rules import (
     LAW_WITHOUT_SOURCE,
     insurer_state,

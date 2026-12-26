@@ -3,7 +3,8 @@
 The drafts are scored in the content step, and people change texts after it. So the
 saved Portuguese text is scored when the images are approved, and again when an approval
 brings another text. A score below its minimum, or no score at all, holds the approval.
-A personal carousel, and a deck without a rubric, are never scored or held here.
+After two failed rounds a person may approve the scored text with a written reason. A
+personal carousel, and a deck without a rubric, are never scored or held here.
 """
 
 from __future__ import annotations
@@ -34,6 +35,16 @@ from rag_backend.application.services.carousel.editorial_distribution_pack impor
 from rag_backend.application.services.carousel.final_review_avatar import (
     ReviewDecision,
 )
+from rag_backend.application.services.carousel.final_review_rounds import (
+    ScoredText,
+    after_round,
+    approval_record,
+    earlier_review,
+    given_reason,
+    rounds_ended,
+    takes_reason,
+    with_rounds,
+)
 from rag_backend.application.services.carousel.localized_slide_builder import (
     PRESENTATION_PT_KEY,
     as_dict,
@@ -53,6 +64,11 @@ from rag_backend.domain.constants.carousel_rubric import (
     STATE_KEY_CONTENT_HASH,
     STATE_KEY_NOT_SCORED,
     STATE_KEY_RUBRIC_SCORES,
+)
+from rag_backend.domain.constants.final_review_rounds import (
+    LOG_EVENT_APPROVED_WITH_REASON,
+    SCORES_APPROVED_WITH_KEY,
+    STATE_FIELD_REVIEW_ROUNDS,
 )
 from rag_backend.domain.constants.prompt_packs import PROMPT_PACK_LEGACY
 from rag_backend.domain.models import CarouselProject
@@ -88,6 +104,11 @@ class _SavedDeck:
     def text(self) -> str:
         return saved_text(self.records)
 
+    @property
+    def round_text(self) -> ScoredText:
+        """The slides' words, one by one, for the rounds of the review."""
+        return ScoredText(self.rubric, _slide_words(self.records))
+
     def holds(self, scores: object) -> bool:
         """Whether ``scores`` are of this text and one is below its minimum."""
         return self.is_scored_by(scores) and any(
@@ -117,14 +138,20 @@ def _slide_texts(record: Record) -> Iterator[str]:
     yield from label_texts(record.get(VISUAL_KEY), LANGUAGE_PT)
 
 
-def saved_text(records: Sequence[Record]) -> str:
-    """The saved slides as one text, slide by slide, for the judge."""
-    slides = []
+def _slide_words(records: Sequence[Record]) -> dict[object, str]:
+    """The text of every slide that has one, by its number."""
+    found: dict[object, str] = {}
     for record in records:
         lines = [text.strip() for text in _slide_texts(record) if text.strip()]
         if lines:
-            slides.append(f"Slide {record.get(SLIDE_INDEX_KEY)}: " + "\n".join(lines))
-    return "\n\n".join(slides)
+            found[record.get(SLIDE_INDEX_KEY)] = "\n".join(lines)
+    return found
+
+
+def saved_text(records: Sequence[Record]) -> str:
+    """The saved slides as one text, slide by slide, for the judge."""
+    words = _slide_words(records)
+    return "\n\n".join(f"Slide {number}: {text}" for number, text in words.items())
 
 
 async def _saved_deck(db: AsyncSession | None, project_id: str) -> _SavedDeck | None:
@@ -154,6 +181,32 @@ async def changes_scored_text(
     return before != after and await is_scored(db, project_id)
 
 
+def _held_as_scored(deck: _SavedDeck, state: Record) -> FinalScores:
+    """The answer for a text already scored: its scores, or a person's reason."""
+    scores = as_dict(state.get(STATE_KEY_RUBRIC_SCORES)) or {}
+    if not deck.holds(scores):
+        return FinalScores()
+    if takes_reason(scores, given_reason(state)):
+        record = approval_record(state, scores)
+        logger.info(
+            LOG_EVENT_APPROVED_WITH_REASON, project_id=str(state.get("project_id", ""))
+        )
+        return FinalScores({
+            STATE_KEY_RUBRIC_SCORES: {**scores, SCORES_APPROVED_WITH_KEY: record},
+            STATE_FIELD_REVIEW_ROUNDS: rounds_ended(state),
+        })
+    return FinalScores(_counted(deck, state, scores), held=True)
+
+
+def _counted(deck: _SavedDeck, state: Record, scores: Record) -> dict[str, object]:
+    """The scores of this text and the rounds with them in."""
+    rounds = after_round(state, deck.round_text, scores)
+    return {
+        STATE_KEY_RUBRIC_SCORES: with_rounds(scores, rounds),
+        STATE_FIELD_REVIEW_ROUNDS: rounds,
+    }
+
+
 async def score_final_text(step: CarouselRubricStep, state: Record) -> FinalScores:
     """Score the saved text, unless the scores held are already of that text."""
     project_id = str(state.get("project_id", ""))
@@ -162,7 +215,7 @@ async def score_final_text(step: CarouselRubricStep, state: Record) -> FinalScor
         return FinalScores()
     previous = state.get(STATE_KEY_RUBRIC_SCORES)
     if deck.is_scored_by(previous):
-        return FinalScores(held=deck.holds(previous))
+        return _held_as_scored(deck, state)
     notes = await carousel_notes(step.db, deck.project)
     updates = await step.score(
         RubricScoreInput(
@@ -174,13 +227,14 @@ async def score_final_text(step: CarouselRubricStep, state: Record) -> FinalScor
             passages=cited_passages(state, deck.records),
             note=notes.review,
             final_text=deck.text,
+            earlier=earlier_review(state, deck.round_text),
         )
     )
-    scores = updates.get(STATE_KEY_RUBRIC_SCORES)
+    scores = as_dict(updates.get(STATE_KEY_RUBRIC_SCORES)) or {}
     if not deck.is_scored_by(scores):
         updates, held = {STATE_KEY_RUBRIC_SCORES: {STATE_KEY_NOT_SCORED: True}}, True
     else:
-        held = deck.holds(scores)
+        updates, held = _counted(deck, state, scores), deck.holds(scores)
     if held:
         logger.info(LOG_EVENT_FINAL_APPROVAL_HELD, project_id=project_id)
     return FinalScores(updates, held)
@@ -191,7 +245,8 @@ async def ensure_final_review_scores(
 ) -> None:
     """Raise ``ValueError`` when the text approved already has a score too low.
 
-    A text not scored yet passes here: the approval itself scores it first.
+    A text not scored yet passes here: the approval itself scores it first. So does a
+    person's reason, once two rounds failed.
     """
     if not decision.is_final_approve:
         return
@@ -200,7 +255,8 @@ async def ensure_final_review_scores(
         return
     records = merge_localized_slide_edits(deck.records, decision.edited)
     approved = replace(deck, records=records)
-    if approved.holds(state.get(STATE_KEY_RUBRIC_SCORES)):
+    scores = state.get(STATE_KEY_RUBRIC_SCORES)
+    if approved.holds(scores) and not takes_reason(scores, decision.reason):
         raise ValueError(ERR_RUBRIC_SCORE_TOO_LOW)
 
 

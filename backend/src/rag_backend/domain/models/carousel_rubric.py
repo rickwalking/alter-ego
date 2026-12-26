@@ -101,12 +101,31 @@ class CarouselRubricEvaluation:
 
 
 @dataclass(frozen=True)
+class EarlierCriterion:
+    """One criterion as the last review scored it."""
+
+    criterion_id: str
+    score: int
+    passed: bool
+    feedback: str = ""
+    slides: tuple[int, ...] = ()
+
+
+@dataclass(frozen=True)
+class EarlierReview:
+    """The last review of this carousel and the slides that changed since."""
+
+    criteria: tuple[EarlierCriterion, ...]
+    changed: frozenset[int]
+
+
+@dataclass(frozen=True)
 class RubricJudgeRequest:
     """Score ``content`` (the carousel's slides, in order) against ``rubric``.
 
     ``passages`` is the source text behind each slide, when the slides must cite.
     ``note`` is how the studio asked for the review to be done. ``names_slides`` asks
-    which slides lower each score.
+    which slides lower each score. ``earlier`` is the last review of the same carousel.
     """
 
     rubric: CarouselRubric
@@ -115,6 +134,7 @@ class RubricJudgeRequest:
     passages: str = ""
     note: str = ""
     names_slides: bool = False
+    earlier: EarlierReview | None = None
 
 
 @dataclass(frozen=True)
@@ -148,6 +168,8 @@ __all__ = [
     "CarouselRubric",
     "CarouselRubricEvaluation",
     "CriterionScore",
+    "EarlierCriterion",
+    "EarlierReview",
     "JudgedCriterion",
     "RubricJudgeRequest",
     "RubricScopedAgent",

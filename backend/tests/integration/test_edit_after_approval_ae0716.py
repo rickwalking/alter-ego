@@ -41,14 +41,14 @@ from rag_backend.modules.editorial.public import (
     CheckpointReopener,
 )
 from tests.integration.dashboard_autopilot_support import ME
-from tests.integration.test_final_score_hold_ae0705 import (
-    _APPROVED,
-    _CLEAR,
-    _UNCLEAR,
+from tests.integration.final_review_support import (
+    APPROVED,
+    CLEAR,
+    UNCLEAR,
     ReviewWorld,
-    _final,
-    _slide,
+    final_status,
     review,
+    slide_saying,
 )
 from tests.support.new_company import NEW_COMPANY
 from tests.support.served_companies import TEST_COMPANY
@@ -58,16 +58,16 @@ from tests.support.text_review import StillCheckpoint, text_review
 __all__ = ["review"]
 
 pytestmark = pytest.mark.integration
-_DRAFT_MARKS = f"## PT\n**Heading:** Quem recebe\n**Body:** {_CLEAR}"
+_DRAFT_MARKS = f"## PT\n**Heading:** Quem recebe\n**Body:** {CLEAR}"
 
 
 async def _approved(
     world: ReviewWorld, company: str | None, *, rubric: bool = True
 ) -> None:
     """An approved carousel whose files exist."""
-    await world.open(company, _CLEAR, rubric=rubric)
+    await world.open(company, CLEAR, rubric=rubric)
     await world.to_final_review()
-    assert _final(await world.approve()) == _APPROVED
+    assert final_status(await world.approve()) == APPROVED
     await world.world.change(world.project_id, status="completed")
 
 
@@ -139,20 +139,20 @@ async def test_a_changed_text_needs_another_approval(
 ) -> None:
     await _approved(review, company)
 
-    result = await _edit(review, _slide(_UNCLEAR))
+    result = await _edit(review, slide_saying(UNCLEAR))
 
     assert result.approval_withdrawn
     assert result.checkpoint_updated
     assert await _shown(review) == ("awaiting_human", "draft")
     state = await review.state()
-    assert _final(state) == ("awaiting_human", "draft")
+    assert final_status(state) == ("awaiting_human", "draft")
     assert state["current_phase"] == PHASE_FINAL_REVIEW
     assert state["rubric_scores"] == {}
     assert len(review.judge.read) == 1
 
     held = await review.approve()
-    assert _final(held) == ("awaiting_human", "draft")
-    assert review.judge.read[-1].content.endswith(_UNCLEAR)
+    assert final_status(held) == ("awaiting_human", "draft")
+    assert review.judge.read[-1].content.endswith(UNCLEAR)
     params = BackgroundResumeParams(
         project_id=review.project_id,
         action=REVIEW_ACTION_APPROVE,
@@ -166,9 +166,9 @@ async def test_a_changed_text_needs_another_approval(
         params, PHASE_FINAL_REVIEW, {**held, "rubric_scores": {}}
     )
 
-    again = await _edit(review, _slide(_CLEAR))
+    again = await _edit(review, slide_saying(CLEAR))
     assert not again.approval_withdrawn
-    assert _final(await review.approve()) == _APPROVED
+    assert final_status(await review.approve()) == APPROVED
 
 
 # Scenario: A repaired text is the one its review shows
@@ -188,7 +188,7 @@ async def test_a_repaired_text_is_shown_and_scored(review: ReviewWorld) -> None:
     assert result.checkpoint_updated
     assert await _shown(review) == ("awaiting_human", "draft")
     state = await review.state()
-    assert _final(state) == ("awaiting_human", "draft")
+    assert final_status(state) == ("awaiting_human", "draft")
     assert state["current_phase"] == PHASE_FINAL_REVIEW
     assert state["rubric_scores"] == {}
     [stored] = await stored_rows(review.project_id)
@@ -202,7 +202,7 @@ async def test_a_size_or_the_english_text_keeps_the_approval(
     review: ReviewWorld,
 ) -> None:
     await _approved(review, TEST_COMPANY)
-    slide = _slide(_CLEAR)
+    slide = slide_saying(CLEAR)
     english = {"slide_type": "content", "heading": "Who gets it", "body": "Half."}
     changed = {
         **slide,
@@ -210,8 +210,8 @@ async def test_a_size_or_the_english_text_keeps_the_approval(
         "text_sizes": {"pt": {"body": 1}},
     }
     assert not (await _edit(review, changed)).approval_withdrawn
-    assert await _shown(review) == _APPROVED
-    assert _final(await review.state()) == _APPROVED
+    assert await _shown(review) == APPROVED
+    assert final_status(await review.state()) == APPROVED
 
 
 # Scenario: Other carousels keep their approval
@@ -220,9 +220,9 @@ async def test_other_carousels_keep_their_approval(
     review: ReviewWorld, company: str | None, rubric: bool
 ) -> None:
     await _approved(review, company, rubric=rubric)
-    assert not (await _edit(review, _slide(_UNCLEAR))).approval_withdrawn
-    assert await _shown(review) == _APPROVED
-    assert _final(await review.state()) == _APPROVED
+    assert not (await _edit(review, slide_saying(UNCLEAR))).approval_withdrawn
+    assert await _shown(review) == APPROVED
+    assert final_status(await review.state()) == APPROVED
 
 
 # Scenario: An approval that cannot be taken back keeps the text
@@ -235,10 +235,10 @@ async def test_a_text_that_must_stay_is_not_changed(
     before = await stored_rows(review.project_id)
 
     with pytest.raises(ReopenRefusedError) as refused:
-        await _edit(review, _slide(_UNCLEAR), StillCheckpoint(reopens=False))
+        await _edit(review, slide_saying(UNCLEAR), StillCheckpoint(reopens=False))
 
     expected = "carousel_published" if public else "review_not_reopened"
     assert refused.value.reason == expected
     assert await stored_rows(review.project_id) == before
-    assert await _shown(review) == _APPROVED
-    assert _final(await review.state()) == _APPROVED
+    assert await _shown(review) == APPROVED
+    assert final_status(await review.state()) == APPROVED

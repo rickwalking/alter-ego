@@ -9,6 +9,7 @@ from pydantic import BaseModel, Field
 
 from rag_backend.domain.constants.carousel_presentation import SEVERITY_BLOCKER
 from rag_backend.domain.constants.carousel_workflow import SOURCE_TYPE_DOCUMENT
+from rag_backend.domain.constants.final_review_rounds import APPROVAL_REASON_MAX_CHARS
 
 ReviewAction = Literal["approve", "reject", "revise", "edit"]
 
@@ -60,11 +61,18 @@ class DrawnSlide(BaseModel):
 
 
 class EditorialStructuredFeedback(BaseModel):
-    """Phase-specific structured feedback for workflow resume (CP-019)."""
+    """Phase-specific structured feedback for workflow resume (CP-019).
+
+    ``approval_reason`` is why a person approves a company's carousel below a minimum
+    score; it counts at the final review only, after two failed rounds.
+    """
 
     target_phase: str | None = None
     edited_text: str | None = None
     edited_localized_slides: list[LocalizedSlideReview] | None = None
+    approval_reason: str | None = Field(
+        default=None, max_length=APPROVAL_REASON_MAX_CHARS
+    )
 
 
 class EditorialWorkflowResumeRequest(BaseModel):

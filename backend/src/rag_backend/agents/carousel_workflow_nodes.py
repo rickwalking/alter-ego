@@ -49,6 +49,7 @@ from rag_backend.domain.constants.content_feedback import (
     PAYLOAD_KEY_PARKED_ARTIFACTS,
     STATE_FIELD_CONTENT_ARTIFACTS_PARKED,
 )
+from rag_backend.domain.constants.final_review_rounds import APPROVAL_GIVEN_KEY
 from rag_backend.domain.constants.langfuse_tracing import (
     TRACE_FIELD_PHASE,
     TRACE_FIELD_PROJECT_ID,
@@ -555,13 +556,15 @@ async def final_review_phase_async(
     """The final review, whose approval counts once the approved text is scored.
 
     The scoring runs after the decision, so its scores are stored whatever they are. A
-    company's carousel below a minimum goes back to this review with them.
+    company's carousel below a minimum goes back to this review with them, unless a
+    person gave a reason that counts.
     """
     result = final_review_phase(state)
     if not result.get("quality_passed"):
         return result
     reviewed = cast(CarouselWorkflowState, {**state, **result})
     scores, held = await _final_scores(reviewed, config)
+    result.pop(APPROVAL_GIVEN_KEY, None)
     return {**result, **scores, **(reopen_review_updates() if held else {})}
 
 

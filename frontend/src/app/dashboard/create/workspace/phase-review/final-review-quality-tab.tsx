@@ -5,6 +5,7 @@ import { cn } from "@/lib/utils";
 import type { EditorialWorkflowState } from "@/modules/publishing";
 import { resolveRubricScores } from "../create-phase-review-helpers";
 import {
+  approvalReason,
   isNotScored,
   rubricScoresView,
   type RubricScoresView,
@@ -20,11 +21,14 @@ interface QualityTabProps {
 
 interface RubricScoresPanelProps {
   readonly view: RubricScoresView;
+  /** Why a person approved these scores below the minimum, if one did. */
+  readonly reason: string;
 }
 
 /** The rubric, its overall score and each criterion's score vs threshold. */
 function RubricScoresPanel({
   view,
+  reason,
 }: RubricScoresPanelProps): React.JSX.Element {
   const t = useTranslations("editorialWorkflow.review.finalReview.rubric");
   return (
@@ -35,6 +39,7 @@ function RubricScoresPanel({
       <p className={view.passed ? MUTED : BELOW}>
         {view.passed ? t("passed") : t("failed")}
       </p>
+      {reason && <p>{t("approvedWith", { reason })}</p>}
       <ul className="space-y-2">
         {view.criteria.map((row) => (
           <li
@@ -73,7 +78,7 @@ export function QualityTab({
   const scores = resolveRubricScores(state);
   const view = rubricScoresView(scores);
   if (view) {
-    return <RubricScoresPanel view={view} />;
+    return <RubricScoresPanel view={view} reason={approvalReason(scores)} />;
   }
   const entries = Object.entries(scores);
   if (entries.length === 0 || isNotScored(scores)) {

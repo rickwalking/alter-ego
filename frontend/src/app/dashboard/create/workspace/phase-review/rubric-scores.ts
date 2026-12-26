@@ -52,6 +52,19 @@ export function isNotScored(scores: Record<string, unknown>): boolean {
   return scores.not_scored === true;
 }
 
+/** Two reviews in a row failed, so a person may approve and say why. */
+export function personMayApprove(scores: Record<string, unknown>): boolean {
+  return (
+    scores.person_may_approve === true &&
+    rubricScoresView(scores)?.passed === false
+  );
+}
+
+/** Why a person approved below the minimum, once somebody did. */
+export function approvalReason(scores: Record<string, unknown>): string {
+  return text(asRecord(scores.approved_with).reason);
+}
+
 /**
  * The rubric evaluation in ``rubric_scores`` (rubric name, overall score and a
  * ``criteria`` list), or ``null`` for any other shape. Without a numeric
