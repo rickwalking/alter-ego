@@ -88,6 +88,16 @@ export interface LocalizedSlideReview {
   checklist?: boolean;
 }
 
+/** What the template writes on a slide that its reviewed copy does not say. */
+export interface DrawnSlide {
+  slide_index: number;
+  /** The company's closing sentence; empty on every other slide. */
+  sentence_pt: string;
+  sentence_en: string;
+  /** The source in the footer; empty when the slide names none. */
+  source: string;
+}
+
 export interface SlideImagePrompt {
   slide_index: number;
   title: string;
@@ -131,6 +141,8 @@ export interface EditorialWorkflowState {
   localized_slides?: LocalizedSlideReview[];
   /** Slides whose structured items render as one checklist line each. */
   checklist_slide_indexes?: number[];
+  /** Only on a company's carousel. */
+  drawn_slides?: DrawnSlide[];
   /** False when the template draws every picture itself: no image is stored. */
   takes_artwork?: boolean;
   presentation_validation?: SlideValidationReport | null;

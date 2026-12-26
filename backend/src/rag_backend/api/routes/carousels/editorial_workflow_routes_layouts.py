@@ -5,7 +5,10 @@ from uuid import UUID
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from rag_backend.api.dependencies.carousel_access import reload_carousel_project
-from rag_backend.api.schemas.carousel_workflow import EditorialWorkflowStateResponse
+from rag_backend.api.schemas.carousel_workflow import (
+    DrawnSlide,
+    EditorialWorkflowStateResponse,
+)
 from rag_backend.application.services.carousel.image_artwork import (
     artwork_slide_numbers,
 )
@@ -13,9 +16,15 @@ from rag_backend.application.services.carousel.localized_slide_builder import (
     resolve_slide_index,
     resolve_slide_type,
 )
+from rag_backend.application.services.carousel_template.identity import slide_identity
+from rag_backend.application.services.carousel_template.prompts import project_prompts
 from rag_backend.application.services.carousel_template.role_layouts import (
     checklist_slide_numbers,
 )
+from rag_backend.domain.citations import CITATION_KEY, CITATION_LABEL, clean_citation
+from rag_backend.domain.constants import SLIDE_TYPE_CTA
+from rag_backend.domain.constants.carousel import LANGUAGE_EN, LANGUAGE_PT
+from rag_backend.domain.constants.prompt_packs import PROMPT_PACK_LEGACY
 from rag_backend.domain.models import CarouselProject
 
 
@@ -32,6 +41,39 @@ def _slide_types(response: EditorialWorkflowStateResponse) -> dict[int, str]:
     return types
 
 
+def _sources(response: EditorialWorkflowStateResponse) -> dict[int, str]:
+    """Slide number -> the source its draft names."""
+    found: dict[int, str] = {}
+    for position, draft in enumerate(response.slide_drafts, start=1):
+        cited = clean_citation(draft.get(CITATION_KEY))
+        if cited is not None:
+            found[resolve_slide_index(draft, position)] = cited[CITATION_LABEL]
+    return found
+
+
+def _drawn(
+    response: EditorialWorkflowStateResponse, project: CarouselProject
+) -> list[DrawnSlide]:
+    """The closing sentence and the sources a company's slides show."""
+    if project_prompts(project).pack == PROMPT_PACK_LEGACY:
+        return []
+    identity, goal = slide_identity(project), project.cta_goal
+    types = _slide_types(response)
+    sources = _sources(response)
+    drawn = []
+    for number, slide_type in sorted(types.items()):
+        closes = slide_type == SLIDE_TYPE_CTA
+        drawn.append(
+            DrawnSlide(
+                slide_index=number,
+                sentence_pt=identity.cta_sentence(goal, LANGUAGE_PT) if closes else "",
+                sentence_en=identity.cta_sentence(goal, LANGUAGE_EN) if closes else "",
+                source=sources.get(number, ""),
+            )
+        )
+    return [each for each in drawn if each.sentence_pt or each.source]
+
+
 def apply_checklist_slides(
     response: EditorialWorkflowStateResponse,
     project: CarouselProject,
@@ -45,6 +87,7 @@ def apply_checklist_slides(
     return response.model_copy(
         update={
             "checklist_slide_indexes": sorted(numbers),
+            "drawn_slides": _drawn(response, project),
             "takes_artwork": artwork_slide_numbers(project) != frozenset(),
         }
     )

@@ -136,6 +136,7 @@ export interface WorkflowEventPayload {
   presentation_policy_version?: string | null;
   localized_slides?: EditorialWorkflowState["localized_slides"];
   checklist_slide_indexes?: EditorialWorkflowState["checklist_slide_indexes"];
+  drawn_slides?: EditorialWorkflowState["drawn_slides"];
   takes_artwork?: EditorialWorkflowState["takes_artwork"];
   presentation_validation?: EditorialWorkflowState["presentation_validation"];
   /** Run lifecycle payload field (``run.started`` / ``run.stage_changed`` / ``run.finished``). */

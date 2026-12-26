@@ -112,6 +112,7 @@ export const OWN_ISSUE_CODES: ReadonlySet<string> = new Set([
   "claim_testimonial",
   "claim_statistic_unsourced",
   "claim_article_not_in_source",
+  "claim_law_unsourced",
   "claim_forbidden_phrase",
 ]);
 

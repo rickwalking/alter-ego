@@ -16,6 +16,7 @@ from rag_backend.domain.claim_patterns import AFFIRMED, WHOLE, is_affirmed
 
 CLAIM_STATISTIC = "claim_statistic_unsourced"
 CLAIM_ARTICLE = "claim_article_not_in_source"
+CLAIM_LAW_UNSOURCED = "claim_law_unsourced"
 CLAIM_FORBIDDEN_PHRASE = "claim_forbidden_phrase"
 
 _PASSAGE_MAX_CHARS = 6_000
@@ -31,6 +32,11 @@ _ARTICLE_NUMBER = re.compile(r"Art\. (\d+(?:\.\d{3})?(?:-[A-Z])?)")
 _LAW = re.compile(r"\b\d{1,3}(?:[.,]\d{3})+/\d{4}\b|\b\d{4,6}/\d{4}\b")
 _LAW_NUMBER = re.compile(r"\blei\b[^\n]{0,20}\d", re.IGNORECASE)
 _CODE = re.compile(r"\bcódigo (?:d[eo]s? )?\w+|\b(?:CDC|CC)\b", re.IGNORECASE)
+_STATES_LAW = re.compile(
+    r"\b(?:a|na|pela|da|por|em)\s+lei\b|\blei\s+(?:n[ºo°.]|\d)|\bart(?:igo|\.)\s*\d"
+    r"|\bcódigo\s+(?:civil|de\s+defesa|d[eo]s?\s+seguros?)\b|\blegalmente\b",
+    re.IGNORECASE,
+)
 _LAW_OF_CODE = {
     "código civil": "10406",
     "cc": "10406",
@@ -146,6 +152,17 @@ def _wrong_citation(label: str, source: str) -> list[ClaimFinding]:
     ]
 
 
+def law_without_source(slide: SlideClaims) -> ClaimFinding | None:
+    """The first words that say what a law says on a slide that names no source."""
+    if slide.citation_label:
+        return None
+    for text in slide.texts:
+        found = _STATES_LAW.search(" ".join(_TAG.sub("", text).split()))
+        if found:
+            return ClaimFinding(CLAIM_LAW_UNSOURCED, found.group())
+    return None
+
+
 def _wording(text: str) -> list[ClaimFinding]:
     """The refused wording of ``text``, with number words read as figures."""
     plain = in_digits(text)
@@ -226,6 +243,7 @@ def cited_passage(label: str, source: str) -> str:
 __all__ = [
     "CLAIM_ARTICLE",
     "CLAIM_FORBIDDEN_PHRASE",
+    "CLAIM_LAW_UNSOURCED",
     "CLAIM_STATISTIC",
     "ClaimFinding",
     "SlideClaims",
@@ -233,5 +251,6 @@ __all__ = [
     "cited_articles",
     "cited_passage",
     "claim_findings",
+    "law_without_source",
     "missing_articles",
 ]

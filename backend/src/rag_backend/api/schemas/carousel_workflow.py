@@ -48,6 +48,15 @@ class LocalizedSlideReview(BaseModel):
     )
 
 
+class DrawnSlide(BaseModel):
+    """What the template writes on a slide that its copy does not say."""
+
+    slide_index: int
+    sentence_pt: str = ""
+    sentence_en: str = ""
+    source: str = ""
+
+
 class EditorialStructuredFeedback(BaseModel):
     """Phase-specific structured feedback for workflow resume (CP-019)."""
 
@@ -176,6 +185,14 @@ class EditorialWorkflowStateResponse(BaseModel):
             "(the item title); the editor edits exactly that line."
         ),
     )
+    drawn_slides: list[DrawnSlide] = Field(
+        default_factory=list,
+        exclude_if=lambda drawn: not drawn,
+        description=(
+            "What a company's slide draws besides its reviewed copy: the sentence of "
+            "the last slide and the source in the footer. Empty on personal carousels."
+        ),
+    )
     takes_artwork: bool = Field(
         default=True,
         description=(
@@ -198,6 +215,7 @@ class EditorialWorkflowStateResponse(BaseModel):
 
 
 __all__ = [
+    "DrawnSlide",
     "EditorialSourceInput",
     "EditorialStructuredFeedback",
     "EditorialWorkflowResumeAcceptedResponse",

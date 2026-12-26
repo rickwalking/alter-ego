@@ -17,6 +17,7 @@ import {
   resolveLocalizedSlides,
   slidesHaveCopyChanges,
   useSlideFieldErrors,
+  type DrawnSlide,
 } from "@/modules/editorial";
 
 import { ContentViolationList } from "./content-phase-violations";
@@ -52,6 +53,14 @@ function approvalBlocks(state: EditorialWorkflowState): {
     approvalBlocked:
       contentGateBlocked || hasBlockingPresentationViolations(state),
   };
+}
+
+/** What the template writes on a slide besides its copy, on a company's carousel. */
+function drawnSlide(
+  state: EditorialWorkflowState,
+  slideIndex: number,
+): DrawnSlide | undefined {
+  return state.drawn_slides?.find((each) => each.slide_index === slideIndex);
 }
 
 /** One validation run of the content gate (a resume bumps ``lock_version``). */
@@ -122,6 +131,7 @@ export function ContentPhaseReview({
             <ContentSlideRow
               key={`${slide.slide_index}-${slide.slide_type}`}
               slide={slide}
+              drawn={drawnSlide(state, slide.slide_index)}
               policyVersion={state.presentation_policy_version}
               errors={errors}
               handlers={handlers}

@@ -23,7 +23,7 @@ from rag_backend.application.services.carousel.presentation_policy import (
 from rag_backend.domain.constants.prompt_packs import PromptCapability
 from rag_backend.domain.models.prompt_scope import PackVoice, PromptScope
 
-_PACK = "business/v3"
+_PACK = "business/v4"
 _EDUCATIONAL = ("hook", "overview", "rule", "rule", "rule", "twist", "save", "cta")
 _NEWS = ("hook", "news", "impact", "impact", "impact", "twist", "verdict", "cta")
 _FORBIDDEN = re.compile(
@@ -153,3 +153,11 @@ def test_only_a_rule_deck_asks_for_a_citation() -> None:
     assert "source_id" not in news
     assert "- verdict:" in news
     assert "source_id" in _render(PromptCapability.OUTLINE)
+
+
+# Feature: tests/features/review_as_drawn_ae0706.feature
+# Scenario: Slides with points are asked for their source
+def test_the_outline_asks_slides_with_points_for_a_source() -> None:
+    asked = _render(PromptCapability.OUTLINE)
+    assert "Qualquer outro slide que diz o que uma lei" in asked
+    assert "Em overview e save, uma só\n" in asked
