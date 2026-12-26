@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 
 import { listenForActivity } from "@/lib/user-activity";
-import { renewSignIn } from "../lib/sign-in-renewal";
+import { followOtherPages, renewSignIn } from "../lib/sign-in-renewal";
 
 const RENEW_EVERY_MS = 300_000;
 const RETRY_AFTER_MS = 60_000;
@@ -21,12 +21,17 @@ export function useSignInRenewal(): void {
         nextAt = Date.now() + RETRY_AFTER_MS;
       }
     };
-    return listenForActivity(() => {
+    const unfollow = followOtherPages();
+    const unlisten = listenForActivity(() => {
       if (Date.now() < nextAt) {
         return;
       }
       nextAt = Date.now() + RENEW_EVERY_MS;
       void renew();
     });
+    return () => {
+      unlisten();
+      unfollow();
+    };
   }, []);
 }

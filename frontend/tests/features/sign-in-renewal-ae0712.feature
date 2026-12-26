@@ -39,6 +39,16 @@ Feature: Using the dashboard keeps a person signed in
     Then the renewal is cancelled
     And renewals go on after the change
 
+  Scenario: A renewal that never got an answer is dropped by the next one
+    Given a renewal without an answer for five minutes
+    When the person goes on working
+    Then the old renewal is cancelled before the new one is sent
+
+  Scenario: Another open page drops its renewal too
+    Given two open dashboard pages, one with a renewal without an answer yet
+    When the person signs out on the other one
+    Then the renewal is cancelled
+
   Scenario: Leaving the dashboard stops the renewals
     Given a dashboard page that is closed
     When the person clicks on another page
