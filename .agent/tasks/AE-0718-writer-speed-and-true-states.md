@@ -16,16 +16,17 @@ A person who works on a carousel gets an answer soon, and reads a state that is 
 
 ## Problem
 
-Three findings of the live check with real models and of the browser testers:
+Four findings of the live check with real models and of the browser testers:
 
 - A quarter of the requests for other words failed after a minute: the second model was asked only after the first had used all its time.
 - While a step is made right after an approval, the workspace shows it as approved.
+- A carousel that waits in line, or needs no pictures, says that 0 pictures are being made.
 - A published company carousel can be edited and approved slide by slide. Only finishing says that its texts cannot change.
 
 ## Scope
 
 - The order in which the writer asks its models.
-- The state the workspace reads.
+- The state the workspace reads, and the progress it shows.
 - A notice when the editor opens a published company carousel.
 
 ## Non-Goals
@@ -38,12 +39,13 @@ Three findings of the live check with real models and of the browser testers:
 - [x] WHEN the first model is silent for 8 seconds or fails THE writer SHALL ask the second one too and give the first answer.
 - [x] WHEN one model has answered THE writer SHALL stop waiting for the other.
 - [x] WHILE a run is making a step THE workspace state SHALL say in progress, not approved.
+- [x] WHILE a carousel waits in line, or WHERE no pictures have to be made, THE page SHALL not say that pictures are being made.
 - [x] WHEN a published company carousel with scored texts is opened THE editor SHALL say that its Portuguese texts can no longer change.
 
 ## Gherkin Scenarios
 
 - `backend/tests/features/editor_waits_and_states_ae0718.feature`
-- `frontend/tests/features/editor-published-notice-ae0718.feature`
+- `frontend/tests/features/true-states-ae0718.feature`
 
 ## QA Checklist
 

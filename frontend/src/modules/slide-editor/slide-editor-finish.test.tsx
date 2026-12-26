@@ -1,4 +1,4 @@
-/** Gherkin: tests/features/slide-editor-ae0710.feature, edit-after-approval-ae0716.feature, editor-published-notice-ae0718.feature */
+/** Gherkin: tests/features/slide-editor-ae0710.feature, edit-after-approval-ae0716.feature, true-states-ae0718.feature */
 import { fireEvent, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { HttpResponse } from "msw";
