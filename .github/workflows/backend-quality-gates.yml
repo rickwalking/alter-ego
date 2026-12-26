@@ -8,12 +8,9 @@ on:
       - 'scripts/ci/**'
       - 'docs/architecture/openapi.json'
       - '.github/workflows/backend-quality-gates.yml'
-  pull_request:
-    paths:
-      - 'backend/**'
-      - 'scripts/ci/**'
-      - 'docs/architecture/openapi.json'
-      - '.github/workflows/backend-quality-gates.yml'
+  # Pull requests: ci-gate.yml calls this workflow, so each gate runs once per PR
+  # and the required check waits for these very jobs.
+  workflow_call:
 
 concurrency:
   group: backend-quality-${{ github.ref }}
@@ -278,14 +275,17 @@ jobs:
         env:
           PIPAPI_PYTHON_LOCATION: ${{ env.pythonLocation }}/bin/python
 
-  test:
-    name: backend / Test & Coverage
+  test-part:
+    name: backend / Tests (${{ matrix.part }}/4)
     # Pinned: ubuntu-latest is now 26.04, which Playwright has no browsers for.
     runs-on: ubuntu-24.04
-    # AE-0417: a hung pytest teardown once ran this job ~3h. The suite takes
-    # about 28 min on a fast runner and 43 on a slow one, where the old limit of
-    # 45 cut off runs whose tests had all passed. 65 still stops a hang.
-    timeout-minutes: 65
+    # A hung pytest teardown once ran this job for 3 hours. A part takes about 8
+    # min on a fast runner.
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4]
     services:
       postgres:
         image: postgres:16-alpine
@@ -321,14 +321,67 @@ jobs:
       - name: Install the slide export browser
         run: uv run playwright install --with-deps chromium-headless-shell
 
-      - name: Run tests with coverage
+      - name: Run this part of the tests with coverage
         working-directory: .
         run: bash scripts/ci/gates.sh backend:test
         env:
           GATES_REQUIRE_ALL: "1"
+          BACKEND_TEST_PART: ${{ matrix.part }}/4
           DATABASE_URL: postgresql+asyncpg://test:test@localhost:5432/rag_test
           SECRET_KEY: test-secret-key-for-ci-tests!!
           ANON_SECRET_KEY: test-anon-secret-for-ci-tests!
+
+      - name: Hand the coverage to the combining job
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-part-${{ matrix.part }}
+          path: backend/coverage-part-${{ matrix.part }}
+          if-no-files-found: error
+          retention-days: 3
+
+  test:
+    name: backend / Test & Coverage
+    # The verdict on the whole suite: every part passed, and the joined coverage
+    # meets the diff gate. Runs after a failed part too, so this check goes red
+    # instead of being skipped.
+    needs: [test-part]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Every part of the tests passed
+        working-directory: .
+        run: test "${{ needs.test-part.result }}" = success
+
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86 # v5
+        with:
+          version: "0.13.5"
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: uv sync --locked
+
+      - name: Collect the coverage of every part
+        uses: actions/download-artifact@v4
+        with:
+          pattern: coverage-part-*
+          path: backend/coverage-parts
+          merge-multiple: true
+
+      - name: Join the coverage
+        working-directory: .
+        run: bash scripts/ci/gates.sh backend:test
+        env:
+          GATES_REQUIRE_ALL: "1"
+          BACKEND_COVERAGE_PARTS: coverage-parts
 
       - name: Enforce diff coverage ≥75% (blocking — AE-0049)
         working-directory: .
@@ -403,6 +456,13 @@ jobs:
           GATES_REQUIRE_ALL: "1"
           DATABASE_URL: postgresql+asyncpg://test:test@localhost:5432/rag_migrations
 
+      - name: Every mapped column exists after the migrations
+        working-directory: .
+        run: bash scripts/ci/gates.sh backend:schema-drift
+        env:
+          GATES_REQUIRE_ALL: "1"
+          DATABASE_URL: postgresql+asyncpg://test:test@localhost:5432/rag_migrations
+
       - name: Post PR summary on failure
         if: failure() && github.event_name == 'pull_request'
         working-directory: .
@@ -414,10 +474,17 @@ jobs:
             "Backend" "Migrations (fresh DB)" \
             "alembic upgrade head or downgrade base failed on a fresh database. A migration revision is broken, out of order, or non-reversible."
 
-  mutation:
-    name: backend / Mutation (blocking ≥75%)
-    needs: [test]
+  mutation-part:
+    name: backend / Mutation part (mutants ending in ${{ matrix.digits }})
+    # Each part tests the mutants whose number ends in one of its two digits, so
+    # the five parts cover every mutant. It does not wait for the test jobs: that
+    # added the whole test time to every pull request.
     runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        digits: ["10", "29", "38", "47", "56"]
     steps:
       - uses: actions/checkout@v4
 
@@ -434,17 +501,22 @@ jobs:
       - name: Install dependencies
         run: uv sync --locked
 
-      - name: Run mutation tests and enforce score ≥75% (blocking — AE-0049)
+      - name: Test this part's mutants
         working-directory: .
         run: bash scripts/ci/gates.sh backend:mutation
         env:
           GATES_REQUIRE_ALL: "1"
+          MUTATION_DIGITS: ${{ matrix.digits }}
           SECRET_KEY: test-secret-key-for-ci-tests!!
           ANON_SECRET_KEY: test-anon-secret-for-ci-tests!
 
-      - name: Show mutation results
-        if: always()
-        run: uv run mutmut results
+      - name: Hand the counts to the scoring job
+        uses: actions/upload-artifact@v4
+        with:
+          name: mutation-stats-${{ matrix.digits }}
+          path: backend/mutants/mutmut-cicd-stats.json
+          if-no-files-found: error
+          retention-days: 3
 
       - name: Show surviving mutant diffs
         if: always()
@@ -454,9 +526,36 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: mutmut-survivors
+          name: mutmut-survivors-${{ matrix.digits }}
           path: backend/mutmut-survivors.txt
           if-no-files-found: ignore
+
+  mutation:
+    name: backend / Mutation (blocking ≥75%)
+    # One score over every part. mutation_score.py fails when a mutant has no
+    # result, so a part that lost mutants cannot raise the score.
+    needs: [mutation-part]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Every part of the mutation run finished
+        working-directory: .
+        run: test "${{ needs.mutation-part.result }}" = success
+
+      - uses: actions/checkout@v4
+
+      - name: Collect the counts of every part
+        uses: actions/download-artifact@v4
+        with:
+          pattern: mutation-stats-*
+          path: backend/mutation-parts
+
+      - name: Enforce score ≥75% (blocking — AE-0049)
+        working-directory: .
+        run: bash scripts/ci/gates.sh backend:mutation
+        env:
+          GATES_REQUIRE_ALL: "1"
+          MUTATION_PARTS: mutation-parts
 
       - name: Post PR mutation summary on failure
         if: failure() && github.event_name == 'pull_request'
@@ -468,6 +567,63 @@ jobs:
           bash scripts/ci/post-pr-quality-comment.sh \
             "Backend" "Mutation (blocking ≥75%)" \
             "Mutation score dropped below the 75% threshold. Review \`mutmut results\` and strengthen the failing tests."
+
+  policy:
+    name: backend / Policy
+    # The repository's own checkers. They used to run only inside ci-gate.yml's
+    # second pass over every gate.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86 # v5
+        with:
+          version: "0.13.5"
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: uv sync --locked
+
+      - name: Prompts live in the registry
+        working-directory: .
+        run: bash scripts/ci/gates.sh backend:inline-prompts
+
+      - name: Every Gherkin scenario has a test
+        if: always()
+        working-directory: .
+        run: bash scripts/ci/gates.sh backend:gherkin-refs
+
+      - name: The removed v1 blog stays removed
+        if: always()
+        working-directory: .
+        run: bash scripts/ci/gates.sh backend:blog-v1-dead-code
+
+      - name: Redis clients come from the factory
+        if: always()
+        working-directory: .
+        run: bash scripts/ci/gates.sh backend:redis-factory
+
+      - name: Autopilot settings match between deploy and compose
+        if: always()
+        working-directory: .
+        run: bash scripts/ci/gates.sh backend:autopilot-env
+
+      - name: Health checks use the loopback address
+        if: always()
+        working-directory: .
+        run: bash scripts/ci/gates.sh backend:healthcheck-loopback
+
+      - name: Bandit (advisory)
+        if: always()
+        working-directory: .
+        run: bash scripts/ci/gates.sh backend:bandit
 
   dead-code:
     name: backend / Dead Code

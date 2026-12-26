@@ -6,12 +6,23 @@ The full `/qa-agent` skill remains **on-demand** for acceptance-criteria validat
 
 ## Workflows
 
-| Project | Workflow file | Triggers |
-|---------|---------------|----------|
-| Backend | [`.github/workflows/backend-quality-gates.yml`](../../.github/workflows/backend-quality-gates.yml) | `backend/**`, `scripts/ci/**` |
-| Frontend | [`.github/workflows/frontend-quality-gates.yml`](../../.github/workflows/frontend-quality-gates.yml) | `frontend/**`, `scripts/ci/**` |
+| Workflow | File | Runs on |
+|----------|------|---------|
+| CI Gate | [`ci-gate.yml`](../../.github/workflows/ci-gate.yml) | Every pull request. Calls the two workflows below for the sides the change touches, then reports one check, `ci-gate` |
+| Backend | [`backend-quality-gates.yml`](../../.github/workflows/backend-quality-gates.yml) | Called by CI Gate; on its own after a push to `main` |
+| Frontend | [`frontend-quality-gates.yml`](../../.github/workflows/frontend-quality-gates.yml) | Called by CI Gate; on its own after a push to `main` |
 
-Both workflows run on **all pull requests** (any base branch) when matching paths change.
+Each gate runs **once** per pull request (AE-0719). Before, both quality workflows ran on the pull request and CI Gate ran every gate again. On a pull request the checks carry the caller's name in front, for example `backend-gate / backend / Lint & Format`.
+
+### Long runs are split
+
+| Run | Parts | How the parts become one result |
+|-----|-------|-------------------------------|
+| Backend tests | 4 | [`test_shard.py`](../../scripts/ci/test_shard.py) gives each file to one part. `backend / Test & Coverage` joins the coverage and fails when any part failed |
+| Backend mutation | 5 | Each part tests the mutants whose number ends in its digits. `backend / Mutation (blocking ≥75%)` adds the results up with [`mutation_score.py`](../../scripts/ci/mutation_score.py) and fails when a mutant has no result |
+| Frontend tests | 2 | `vitest --shard` |
+
+Mutation does not wait for the tests. A new test file needs no registration: the parts are worked out from the files on disk.
 
 ## Backend jobs
 
@@ -26,7 +37,8 @@ Both workflows run on **all pull requests** (any base branch) when matching path
 | `backend / Test & Coverage` | pytest + diff-cover ≥75% vs `main` |
 | `backend / Dead Code` | vulture |
 | `backend / Duplication` | jscpd (`backend/.jscpd.json`) |
-| `backend / Mutation (advisory)` | mutmut (non-blocking) |
+| `backend / Policy` | the short repository checks: inline prompts, Gherkin references, Redis factory, loopback health checks and others |
+| `backend / Mutation (blocking ≥75%)` | mutmut |
 
 ## Frontend jobs
 
@@ -38,6 +50,7 @@ Both workflows run on **all pull requests** (any base branch) when matching path
 | `frontend / Test` | vitest |
 | `frontend / Format` | Prettier |
 | `frontend / Security` | `npm audit --audit-level=high` |
+| `frontend / Policy` | component types, Gherkin references, removed blog v1 code |
 | `frontend / Mutation (advisory)` | Stryker (non-blocking) |
 
 ## Diff-scoped scripts
@@ -54,7 +67,7 @@ Both workflows run on **all pull requests** (any base branch) when matching path
 
 1. **reviewdog** — inline file/line comments on PRs when lint fails (Ruff, ESLint).
 2. **`post-pr-quality-comment.sh`** — summary comment linking to QA checkpoints when a blocking job fails.
-3. **Mutation advisory** — non-blocking jobs post a summary; they do not block merge.
+3. **Mutation** — the backend score blocks the merge below 75%; the frontend job posts a summary and does not block.
 
 ## Local commands
 
@@ -85,27 +98,7 @@ cd frontend && npm run lint && npm run lint:changed && npm run typecheck
 
 ## Branch protection (GitHub Settings)
 
-Require these status checks on `main`:
-
-**Backend**
-
-- `backend / Lint & Format`
-- `backend / Strict Diff (args & complexity)`
-- `backend / Type Check`
-- `backend / Test & Coverage`
-- `backend / Security`
-
-**Frontend**
-
-- `frontend / Lint`
-- `frontend / Lint (changed)`
-- `frontend / Type Check`
-- `frontend / Test`
-- `frontend / Security`
-
-Enable **Require branches to be up to date before merging**.
-
-Mutation jobs are intentionally **excluded** from required checks until baselines stabilize.
+`main` requires one check: `ci-gate`. It fails when a blocking job of a called workflow, or the job that detects the changed sides, failed or was cancelled. A side that the change does not touch is skipped and counts as passed. Frontend mutation, dead files and test duplication are advisory.
 
 ## What CI catches vs manual QA
 

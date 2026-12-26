@@ -67,6 +67,8 @@ working-post-*.png
 *.py.bak
 mutmut-cache/
 backend/mutants/
+backend/mutation-parts/
+backend/coverage-part*
 
 .impeccable/
 
