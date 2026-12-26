@@ -9,6 +9,8 @@ export interface StudioAgentChange {
 
 export interface StudioAgentRowProps {
   agent: StudioAgent;
+  /** Shown below the name. */
+  children?: React.ReactNode;
 }
 
 /** What is typed in a row and not saved yet. */
@@ -29,4 +31,22 @@ export interface StudioAgentForm extends StudioAgentDraft {
 export interface WayOfWorkingProps {
   agent: StudioAgent;
   form: StudioAgentForm;
+}
+
+/** The carousel whose autopilot is shown, and the step the page shows. */
+export interface AutopilotCarousel {
+  id: string;
+  phase?: string;
+  phaseStatus?: string;
+  /** Called when the carousel is at another step than the page shows. */
+  onBehind: () => Promise<unknown>;
+}
+
+export interface StudioTeamCardProps {
+  carousel?: AutopilotCarousel;
+}
+
+export interface CarouselAutopilotSwitchProps {
+  carousel: AutopilotCarousel;
+  name: string;
 }

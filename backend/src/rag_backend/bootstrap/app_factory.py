@@ -128,6 +128,9 @@ from rag_backend.modules.autopilot.webhook_constants import APP_STATE_ENGINE
 from rag_backend.modules.business_profile.api.router import (
     router as business_profile_router,
 )
+from rag_backend.modules.dashboard_autopilot.api.router import (
+    router as dashboard_autopilot_router,
+)
 from rag_backend.modules.image_bridge.api.router import router as image_bridge_router
 from rag_backend.modules.studio_team.api.router import router as studio_team_router
 
@@ -333,6 +336,7 @@ def _register_routes(app: FastAPI) -> None:
     app.include_router(telegram_webhook_router, prefix="/api")
     app.include_router(business_profile_router, prefix="/api")
     app.include_router(studio_team_router, prefix="/api")
+    app.include_router(dashboard_autopilot_router, prefix="/api")
     app.include_router(image_bridge_router, prefix="/api")
     app.include_router(image_bridge_inputs.router, prefix="/api")
 

@@ -79,6 +79,7 @@ export default function CreateWorkspacePage(): React.ReactElement {
             activeStepId={activeStepId}
             projectId={workspace.projectId}
             generationLog={workspace.generationLog}
+            onStepBehind={editorialWorkflow.refreshState}
           />
         </div>
       </div>

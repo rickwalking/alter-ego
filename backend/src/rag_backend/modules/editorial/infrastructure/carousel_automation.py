@@ -287,6 +287,15 @@ class CarouselAutomationAcl:
             await self._repo.get_slides_by_project(project.id), project
         )
 
+    async def takes_no_artwork(self, project_id: str) -> bool:
+        """The carousel's format draws every slide without a generated picture."""
+        from rag_backend.application.services.carousel.image_artwork import (
+            artwork_slide_numbers,
+        )
+
+        project = await self.load_project(project_id)
+        return project is not None and artwork_slide_numbers(project) == frozenset()
+
     async def render_pending_since(self, project_id: str) -> datetime | None:
         """When slide changes started to owe a render (the needs-republish
         marker), read fresh; None when nothing is owed. A review sent while it

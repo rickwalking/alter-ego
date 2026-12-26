@@ -4,10 +4,15 @@ import { CreateWorkspaceSidebar } from "./create-workspace-sidebar";
 import { WORKFLOW_PHASE_STATUS } from "@/constants/workflow";
 import { NEON_CYAN, NEON_MAGENTA, NEON_RED } from "@/constants/neon";
 import type { CarouselProjectResponse } from "@/schemas/carousel";
+import type { StudioTeamCardProps } from "@/modules/studio-team/types";
 import type { EditorialWorkflowState } from "@/modules/publishing";
 
 vi.mock("@/modules/studio-team", () => ({
-  StudioTeamCard: () => <div>team</div>,
+  StudioTeamCard: ({ carousel }: StudioTeamCardProps) => (
+    <div>
+      team of {carousel?.id} at {carousel?.phase} {carousel?.phaseStatus}
+    </div>
+  ),
 }));
 
 /**
@@ -54,13 +59,14 @@ describe("CreateWorkspaceSidebar", () => {
         }}
         activeStepId="outline"
         projectId="p1"
+        onStepBehind={() => Promise.resolve()}
       />,
     );
 
     const badge = phaseBadge();
     expect(badge).toBeDefined();
     expect(badge).toHaveStyle({ color: NEON_RED });
-    expect(screen.getByText("team")).toBeInTheDocument();
+    expect(screen.getByText("team of p1 at content failed")).toBeVisible();
   });
 
   /**
@@ -76,6 +82,7 @@ describe("CreateWorkspaceSidebar", () => {
         workflowState={baseState}
         activeStepId="outline"
         projectId="p1"
+        onStepBehind={() => Promise.resolve()}
       />,
     );
 
@@ -95,6 +102,7 @@ describe("CreateWorkspaceSidebar", () => {
         }}
         activeStepId="outline"
         projectId="p1"
+        onStepBehind={() => Promise.resolve()}
       />,
     );
 
@@ -121,6 +129,7 @@ describe("CreateWorkspaceSidebar", () => {
         }}
         activeStepId="outline"
         projectId="p1"
+        onStepBehind={() => Promise.resolve()}
       />,
     );
     const link = screen.queryByRole("link", { name: /Edit the slides/ });

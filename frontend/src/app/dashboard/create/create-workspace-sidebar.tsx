@@ -28,12 +28,18 @@ const sidebarCardStyle = {
   padding: "20px",
 };
 
+/** Beside a long step the pinned column scrolls by itself, so its end is reachable. */
+const OWN_SCROLL_CLASS =
+  "md:max-h-[calc(100dvh-100px)] md:overflow-y-auto md:overscroll-contain";
+
 export interface CreateWorkspaceSidebarProps {
   project: CarouselProjectResponse;
   workflowState: EditorialWorkflowState | null;
   activeStepId: string;
   projectId: string;
   generationLog?: GenerationLogView;
+  /** Reads the workflow again when it moved without this page. */
+  onStepBehind: () => Promise<unknown>;
 }
 
 /** The phase fields the summary card shows (all null before a workflow). */
@@ -103,6 +109,7 @@ export function CreateWorkspaceSidebar({
   activeStepId,
   projectId,
   generationLog,
+  onStepBehind,
 }: Readonly<CreateWorkspaceSidebarProps>): React.ReactElement {
   const t = useTranslations("create");
 
@@ -113,6 +120,7 @@ export function CreateWorkspaceSidebar({
 
   return (
     <div
+      className={OWN_SCROLL_CLASS}
       style={{
         position: "sticky",
         top: "84px",
@@ -157,7 +165,14 @@ export function CreateWorkspaceSidebar({
         ready={slidesAreWritten(workflowState)}
       />
 
-      <StudioTeamCard />
+      <StudioTeamCard
+        carousel={{
+          id: projectId,
+          phase: workflowState?.current_phase,
+          phaseStatus: workflowState?.phase_status,
+          onBehind: onStepBehind,
+        }}
+      />
 
       <CreateGenerationLog query={generationLog} />
 

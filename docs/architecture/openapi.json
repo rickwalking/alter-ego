@@ -105,6 +105,34 @@
         "title": "ApplyStrategyResponse",
         "type": "object"
       },
+      "AutopilotState": {
+        "description": "What the switch of a carousel shows.",
+        "enum": [
+          "off",
+          "on",
+          "stopped",
+          "final_review",
+          "finished",
+          "owner"
+        ],
+        "title": "AutopilotState",
+        "type": "string"
+      },
+      "AutopilotSwitch": {
+        "additionalProperties": false,
+        "description": "The switch as it should be, or as it is.",
+        "properties": {
+          "is_on": {
+            "title": "Is On",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "is_on"
+        ],
+        "title": "AutopilotSwitch",
+        "type": "object"
+      },
       "BacklogItemResponse": {
         "description": "A theme waiting in the backlog.",
         "properties": {
@@ -1795,6 +1823,45 @@
           "archived"
         ],
         "title": "CarouselArchiveResponse",
+        "type": "object"
+      },
+      "CarouselAutopilotResponse": {
+        "description": "What the autopilot of a carousel does now.\n\n``reason`` is set while it is stopped; ``detail`` is the score, the phrases or the\nslide numbers behind it. ``owner`` means the owner's own autopilot drives it, so\nthere is no switch. ``phase`` and ``phase_status`` are the step this was read at, so\na page that shows another one knows that it is behind.",
+        "properties": {
+          "detail": {
+            "title": "Detail",
+            "type": "string"
+          },
+          "phase": {
+            "title": "Phase",
+            "type": "string"
+          },
+          "phase_status": {
+            "title": "Phase Status",
+            "type": "string"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StopReason"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "state": {
+            "$ref": "#/components/schemas/AutopilotState"
+          }
+        },
+        "required": [
+          "state",
+          "reason",
+          "detail",
+          "phase",
+          "phase_status"
+        ],
+        "title": "CarouselAutopilotResponse",
         "type": "object"
       },
       "CarouselBlogI18nResponse": {
@@ -12415,6 +12482,27 @@
         "title": "SourceVideoResponse",
         "type": "object"
       },
+      "StopReason": {
+        "description": "Why the autopilot stopped before the final review.",
+        "enum": [
+          "research",
+          "outline",
+          "voice_score",
+          "voice_not_scored",
+          "blocked_phrase",
+          "quality",
+          "design",
+          "images",
+          "step_failed",
+          "came_back",
+          "other_reviewer",
+          "rejected",
+          "unapplied_edit",
+          "check_failed"
+        ],
+        "title": "StopReason",
+        "type": "string"
+      },
       "StrategyInfo": {
         "description": "Strategy metadata returned in list responses.",
         "properties": {
@@ -16672,7 +16760,7 @@
         ]
       },
       "post": {
-        "description": "Create a new carousel project.\n\nA preset whose image provider key is unconfigured is rejected before any workflow\nspend (422 in production-like environments). A POV project's slide-1 photo and\nsaved cover are checked before insert. theme is a string reference (root key, \"auto\" or a\ncustom-palette UUID) already validated by the schema; a custom palette is resolved\nand snapshotted at generation. New carousels are stamped with their mode's\npresentation policy version (legacy NULL-version rows stay v1), and the wizard's\ntemplate, persona and quality rubric are stored.",
+        "description": "Create a new carousel project.\n\nA preset whose image provider key is unconfigured is rejected before any workflow\nspend (422 in production-like environments). A POV project's slide-1 photo and\nsaved cover are checked before insert. theme is a string reference (root key, \"auto\" or a\ncustom-palette UUID) already validated by the schema; a custom palette is resolved\nand snapshotted at generation. New carousels are stamped with their mode's\npresentation policy version (legacy NULL-version rows stay v1), and the wizard's\ntemplate, persona and quality rubric are stored. The studio's autopilot default\napplies to it.",
         "operationId": "create_carousel_api_carousels_post",
         "requestBody": {
           "content": {
@@ -17372,6 +17460,115 @@
         "tags": [
           "carousels",
           "carousels-archive"
+        ]
+      }
+    },
+    "/api/carousels/{project_id}/autopilot": {
+      "get": {
+        "description": "The state of the switch, with the reason when it stopped.",
+        "operationId": "read_carousel_autopilot_api_carousels__project_id__autopilot_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CarouselAutopilotResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "What the autopilot of a carousel does",
+        "tags": [
+          "dashboard-autopilot"
+        ]
+      },
+      "put": {
+        "description": "A step that runs now ends either way; the generation worker does the rest.",
+        "operationId": "turn_carousel_autopilot_api_carousels__project_id__autopilot_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AutopilotSwitch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CarouselAutopilotResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "409": {
+            "description": "The owner's own autopilot drives this carousel"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Turn the autopilot of a carousel on or off",
+        "tags": [
+          "dashboard-autopilot"
         ]
       }
     },
@@ -24346,6 +24543,78 @@
         "summary": "List who does each step of a carousel",
         "tags": [
           "studio-team"
+        ]
+      }
+    },
+    "/api/studio-team/autopilot/default": {
+      "get": {
+        "description": "Off until someone of the studio turns it on.",
+        "operationId": "read_studio_default_api_studio_team_autopilot_default_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AutopilotSwitch"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Whether new carousels start with the autopilot on",
+        "tags": [
+          "dashboard-autopilot"
+        ]
+      },
+      "put": {
+        "description": "Counts for the carousels made from now on, in this studio only.",
+        "operationId": "turn_studio_default_api_studio_team_autopilot_default_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AutopilotSwitch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AutopilotSwitch"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Choose whether new carousels start with the autopilot on",
+        "tags": [
+          "dashboard-autopilot"
         ]
       }
     },

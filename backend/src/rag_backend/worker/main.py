@@ -68,6 +68,7 @@ from rag_backend.infrastructure.database.config import (
 from rag_backend.infrastructure.logging import get_logger
 from rag_backend.infrastructure.notifications.llm_alerts import TelegramLlmAlerts
 from rag_backend.modules.autopilot.queue_bridge import AutopilotQueueBridge
+from rag_backend.modules.dashboard_autopilot import DashboardAutopilotConfig
 from rag_backend.modules.generation_queue.application.job_handler import (
     GenerationJobHandler,
     VerdictKind,
@@ -107,7 +108,12 @@ from rag_backend.worker.drain import (
     drive_stopping,
 )
 from rag_backend.worker.maintenance import WorkerMaintenance, register_maintenance
-from rag_backend.worker.periodic import PeriodicSteps, run_dispatcher, run_periodic
+from rag_backend.worker.periodic import (
+    PeriodicSteps,
+    run_dashboard_autopilot,
+    run_dispatcher,
+    run_periodic,
+)
 
 logger = get_logger()
 
@@ -267,6 +273,16 @@ async def create_pgqueuer() -> AsyncIterator[PgQueuer]:
                     ),
                     lambda: pgq.shutdown,
                     settings.workflow_worker_interval_seconds,
+                )
+            ),
+            asyncio.create_task(
+                run_dashboard_autopilot(
+                    DashboardAutopilotConfig(
+                        sessions=sessions,
+                        engine_factory=engine_factory,
+                        stale_after_seconds=settings.workflow_run_heartbeat_stale_seconds,
+                    ),
+                    lambda: pgq.shutdown,
                 )
             ),
         ]

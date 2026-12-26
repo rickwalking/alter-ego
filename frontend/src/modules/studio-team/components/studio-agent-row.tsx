@@ -11,6 +11,7 @@ import { WayOfWorking } from "./way-of-working";
 /** One member: the name to change, their step and how they should work. */
 export function StudioAgentRow({
   agent,
+  children,
 }: Readonly<StudioAgentRowProps>): React.ReactElement {
   const t = useTranslations("studioTeam");
   const form = useStudioAgentForm(agent);
@@ -69,6 +70,7 @@ export function StudioAgentRow({
           )}
         </p>
       </form>
+      {children}
     </li>
   );
 }

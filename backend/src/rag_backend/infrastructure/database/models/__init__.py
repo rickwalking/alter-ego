@@ -54,6 +54,10 @@ from rag_backend.infrastructure.database.models.conversation import (
     ConversationModel,
     MessageModel,
 )
+from rag_backend.infrastructure.database.models.dashboard_autopilot import (
+    CarouselAutopilotModel,
+    StudioAutopilotDefaultModel,
+)
 from rag_backend.infrastructure.database.models.document import DocumentModel
 from rag_backend.infrastructure.database.models.event_outbox import EventOutboxModel
 from rag_backend.infrastructure.database.models.generation_queue_registry import (
@@ -94,6 +98,7 @@ __all__ = [
     "IMAGE_BRIDGE_TABLES",
     "BlogPostModel",
     "CarouselArtifactBuildModel",
+    "CarouselAutopilotModel",
     "CarouselCoverAutopilotBaselineModel",
     "CarouselCoverGenerationModel",
     "CarouselCoverSceneModel",
@@ -120,6 +125,7 @@ __all__ = [
     "SlideDraftModel",
     "SlideDraftVersionModel",
     "StudioAgentModel",
+    "StudioAutopilotDefaultModel",
     "UserCompanyModel",
     "UserModel",
     "WorkflowAuditLogModel",

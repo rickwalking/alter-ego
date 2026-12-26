@@ -4,5 +4,6 @@
  * This barrel is the only import surface for other modules and `app/`.
  */
 
+export { AutopilotDefaultSwitch } from "./components/autopilot-default-switch";
 export { StudioTeamCard } from "./components/studio-team-card";
 export { useAgentName } from "./hooks/use-studio-team";

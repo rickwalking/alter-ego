@@ -2913,6 +2913,40 @@
       "writing": "Exemplo: frases curtas, sem jargão.",
       "design": "Exemplo: poucos objetos e bastante espaço vazio.",
       "review": "Exemplo: rigor com frases vagas."
+    },
+    "autopilot": {
+      "switchLabel": "Piloto automático deste carrossel",
+      "defaultLabel": "Piloto automático nos novos carrosséis",
+      "defaultName": "{name}, piloto automático",
+      "nameless": "Piloto automático",
+      "defaultOn": "Ligado para todo novo carrossel deste estúdio. A equipe segue sozinha enquanto as verificações passam e para na revisão final, à sua espera.",
+      "defaultOff": "Desligado para novos carrosséis deste estúdio. Você pode ligar depois em cada carrossel.",
+      "states": {
+        "off": "Desligado. A equipe para depois de cada etapa e espera por você.",
+        "on": "Ligado. A equipe segue sozinha enquanto as verificações passam e para na revisão final, à sua espera. Nada é publicado sem o seu sim.",
+        "stopped": "Ligado, mas parou.",
+        "final_review": "Ligado. A equipe terminou e espera por você na revisão final. Nada é publicado sem o seu sim.",
+        "finished": "Este carrossel está pronto. Não há mais nada para o piloto automático.",
+        "owner": "Este carrossel é conduzido pelo Telegram, por isso não há botão aqui."
+      },
+      "reasons": {
+        "research": "A pesquisa encontrou poucas fontes. Veja a pesquisa e aprove ou peça mais.",
+        "outline": "O roteiro não tem o número certo de slides. Peça outro ou aprove.",
+        "voice_score": "O texto parece pouco com a sua voz: {detail} de 100. Mude o texto ou aprove você.",
+        "voice_not_scored": "A voz do texto não foi medida. Leia o texto e aprove você.",
+        "blocked_phrase": "Há uma frase que você não permite: {detail}. Mude o texto.",
+        "quality": "{detail, select, none {Uma verificação encontrou algo nos slides} other {Uma verificação encontrou algo no slide {detail}}}. Abra a etapa para ver o que mudar.",
+        "design": "A verificação do design não passou. Abra a etapa para ver o que mudar.",
+        "images": "Falta uma imagem ou ela não pode ser usada. Veja as imagens.",
+        "step_failed": "A etapa quebrou antes de terminar. Tente de novo.",
+        "came_back": "Esta etapa voltou depois de aprovada. Veja o que houve e aprove você.",
+        "other_reviewer": "Outra pessoa foi escolhida para revisar este carrossel. Ela aprova a etapa ou liga o piloto automático.",
+        "rejected": "Este carrossel foi rejeitado.",
+        "unapplied_edit": "Há mudanças no editor de slides que não foram aplicadas. Aplique ou desfaça, e a equipe continua.",
+        "check_failed": "Uma verificação não passou. Abra a etapa e decida você."
+      },
+      "loadFailed": "Não foi possível carregar o piloto automático.",
+      "saveFailed": "Não mudou. Tente de novo."
     }
   },
   "slideEditor": {

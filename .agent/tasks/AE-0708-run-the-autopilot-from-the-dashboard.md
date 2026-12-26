@@ -1,16 +1,16 @@
 # AE-0708 — Run the autopilot from the dashboard
 
-Status: Ready
+Status: Review
 Tier: T2
 Priority: High
 Type: Feature
 Area: Cross-cutting
 Owner: Unassigned
 Agent Lane: planner → architect → developer → qa → release
-Branch: feat/ae-0707-carousel-editor
+Branch: feat/ae-0708-dashboard-autopilot
 Kanban Card: TBD
 Created: 2026-12-25
-Updated: 2026-12-25
+Updated: 2026-12-26
 
 ## Goal
 
@@ -33,12 +33,12 @@ Approving each step by hand takes several visits. The existing autopilot serves 
 
 ## Acceptance Criteria
 
-- [ ] The autopilot approves only the steps before the final review, through the same approval path and guards as a person
-- [ ] A failed check, a quality score below the minimum or a blocked phrase stops it and says why
-- [ ] It can be switched off at any time; a step in progress finishes and then waits
-- [ ] The approval is recorded as made by the autopilot
-- [ ] The daily limit and the line of each company still apply
-- [ ] A test adds a made-up new company with no settings of its own and proves the feature works for it; no code names a company
+- [x] The autopilot approves only the steps before the final review, through the same approval path and guards as a person
+- [x] A failed check, a quality score below the minimum or a blocked phrase stops it and says why
+- [x] It can be switched off at any time; a step in progress finishes and then waits
+- [x] The approval is recorded as made by the autopilot
+- [x] The daily limit and the line of each company still apply
+- [x] A test adds a made-up new company with no settings of its own and proves the feature works for it; no code names a company
 
 ## Gherkin Scenarios
 
@@ -59,6 +59,11 @@ Feature: Run the autopilot from the dashboard
     Given the autopilot is on
     When a step ends with a check that failed
     Then the carousel waits and shows the reason
+
+  Scenario: Changes in the editor are not skipped
+    Given someone changed a slide in the editor and did not apply it
+    When the checks of the step pass
+    Then the autopilot waits and says so until the change is applied or undone
 
   Scenario: Switching it off
     Given a step is running with the autopilot on
@@ -85,12 +90,14 @@ Feature: Run the autopilot from the dashboard
 
 ## QA Checklist
 
-- [ ] Security reviewed
-- [ ] Code quality reviewed
-- [ ] Acceptance criteria validated
-- [ ] Edge cases tested
-- [ ] Orphan/unfinished code checked
+- [x] Security reviewed
+- [x] Code quality reviewed
+- [x] Acceptance criteria validated
+- [x] Edge cases tested
+- [x] Orphan/unfinished code checked
 
 ## Progress Log
 
 - 2026-12-25: Written from the approved editor design.
+- 2026-12-26: Implemented, backend and page; dev summary in `.agent/reports/AE-0708.dev-summary.md`. Waiting for QA.
+- 2026-12-26: Independent review: the autopilot now waits for slide edits that were not applied and skips archived carousels. QA report added.

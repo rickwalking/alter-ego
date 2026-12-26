@@ -59,6 +59,7 @@ from rag_backend.modules.business_profile import (
     take_daily_carousel,
     works_as_member,
 )
+from rag_backend.modules.dashboard_autopilot import follow_studio_default
 from rag_backend.modules.presentation import PresentationHandlers
 from rag_backend.modules.publishing import (
     CarouselReleaseCommand,
@@ -121,7 +122,8 @@ async def create_carousel(
     custom-palette UUID) already validated by the schema; a custom palette is resolved
     and snapshotted at generation. New carousels are stamped with their mode's
     presentation policy version (legacy NULL-version rows stay v1), and the wizard's
-    template, persona and quality rubric are stored.
+    template, persona and quality rubric are stored. The studio's autopilot default
+    applies to it.
     """
     await check_hook_photo(assets, user, request)
     cover = await saved_cover(session, user, request.saved_cover_id)
@@ -150,6 +152,7 @@ async def create_carousel(
     model = await session.get(CarouselProjectModel, str(created.id))
     if model is not None:
         model.owner_id = str(user.id)
+        await follow_studio_default(session, created, str(user.id))
         await session.commit()
     created.owner_id = str(user.id)
     created = await bind_hook_photo(assets, created, user)

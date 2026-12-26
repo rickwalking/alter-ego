@@ -18,12 +18,15 @@ from dataclasses import dataclass
 
 import structlog
 
+from rag_backend.domain.constants.carousel_workflow import PHASE_FINAL_REVIEW
 from rag_backend.modules.generation_queue.application.generation_events import (
     record_generation_event,
     set_generation_event_project,
 )
 from rag_backend.modules.generation_queue.constants import (
     ACTION_ADOPT,
+    AUTOPILOT_REVIEWER,
+    ERR_AUTOPILOT_FINAL_REVIEW,
     ERROR_BAD_PAYLOAD,
     EVENT_RECOVERY_REAPED,
     LOG_ORPHAN_REAPED,
@@ -201,10 +204,17 @@ class WorkflowResumeExecutor:
                 await redrive_parked(self._deps.recovery, tracker, payload.project_id)
             return StepOutcome.DONE
         phase = await self._deps.recovery.recovery.current_phase(payload.project_id)
+        _refuse_autopilot_final_review(payload, phase)
         await tracker.begin(phase or PHASE_START)
         await self._deps.resumer.resume(payload)
         await tracker.finish(phase or PHASE_START)
         return StepOutcome.DONE
+
+
+def _refuse_autopilot_final_review(payload: WorkflowResumePayload, phase: str) -> None:
+    """The final review is a person's, whoever queued the decision."""
+    if payload.reviewer_id == AUTOPILOT_REVIEWER and phase == PHASE_FINAL_REVIEW:
+        raise PermanentGenerationError(ERROR_BAD_PAYLOAD, ERR_AUTOPILOT_FINAL_REVIEW)
 
 
 def _autopilot_run_id(run: GenerationRun) -> str:

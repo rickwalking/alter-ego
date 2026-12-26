@@ -2913,6 +2913,40 @@
       "writing": "Example: short sentences, no jargon.",
       "design": "Example: few objects and a lot of empty space.",
       "review": "Example: be strict about vague sentences."
+    },
+    "autopilot": {
+      "switchLabel": "Autopilot for this carousel",
+      "defaultLabel": "Autopilot for new carousels",
+      "defaultName": "{name}, autopilot",
+      "nameless": "Autopilot",
+      "defaultOn": "On for every new carousel of this studio. The team goes on by itself while the checks pass, and stops for you at the final review.",
+      "defaultOff": "Off for new carousels of this studio. You can turn it on later in each carousel.",
+      "states": {
+        "off": "Off. The team stops after every step and waits for you.",
+        "on": "On. The team goes on by itself while the checks pass, and stops for you at the final review. Nothing is published without your yes.",
+        "stopped": "On, but it stopped.",
+        "final_review": "On. The team is done and waits for you at the final review. Nothing is published without your yes.",
+        "finished": "This carousel is finished. There is nothing left for the autopilot.",
+        "owner": "This carousel is run from Telegram, so there is no switch here."
+      },
+      "reasons": {
+        "research": "The research found too few sources. Look at the research, then approve it or ask for more.",
+        "outline": "The outline does not have the right number of slides. Ask for a new one or approve it.",
+        "voice_score": "The text sounds too little like your voice: {detail} of 100. Change the text or approve it yourself.",
+        "voice_not_scored": "The voice of the text was not measured. Read the text, then approve it yourself.",
+        "blocked_phrase": "There is a phrase you do not allow: {detail}. Change the text.",
+        "quality": "{detail, select, none {A check found something in the slides} other {A check found something in slide {detail}}}. Open the step to see what to change.",
+        "design": "The design check did not pass. Open the step to see what to change.",
+        "images": "A picture is missing or cannot be used. Look at the pictures.",
+        "step_failed": "The step broke before it ended. Try it again.",
+        "came_back": "This step came back after it was approved. Look at it, then approve it yourself.",
+        "other_reviewer": "Someone else was asked to review this carousel. They approve the step or turn the autopilot on themselves.",
+        "rejected": "This carousel was rejected.",
+        "unapplied_edit": "There are changes in the slide editor that were not applied. Apply them or undo them, and the team goes on.",
+        "check_failed": "A check did not pass. Open the step and decide yourself."
+      },
+      "loadFailed": "The autopilot could not be loaded.",
+      "saveFailed": "Not changed. Try again."
     }
   },
   "slideEditor": {
