@@ -3015,6 +3015,36 @@
       "lengthOf": "{length} de {max}",
       "tooLong": "{over, plural, one {# caractere a mais} other {# caracteres a mais}}"
     },
+    "ask": {
+      "writer": "quem escreve",
+      "title": "Peça para {name} mudar",
+      "suggests": "{name} sugere",
+      "only": "Só",
+      "whole": "O texto inteiro. Selecione palavras para mudar só elas.",
+      "wholeInstead": "Mudar o texto inteiro",
+      "wishes": {
+        "shorter": "Mais curto",
+        "simpler": "Mais simples",
+        "more_direct": "Mais direto"
+      },
+      "feedback": "O que mudar",
+      "placeholder": "Por exemplo: diga como um cliente diria",
+      "send": "Pedir para {name}",
+      "asking": "{name} está escrevendo…",
+      "before": "Agora:",
+      "after": "Sugestão:",
+      "use": "Usar esta",
+      "keep": "Manter a minha",
+      "again": "Tentar de novo",
+      "problems": {
+        "no_suggestion": "{name} não encontrou um texto que passe nas verificações. Peça de outro jeito ou selecione outras palavras.",
+        "words_changed": "O texto mudou nesse meio-tempo. Selecione as palavras e peça de novo.",
+        "no_words_selected": "Não há palavras na seleção. Selecione algumas e peça de novo.",
+        "writer_unavailable": "{name} não consegue responder agora. Seu texto continua como estava. Tente de novo daqui a pouco.",
+        "tooOften": "Muitos pedidos em pouco tempo. Espere um minuto e peça de novo.",
+        "failed": "O pedido não funcionou. Seu texto continua como estava. Tente de novo."
+      }
+    },
     "texts": {
       "title": "Título",
       "text": "Texto principal",

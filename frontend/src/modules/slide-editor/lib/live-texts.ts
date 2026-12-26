@@ -1,5 +1,5 @@
 import { EDIT_ATTRIBUTE } from "../constants";
-import type { DrawingActions, DrawingContent } from "../types";
+import type { DrawingActions, DrawingContent, TextRange } from "../types";
 import { drawInline, toTyped } from "./inline-text";
 
 const TEXTS = `[${EDIT_ATTRIBUTE}]`;
@@ -18,10 +18,11 @@ function textOf(target: EventTarget | null): HTMLElement | null {
   return (target as Element | null)?.closest<HTMLElement>(TEXTS) ?? null;
 }
 
-/** Where the caret is in the text being typed. */
+/** Where the caret is in the text being typed, or both ends of a selection. */
 interface Caret {
   path: string;
-  offset: number;
+  anchor: number;
+  focus: number;
 }
 
 function caretIn(page: Document): Caret | null {
@@ -29,8 +30,12 @@ function caretIn(page: Document): Caret | null {
   if (!element) {
     return null;
   }
-  const offset = page.getSelection()?.focusOffset ?? 0;
-  return { path: pathOf(element), offset };
+  const selection = page.getSelection();
+  return {
+    path: pathOf(element),
+    anchor: selection?.anchorOffset ?? 0,
+    focus: selection?.focusOffset ?? 0,
+  };
 }
 
 /** Draw the slide again; a text that is being typed stays as typed, caret included. */
@@ -61,7 +66,10 @@ function putCaret(page: Document, caret: Caret): void {
   const text = element.firstChild;
   if (text) {
     const length = text.textContent?.length ?? 0;
-    page.getSelection()?.collapse(text, Math.min(caret.offset, length));
+    const [anchor, focus] = [caret.anchor, caret.focus].map((offset) =>
+      Math.min(offset, length),
+    );
+    page.getSelection()?.setBaseAndExtent(text, anchor ?? 0, text, focus ?? 0);
   }
 }
 
@@ -104,7 +112,7 @@ export function showContent(page: Document, content: DrawingContent): void {
     const typed = toTyped(content.texts[path] ?? "");
     const focused = page.activeElement === element;
     if (focused && element.textContent !== typed) {
-      const caret = caretIn(page) ?? { path, offset: 0 };
+      const caret = caretIn(page) ?? { path, anchor: 0, focus: 0 };
       element.textContent = typed;
       putCaret(page, caret);
     } else if (!focused && isBehind(element, typed)) {
@@ -114,13 +122,43 @@ export function showContent(page: Document, content: DrawingContent): void {
   }
 }
 
-function onKey(event: KeyboardEvent, actions: DrawingActions): void {
+/** The characters selected in `element`; null for a caret or a wider selection. */
+function selectedIn(page: Document, element: HTMLElement): TextRange | null {
+  const selection = page.getSelection();
+  if (!selection || selection.isCollapsed || selection.rangeCount === 0) {
+    return null;
+  }
+  const range = selection.getRangeAt(0);
+  if (!element.contains(range.commonAncestorContainer)) {
+    return null;
+  }
+  const before = page.createRange();
+  before.selectNodeContents(element);
+  before.setEnd(range.startContainer, range.startOffset);
+  const start = before.toString().length;
+  return { start, end: start + range.toString().length };
+}
+
+/** Show the bold marks of a text that is about to be typed on. */
+function showTyped(element: HTMLElement): void {
+  const typed = element.dataset.shown;
+  if (typed !== undefined && element.textContent !== typed) {
+    element.textContent = typed;
+  }
+}
+
+function onKey(
+  event: KeyboardEvent,
+  actions: DrawingActions | undefined,
+): void {
   if (event.key === "Enter" || event.key === "Escape") {
     event.preventDefault();
     textOf(event.target)?.blur();
     return;
   }
-  undoOnKey(event, actions);
+  if (actions) {
+    undoOnKey(event, actions);
+  }
 }
 
 /** Ctrl+Z, Ctrl+Shift+Z and Ctrl+Y, with Command on a Mac. */
@@ -142,7 +180,8 @@ export function undoOnKey(
 
 /**
  * Listen to what a person does in the drawing; the drawing itself runs no script.
- * While a text is typed it shows its bold marks, and afterwards bold again.
+ * While a text is typed it shows its bold marks, and afterwards bold again. What was
+ * selected in it counts until then, so words stay chosen when a button is pressed.
  */
 export function listen(
   page: Document,
@@ -157,18 +196,23 @@ export function listen(
     stops.push(() => page.removeEventListener(name, handle));
   };
 
+  let typedIn: HTMLElement | null = null;
   on("focusin", (event) => {
     const element = textOf(event.target);
-    const typed = element?.dataset.shown;
-    if (element && typed !== undefined && element.textContent !== typed) {
-      element.textContent = typed;
-    }
+    typedIn = element;
     if (element) {
+      showTyped(element);
       actions()?.select(pathOf(element));
     }
   });
-  on("focusout", (event) => {
-    const element = textOf(event.target);
+  on("selectionchange", () => {
+    if (typedIn?.isConnected) {
+      actions()?.choose(pathOf(typedIn), selectedIn(page, typedIn));
+    }
+  });
+  on("focusout", ({ target }) => {
+    const element = textOf(target);
+    typedIn = null;
     if (element) {
       drawInline(element, element.textContent);
     }
@@ -179,15 +223,10 @@ export function listen(
       actions()?.type(pathOf(element), element.textContent);
     }
   });
-  on("click", (event) => {
-    const element = textOf(event.target);
-    actions()?.select(element ? pathOf(element) : null);
+  on("click", ({ target }) => {
+    const element = textOf(target);
+    actions()?.select(element && pathOf(element));
   });
-  on("keydown", (event) => {
-    const current = actions();
-    if (current) {
-      onKey(event, current);
-    }
-  });
+  on("keydown", (event) => onKey(event, actions()));
   return () => stops.forEach((stop) => stop());
 }

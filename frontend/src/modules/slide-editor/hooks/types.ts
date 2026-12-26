@@ -2,9 +2,19 @@ import type { RefObject } from "react";
 import type {
   SlideEditorState,
   SlideIssue,
+  SlideSuggestion,
   SlideWork,
 } from "@/schemas/slide-editor";
-import type { Change, History, SaveStatus, SlideEditing } from "../types";
+import type { StoredWords } from "../lib/selection";
+import type {
+  Change,
+  EditorView,
+  History,
+  SaveStatus,
+  SlideEditing,
+  TextPlace,
+  Wish,
+} from "../types";
 
 export interface SlideHistory {
   history: History;
@@ -86,6 +96,38 @@ export interface SlideFrame {
   /** Where the slide is in the frame; null until it is drawn. */
   box: FrameBox | null;
   onLoad: () => void;
+}
+
+/** What the writer is asked, on the slides as they were last saved. */
+export interface RewordInput {
+  seen: SlideEditorState;
+  slide_index: number;
+  language: string;
+  path: string;
+  selection: StoredWords;
+  wish: Wish;
+  feedback: string;
+}
+
+export interface AskInput {
+  view: EditorView;
+  place: TextPlace;
+}
+
+/** What came of the last request. */
+export interface Answer {
+  suggestion: SlideSuggestion | null;
+  /** The text it was asked about. */
+  about: string;
+  /** Why there is none, as a key of `slideEditor.ask.problems`. */
+  problem: string | null;
+}
+
+export interface Asking extends Omit<Answer, "about"> {
+  asking: boolean;
+  ask: (wish: Wish, feedback: string) => Promise<void>;
+  use: () => void;
+  forget: () => void;
 }
 
 /** What to draw: the draft as it is saved, or one of its versions. */

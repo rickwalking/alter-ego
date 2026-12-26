@@ -10993,6 +10993,62 @@
         "title": "ReviewAssignmentRequest",
         "type": "object"
       },
+      "RewordSlideRequest": {
+        "additionalProperties": false,
+        "description": "What to change and how; ``feedback`` is given with ``other`` and only then.",
+        "properties": {
+          "based_on": {
+            "maxLength": 32,
+            "title": "Based On",
+            "type": "string"
+          },
+          "feedback": {
+            "default": "",
+            "maxLength": 500,
+            "title": "Feedback",
+            "type": "string"
+          },
+          "language": {
+            "enum": [
+              "pt",
+              "en"
+            ],
+            "title": "Language",
+            "type": "string"
+          },
+          "path": {
+            "maxLength": 64,
+            "title": "Path",
+            "type": "string"
+          },
+          "revision": {
+            "minimum": 0.0,
+            "title": "Revision",
+            "type": "integer"
+          },
+          "selection": {
+            "$ref": "#/components/schemas/SelectionBody"
+          },
+          "slide_index": {
+            "title": "Slide Index",
+            "type": "integer"
+          },
+          "wish": {
+            "$ref": "#/components/schemas/Wish"
+          }
+        },
+        "required": [
+          "revision",
+          "based_on",
+          "slide_index",
+          "language",
+          "path",
+          "selection",
+          "wish"
+        ],
+        "title": "RewordSlideRequest",
+        "type": "object"
+      },
       "RootPaletteResponse": {
         "description": "A read-only root palette projected from the typed registry.",
         "properties": {
@@ -11501,6 +11557,36 @@
           "metadata"
         ],
         "title": "SearchResultResponse",
+        "type": "object"
+      },
+      "SelectionBody": {
+        "additionalProperties": false,
+        "description": "The words to change, by their characters (Unicode code points) in the text.\n\n``words`` is what stands there, so a text that changed meanwhile is noticed.",
+        "properties": {
+          "end": {
+            "maximum": 4000.0,
+            "minimum": 0.0,
+            "title": "End",
+            "type": "integer"
+          },
+          "start": {
+            "maximum": 4000.0,
+            "minimum": 0.0,
+            "title": "Start",
+            "type": "integer"
+          },
+          "words": {
+            "maxLength": 4000,
+            "title": "Words",
+            "type": "string"
+          }
+        },
+        "required": [
+          "start",
+          "end",
+          "words"
+        ],
+        "title": "SelectionBody",
         "type": "object"
       },
       "SeoAnalysisResponse": {
@@ -12071,6 +12157,30 @@
           "blocking"
         ],
         "title": "SlideIssueResponse",
+        "type": "object"
+      },
+      "SlideSuggestionResponse": {
+        "description": "Other words for a place; nothing is saved.\n\n``before`` and ``after`` show bold between two asterisks. ``text`` is the whole\ntext with the new words, to be saved like any edit when they are accepted.",
+        "properties": {
+          "after": {
+            "title": "After",
+            "type": "string"
+          },
+          "before": {
+            "title": "Before",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "before",
+          "after",
+          "text"
+        ],
+        "title": "SlideSuggestionResponse",
         "type": "object"
       },
       "SlideValidationReport": {
@@ -13150,6 +13260,17 @@
         ],
         "title": "VoiceScoreResponse",
         "type": "object"
+      },
+      "Wish": {
+        "description": "What a person asks of the writer; ``OTHER`` is in their own words.",
+        "enum": [
+          "shorter",
+          "simpler",
+          "more_direct",
+          "other"
+        ],
+        "title": "Wish",
+        "type": "string"
       },
       "WorkflowAuditEntryResponse": {
         "description": "Single audit log entry.",
@@ -18823,6 +18944,79 @@
           }
         ],
         "summary": "Make the edited slides the carousel's own",
+        "tags": [
+          "carousels",
+          "carousel-slide-editor"
+        ]
+      }
+    },
+    "/api/carousels/{project_id}/editor/reword": {
+      "post": {
+        "description": "A suggestion the slide's checks accept, or a refusal that says there is none.\n\nThe connection goes back before the model is asked, so a slow answer holds none.",
+        "operationId": "reword_slide_api_carousels__project_id__editor_reword_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RewordSlideRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SlideSuggestionResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CarouselConflictResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SlideEditorRefusalResponse"
+                }
+              }
+            },
+            "description": "Refused: locked, held by a check, or not ready"
+          },
+          "503": {
+            "description": "writer_unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Ask the writer for other words in one place",
         "tags": [
           "carousels",
           "carousel-slide-editor"

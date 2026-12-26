@@ -50,3 +50,8 @@ export interface CarouselAutopilotSwitchProps {
   carousel: AutopilotCarousel;
   name: string;
 }
+
+export interface AgentFaceProps {
+  role: StudioRole;
+  name: string;
+}

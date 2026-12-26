@@ -22,6 +22,15 @@ class EditorStage(StrEnum):
     FINISHED = "finished"
 
 
+class Wish(StrEnum):
+    """What a person asks of the writer; ``OTHER`` is in their own words."""
+
+    SHORTER = "shorter"
+    SIMPLER = "simpler"
+    MORE_DIRECT = "more_direct"
+    OTHER = "other"
+
+
 MAX_VERSIONS = 50
 """The newest versions kept for one carousel."""
 
@@ -30,6 +39,16 @@ SAME_VERSION_WINDOW = timedelta(minutes=5)
 
 TEXT_MAX_CHARS = 4000
 MAX_TEXTS_PER_LANGUAGE = 60
+
+FEEDBACK_MAX_CHARS = 500
+
+REWORD_ATTEMPTS = 3
+"""How many answers of the writer are checked before giving up."""
+
+REWORD_MODEL_SECONDS = 25.0
+"""How long one model may take; the next one is asked after that."""
+
+REWORD_TOTAL_SECONDS = 90.0
 
 CODE_TEXT_TOO_LARGE = "text_too_large_for_slide"
 CODE_SLIDE_LOCKED = "slide_locked"
@@ -40,9 +59,15 @@ CODE_WAITING_FOR_PICTURES = "waiting_for_pictures"
 CODE_NOTHING_TO_FINISH = "nothing_to_finish"
 CODE_UNKNOWN_TEXT = "unknown_text"
 CODE_PHOTO_MISSING = "slide_photo_missing"
+CODE_WORDS_CHANGED = "words_changed"
+CODE_NO_WORDS = "no_words_selected"
+CODE_NO_SUGGESTION = "no_suggestion"
+CODE_WRITER_UNAVAILABLE = "writer_unavailable"
 
 __all__ = [
     "CODE_NOTHING_TO_FINISH",
+    "CODE_NO_SUGGESTION",
+    "CODE_NO_WORDS",
     "CODE_PHOTO_MISSING",
     "CODE_SLIDES_HELD",
     "CODE_SLIDES_NOT_APPROVED",
@@ -51,10 +76,17 @@ __all__ = [
     "CODE_TEXT_TOO_LARGE",
     "CODE_UNKNOWN_TEXT",
     "CODE_WAITING_FOR_PICTURES",
+    "CODE_WORDS_CHANGED",
+    "CODE_WRITER_UNAVAILABLE",
+    "FEEDBACK_MAX_CHARS",
     "MAX_TEXTS_PER_LANGUAGE",
     "MAX_VERSIONS",
+    "REWORD_ATTEMPTS",
+    "REWORD_MODEL_SECONDS",
+    "REWORD_TOTAL_SECONDS",
     "SAME_VERSION_WINDOW",
     "TEXT_MAX_CHARS",
     "EditorStage",
     "VersionKind",
+    "Wish",
 ]

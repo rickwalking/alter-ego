@@ -78,6 +78,13 @@ export const finishSlidesSchema = z.object({
   outcome: z.enum(["files_made", "review_continues"]),
 });
 
+/** `POST /api/carousels/{id}/editor/reword`. */
+export const slideSuggestionSchema = z.object({
+  before: z.string(),
+  after: z.string(),
+  text: z.string(),
+});
+
 /** The `detail` of a refused request. */
 export const slideRefusalSchema = z.object({
   code: z.string(),
@@ -92,4 +99,5 @@ export type SlideDrawing = z.infer<typeof slideDrawingSchema>;
 export type SlideVersion = z.infer<typeof slideVersionSchema>;
 export type SlideVersionSlides = z.infer<typeof slideVersionSlidesSchema>;
 export type FinishSlides = z.infer<typeof finishSlidesSchema>;
+export type SlideSuggestion = z.infer<typeof slideSuggestionSchema>;
 export type SlideRefusal = z.infer<typeof slideRefusalSchema>;

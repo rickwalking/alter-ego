@@ -21,6 +21,11 @@ function sameByLanguage<Value>(
   );
 }
 
+/** A name for one text of one slide. */
+export function placeKey({ slide, language, path }: TextPlace): string {
+  return [slide, language, path].join(" ");
+}
+
 /** The texts as the API stores them: without the spaces around them. */
 function trimmed(texts: ByLanguage<string>): ByLanguage<string> {
   return mapTexts(texts, (text) => text.trim());

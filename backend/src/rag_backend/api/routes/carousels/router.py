@@ -30,6 +30,7 @@ from .saved_covers import router as saved_covers_router
 from .slide_edit import router as slide_edit_router
 from .slide_editor import router as slide_editor_router
 from .slide_editor_finish import router as slide_editor_finish_router
+from .slide_editor_reword import router as slide_editor_reword_router
 from .story_image import router as story_image_router
 from .strategies import router as strategies_router
 
@@ -60,6 +61,7 @@ router.include_router(republish_router, prefix=PREFIX)
 router.include_router(slide_edit_router, prefix=PREFIX)
 router.include_router(slide_editor_router, prefix=PREFIX)
 router.include_router(slide_editor_finish_router, prefix=PREFIX)
+router.include_router(slide_editor_reword_router, prefix=PREFIX)
 router.include_router(story_image_router, prefix=PREFIX)
 router.include_router(editorial_workflow_router, prefix="")
 

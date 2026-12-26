@@ -15,6 +15,8 @@
   the same way (the caps per carousel and per month are enforced in the service).
 - ``RATE_LIMIT_COVER_PROMPT_IDEAS`` caps the paid "Mais ideias" cover-photo prompt
   call, per user the same way.
+- ``RATE_LIMIT_SLIDE_REWORD`` caps asking the writer for other words on a slide, per
+  user the same way.
 """
 
 RATE_LIMIT_AI_ENDPOINTS = "10/minute"
@@ -26,6 +28,7 @@ RATE_LIMIT_PALETTE_WRITE = "10/minute"
 RATE_LIMIT_PALETTE_GENERATE = "5/minute"
 RATE_LIMIT_COVER_GENERATE = "5/minute"
 RATE_LIMIT_COVER_PROMPT_IDEAS = "10/minute"
+RATE_LIMIT_SLIDE_REWORD = "10/minute"
 RATE_LIMIT_PUBLIC_BLOG_READ = "120/minute"
 RATE_LIMIT_AUTOPILOT = "10/minute"
 RATE_LIMIT_AUTOPILOT_ASSETS = "30/minute"
@@ -45,6 +48,7 @@ __all__ = [
     "RATE_LIMIT_PALETTE_GENERATE",
     "RATE_LIMIT_PALETTE_WRITE",
     "RATE_LIMIT_PUBLIC_BLOG_READ",
+    "RATE_LIMIT_SLIDE_REWORD",
     "RATE_LIMIT_SSE_STREAM",
     "RATE_LIMIT_USER_KEY_PREFIX",
     "RATE_LIMIT_USER_STATE",
