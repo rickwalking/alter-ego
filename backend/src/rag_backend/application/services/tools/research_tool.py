@@ -7,6 +7,7 @@ from rag_backend.application.services.tools.research_fetch import (
 from rag_backend.application.services.tools.research_route_guard import (
     block_all_requests,
 )
+from rag_backend.domain.constants.research_enrichment import WEB_SEARCH_ENGINES
 from rag_backend.domain.constants.url_safety import (
     CHROMIUM_DISABLE_DNS_PREFETCH,
     MEDIA_TYPE_TEXT_PLAIN,
@@ -64,7 +65,8 @@ class PlaywrightResearchTool(ResearchTool):
 
         DuckDuckGo's HTML endpoint returns 403 to headless browsers from many
         server IPs, so we use the `ddgs` client library which handles UA
-        rotation, backend fallbacks, and returns clean results.
+        rotation, backend fallbacks, and returns clean results. Only the engines of
+        ``WEB_SEARCH_ENGINES`` are asked.
 
         Runs the sync `DDGS.text()` call in a worker thread so it doesn't
         block the event loop.
@@ -75,9 +77,11 @@ class PlaywrightResearchTool(ResearchTool):
 
         from ddgs import DDGS
 
+        engines = ",".join(WEB_SEARCH_ENGINES)
+
         def _search_sync() -> list[dict[str, str]]:
             with DDGS() as ddgs:
-                raw = list(ddgs.text(query, max_results=10))
+                raw = list(ddgs.text(query, max_results=10, backend=engines))
             return [
                 {
                     "url": r.get("href", ""),

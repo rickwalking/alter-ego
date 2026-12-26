@@ -97,7 +97,7 @@ def _patch_search(monkeypatch: pytest.MonkeyPatch) -> None:
         def __exit__(self, *_: object) -> None:
             return None
 
-        def text(self, _query: str, max_results: int = 10) -> list[dict[str, str]]:
+        def text(self, _query: str, **_options: object) -> list[dict[str, str]]:
             return [
                 {"href": "https://a", "title": "Source A", "body": "snippet a"},
             ]

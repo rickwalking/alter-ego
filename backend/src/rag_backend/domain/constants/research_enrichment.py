@@ -13,11 +13,23 @@ Web-search hits must be Portuguese or English and on topic (a bracketed QA tag
 once pulled Russian pages into the outline). Bracketed tags are dropped from the
 search query; a hit needs mostly Latin letters, a PT or EN stopword when long
 enough to judge, and a keyword stem shared with the query.
+
+``WEB_SEARCH_ENGINES`` are the engines the search library may ask, instead of its own
+random pick. Yahoo is left out: it answers the live server with pages that have nothing
+to do with the query. An unknown name makes the library use every engine again.
 """
 
 MAX_URL_SOURCES_SCRAPED = 5
 MAX_CONCURRENT_SCRAPES = 2
 MAX_WEB_SEARCH_RESULTS = 3
+WEB_SEARCH_ENGINES = (
+    "wikipedia",
+    "grokipedia",
+    "brave",
+    "duckduckgo",
+    "mojeek",
+    "yandex",
+)
 
 SOURCE_TYPE_WEB_SEARCH = "web_search"
 
@@ -53,4 +65,5 @@ __all__ = [
     "MIN_LANGUAGE_FILTER_WORDS",
     "MIN_LATIN_LETTER_RATIO",
     "SOURCE_TYPE_WEB_SEARCH",
+    "WEB_SEARCH_ENGINES",
 ]
