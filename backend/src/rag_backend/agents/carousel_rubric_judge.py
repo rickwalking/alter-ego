@@ -25,12 +25,14 @@ from rag_backend.domain.constants.carousel_rubric import (
     RUBRIC_PROMPT_DOMAIN,
     RUBRIC_PROMPT_EVALUATE,
     RUBRIC_PROMPT_VERSION,
+    RUBRIC_PROMPT_VERSION_AGAIN,
     RUBRIC_PROMPT_VERSION_SLIDES,
     RUBRIC_PROMPT_VERSION_SOURCED,
 )
 from rag_backend.domain.models.carousel_rubric import (
     CarouselRubric,
     CarouselRubricEvaluation,
+    EarlierReview,
     JudgedCriterion,
     RubricJudgeRequest,
 )
@@ -81,7 +83,23 @@ def _slides(raw: object) -> tuple[int, ...]:
     return tuple(sorted({each for each in given if type(each) is int and each > 0}))
 
 
+def _earlier_rows(earlier: EarlierReview | None) -> list[dict[str, object]]:
+    """The last review as the prompt reads it, hardened like any other text."""
+    return [
+        {
+            "id": sanitize_llm_input(each.criterion_id),
+            "score": each.score,
+            "passed": each.passed,
+            "feedback": sanitize_llm_input(each.feedback),
+            "slides": list(each.slides),
+        }
+        for each in (earlier.criteria if earlier else ())
+    ]
+
+
 def _prompt_version(request: RubricJudgeRequest) -> str:
+    if request.earlier is not None:
+        return RUBRIC_PROMPT_VERSION_AGAIN
     if request.names_slides:
         return RUBRIC_PROMPT_VERSION_SLIDES
     return RUBRIC_PROMPT_VERSION_SOURCED if request.passages else RUBRIC_PROMPT_VERSION
@@ -136,6 +154,8 @@ class CarouselRubricJudge:
                 "criteria": rubric_prompt_rows(rubric),
                 "content": request.content,
                 "passages": request.passages,
+                "earlier": _earlier_rows(request.earlier),
+                "changed": sorted(request.earlier.changed) if request.earlier else [],
             },
             version=_prompt_version(request),
         )

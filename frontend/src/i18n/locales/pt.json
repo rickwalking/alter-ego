@@ -1205,12 +1205,19 @@
           "how": "Corrija os textos e aprove de novo. O carrossel é avaliado outra vez antes de a aprovação valer.",
           "notScored": "Não foi possível avaliar o carrossel. Aprove de novo para repetir a avaliação."
         },
+        "withReason": {
+          "title": "Aprovar abaixo do mínimo",
+          "explain": "Duas revisões seguidas falharam. Se você discorda das notas, pode aprovar e dizer por quê. O motivo fica registrado na sua conta. As regras legais continuam valendo.",
+          "label": "Por que este carrossel está pronto?",
+          "approve": "Aprovar com este motivo"
+        },
         "rubric": {
           "summary": "Rubrica {name}: nota geral {score}/100",
           "passed": "Todos os critérios atingiram o mínimo.",
           "failed": "Há critérios abaixo do mínimo.",
           "score": "{score}/100 (mínimo {threshold})",
-          "belowThreshold": "Abaixo do mínimo"
+          "belowThreshold": "Abaixo do mínimo",
+          "approvedWith": "Aprovado abaixo do mínimo por uma pessoa: {reason}"
         }
       },
       "hookPicker": {

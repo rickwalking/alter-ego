@@ -104,3 +104,32 @@ describe("CreateWorkflowControls once the carousel is ready", () => {
     expect(text).not.toMatch(publishing);
   });
 });
+
+/** Gherkin: tests/features/final-review-with-reason-ae0724.feature. */
+describe("CreateWorkflowControls after two failed reviews", () => {
+  /** Scenario: The reason is sent with the approval */
+  it("approves with the written reason", () => {
+    const scores: Record<string, unknown> = {
+      overall_score: 60,
+      passed: false,
+      person_may_approve: true,
+      criteria: [],
+    };
+    const current = props();
+    const state = {
+      ...current.state,
+      rubric_scores: scores,
+    } as CreateWorkflowControlsProps["state"];
+    render(<CreateWorkflowControls {...current} state={state} />);
+
+    fireEvent.change(screen.getByLabelText("Why is this carousel ready?"), {
+      target: { value: "The broker checked it." },
+    });
+    fireEvent.click(
+      screen.getByRole("button", { name: "Approve with this reason" }),
+    );
+    expect(current.approve).toHaveBeenCalledExactlyOnceWith({
+      approvalReason: "The broker checked it.",
+    });
+  });
+});

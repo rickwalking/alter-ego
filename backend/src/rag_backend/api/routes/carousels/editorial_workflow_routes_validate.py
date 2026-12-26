@@ -71,6 +71,9 @@ from rag_backend.domain.constants.carousel_workflow import (
     REVIEW_ACTION_REVISE,
     STRUCTURED_FEEDBACK_EDITED_SLIDES_KEY,
 )
+from rag_backend.domain.constants.final_review_rounds import (
+    STRUCTURED_FEEDBACK_APPROVAL_REASON_KEY,
+)
 from rag_backend.domain.constants.optimistic_locking import ERR_VERSION_CONFLICT
 from rag_backend.domain.constants.persona import ERR_PERSONA_NOT_FOUND
 from rag_backend.domain.constants.workflow_validation import ERR_NOT_ASSIGNED_REVIEWER
@@ -297,6 +300,7 @@ async def validate_resume_workflow_gates(
         body.action,
         str(workflow_state.get("current_phase", "")),
         _edited_slides(feedback),
+        str((feedback or {}).get(STRUCTURED_FEEDBACK_APPROVAL_REASON_KEY) or ""),
     )
     await ensure_final_review_avatar(ctx.db, decision)
     try:

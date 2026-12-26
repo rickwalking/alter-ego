@@ -5776,8 +5776,20 @@
         "type": "object"
       },
       "EditorialStructuredFeedback": {
-        "description": "Phase-specific structured feedback for workflow resume (CP-019).",
+        "description": "Phase-specific structured feedback for workflow resume (CP-019).\n\n``approval_reason`` is why a person approves a company's carousel below a minimum\nscore; it counts at the final review only, after two failed rounds.",
         "properties": {
+          "approval_reason": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approval Reason"
+          },
           "edited_localized_slides": {
             "anyOf": [
               {

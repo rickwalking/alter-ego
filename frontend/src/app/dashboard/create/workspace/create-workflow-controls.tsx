@@ -10,6 +10,7 @@ import {
   ControlNotices,
   FeedbackFields,
 } from "./create-workflow-control-parts";
+import { ApproveWithReason } from "./phase-review/approve-with-reason";
 import { slidesAreWritten } from "./slides-written";
 
 /** Approving the content step sends the edited slides along. */
@@ -157,6 +158,13 @@ function ReviewControls({
             {t("actions.requestRevision")}
           </NeonButton>
         </div>
+        <ApproveWithReason
+          state={state}
+          disabled={loading || !showLiveControls || approveBlocked}
+          onApprove={(approvalReason) => {
+            approve({ approvalReason });
+          }}
+        />
         <CopyBlockedNotice shown={copyBlocked === true} />
         <ControlNotices
           designReviseBlocked={designReviseBlocked}

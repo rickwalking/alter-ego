@@ -1205,12 +1205,19 @@
           "how": "Correct the texts and approve again. The carousel is scored again before the approval counts.",
           "notScored": "The carousel could not be scored. Approve again to repeat the scoring."
         },
+        "withReason": {
+          "title": "Approve below the minimum",
+          "explain": "Two reviews in a row failed. If you disagree with the scores, you can approve and say why. Your reason is stored with your account. The legal rules still apply.",
+          "label": "Why is this carousel ready?",
+          "approve": "Approve with this reason"
+        },
         "rubric": {
           "summary": "Rubric {name}: overall score {score}/100",
           "passed": "Every criterion reached its minimum.",
           "failed": "Some criteria are below their minimum.",
           "score": "{score}/100 (minimum {threshold})",
-          "belowThreshold": "Below the minimum"
+          "belowThreshold": "Below the minimum",
+          "approvedWith": "Approved below the minimum by a person: {reason}"
         }
       },
       "hookPicker": {

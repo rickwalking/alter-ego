@@ -12,6 +12,9 @@ from rag_backend.domain.constants.carousel_workflow import (
     STRUCTURED_FEEDBACK_EDITED_SLIDES_KEY,
     STRUCTURED_FEEDBACK_TARGET_PHASE_KEY,
 )
+from rag_backend.domain.constants.final_review_rounds import (
+    STRUCTURED_FEEDBACK_APPROVAL_REASON_KEY,
+)
 from rag_backend.domain.copy_sanitize import sanitize_edited_copy
 from rag_backend.domain.text_sizes import TEXT_SIZES_KEY, clean_text_sizes
 
@@ -78,6 +81,9 @@ def sanitize_structured_feedback(
         safe_edited = sanitize_llm_input(edited)
         if safe_edited:
             sanitized["edited_text"] = safe_edited
+    reason = sanitize_llm_input(feedback.approval_reason or "")
+    if reason:
+        sanitized[STRUCTURED_FEEDBACK_APPROVAL_REASON_KEY] = reason
     if feedback.edited_localized_slides:
         sanitized[STRUCTURED_FEEDBACK_EDITED_SLIDES_KEY] = sanitize_edited_slides(
             feedback.edited_localized_slides

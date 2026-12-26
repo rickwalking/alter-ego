@@ -30,13 +30,15 @@ from rag_backend.modules.business_profile import MissingAvatarError, carousel_pr
 class ReviewDecision:
     """The review action a carousel is about to take, and the phase it is in.
 
-    ``edited`` are the slides sent along with the decision.
+    ``edited`` are the slides sent along with the decision, and ``reason`` is why a
+    person approves below the minimum.
     """
 
     project_id: str
     action: str
     phase: str
     edited: list[dict[str, object]] = field(default_factory=list)
+    reason: str = ""
 
     @property
     def is_final_approve(self) -> bool:

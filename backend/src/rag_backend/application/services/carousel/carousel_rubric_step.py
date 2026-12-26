@@ -29,8 +29,14 @@ from rag_backend.domain.constants.carousel_rubric import (
     STATE_KEY_CONTENT_HASH,
     STATE_KEY_RUBRIC_SCORES,
 )
+from rag_backend.domain.constants.final_review_rounds import (
+    LOG_EVENT_NEW_POINTS_DROPPED,
+)
+from rag_backend.domain.earlier_review import after_earlier_review
 from rag_backend.domain.models.carousel_rubric import (
     CarouselRubric,
+    CarouselRubricEvaluation,
+    EarlierReview,
     RubricJudgeRequest,
 )
 from rag_backend.domain.protocols.carousel_rubric import RubricJudge
@@ -50,7 +56,7 @@ class RubricScoreInput:
     ``passages`` is what each slide's source says, for a deck that must cite.
     ``note`` is how the studio asked for the review to be done. ``final_text`` is the
     saved text of a finished deck: it is judged in place of the drafts, and the judge
-    names the slides.
+    names the slides; ``earlier`` is what its last review said.
     """
 
     project_id: str
@@ -61,6 +67,7 @@ class RubricScoreInput:
     passages: str = ""
     note: str = ""
     final_text: str = ""
+    earlier: EarlierReview | None = None
 
 
 def _whole_slide(slide: dict[str, object]) -> str:
@@ -100,6 +107,16 @@ def content_hash(rubric: CarouselRubric, content: str) -> str:
 
 def _previous(scores: object) -> dict[str, object]:
     return scores if isinstance(scores, dict) else {}
+
+
+def _within_earlier(
+    request: RubricScoreInput, given: CarouselRubricEvaluation
+) -> CarouselRubricEvaluation:
+    """The evaluation without new points on slides the last review already read."""
+    kept = after_earlier_review(given, request.earlier)
+    if kept is not given:
+        logger.info(LOG_EVENT_NEW_POINTS_DROPPED, project_id=request.project_id)
+    return kept
 
 
 @dataclass(frozen=True)
@@ -163,6 +180,7 @@ class CarouselRubricStep:
                         passages=request.passages,
                         note=request.note,
                         names_slides=bool(request.final_text),
+                        earlier=request.earlier,
                     )
                 ),
                 timeout=timeout,
@@ -175,6 +193,7 @@ class CarouselRubricStep:
                 error=type(exc).__name__,
             )
             return await self._drop_stale_scores(request)
+        evaluation = _within_earlier(request, evaluation)
         await CarouselRubricAcl(db).replace_scores(request.project_id, evaluation)
         logger.info(
             LOG_EVENT_RUBRIC_SCORED,
