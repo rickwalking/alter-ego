@@ -38,6 +38,7 @@ from rag_backend.modules.generation_queue.application.recovery_scan import (
     DailyRecoveryScan,
     DailyScanDependencies,
 )
+from rag_backend.modules.generation_queue.application.seats import Seats
 from rag_backend.modules.generation_queue.domain.clock import UTC_CLOCK
 from rag_backend.modules.generation_queue.domain.errors import ProviderClassifier
 from rag_backend.modules.generation_queue.domain.models import GenerationKind
@@ -111,15 +112,17 @@ class HandlerParts:
     is_provider_error: ProviderClassifier
     stopping: Callable[[], bool]
     drive_autopilot: bool = True
+    places: int = 1
 
 
 @dataclass(frozen=True, kw_only=True)
 class WorkerComposition:
-    """The job handler and the dispatcher of one worker process."""
+    """The job handler, its places and the dispatcher of one worker process."""
 
     handler: GenerationJobHandler
     dispatcher: Dispatcher
     scan: DailyRecoveryScan
+    seats: Seats
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -201,13 +204,15 @@ def compose_handler(parts: HandlerParts) -> GenerationJobHandler:
 def compose_worker(parts: HandlerParts, queries: Queries) -> WorkerComposition:
     """The handler plus the dispatcher that feeds PgQueuer through ``queries``."""
     store = SqlGenerationRunStore(parts.sessions)
+    queue = PgQueuerJobQueue(queries)
+    lines = SqlGenerationLines(parts.sessions)
     dispatcher = Dispatcher(
         DispatcherDependencies(
             store=store,
-            queue=PgQueuerJobQueue(queries),
+            queue=queue,
             autopilot=parts.bridge if parts.drive_autopilot else _NoAutopilot(),
             notices=OwnerDeadLetterNotices(parts.bridge, parts.sessions),
-            lines=SqlGenerationLines(parts.sessions),
+            lines=lines,
             events=SqlGenerationEventRecorder(parts.sessions),
             completion=SseGenerationRunCompletion(),
         )
@@ -227,7 +232,10 @@ def compose_worker(parts: HandlerParts, queries: Queries) -> WorkerComposition:
         )
     )
     return WorkerComposition(
-        handler=compose_handler(parts), dispatcher=dispatcher, scan=scan
+        handler=compose_handler(parts),
+        dispatcher=dispatcher,
+        scan=scan,
+        seats=Seats(parts.places, lines, queue),
     )
 
 
