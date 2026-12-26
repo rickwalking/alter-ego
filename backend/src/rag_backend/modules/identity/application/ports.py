@@ -15,6 +15,7 @@ adapted to these Protocols in ``bootstrap.py`` and injected via the constructor.
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from typing import Protocol
 
 from rag_backend.modules.identity.domain.models import User
@@ -37,6 +38,12 @@ class TokenIssuer(Protocol):
 
     def create_access_token(self, user: User) -> str:
         """Issue a signed JWT access token for ``user``."""
+        ...
+
+    def renew_access_token(
+        self, user: User, payload: Mapping[str, object]
+    ) -> str | None:
+        """A fresh token for the sign-in of ``payload``; None past its maximum time."""
         ...
 
     def decode_access_token(self, token: str) -> dict[str, object] | None:

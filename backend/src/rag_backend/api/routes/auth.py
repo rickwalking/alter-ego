@@ -22,9 +22,15 @@ from rag_backend.api.constants import (
     ERR_CODE_CURRENT_PASSWORD_INCORRECT,
     ERR_CODE_PASSWORD_UNCHANGED,
     ERR_CODE_USER_INACTIVE,
+    ERR_INVALID_OR_EXPIRED_TOKEN,
     ERR_NOT_AUTHENTICATED,
+    WWW_AUTHENTICATE_BEARER,
 )
-from rag_backend.api.dependencies.auth import require_signed_in_user
+from rag_backend.api.dependencies.auth import (
+    SignedInSession,
+    require_signed_in_session,
+    require_signed_in_user,
+)
 from rag_backend.api.dependencies.identity import get_identity_service
 from rag_backend.api.middleware.coded_error_handler import CodedHTTPException
 from rag_backend.api.middleware.rate_limiting import limiter
@@ -80,6 +86,22 @@ def _set_access_cookie(
         samesite="strict",
         max_age=settings.access_token_expire_minutes * 60,
     )
+
+
+def _renewed_session(
+    request: Request,
+    session: Annotated[SignedInSession, Depends(require_signed_in_session)],
+    service: Annotated[IdentityServices, Depends(get_identity_service)],
+) -> _SessionCookie:
+    """The caller's session with a fresh token; 401 past its maximum time."""
+    token_view = service.auth.renew(session.user, session.payload)
+    if token_view is None:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail=ERR_INVALID_OR_EXPIRED_TOKEN,
+            headers=WWW_AUTHENTICATE_BEARER,
+        )
+    return _SessionCookie(request, token_view.access_token)
 
 
 class LoginRequest(BaseModel):
@@ -174,6 +196,28 @@ async def logout(
         secure=_auth_cookie_secure(request, settings),
         samesite="strict",
     )
+
+
+@router.post(
+    "/renew",
+    status_code=status.HTTP_204_NO_CONTENT,
+    responses={
+        401: {"description": "Not signed in, or signed in for the maximum time"},
+    },
+)
+async def renew_session(
+    cookie: Annotated[_SessionCookie, Depends(_renewed_session)],
+    response: Response,
+    settings: Annotated[Settings, Depends(get_settings)],
+) -> None:
+    """Keep a person who is using the page signed in.
+
+    The session cookie gets a fresh token of the same sign-in, which ends at the
+    latest 12 hours after the password was entered. A session that is no longer valid
+    (password changed, account deactivated, expired) is refused, as everywhere. The
+    token is never in the body.
+    """
+    _set_access_cookie(response, cookie, settings)
 
 
 @router.get(

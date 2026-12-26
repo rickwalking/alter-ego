@@ -16,6 +16,7 @@ ADR-0009 §9). This service does not resolve a global container.
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import dataclass
 
 from rag_backend.modules.identity.api.views import AccessTokenView
@@ -87,6 +88,13 @@ class AuthenticationService:
     def issue_token(self, user: User) -> AccessTokenView:
         """Issue a signed access token for an already-authenticated user."""
         return AccessTokenView(access_token=self._tokens.create_access_token(user))
+
+    def renew_token(
+        self, user: User, payload: Mapping[str, object]
+    ) -> AccessTokenView | None:
+        """A fresh token for the sign-in of ``payload``; None past its maximum time."""
+        token = self._tokens.renew_access_token(user, payload)
+        return None if token is None else AccessTokenView(access_token=token)
 
     def validate_token(self, token: str) -> dict[str, object] | None:
         """Decode/validate an access token; return its payload or ``None``."""

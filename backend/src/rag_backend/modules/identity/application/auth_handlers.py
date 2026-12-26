@@ -21,6 +21,7 @@ instead of lazy-loading the database-set ``updated_at`` (which used to 500).
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import dataclass
 from uuid import UUID
 
@@ -73,6 +74,12 @@ class AuthCommandHandler:
     async def login(self, command: LoginCommand) -> AccessTokenView:
         """Authenticate credentials and issue an access token (delegated JWT)."""
         return await self._authentication.login(command)
+
+    def renew(
+        self, user: User, payload: Mapping[str, object]
+    ) -> AccessTokenView | None:
+        """Keep a signed-in user signed in (delegated JWT); None past the maximum."""
+        return self._authentication.renew_token(user, payload)
 
     async def change_password(self, command: ChangePasswordCommand) -> AccessTokenView:
         """Change a user's password after verifying the current one.

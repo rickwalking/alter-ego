@@ -13999,6 +13999,29 @@
         ]
       }
     },
+    "/api/auth/renew": {
+      "post": {
+        "description": "Keep a person who is using the page signed in.\n\nThe session cookie gets a fresh token of the same sign-in, which ends at the\nlatest 12 hours after the password was entered. A session that is no longer valid\n(password changed, account deactivated, expired) is refused, as everywhere. The\ntoken is never in the body.",
+        "operationId": "renew_session_api_auth_renew_post",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Not signed in, or signed in for the maximum time"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Renew Session",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
     "/api/auth/token": {
       "post": {
         "description": "Authenticate user and return JWT access token.\n\nSets the token as an HttpOnly cookie for browser clients.",

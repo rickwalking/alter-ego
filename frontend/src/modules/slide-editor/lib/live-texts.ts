@@ -1,3 +1,4 @@
+import { reportFrameActivity } from "@/lib/user-activity";
 import { EDIT_ATTRIBUTE } from "../constants";
 import type { DrawingActions, DrawingContent, TextRange } from "../types";
 import { drawInline, toTyped } from "./inline-text";
@@ -233,9 +234,13 @@ export function listen(
     }
   });
   on("click", ({ target }) => {
+    reportFrameActivity();
     const element = textOf(target);
     actions()?.select(element && pathOf(element));
   });
-  on("keydown", (event) => onKey(event, actions()));
+  on("keydown", (event) => {
+    reportFrameActivity();
+    onKey(event, actions());
+  });
   return () => stops.forEach((stop) => stop());
 }

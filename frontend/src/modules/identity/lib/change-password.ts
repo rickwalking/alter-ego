@@ -3,6 +3,7 @@ import { ACCOUNT_ERROR_CODES } from "@/constants/auth";
 import { USER_PASSWORD_MIN_LENGTH } from "@/constants/admin-users";
 import { authenticatedFetch } from "@/lib/authenticated-fetch";
 import { errorBodyCode, responseErrorBody } from "@/lib/response-error";
+import { withoutRenewals } from "./sign-in-renewal";
 import type { PasswordChangeErrorKey, PasswordChangeValues } from "../types";
 
 /** The message key of a refused change, by stable API error code. */
@@ -56,15 +57,14 @@ export async function submitPasswordChange(
   values: PasswordChangeValues,
 ): Promise<PasswordChangeErrorKey | null> {
   try {
-    const response = await authenticatedFetch(
-      API_ENDPOINTS.AUTH_CHANGE_PASSWORD,
-      {
+    const response = await withoutRenewals(() =>
+      authenticatedFetch(API_ENDPOINTS.AUTH_CHANGE_PASSWORD, {
         method: HTTP_METHODS.POST,
         body: JSON.stringify({
           current_password: values.current,
           new_password: values.next,
         }),
-      },
+      }),
     );
     if (response.ok) {
       return null;

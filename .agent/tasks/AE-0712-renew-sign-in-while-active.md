@@ -1,12 +1,12 @@
 # AE-0712 — Keep a person signed in while they work
 
-Status: Intake
+Status: In Development
 Tier: T2
 Priority: Medium
 Type: Feature
 Area: Backend, Frontend
 Owner: Unassigned
-Branch: TBD
+Branch: feat/ae-0712-sign-in-renewal
 Created: 2026-12-26
 Updated: 2026-12-26
 
@@ -35,7 +35,8 @@ A sign-in ends 60 minutes after the password was entered, also while the person 
 
 ## Gherkin Scenarios
 
-To be written before the code, one per criterion.
+- `backend/tests/features/sign_in_renewal_ae0712.feature`
+- `frontend/tests/features/sign-in-renewal-ae0712.feature`
 
 ## QA Checklist
 
@@ -46,3 +47,4 @@ To be written before the code, one per criterion.
 
 - 2026-12-26: found while testing the slide editor on production. Waits for the owner's decision on the renewal and its
   maximum time; 12 hours is proposed.
+- 2026-12-26: the owner approved the renewal, with 60 idle minutes and at most 12 hours.

@@ -12,6 +12,7 @@ import { queryOptions } from "@tanstack/react-query";
 import { API_ENDPOINTS, HTTP_METHODS } from "@/constants/api";
 import { authenticatedFetch } from "@/lib/authenticated-fetch";
 import { authUserSchema } from "@/schemas/identity";
+import { withoutRenewals } from "./lib/sign-in-renewal";
 import type { AuthUser } from "./types";
 
 export const authKeys = {
@@ -40,7 +41,9 @@ export function currentUserOptions() {
 
 /** Best-effort backend logout; network errors are swallowed by the caller. */
 export async function postLogout(): Promise<void> {
-  await authenticatedFetch(API_ENDPOINTS.AUTH_LOGOUT, {
-    method: HTTP_METHODS.POST,
-  });
+  await withoutRenewals(() =>
+    authenticatedFetch(API_ENDPOINTS.AUTH_LOGOUT, {
+      method: HTTP_METHODS.POST,
+    }),
+  );
 }

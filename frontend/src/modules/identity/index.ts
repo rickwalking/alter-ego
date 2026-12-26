@@ -57,4 +57,5 @@ export {
 } from "./guards";
 
 export { useAuth } from "./hooks/use-auth";
+export { useSignInRenewal } from "./hooks/use-sign-in-renewal";
 export { useChangePassword } from "./hooks/use-change-password";

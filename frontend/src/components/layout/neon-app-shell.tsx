@@ -13,6 +13,7 @@ import { BG_CARD, NEON_BORDER_SUBTLE, NEON_CYAN, TEXT } from "@/constants/neon";
 import { useOffCanvas } from "@/lib/use-off-canvas";
 import { SkipLink } from "@/components/atoms/skip-link";
 import { MAIN_CONTENT_ID } from "@/constants/a11y";
+import { useSignInRenewal } from "@/modules/identity";
 import { CompanySync } from "./company-sync";
 import { PasswordChangeGate } from "./password-change-gate";
 
@@ -34,13 +35,15 @@ interface NeonAppShellProps {
  * ``min-w-0``: a flex item defaults to ``min-width: auto`` and would grow to its
  * widest child, making inner ``overflow-x-auto`` regions widen the page instead
  * of scrolling. A user who must change an admin-issued password only sees the
- * change-password page (see `PasswordChangeGate`).
+ * change-password page (see `PasswordChangeGate`). Using any of these pages keeps
+ * the person signed in (see `useSignInRenewal`).
  */
 export function NeonAppShell({
   children,
 }: Readonly<NeonAppShellProps>): React.ReactElement {
   const t = useTranslations("common.nav");
   const { open, toggle, close } = useOffCanvas();
+  useSignInRenewal();
 
   return (
     <>

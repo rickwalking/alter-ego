@@ -24,6 +24,7 @@ from rag_backend.domain.models import User
 
 _VERSION_CHECKED: frozenset[Callable[..., object]] = frozenset({
     dependencies_auth.require_signed_in_user,
+    dependencies_auth.require_signed_in_session,
     dependencies_auth.get_optional_user,
     roles.get_current_user,
 })
@@ -70,7 +71,11 @@ def test_no_route_reads_the_token_without_the_version_check() -> None:
 
     assert unchecked_paths(app) == set()
     checked = {r.path for r in _routes(app) if _reaches_a_check(r.dependant)}
-    assert {"/api/auth/me", "/api/auth/change-password"} <= checked
+    assert {
+        "/api/auth/me",
+        "/api/auth/change-password",
+        "/api/auth/renew",
+    } <= checked
 
 
 # Scenario: Every route that reads the token checks the token version

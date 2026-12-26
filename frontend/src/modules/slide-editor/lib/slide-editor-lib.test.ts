@@ -1,5 +1,6 @@
 /** Gherkin: tests/features/slide-editor-ae0710.feature */
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { listenForActivity } from "@/lib/user-activity";
 import type { SlideWork } from "@/schemas/slide-editor";
 import { SlideEditorApi } from "@/test/slide-editor-api";
 import { MAX_UNDO_STEPS, TYPING_PAUSE_MS } from "../constants";
@@ -209,6 +210,19 @@ describe("the texts in the drawing", () => {
   });
 
   // Scenario: Typing on the slide
+  // Scenario: Work inside the drawn slide counts too
+  it("counts what is done in it as activity on the page", () => {
+    const { page, actions } = drawing();
+    const active = vi.fn();
+    const stops = [listenForActivity(active), listen(page, actions)];
+    page.body.dispatchEvent(new MouseEvent("click"));
+    page.body.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    page.body.dispatchEvent(new KeyboardEvent("keydown", { bubbles: true }));
+    stops.forEach((stop) => stop());
+    page.body.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    expect(active).toHaveBeenCalledTimes(2);
+  });
+
   // Scenario: Enter while typing on a slide
   it("tells what is done in it until it is let go", () => {
     const { page, actions } = drawing();
