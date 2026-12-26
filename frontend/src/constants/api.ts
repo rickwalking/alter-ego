@@ -114,6 +114,8 @@ export const API_ENDPOINTS = {
   BLOG_POST_AI_IMPROVE: (id: string) => `/api/blog-posts/${id}/ai-improve`,
   BUSINESS_PROFILE: "/api/business-profile",
   BUSINESS_PROFILE_CHOICES: "/api/business-profile/choices",
+  STUDIO_TEAM: "/api/studio-team",
+  STUDIO_TEAM_ROLE: (role: string) => `/api/studio-team/${role}`,
   PERSONAS: "/api/personas",
   PERSONA_VOICE_SCORE: (id: string) => `/api/personas/${id}/voice-score`,
   RUBRICS: "/api/rubrics",

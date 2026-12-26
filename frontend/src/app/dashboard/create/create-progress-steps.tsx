@@ -13,6 +13,7 @@ import {
   TEXT_MUTED,
 } from "@/constants/neon";
 import { CREATE_STEPS } from "@/app/dashboard/create/constants";
+import { StepLabel } from "@/app/dashboard/create/step-label";
 import {
   completedStepsBefore,
   type CreateStepId,
@@ -130,7 +131,7 @@ export function CreateProgressSteps({
             >
               {step.num}
             </span>
-            <span className="create-step-label">{t(step.id)}</span>
+            <StepLabel stepId={step.id} />
           </button>
         );
       })}

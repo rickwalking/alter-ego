@@ -7,6 +7,7 @@ import { DASHBOARD_ROUTES } from "@/constants/dashboard-routes";
 import { EDITORIAL_WORKFLOW_STATUS } from "@/constants/editorial-workflow";
 import type { CarouselProjectResponse } from "@/schemas/carousel";
 import type { EditorialWorkflowState } from "@/modules/publishing";
+import { StudioTeamCard } from "@/modules/studio-team";
 import type { GenerationLogView } from "@/modules/editorial";
 import { CREATE_STEP_IDS } from "@/app/dashboard/create/step-ids";
 import { CreateWorkflowArtifacts } from "@/app/dashboard/create/workspace/create-workflow-artifacts";
@@ -126,6 +127,8 @@ export function CreateWorkspaceSidebar({
       )}
 
       <ActivePhaseCard workflowState={workflowState} />
+
+      <StudioTeamCard />
 
       <CreateGenerationLog query={generationLog} />
 
