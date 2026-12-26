@@ -16,6 +16,7 @@ from langchain_core.language_models import BaseChatModel
 from sqlalchemy.ext.asyncio import AsyncSession
 from structlog.testing import capture_logs
 
+from rag_backend.domain.constants.slide_fix import AUTOFIX_ESCALATION_ATTEMPTS
 from rag_backend.modules.autopilot.application.runner import (
     AutopilotRunner,
     RunnerDependencies,
@@ -111,6 +112,18 @@ class TestEscalationFlow:
         assert len(reasoning.prompts) == 1
         assert (await _pt(flow, 3))["body"] == CLEAN_BODY_3
         assert _actions(flow) == [REVIEW_ACTION_APPROVE]
+
+    async def test_one_reasoning_attempt_by_default(
+        self, db_session: AsyncSession
+    ) -> None:
+        """Scenario: The reasoning model gets one attempt unless set otherwise."""
+        flow = await _flow(db_session, GateSeed(breaks=(emoji_body_3,)), [STILL_EMOJI])
+        reasoning = _Script(answers=[STILL_EMOJI])
+        with capture_logs() as logs:
+            await _tick(flow, reasoning, AUTOFIX_ESCALATION_ATTEMPTS)
+        assert flow.runs.run.state is AutopilotRunState.ESCALATED
+        assert "(4 fix attempts)" in flow.runs.transitions[-1].detail
+        assert [role for _, role, _ in _roles(logs)] == ["fast"] * 3 + ["reasoning"]
 
     async def test_still_failing_after_5_escalates(
         self, db_session: AsyncSession

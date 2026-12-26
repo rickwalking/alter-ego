@@ -99,7 +99,7 @@ PUBLIC_SLIDE_BASE_URL = "https://marinssolutions.com"
 DISABLED_VALUE = "false"
 DEFAULT_DAILY_CAP = "1"
 DEFAULT_PUBLISH_MODE = "now"
-DEFAULT_ESCALATION_ATTEMPTS = "2"
+DEFAULT_ESCALATION_ATTEMPTS = "1"
 DEPLOY_SURFACE = "deploy.yml"
 COMPOSE_SURFACE = "docker-compose.prod.yml backend environment"
 
@@ -118,14 +118,12 @@ _NEXT_SERVICE = re.compile(r"^  [A-Za-z0-9_-]+:\s*(?:#.*)?$")
 _ENV_BLOCK = re.compile(r"^( +)environment:\s*(?:#.*)?$")
 _ENV_KEY = re.compile(r"^\s+([A-Z][A-Z0-9_]*):\s*(.*)$")
 _PUBLIC_URL = re.compile(re.escape(PUBLIC_SLIDE_BASE_URL) + r"(?=[:}'\"\s]|$)")
-_KILL_SWITCHES = frozenset(
-    {
-        VAR_AUTOPILOT_ENABLED,
-        VAR_BOOST_REQUESTS_ENABLED,
-        VAR_BOOST_ENABLED,
-        VAR_AUTOPILOT_COVER_CONSENT,
-    }
-)
+_KILL_SWITCHES = frozenset({
+    VAR_AUTOPILOT_ENABLED,
+    VAR_BOOST_REQUESTS_ENABLED,
+    VAR_BOOST_ENABLED,
+    VAR_AUTOPILOT_COVER_CONSENT,
+})
 _LITERAL_NUMBER = re.compile(r"^[0-9]+$")
 
 MSG_MISSING_DEPLOY = "{name} missing from deploy.yml"
@@ -366,9 +364,7 @@ def _when_present(surfaces: EnvSurfaces, rule: ValueRule) -> list[str]:
 
 
 def _switch_ok(name: str) -> Callable[[str], bool]:
-    compose = re.compile(
-        r"^\$\{" + re.escape(name) + r":-" + DISABLED_VALUE + r"\}$"
-    )
+    compose = re.compile(r"^\$\{" + re.escape(name) + r":-" + DISABLED_VALUE + r"\}$")
     deploy = re.compile(
         r"^\$\{\{\s*secrets\."
         + re.escape(name)
