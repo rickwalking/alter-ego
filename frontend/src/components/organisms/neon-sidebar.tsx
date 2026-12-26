@@ -35,7 +35,7 @@ export interface NeonSidebarProps {
 /**
  * Off-canvas drawer below lg, persistent rail at lg+. Focus trap and body
  * scroll lock apply only while the drawer is open off-canvas: at lg+ an open
- * flag must not lock scroll or trap focus. The 240px width equals
+ * flag must not lock scroll or trap focus. A closed drawer is inert, so Tab skips it. The 240px width equals
  * SIDEBAR_WIDTH_PX (kept in sync by a unit test) and is a literal, not a CSS
  * var, because a Tailwind v4 @theme var was tree-shaken out. The rail carries
  * the EN/PT language switcher.
@@ -63,6 +63,7 @@ export function NeonSidebar({
     <aside
       ref={asideRef}
       id={id}
+      inert={isDrawer && !isOpen}
       aria-label={t("ariaLabel")}
       className={cn(
         "fixed inset-y-0 left-0 z-40 flex w-[240px] flex-col",

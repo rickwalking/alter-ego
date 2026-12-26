@@ -22,14 +22,15 @@ import {
   type SlideVersionSlides,
   type SlideWork,
 } from "@/schemas/slide-editor";
-import { RUNNING_POLL_MS } from "../constants";
+import { RUNNING_POLL_MS, WAITING_EDITS_POLL_MS } from "../constants";
 import { pageFonts, takeApart } from "../lib/drawing";
-import type { DrawingQuery } from "../types";
+import type { DrawingQuery, WaitingEditsProps } from "../types";
 import type { DrawingRequest, RewordInput } from "./types";
 
 const EDITOR_KEY = "slide-editor";
 const DRAWING_KEY = "drawing";
 const VERSIONS_KEY = "versions";
+const WAITING_KEY = "waiting";
 const DRAWING_CACHE_MS = 60_000;
 
 const editorKey = (projectId: string): readonly string[] => [
@@ -50,6 +51,26 @@ export function useSlideEditorQuery(
     refetchOnMount: "always",
     retry: false,
   });
+}
+
+/**
+ * Whether saved changes wait in the editor and can be applied now: at any step but the
+ * pictures. At the final review the slides count as finished and can still change. Read again now
+ * and then, and when the page is looked at, since the editor may be open beside it.
+ */
+export function useWaitingEdits({
+  projectId,
+  step,
+}: WaitingEditsProps): boolean {
+  const { data } = useQuery({
+    queryKey: [...editorKey(projectId), WAITING_KEY, step],
+    queryFn: () => readSlides(projectId),
+    refetchOnMount: "always",
+    refetchOnWindowFocus: "always",
+    refetchInterval: WAITING_EDITS_POLL_MS,
+    retry: false,
+  });
+  return data?.changed === true && data.stage !== "pictures";
 }
 
 export function readSlides(projectId: string): Promise<SlideEditorState> {

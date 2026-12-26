@@ -2962,6 +2962,8 @@
     "open": {
       "link": "Editar os slides",
       "linkHint": "Mude textos e tamanhos no próprio slide e depois finalize.",
+      "waiting": "Há mudanças no editor de slides que ainda não foram aplicadas. Se você aprovar agora, elas ficam de fora.",
+      "waitingLink": "Finalizar ou desfazer as mudanças",
       "loading": "Abrindo os slides",
       "notReady": "Os slides ainda não foram escritos. Volte quando os textos estiverem prontos.",
       "failed": "Não foi possível abrir os slides.",

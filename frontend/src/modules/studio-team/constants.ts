@@ -17,6 +17,9 @@ export const AUTOPILOT_ROLE: StudioRole = "autopilot";
 /** How often the state is read while the autopilot may decide a waiting step. */
 export const AUTOPILOT_REFRESH_MS = 5_000;
 
+/** The same while it is off: another page or person may turn it on. */
+export const AUTOPILOT_IDLE_REFRESH_MS = 30_000;
+
 /** The color of each member's initial. */
 export const ROLE_COLORS: Readonly<Record<StudioRole, string>> = {
   research: NEON_CYAN,

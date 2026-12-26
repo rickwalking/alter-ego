@@ -4,11 +4,13 @@ import { useTranslations } from "next-intl";
 import { NeonButton } from "@/components/atoms/neon-button";
 import { EDITORIAL_PHASES } from "@/constants/editorial-workflow";
 import type { CreateWorkflowControlsProps } from "@/modules/editorial";
+import { WaitingEditsNotice } from "@/modules/slide-editor";
 import {
   CarouselReady,
   ControlNotices,
   FeedbackFields,
 } from "./create-workflow-control-parts";
+import { slidesAreWritten } from "./slides-written";
 
 /** Approving the content step sends the edited slides along. */
 function approveOptionsFor(
@@ -61,6 +63,24 @@ function CopyBlockedNotice({
   );
 }
 
+/** The changes of the slide editor that this decision would leave out. */
+function EditorChanges({
+  state,
+  showLiveControls,
+}: Readonly<
+  Pick<CreateWorkflowControlsProps, "state" | "showLiveControls">
+>): React.JSX.Element | null {
+  if (!state || !showLiveControls || !slidesAreWritten(state)) {
+    return null;
+  }
+  return (
+    <WaitingEditsNotice
+      projectId={state.project_id}
+      step={`${state.current_phase}:${String(state.lock_version ?? "")}`}
+    />
+  );
+}
+
 function ReviewControls({
   state,
   showLiveControls,
@@ -107,6 +127,7 @@ function ReviewControls({
           isFinalReviewGate={isFinalReviewGate}
         />
       )}
+      <EditorChanges state={state} showLiveControls={showLiveControls} />
       <div className="flex flex-col gap-2">
         {loading && (
           <p

@@ -17,9 +17,24 @@ function useWarnBeforeLeaving(unsaved: boolean): void {
   }, [unsaved]);
 }
 
+/** A save that failed without a connection is tried again when it returns. */
+function useSaveWhenOnline(
+  waiting: boolean,
+  save: () => Promise<unknown>,
+): void {
+  useEffect(() => {
+    if (!waiting) {
+      return;
+    }
+    const back = (): void => void save();
+    window.addEventListener("online", back);
+    return () => window.removeEventListener("online", back);
+  }, [waiting, save]);
+}
+
 /**
  * Saves a moment after the last change, each time naming the draft it started from.
- * Leaving the page saves what is left.
+ * Leaving the page saves what is left, and so does the return of the connection.
  */
 export function useAutosave(input: SaveLoopInput): Autosave {
   const { projectId } = input;
@@ -45,6 +60,7 @@ export function useAutosave(input: SaveLoopInput): Autosave {
     const timer = setTimeout(() => void save(), AUTOSAVE_DELAY_MS);
     return () => clearTimeout(timer);
   }, [waiting, history.slides, save]);
+  useSaveWhenOnline(waiting, save);
   useEffect(
     () => () => {
       if (isUnsaved(known(), now())) {
