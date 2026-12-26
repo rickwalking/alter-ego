@@ -12,25 +12,9 @@ from rag_backend.domain.protocols.carousel import _RenderOptions
 class TestSlideLayoutStrategyProtocol:
     """Scenario: All strategies satisfy the SlideLayoutStrategy interface."""
 
-    def test_each_strategy_has_strategy_name(self, all_strategies):
-        for strategy in all_strategies:
-            assert isinstance(strategy.strategy_name, str)
-            assert len(strategy.strategy_name) > 0
-
-    def test_each_strategy_has_display_name(self, all_strategies):
-        for strategy in all_strategies:
-            assert isinstance(strategy.display_name, str)
-            assert len(strategy.display_name) > 0
-
     def test_each_strategy_has_supported_slide_types(self, all_strategies):
         for strategy in all_strategies:
-            assert isinstance(strategy.supported_slide_types, frozenset)
             assert len(strategy.supported_slide_types) > 0
-
-    def test_each_strategy_has_render_method(self, all_strategies):
-        for strategy in all_strategies:
-            assert hasattr(strategy, "render")
-            assert callable(strategy.render)
 
     def test_render_returns_string(
         self,

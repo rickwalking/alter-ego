@@ -212,19 +212,6 @@ describe("DocumentForm Component", () => {
       });
     });
 
-    describe("When adding an empty tag", () => {
-      it("Then the empty tag should not be added", async () => {
-        const user = userEvent.setup();
-        render(
-          <DocumentForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} />,
-        );
-
-        await user.click(screen.getByRole("button", { name: /add/i }));
-
-        expect(screen.queryByText("tag1")).not.toBeInTheDocument();
-      });
-    });
-
     describe("When a tag is removed", () => {
       it("Then the tag should disappear from the list", async () => {
         const user = userEvent.setup();

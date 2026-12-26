@@ -49,7 +49,7 @@ class TestStatCardGridStrategy:
             _PALETTE,
             options=_RenderOptions(total_slides=7, language="pt"),
         )
-        assert "03" in result or "0{number}" not in result
+        assert "03" in result
 
     def test_fallback_when_no_stats(self, sample_project, slide_empty):
         strategy = StatCardGridStrategy()
@@ -65,17 +65,6 @@ class TestStatCardGridStrategy:
     def test_fallback_when_stats_empty_list(self, sample_project, slide_with_features):
         strategy = StatCardGridStrategy()
         slide = dict(slide_with_features, stats=[])
-        result = strategy.render(
-            slide,
-            sample_project,
-            _PALETTE,
-            options=_RenderOptions(total_slides=7, language="pt"),
-        )
-        assert '<div class="stat-row">' not in result
-
-    def test_fallback_when_stats_none(self, sample_project, slide_with_features):
-        strategy = StatCardGridStrategy()
-        slide = dict(slide_with_features, stats=None)
         result = strategy.render(
             slide,
             sample_project,

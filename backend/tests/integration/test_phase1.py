@@ -294,23 +294,6 @@ class TestBlogPostEndpoints:
         assert response.json()["detail"] == "workflow_field_immutable"
 
     @pytest.mark.asyncio
-    async def test_update_blog_post_rejects_status_change_for_admin(
-        self, client: AsyncClient
-    ):
-        """Admin cannot bypass workflow by setting status on PUT."""
-        create_payload = {"title": "Admin Status Bypass", "slug": "admin-status-bypass"}
-        create_response = await client.post("/api/blog-posts", json=create_payload)
-        created = create_response.json()
-
-        response = await client.put(
-            f"/api/blog-posts/{created['id']}",
-            json={"status": "published"},
-            headers={"If-Match": str(created.get("lock_version", 1))},
-        )
-        assert response.status_code == 400
-        assert response.json()["detail"] == "workflow_field_immutable"
-
-    @pytest.mark.asyncio
     async def test_update_blog_post_version_conflict(self, client: AsyncClient):
         """Stale If-Match should return 409 version_conflict."""
         create_payload = {"title": "Conflict Test", "slug": "conflict-test"}

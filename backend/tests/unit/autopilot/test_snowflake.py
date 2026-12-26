@@ -37,10 +37,3 @@ def test_snowflake_round_trip_ignores_worker_bits(millis: int, worker: int) -> N
     """Encoding a timestamp and any 22 worker bits decodes to that timestamp."""
     status_id = ((millis - TWITTER_SNOWFLAKE_EPOCH_MS) << 22) | worker
     assert posted_at_from_snowflake(status_id) == _moment(millis)
-
-
-def test_one_second_after_the_twitter_epoch() -> None:
-    """A fixed id one second after the epoch decodes to that instant."""
-    status_id = _MS_PER_SECOND << 22
-    expected = _moment(TWITTER_SNOWFLAKE_EPOCH_MS + _MS_PER_SECOND)
-    assert posted_at_from_snowflake(status_id) == expected

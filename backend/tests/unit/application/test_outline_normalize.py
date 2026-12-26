@@ -6,7 +6,6 @@ from rag_backend.application.services.carousel.outline_normalize import (
 )
 from rag_backend.application.services.carousel.types import (
     LEGACY_SLIDE_COUNT,
-    MAX_SLIDES,
 )
 from rag_backend.domain.constants.carousel import (
     SLIDE_TYPE_CLOSING,
@@ -26,7 +25,6 @@ class TestNormalizeEditorialOutline:
         ]
         result = normalize_editorial_outline(raw)
         assert len(result) == LEGACY_SLIDE_COUNT
-        assert LEGACY_SLIDE_COUNT < MAX_SLIDES
 
     def test_assigns_canonical_slide_types(self) -> None:
         raw = [{"slide_index": 1, "title": "Hook", "key_points": ["a"]}]

@@ -63,10 +63,3 @@ class TestPdfSlideBuilder:
     def test_missing_file_raises_file_not_found(self, tmp_path: Path) -> None:
         with pytest.raises(FileNotFoundError):
             PdfSlideBuilder().build([str(tmp_path / "ghost.jpg")], str(tmp_path))
-
-    def test_returns_absolute_path_to_pdf(self, tmp_path: Path) -> None:
-        slide = tmp_path / "s.jpg"
-        _make_jpg(slide)
-        result = PdfSlideBuilder().build([str(slide)], str(tmp_path))
-        assert result.endswith("carousel.pdf")
-        assert Path(result).exists()

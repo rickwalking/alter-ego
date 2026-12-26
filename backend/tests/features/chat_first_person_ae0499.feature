@@ -45,11 +45,6 @@ Feature: The public chat speaks as Pedro, always in the first person
     Then every reply is flagged
     And the short recorded leaks are flagged too: name as subject, "o Pedro", "his assistant", a reply opening with "He" or "Ele"
 
-  Scenario: The eval covers identity, bot and career questions in both languages
-    Given the recorded eval cases
-    Then they include "Who are you?", "Quem é você?", "Is this a bot?" and "Você é um robô?"
-    And half of them are in Portuguese and half in English
-
   Scenario: A reply that mentions someone else in the third person is not flagged
     Given a first-person reply that says "he" or "ele" about a former manager, or says "I'm Pedro"
     When the checker reads it

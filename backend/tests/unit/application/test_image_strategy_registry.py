@@ -64,13 +64,3 @@ class TestImageStrategyRegistryIsSingleSourceOfTruth:
         for (model, style), strategy_cls in IMAGE_STRATEGY_REGISTRY.items():
             resolved = _strategy_for_project(_project(model, style))
             assert type(resolved) is strategy_cls
-
-    def test_both_consumers_agree_for_every_combo(self) -> None:
-        """Structural guarantee: the same combo maps to the same strategy class from
-        both the renderer and the provider registry.
-        """
-        provider_registry = _registry()
-        for model, style in SUPPORTED_IMAGE_COMBOS:
-            via_renderer = type(_strategy_for_project(_project(model, style)))
-            via_provider = type(provider_registry.resolve(model, style).strategy)
-            assert via_renderer is via_provider

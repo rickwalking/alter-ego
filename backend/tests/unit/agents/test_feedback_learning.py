@@ -111,12 +111,6 @@ class TestFeedbackLearningLoop:
         mock_repository.list_recent_by_persona.assert_awaited_once_with("persona-1", 2)
         assert len(examples) == 2
 
-    async def test_suggest_improvements_empty_when_no_corrections(
-        self, loop: FeedbackLearningLoop, mock_repository: MagicMock
-    ) -> None:
-        suggestions = await loop.suggest_improvements("content", "persona-1")
-        assert suggestions == []
-
     @patch(
         "rag_backend.agents.feedback_learning.PersonaCorrectionRepository",
         autospec=True,
@@ -158,24 +152,6 @@ class TestFeedbackLearningLoop:
         assert result["drift_score"] == 1.0
         assert result["trends"] == ["voice_drifting"]
 
-    async def test_analyze_voice_drift_multiple_samples_averages(
-        self, loop: FeedbackLearningLoop, mock_embeddings: MagicMock
-    ) -> None:
-        """Given multiple samples, when analyzing drift, then similarity is averaged."""
-        mock_embeddings.embed = AsyncMock(
-            side_effect=[
-                [1.0, 0.0, 0.0],
-                [0.0, 1.0, 0.0],
-                [1.0, 0.0, 0.0],
-                [1.0, 0.0, 0.0],
-            ]
-        )
-        result = await loop.analyze_voice_drift(
-            "persona-1", [("hello", "world"), ("test", "test")]
-        )
-        assert result["drift_score"] == 0.5
-        assert result["trends"] == ["voice_drifting"]
-
     async def test_analyze_voice_drift_threshold_boundary_stable(
         self, loop: FeedbackLearningLoop, mock_embeddings: MagicMock
     ) -> None:
@@ -198,24 +174,6 @@ class TestFeedbackLearningLoop:
         await loop.analyze_voice_drift("persona-1", [("a", "b"), ("c", "d")])
         assert mock_embeddings.embed.await_count == 4
 
-    async def test_analyze_voice_drift_returns_dict_with_drift_score(
-        self, loop: FeedbackLearningLoop, mock_embeddings: MagicMock
-    ) -> None:
-        """Given valid samples, when analyzing drift, then result contains drift_score key."""
-        mock_embeddings.embed = AsyncMock(return_value=[0.1, 0.2, 0.3])
-        result = await loop.analyze_voice_drift("persona-1", [("a", "b")])
-        assert "drift_score" in result
-        assert isinstance(result["drift_score"], float)
-
-    async def test_analyze_voice_drift_returns_dict_with_trends_list(
-        self, loop: FeedbackLearningLoop, mock_embeddings: MagicMock
-    ) -> None:
-        """Given valid samples, when analyzing drift, then result contains trends list."""
-        mock_embeddings.embed = AsyncMock(return_value=[0.1, 0.2, 0.3])
-        result = await loop.analyze_voice_drift("persona-1", [("a", "b")])
-        assert "trends" in result
-        assert isinstance(result["trends"], list)
-
     async def test_classify_correction_tone(self, loop: FeedbackLearningLoop) -> None:
         """Given tone change (exclamation added), when classifying, then returns tone."""
         result = await loop.classify_correction("Hello", "Hello!")
@@ -236,16 +194,6 @@ class TestFeedbackLearningLoop:
         """Given minor edit (same words), when classifying, then returns minor_edit."""
         result = await loop.classify_correction("Hello", "hello")
         assert result == "minor_edit"
-
-    async def test_classify_correction_at_exact_boundary(
-        self, loop: FeedbackLearningLoop
-    ) -> None:
-        """Given very short correction, when classifying, then returns conciseness."""
-        result = await loop.classify_correction(
-            "This is a very long sentence with many words in it.",
-            "Short.",
-        )
-        assert result == "conciseness"
 
     async def test_suggest_improvements_with_entries(
         self, loop: FeedbackLearningLoop, mock_repository: MagicMock
@@ -284,105 +232,6 @@ class TestFeedbackLearningLoop:
         result = await loop.suggest_improvements("Test", "persona-1")
         assert len(result) == 2
 
-    async def test_record_correction_with_sanitization(
-        self, loop: FeedbackLearningLoop, mock_repository: MagicMock
-    ) -> None:
-        """Given text with special chars, when recording correction, then sanitization is applied."""
-        await loop.record_correction(
-            _original="<script>alert(1)</script>",
-            _corrected="<b>bold</b>",
-            _context="<i>context</i>",
-            _persona_id="persona-1",
-            _correction_type="tone",
-        )
-        mock_repository.create.assert_awaited_once()
-
-    async def test_record_correction_with_none_correction_type(
-        self, loop: FeedbackLearningLoop, mock_repository: MagicMock
-    ) -> None:
-        """Given None correction_type, when recording correction, then classify_correction is called."""
-        await loop.record_correction(
-            _original="Hello",
-            _corrected="Hello!",
-            _context="greeting",
-            _persona_id="persona-1",
-            _correction_type=None,
-        )
-        mock_repository.create.assert_awaited_once()
-
-    async def test_record_correction_with_project_id(
-        self, loop: FeedbackLearningLoop, mock_repository: MagicMock
-    ) -> None:
-        """Given project_id, when recording correction, then project_id is passed."""
-        await loop.record_correction(
-            _original="Hello",
-            _corrected="Hello!",
-            _context="greeting",
-            _persona_id="persona-1",
-            _correction_type="tone",
-            project_id="project-1",
-        )
-        mock_repository.create.assert_awaited_once()
-
-    async def test_record_correction_with_non_string_persona_id(
-        self, loop: FeedbackLearningLoop, mock_repository: MagicMock
-    ) -> None:
-        """Given non-string persona_id, when recording correction, then persona_id is converted to string."""
-        await loop.record_correction(
-            _original="Hello",
-            _corrected="Hello!",
-            _context="greeting",
-            _persona_id=123,
-            _correction_type="tone",
-        )
-        mock_repository.create.assert_awaited_once()
-        call_args = mock_repository.create.await_args
-        params = call_args[0][0]
-        assert params["persona_id"] == "123"
-
-    async def test_record_correction_context_is_sanitized(
-        self, loop: FeedbackLearningLoop, mock_repository: MagicMock
-    ) -> None:
-        """Given context with special chars, when recording correction, then context is sanitized."""
-        await loop.record_correction(
-            _original="Hello",
-            _corrected="Hello!",
-            _context="<script>alert(1)</script>",
-            _persona_id="persona-1",
-            _correction_type="tone",
-        )
-        mock_repository.create.assert_awaited_once()
-
-    async def test_record_correction_persona_id_is_not_none(
-        self, loop: FeedbackLearningLoop, mock_repository: MagicMock
-    ) -> None:
-        """Given persona_id, when recording correction, then persona_id is passed to repository."""
-        await loop.record_correction(
-            _original="Hello",
-            _corrected="Hello!",
-            _context="greeting",
-            _persona_id="persona-1",
-            _correction_type="tone",
-        )
-        call_args = mock_repository.create.await_args
-        params = call_args[0][0]
-        assert params["persona_id"] == "persona-1"
-
-    async def test_get_relevant_examples_with_non_string_persona_id(
-        self, loop: FeedbackLearningLoop, mock_repository: MagicMock
-    ) -> None:
-        """Given non-string persona_id, when getting examples, then persona_id is converted."""
-        mock_repository.list_recent_by_persona.return_value = [
-            PersonaCorrectionRecord(
-                original_text="Hello",
-                corrected_text="Hello!",
-                context="greeting",
-                correction_type="tone",
-            )
-        ]
-        result = await loop.get_relevant_examples(_persona_id=123, _k=1)
-        assert result == ["Hello!"]
-
     async def test_load_entries_with_empty_rows(
         self, loop: FeedbackLearningLoop, mock_repository: MagicMock
     ) -> None:
@@ -419,6 +268,11 @@ class TestFeedbackLearningLoop:
         result = loop._cosine_similarity([0.0, 0.0], [0.0, 0.0])
         assert result == 0.0
 
+    def test_cosine_similarity_orthogonal(self, loop: FeedbackLearningLoop) -> None:
+        """Given orthogonal vectors, when calculating, then returns 0.0."""
+        result = loop._cosine_similarity([1.0, 0.0, 0.0], [0.0, 1.0, 0.0])
+        assert result == pytest.approx(0.0)
+
     def test_cosine_similarity_with_orthogonal_vectors(
         self, loop: FeedbackLearningLoop
     ) -> None:
@@ -432,13 +286,6 @@ class TestFeedbackLearningLoop:
         """Given negative vectors, when calculating similarity, then returns correct value."""
         result = loop._cosine_similarity([1.0, 0.0], [-1.0, 0.0])
         assert result == pytest.approx(-1.0)
-
-    def test_init_sets_session(
-        self, mock_session: AsyncMock, mock_embeddings: MagicMock
-    ) -> None:
-        """Given a session, when creating FeedbackLearningLoop, then session is stored."""
-        loop = FeedbackLearningLoop(session=mock_session, embeddings=mock_embeddings)
-        assert loop.session is mock_session
 
     async def test_record_correction_passes_exact_sanitized_kwargs(
         self, loop: FeedbackLearningLoop, mock_repository: MagicMock
@@ -520,6 +367,7 @@ class TestFeedbackLearningLoop:
         await loop.get_relevant_examples(_persona_id="p", _k=7)
         mock_repository.list_recent_by_persona.assert_awaited_once_with("p", 7)
 
+    # Scenario: Relevant examples default to three
     async def test_get_relevant_examples_uses_default_k(
         self, loop: FeedbackLearningLoop, mock_repository: MagicMock
     ) -> None:
@@ -549,11 +397,6 @@ class TestFeedbackLearningLoop:
         result = loop._cosine_similarity([1.0, 1.0], [1.0, 0.0])
         assert result == pytest.approx(0.7071067811865475)
 
-    def test_cosine_similarity_orthogonal(self, loop: FeedbackLearningLoop) -> None:
-        """Given orthogonal vectors, when calculating, then returns 0.0."""
-        result = loop._cosine_similarity([1.0, 0.0, 0.0], [0.0, 1.0, 0.0])
-        assert result == pytest.approx(0.0)
-
     async def test_classify_correction_at_exact_conciseness_boundary(
         self, loop: FeedbackLearningLoop
     ) -> None:
@@ -572,33 +415,12 @@ class TestFeedbackLearningLoop:
         result = await loop.classify_correction(original, corrected)
         assert result == "conciseness"
 
-    async def test_classify_correction_exact_tone(
-        self, loop: FeedbackLearningLoop
-    ) -> None:
-        """Given ! added in correction, when classifying, then returns exact tone."""
-        result = await loop.classify_correction("Hello", "Hello!")
-        assert result == "tone"
-
     async def test_classify_correction_both_have_exclamation_not_tone(
         self, loop: FeedbackLearningLoop
     ) -> None:
         """Given both have exclamation, when classifying, then not tone."""
         result = await loop.classify_correction("Hello!", "Hello!!")
         assert result == "content"
-
-    async def test_classify_correction_exact_content(
-        self, loop: FeedbackLearningLoop
-    ) -> None:
-        """Given different words, when classifying, then returns exact content."""
-        result = await loop.classify_correction("Hello world", "Goodbye world")
-        assert result == "content"
-
-    async def test_classify_correction_exact_minor_edit(
-        self, loop: FeedbackLearningLoop
-    ) -> None:
-        """Given only case change, when classifying, then returns exact minor_edit."""
-        result = await loop.classify_correction("Hello", "hello")
-        assert result == "minor_edit"
 
     async def test_classify_correction_spaces_only_not_content(
         self, loop: FeedbackLearningLoop

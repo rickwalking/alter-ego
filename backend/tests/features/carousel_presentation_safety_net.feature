@@ -81,11 +81,6 @@ Feature: Presentation byte-identical safety net (AE-0116)
 
   # --- Falsifiability ----------------------------------------------------------
 
-  Scenario: a one-byte artifact mutation changes the asserted digest
-    Given a built carousel PDF
-    When the served bytes are compared to a one-byte-mutated copy
-    Then the digests differ
-
   Scenario: the snapshot diff is non-empty for a mutated response
     Given a committed blog snapshot that matches the live response
     When a field of the parsed snapshot is mutated

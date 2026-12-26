@@ -181,19 +181,3 @@ class TestNeonShellHtml:
             niche="Tech",
         )
         assert project.template_version == "v2"
-
-    def test_carousel_project_creator_fields(self):
-        """CarouselProject should have creator metadata fields."""
-        from rag_backend.domain.models import CarouselProject
-
-        project = CarouselProject(
-            topic="Test",
-            audience="All",
-            niche="Tech",
-            creator_name="Dev",
-            creator_handle="@dev",
-            creator_avatar_url="https://a.com/x.png",
-        )
-        assert project.creator_name == "Dev"
-        assert project.creator_handle == "@dev"
-        assert project.creator_avatar_url == "https://a.com/x.png"

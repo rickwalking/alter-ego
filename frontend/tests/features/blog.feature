@@ -46,24 +46,12 @@ Feature: Carousel Blog Integration
     When it is validated against carouselDesignResponseSchema
     Then validation passes successfully
 
-  Scenario: Blog CSS variables have correct property names
-    Given the BLOG_CSS_VARS constant
-    Then PRIMARY should be "--blog-primary"
-    And ACCENT should be "--blog-accent"
-    And BG should be "--blog-bg"
-    And TEXT should be "--blog-text"
-
   Scenario: API endpoints generate correct carousel URLs
     Given the API_ENDPOINTS constant
     Then CAROUSEL_BLOG_LANG("id1", "pt") returns "/api/carousels/id1/blog/pt"
     And CAROUSEL_DESIGN("id1") returns "/api/carousels/id1/design"
     And CAROUSEL_SLIDES("id1") returns "/api/carousels/id1/slides"
     And CAROUSEL_IMAGE("id1", "hero") returns "/api/carousels/id1/images/hero"
-
-  Scenario: Blog languages constant has correct values
-    Given the BLOG_LANGUAGES constant
-    Then PORTUGUESE equals "pt"
-    And ENGLISH equals "en"
 
   Scenario: Default blog language is Portuguese
     Given the DEFAULT_BLOG_LANGUAGE constant

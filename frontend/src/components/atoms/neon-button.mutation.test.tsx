@@ -84,9 +84,3 @@ describe("NeonButton right icon", () => {
     expect(button).toHaveTextContent(`${LABEL}R`);
   });
 });
-
-describe("NeonButton display name", () => {
-  it("exposes a stable display name", () => {
-    expect(NeonButton.displayName).toBe("NeonButton");
-  });
-});

@@ -14,7 +14,7 @@ from unittest.mock import AsyncMock
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from rag_backend.platform.database import SqlAlchemyUnitOfWork, UnitOfWork
+from rag_backend.platform.database import SqlAlchemyUnitOfWork
 
 _BOOM = "boom"
 
@@ -25,11 +25,6 @@ def _fake_session() -> AsyncMock:
 
 class TestSqlAlchemyUnitOfWork:
     """The SQLAlchemy-backed Unit of Work delegates to the wrapped session."""
-
-    def test_satisfies_unit_of_work_protocol(self) -> None:
-        # Scenario: SQLAlchemy UoW is a UnitOfWork (knowledge_unit_of_work.feature)
-        uow = SqlAlchemyUnitOfWork(_fake_session())
-        assert isinstance(uow, UnitOfWork)
 
     def test_exposes_wrapped_session(self) -> None:
         """The repository wiring reads the same request-scoped session."""

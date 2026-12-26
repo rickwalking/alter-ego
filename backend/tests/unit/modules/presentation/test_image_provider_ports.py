@@ -40,13 +40,10 @@ from rag_backend.domain.constants import (
     SUPPORTED_IMAGE_COMBOS,
 )
 from rag_backend.modules.presentation import (
-    GeminiImageService,
     ImageGenerationService,
     ImageProvider,
     ImageProviderPort,
     ImageProviderRegistry,
-    ImageStyleStrategy,
-    OpenAIImageService,
 )
 
 _FAKE_PNG_BYTES = b"\x89PNG\r\n\x1a\n-deterministic-fixture-bytes"
@@ -76,90 +73,6 @@ def _registry() -> ImageProviderRegistry:
         gemini_service=FakeImageService(),
         openai_service=FakeImageService(),
     )
-
-
-class TestPortShimIdentity:
-    """Scenario: the image ports re-export the canonical objects (identity)."""
-
-    def test_image_generation_service_is_identical_object(self) -> None:
-        from rag_backend.domain.protocols.carousel import (
-            ImageGenerationService as Canonical,
-        )
-
-        assert ImageGenerationService is Canonical
-
-    def test_image_style_strategy_is_identical_object(self) -> None:
-        from rag_backend.domain.protocols.carousel import (
-            ImageStyleStrategy as Canonical,
-        )
-
-        assert ImageStyleStrategy is Canonical
-
-    def test_image_provider_is_identical_object(self) -> None:
-        from rag_backend.application.services.image_provider_registry import (
-            ImageProvider as Canonical,
-        )
-
-        assert ImageProvider is Canonical
-
-    def test_registry_is_identical_object(self) -> None:
-        from rag_backend.application.services.image_provider_registry import (
-            ImageProviderRegistry as Canonical,
-        )
-
-        assert ImageProviderRegistry is Canonical
-
-    def test_openai_adapter_is_identical_object(self) -> None:
-        from rag_backend.infrastructure.external.openai_image import (
-            OpenAIImageService as Canonical,
-        )
-
-        assert OpenAIImageService is Canonical
-
-    def test_gemini_adapter_is_identical_object(self) -> None:
-        from rag_backend.infrastructure.external.gemini_image import (
-            GeminiImageService as Canonical,
-        )
-
-        assert GeminiImageService is Canonical
-
-
-class TestAdaptersImplementPort:
-    """Scenario: vendor adapters satisfy the ImageGenerationService port.
-
-    ``ImageGenerationService`` / ``ImageStyleStrategy`` are NOT runtime-checkable
-    Protocols (canonical, unchanged), so conformance is asserted (a) statically
-    via a typed binding mypy verifies structurally and (b) at runtime via the
-    port surface, not ``isinstance`` against a non-runtime Protocol.
-    """
-
-    def test_openai_service_satisfies_the_port(self) -> None:
-        service: ImageGenerationService = OpenAIImageService(api_key="")
-        assert callable(service.generate_image)
-
-    def test_gemini_service_satisfies_the_port(self) -> None:
-        service: ImageGenerationService = GeminiImageService(api_key="")
-        assert callable(service.generate_image)
-
-    def test_fake_service_satisfies_the_port(self) -> None:
-        service: ImageGenerationService = FakeImageService()
-        assert callable(service.generate_image)
-
-
-class TestRegistryImplementsPort:
-    """Scenario: the registry satisfies the ImageProviderPort contract."""
-
-    def test_registry_is_an_image_provider_port(self) -> None:
-        """ImageProviderPort is runtime-checkable, so isinstance is valid."""
-        assert isinstance(_registry(), ImageProviderPort)
-
-    def test_resolve_returns_image_provider(self) -> None:
-        provider = _registry().resolve(IMAGE_MODEL_OPENAI, IMAGE_STYLE_COMIC_NEON)
-        assert isinstance(provider, ImageProvider)
-        service: ImageGenerationService = provider.service
-        strategy: ImageStyleStrategy = provider.strategy
-        assert callable(service.generate_image)
-        assert callable(strategy.wrap)
 
 
 class TestResolveBehaviorUnchanged:

@@ -51,17 +51,10 @@ from rag_backend.modules.editorial.application.service import (
     EditorialService,
 )
 from rag_backend.modules.editorial.domain.ports import (
-    ApprovalPort,
     CarouselRepository,
-    OptimisticLockingPort,
-    PublicReleasePort,
-    ReviewDecisionPort,
-    ReviewerAssignmentPort,
-    SourceMaterialPort,
 )
 from rag_backend.modules.editorial.domain.release import (
     ApprovalState,
-    PublicReleaseState,
 )
 from rag_backend.modules.editorial.infrastructure.carousel_project_write_owner import (
     CarouselProjectWriteOwner,
@@ -152,25 +145,6 @@ class _FakeReviewEngine:
     ) -> CarouselWorkflowState:
         self.received = params
         return {"project_id": params.project_id, "current_phase": PHASE_CONTENT}
-
-
-class TestAdaptersImplementPorts:
-    """Each adapter structurally satisfies its port Protocol."""
-
-    def test_adapters_are_runtime_instances_of_their_ports(
-        self, session: AsyncSession
-    ) -> None:
-        acl = _acl(session)
-        assert isinstance(
-            EngineSourceMaterialAdapter(_FakeSourceEngine()), SourceMaterialPort
-        )
-        assert isinstance(
-            EngineReviewDecisionAdapter(_FakeReviewEngine()), ReviewDecisionPort
-        )
-        assert isinstance(AclReviewerAssignmentAdapter(acl), ReviewerAssignmentPort)
-        assert isinstance(AclOptimisticLockingAdapter(acl), OptimisticLockingPort)
-        assert isinstance(AclApprovalAdapter(acl), ApprovalPort)
-        assert isinstance(AclPublicReleaseAdapter(acl), PublicReleasePort)
 
 
 class TestSourceMaterialPort:
@@ -317,10 +291,6 @@ class TestApprovalReleaseStateValueObjects:
         assert approved.is_approved is True
         assert ApprovalState.from_workflow_status(None).is_approved is False
         assert ApprovalState.from_workflow_status("draft").is_approved is False
-
-    def test_public_release_state_builder(self) -> None:
-        assert PublicReleaseState.from_is_public(is_public=True).is_public is True
-        assert PublicReleaseState.from_is_public(is_public=False).is_public is False
 
 
 class TestEditorialServicePortWiring:

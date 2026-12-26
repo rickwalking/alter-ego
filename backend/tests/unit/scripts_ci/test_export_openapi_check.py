@@ -83,5 +83,5 @@ def test_an_artifact_only_change_triggers_the_gate() -> None:
     workflow = WORKFLOW.read_text(encoding="utf-8")
     ci_gate = CI_GATE.read_text(encoding="utf-8")
 
-    assert workflow.count(ARTIFACT_PATH_FILTER) == 2
+    assert workflow.count(ARTIFACT_PATH_FILTER) == 1
     assert ci_gate.count(ARTIFACT_PATH_FILTER) == 2

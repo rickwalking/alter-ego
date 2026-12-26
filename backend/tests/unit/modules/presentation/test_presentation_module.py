@@ -121,35 +121,6 @@ class TestSlideModelShimIdentity:
         assert ModuleViolation is CanonicalViolation
 
 
-class TestFacadeSurface:
-    """Scenario: The facade exposes the documented public API."""
-
-    def test_public_symbols_exported(self) -> None:
-        from rag_backend.modules import presentation as facade
-
-        for name in (
-            "PresentationService",
-            "PresentationProject",
-            "DesignPolicy",
-            "SlideView",
-            "PresentationAdapters",
-            "PresentationModule",
-            "CarouselRepository",
-            "CarouselProject",
-            "CarouselSlide",
-            "CarouselPresentationPolicy",
-            "SlideTypePolicy",
-            "ContentSlideCopy",
-            "SlideValidationReport",
-            "SlideValidationViolation",
-            "PresentationPolicyPort",
-            "SlideValidationPort",
-            "bootstrap_module",
-        ):
-            assert name in facade.__all__
-            assert hasattr(facade, name)
-
-
 class TestDomainEntities:
     """Scenario: PresentationProject/DesignPolicy/SlideView are typed + usable."""
 

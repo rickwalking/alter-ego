@@ -201,7 +201,9 @@ class TestCarouselSources:
         self, env: _Env
     ) -> None:
         """Scenario: Another owner's sources are never listed"""
-        other = await create_test_user("kb-sources-o2@integration.test", UserRole.EDITOR)
+        other = await create_test_user(
+            "kb-sources-o2@integration.test", UserRole.EDITOR
+        )
         project_id = await _carousel(other, "Alheio")
         await _source(project_id, "Fonte alheia")
         async with env.client_for(env.owner) as client:

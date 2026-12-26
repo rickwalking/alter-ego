@@ -56,7 +56,7 @@ from uuid import uuid4
 
 import pytest
 import pytest_asyncio
-from httpx import ASGITransport, AsyncClient
+from httpx import ASGITransport, AsyncClient, Response
 
 from rag_backend.domain.constants.carousel_workflow import (
     PHASE_CONTENT,
@@ -78,7 +78,6 @@ from tests.snapshots.publishing import _snapshot as publishing_snapshot
 
 if TYPE_CHECKING:
     from fastapi import FastAPI
-    from httpx import Response
     from sqlalchemy.ext.asyncio import AsyncEngine
 
     from rag_backend.domain.models.carousel import DesignTokens
@@ -1004,10 +1003,9 @@ class TestSafetyNetIsFalsifiable:
         async with pub_env.client_for(pub_env.owner) as client:
             resp = await client.get(f"/api/carousels/{project_id}/blog")
         assert publishing_snapshot.diff_snapshot("carousel_blog", resp) == []
-        snapshot = publishing_snapshot.build_snapshot(resp)
-        mutated = publishing_snapshot.load_snapshot("carousel_blog")
-        assert mutated == snapshot
-        body = mutated["body"]
-        assert isinstance(body, dict)
-        body["markdown"] = "MUTATED"
-        assert mutated != snapshot
+        changed = Response(
+            resp.status_code,
+            headers=resp.headers,
+            json={**resp.json(), "markdown": "MUTATED"},
+        )
+        assert publishing_snapshot.diff_snapshot("carousel_blog", changed) != []

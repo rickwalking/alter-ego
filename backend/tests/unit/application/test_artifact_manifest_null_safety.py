@@ -109,12 +109,6 @@ class TestManifestNullSafety:
         with pytest.raises(ValidationError):
             CarouselArtifactManifestPayload.model_validate(raw)
 
-    def test_missing_required_field_raises_validation_error(self) -> None:
-        raw = _base_payload()
-        del raw["project_id"]
-        with pytest.raises(ValidationError):
-            CarouselArtifactManifestPayload.model_validate(raw)
-
     def test_round_trip_payload_preserves_values(self) -> None:
         payload = CarouselArtifactManifestPayload.model_validate(_base_payload())
         manifest = manifest_from_payload(payload)

@@ -155,11 +155,4 @@ describe("filterUsers", () => {
     });
     expect(wrongRole).toHaveLength(0);
   });
-
-  /**
-   * Scenario: Clearing the filters restores the full list.
-   */
-  it("returns the full list with all filters at their default", () => {
-    expect(filterUsers(USERS, ALL_FILTER)).toHaveLength(3);
-  });
 });

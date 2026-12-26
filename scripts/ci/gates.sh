@@ -2,8 +2,8 @@
 # =============================================================================
 # gates.sh — single source of truth for every quality gate.
 #
-# The CI Gate aggregator (.github/workflows/ci-gate.yml, AE-0203) also calls this
-# for changed scopes and is the single required check on main (path-filter-safe).
+# The CI Gate aggregator (.github/workflows/ci-gate.yml, AE-0203) calls those
+# workflows for changed scopes and is the single required check on main.
 # Both CI (.github/workflows/*-quality-gates.yml) and the /qa-agent skill invoke
 # THIS script. A gate is defined exactly once here, so the local QA verdict and
 # the PR verdict cannot drift (the AE QA-guardian fix). Adding a gate to CI means
@@ -186,9 +186,31 @@ gate_backend_duplication() {
   cd "$REPO_ROOT/backend" && "$FRONTEND_BIN_DIR/jscpd" src --config .jscpd.json
 }
 
+# CI splits the suite over parallel jobs. BACKEND_TEST_PART=2/4 runs one part
+# (scripts/ci/test_shard.py) and leaves its coverage in backend/coverage-part-2;
+# BACKEND_COVERAGE_PARTS=dir runs no test and joins those files into the same
+# coverage.xml and report that an unsplit run writes. Neither set: the whole suite.
+# The sysmon core (Python 3.12+, else coverage falls back) needs half the CPU and
+# keeps track of lines across the database driver's greenlet switches; the default
+# tracer misses those lines and reports line numbers that do not exist.
 gate_backend_test() {
+  local -x COVERAGE_CORE="${COVERAGE_CORE:-sysmon}"
+  cd "$REPO_ROOT/backend" || return "$EXIT_FAIL"
+  if [[ -n "${BACKEND_COVERAGE_PARTS:-}" ]]; then
+    uv run coverage combine --keep "$BACKEND_COVERAGE_PARTS"/coverage-part-* \
+      && uv run coverage xml && uv run coverage report
+    return $?
+  fi
   postgres_available || { echo "DATABASE_URL not set — Postgres-dependent gate cannot run locally."; return "$EXIT_SKIP"; }
-  cd "$REPO_ROOT/backend" && uv run pytest --cov=rag_backend --cov-report=xml --cov-report=term
+  if [[ -n "${BACKEND_TEST_PART:-}" ]]; then
+    local listed files
+    listed="$(python3 "$SCRIPT_DIR/test_shard.py" "$BACKEND_TEST_PART")" || return "$EXIT_FAIL"
+    mapfile -t files <<< "$listed"
+    COVERAGE_FILE="coverage-part-${BACKEND_TEST_PART%%/*}" \
+      uv run pytest --durations=15 --cov=rag_backend --cov-report= "${files[@]}"
+    return $?
+  fi
+  uv run pytest --cov=rag_backend --cov-report=xml --cov-report=term
 }
 
 gate_backend_diff_cover() {
@@ -279,7 +301,8 @@ gate_frontend_duplication_tests() { require_tool jscpd || return $?; cd "$REPO_R
 gate_frontend_dead_files() { require_tool knip || return $?; cd "$REPO_ROOT/frontend" && { npm run lint:dead-files || echo "ADVISORY: knip dead-file findings above (non-blocking, advisory report only)."; }; }
 gate_frontend_legacy_guard()    { cd "$REPO_ROOT/frontend" && npm run check:legacy; }
 gate_frontend_legacy_inventory() { cd "$REPO_ROOT/frontend" && npm run check:legacy-inventory; }
-gate_frontend_test()            { cd "$REPO_ROOT/frontend" && npm run test -- --run; }
+# FRONTEND_TEST_PART=1/2 runs one part of the suite (CI splits it over two jobs).
+gate_frontend_test()            { cd "$REPO_ROOT/frontend" && npm run test -- --run ${FRONTEND_TEST_PART:+--shard="$FRONTEND_TEST_PART"}; }
 gate_frontend_security()        { cd "$REPO_ROOT/frontend" && npm audit --audit-level=high; }
 gate_frontend_format()          { cd "$REPO_ROOT/frontend" && npx prettier --check "src/**/*.{ts,tsx,json,css,md}"; }
 gate_frontend_integrity()       { bash "$SCRIPT_DIR/check-integrity.sh" frontend; }

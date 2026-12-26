@@ -22,15 +22,6 @@ describe("landing copy", () => {
     expect(sortedKeys(pt.common.nav)).toEqual(sortedKeys(en.common.nav));
   });
 
-  it("has no version badge, no counts and no list of site features", () => {
-    for (const home of [en.home, pt.home]) {
-      expect(leafKeys(home)).not.toContain("hero.badgeVersion");
-      expect(Object.keys(home)).not.toContain("stats");
-      expect(Object.keys(home)).not.toContain("features");
-      expect(Object.keys(home)).not.toContain("terminal");
-    }
-  });
-
   // Scenario: The homepage opens with what I do
   it("opens with the approved headline and buttons", () => {
     expect(en.home).toMatchObject({

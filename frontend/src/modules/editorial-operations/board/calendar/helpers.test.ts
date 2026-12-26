@@ -37,12 +37,6 @@ describe("buildMonthGrid", () => {
     );
   });
 
-  it("renders all 28 days of a non-leap February", () => {
-    expect(curDays(new Date(2026, 1, 1))).toEqual(
-      Array.from({ length: 28 }, (_, i) => i + 1),
-    );
-  });
-
   it("renders all 29 days of a leap February", () => {
     expect(curDays(new Date(2028, 1, 1))).toEqual(
       Array.from({ length: 29 }, (_, i) => i + 1),

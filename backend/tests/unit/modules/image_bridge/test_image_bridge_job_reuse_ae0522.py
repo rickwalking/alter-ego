@@ -73,9 +73,7 @@ async def test_a_failed_job_is_replaced_by_a_new_one(tmp_path: Path) -> None:
 
         async def callback_arrives() -> None:
             for request in webhook.requests:
-                await repo.succeed(
-                    JobSuccess(request.job_id, png_bytes(), clock.now())
-                )
+                await repo.succeed(JobSuccess(request.job_id, png_bytes(), clock.now()))
 
         clock.on_sleep = callback_arrives
         await _service(repo, webhook, clock).generate_image(PROMPT, str(output))

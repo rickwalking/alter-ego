@@ -141,17 +141,4 @@ describe("BlogPostsFilters counter (AE-0411)", () => {
     );
     expect(screen.getByText("1 of 5 posts")).toBeInTheDocument();
   });
-
-  it("no longer offers a category filter", () => {
-    render(
-      <BlogPostsFilters
-        statusFilter=""
-        onStatusFilterChange={noop}
-        shownCount={0}
-        totalCount={0}
-      />,
-    );
-    expect(screen.getAllByRole("combobox")).toHaveLength(1);
-    expect(screen.queryByText("All Categories")).toBeNull();
-  });
 });

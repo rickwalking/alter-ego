@@ -92,20 +92,6 @@ class TestAwaitHumanReview:
         assert result["phase_status"] == PHASE_STATUS_AWAITING_HUMAN
 
     @patch("rag_backend.agents.carousel_workflow_nodes.interrupt")
-    def test_revise_returns_awaiting_human(self, mock_interrupt: object) -> None:
-        """Given revise action, when awaiting review, then workflow waits for human."""
-        mock_interrupt.return_value = {"action": REVIEW_ACTION_REVISE}
-
-        result = await_human_review(
-            _state(),
-            PHASE_RESEARCH,
-            INTERRUPT_TYPE_RESEARCH_REVIEW,
-            {"message": "Review research findings."},
-        )
-
-        assert result["phase_status"] == PHASE_STATUS_AWAITING_HUMAN
-
-    @patch("rag_backend.agents.carousel_workflow_nodes.interrupt")
     def test_non_dict_response_awaits_human(self, mock_interrupt: object) -> None:
         """Given invalid interrupt payload, when awaiting review, then human is awaited."""
         mock_interrupt.return_value = "invalid"

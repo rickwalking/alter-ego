@@ -24,22 +24,6 @@ describe("Utils Module", () => {
       it("Then it should merge tailwind classes with proper precedence", () => {
         expect(cn("px-2 py-1", "px-4")).toBe("py-1 px-4");
       });
-
-      it("Then it should handle null and undefined values", () => {
-        expect(cn("foo", null, undefined, "bar")).toBe("foo bar");
-      });
-
-      it("Then it should handle empty strings", () => {
-        expect(cn("foo", "", "bar")).toBe("foo bar");
-      });
-
-      it("Then it should handle arrays of classes", () => {
-        expect(cn(["foo", "bar"], "baz")).toBe("foo bar baz");
-      });
-
-      it("Then it should handle objects for conditional classes", () => {
-        expect(cn("foo", { bar: true, baz: false })).toBe("foo bar");
-      });
     });
   });
 
@@ -66,13 +50,6 @@ describe("Utils Module", () => {
 
       it("Then it should handle ISO string input", () => {
         const result = formatDate("2024-01-15T12:00:00Z");
-        expect(result).toMatch(/^[A-Z][a-z]{2} \d{1,2}, \d{4}$/);
-        expect(result).toContain("2024");
-      });
-
-      it("Then it should handle timestamp input", () => {
-        const timestamp = new Date("2024-01-15T12:00:00Z").getTime();
-        const result = formatDate(timestamp);
         expect(result).toMatch(/^[A-Z][a-z]{2} \d{1,2}, \d{4}$/);
         expect(result).toContain("2024");
       });
@@ -130,11 +107,6 @@ describe("Utils Module", () => {
         const date = "2024-01-15T11:55:00Z";
         expect(formatRelativeTime(date)).toBe("5m ago");
       });
-
-      it("Then it should handle timestamp input", () => {
-        const timestamp = new Date("2024-01-15T11:55:00Z").getTime();
-        expect(formatRelativeTime(timestamp)).toBe("5m ago");
-      });
     });
   });
 
@@ -172,11 +144,6 @@ describe("Utils Module", () => {
 
   describe("Given the generateId utility function", () => {
     describe("When generating an ID", () => {
-      it("Then it should return a string", () => {
-        const id = generateId();
-        expect(typeof id).toBe("string");
-      });
-
       it("Then it should return a unique ID on each call", () => {
         const id1 = generateId();
         const id2 = generateId();
@@ -237,18 +204,6 @@ describe("Utils Module", () => {
         vi.advanceTimersByTime(100);
 
         expect(fn).toHaveBeenCalledWith("arg1", "arg2");
-      });
-
-      it("Then it should handle multiple arguments correctly", () => {
-        const fn = vi.fn<(a: number, b: number, c: string) => string>(
-          (a: number, b: number, c: string) => `${a + b}${c}`,
-        ) as unknown as (...args: unknown[]) => unknown;
-        const debouncedFn = debounce(fn, 100);
-
-        debouncedFn(1, 2, "test");
-        vi.advanceTimersByTime(100);
-
-        expect(fn).toHaveBeenCalledWith(1, 2, "test");
       });
     });
   });

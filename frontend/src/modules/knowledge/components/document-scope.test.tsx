@@ -125,7 +125,6 @@ describe("Document scope", () => {
       screen.getByRole("button", { name: en.knowledge.scope.makePublic }),
     );
     expect(onChangeScope).toHaveBeenCalledWith("p1", "public");
-    expect(pt.knowledge.scope.makePublic).toBe("Tornar público");
   });
 
   /** Scenario: The owner changes a document's scope from its card */

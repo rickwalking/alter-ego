@@ -277,30 +277,6 @@ class TestRepairLocalizedSlidesSync:
 
         assert "😀" not in str(repaired[0]["presentation_pt"]["heading"])
 
-    def test_sync_outside_event_loop(self) -> None:
-        """Given sync call outside event loop, when repair runs, then it works."""
-        localized = [
-            {
-                "slide_index": 1,
-                "slide_type": "intro",
-                "presentation_pt": {
-                    "slide_type": "intro",
-                    "heading": "Hook 😀",
-                    "body": "Subtitle",
-                },
-            }
-        ]
-
-        try:
-            loop = asyncio.get_running_loop()
-            pytest.skip("Test requires no running event loop")
-        except RuntimeError:
-            pass
-
-        repaired = repair_localized_slides_sync(localized)
-
-        assert "😀" not in str(repaired[0]["presentation_pt"]["heading"])
-
     def test_sync_inside_event_loop(self) -> None:
         """Given sync call inside event loop, when repair runs, then it works."""
         localized = [

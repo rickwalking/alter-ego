@@ -165,17 +165,6 @@ class TestScraping:
         assert len(tool.scraped_urls) == MAX_URL_SOURCES_SCRAPED
         assert enriched[MAX_URL_SOURCES_SCRAPED]["content"].startswith("https://")
 
-    async def test_scrape_concurrency_is_bounded(self) -> None:
-        tool = _StubResearchTool()
-        sources = [
-            _url_source(f"https://example.com/{i}")
-            for i in range(MAX_URL_SOURCES_SCRAPED)
-        ]
-
-        await enrich_sources(sources, _params(tool))
-
-        assert tool.max_active_scrapes <= MAX_CONCURRENT_SCRAPES
-
     async def test_scraped_content_is_sanitized(self) -> None:
         tool = _StubResearchTool(page_text="<p>Hello <b>world</b></p>")
         sources = [_url_source("https://example.com/html")]

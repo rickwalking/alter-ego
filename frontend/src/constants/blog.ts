@@ -1,12 +1,5 @@
 import type { CarouselDesignResponse } from "@/schemas/carousel";
 
-export const BLOG_BADGES = {
-  AI_ML: "AI/ML",
-  CYBERSECURITY: "Cybersecurity",
-  DEV_TOOLS: "Dev Tools",
-  OPEN_SOURCE: "Open Source",
-} as const;
-
 /** CSS custom property names for blog theming. */
 export const BLOG_CSS_VARS = {
   PRIMARY: "--blog-primary",
@@ -69,8 +62,3 @@ export function designTokensToCssVars(
     [BLOG_CSS_VARS.FONT_BADGE]: design.typography.font_family_badge,
   };
 }
-
-export const ROUTE_PATHS = {
-  BLOG: "/blog",
-  HOME: "/",
-} as const;

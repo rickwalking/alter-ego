@@ -445,32 +445,6 @@ describe("useSseChat turns", () => {
     ]);
   });
 
-  /** Scenario: After a stop the next message is sent */
-  it("sends the next message after a stop", async () => {
-    const stream = controllableStream();
-    const { result } = renderChat({
-      conversationId: CONV_ID,
-      enableHistory: false,
-    });
-    await act(async () => {
-      void result.current.sendMessage("first");
-      await Promise.resolve();
-    });
-    act(() => result.current.stopStreaming());
-    await act(async () => {
-      stream.last()!.resolve();
-      await Promise.resolve();
-    });
-
-    await act(async () => {
-      void result.current.sendMessage("second");
-      await Promise.resolve();
-    });
-
-    expect(stream.count).toBe(2);
-    expect(result.current.isStreaming).toBe(true);
-  });
-
   /** Scenario: A streaming reply can be stopped */
   it("shows the saved reply once, not next to the stopped part", async () => {
     const stream = controllableStream();

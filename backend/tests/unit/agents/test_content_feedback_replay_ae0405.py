@@ -77,6 +77,7 @@ class TestFeedbackReviseLifecycle:
 
         state = await state_of(engine)
         assert model.calls == [[], [THESIS]]
+        assert model.content_ensures == 2
         assert state["phase_feedback"][PHASE_CONTENT] == []
         history = feedback_history(state, PHASE_CONTENT)
         assert [(e["note"], e["status"], e["source"]) for e in history] == [
@@ -122,17 +123,6 @@ class TestReplayReuse:
 
         assert model.content_ensures == 1
         assert model.calls == [[]]
-
-    async def test_revise_replay_reuses_then_reenters_once(
-        self, model: DraftingModel
-    ) -> None:
-        """Scenario: A feedback revise regenerates once (one fresh content entry)."""
-        engine = build_engine(model)
-        await park_at_content(engine)
-
-        await review(engine, _revise(THESIS))
-
-        assert model.content_ensures == 2
 
 
 @pytest.mark.unit

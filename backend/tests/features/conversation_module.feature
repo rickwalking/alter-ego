@@ -14,11 +14,6 @@ Feature: Conversation module skeleton, facade, shims, and ChatAgentFactory (AE-0
     When the module re-exports them from modules.conversation.domain.models
     Then the re-exported entities are the SAME class objects
 
-  Scenario: The facade exposes the documented public API
-    Given the conversation module facade
-    When a consumer imports from rag_backend.modules.conversation
-    Then ConversationService, ChatAgentFactory, LegacyChatAgentFactory, and bootstrap_module are available
-
   Scenario: bootstrap wires the module via manual DI (no global container)
     Given pre-built request-scoped adapters in a ConversationAdapters bundle
     When bootstrap_module(platform, adapters) is called

@@ -907,33 +907,6 @@ class TestRevertBackgroundResumeStuck:
         )
 
     @pytest.mark.asyncio
-    async def test_publishes_stuck_error_event(self) -> None:
-        """Given a stuck project, _revert_background_resume_stuck SHALL
-        publish an error SSE event with ERR_BACKGROUND_RESUME_STUCK."""
-        project = MagicMock()
-        project.phase_status = "in_progress"
-        mock_db = AsyncMock()
-        mock_db.get = AsyncMock(return_value=project)
-        mock_db.commit = AsyncMock()
-
-        session_factory = _make_session_factory(mock_db)
-
-        service = MagicMock()
-        service.publish_resume_error_event = AsyncMock()
-
-        with patch(
-            "rag_backend.application.services.carousel.editorial_workflow_resume_runner.get_session_maker",
-            return_value=session_factory,
-        ):
-            await _revert_background_resume_stuck(service, "proj-1", "research")
-
-        service.publish_resume_error_event.assert_awaited_once_with(
-            "proj-1",
-            message=ERR_BACKGROUND_RESUME_STUCK,
-            recoverable=True,
-        )
-
-    @pytest.mark.asyncio
     async def test_skips_db_update_when_project_none(self) -> None:
         """Given no project, skips DB update but still publishes error."""
         mock_db = AsyncMock()

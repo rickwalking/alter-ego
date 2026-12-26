@@ -342,7 +342,6 @@ async def test_a_redelivered_start_reuses_the_runs_carousel(sessions: Sessions) 
             created.append(await driver.create_project(spec))
             await session.commit()
     assert created == [autopilot_project_id(run_id)] * 2
-    assert autopilot_project_id(run_id) == autopilot_project_id(run_id)
     assert autopilot_project_id(uuid4()) != autopilot_project_id(run_id)
     async with sessions() as session:
         rows = (await session.scalars(select(CarouselProjectModel.id))).all()

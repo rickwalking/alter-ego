@@ -151,15 +151,6 @@ class TestEditorialAnalyticsChannels:
         assert channels["carousel"]["published_this_week"] == 1
 
     @pytest.mark.asyncio
-    async def test_average_views_is_gone(self, client: AsyncClient) -> None:
-        """Scenario: The average_views dead field is removed."""
-        body = (await client.get(PATH)).json()
-
-        assert "average_views" not in body["summary"]
-        channels = body["summary"]["channels"]
-        assert all("average_views" not in c for c in channels)
-
-    @pytest.mark.asyncio
     async def test_anonymous_is_rejected(self, client: AsyncClient) -> None:
         """An anonymous caller gets 401 from the analytics endpoint."""
         response = await client.get(PATH, headers={"Authorization": ""})

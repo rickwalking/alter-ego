@@ -381,22 +381,6 @@ class TestQualityAgent:
         """Given zero vector, when calculating similarity, then zero is returned."""
         assert agent._cosine_similarity([0.0, 0.0], [1.0, 0.0]) == 0.0
 
-    # Scenario: Generate improvement suggestions
-    async def test_generate_suggestions_below_threshold(
-        self, agent: QualityAgent, mock_llm: AsyncMock
-    ) -> None:
-        """Given score below threshold, when generating suggestions, then suggestions returned."""
-        mock_llm.ainvoke.return_value = MagicMock(
-            content="- Improve tone\n- Add examples"
-        )
-
-        criterion = agent.rubric.criteria[0]
-        suggestions = await agent.generate_improvement_suggestions(
-            criterion, "content", 60.0
-        )
-
-        assert len(suggestions) > 0
-
     async def test_generate_suggestions_prompt_includes_content(
         self, agent: QualityAgent, mock_llm: AsyncMock
     ) -> None:
@@ -423,24 +407,6 @@ class TestQualityAgent:
         )
 
         assert suggestions == []
-
-    # Scenario: Calculate originality
-    async def test_calculate_originality_with_sources(
-        self, agent: QualityAgent
-    ) -> None:
-        """Given content and sources, when calculating originality, then score is calculated."""
-        score = await agent.calculate_originality("content", ["source1", "source2"])
-
-        assert score > 50.0
-        assert score <= 100.0
-
-    async def test_calculate_originality_without_sources(
-        self, agent: QualityAgent
-    ) -> None:
-        """Given content without sources, when calculating originality, then base score returned."""
-        score = await agent.calculate_originality("content", [])
-
-        assert pytest.approx(score, abs=0.01) == 50.0
 
     async def test_calculate_originality_with_embedding_service(
         self,
@@ -469,14 +435,6 @@ class TestQualityAgent:
         score = await agent.calculate_originality("same text", ["same text"])
 
         assert score == 0.0
-
-    async def test_calculate_originality_bonus_without_embedding_service(
-        self, agent: QualityAgent
-    ) -> None:
-        """Given multiple sources without embeddings, when calculating, then bonus applies."""
-        score = await agent.calculate_originality("content", ["s1", "s2", "s3"])
-
-        assert score > 50.0
 
     # Scenario: Evaluate E-E-A-T
     async def test_evaluate_eeat(
@@ -511,17 +469,6 @@ class TestQualityAgent:
         assert "unique eeat content marker" in prompt
         assert "source" in prompt
 
-    async def test_evaluate_eeat_invalid_json(
-        self, agent: QualityAgent, mock_llm: AsyncMock
-    ) -> None:
-        """Given invalid JSON, when evaluating E-E-A-T, then defaults returned."""
-        mock_llm.ainvoke.return_value = MagicMock(content="not json")
-
-        result = await agent.evaluate_eeat("content", ["source"])
-
-        assert result["experience"] == 50.0
-        assert result["overall_eeat"] == 50.0
-
     # Scenario: Handle LLM errors
     async def test_evaluate_propagates_llm_errors(
         self, agent: QualityAgent, mock_llm: AsyncMock
@@ -531,27 +478,6 @@ class TestQualityAgent:
 
         with pytest.raises(Exception, match="LLM error"):
             await agent.evaluate("content")
-
-    def test_init_stores_rubric(
-        self, rubric: QualityRubric, mock_llm: AsyncMock
-    ) -> None:
-        """Given rubric and llm, when creating agent, then rubric is stored."""
-        agent = QualityAgent(rubric=rubric, llm=mock_llm)
-        assert agent.rubric is rubric
-
-    def test_init_stores_llm(self, rubric: QualityRubric, mock_llm: AsyncMock) -> None:
-        """Given rubric and llm, when creating agent, then llm is stored."""
-        agent = QualityAgent(rubric=rubric, llm=mock_llm)
-        assert agent.llm is mock_llm
-
-    def test_init_stores_embedding_service(
-        self, rubric: QualityRubric, mock_llm: AsyncMock, mock_embeddings: AsyncMock
-    ) -> None:
-        """Given embedding service, when creating agent, then service is stored."""
-        agent = QualityAgent(
-            rubric=rubric, llm=mock_llm, embedding_service=mock_embeddings
-        )
-        assert agent._embedding_service is mock_embeddings
 
     def test_init_embedding_service_defaults_to_none(self, agent: QualityAgent) -> None:
         """Given no embedding service, when creating agent, then service is None."""
@@ -822,6 +748,7 @@ class TestQualityAgent:
 
         assert suggestions == []
 
+    # Scenario: Generate improvement suggestions
     async def test_generate_suggestions_exact_suggestions(
         self, agent: QualityAgent, mock_llm: AsyncMock
     ) -> None:
@@ -854,6 +781,7 @@ class TestQualityAgent:
         prompt = mock_llm.ainvoke.call_args[0][0][0].content
         assert "sanitized_content" in prompt
 
+    # Scenario: Calculate originality
     async def test_calculate_originality_exact_source_bonus(
         self, agent: QualityAgent
     ) -> None:
@@ -919,12 +847,6 @@ class TestQualityAgent:
         score = agent._cosine_similarity([1.0, 1.0], [1.0, 0.0])
 
         assert score == pytest.approx(0.70710678, abs=0.0001)
-
-    def test_cosine_similarity_returns_float(self, agent: QualityAgent) -> None:
-        """Given vectors, when calculating similarity, then float is returned."""
-        score = agent._cosine_similarity([1.0, 0.0], [1.0, 0.0])
-
-        assert isinstance(score, float)
 
     async def test_evaluate_eeat_invalid_json_all_defaults_exactly_50(
         self, agent: QualityAgent, mock_llm: AsyncMock

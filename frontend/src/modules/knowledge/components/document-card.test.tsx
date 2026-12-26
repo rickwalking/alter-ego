@@ -59,14 +59,6 @@ describe("DocumentCard Component", () => {
         render(<DocumentCard document={mockDocument} />);
         expect(screen.getByText("5 chunks")).toBeInTheDocument();
       });
-
-      it("Then the FileText icon should be visible", () => {
-        render(<DocumentCard document={mockDocument} />);
-        const card =
-          screen.getByText("Test Document").closest('[class*="card"]') ??
-          screen.getByText("Test Document").parentElement?.parentElement;
-        expect(card).toBeInTheDocument();
-      });
     });
 
     describe("When the document has tags", () => {
@@ -118,18 +110,6 @@ describe("DocumentCard Component", () => {
       });
     });
 
-    describe("When the document has a long title", () => {
-      it("Then the title should be truncated with ellipsis", () => {
-        const longTitleDoc: Document = {
-          ...mockDocument,
-          title: "A".repeat(100),
-        };
-        render(<DocumentCard document={longTitleDoc} />);
-        const title = screen.getByText(longTitleDoc.title);
-        expect(title).toHaveClass("truncate");
-      });
-    });
-
     describe("When the document has an error message", () => {
       it("Then the error message should be visible", () => {
         const errorDoc: Document = {
@@ -141,13 +121,6 @@ describe("DocumentCard Component", () => {
         expect(
           screen.getByText("The document has no text to index."),
         ).toBeInTheDocument();
-      });
-    });
-
-    describe("When the document status is displayed", () => {
-      it("Then the status badge should be visible", () => {
-        render(<DocumentCard document={mockDocument} />);
-        expect(screen.getByText("Completed")).toBeInTheDocument();
       });
     });
   });

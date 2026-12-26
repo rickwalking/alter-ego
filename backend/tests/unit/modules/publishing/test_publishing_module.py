@@ -89,35 +89,6 @@ class TestEntityShimIdentity:
         assert CarouselProject is Canonical
 
 
-class TestFacadeSurface:
-    """Scenario: The facade exposes the documented public API."""
-
-    def test_public_symbols_exported(self) -> None:
-        from rag_backend.modules import publishing as facade
-
-        for name in (
-            "PublishingService",
-            "PublishingPorts",
-            "PublishingAdapters",
-            "PublishingModule",
-            "BlogPost",
-            "Publication",
-            "DistributionChannel",
-            "DistributionChannelKind",
-            "PublishingSchedule",
-            "ReleaseState",
-            "ReleasePhase",
-            "BlogPostStatus",
-            "BlogPostModel",
-            "BlogPostRepository",
-            "CarouselProject",
-            "CarouselRepository",
-            "bootstrap_module",
-        ):
-            assert name in facade.__all__
-            assert hasattr(facade, name)
-
-
 class TestDomainValueObjects:
     """Scenario: The new publishing value objects are typed and constructible."""
 

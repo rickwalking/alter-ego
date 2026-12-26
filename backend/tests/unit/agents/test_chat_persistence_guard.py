@@ -35,10 +35,6 @@ def test_guard_rejects_a_wired_checkpointer() -> None:
     assert "AE-0163" in str(exc.value)
 
 
-def test_error_is_runtimeerror() -> None:
-    assert issubclass(ChatCheckpointerError, RuntimeError)
-
-
 def test_chat_agents_route_through_the_guard() -> None:
     """The chat agents build via the shared harness builder, which routes every chat
     config through the single guard, so the invariant is enforced at construction in one

@@ -1,25 +1,13 @@
 import { describe, it, expect, vi } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import {
-  NeonCard,
-  NeonCardContent,
-  NeonCardDescription,
-  NeonCardFooter,
-  NeonCardHeader,
-  NeonCardTitle,
-} from "@/components/molecules/neon-card";
+import { NeonCard } from "@/components/molecules/neon-card";
 import { CARD_ACCENT_COLORS, CARD_PADDING_MAP } from "@/schemas/neon-card";
 import { TEXT_MUTED } from "@/constants/neon";
 
 describe("NeonCard Component", () => {
   // Scenario: Default card renders with dark background
   describe("When a NeonCard with content is rendered", () => {
-    it("Then the card content should be visible", () => {
-      render(<NeonCard>Card content</NeonCard>);
-      expect(screen.getByText("Card content")).toBeInTheDocument();
-    });
-
     it("Then default padding class should be applied", () => {
       const { container } = render(<NeonCard>Body</NeonCard>);
       expect(container.firstChild).toHaveClass(CARD_PADDING_MAP.md);
@@ -121,25 +109,6 @@ describe("NeonCard Component", () => {
     it("Then hover cursor class should be applied", () => {
       const { container } = render(<NeonCard hover>Hover only</NeonCard>);
       expect(container.firstChild).toHaveClass("cursor-pointer");
-    });
-  });
-
-  describe("NeonCard compound subcomponents", () => {
-    it("Then header, title, description, content, and footer render", () => {
-      render(
-        <NeonCard>
-          <NeonCardHeader>
-            <NeonCardTitle>Title</NeonCardTitle>
-            <NeonCardDescription>Description</NeonCardDescription>
-          </NeonCardHeader>
-          <NeonCardContent>Content</NeonCardContent>
-          <NeonCardFooter>Footer</NeonCardFooter>
-        </NeonCard>,
-      );
-      expect(screen.getByText("Title")).toBeInTheDocument();
-      expect(screen.getByText("Description")).toBeInTheDocument();
-      expect(screen.getByText("Content")).toBeInTheDocument();
-      expect(screen.getByText("Footer")).toBeInTheDocument();
     });
   });
 });

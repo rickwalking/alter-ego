@@ -590,11 +590,11 @@ and prove it mechanically, not in prose:
 | backend / Architecture | `import_baseline.py --summary` (AE-0085 report) | Non-blocking — writes the per-category report to the GitHub Step Summary and uploads it as the `architecture-report` artifact |
 | backend / Docstrings | interrogate ≥80% | CI failure |
 | backend / Security | bandit + pip-audit | CI failure |
-| backend / Test & Coverage | pytest + diff-cover ≥75% | CI failure (blocking) |
+| backend / Test & Coverage | pytest in four parts + joined coverage + diff-cover ≥75% (AE-0719) | CI failure (blocking) |
 | backend / Migrations (fresh DB) | `alembic upgrade head` + `downgrade base` round-trip on a fresh Postgres | **CI failure (blocking — AE-0084)** — fails on any migration error, non-reversible revision, or 5-min timeout |
 | backend / Dead Code | vulture | CI failure |
 | backend / Duplication | `gates.sh backend:duplication` (jscpd, `backend/.jscpd.json`) | CI failure — Python source copy-paste above the config threshold; tests and the ADR-0009 facade files (`modules/*/__init__.py`, `modules/*/public.py`) excluded; threshold may only ratchet DOWN (raising it flagged by `check-integrity.sh`) |
-| backend / Mutation (blocking ≥75%) | mutmut + `scripts/ci/mutation-score-gate.sh` | **CI failure (blocking — AE-0049)** if mutation score < 75% |
+| backend / Mutation (blocking ≥75%) | mutmut + `scripts/ci/mutation-score-gate.sh`, split over five jobs and added up (AE-0719) | **CI failure (blocking — AE-0049)** if mutation score < 75% |
 | backend / Integrity (anti-gaming) | `scripts/ci/check-integrity.sh backend` | **CI failure (blocking)** on net-new suppressions, skipped/weakened tests, loosened thresholds, raised baselines, or prohibited DDD imports (diff-scoped; pre-existing debt never gated) |
 
 ### Architecture ratchet and baseline-down procedure

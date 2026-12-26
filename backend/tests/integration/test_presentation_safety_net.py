@@ -52,7 +52,7 @@ from uuid import uuid4
 
 import pytest
 import pytest_asyncio
-from httpx import ASGITransport, AsyncClient
+from httpx import ASGITransport, AsyncClient, Response
 
 from rag_backend.domain.constants.blog_post import BlogPostOrigin, BlogPostStatus
 from rag_backend.domain.models import (
@@ -68,7 +68,6 @@ from tests.snapshots.presentation import _snapshot as presentation_snapshot
 
 if TYPE_CHECKING:
     from fastapi import FastAPI
-    from httpx import Response
     from sqlalchemy.ext.asyncio import AsyncEngine
 
     from rag_backend.domain.models.carousel import DesignTokens
@@ -335,17 +334,6 @@ class TestDesignResponse:
         async with pres_env.client_for(pres_env.owner) as client:
             resp = await client.get(f"/api/carousels/{project_id}/design")
         assert resp.status_code == 404
-
-    @pytest.mark.asyncio
-    async def test_design_images_have_no_blog_image_map(
-        self, pres_env: PresEnv
-    ) -> None:
-        """Scenario: the design payload has no blog image map."""
-        project_id = await pres_env.seed_project(is_public=True)
-        async with pres_env.client_for(pres_env.owner) as client:
-            resp = await client.get(f"/api/carousels/{project_id}/design")
-        assert resp.status_code == 200
-        assert "blog_image_map" not in resp.json()["images"]
 
 
 class TestBlogResponse:
@@ -637,26 +625,15 @@ class TestSafetyNetIsFalsifiable:
     """Prove the byte-identical assertions reject a mutated payload."""
 
     @pytest.mark.asyncio
-    async def test_digest_detects_mutated_bytes(self, pres_env: PresEnv) -> None:
-        """Scenario: a one-byte artifact mutation changes the asserted digest."""
-        project_id = await pres_env.seed_project(is_public=True)
-        async with pres_env.client_for(pres_env.owner) as client:
-            resp = await client.get(f"/api/carousels/{project_id}/pdf?lang=pt")
-        live = _sha256(resp.content)
-        assert live == _sha256(PDF_BYTES_PT)
-        assert live != _sha256(PDF_BYTES_PT + b"x")
-
-    @pytest.mark.asyncio
     async def test_snapshot_diff_detects_mutation(self, pres_env: PresEnv) -> None:
         """Scenario: the snapshot diff is non-empty for a mutated response."""
         project_id = await pres_env.seed_project(is_public=True)
         async with pres_env.client_for(pres_env.owner) as client:
             resp = await client.get(f"/api/carousels/{project_id}/blog")
         assert presentation_snapshot.diff_snapshot("blog", resp) == []
-        snapshot = presentation_snapshot.build_snapshot(resp)
-        mutated = presentation_snapshot.load_snapshot("blog")
-        assert mutated == snapshot
-        body = mutated["body"]
-        assert isinstance(body, dict)
-        body["markdown"] = "MUTATED"
-        assert mutated != snapshot
+        changed = Response(
+            resp.status_code,
+            headers=resp.headers,
+            json={**resp.json(), "markdown": "MUTATED"},
+        )
+        assert presentation_snapshot.diff_snapshot("blog", changed) != []

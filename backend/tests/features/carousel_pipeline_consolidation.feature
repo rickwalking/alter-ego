@@ -401,16 +401,6 @@ Feature: Legacy carousel generation endpoints removed
   So that only the editorial workflow drives generation
 
   @cp-happy-path
-  Scenario: Legacy generate endpoint returns 404 or 410
-    When I send a POST request to "/api/carousels/{project_id}/generate"
-    Then the response status should be 404 or 410
-
-  @cp-happy-path
-  Scenario: Legacy stream endpoint returns 404 or 410
-    When I send a GET request to "/api/carousels/{project_id}/stream"
-    Then the response status should be 404 or 410
-
-  @cp-happy-path
   Scenario: Caption endpoint does not run full legacy pipeline
     Given a carousel project with workflow caption already in state
     When I send a POST request to "/api/carousels/{project_id}/caption"

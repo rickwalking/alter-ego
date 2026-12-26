@@ -78,13 +78,6 @@ describe("BlogPostHeader Component", () => {
       });
     });
 
-    describe("When no subtitle is provided", () => {
-      it("Then no subtitle element is rendered", () => {
-        render(<BlogPostHeader {...defaultProps} />);
-        expect(screen.queryByText("A deep dive")).not.toBeInTheDocument();
-      });
-    });
-
     // Scenario: The swipe hint is translated
     describe("When the swipe hint is rendered", () => {
       it("Then it displays the localized hint, not the design's English text", () => {

@@ -45,7 +45,6 @@ from structlog.testing import capture_logs
 from rag_backend.application.services.carousel.image_generation_records import (
     GENERATION_STATUS_FAILED,
     GENERATION_STATUS_RECOVERED,
-    GENERATION_STATUS_REUSED,
     GENERATION_STATUS_SUCCEEDED,
     ImageGenerationRecordInput,
     _generation_record,
@@ -263,20 +262,6 @@ class TestGenerationRecord:
         record = _generation_record(input_data)
         assert record.status == GENERATION_STATUS_RECOVERED
         assert record.provider_image_id is None
-
-    def test_reused_status_record(self) -> None:
-        project = _make_project()
-        slide = _make_slide(project_id=project.id)
-        prompt = _make_prompt()
-        input_data = ImageGenerationRecordInput(
-            project=project,
-            slide=slide,
-            prompt=prompt,
-            status=GENERATION_STATUS_REUSED,
-            image_path="/tmp/out/slide_1.jpg",
-        )
-        record = _generation_record(input_data)
-        assert record.status == GENERATION_STATUS_REUSED
 
 
 class _RepoWithoutLookup:

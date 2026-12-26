@@ -21,7 +21,6 @@ import pytest
 from fastapi import HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from rag_backend.api.routes.carousels import republish as republish_route
 from rag_backend.api.routes.carousels.republish import republish_carousel
 from rag_backend.application.services.carousel.editorial_finalize import (
     CarouselFinalizeResult,
@@ -153,8 +152,3 @@ class TestRepublishRoute:
             await republish_carousel(uuid4(), _db(None), MagicMock())
         assert exc_info.value.status_code == 422
         assert "pt PDF missing" in exc_info.value.detail
-
-
-@pytest.mark.unit
-def test_route_module_exports_router() -> None:
-    assert republish_route.router is not None

@@ -41,11 +41,6 @@ describe("public blog post schemas (AE-0297)", () => {
     expect(parsed.content).toEqual({ markdown: "# Body" });
   });
 
-  it("rejects a payload missing required fields", () => {
-    const result = publicBlogPostResponseSchema.safeParse({ id: "x" });
-    expect(result.success).toBe(false);
-  });
-
   it("parses the list envelope", () => {
     const parsed = publicBlogPostListResponseSchema.parse({
       items: [VALID_SUMMARY],

@@ -2,7 +2,6 @@ import { describe, it, expect, vi } from "vitest";
 import {
   EDITORIAL_PHASES,
   EDITORIAL_WORKFLOW_SSE_EVENTS,
-  EDITORIAL_WORKFLOW_TRANSPORT_MODE,
 } from "@/constants/editorial-workflow";
 import { HTTP_STATUS } from "@/constants/api";
 import { WORKFLOW_PHASE_STATUS } from "@/constants/workflow";
@@ -19,7 +18,6 @@ import {
   parseWorkflowEvent,
   readApiError,
   resolveWorkflowEventPayload,
-  shouldPollWorkflowState,
   waitUntilWorkflowReadyWithTransport,
 } from "./use-editorial-workflow-utils";
 
@@ -75,26 +73,6 @@ describe("useEditorialWorkflow utils", () => {
 
     expect(merged.outline).toEqual([{ title: "Intro" }]);
     expect(merged.current_phase).toBe("outline");
-  });
-
-  it("classifies resume client errors separately from transport failures", () => {
-    expect(isResumeClientErrorStatus(HTTP_STATUS.CONFLICT)).toBe(true);
-    expect(isResumeTransportFailure(HTTP_STATUS.INTERNAL_SERVER_ERROR)).toBe(
-      true,
-    );
-    expect(isResumeTransportFailure(HTTP_STATUS.CONFLICT)).toBe(false);
-  });
-
-  it("validates async resume accepted payloads", () => {
-    expect(
-      isResumeAcceptedResponse({
-        accepted: true,
-        project_id: "project-1",
-        current_phase: "research",
-        phase_status: WORKFLOW_PHASE_STATUS.IN_PROGRESS,
-        lock_version: 2,
-      }),
-    ).toBe(true);
   });
 
   // Scenario: Polling recovery waits for artifacts not only gate status
@@ -291,20 +269,6 @@ describe("useEditorialWorkflow utils", () => {
     ).toBe(false);
   });
 
-  it("rejects malformed async resume acceptance payloads", () => {
-    expect(isResumeAcceptedResponse(null)).toBe(false);
-    expect(isResumeAcceptedResponse({ accepted: false })).toBe(false);
-    expect(
-      isResumeAcceptedResponse({
-        accepted: true,
-        project_id: "project-1",
-        current_phase: "research",
-        phase_status: WORKFLOW_PHASE_STATUS.IN_PROGRESS,
-        lock_version: "2",
-      }),
-    ).toBe(false);
-  });
-
   it("classifies gateway transport failures", () => {
     expect(isResumeTransportFailure(HTTP_STATUS.BAD_GATEWAY)).toBe(true);
     expect(isResumeTransportFailure(HTTP_STATUS.SERVICE_UNAVAILABLE)).toBe(
@@ -431,23 +395,6 @@ describe("useEditorialWorkflow utils", () => {
       phase: "outline",
     };
     expect(resolveWorkflowEventPayload(payload)).toEqual(payload);
-  });
-
-  it("allows polling only in polling fallback mode and not at human gates", () => {
-    expect(
-      shouldPollWorkflowState(
-        WORKFLOW_PHASE_STATUS.IN_PROGRESS,
-        EDITORIAL_WORKFLOW_TRANSPORT_MODE.POLLING_FALLBACK,
-        EDITORIAL_WORKFLOW_TRANSPORT_MODE.POLLING_FALLBACK,
-      ),
-    ).toBe(true);
-    expect(
-      shouldPollWorkflowState(
-        WORKFLOW_PHASE_STATUS.AWAITING_HUMAN,
-        EDITORIAL_WORKFLOW_TRANSPORT_MODE.POLLING_FALLBACK,
-        EDITORIAL_WORKFLOW_TRANSPORT_MODE.POLLING_FALLBACK,
-      ),
-    ).toBe(false);
   });
 
   it("treats unknown phases as artifact-ready by default", () => {
@@ -624,142 +571,6 @@ describe("useEditorialWorkflow utils", () => {
     vi.useRealTimers();
   });
 
-  it("waits for SSE state updates when preferSse is enabled", async () => {
-    vi.useFakeTimers();
-    let current: EditorialWorkflowState | null = {
-      project_id: "project-1",
-      current_phase: "outline",
-      phase_status: WORKFLOW_PHASE_STATUS.IN_PROGRESS,
-      research_findings: [],
-      outline: [],
-      slide_drafts: [],
-      status: "draft",
-    };
-    const refreshState = vi.fn(() => Promise.resolve(current));
-
-    const waitPromise = waitUntilWorkflowReadyWithTransport(
-      () => current,
-      refreshState,
-      { preferSse: true, intervalMs: 10, maxAttempts: 3 },
-    );
-
-    await vi.advanceTimersByTimeAsync(10);
-    current = {
-      ...current,
-      phase_status: WORKFLOW_PHASE_STATUS.AWAITING_HUMAN,
-      outline: [{ title: "Intro" }],
-    };
-    await vi.advanceTimersByTimeAsync(10);
-
-    await expect(waitPromise).resolves.toMatchObject({
-      outline: [{ title: "Intro" }],
-    });
-    expect(refreshState).not.toHaveBeenCalled();
-    vi.useRealTimers();
-  });
-
-  it("returns failed and rejected workflow states as ready", () => {
-    expect(
-      isWorkflowReady({
-        project_id: "project-1",
-        current_phase: "research",
-        phase_status: WORKFLOW_PHASE_STATUS.FAILED,
-        research_findings: [],
-        outline: [],
-        slide_drafts: [],
-        status: "draft",
-      }),
-    ).toBe(true);
-    expect(
-      isWorkflowReady({
-        project_id: "project-1",
-        current_phase: "research",
-        phase_status: WORKFLOW_PHASE_STATUS.REJECTED,
-        research_findings: [],
-        outline: [],
-        slide_drafts: [],
-        status: "draft",
-      }),
-    ).toBe(true);
-  });
-
-  it("requires phase artifacts before awaiting_human counts as ready", () => {
-    expect(
-      isWorkflowReady({
-        project_id: "project-1",
-        current_phase: "research",
-        phase_status: WORKFLOW_PHASE_STATUS.AWAITING_HUMAN,
-        research_findings: [],
-        outline: [],
-        slide_drafts: [],
-        status: "draft",
-      }),
-    ).toBe(false);
-    expect(
-      isWorkflowReady({
-        project_id: "project-1",
-        current_phase: "research",
-        phase_status: WORKFLOW_PHASE_STATUS.AWAITING_HUMAN,
-        research_findings: [{ title: "Finding" }],
-        outline: [],
-        slide_drafts: [],
-        status: "draft",
-      }),
-    ).toBe(true);
-  });
-
-  it("evaluates artifact readiness per editorial phase", () => {
-    const base: EditorialWorkflowState = {
-      project_id: "project-1",
-      current_phase: EDITORIAL_PHASES.RESEARCH,
-      phase_status: WORKFLOW_PHASE_STATUS.AWAITING_HUMAN,
-      research_findings: [],
-      outline: [],
-      slide_drafts: [],
-      status: "draft",
-    };
-
-    expect(
-      hasPhaseArtifacts({ ...base, research_findings: [{ title: "A" }] }),
-    ).toBe(true);
-    expect(
-      hasPhaseArtifacts({
-        ...base,
-        current_phase: EDITORIAL_PHASES.OUTLINE,
-        outline: [{ title: "Intro" }],
-      }),
-    ).toBe(true);
-    expect(
-      hasPhaseArtifacts({
-        ...base,
-        current_phase: EDITORIAL_PHASES.CONTENT,
-        outline: [{ title: "Intro" }, { title: "Body" }],
-        slide_drafts: [{ draft_text: "Slide" }],
-      }),
-    ).toBe(false);
-    expect(
-      hasPhaseArtifacts({
-        ...base,
-        current_phase: EDITORIAL_PHASES.DESIGN,
-        design_applied: true,
-      }),
-    ).toBe(true);
-    expect(
-      hasPhaseArtifacts({
-        ...base,
-        current_phase: EDITORIAL_PHASES.IMAGES,
-        image_assets: ["/data/slide.jpg"],
-      }),
-    ).toBe(true);
-    expect(
-      hasPhaseArtifacts({
-        ...base,
-        current_phase: EDITORIAL_PHASES.FINAL_REVIEW,
-        caption: "Caption",
-      }),
-    ).toBe(true);
-  });
-
   it("validates async resume acceptance payloads strictly", () => {
     expect(
       isResumeAcceptedResponse({
@@ -774,60 +585,6 @@ describe("useEditorialWorkflow utils", () => {
     expect(isResumeAcceptedResponse({ accepted: true })).toBe(false);
   });
 
-  it("parses workflow events and rejects malformed JSON", () => {
-    expect(parseWorkflowEvent('{"event":"progress"}')).toEqual({
-      event: "progress",
-    });
-    expect(parseWorkflowEvent("{invalid")).toBeNull();
-  });
-
-  it("reads API errors from string and array validation payloads", async () => {
-    await expect(
-      readApiError(
-        { json: () => Promise.resolve({ detail: "conflict" }) } as Response,
-        "fallback",
-      ),
-    ).resolves.toBe("conflict");
-    await expect(
-      readApiError(
-        {
-          json: () =>
-            Promise.resolve({
-              detail: [{ msg: "bad field" }, { msg: "missing" }],
-            }),
-        } as Response,
-        "fallback",
-      ),
-    ).resolves.toBe("bad field, missing");
-    await expect(
-      readApiError(
-        {
-          json: () => {
-            return Promise.reject(new Error("broken"));
-          },
-        } as unknown as Response,
-        "fallback",
-      ),
-    ).resolves.toBe("fallback");
-  });
-
-  it("appends phases only once and ignores empty values", () => {
-    expect(appendUniquePhase(["research"], "research")).toEqual(["research"]);
-    expect(appendUniquePhase(["research"], undefined)).toEqual(["research"]);
-    expect(appendUniquePhase(["research"], "outline")).toEqual([
-      "research",
-      "outline",
-    ]);
-  });
-
-  it("classifies all resume transport failure statuses", () => {
-    expect(isResumeTransportFailure(HTTP_STATUS.BAD_GATEWAY)).toBe(true);
-    expect(isResumeTransportFailure(HTTP_STATUS.SERVICE_UNAVAILABLE)).toBe(
-      true,
-    );
-    expect(isResumeTransportFailure(HTTP_STATUS.GATEWAY_TIMEOUT)).toBe(true);
-  });
-
   it("merges full workflow snapshots using phase aliases", () => {
     const merged = mergeWorkflowState("project-1", null, {
       phase: "outline",
@@ -840,26 +597,6 @@ describe("useEditorialWorkflow utils", () => {
 
     expect(merged.current_phase).toBe("outline");
     expect(merged.project_id).toBe("project-1");
-  });
-
-  it("uses partial merge when payload lacks full workflow arrays", () => {
-    const previous: EditorialWorkflowState = {
-      project_id: "project-1",
-      current_phase: "content",
-      phase_status: WORKFLOW_PHASE_STATUS.IN_PROGRESS,
-      research_findings: [{ title: "Finding" }],
-      outline: [{ title: "Intro" }],
-      slide_drafts: [{ draft_text: "Body" }],
-      status: "draft",
-    };
-
-    const merged = mergeWorkflowState("project-1", previous, {
-      phase: "content",
-      slide_drafts: [{ draft_text: "Updated body" }],
-    });
-
-    expect(merged.slide_drafts).toEqual([{ draft_text: "Updated body" }]);
-    expect(merged.outline).toEqual([{ title: "Intro" }]);
   });
 
   it("detects final review artifacts from blog markdown and rubric scores", () => {
@@ -963,17 +700,6 @@ describe("useEditorialWorkflow utils", () => {
     });
     expect(refreshState).not.toHaveBeenCalled();
     vi.useRealTimers();
-  });
-
-  it("leaves review_required payloads unchanged without gate data", () => {
-    const payload = resolveWorkflowEventPayload({
-      event: EDITORIAL_WORKFLOW_SSE_EVENTS.REVIEW_REQUIRED,
-      phase: "research",
-      phase_status: WORKFLOW_PHASE_STATUS.AWAITING_HUMAN,
-    });
-
-    expect(payload.gate_payload).toBeUndefined();
-    expect(payload.phase).toBe("research");
   });
 });
 

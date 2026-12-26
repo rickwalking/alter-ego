@@ -12,6 +12,13 @@
 # Usage: mutation-score-gate.sh [THRESHOLD]
 #   THRESHOLD  Minimum acceptable score as a percentage (default: 75).
 #
+# CI splits the run over parallel jobs (each still generates every mutant):
+#   MUTATION_DIGITS=18   Test only the mutants whose number ends in 1 or 8, and
+#                        leave the score to the job that has every part.
+#   MUTATION_PARTS=dir   Run nothing: score the parts' stats files under dir.
+#                        mutation_score.py fails when a mutant has no result.
+# Without either, one job tests every mutant and scores the run.
+#
 # CI only (AE-0448): outside GitHub Actions this exits 77 before starting mutmut
 # unless ALLOW_LOCAL_MUTATION=1 (see scripts/lib/mutation_ci_only.sh).
 set -euo pipefail
@@ -25,48 +32,49 @@ STATS_FILE="$ROOT/backend/mutants/mutmut-cicd-stats.json"
 
 cd "$ROOT/backend"
 
-echo "Running mutation tests (mutmut)…"
-uv run mutmut run || true   # mutmut exits non-zero when mutants survive; the
-                            # gate below is what decides pass/fail.
+if [[ -n "${MUTATION_PARTS:-}" ]]; then
+  mapfile -t STATS < <(find "$MUTATION_PARTS" -name '*.json' | sort)
+  ((${#STATS[@]})) || { echo "ERROR: no mutation stats under $MUTATION_PARTS" >&2; exit 1; }
+else
+  STATS=("$STATS_FILE")
+  ONLY=()
+  [[ -n "${MUTATION_DIGITS:-}" ]] && ONLY=("*__mutmut_*[${MUTATION_DIGITS}]")
+  echo "Running mutation tests (mutmut)… ${ONLY[*]:-every mutant}"
+  # mutmut exits non-zero when mutants survive; the score below decides pass/fail.
+  uv run mutmut run ${ONLY[@]+"${ONLY[@]}"} || true
 
-echo "Exporting mutation stats…"
-uv run mutmut export-cicd-stats
-
-if [ ! -f "$STATS_FILE" ]; then
-  echo "ERROR: mutation stats file not found at $STATS_FILE" >&2
-  exit 1
+  echo "Exporting mutation stats…"
+  uv run mutmut export-cicd-stats
+  if [ ! -f "$STATS_FILE" ]; then
+    echo "ERROR: mutation stats file not found at $STATS_FILE" >&2
+    exit 1
+  fi
 fi
 
-SCORE="$(
+if [[ -n "${MUTATION_DIGITS:-}" && -z "${MUTATION_PARTS:-}" ]]; then
+  # When the clean test run fails, no mutant has a result: stop here, so it does
+  # not look like a pass until the parts are combined.
   python3 - "$STATS_FILE" <<'PY'
 import json
 import sys
 
 with open(sys.argv[1]) as fh:
     data = json.load(fh)
-
-killed = data.get("killed", 0)
-survived = data.get("survived", 0)
-timeout = data.get("timeout", 0)
-suspicious = data.get("suspicious", 0)
-
-denominator = killed + survived + timeout + suspicious
-if denominator == 0:
-    print("0.0")
-else:
-    print(f"{killed / denominator * 100:.2f}")
+total = data.pop("total")
+tested = sum(data.values())
+print(f"This part tested {tested} of {total} mutants.")
+sys.exit(0 if tested else 1)
 PY
-)"
+  exit $?
+fi
 
-echo "Mutation score: ${SCORE}% (threshold: ${THRESHOLD}%)"
-
-if python3 -c "import sys; sys.exit(0 if float('${SCORE}') >= float('${THRESHOLD}') else 1)"; then
-  echo "PASS: mutation score ${SCORE}% meets the ${THRESHOLD}% threshold."
+if python3 "$ROOT/scripts/ci/mutation_score.py" "$THRESHOLD" "${STATS[@]}"; then
+  echo "PASS: the mutation score meets the ${THRESHOLD}% threshold."
   exit 0
 fi
 
 cat >&2 <<EOF
-FAIL: mutation score ${SCORE}% is below the ${THRESHOLD}% threshold.
+FAIL: the mutation run is incomplete or its score is below ${THRESHOLD}%.
 
 To fix:
   1. Inspect surviving mutants:   cd backend && uv run mutmut results

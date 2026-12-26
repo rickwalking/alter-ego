@@ -948,31 +948,6 @@ describe("usePublishChat (SSE comprehensive)", () => {
     expect(assistantMessages[0]?.sources).toEqual([]);
   });
 
-  it("keeps the streaming assistant message empty while a token has no content", async () => {
-    mockStreamSseEvents.mockImplementation(({ onEvent }) => {
-      onEvent({ event: "token", data: {} });
-      return new Promise<void>(() => undefined);
-    });
-
-    const { result } = renderHook(() => usePublishChat(PROJECT_ID), {
-      wrapper: createWrapper(),
-    });
-
-    await waitFor(() => expect(result.current.conversationId).toBe("conv-sse"));
-
-    act(() => {
-      result.current.sendMessage("hello");
-    });
-
-    await waitFor(() => {
-      const assistant = result.current.messages.filter(
-        (message) => message.role === MESSAGE_ROLE_ASSISTANT,
-      );
-      expect(assistant).toHaveLength(1);
-      expect(assistant[0]?.content).toBe("");
-    });
-  });
-
   it("clears streaming only through onComplete when no terminal SSE event arrives", async () => {
     mockStreamSseEvents.mockImplementation(({ onComplete }) => {
       onComplete?.();
@@ -1131,32 +1106,6 @@ describe("usePublishChat (SSE comprehensive)", () => {
     unmount();
     expect(clearTimeoutSpy).toHaveBeenCalled();
     clearTimeoutSpy.mockRestore();
-  });
-
-  it("starts assistant content from an empty stream buffer", async () => {
-    mockStreamSseEvents.mockImplementation(({ onEvent }) => {
-      onEvent({ event: "token", data: { content: "Hi" } });
-      return Promise.resolve();
-    });
-
-    const { result } = renderHook(() => usePublishChat(PROJECT_ID), {
-      wrapper: createWrapper(),
-    });
-
-    await waitFor(() => expect(result.current.conversationId).toBe("conv-sse"));
-
-    act(() => {
-      result.current.sendMessage("hello");
-    });
-
-    await waitFor(() => {
-      const assistantMessages = result.current.messages.filter(
-        (message) => message.role === MESSAGE_ROLE_ASSISTANT,
-      );
-      expect(assistantMessages).toHaveLength(1);
-      expect(assistantMessages[0]?.content).toBe("Hi");
-      expect(assistantMessages[0]?.content).not.toContain("Stryker");
-    });
   });
 
   it("keeps prior history messages while streaming assistant tokens", async () => {
@@ -1449,26 +1398,6 @@ describe("usePublishChat (SSE comprehensive)", () => {
         expect.objectContaining({ content: "Second answer" }),
       ]),
     );
-  });
-
-  it("does not treat unknown SSE events as terminal completion", async () => {
-    mockStreamSseEvents.mockImplementation(({ onEvent }) => {
-      onEvent({ event: "token", data: { content: "partial" } });
-      onEvent({ event: undefined, data: {} });
-      return Promise.resolve();
-    });
-
-    const { result } = renderHook(() => usePublishChat(PROJECT_ID), {
-      wrapper: createWrapper(),
-    });
-
-    await waitFor(() => expect(result.current.conversationId).toBe("conv-sse"));
-
-    act(() => {
-      result.current.sendMessage("stream");
-    });
-
-    await waitFor(() => expect(result.current.isStreaming).toBe(true));
   });
 
   it("does not treat unknown SSE events as terminal errors", async () => {

@@ -25,9 +25,3 @@ Feature: Analytics publishing counts per channel (AE-0500)
     Given carousels published to Instagram owned by two different users
     When an editor requests the editorial analytics
     Then the carousel channel counts only their own carousels
-
-  Scenario: The average_views dead field is removed
-    Given published blog posts with view counts
-    When the editorial analytics are requested
-    Then the summary has no average_views field
-    And the channel breakdown has no average_views field

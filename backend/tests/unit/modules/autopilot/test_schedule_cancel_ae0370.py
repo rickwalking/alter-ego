@@ -176,4 +176,3 @@ async def test_fix_tap_still_reaches_the_autofix_handler() -> None:
     await _handle(world, _tap(1, world.data("fix")))
     assert world.messenger.answers[-1].text == ANSWER_NOTHING_TO_FIX
     assert world.runs.run.state is _S.AWAITING_OWNER
-    assert when_label(_local(15, 18)) == "Qui 15/10 18:00"

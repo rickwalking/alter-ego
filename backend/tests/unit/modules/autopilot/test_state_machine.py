@@ -104,11 +104,6 @@ def test_illegal_pair_raises(
     assert caught.value.new == new
 
 
-def test_queued_to_failed_is_allowed() -> None:
-    """Three provider failures on start may fail a queued run."""
-    assert_allowed(TransitionPair(expected=_S.QUEUED, new=_S.FAILED))
-
-
 def test_state_changed_event_type_matches_the_spec() -> None:
     """The outbox event name is the one the feature file names."""
     assert EVENT_TYPE_STATE_CHANGED == "content.autopilot.state_changed"

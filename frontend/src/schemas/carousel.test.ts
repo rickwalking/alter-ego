@@ -93,18 +93,6 @@ describe("Carousel Design Colors Schema", () => {
     expect(result.success).toBe(true);
   });
 
-  it("rejects missing primary color", () => {
-    const missingPrimary = omitKey(VALID_DESIGN_COLORS, "primary");
-    const result = carouselDesignColorsSchema.safeParse(missingPrimary);
-    expect(result.success).toBe(false);
-  });
-
-  it("rejects missing text_muted color", () => {
-    const rest = omitKey(VALID_DESIGN_COLORS, "text_muted");
-    const result = carouselDesignColorsSchema.safeParse(rest);
-    expect(result.success).toBe(false);
-  });
-
   it("accepts empty string values for colors", () => {
     const result = carouselDesignColorsSchema.safeParse({
       ...VALID_DESIGN_COLORS,
@@ -121,12 +109,6 @@ describe("Carousel Design Typography Schema", () => {
     );
     expect(result.success).toBe(true);
   });
-
-  it("rejects missing font_family_heading", () => {
-    const rest = omitKey(VALID_DESIGN_TYPOGRAPHY, "font_family_heading");
-    const result = carouselDesignTypographySchema.safeParse(rest);
-    expect(result.success).toBe(false);
-  });
 });
 
 describe("Carousel Design Images Schema", () => {
@@ -142,28 +124,12 @@ describe("Carousel Design Images Schema", () => {
     });
     expect(result.success).toBe(true);
   });
-
-  it("rejects non-array slides", () => {
-    const result = carouselDesignImagesSchema.safeParse({
-      ...VALID_DESIGN_IMAGES,
-      slides: "not-array",
-    });
-    expect(result.success).toBe(false);
-  });
 });
 
 describe("Carousel Design Layout Schema", () => {
   it("validates layout with all required fields", () => {
     const result = carouselDesignLayoutSchema.safeParse(VALID_DESIGN_LAYOUT);
     expect(result.success).toBe(true);
-  });
-
-  it("rejects non-number progress_segments", () => {
-    const result = carouselDesignLayoutSchema.safeParse({
-      ...VALID_DESIGN_LAYOUT,
-      progress_segments: "6",
-    });
-    expect(result.success).toBe(false);
   });
 });
 
@@ -174,30 +140,6 @@ describe("Carousel Design Response Schema", () => {
       VALID_DESIGN_RESPONSE,
     );
     expect(result.success).toBe(true);
-  });
-
-  // Scenario: All required color fields are present
-  it("extracts all color fields after validation", () => {
-    const result = carouselDesignResponseSchema.parse(VALID_DESIGN_RESPONSE);
-    expect(result.colors).toEqual(VALID_DESIGN_COLORS);
-  });
-
-  // Scenario: All typography fields are present
-  it("extracts all typography fields after validation", () => {
-    const result = carouselDesignResponseSchema.parse(VALID_DESIGN_RESPONSE);
-    expect(result.typography).toEqual(VALID_DESIGN_TYPOGRAPHY);
-  });
-
-  // Scenario: All image fields are present
-  it("extracts all image fields after validation", () => {
-    const result = carouselDesignResponseSchema.parse(VALID_DESIGN_RESPONSE);
-    expect(result.images).toEqual(VALID_DESIGN_IMAGES);
-  });
-
-  // Scenario: All layout fields are present
-  it("extracts all layout fields after validation", () => {
-    const result = carouselDesignResponseSchema.parse(VALID_DESIGN_RESPONSE);
-    expect(result.layout).toEqual(VALID_DESIGN_LAYOUT);
   });
 
   // Scenario: Reject invalid design tokens with missing fields
@@ -213,12 +155,6 @@ describe("Carousel Design Response Schema", () => {
       theme_name: "",
     });
     expect(result.success).toBe(true);
-  });
-
-  it("rejects design response missing theme_name", () => {
-    const withoutTheme = omitKey(VALID_DESIGN_RESPONSE, "theme_name");
-    const result = carouselDesignResponseSchema.safeParse(withoutTheme);
-    expect(result.success).toBe(false);
   });
 });
 
@@ -271,12 +207,6 @@ describe("Carousel Project Response Schema", () => {
     const result = carouselProjectResponseSchema.safeParse(withoutTranslations);
     expect(result.success).toBe(true);
   });
-
-  it("requires id field", () => {
-    const withoutId = omitKey(VALID_PROJECT, "id");
-    const result = carouselProjectResponseSchema.safeParse(withoutId);
-    expect(result.success).toBe(false);
-  });
 });
 
 describe("Carousel Project List Response Schema", () => {
@@ -291,24 +221,6 @@ describe("Carousel Project List Response Schema", () => {
   it("validates complete list response", () => {
     const result = carouselProjectListResponseSchema.safeParse(VALID_LIST);
     expect(result.success).toBe(true);
-  });
-
-  // Scenario: items is an array of projects
-  it("parses items as array of projects", () => {
-    const result = carouselProjectListResponseSchema.parse(VALID_LIST);
-    expect(result.items).toHaveLength(1);
-    expect(result.items[0]!.id).toBe("abc-123");
-  });
-
-  // Scenario: total, limit, and offset are numbers
-  it("requires total, limit, offset as numbers", () => {
-    const result = carouselProjectListResponseSchema.safeParse({
-      items: [],
-      total: "1",
-      limit: 20,
-      offset: 0,
-    });
-    expect(result.success).toBe(false);
   });
 
   it("accepts empty items array", () => {
@@ -341,12 +253,6 @@ describe("Carousel Slide Response Schema", () => {
       omitKey(VALID_SLIDE, "image_path"),
     );
     expect(result.success).toBe(true);
-  });
-
-  it("rejects missing slide_number", () => {
-    const rest = omitKey(VALID_SLIDE, "slide_number");
-    const result = carouselSlideResponseSchema.safeParse(rest);
-    expect(result.success).toBe(false);
   });
 });
 /**

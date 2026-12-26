@@ -27,11 +27,6 @@ function makePost(status: string): BlogPost {
 }
 
 describe("mapBlogPostToDashboard", () => {
-  it("maps workflow status into the status slot", () => {
-    const dashboard = mapBlogPostToDashboard(makePost("draft"));
-    expect(dashboard.status).toBe("draft");
-  });
-
   it("narrows an unknown backend status to null instead of leaking it", () => {
     const dashboard = mapBlogPostToDashboard(makePost("scheduled"));
     expect(dashboard.status).toBeNull();

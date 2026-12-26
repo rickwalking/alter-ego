@@ -173,16 +173,12 @@ class TestQaEvidenceShapes:
         """Scenario: The QA evidence shapes end with no length violation (background)."""
         drafts = _qa_drafts()
         intro_pt = cast(dict[str, object], drafts[0]["presentation_pt"])
-        intro_en = cast(dict[str, object], drafts[0]["presentation_en"])
         policy = load_presentation_policy(POLICY_V4)
 
-        assert len(str(intro_pt["body"])) >= 237 and len(str(intro_en["body"])) >= 245
-        assert len(_INTRO_HEADING_PT) == 77 and len(_CONTENT_HEADING_PT) == 87
         assert (
             len(str(intro_pt["heading"]))
             > policy.copy_budgets["intro_heading"].max_characters
         )
-        assert all(99 <= len(body) <= 123 for body in _PT_ITEM_BODIES + _EN_ITEM_BODIES)
         assert len(_length_codes(drafts)) == 10
 
 
