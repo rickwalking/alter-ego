@@ -153,6 +153,7 @@
   "POST /api/carousels/{project_id}/cover-generations",
   "POST /api/carousels/{project_id}/creator-asset/upload",
   "POST /api/carousels/{project_id}/editor/finish",
+  "POST /api/carousels/{project_id}/editor/reword",
   "POST /api/carousels/{project_id}/publish",
   "POST /api/carousels/{project_id}/publish/instagram",
   "POST /api/carousels/{project_id}/repair",

@@ -20,6 +20,15 @@ from rag_backend.modules.slide_editor.application.drawing import (
     Painter,
     drawing_file,
 )
+from rag_backend.modules.slide_editor.application.reword import (
+    Rewording,
+    RewordRequest,
+    Suggestion,
+    Writer,
+    WriterTask,
+    WriterUnavailableError,
+    start_rewording,
+)
 from rag_backend.modules.slide_editor.application.work import (
     accept,
     changed_slides,
@@ -32,10 +41,13 @@ from rag_backend.modules.slide_editor.constants import (
     CODE_SLIDES_NOT_APPROVED,
     CODE_TEXT_TOO_LARGE,
     CODE_WAITING_FOR_PICTURES,
+    CODE_WRITER_UNAVAILABLE,
+    FEEDBACK_MAX_CHARS,
     MAX_TEXTS_PER_LANGUAGE,
     TEXT_MAX_CHARS,
     EditorStage,
     VersionKind,
+    Wish,
 )
 from rag_backend.modules.slide_editor.domain.models import (
     DraftChangedError,
@@ -46,13 +58,20 @@ from rag_backend.modules.slide_editor.domain.models import (
     SlidesHeldError,
     SlideWork,
 )
+from rag_backend.modules.slide_editor.domain.selection import Selection
 from rag_backend.modules.slide_editor.infrastructure.draft_rows import hold_carousel
+from rag_backend.modules.slide_editor.infrastructure.model_writer import (
+    ModelWriter,
+    WriterBrief,
+)
 
 __all__ = [
     "CODE_NOTHING_TO_FINISH",
     "CODE_SLIDES_NOT_APPROVED",
     "CODE_TEXT_TOO_LARGE",
     "CODE_WAITING_FOR_PICTURES",
+    "CODE_WRITER_UNAVAILABLE",
+    "FEEDBACK_MAX_CHARS",
     "MAX_TEXTS_PER_LANGUAGE",
     "TEXT_MAX_CHARS",
     "CarouselSource",
@@ -63,14 +82,24 @@ __all__ = [
     "EditorDeck",
     "EditorRefusalError",
     "EditorStage",
+    "ModelWriter",
     "OpenDraft",
     "Painter",
+    "RewordRequest",
+    "Rewording",
+    "Selection",
     "SlideDrafts",
     "SlideIssue",
     "SlideLimits",
     "SlideWork",
     "SlidesHeldError",
+    "Suggestion",
     "VersionKind",
+    "Wish",
+    "Writer",
+    "WriterBrief",
+    "WriterTask",
+    "WriterUnavailableError",
     "accept",
     "changed_slides",
     "drawing_file",
@@ -83,5 +112,6 @@ __all__ = [
     "refuse_unfinished",
     "slide_drafts",
     "slide_issues",
+    "start_rewording",
     "text_limits",
 ]

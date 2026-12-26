@@ -10,6 +10,7 @@ import hashlib
 import json
 from collections.abc import Mapping, Sequence
 from dataclasses import replace
+from itertools import takewhile
 
 from rag_backend.application.services.carousel.editorial_distribution_constants import (
     SLIDE_INDEX_KEY,
@@ -39,6 +40,9 @@ Record = dict[str, object]
 PAYLOAD_KEYS = {"pt": PRESENTATION_PT_KEY, "en": PRESENTATION_EN_KEY}
 _STATS, _STAT_TEXTS = "stats", ("value", "label", "detail")
 _HASH_LENGTH = 32
+_MASK = str.maketrans("()", "\ue000\ue001")
+_UNMASK = str.maketrans("\ue000\ue001", "()")
+_NO_MASKS = str.maketrans("", "", "\ue000\ue001")
 
 
 def record_index(record: Mapping[str, object]) -> int:
@@ -179,8 +183,23 @@ def _accepted(saved: SlideWork, sent: SlideWork) -> SlideWork:
     return result
 
 
+def _shared(one: str, other: str) -> int:
+    """How many characters both start with."""
+    pairs = zip(one, other, strict=False)
+    return sum(1 for _ in takewhile(lambda pair: pair[0] == pair[1], pairs))
+
+
 def _clean(saved: str, sent: str) -> str:
-    return saved if sent == saved else sanitize_edited_copy(sent)
+    """The text as it may be stored; parentheses the change did not touch stay."""
+    if sent == saved:
+        return saved
+    typed = sent.translate(_NO_MASKS)
+    start = _shared(saved, typed)
+    end = len(typed) - _shared(saved[start:][::-1], typed[start:][::-1])
+    masked = (
+        typed[:start].translate(_MASK) + typed[start:end] + typed[end:].translate(_MASK)
+    )
+    return sanitize_edited_copy(masked).translate(_UNMASK)
 
 
 def placed_on(
