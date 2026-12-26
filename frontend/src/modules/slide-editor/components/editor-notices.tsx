@@ -11,6 +11,7 @@ import type {
   EditorNoticesProps,
   EditorPartProps,
   FilesNoticeProps,
+  StateNoticesProps,
 } from "../types";
 
 /** A save that did not work, with what to do about it. */
@@ -75,6 +76,24 @@ function FilesNotice({
   );
 }
 
+/** What the carousel does not let a person change, now or any more. */
+function StateNotices({
+  view,
+  running,
+}: Readonly<StateNoticesProps>): React.ReactElement {
+  const t = useTranslations("slideEditor.notices");
+  const { texts_final: final, stage } = view.editing.server;
+  return (
+    <>
+      {final ? <Notice>{t("textsFinal")}</Notice> : null}
+      {running ? <Notice>{t("running")}</Notice> : null}
+      {!running && stage === STAGE.PICTURES ? (
+        <Notice>{t("pictures")}</Notice>
+      ) : null}
+    </>
+  );
+}
+
 /** What a person has to know now: a run, a refusal, a conflict, new files. */
 export function EditorNotices({
   view,
@@ -91,10 +110,7 @@ export function EditorNotices({
     <>
       <SaveNotice view={view} />
       <VersionNotice view={view} />
-      {running ? <Notice>{t("running")}</Notice> : null}
-      {!running && server.stage === STAGE.PICTURES ? (
-        <Notice>{t("pictures")}</Notice>
-      ) : null}
+      <StateNotices view={view} running={running} />
       {held ? (
         <Notice urgent>
           {t("refused", { number: held.slide_index ?? view.current })}

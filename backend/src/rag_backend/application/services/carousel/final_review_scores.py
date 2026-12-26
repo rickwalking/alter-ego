@@ -141,12 +141,17 @@ async def _saved_deck(db: AsyncSession | None, project_id: str) -> _SavedDeck | 
     return _SavedDeck(project, rubric, localized_from_slides(slides))
 
 
+async def is_scored(db: AsyncSession, project_id: str) -> bool:
+    """Whether the texts of this carousel need scores before an approval."""
+    return await _saved_deck(db, project_id) is not None
+
+
 async def changes_scored_text(
     db: AsyncSession, project_id: str, texts: tuple[Sequence[Record], Sequence[Record]]
 ) -> bool:
     """Whether the slides (before, after) differ in the text that is scored."""
     before, after = (saved_text(records) for records in texts)
-    return before != after and await _saved_deck(db, project_id) is not None
+    return before != after and await is_scored(db, project_id)
 
 
 async def score_final_text(step: CarouselRubricStep, state: Record) -> FinalScores:
@@ -204,6 +209,7 @@ __all__ = [
     "Record",
     "changes_scored_text",
     "ensure_final_review_scores",
+    "is_scored",
     "saved_text",
     "score_final_text",
 ]

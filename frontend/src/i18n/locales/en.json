@@ -3127,6 +3127,7 @@
       "refused": "Slide {number} was not approved. The list beside it says what to fix.",
       "finishing": "Making the files. This can take a few minutes; the earlier files stay until the new ones are ready.",
       "filesMade": "The new files are ready.",
+      "textsFinal": "This carousel is already published, so its Portuguese texts can no longer change.",
       "approvalNeeded": "The new files are ready. The texts changed, so the carousel has to be approved again before it can be published.",
       "approveAgain": "Review and approve it",
       "seeFiles": "See and publish them"
