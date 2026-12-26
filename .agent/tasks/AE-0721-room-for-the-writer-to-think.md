@@ -1,6 +1,6 @@
 # AE-0721 — Give the slide writer room to think before it answers
 
-Status: In Development
+Status: Review
 Tier: T1
 Priority: High
 Type: Bug
@@ -38,7 +38,7 @@ On the live site two of three requests ended with "the writer cannot be reached"
 
 ## QA Checklist
 
-- [ ] Backend gates
+- [x] Backend gates
 - [ ] After the deploy: ten rewordings on the live site
 
 ## Progress Log
