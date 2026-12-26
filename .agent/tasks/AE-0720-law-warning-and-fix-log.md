@@ -1,6 +1,6 @@
 # AE-0720 — Keep the warning about a law without a source, and log each attempt of the automatic fix
 
-Status: In Development
+Status: Review
 Tier: T2
 Priority: Medium
 Type: Bug
@@ -42,7 +42,7 @@ A person who edits an insurer's carousel is told when a slide says what the law 
 
 ## QA Checklist
 
-- [ ] Backend gates
+- [x] Backend gates
 - [ ] After the deploy: read the log of one automatic fix
 
 ## Progress Log

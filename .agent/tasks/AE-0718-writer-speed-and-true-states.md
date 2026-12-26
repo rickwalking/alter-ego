@@ -1,6 +1,6 @@
 # AE-0718 — Ask the second model when the writer is slow, and show states that are true
 
-Status: In Development
+Status: Review
 Tier: T2
 Priority: Medium
 Type: Bug
@@ -54,8 +54,8 @@ Six findings of the live check with real models and of the browser testers:
 
 ## QA Checklist
 
-- [ ] Gates of the touched sides
-- [ ] In the testers' browser
+- [x] Gates of the touched sides
+- [x] In the testers' browser, except the instruction in later rewrites: that needs the real models after the deploy
 
 ## Progress Log
 
