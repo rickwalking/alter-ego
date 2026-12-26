@@ -40,6 +40,5 @@ export const carouselAutopilotSchema = z.object({
 export const autopilotSwitchSchema = z.object({ is_on: z.boolean() });
 
 export type AutopilotState = (typeof AUTOPILOT_STATES)[number];
-export type AutopilotStopReason = (typeof AUTOPILOT_STOP_REASONS)[number];
 export type CarouselAutopilot = z.infer<typeof carouselAutopilotSchema>;
 export type AutopilotSwitchValue = z.infer<typeof autopilotSwitchSchema>;
