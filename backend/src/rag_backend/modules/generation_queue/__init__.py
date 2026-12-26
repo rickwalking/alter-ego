@@ -6,6 +6,7 @@ this package only.
 """
 
 from rag_backend.modules.generation_queue.constants import (
+    AUTOPILOT_REVIEWER,
     LOG_MAINTENANCE_PROCESS_FAILED,
 )
 from rag_backend.modules.generation_queue.domain.maintenance import (
@@ -31,6 +32,7 @@ from rag_backend.modules.generation_queue.public import (
 )
 
 __all__ = [
+    "AUTOPILOT_REVIEWER",
     "LOG_MAINTENANCE_PROCESS_FAILED",
     "FullMaintenanceControl",
     "MaintenanceControl",
