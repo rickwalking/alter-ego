@@ -99,6 +99,7 @@ ERR_BACKGROUND_RESUME_FAILED = "background_resume_failed"
 ERR_BACKGROUND_RESUME_STUCK = "background_resume_stuck"
 ERR_NOTHING_TO_REDRIVE = "nothing_to_redrive"
 RUN_ACTION_REDRIVE = "redrive"
+RUN_ACTION_COMPANY_FIX = "company_fix"
 ERR_UNSUPPORTED_REVIEW_ACTION = "unsupported_review_action"
 
 STRUCTURED_FEEDBACK_KEY = "structured_feedback"

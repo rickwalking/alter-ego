@@ -38,7 +38,7 @@ Feature: Beta rehearsal of the insurance deployment
   Scenario: The fix button rewrites a slide the voice check holds
     Given a company's carousel at the content step with a slide under the voice floor
     When the editor asks for the automatic fix
-    Then that slide is rewritten and scored again, and the answer says it is fixed
+    Then that slide is rewritten and scored again, and it no longer fails
 
   Scenario: The fix button rewrites a slide the profile's rules hold
     Given a company's slide with a phrase its profile bans and a good voice score
@@ -93,7 +93,7 @@ Feature: Beta rehearsal of the insurance deployment
   Scenario: The carousel changed while the models worked
     Given a company's carousel that another request changed during the fix
     When the fix tries to save
-    Then nothing is written and the editor gets the usual conflict
+    Then nothing is written over that change
 
   Scenario: The models take too long
     Given a company's carousel whose fix outlasts its time limit

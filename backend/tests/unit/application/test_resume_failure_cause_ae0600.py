@@ -53,6 +53,7 @@ from rag_backend.modules.generation_queue.events_public import (
     WorkflowOutcomeObservation,
 )
 
+_PERSONA = "rag_backend.application.services.carousel.resume_persona"
 _RUNNER = "rag_backend.application.services.carousel.editorial_workflow_resume_runner"
 _HEARTBEAT = (
     "rag_backend.application.services.carousel.editorial_workflow_run_heartbeat"
@@ -78,7 +79,7 @@ def _hermetic_run_seams() -> Iterator[None]:
         patch(f"{_RUNNER}.write_run_heartbeat_once", new=AsyncMock()),
         patch(f"{_RUNNER}.publish_run_stage_changed", new=AsyncMock()),
         patch(
-            f"{_RUNNER}.resume_persona.load_project_persona",
+            f"{_PERSONA}.load_project_persona",
             new=AsyncMock(return_value=None),
         ),
     ):

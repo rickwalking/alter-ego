@@ -74,58 +74,19 @@ describe("AutoRepairButton", () => {
     expect(screen.getByTestId("repair-summary")).toBeInTheDocument();
   });
 
-  // Scenario: The fix button rewrites a slide the voice check holds
-  it("says in words that a slide was rewritten, without the check's code", async () => {
+  // Scenario: The page follows a queued fix
+  it("reads the state again and says a queued fix is on its way", async () => {
     mockRepair((opts) =>
-      opts.onSuccess?.(
-        repairResponse({
-          repaired: [
-            {
-              slide_index: 8,
-              locale: null,
-              repaired: true,
-              repaired_codes: ["voice_score_low"],
-              remaining_codes: [],
-            },
-          ],
-        }),
-      ),
+      opts.onSuccess?.(repairResponse({ status: "queued", repaired: [] })),
     );
-    render(<AutoRepairButton projectId="p1" />);
+    const onRepaired = vi.fn();
+    render(<AutoRepairButton projectId="p1" onRepaired={onRepaired} />);
 
     await userEvent.click(screen.getByRole("button"));
 
-    expect(screen.getByTestId("repair-summary")).toHaveTextContent(
-      /^rewrittenSlide$/,
-    );
-  });
-
-  // Scenario: A rewrite scores higher and is still under the floor
-  it("says a slide was rewritten and that it is still held", async () => {
-    mockRepair((opts) =>
-      opts.onSuccess?.(
-        repairResponse({
-          repaired: [
-            {
-              slide_index: 8,
-              locale: null,
-              repaired: false,
-              rewritten: true,
-              repaired_codes: [],
-              remaining_codes: ["voice_score_low"],
-            },
-          ],
-        }),
-      ),
-    );
-    render(<AutoRepairButton projectId="p1" />);
-
-    await userEvent.click(screen.getByRole("button"));
-
-    expect(screen.getByTestId("repair-summary")).toHaveTextContent(
-      /^rewrittenSlide$/,
-    );
-    expect(screen.getByRole("alert")).toHaveTextContent("remaining");
+    expect(onRepaired).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole("status")).toHaveTextContent(/^queued$/);
+    expect(screen.queryByText("noChanges")).not.toBeInTheDocument();
   });
 
   it("shows the in-progress banner path (not a toast) on a 409", async () => {

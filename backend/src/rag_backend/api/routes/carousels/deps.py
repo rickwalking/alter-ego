@@ -6,6 +6,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from rag_backend.api.dependencies import require_editor_or_admin
 from rag_backend.api.dependencies.database import get_db
+from rag_backend.api.dependencies.editorial import get_editorial_workflow_handlers
 from rag_backend.api.dependencies.roles import EditorUser, UserModel
 from rag_backend.application.services.carousel.carousel_copy_edit_service import (
     CarouselCopyEditDeps,
@@ -19,8 +20,8 @@ from rag_backend.application.services.carousel.carousel_slide_edit_service impor
     CarouselSlideEditDeps,
     CarouselSlideEditService,
 )
-from rag_backend.application.services.carousel.company_slide_repair import (
-    CompanySlideRepairDeps,
+from rag_backend.application.services.carousel.editorial_workflow_service import (
+    EditorialWorkflowService,
 )
 from rag_backend.application.services.carousel.refinement_service import (
     CarouselRefinementConfig,
@@ -43,6 +44,7 @@ from rag_backend.infrastructure.database.carousel_repository import (
     PostgresCarouselRepository,
 )
 from rag_backend.infrastructure.database.config import get_session
+from rag_backend.modules.editorial import EditorialWorkflowHandlers
 
 
 def get_carousel_repo(
@@ -93,14 +95,18 @@ class CarouselRepairRouteDeps:
 
     db: AsyncSession
     service: CarouselRepairService
-    company: CompanySlideRepairDeps
+    workflow: EditorialWorkflowService
+    handlers: EditorialWorkflowHandlers
 
 
 def get_carousel_repair_route_deps(
     request: Request,
     session: Annotated[AsyncSession, Depends(get_db)],
+    handlers: Annotated[
+        EditorialWorkflowHandlers, Depends(get_editorial_workflow_handlers)
+    ],
 ) -> CarouselRepairRouteDeps:
-    """Bundle the shared session with both repairs (PLR0913 ≤3 args)."""
+    """Bundle the shared session with what queues the model fix."""
     from rag_backend.api.routes.carousels.editorial_workflow_routes_support import (
         build_editorial_workflow_service,
     )
@@ -108,9 +114,8 @@ def get_carousel_repair_route_deps(
     return CarouselRepairRouteDeps(
         db=session,
         service=get_carousel_repair_service(request, session),
-        company=CompanySlideRepairDeps(
-            db=session, workflow=build_editorial_workflow_service(request)
-        ),
+        workflow=build_editorial_workflow_service(request),
+        handlers=handlers,
     )
 
 
