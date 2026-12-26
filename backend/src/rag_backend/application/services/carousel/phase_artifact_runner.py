@@ -15,7 +15,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from rag_backend.agents.content_draft_agent import ContentDraftAgent
 from rag_backend.agents.feedback_learning import FeedbackLearningLoop
 from rag_backend.agents.outline_agent import OutlineAgent
-from rag_backend.agents.persona_agent import PersonaAgent, rewriting_guide
+from rag_backend.agents.persona_agent import PersonaAgent
 from rag_backend.application.services.carousel.blog_composition import (
     research_summary_from_findings,
 )
@@ -625,7 +625,9 @@ class PhaseArtifactRunner:
             guide = PersonaAgent.company_style_guide(prompts, persona)
         elif persona is not None:
             guide = PersonaAgent(persona, self._llm, prompts).style_guide()
-        return rewriting_guide(prompts, guide)
+        if prompts.notes.writing:
+            return PersonaAgent.rewriting_guide(prompts, guide)
+        return guide
 
     async def _repair_content_gate(
         self,
