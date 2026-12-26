@@ -31,7 +31,14 @@ const PILOT: StudioAgent = {
   way_of_working: "",
   takes_instructions: false,
 };
-const OFF: CarouselAutopilot = { state: "off", reason: null, detail: "" };
+const OFF: CarouselAutopilot = {
+  state: "off",
+  reason: null,
+  detail: "",
+  phase: "outline",
+  phase_status: "awaiting_human",
+};
+const behind = vi.fn<() => Promise<unknown>>();
 
 /** An API whose carousel is at `shown` and that stores the choices sent. */
 function serve(shown: CarouselAutopilot): void {
@@ -69,8 +76,15 @@ function newClient(): QueryClient {
   return new QueryClient({ defaultOptions: { queries: { retry: false } } });
 }
 
-const card = (step = "outline"): React.ReactElement => (
-  <StudioTeamCard carousel={{ id: "c1", step }} />
+const card = (phase = "outline"): React.ReactElement => (
+  <StudioTeamCard
+    carousel={{
+      id: "c1",
+      phase,
+      phaseStatus: "awaiting_human",
+      onBehind: behind,
+    }}
+  />
 );
 
 function sentTo(url: string): unknown[] {
@@ -82,7 +96,10 @@ function sentTo(url: string): unknown[] {
 const NAME = "Rui: Autopilot for this carousel";
 
 describe("the autopilot of a carousel", () => {
-  beforeEach(() => serve(OFF));
+  beforeEach(() => {
+    behind.mockReset().mockResolvedValue(null);
+    serve(OFF);
+  });
 
   // Scenario: Turning the autopilot on for a carousel
   it("stores the choice and says the team goes on by itself", async () => {
@@ -102,7 +119,7 @@ describe("the autopilot of a carousel", () => {
 
   // Scenario: Turning the autopilot off
   it("says the team waits after every step", async () => {
-    serve({ state: "final_review", reason: null, detail: "" });
+    serve({ ...OFF, state: "final_review" });
     render(page(card(), { client: newClient() }));
     const pilot = await screen.findByRole("switch", { name: NAME });
     expect(pilot).toBeChecked();
@@ -124,7 +141,7 @@ describe("the autopilot of a carousel", () => {
     ["pt", { reason: "quality", detail: "" }, /encontrou algo nos slides\./],
     ["pt", { reason: "blocked_phrase", detail: "garantido" }, /: garantido\./],
   ])("says why in %s: %o", async (locale, stop, text) => {
-    serve({ state: "stopped", ...stop });
+    serve({ ...OFF, state: "stopped", ...stop });
     render(page(card(), { locale, client: newClient() }));
     expect(await screen.findByText(text)).toBeVisible();
     expect(screen.getByRole("switch")).toBeChecked();
@@ -143,7 +160,7 @@ describe("the autopilot of a carousel", () => {
   it.each(["finished", "owner"] as const)(
     "shows no switch when it is %s",
     async (state) => {
-      serve({ state, reason: null, detail: "" });
+      serve({ ...OFF, state });
       render(page(card(), { client: newClient() }));
       expect(
         await screen.findByText(en.studioTeam.autopilot.states[state]),
@@ -157,12 +174,21 @@ describe("the autopilot of a carousel", () => {
     const client = newClient();
     const { rerender } = render(page(card("outline"), { client }));
     const pilot = await screen.findByRole("switch");
-    serve({ state: "stopped", reason: "outline", detail: "" });
+    serve({ ...OFF, state: "stopped", reason: "outline", phase: "content" });
     rerender(page(card("content"), { client }));
     expect(pilot).toBeInTheDocument();
     expect(
       await screen.findByText(en.studioTeam.autopilot.reasons.outline),
     ).toBeVisible();
+    expect(behind).not.toHaveBeenCalled();
+  });
+
+  // Scenario: The page is behind the autopilot
+  it("asks for the workflow once per answer while the page is behind", async () => {
+    serve({ ...OFF, state: "final_review", phase: "final_review" });
+    render(page(card("images"), { client: newClient() }));
+    await screen.findByText(en.studioTeam.autopilot.states.final_review);
+    await waitFor(() => expect(behind).toHaveBeenCalledOnce());
   });
 
   // Scenario: A choice that is not stored

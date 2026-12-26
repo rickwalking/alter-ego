@@ -25,6 +25,11 @@ Feature: The autopilot on screen
     When the carousel moves to another step
     Then the state is read again without the card going blank
 
+  Scenario: The page is behind the autopilot
+    Given a page that missed an event and shows an earlier step
+    When the state of the autopilot is read
+    Then the page reads the workflow again
+
   Scenario: A choice that is not stored
     Given the API refuses the choice
     When someone turns the switch

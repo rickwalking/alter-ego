@@ -33,11 +33,13 @@ export interface WayOfWorkingProps {
   form: StudioAgentForm;
 }
 
-/** The carousel whose autopilot is shown, and the step it is at now. */
+/** The carousel whose autopilot is shown, and the step the page shows. */
 export interface AutopilotCarousel {
   id: string;
-  /** Changes with every step, so the state is read again. */
-  step: string;
+  phase?: string;
+  phaseStatus?: string;
+  /** Called when the carousel is at another step than the page shows. */
+  onBehind: () => Promise<unknown>;
 }
 
 export interface StudioTeamCardProps {

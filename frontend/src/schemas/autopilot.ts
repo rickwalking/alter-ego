@@ -32,6 +32,8 @@ export const carouselAutopilotSchema = z.object({
   state: z.enum(AUTOPILOT_STATES),
   reason: z.enum(AUTOPILOT_STOP_REASONS).nullable(),
   detail: z.string(),
+  phase: z.string(),
+  phase_status: z.string(),
 });
 
 /** `GET /api/studio-team/autopilot/default`. */
