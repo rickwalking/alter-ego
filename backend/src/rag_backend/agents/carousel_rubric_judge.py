@@ -25,6 +25,7 @@ from rag_backend.domain.constants.carousel_rubric import (
     RUBRIC_PROMPT_DOMAIN,
     RUBRIC_PROMPT_EVALUATE,
     RUBRIC_PROMPT_VERSION,
+    RUBRIC_PROMPT_VERSION_SLIDES,
     RUBRIC_PROMPT_VERSION_SOURCED,
 )
 from rag_backend.domain.models.carousel_rubric import (
@@ -74,6 +75,18 @@ def render_rubric_criteria(rubric: CarouselRubric) -> str:
     return text.strip()
 
 
+def _slides(raw: object) -> tuple[int, ...]:
+    """The slide numbers of an answer, in order; anything else is left out."""
+    given = raw if isinstance(raw, list) else []
+    return tuple(sorted({each for each in given if type(each) is int and each > 0}))
+
+
+def _prompt_version(request: RubricJudgeRequest) -> str:
+    if request.names_slides:
+        return RUBRIC_PROMPT_VERSION_SLIDES
+    return RUBRIC_PROMPT_VERSION_SOURCED if request.passages else RUBRIC_PROMPT_VERSION
+
+
 def _answer(item: object) -> JudgedCriterion:
     if not isinstance(item, dict):
         raise TypeError(ERR_RUBRIC_SCORES_INVALID)
@@ -84,6 +97,7 @@ def _answer(item: object) -> JudgedCriterion:
         criterion_id=str(item.get("id", "")),
         score=float(score),
         feedback=str(item.get("feedback", "")),
+        slides=_slides(item.get("slides")),
     )
 
 
@@ -123,11 +137,7 @@ class CarouselRubricJudge:
                 "content": request.content,
                 "passages": request.passages,
             },
-            version=(
-                RUBRIC_PROMPT_VERSION_SOURCED
-                if request.passages
-                else RUBRIC_PROMPT_VERSION
-            ),
+            version=_prompt_version(request),
         )
         response = await self._llm.ainvoke(
             [HumanMessage(content=with_note(request.note, prompt))],

@@ -16,7 +16,7 @@ from rag_backend.agents.carousel_workflow_nodes import (
     brief_phase,
     content_phase_async,
     design_phase_async,
-    final_review_phase,
+    final_review_phase_async,
     images_phase_async,
     outline_phase_async,
     research_phase,
@@ -158,7 +158,7 @@ def build_carousel_workflow_graph() -> StateGraph:
     graph.add_node(PHASE_CONTENT, content_phase_async)
     graph.add_node(PHASE_DESIGN, design_phase_async)
     graph.add_node(PHASE_IMAGES, images_phase_async)
-    graph.add_node(PHASE_FINAL_REVIEW, final_review_phase)
+    graph.add_node(PHASE_FINAL_REVIEW, final_review_phase_async)
     graph.add_node(PHASE_APPROVED_HOLD, approved_hold_phase)
 
     graph.set_entry_point(PHASE_BRIEF)

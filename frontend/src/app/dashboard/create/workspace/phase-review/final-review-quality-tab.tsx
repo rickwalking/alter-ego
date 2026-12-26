@@ -4,7 +4,11 @@ import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import type { EditorialWorkflowState } from "@/modules/publishing";
 import { resolveRubricScores } from "../create-phase-review-helpers";
-import { rubricScoresView, type RubricScoresView } from "./rubric-scores";
+import {
+  isNotScored,
+  rubricScoresView,
+  type RubricScoresView,
+} from "./rubric-scores";
 
 const MUTED = "text-[var(--color-text-muted)]";
 const BELOW = "text-destructive";
@@ -72,7 +76,7 @@ export function QualityTab({
     return <RubricScoresPanel view={view} />;
   }
   const entries = Object.entries(scores);
-  if (entries.length === 0) {
+  if (entries.length === 0 || isNotScored(scores)) {
     return <p className={MUTED}>{emptyText}</p>;
   }
   return (

@@ -87,6 +87,7 @@ export const FINISH_REFUSALS: ReadonlySet<string> = new Set([
   "nothing_to_finish",
   "waiting_for_pictures",
   "persona_score_too_low",
+  "rubric_score_too_low",
   "presentation_validation_blocked",
   "not_assigned_reviewer",
 ]);

@@ -1191,6 +1191,14 @@
         "copyRetry": "Try again",
         "copyBlocked": "Save or discard the caption or LinkedIn edit before approving or requesting changes.",
         "qualityEmpty": "Quality scores are not available yet.",
+        "scoreHold": {
+          "title": "Approval is waiting for these scores",
+          "row": "{name}: {score} out of 100, minimum {threshold}",
+          "oneSlide": "slide {slides}",
+          "slides": "slides {slides}",
+          "how": "Correct the texts and approve again. The carousel is scored again before the approval counts.",
+          "notScored": "The carousel could not be scored. Approve again to repeat the scoring."
+        },
         "rubric": {
           "summary": "Rubric {name}: overall score {score}/100",
           "passed": "Every criterion reached its minimum.",
@@ -1329,6 +1337,7 @@
         "send_back_target_phase_not_allowed": "The workflow cannot be sent back to that step from here.",
         "revise_feedback_required": "Write your feedback before requesting a revision.",
         "persona_score_too_low": "Approval is blocked: the copy does not sound like your voice yet.",
+        "rubric_score_too_low": "Approval is waiting: a score is below its minimum. The top of the final review says which.",
         "presentation_validation_blocked": "Approval is blocked until the presentation violations are resolved.",
         "unsupported_review_action": "This review action is not supported.",
         "not_assigned_reviewer": "You are not the reviewer of this carousel.",
@@ -3117,6 +3126,7 @@
       "nothing_to_finish": "Nothing changed since the last files.",
       "waiting_for_pictures": "The pictures have to be approved first.",
       "persona_score_too_low": "The texts do not sound like the persona yet. Rewrite them here, or ask for a new version on the carousel page.",
+      "rubric_score_too_low": "A quality score is below its minimum. Rewrite the slides the carousel page points to.",
       "presentation_validation_blocked": "Something still has to be fixed on the slides before you finish.",
       "not_assigned_reviewer": "Only the reviewer of this carousel can finish it.",
       "failed": "The files could not be made. The earlier ones are unchanged. Try again."

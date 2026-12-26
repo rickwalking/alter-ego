@@ -8,6 +8,8 @@ export interface RubricCriterionScore {
   threshold: number;
   passed: boolean;
   feedback: string;
+  /** The slides that lower the score, when the reviewer named them. */
+  slides: number[];
 }
 
 /** The carousel's rubric evaluation, as the final review shows it. */
@@ -39,7 +41,15 @@ function criterion(raw: unknown): RubricCriterionScore | null {
     threshold: numberOr(row.threshold, 0),
     passed: row.passed === true,
     feedback: text(row.feedback),
+    slides: Array.isArray(row.slides)
+      ? row.slides.filter((each): each is number => typeof each === "number")
+      : [],
   };
+}
+
+/** Whether the final text could not be scored. */
+export function isNotScored(scores: Record<string, unknown>): boolean {
+  return scores.not_scored === true;
 }
 
 /**
