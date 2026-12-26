@@ -1,0 +1,160 @@
+"""Draw a deck for the editor with the renderer and rules of the final files."""
+
+from __future__ import annotations
+
+from collections.abc import Sequence
+from dataclasses import dataclass, replace
+from pathlib import Path, PurePosixPath
+
+from rag_backend.application.services.carousel.carousel_export_assets import (
+    avatar_source,
+)
+from rag_backend.application.services.carousel.nodes.design import run_design
+from rag_backend.application.services.carousel.nodes.export import rewrite_asset_paths
+from rag_backend.application.services.carousel.types import (
+    SlideData,
+    slides_data_for_language,
+)
+from rag_backend.application.services.carousel_template import CarouselTemplateBuilder
+from rag_backend.application.services.carousel_template.css.export_canvas import (
+    EXPORT_CANVAS_CSS,
+    EXPORT_PAGE_HEIGHT,
+    EXPORT_PAGE_WIDTH,
+)
+from rag_backend.application.services.carousel_template.css.export_pov import (
+    pov_export_css,
+)
+from rag_backend.application.services.carousel_template.etiqueta.type_fit import (
+    HAND_FACE,
+    HEADING_FACE,
+    font_data_uri,
+    font_file,
+)
+from rag_backend.application.services.carousel_template.strategies.photo_errors import (
+    HookPhotoError,
+)
+from rag_backend.application.services.carousel_template.strategies.registry import (
+    SlideLayoutRegistry,
+)
+from rag_backend.domain.constants import (
+    LANGUAGE_EN,
+    LANGUAGE_PT,
+    SHARED_IMAGES_DIR_NAME,
+)
+from rag_backend.domain.constants.creator_asset import ARTIFACT_ASSETS_DIR
+from rag_backend.domain.constants.visual_templates import TEMPLATE_ETIQUETA
+from rag_backend.domain.models import CarouselProject
+from rag_backend.modules.business_profile import carousel_profile
+from rag_backend.modules.slide_editor.application.deck import EditorDeck
+from rag_backend.modules.slide_editor.constants import CODE_PHOTO_MISSING
+from rag_backend.modules.slide_editor.domain.models import (
+    EditorRefusalError,
+    SlideWork,
+)
+
+FONTS_DIR = "fonts"
+_ETIQUETA_FONTS = (HEADING_FACE.filename, HAND_FACE.filename)
+_NEON_SLIDE, _ETIQUETA_SLIDE = ".ig-slide-inner", "[data-etiqueta-slide]"
+_HEAD_END = "</head>"
+
+
+@dataclass(frozen=True)
+class Drawing:
+    """A page with every slide, and how to find a slide in it."""
+
+    page: str
+    slide_selector: str
+    page_width: int = EXPORT_PAGE_WIDTH
+    page_height: int = EXPORT_PAGE_HEIGHT
+
+
+@dataclass(frozen=True)
+class Painter:
+    """Draws the deck of one carousel."""
+
+    deck: EditorDeck
+    layouts: SlideLayoutRegistry
+
+    def final_page(self, slides: Sequence[SlideWork], language: str) -> str:
+        """The page the exporter would open."""
+        return self._page(self.deck.slide_data(slides), language, editing=False)
+
+    def drawing(
+        self, slides: Sequence[SlideWork], language: str, files_url: str
+    ) -> Drawing:
+        """The same page with its texts marked, its files under ``files_url``.
+
+        The page's fonts are files too: a page of the site loads no font written inside
+        a stylesheet.
+        """
+        works = {slide.index: slide for slide in slides}
+        marked = [
+            replace(data, text_sizes=_all_texts(works[data.slide_number]))
+            for data in self.deck.slide_data(slides)
+        ]
+        page = rewrite_asset_paths(
+            self._page(marked, language, editing=True), files_url
+        )
+        if self._is_etiqueta():
+            for font in _ETIQUETA_FONTS:
+                page = page.replace(
+                    font_data_uri(font), f"{files_url}{FONTS_DIR}/{font}"
+                )
+            return Drawing(page, _ETIQUETA_SLIDE)
+        rules = f"<style>{EXPORT_CANVAS_CSS}{pov_export_css(hd=False)}</style>"
+        return Drawing(page.replace(_HEAD_END, f"{rules}\n{_HEAD_END}", 1), _NEON_SLIDE)
+
+    def _is_etiqueta(self) -> bool:
+        profile = carousel_profile(self.deck.project)
+        return profile.visual.template == TEMPLATE_ETIQUETA
+
+    def _page(self, data: list[SlideData], language: str, *, editing: bool) -> str:
+        """Portuguese is drawn without a language, as the final files are."""
+        allowed = self.deck.policy.intentional_lowercase_allowlist
+        try:
+            return run_design(
+                self.deck.project,
+                slides_data_for_language(data, language, allowed),
+                template=CarouselTemplateBuilder(),
+                language=LANGUAGE_EN if language == LANGUAGE_EN else None,
+                strategy_registry=self.layouts,
+                editing=editing,
+            )
+        except HookPhotoError as exc:
+            raise EditorRefusalError(CODE_PHOTO_MISSING, 1) from exc
+
+
+def _all_texts(slide: SlideWork) -> dict[str, dict[str, int]]:
+    """A step for every text of the slide, so each one is marked."""
+    return {
+        language: {
+            path: slide.sizes.get(language, {}).get(path, 0)
+            for path in slide.texts.get(language, {})
+        }
+        for language in (LANGUAGE_PT, LANGUAGE_EN)
+    }
+
+
+def drawing_file(project: CarouselProject, name: str) -> Path | None:
+    """The file a drawing refers to as ``name``; None for anything else.
+
+    The avatar is copied next to the slides only when they are exported, so before that
+    it comes from where it is shipped.
+    """
+    parts = PurePosixPath(name).parts
+    if parts in {(FONTS_DIR, font) for font in _ETIQUETA_FONTS}:
+        return font_file(parts[1])
+    if parts[:1] not in {(SHARED_IMAGES_DIR_NAME,), (ARTIFACT_ASSETS_DIR,)}:
+        return None
+    if project.output_dir:
+        root = (Path(project.output_dir) / parts[0]).resolve()
+        found = root.joinpath(*parts[1:]).resolve()
+        if found.is_relative_to(root) and found.is_file():
+            return found
+    avatar = carousel_profile(project).identity.avatar_asset
+    if avatar is not None and parts == (SHARED_IMAGES_DIR_NAME, avatar):
+        return avatar_source(avatar)
+    return None
+
+
+__all__ = ["Drawing", "Painter", "drawing_file"]

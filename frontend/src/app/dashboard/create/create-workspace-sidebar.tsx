@@ -4,9 +4,14 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { BG_CARD, CYAN_GRADIENT, TEXT_DIM } from "@/constants/neon";
 import { DASHBOARD_ROUTES } from "@/constants/dashboard-routes";
-import { EDITORIAL_WORKFLOW_STATUS } from "@/constants/editorial-workflow";
+import {
+  EDITORIAL_PHASES,
+  EDITORIAL_WORKFLOW_STATUS,
+} from "@/constants/editorial-workflow";
+import { WORKFLOW_PHASE_STATUS } from "@/constants/workflow";
 import type { CarouselProjectResponse } from "@/schemas/carousel";
 import type { EditorialWorkflowState } from "@/modules/publishing";
+import { OpenEditorLink } from "@/modules/slide-editor";
 import { StudioTeamCard } from "@/modules/studio-team";
 import type { GenerationLogView } from "@/modules/editorial";
 import { CREATE_STEP_IDS } from "@/app/dashboard/create/step-ids";
@@ -42,6 +47,25 @@ function summaryPhase(state: EditorialWorkflowState | null): {
     workflowStatus: state?.workflow_status ?? null,
     phaseStatus: state?.phase_status ?? null,
   };
+}
+
+const PHASES_WITH_SLIDES: ReadonlySet<string> = new Set([
+  EDITORIAL_PHASES.CONTENT,
+  EDITORIAL_PHASES.DESIGN,
+  EDITORIAL_PHASES.IMAGES,
+  EDITORIAL_PHASES.FINAL_REVIEW,
+  EDITORIAL_PHASES.PUBLISHED,
+]);
+
+/** Whether there are slides to edit: not while their first texts are written. */
+function slidesAreWritten(state: EditorialWorkflowState | null): boolean {
+  if (!state?.current_phase || !PHASES_WITH_SLIDES.has(state.current_phase)) {
+    return false;
+  }
+  return (
+    state.current_phase !== EDITORIAL_PHASES.CONTENT ||
+    state.phase_status === WORKFLOW_PHASE_STATUS.AWAITING_HUMAN
+  );
 }
 
 /** The running phase with its status badge, once a workflow has a phase. */
@@ -127,6 +151,11 @@ export function CreateWorkspaceSidebar({
       )}
 
       <ActivePhaseCard workflowState={workflowState} />
+
+      <OpenEditorLink
+        projectId={projectId}
+        ready={slidesAreWritten(workflowState)}
+      />
 
       <StudioTeamCard />
 

@@ -22,8 +22,10 @@ from rag_backend.application.services.carousel_template.etiqueta.type_fit import
     HEADING_FACE,
     Box,
     FittedText,
+    SizeRequest,
     TextStyle,
     fit_text,
+    stepped,
     widest_word,
 )
 from rag_backend.application.services.carousel_template.helpers import (
@@ -34,6 +36,7 @@ from rag_backend.application.services.carousel_template.identity import (
     SlideIdentity,
     handle_with_at,
 )
+from rag_backend.application.services.carousel_template.text_marks import mark_factor
 from rag_backend.domain.constants.carousel import LANGUAGE_EN
 
 SLIDE_WIDTH, SLIDE_HEIGHT = 1080, 1350
@@ -102,7 +105,10 @@ def copy_of(slide: Mapping[str, object]) -> SlideCopy:
 
 
 def _fit(text: str, style: TextStyle, box: Box) -> FittedText:
-    return fit_text(_plain_text_for_attribute(text), style, box)
+    """The template's size of ``text``, and the one a person asked for."""
+    plain = _plain_text_for_attribute(text)
+    fitted = fit_text(plain, style, box)
+    return stepped(plain, fitted, SizeRequest(style, box, mark_factor(text)))
 
 
 def _under(style: TextStyle, heading_size: int) -> TextStyle:
@@ -145,12 +151,12 @@ def object_slide(copy: SlideCopy, item: DrawnObject, options: tuple[str, bool]) 
         body = _fit(copy.body, _under(_BODY, heading.size), Box(_COPY_WIDTH, 290))
         taken += body.height + _COPY_GAP
         text = _render_inline(copy.body)
-        paragraph = f'<p style="font-size:{body.size}px">{text}</p>'
+        paragraph = f'<p style="font-size:{body.shown}px">{text}</p>'
     place = _art_place(taken, on_top=on_top)
     drawing = f'<g data-art transform="{place}">{draw_object(item, language)}</g>'
     return (
         f'{_art(drawing)}<div class="copy {"high" if on_top else "low"}" data-copy>'
-        f"{_heading(copy.heading, heading.size)}{paragraph}</div>"
+        f"{_heading(copy.heading, heading.shown)}{paragraph}</div>"
     )
 
 
@@ -174,11 +180,11 @@ def _header(copy: SlideCopy, room: float) -> _Header:
         fitted = _fit(
             copy.body, _under(_LEAD, heading.size), Box(_COPY_WIDTH, lead_room)
         )
-        lead = f'<p style="font-size:{fitted.size}px">{_render_inline(copy.body)}</p>'
+        lead = f'<p style="font-size:{fitted.shown}px">{_render_inline(copy.body)}</p>'
         bottom += _LEAD_GAP + fitted.height
     html_text = (
         f'<div class="copy high" data-copy style="gap:{_LEAD_GAP}px">'
-        f"{_heading(copy.heading, heading.size)}{lead}</div>"
+        f"{_heading(copy.heading, heading.shown)}{lead}</div>"
     )
     return _Header(html_text, bottom, heading.size)
 
@@ -217,8 +223,27 @@ def _list_sizes(
     return pairs[-1]
 
 
+def _asked_sizes(
+    texts: tuple[str, str], sizes: tuple[int, int], place: tuple[_PointStyles, Box]
+) -> tuple[int, int]:
+    """The list's sizes with the steps of this point, as far as the point still fits."""
+    factors = mark_factor(texts[0]), mark_factor(texts[1])
+    if factors == (1, 1):
+        return sizes
+    (title, note), box = place
+    big, small = (
+        round(size * factor) for size, factor in zip(sizes, factors, strict=True)
+    )
+    while big > sizes[0] or small > sizes[1]:
+        tried = (replace(title, sizes=(big,)), replace(note, sizes=(small,)))
+        if _point_fits(texts, tried, box):
+            break
+        big, small = big - (big > sizes[0]), small - (small > sizes[1])
+    return big, small
+
+
 def _point(texts: tuple[str, str], weight: int | None, sizes: tuple[int, int]) -> str:
-    """A titled point at the list's sizes."""
+    """A titled point at its sizes."""
     title, body = texts
     note = f'<span style="font-size:{sizes[1]}px">{_render_inline(body)}</span>'
     return (
@@ -227,14 +252,28 @@ def _point(texts: tuple[str, str], weight: int | None, sizes: tuple[int, int]) -
     )
 
 
+def _sized_points(
+    points: Sequence[tuple[str, str]], styles: _PointStyles, place: tuple[int, Box]
+) -> list[str]:
+    """Every point drawn under a heading of ``place``'s size, inside its box."""
+    heading_size, box = place
+    fitting = _list_styles(styles, heading_size)
+    sizes = _list_sizes(points, fitting, box)
+    weight = styles[0].face.weight
+    return [
+        _point(texts, weight, _asked_sizes(texts, sizes, (fitting, box)))
+        for texts in points
+    ]
+
+
 def tags_slide(copy: SlideCopy, labels: Sequence[str]) -> str:
     """Labels, each with the point it names; without labels they are numbered."""
     header = _header(copy, 290)
     top = max(_TAGS_TOP, header.bottom + 34)
     pitch = min(_TAG_PITCH, (_LIST_BOTTOM - top) / max(1, len(copy.points)))
     height, room = min(_TAG_HEIGHT, pitch - 36), pitch - 14
-    styles = _list_styles((_POINT_TITLE, _POINT_BODY), header.size)
-    sizes = _list_sizes(copy.points, styles, Box(_TAGGED_WIDTH, room))
+    place = header.size, Box(_TAGGED_WIDTH, room)
+    points = _sized_points(copy.points, (_POINT_TITLE, _POINT_BODY), place)
     tags = items = ""
     for index, (x, turn, left) in enumerate(_TAG_PLACES[: len(copy.points)]):
         box = LabelBox(x, top + pitch * index, _TAG_WIDTH, height, turn)
@@ -243,7 +282,7 @@ def tags_slide(copy: SlideCopy, labels: Sequence[str]) -> str:
         items += (
             f'<li class="tagged" data-room="{room:.0f}" style="left:{left}px;'
             f'top:{box.y + height / 2:.0f}px;width:{_TAGGED_WIDTH}px">'
-            f"{_point(copy.points[index], _POINT_TITLE.face.weight, sizes)}</li>"
+            f"{points[index]}</li>"
         )
     return f'{_art(tags)}{header.html}<ul class="points" data-points>{items}</ul>'
 
@@ -266,13 +305,13 @@ def checklist_slide(copy: SlideCopy) -> str:
         f'<path d="{lines}" stroke="var(--ceu-fundo)" stroke-width="3"/>{boxes}</g>'
     )
     room = pitch - 44
-    styles = _list_styles((_CHECK_TITLE, _CHECK_BODY), header.size)
-    sizes = _list_sizes(copy.points, styles, Box(690, room))
+    place = header.size, Box(690, room)
+    points = _sized_points(copy.points, (_CHECK_TITLE, _CHECK_BODY), place)
     items = "".join(
         f'<li class="check" data-room="{room:.0f}" '
         f'style="top:{top + 54 + pitch * row:.0f}px">'
-        f"{_point(texts, _CHECK_TITLE.face.weight, sizes)}</li>"
-        for row, texts in enumerate(copy.points)
+        f"{point}</li>"
+        for row, point in enumerate(points)
     )
     return f'{_art(sheet)}{header.html}<ul class="points" data-points>{items}</ul>'
 

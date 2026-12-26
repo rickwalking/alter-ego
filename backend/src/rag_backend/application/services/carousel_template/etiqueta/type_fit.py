@@ -39,10 +39,20 @@ class TextStyle:
 
 @dataclass(frozen=True)
 class FittedText:
-    """The chosen size and the height the wrapped text takes."""
+    """The template's size, the height the wrapped text takes and the size shown.
+
+    ``shown`` differs only for a text a person made larger or smaller. What is sized
+    after another text follows ``size``, so changing one text leaves the others alone.
+    """
 
     size: int
     height: float
+    asked: int | None = None
+
+    @property
+    def shown(self) -> int:
+        """The size the text is drawn at."""
+        return self.size if self.asked is None else self.asked
 
 
 @dataclass(frozen=True)
@@ -53,9 +63,14 @@ class Box:
     height: float
 
 
+def font_file(filename: str) -> Path:
+    """Where the template's font of that name is shipped."""
+    return _FONTS_DIR / filename
+
+
 def font_data_uri(filename: str) -> str:
     """The unmodified font file as a data URI, so a slide never depends on a network."""
-    encoded = base64.b64encode((_FONTS_DIR / filename).read_bytes()).decode("ascii")
+    encoded = base64.b64encode(font_file(filename).read_bytes()).decode("ascii")
     return f"data:font/ttf;base64,{encoded}"
 
 
@@ -104,6 +119,30 @@ def fit_text(text: str, style: TextStyle, box: Box) -> FittedText:
     return fitted
 
 
+@dataclass(frozen=True)
+class SizeRequest:
+    """How many times larger a person wants a text, and where it has to fit."""
+
+    style: TextStyle
+    box: Box
+    factor: float
+
+
+def stepped(text: str, fitted: FittedText, request: SizeRequest) -> FittedText:
+    """``fitted`` at the size asked for, never larger than what still fits."""
+    if request.factor == 1:
+        return fitted
+    face, spacing, box = request.style.face, request.style.line_height, request.box
+    size = round(fitted.size * request.factor)
+    while size > fitted.size:
+        height = line_count(text, face, (size, box.width)) * size * spacing
+        if height <= box.height and widest_word(text, face, size) <= box.width:
+            break
+        size -= 1
+    lines = line_count(text, face, (size, box.width))
+    return FittedText(fitted.size, lines * size * spacing, size)
+
+
 def fit_line(text: str, box: Box) -> float:
     """The handwriting size at which ``text`` fits ``box`` on one line.
 
@@ -125,12 +164,15 @@ __all__ = [
     "Box",
     "Face",
     "FittedText",
+    "SizeRequest",
     "TextStyle",
     "fit_line",
     "fit_lines",
     "fit_text",
     "font_data_uri",
+    "font_file",
     "line_count",
+    "stepped",
     "text_width",
     "widest_word",
 ]

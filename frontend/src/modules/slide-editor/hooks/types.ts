@@ -1,0 +1,98 @@
+import type { RefObject } from "react";
+import type {
+  SlideEditorState,
+  SlideIssue,
+  SlideWork,
+} from "@/schemas/slide-editor";
+import type { Change, History, SaveStatus, SlideEditing } from "../types";
+
+export interface SlideHistory {
+  history: History;
+  /** The slides right now, also between two renders. */
+  now: () => SlideWork[];
+  change: (change: Change) => void;
+  correct: (slides: SlideWork[]) => void;
+  undo: () => number | null;
+  redo: () => number | null;
+}
+
+export interface SaveLoopInput {
+  projectId: string;
+  initial: SlideEditorState;
+  slides: SlideHistory;
+  onBusy: () => void;
+}
+
+export interface SavedSlides {
+  /** The slides as the API has them. */
+  server: SlideEditorState;
+  /** The same, also between two renders. */
+  known: () => SlideEditorState;
+  keep: (state: SlideEditorState) => void;
+  status: SaveStatus;
+  setStatus: (status: SaveStatus) => void;
+  refused: SlideIssue[];
+  setRefused: (issues: SlideIssue[]) => void;
+}
+
+export interface Autosave {
+  server: SlideEditorState;
+  status: SaveStatus;
+  /** What held the last approval that was refused. */
+  refused: SlideIssue[];
+  /** Save now; null when it could not be saved. */
+  save: () => Promise<SlideEditorState | null>;
+  /** The newest saved slides, read after someone else saved. */
+  readNewer: () => Promise<{ base: SlideWork[]; newer: SlideWork[] }>;
+  forgetRefused: () => void;
+  meetConflict: () => void;
+}
+
+export interface SlideEditingInput {
+  projectId: string;
+  initial: SlideEditorState;
+  onBusy: () => void;
+}
+
+export interface EditorViewInput {
+  projectId: string;
+  editing: SlideEditing;
+  readOnly: boolean;
+}
+
+export interface FinishInput {
+  projectId: string;
+  editing: SlideEditing;
+  running: boolean;
+  onBusy: () => void;
+  onReload: (filesMade: boolean) => void;
+  show: (slide: number) => void;
+}
+
+export interface Room {
+  width: number;
+  height: number;
+}
+
+export interface FrameBox {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+}
+
+export interface SlideFrame {
+  ref: RefObject<HTMLIFrameElement | null>;
+  /** Where the slide is in the frame; null until it is drawn. */
+  box: FrameBox | null;
+  onLoad: () => void;
+}
+
+/** What to draw: the draft as it is saved, or one of its versions. */
+export interface DrawingRequest {
+  projectId: string;
+  language: string;
+  revision: number;
+  basedOn: string;
+  version: number | null;
+}

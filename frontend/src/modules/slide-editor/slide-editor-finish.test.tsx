@@ -1,0 +1,247 @@
+/** Gherkin: tests/features/slide-editor-ae0710.feature */
+import { fireEvent, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { HttpResponse } from "msw";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { DASHBOARD_ROUTES } from "@/constants/dashboard-routes";
+import { EDITED_PROJECT, SlideEditorApi } from "@/test/slide-editor-api";
+import { renderWithProviders } from "@/test/utils";
+import { RUNNING_POLL_MS } from "./constants";
+import { OpenEditorLink, SlideEditorPage } from "./index";
+
+const push = vi.hoisted(() => vi.fn<(href: string) => void>());
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
+
+const REFUSED = 422;
+const CONFLICT = 409;
+let api: SlideEditorApi;
+
+const button = (name: string | RegExp): HTMLElement =>
+  screen.getByRole("button", { name });
+const press = (name: string | RegExp): Promise<void> =>
+  userEvent.click(button(name));
+const finishButton = (): HTMLElement => button(/^Finish/);
+
+function render(): void {
+  api.serve();
+  renderWithProviders(
+    <SlideEditorPage projectId={EDITED_PROJECT} fontClassName="font" />,
+  );
+}
+
+async function open(): Promise<void> {
+  render();
+  await screen.findByRole("heading", { name: "Seguro de vida" });
+}
+
+beforeEach(() => {
+  api = new SlideEditorApi();
+});
+
+describe("finishing", () => {
+  // Scenario: Finishing a finished carousel
+  it("makes the files of a changed carousel and says they are ready", async () => {
+    api.stage = "finished";
+    api.approveAll();
+    await open();
+    expect(screen.getByText("No changes to finish")).toBeInTheDocument();
+    expect(finishButton()).toBeDisabled();
+
+    await press("Reopen slide");
+    expect(finishButton()).toBeDisabled();
+    await press(/^Title/);
+    fireEvent.change(screen.getByRole("textbox", { name: "Text" }), {
+      target: { value: "Outro" },
+    });
+    await press("Approve slide");
+    await waitFor(() => expect(finishButton()).toBeEnabled());
+    await press(/^Finish/);
+    await screen.findByText("The new files are ready.");
+    expect(api.finished).toBe(1);
+    expect(api.slides[0]?.texts.pt?.heading).toBe("Outro");
+    expect(
+      screen.getByRole("link", { name: /See and publish/ }),
+    ).toHaveAttribute("href", DASHBOARD_ROUTES.CREATE_PUBLISH(EDITED_PROJECT));
+    expect(finishButton()).toBeDisabled();
+  });
+
+  // Scenario: Finishing before the final approval
+  it("goes back to the carousel while its review goes on", async () => {
+    await open();
+    await press("Approve slide");
+    await press("Next slide");
+    expect(finishButton()).toBeDisabled();
+    await press("Approve slide");
+    await press("Finish and continue");
+    await waitFor(() =>
+      expect(push).toHaveBeenCalledWith(
+        DASHBOARD_ROUTES.CREATE_WORKSPACE(EDITED_PROJECT),
+      ),
+    );
+    expect(api.slides.every((one) => one.approved)).toBe(true);
+  });
+
+  // Scenario: Finishing is refused
+  it.each([
+    [
+      { detail: { code: "slides_held", slide_index: 2, issues: [] } },
+      REFUSED,
+      /still has to be fixed on this slide/,
+      "Slide 2 of 2",
+    ],
+    [
+      { detail: "persona_score_too_low" },
+      REFUSED,
+      /do not sound like the persona/,
+      "Slide 1 of 2",
+    ],
+    [{}, 500, /files could not be made/, "Slide 1 of 2"],
+    [
+      { detail: "slide_draft_changed" },
+      CONFLICT,
+      /Someone else changed/,
+      "Slide 1 of 2",
+    ],
+  ])("says why: %j", async (...[body, status, message, position]) => {
+    api.approveAll();
+    api.instead.finish = () => HttpResponse.json(body, { status });
+    await open();
+    await press(/^Finish/);
+    expect(await screen.findByText(message)).toBeInTheDocument();
+    expect(screen.getByText(position)).toBeInTheDocument();
+    expect(push).not.toHaveBeenCalled();
+  });
+
+  it("does not finish while the last change cannot be saved", async () => {
+    api.approveAll();
+    await open();
+    await press("Reopen slide");
+    await screen.findByText("All changes saved");
+    api.instead.save = () => HttpResponse.error();
+    await press("Approve slide");
+    await waitFor(() => expect(finishButton()).toBeEnabled());
+    await press(/^Finish/);
+    await screen.findByText(/could not be saved/);
+    expect(api.finished).toBe(0);
+  });
+});
+
+describe("while something else is on", () => {
+  // Scenario: A run is on
+  it("locks the slides and opens the new ones afterwards", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    api.running = true;
+    await open();
+    expect(screen.getByText(/is being made/)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Approve slide" })).toBeNull();
+    api.running = false;
+    api.basedOn = "second";
+    api.saveElsewhere(1, "Reescrito");
+    await vi.advanceTimersByTimeAsync(RUNNING_POLL_MS);
+    await screen.findByRole("button", { name: /Title\s*Reescrito/ });
+    expect(button("Approve slide")).toBeInTheDocument();
+    vi.useRealTimers();
+  });
+
+  // Scenario: A run is on
+  it("keeps a change made just before a run and saves it afterwards", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    await open();
+    api.running = true;
+    api.instead.save = () =>
+      HttpResponse.json(
+        { detail: "resume_already_in_progress" },
+        { status: CONFLICT },
+      );
+    fireEvent.click(button(/^Title/));
+    fireEvent.change(screen.getByRole("textbox", { name: "Text" }), {
+      target: { value: "Quase" },
+    });
+    await screen.findByText(/is being made/, {}, { timeout: 4000 });
+    api.running = false;
+    delete api.instead.save;
+    await vi.advanceTimersByTimeAsync(RUNNING_POLL_MS);
+    await waitFor(() => expect(api.slides[0]?.texts.pt?.heading).toBe("Quase"));
+    vi.useRealTimers();
+  });
+
+  it("asks about a run that starts while finishing", async () => {
+    api.approveAll();
+    api.instead.finish = () => {
+      api.running = true;
+      return HttpResponse.json(
+        { detail: "resume_already_in_progress" },
+        { status: CONFLICT },
+      );
+    };
+    await open();
+    await press(/^Finish/);
+    expect(await screen.findByText(/is being made/)).toBeInTheDocument();
+  });
+
+  // Scenario: The pictures are being reviewed
+  it("shows the slides and changes nothing", async () => {
+    api.stage = "pictures";
+    await open();
+    expect(screen.getByText(/pictures are being reviewed/)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Approve slide" })).toBeNull();
+    await press(/^Title/);
+    expect(screen.getByRole("textbox", { name: "Text" })).toHaveAttribute(
+      "readonly",
+    );
+  });
+});
+
+describe("opening", () => {
+  // Scenario: The way to the editor
+  it("is offered once the slides are written", () => {
+    const { rerender } = renderWithProviders(
+      <OpenEditorLink projectId={EDITED_PROJECT} ready={false} />,
+    );
+    expect(screen.queryByRole("link")).toBeNull();
+    rerender(<OpenEditorLink projectId={EDITED_PROJECT} ready />);
+    expect(
+      screen.getByRole("link", { name: /Edit the slides/ }),
+    ).toHaveAttribute("href", DASHBOARD_ROUTES.CREATE_EDITOR(EDITED_PROJECT));
+  });
+
+  // Scenario: The slides cannot be opened
+  it("says that the slides are not written yet", async () => {
+    api.instead.open = () =>
+      HttpResponse.json(
+        { detail: { code: "slides_not_ready", slide_index: null, issues: [] } },
+        { status: REFUSED },
+      );
+    render();
+    expect(await screen.findByText(/not written yet/)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Try again" })).toBeNull();
+    expect(screen.getByRole("link", { name: /Back/ })).toHaveAttribute(
+      "href",
+      DASHBOARD_ROUTES.CREATE_WORKSPACE(EDITED_PROJECT),
+    );
+  });
+
+  // Scenario: The slides cannot be opened
+  it("tries again when they could not be read", async () => {
+    api.instead.open = () => HttpResponse.json({}, { status: 500 });
+    render();
+    await screen.findByText(/could not be opened/);
+    delete api.instead.open;
+    await press("Try again");
+    expect(
+      await screen.findByRole("heading", { name: "Seguro de vida" }),
+    ).toBeInTheDocument();
+  });
+
+  // Scenario: The slides cannot be opened
+  it("draws again when the drawing failed", async () => {
+    api.instead.draw = () => HttpResponse.json({}, { status: 500 });
+    await open();
+    await screen.findByText(/could not be drawn/);
+    delete api.instead.draw;
+    await press("Try again");
+    await waitFor(() =>
+      expect(screen.getByTitle(/type on a text/)).toBeInTheDocument(),
+    );
+  });
+});

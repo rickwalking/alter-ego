@@ -1,0 +1,95 @@
+import { z } from "zod";
+
+const byLanguage = <Value extends z.ZodType>(
+  value: Value,
+): z.ZodRecord<z.ZodString, z.ZodRecord<z.ZodString, Value>> =>
+  z.record(z.string(), z.record(z.string(), value));
+
+/** The texts, size steps and approval of one slide. */
+const slideWorkSchema = z.object({
+  index: z.number(),
+  texts: byLanguage(z.string()),
+  sizes: byLanguage(z.number()),
+  approved: z.boolean(),
+});
+
+const textLimitSchema = z.object({
+  max_characters: z.number(),
+  max_lines: z.number().nullable(),
+  max_words: z.number().nullable(),
+  min_words: z.number().nullable(),
+});
+
+const editorSlideSchema = slideWorkSchema.extend({
+  slide_type: z.string(),
+  limits: byLanguage(textLimitSchema),
+});
+
+const slideIssueSchema = z.object({
+  code: z.string(),
+  message: z.string(),
+  slide_index: z.number().nullable(),
+  locale: z.string().nullable(),
+  field: z.string().nullable(),
+  blocking: z.boolean(),
+});
+
+/** `GET` and `PUT /api/carousels/{id}/editor`. */
+export const slideEditorSchema = z.object({
+  revision: z.number(),
+  based_on: z.string(),
+  saved_at: z.string().nullable(),
+  title: z.string(),
+  stage: z.enum(["review", "pictures", "finished"]),
+  languages: z.array(z.string()),
+  running: z.boolean(),
+  changed: z.boolean(),
+  files_pending: z.boolean(),
+  slides: z.array(editorSlideSchema),
+  issues: z.array(slideIssueSchema),
+});
+
+/** `GET /api/carousels/{id}/editor/drawing/{language}`. */
+export const slideDrawingSchema = z.object({
+  revision: z.number(),
+  page: z.string(),
+  slide_selector: z.string(),
+  page_width: z.number(),
+  page_height: z.number(),
+});
+
+const slideVersionSchema = z.object({
+  number: z.number(),
+  kind: z.enum(["start", "edit", "finish"]),
+  saved_at: z.string(),
+  saved_by: z.string().nullable(),
+});
+
+/** `GET /api/carousels/{id}/editor/versions`. */
+export const slideVersionsSchema = z.array(slideVersionSchema);
+
+/** `GET /api/carousels/{id}/editor/versions/{number}`. */
+export const slideVersionSlidesSchema = slideVersionSchema.extend({
+  slides: z.array(slideWorkSchema),
+});
+
+/** `POST /api/carousels/{id}/editor/finish`. */
+export const finishSlidesSchema = z.object({
+  outcome: z.enum(["files_made", "review_continues"]),
+});
+
+/** The `detail` of a refused request. */
+export const slideRefusalSchema = z.object({
+  code: z.string(),
+  slide_index: z.number().nullable(),
+  issues: z.array(slideIssueSchema),
+});
+
+export type SlideWork = z.infer<typeof slideWorkSchema>;
+export type SlideIssue = z.infer<typeof slideIssueSchema>;
+export type SlideEditorState = z.infer<typeof slideEditorSchema>;
+export type SlideDrawing = z.infer<typeof slideDrawingSchema>;
+export type SlideVersion = z.infer<typeof slideVersionSchema>;
+export type SlideVersionSlides = z.infer<typeof slideVersionSlidesSchema>;
+export type FinishSlides = z.infer<typeof finishSlidesSchema>;
+export type SlideRefusal = z.infer<typeof slideRefusalSchema>;

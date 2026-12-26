@@ -5303,6 +5303,95 @@
         "title": "DocumentUploadResponse",
         "type": "object"
       },
+      "DraftTokenBody": {
+        "additionalProperties": false,
+        "description": "The draft the page has open, as the last answer named it.",
+        "properties": {
+          "based_on": {
+            "maxLength": 32,
+            "title": "Based On",
+            "type": "string"
+          },
+          "revision": {
+            "minimum": 0.0,
+            "title": "Revision",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "revision",
+          "based_on"
+        ],
+        "title": "DraftTokenBody",
+        "type": "object"
+      },
+      "EditorSlideResponse": {
+        "description": "One slide with what its texts may hold.",
+        "properties": {
+          "approved": {
+            "title": "Approved",
+            "type": "boolean"
+          },
+          "index": {
+            "title": "Index",
+            "type": "integer"
+          },
+          "limits": {
+            "additionalProperties": {
+              "additionalProperties": {
+                "$ref": "#/components/schemas/TextLimitResponse"
+              },
+              "type": "object"
+            },
+            "title": "Limits",
+            "type": "object"
+          },
+          "sizes": {
+            "additionalProperties": {
+              "additionalProperties": {
+                "type": "integer"
+              },
+              "type": "object"
+            },
+            "title": "Sizes",
+            "type": "object"
+          },
+          "slide_type": {
+            "title": "Slide Type",
+            "type": "string"
+          },
+          "texts": {
+            "additionalProperties": {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "type": "object"
+            },
+            "title": "Texts",
+            "type": "object"
+          }
+        },
+        "required": [
+          "index",
+          "texts",
+          "sizes",
+          "approved",
+          "slide_type",
+          "limits"
+        ],
+        "title": "EditorSlideResponse",
+        "type": "object"
+      },
+      "EditorStage": {
+        "description": "What can be done with the slides now.",
+        "enum": [
+          "review",
+          "pictures",
+          "finished"
+        ],
+        "title": "EditorStage",
+        "type": "string"
+      },
       "EditorialAnalyticsResponse": {
         "description": "Full analytics response.",
         "properties": {
@@ -6102,6 +6191,24 @@
           "message"
         ],
         "title": "ErrorResponse",
+        "type": "object"
+      },
+      "FinishSlidesResponse": {
+        "description": "What finishing did: new files, or the review goes on.",
+        "properties": {
+          "outcome": {
+            "enum": [
+              "files_made",
+              "review_continues"
+            ],
+            "title": "Outcome",
+            "type": "string"
+          }
+        },
+        "required": [
+          "outcome"
+        ],
+        "title": "FinishSlidesResponse",
         "type": "object"
       },
       "GenerationEventResponse": {
@@ -7595,7 +7702,7 @@
         "type": "object"
       },
       "LocalizedSlideReview": {
-        "description": "Bilingual slide copy exposed at content review.",
+        "description": "Bilingual slide copy exposed at content review.\n\n``text_sizes`` is sent with an edit only: a size step per language and text. Without\nit the stored sizes stay; an empty one puts every text back to its own size.",
         "properties": {
           "presentation_en": {
             "additionalProperties": true,
@@ -7614,6 +7721,23 @@
           "slide_type": {
             "title": "Slide Type",
             "type": "string"
+          },
+          "text_sizes": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "additionalProperties": {
+                    "type": "integer"
+                  },
+                  "type": "object"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Text Sizes"
           }
         },
         "required": [
@@ -11080,6 +11204,37 @@
         "title": "RubricEvaluationScore",
         "type": "object"
       },
+      "SaveSlidesRequest": {
+        "additionalProperties": false,
+        "description": "The slides to save; one left out stays as it is saved.",
+        "properties": {
+          "based_on": {
+            "maxLength": 32,
+            "title": "Based On",
+            "type": "string"
+          },
+          "revision": {
+            "minimum": 0.0,
+            "title": "Revision",
+            "type": "integer"
+          },
+          "slides": {
+            "items": {
+              "$ref": "#/components/schemas/SlideWorkBody"
+            },
+            "maxItems": 20,
+            "title": "Slides",
+            "type": "array"
+          }
+        },
+        "required": [
+          "revision",
+          "based_on",
+          "slides"
+        ],
+        "title": "SaveSlidesRequest",
+        "type": "object"
+      },
       "SavedCoverListResponse": {
         "description": "The covers that may be chosen, least used first.",
         "properties": {
@@ -11423,6 +11578,165 @@
         "title": "SignalsBundle",
         "type": "object"
       },
+      "SlideDrawingResponse": {
+        "description": "A page with every slide drawn as in the final files.\n\n``slide_selector`` finds the slides in it, in order. The page is meant for a frame\nof ``page_width`` by ``page_height`` without scripts.",
+        "properties": {
+          "page": {
+            "title": "Page",
+            "type": "string"
+          },
+          "page_height": {
+            "title": "Page Height",
+            "type": "integer"
+          },
+          "page_width": {
+            "title": "Page Width",
+            "type": "integer"
+          },
+          "revision": {
+            "title": "Revision",
+            "type": "integer"
+          },
+          "slide_selector": {
+            "title": "Slide Selector",
+            "type": "string"
+          }
+        },
+        "required": [
+          "revision",
+          "page",
+          "slide_selector",
+          "page_width",
+          "page_height"
+        ],
+        "title": "SlideDrawingResponse",
+        "type": "object"
+      },
+      "SlideEditorRefusal": {
+        "description": "Why a request was refused, with what the checks found.",
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "issues": {
+            "items": {
+              "$ref": "#/components/schemas/SlideIssueResponse"
+            },
+            "title": "Issues",
+            "type": "array"
+          },
+          "slide_index": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Slide Index"
+          }
+        },
+        "required": [
+          "code"
+        ],
+        "title": "SlideEditorRefusal",
+        "type": "object"
+      },
+      "SlideEditorRefusalResponse": {
+        "description": "The body of a refused request.",
+        "properties": {
+          "detail": {
+            "$ref": "#/components/schemas/SlideEditorRefusal"
+          }
+        },
+        "required": [
+          "detail"
+        ],
+        "title": "SlideEditorRefusalResponse",
+        "type": "object"
+      },
+      "SlideEditorResponse": {
+        "description": "The slides open in the editor and what can be done with them.\n\n``changed`` tells whether they differ from the carousel's own slides, and\n``files_pending`` that saved slides still wait to be made into files.",
+        "properties": {
+          "based_on": {
+            "title": "Based On",
+            "type": "string"
+          },
+          "changed": {
+            "title": "Changed",
+            "type": "boolean"
+          },
+          "files_pending": {
+            "title": "Files Pending",
+            "type": "boolean"
+          },
+          "issues": {
+            "items": {
+              "$ref": "#/components/schemas/SlideIssueResponse"
+            },
+            "title": "Issues",
+            "type": "array"
+          },
+          "languages": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Languages",
+            "type": "array"
+          },
+          "revision": {
+            "title": "Revision",
+            "type": "integer"
+          },
+          "running": {
+            "title": "Running",
+            "type": "boolean"
+          },
+          "saved_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Saved At"
+          },
+          "slides": {
+            "items": {
+              "$ref": "#/components/schemas/EditorSlideResponse"
+            },
+            "title": "Slides",
+            "type": "array"
+          },
+          "stage": {
+            "$ref": "#/components/schemas/EditorStage"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "revision",
+          "based_on",
+          "saved_at",
+          "title",
+          "stage",
+          "languages",
+          "running",
+          "changed",
+          "files_pending",
+          "slides",
+          "issues"
+        ],
+        "title": "SlideEditorResponse",
+        "type": "object"
+      },
       "SlideFieldViolation": {
         "description": "One violation addressed to the form field it belongs to.\n\n``item_list``/``item_index``/``item_field`` are set for structured items\n(e.g. ``summary_points`` item 0 ``body``) and ``None`` for heading/body.",
         "properties": {
@@ -11632,6 +11946,66 @@
         "title": "SlideImagePrompt",
         "type": "object"
       },
+      "SlideIssueResponse": {
+        "description": "Something a check found; ``field`` is the text's path when it is known.",
+        "properties": {
+          "blocking": {
+            "title": "Blocking",
+            "type": "boolean"
+          },
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "field": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Field"
+          },
+          "locale": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Locale"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "slide_index": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Slide Index"
+          }
+        },
+        "required": [
+          "code",
+          "message",
+          "slide_index",
+          "locale",
+          "field",
+          "blocking"
+        ],
+        "title": "SlideIssueResponse",
+        "type": "object"
+      },
       "SlideValidationReport": {
         "additionalProperties": false,
         "properties": {
@@ -11818,6 +12192,190 @@
         "title": "SlideValidationViolationResponse",
         "type": "object"
       },
+      "SlideVersionResponse": {
+        "description": "One kept version.",
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/VersionKind"
+          },
+          "number": {
+            "title": "Number",
+            "type": "integer"
+          },
+          "saved_at": {
+            "format": "date-time",
+            "title": "Saved At",
+            "type": "string"
+          },
+          "saved_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Saved By"
+          }
+        },
+        "required": [
+          "number",
+          "kind",
+          "saved_at",
+          "saved_by"
+        ],
+        "title": "SlideVersionResponse",
+        "type": "object"
+      },
+      "SlideVersionSlidesResponse": {
+        "description": "One kept version with its slides, on the slides there are now.",
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/VersionKind"
+          },
+          "number": {
+            "title": "Number",
+            "type": "integer"
+          },
+          "saved_at": {
+            "format": "date-time",
+            "title": "Saved At",
+            "type": "string"
+          },
+          "saved_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Saved By"
+          },
+          "slides": {
+            "items": {
+              "$ref": "#/components/schemas/SlideWorkResponse"
+            },
+            "title": "Slides",
+            "type": "array"
+          }
+        },
+        "required": [
+          "number",
+          "kind",
+          "saved_at",
+          "saved_by",
+          "slides"
+        ],
+        "title": "SlideVersionSlidesResponse",
+        "type": "object"
+      },
+      "SlideWorkBody": {
+        "additionalProperties": false,
+        "description": "One slide as a person left it.\n\nA text left out keeps what is saved. ``sizes`` names every text that is not at its\nown size.",
+        "properties": {
+          "approved": {
+            "default": false,
+            "title": "Approved",
+            "type": "boolean"
+          },
+          "index": {
+            "title": "Index",
+            "type": "integer"
+          },
+          "sizes": {
+            "additionalProperties": {
+              "additionalProperties": {
+                "maximum": 3.0,
+                "minimum": -3.0,
+                "type": "integer"
+              },
+              "maxProperties": 60,
+              "propertyNames": {
+                "maxLength": 64
+              },
+              "type": "object"
+            },
+            "propertyNames": {
+              "enum": [
+                "pt",
+                "en"
+              ]
+            },
+            "title": "Sizes",
+            "type": "object"
+          },
+          "texts": {
+            "additionalProperties": {
+              "additionalProperties": {
+                "maxLength": 4000,
+                "type": "string"
+              },
+              "maxProperties": 60,
+              "propertyNames": {
+                "maxLength": 64
+              },
+              "type": "object"
+            },
+            "propertyNames": {
+              "enum": [
+                "pt",
+                "en"
+              ]
+            },
+            "title": "Texts",
+            "type": "object"
+          }
+        },
+        "required": [
+          "index"
+        ],
+        "title": "SlideWorkBody",
+        "type": "object"
+      },
+      "SlideWorkResponse": {
+        "description": "The texts, size steps and approval of one slide.",
+        "properties": {
+          "approved": {
+            "title": "Approved",
+            "type": "boolean"
+          },
+          "index": {
+            "title": "Index",
+            "type": "integer"
+          },
+          "sizes": {
+            "additionalProperties": {
+              "additionalProperties": {
+                "type": "integer"
+              },
+              "type": "object"
+            },
+            "title": "Sizes",
+            "type": "object"
+          },
+          "texts": {
+            "additionalProperties": {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "type": "object"
+            },
+            "title": "Texts",
+            "type": "object"
+          }
+        },
+        "required": [
+          "index",
+          "texts",
+          "sizes",
+          "approved"
+        ],
+        "title": "SlideWorkResponse",
+        "type": "object"
+      },
       "SourceVideoResponse": {
         "description": "The stored upload.",
         "properties": {
@@ -11963,6 +12521,53 @@
         ],
         "title": "StudioRole",
         "type": "string"
+      },
+      "TextLimitResponse": {
+        "description": "How long one text may be, from the contract the validator uses.",
+        "properties": {
+          "max_characters": {
+            "title": "Max Characters",
+            "type": "integer"
+          },
+          "max_lines": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Lines"
+          },
+          "max_words": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Words"
+          },
+          "min_words": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Min Words"
+          }
+        },
+        "required": [
+          "max_characters"
+        ],
+        "title": "TextLimitResponse",
+        "type": "object"
       },
       "TokenResponse": {
         "description": "Response body containing JWT token.",
@@ -12371,6 +12976,16 @@
         ],
         "title": "ValidationError",
         "type": "object"
+      },
+      "VersionKind": {
+        "description": "Why a version of the draft was kept.",
+        "enum": [
+          "start",
+          "edit",
+          "finish"
+        ],
+        "title": "VersionKind",
+        "type": "string"
       },
       "VoiceMode": {
         "description": "A person speaking for themselves, or a company.",
@@ -17697,6 +18312,439 @@
         ]
       }
     },
+    "/api/carousels/{project_id}/editor": {
+      "get": {
+        "description": "The saved draft, or the carousel's own slides when nobody edited them.",
+        "operationId": "open_slides_api_carousels__project_id__editor_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SlideEditorResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SlideEditorRefusalResponse"
+                }
+              }
+            },
+            "description": "Refused: locked, held by a check, or not ready"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Open the slides in the editor",
+        "tags": [
+          "carousels",
+          "carousel-slide-editor"
+        ]
+      },
+      "put": {
+        "description": "Store the draft; the carousel's slides and files stay as they are.\n\nA slide approved by this save passes the carousel's checks first, and an approved\none is refused any change.",
+        "operationId": "save_slides_api_carousels__project_id__editor_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveSlidesRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SlideEditorResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CarouselConflictResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SlideEditorRefusalResponse"
+                }
+              }
+            },
+            "description": "Refused: locked, held by a check, or not ready"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Save the slides being edited",
+        "tags": [
+          "carousels",
+          "carousel-slide-editor"
+        ]
+      }
+    },
+    "/api/carousels/{project_id}/editor/drawing/{lang}": {
+      "get": {
+        "description": "The page the final files are made from, with each text marked by its path.\n\nWith ``version``, a kept version is drawn instead of the draft.",
+        "operationId": "draw_slides_api_carousels__project_id__editor_drawing__lang__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "lang",
+            "required": true,
+            "schema": {
+              "enum": [
+                "pt",
+                "en"
+              ],
+              "title": "Lang",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "version",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Version"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SlideDrawingResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SlideEditorRefusalResponse"
+                }
+              }
+            },
+            "description": "Refused: locked, held by a check, or not ready"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Draw the slides being edited",
+        "tags": [
+          "carousels",
+          "carousel-slide-editor"
+        ]
+      }
+    },
+    "/api/carousels/{project_id}/editor/files/{name}": {
+      "get": {
+        "description": "The artwork itself: the preview route answers with the finished slide.",
+        "operationId": "get_drawing_file_api_carousels__project_id__editor_files__name__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "title": "Name",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SlideEditorRefusalResponse"
+                }
+              }
+            },
+            "description": "Refused: locked, held by a check, or not ready"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "A picture or font a drawing refers to",
+        "tags": [
+          "carousels",
+          "carousel-slide-editor"
+        ]
+      }
+    },
+    "/api/carousels/{project_id}/editor/finish": {
+      "post": {
+        "description": "Finish with every slide approved; the draft closes in the same transaction.",
+        "operationId": "finish_slides_api_carousels__project_id__editor_finish_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DraftTokenBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinishSlidesResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CarouselConflictResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SlideEditorRefusalResponse"
+                }
+              }
+            },
+            "description": "Refused: locked, held by a check, or not ready"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Make the edited slides the carousel's own",
+        "tags": [
+          "carousels",
+          "carousel-slide-editor"
+        ]
+      }
+    },
+    "/api/carousels/{project_id}/editor/versions": {
+      "get": {
+        "description": "The newest first.",
+        "operationId": "list_versions_api_carousels__project_id__editor_versions_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/SlideVersionResponse"
+                  },
+                  "title": "Response List Versions Api Carousels  Project Id  Editor Versions Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SlideEditorRefusalResponse"
+                }
+              }
+            },
+            "description": "Refused: locked, held by a check, or not ready"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List the kept versions",
+        "tags": [
+          "carousels",
+          "carousel-slide-editor"
+        ]
+      }
+    },
+    "/api/carousels/{project_id}/editor/versions/{number}": {
+      "get": {
+        "description": "Its slides, to look at or to put back with an ordinary save.",
+        "operationId": "open_version_api_carousels__project_id__editor_versions__number__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "number",
+            "required": true,
+            "schema": {
+              "title": "Number",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SlideVersionSlidesResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SlideEditorRefusalResponse"
+                }
+              }
+            },
+            "description": "Refused: locked, held by a check, or not ready"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Open one kept version",
+        "tags": [
+          "carousels",
+          "carousel-slide-editor"
+        ]
+      }
+    },
     "/api/carousels/{project_id}/generation-log": {
       "get": {
         "description": "Return a bounded keyset page after the workspace access check.",
@@ -19267,7 +20315,7 @@
     },
     "/api/carousels/{project_id}/workflow/resume": {
       "post": {
-        "description": "Accept human review and resume workflow asynchronously (RW-010).\n\nStructured feedback is validated before the lock is bumped: a 422 after the bump\nwould leave the client on a stale version and reset its edits. The resume is\nqueued for the generation worker in the same transaction as the lock bump and\nthe ``in_progress`` flip: the web process never runs the phase.",
+        "description": "Accept human review and resume workflow asynchronously (RW-010).",
         "operationId": "resume_editorial_workflow_api_carousels__project_id__workflow_resume_post",
         "parameters": [
           {

@@ -1,0 +1,31 @@
+/** Where a text is on its slide, as the message that names it. */
+export interface TextName {
+  key: string;
+  number: number;
+}
+
+const ITEM = /^(\w+)\[(\d+)\]\.(\w+)$/;
+const ITEM_KEYS: Readonly<Record<string, string>> = {
+  "summary_points.title": "point",
+  "summary_points.body": "pointText",
+  "features.title": "point",
+  "features.body": "pointText",
+  "actions.title": "action",
+  "actions.body": "actionText",
+  "stats.value": "number",
+  "stats.label": "numberLabel",
+  "stats.detail": "numberText",
+};
+
+/** `heading` is the title, `features[1].body` the detail of the second point. */
+export function textName(path: string): TextName {
+  const item = ITEM.exec(path);
+  if (!item) {
+    return { key: path === "heading" ? "title" : "text", number: 0 };
+  }
+  const [, list = "", at = "", field = ""] = item;
+  return {
+    key: ITEM_KEYS[`${list}.${field}`] ?? "text",
+    number: Number(at) + 1,
+  };
+}

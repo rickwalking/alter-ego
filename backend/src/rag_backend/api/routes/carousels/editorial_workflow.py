@@ -18,6 +18,7 @@ handlers WRAP the existing engine built here, they do not replace it.
 from __future__ import annotations
 
 from collections.abc import AsyncIterator
+from dataclasses import dataclass
 from typing import Annotated
 from uuid import UUID
 
@@ -36,7 +37,7 @@ from rag_backend.api.dependencies.database import get_db
 from rag_backend.api.dependencies.editorial import get_editorial_workflow_handlers
 from rag_backend.api.dependencies.feature_flags import RequireEditorialWorkflow
 from rag_backend.api.dependencies.reviewers import validate_reviewer_user
-from rag_backend.api.dependencies.roles import EditorUser
+from rag_backend.api.dependencies.roles import EditorUser, UserModel
 from rag_backend.api.middleware.rate_limiting import limiter
 from rag_backend.api.routes.carousels.editorial_workflow_routes_layouts import (
     apply_checklist_slides,
@@ -311,18 +312,46 @@ async def resume_editorial_workflow(
     current_user: EditorUser,
     handlers: EditorialWorkflowHandlersDep,
 ) -> JSONResponse:
-    """Accept human review and resume workflow asynchronously (RW-010).
+    """Accept human review and resume workflow asynchronously (RW-010)."""
+    call = ResumeCall(request, db, current_user, handlers)
+    payload = await accept_resume(call, project_id, body)
+    return JSONResponse(
+        status_code=status.HTTP_202_ACCEPTED,
+        content=payload.model_dump(),
+    )
+
+
+@dataclass(frozen=True)
+class ResumeCall:
+    """Who asks for the resume, and with which request-scoped collaborators.
+
+    ``clean_feedback`` is the request's structured feedback when its texts were cleaned
+    already; it is queued as it is.
+    """
+
+    request: Request
+    db: AsyncSession
+    user: UserModel
+    handlers: EditorialWorkflowHandlers
+    clean_feedback: dict[str, object] | None = None
+
+
+async def accept_resume(
+    call: ResumeCall, project_id: UUID, body: EditorialWorkflowResumeRequest
+) -> EditorialWorkflowResumeAcceptedResponse:
+    """Check a review and queue it for the generation worker.
 
     Structured feedback is validated before the lock is bumped: a 422 after the bump
     would leave the client on a stale version and reset its edits. The resume is
     queued for the generation worker in the same transaction as the lock bump and
     the ``in_progress`` flip: the web process never runs the phase.
     """
-    project = await get_carousel_project_for_workflow_user(db, project_id, current_user)
+    db = call.db
+    project = await get_carousel_project_for_workflow_user(db, project_id, call.user)
     carousel_profile(project)
     safe_feedback = validate_resume_action(body)
-    ensure_resume_reviewer_access(project, current_user)
-    engine = build_editorial_workflow_service(request)
+    ensure_resume_reviewer_access(project, call.user)
+    engine = build_editorial_workflow_service(call.request)
     workflow_state = await engine.get_workflow_state(str(project_id))
     ensure_resume_not_in_progress(project, workflow_state)
     await ensure_no_artifact_mutation_in_progress(db, str(project_id))
@@ -344,24 +373,21 @@ async def resume_editorial_workflow(
         WorkflowResumePayload(
             project_id=str(project_id),
             action=body.action,
-            reviewer_id=str(current_user.id),
+            reviewer_id=str(call.user.id),
             feedback=safe_feedback or None,
             project_title=project.topic,
-            structured_feedback=sanitize_structured_feedback(body.structured_feedback),
+            structured_feedback=call.clean_feedback
+            or sanitize_structured_feedback(body.structured_feedback),
         ),
         new_lock_version,
     )
-    current_phase = await handlers.mark_resume_in_progress(engine, str(project_id))
-    payload = EditorialWorkflowResumeAcceptedResponse(
+    current_phase = await call.handlers.mark_resume_in_progress(engine, str(project_id))
+    return EditorialWorkflowResumeAcceptedResponse(
         accepted=True,
         project_id=str(project_id),
         current_phase=current_phase,
         phase_status=PHASE_STATUS_IN_PROGRESS,
         lock_version=new_lock_version,
-    )
-    return JSONResponse(
-        status_code=status.HTTP_202_ACCEPTED,
-        content=payload.model_dump(),
     )
 
 
@@ -416,4 +442,4 @@ async def stream_editorial_workflow(
     return StreamingResponse(event_generator(), media_type=MEDIA_TYPE_STREAM)
 
 
-__all__ = ["router"]
+__all__ = ["ResumeCall", "accept_resume", "router"]

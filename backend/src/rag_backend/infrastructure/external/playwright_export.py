@@ -9,7 +9,7 @@ import asyncio
 import json
 from pathlib import Path
 
-from playwright.async_api import Page, async_playwright
+from playwright.async_api import Browser, Page, async_playwright
 
 from rag_backend.application.services.carousel.presentation_policy import (
     CarouselPresentationPolicy,
@@ -17,6 +17,11 @@ from rag_backend.application.services.carousel.presentation_policy import (
 )
 from rag_backend.application.services.carousel.presentation_policy_range import (
     expand_policy_for_count,
+)
+from rag_backend.application.services.carousel_template.css.export_canvas import (
+    EXPORT_CANVAS_CSS,
+    EXPORT_PAGE_HEIGHT,
+    EXPORT_PAGE_WIDTH,
 )
 from rag_backend.domain.constants import (
     CAROUSEL_HEIGHT,
@@ -40,6 +45,11 @@ from rag_backend.infrastructure.external.page_cache import release_page_cache
 from rag_backend.infrastructure.external.playwright_artwork_check import (
     ensure_artwork_files,
 )
+from rag_backend.infrastructure.external.playwright_clipped_text import (
+    FindFile,
+    clipped_slides,
+    open_with_files,
+)
 from rag_backend.infrastructure.external.playwright_etiqueta import (
     ETIQUETA_SLIDE_SELECTOR,
     run_etiqueta_preflight,
@@ -59,77 +69,18 @@ DEFAULT_WIDTH = CAROUSEL_WIDTH
 DEFAULT_HEIGHT = CAROUSEL_HEIGHT
 DEFAULT_QUALITY = 100
 HD_SCALE_FACTOR = 2
-
-_VIEWPORT_WIDTH = 1400
-_VIEWPORT_HEIGHT = 1800
+_LAYOUT_VIOLATION_PREFIX = "layout_"
+_NEON_SLIDE_SELECTOR = ".ig-slide-inner"
 
 CHROMIUM_EXPORT_ARGS = ("--disable-dev-shm-usage", "--renderer-process-limit=1")
 
 _CROP_TARGET_WIDTH = CAROUSEL_WIDTH
 _CROP_TARGET_HEIGHT = CAROUSEL_HEIGHT
 
-_CSS_INJECTION_BASE = """
+_CSS_INJECTION_BASE = f"""
 const style = document.createElement('style');
 style.id = 'playwright-export-overrides';
-style.textContent = `
-  /* Widen feed to fit 1080px slides */
-  .feed {
-    max-width: none !important;
-    width: 1150px !important;
-    padding: 0 35px !important;
-    margin: 0 auto !important;
-  }
-  /* Force exact slide dimensions */
-  .ig-slide-inner {
-    width: 1080px !important;
-    height: 1350px !important;
-    max-width: 1080px !important;
-    max-height: 1350px !important;
-    aspect-ratio: auto !important;
-  }
-  /* Scale fonts for 1080px canvas */
-  .s1-title       { font-size: clamp(26px, 5.5vw, 56px) !important; }
-  .slide-heading  { font-size: clamp(23px, 4.8vw, 56px) !important; }
-  .body-p         { font-size: clamp(13px, 2.7vw, 34px) !important; }
-  .s1-subtitle    { font-size: clamp(14px, 2.7vw, 32px) !important; }
-  .s1-tldr        { font-size: clamp(12px, 2.3vw, 28px) !important; }
-  .s1-swipe       { font-size: 26px !important; }
-  .slide-number,
-  .slide-hero-number { font-size: 26px !important; margin-bottom: 14px !important; }
-  .counter-label  { font-size: 22px !important; }
-  .counter-dot    { width: 14px !important; height: 14px !important; }
-  .counter-dot.active { width: 42px !important; border-radius: 7px !important; }
-  .slide-hero-heading { font-size: clamp(29px, 5.8vw, 64px) !important; }
-  .slide-hero-body    { font-size: clamp(13px, 2.45vw, 28px) !important; line-height: 1.52 !important; }
-  .closing-card   { width: min(100%, 720px) !important; padding: 48px 54px 56px !important; border-radius: 30px !important; }
-  .closing-avatar { width: 168px !important; height: 168px !important; border-width: 4px !important; margin-bottom: 28px !important; }
-  .closing-name   { font-size: clamp(36px, 5.5vw, 64px) !important; }
-  .closing-cta    { font-size: clamp(15px, 2.2vw, 26px) !important; }
-  .closing-handle { font-size: clamp(18px, 2.4vw, 30px) !important; }
-  .closing-website { font-size: clamp(18px, 2.5vw, 30px) !important; padding: 18px 42px !important; }
-  .cta-title      { font-size: clamp(20px, 4.5vw, 52px) !important; }
-  .cta-body       { font-size: clamp(12px, 2.4vw, 30px) !important; }
-  .feature-title  { font-size: clamp(11px, 2.2vw, 28px) !important; }
-  .feature-body   { font-size: clamp(10px, 2vw, 24px) !important; }
-  .summary-title  { font-size: clamp(11px, 2.2vw, 28px) !important; }
-  .summary-body   { font-size: clamp(10px, 2vw, 24px) !important; }
-  .summary-item .summary-icon { width: 32px !important; height: 32px !important; }
-  .summary-item .summary-icon svg { width: 24px !important; height: 24px !important; }
-  .stat-number    { font-size: clamp(18px, 4vw, 42px) !important; }
-  .insight-card   { font-size: clamp(11px, 2.2vw, 26px) !important; }
-  /* Adjust padding for larger canvas */
-  .slide-content      { padding: 52px 40px 44px !important; }
-  .slide-1-content    { padding: 44px 40px 68px !important; }
-  .slide-hero-content { padding: 44px 40px 160px !important; }
-  .slide-presentation { padding: 44px 40px 160px !important; }
-  .slide-hero-main,
-  .slide-presentation-copy { max-height: calc(100% - 190px) !important; }
-  /* Larger watermark for export */
-  .creator-watermark       { padding: 16px 28px 16px 16px !important; gap: 18px !important; }
-  .creator-watermark-avatar { width: 72px !important; height: 72px !important; border-width: 3px !important; }
-  .creator-watermark-name  { font-size: 24px !important; max-width: 260px !important; }
-  .creator-watermark-handle { font-size: 18px !important; max-width: 260px !important; }
-`;
+style.textContent = `{EXPORT_CANVAS_CSS}`;
 document.head.appendChild(style);
 """
 
@@ -322,21 +273,63 @@ async def _render_slides(html_file: Path, cfg: ExportConfig) -> list[str]:
     Chromium runs without ``/dev/shm`` and with one renderer process to bound its
     memory; the border crop runs in a worker thread so the event loop stays free.
     """
-    scale = HD_SCALE_FACTOR if cfg.hd else 1
     async with async_playwright() as p:
         browser = await p.chromium.launch(args=list(CHROMIUM_EXPORT_ARGS))
-        page = await browser.new_page(
-            viewport={
-                "width": _VIEWPORT_WIDTH * scale,
-                "height": _VIEWPORT_HEIGHT * scale,
-            },
-            device_scale_factor=scale,
-        )
+        page = await _open_page(browser, cfg)
         await page.goto(f"file://{html_file.absolute()}")
         await _prepare_page(page, cfg)
         exported_paths = await _capture_slides(page, html_file.parent, cfg)
         await browser.close()
     return exported_paths
+
+
+async def _open_page(browser: Browser, cfg: ExportConfig) -> Page:
+    """An empty page of the size every export uses."""
+    scale = HD_SCALE_FACTOR if cfg.hd else 1
+    return await browser.new_page(
+        viewport={
+            "width": EXPORT_PAGE_WIDTH * scale,
+            "height": EXPORT_PAGE_HEIGHT * scale,
+        },
+        device_scale_factor=scale,
+    )
+
+
+async def overflowing_slides(
+    html_content: str, cfg: ExportConfig, find_file: FindFile
+) -> frozenset[int]:
+    """The slides whose copy does not fit where the export draws it.
+
+    Only the text is judged: the pictures of a carousel in progress may not exist yet.
+    The ones that do are found by name with ``find_file``, since a picture that does not
+    load leaves another room for the text. ``etiqueta`` measures every text in its own
+    checks; Neon Shell only some slides.
+    """
+    async with export_slot(), async_playwright() as p:
+        browser = await p.chromium.launch(args=list(CHROMIUM_EXPORT_ARGS))
+        try:
+            page = await _open_page(browser, cfg)
+            await open_with_files(page, html_content, find_file)
+            refused = await _refused_layouts(page, cfg)
+            if cfg.template == TEMPLATE_ETIQUETA:
+                return refused
+            return refused | await clipped_slides(page, _NEON_SLIDE_SELECTOR)
+        finally:
+            await browser.close()
+
+
+async def _refused_layouts(page: Page, cfg: ExportConfig) -> frozenset[int]:
+    try:
+        await _prepare_page(page, cfg)
+    except PlaywrightExportPreflightError as refused:
+        found = refused.report.blocking_violations if refused.report else ()
+        return frozenset(
+            item.slide_number
+            for item in found
+            if item.slide_number is not None
+            and item.code.startswith(_LAYOUT_VIOLATION_PREFIX)
+        )
+    return frozenset()
 
 
 async def _prepare_page(page: Page, cfg: ExportConfig) -> None:
@@ -370,7 +363,7 @@ async def _capture_slides(
 ) -> list[str]:
     """Screenshot each ``.ig-slide-inner`` (legacy ``.slide`` as fallback)."""
     scale = HD_SCALE_FACTOR if cfg.hd else 1
-    slide_inners = await page.locator(".ig-slide-inner").all()
+    slide_inners = await page.locator(_NEON_SLIDE_SELECTOR).all()
     if not slide_inners:
         slide_inners = await page.locator(_fallback_selector(cfg)).all()
     exported_paths: list[str] = []

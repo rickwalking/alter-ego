@@ -42,6 +42,7 @@ from rag_backend.domain.constants.workflow_state_fields import (
     STATE_FIELD_BLOCKING,
     STATE_FIELD_CONTENT_GATE_VALIDATION,
 )
+from rag_backend.domain.text_sizes import TEXT_SIZES_KEY
 
 _LOCALE_BY_PAYLOAD_KEY: dict[str, str] = {
     PRESENTATION_PT_KEY: LANGUAGE_PT,
@@ -56,7 +57,8 @@ def merge_localized_slide_edits(
     """Merge edited PT/EN payloads into current localized slides by slide index.
 
     A reviewer-provided payload supersedes the stored parse failure and the
-    casing-repair markers for that locale.
+    casing-repair markers for that locale. The text sizes of an edit replace the stored
+    ones; an edit that names none keeps them.
     """
     edits_by_index: dict[int, dict[str, object]] = {}
     for edit in edited_slides:
@@ -77,6 +79,8 @@ def merge_localized_slide_edits(
                 updated[locale_key] = dict(payload)
                 drop_parse_failure_marker(updated, _LOCALE_BY_PAYLOAD_KEY[locale_key])
                 drop_casing_repair_markers(updated, _LOCALE_BY_PAYLOAD_KEY[locale_key])
+        if TEXT_SIZES_KEY in edit:
+            updated[TEXT_SIZES_KEY] = edit[TEXT_SIZES_KEY]
         merged.append(updated)
     return merged
 
@@ -131,6 +135,8 @@ def _merge_one_draft(
     en_payload = as_dict(localized.get(PRESENTATION_EN_KEY))
     if en_payload is not None:
         updated[PRESENTATION_EN_KEY] = dict(en_payload)
+    if TEXT_SIZES_KEY in localized:
+        updated[TEXT_SIZES_KEY] = localized[TEXT_SIZES_KEY]
     return updated
 
 

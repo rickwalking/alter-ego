@@ -149,6 +149,7 @@ All architecturally significant decisions are documented as ADRs in `docs/decisi
 - [ADR-027: Generate Slide-1 Covers from the Owner's Library Photos through the Image Bridge](docs/decisions/0027-grok-cover-from-library-photos.md) *(proposed)*
 - [ADR-033: Company Tenants in One Dashboard](docs/decisions/0033-company-tenants-in-one-dashboard.md) *(proposed)*
 - [ADR-035: Saved Covers, One Library per Company](docs/decisions/0035-saved-covers-per-company.md) *(proposed)*
+- [ADR-036: Edit Slides on a Draft, Drawn by the Renderer of the Final Files](docs/decisions/0036-slide-editor-draft.md) *(proposed)*
 - [ADR-032: Business Profiles as Versioned Data, Frozen on Each Carousel](docs/decisions/0032-business-profiles-as-frozen-data.md) *(proposed)*
 - [ADR-030: Budget-Bound Field Rewrites Use a Forbidden-Phrase Check and a Voice Rescore instead of `PersonaAgent.enforce()` (amends ADR-003)](docs/decisions/0030-persona-check-for-budget-field-rewrites.md)
 - [ADR-031: Owner-Approved Reels Reposts (render first, Telegram approval, Graph Reels publish)](docs/decisions/0031-owner-approved-reels-repost.md) *(proposed)*

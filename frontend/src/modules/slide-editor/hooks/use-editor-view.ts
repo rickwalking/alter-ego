@@ -1,0 +1,106 @@
+import { useCallback, useEffect, useMemo, useState } from "react";
+import type { SlideVersionSlides, SlideWork } from "@/schemas/slide-editor";
+import { LANGUAGE_PT } from "../constants";
+import { undoOnKey } from "../lib/live-texts";
+import { slideAt } from "../lib/slides";
+import type { EditorView, SlideEditing } from "../types";
+import { useDrawing } from "./use-slide-queries";
+import type { EditorViewInput } from "./types";
+
+const NO_SLIDE: SlideWork = { index: 1, texts: {}, sizes: {}, approved: false };
+
+type Steps = Pick<EditorView, "undo" | "redo">;
+type Place = Pick<EditorView, "current" | "language" | "selected" | "version"> &
+  Pick<EditorView, "show" | "setLanguage" | "select" | "seeVersion">;
+
+/** The slide, language, text and version a person looks at. */
+function usePlace({ server, slides }: SlideEditing): Place {
+  const [current, setCurrent] = useState(slides[0]?.index ?? 1);
+  const [language, setLanguage] = useState(server.languages[0] ?? LANGUAGE_PT);
+  const [selected, select] = useState<string | null>(null);
+  const [version, setVersion] = useState<SlideVersionSlides | null>(null);
+  const show = useCallback((slide: number): void => {
+    setCurrent(slide);
+    select(null);
+  }, []);
+  const seeVersion = useCallback((next: SlideVersionSlides | null): void => {
+    setVersion(next);
+    select(null);
+  }, []);
+  return {
+    current,
+    language,
+    selected,
+    version,
+    show,
+    setLanguage,
+    select,
+    seeVersion,
+  };
+}
+
+/** Undo and redo, by button and keyboard; the slide they change is shown. */
+function useSteps(
+  { undo, redo }: SlideEditing,
+  locked: boolean,
+  reveal: (slide: number) => void,
+): Steps {
+  const go = useCallback(
+    (move: () => number | null): void => {
+      const slide = locked ? null : move();
+      if (slide !== null) {
+        reveal(slide);
+      }
+    },
+    [locked, reveal],
+  );
+  const back = useCallback(() => go(undo), [go, undo]);
+  const on = useCallback(() => go(redo), [go, redo]);
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent): void =>
+      undoOnKey(event, { undo: back, redo: on });
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [back, on]);
+  return { undo: back, redo: on };
+}
+
+/** What is on the page, and how to go somewhere else in it. */
+export function useEditorView(input: EditorViewInput): EditorView {
+  const { projectId, editing, readOnly } = input;
+  const place = usePlace(editing);
+  const { current, version, show } = place;
+  const locked = readOnly || version !== null;
+  const reveal = useCallback(
+    (slide: number): void => {
+      if (slide !== current) {
+        show(slide);
+      }
+    },
+    [current, show],
+  );
+  const steps = useSteps(editing, locked, reveal);
+  const drawn = useDrawing({
+    projectId,
+    language: place.language,
+    revision: editing.server.revision,
+    basedOn: editing.server.based_on,
+    version: version?.number ?? null,
+  });
+  const slides = version?.slides ?? editing.slides;
+  const slide = useMemo(
+    () => slideAt(slides, current) ?? slides[0] ?? NO_SLIDE,
+    [slides, current],
+  );
+  return {
+    ...place,
+    ...steps,
+    editing,
+    slides,
+    slide,
+    readOnly: locked,
+    drawing: drawn.drawing,
+    drawingFailed: drawn.failed,
+    retryDrawing: drawn.retry,
+  };
+}

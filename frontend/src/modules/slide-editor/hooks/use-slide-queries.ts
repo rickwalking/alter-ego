@@ -1,0 +1,154 @@
+import {
+  keepPreviousData,
+  useQuery,
+  useQueryClient,
+  type UseQueryResult,
+} from "@tanstack/react-query";
+import { useCallback, useMemo } from "react";
+import { API_ENDPOINTS, HTTP_METHODS } from "@/constants/api";
+import { apiCall } from "@/lib/api-client";
+import {
+  finishSlidesSchema,
+  slideDrawingSchema,
+  slideEditorSchema,
+  slideVersionSlidesSchema,
+  slideVersionsSchema,
+  type FinishSlides,
+  type SlideDrawing,
+  type SlideEditorState,
+  type SlideVersion,
+  type SlideVersionSlides,
+  type SlideWork,
+} from "@/schemas/slide-editor";
+import { RUNNING_POLL_MS } from "../constants";
+import { pageFonts, takeApart } from "../lib/drawing";
+import type { DrawingQuery } from "../types";
+import type { DrawingRequest } from "./types";
+
+const EDITOR_KEY = "slide-editor";
+const DRAWING_KEY = "drawing";
+const VERSIONS_KEY = "versions";
+const DRAWING_CACHE_MS = 60_000;
+
+const editorKey = (projectId: string): readonly string[] => [
+  EDITOR_KEY,
+  projectId,
+];
+
+/** The saved slides of a carousel; asked again while a run is changing them. */
+export function useSlideEditorQuery(
+  projectId: string,
+): UseQueryResult<SlideEditorState> {
+  return useQuery({
+    queryKey: editorKey(projectId),
+    queryFn: () => readSlides(projectId),
+    refetchInterval: (query) =>
+      query.state.data?.running ? RUNNING_POLL_MS : false,
+    refetchOnWindowFocus: false,
+    refetchOnMount: "always",
+    retry: false,
+  });
+}
+
+export function readSlides(projectId: string): Promise<SlideEditorState> {
+  return apiCall<SlideEditorState>(
+    API_ENDPOINTS.SLIDE_EDITOR(projectId),
+    slideEditorSchema,
+  );
+}
+
+export function saveSlides(
+  projectId: string,
+  seen: SlideEditorState,
+  slides: SlideWork[],
+): Promise<SlideEditorState> {
+  const { revision, based_on } = seen;
+  return apiCall<SlideEditorState>(
+    API_ENDPOINTS.SLIDE_EDITOR(projectId),
+    slideEditorSchema,
+    {
+      method: HTTP_METHODS.PUT,
+      body: JSON.stringify({ revision, based_on, slides }),
+    },
+  );
+}
+
+export function finishSlides(
+  projectId: string,
+  seen: SlideEditorState,
+): Promise<FinishSlides> {
+  const { revision, based_on } = seen;
+  return apiCall<FinishSlides>(
+    API_ENDPOINTS.SLIDE_EDITOR_FINISH(projectId),
+    finishSlidesSchema,
+    {
+      method: HTTP_METHODS.POST,
+      body: JSON.stringify({ revision, based_on }),
+    },
+  );
+}
+
+/** The kept versions, read when the list opens. */
+export function useSlideVersions(
+  projectId: string,
+): UseQueryResult<SlideVersion[]> {
+  return useQuery({
+    queryKey: [...editorKey(projectId), VERSIONS_KEY],
+    queryFn: () =>
+      apiCall<SlideVersion[]>(
+        API_ENDPOINTS.SLIDE_EDITOR_VERSIONS(projectId),
+        slideVersionsSchema,
+      ),
+    refetchOnMount: "always",
+  });
+}
+
+export function readVersion(
+  projectId: string,
+  version: number,
+): Promise<SlideVersionSlides> {
+  return apiCall<SlideVersionSlides>(
+    API_ENDPOINTS.SLIDE_EDITOR_VERSION(projectId, version),
+    slideVersionSlidesSchema,
+  );
+}
+
+function readDrawing(request: DrawingRequest): Promise<SlideDrawing> {
+  const path = API_ENDPOINTS.SLIDE_EDITOR_DRAWING(
+    request.projectId,
+    request.language,
+  );
+  const query =
+    request.version === null ? "" : `?version=${String(request.version)}`;
+  return apiCall<SlideDrawing>(`${path}${query}`, slideDrawingSchema);
+}
+
+/** The drawing of the saved slides; the earlier one stays until the next arrives. */
+export function useDrawing(request: DrawingRequest): DrawingQuery {
+  const { projectId } = request;
+  const { data, isError, refetch } = useQuery({
+    queryKey: [...editorKey(projectId), DRAWING_KEY, request],
+    queryFn: () => readDrawing(request),
+    placeholderData: keepPreviousData,
+    staleTime: Infinity,
+    refetchOnMount: "always",
+    gcTime: DRAWING_CACHE_MS,
+  });
+  const drawing = useMemo(
+    () => (data ? takeApart(data, pageFonts()) : null),
+    [data],
+  );
+  const retry = useCallback(() => void refetch(), [refetch]);
+  return { drawing, failed: isError, retry };
+}
+
+/** Keeps the last answer of the API as what the page reads. */
+export function useStoreSlides(
+  projectId: string,
+): (state: SlideEditorState) => void {
+  const client = useQueryClient();
+  return useCallback(
+    (state) => client.setQueryData(editorKey(projectId), state),
+    [client, projectId],
+  );
+}

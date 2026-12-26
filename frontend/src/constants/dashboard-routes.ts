@@ -5,6 +5,7 @@ export const DASHBOARD_ROUTES = {
   CREATE: "/dashboard/create",
   CREATE_WORKSPACE: (id: string) => `/dashboard/create/${id}`,
   CREATE_PUBLISH: (id: string) => `/dashboard/create/${id}/publish`,
+  CREATE_EDITOR: (id: string) => `/dashboard/create/${id}/editor`,
   BLOG_POSTS: "/dashboard/blog-posts",
   BLOG_POST_EDIT: (id: string) => `/dashboard/blog-posts/${id}/edit`,
   WORKFLOW: "/dashboard/workflow",

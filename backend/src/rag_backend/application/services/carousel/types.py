@@ -24,6 +24,7 @@ from rag_backend.application.services.carousel.presentation_copy_repair import (
 from rag_backend.domain.citations import CITATION_KEY, clean_citation
 from rag_backend.domain.models import CarouselSlide
 from rag_backend.domain.slide_objects import VISUAL_KEY, clean_visual
+from rag_backend.domain.text_sizes import TEXT_SIZES_KEY, clean_text_sizes
 
 MAX_FEATURE_ITEMS = 4
 
@@ -44,6 +45,7 @@ EXTRAS_FIELDS: tuple[str, ...] = (
     "long_form_notes",
     CITATION_KEY,
     VISUAL_KEY,
+    TEXT_SIZES_KEY,
 )
 
 IMAGE_PRESET_DISPLAY: dict[tuple[str, str], str] = {
@@ -71,6 +73,7 @@ class SlideDict(TypedDict, total=False):
     tldr_strip: str | None
     citation: dict[str, str] | None
     visual: dict[str, object] | None
+    text_sizes: dict[str, int] | None
 
 
 @dataclass
@@ -85,7 +88,8 @@ class SlideData:
     snapshot cards of the summary slide, ``tldr_strip`` is the one-sentence strip under
     the intro subtitle, and ``long_form_notes`` are extended notes for the blog,
     separate from the constrained slide copy. ``citation`` is the source of the slide's
-    rule and ``visual`` the object it shows, the same in both languages.
+    rule and ``visual`` the object it shows, the same in both languages. ``text_sizes``
+    are the size steps a person gave to texts, by language.
     """
 
     slide_number: int
@@ -102,6 +106,7 @@ class SlideData:
     long_form_notes: str | None = None
     citation: dict[str, str] | None = None
     visual: dict[str, object] | None = None
+    text_sizes: dict[str, dict[str, int]] | None = None
 
 
 def slide_count_from_config(slides_config: str) -> int:
@@ -204,6 +209,7 @@ def unpack_extras(slide: CarouselSlide) -> SlideData:
         long_form_notes=str(long_form_notes) if long_form_notes else None,
         citation=clean_citation(extras.get(CITATION_KEY)),
         visual=clean_visual(extras.get(VISUAL_KEY)),
+        text_sizes=clean_text_sizes(extras.get(TEXT_SIZES_KEY)),
     )
 
 
@@ -272,6 +278,7 @@ def slides_data_for_language(
                 tldr_strip=str(en_tldr_strip) if en_tldr_strip else sd.tldr_strip,
                 citation=sd.citation,
                 visual=sd.visual,
+                text_sizes=sd.text_sizes,
             )
         )
     return swapped
