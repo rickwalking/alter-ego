@@ -8,7 +8,6 @@ from __future__ import annotations
 
 import asyncio
 from typing import Annotated
-from uuid import UUID
 
 from fastapi import APIRouter, HTTPException, Query, status
 from fastapi.responses import FileResponse
@@ -118,7 +117,6 @@ async def _version(editor: OpenEditor, number: int) -> DraftVersion:
 
 @router.get(f"{PATH_EDITOR}/drawing/{{lang}}", summary="Draw the slides being edited")
 async def draw_slides(
-    project_id: UUID,
     lang: Language,
     editor: OpenEditorDep,
     version: Annotated[int | None, Query(ge=1)] = None,
@@ -132,7 +130,7 @@ async def draw_slides(
     if version is not None:
         kept = await _version(editor, version)
         slides = placed_on(editor.deck.current.slides, kept.slides)
-    files_url = _FILES_URL.format(project_id=project_id)
+    files_url = _FILES_URL.format(project_id=editor.deck.project.id)
     with named_refusals():
         drawing = await asyncio.to_thread(
             editor.painter.drawing, slides, lang, files_url

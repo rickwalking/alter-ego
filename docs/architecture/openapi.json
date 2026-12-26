@@ -18437,16 +18437,6 @@
         "parameters": [
           {
             "in": "path",
-            "name": "project_id",
-            "required": true,
-            "schema": {
-              "format": "uuid",
-              "title": "Project Id",
-              "type": "string"
-            }
-          },
-          {
-            "in": "path",
             "name": "lang",
             "required": true,
             "schema": {
@@ -18455,6 +18445,16 @@
                 "en"
               ],
               "title": "Lang",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
               "type": "string"
             }
           },

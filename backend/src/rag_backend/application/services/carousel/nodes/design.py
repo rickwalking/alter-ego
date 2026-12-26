@@ -18,8 +18,14 @@ from rag_backend.application.services.carousel_template import CarouselTemplateB
 from rag_backend.application.services.carousel_template.strategies.registry import (
     SlideLayoutRegistry,
 )
+from rag_backend.application.services.carousel_template.text_marks import (
+    MarkUse,
+    draw_marked,
+)
 from rag_backend.domain.constants import ENCODING_UTF8, LANGUAGE_EN, LANGUAGE_PT
+from rag_backend.domain.constants.visual_templates import TEMPLATE_ETIQUETA
 from rag_backend.domain.models import CarouselProject
+from rag_backend.modules.business_profile import carousel_profile
 
 OVERRIDES_FILENAME = "design_overrides.css"
 
@@ -50,7 +56,8 @@ def run_design(
     """Resolve theme, stamp design tokens on the project, and build HTML.
 
     With ``editing``, every text named in a slide's ``text_sizes`` can be found in the
-    page by its path.
+    page by its path. The ``etiqueta`` template sizes a text while it lays the slide
+    out, so its marks carry no size of their own.
     """
     theme = resolve_theme(project)
     project.set_theme_colors(
@@ -82,13 +89,18 @@ def run_design(
 
     overrides = _read_design_overrides(project.output_dir)
 
-    return template.build_carousel_html(
-        project,
-        slide_dicts,
-        theme,
-        design_overrides=overrides,
-        language=language,
-        strategy_registry=strategy_registry,
-        strategy_name=strategy_name,
-        editing=editing,
+    def draw(drawn: list[SlideDict]) -> str:
+        return template.build_carousel_html(
+            project,
+            drawn,
+            theme,
+            design_overrides=overrides,
+            language=language,
+            strategy_registry=strategy_registry,
+            strategy_name=strategy_name,
+        )
+
+    sized_by_layout = carousel_profile(project).visual.template == TEMPLATE_ETIQUETA
+    return draw_marked(
+        slide_dicts, draw, MarkUse(editing=editing, scaling=not sized_by_layout)
     )

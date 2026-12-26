@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import html
 import re
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from typing import cast
 
@@ -146,11 +146,25 @@ def resolve_marks(page: str, paths: Sequence[str], use: MarkUse) -> str:
     return _OWN.sub("", _MARKED.sub(element, page))
 
 
+def draw_marked(
+    slides: list[SlideDict], draw: Callable[[list[SlideDict]], str], use: MarkUse
+) -> str:
+    """The page ``draw`` makes, with the text sizes a person set.
+
+    A deck nobody resized or edits is drawn exactly as ``draw`` returns it.
+    """
+    if not has_marks(slides):
+        return draw(slides)
+    marked = mark_deck(slides)
+    return resolve_marks(draw(marked.slides), marked.paths, use)
+
+
 __all__ = [
     "EDIT_ATTRIBUTE",
     "TEXT_ELEMENT",
     "MarkUse",
     "MarkedDeck",
+    "draw_marked",
     "has_marks",
     "mark_deck",
     "mark_factor",

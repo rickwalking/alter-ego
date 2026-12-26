@@ -7,6 +7,7 @@ the earlier files are served until the new ones are ready.
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from typing import Annotated
 from uuid import UUID
 
@@ -60,6 +61,16 @@ router = APIRouter(tags=["carousel-slide-editor"], responses=REFUSALS)
 EditedSlides = list[dict[str, object]]
 
 
+@dataclass(frozen=True)
+class Finishing:
+    """The open editor and what queues an approval."""
+
+    editor: OpenEditorDep
+    handlers: Annotated[
+        EditorialWorkflowHandlers, Depends(get_editorial_workflow_handlers)
+    ]
+
+
 @router.post(
     "/{project_id}/editor/finish",
     summary="Make the edited slides the carousel's own",
@@ -68,15 +79,12 @@ EditedSlides = list[dict[str, object]]
 @limiter.limit(RATE_LIMIT_AI_ENDPOINTS)
 async def finish_slides(
     request: Request,
-    project_id: UUID,
     body: DraftTokenBody,
-    editor: OpenEditorDep,
-    handlers: Annotated[
-        EditorialWorkflowHandlers, Depends(get_editorial_workflow_handlers)
-    ],
+    finishing: Annotated[Finishing, Depends()],
 ) -> FinishSlidesResponse:
     """Finish with every slide approved; the draft closes in the same transaction."""
-    drafts = editor.drafts
+    editor = finishing.editor
+    drafts, project_id = editor.drafts, str(editor.deck.project.id)
     with named_refusals():
         editor.refuse_while_busy()
         opened = await drafts.open()
@@ -89,10 +97,12 @@ async def finish_slides(
         if edited:
             await drafts.finish(opened.token, opened.slides, str(editor.user.id))
         if editor.deck.finished:
-            await _make_files(editor, str(project_id), edited)
+            await _make_files(editor, project_id, edited)
             return FinishSlidesResponse(outcome="files_made")
-    call = ResumeCall(request, editor.db, editor.user, handlers, _feedback(edited))
-    await accept_resume(call, project_id, _approval(editor, edited))
+    call = ResumeCall(
+        request, editor.db, editor.user, finishing.handlers, _feedback(edited)
+    )
+    await accept_resume(call, UUID(project_id), _approval(editor, edited))
     return FinishSlidesResponse(outcome="review_continues")
 
 

@@ -285,6 +285,42 @@ async def start_editorial_workflow(
     )
 
 
+@router.post(
+    "/carousels/{project_id}/workflow/resume",
+    response_model=EditorialWorkflowResumeAcceptedResponse,
+    status_code=status.HTTP_202_ACCEPTED,
+    summary="Resume editorial carousel workflow",
+    responses={
+        status.HTTP_202_ACCEPTED: {
+            "model": EditorialWorkflowResumeAcceptedResponse,
+        },
+        status.HTTP_409_CONFLICT: {
+            "description": (
+                "Typed conflict: run in progress, version conflict, revision "
+                "cap exceeded, or artifact mutation in progress (AE-0316)"
+            ),
+            "model": CarouselConflictResponse,
+        },
+    },
+)
+@limiter.limit(RATE_LIMIT_AI_ENDPOINTS)
+async def resume_editorial_workflow(
+    request: Request,
+    project_id: UUID,
+    body: EditorialWorkflowResumeRequest,
+    db: Annotated[AsyncSession, Depends(get_db)],
+    current_user: EditorUser,
+    handlers: EditorialWorkflowHandlersDep,
+) -> JSONResponse:
+    """Accept human review and resume workflow asynchronously (RW-010)."""
+    call = ResumeCall(request, db, current_user, handlers)
+    payload = await accept_resume(call, project_id, body)
+    return JSONResponse(
+        status_code=status.HTTP_202_ACCEPTED,
+        content=payload.model_dump(),
+    )
+
+
 @dataclass(frozen=True)
 class ResumeCall:
     """Who asks for the resume, and with which request-scoped collaborators.
@@ -352,42 +388,6 @@ async def accept_resume(
         current_phase=current_phase,
         phase_status=PHASE_STATUS_IN_PROGRESS,
         lock_version=new_lock_version,
-    )
-
-
-@router.post(
-    "/carousels/{project_id}/workflow/resume",
-    response_model=EditorialWorkflowResumeAcceptedResponse,
-    status_code=status.HTTP_202_ACCEPTED,
-    summary="Resume editorial carousel workflow",
-    responses={
-        status.HTTP_202_ACCEPTED: {
-            "model": EditorialWorkflowResumeAcceptedResponse,
-        },
-        status.HTTP_409_CONFLICT: {
-            "description": (
-                "Typed conflict: run in progress, version conflict, revision "
-                "cap exceeded, or artifact mutation in progress (AE-0316)"
-            ),
-            "model": CarouselConflictResponse,
-        },
-    },
-)
-@limiter.limit(RATE_LIMIT_AI_ENDPOINTS)
-async def resume_editorial_workflow(
-    request: Request,
-    project_id: UUID,
-    body: EditorialWorkflowResumeRequest,
-    db: Annotated[AsyncSession, Depends(get_db)],
-    current_user: EditorUser,
-    handlers: EditorialWorkflowHandlersDep,
-) -> JSONResponse:
-    """Accept human review and resume workflow asynchronously (RW-010)."""
-    call = ResumeCall(request, db, current_user, handlers)
-    payload = await accept_resume(call, project_id, body)
-    return JSONResponse(
-        status_code=status.HTTP_202_ACCEPTED,
-        content=payload.model_dump(),
     )
 
 

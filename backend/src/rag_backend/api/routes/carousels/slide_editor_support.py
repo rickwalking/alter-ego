@@ -162,13 +162,20 @@ async def open_carousel(
     return await _carousel(db, project_id)
 
 
+@dataclass(frozen=True)
+class EditorCall:
+    """Who asks, over which connection."""
+
+    request: Request
+    db: Annotated[AsyncSession, Depends(get_db)]
+    user: EditorUser
+
+
 async def open_editor(
-    project_id: UUID,
-    request: Request,
-    db: Annotated[AsyncSession, Depends(get_db)],
-    user: EditorUser,
+    project_id: UUID, call: Annotated[EditorCall, Depends()]
 ) -> OpenEditor:
     """The carousel, for a user who may open it."""
+    db, user, request = call.db, call.user, call.request
     row = await get_carousel_project_for_workflow_user(db, project_id, user)
     mark = CarouselMark(
         phase_status=str(row.phase_status or ""),
