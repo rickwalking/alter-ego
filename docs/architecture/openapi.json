@@ -1826,10 +1826,18 @@
         "type": "object"
       },
       "CarouselAutopilotResponse": {
-        "description": "What the autopilot of a carousel does now.\n\n``reason`` is set while it is stopped; ``detail`` is the score, the phrases or the\nslide numbers behind it. ``owner`` means the owner's own autopilot drives it, so\nthere is no switch.",
+        "description": "What the autopilot of a carousel does now.\n\n``reason`` is set while it is stopped; ``detail`` is the score, the phrases or the\nslide numbers behind it. ``owner`` means the owner's own autopilot drives it, so\nthere is no switch. ``phase`` and ``phase_status`` are the step this was read at, so\na page that shows another one knows that it is behind.",
         "properties": {
           "detail": {
             "title": "Detail",
+            "type": "string"
+          },
+          "phase": {
+            "title": "Phase",
+            "type": "string"
+          },
+          "phase_status": {
+            "title": "Phase Status",
             "type": "string"
           },
           "reason": {
@@ -1849,7 +1857,9 @@
         "required": [
           "state",
           "reason",
-          "detail"
+          "detail",
+          "phase",
+          "phase_status"
         ],
         "title": "CarouselAutopilotResponse",
         "type": "object"

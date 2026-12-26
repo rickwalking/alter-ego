@@ -26,17 +26,26 @@ class CarouselAutopilotResponse(BaseModel):
 
     ``reason`` is set while it is stopped; ``detail`` is the score, the phrases or the
     slide numbers behind it. ``owner`` means the owner's own autopilot drives it, so
-    there is no switch.
+    there is no switch. ``phase`` and ``phase_status`` are the step this was read at, so
+    a page that shows another one knows that it is behind.
     """
 
     state: AutopilotState
     reason: StopReason | None
     detail: str
+    phase: str
+    phase_status: str
 
     @classmethod
     def of(cls, view: AutopilotView) -> Self:
         """The response for ``view``."""
-        return cls(state=view.state, reason=view.reason, detail=view.detail)
+        return cls(
+            state=view.state,
+            reason=view.reason,
+            detail=view.detail,
+            phase=view.phase,
+            phase_status=view.status,
+        )
 
 
 __all__ = ["AutopilotSwitch", "CarouselAutopilotResponse"]

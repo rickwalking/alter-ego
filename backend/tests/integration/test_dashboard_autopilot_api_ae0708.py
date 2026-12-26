@@ -106,9 +106,12 @@ async def test_the_switch_goes_on_and_off(client: AsyncClient, companies: None) 
     project_id = await stored_carousel(NEW_COMPANY, member)
     assert await _state(client, project_id, headers) == "off"
     turned = await client.put(_switch(project_id), json=_ON, headers=headers)
-    assert (turned.status_code, turned.json()) == (
-        200,
-        {"state": "on", "reason": None, "detail": ""},
+    shown = turned.json()
+    assert (turned.status_code, shown["state"]) == (200, "on")
+    assert (shown["reason"], shown["detail"]) == (None, "")
+    workflow = await client.get(f"{_CAROUSELS}/{project_id}", headers=headers)
+    assert (shown["phase"], shown["phase_status"]) == tuple(
+        workflow.json()[key] for key in ("current_phase", "phase_status")
     )
     await client.put(_switch(project_id), json=_OFF, headers=headers)
     assert await _state(client, project_id, headers) == "off"

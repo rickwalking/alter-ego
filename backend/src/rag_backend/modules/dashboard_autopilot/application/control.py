@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from rag_backend.modules.dashboard_autopilot.application.ports import (
     Carousels,
@@ -32,8 +32,10 @@ class AutopilotControl:
         if step is None:
             return None
         if await self.carousels.is_owners(project_id):
-            return AutopilotView(state=AutopilotState.OWNER)
-        return view_of(await self.switches.read(project_id), step)
+            shown = AutopilotView(state=AutopilotState.OWNER)
+        else:
+            shown = view_of(await self.switches.read(project_id), step)
+        return replace(shown, phase=step.mark.phase, status=step.status)
 
     async def turn(self, project_id: str, turn: Turn) -> None:
         """Set the switch; a step that runs now ends either way."""

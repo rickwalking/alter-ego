@@ -96,9 +96,11 @@ class CarouselStep:
 
 @dataclass(frozen=True, kw_only=True)
 class AutopilotView:
-    """What the switch of a carousel shows."""
+    """What the switch of a carousel shows, and the step that was read for it."""
 
     state: AutopilotState
+    phase: str = ""
+    status: str = ""
     reason: StopReason | None = None
     detail: str = ""
 
