@@ -28,6 +28,7 @@ from __future__ import annotations
 import asyncio
 from collections.abc import Mapping
 from dataclasses import dataclass, replace
+from time import monotonic
 
 import structlog
 
@@ -267,10 +268,14 @@ async def _one_attempt(state: _State, ctx: LoopContext, stage: _Stage) -> _State
         return _failed(state, stage.role, (ATTEMPT_MODEL_ERROR, error))
     after = tuple(dict.fromkeys(issue.code for issue in evaluated.issues))
     outcome = ATTEMPT_STILL_FAILING if evaluated.issues else ATTEMPT_FIXED
-    attempt = _attempt(state, stage.role, (after, outcome))
-    attempts = (*state.attempts, attempt)
     best = state.best or state.target
     refused = newly_broken(evaluated, best)
+    attempt = replace(
+        _attempt(state, stage.role, (after, outcome)),
+        score=evaluated.score,
+        refused=tuple(issue.code for issue in refused),
+    )
+    attempts = (*state.attempts, attempt)
     if not refused:
         best = better_copy(evaluated, best, keeps_score=_keeps_score(ctx))
     return replace(state, target=best, attempts=attempts, feedback=refused, best=best)
@@ -334,13 +339,21 @@ def _fixed(state: _State) -> SlideFixResult:
     )
 
 
+def _timed(state: _State, started: float) -> _State:
+    """``state`` with how long its last attempt took."""
+    *earlier, last = state.attempts
+    timed = replace(last, seconds=round(monotonic() - started, 1))
+    return replace(state, attempts=(*earlier, timed))
+
+
 async def _rounds(state: _State, ctx: LoopContext) -> _State:
     """Attempts until the slide passes, they run out, or the deadline cuts one."""
     rounds = [stage for stage in _stages(ctx) for _ in range(stage.attempts)]
     try:
         async with asyncio.timeout_at(ctx.deadline):
             for stage in rounds:
-                state = await _one_attempt(state, ctx, stage)
+                started = monotonic()
+                state = _timed(await _one_attempt(state, ctx, stage), started)
                 if state.attempts[-1].outcome == ATTEMPT_FIXED:
                     break
     except TimeoutError:
