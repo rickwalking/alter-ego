@@ -1,6 +1,6 @@
 # AE-0710 — Edit the slides as they look
 
-Status: Ready
+Status: Review
 Tier: T2
 Priority: High
 Type: Feature
