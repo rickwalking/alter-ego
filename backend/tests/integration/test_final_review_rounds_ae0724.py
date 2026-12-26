@@ -94,7 +94,9 @@ async def test_a_person_approves_with_a_reason(
         "approved_for_publish",
     )
     assert len(review.judge.read) == 2
-    record = (await review.state())["rubric_scores"]["approved_with"]
+    after = await review.state()
+    assert after["final_review_rounds"]["failed"] == 0
+    record = after["rubric_scores"]["approved_with"]
     assert (record["reason"], record["reviewer_id"]) == (_REASON, ME)
     assert record["approved_at"]
     [low] = record["below_minimum"]

@@ -39,6 +39,7 @@ Feature: A company's final review comes to an end
     Then it is approved without another scoring
     And the reason, the person, the time and the low scores are stored
     And the audit log has them too
+    And the count of failed rounds starts again
 
   Scenario: After two failed rounds an approval without a reason still waits
     Given a company's carousel whose final review failed twice in a row

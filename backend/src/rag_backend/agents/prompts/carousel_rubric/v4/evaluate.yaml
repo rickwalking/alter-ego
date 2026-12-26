@@ -12,6 +12,7 @@ template: |
 
   This carousel was reviewed before, and people corrected it since. Slides that changed since: {% if changed %}{{ changed | join(", ") }}{% else %}none{% endif %}. Go on from that review:
   - For each earlier comment, check whether the slide still has the problem. A corrected problem no longer lowers the score.
+  - A comment counts only for the slides listed with it, whatever slides its sentence names. Do the same in your answer: name in the feedback only the slides you list.
   - Raise a new point only on a slide that changed. A slide that did not change was already read: say nothing new about it.
   - Do not ask for the opposite of what an earlier comment asked for.
   - A criterion whose comments are all corrected, with no new problem on a changed slide, reaches its minimum.

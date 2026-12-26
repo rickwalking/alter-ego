@@ -41,6 +41,7 @@ from rag_backend.application.services.carousel.final_review_rounds import (
     approval_record,
     earlier_review,
     given_reason,
+    rounds_ended,
     takes_reason,
     with_rounds,
 )
@@ -191,7 +192,8 @@ def _held_as_scored(deck: _SavedDeck, state: Record) -> FinalScores:
             LOG_EVENT_APPROVED_WITH_REASON, project_id=str(state.get("project_id", ""))
         )
         return FinalScores({
-            STATE_KEY_RUBRIC_SCORES: {**scores, SCORES_APPROVED_WITH_KEY: record}
+            STATE_KEY_RUBRIC_SCORES: {**scores, SCORES_APPROVED_WITH_KEY: record},
+            STATE_FIELD_REVIEW_ROUNDS: rounds_ended(state),
         })
     return FinalScores(_counted(deck, state, scores), held=True)
 

@@ -130,6 +130,12 @@ def after_round(state: Record, text: ScoredText, scores: Record) -> dict[str, ob
     }
 
 
+def rounds_ended(state: Record) -> dict[str, object]:
+    """The rounds once a person approved: what was said stays, the count starts again."""
+    kept = as_dict(state.get(STATE_FIELD_REVIEW_ROUNDS)) or {}
+    return {**kept, ROUNDS_FAILED_KEY: 0}
+
+
 def with_rounds(scores: Record, rounds: Record) -> dict[str, object]:
     """``scores`` with the failed rounds and whether a person may approve them."""
     failed = _whole(rounds.get(ROUNDS_FAILED_KEY))
@@ -176,6 +182,7 @@ __all__ = [
     "approval_record",
     "earlier_review",
     "given_reason",
+    "rounds_ended",
     "takes_reason",
     "with_rounds",
 ]
