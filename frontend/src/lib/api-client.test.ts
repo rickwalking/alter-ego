@@ -587,11 +587,6 @@ describe("API Client Module", () => {
 
   describe("Given the ApiError class", () => {
     describe("When an ApiError is created", () => {
-      it("Then it should be an instance of Error", () => {
-        const error = new ApiError(404, "Not found");
-        expect(error).toBeInstanceOf(Error);
-      });
-
       it("Then it should have the correct name", () => {
         const error = new ApiError(404, "Not found");
         expect(error.name).toBe("ApiError");

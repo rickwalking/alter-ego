@@ -7,7 +7,6 @@ scout's explicit style").
 
 from __future__ import annotations
 
-from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 
 import pytest
@@ -86,8 +85,3 @@ def test_the_day_follows_sao_paulo() -> None:
 def test_overused_theme_is_not_rotated() -> None:
     assert "ai_competition" not in AUTOPILOT_THEME_ROTATION
     assert len(set(AUTOPILOT_THEME_ROTATION)) == len(AUTOPILOT_THEME_ROTATION)
-
-
-def test_topic_helper_is_frozen() -> None:
-    topic = _topic("cinematic")
-    assert replace(topic, image_style="neo_anime").image_style == "neo_anime"

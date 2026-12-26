@@ -17,7 +17,6 @@ from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 
-import pytest
 from langgraph.checkpoint.sqlite.aio import AsyncSqliteSaver
 from langgraph.graph import END
 
@@ -218,12 +217,3 @@ class TestEngineTerminatesInsteadOfLooping:
                 after = await engine._app.aget_state(cfg)
                 assert after.next == (PHASE_DESIGN,)
                 assert runner.calls.count(PHASE_CONTENT) == 2
-
-
-@pytest.mark.parametrize("phase", [PHASE_RESEARCH, PHASE_OUTLINE, PHASE_CONTENT])
-def test_failed_route_name_is_stable(phase: str) -> None:
-    field = {
-        PHASE_RESEARCH: "research_approved",
-        PHASE_OUTLINE: "outline_approved",
-    }.get(phase, "content_approved")
-    assert route_after_gate(_state(phase_status=PHASE_STATUS_FAILED), field) == "failed"

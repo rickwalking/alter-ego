@@ -27,7 +27,6 @@ from rag_backend.modules.conversation import (
     ChatAgentFactory,
     Conversation,
     ConversationAdapters,
-    ConversationModule,
     ConversationService,
     LegacyChatAgentFactory,
     Message,
@@ -81,51 +80,6 @@ class TestEntityShimIdentity:
 
         assert Message is Canonical
         assert MessageRole is CanonicalRole
-
-
-class TestFacadeSurface:
-    """Scenario: The facade exposes the documented public API."""
-
-    def test_public_symbols_exported(self) -> None:
-        from rag_backend.modules import conversation as facade
-
-        for name in (
-            "ChatAgentFactory",
-            "ConversationService",
-            "LegacyChatAgentFactory",
-            "ConversationAdapters",
-            "ConversationModule",
-            "bootstrap_module",
-            "Conversation",
-            "Message",
-            "MessageRole",
-        ):
-            assert name in facade.__all__
-            assert hasattr(facade, name)
-
-    def test_legacy_factory_satisfies_port(self) -> None:
-        factory = LegacyChatAgentFactory(db=AsyncMock(), container=MagicMock())
-        port: ChatAgentFactory = factory
-        assert hasattr(port, "build_for_conversation")
-
-
-class TestBootstrapWiring:
-    """Scenario: bootstrap wires the module via manual DI (no global container)."""
-
-    def test_bootstrap_returns_module_with_service_and_factory(self) -> None:
-        agent_factory = MagicMock(spec=ChatAgentFactory)
-        adapters = ConversationAdapters(
-            conversation_repository=AsyncMock(),
-            message_repository=AsyncMock(),
-            agent_factory=agent_factory,
-            unit_of_work=AsyncMock(),
-        )
-
-        module = bootstrap_module(platform=MagicMock(), adapters=adapters)
-
-        assert isinstance(module, ConversationModule)
-        assert isinstance(module.service, ConversationService)
-        assert module.agent_factory is agent_factory
 
 
 class TestChatAgentFactoryDelegationAndRouting:

@@ -14,7 +14,6 @@ import asyncio
 import json
 from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime
-from pathlib import Path
 from urllib.parse import parse_qs
 from uuid import UUID
 
@@ -187,7 +186,7 @@ def _form(content: bytes) -> dict[str, str]:
 
 
 @pytest.mark.asyncio
-async def test_review_message_carries_issues_and_the_fix_button(tmp_path: Path) -> None:
+async def test_review_message_carries_issues_and_the_fix_button() -> None:
     """Scenario: The review message lists the issues and offers the fix."""
     run_id = UUID("22222222-2222-4222-8222-222222222222")
     notice = ReviewNotice(
@@ -215,7 +214,6 @@ async def test_review_message_carries_issues_and_the_fix_button(tmp_path: Path) 
         button["callback_data"] for row in markup["inline_keyboard"] for button in row
     ]
     assert f"{CALLBACK_FIX_PREFIX}{run_id}" in callbacks
-    assert tmp_path.exists()
 
 
 class _Sleeper:

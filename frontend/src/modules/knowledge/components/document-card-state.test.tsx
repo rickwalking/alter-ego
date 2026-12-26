@@ -147,6 +147,5 @@ describe("DocumentCard processing state", () => {
       screen.getByRole("button", { name: "Delete document: my_resume.pdf" }),
     ).toBeInTheDocument();
     expect(pt.knowledge.document.status.completed).toBe("Concluído");
-    expect(pt.knowledge.document.retry).toBe("Tentar de novo");
   });
 });

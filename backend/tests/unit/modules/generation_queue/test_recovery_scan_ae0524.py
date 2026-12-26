@@ -10,8 +10,6 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from uuid import UUID, uuid4
 
-import pytest
-
 from rag_backend.modules.generation_queue.application.recovery_scan import (
     DailyRecoveryScan,
     DailyScanDependencies,
@@ -162,6 +160,7 @@ async def test_the_scan_purges_counts_and_lists_parked_projects() -> None:
     assert report.interactive == ("Projeto parado",)
 
 
+# Scenario: A quiet day's summary does not change
 def test_the_summary_gives_the_counts_and_the_parked_projects() -> None:
     """Scenario: Pedro receives one summary"""
     plain = summary_text(ScanReport(recovered=2, still_dead=1, queued=5))
@@ -247,12 +246,3 @@ async def test_the_daily_scan_is_scheduled_at_four_in_sao_paulo() -> None:
     assert SCAN_CRON_UTC == "0 7 * * *"
     await scheduler.jobs[0](object())
     assert control.modes == [MaintenanceMode.SCAN]
-
-
-@pytest.mark.parametrize("hours", [0, 3])
-def test_seven_utc_is_four_in_sao_paulo(hours: int) -> None:
-    """Scenario: The daily scan is scheduled at 04:00 São Paulo time"""
-    from zoneinfo import ZoneInfo
-
-    moment = datetime(2026, 1 + hours, 15, 7, 0, tzinfo=UTC)
-    assert moment.astimezone(ZoneInfo("America/Sao_Paulo")).hour == 4

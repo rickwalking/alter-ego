@@ -94,16 +94,6 @@ describe("editorial workflow mutation resilience", () => {
     expect(merged.slide_drafts).toEqual([{ draft_text: "Slide 1" }]);
   });
 
-  it("kills mutants that ignore recoverable SSE errors", () => {
-    const payload = {
-      event: EDITORIAL_WORKFLOW_SSE_EVENTS.ERROR,
-      message: "workflow_phase_failed",
-      recoverable: true,
-    };
-    expect(payload.recoverable).toBe(true);
-    expect(payload.message).toBe("workflow_phase_failed");
-  });
-
   it("kills mutants that treat resume client errors as transport failures", () => {
     expect(isResumeClientErrorStatus(409)).toBe(true);
     expect(isResumeTransportFailure(500)).toBe(true);

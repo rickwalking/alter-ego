@@ -352,11 +352,6 @@ class TestFieldMapping:
     def test_has_at_least_twelve_entries(self) -> None:
         assert len(_FIELD_MAPPING) >= 12
 
-    def test_entries_are_name_extractor_pairs(self) -> None:
-        for name, extractor in _FIELD_MAPPING:
-            assert isinstance(name, str)
-            assert callable(extractor)
-
     def test_field_names_are_unique(self) -> None:
         names = [name for name, _ in _FIELD_MAPPING]
         assert len(names) == len(set(names))

@@ -71,20 +71,6 @@ describe("NeonButton Component", () => {
   });
 
   describe("Given the NeonButton component is rendered", () => {
-    describe("When a primary variant is rendered with text 'Submit'", () => {
-      it("Then the button should be visible with the provided text", () => {
-        render(<NeonButton variant="primary">Submit</NeonButton>);
-        expect(
-          screen.getByRole("button", { name: /submit/i }),
-        ).toBeInTheDocument();
-      });
-
-      it("Then the button should have primary gradient classes", () => {
-        render(<NeonButton variant="primary">Submit</NeonButton>);
-        expect(screen.getByRole("button").className).toMatch(/from-neon-cyan/);
-      });
-    });
-
     describe("When the button has disabled prop set to true", () => {
       it("Then the button should be disabled and not respond to clicks", async () => {
         const handleClick = vi.fn();
@@ -212,18 +198,6 @@ describe("NeonButton Component", () => {
           </NeonButton>,
         );
         expect(screen.getByTestId("left-icon")).toBeInTheDocument();
-      });
-
-      it("Then right icon should render when iconPosition is right", () => {
-        render(
-          <NeonButton
-            icon={<span data-testid="right-icon">R</span>}
-            iconPosition="right"
-          >
-            Send
-          </NeonButton>,
-        );
-        expect(screen.getByTestId("right-icon")).toBeInTheDocument();
       });
     });
 

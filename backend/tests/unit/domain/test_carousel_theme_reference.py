@@ -27,7 +27,6 @@ class TestCarouselThemeStringReference:
     def test_theme_defaults_to_auto_string(self) -> None:
         project = CarouselProject(topic="t", audience="a", niche="n")
         assert project.theme == "auto"
-        assert isinstance(project.theme, str)
 
     def test_explicit_root_key_resolves_to_its_palette(self) -> None:
         # Scenario: an explicit root-key theme resolves to its palette.

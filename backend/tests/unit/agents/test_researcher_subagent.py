@@ -89,6 +89,7 @@ def _config(
     )
 
 
+# Scenario: A safe public http(s) URL is still delegated after the guard
 async def test_scrape_url_adapter_delegates() -> None:
     """Scenario: The scrape_url adapter delegates to the service via the Protocol"""
     research = _StubResearch(page="PAGE BODY")
@@ -130,15 +131,6 @@ async def test_scrape_url_adapter_blocks_unsafe_targets(unsafe_url: str) -> None
     result = await adapter.ainvoke({"url": unsafe_url})
     assert result.startswith(SCRAPE_BLOCKED_PREFIX)
     assert research.scrape_calls == []
-
-
-async def test_scrape_url_adapter_allows_public_url() -> None:
-    """Scenario: A safe public http(s) URL is still delegated after the guard"""
-    research = _StubResearch(page="PAGE BODY")
-    adapter = build_scrape_url_tool(research)
-    result = await adapter.ainvoke({"url": "https://example.com/article"})
-    assert result == "PAGE BODY"
-    assert research.scrape_calls == ["https://example.com/article"]
 
 
 async def test_search_web_adapter_formats_sources() -> None:

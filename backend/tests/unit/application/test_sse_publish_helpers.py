@@ -14,10 +14,7 @@ from rag_backend.application.services.carousel.editorial_workflow_support import
     SSE_EVENT_PHASE_CHANGE,
     SSE_EVENT_PROGRESS,
     SSE_EVENT_REVIEW_REQUIRED,
-    EventParams,
     PublishParams,
-    build_artifact_event,
-    build_progress_event,
     publish_workflow_artifact,
     publish_workflow_phase_change,
     publish_workflow_progress,
@@ -159,18 +156,3 @@ class TestWorkflowSsePublishHelpers:
             resolve_workflow_sse_error_message({WORKFLOW_ERROR_KEY: ERR_INVALID_JSON})
             == ERR_INVALID_JSON
         )
-
-    def test_build_artifact_event_shape(self) -> None:
-        payload = build_artifact_event(
-            EventParams(project_id="project-1", phase=PHASE_RESEARCH),
-            artifact_type=WORKFLOW_ARTIFACT_TYPE_OUTLINE,
-            data=[{"title": "Intro"}],
-        )
-        assert payload["event"] == SSE_EVENT_ARTIFACT
-        assert payload["artifact_type"] == WORKFLOW_ARTIFACT_TYPE_OUTLINE
-
-    def test_build_progress_event_shape(self) -> None:
-        payload = build_progress_event(
-            "project-1", "images", {"current": 1, "total": 3}
-        )
-        assert payload["phase_progress"]["current"] == 1

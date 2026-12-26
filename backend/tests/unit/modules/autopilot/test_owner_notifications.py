@@ -45,7 +45,6 @@ from rag_backend.modules.autopilot.domain.notify import (
 from rag_backend.modules.autopilot.domain.publish import RunListQuery
 from rag_backend.modules.autopilot.notify_constants import (
     EVENT_TYPE_IG_EXPIRING,
-    KIND_IG_EXPIRING,
     NOTIFY_BATCH,
     NOTIFY_MAX_ATTEMPTS,
     REMINDER_AFTER_HOURS,
@@ -330,7 +329,6 @@ async def test_published_and_failed_and_token_messages() -> None:
         keyboard is not None and "retry" in keyboard.rows[0][0].callback_data
         for keyboard in keyboards
     )
-    assert KIND_IG_EXPIRING
 
 
 @pytest.mark.asyncio

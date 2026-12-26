@@ -21,7 +21,6 @@ from pathlib import Path
 
 import pytest
 
-from rag_backend.application.services.carousel import artifact_path_resolver
 from rag_backend.application.services.carousel.artifact_path_resolver import (
     ArtifactServingPaths,
     _resolve_base,
@@ -112,6 +111,3 @@ class TestDeprecatedAlias:
         via_new = resolve_and_reconcile_serving_paths(project)
         assert isinstance(via_alias, ArtifactServingPaths)
         assert via_alias == via_new
-
-    def test_alias_is_exported(self) -> None:
-        assert "resolve_artifact_serving_paths" in artifact_path_resolver.__all__

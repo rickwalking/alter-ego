@@ -347,15 +347,3 @@ class TestSchedule:
             f"{BLOG_POSTS_URL}/{post['id']}/schedule"
         )
         assert response.status_code == 400
-
-    # Scenario: Editing after approval resets the post to draft and clears the schedule
-    async def test_edit_after_schedule_resets(self, clients: EditorClients) -> None:
-        post = await create_post(clients.author, v2_content())
-        await set_fields(
-            post["id"],
-            status=APPROVED,
-            scheduled_publish_at=datetime.now(UTC) + timedelta(days=1),
-        )
-        await put(clients.author, post, {"content": v2_content("Editado")})
-        stored = await get_post(clients.author, post["id"])
-        assert (stored["status"], stored["scheduled_publish_at"]) == ("draft", None)

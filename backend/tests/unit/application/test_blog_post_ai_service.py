@@ -12,7 +12,6 @@ import pytest
 
 from rag_backend.application.services.blog_post_ai_service import (
     BlogPostAIService,
-    LLMServiceProtocol,
     _ImproveInput,
     _SuggestInput,
 )
@@ -263,17 +262,6 @@ class TestBlogPostAIService:
         db.get.assert_awaited_once_with(PersonaProfileModel, "persona-1")
 
     @pytest.mark.asyncio
-    async def test_service_stores_dependencies(
-        self, llm_service: AsyncMock, tmp_path: Path
-    ) -> None:
-        """Given dependencies, when service is created, then they are stored."""
-        service = BlogPostAIService(
-            llm_service=llm_service,
-        )
-
-        assert service._llm_service is llm_service
-
-    @pytest.mark.asyncio
     async def test_improve_with_persona_uses_persona_agent(
         self, tmp_path: Path
     ) -> None:
@@ -336,33 +324,3 @@ async def test_improve_raises_on_a_blank_persona_rewrite(blank: str) -> None:
         await service.improve(
             _ImproveInput(db=db, text="draft", action="improve", persona_id="p-1")
         )
-
-
-class TestLLMServiceProtocol:
-    """Tests for LLMServiceProtocol interface."""
-
-    @pytest.mark.asyncio
-    async def test_protocol_can_be_implemented(self) -> None:
-        """Given a concrete class implementing LLMServiceProtocol, when calling generate, then it works."""
-
-        class StubLLMService:
-            async def generate(
-                self,
-                messages: list[dict[str, str]],
-                temperature: float = 0.7,
-            ) -> str:
-                return "test response"
-
-            @property
-            def chat_model(self) -> MagicMock:
-                return MagicMock()
-
-        service = StubLLMService()
-        result = await service.generate([{"role": "user", "content": "hello"}])
-        assert result == "test response"
-
-    def test_protocol_is_runtime_checkable(self) -> None:
-        """Given a runtime checkable protocol, when checking isinstance, then it works."""
-
-        assert hasattr(LLMServiceProtocol, "generate")
-        assert hasattr(LLMServiceProtocol, "chat_model")

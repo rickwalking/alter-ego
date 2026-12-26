@@ -6,7 +6,6 @@ Feature: tests/features/scan_escalation_renotice_ae0618.feature
 from __future__ import annotations
 
 from dataclasses import replace
-from datetime import UTC, datetime
 from uuid import uuid4
 
 import pytest
@@ -41,7 +40,6 @@ from rag_backend.modules.autopilot.notify_constants import (
     NOTIFY_EVENT_TYPES,
 )
 from rag_backend.modules.autopilot.renotice_constants import (
-    CAROUSEL_RETRY_SHIPPED_AT,
     RENOTICE_KEY,
 )
 
@@ -65,10 +63,6 @@ def _run(
         ig_post_id=None,
         ig_permalink=None,
     )
-
-
-def test_retry_shipped_at_is_the_end_of_the_deploy_of_retry() -> None:
-    assert datetime(2026, 11, 4, 9, 21, 21, tzinfo=UTC) == CAROUSEL_RETRY_SHIPPED_AT
 
 
 def test_the_notifier_reads_the_event_as_an_escalation() -> None:

@@ -82,7 +82,7 @@ async def test_generation_event_ddl_is_compiled_from_the_orm() -> None:
     for column in CarouselGenerationEventModel.__table__.columns:
         assert f"\t{column.name} " in table
     assert "JSONB" in table
-    assert 'ON DELETE CASCADE' in table
+    assert "ON DELETE CASCADE" in table
     assert len(statements[1:]) == 3
     assert all(item.startswith("CREATE INDEX IF NOT EXISTS") for item in statements[1:])
 

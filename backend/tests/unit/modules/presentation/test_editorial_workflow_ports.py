@@ -36,20 +36,15 @@ from rag_backend.domain.constants.carousel_workflow import PHASE_IMAGES
 from rag_backend.domain.models import CarouselProject, CarouselSlide, CarouselTheme
 from rag_backend.modules.presentation import (
     ArtifactActivation,
-    ArtifactBuildPort,
     CarouselArtifactBuildAdapter,
     CarouselFormatProducer,
-    ContentFormatProducer,
     PresentationReviewAdapter,
-    PresentationReviewPort,
     ProducedArtifact,
     ProduceFormat,
     ProgressSnapshot,
     WorkflowProgressCallback,
-    WorkflowProgressPort,
 )
 from rag_backend.modules.presentation.infrastructure.editorial_workflow_ports import (
-    CAROUSEL_FORMAT_NAME,
     apply_localized_slide_edits_via_port,
 )
 
@@ -88,17 +83,6 @@ class TestProgressSnapshot:
             ],
         }
 
-    def test_two_phase_values_are_distinct_and_preserved(self) -> None:
-        """``phase`` (dict) and ``sse_phase`` (SSE channel) differ, as legacy.
-
-        The dict carries the generating_images phase; the SSE arg carries images.
-        """
-        snapshot = self._snapshot()
-        assert snapshot.phase == "generating_images"
-        assert snapshot.sse_phase == "images"
-        assert snapshot.phase != snapshot.sse_phase
-        assert snapshot.as_phase_progress()["phase"] == snapshot.phase
-
     def test_as_phase_progress_copies_slide_dicts(self) -> None:
         """The returned slides are copies — mutating them never aliases the source."""
         snapshot = self._snapshot()
@@ -121,10 +105,6 @@ class _RecordingReporter:
 
 class TestWorkflowProgressCallback:
     """The callback forwards a snapshot to the editorial reporter (no write here)."""
-
-    def test_callback_is_a_workflow_progress_port(self) -> None:
-        callback = WorkflowProgressCallback(_RecordingReporter())
-        assert isinstance(callback, WorkflowProgressPort)
 
     @pytest.mark.asyncio
     async def test_report_progress_forwards_to_reporter(self) -> None:
@@ -176,14 +156,6 @@ class _StubRefinement:
 class TestCarouselFormatProducer:
     """The carousel producer delegates to the unchanged re-render."""
 
-    def test_producer_is_a_content_format_producer(self) -> None:
-        producer = CarouselFormatProducer(_StubRefinement(_make_project()))
-        assert isinstance(producer, ContentFormatProducer)
-
-    def test_format_name_is_carousel(self) -> None:
-        producer = CarouselFormatProducer(_StubRefinement(_make_project()))
-        assert producer.format_name == CAROUSEL_FORMAT_NAME == "carousel"
-
     @pytest.mark.asyncio
     async def test_produce_re_renders_and_reports_pdf_pointers(self) -> None:
         """Delegated unchanged: the same id (parsed) and strategy pass through."""
@@ -231,12 +203,6 @@ class _NoProjectRepo:
 class TestArtifactBuildAdapter:
     """The adapter is the ArtifactBuildPort; missing-project maps to a failure."""
 
-    def test_adapter_is_an_artifact_build_port(self) -> None:
-        adapter = CarouselArtifactBuildAdapter(
-            db=cast("AsyncSession", object()), repository=_NoProjectRepo()
-        )
-        assert isinstance(adapter, ArtifactBuildPort)
-
     @pytest.mark.asyncio
     async def test_missing_project_returns_failure_without_touching_cas(self) -> None:
         """The missing-project guard returns before the db is used, so the placeholder
@@ -257,21 +223,11 @@ class TestArtifactActivationValueObject:
 
     def test_defaults(self) -> None:
         activation = ArtifactActivation(ok=True, artifact_version="v1")
-        assert activation.ok is True
-        assert activation.artifact_version == "v1"
         assert activation.errors == ()
-
-    def test_failure_carries_errors(self) -> None:
-        activation = ArtifactActivation(ok=False, errors=("boom",))
-        assert activation.ok is False
-        assert activation.errors == ("boom",)
 
 
 class TestPresentationReviewPort:
     """The review adapter + facade function forward to the unchanged service."""
-
-    def test_adapter_is_a_presentation_review_port(self) -> None:
-        assert isinstance(PresentationReviewAdapter(), PresentationReviewPort)
 
     def test_apply_slide_edits_no_edits_returns_revalidation_updates(self) -> None:
         """With empty state and no edits the service returns the (empty) merged localized

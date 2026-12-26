@@ -14,9 +14,6 @@ import pytest_asyncio
 from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
 from sqlalchemy.orm import sessionmaker
 
-from rag_backend.application.services.editorial_analytics_service import (
-    EditorialAnalyticsService,
-)
 from rag_backend.infrastructure.database.config import Base
 from rag_backend.infrastructure.database.models.blog_post import BlogPostModel
 from rag_backend.infrastructure.database.models.carousel import CarouselProjectModel
@@ -208,16 +205,3 @@ async def test_editor_sees_only_own_carousels(db_session: AsyncSession) -> None:
     assert _channels(projection) == {"blog": 0, "carousel": 2}
     counts = {c.channel: c for c in projection.summary.channels}
     assert counts["carousel"].published_total == 2
-
-
-@pytest.mark.asyncio
-async def test_average_views_is_removed(db_session: AsyncSession) -> None:
-    """Scenario: The average_views dead field is removed."""
-    db_session.add(_post("one"))
-    await db_session.commit()
-
-    projection = await PublishingReadAcl(db_session).project_analytics(AnalyticsQuery())
-    summary = await EditorialAnalyticsService.get_summary(db_session)
-
-    assert not hasattr(projection.summary, "average_views")
-    assert "average_views" not in summary

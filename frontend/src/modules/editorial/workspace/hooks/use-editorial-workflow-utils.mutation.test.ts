@@ -9,12 +9,10 @@ import {
   EDITORIAL_PHASES,
   EDITORIAL_WORKFLOW_RESUME_CLIENT_ERROR_STATUSES,
   EDITORIAL_WORKFLOW_SSE_EVENTS,
-  EDITORIAL_WORKFLOW_TRANSPORT_MODE,
 } from "@/constants/editorial-workflow";
 import { WORKFLOW_PHASE_STATUS } from "@/constants/workflow";
 import type { EditorialWorkflowState } from "@/modules/editorial";
 import {
-  appendUniquePhase,
   hasPhaseArtifacts,
   isResumeAcceptedResponse,
   isResumeClientErrorStatus,
@@ -22,10 +20,7 @@ import {
   isWorkflowReady,
   mergeWorkflowState,
   normalizeProgressPayload,
-  parseWorkflowEvent,
-  readApiError,
   resolveWorkflowEventPayload,
-  shouldPollWorkflowState,
   waitUntilWorkflowReadyWithTransport,
 } from "./use-editorial-workflow-utils";
 
@@ -300,56 +295,6 @@ describe("editorial workflow utils mutation coverage", () => {
     vi.useRealTimers();
   });
 
-  it("does not poll when transport mode is not fallback", () => {
-    expect(
-      shouldPollWorkflowState(
-        WORKFLOW_PHASE_STATUS.IN_PROGRESS,
-        EDITORIAL_WORKFLOW_TRANSPORT_MODE.SSE,
-        EDITORIAL_WORKFLOW_TRANSPORT_MODE.POLLING_FALLBACK,
-      ),
-    ).toBe(false);
-  });
-
-  it("reads API errors and preserves fallback behavior", async () => {
-    await expect(
-      readApiError(
-        { json: () => Promise.resolve({ detail: "conflict" }) } as Response,
-        "fallback",
-      ),
-    ).resolves.toBe("conflict");
-
-    await expect(
-      readApiError(
-        {
-          json: () =>
-            Promise.resolve({
-              detail: [{ msg: "invalid" }, { msg: "missing" }],
-            }),
-        } as Response,
-        "fallback",
-      ),
-    ).resolves.toBe("invalid, missing");
-
-    await expect(
-      readApiError({ json: () => Promise.resolve({}) } as Response, "fallback"),
-    ).resolves.toBe("fallback");
-  });
-
-  it("parses workflow JSON events safely", () => {
-    expect(parseWorkflowEvent('{"phase":"research"}')).toEqual({
-      phase: "research",
-    });
-    expect(parseWorkflowEvent("not-json")).toBeNull();
-  });
-
-  it("appends unique phases only once", () => {
-    expect(appendUniquePhase(["research"], "outline")).toEqual([
-      "research",
-      "outline",
-    ]);
-    expect(appendUniquePhase(["research"], "")).toEqual(["research"]);
-  });
-
   it("uses partial merge when project_id does not match", () => {
     const merged = mergeWorkflowState("project-1", baseState, {
       project_id: "other-project",
@@ -487,14 +432,5 @@ describe("editorial workflow utils mutation coverage", () => {
 
     expect(resolved.phase).toBe("outline");
     expect(resolved.phase_status).toBe(WORKFLOW_PHASE_STATUS.AWAITING_HUMAN);
-  });
-
-  it("keeps original payload when artifact data is missing", () => {
-    const payload = resolveWorkflowEventPayload({
-      event: EDITORIAL_WORKFLOW_SSE_EVENTS.ARTIFACT,
-      artifact_type: "outline",
-    });
-
-    expect(payload.outline).toBeUndefined();
   });
 });

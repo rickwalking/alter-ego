@@ -167,12 +167,6 @@ def _report(updates: dict[str, object]) -> dict[str, object]:
 class TestIncidentScaffoldRepair:
     """Scenario: Deterministic repair rescues a scaffold-contaminated slide."""
 
-    def test_incident_fixture_shape_matches_prod_payload(self) -> None:
-        """The fixture reproduces the incident scaffold (~1147 chars, all labels)."""
-        assert len(INCIDENT_SCAFFOLD_DRAFT) >= 1000
-        for label in _SCAFFOLD_LABELS:
-            assert label in INCIDENT_SCAFFOLD_DRAFT
-
     async def test_write_path_repairs_the_incident_payload(self) -> None:
         """Rule-fires: the write path repairs the scaffold instead of storing it."""
         updates = await build_fail_closed_review_updates(
