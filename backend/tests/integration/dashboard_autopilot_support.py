@@ -10,10 +10,12 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from dataclasses import dataclass, field
 from pathlib import Path
+from uuid import UUID
 
 import pytest
 from fastapi import FastAPI
 from langgraph.checkpoint.memory import MemorySaver
+from PIL import Image
 from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncEngine, create_async_engine
 
@@ -36,10 +38,11 @@ from rag_backend.application.services.carousel.workflow_state import (
 )
 from rag_backend.domain.constants.carousel_workflow import (
     PHASE_CONTENT,
+    PHASE_IMAGES,
     PHASE_OUTLINE,
     PHASE_RESEARCH,
 )
-from rag_backend.domain.models import CarouselProject
+from rag_backend.domain.models import CarouselProject, CarouselSlide
 from rag_backend.infrastructure.database.carousel_repository import (
     PostgresCarouselRepository,
 )
@@ -81,6 +84,7 @@ class StandInWriter:
     """Writes the least that passes the checks of each step."""
 
     slides: int = 0
+    pictures: list[str] = field(default_factory=list)
     score: float = 90.0
     wrote: list[str] = field(default_factory=list)
     fails_at: str = ""
@@ -100,6 +104,8 @@ class StandInWriter:
                 "persona_scores": {"slide_1": {"overall": self.score}},
                 "presentation_validation": {"blocking": False, "violations": []},
             }
+        if phase == PHASE_IMAGES:
+            return {"image_assets": list(self.pictures)}
         return {}
 
 
@@ -139,6 +145,23 @@ class AutopilotWorld:
             project_id, current_phase=phase, phase_status="awaiting_human"
         )
         return project_id
+
+    async def illustrate(self, project_id: str, picture: Path) -> None:
+        """Give the carousel one slide with a picture, made at the pictures step."""
+        async with get_session_maker()() as session:
+            await PostgresCarouselRepository(session).create_slide(
+                CarouselSlide(
+                    project_id=UUID(project_id),
+                    slide_number=2,
+                    slide_type="content",
+                    heading="Heading",
+                    body="Body.",
+                    image_prompt="A quiet harbor",
+                )
+            )
+            await session.commit()
+        Image.new("RGB", (64, 64)).save(picture, "JPEG")
+        self.writer.pictures = [str(picture)]
 
     async def change(self, project_id: str, **values: object) -> None:
         """Set columns of the carousel."""

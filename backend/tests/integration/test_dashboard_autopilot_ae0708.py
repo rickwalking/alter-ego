@@ -106,10 +106,13 @@ async def world(
 # Scenario: The autopilot goes on while the checks pass
 # Scenario: It always stops at the final review
 # Scenario: A company added later has the autopilot
-async def test_a_new_companys_carousel_goes_from_research_to_the_final_review(
-    world: AutopilotWorld,
+@pytest.mark.parametrize("company", [NEW_COMPANY, TEST_COMPANY, None])
+async def test_a_carousel_of_any_studio_goes_from_research_to_the_final_review(
+    world: AutopilotWorld, tmp_path: Path, company: str | None
 ) -> None:
-    project_id = await world.carousel(NEW_COMPANY)
+    project_id = await world.carousel(company)
+    if company is None:
+        await world.illustrate(project_id, tmp_path / "slide.jpg")
     assert await world.look() == 0
     await world.turn(project_id)
 
@@ -134,6 +137,20 @@ async def test_a_new_companys_carousel_goes_from_research_to_the_final_review(
     assert len(runs) == len(_STEPS)
     assert {run.payload["reviewer_id"] for run in runs} == {AUTOPILOT_REVIEWER}
     assert {run.payload["action"] for run in runs} == {"approve"}
+
+
+# Scenario: It stops when a check fails
+async def test_a_missing_picture_stops_it(
+    world: AutopilotWorld, tmp_path: Path
+) -> None:
+    project_id = await world.carousel(None)
+    await world.illustrate(project_id, tmp_path / "slide.jpg")
+    world.writer.pictures.clear()
+    await world.turn(project_id)
+    for _step in _STEPS[:-1]:
+        assert (await world.look(), await world.work()) == (1, 1)
+    assert await world.look() == 0
+    assert (await world.view(project_id)).reason is StopReason.IMAGES
 
 
 # Scenario: The final review is refused to the autopilot everywhere
