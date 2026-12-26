@@ -214,8 +214,13 @@ async def _tools(request: SlideFixRequest, llm: BaseChatModel) -> SlideFixTools:
         load_content_mode_brief,
         prompts_of,
     )
+    from rag_backend.application.services.carousel.copy_budget_fit_llm import (
+        LlmCopyBudgetConfig,
+        LlmCopyBudgetFitter,
+    )
     from rag_backend.application.services.carousel.slide_fix_types import (
         SlideFixTools,
+        SlideShortener,
         VoiceNotes,
     )
     from rag_backend.infrastructure.monitoring_langfuse import (
@@ -228,6 +233,7 @@ async def _tools(request: SlideFixRequest, llm: BaseChatModel) -> SlideFixTools:
     prompts = prompts_of(
         await load_content_mode_brief(request.session, request.project_id)
     )
+    fitter = LlmCopyBudgetFitter(LlmCopyBudgetConfig(llm, get_langfuse_runnable_config))
     if persona is None:
         return SlideFixTools(
             rewriter=rewriter,
@@ -238,6 +244,7 @@ async def _tools(request: SlideFixRequest, llm: BaseChatModel) -> SlideFixTools:
             ),
             escalation_rewriter=escalation,
             prompts=prompts,
+            shortener=SlideShortener(fitter),
         )
     agent = PersonaAgent(persona, llm, prompts)
     notes = None if prompts.pack == PROMPT_PACK_LEGACY else VoiceNotes()
@@ -248,6 +255,7 @@ async def _tools(request: SlideFixRequest, llm: BaseChatModel) -> SlideFixTools:
         escalation_rewriter=escalation,
         prompts=prompts,
         notes=notes,
+        shortener=SlideShortener(fitter, tuple(persona.forbidden_phrases)),
     )
 
 

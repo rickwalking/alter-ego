@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("next-intl/server", () => ({
-  getTranslations: vi.fn(() =>
-    Promise.resolve((key: string) => `carousels.${key}`),
+  getTranslations: vi.fn((namespace: string) =>
+    Promise.resolve((key: string) => `${namespace}.${key}`),
   ),
 }));
 
@@ -13,10 +13,10 @@ describe("Public carousels page metadata (AE-0444)", () => {
     const metadata = await generateMetadata();
 
     expect(metadata).toMatchObject({
-      title: "carousels.metaTitle",
+      title: "pageTitles.carousels · pageTitles.suffix",
       description: "carousels.metaDescription",
       openGraph: {
-        title: "carousels.metaTitle",
+        title: "pageTitles.carousels · pageTitles.suffix",
         description: "carousels.metaDescription",
         type: "website",
       },

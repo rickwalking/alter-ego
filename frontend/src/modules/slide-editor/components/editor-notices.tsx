@@ -99,6 +99,7 @@ export function EditorNotices({
   view,
   projectId,
   running,
+  filesPending,
   made,
   finish,
 }: Readonly<EditorNoticesProps>): React.ReactElement {
@@ -120,6 +121,9 @@ export function EditorNotices({
         <Notice urgent>{tFinish(finish.refused)}</Notice>
       ) : null}
       {finish.finishing ? <Notice>{t("finishing")}</Notice> : null}
+      {filesPending && !finish.finishing ? (
+        <Notice>{t("filesPending")}</Notice>
+      ) : null}
       {made && !server.changed ? (
         <FilesNotice made={made} projectId={projectId} />
       ) : null}
