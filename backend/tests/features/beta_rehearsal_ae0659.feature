@@ -82,8 +82,13 @@ Feature: Beta rehearsal of the insurance deployment
 
   Scenario: A rewrite scores higher and is still under the floor
     Given a company's slide held by its voice score
-    When no attempt reaches the floor and one scores higher than the slide
+    When no attempt reaches the floor and one scores at least ten points higher than the slide
     Then that copy is saved, the next fix goes on from it, and the answer says both
+
+  Scenario: A rewrite gains only a few points and is still under the floor
+    Given a company's slide held by its voice score
+    When no attempt reaches the floor and the best one gains fewer than ten points
+    Then the slide keeps its text and its score, and the answer says it still fails
 
   Scenario: The judge scores one rewrite and not the next
     Given a company's slide whose first rewrite scores higher, still under the floor

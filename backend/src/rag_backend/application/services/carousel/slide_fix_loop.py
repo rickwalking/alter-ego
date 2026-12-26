@@ -10,7 +10,8 @@ is dropped instead of built on. The voice judge reads the slide's whole visible 
 copy (``voice_text``), as the content phase scores it.
 
 A slide no attempt fixed still returns its best copy, marked ``improved`` when it
-breaks fewer copy rules than the stored slide, so the fixes it did get are kept.
+breaks fewer copy rules than the stored slide or, on a company's deck, scores clearly
+higher for its voice, so the fixes it did get are kept.
 
 After ``settings.attempts`` failed attempts on the fast model, up to
 ``settings.escalation_attempts`` more run on the reasoning model (numbered on). A judge
@@ -368,7 +369,7 @@ def _unfixed(original: SlideTarget, state: _State, ctx: LoopContext) -> SlideFix
             slide_index=original.slide_index,
             fixed=False,
             record=original.record,
-            issues=state.target.issues,
+            issues=original.issues if keeps else state.target.issues,
             attempts=state.attempts,
             score=original.score,
         )

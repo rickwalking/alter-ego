@@ -48,6 +48,8 @@ PERSONA_UNSCORED_MAX_TICKS = 3
 ISSUE_VOICE_SCORE_LOW = "voice_score_low"
 ISSUE_VOICE_NOTE = "voice_note"
 ISSUE_VOICE_SCORE_MESSAGE = "Voice match score {score:.0f} is under {floor:.0f}"
+VOICE_GAIN_WORTH_SAVING = 10.0
+"""Points a copy still under the floor must gain to replace the stored text."""
 ISSUE_MODEL_ERROR = "model_error"
 ISSUE_MODEL_UNPARSEABLE = "model_output_unparseable"
 ISSUE_LINE = "- {code} ({locale} {field}): {message}"
@@ -100,4 +102,5 @@ __all__ = [
     "VAR_SOURCE",
     "VAR_STYLE_GUIDE",
     "VAR_VOICE_FLOOR",
+    "VOICE_GAIN_WORTH_SAVING",
 ]
