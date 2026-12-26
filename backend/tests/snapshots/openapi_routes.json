@@ -41,6 +41,7 @@
   "GET /api/carousels/saved-covers/{asset_id}/image",
   "GET /api/carousels/strategies",
   "GET /api/carousels/{project_id}",
+  "GET /api/carousels/{project_id}/autopilot",
   "GET /api/carousels/{project_id}/blog",
   "GET /api/carousels/{project_id}/blog/{lang}",
   "GET /api/carousels/{project_id}/copy/versions",
@@ -93,6 +94,7 @@
   "GET /api/rubrics/{rubric_id}",
   "GET /api/search",
   "GET /api/studio-team",
+  "GET /api/studio-team/autopilot/default",
   "GET /api/v1/image-bridge/jobs/{job_id:uuid}/inputs/{index:int}",
   "GET /api/workflow-audit/{aggregate_type}/{aggregate_id}",
   "GET /api/workflow-board",
@@ -191,6 +193,7 @@
   "POST /api/telegram/webhook",
   "POST /api/v1/image-bridge/jobs/{job_id}/result",
   "PUT /api/blog-posts/{post_id}",
+  "PUT /api/carousels/{project_id}/autopilot",
   "PUT /api/carousels/{project_id}/cover",
   "PUT /api/carousels/{project_id}/creator-asset",
   "PUT /api/carousels/{project_id}/editor",
@@ -200,5 +203,6 @@
   "PUT /api/carousels/{project_id}/strategy",
   "PUT /api/personas/{persona_id}",
   "PUT /api/rubrics/{rubric_id}",
+  "PUT /api/studio-team/autopilot/default",
   "PUT /api/studio-team/{role}"
 ]
