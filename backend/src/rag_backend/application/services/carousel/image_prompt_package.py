@@ -86,6 +86,7 @@ def render_image_prompt_package(
 
 
 _VISUAL_DIRECTION_PREFIX = "Visual direction:"
+_NOTE_PREFIX = "Studio preference, only where the style rules allow it:"
 
 
 def _visual_direction(request: ImagePromptPackageRequest) -> str | None:
@@ -93,8 +94,9 @@ def _visual_direction(request: ImagePromptPackageRequest) -> str | None:
     note = " ".join(request.note.split())
     if not note:
         return request.project.custom_visual_details
+    preference = f"{_NOTE_PREFIX} {note}"
     details = (request.project.custom_visual_details or "").strip()
-    return f"{details}. {note}" if details else note
+    return f"{details}. {preference}" if details else preference
 
 
 def _compose_scene(scene: str, custom_visual_details: str | None) -> str:

@@ -154,12 +154,16 @@ def test_a_picture_is_drawn_the_way_the_studio_asked() -> None:
         ImagePromptPackageRequest(project, slide, note="Few\nobjects")
     )
     assert plain.raw_prompt == "A desk"
-    assert told.raw_prompt == "A desk. Visual direction: Few objects"
+    assert told.raw_prompt == (
+        "A desk. Visual direction: Studio preference, only where the style rules "
+        "allow it: Few objects"
+    )
     project.custom_visual_details = "Warm light"
     both = render_image_prompt_package(
         ImagePromptPackageRequest(project, slide, note="Few objects")
     )
-    assert both.raw_prompt.endswith("Visual direction: Warm light. Few objects")
+    assert "Visual direction: Warm light. Studio preference" in both.raw_prompt
+    assert both.raw_prompt.endswith("style rules allow it: Few objects")
     assert plain.generation_key != told.generation_key
 
 

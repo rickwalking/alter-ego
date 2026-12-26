@@ -1,6 +1,6 @@
 # AE-0707 — Name the team behind each step
 
-Status: Ready
+Status: Review
 Tier: T2
 Priority: High
 Type: Feature
