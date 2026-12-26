@@ -1,8 +1,9 @@
 """The scores of a company's carousel hold its final approval.
 
 The drafts are scored in the content step, and people change texts after it. So the
-saved Portuguese text is scored when the images are approved, and again when an approval
-brings another text. A score below its minimum, or no score at all, holds the approval.
+Portuguese text the slides draw is scored when the images are approved, and again when
+an approval brings another text. A score below its minimum, or no score at all, holds
+the approval.
 After two failed rounds a person may approve the scored text with a written reason. A
 personal carousel, and a deck without a rubric, are never scored or held here.
 """
@@ -11,6 +12,7 @@ from __future__ import annotations
 
 from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import dataclass, field, replace
+from typing import cast
 from uuid import UUID
 
 import structlog
@@ -56,6 +58,8 @@ from rag_backend.application.services.carousel.owner_autofix_paths import (
 from rag_backend.application.services.carousel.presentation_review_edits import (
     merge_localized_slide_edits,
 )
+from rag_backend.application.services.carousel.types import SlideDict
+from rag_backend.application.services.carousel_template.etiqueta import drawn_words
 from rag_backend.application.services.carousel_template.prompts import project_prompts
 from rag_backend.domain.constants.carousel import LANGUAGE_PT
 from rag_backend.domain.constants.carousel_rubric import (
@@ -71,15 +75,18 @@ from rag_backend.domain.constants.final_review_rounds import (
     STATE_FIELD_REVIEW_ROUNDS,
 )
 from rag_backend.domain.constants.prompt_packs import PROMPT_PACK_LEGACY
+from rag_backend.domain.constants.visual_templates import TEMPLATE_ETIQUETA
 from rag_backend.domain.models import CarouselProject
 from rag_backend.domain.models.carousel_rubric import CarouselRubric
 from rag_backend.domain.slide_objects import VISUAL_KEY, label_texts
+from rag_backend.modules.business_profile import carousel_profile
 from rag_backend.modules.editorial.public import CarouselRubricAcl
 from rag_backend.modules.studio_team import carousel_notes
 
 logger = structlog.get_logger(__name__)
 
 Record = Mapping[str, object]
+_SLIDE_TYPE = "slide_type"
 _STATS, _STAT_TEXTS = "stats", ("value", "label", "detail")
 _CRITERIA, _PASSED = "criteria", "passed"
 
@@ -102,12 +109,21 @@ class _SavedDeck:
 
     @property
     def text(self) -> str:
-        return saved_text(self.records)
+        """The slides as one text, slide by slide, for the judge."""
+        words = self._words.items()
+        return "\n\n".join(f"Slide {number}: {text}" for number, text in words)
 
     @property
     def round_text(self) -> ScoredText:
         """The slides' words, one by one, for the rounds of the review."""
-        return ScoredText(self.rubric, _slide_words(self.records))
+        return ScoredText(self.rubric, self._words)
+
+    @property
+    def _words(self) -> dict[object, str]:
+        """The text of every slide that has one, by its number."""
+        if carousel_profile(self.project).visual.template == TEMPLATE_ETIQUETA:
+            return _drawn_words(self.project, self.records)
+        return _saved_words(self.records)
 
     def holds(self, scores: object) -> bool:
         """Whether ``scores`` are of this text and one is below its minimum."""
@@ -128,7 +144,7 @@ def _listed(source: Record | None, key: str) -> list[object]:
 
 
 def _slide_texts(record: Record) -> Iterator[str]:
-    """Every Portuguese text a reader sees on a slide."""
+    """Every Portuguese text saved for a slide."""
     payload = as_dict(record.get(PRESENTATION_PT_KEY)) or {}
     for path in visible_paths(payload):
         yield text_at(payload, path)
@@ -138,20 +154,34 @@ def _slide_texts(record: Record) -> Iterator[str]:
     yield from label_texts(record.get(VISUAL_KEY), LANGUAGE_PT)
 
 
-def _slide_words(records: Sequence[Record]) -> dict[object, str]:
-    """The text of every slide that has one, by its number."""
+def _drawn_words(
+    project: CarouselProject, records: Sequence[Record]
+) -> dict[object, str]:
+    """What each slide draws: a saved text no reader sees is not judged."""
+    slides = [
+        cast(
+            SlideDict,
+            {
+                **(as_dict(record.get(PRESENTATION_PT_KEY)) or {}),
+                "number": record.get(SLIDE_INDEX_KEY),
+                "type": record.get(_SLIDE_TYPE),
+                VISUAL_KEY: record.get(VISUAL_KEY),
+            },
+        )
+        for record in records
+    ]
+    drawn = drawn_words(project, slides, LANGUAGE_PT)
+    return {number: "\n".join(texts) for number, texts in drawn.items() if texts}
+
+
+def _saved_words(records: Sequence[Record]) -> dict[object, str]:
+    """Every saved text of each slide, for a template that does not tell what it draws."""
     found: dict[object, str] = {}
     for record in records:
         lines = [text.strip() for text in _slide_texts(record) if text.strip()]
         if lines:
             found[record.get(SLIDE_INDEX_KEY)] = "\n".join(lines)
     return found
-
-
-def saved_text(records: Sequence[Record]) -> str:
-    """The saved slides as one text, slide by slide, for the judge."""
-    words = _slide_words(records)
-    return "\n\n".join(f"Slide {number}: {text}" for number, text in words.items())
 
 
 async def _saved_deck(db: AsyncSession | None, project_id: str) -> _SavedDeck | None:
@@ -177,8 +207,11 @@ async def changes_scored_text(
     db: AsyncSession, project_id: str, texts: tuple[Sequence[Record], Sequence[Record]]
 ) -> bool:
     """Whether the slides (before, after) differ in the text that is scored."""
-    before, after = (saved_text(records) for records in texts)
-    return before != after and await is_scored(db, project_id)
+    deck = await _saved_deck(db, project_id)
+    if deck is None:
+        return False
+    before, after = (replace(deck, records=list(records)).text for records in texts)
+    return before != after
 
 
 def _held_as_scored(deck: _SavedDeck, state: Record) -> FinalScores:
@@ -266,6 +299,5 @@ __all__ = [
     "changes_scored_text",
     "ensure_final_review_scores",
     "is_scored",
-    "saved_text",
     "score_final_text",
 ]
