@@ -239,8 +239,9 @@ async def _blog_post_or_404(db: AsyncSession, content_id: str) -> BlogPostModel:
 
 
 async def _carousel_or_404(db: AsyncSession, content_id: str) -> CarouselProjectModel:
+    """A company's user gets the same 404 for another company's carousel."""
     project = await db.get(CarouselProjectModel, content_id)
-    if project is None:
+    if project is None or company_opens(project) is False:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=ERR_CAROUSEL_NOT_FOUND,

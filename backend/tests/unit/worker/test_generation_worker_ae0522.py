@@ -234,11 +234,14 @@ def test_healthcheck_reads_the_worker_alive_file_setting() -> None:
     )
 
 
-@pytest.mark.parametrize(("places", "pool"), [(1, (3, 2)), (2, (6, 4))])
+@pytest.mark.parametrize(("places", "pool"), [(1, (3, 7)), (2, (6, 9))])
 def test_every_place_has_its_own_connections(
     places: int, pool: tuple[int, int], monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Scenario: Two carousels do not run out of database connections"""
+    """Scenario: Two carousels do not run out of database connections
+
+    Scenario: The worker keeps connections for the work beside the carousels
+    """
     asked: list[tuple[int, int]] = []
 
     def attach(_url: str, size: int, overflow: int) -> None:

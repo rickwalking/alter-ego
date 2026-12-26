@@ -149,8 +149,13 @@ async def get_carousel_project_for_workflow_user(
     project_id: UUID,
     user: UserModel,
 ) -> CarouselProjectModel:
-    """Load a carousel project for editorial workflow routes."""
+    """Load a carousel project for editorial workflow routes.
+
+    An unknown id is a 404 for a company's user, like another company's carousel.
+    """
     project = await db.get(CarouselProjectModel, str(project_id))
+    if project is None and works_as_member():
+        raise HTTPException(status.HTTP_404_NOT_FOUND, ERR_CAROUSEL_NOT_FOUND)
     if project is None:
         _raise_workflow_access_denied()
     _assert_workflow_project_access(project, user)
