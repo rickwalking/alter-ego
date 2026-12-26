@@ -2966,7 +2966,7 @@
     },
     "text": {
       "title": "Textos",
-      "hint": "Digite no slide ou abra um texto aqui. Dois asteriscos em volta das palavras deixam em **negrito**.",
+      "hint": "Digite no slide ou abra um texto aqui. Dois asteriscos em volta das palavras deixam em **negrito**. Parênteses são retirados.",
       "hintApproved": "Este slide está aprovado. Reabra para mudar.",
       "hintLocked": "Este slide não pode ser mudado agora.",
       "words": "Texto",

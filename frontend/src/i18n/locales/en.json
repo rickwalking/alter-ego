@@ -2966,7 +2966,7 @@
     },
     "text": {
       "title": "Texts",
-      "hint": "Type on the slide, or open a text here. Two asterisks around words make them **bold**.",
+      "hint": "Type on the slide, or open a text here. Two asterisks around words make them **bold**. Parentheses are left out.",
       "hintApproved": "This slide is approved. Reopen it to change it.",
       "hintLocked": "This slide cannot be changed now.",
       "words": "Text",
