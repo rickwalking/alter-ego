@@ -47,10 +47,10 @@ A pull request gets its verdict in a fraction of the time, red means something i
 
 ## QA Checklist
 
-- [ ] Gates of both sides
-- [ ] Mutation in CI
-- [ ] CI time before and after
+- [x] Gates of both sides
+- [x] Mutation in CI
+- [x] CI time before and after
 
 ## Progress Log
 
-- 2026-12-26: judged 12,535 tests; split CI; deleted and trimmed the weak tests.
+- 2026-12-26: judged 12,535 tests; split CI; deleted 278 and trimmed 23. CI from 77 to 21 minutes.
