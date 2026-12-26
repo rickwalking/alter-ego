@@ -18,6 +18,7 @@ const COMPANY = [
   "/dashboard/analytics",
   "/dashboard/create",
   "/dashboard/create/[id]",
+  "/dashboard/create/[id]/editor",
   "/dashboard/create/[id]/publish",
   "/dashboard/knowledge",
   "/dashboard/palettes",
