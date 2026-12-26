@@ -82,6 +82,7 @@ async def save_slides(
             raise DraftChangedError
         slides = accept(opened.slides, [slide.to_work() for slide in body.slides])
         await _refuse_unfit(editor, slides, newly_approved(opened.slides, slides))
+        await editor.hold()
         saved = await drafts.save(seen, slides, str(editor.user.id))
     await editor.db.commit()
     return editor_response(editor, saved)

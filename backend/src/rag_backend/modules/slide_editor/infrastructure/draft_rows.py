@@ -161,4 +161,17 @@ class SqlDraftRows:
         )
 
 
-__all__ = ["SqlDraftRows"]
+async def hold_carousel(session: AsyncSession, project_id: str) -> tuple[str, int]:
+    """The phase status and lock version, fixed until the caller commits."""
+    from rag_backend.infrastructure.database.models import CarouselProjectModel
+
+    found = await session.execute(
+        select(CarouselProjectModel.phase_status, CarouselProjectModel.lock_version)
+        .where(CarouselProjectModel.id == project_id)
+        .with_for_update()
+    )
+    phase_status, lock_version = found.one()
+    return str(phase_status or ""), int(lock_version or 1)
+
+
+__all__ = ["SqlDraftRows", "hold_carousel"]

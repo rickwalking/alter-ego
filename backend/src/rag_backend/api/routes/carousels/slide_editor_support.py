@@ -57,6 +57,7 @@ from rag_backend.modules.slide_editor.public import (
     SlideIssue,
     SlidesHeldError,
     changed_slides,
+    hold_carousel,
     open_deck,
     slide_drafts,
     slide_issues,
@@ -117,6 +118,22 @@ class OpenEditor:
             )
         if self.deck.stage is EditorStage.PICTURES:
             raise EditorRefusalError(CODE_WAITING_FOR_PICTURES)
+
+    async def hold(self) -> None:
+        """Keep the carousel as this request read it until the caller commits.
+
+        A run that started meanwhile, or a carousel changed meanwhile, refuses the
+        change: the draft would belong to slides that are no longer there.
+        """
+        phase_status, lock_version = await hold_carousel(
+            self.db, str(self.deck.project.id)
+        )
+        if phase_status == PHASE_STATUS_IN_PROGRESS:
+            raise CarouselConflictError(
+                CarouselConflict.for_code(CONFLICT_CODE_RUN_IN_PROGRESS)
+            )
+        if lock_version != self.mark.lock_version:
+            raise DraftChangedError
 
 
 def _refusal(

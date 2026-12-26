@@ -46,6 +46,7 @@ from rag_backend.modules.slide_editor.domain.models import (
     SlidesHeldError,
     SlideWork,
 )
+from rag_backend.modules.slide_editor.infrastructure.draft_rows import hold_carousel
 
 __all__ = [
     "CODE_NOTHING_TO_FINISH",
@@ -73,6 +74,7 @@ __all__ = [
     "accept",
     "changed_slides",
     "drawing_file",
+    "hold_carousel",
     "newly_approved",
     "open_deck",
     "overflowing",

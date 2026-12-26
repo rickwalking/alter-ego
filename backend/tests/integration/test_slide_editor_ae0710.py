@@ -8,8 +8,9 @@ from __future__ import annotations
 from typing import cast
 
 import pytest
-from sqlalchemy import func, select
+from sqlalchemy import func, select, update
 
+from rag_backend.api.routes.carousels import slide_editor
 from rag_backend.domain.constants.carousel_workflow import PHASE_IMAGES
 from rag_backend.infrastructure.database.config import get_session_maker
 from rag_backend.infrastructure.database.models import (
@@ -212,6 +213,39 @@ async def test_slides_wait_while_pictures_or_a_run_need_them(studio: Studio) -> 
     busy = await page.put(titled(3))
     assert busy.status_code == 409
     assert busy.json()["detail"] == "resume_already_in_progress"
+    assert await _drafts() == 0
+
+
+# Scenario: The carousel changes while a save is checked
+@pytest.mark.parametrize(
+    ("change", "code"),
+    [
+        ({"phase_status": "in_progress"}, "resume_already_in_progress"),
+        ({"lock_version": 99}, "slide_draft_changed"),
+    ],
+)
+async def test_a_save_is_refused_when_the_carousel_moved_meanwhile(
+    studio: Studio,
+    monkeypatch: pytest.MonkeyPatch,
+    change: dict[str, str | int],
+    code: str,
+) -> None:
+    page = await studio.page(TEST_COMPANY)
+
+    async def moved_meanwhile(*_checked: object) -> None:
+        async with get_session_maker()() as session:
+            await session.execute(
+                update(CarouselProjectModel)
+                .where(CarouselProjectModel.id == page.project_id)
+                .values(**change)
+            )
+            await session.commit()
+
+    monkeypatch.setattr(slide_editor, "_refuse_unfit", moved_meanwhile)
+    refused = await page.put(titled(3))
+
+    assert refused.status_code == 409
+    assert refused.json()["detail"] == code
     assert await _drafts() == 0
 
 

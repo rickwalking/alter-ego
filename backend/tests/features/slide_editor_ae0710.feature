@@ -99,3 +99,8 @@ Feature: Edit the slides as they look
     Given a slide
     When a text is sent for a place the slide does not have
     Then it is refused
+
+  Scenario: The carousel changes while a save is checked
+    Given a save whose checks are running
+    When a run starts or the carousel is changed by someone else
+    Then the save is refused and the person keeps the text on screen
