@@ -1,6 +1,6 @@
 # AE-0741 — A failed picture is told, and each carousel uses its own pictures
 
-Status: In Development
+Status: Review
 Tier: T2
 Priority: High
 Type: Bug
@@ -40,7 +40,7 @@ When a picture cannot be made, the page says which one and offers a new try. A c
 - [x] WHEN a step breaks for the first time THEN nothing SHALL say that a new try failed, and no internal code SHALL show.
 - [x] WHEN two carousels ask for the same picture THEN each SHALL have its own file.
 - [x] WHEN pictures are made again THEN the ones the carousel has SHALL be kept.
-- [ ] Seen again on a real run with a refused picture, with the new notice.
+- [x] Seen again on a real local run with a refused picture, with the new notice.
 
 ## Gherkin Scenarios
 
@@ -51,3 +51,4 @@ When a picture cannot be made, the page says which one and offers a new try. A c
 
 - 2026-12-27: both fixes written with their tests. A read-only count on the live site found one carousel with pictures of another, both of the same owner.
 - 2026-12-27: a real run with a refused picture passed on state, names, retry and own files. It found that starting over was the only button for about ten seconds; the page now asks at once.
+- 2026-12-27: the run was repeated with the new notice: named slide, new try first, a second refusal told as such, then one picture asked for and five kept. Left for later: for a moment, while a new try is taken up, older lines about the run still show beside the queue line.
