@@ -25,16 +25,17 @@ const { NEON_RED, TEXT, TEXT_DIM } = FAILED_CARD_COLORS;
 function PhaseFailed({
   currentPhase,
 }: Readonly<PhaseFailedProps>): React.ReactElement {
-  const t = useTranslations("editorialWorkflow");
+  const t = useTranslations("editorialWorkflow.failed");
+  const workflowText = useTranslations("editorialWorkflow");
   const key = FAILED_CARD_PHASE_LABEL_KEY[currentPhase];
-  const phase = key ? t(key) : currentPhase;
+  const phase = key ? workflowText(key) : currentPhase;
   return (
     <>
       <p style={{ color: TEXT, fontSize: "13px", margin: "0 0 4px 0" }}>
-        {t("failed.phaseLabel", { phase })}
+        {t("phaseLabel", { phase })}
       </p>
       <p style={{ color: TEXT_DIM, fontSize: "13px", margin: "0 0 4px 0" }}>
-        {t("failed.description", { phase })}
+        {t("description", { phase })}
       </p>
     </>
   );
