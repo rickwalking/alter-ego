@@ -46,6 +46,7 @@ from rag_backend.modules.generation_queue.domain.manual_recovery_ports import (
     MaintenanceNotifier,
 )
 from rag_backend.modules.generation_queue.domain.models import (
+    StepRuns,
     WorkflowResumePayload,
     adopt_stage,
     resume_stage,
@@ -55,6 +56,7 @@ from rag_backend.modules.generation_queue.infrastructure.drive_lock import (
     DriveLockTiming,
     PostgresDriveLock,
 )
+from rag_backend.modules.generation_queue.infrastructure.kept_texts import step_runs
 from rag_backend.modules.generation_queue.infrastructure.maintenance_gateway import (
     WebMaintenanceGateway,
 )
@@ -105,6 +107,7 @@ __all__ = [
     "RecoveryCapability",
     "RecoveryOutcome",
     "RecoveryResult",
+    "StepRuns",
     "WorkflowResumePayload",
     "active_queue",
     "adopt_orphaned_projects",
@@ -129,6 +132,7 @@ __all__ = [
     "run_queue_monitor",
     "run_turn",
     "stage_workflow_resume",
+    "step_runs",
     "verify_queue_schema",
 ]
 

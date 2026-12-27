@@ -54,8 +54,8 @@ export interface CarouselAutopilotSwitchProps {
 export interface AgentFaceProps {
   role: StudioRole;
   name: string;
-  /** Larger, beside what the person says. */
-  large?: boolean;
+  /** Large beside what the person says, small in a line of text. */
+  size?: "small" | "medium" | "large";
   /** A soft ring around the portrait while the person works. */
   working?: boolean;
 }

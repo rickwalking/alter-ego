@@ -78,6 +78,7 @@ class KanbanCardResponse(BaseModel):
     updated_at: str | None = None
     can_archive: bool = False
     archive_refusal: str | None = None
+    step_now: str | None = None
 
 
 class KanbanColumnResponse(BaseModel):
@@ -108,6 +109,7 @@ def _to_column_response(column: BoardColumn) -> KanbanColumnResponse:
                 updated_at=card.updated_at,
                 can_archive=card.can_archive,
                 archive_refusal=card.archive_refusal,
+                step_now=card.step_now,
             )
             for card in column.cards
         ],

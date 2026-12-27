@@ -20,13 +20,11 @@ _DETAIL_LENGTH = 200
 _USER = "users.id"
 
 
-class CarouselAutopilotModel(Base):
-    """The switch of one carousel, who set it, and why it stopped.
+class StepApprovals:
+    """What an automatic approval of steps keeps: who asked for it and why it stopped.
 
     The ``*_version`` columns hold the carousel's ``lock_version`` at that moment.
     """
-
-    __tablename__ = "carousel_autopilot"
 
     project_id: Mapped[str] = mapped_column(
         String(_ID_LENGTH),
@@ -56,6 +54,21 @@ class CarouselAutopilotModel(Base):
     approved_at: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True), nullable=True
     )
+
+
+class CarouselAutopilotModel(StepApprovals, Base):
+    """The autopilot of one carousel."""
+
+    __tablename__ = "carousel_autopilot"
+
+
+class CarouselPictureStartModel(StepApprovals, Base):
+    """A carousel whose pictures start by themselves once its texts pass the checks.
+
+    A carousel made before that, or by the owner's own autopilot, has no row.
+    """
+
+    __tablename__ = "carousel_picture_starts"
 
 
 class StudioAutopilotDefaultModel(Base):

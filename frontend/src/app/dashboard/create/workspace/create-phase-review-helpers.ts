@@ -1,5 +1,5 @@
 import type { EditorialWorkflowState } from "@/modules/publishing";
-import { asRecord, resolvePresentationPreviewText } from "@/modules/editorial";
+import { asRecord } from "@/modules/editorial";
 
 export function asString(value: unknown): string {
   return typeof value === "string" ? value : "";
@@ -28,16 +28,6 @@ export function outlineThesisEarly(
 ): boolean {
   const checks = asRecord(slide?.outline_checks);
   return checks.thesis_early !== false;
-}
-
-export function draftText(slide: Record<string, unknown>): string {
-  const preview = resolvePresentationPreviewText(
-    asRecord(slide.presentation_pt),
-  );
-  if (preview.trim()) {
-    return preview;
-  }
-  return asString(slide.draft_text) || asString(slide.body) || "";
 }
 
 function readProgressField(

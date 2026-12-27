@@ -87,7 +87,7 @@ from rag_backend.modules.publishing.domain.projections import (
     ChannelPublishing,
 )
 from rag_backend.modules.publishing.infrastructure.board_rows import (
-    BoardArchiveFields,
+    BoardCardFields,
     board_projects,
 )
 from rag_backend.modules.publishing.infrastructure.public_visibility import (
@@ -217,16 +217,16 @@ class PublishingReadAcl:
         """Project the workflow-board phase columns (legacy board route).
 
         A rejected project sits in the Rejected column. Each card carries its
-        archive fields (see ``board_rows``).
+        extra fields (see ``board_rows``).
         """
         projects = await board_projects(self._session, query)
-        archive = await BoardArchiveFields.load(self._session, query, projects)
+        fields = await BoardCardFields.load(self._session, query, projects)
         cards_by_column: dict[str, list[BoardCard]] = {
             column: [] for column in BOARD_COLUMNS
         }
         for project in projects:
             _, card = _to_board_card(project)
-            card = archive.apply(card, project)
+            card = fields.apply(card, project)
             rejected = card.phase_status == PHASE_STATUS_REJECTED
             column = BOARD_COLUMN_REJECTED if rejected else card.current_phase
             cards_by_column.setdefault(column, []).append(card)

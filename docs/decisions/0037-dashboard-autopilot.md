@@ -62,4 +62,5 @@ hides the pause from the queue, the limits and the audit log, and cannot be swit
 
 - Ticket: AE-0708. Related: [ADR-0020](0020-grokbot-autopilot.md), [ADR-0032](0032-business-profiles-as-frozen-data.md),
   [ADR-0034](0034-company-logins-in-the-shared-studio.md).
+- The same pass starts the pictures of a new carousel when the switch is off: [ADR-0038](0038-slides-in-one-step.md).
 - Tables are created when the backend starts; an Alembic revision covers databases that migrate.

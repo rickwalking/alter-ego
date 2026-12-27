@@ -8,11 +8,6 @@ Feature: The review shows a company's slides as they are drawn
     When the review cannot be edited
     Then it shows that sentence in both languages instead of the slide's stored copy
 
-  Scenario: An editable last slide says that its fields are not drawn
-    Given the same carousel in the content step
-    Then the sentence is shown above the fields
-    And a note says that the fields do not appear on the slide
-
   Scenario: A slide shows the source in its footer
     Given a slide that names a source
     Then the review shows that source under the slide's copy

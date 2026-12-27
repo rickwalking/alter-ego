@@ -126,6 +126,9 @@ class Painter:
     ) -> tuple[str, tuple[int, ...]]:
         """A picture that is not made leaves its place empty, not a broken sign.
 
+        One that is there is named with the time it was made, so that a page that is
+        open shows the new one after it is drawn again.
+
         Returns the page, and the slides left without their picture.
         """
         missing: set[int] = set()
@@ -133,9 +136,13 @@ class Painter:
         def _shown(found: re.Match[str]) -> str:
             source = found[2]
             name = unescape(source).removeprefix(files_url)
-            if name == source or drawing_file(self.deck.project, name) is not None:
+            if name == source:
                 return found[0]
-            if picture := _SLIDE_PICTURE.search(name):
+            picture = _SLIDE_PICTURE.search(name)
+            if file := drawing_file(self.deck.project, name):
+                made = f"?v={file.stat().st_mtime_ns}" if picture else ""
+                return f"{found[1]}{source}{made}{found[3]}"
+            if picture:
                 missing.add(int(picture[1]))
             return f"{found[1]}{NO_PICTURE}{found[3]}"
 

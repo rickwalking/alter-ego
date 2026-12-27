@@ -17,7 +17,6 @@ import pytest_asyncio
 from rag_backend.domain.constants.carousel_workflow import (
     PHASE_CONTENT,
     PHASE_DESIGN,
-    PHASE_IMAGES,
     PHASE_RESEARCH,
 )
 from rag_backend.infrastructure.config.settings import get_settings
@@ -106,12 +105,10 @@ async def _editor(folder: Path) -> _Editor:
 
 
 # Scenario: Changes in the editor are not skipped
-@pytest.mark.parametrize("phase", [PHASE_CONTENT, PHASE_DESIGN])
 async def test_a_saved_change_waits_until_it_is_undone(
-    world: AutopilotWorld, tmp_path: Path, phase: str
+    world: AutopilotWorld, tmp_path: Path
 ) -> None:
     editor = await _editor(tmp_path)
-    editor.workflow.states[editor.project_id]["current_phase"] = phase
     assert await editor.waits() is False
     await editor.save(reworded=True)
     assert await editor.waits() is True
@@ -120,12 +117,12 @@ async def test_a_saved_change_waits_until_it_is_undone(
 
 
 # Scenario: Changes in the editor are not skipped
-async def test_a_change_that_cannot_be_applied_does_not_wait(
+async def test_a_change_holds_no_step_before_the_pictures(
     world: AutopilotWorld, tmp_path: Path
 ) -> None:
     editor = await _editor(tmp_path)
     await editor.save(reworded=True)
-    for phase in (PHASE_IMAGES, PHASE_RESEARCH):
+    for phase in (PHASE_CONTENT, PHASE_DESIGN, PHASE_RESEARCH):
         editor.workflow.states[editor.project_id]["current_phase"] = phase
         assert await editor.waits() is False
 

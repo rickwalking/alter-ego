@@ -18,6 +18,7 @@ from rag_backend.modules.dashboard_autopilot.constants import (
     ERR_NOT_APPROVABLE,
     ERR_OWNER_AUTOPILOT,
     AutopilotState,
+    PictureStart,
     StopReason,
 )
 
@@ -107,6 +108,15 @@ class AutopilotView:
     detail: str = ""
 
 
+@dataclass(frozen=True, kw_only=True)
+class PictureStartView:
+    """How the pictures start, and what holds them."""
+
+    start: PictureStart
+    reason: StopReason | None = None
+    detail: str = ""
+
+
 def ensure_approvable(phase: str) -> None:
     """Refuse every step that is not one of those before the final review."""
     if phase not in APPROVABLE_PHASES:
@@ -143,6 +153,19 @@ def view_of(switch: Switch, step: CarouselStep) -> AutopilotView:
     if step.status == PHASE_STATUS_AWAITING_HUMAN:
         return _waiting_view(switch, step)
     return AutopilotView(state=AutopilotState.ON)
+
+
+def picture_start_of(switch: Switch, step: CarouselStep) -> PictureStartView:
+    """A carousel nobody marked waits for a person to ask for its pictures."""
+    if not switch.is_on:
+        return PictureStartView(start=PictureStart.ASKED)
+    if switch.stop is None or not _stopped_at(switch, step):
+        return PictureStartView(start=PictureStart.BY_ITSELF)
+    return PictureStartView(
+        start=PictureStart.HELD,
+        reason=switch.stop.reason,
+        detail=switch.stop.detail,
+    )
 
 
 def _waiting_view(switch: Switch, step: CarouselStep) -> AutopilotView:
@@ -185,6 +208,7 @@ __all__ = [
     "AutopilotView",
     "CarouselStep",
     "OwnerAutopilotError",
+    "PictureStartView",
     "StepMark",
     "Stop",
     "Switch",
@@ -192,5 +216,6 @@ __all__ = [
     "ensure_approvable",
     "is_due",
     "person_needed",
+    "picture_start_of",
     "view_of",
 ]

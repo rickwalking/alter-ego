@@ -21,6 +21,7 @@
             "current_phase": "content",
             "id": "<uuid>",
             "phase_status": "approved_for_publish",
+            "step_now": null,
             "title": "Fixture Title",
             "topic": "Fixture topic",
             "updated_at": "<timestamp>",

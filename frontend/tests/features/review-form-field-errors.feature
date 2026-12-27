@@ -7,7 +7,6 @@ Feature: Per-field validation errors and manual fixes on the review forms (AE-04
   # Backend: backend/tests/features/review_form_field_errors_ae0403.feature
   # Tests:
   #   src/modules/publishing/distribution/components/slide-text-edit-section.field-errors.test.tsx
-  #   src/app/dashboard/create/workspace/phase-review/content-phase-review.field-errors.test.tsx
   #   src/modules/editorial/workspace/lib/slide-field-errors.test.ts
   #   src/modules/editorial/workspace/field-errors-i18n.test.ts
 
@@ -47,12 +46,6 @@ Feature: Per-field validation errors and manual fixes on the review forms (AE-04
     Given a refused save
     When the owner submits manual fixes and the backend refuses them again
     Then the new field errors are shown on their fields
-
-  Scenario: Manual fixes at the content step save without approving
-    Given the content step is blocked by a violation on slide 9
-    When the owner edits the flagged field and clicks "Submit manual fixes"
-    Then the edits are saved through an edits-only revise
-    And the content step is not approved
 
   Scenario: Every field-error message exists in pt and en
     Then each field-error i18n key exists in both locale files

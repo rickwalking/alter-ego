@@ -14,14 +14,18 @@ from rag_backend.modules.dashboard_autopilot.application.ports import (
     Verdict,
 )
 from rag_backend.modules.dashboard_autopilot.constants import (
+    DRIVEN_PHASES,
     LOG_APPROVED,
     LOG_STEP_FAILED,
     LOG_STOPPED,
+    Drive,
     StopReason,
 )
 from rag_backend.modules.dashboard_autopilot.domain.models import (
+    CarouselStep,
     StepMark,
     Stop,
+    Switch,
     ensure_approvable,
     is_due,
     person_needed,
@@ -33,8 +37,9 @@ logger = structlog.get_logger()
 class AutopilotDrive:
     """One pass over the waiting carousels."""
 
-    def __init__(self, desks: Desks) -> None:
+    def __init__(self, desks: Desks, drive: Drive = Drive.AUTOPILOT) -> None:
         self._desks = desks
+        self._phases = DRIVEN_PHASES[drive]
 
     async def run_once(self) -> int:
         """Decide every waiting step once; how many were approved."""
@@ -52,7 +57,7 @@ class AutopilotDrive:
                 return 0
             switch = await desk.switches.hold(project_id)
             step = await desk.carousels.step(project_id)
-            if step is None or not is_due(switch, step):
+            if step is None or not self._is_due(switch, step):
                 return 0
             if not await _is_free(desk, project_id):
                 return 0
@@ -61,6 +66,10 @@ class AutopilotDrive:
                 await _stop(desk, project_id, Stop(reason=needed, at=step.mark))
                 return 0
             return await _act(desk, project_id, step.mark)
+
+    def _is_due(self, switch: Switch, step: CarouselStep) -> bool:
+        """One of the steps of this drive waits for it."""
+        return step.mark.phase in self._phases and is_due(switch, step)
 
 
 async def _is_free(desk: Desk, project_id: str) -> bool:

@@ -1,23 +1,34 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { NeonSpinner } from "@/components/atoms/neon-spinner";
 import { cn } from "@/lib/utils";
-import { STAGE } from "../constants";
 import { toFix } from "../lib/issues";
-import type { EditorPartProps, SlideThumbProps } from "../types";
+import { pictureOf } from "../lib/pictures";
+import type { EditorPartProps, PicturePlace, SlideThumbProps } from "../types";
 import { SlideFrame } from "./slide-frame";
 
-type SlideState = Pick<SlideThumbProps, "slide" | "toFix" | "pictureMissing">;
+type SlideState = Pick<SlideThumbProps, "slide" | "toFix" | "picture">;
+
+/** What the slide says instead of its own state, and in which colour. */
+const WITHOUT_PICTURE: Partial<
+  Record<PicturePlace, { state: string; color: string }>
+> = {
+  drawing: { state: "drawing_now", color: "text-neon-purple" },
+  queued: { state: "queued", color: "text-text-muted" },
+  missing: { state: "noPicture", color: "text-neon-amber" },
+};
 
 const THUMB_ROOM = { width: 96, height: 120 };
 
 function stateColor({
   slide: { approved },
   toFix: open,
-  pictureMissing,
+  picture,
 }: Readonly<SlideState>): string {
-  if (pictureMissing) {
-    return "text-neon-amber";
+  const instead = picture && WITHOUT_PICTURE[picture];
+  if (instead) {
+    return instead.color;
   }
   if (approved) {
     return "text-neon-green";
@@ -28,10 +39,11 @@ function stateColor({
 function stateOf({
   slide: { approved },
   toFix: open,
-  pictureMissing,
+  picture,
 }: Readonly<SlideState>): string {
-  if (pictureMissing) {
-    return "noPicture";
+  const instead = picture && WITHOUT_PICTURE[picture];
+  if (instead) {
+    return instead.state;
   }
   if (approved) {
     return "approved";
@@ -39,17 +51,26 @@ function stateOf({
   return open > 0 ? "toFix" : "draft";
 }
 
+/** Over a slide whose picture is being drawn. */
+function DrawingSign(): React.ReactElement {
+  return (
+    <span className="absolute inset-0 flex items-center justify-center text-neon-purple">
+      <NeonSpinner size="sm" aria-hidden="true" role="presentation" />
+    </span>
+  );
+}
+
 function SlideThumb({
   slide,
   toFix: open,
   drawing,
-  pictureMissing,
+  picture,
   position,
   current,
   onShow,
 }: Readonly<SlideThumbProps>): React.ReactElement {
   const t = useTranslations("slideEditor.rail");
-  const known = { slide, toFix: open, pictureMissing };
+  const known = { slide, toFix: open, picture };
   const state = t(stateOf(known), { count: open });
   return (
     <button
@@ -68,7 +89,7 @@ function SlideThumb({
       <span aria-hidden="true" className="block">
         <span
           className={cn(
-            "block h-[60px] w-12 overflow-hidden bg-bg-elevated outline-2 outline-offset-2 lg:h-[120px] lg:w-24",
+            "relative block h-[60px] w-12 overflow-hidden bg-bg-elevated outline-2 outline-offset-2 lg:h-[120px] lg:w-24",
             current ? "outline outline-neon-cyan" : "outline-transparent",
           )}
         >
@@ -82,6 +103,7 @@ function SlideThumb({
               />
             </span>
           ) : null}
+          {picture === "drawing" ? <DrawingSign /> : null}
         </span>
         <span
           className={cn(
@@ -101,10 +123,6 @@ export function SlideRail({
   view,
 }: Readonly<EditorPartProps>): React.ReactElement {
   const t = useTranslations("slideEditor.rail");
-  const missing =
-    view.editing.server.stage === STAGE.REVIEW
-      ? []
-      : (view.drawing?.withoutPicture ?? []);
   return (
     <nav
       aria-label={t("label")}
@@ -116,7 +134,7 @@ export function SlideRail({
           slide={slide}
           toFix={view.version ? 0 : toFix(view.editing, slide.index)}
           drawing={view.drawing}
-          pictureMissing={missing.includes(slide.index)}
+          picture={pictureOf(view, slide.index)}
           position={position}
           current={slide.index === view.current}
           onShow={() => view.show(slide.index)}

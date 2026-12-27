@@ -10,7 +10,7 @@ Feature: A missing picture is never hidden
   Scenario: Before the pictures are made, nothing is wrong
     Given a carousel whose texts are still being reviewed
     When a person opens a slide
-    Then the page says that its picture comes after the texts are approved
+    Then the page says that the pictures are made from the texts
     And the list does not say that it is missing
 
   Scenario: The failure names the pictures that failed

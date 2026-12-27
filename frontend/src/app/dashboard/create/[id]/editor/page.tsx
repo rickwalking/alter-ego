@@ -1,11 +1,5 @@
-import { JetBrains_Mono } from "next/font/google";
+import { drawingFont } from "@/app/dashboard/create/[id]/drawing-font";
 import { SlideEditorPage } from "@/modules/slide-editor";
-
-/** A family the slides of the personal studio are drawn with. */
-const drawingFont = JetBrains_Mono({
-  subsets: ["latin"],
-  display: "swap",
-});
 
 export default async function EditSlidesPage({
   params,

@@ -11,7 +11,7 @@ import {
   RUN_WORK_ACTS,
 } from "@/constants/editorial-workflow";
 import type { EditorialWorkflowState } from "@/modules/publishing";
-import type { StudioRole } from "@/modules/studio-team";
+import { ROLE_OF_PHASE, type StudioRole } from "@/modules/studio-team";
 import { nextEditorialPhase } from "./editorial-phase-labels";
 import { livePictures } from "./live-pictures";
 
@@ -29,15 +29,6 @@ export interface RunStatus {
   line: RunText;
   fact: RunText | null;
 }
-
-const PHASE_ROLES: Readonly<Record<string, StudioRole>> = {
-  [EDITORIAL_PHASES.RESEARCH]: "research",
-  [EDITORIAL_PHASES.OUTLINE]: "story",
-  [EDITORIAL_PHASES.CONTENT]: "writing",
-  [EDITORIAL_PHASES.DESIGN]: "design",
-  [EDITORIAL_PHASES.IMAGES]: "design",
-  [EDITORIAL_PHASES.FINAL_REVIEW]: "review",
-};
 
 /** The step the run makes: the server says it, or the decision taken on this page. */
 export function phaseBeingMade(
@@ -169,7 +160,7 @@ function pictureStatus(state: EditorialWorkflowState): RunStatus | null {
 }
 
 function phaseStatus(phase: string | null): RunStatus {
-  const role = PHASE_ROLES[phase ?? ""];
+  const role = ROLE_OF_PHASE[phase ?? ""];
   return phase && role
     ? { role, line: line(`phase.${phase}`), fact: null }
     : { role: "autopilot", line: line("unknown"), fact: null };

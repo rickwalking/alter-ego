@@ -21,7 +21,7 @@ const LABELLED_EXTRAS: ReadonlySet<string> = new Set([
 ]);
 
 /** "Nome do criador" instead of "Campo estruturado: creator_name". */
-export function useStructuredExtraLabel(): (extraKey: string) => string {
+function useStructuredExtraLabel(): (extraKey: string) => string {
   const t = useTranslations("editorialWorkflow.review");
   return (extraKey: string): string =>
     LABELLED_EXTRAS.has(extraKey)

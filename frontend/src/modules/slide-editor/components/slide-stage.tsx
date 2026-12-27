@@ -1,12 +1,33 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { cn } from "@/lib/utils";
 import { NeonButton } from "@/components/atoms/neon-button";
 import { NeonSpinner } from "@/components/atoms/neon-spinner";
 import { useLiveDrawing } from "../hooks/use-live-drawing";
 import { useRoom } from "../hooks/use-room";
+import { pictureOf } from "../lib/pictures";
 import type { EditorPartProps, SlideStageProps } from "../types";
 import { SlideFrame } from "./slide-frame";
+
+/** Where the picture will be, while it is on the way. */
+function PictureSign({
+  view,
+}: Readonly<EditorPartProps>): React.ReactElement | null {
+  const t = useTranslations("slideEditor.stage");
+  const place = pictureOf(view, view.slide.index);
+  if (place !== "drawing" && place !== "queued") {
+    return null;
+  }
+  return (
+    <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-3 p-6 text-center text-sm font-semibold text-neon-purple">
+      {place === "drawing" ? (
+        <NeonSpinner aria-hidden="true" role="presentation" />
+      ) : null}
+      <p>{t(place === "drawing" ? "pictureComes" : "pictureQueued")}</p>
+    </div>
+  );
+}
 
 /** Approve the slide on the page, or open it again. */
 function ApproveButton({
@@ -17,10 +38,13 @@ function ApproveButton({
   if (view.readOnly) {
     return null;
   }
+  const noPicture = !slide.approved && pictureOf(view, slide.index) !== null;
   return (
     <NeonButton
       variant={slide.approved ? "outline" : "primary"}
       className="h-11 lg:h-10"
+      disabled={noPicture}
+      title={noPicture ? t("approveLater") : undefined}
       onClick={() => editing.setApproved(slide.index, !slide.approved)}
     >
       {t(slide.approved ? "reopen" : "approve")}
@@ -68,6 +92,7 @@ function StageControls({
 /** The slide as it is published, large enough to type on. */
 export function SlideStage({
   view,
+  status,
   onMeasured,
 }: Readonly<SlideStageProps>): React.ReactElement {
   const t = useTranslations("slideEditor.stage");
@@ -77,11 +102,15 @@ export function SlideStage({
   return (
     <section
       aria-label={t("label")}
-      className="flex min-w-0 flex-col gap-2 p-2 max-lg:h-[42dvh] max-lg:shrink-0 lg:flex-1 lg:gap-4 lg:p-5"
+      className={cn(
+        "flex min-w-0 flex-col gap-2 p-2 max-lg:shrink-0 lg:flex-1 lg:gap-4 lg:p-5",
+        status === undefined ? "max-lg:h-[42dvh]" : "max-lg:h-[64dvh]",
+      )}
     >
+      {status}
       <div
         ref={ref}
-        className="flex min-h-0 flex-1 items-center justify-center overflow-hidden"
+        className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden"
       >
         {drawing ? (
           <SlideFrame
@@ -92,6 +121,7 @@ export function SlideStage({
             live={live}
           />
         ) : null}
+        {drawing ? <PictureSign view={view} /> : null}
         {!drawing && !view.drawingFailed ? <NeonSpinner /> : null}
         {!drawing && view.drawingFailed ? (
           <div role="alert" className="text-center text-sm">

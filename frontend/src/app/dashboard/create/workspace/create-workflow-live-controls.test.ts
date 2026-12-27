@@ -32,7 +32,7 @@ describe("shouldShowLiveWorkflowControls", () => {
       shouldShowLiveWorkflowControls({
         state: { ...baseState, current_phase: EDITORIAL_PHASES.CONTENT },
         viewStepId: CREATE_STEP_IDS.OUTLINE,
-        workflowStepId: CREATE_STEP_IDS.CONTENT,
+        workflowStepId: CREATE_STEP_IDS.SLIDES,
         awaitingHumanReview: true,
       }),
     ).toBe(false);
@@ -49,12 +49,12 @@ describe("shouldShowLiveWorkflowControls", () => {
     ).toBe(false);
   });
 
-  it("shows controls when design phase maps to images tab", () => {
+  it("shows controls when the design phase is at the slides", () => {
     expect(
       shouldShowLiveWorkflowControls({
         state: { ...baseState, current_phase: EDITORIAL_PHASES.DESIGN },
-        viewStepId: CREATE_STEP_IDS.IMAGES,
-        workflowStepId: CREATE_STEP_IDS.IMAGES,
+        viewStepId: CREATE_STEP_IDS.SLIDES,
+        workflowStepId: CREATE_STEP_IDS.SLIDES,
         awaitingHumanReview: true,
       }),
     ).toBe(true);

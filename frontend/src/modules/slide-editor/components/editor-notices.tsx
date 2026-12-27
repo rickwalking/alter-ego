@@ -4,13 +4,16 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { NeonButton } from "@/components/atoms/neon-button";
 import { DASHBOARD_ROUTES } from "@/constants/dashboard-routes";
-import { FINISH_OUTCOMES, SAVE_STATUS, STAGE } from "../constants";
+import { FINISH_OUTCOMES, SAVE_STATUS } from "../constants";
+import { areWaiting, pictureOf } from "../lib/pictures";
 import { Notice, NOTICE_BUTTON } from "./notice";
+import { StartNotice } from "./start-notice";
 import { VersionNotice } from "./version-notice";
 import type {
   EditorNoticesProps,
   EditorPartProps,
   FilesNoticeProps,
+  FinishNoticesProps,
   PictureNoticeProps,
   StateNoticesProps,
 } from "../types";
@@ -83,64 +86,52 @@ function StateNotices({
   running,
 }: Readonly<StateNoticesProps>): React.ReactElement {
   const t = useTranslations("slideEditor.notices");
-  const { texts_final: final, stage } = view.editing.server;
+  const { texts_final: final } = view.editing.server;
   return (
     <>
       {final ? <Notice>{t("textsFinal")}</Notice> : null}
       {running ? <Notice>{t("running")}</Notice> : null}
-      {!running && stage === STAGE.PICTURES ? (
-        <Notice>{t("pictures")}</Notice>
-      ) : null}
     </>
   );
 }
 
-/** The slide on the page has no picture: it comes later, or it was not made. */
+/** The picture of the slide on the page was not made, though it should be there. */
 function PictureNotice({
   view,
   running,
   projectId,
+  isStep,
 }: Readonly<PictureNoticeProps>): React.ReactElement | null {
   const t = useTranslations("slideEditor.notices");
-  const missing = view.drawing?.withoutPicture.includes(view.current) ?? false;
-  if (!missing || running) {
+  if (running || pictureOf(view, view.current) !== "missing") {
     return null;
-  }
-  if (view.editing.server.stage === STAGE.REVIEW) {
-    return <Notice>{t("pictureLater")}</Notice>;
   }
   return (
     <Notice urgent>
       <p>{t("pictureMissing", { number: view.current })}</p>
-      <Link
-        href={DASHBOARD_ROUTES.CREATE_WORKSPACE(projectId)}
-        className="inline-flex min-h-11 items-center text-neon-cyan underline underline-offset-4 lg:min-h-6"
-      >
-        {t("makePicture")}
-      </Link>
+      {isStep ? null : (
+        <Link
+          href={DASHBOARD_ROUTES.CREATE_WORKSPACE(projectId)}
+          className="inline-flex min-h-11 items-center text-neon-cyan underline underline-offset-4 lg:min-h-6"
+        >
+          {t("makePicture")}
+        </Link>
+      )}
     </Notice>
   );
 }
 
-/** What a person has to know now: a run, a refusal, a conflict, new files. */
-export function EditorNotices({
+/** What a save or a finish refused, and what the finish still does. */
+function FinishNotices({
   view,
-  projectId,
-  running,
-  filesPending,
-  made,
   finish,
-}: Readonly<EditorNoticesProps>): React.ReactElement {
+  filesPending,
+}: Readonly<FinishNoticesProps>): React.ReactElement {
   const t = useTranslations("slideEditor.notices");
   const tFinish = useTranslations("slideEditor.finish");
-  const { server, refused } = view.editing;
-  const [held] = refused;
+  const [held] = view.editing.refused;
   return (
     <>
-      <SaveNotice view={view} />
-      <VersionNotice view={view} />
-      <StateNotices view={view} running={running} />
-      <PictureNotice view={view} running={running} projectId={projectId} />
       {held ? (
         <Notice urgent>
           {t("refused", { number: held.slide_index ?? view.current })}
@@ -153,7 +144,38 @@ export function EditorNotices({
       {filesPending && !finish.finishing ? (
         <Notice>{t("filesPending")}</Notice>
       ) : null}
-      {made && !server.changed ? (
+    </>
+  );
+}
+
+/** What a person has to know now: a run, a refusal, a conflict, new files. */
+export function EditorNotices({
+  view,
+  projectId,
+  running,
+  filesPending,
+  made,
+  finish,
+  start,
+  isStep,
+}: Readonly<EditorNoticesProps>): React.ReactElement {
+  const { pictures } = view;
+  return (
+    <>
+      <SaveNotice view={view} />
+      <VersionNotice view={view} />
+      <StateNotices view={view} running={running} />
+      {pictures && areWaiting(pictures) && !running ? (
+        <StartNotice pictures={pictures} start={start} />
+      ) : null}
+      <PictureNotice
+        view={view}
+        running={running}
+        projectId={projectId}
+        isStep={isStep}
+      />
+      <FinishNotices view={view} finish={finish} filesPending={filesPending} />
+      {made && !view.editing.server.changed ? (
         <FilesNotice made={made} projectId={projectId} />
       ) : null}
     </>

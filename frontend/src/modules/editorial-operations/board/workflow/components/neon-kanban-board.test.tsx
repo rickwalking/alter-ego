@@ -71,6 +71,21 @@ describe("NeonKanbanBoard Component", () => {
     ]),
   ];
 
+  // Scenario: The board says who works on a carousel
+  it("shows who works on a card, and says the name", () => {
+    const working = column("content", "Content", 1);
+    const cards = working.cards.map((card) => ({
+      ...card,
+      worker: { role: "design" as const, name: "Davi" },
+    }));
+    render(
+      <NeonKanbanBoard columns={[{ ...working, cards }]} labels={labels} />,
+    );
+    const link = screen.getByRole("link", { name: /in_progress, Davi$/ });
+    expect(link).toHaveTextContent("Davi");
+    expect(link.querySelector("img")).not.toBeNull();
+  });
+
   it("renders column status labels", () => {
     render(<NeonKanbanBoard columns={columns} labels={labels} />);
     expect(screen.getByText("Research")).toBeInTheDocument();

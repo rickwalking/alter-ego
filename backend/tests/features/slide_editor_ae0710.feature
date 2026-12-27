@@ -61,7 +61,7 @@ Feature: Edit the slides as they look
     Then the earlier files stay and it can be finished again
 
   Scenario: Finishing before the final approval
-    Given a carousel waiting for the review of its texts
+    Given a carousel waiting for the review of its pictures
     When every slide is approved and it is finished
     Then the review goes on with the edited slides
 
@@ -70,8 +70,8 @@ Feature: Edit the slides as they look
     When it is finished
     Then it is refused
 
-  Scenario: The pictures are being made
-    Given a carousel waiting for the review of its pictures
+  Scenario: The texts are being written
+    Given a run that may write the slides again
     When a change is sent
     Then it is refused and nothing changes
 
@@ -102,5 +102,5 @@ Feature: Edit the slides as they look
 
   Scenario: The carousel changes while a save is checked
     Given a save whose checks are running
-    When a run starts or the carousel is changed by someone else
+    When a run starts that writes the slides, or they are changed meanwhile
     Then the save is refused and the person keeps the text on screen

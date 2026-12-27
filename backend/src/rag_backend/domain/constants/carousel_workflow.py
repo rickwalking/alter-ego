@@ -134,6 +134,7 @@ FINAL_REVIEW_SEND_BACK_PHASES: frozenset[str] = frozenset({
 EDITED_SLIDES_ALLOWED_PHASES: frozenset[str] = frozenset({
     PHASE_CONTENT,
     PHASE_DESIGN,
+    PHASE_IMAGES,
     PHASE_FINAL_REVIEW,
 })
 

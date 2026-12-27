@@ -6,8 +6,7 @@ import type { DrawnSlide } from "@/modules/editorial";
 /** The sentence the last slide draws, in both languages, in place of its copy. */
 export function DrawnSentence({
   drawn,
-  editable,
-}: Readonly<{ drawn: DrawnSlide; editable: boolean }>): React.ReactElement {
+}: Readonly<{ drawn: DrawnSlide }>): React.ReactElement {
   const t = useTranslations("editorialWorkflow.review");
   const sentences = [
     { label: t("localePt"), lang: "pt-BR", text: drawn.sentence_pt },
@@ -31,7 +30,7 @@ export function DrawnSentence({
         ))}
       </dl>
       <p className="text-[var(--color-text-muted)] text-xs">
-        {t(editable ? "drawn.fieldsNotShown" : "drawn.sentence")}
+        {t("drawn.sentence")}
       </p>
     </div>
   );

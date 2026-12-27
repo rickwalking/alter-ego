@@ -1,45 +1,25 @@
 "use client";
 
 import { useMemo } from "react";
-import { WORKFLOW_PHASE_STATUS } from "@/constants/workflow";
 import { useTranslations } from "next-intl";
 
-import type {
-  EditorialWorkflowState,
-  LocalizedSlideReview,
-} from "@/modules/publishing";
+import type { EditorialWorkflowState } from "@/modules/publishing";
 import {
-  addressViolations,
-  changedLocalizedSlides,
   hasBlockingContentGateValidation,
   hasBlockingPresentationViolations,
   listContentReviewViolations,
   resolveLocalizedSlides,
-  slidesHaveCopyChanges,
-  useSlideFieldErrors,
   type DrawnSlide,
 } from "@/modules/editorial";
 
 import { ContentViolationList } from "./content-phase-violations";
-import { contentEditHandlers } from "./content-edit-handlers";
-import { useManualFixSubmission } from "./use-manual-fix-submission";
 import {
   ContentReviewHeader,
   ContentSlideRow,
 } from "./content-phase-review-parts";
-import {
-  ManualFixesFooter,
-  type ContentManualFixesActions,
-} from "./content-phase-manual-fixes";
-
-export type { ContentManualFixesActions } from "./content-phase-manual-fixes";
 
 export interface ContentPhaseReviewProps {
   state: EditorialWorkflowState;
-  editable?: boolean;
-  slides?: LocalizedSlideReview[];
-  onSlidesChange?: (slides: LocalizedSlideReview[]) => void;
-  manualFixes?: ContentManualFixesActions;
 }
 
 /** Whether the content gate, or any presentation check, blocks approval. */
@@ -63,50 +43,21 @@ function drawnSlide(
   return state.drawn_slides?.find((each) => each.slide_index === slideIndex);
 }
 
-/** One validation run of the content gate (a resume bumps ``lock_version``). */
-function validationStamp(state: EditorialWorkflowState): string {
-  return [
-    state.lock_version ?? "",
-    state.presentation_validation?.validated_at ?? "",
-    state.content_gate_validation?.validated_at ?? "",
-  ].join("|");
-}
-
 /**
- * Violations arriving in the content interrupt/gate payload are merged
- * (de-duplicated) with the presentation validation ones. Unsaved edits can
- * always be saved without approving, also when the server is no longer
- * blocking, so a late edit never has to be sent by approving.
+ * The slides as they were written, to read at the final review.
+ *
+ * Violations arriving in the content gate payload are merged (de-duplicated) with the
+ * presentation validation ones.
  */
 export function ContentPhaseReview({
   state,
-  editable = false,
-  slides: controlledSlides,
-  onSlidesChange,
-  manualFixes,
 }: Readonly<ContentPhaseReviewProps>): React.ReactElement {
   const t = useTranslations("editorialWorkflow.review");
-  const baselineSlides = useMemo(() => resolveLocalizedSlides(state), [state]);
-  const localizedSlides = controlledSlides ?? baselineSlides;
+  const slides = useMemo(() => resolveLocalizedSlides(state), [state]);
   const violations = useMemo(() => listContentReviewViolations(state), [state]);
-  const addressed = useMemo(() => addressViolations(violations), [violations]);
-  const errors = useSlideFieldErrors(addressed, validationStamp(state));
   const { contentGateBlocked, approvalBlocked } = approvalBlocks(state);
-  const hasChanges = slidesHaveCopyChanges(baselineSlides, localizedSlides);
 
-  const handlers =
-    editable && onSlidesChange
-      ? contentEditHandlers(localizedSlides, onSlidesChange, errors.clearField)
-      : null;
-
-  const submitManualFixes = useManualFixSubmission(manualFixes, {
-    addressed,
-    runInProgress: state.phase_status === WORKFLOW_PHASE_STATUS.IN_PROGRESS,
-    changedSlides: () =>
-      changedLocalizedSlides(baselineSlides, localizedSlides),
-  });
-
-  if (localizedSlides.length === 0) {
+  if (slides.length === 0) {
     return (
       <div className="rounded-md border border-dashed border-[var(--color-border)] p-3 text-[var(--color-text-muted)] text-sm">
         {t("emptyPhase")}
@@ -123,32 +74,18 @@ export function ContentPhaseReview({
         approvalBlocked={approvalBlocked}
       />
 
-      <ContentViolationList violations={addressed} />
+      <ContentViolationList violations={violations} />
 
       <div className="space-y-3">
-        {localizedSlides.map((slide) => {
-          return (
-            <ContentSlideRow
-              key={`${slide.slide_index}-${slide.slide_type}`}
-              slide={slide}
-              drawn={drawnSlide(state, slide.slide_index)}
-              policyVersion={state.presentation_policy_version}
-              errors={errors}
-              handlers={handlers}
-            />
-          );
-        })}
+        {slides.map((slide) => (
+          <ContentSlideRow
+            key={`${slide.slide_index}-${slide.slide_type}`}
+            slide={slide}
+            drawn={drawnSlide(state, slide.slide_index)}
+            policyVersion={state.presentation_policy_version}
+          />
+        ))}
       </div>
-
-      {handlers && manualFixes && (approvalBlocked || hasChanges) ? (
-        <ManualFixesFooter
-          errors={errors}
-          blocked={approvalBlocked}
-          canSubmit={hasChanges}
-          manualFixes={manualFixes}
-          onSubmit={submitManualFixes}
-        />
-      ) : null}
     </div>
   );
 }

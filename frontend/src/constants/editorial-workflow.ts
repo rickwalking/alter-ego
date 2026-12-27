@@ -167,9 +167,6 @@ export const EDITORIAL_WORKFLOW_STATUS = {
   APPROVED_FOR_PUBLISH: "approved_for_publish",
 } as const;
 
-/** Minimum persona voice match score required before content approval. */
-export const PERSONA_VOICE_MATCH_MIN_SCORE = 70;
-
 /** Maps backend artifact SSE types to workflow state fields. */
 export const WORKFLOW_ARTIFACT_FIELD_MAP: Record<string, string> = {
   outline: "outline",
@@ -215,13 +212,6 @@ export const EDITORIAL_RESUME_ERROR_CODES: ReadonlySet<string> = new Set([
   "not_assigned_reviewer",
   "persona_not_found",
 ]);
-
-/**
- * Backend hint code carried in `design_recovery_hint` while the
- * design step holds a blocking presentation validation report.
- */
-export const DESIGN_VALIDATION_RECOVERY_HINT =
-  "design_validation_blocked_edit_or_send_back";
 
 /**
  * The structured item list each slide type renders (mirrors the

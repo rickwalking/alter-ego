@@ -4,6 +4,7 @@ import { NO_LOOK } from "@/schemas/slide-look";
 import { LANGUAGE_PT } from "../constants";
 import { toTyped } from "../lib/inline-text";
 import { undoOnKey } from "../lib/live-texts";
+import { areComing } from "../lib/pictures";
 import { wholeWords } from "../lib/selection";
 import { slideAt } from "../lib/slides";
 import type { EditorView, SlideEditing, TextPart, TextRange } from "../types";
@@ -100,7 +101,7 @@ function useSteps(
 
 /** What is on the page, and how to go somewhere else in it. */
 export function useEditorView(input: EditorViewInput): EditorView {
-  const { projectId, editing, readOnly } = input;
+  const { projectId, editing, readOnly, pictures, beingDrawn } = input;
   const place = usePlace(editing);
   const { current, version, show } = place;
   const locked = readOnly || version !== null;
@@ -119,6 +120,7 @@ export function useEditorView(input: EditorViewInput): EditorView {
     revision: editing.server.revision,
     basedOn: editing.server.based_on,
     version: version?.number ?? null,
+    coming: areComing(pictures),
   });
   const slides = version?.slides ?? editing.slides;
   const slide = useMemo(
@@ -134,6 +136,8 @@ export function useEditorView(input: EditorViewInput): EditorView {
     slides,
     slide,
     readOnly: locked,
+    pictures,
+    beingDrawn,
     drawing: drawn.drawing,
     drawingFailed: drawn.failed,
     retryDrawing: drawn.retry,

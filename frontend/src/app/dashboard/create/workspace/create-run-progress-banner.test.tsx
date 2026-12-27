@@ -348,7 +348,13 @@ describe("the time", () => {
     );
   });
 
-  it.each([[null], ["not a date"], [startedAgo(20_000)]])(
+  // Scenario: The designer draws while a person edits
+  it("counts in tens of seconds during the first minute", () => {
+    show(running({ run_started_at: startedAgo(25_000) }));
+    expect(screen.getByTestId("run-facts").textContent).toBe("começou há 20 s");
+  });
+
+  it.each([[null], ["not a date"], [startedAgo(5_000)]])(
     "is not shown for %j",
     (started) => {
       show(running({ run_started_at: started }));

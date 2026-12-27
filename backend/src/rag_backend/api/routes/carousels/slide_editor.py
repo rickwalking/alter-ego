@@ -18,6 +18,10 @@ from rag_backend.api.routes.carousels.slide_editor_fit import (
     unreadable_texts,
     worked_on,
 )
+from rag_backend.api.routes.carousels.slide_editor_pictures import (
+    refuse_without_picture,
+    slide_pictures,
+)
 from rag_backend.api.routes.carousels.slide_editor_support import (
     REFUSALS,
     OpenCarouselDep,
@@ -40,6 +44,7 @@ from rag_backend.api.schemas.slide_editor import (
 from rag_backend.modules.slide_editor.public import (
     DraftChangedError,
     DraftVersion,
+    OpenDraft,
     SlidesHeldError,
     SlideWork,
     accept,
@@ -61,7 +66,7 @@ _FILES_URL = "/api/carousels/{project_id}/editor/files/"
 @router.get(PATH_EDITOR, summary="Open the slides in the editor")
 async def open_slides(editor: OpenEditorDep) -> SlideEditorResponse:
     """The saved draft, or the carousel's own slides when nobody edited them."""
-    return editor_response(editor, await editor.drafts.open())
+    return await _answer(editor, await editor.drafts.open())
 
 
 @router.put(
@@ -88,7 +93,11 @@ async def save_slides(
         await editor.hold()
         saved = await drafts.save(seen, slides, str(editor.user.id))
     await editor.db.commit()
-    return editor_response(editor, saved)
+    return await _answer(editor, saved)
+
+
+async def _answer(editor: OpenEditor, draft: OpenDraft) -> SlideEditorResponse:
+    return editor_response(editor, draft, await slide_pictures(editor))
 
 
 async def _refuse_unfit(
@@ -96,6 +105,7 @@ async def _refuse_unfit(
 ) -> None:
     """Refuse an approval the checks hold, or whose new text the export refuses."""
     refuse_held(editor.deck, slides, approving)
+    await refuse_without_picture(editor, slides, approving)
     found = await unfit_texts(editor, slides, approving & worked_on(editor, slides))
     if found:
         raise SlidesHeldError(found)

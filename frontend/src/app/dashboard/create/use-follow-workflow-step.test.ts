@@ -38,12 +38,12 @@ describe("useFollowWorkflowStep", () => {
 
   it("follows when the owner was on a step ahead of the workflow", () => {
     const { rerender, onFollow } = setup({
-      activeStepId: CREATE_STEP_IDS.IMAGES,
+      activeStepId: CREATE_STEP_IDS.SLIDES,
       workflowStepId: CREATE_STEP_IDS.RESEARCH,
       hasActiveWorkflow: true,
     });
     rerender({
-      activeStepId: CREATE_STEP_IDS.IMAGES,
+      activeStepId: CREATE_STEP_IDS.SLIDES,
       workflowStepId: CREATE_STEP_IDS.OUTLINE,
       hasActiveWorkflow: true,
     });
@@ -59,7 +59,7 @@ describe("useFollowWorkflowStep", () => {
     });
     rerender({
       activeStepId: CREATE_STEP_IDS.RESEARCH,
-      workflowStepId: CREATE_STEP_IDS.CONTENT,
+      workflowStepId: CREATE_STEP_IDS.SLIDES,
       hasActiveWorkflow: true,
     });
     expect(onFollow).not.toHaveBeenCalled();

@@ -22,6 +22,17 @@ class EditorStage(StrEnum):
     FINISHED = "finished"
 
 
+class PictureState(StrEnum):
+    """Where the pictures of the slides are, before the final review."""
+
+    ASKED = "asked"
+    HELD = "held"
+    STARTING = "starting"
+    MAKING = "making"
+    READY = "ready"
+    FAILED = "failed"
+
+
 class Wish(StrEnum):
     """What a person asks of the writer; ``OTHER`` is in their own words."""
 
@@ -60,6 +71,8 @@ CODE_SLIDES_HELD = "slides_held"
 CODE_SLIDES_NOT_APPROVED = "slides_not_approved"
 CODE_SLIDES_NOT_READY = "slides_not_ready"
 CODE_WAITING_FOR_PICTURES = "waiting_for_pictures"
+CODE_PICTURES_STARTED = "pictures_already_started"
+CODE_VOICE_TOO_LOW = "voice_score_too_low"
 CODE_NOTHING_TO_FINISH = "nothing_to_finish"
 CODE_UNKNOWN_TEXT = "unknown_text"
 CODE_PHOTO_MISSING = "slide_photo_missing"
@@ -73,6 +86,7 @@ __all__ = [
     "CODE_NO_SUGGESTION",
     "CODE_NO_WORDS",
     "CODE_PHOTO_MISSING",
+    "CODE_PICTURES_STARTED",
     "CODE_SLIDES_HELD",
     "CODE_SLIDES_NOT_APPROVED",
     "CODE_SLIDES_NOT_READY",
@@ -80,6 +94,7 @@ __all__ = [
     "CODE_TEXT_TOO_LARGE",
     "CODE_TEXT_UNREADABLE",
     "CODE_UNKNOWN_TEXT",
+    "CODE_VOICE_TOO_LOW",
     "CODE_WAITING_FOR_PICTURES",
     "CODE_WORDS_CHANGED",
     "CODE_WRITER_UNAVAILABLE",
@@ -93,6 +108,7 @@ __all__ = [
     "SAME_VERSION_WINDOW",
     "TEXT_MAX_CHARS",
     "EditorStage",
+    "PictureState",
     "VersionKind",
     "Wish",
 ]

@@ -1,5 +1,6 @@
 import type { KanbanCard, KanbanColumn } from "@/schemas/neon-kanban";
 import type { NeonBadgeVariant } from "@/schemas/neon-badge";
+import { ROLE_OF_PHASE, type StudioRole } from "@/modules/studio-team";
 import { WORKFLOW_PHASE_STATUS } from "@/constants/workflow";
 import {
   KNOWN_WORKFLOW_STATUSES,
@@ -8,6 +9,7 @@ import {
 } from "@/app/dashboard/create/workspace/workflow-status";
 
 type Translate = (key: string) => string;
+type Worker = NonNullable<KanbanCard["worker"]>;
 
 export interface BoardTranslators {
   /** `create.phases` — phase id -> name. */
@@ -16,6 +18,8 @@ export interface BoardTranslators {
   status: Translate;
   /** Phase ids with a `create.phases` entry. */
   knownPhases: ReadonlySet<string>;
+  /** What the studio calls the member of a role; undefined until it is known. */
+  agentName: (role: StudioRole) => string | undefined;
   /** Title of the Rejected column. */
   rejectedColumn: string;
   /** Title for a card whose title and topic are both empty. */
@@ -50,6 +54,13 @@ function statusVisual(status: string): BoardStatusVisual {
   return { variant, pulse };
 }
 
+/** Who makes the step that runs now, when both are known. */
+function workerOf(card: KanbanCard, t: BoardTranslators): Worker | undefined {
+  const role = ROLE_OF_PHASE[card.stepNow ?? ""];
+  const name = role && t.agentName(role);
+  return role && name ? { role, name } : undefined;
+}
+
 function localizeCard(
   card: KanbanCard,
   t: BoardTranslators,
@@ -62,6 +73,7 @@ function localizeCard(
     phaseStatus: labelFor(card),
     statusVariant: variant,
     statusPulse: pulse,
+    worker: workerOf(card, t),
   };
 }
 

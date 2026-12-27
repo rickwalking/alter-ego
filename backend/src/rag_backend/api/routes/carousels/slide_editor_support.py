@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Iterator, Mapping, Sequence
 from contextlib import contextmanager
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Annotated
 from uuid import UUID
 
@@ -30,6 +30,7 @@ from rag_backend.api.schemas.slide_editor import (
     SlideEditorRefusalResponse,
     SlideEditorResponse,
     SlideIssueResponse,
+    SlidePicturesResponse,
     SlideWorkResponse,
     TextLimitResponse,
 )
@@ -51,8 +52,8 @@ from rag_backend.domain.models.carousel_conflict import (
     CarouselConflict,
     CarouselConflictError,
 )
+from rag_backend.modules.generation_queue.public import StepRuns, step_runs
 from rag_backend.modules.slide_editor.public import (
-    CODE_WAITING_FOR_PICTURES,
     CarouselSource,
     DraftChangedError,
     EditorDeck,
@@ -89,7 +90,8 @@ class CarouselMark:
     phase_status: str
     lock_version: int
     files_pending: bool
-    texts_final: bool = False
+    texts_final: bool
+    runs: StepRuns
 
 
 @dataclass(frozen=True)
@@ -113,35 +115,72 @@ class OpenEditor:
         return Painter(self.deck, get_strategy_registry())
 
     @property
-    def running(self) -> bool:
-        """Whether a run is changing the carousel now."""
+    def in_progress(self) -> bool:
+        """Whether a step runs or waits in the line now."""
         stored = str(self.deck.source.state.get(_PHASE_STATUS) or "")
         return PHASE_STATUS_IN_PROGRESS in {self.mark.phase_status, stored}
 
+    @property
+    def running(self) -> bool:
+        """Whether a run may write the slides again now.
+
+        One that goes from the approved texts to their pictures does not: the slides can
+        be edited meanwhile.
+        """
+        return self.in_progress and not keeps_texts(self.deck, self.mark.runs)
+
     def refuse_while_busy(self) -> None:
-        """Refuse a change while the slides may be rewritten or their pictures made."""
+        """Refuse a change while the slides may be rewritten."""
         if self.running:
             raise CarouselConflictError(
                 CarouselConflict.for_code(CONFLICT_CODE_RUN_IN_PROGRESS)
             )
-        if self.deck.stage is EditorStage.PICTURES:
-            raise EditorRefusalError(CODE_WAITING_FOR_PICTURES)
 
     async def hold(self) -> None:
         """Keep the carousel as this request read it until the caller commits.
 
-        A run that started meanwhile, or a carousel changed meanwhile, refuses the
-        change: the draft would belong to slides that are no longer there.
+        A run that started meanwhile and may write the slides, or slides changed
+        meanwhile, refuse the change: the draft would belong to slides that are no
+        longer there. A step that only went on to the pictures refuses nothing.
         """
-        phase_status, lock_version = await hold_carousel(
-            self.db, str(self.deck.project.id)
-        )
-        if phase_status == PHASE_STATUS_IN_PROGRESS:
+        project_id = str(self.deck.project.id)
+        status_now, version_now = await hold_carousel(self.db, project_id)
+        started = status_now == PHASE_STATUS_IN_PROGRESS != self.mark.phase_status
+        if version_now == self.mark.lock_version and not started:
+            return
+        deck = await self._deck_now()
+        runs = await step_runs(self.db, project_id)
+        if status_now == PHASE_STATUS_IN_PROGRESS and not (
+            deck and keeps_texts(deck, runs)
+        ):
             raise CarouselConflictError(
                 CarouselConflict.for_code(CONFLICT_CODE_RUN_IN_PROGRESS)
             )
-        if lock_version != self.mark.lock_version:
+        if deck is None or deck.current.based_on != self.deck.current.based_on:
             raise DraftChangedError
+
+    async def _deck_now(self) -> EditorDeck | None:
+        """The slides before the final review as they are now; None after it."""
+        if self.deck.finished:
+            return None
+        engine = build_editorial_workflow_service(self.request)
+        state = await engine.get_workflow_state(str(self.deck.project.id)) or {}
+        try:
+            return open_deck(replace(self.deck.source, state=dict(state)))
+        except EditorRefusalError:
+            return None
+
+
+def keeps_texts(deck: EditorDeck, runs: StepRuns) -> bool:
+    """Whether the run of now leaves the texts of ``deck`` to be edited.
+
+    The approval of the pictures ends the step, so nothing is edited after it.
+    """
+    if deck.stage is EditorStage.PICTURES:
+        return not runs.approves_pictures
+    return (
+        runs.keeps_texts and deck.stage is EditorStage.REVIEW and deck.texts_are_written
+    )
 
 
 def _refusal(
@@ -214,6 +253,7 @@ async def open_editor(
         lock_version=int(row.lock_version or 1),
         files_pending=row.needs_republish_since is not None,
         texts_final=texts_final,
+        runs=await step_runs(db, str(project_id)),
     )
     project = await _carousel(db, project_id)
     rows = await get_carousel_repo(db).get_slides_by_project(project_id)
@@ -245,7 +285,9 @@ def _limits(
     }
 
 
-def editor_response(editor: OpenEditor, draft: OpenDraft) -> SlideEditorResponse:
+def editor_response(
+    editor: OpenEditor, draft: OpenDraft, pictures: SlidePicturesResponse | None
+) -> SlideEditorResponse:
     """Everything the page shows around the drawing."""
     deck, limits = editor.deck, text_limits(editor.deck)
     types = [str(record.get(_SLIDE_TYPE) or "") for record in deck.records]
@@ -257,6 +299,7 @@ def editor_response(editor: OpenEditor, draft: OpenDraft) -> SlideEditorResponse
         stage=deck.stage,
         languages=list(deck.languages),
         running=editor.running,
+        pictures=pictures,
         changed=bool(changed_slides(deck.current.slides, draft.slides)),
         files_pending=editor.mark.files_pending,
         texts_final=editor.mark.texts_final,
@@ -280,5 +323,6 @@ __all__ = [
     "OpenEditor",
     "OpenEditorDep",
     "editor_response",
+    "keeps_texts",
     "named_refusals",
 ]

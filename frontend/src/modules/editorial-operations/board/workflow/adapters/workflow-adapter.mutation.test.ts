@@ -132,6 +132,7 @@ describe("mapApiKanbanColumn", () => {
         updatedAt: null,
         archiveRefusal: null,
         canArchive: false,
+        stepNow: null,
       },
     ]);
   });

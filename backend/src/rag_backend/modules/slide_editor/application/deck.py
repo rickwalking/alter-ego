@@ -36,6 +36,9 @@ from rag_backend.domain.constants.carousel_workflow import (
     PHASE_DESIGN,
     PHASE_IMAGES,
 )
+from rag_backend.domain.constants.content_feedback import (
+    STATE_FIELD_CONTENT_ARTIFACTS_PARKED,
+)
 from rag_backend.domain.models import CarouselProject, CarouselStatus
 from rag_backend.domain.models.carousel import CarouselSlide
 from rag_backend.modules.slide_editor.application.drafts import CurrentSlides
@@ -85,6 +88,19 @@ class EditorDeck:
     def project(self) -> CarouselProject:
         """The carousel."""
         return self.source.project
+
+    @property
+    def texts_are_written(self) -> bool:
+        """Whether an approval that runs now leaves the texts as they are.
+
+        The writing step runs again after its approval and then finds its texts kept;
+        without that mark it writes new ones. The steps after it never write.
+        """
+        state = self.source.state
+        return (
+            state.get(_CURRENT_PHASE) != PHASE_CONTENT
+            or state.get(STATE_FIELD_CONTENT_ARTIFACTS_PARKED) is True
+        )
 
     @property
     def finished(self) -> bool:

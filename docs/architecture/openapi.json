@@ -7865,6 +7865,17 @@
             "title": "Phase Status",
             "type": "string"
           },
+          "step_now": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Step Now"
+          },
           "title": {
             "title": "Title",
             "type": "string"
@@ -8092,6 +8103,25 @@
           "password"
         ],
         "title": "LoginRequest",
+        "type": "object"
+      },
+      "LowVoiceSlide": {
+        "description": "A slide whose text sounds too little like the persona, from 0 to 100.",
+        "properties": {
+          "score": {
+            "title": "Score",
+            "type": "integer"
+          },
+          "slide_index": {
+            "title": "Slide Index",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "slide_index",
+          "score"
+        ],
+        "title": "LowVoiceSlide",
         "type": "object"
       },
       "MaintenanceProcessResponse": {
@@ -9417,6 +9447,19 @@
         ],
         "title": "PhaseFeedbackHistoryEntryResponse",
         "type": "object"
+      },
+      "PictureState": {
+        "description": "Where the pictures of the slides are, before the final review.",
+        "enum": [
+          "asked",
+          "held",
+          "starting",
+          "making",
+          "ready",
+          "failed"
+        ],
+        "title": "PictureState",
+        "type": "string"
       },
       "PlagiarismCheckResponse": {
         "description": "Response from plagiarism detection.",
@@ -12164,7 +12207,7 @@
         "type": "object"
       },
       "SlideEditorResponse": {
-        "description": "The slides open in the editor and what can be done with them.\n\n``changed`` tells whether they differ from the carousel's own slides, and\n``files_pending`` that saved slides still wait to be made into files.\n``texts_final`` tells that the carousel is public and its scored texts must stay.",
+        "description": "The slides open in the editor and what can be done with them.\n\n``changed`` tells whether they differ from the carousel's own slides, and\n``files_pending`` that saved slides still wait to be made into files. ``running``\ntells that the slides are being written and cannot be changed; ``pictures`` is empty\nonce the final files exist. ``texts_final`` tells that the carousel is public and\nits scored texts must stay.",
         "properties": {
           "based_on": {
             "title": "Based On",
@@ -12191,6 +12234,16 @@
             },
             "title": "Languages",
             "type": "array"
+          },
+          "pictures": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SlidePicturesResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "revision": {
             "title": "Revision",
@@ -12601,6 +12654,42 @@
           }
         },
         "title": "SlideLook",
+        "type": "object"
+      },
+      "SlidePicturesResponse": {
+        "description": "Where the pictures are before the final review.\n\n``reason`` names the check that holds them and ``detail`` what it found.\n``low_voice`` names the slides when it was the voice score.",
+        "properties": {
+          "detail": {
+            "default": "",
+            "title": "Detail",
+            "type": "string"
+          },
+          "low_voice": {
+            "items": {
+              "$ref": "#/components/schemas/LowVoiceSlide"
+            },
+            "title": "Low Voice",
+            "type": "array"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "state": {
+            "$ref": "#/components/schemas/PictureState"
+          }
+        },
+        "required": [
+          "state"
+        ],
+        "title": "SlidePicturesResponse",
         "type": "object"
       },
       "SlideSuggestionResponse": {
@@ -13048,6 +13137,24 @@
           "size_bytes"
         ],
         "title": "SourceVideoResponse",
+        "type": "object"
+      },
+      "StartPicturesResponse": {
+        "description": "The pictures start, or the voice of the edited texts is judged first.",
+        "properties": {
+          "outcome": {
+            "enum": [
+              "started",
+              "checking_voice"
+            ],
+            "title": "Outcome",
+            "type": "string"
+          }
+        },
+        "required": [
+          "outcome"
+        ],
+        "title": "StartPicturesResponse",
         "type": "object"
       },
       "StopReason": {
@@ -19552,6 +19659,76 @@
           }
         ],
         "summary": "Make the edited slides the carousel's own",
+        "tags": [
+          "carousels",
+          "carousel-slide-editor"
+        ]
+      }
+    },
+    "/api/carousels/{project_id}/editor/pictures": {
+      "post": {
+        "description": "Approve the texts with what was edited, and let the pictures follow.\n\nEdited texts the voice score held are judged again first; the pictures start when\nthey pass.",
+        "operationId": "start_pictures_api_carousels__project_id__editor_pictures_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DraftTokenBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StartPicturesResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CarouselConflictResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SlideEditorRefusalResponse"
+                }
+              }
+            },
+            "description": "Refused: locked, held by a check, or not ready"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Make the pictures of the slides as they are written now",
         "tags": [
           "carousels",
           "carousel-slide-editor"

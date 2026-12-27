@@ -42,15 +42,18 @@ from rag_backend.modules.slide_editor.bootstrap import (
 )
 from rag_backend.modules.slide_editor.constants import (
     CODE_NOTHING_TO_FINISH,
+    CODE_PICTURES_STARTED,
     CODE_SLIDES_NOT_APPROVED,
     CODE_TEXT_TOO_LARGE,
     CODE_TEXT_UNREADABLE,
+    CODE_VOICE_TOO_LOW,
     CODE_WAITING_FOR_PICTURES,
     CODE_WRITER_UNAVAILABLE,
     FEEDBACK_MAX_CHARS,
     MAX_TEXTS_PER_LANGUAGE,
     TEXT_MAX_CHARS,
     EditorStage,
+    PictureState,
     VersionKind,
     Wish,
 )
@@ -72,9 +75,11 @@ from rag_backend.modules.slide_editor.infrastructure.model_writer import (
 
 __all__ = [
     "CODE_NOTHING_TO_FINISH",
+    "CODE_PICTURES_STARTED",
     "CODE_SLIDES_NOT_APPROVED",
     "CODE_TEXT_TOO_LARGE",
     "CODE_TEXT_UNREADABLE",
+    "CODE_VOICE_TOO_LOW",
     "CODE_WAITING_FOR_PICTURES",
     "CODE_WRITER_UNAVAILABLE",
     "FEEDBACK_MAX_CHARS",
@@ -91,6 +96,7 @@ __all__ = [
     "ModelWriter",
     "OpenDraft",
     "Painter",
+    "PictureState",
     "RewordRequest",
     "Rewording",
     "Selection",

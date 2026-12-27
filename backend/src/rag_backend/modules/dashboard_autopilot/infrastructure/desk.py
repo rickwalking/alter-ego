@@ -31,7 +31,7 @@ from rag_backend.modules.dashboard_autopilot.application.ports import (
     Desk,
     Verdict,
 )
-from rag_backend.modules.dashboard_autopilot.constants import StopReason
+from rag_backend.modules.dashboard_autopilot.constants import Drive, StopReason
 from rag_backend.modules.dashboard_autopilot.domain.models import (
     StepMark,
     ensure_approvable,
@@ -82,13 +82,14 @@ class DashboardAutopilotConfig:
     sessions: async_sessionmaker[AsyncSession]
     engine_factory: Callable[[], EditorialWorkflowEngine]
     stale_after_seconds: int
+    drive: Drive = Drive.AUTOPILOT
 
 
 class SqlDesk:
     """The unit of work of one carousel."""
 
     def __init__(self, session: AsyncSession, config: DashboardAutopilotConfig) -> None:
-        self.switches = SqlSwitchRows(session, utc_now)
+        self.switches = SqlSwitchRows(session, utc_now, config.drive)
         self.carousels = SqlCarousels(session)
         self._session = session
         self._config = config
@@ -166,7 +167,7 @@ class SqlDesks:
     async def waiting(self) -> AsyncIterator[str]:
         """The carousels with the switch on that wait at a step."""
         async with self.config.sessions() as session:
-            found = await waiting_carousels(session)
+            found = await waiting_carousels(session, self.config.drive)
         for project_id in found:
             yield project_id
 

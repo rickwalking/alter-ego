@@ -11,7 +11,10 @@ import pytest
 from sqlalchemy import func, select, update
 
 from rag_backend.api.routes.carousels import slide_editor
-from rag_backend.domain.constants.carousel_workflow import PHASE_IMAGES
+from rag_backend.domain.constants.carousel_workflow import (
+    PHASE_CONTENT,
+    PHASE_STATUS_IN_PROGRESS,
+)
 from rag_backend.infrastructure.database.config import get_session_maker
 from rag_backend.infrastructure.database.models import (
     SlideDraftModel,
@@ -199,16 +202,10 @@ async def test_a_text_without_a_place_is_refused(studio: Studio, slide: Json) ->
     assert refused.json()["detail"]["code"] == "unknown_text"
 
 
-# Scenario: The pictures are being made
-async def test_slides_wait_while_pictures_or_a_run_need_them(studio: Studio) -> None:
-    page = await studio.page(TEST_COMPANY)
-    state = studio.still.states[page.project_id]
-    state["current_phase"] = PHASE_IMAGES
-    assert (await page.load())["stage"] == "pictures"
-    refused = await page.put(titled(3))
-    assert refused.json()["detail"]["code"] == "waiting_for_pictures"
-
-    state["phase_status"] = "in_progress"
+# Scenario: The texts are being written
+async def test_slides_wait_while_a_run_may_write_them(studio: Studio) -> None:
+    page = await studio.page(TEST_COMPANY, phase=PHASE_CONTENT)
+    studio.still.states[page.project_id]["phase_status"] = PHASE_STATUS_IN_PROGRESS
     assert (await page.load())["running"] is True
     busy = await page.put(titled(3))
     assert busy.status_code == 409
@@ -218,19 +215,21 @@ async def test_slides_wait_while_pictures_or_a_run_need_them(studio: Studio) -> 
 
 # Scenario: The carousel changes while a save is checked
 @pytest.mark.parametrize(
-    ("change", "code"),
+    ("change", "text", "code"),
     [
-        ({"phase_status": "in_progress"}, "resume_already_in_progress"),
-        ({"lock_version": 99}, "slide_draft_changed"),
+        ({"phase_status": "in_progress"}, None, "resume_already_in_progress"),
+        ({"lock_version": 99}, "Outro texto", "slide_draft_changed"),
     ],
 )
 async def test_a_save_is_refused_when_the_carousel_moved_meanwhile(
     studio: Studio,
     monkeypatch: pytest.MonkeyPatch,
     change: dict[str, str | int],
+    text: str | None,
     code: str,
 ) -> None:
-    page = await studio.page(TEST_COMPANY)
+    page = await studio.page(TEST_COMPANY, phase=PHASE_CONTENT)
+    state = studio.still.states[page.project_id]
 
     async def moved_meanwhile(*_checked: object) -> None:
         async with get_session_maker()() as session:
@@ -240,6 +239,9 @@ async def test_a_save_is_refused_when_the_carousel_moved_meanwhile(
                 .values(**change)
             )
             await session.commit()
+        if text:
+            slides = cast(list[dict[str, Json]], state["localized_slides"])
+            slides[1]["presentation_pt"]["heading"] = text
 
     monkeypatch.setattr(slide_editor, "_refuse_unfit", moved_meanwhile)
     refused = await page.put(titled(3))

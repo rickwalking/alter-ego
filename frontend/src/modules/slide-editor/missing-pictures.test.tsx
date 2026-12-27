@@ -10,7 +10,7 @@ import { SlideEditorPage } from "./index";
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
 
 const MISSING = "The picture of slide 2 was not made";
-const LATER = "made after the texts are approved";
+const LATER = "The pictures are made from them";
 let api: SlideEditorApi;
 
 async function openSecond(): Promise<void> {
@@ -49,6 +49,7 @@ describe("a slide without its picture", () => {
 
   // Scenario: Before the pictures are made, nothing is wrong
   it("is expected while the texts are reviewed", async () => {
+    api.pictures = { state: "asked", reason: null, detail: "", low_voice: [] };
     await openSecond();
     expect(await screen.findByText(new RegExp(LATER))).toBeInTheDocument();
     expect(screen.queryByText("No picture")).not.toBeInTheDocument();
@@ -56,6 +57,7 @@ describe("a slide without its picture", () => {
 
   it("says nothing while the pictures are being made", async () => {
     api.stage = "pictures";
+    api.pictures = { state: "making", reason: null, detail: "", low_voice: [] };
     api.running = true;
     await openSecond();
     expect(screen.queryByText(new RegExp(MISSING))).not.toBeInTheDocument();

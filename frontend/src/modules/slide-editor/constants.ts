@@ -76,6 +76,37 @@ export const STAGE = {
   FINISHED: "finished",
 } as const;
 
+/** Where the pictures are, as the API names it. */
+export const PICTURES = {
+  ASKED: "asked",
+  HELD: "held",
+  STARTING: "starting",
+  MAKING: "making",
+  READY: "ready",
+  FAILED: "failed",
+} as const;
+
+/** The reasons `slideEditor.pictures.reasons` explains; any other is a check. */
+export const HELD_REASONS: ReadonlySet<string> = new Set([
+  "voice_score",
+  "voice_not_scored",
+  "blocked_phrase",
+  "quality",
+  "design",
+  "came_back",
+  "other_reviewer",
+]);
+export const HELD_BY_A_CHECK = "check_failed";
+
+/** The refusals to start the pictures that `slideEditor.pictures` explains. */
+export const PICTURE_REFUSALS: ReadonlySet<string> = new Set([
+  "voice_score_too_low",
+  "slide_draft_changed",
+  "slides_held",
+]);
+export const PICTURES_STARTED = "pictures_already_started";
+export const PICTURES_FAILED = "failed";
+
 /** Any other failure to finish, as a key of `slideEditor.finish`. */
 export const FINISH_FAILED = "failed";
 

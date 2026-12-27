@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
 import type { EditorialWorkflowState } from "@/modules/editorial";
 import { ContentPhaseReview } from "./content-phase-review";
@@ -50,18 +50,6 @@ describe("the review of a company's slides", () => {
     expect(
       screen.getByText("This is the sentence on the slide."),
     ).toBeInTheDocument();
-  });
-
-  /** Scenario: An editable last slide says that its fields are not drawn */
-  it("keeps the fields where they can be edited", () => {
-    render(
-      <ContentPhaseReview state={STATE} editable onSlidesChange={vi.fn()} />,
-    );
-    expect(screen.getByText(SENTENCE)).toBeInTheDocument();
-    expect(screen.getByDisplayValue(COPY)).toBeInTheDocument();
-    expect(
-      screen.getAllByText(/The fields below do not appear on it/),
-    ).toHaveLength(1);
   });
 
   /** Scenario: A slide shows the source in its footer */

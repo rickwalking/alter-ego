@@ -13,7 +13,7 @@ Feature: A company reads its slides without gaps or codes
 
   Scenario: A company reads problems without their code
     Given a problem on a slide of a company's carousel
-    Then the content review and the design recovery explain it without its code
+    Then the review explains it without its code
 
   Scenario: The personal studio keeps the code
     Given the same problem in the personal studio

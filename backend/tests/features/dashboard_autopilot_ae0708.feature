@@ -37,7 +37,7 @@ Feature: Run the autopilot from the dashboard
 
   Scenario: Changes in the editor are not skipped
     Given someone changed a slide in the editor and did not apply it
-    When the checks of the step pass
+    When the pictures are ready and their checks pass
     Then the autopilot waits and says so until the change is applied or undone
 
   Scenario: An archived carousel is left alone

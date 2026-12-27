@@ -98,7 +98,8 @@ Feature: Edit the slides as they look
 
   Scenario: The pictures are being reviewed
     Given a carousel whose pictures wait for a person
-    Then the slides can be seen and not changed
+    Then the texts can still be changed
+    And each slide can be approved
 
   Scenario: The slides cannot be opened
     Given slides that are not written yet or cannot be read

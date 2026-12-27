@@ -38,7 +38,6 @@ function renderColumn(
       slide={slide}
       localeKey={localeKey}
       localeLabel={localeKey === "presentation_pt" ? "PT" : "EN"}
-      fieldErrors={new Map()}
     />,
   );
 }

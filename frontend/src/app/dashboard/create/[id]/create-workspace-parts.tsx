@@ -10,7 +10,6 @@ import { WorkflowFailedCard } from "@/modules/editorial";
 import { BriefStepContent } from "@/app/dashboard/create/workspace/brief-step-content";
 import { slidesWithoutPicture } from "@/app/dashboard/create/workspace/live-pictures";
 import { WorkflowStepContent } from "@/app/dashboard/create/workspace/workflow-step-content";
-import { useWorkspaceRecovery } from "./create-workspace-recovery";
 import type { WorkspaceRecovery } from "./types";
 import type { CreateWorkspace } from "./use-create-workspace";
 
@@ -80,10 +79,12 @@ function PublishStepCard({
   );
 }
 
-type LoadedProject = NonNullable<CreateWorkspace["projectQuery"]["data"]>;
+export type LoadedProject = NonNullable<
+  CreateWorkspace["projectQuery"]["data"]
+>;
 
 /** The active step's body: failed card, publish hand-off, brief or a phase. */
-function WorkspaceStepContent({
+export function WorkspaceStepContent({
   workspace,
   project,
   recovery,
@@ -148,27 +149,6 @@ function WorkspaceStepContent({
         publishedProject={workspace.publishedProject}
         onPublished={workspace.setPublishedProject}
       />
-    </>
-  );
-}
-
-/** The step body, and a Retry toast that outlives the Retry button. */
-export function WorkspaceStepBody({
-  workspace,
-  project,
-}: Readonly<{
-  workspace: CreateWorkspace;
-  project: LoadedProject;
-}>): React.ReactElement {
-  const recovery = useWorkspaceRecovery(workspace);
-  return (
-    <>
-      <WorkspaceStepContent
-        workspace={workspace}
-        project={project}
-        recovery={recovery}
-      />
-      {recovery.retryToast}
     </>
   );
 }

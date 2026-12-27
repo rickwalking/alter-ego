@@ -131,6 +131,13 @@ class SlideDrafts:
         number = newest.number + 1 if newest else 1
         await self._keep(VersionWrite(VersionKind.FINISH, kept, number, self.now()))
 
+    async def hand_over(self, seen: DraftToken, user_id: str) -> None:
+        """Close the draft whose slides a running step takes along.
+
+        They come back as the carousel's own; until then the versions keep them.
+        """
+        await self._write(seen, DraftWrite(self.current.based_on, None, user_id))
+
     async def _write(self, seen: DraftToken, draft: DraftWrite) -> None:
         if seen.based_on != self.current.based_on:
             raise DraftChangedError

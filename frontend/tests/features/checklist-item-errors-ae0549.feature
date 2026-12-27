@@ -11,8 +11,3 @@ Feature: Checklist rule errors show where the owner fixes them
     Given summary_points_missing is reported on summary_points
     When the content review renders the slide, with one item or none
     Then the message shows under the items heading
-
-  Scenario: Adding an item clears the list error
-    Given a list-level error on summary_points
-    When the owner adds an item
-    Then the list error is cleared in both locales

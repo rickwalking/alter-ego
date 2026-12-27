@@ -142,6 +142,7 @@ class BoardCard:
     Mirrors ``KanbanCardResponse`` so the route maps it field-for-field.
     ``can_archive``: the caller may archive or restore it (owner or admin).
     ``archive_refusal``: why the archive rules refuse it now, if they do.
+    ``step_now``: the step a run is making right now, if one is.
     """
 
     id: str
@@ -153,6 +154,7 @@ class BoardCard:
     updated_at: str | None = None
     can_archive: bool = False
     archive_refusal: str | None = None
+    step_now: str | None = None
 
 
 @dataclass(frozen=True)
