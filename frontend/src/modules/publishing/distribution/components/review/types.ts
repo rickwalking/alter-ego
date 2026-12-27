@@ -5,8 +5,10 @@ import type {
   CopyHistory,
   InstagramPublishResult,
   InstagramScheduleControls,
+  LinkedInControls,
 } from "@/modules/publishing/distribution/hooks/types";
 import type { ViewerLanguage } from "@/modules/publishing/distribution/types";
+import type { LinkedInStanding } from "@/schemas/linkedin";
 
 /** One slide as the page shows it. */
 export interface StageSlide {
@@ -101,11 +103,48 @@ export interface InstagramStatusProps {
   result: InstagramPublishResult;
 }
 
-export interface LinkedInBlockProps {
+export interface LinkedInByHandProps {
   text: string;
   language: ViewerLanguage;
   pdfHref: string;
   unsaved: boolean;
+}
+
+export interface LinkedInBlockProps extends LinkedInByHandProps {
+  projectId: string;
+  /** The carousel is approved, so it may be published from here. */
+  mayPublish: boolean;
+}
+
+export interface LinkedInProfileProps {
+  controls: LinkedInControls;
+}
+
+export interface LinkedInDirectProps extends LinkedInProfileProps {
+  text: string;
+  language: ViewerLanguage;
+  /** Unsaved, missing or too long text. */
+  closed: boolean;
+}
+
+export interface LinkedInStatusProps {
+  post: LinkedInStanding["post"];
+}
+
+export interface LinkedInActionsProps extends LinkedInDirectProps {
+  name: string;
+}
+
+export interface LinkedInPostProps {
+  /** Goes now, or at a time. */
+  ask: "ask" | "askLater";
+  text: string;
+  language: ViewerLanguage;
+  name: string;
+}
+
+export interface LinkedInPreviewProps extends LinkedInActionsProps {
+  onDone: () => void;
 }
 
 export interface SiteBlockProps {
@@ -189,4 +228,10 @@ export type ReviewTextTab = "caption" | "linkedin" | "blog";
 
 export interface UnsavedTextsGuardProps {
   dirty: boolean;
+}
+
+/** What LinkedIn sent back with the person; null when they did not agree. */
+export interface LinkedInReturnProps {
+  code: string | null;
+  state: string | null;
 }

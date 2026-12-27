@@ -858,3 +858,40 @@ ignore_imports =
     rag_backend.api.routes.rubrics -> rag_backend.infrastructure.database.models
     rag_backend.api.routes.sources -> rag_backend.infrastructure.container
     rag_backend.api.routes.sources -> rag_backend.infrastructure.database.models.source_comment
+
+# Contract: LinkedIn module application/domain exit-gate
+# The linkedin inner layers must stay free of frameworks, the global
+# container, and concrete infrastructure (incl. Postgres repos).
+# Currently clean — no ignore_imports; any NEW such import breaks CI.
+[importlinter:contract:linkedin-application-isolation]
+name = LinkedIn application/domain must not import frameworks, the global container, or infrastructure
+type = forbidden
+allow_indirect_imports = true
+unmatched_ignore_imports_alerting = none
+source_modules =
+    rag_backend.modules.linkedin.application
+    rag_backend.modules.linkedin.domain
+forbidden_modules =
+    sqlalchemy
+    fastapi
+    rag_backend.infrastructure
+
+# Contract: linkedin internals are private (import via the facade only)
+[importlinter:contract:linkedin-public-facade]
+name = linkedin internals are private (import via the facade only)
+type = forbidden
+allow_indirect_imports = true
+unmatched_ignore_imports_alerting = none
+source_modules =
+    rag_backend.api
+    rag_backend.agents
+    rag_backend.application
+    rag_backend.domain
+    rag_backend.infrastructure
+forbidden_modules =
+    rag_backend.modules.linkedin.domain
+    rag_backend.modules.linkedin.application
+    rag_backend.modules.linkedin.infrastructure
+    rag_backend.modules.linkedin.api
+    rag_backend.modules.linkedin.bootstrap
+    rag_backend.modules.linkedin.constants

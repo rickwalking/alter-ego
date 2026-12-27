@@ -49,6 +49,10 @@ _NOT_PUBLISHING = {
         "post checks first; withdraw only stops an ad"
     ),
     "modules/autopilot/infrastructure/meta_ads_gateway.py::pause": "it stops an ad",
+    "modules/linkedin/infrastructure/channel.py::_hand_over": (
+        "its only caller, upload, checks first"
+    ),
+    "modules/linkedin/infrastructure/sign_in.py::grant": "it connects a profile",
     "modules/publishing/infrastructure/legacy_publishing_acl.py::_release_row": (
         "its only caller, release_public, checks first"
     ),

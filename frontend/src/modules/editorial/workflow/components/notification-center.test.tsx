@@ -21,11 +21,14 @@ const NOTIFICATION: NotificationItem = {
   created_at: new Date(2026, 9, 17, 14, 5).toISOString(),
 };
 
-const hookState: { error: string | null } = { error: null };
+const hookState: { error: string | null; notifications: NotificationItem[] } = {
+  error: null,
+  notifications: [NOTIFICATION],
+};
 
 vi.mock("@/modules/editorial/workflow/hooks/use-notifications", () => ({
   useNotifications: () => ({
-    notifications: [NOTIFICATION],
+    notifications: hookState.notifications,
     unreadCount: 1,
     loading: false,
     error: hookState.error,
@@ -49,5 +52,23 @@ describe("NotificationCenter (AE-0417)", () => {
     fireEvent.click(screen.getByRole("button", { name: "ariaLabel" }));
     expect(screen.getByRole("alert")).toHaveTextContent("markReadFailed");
     hookState.error = null;
+  });
+
+  // Scenario: A scheduled post failed while nobody looked
+  it("says a LinkedIn notice in the language of the page", () => {
+    hookState.notifications = [
+      {
+        ...NOTIFICATION,
+        notification_type: "linkedin_not_posted",
+        title: "LinkedIn post failed",
+        body: "sent text",
+      },
+    ];
+    render(<NotificationCenter />);
+    fireEvent.click(screen.getByRole("button", { name: "ariaLabel" }));
+    expect(screen.getByText("linkedinTitle")).toBeInTheDocument();
+    expect(screen.getByText("linkedinBody")).toBeInTheDocument();
+    expect(screen.queryByText("sent text")).toBeNull();
+    hookState.notifications = [NOTIFICATION];
   });
 });

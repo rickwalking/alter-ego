@@ -49,8 +49,8 @@ function ScheduleTimes({
   );
 }
 
-/** Any other Brasília date and time. */
-function ScheduleOtherTime({
+/** Any Brasília date and time. */
+export function ScheduleOtherTime({
   disabled,
   onPick,
 }: Readonly<ScheduleOtherTimeProps>): React.ReactElement {

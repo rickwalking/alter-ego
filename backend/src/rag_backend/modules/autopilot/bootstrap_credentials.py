@@ -28,6 +28,7 @@ from rag_backend.modules.autopilot.credential_constants import (
     PUBLISHING_ENV_FALLBACK,
 )
 from rag_backend.modules.autopilot.infrastructure.credential_cipher import (
+    CredentialDecryptError,
     FernetTokenCipher,
     encryption_key_problem,
     encryption_key_usable,
@@ -151,8 +152,10 @@ def _dependencies(
 
 
 __all__ = [
+    "CredentialDecryptError",
     "CredentialRefreshTickAdapter",
     "CredentialTickConfig",
+    "FernetTokenCipher",
     "build_credential_refresh_tick",
     "build_stored_instagram_token_provider",
     "credential_tick_config",

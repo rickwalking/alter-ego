@@ -39,11 +39,19 @@ const TEAM = [
 ];
 
 export const STATUS_ROUTE = "GET /api/carousels/p1/publish/instagram/status";
+export const LINKEDIN_ROUTE = "GET /api/carousels/p1/publish/linkedin";
 export const PUBLISH_ROUTE = "POST /api/carousels/p1/publish/instagram";
 
 const BASE_ANSWERS: Answers = {
   "GET /api/studio-team": { body: TEAM },
   [STATUS_ROUTE]: { body: { state: "none" } },
+  [LINKEDIN_ROUTE]: {
+    body: {
+      offered: false,
+      connection: null,
+      post: { state: "none", scheduled_at: null, address: null, problem: null },
+    },
+  },
   "GET /api/carousels/p1/copy/versions": {
     body: { project_id: "p1", versions: [], next_before: null },
   },

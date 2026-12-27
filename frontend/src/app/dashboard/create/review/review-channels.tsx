@@ -64,6 +64,8 @@ function Channels({ page }: Readonly<ReviewChannelsProps>): React.JSX.Element {
       ) : null}
       {hasLinkedIn ? (
         <LinkedInBlock
+          projectId={project.id}
+          mayPublish={approved}
           text={language === "pt" ? saved.linkedinPt : saved.linkedinEn}
           language={language}
           pdfHref={files.pdfHrefs[language]}

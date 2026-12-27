@@ -7,6 +7,30 @@ import { useLocale, useTranslations } from "next-intl";
 import { Bell } from "lucide-react";
 import { formatLocaleDateTime } from "@/lib/locale-format";
 import { useNotifications } from "@/modules/editorial/workflow/hooks/use-notifications";
+import type { NotificationTextProps } from "./types";
+
+const LINKEDIN_NOT_POSTED = "linkedin_not_posted";
+
+/** The notices this page knows are said in its language, the others as sent. */
+function NotificationText({
+  item,
+}: Readonly<NotificationTextProps>): React.ReactElement {
+  const t = useTranslations("workflow.notifications");
+  const known = item.notification_type === LINKEDIN_NOT_POSTED;
+  const body = known ? t("linkedinBody") : item.body;
+  return (
+    <>
+      <p className="text-sm font-medium">
+        {known ? t("linkedinTitle") : item.title}
+      </p>
+      {body && (
+        <p className="text-xs text-muted-foreground mt-1 line-clamp-2">
+          {body}
+        </p>
+      )}
+    </>
+  );
+}
 
 export function NotificationCenter() {
   const t = useTranslations("workflow.notifications");
@@ -58,12 +82,7 @@ export function NotificationCenter() {
                 className="w-full text-left px-4 py-3 border-b hover:bg-muted/50 transition-colors"
                 onClick={() => void markRead(item.id)}
               >
-                <p className="text-sm font-medium">{item.title}</p>
-                {item.body && (
-                  <p className="text-xs text-muted-foreground mt-1 line-clamp-2">
-                    {item.body}
-                  </p>
-                )}
+                <NotificationText item={item} />
                 <p className="text-xs text-muted-foreground mt-1">
                   {formatLocaleDateTime(item.created_at, locale)}
                 </p>

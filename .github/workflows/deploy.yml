@@ -173,6 +173,8 @@ jobs:
             TELEGRAM_WEBHOOK_SECRET=${{ secrets.TELEGRAM_WEBHOOK_SECRET }}
             GROKBOT_API_KEY_SHA256=${{ secrets.GROKBOT_API_KEY_SHA256 }}
             CREDENTIALS_ENCRYPTION_KEY=${{ secrets.CREDENTIALS_ENCRYPTION_KEY }}
+            LINKEDIN_CLIENT_ID=${{ secrets.LINKEDIN_CLIENT_ID }}
+            LINKEDIN_CLIENT_SECRET=${{ secrets.LINKEDIN_CLIENT_SECRET }}
             AUTOPILOT_ENABLED=${{ secrets.AUTOPILOT_ENABLED || 'false' }}
             # AE-0572: requests can be on while spend stays off. Both default
             # false here; the secrets are what turns a test on.

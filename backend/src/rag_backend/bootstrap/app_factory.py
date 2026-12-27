@@ -133,6 +133,8 @@ from rag_backend.modules.dashboard_autopilot.api.router import (
     router as dashboard_autopilot_router,
 )
 from rag_backend.modules.image_bridge.api.router import router as image_bridge_router
+from rag_backend.modules.linkedin import linkedin_tick
+from rag_backend.modules.linkedin.api.router import router as linkedin_router
 from rag_backend.modules.studio_team.api.router import router as studio_team_router
 
 logger = get_logger()
@@ -166,9 +168,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     init_observability(settings)
 
     logger.info("application_startup", version=settings.app_version)
-
     run_startup_validations(settings)
-
     await init_db(
         settings.database_url,
         pool_size=settings.db_pool_size,
@@ -195,6 +195,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
             telegram_notify=autopilot.telegram_notify,
             boost=autopilot.boost,
             repost=autopilot.repost,
+            linkedin=linkedin_tick(settings),
         )
         worker_task = asyncio.create_task(
             run_workflow_workers(
@@ -339,6 +340,7 @@ def _register_routes(app: FastAPI) -> None:
     app.include_router(business_profile_router, prefix="/api")
     app.include_router(studio_team_router, prefix="/api")
     app.include_router(dashboard_autopilot_router, prefix="/api")
+    app.include_router(linkedin_router, prefix="/api")
     app.include_router(image_bridge_router, prefix="/api")
     app.include_router(image_bridge_inputs.router, prefix="/api")
 

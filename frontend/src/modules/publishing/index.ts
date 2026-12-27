@@ -125,6 +125,7 @@ export {
 export { FilesBlock } from "./distribution/components/review/files-block";
 export { InstagramBlock } from "./distribution/components/review/instagram-block";
 export { LinkedInBlock } from "./distribution/components/review/linkedin-block";
+export { LinkedInReturn } from "./distribution/components/review/linkedin-return";
 export { ReviewTexts } from "./distribution/components/review/review-texts";
 export { SiteBlock } from "./distribution/components/review/site-block";
 export { SlideStage } from "./distribution/components/review/slide-stage";

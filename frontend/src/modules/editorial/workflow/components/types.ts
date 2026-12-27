@@ -8,6 +8,11 @@
 
 import type { CarouselReprocessCapability } from "@/schemas/carousel-reprocess";
 import type { CarouselRetryCapability } from "@/schemas/carousel-retry";
+import type { NotificationItem } from "@/modules/editorial/workflow/types";
+
+export interface NotificationTextProps {
+  item: NotificationItem;
+}
 
 export interface BlogPostEditExtrasProps {
   postId: string;

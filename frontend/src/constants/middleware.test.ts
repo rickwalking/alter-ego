@@ -21,6 +21,12 @@ describe("middleware route helpers", () => {
       expect(isPublicRoute(PUBLIC_ROUTE_PATHS.CHAT)).toBe(true);
     });
 
+    // Scenario: The return page needs no session cookie to open
+    it("Then the return from LinkedIn is public, and nothing under /connect", () => {
+      expect(isPublicRoute("/connect/linkedin")).toBe(true);
+      expect(isPublicRoute("/connect")).toBe(false);
+    });
+
     // Scenario: The privacy policy is public
     it("Then the privacy policy is public", () => {
       expect(isPublicRoute(PUBLIC_ROUTE_PATHS.PRIVACY)).toBe(true);

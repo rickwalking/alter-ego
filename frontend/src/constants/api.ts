@@ -81,6 +81,12 @@ export const API_ENDPOINTS = {
   /** The schedule picker's recommended days and times. */
   CAROUSEL_PUBLISH_INSTAGRAM_SLOTS: (id: string) =>
     `/api/carousels/${id}/publish/instagram/slots`,
+  /** GET how it stands, POST to publish or schedule, DELETE to take it back. */
+  CAROUSEL_PUBLISH_LINKEDIN: (id: string) =>
+    `/api/carousels/${id}/publish/linkedin`,
+  /** PUT what LinkedIn sent back, DELETE to forget the profile. */
+  LINKEDIN_CONNECTION: "/api/carousels/linkedin/connection",
+  LINKEDIN_CONNECTION_START: "/api/carousels/linkedin/connection/start",
   CAROUSEL_PUBLISH: (id: string) => `/api/carousels/${id}/publish`,
   CAROUSEL_UNPUBLISH: (id: string) => `/api/carousels/${id}/unpublish`,
   CAROUSEL_REPAIR: (id: string) => `/api/carousels/${id}/repair`,

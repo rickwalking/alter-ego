@@ -18,6 +18,11 @@ export const PUBLIC_ROUTE_PATHS = {
   PRIVACY_EN: "/privacy",
   LOGIN: "/login",
   /**
+   * Where LinkedIn sends a person back. It is open because the browser holds the
+   * session back on the way from another site; the page itself asks the API with it.
+   */
+  LINKEDIN_RETURN: "/connect/linkedin",
+  /**
    * Session-expired logout handler. Must NOT live under `/api`: nginx proxies
    * every `/api/*` request to FastAPI, so a Next route there never runs in prod
    *.

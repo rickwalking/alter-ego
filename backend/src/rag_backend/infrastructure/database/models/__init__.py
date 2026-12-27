@@ -70,6 +70,11 @@ from rag_backend.infrastructure.database.models.generation_queue_registry import
 from rag_backend.infrastructure.database.models.image_bridge_registry import (
     IMAGE_BRIDGE_TABLES as IMAGE_BRIDGE_TABLES,
 )
+from rag_backend.infrastructure.database.models.linkedin import (
+    LinkedInConnectionModel,
+    LinkedInPostModel,
+    LinkedInVisitModel,
+)
 from rag_backend.infrastructure.database.models.notification import NotificationModel
 from rag_backend.infrastructure.database.models.palette import PaletteModel
 from rag_backend.infrastructure.database.models.persona_correction import (
@@ -120,6 +125,9 @@ __all__ = [
     "DocumentModel",
     "EditorialCommentModel",
     "EventOutboxModel",
+    "LinkedInConnectionModel",
+    "LinkedInPostModel",
+    "LinkedInVisitModel",
     "MessageModel",
     "NotificationModel",
     "PaletteModel",

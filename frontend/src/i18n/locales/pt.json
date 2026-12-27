@@ -1802,7 +1802,9 @@
       "title": "Notificações",
       "ariaLabel": "Notificações",
       "loading": "Carregando...",
-      "empty": "Nenhuma notificação nova"
+      "empty": "Nenhuma notificação nova",
+      "linkedinTitle": "O carrossel ainda não está no LinkedIn",
+      "linkedinBody": "Abra a página de revisão do carrossel para ver o motivo e tentar de novo."
     },
     "collaboration": {
       "lockedByOther": "{name} está editando este post. Suas alterações podem conflitar."
@@ -3197,7 +3199,64 @@
       "pdf": "Baixar o PDF ({language})",
       "open": "Abrir o LinkedIn",
       "attach": "Cole o texto e anexe o PDF como documento.",
-      "overLimit": "O texto passa do limite do LinkedIn. Encurte-o para publicar."
+      "overLimit": "O texto passa do limite do LinkedIn. Encurte-o para publicar.",
+      "hintDirect": "O PDF e o texto vão para o seu perfil.",
+      "connect": "Conectar o LinkedIn",
+      "connectAgain": "Conectar de novo",
+      "connectNote": "Quem publica neste estúdio poderá publicar no perfil conectado.",
+      "connectedAs": "Publica no perfil de {name}. A conexão vale até {date}.",
+      "endsSoon": "A conexão com o perfil de {name} termina em {date}. Conecte de novo para não perder posts agendados.",
+      "ended": "A conexão com o perfil de {name} terminou.",
+      "disconnect": "Desconectar",
+      "byHand": "Publicar à mão",
+      "publish": "Publicar em {language}",
+      "again": "Tentar de novo",
+      "ask": "Vai agora para o perfil de {name}, com o PDF em {language} e este texto:",
+      "askLater": "Vai para o perfil de {name} no horário escolhido, com o PDF em {language} e o texto salvo até lá. Agora ele é este:",
+      "languages": {
+        "pt": "português",
+        "en": "inglês"
+      },
+      "confirm": "Publicar agora",
+      "back": "Voltar",
+      "schedule": "Agendar",
+      "change": "Mudar horário",
+      "cancel": "Cancelar agendamento",
+      "pickTime": "Escolha o dia e a hora, no horário de Brasília.",
+      "scheduled": "Agendado para {when} (horário de Brasília)",
+      "publishing": "Publicando no LinkedIn… Pode levar alguns minutos.",
+      "published": "Publicado no LinkedIn",
+      "seePost": "Ver post",
+      "notPosted": "Não foi publicado. {reason}",
+      "unknown": "O LinkedIn não confirmou se publicou. Olhe o seu perfil antes de tentar de novo, para não publicar duas vezes.",
+      "openProfile": "Abrir o LinkedIn",
+      "notThere": "Não está lá, publicar de novo",
+      "problems": {
+        "not_set_up": "A publicação direta não está disponível aqui.",
+        "not_connected": "Nenhum perfil do LinkedIn está conectado.",
+        "connection_ended": "A conexão com o LinkedIn terminou. Conecte de novo.",
+        "connection_ends_before": "A conexão termina antes desse horário. Conecte de novo ou escolha outro.",
+        "permission_missing": "O LinkedIn não deu permissão para publicar. Conecte de novo e aceite a permissão.",
+        "state_invalid": "Essa volta do LinkedIn não vale mais. Conecte de novo.",
+        "not_approved": "O carrossel não está aprovado.",
+        "not_ready": "Os arquivos do carrossel não estão prontos.",
+        "may_not_publish": "A publicação está desligada para este estúdio.",
+        "text_missing": "Falta o texto do LinkedIn neste idioma.",
+        "text_too_long": "O texto passa do limite do LinkedIn. Encurte-o.",
+        "text_not_saved": "O texto mudou. Atualize a página e confira antes de publicar.",
+        "pdf_missing": "Falta o PDF neste idioma.",
+        "time_past": "Esse horário já passou. Escolha um horário futuro.",
+        "time_too_far": "No máximo 30 dias à frente.",
+        "already_sent": "Este carrossel já foi enviado ao LinkedIn neste idioma.",
+        "not_scheduled": "Não há agendamento para cancelar.",
+        "look_first": "Olhe o seu perfil no LinkedIn antes de tentar de novo.",
+        "too_many": "O LinkedIn recebeu pedidos demais. Tente mais tarde.",
+        "refused": "O LinkedIn recusou o pedido.",
+        "unreachable": "O LinkedIn não respondeu.",
+        "document_failed": "O LinkedIn não conseguiu ler o PDF.",
+        "interrupted": "O envio foi interrompido antes de publicar.",
+        "other": "Algo deu errado. Tente de novo."
+      }
     },
     "site": {
       "title": "Site",
@@ -3267,6 +3326,13 @@
         "placeholder": "Escreva o post do LinkedIn…",
         "empty": "Ainda não há post do LinkedIn neste idioma."
       }
+    },
+    "linkedinReturn": {
+      "title": "Conectar o LinkedIn",
+      "working": "Conectando o seu perfil…",
+      "done": "O perfil de {name} está conectado.",
+      "declined": "Nada foi conectado, porque a permissão não foi dada no LinkedIn.",
+      "back": "Voltar ao carrossel"
     }
   }
 }

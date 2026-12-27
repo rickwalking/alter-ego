@@ -1802,7 +1802,9 @@
       "title": "Notifications",
       "ariaLabel": "Notifications",
       "loading": "Loading...",
-      "empty": "No new notifications"
+      "empty": "No new notifications",
+      "linkedinTitle": "The carousel is not on LinkedIn yet",
+      "linkedinBody": "Open the review page of the carousel to see why and to try again."
     },
     "collaboration": {
       "lockedByOther": "{name} is currently editing this post. Your changes may conflict."
@@ -3197,7 +3199,64 @@
       "pdf": "Download the PDF ({language})",
       "open": "Open LinkedIn",
       "attach": "Paste the text and attach the PDF as a document.",
-      "overLimit": "The text is over LinkedIn's limit. Shorten it to publish."
+      "overLimit": "The text is over LinkedIn's limit. Shorten it to publish.",
+      "hintDirect": "The PDF and the text go to your profile.",
+      "connect": "Connect LinkedIn",
+      "connectAgain": "Connect again",
+      "connectNote": "Whoever publishes in this studio will be able to post on the connected profile.",
+      "connectedAs": "Posts on the profile of {name}. The connection lasts until {date}.",
+      "endsSoon": "The connection to the profile of {name} ends on {date}. Connect again so that no scheduled post is lost.",
+      "ended": "The connection to the profile of {name} ended.",
+      "disconnect": "Disconnect",
+      "byHand": "Post by hand",
+      "publish": "Publish in {language}",
+      "again": "Try again",
+      "ask": "This goes to the profile of {name} now, with the PDF in {language} and this text:",
+      "askLater": "This goes to the profile of {name} at the chosen time, with the PDF in {language} and the text saved by then. Now it is this:",
+      "languages": {
+        "pt": "Portuguese",
+        "en": "English"
+      },
+      "confirm": "Post now",
+      "back": "Back",
+      "schedule": "Schedule",
+      "change": "Change time",
+      "cancel": "Cancel schedule",
+      "pickTime": "Pick the day and the time, in Brasília time.",
+      "scheduled": "Scheduled for {when} (Brasília time)",
+      "publishing": "Publishing on LinkedIn… This can take a few minutes.",
+      "published": "Published on LinkedIn",
+      "seePost": "See post",
+      "notPosted": "It was not published. {reason}",
+      "unknown": "LinkedIn did not confirm whether it posted. Look at your profile before you try again, so that it is not posted twice.",
+      "openProfile": "Open LinkedIn",
+      "notThere": "It is not there, publish again",
+      "problems": {
+        "not_set_up": "Direct publishing is not available here.",
+        "not_connected": "No LinkedIn profile is connected.",
+        "connection_ended": "The connection to LinkedIn ended. Connect again.",
+        "connection_ends_before": "The connection ends before that time. Connect again or pick another.",
+        "permission_missing": "LinkedIn gave no permission to post. Connect again and accept the permission.",
+        "state_invalid": "This return from LinkedIn no longer counts. Connect again.",
+        "not_approved": "The carousel is not approved.",
+        "not_ready": "The files of the carousel are not ready.",
+        "may_not_publish": "Publishing is off for this studio.",
+        "text_missing": "The LinkedIn text in this language is missing.",
+        "text_too_long": "The text is over LinkedIn's limit. Shorten it.",
+        "text_not_saved": "The text changed. Refresh the page and check it before you publish.",
+        "pdf_missing": "The PDF in this language is missing.",
+        "time_past": "That time has passed. Pick a future time.",
+        "time_too_far": "At most 30 days ahead.",
+        "already_sent": "This carousel was already sent to LinkedIn in this language.",
+        "not_scheduled": "There is no schedule to cancel.",
+        "look_first": "Look at your LinkedIn profile before you try again.",
+        "too_many": "LinkedIn got too many requests. Try later.",
+        "refused": "LinkedIn refused the request.",
+        "unreachable": "LinkedIn did not answer.",
+        "document_failed": "LinkedIn could not read the PDF.",
+        "interrupted": "Sending stopped before anything was posted.",
+        "other": "Something went wrong. Try again."
+      }
     },
     "site": {
       "title": "Site",
@@ -3267,6 +3326,13 @@
         "placeholder": "Write the LinkedIn post…",
         "empty": "There is no LinkedIn post in this language yet."
       }
+    },
+    "linkedinReturn": {
+      "title": "Connect LinkedIn",
+      "working": "Connecting your profile…",
+      "done": "The profile of {name} is connected.",
+      "declined": "Nothing was connected, because the permission was not given on LinkedIn.",
+      "back": "Back to the carousel"
     }
   }
 }

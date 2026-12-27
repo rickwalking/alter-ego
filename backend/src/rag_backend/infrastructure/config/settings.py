@@ -99,6 +99,7 @@ class Settings(AutopilotAutofixSettings, GenerationQueueSettings):
     - ``credentials_encryption_key`` is the Fernet key for
       ``integration_credentials``; empty disables autopilot Instagram publishing and
       logs a startup warning.
+    - ``linkedin_client_*``: the LinkedIn app; empty leaves only the steps by hand.
     - ``grokbot_api_key_sha256`` is the scout key's sha256 hex digest (the
       plaintext is never stored); empty disables ``/api/autopilot/*`` (HTTP 503).
     - ``autopilot_x_resolver``: ``none`` never requests x.com or a mirror;
@@ -260,6 +261,9 @@ class Settings(AutopilotAutofixSettings, GenerationQueueSettings):
             "credentials_encryption_key",
         ),
     )
+
+    linkedin_client_id: str = ""
+    linkedin_client_secret: SecretStr = SecretStr("")
 
     grokbot_api_key_sha256: SecretStr = SecretStr("")
 

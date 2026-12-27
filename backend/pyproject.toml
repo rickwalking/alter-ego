@@ -170,6 +170,8 @@ module = [
     "rag_backend.modules.business_profile.domain.models",
     "rag_backend.modules.studio_team.api.schemas",
     "rag_backend.modules.dashboard_autopilot.api.schemas",
+    "rag_backend.modules.linkedin.api.schemas",
+    "rag_backend.modules.linkedin.infrastructure.answers",
 ]
 disable_error_code = ["explicit-any", "type-arg"]
 

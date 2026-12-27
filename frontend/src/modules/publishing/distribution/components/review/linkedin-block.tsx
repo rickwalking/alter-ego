@@ -1,43 +1,45 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { useLinkedIn } from "@/modules/publishing/distribution/hooks/use-linkedin";
 import { linkedinInvalid } from "@/modules/publishing/distribution/lib/copy-limits";
-import { CopyTextButton } from "../copy-text-button";
-import { ChannelBlock, ChannelLink } from "./channel-block";
+import { ChannelBlock } from "./channel-block";
+import { LinkedInByHand } from "./linkedin-by-hand";
+import { LinkedInDirect } from "./linkedin-direct";
 import type { LinkedInBlockProps } from "./types";
 
-const COMPOSE_URL = "https://www.linkedin.com/feed/?shareActive=true";
-
-/** LinkedIn takes the carousel by hand: the text, the PDF, and the place to post. */
+/** Publish on the connected profile. The steps by hand are always the way out. */
 export function LinkedInBlock({
-  text,
-  language,
-  pdfHref,
-  unsaved,
+  projectId,
+  mayPublish,
+  ...byHand
 }: Readonly<LinkedInBlockProps>): React.ReactElement {
   const t = useTranslations("reviewPage.linkedin");
+  const { text, language, unsaved } = byHand;
+  const controls = useLinkedIn(projectId, language);
+  const direct = mayPublish && controls.standing?.offered === true;
   const over = linkedinInvalid(text);
-  const shown = language.toUpperCase();
   return (
-    <ChannelBlock title={t("title")} hint={t("hint")}>
-      <ol className="list-decimal space-y-2 pl-5 text-sm marker:text-text-muted">
-        <li>
-          <CopyTextButton
+    <ChannelBlock title={t("title")} hint={t(direct ? "hintDirect" : "hint")}>
+      {direct ? (
+        <>
+          <LinkedInDirect
+            key={language}
+            controls={controls}
             text={text}
-            label={t("copy", { language: shown })}
-            disabled={unsaved || over || text.length === 0}
+            language={language}
+            closed={unsaved || over || text.length === 0}
           />
-        </li>
-        <li>
-          <ChannelLink href={pdfHref}>
-            {t("pdf", { language: shown })}
-          </ChannelLink>
-        </li>
-        <li>
-          <ChannelLink href={COMPOSE_URL}>{t("open")}</ChannelLink>{" "}
-          {t("attach")}
-        </li>
-      </ol>
+          <details className="space-y-2.5 text-sm">
+            <summary className="cursor-pointer text-text-muted">
+              {t("byHand")}
+            </summary>
+            <LinkedInByHand {...byHand} />
+          </details>
+        </>
+      ) : (
+        <LinkedInByHand {...byHand} />
+      )}
       {over ? <p className="text-sm text-neon-red">{t("overLimit")}</p> : null}
     </ChannelBlock>
   );

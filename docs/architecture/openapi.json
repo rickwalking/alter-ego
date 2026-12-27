@@ -4048,6 +4048,74 @@
         "title": "CompanyChoiceResponse",
         "type": "object"
       },
+      "ConnectReturn": {
+        "additionalProperties": false,
+        "description": "What LinkedIn sent back with the person.",
+        "properties": {
+          "code": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Code",
+            "type": "string"
+          },
+          "state": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "state"
+        ],
+        "title": "ConnectReturn",
+        "type": "object"
+      },
+      "ConnectStart": {
+        "description": "Where the person goes to agree.",
+        "properties": {
+          "address": {
+            "title": "Address",
+            "type": "string"
+          }
+        },
+        "required": [
+          "address"
+        ],
+        "title": "ConnectStart",
+        "type": "object"
+      },
+      "ConnectionView": {
+        "description": "The connected profile, without its token.",
+        "properties": {
+          "ended": {
+            "title": "Ended",
+            "type": "boolean"
+          },
+          "ends_at": {
+            "format": "date-time",
+            "title": "Ends At",
+            "type": "string"
+          },
+          "ends_soon": {
+            "title": "Ends Soon",
+            "type": "boolean"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "ends_at",
+          "ended",
+          "ends_soon"
+        ],
+        "title": "ConnectionView",
+        "type": "object"
+      },
       "ContentCalendarResponse": {
         "description": "Calendar view response.",
         "properties": {
@@ -8043,6 +8111,34 @@
         "title": "LastRepostView",
         "type": "object"
       },
+      "LinkedInView": {
+        "description": "All the page shows. ``offered`` is false where LinkedIn is not set up.",
+        "properties": {
+          "connection": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ConnectionView"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "offered": {
+            "title": "Offered",
+            "type": "boolean"
+          },
+          "post": {
+            "$ref": "#/components/schemas/PostView"
+          }
+        },
+        "required": [
+          "offered",
+          "post"
+        ],
+        "title": "LinkedInView",
+        "type": "object"
+      },
       "LocalizedSlideReview": {
         "description": "Bilingual slide copy exposed at content review.\n\n``text_sizes`` is sent with an edit only: a size step per language and text. Without\nit the stored sizes stay; an empty one puts every text back to its own size.\n``look`` works the same way.",
         "properties": {
@@ -9533,6 +9629,107 @@
         "title": "PlagiarismCheckResponse",
         "type": "object"
       },
+      "PostLanguage": {
+        "description": "The language of the text and of the document.",
+        "enum": [
+          "pt",
+          "en"
+        ],
+        "title": "PostLanguage",
+        "type": "string"
+      },
+      "PostState": {
+        "description": "Where the post of one carousel in one language is.",
+        "enum": [
+          "none",
+          "scheduled",
+          "publishing",
+          "published",
+          "failed",
+          "unknown"
+        ],
+        "title": "PostState",
+        "type": "string"
+      },
+      "PostView": {
+        "description": "What happened to the carousel on LinkedIn in one language.",
+        "properties": {
+          "address": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Address"
+          },
+          "problem": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Problem"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "scheduled_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scheduled At"
+          },
+          "state": {
+            "$ref": "#/components/schemas/PostState"
+          }
+        },
+        "required": [
+          "state",
+          "scheduled_at",
+          "address",
+          "problem"
+        ],
+        "title": "PostView",
+        "type": "object"
+      },
+      "Problem": {
+        "description": "Why something of LinkedIn did not happen.",
+        "enum": [
+          "not_set_up",
+          "not_connected",
+          "connection_ended",
+          "connection_ends_before",
+          "state_invalid",
+          "permission_missing",
+          "not_approved",
+          "not_ready",
+          "may_not_publish",
+          "text_missing",
+          "text_too_long",
+          "text_not_saved",
+          "pdf_missing",
+          "time_past",
+          "time_too_far",
+          "already_sent",
+          "not_scheduled",
+          "look_first",
+          "too_many",
+          "refused",
+          "unreachable",
+          "document_failed",
+          "interrupted"
+        ],
+        "title": "Problem",
+        "type": "string"
+      },
       "ProfileStatus": {
         "description": "``draft`` may reference parts not built yet; the others may not.",
         "enum": [
@@ -9810,6 +10007,43 @@
           "origin"
         ],
         "title": "PublicBlogPostSummary",
+        "type": "object"
+      },
+      "PublishBody": {
+        "additionalProperties": false,
+        "description": "Post it now, or at ``at``.\n\n``text`` is the text the page shows, so an unsaved change is never lost.\n``looked`` says that the person looked on LinkedIn after an answer got lost.",
+        "properties": {
+          "at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "At"
+          },
+          "language": {
+            "$ref": "#/components/schemas/PostLanguage"
+          },
+          "looked": {
+            "default": false,
+            "title": "Looked",
+            "type": "boolean"
+          },
+          "text": {
+            "maxLength": 6000,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "language",
+          "text"
+        ],
+        "title": "PublishBody",
         "type": "object"
       },
       "QualityRubricCreate": {
@@ -18025,6 +18259,107 @@
         ]
       }
     },
+    "/api/carousels/linkedin/connection": {
+      "delete": {
+        "description": "The token is deleted here. A scheduled post will say that nobody is connected.",
+        "operationId": "forget_connection_api_carousels_linkedin_connection_delete",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "409": {
+            "description": "One of the problems of LinkedIn"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Forget the connected LinkedIn profile",
+        "tags": [
+          "linkedin"
+        ]
+      },
+      "put": {
+        "description": "The secret is used up before LinkedIn is asked, whatever it answers.",
+        "operationId": "finish_connection_api_carousels_linkedin_connection_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConnectReturn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectionView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "409": {
+            "description": "One of the problems of LinkedIn"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Keep the connection of a person who came back from LinkedIn",
+        "tags": [
+          "linkedin"
+        ]
+      }
+    },
+    "/api/carousels/linkedin/connection/start": {
+      "post": {
+        "description": "The address holds a secret that works once, for this person and company.",
+        "operationId": "start_connection_api_carousels_linkedin_connection_start_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectStart"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "409": {
+            "description": "One of the problems of LinkedIn"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Where a person agrees to connect their LinkedIn profile",
+        "tags": [
+          "linkedin"
+        ]
+      }
+    },
     "/api/carousels/saved-covers": {
       "get": {
         "description": "The covers generated for earlier carousels, least used first.",
@@ -21046,6 +21381,182 @@
         "summary": "Instagram Publish Status",
         "tags": [
           "carousels"
+        ]
+      }
+    },
+    "/api/carousels/{project_id}/publish/linkedin": {
+      "delete": {
+        "description": "Refused once the post started.",
+        "operationId": "cancel_on_linkedin_api_carousels__project_id__publish_linkedin_delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "language",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/PostLanguage"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LinkedInView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "409": {
+            "description": "One of the problems of LinkedIn"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Take back a scheduled post",
+        "tags": [
+          "linkedin"
+        ]
+      },
+      "get": {
+        "description": "The connection of the company, and the post in this language.",
+        "operationId": "read_linkedin_api_carousels__project_id__publish_linkedin_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "language",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/PostLanguage",
+              "default": "pt"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LinkedInView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "How a carousel stands on LinkedIn",
+        "tags": [
+          "linkedin"
+        ]
+      },
+      "post": {
+        "description": "The post is kept first and sent after, so a second press finds it.",
+        "operationId": "publish_on_linkedin_api_carousels__project_id__publish_linkedin_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PublishBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LinkedInView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "409": {
+            "description": "One of the problems of LinkedIn"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Publish a carousel on LinkedIn, now or at a time",
+        "tags": [
+          "linkedin"
         ]
       }
     },

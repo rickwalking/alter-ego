@@ -30,8 +30,10 @@ from rag_backend.modules.autopilot.bootstrap import (
     notifier_is_configured,
 )
 from rag_backend.modules.autopilot.bootstrap_credentials import (
+    CredentialDecryptError,
     CredentialRefreshTickAdapter,
     CredentialTickConfig,
+    FernetTokenCipher,
     build_credential_refresh_tick,
     build_stored_instagram_token_provider,
     credential_tick_config,
@@ -96,8 +98,10 @@ __all__ = [
     "AutopilotRunnerTickAdapter",
     "AutopilotService",
     "AutopilotTickConfig",
+    "CredentialDecryptError",
     "CredentialRefreshTickAdapter",
     "CredentialTickConfig",
+    "FernetTokenCipher",
     "InstagramPublishTickAdapter",
     "InstagramStatusView",
     "InstagramTickConfig",

@@ -84,7 +84,7 @@ class CredentialRefreshTick(Protocol):
 
 
 class BoostRunTick(Protocol):
-    """One isolated autopilot pass (boosts, reposts) on the tick's session."""
+    """One isolated pass (boosts, reposts, LinkedIn) on the tick's session."""
 
     async def tick(self, db: AsyncSession) -> int:
         """Return how many requests the pass touched."""
@@ -116,6 +116,7 @@ class WorkflowWorkerServices:
     carousel_auto_archiver: CarouselAutoArchiver | None = None
     boost: BoostRunTick | None = None
     repost: BoostRunTick | None = None
+    linkedin: BoostRunTick | None = None
     publishes_blog: bool = True
 
 
@@ -137,6 +138,7 @@ class _TickCollaborators:
     carousel_auto_archiver: CarouselAutoArchiver | None = None
     boost: BoostRunTick | None = None
     repost: BoostRunTick | None = None
+    linkedin: BoostRunTick | None = None
 
 
 async def _run_tick(
@@ -232,6 +234,7 @@ async def _autopilot_steps(
         ("telegram_notices", services.telegram_notify),
         ("boost", services.boost),
         ("repost", services.repost),
+        ("linkedin", services.linkedin),
     )
     return {name: await _isolated(name, step, db) for name, step in steps}
 
@@ -282,6 +285,7 @@ async def run_workflow_workers(
         carousel_auto_archiver=services.carousel_auto_archiver,
         boost=services.boost,
         repost=services.repost,
+        linkedin=services.linkedin,
     )
     interval = settings.workflow_worker_interval_seconds
 

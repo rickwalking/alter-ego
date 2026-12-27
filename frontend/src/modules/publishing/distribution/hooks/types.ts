@@ -1,3 +1,6 @@
+import type { LinkedInProblem } from "@/modules/publishing/distribution/lib/linkedin-problem";
+import type { ViewerLanguage } from "@/modules/publishing/distribution/types";
+import type { LinkedInStanding } from "@/schemas/linkedin";
 import type {
   POST_STATE,
   UPLOAD_FAILURE,
@@ -344,4 +347,48 @@ export interface InstagramScheduleControls {
   openPicker: () => void;
   schedule: (at: string) => Promise<boolean>;
   unschedule: () => Promise<void>;
+}
+
+/** What a person asks of LinkedIn. */
+export interface LinkedInAsk {
+  /** The text the page shows. */
+  text: string;
+  /** The moment of a scheduled post; now without it. */
+  at?: string;
+  /** They looked on LinkedIn after an answer got lost. */
+  looked?: boolean;
+}
+
+/** Each tells whether it worked. */
+export interface LinkedInActions {
+  publish: (ask: LinkedInAsk) => Promise<boolean>;
+  cancel: () => Promise<boolean>;
+  connect: () => Promise<boolean>;
+  disconnect: () => Promise<boolean>;
+}
+
+/** Publishing one carousel in one language on LinkedIn. */
+export interface LinkedInControls extends LinkedInActions {
+  /** Undefined until the server answered. */
+  standing: LinkedInStanding | undefined;
+  /** Something of it is on its way to the server. */
+  pending: boolean;
+  /** Why the last action was refused. */
+  problem: LinkedInProblem | null;
+}
+
+/** Where the calls go, and what runs them. */
+export interface LinkedInCalls {
+  path: string;
+  /** The same with the language. */
+  url: string;
+  language: ViewerLanguage;
+  run: (action: () => Promise<unknown>) => Promise<boolean>;
+}
+
+/** How the return from LinkedIn went; both null while it is under way. */
+export interface LinkedInReturnState {
+  /** The connected profile. */
+  name: string | null;
+  problem: LinkedInProblem | null;
 }

@@ -39,6 +39,8 @@ PERSONAL_ONLY_SETTINGS: tuple[str, ...] = (
     "grokbot_image_webhook_url",
     "grokbot_image_webhook_auth_value",
     "credentials_encryption_key",
+    "linkedin_client_id",
+    "linkedin_client_secret",
     "autopilot_enabled",
     "autopilot_owner_user_id",
     "autopilot_persona_id",
@@ -172,6 +174,7 @@ def deployment_jobs(
         blog_generation_reaper=None,
         boost=None,
         repost=None,
+        linkedin=None,
         publishes_blog=False,
     )
 
