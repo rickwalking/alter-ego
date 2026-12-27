@@ -8,7 +8,11 @@ the OpenAI fallback when it is on.
 
 from __future__ import annotations
 
-from rag_backend.domain.protocols import CoverImageEditor, ImageGenerationService
+from rag_backend.domain.protocols import (
+    CoverImageEditor,
+    EditingImageService,
+    ImageGenerationService,
+)
 from rag_backend.infrastructure.config.settings import Settings
 from rag_backend.infrastructure.database.config import get_session_maker
 from rag_backend.infrastructure.logging import get_logger
@@ -80,8 +84,8 @@ def report_image_bridge_config(settings: Settings) -> bool:
 
 
 def build_carousel_openai_service(
-    settings: Settings, openai_service: ImageGenerationService
-) -> ImageGenerationService:
+    settings: Settings, openai_service: EditingImageService
+) -> EditingImageService:
     """The OpenAI-slot service for the registry, bridged when enabled.
 
     Disabled, or enabled without its URLs (logged at startup by

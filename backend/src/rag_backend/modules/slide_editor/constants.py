@@ -42,6 +42,25 @@ class Wish(StrEnum):
     OTHER = "other"
 
 
+class RequestState(StrEnum):
+    """Where a picture is that a person asked for on one slide."""
+
+    READING = "reading"
+    DRAWING = "drawing"
+    READY = "ready"
+    QUESTION = "question"
+    FAILED = "failed"
+
+
+class PictureMode(StrEnum):
+    """A picture drawn anew, or the present one with a change."""
+
+    NEW = "new"
+    EDIT = "edit"
+
+
+OPEN_REQUESTS = frozenset({RequestState.READING, RequestState.DRAWING})
+
 MAX_VERSIONS = 50
 """The newest versions kept for one carousel."""
 
@@ -64,6 +83,33 @@ REWORD_PATIENCE_SECONDS = 8.0
 
 REWORD_TOTAL_SECONDS = 90.0
 
+PICTURE_WISH_MIN_CHARS = 3
+PICTURE_WISH_MAX_CHARS = 600
+
+PICTURES_PER_CAROUSEL = 20
+"""How many asked pictures one carousel gets; questions and failures are free."""
+
+PICTURE_ATTEMPTS_PER_CAROUSEL = 60
+"""How many requests of any end one carousel takes."""
+
+OPEN_PICTURES_PER_CAROUSEL = 3
+"""How many slides may wait for a picture at once; they are drawn one by one."""
+
+PICTURE_BEAT_SECONDS = 30.0
+PICTURE_SILENCE = timedelta(minutes=2)
+"""A request without a sign of life for this long was lost with its server."""
+
+PICTURE_TOTAL_SECONDS = 1800.0
+
+PROBLEM_NOT_READ = "wish_not_read"
+PROBLEM_NOT_DRAWN = "not_drawn"
+PROBLEM_INTERRUPTED = "interrupted"
+PROBLEM_NOT_OURS = "picture_not_drawn_here"
+
+CODE_PICTURE_UNDER_WAY = "picture_under_way"
+CODE_DRAWS_ITS_OWN = "template_draws_its_own"
+CODE_TOO_MANY_PICTURES = "too_many_pictures_waiting"
+CODE_NO_PICTURES_LEFT = "no_pictures_left"
 CODE_TEXT_TOO_LARGE = "text_too_large_for_slide"
 CODE_TEXT_UNREADABLE = "text_unreadable"
 CODE_SLIDE_LOCKED = "slide_locked"
@@ -83,18 +129,22 @@ CODE_NO_SUGGESTION = "no_suggestion"
 CODE_WRITER_UNAVAILABLE = "writer_unavailable"
 
 __all__ = [
+    "CODE_DRAWS_ITS_OWN",
     "CODE_NOTHING_TO_FINISH",
+    "CODE_NO_PICTURES_LEFT",
     "CODE_NO_SUGGESTION",
     "CODE_NO_WORDS",
     "CODE_PHOTO_MISSING",
     "CODE_PICTURES_STARTED",
     "CODE_PICTURE_GONE",
+    "CODE_PICTURE_UNDER_WAY",
     "CODE_SLIDES_HELD",
     "CODE_SLIDES_NOT_APPROVED",
     "CODE_SLIDES_NOT_READY",
     "CODE_SLIDE_LOCKED",
     "CODE_TEXT_TOO_LARGE",
     "CODE_TEXT_UNREADABLE",
+    "CODE_TOO_MANY_PICTURES",
     "CODE_UNKNOWN_TEXT",
     "CODE_VOICE_TOO_LOW",
     "CODE_WAITING_FOR_PICTURES",
@@ -103,6 +153,19 @@ __all__ = [
     "FEEDBACK_MAX_CHARS",
     "MAX_TEXTS_PER_LANGUAGE",
     "MAX_VERSIONS",
+    "OPEN_PICTURES_PER_CAROUSEL",
+    "OPEN_REQUESTS",
+    "PICTURES_PER_CAROUSEL",
+    "PICTURE_ATTEMPTS_PER_CAROUSEL",
+    "PICTURE_BEAT_SECONDS",
+    "PICTURE_SILENCE",
+    "PICTURE_TOTAL_SECONDS",
+    "PICTURE_WISH_MAX_CHARS",
+    "PICTURE_WISH_MIN_CHARS",
+    "PROBLEM_INTERRUPTED",
+    "PROBLEM_NOT_DRAWN",
+    "PROBLEM_NOT_OURS",
+    "PROBLEM_NOT_READ",
     "REWORD_ATTEMPTS",
     "REWORD_MODEL_SECONDS",
     "REWORD_PATIENCE_SECONDS",
@@ -110,7 +173,9 @@ __all__ = [
     "SAME_VERSION_WINDOW",
     "TEXT_MAX_CHARS",
     "EditorStage",
+    "PictureMode",
     "PictureState",
+    "RequestState",
     "VersionKind",
     "Wish",
 ]

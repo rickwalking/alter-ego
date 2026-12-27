@@ -1,6 +1,6 @@
 """OpenAI image generation service (gpt-image-2).
 
-Wraps `openai.images.generate` behind the `ImageGenerationService`
+Wraps `openai.images.generate` and `openai.images.edit` behind the `EditingImageService`
 protocol so the carousel pipeline can swap between Gemini and OpenAI
 without touching the agent. The SDK call is sync; we push it to a
 thread via `asyncio.to_thread` to keep the agent async-clean.
@@ -18,12 +18,15 @@ from __future__ import annotations
 
 import asyncio
 import base64
-from collections.abc import Mapping
+from collections.abc import Iterator, Mapping
+from contextlib import contextmanager
 from pathlib import Path
+from typing import Final, Literal
 
 from openai import APIError, APIStatusError, OpenAI
 
-from rag_backend.domain.protocols import ImageGenerationService
+from rag_backend.domain.models.picture_edit import PictureEdit
+from rag_backend.domain.protocols import EditingImageService
 
 _DEFAULT_MODEL = "gpt-image-2"
 _DEFAULT_SIZE = "1536x1024"
@@ -37,6 +40,11 @@ _MSG_NOT_VERIFIED = (
     "verification at platform.openai.com/settings/organization/general "
     "before gpt-image-2 is available."
 )
+
+_EDIT_SIZES: Final[Mapping[str, Literal["1024x1536", "1536x1024"]]] = {
+    "1024x1536": "1024x1536",
+    "1536x1024": "1536x1024",
+}
 
 HTTP_STATUS_FORBIDDEN = 403
 
@@ -53,7 +61,7 @@ _RESPONSE_FIELD_ERROR = "error"
 _REQUEST_ID_HEADER = "x-request-id"
 
 
-class OpenAIImageService(ImageGenerationService):
+class OpenAIImageService(EditingImageService):
     """OpenAI Images 2.0 (`gpt-image-2`) implementation."""
 
     def __init__(
@@ -101,37 +109,60 @@ class OpenAIImageService(ImageGenerationService):
         cannot narrow a runtime string to the literal.
         """
         client = self._get_client()
-        try:
+        with _told_plainly():
             resp = client.images.generate(  # type: ignore[call-overload]
                 model=self._model,
                 prompt=prompt,
                 size=size,
                 n=1,
             )
-        except APIStatusError as exc:
-            detail = _openai_status_error_detail(exc)
-            detail_str = _ERR_DETAIL_FORMAT(f"{k}={v}" for k, v in detail.items())
-            if exc.status_code == HTTP_STATUS_FORBIDDEN:
-                raise RuntimeError(
-                    _ERR_NOT_VERIFIED_DETAIL.format(_MSG_NOT_VERIFIED, detail_str)
-                ) from exc
-            raise RuntimeError(_ERR_GENERATION_FAILED.format(detail_str)) from exc
-        except APIError as exc:
-            raise RuntimeError(_ERR_GENERATION_FAILED.format(exc)) from exc
-
-        data = getattr(resp, "data", None)
-        if not data:
-            raise RuntimeError(_ERR_NO_RESPONSE_DATA)
-
-        entry = data[0]
-        b64 = getattr(entry, "b64_json", None)
-        if not b64:
-            raise RuntimeError(_ERR_MISSING_B64_JSON)
-
         output = Path(output_path)
         output.parent.mkdir(parents=True, exist_ok=True)
-        output.write_bytes(base64.b64decode(b64))
+        output.write_bytes(_picture_of(resp))
         return output_path
+
+    async def edit_picture(self, edit: PictureEdit) -> bytes:
+        """The picture with the asked change, as the model sends it (PNG)."""
+        return await asyncio.to_thread(self._edit_sync, edit)
+
+    def _edit_sync(self, edit: PictureEdit) -> bytes:
+        client = self._get_client()
+        with _told_plainly():
+            resp = client.images.edit(
+                model=self._model,
+                image=edit.source,
+                prompt=edit.prompt,
+                size=_EDIT_SIZES[edit.size],
+                n=1,
+            )
+        return _picture_of(resp)
+
+
+@contextmanager
+def _told_plainly() -> Iterator[None]:
+    """Turn an error of the vendor into a ``RuntimeError`` that says what to do."""
+    try:
+        yield
+    except APIStatusError as exc:
+        detail = _openai_status_error_detail(exc)
+        detail_str = _ERR_DETAIL_FORMAT(f"{k}={v}" for k, v in detail.items())
+        if exc.status_code == HTTP_STATUS_FORBIDDEN:
+            raise RuntimeError(
+                _ERR_NOT_VERIFIED_DETAIL.format(_MSG_NOT_VERIFIED, detail_str)
+            ) from exc
+        raise RuntimeError(_ERR_GENERATION_FAILED.format(detail_str)) from exc
+    except APIError as exc:
+        raise RuntimeError(_ERR_GENERATION_FAILED.format(exc)) from exc
+
+
+def _picture_of(resp: object) -> bytes:
+    data = getattr(resp, "data", None)
+    if not data:
+        raise RuntimeError(_ERR_NO_RESPONSE_DATA)
+    b64 = getattr(data[0], "b64_json", None)
+    if not b64:
+        raise RuntimeError(_ERR_MISSING_B64_JSON)
+    return base64.b64decode(b64)
 
 
 def _openai_status_error_detail(exc: APIStatusError) -> dict[str, object]:

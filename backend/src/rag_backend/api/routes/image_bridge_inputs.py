@@ -2,7 +2,8 @@
 
 ``GET /api/v1/image-bridge/jobs/{job_id}/inputs/{index}``: the Grok Bot
 fetches each linked photo with ``X-Image-Bridge-Token`` set to the job's
-callback token. The photo is the owner's library photo re-encoded on each
+callback token. The photo is the owner's library photo, or the picture of a
+slide that is being changed, re-encoded on each
 request (PNG, metadata stripped, at most 1024 px); nothing is stored. It is
 served only while the job is pending and before its deadline; every refusal
 is a 404 so neither jobs nor photos can be probed. The response is never
@@ -18,6 +19,7 @@ from fastapi import APIRouter, Depends, Header, HTTPException, Response, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from rag_backend.api.dependencies.database import get_db
+from rag_backend.api.dependencies.slide_picture_request import changed_picture_input
 from rag_backend.modules.editorial.public import cover_generation_input
 from rag_backend.modules.image_bridge.public import (
     HEADER_CACHE_CONTROL,
@@ -71,6 +73,8 @@ async def get_job_input(
     if not 0 <= index <= _MAX_INDEX or not await gate.allows(job):
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=_NOT_FOUND)
     photo = await cover_generation_input(db, job.job_id, index)
+    if photo is None and index == 0:
+        photo = await changed_picture_input(db, job.job_id)
     if photo is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=_NOT_FOUND)
     return Response(

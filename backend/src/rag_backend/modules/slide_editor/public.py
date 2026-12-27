@@ -20,6 +20,19 @@ from rag_backend.modules.slide_editor.application.drawing import (
     Painter,
     drawing_file,
 )
+from rag_backend.modules.slide_editor.application.picture_requests import (
+    PictureRun,
+    SlideDesigner,
+    SlidePictures,
+    newest_by_slide,
+    pictures_left,
+)
+from rag_backend.modules.slide_editor.application.picture_source import (
+    ShownPicture,
+    refuse_without_pictures,
+    shown_picture,
+    slide_wish,
+)
 from rag_backend.modules.slide_editor.application.pictures import (
     KeptPicture,
     carousel_pictures,
@@ -45,7 +58,10 @@ from rag_backend.modules.slide_editor.application.work import (
 )
 from rag_backend.modules.slide_editor.bootstrap import (
     overflowing,
+    picture_log,
     slide_drafts,
+    slide_pictures,
+    start_picture,
     unreadable,
 )
 from rag_backend.modules.slide_editor.constants import (
@@ -55,14 +71,19 @@ from rag_backend.modules.slide_editor.constants import (
     CODE_SLIDES_NOT_APPROVED,
     CODE_TEXT_TOO_LARGE,
     CODE_TEXT_UNREADABLE,
+    CODE_UNKNOWN_TEXT,
     CODE_VOICE_TOO_LOW,
     CODE_WAITING_FOR_PICTURES,
     CODE_WRITER_UNAVAILABLE,
     FEEDBACK_MAX_CHARS,
     MAX_TEXTS_PER_LANGUAGE,
+    PICTURE_WISH_MAX_CHARS,
+    PICTURE_WISH_MIN_CHARS,
     TEXT_MAX_CHARS,
     EditorStage,
+    PictureMode,
     PictureState,
+    RequestState,
     VersionKind,
     Wish,
 )
@@ -75,11 +96,18 @@ from rag_backend.modules.slide_editor.domain.models import (
     SlidesHeldError,
     SlideWork,
 )
+from rag_backend.modules.slide_editor.domain.picture_request import PictureRequest
 from rag_backend.modules.slide_editor.domain.selection import Selection
 from rag_backend.modules.slide_editor.infrastructure.draft_rows import hold_carousel
 from rag_backend.modules.slide_editor.infrastructure.model_writer import (
     ModelWriter,
     WriterBrief,
+)
+from rag_backend.modules.slide_editor.infrastructure.picture_designer import (
+    ModelDesigner,
+)
+from rag_backend.modules.slide_editor.infrastructure.picture_rows import (
+    picture_being_changed,
 )
 
 __all__ = [
@@ -89,11 +117,14 @@ __all__ = [
     "CODE_SLIDES_NOT_APPROVED",
     "CODE_TEXT_TOO_LARGE",
     "CODE_TEXT_UNREADABLE",
+    "CODE_UNKNOWN_TEXT",
     "CODE_VOICE_TOO_LOW",
     "CODE_WAITING_FOR_PICTURES",
     "CODE_WRITER_UNAVAILABLE",
     "FEEDBACK_MAX_CHARS",
     "MAX_TEXTS_PER_LANGUAGE",
+    "PICTURE_WISH_MAX_CHARS",
+    "PICTURE_WISH_MIN_CHARS",
     "TEXT_MAX_CHARS",
     "CarouselSource",
     "DraftChangedError",
@@ -104,16 +135,24 @@ __all__ = [
     "EditorRefusalError",
     "EditorStage",
     "KeptPicture",
+    "ModelDesigner",
     "ModelWriter",
     "OpenDraft",
     "Painter",
+    "PictureMode",
+    "PictureRequest",
+    "PictureRun",
     "PictureState",
+    "RequestState",
     "RewordRequest",
     "Rewording",
     "Selection",
+    "ShownPicture",
+    "SlideDesigner",
     "SlideDrafts",
     "SlideIssue",
     "SlideLimits",
+    "SlidePictures",
     "SlideWork",
     "SlidesHeldError",
     "Suggestion",
@@ -129,17 +168,26 @@ __all__ = [
     "drawing_file",
     "hold_carousel",
     "keep_picture",
+    "newest_by_slide",
     "newly_approved",
     "open_deck",
     "overflowing",
+    "picture_being_changed",
     "picture_file",
+    "picture_log",
+    "pictures_left",
     "placed_on",
     "refuse_gone_pictures",
     "refuse_held",
     "refuse_unfinished",
+    "refuse_without_pictures",
+    "shown_picture",
     "slide_drafts",
     "slide_issues",
+    "slide_pictures",
+    "slide_wish",
     "small_picture",
+    "start_picture",
     "start_rewording",
     "text_limits",
     "unreadable",

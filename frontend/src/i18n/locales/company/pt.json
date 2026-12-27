@@ -67,5 +67,12 @@
     "form": {
       "namePlaceholder": "ex.: Atendimento"
     }
+  },
+  "slideEditor": {
+    "askPicture": {
+      "styles": {
+        "comic_neon": "Quadrinhos"
+      }
+    }
   }
 }

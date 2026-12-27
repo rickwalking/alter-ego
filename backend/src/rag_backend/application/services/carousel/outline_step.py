@@ -155,8 +155,10 @@ def _kept_as_asked(
 
 
 def _outcome(revision: OutlineRevision) -> RoundOutcome:
+    """What came of it. Words without a change or a refusal ask the person back."""
     if not revision.changed:
-        return RoundOutcome.UNCHANGED
+        asks = bool(revision.said) and not revision.refused
+        return RoundOutcome.QUESTION if asks else RoundOutcome.UNCHANGED
     return RoundOutcome.PARTLY if revision.refused else RoundOutcome.CHANGED
 
 

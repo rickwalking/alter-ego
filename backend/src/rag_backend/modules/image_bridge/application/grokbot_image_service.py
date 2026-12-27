@@ -9,7 +9,8 @@ the configured size as PNG. Every failure raises ``ImageBridgeJobError``, a
 whose ``image`` are links to the owner's photos (contract section 2.4, a
 slide-1 cover; the Grok Bot fetches them with the callback token) and returns
 the image fitted to the cover size as PNG. Its ``claim`` runs once a slot is
-free and can cancel the job before anything is sent.
+free and can cancel the job before anything is sent. ``edit_picture`` does the
+same with one picture we drew ourselves.
 """
 
 from __future__ import annotations
@@ -30,7 +31,8 @@ from rag_backend.domain.models.cover_generation import (
     CoverEditJob,
     CoverJobCancelledError,
 )
-from rag_backend.domain.protocols import ImageGenerationService
+from rag_backend.domain.models.picture_edit import PictureEdit
+from rag_backend.domain.protocols import EditingImageService
 from rag_backend.modules.generation_queue.events_public import (
     EVENT_IMAGE_JOB_REUSED,
     EVENT_IMAGE_JOB_STARTED,
@@ -141,7 +143,7 @@ class _StartedJob:
     token: str
 
 
-class GrokBotImageService(ImageGenerationService):
+class GrokBotImageService(EditingImageService):
     """Generates one image per call through an async Grok Bot job."""
 
     def __init__(self, deps: GrokBotImageDeps, config: GrokBotImageConfig) -> None:
@@ -172,23 +174,39 @@ class GrokBotImageService(ImageGenerationService):
 
     async def edit_image(self, job: CoverEditJob) -> bytes:
         """Run one image-edit job with the reference photos; the cover as PNG."""
-        base = self._config.callback_base_url.rstrip(URL_TRAILING_SLASH)
-        image = await self._run(
-            _JobSpec(
-                prompt=job.prompt,
-                model=self._config.model,
-                size=EDIT_REQUEST_SIZE,
-                project_id=job.project_id,
-                content_type=CONTENT_TYPE_COVER,
-                images=tuple(
-                    INPUT_URL_TEMPLATE.format(base=base, job_id=job.job_id, index=index)
-                    for index in range(job.photo_count)
-                ),
-                job_id=job.job_id,
-                claim=job.claim,
-            )
+        spec = _JobSpec(
+            prompt=job.prompt,
+            model=self._config.model,
+            size=EDIT_REQUEST_SIZE,
+            project_id=job.project_id,
+            content_type=CONTENT_TYPE_COVER,
+            images=self._links(job.job_id, job.photo_count),
+            job_id=job.job_id,
+            claim=job.claim,
         )
-        size = ImageSize.parse(COVER_GENERATION_SIZE)
+        return await self._edited(spec, COVER_GENERATION_SIZE)
+
+    async def edit_picture(self, edit: PictureEdit) -> bytes:
+        """Run one image-edit job with the picture itself; the changed one as PNG."""
+        spec = _JobSpec(
+            prompt=edit.prompt,
+            model=self._config.model,
+            size=edit.size,
+            project_id=edit.project_id,
+            images=self._links(edit.job_id, 1),
+            job_id=edit.job_id,
+        )
+        return await self._edited(spec, edit.size)
+
+    def _links(self, job_id: UUID, count: int) -> tuple[str, ...]:
+        base = self._config.callback_base_url.rstrip(URL_TRAILING_SLASH)
+        return tuple(
+            INPUT_URL_TEMPLATE.format(base=base, job_id=job_id, index=index)
+            for index in range(count)
+        )
+
+    async def _edited(self, spec: _JobSpec, wanted: str) -> bytes:
+        image, size = await self._run(spec), ImageSize.parse(wanted)
         request = NormalizeRequest(image, size.width, size.height)
         try:
             return await asyncio.to_thread(self._deps.codec.normalize, request)
@@ -228,7 +246,9 @@ class GrokBotImageService(ImageGenerationService):
                 )
             )
             return existing
-        started = self._new_job(spec if existing is None else _fresh(spec))
+        started = self._new_job(
+            spec if existing is None else replace(spec, job_id=None)
+        )
         await self._deps.repository.create(started.job)
         try:
             await self._deps.webhook.deliver(self._webhook_request(started, spec))
@@ -369,10 +389,6 @@ def image_job_id(output_path: str, prompt: str) -> UUID:
     """The same job id for the same image path and prompt."""
     digest = hashlib.sha256(prompt.encode()).hexdigest()
     return uuid5(JOB_ID_NAMESPACE, f"{output_path}|{digest}")
-
-
-def _fresh(spec: _JobSpec) -> _JobSpec:
-    return replace(spec, job_id=None)
 
 
 def _still_pending(job: ImageBridgeJob, now: datetime) -> bool:

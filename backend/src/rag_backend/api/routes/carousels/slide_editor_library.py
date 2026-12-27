@@ -79,6 +79,9 @@ _PATH = "/{project_id}/editor/picture-choices"
 _CAROUSELS_AT_ONCE = 4
 _ROWS_AT_ONCE = 40
 """Carousels read to find some with pictures; many have none yet."""
+_LAST_OFFSET = 100_000
+_ENOUGH = (2160, 2700)
+"""A slide in the size of the large files; a bigger picture shows nothing more."""
 
 
 @dataclass(frozen=True)
@@ -166,7 +169,9 @@ async def _of_others(desk: _Desk, offset: int) -> PictureChoicesResponse:
 
 @router.get(_PATH, summary="Pictures to choose from for a slide")
 async def picture_choices(
-    source: PictureSource, desk: DeskDep, offset: Annotated[int, Query(ge=0)] = 0
+    source: PictureSource,
+    desk: DeskDep,
+    offset: Annotated[int, Query(ge=0, le=_LAST_OFFSET)] = 0,
 ) -> PictureChoicesResponse:
     """Small ones, all in this answer; other carousels come a few at a time."""
     if source is PictureSource.OTHER_CAROUSELS:
@@ -218,7 +223,8 @@ async def upload_picture(
     """A JPEG, PNG or WebP of up to 5 MB, written anew without its hidden data."""
     del request
     content = await file.read(CREATOR_ASSET_MAX_BYTES + 1)
-    sent = CreatorAssetUpload(content, normalize_upload_mime(file.content_type))
+    mime = normalize_upload_mime(file.content_type)
+    sent = CreatorAssetUpload(content, mime, enough=_ENOUGH)
     try:
         clean = await asyncio.to_thread(validate_and_normalize_creator_asset, sent)
     except CreatorAssetValidationError as exc:

@@ -127,7 +127,7 @@ class CarouselArtifactBuildService:
         )
         await build_repo.upsert_build(build_record)
         try:
-            populate_staging(project_root, staging_dir)
+            populate_staging(project_root, staging_dir, request.slides)
             manifest = build_manifest(request, artifact_version, staging_dir)
             manifest_path = staging_dir / ARTIFACT_MANIFEST_FILENAME
             write_manifest(manifest_path, manifest)

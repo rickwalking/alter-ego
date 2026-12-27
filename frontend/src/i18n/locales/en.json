@@ -985,18 +985,10 @@
           "label": "Ask for another version of the texts",
           "hint": "Every slide is written again from what you say. What you changed by hand is replaced. To change only a part, select it on the slide.",
           "send": "Ask for another version"
-        },
-        "pictures": {
-          "label": "Ask for other pictures",
-          "hint": "Only the pictures with a tick are made again. The others and the texts stay as they are.",
-          "which": "Which pictures?",
-          "slide": "Slide {number}",
-          "all": "All",
-          "plan": "{count, plural, one {Only the picture of slide {list} will be redone.} other {Only the pictures of slides {list} will be redone.}}",
-          "pickOne": "Tick at least one picture.",
-          "send": "Ask for other pictures"
         }
-      }
+      },
+      "otherPicture": "Want another picture? Open the slide, go to Look, and change the picture or ask {name} for a new one.",
+      "designer": "the designer"
     }
   },
   "blogEditorial": {
@@ -2950,7 +2942,7 @@
       "hint": "Only this slide changes, and you can undo it.",
       "upload": "Send a picture",
       "sending": "Getting it ready…",
-      "uploadHint": "JPEG, PNG or WebP, up to 5 MB. Use only pictures you may publish.",
+      "uploadHint": "JPEG, PNG or WebP. Large photos are made smaller before they are sent. Only use pictures you may publish.",
       "from": "Where to look",
       "sources": {
         "this_carousel": "This carousel",
@@ -2972,6 +2964,48 @@
         "gone": "This picture is no longer there. Choose another one.",
         "tooOften": "Too many requests in a short time. Wait a minute and try again.",
         "failed": "This picture could not be used. The slide stays as it was."
+      }
+    },
+    "askPicture": {
+      "open": "Ask for a new picture",
+      "title": "Ask {name} for a picture",
+      "designer": "the designer",
+      "wish": "What should it show?",
+      "hint": "Describe the scene. To change only a detail of the present picture, say which: “the same, only without the coins”.",
+      "style": "Style",
+      "styles": {
+        "comic_neon": "Comic Neon",
+        "cinematic": "Cinematic Photoreal",
+        "hyperreal": "Hyperreal Graphic Novel",
+        "neo_anime": "Neo-Anime",
+        "flat_editorial": "Flat Editorial",
+        "pov_editorial": "Photo + Editorial (POV)"
+      },
+      "send": "Ask {name}",
+      "cancel": "Cancel",
+      "sending": "Sending…",
+      "reading": "{name} is reading your request.",
+      "drawing": "{name} is drawing. It usually takes about two minutes, and you can keep editing.",
+      "ready": "{name} finished the picture for this slide.",
+      "preview": "The new picture",
+      "use": "Use on this slide",
+      "again": "Ask again",
+      "undo": "Only this slide changes, and it can be undone.",
+      "asks": "{name} asks",
+      "few": "{left, plural, =0 {No new pictures are left for this carousel. You can still change to one that exists.} one {# new picture is left for this carousel.} other {# new pictures are left for this carousel.}}",
+      "unread": "The pictures you asked for could not be read.",
+      "retry": "Try again",
+      "problems": {
+        "picture_not_drawn_here": "A detail can only be changed in pictures drawn for this carousel, and the one on this slide came from elsewhere. Describe the whole scene to get a new picture.",
+        "wish_not_read": "The request could not be read just now. Try again.",
+        "not_drawn": "The picture could not be drawn. Nothing changed and it was not counted. Try again or describe it another way.",
+        "interrupted": "The drawing was interrupted. Nothing changed and it was not counted. Ask again.",
+        "picture_under_way": "A picture for this slide is already on its way.",
+        "too_many_pictures_waiting": "Three pictures are already on their way. Wait until one is ready.",
+        "no_pictures_left": "No new pictures are left for this carousel.",
+        "waiting_for_pictures": "The first pictures of this carousel have not been made yet.",
+        "tooOften": "Too many requests in a short time. Wait a minute and try again.",
+        "failed": "The request was not sent. Try again."
       }
     },
     "style": {

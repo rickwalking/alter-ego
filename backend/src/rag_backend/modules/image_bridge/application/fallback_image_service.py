@@ -7,11 +7,14 @@ primary's error propagates unchanged. Each image logs which provider made it.
 
 from __future__ import annotations
 
+from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
+from typing import TypeVar
 
 import structlog
 
-from rag_backend.domain.protocols import ImageGenerationService
+from rag_backend.domain.models.picture_edit import PictureEdit
+from rag_backend.domain.protocols import EditingImageService
 from rag_backend.modules.image_bridge.constants import (
     LOG_FALLBACK,
     LOG_IMAGE_GENERATED,
@@ -23,17 +26,19 @@ from rag_backend.modules.image_bridge.constants import (
 
 logger = structlog.get_logger()
 
+_Made = TypeVar("_Made")
+
 
 @dataclass(frozen=True)
 class FallbackImageConfig:
     """The two services and whether the fallback may run."""
 
-    primary: ImageGenerationService
-    fallback: ImageGenerationService
+    primary: EditingImageService
+    fallback: EditingImageService
     fallback_enabled: bool
 
 
-class FallbackImageService(ImageGenerationService):
+class FallbackImageService(EditingImageService):
     """Tries the primary; on failure, the fallback when enabled."""
 
     def __init__(self, config: FallbackImageConfig) -> None:
@@ -43,10 +48,19 @@ class FallbackImageService(ImageGenerationService):
         self, prompt: str, output_path: str, size: str | None = None
     ) -> str:
         """Generate with the primary, falling back on any exception."""
+        return await self._first_of(
+            lambda service: service.generate_image(prompt, output_path, size)
+        )
+
+    async def edit_picture(self, edit: PictureEdit) -> bytes:
+        """Edit with the primary, falling back on any exception."""
+        return await self._first_of(lambda service: service.edit_picture(edit))
+
+    async def _first_of(
+        self, ask: Callable[[EditingImageService], Awaitable[_Made]]
+    ) -> _Made:
         try:
-            result = await self._config.primary.generate_image(
-                prompt, output_path, size
-            )
+            result = await ask(self._config.primary)
         except Exception as exc:
             if not self._config.fallback_enabled:
                 raise
@@ -55,9 +69,7 @@ class FallbackImageService(ImageGenerationService):
                 image_provider=PROVIDER_OPENAI_FALLBACK,
                 reason=failure_reason(exc),
             )
-            result = await self._config.fallback.generate_image(
-                prompt, output_path, size
-            )
+            result = await ask(self._config.fallback)
             logger.info(LOG_IMAGE_GENERATED, image_provider=PROVIDER_OPENAI_FALLBACK)
             return result
         logger.info(LOG_IMAGE_GENERATED, image_provider=PROVIDER_GROKBOT)

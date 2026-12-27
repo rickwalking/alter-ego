@@ -7,6 +7,7 @@ import type {
   BackdropControlsProps,
   PictureControlsProps,
 } from "../types-look";
+import { AskPicture } from "./ask-picture";
 import { Choice } from "./choice";
 import { ColorField } from "./color-field";
 import { LookSection } from "./look-section";
@@ -75,7 +76,15 @@ export function BackdropControls({
         onChoose={(source) => change({ source })}
       />
       {backdrop.source === "picture" ? (
-        <PicturePicker view={view} backdrop={backdrop} onChange={change} />
+        <>
+          <PicturePicker view={view} backdrop={backdrop} onChange={change} />
+          <AskPicture
+            key={view.slide.index}
+            view={view}
+            backdrop={backdrop}
+            onChange={change}
+          />
+        </>
       ) : null}
       <Controls backdrop={backdrop} onChange={change} />
     </LookSection>

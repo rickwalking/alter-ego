@@ -24,6 +24,8 @@ MAX_STYLED_TEXTS = 60
 MAX_STYLED_WORDS = 12
 CHOSEN_PICTURES_DIR = "chosen"
 """The folder, beside the pictures of the slides, of those a person chose."""
+EARLIER_PICTURES_DIR = "earlier"
+"""The folder of the pictures of slides that another one replaced."""
 
 Color = Annotated[str, StringConstraints(pattern=r"^#[0-9a-f]{6}$", to_lower=True)]
 Percent = Annotated[int, Field(ge=0, le=100)]
@@ -219,6 +221,7 @@ def with_styling(
 
 __all__ = [
     "CHOSEN_PICTURES_DIR",
+    "EARLIER_PICTURES_DIR",
     "LABEL_MAX_CHARS",
     "LOOK_KEY",
     "LOOK_VERSION",

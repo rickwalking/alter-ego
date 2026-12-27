@@ -8,6 +8,7 @@ import type {
   SlideWork,
 } from "@/schemas/slide-editor";
 import { NO_LOOK } from "@/schemas/slide-look";
+import type { PictureRequests } from "@/schemas/slide-picture";
 import { server } from "./mocks/server";
 
 export const EDITED_PROJECT = "550e8400-e29b-41d4-a716-446655440000";
@@ -94,6 +95,8 @@ export class SlideEditorApi {
   backgrounds = true;
   /** The slides that show a picture. */
   picturePlaces: number[] = [];
+  /** The pictures asked for in the editor. */
+  requested: PictureRequests = { requests: [], left: 20, style: "comic_neon" };
   /** The slides whose look hides a text. */
   unreadable: number[] = [];
   saves: SlideWork[][] = [];
@@ -283,6 +286,10 @@ export class SlideEditorApi {
           const body = (await request.json()) as RewordRequest;
           return instead.reword ? instead.reword() : this.reword(body);
         },
+      ),
+      http.get(
+        at(API_ENDPOINTS.SLIDE_EDITOR_PICTURE_REQUESTS(EDITED_PROJECT)),
+        () => HttpResponse.json(this.requested),
       ),
       http.post(at(API_ENDPOINTS.SLIDE_EDITOR_PICTURES(EDITED_PROJECT)), () => {
         if (instead.pictures) {

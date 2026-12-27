@@ -21,6 +21,7 @@ from rag_backend.domain.constants import SHARED_IMAGES_DIR_NAME
 from rag_backend.domain.models import CarouselProject
 from rag_backend.domain.models.slide_look import (
     CHOSEN_PICTURES_DIR,
+    EARLIER_PICTURES_DIR,
     chosen_file,
     picture_of,
 )
@@ -36,7 +37,7 @@ from rag_backend.modules.slide_editor.domain.models import (
 _NAME = re.compile(
     r"(?:slide_\d+\.jpg|earlier/slide_\d+-\d+\.jpg|chosen/[0-9a-f]{32}\.(?:jpg|webp))"
 )
-_FOLDERS = (CHOSEN_PICTURES_DIR, "", "earlier")
+_FOLDERS = (CHOSEN_PICTURES_DIR, "", EARLIER_PICTURES_DIR)
 _NAME_LENGTH = 32
 _SMALL = (176, 220)
 _SMALL_QUALITY = 70
@@ -105,6 +106,19 @@ def _content_name(file: Path) -> str:
     return hashlib.sha256(file.read_bytes()).hexdigest()[:_NAME_LENGTH]
 
 
+def drawn_picture(project: CarouselProject, picture: str) -> str | None:
+    """The picture of a slide, or a replaced one, that the chosen one is a copy of."""
+    folder = _folder(project)
+    if folder is None:
+        return None
+    wanted = picture.partition(".")[0]
+    for place in ("", f"{EARLIER_PICTURES_DIR}/"):
+        for file in sorted((folder / place).glob("slide_*.jpg")):
+            if _content_name(file) == wanted:
+                return f"{place}{file.name}"
+    return None
+
+
 def keep_picture(project: CarouselProject, content: bytes, suffix: str) -> str:
     """Keep a picture for the slides of the carousel; returns its name for a look.
 
@@ -165,6 +179,7 @@ def _small(file: Path, made: int) -> str:
 __all__ = [
     "KeptPicture",
     "carousel_pictures",
+    "drawn_picture",
     "keep_picture",
     "picture_file",
     "refuse_gone_pictures",

@@ -13,6 +13,7 @@ import {
   type PictureChoice,
   type PictureChoices,
 } from "@/schemas/slide-picture";
+import { smallerPhoto } from "../lib/smaller-photo";
 import { PICTURE_PROBLEMS } from "../look-constants";
 import type {
   KeepingPicture,
@@ -47,13 +48,13 @@ export function usePictureChoices(
   });
 }
 
-function keep(
+async function keep(
   projectId: string,
   wanted: PictureChoice | File,
 ): Promise<KeptPicture> {
   if (wanted instanceof File) {
     const form = new FormData();
-    form.append(FILE_FIELD, wanted);
+    form.append(FILE_FIELD, await smallerPhoto(wanted));
     return apiUpload(
       API_ENDPOINTS.SLIDE_EDITOR_PICTURE_UPLOAD(projectId),
       keptPictureSchema,

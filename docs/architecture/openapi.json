@@ -105,6 +105,45 @@
         "title": "ApplyStrategyResponse",
         "type": "object"
       },
+      "AskPictureBody": {
+        "additionalProperties": false,
+        "description": "What to draw on one slide.\n\n``picture`` is the one chosen for the slide as the person sees it now; without it\nthe slide shows its own.",
+        "properties": {
+          "picture": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9a-f]{32}\\.(?:jpg|webp)$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Picture"
+          },
+          "slide_index": {
+            "minimum": 1.0,
+            "title": "Slide Index",
+            "type": "integer"
+          },
+          "style": {
+            "$ref": "#/components/schemas/PictureStyle"
+          },
+          "wish": {
+            "maxLength": 600,
+            "minLength": 3,
+            "title": "Wish",
+            "type": "string"
+          }
+        },
+        "required": [
+          "slide_index",
+          "wish",
+          "style"
+        ],
+        "title": "AskPictureBody",
+        "type": "object"
+      },
       "AutopilotState": {
         "description": "What the switch of a carousel shows.",
         "enum": [
@@ -9619,6 +9658,15 @@
         "title": "PictureGroup",
         "type": "object"
       },
+      "PictureMode": {
+        "description": "A picture drawn anew, or the present one with a change.",
+        "enum": [
+          "new",
+          "edit"
+        ],
+        "title": "PictureMode",
+        "type": "string"
+      },
       "PictureRef": {
         "additionalProperties": false,
         "description": "One picture: ``name`` within a carousel, or the id of a photo without one.",
@@ -9647,6 +9695,118 @@
         "title": "PictureRef",
         "type": "object"
       },
+      "PictureRequestResponse": {
+        "description": "What came of the newest request of one slide.\n\n``small`` is an address that holds a small picture. ``said`` is what was not\ndone, or a question back, in the words of whoever draws; ``problem`` names what went\nwrong.",
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "mode": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PictureMode"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "picture": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Picture"
+          },
+          "problem": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Problem"
+          },
+          "said": {
+            "title": "Said",
+            "type": "string"
+          },
+          "slide_index": {
+            "title": "Slide Index",
+            "type": "integer"
+          },
+          "small": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Small"
+          },
+          "state": {
+            "$ref": "#/components/schemas/RequestState"
+          },
+          "style": {
+            "title": "Style",
+            "type": "string"
+          },
+          "wish": {
+            "title": "Wish",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "slide_index",
+          "state",
+          "wish",
+          "style",
+          "mode",
+          "said",
+          "problem",
+          "picture",
+          "small"
+        ],
+        "title": "PictureRequestResponse",
+        "type": "object"
+      },
+      "PictureRequestsResponse": {
+        "description": "The newest request of each slide, and how many pictures can still be asked.\n\n``style`` is the one the carousel's own pictures are drawn in.",
+        "properties": {
+          "left": {
+            "title": "Left",
+            "type": "integer"
+          },
+          "requests": {
+            "items": {
+              "$ref": "#/components/schemas/PictureRequestResponse"
+            },
+            "title": "Requests",
+            "type": "array"
+          },
+          "style": {
+            "$ref": "#/components/schemas/PictureStyle"
+          }
+        },
+        "required": [
+          "requests",
+          "left",
+          "style"
+        ],
+        "title": "PictureRequestsResponse",
+        "type": "object"
+      },
       "PictureSource": {
         "description": "Where to look for a picture.",
         "enum": [
@@ -9668,6 +9828,19 @@
           "failed"
         ],
         "title": "PictureState",
+        "type": "string"
+      },
+      "PictureStyle": {
+        "description": "The styles a picture can be drawn in.",
+        "enum": [
+          "comic_neon",
+          "cinematic",
+          "hyperreal",
+          "neo_anime",
+          "flat_editorial",
+          "pov_editorial"
+        ],
+        "title": "PictureStyle",
         "type": "string"
       },
       "PlagiarismCheckResponse": {
@@ -11381,6 +11554,18 @@
         ],
         "title": "RepostView",
         "type": "object"
+      },
+      "RequestState": {
+        "description": "Where a picture is that a person asked for on one slide.",
+        "enum": [
+          "reading",
+          "drawing",
+          "ready",
+          "question",
+          "failed"
+        ],
+        "title": "RequestState",
+        "type": "string"
       },
       "ResearchSourceResponse": {
         "properties": {
@@ -19951,6 +20136,7 @@
             "required": false,
             "schema": {
               "default": 0,
+              "maximum": 100000,
               "minimum": 0,
               "title": "Offset",
               "type": "integer"
@@ -20109,6 +20295,114 @@
           }
         ],
         "summary": "Send a picture for a slide",
+        "tags": [
+          "carousels",
+          "carousel-slide-editor"
+        ]
+      }
+    },
+    "/api/carousels/{project_id}/editor/picture-requests": {
+      "get": {
+        "description": "The newest request of each slide, with a small picture when it is ready.",
+        "operationId": "picture_requests_api_carousels__project_id__editor_picture_requests_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PictureRequestsResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SlideEditorRefusalResponse"
+                }
+              }
+            },
+            "description": "Refused: locked, held by a check, or not ready"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "What came of the pictures asked for on slides",
+        "tags": [
+          "carousels",
+          "carousel-slide-editor"
+        ]
+      },
+      "post": {
+        "description": "Take the wish and start; one slide waits for one picture at a time.",
+        "operationId": "ask_picture_api_carousels__project_id__editor_picture_requests_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AskPictureBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PictureRequestsResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SlideEditorRefusalResponse"
+                }
+              }
+            },
+            "description": "Refused: locked, held by a check, or not ready"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Ask for another picture on one slide",
         "tags": [
           "carousels",
           "carousel-slide-editor"

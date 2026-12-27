@@ -69,6 +69,8 @@ export const API_ENDPOINTS = {
     `/api/carousels/${id}/editor/picture-choices`,
   SLIDE_EDITOR_PICTURE_UPLOAD: (id: string) =>
     `/api/carousels/${id}/editor/picture-choices/upload`,
+  SLIDE_EDITOR_PICTURE_REQUESTS: (id: string) =>
+    `/api/carousels/${id}/editor/picture-requests`,
   SLIDE_EDITOR_FINISH: (id: string) => `/api/carousels/${id}/editor/finish`,
   CAROUSEL_COPY: (id: string) => `/api/carousels/${id}/copy`,
   CAROUSEL_COPY_VERSIONS: (id: string) => `/api/carousels/${id}/copy/versions`,

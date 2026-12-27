@@ -26,6 +26,9 @@ from rag_backend.application.services.carousel.editorial_workflow_events import 
     emit_phase_event,
     emit_review_event,
 )
+from rag_backend.application.services.carousel.editorial_workflow_feedback import (
+    give_back_question_round,
+)
 from rag_backend.application.services.carousel.editorial_workflow_service_helpers import (
     FeedbackCorrectionContext,
     ResumeContext,
@@ -458,6 +461,9 @@ class EditorialWorkflowService:
         persisted = await self._orchestrator.get_state(params.project_id)
         if persisted is not None:
             state = persisted
+        state = await give_back_question_round(
+            self._orchestrator.engine, params, (prior, state)
+        )
         await self._sync_and_release_row(params.db, params.project_id, state)
         if (
             params.db is not None

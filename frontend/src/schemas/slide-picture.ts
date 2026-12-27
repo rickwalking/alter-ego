@@ -22,6 +22,32 @@ export const pictureChoicesSchema = z.object({
 /** `POST /api/carousels/{id}/editor/picture-choices` and its `/upload`. */
 export const keptPictureSchema = z.object({ picture: z.string() });
 
+const pictureRequestSchema = z.object({
+  id: z.string(),
+  slide_index: z.number(),
+  state: z.enum(["reading", "drawing", "ready", "question", "failed"]),
+  wish: z.string(),
+  style: z.string(),
+  /** What was not done, or a question back, in the words of the designer. */
+  said: z.string(),
+  /** What went wrong, by its code. */
+  problem: z.string().nullable(),
+  /** The new picture, as the look of a slide names it. */
+  picture: z.string().nullable(),
+  small: z.string().nullable(),
+});
+
+/** `GET` and `POST /api/carousels/{id}/editor/picture-requests`. */
+export const pictureRequestsSchema = z.object({
+  /** The newest request of each slide. */
+  requests: z.array(pictureRequestSchema),
+  left: z.number(),
+  /** The style of the carousel's own pictures. */
+  style: z.string(),
+});
+
+export type PictureRequest = z.infer<typeof pictureRequestSchema>;
+export type PictureRequests = z.infer<typeof pictureRequestsSchema>;
 export type PictureChoice = z.infer<typeof pictureChoiceSchema>;
 export type PictureGroup = z.infer<typeof pictureGroupSchema>;
 export type PictureChoices = z.infer<typeof pictureChoicesSchema>;
