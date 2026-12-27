@@ -1,6 +1,6 @@
 # AE-0754 — Ask for a new picture for one slide, inside the editor
 
-Status: In Development
+Status: Review
 Tier: T2
 Priority: High
 Type: Feature
@@ -37,15 +37,15 @@ A person says on the slide which picture they want and in which style, and gets 
 
 ## Acceptance Criteria
 
-- [ ] WHEN a person asks for a picture on a slide THEN the other slides SHALL stay as they are, and the slide too until the picture is used.
-- [ ] WHEN a person chooses any of the six styles THEN the picture SHALL be drawn in it, whatever the carousel's own style is.
-- [ ] WHEN the wish is a small change THEN the present picture SHALL be changed; WHEN it was not drawn here THEN the person SHALL be told and nothing drawn.
-- [ ] WHEN a part of the wish is not done THEN the answer SHALL say which.
-- [ ] WHEN the wish is unclear THEN a question SHALL come back and no picture SHALL be counted.
-- [ ] WHEN the server restarts meanwhile THEN the request SHALL end as interrupted within two minutes.
-- [ ] WHEN someone else's carousel, too many pictures or a second wish for the same slide is asked THEN it SHALL be refused.
-- [ ] WHEN an agent only asks back THEN the round SHALL not be counted.
-- [ ] WHEN a version of the files is made THEN it SHALL hold only the chosen pictures its slides show.
+- [x] WHEN a person asks for a picture on a slide THEN the other slides SHALL stay as they are, and the slide too until the picture is used.
+- [x] WHEN a person chooses any of the six styles THEN the picture SHALL be drawn in it, whatever the carousel's own style is.
+- [x] WHEN the wish is a small change THEN the present picture SHALL be changed; WHEN it was not drawn here THEN the person SHALL be told and nothing drawn.
+- [x] WHEN a part of the wish is not done THEN the answer SHALL say which.
+- [x] WHEN the wish is unclear THEN a question SHALL come back and no picture SHALL be counted.
+- [x] WHEN the server restarts meanwhile THEN the request SHALL end as interrupted within two minutes.
+- [x] WHEN someone else's carousel, too many pictures or a second wish for the same slide is asked THEN it SHALL be refused.
+- [x] WHEN an agent only asks back THEN the round SHALL not be counted.
+- [x] WHEN a version of the files is made THEN it SHALL hold only the chosen pictures its slides show.
 - [ ] Seen on the live site.
 
 ## Gherkin Scenarios

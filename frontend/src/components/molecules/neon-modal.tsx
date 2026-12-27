@@ -4,6 +4,7 @@ import { type ReactNode, useEffect, useId, useRef } from "react";
 import { createPortal } from "react-dom";
 import { NeonButton } from "@/components/atoms/neon-button";
 import { NeonCard } from "@/components/molecules/neon-card";
+import { useIsClient } from "@/lib/use-is-client";
 import { useFocusTrap } from "@/lib/use-focus-trap";
 
 export interface NeonModalProps {
@@ -40,6 +41,7 @@ export function NeonModal({
   closeLabel = DEFAULT_CLOSE_LABEL,
   describedBy,
 }: Readonly<NeonModalProps>): React.ReactElement | null {
+  const isClient = useIsClient();
   const cardRef = useRef<HTMLDivElement>(null);
   const titleId = useId();
   useFocusTrap(cardRef, open);
@@ -60,7 +62,7 @@ export function NeonModal({
     return null;
   }
 
-  return createPortal(
+  const dialog = (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center p-4 text-text-primary"
       style={{ background: "rgb(var(--rgb-ground) / 0.85)" }}
@@ -94,7 +96,7 @@ export function NeonModal({
           </div>
         )}
       </NeonCard>
-    </div>,
-    document.body,
+    </div>
   );
+  return isClient ? createPortal(dialog, document.body) : dialog;
 }

@@ -44,6 +44,7 @@ logger = structlog.get_logger(__name__)
 
 _LOG_NOT_READ = "slide_picture_wish_not_read"
 _LOG_NOT_DRAWN = "slide_picture_not_drawn"
+_LOG_NO_BEAT = "slide_picture_beat_not_stored"
 _LOG_DONE = "slide_picture_ready"
 
 
@@ -140,9 +141,13 @@ class PictureRun:
             beating.cancel()
 
     async def _beat(self) -> None:
+        """One sign of life that cannot be stored must not end the others."""
         while True:
             await asyncio.sleep(PICTURE_BEAT_SECONDS)
-            await self.log.beat(self.request.id)
+            try:
+                await self.log.beat(self.request.id)
+            except Exception as exc:
+                logger.warning(_LOG_NO_BEAT, error=type(exc).__name__)
 
     async def _carry_out(self) -> None:
         try:

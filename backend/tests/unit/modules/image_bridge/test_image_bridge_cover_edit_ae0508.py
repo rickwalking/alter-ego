@@ -166,7 +166,7 @@ async def test_edit_job_links_the_photos_and_returns_a_cover_png() -> None:
     assert len(json.dumps(body)) < 4096
     assert job is not None
     assert job.size == "1024x1536"
-    with Image.open(io.io.BytesIO(image)) as cover:
+    with Image.open(io.BytesIO(image)) as cover:
         assert cover.format == "PNG"
         assert cover.size == (1080, 1350)
 

@@ -203,6 +203,7 @@ async def test_a_run_shows_life_and_ends_when_it_takes_too_long(
         return ""
 
     log = AsyncMock()
+    log.beat.side_effect = [OSError("no database"), *[None] * 50]
     reading = WishReading(PictureMode.NEW, "Uma janela")
     designer = SimpleNamespace(read=AsyncMock(return_value=reading), draw=_forever)
     run = _run(designer, log)

@@ -11,16 +11,15 @@ import {
   type WorkflowFeedback,
 } from "@/modules/editorial";
 import type { EditorialWorkflowState } from "@/modules/publishing";
-import { useAgentName } from "@/modules/studio-team";
 import {
   useWorkflowFeedback,
   type CreateWorkflowApi,
 } from "./create-workflow-panel-state";
 import { WorkflowErrorAlert } from "./create-workflow-panel-parts";
 import { pictureNumbers } from "./live-pictures";
+import { OtherPicture } from "./other-picture";
 
 const FIELD_ID = "slides-feedback";
-const DESIGNER = "design";
 
 interface WorkflowProps {
   workflow: CreateWorkflowApi;
@@ -101,17 +100,6 @@ function OtherTexts({ workflow }: Readonly<WorkflowProps>): React.JSX.Element {
       form={form}
       onSend={form.handleRevise}
     />
-  );
-}
-
-/** Another picture is asked for in the editor. */
-function OtherPicture(): React.JSX.Element {
-  const t = useTranslations("create.slidesStep");
-  const agentName = useAgentName();
-  return (
-    <p className="text-text-muted">
-      {t("otherPicture", { name: agentName(DESIGNER) ?? t("designer") })}
-    </p>
   );
 }
 

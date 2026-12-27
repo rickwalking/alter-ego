@@ -67,5 +67,12 @@
     "form": {
       "namePlaceholder": "e.g. Customer service"
     }
+  },
+  "slideEditor": {
+    "askPicture": {
+      "styles": {
+        "comic_neon": "Comic"
+      }
+    }
   }
 }
