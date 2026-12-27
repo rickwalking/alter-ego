@@ -7,7 +7,7 @@ carousel's own slides changed, nothing is written and the caller is told.
 from __future__ import annotations
 
 from collections.abc import Callable, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime
 from typing import Protocol
 
@@ -79,6 +79,16 @@ class CurrentSlides:
     slides: tuple[SlideWork, ...]
     based_on: str
 
+    def settled(self, slides: Sequence[SlideWork]) -> tuple[SlideWork, ...]:
+        """``slides``, where one changed back is as approved as the carousel's own."""
+        own = {slide.index: slide for slide in self.slides if slide.approved}
+        return tuple(
+            replace(slide, approved=True)
+            if slide.index in own and slide.same_content(own[slide.index])
+            else slide
+            for slide in slides
+        )
+
 
 @dataclass(frozen=True)
 class OpenDraft:
@@ -108,18 +118,18 @@ class SlideDrafts:
         token = DraftToken(revision, self.current.based_on)
         if stored is None or stored.slides is None or stored.token != token:
             return OpenDraft(token, self.current.slides)
-        return OpenDraft(token, stored.slides, stored.saved_at)
+        return OpenDraft(token, self.current.settled(stored.slides), stored.saved_at)
 
     async def save(
         self, seen: DraftToken, slides: Sequence[SlideWork], user_id: str
     ) -> OpenDraft:
         """Store ``slides`` and keep a version of them."""
-        saved_at = self.now()
-        draft = DraftWrite(self.current.based_on, tuple(slides), user_id)
+        saved_at, settled = self.now(), self.current.settled(slides)
+        draft = DraftWrite(self.current.based_on, settled, user_id)
         await self._write(seen, draft)
         await self._keep_edit(draft)
         token = DraftToken(seen.revision + 1, self.current.based_on)
-        return OpenDraft(token, tuple(slides), saved_at)
+        return OpenDraft(token, settled, saved_at)
 
     async def finish(
         self, seen: DraftToken, slides: Sequence[SlideWork], user_id: str

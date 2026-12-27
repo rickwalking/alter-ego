@@ -197,7 +197,7 @@ async def test_an_open_slide_holds_the_finish(
     studio: Studio, files: AsyncMock, *, finished: bool
 ) -> None:
     page = await studio.page(TEST_COMPANY, finished=finished)
-    await page.put({"index": 3})
+    await page.put(titled(3))
     refused = await page.finish()
     assert refused.status_code == 422
     assert refused.json()["detail"]["code"] == "slides_not_approved"
@@ -336,6 +336,19 @@ async def test_the_editor_says_which_texts_are_final(
     await _give_approval(page, is_public=is_public)
     final = company is not None and is_public
     assert (await page.load())["texts_final"] is final
+
+
+# Scenario: A change typed back
+async def test_a_slide_typed_back_is_approved_again(studio: Studio) -> None:
+    page = await studio.page(None, finished=True)
+    first = cast(list[Json], page.seen["slides"])[0]
+    own = cast(dict[str, dict[str, str]], first["texts"])["pt"]["heading"]
+    changed = await page.put(titled(1))
+    assert changed.json()["slides"][0]["approved"] is False
+    assert changed.json()["changed"] is True
+    back = await page.put(titled(1, own))
+    assert back.json()["slides"][0]["approved"] is True
+    assert back.json()["changed"] is False
 
 
 # Scenario: The editor says that a post stays as it is

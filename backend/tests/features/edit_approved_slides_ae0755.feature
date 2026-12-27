@@ -1,4 +1,10 @@
-Feature: The editor knows whether a carousel is on Instagram
+Feature: Go on editing a finished carousel, and only save again
+
+  Scenario: A change typed back
+    Given a finished carousel with a changed slide
+    When the slide is typed back to what the files show
+    Then it is approved again without a word
+    And there is nothing to finish
 
   Scenario: The editor says that a post stays as it is
     Given a finished carousel

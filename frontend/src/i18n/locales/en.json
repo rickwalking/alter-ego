@@ -2802,7 +2802,7 @@
   "slideEditor": {
     "open": {
       "link": "Edit the slides",
-      "linkHint": "Change texts and sizes on the slide itself, then finish.",
+      "linkHint": "Change texts, pictures and looks on the slide itself.",
       "waiting": "There are changes in the slide editor that are not applied yet. If you approve now, they are left out.",
       "waitingLink": "Finish or undo the changes",
       "loading": "Opening the slides",
