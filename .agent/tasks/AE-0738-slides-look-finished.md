@@ -1,6 +1,6 @@
 # AE-0738 — Every slide looks finished
 
-Status: In Development
+Status: Review
 Tier: T2
 Priority: High
 Type: Bug
@@ -52,3 +52,4 @@ A new carousel has a picture on every slide but the closing card, and every text
 ## Progress Log
 
 - 2026-12-27: contracts, pictures, look and notices written; sample decks measured in both languages, on light and dark colours, over real, white and black pictures.
+- 2026-12-27: full local run done; pull request opened.

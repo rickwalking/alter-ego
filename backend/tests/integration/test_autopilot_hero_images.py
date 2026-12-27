@@ -11,8 +11,8 @@ checkpointer interrupts, run wrapper, the real image phase
 (``ensure_slides_from_outline`` + ``run_images``) and a file SQLite database.
 Only the LLM artifacts and the image vendor are faked.
 
-Autopilot projects use hero_lower_third_v4, where only the hook and impact slides get
-artwork (news, verdict and CTA carry none).
+Autopilot projects use the newest news contract, where every slide but the closing
+card gets a picture.
 """
 
 from __future__ import annotations
@@ -85,7 +85,7 @@ from rag_backend.modules.autopilot.infrastructure.editorial_driver import (
 
 _OWNER = "autopilot-owner"
 _SLIDES = 7
-_ARTWORK_SLIDES = (1, 3, 4, 5)
+_ARTWORK_SLIDES = (1, 2, 3, 4, 5, 6)
 _HERO_IMAGES = len(_ARTWORK_SLIDES)
 _PASSING_SCORE = 90
 _MAX_TICKS = 8
