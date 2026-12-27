@@ -162,6 +162,7 @@
   "POST /api/carousels/{project_id}/repair",
   "POST /api/carousels/{project_id}/republish",
   "POST /api/carousels/{project_id}/restore",
+  "POST /api/carousels/{project_id}/unpublish",
   "POST /api/carousels/{project_id}/workflow/reprocess",
   "POST /api/carousels/{project_id}/workflow/resume",
   "POST /api/carousels/{project_id}/workflow/retry",

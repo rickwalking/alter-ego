@@ -34,9 +34,10 @@ def _result(rowcount: int) -> MagicMock:
 
 def _session(*rowcounts: int) -> AsyncMock:
     session = AsyncMock()
+    session.scalar.return_value = None
     session.execute.side_effect = [
         _result(count) for count in rowcounts for _read_then_write in range(2)
-    ]
+    ] + [_result(0)]
     return session
 
 
@@ -50,7 +51,7 @@ async def test_a_release_that_loses_one_race_retries_and_commits() -> None:
 
     assert released is project
     assert project.is_public is True
-    assert session.execute.await_count == 4
+    assert session.execute.await_count == 5
     session.commit.assert_awaited_once()
 
 

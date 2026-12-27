@@ -146,7 +146,7 @@ class TestLegacyPublishingAcl:
 
     @pytest.mark.asyncio
     async def test_release_public_writes_only_the_release_columns(self) -> None:
-        """A targeted, version-guarded UPDATE then a single commit; no entity save."""
+        """A guarded UPDATE, the removal forgotten, one commit; no entity save."""
         project = CarouselProject(topic="AI", audience="devs", niche="tech")
         repo = AsyncMock(spec=CarouselRepository)
         session = AsyncMock()
@@ -159,7 +159,8 @@ class TestLegacyPublishingAcl:
         assert project.is_public is True
         assert project.current_phase == PHASE_PUBLISHED
         repo.update_project.assert_not_awaited()
-        statement = session.execute.await_args.args[0]
+        ran = [call.args[0] for call in session.execute.await_args_list]
+        _, statement, forgets = ran
         assert set(statement.compile().params) == {
             "id_1",
             "lock_version_1",
@@ -168,6 +169,7 @@ class TestLegacyPublishingAcl:
             "is_public",
             "current_phase",
         }
+        assert str(forgets).startswith("DELETE FROM carousel_site_removals")
         session.commit.assert_awaited_once()
 
     @pytest.mark.asyncio

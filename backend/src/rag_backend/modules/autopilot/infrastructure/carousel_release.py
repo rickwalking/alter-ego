@@ -17,6 +17,7 @@ from rag_backend.modules.publishing.public import (
     CarouselReleaseCommand,
     CarouselReleaseHandler,
     LegacyPublishingAcl,
+    is_off_the_site,
 )
 
 
@@ -31,12 +32,15 @@ class PublishingCarouselReleaser:
 
         A release that kept losing its ``lock_version`` compare-and-set is False,
         so the caller fails the approve and tells the owner. So is a carousel whose
-        business profile may not publish, which is audited.
+        business profile may not publish, which is audited. A carousel a person took
+        off the site is ready to post but does not go back there.
         """
         carousels = CarouselAutomationAcl(self._session)
         project = await carousels.load_project(command.project_id)
         if project is None:
             return False
+        if await is_off_the_site(self._session, command.project_id):
+            return True
         acl = LegacyPublishingAcl(self._session, carousels.repository)
         handler = CarouselReleaseHandler(AclCarouselReleaseAdapter(acl))
         try:

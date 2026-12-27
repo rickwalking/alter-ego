@@ -37,8 +37,8 @@ from tests.integration.website_cover_review_pg_support import (
 
 
 def sweep_tables() -> list[str]:
-    """The harness tables plus the slides the publish source reads."""
-    return [*tables(), "carousel_slides"]
+    """The harness tables plus what the publish source reads."""
+    return [*tables(), "carousel_slides", "carousel_site_removals"]
 
 
 APPROVED: dict[str, object] = {
