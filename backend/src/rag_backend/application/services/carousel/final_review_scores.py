@@ -59,7 +59,10 @@ from rag_backend.application.services.carousel.presentation_review_edits import 
     merge_localized_slide_edits,
 )
 from rag_backend.application.services.carousel.types import SlideDict
-from rag_backend.application.services.carousel_template.etiqueta import drawn_words
+from rag_backend.application.services.carousel_template.etiqueta import (
+    DrawnText,
+    drawn_words,
+)
 from rag_backend.application.services.carousel_template.prompts import project_prompts
 from rag_backend.domain.constants.carousel import LANGUAGE_PT
 from rag_backend.domain.constants.carousel_rubric import (
@@ -109,17 +112,20 @@ class _SavedDeck:
 
     @property
     def text(self) -> str:
-        """The slides as one text, slide by slide, for the judge."""
-        words = self._words.items()
-        return "\n\n".join(f"Slide {number}: {text}" for number, text in words)
+        """The slides as one text, slide by slide, for the judge; lists say so."""
+        return "\n\n".join(
+            f"Slide {number}{_list_mark(slide.points)}: {_joined(slide)}"
+            for number, slide in self._slides.items()
+        )
 
     @property
     def round_text(self) -> ScoredText:
         """The slides' words, one by one, for the rounds of the review."""
-        return ScoredText(self.rubric, self._words)
+        words = {number: _joined(slide) for number, slide in self._slides.items()}
+        return ScoredText(self.rubric, words)
 
     @property
-    def _words(self) -> dict[object, str]:
+    def _slides(self) -> Mapping[object, DrawnText]:
         """The text of every slide that has one, by its number."""
         if carousel_profile(self.project).visual.template == TEMPLATE_ETIQUETA:
             return _drawn_words(self.project, self.records)
@@ -136,6 +142,14 @@ class _SavedDeck:
         """Whether ``scores`` were given to this text under this rubric."""
         held = as_dict(scores) or {}
         return held.get(STATE_KEY_CONTENT_HASH) == content_hash(self.rubric, self.text)
+
+
+def _list_mark(points: int) -> str:
+    return f" (list of {points} points)" if points else ""
+
+
+def _joined(slide: DrawnText) -> str:
+    return "\n".join(slide.words)
 
 
 def _listed(source: Record | None, key: str) -> list[object]:
@@ -156,7 +170,7 @@ def _slide_texts(record: Record) -> Iterator[str]:
 
 def _drawn_words(
     project: CarouselProject, records: Sequence[Record]
-) -> dict[object, str]:
+) -> dict[object, DrawnText]:
     """What each slide draws: a saved text no reader sees is not judged."""
     slides = [
         cast(
@@ -171,16 +185,16 @@ def _drawn_words(
         for record in records
     ]
     drawn = drawn_words(project, slides, LANGUAGE_PT)
-    return {number: "\n".join(texts) for number, texts in drawn.items() if texts}
+    return {number: slide for number, slide in drawn.items() if slide.words}
 
 
-def _saved_words(records: Sequence[Record]) -> dict[object, str]:
+def _saved_words(records: Sequence[Record]) -> dict[object, DrawnText]:
     """Every saved text of each slide, for a template that does not tell what it draws."""
-    found: dict[object, str] = {}
+    found: dict[object, DrawnText] = {}
     for record in records:
         lines = [text.strip() for text in _slide_texts(record) if text.strip()]
         if lines:
-            found[record.get(SLIDE_INDEX_KEY)] = "\n".join(lines)
+            found[record.get(SLIDE_INDEX_KEY)] = DrawnText(tuple(lines))
     return found
 
 
