@@ -112,7 +112,8 @@ describe("a company's studio", () => {
 
 describe("the personal studio", () => {
   // Scenario: The personal studio stays as it was
-  it("keeps every tab, the blog draft, the stored text and the open list", () => {
+  // Scenario: A carousel that is never scored has no quality tab
+  it("keeps its tabs, the blog draft, the stored text and the open list", () => {
     show(
       <>
         {review}
@@ -121,7 +122,8 @@ describe("the personal studio", () => {
       </>,
       true,
     );
-    expect(screen.getAllByRole("tab")).toHaveLength(5);
+    const tabs = screen.getAllByRole("tab").map((tab) => tab.textContent);
+    expect(tabs).toEqual(["Carousel", "Blog", "Caption", "LinkedIn"]);
     expect(screen.getByText("blog draft")).toBeVisible();
     expect(screen.getByText("O **prazo**")).toBeVisible();
     expect(screen.getByText("The <strong>deadline</strong>")).toBeVisible();

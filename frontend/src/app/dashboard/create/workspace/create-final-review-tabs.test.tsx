@@ -80,6 +80,7 @@ function savedProject(
 function renderTabs(
   onCopySaved = vi.fn(() => Promise.resolve()),
   onCopyBusyChange = vi.fn(),
+  state = workflowState(),
 ): {
   onCopySaved: typeof onCopySaved;
   onCopyBusyChange: typeof onCopyBusyChange;
@@ -89,7 +90,7 @@ function renderTabs(
     <QueryClientProvider client={client}>
       <CreateFinalReviewTabs
         projectId={PROJECT_ID}
-        state={workflowState()}
+        state={state}
         onCopySaved={onCopySaved}
         onCopyBusyChange={onCopyBusyChange}
       />
@@ -348,5 +349,22 @@ describe("CreateFinalReviewTabs copy editing (AE-0505)", () => {
       expect(onCopyBusyChange).toHaveBeenLastCalledWith(false),
     );
     expect(screen.getByText("Saved.")).toBeInTheDocument();
+  });
+});
+
+describe("the quality tab of a personal carousel (AE-0735)", () => {
+  /** Scenario: A carousel that is never scored has no quality tab */
+  it("has no quality tab without scores", () => {
+    renderTabs();
+    expect(screen.queryByRole("tab", { name: "Quality" })).toBeNull();
+  });
+
+  /** Scenario: A carousel that is never scored has no quality tab */
+  it("keeps the quality tab when there are scores", () => {
+    renderTabs(undefined, undefined, {
+      ...workflowState(),
+      rubric_scores: { clarity: 8 },
+    });
+    expect(screen.getByRole("tab", { name: "Quality" })).toBeInTheDocument();
   });
 });

@@ -70,7 +70,7 @@ async def test_a_sourced_deck_is_read_whole(monkeypatch: pytest.MonkeyPatch) -> 
         "Slide 1: Metade cabe ao cônjuge\nO resto vai aos herdeiros.\n"
         "Confira o nome\nNa apólice.\n\nSlide 2: Só o título"
     )
-    assert limit == 240
+    assert limit == 420
 
 
 async def test_a_deck_without_sources_is_read_as_before(

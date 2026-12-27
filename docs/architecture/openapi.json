@@ -18922,7 +18922,7 @@
     },
     "/api/carousels/{project_id}/editor/files/{name}": {
       "get": {
-        "description": "The artwork itself: the preview route answers with the finished slide.",
+        "description": "The artwork itself: the preview route answers with the finished slide.\n\nA picture that is not made yet comes later under the same name, so nothing may\nkeep the answer that it is missing.",
         "operationId": "get_drawing_file_api_carousels__project_id__editor_files__name__get",
         "parameters": [
           {

@@ -51,14 +51,20 @@ class SlideLayoutRegistry:
         preferred: str | None = None,
         slide: Mapping[str, object] | None = None,
     ) -> SlideLayoutStrategy:
-        if preferred:
+        """The layout for one slide: the preferred one, unless it would draw no text.
+
+        ``hero_content`` draws the heading and the body. A slide that has only points
+        gets the layout that draws them.
+        """
+        content = slide or {}
+        structured = self._find_by_structured_content(slide_type, content)
+        only_points = structured is not None and _no_body(content)
+        if preferred and not (only_points and preferred == _FALLBACK_STRATEGY):
             strategy = self._strategies.get(preferred)
             if strategy and slide_type in strategy.supported_slide_types:
                 return strategy
-        if slide is not None:
-            structured = self._find_by_structured_content(slide_type, slide)
-            if structured is not None:
-                return structured
+        if structured is not None:
+            return structured
         for strategy in self._strategies.values():
             if slide_type in strategy.supported_slide_types:
                 return strategy
@@ -164,6 +170,11 @@ def _register_pov_strategies(registry: SlideLayoutRegistry) -> None:
     registry.register(save_checklist.SaveChecklistStrategy())
     registry.register(cta_follow.CtaFollowStrategy())
     registry.register(cover_card.CoverCardStrategy())
+
+
+def _no_body(slide: Mapping[str, object]) -> bool:
+    """The slide has no text under its heading."""
+    return not str(slide.get("body") or "").strip()
 
 
 def _has_structured_items(field: object) -> bool:
