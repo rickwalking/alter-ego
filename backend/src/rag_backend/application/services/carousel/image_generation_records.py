@@ -39,10 +39,21 @@ class ImageGenerationRecordInput:
     error_details: dict[str, object] | None = None
 
 
+def is_own_picture(path: Path, images_dir: Path) -> bool:
+    """Whether the file is in the carousel's own folder.
+
+    Two carousels can ask for the same picture. A file in the folder of the other one
+    does not go with this one's files, and may be of another company.
+    """
+    return path.resolve().is_relative_to(images_dir.parent.resolve())
+
+
 async def reuse_recorded_generation(
     repo: CarouselRepository,
     prompt: ImagePromptPackage,
+    images_dir: Path,
 ) -> str | None:
+    """The picture this carousel already has for the prompt, if any."""
     if not hasattr(repo, "get_image_generation_by_key"):
         logger.warning(
             "carousel_image_generation_lookup_unsupported",
@@ -71,6 +82,8 @@ async def reuse_recorded_generation(
     ):
         return None
     path = Path(record.output_path)
+    if not is_own_picture(path, images_dir):
+        return None
     return str(path) if (path.is_file() and is_valid_jpeg(path)) else None
 
 

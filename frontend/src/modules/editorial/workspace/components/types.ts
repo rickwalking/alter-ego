@@ -44,6 +44,33 @@ export interface PresentationInsightQuoteCardProps {
   insight: PresentationInsightQuote;
 }
 
+export interface PhaseFailedProps {
+  currentPhase: string;
+}
+
+export interface PicturesFailedProps {
+  slides: number[];
+  /** Whether a new try is offered below. */
+  canTryAgain: boolean;
+}
+
+export interface ErrorDetailProps {
+  message: string;
+}
+
+export interface FailureTitleProps {
+  /** How many pictures were not made. */
+  pictures: number;
+}
+
+export interface StartOverProps {
+  label?: string;
+  isPrimary: boolean;
+  isRunning: boolean;
+  disabled?: boolean;
+  onStart: () => void;
+}
+
 export interface WorkflowFailedCardProps {
   currentPhase: string;
   errorMessage: string | null | undefined;
@@ -54,6 +81,8 @@ export interface WorkflowFailedCardProps {
   /** Names the restart and makes it the secondary action. */
   restartLabel?: string;
   restartDisabled?: boolean;
+  /** Not known yet whether there is another way than starting over. */
+  checkingRecovery?: boolean;
   /** The slides whose picture was not made; the others keep theirs. */
   slidesWithoutPicture?: number[];
 }

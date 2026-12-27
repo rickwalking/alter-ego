@@ -14,6 +14,7 @@ export function CarouselReprocess({
   pending,
   canSubmit,
   error,
+  failedAgain,
   onReprocess,
 }: Readonly<CarouselReprocessProps>): React.ReactElement | null {
   const t = useTranslations("workflow.reprocess");
@@ -40,7 +41,10 @@ export function CarouselReprocess({
         canSubmit={canSubmit}
         onReprocess={onReprocess}
       />
-      <CarouselReprocessProgress capability={capability} />
+      <CarouselReprocessProgress
+        capability={capability}
+        failedAgain={failedAgain}
+      />
     </section>
   );
 }

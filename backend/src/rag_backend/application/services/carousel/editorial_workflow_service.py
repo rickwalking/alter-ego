@@ -57,6 +57,7 @@ from rag_backend.application.services.carousel.final_review_avatar import (
 from rag_backend.application.services.carousel.final_review_claims import (
     ensure_final_review_claims,
 )
+from rag_backend.application.services.carousel.last_run_status import tell_last_run
 from rag_backend.application.services.carousel.outline_by_mode import (
     ensure_citable_sources,
 )
@@ -75,7 +76,6 @@ from rag_backend.application.services.workflow_event_service import WorkflowEven
 from rag_backend.domain.constants.carousel_workflow import (
     PHASE_IMAGES,
     PHASE_RESEARCH,
-    PHASE_STATUS_AWAITING_HUMAN,
     PHASE_STATUS_IN_PROGRESS,
     REVIEW_ACTION_APPROVE,
     REVIEW_ACTION_REJECT,
@@ -550,18 +550,14 @@ class EditorialWorkflowService:
         project_id: str,
         db: AsyncSession | None = None,
     ) -> CarouselWorkflowState | None:
-        """Load workflow state from checkpointer; merge DB phase_status when DB says in_progress."""
+        """Load workflow state from checkpointer; the row says how the last run went."""
         state = await self._orchestrator.get_state(project_id)
         if state is None or not str(state.get("current_phase", "")).strip():
             return None
         if db is not None:
             project = await db.get(CarouselProjectModel, project_id)
-            if (
-                project is not None
-                and str(project.phase_status) == PHASE_STATUS_IN_PROGRESS
-                and str(state.get("phase_status", "")) == PHASE_STATUS_AWAITING_HUMAN
-            ):
-                state.update(phase_status=PHASE_STATUS_IN_PROGRESS, decision_taken=True)
+            if project is not None:
+                tell_last_run(state, str(project.phase_status))
         return state
 
     async def mark_resume_in_progress(

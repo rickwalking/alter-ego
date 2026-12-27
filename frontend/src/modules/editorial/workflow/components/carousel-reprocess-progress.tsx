@@ -16,17 +16,11 @@ const KNOWN_PHASES: ReadonlySet<string> = new Set([
   EDITORIAL_PHASES.PUBLISHED,
 ]);
 
-function FailureProgress({
-  capability,
-}: Readonly<CarouselReprocessProgressProps>): React.ReactElement {
+function FailureProgress(): React.ReactElement {
   const t = useTranslations("workflow.reprocess");
   return (
     <NeonAlert variant="destructive">
-      <NeonAlertDescription>
-        {capability.last_error_code
-          ? t("progress.failedWithCode", { code: capability.last_error_code })
-          : t("progress.failed")}
-      </NeonAlertDescription>
+      <NeonAlertDescription>{t("progress.failed")}</NeonAlertDescription>
     </NeonAlert>
   );
 }
@@ -78,9 +72,10 @@ function QueuedProgress({
 
 export function CarouselReprocessProgress({
   capability,
+  failedAgain = false,
 }: Readonly<CarouselReprocessProgressProps>): React.ReactElement | null {
   if (capability.status === QUEUE_STATUS.DEAD_LETTER) {
-    return <FailureProgress capability={capability} />;
+    return failedAgain ? <FailureProgress /> : null;
   }
   if (capability.status === QUEUE_STATUS.RUNNING) {
     return <RunningProgress capability={capability} />;

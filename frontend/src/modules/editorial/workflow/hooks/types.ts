@@ -126,6 +126,8 @@ export interface UseCarouselReprocessOptions {
   projectId: string;
   enabled: boolean;
   fallbackExpectedVersion?: number;
+  /** Whether the carousel's last run broke. */
+  failed?: boolean;
   refreshWorkflow: () => Promise<unknown>;
 }
 
@@ -161,13 +163,25 @@ export interface CarouselReprocessActionState {
   reprocess: () => Promise<void>;
 }
 
-export interface CarouselReprocessState {
+/** Where the carousel's run stands, as the queue tells it. */
+export interface CarouselReprocessStanding {
   capability: CarouselReprocessCapability | null;
-  pending: boolean;
   forbidden: boolean;
+  loadError: string | null;
+  progressVisible: boolean;
+  /** The run a person asked for here broke too. */
+  failedAgain: boolean;
+  /** The run just broke, and the API does not say yet what can be done. */
+  checking: boolean;
+}
+
+export interface CarouselReprocessState extends Omit<
+  CarouselReprocessStanding,
+  "loadError"
+> {
+  pending: boolean;
   canSubmit: boolean;
   error: string | null;
-  progressVisible: boolean;
   reprocess: () => Promise<void>;
 }
 
@@ -198,6 +212,8 @@ export interface CarouselRetryState {
   error: string | null;
   /** The capability offers Retry, or a request is pending or just failed. */
   visible: boolean;
+  /** The API does not say yet whether Retry is possible. */
+  checking: boolean;
   toast: CarouselRetryToast | null;
   dismissToast: () => void;
   retry: () => Promise<void>;

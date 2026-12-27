@@ -413,3 +413,66 @@ describe("useCarouselReprocess", () => {
     expect(mockFetch).toHaveBeenCalledTimes(1);
   });
 });
+
+/** Gherkin: picture-failures-ae0741.feature */
+describe("after a run broke", () => {
+  function renderPage() {
+    return renderHook(
+      ({ failed }: { failed: boolean }) =>
+        useCarouselReprocess({
+          projectId: PROJECT_ID,
+          enabled: true,
+          fallbackExpectedVersion: 4,
+          failed,
+          refreshWorkflow: () => Promise.resolve(),
+        }),
+      { wrapper, initialProps: { failed: false } },
+    );
+  }
+
+  // Scenario: The new try shows soon after the failure
+  // Scenario: Only a new try that broke is told as one
+  it("asks at once and every two seconds until the queue has ended the run", async () => {
+    const running = capability({
+      can_reprocess: false,
+      status: "running",
+      stuck_kind: null,
+    });
+    mockFetch.mockImplementation(() => Promise.resolve(reply(200, running)));
+    const { result, rerender } = renderPage();
+    await waitFor(() =>
+      expect(result.current.capability?.status).toBe("running"),
+    );
+    expect(result.current.checking).toBe(false);
+
+    rerender({ failed: true });
+    expect(result.current.checking).toBe(true);
+    await waitFor(() => expect(mockFetch).toHaveBeenCalledTimes(2));
+    expect(result.current.checking).toBe(true);
+
+    mockFetch.mockImplementation(() =>
+      Promise.resolve(reply(200, capability())),
+    );
+    await act(() => vi.advanceTimersByTimeAsync(REPROCESS_POLL_INTERVAL_MS));
+    await waitFor(() => expect(result.current.checking).toBe(false));
+    expect(result.current.capability?.stuck_kind).toBe("dead_letter");
+    expect(result.current.failedAgain).toBe(false);
+  });
+
+  // Scenario: Only a new try that broke is told as one
+  it("knows that the new try broke too", async () => {
+    mockFetch.mockImplementation((_url, options) =>
+      Promise.resolve(
+        options?.method === HTTP_METHODS.POST
+          ? reply(202, accepted())
+          : reply(200, capability()),
+      ),
+    );
+    const { result } = renderPage();
+    await waitFor(() => expect(result.current.canSubmit).toBe(true));
+    await act(() => result.current.reprocess());
+    expect(result.current.failedAgain).toBe(false);
+    await act(() => vi.advanceTimersByTimeAsync(REPROCESS_POLL_INTERVAL_MS));
+    await waitFor(() => expect(result.current.failedAgain).toBe(true));
+  });
+});
