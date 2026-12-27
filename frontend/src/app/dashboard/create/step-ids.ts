@@ -53,9 +53,10 @@ export const CREATE_STEP_TO_ROLES: Partial<
   [CREATE_STEP_IDS.REVIEW]: ["review"],
 };
 
-/** The names links used while texts and pictures were two tabs. */
+/** The names links used while texts and pictures were two tabs, and the step between. */
 const EARLIER_STEP_IDS: ReadonlyMap<string, CreateStepId> = new Map([
   ["content", CREATE_STEP_IDS.SLIDES],
+  ["design", CREATE_STEP_IDS.SLIDES],
   ["images", CREATE_STEP_IDS.SLIDES],
 ]);
 

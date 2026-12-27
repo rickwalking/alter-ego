@@ -57,3 +57,4 @@ A person edits the slides as they will be published from the moment the texts ex
 
 - 2026-12-27: starts, editing rules and the approval written, then the step, the board card and the removal of the forms.
 - 2026-12-27: tried in a real browser over Postgres, on a computer and a phone, in two studios. Changed after that: the line of who works has no box, the slide is larger on a phone, and the list of steps moves to the open one.
+- 2026-12-27: the second check found the editor closed once the workflow had reached the pictures inside the approval of the design. The step the decision was taken at counts now, and a test covers a change and a reload there.

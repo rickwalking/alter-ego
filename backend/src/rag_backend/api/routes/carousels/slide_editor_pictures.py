@@ -92,7 +92,7 @@ async def slide_pictures(editor: OpenEditor) -> SlidePicturesResponse | None:
     if editor.mark.phase_status == PHASE_STATUS_FAILED:
         return SlidePicturesResponse(state=PictureState.FAILED)
     drawn = editor.deck.stage is EditorStage.PICTURES
-    if drawn and (editor.mark.runs.approves or not editor.in_progress):
+    if drawn and (editor.mark.runs.approves_pictures or not editor.in_progress):
         return SlidePicturesResponse(state=PictureState.READY)
     if editor.in_progress:
         phase = editor.deck.source.state.get("current_phase")

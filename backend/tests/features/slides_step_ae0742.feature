@@ -30,6 +30,11 @@ Feature: One step for the slides, from the texts to the pictures
     When a text is changed
     Then it is saved and the pictures go on
 
+  Scenario: Slides are edited while their pictures are drawn by the design's approval
+    Given the approval of the texts or the design, whose run draws the pictures now
+    When a text is changed and the page is opened again
+    Then the change is there and the slides can still be changed
+
   Scenario: A run that may write the slides is waited for
     Given a run that may write the texts again
     When a text is changed

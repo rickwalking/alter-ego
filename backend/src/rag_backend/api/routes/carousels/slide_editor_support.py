@@ -177,7 +177,7 @@ def keeps_texts(deck: EditorDeck, runs: StepRuns) -> bool:
     The approval of the pictures ends the step, so nothing is edited after it.
     """
     if deck.stage is EditorStage.PICTURES:
-        return not runs.approves
+        return not runs.approves_pictures
     return (
         runs.keeps_texts and deck.stage is EditorStage.REVIEW and deck.texts_are_written
     )

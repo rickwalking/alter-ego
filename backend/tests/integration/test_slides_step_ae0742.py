@@ -147,6 +147,25 @@ async def test_a_text_is_saved_while_its_picture_is_made(
     assert (await page.put(titled(4, "Outro título"))).status_code == 200
 
 
+# Scenario: Slides are edited while their pictures are drawn by the design's approval
+@pytest.mark.parametrize("company", STUDIOS)
+@pytest.mark.parametrize("decided_at", [PHASE_CONTENT, PHASE_DESIGN])
+async def test_a_text_is_saved_after_the_workflow_reached_the_pictures(
+    studio: Studio, company: str | None, decided_at: str
+) -> None:
+    page = await _starting(studio, company)
+    await _change(page, current_phase=decided_at, phase_status=_BUSY)
+    studio.still.states[page.project_id]["current_phase"] = PHASE_IMAGES
+    await page.load()
+    assert (page.seen["running"], _pictures(page)) == (False, "making")
+
+    assert (await page.put(titled(3))).status_code == 200
+
+    reloaded = await studio.other_person(page, company)
+    assert _heading(reloaded) == HEADING
+    assert reloaded.seen["running"] is False
+
+
 # Scenario: A run that may write the slides is waited for
 @pytest.mark.parametrize("parked", [True, False])
 async def test_a_run_that_may_write_the_texts_is_waited_for(

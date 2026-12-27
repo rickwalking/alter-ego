@@ -8,6 +8,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from rag_backend.domain.constants.carousel_workflow import (
+    PHASE_IMAGES,
     REVIEW_ACTION_APPROVE,
     RUN_ACTION_REDRIVE,
     STRUCTURED_FEEDBACK_EDITED_SLIDES_KEY,
@@ -23,7 +24,13 @@ _ACTIONS = frozenset({REVIEW_ACTION_APPROVE, RUN_ACTION_REDRIVE})
 
 
 async def step_runs(session: AsyncSession, project_id: str) -> StepRuns:
-    """Read what the active runs of the carousel were asked."""
+    """Read what the active runs of the carousel were asked.
+
+    The row of the carousel keeps the step of the decision until the run ends, while
+    the workflow goes on: the run that draws the pictures approved the step before.
+    """
+    from rag_backend.infrastructure.database.models import CarouselProjectModel
+
     payloads = await session.scalars(
         select(GenerationRunModel.payload).where(
             GenerationRunModel.carousel_project_id == project_id,
@@ -31,8 +38,14 @@ async def step_runs(session: AsyncSession, project_id: str) -> StepRuns:
         )
     )
     found = list(payloads)
+    decided_at = await session.scalar(
+        select(CarouselProjectModel.current_phase).where(
+            CarouselProjectModel.id == project_id
+        )
+    )
+    approved = any(one.get(_ACTION) == REVIEW_ACTION_APPROVE for one in found)
     return StepRuns(
-        approves=any(one.get(_ACTION) == REVIEW_ACTION_APPROVE for one in found),
+        approves_pictures=approved and decided_at == PHASE_IMAGES,
         keeps_texts=bool(found) and all(_keeps_texts(one) for one in found),
     )
 

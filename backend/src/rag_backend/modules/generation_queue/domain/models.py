@@ -259,8 +259,8 @@ def adopt_stage(project_id: str, project_title: str) -> StageCommand:
 class StepRuns:
     """The active runs of a carousel; nothing is known of one without any."""
 
-    approves: bool = False
-    """One of them is the approval of a step."""
+    approves_pictures: bool = False
+    """One of them is the approval given to the pictures, which ends the editing."""
     keeps_texts: bool = False
     """None was asked for other texts, and none takes edited slides along."""
 

@@ -23,6 +23,7 @@ describe("create step ids", () => {
   // Scenario: A link to one of the two earlier steps opens the slides
   it.each([
     ["content", CREATE_STEP_IDS.SLIDES],
+    ["design", CREATE_STEP_IDS.SLIDES],
     ["images", CREATE_STEP_IDS.SLIDES],
     ["slides", CREATE_STEP_IDS.SLIDES],
     ["toString", CREATE_STEP_IDS.BRIEF],
