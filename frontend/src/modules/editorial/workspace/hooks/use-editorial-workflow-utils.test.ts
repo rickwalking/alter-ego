@@ -784,6 +784,49 @@ describe("run metadata merge (AE-0315)", () => {
     ).toBeNull();
   });
 
+  // Scenario: What was told ends with its step
+  it("keeps what the run tells until another step begins", () => {
+    const told = mergeWorkflowState(
+      "p",
+      { ...runningState, run_phase: "content", waiting_ahead: 1 },
+      {
+        event: EDITORIAL_WORKFLOW_SSE_EVENTS.RUN_WORK,
+        project_id: "project-1",
+        run_work: { act: "writing", done: 1, total: 7 },
+      },
+    );
+    expect(told.run_work).toEqual({ act: "writing", done: 1, total: 7 });
+    expect(told.run_phase).toBe("content");
+    expect(told.waiting_ahead).toBeNull();
+
+    const after = (event: string) =>
+      mergeWorkflowState("p", told, { event, project_id: "project-1" });
+    expect(after(EDITORIAL_WORKFLOW_SSE_EVENTS.PROGRESS).run_work).toEqual(
+      told.run_work,
+    );
+    for (const end of [
+      EDITORIAL_WORKFLOW_SSE_EVENTS.PHASE_CHANGED,
+      EDITORIAL_WORKFLOW_SSE_EVENTS.REVIEW_REQUIRED,
+      EDITORIAL_WORKFLOW_SSE_EVENTS.RUN_FINISHED,
+    ]) {
+      expect(after(end)).toMatchObject({
+        run_phase: "content",
+        run_work: told.run_work,
+      });
+    }
+    const next = { run_phase: null, run_work: null };
+    expect(after(EDITORIAL_WORKFLOW_SSE_EVENTS.RUN_STARTED)).toMatchObject(
+      next,
+    );
+    expect(
+      mergeWorkflowState("p", told, {
+        event: EDITORIAL_WORKFLOW_SSE_EVENTS.PHASE_CHANGED,
+        project_id: "project-1",
+        phase_status: "in_progress",
+      }),
+    ).toMatchObject(next);
+  });
+
   it("unrelated events carry the run metadata forward", () => {
     const merged = mergeWorkflowState("project-1", runningState, {
       event: EDITORIAL_WORKFLOW_SSE_EVENTS.PROGRESS,

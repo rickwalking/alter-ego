@@ -105,6 +105,7 @@ from rag_backend.domain.models.carousel_presentation import (
     SlideValidationReport,
     SlideValidationViolation,
 )
+from rag_backend.domain.run_work import WORK_REWRITING, RunWork, tell_work
 
 logger = structlog.get_logger(__name__)
 
@@ -338,6 +339,12 @@ async def _round(
     ids = tuple(target.target_id for target in targets)
     logger.info(
         LOG_GATE_REPAIR_ROUND, project_id=command.project_id, fields=len(ids), ids=ids
+    )
+    await tell_work(
+        RunWork(
+            WORK_REWRITING,
+            slides=tuple(sorted({target.slide_index for target in targets})),
+        )
     )
     texts = await _ask(command, targets) or {}
     fixed = apply_fixes(slides, targets, texts)

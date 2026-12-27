@@ -97,6 +97,7 @@ from rag_backend.domain.constants.workflow_state_fields import (
     STATE_FIELD_PERSONA_SCORES,
 )
 from rag_backend.domain.protocols.repositories import CarouselRepository
+from rag_backend.domain.run_work import WORK_REWRITING, RunWork, tell_work
 
 logger = structlog.get_logger()
 
@@ -262,6 +263,9 @@ class SlideFixService:
             partial(fix_slide, _with_source(target, state), context)
             for target in selection.targets
         ]
+        numbers = tuple(target.slide_index for target in selection.targets)
+        if numbers:
+            await tell_work(RunWork(WORK_REWRITING, slides=numbers))
         results = await gather_bounded(factories, self._deps.settings.concurrency)
         return tuple(results)
 

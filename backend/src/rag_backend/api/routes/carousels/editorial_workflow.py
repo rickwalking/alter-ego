@@ -43,10 +43,6 @@ from rag_backend.api.routes.carousels.editorial_workflow_routes_layouts import (
     apply_checklist_slides,
     with_checklist_slides,
 )
-from rag_backend.api.routes.carousels.editorial_workflow_routes_response import (
-    RunMetadataInput,
-    apply_run_metadata,
-)
 from rag_backend.api.routes.carousels.editorial_workflow_routes_support import (
     build_editorial_workflow_service,
     build_editorial_workflow_state_response,
@@ -63,6 +59,10 @@ from rag_backend.api.routes.carousels.editorial_workflow_routes_support import (
 from rag_backend.api.routes.carousels.editorial_workflow_routes_validate import (
     _ResumeGateContext,
 )
+from rag_backend.api.routes.carousels.editorial_workflow_run_metadata import (
+    RunMetadataInput,
+    apply_run_metadata,
+)
 from rag_backend.api.schemas.carousel_conflict import CarouselConflictResponse
 from rag_backend.api.schemas.carousel_workflow import (
     EditorialWorkflowResumeAcceptedResponse,
@@ -71,6 +71,7 @@ from rag_backend.api.schemas.carousel_workflow import (
     EditorialWorkflowStateResponse,
 )
 from rag_backend.application.services.carousel.carousel_run_stage import get_run_stage
+from rag_backend.application.services.carousel.carousel_run_work import get_run_work
 from rag_backend.application.services.carousel.editorial_workflow_service import (
     EditorialWorkflowStartInput,
 )
@@ -165,8 +166,11 @@ async def get_editorial_workflow_state(
         RunMetadataInput(
             run_started_at=turn.started_at or project.run_started_at,
             run_stage=get_run_stage(str(project_id)),
+            run_work=get_run_work(str(project_id)),
+            action=turn.action,
             waiting_ahead=turn.ahead,
             running=project.phase_status == PHASE_STATUS_IN_PROGRESS,
+            at_gate=view.state.get("decision_taken", False),
         ),
     )
 

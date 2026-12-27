@@ -47,8 +47,10 @@
     "rubric_scores": {
       "clarity": 9
     },
+    "run_phase": null,
     "run_stage": null,
     "run_started_at": null,
+    "run_work": null,
     "slide_drafts": [],
     "slide_image_prompts": null,
     "status": "draft",

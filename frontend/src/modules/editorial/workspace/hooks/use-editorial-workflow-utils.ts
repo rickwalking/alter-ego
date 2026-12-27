@@ -166,34 +166,69 @@ function isFullWorkflowState(
   );
 }
 
-/** A stage means the work has started, so the step no longer waits. */
+/** What the event says, or what was known before it. */
+function latest<T>(told: T | null | undefined, known: T | null | undefined) {
+  return told ?? known ?? null;
+}
+
+/** Whether the event says that another step begins. */
+function beginsStep(payload: WorkflowEventPayload): boolean {
+  return (
+    payload.event === EDITORIAL_WORKFLOW_SSE_EVENTS.RUN_STARTED ||
+    (payload.event === EDITORIAL_WORKFLOW_SSE_EVENTS.PHASE_CHANGED &&
+      payload.phase_status === WORKFLOW_PHASE_STATUS.IN_PROGRESS)
+  );
+}
+
+/**
+ * Who works and on what: the last thing told stands until another step begins, so the
+ * box does not lose the person for the moment it takes to read the state again.
+ */
+function mergeWorker(
+  prev: EditorialWorkflowState | null,
+  payload: WorkflowEventPayload,
+): Pick<EditorialWorkflowState, "run_phase" | "run_work"> {
+  const known = beginsStep(payload) ? null : prev;
+  return {
+    run_phase: latest(payload.run_phase, known?.run_phase),
+    run_work: latest(payload.run_work, known?.run_work),
+  };
+}
+
+/** Something told by the run means it has started, so the step no longer waits. */
 function mergeWaitingAhead(
   prev: EditorialWorkflowState | null,
   payload: WorkflowEventPayload,
 ): number | null {
-  if (payload.run_stage) {
+  if (payload.run_stage || payload.run_work) {
     return null;
   }
   return payload.waiting_ahead ?? prev?.waiting_ahead ?? null;
 }
 
 /**
- * Run metadata merge — run.finished ends the run (fields cleared);
- * other events carry forward the payload's run fields or the previous state.
+ * Run metadata merge — run.finished ends the run (its times cleared); other events
+ * carry forward the payload's run fields or the previous state.
  */
 function mergeRunMetadata(
   prev: EditorialWorkflowState | null,
   payload: WorkflowEventPayload,
 ): Pick<
   EditorialWorkflowState,
-  "run_started_at" | "run_stage" | "waiting_ahead"
+  "run_started_at" | "run_stage" | "run_phase" | "run_work" | "waiting_ahead"
 > {
   if (payload.event === EDITORIAL_WORKFLOW_SSE_EVENTS.RUN_FINISHED) {
-    return { run_started_at: null, run_stage: null, waiting_ahead: null };
+    return {
+      run_started_at: null,
+      run_stage: null,
+      ...mergeWorker(prev, payload),
+      waiting_ahead: null,
+    };
   }
   return {
-    run_started_at: payload.run_started_at ?? prev?.run_started_at ?? null,
-    run_stage: payload.run_stage ?? prev?.run_stage ?? null,
+    run_started_at: latest(payload.run_started_at, prev?.run_started_at),
+    run_stage: latest(payload.run_stage, prev?.run_stage),
+    ...mergeWorker(prev, payload),
     waiting_ahead: mergeWaitingAhead(prev, payload),
   };
 }
@@ -208,6 +243,8 @@ type CarriedWorkflowFields = Omit<
   | "slide_drafts"
   | "run_started_at"
   | "run_stage"
+  | "run_phase"
+  | "run_work"
   | "waiting_ahead"
 >;
 

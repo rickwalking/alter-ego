@@ -1,194 +1,100 @@
+/**
+ * Gherkin: tests/features/agent-status-ae0739.feature,
+ * tests/features/workflow-stream-recovery-ae0440.feature and
+ * tests/features/true-states-ae0718.feature.
+ */
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { WORKFLOW_PHASE_STATUS } from "@/constants/workflow";
 import type { EditorialWorkflowState } from "@/modules/publishing";
-import {
-  CreateWorkflowProgress,
-  slidesWithoutPicture,
-} from "./create-workflow-progress";
+import { CreateWorkflowProgress } from "./create-workflow-progress";
+import { slidesWithoutPicture } from "./live-pictures";
+
+const drawn = {
+  phase: "generating_images",
+  label: "Generating 2 slide images in parallel",
+  current: 1,
+  total: 2,
+  slides: [
+    { number: 1, status: "done" },
+    { number: 2, status: "in_flight" },
+  ],
+};
 
 function state(
   overrides: Partial<EditorialWorkflowState>,
 ): EditorialWorkflowState {
   return {
     project_id: "p1",
-    current_phase: "final_review",
+    current_phase: "images",
     phase_status: WORKFLOW_PHASE_STATUS.IN_PROGRESS,
     research_findings: [],
     outline: [],
     slide_drafts: [],
     status: "draft",
-    phase_progress: { phase: "exporting", label: "Exporting slides…" },
+    phase_progress: drawn,
     ...overrides,
   };
 }
 
-describe("CreateWorkflowProgress", () => {
-  // Scenario: An approved project shows no stale "in progress" panel
-  it("hides a leftover progress label once the run is over", () => {
-    const { container } = render(
-      <CreateWorkflowProgress
-        state={state({
-          phase_status: WORKFLOW_PHASE_STATUS.APPROVED,
-          workflow_status: "approved_for_publish",
-        })}
-        loading={false}
-      />,
-    );
-    expect(container).toBeEmptyDOMElement();
-  });
-
-  // Scenario: The banner names the phase that is running
-  it("shows the live progress detail once, without the legacy step list", () => {
-    render(
-      <CreateWorkflowProgress
-        state={state({
-          phase_progress: {
-            phase: "drafting",
-            label: "Drafting slide copy",
-            current: 2,
-            total: 8,
-          },
-        })}
-        loading={false}
-      />,
-    );
-    expect(screen.getAllByText("Drafting slide copy")).toHaveLength(1);
-    expect(screen.getByText("2 / 8")).toBeInTheDocument();
-    expect(screen.queryByText(/Researching topic/i)).not.toBeInTheDocument();
-  });
-
-  it("renders nothing while running without a progress label", () => {
-    const { container } = render(
-      <CreateWorkflowProgress
-        state={state({ phase_progress: null })}
-        loading
-      />,
-    );
-    expect(container).toBeEmptyDOMElement();
-  });
-});
-
-/**
- * Scenarios: tests/features/workflow-stream-recovery-ae0440.feature and
- * tests/features/true-states-ae0718.feature.
- * In production phase_progress was never cleared when the images phase ended.
- */
-describe("CreateWorkflowProgress stale phase progress (AE-0440)", () => {
-  const imagesProgress = {
-    phase: "generating_images",
-    label: "Generating 4 slide images in parallel",
-    current: 4,
-    total: 4,
-    slides: [{ number: 1, status: "done" as const }],
-  };
-
-  // Scenario: Image progress of a past phase is not shown as live work
-  it("hides image progress while a later send-back runs the content phase", () => {
-    const { container } = render(
-      <CreateWorkflowProgress
-        state={state({
-          current_phase: "content",
-          phase_progress: imagesProgress,
-        })}
-        loading={false}
-      />,
-    );
-    expect(container).toBeEmptyDOMElement();
-  });
-
-  it("hides image progress while an approval of final review is loading", () => {
-    const { container } = render(
-      <CreateWorkflowProgress
-        state={state({
-          phase_status: WORKFLOW_PHASE_STATUS.AWAITING_HUMAN,
-          phase_progress: imagesProgress,
-        })}
-        loading
-      />,
-    );
-    expect(container).toBeEmptyDOMElement();
-  });
-
-  it("hides progress tagged with another editorial phase", () => {
-    const { container } = render(
-      <CreateWorkflowProgress
-        state={state({
-          current_phase: "content",
-          phase_progress: { phase: "outline", label: "Outlining" },
-        })}
-        loading={false}
-      />,
-    );
-    expect(container).toBeEmptyDOMElement();
-  });
-
+describe("the list of the pictures", () => {
   // Scenario: Image progress is shown while the images phase runs
-  it("shows image progress while the images phase runs", () => {
-    render(
-      <CreateWorkflowProgress
-        state={state({
-          current_phase: "images",
-          phase_progress: imagesProgress,
-        })}
-        loading={false}
-      />,
+  // Scenario: Progress without a phase tag is shown for the running phase
+  it.each([
+    [{ current_phase: "images" }],
+    [{ current_phase: "design" }],
+    [{ phase_progress: { ...drawn, phase: undefined } }],
+  ])("is shown while they are drawn, for %j", (given) => {
+    render(<CreateWorkflowProgress state={state(given)} />);
+    expect(screen.getByTestId("phase-slide-1")).toHaveAttribute(
+      "data-status",
+      "done",
     );
-    expect(
-      screen.getByText("Generating 4 slide images in parallel"),
-    ).toBeInTheDocument();
-    expect(screen.getByText("4 / 4")).toBeInTheDocument();
+    expect(screen.getByTestId("phase-slide-2")).toHaveAttribute(
+      "data-status",
+      "in_flight",
+    );
   });
 
+  it("does not repeat the words of the box above it", () => {
+    render(<CreateWorkflowProgress state={state({})} />);
+    expect(screen.queryByText(drawn.label)).toBeNull();
+  });
+
+  // Scenario: An approved project shows no stale "in progress" panel
+  // Scenario: Image progress of a past phase is not shown as live work
   // Scenario: A carousel that waits in line makes nothing yet
   // Scenario: A step without pictures to make shows no count of them
-  it.each([
-    [{ waiting_ahead: 1, phase_progress: imagesProgress }],
-    [{ phase_progress: { ...imagesProgress, current: 0, total: 0 } }],
-  ])("shows no pictures being made for %j", (given) => {
+  it.each<[string, Partial<EditorialWorkflowState>]>([
+    ["the run is over", { phase_status: WORKFLOW_PHASE_STATUS.APPROVED }],
+    ["the texts are written", { current_phase: "content" }],
+    ["it waits for its turn", { waiting_ahead: 1 }],
+    ["there is nothing to draw", { phase_progress: { ...drawn, slides: [] } }],
+    [
+      "another step tells it",
+      { phase_progress: { ...drawn, phase: "outline" } },
+    ],
+    [
+      "every picture ended before",
+      {
+        phase_progress: { ...drawn, slides: [{ number: 1, status: "done" }] },
+      },
+    ],
+    ["nothing was told", { phase_progress: null }],
+    [
+      "the label is missing",
+      { phase_progress: { ...drawn, label: undefined } },
+    ],
+    ["the label is not a text", { phase_progress: { ...drawn, label: 42 } }],
+  ])("is not shown when %s", (_reason, given) => {
     const { container } = render(
-      <CreateWorkflowProgress
-        state={state({ current_phase: "images", ...given })}
-        loading
-      />,
+      <CreateWorkflowProgress state={state(given)} />,
     );
     expect(container).toBeEmptyDOMElement();
   });
 
-  // Scenario: Progress without a phase tag is shown for the running phase
-  it("shows untagged progress for the running phase", () => {
-    render(
-      <CreateWorkflowProgress
-        state={state({
-          current_phase: "images",
-          phase_progress: { label: "Generating images", current: 1, total: 4 },
-        })}
-        loading={false}
-      />,
-    );
-    expect(screen.getByText("Generating images")).toBeInTheDocument();
-  });
-});
-
-/** `phase_progress` is untyped JSON from the API/SSE. */
-describe("CreateWorkflowProgress malformed phase progress (AE-0446)", () => {
-  it("renders nothing, instead of crashing, when the label is missing", () => {
-    const { container } = render(
-      <CreateWorkflowProgress
-        state={state({ phase_progress: { phase: "exporting", current: 1 } })}
-        loading={false}
-      />,
-    );
-    expect(container).toBeEmptyDOMElement();
-  });
-
-  it("renders nothing when the label is not a string", () => {
-    const { container } = render(
-      <CreateWorkflowProgress
-        state={state({ phase_progress: { label: 42 } })}
-        loading={false}
-      />,
-    );
+  it("is not shown without a state", () => {
+    const { container } = render(<CreateWorkflowProgress state={null} />);
     expect(container).toBeEmptyDOMElement();
   });
 });

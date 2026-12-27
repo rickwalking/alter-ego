@@ -148,6 +148,21 @@ class PhaseFeedbackHistoryEntryResponse(BaseModel):
     settled_at: str
 
 
+class RunWorkResponse(BaseModel):
+    """One thing being done in a run.
+
+    ``done`` of ``total`` counts sources or slides, and ``dropped`` the sources that
+    were not kept. ``slides`` names the slides the work is about.
+    """
+
+    act: str
+    done: int | None = None
+    total: int | None = None
+    dropped: int | None = None
+    site: str | None = None
+    slides: list[int] = Field(default_factory=list)
+
+
 class EditorialWorkflowStateResponse(BaseModel):
     """Current workflow state returned to clients.
 
@@ -216,6 +231,17 @@ class EditorialWorkflowStateResponse(BaseModel):
     design_recovery_hint: str | None = None
     run_started_at: datetime | None = None
     run_stage: str | None = None
+    run_work: RunWorkResponse | None = Field(
+        default=None,
+        description=(
+            "What is being done now, with only the facts that are known. Null when "
+            "the step has told nothing yet."
+        ),
+    )
+    run_phase: str | None = Field(
+        default=None,
+        description="The step the run makes; null when it is not known.",
+    )
     waiting_ahead: int | None = Field(
         default=None,
         description=(
@@ -236,6 +262,7 @@ __all__ = [
     "LocalizedSlideReview",
     "PhaseFeedbackHistoryEntryResponse",
     "ReviewAction",
+    "RunWorkResponse",
     "SlideImagePrompt",
     "SlideValidationReportResponse",
     "SlideValidationViolationResponse",

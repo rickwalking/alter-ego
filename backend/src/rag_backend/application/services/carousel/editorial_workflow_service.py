@@ -11,6 +11,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from rag_backend.agents.carousel_editorial_orchestrator import (
     CarouselEditorialOrchestrator,
 )
+from rag_backend.application.services.carousel.carousel_run_work import telling_work
 from rag_backend.application.services.carousel.claims_policy import (
     start_claims_policy,
 )
@@ -34,8 +35,10 @@ from rag_backend.application.services.carousel.editorial_workflow_service_helper
     RevisionCapValidationContext,
     prepare_resume_workflow,
     record_feedback_correction,
-    stream_workflow_phase_updates,
     validate_revision_cap,
+)
+from rag_backend.application.services.carousel.editorial_workflow_stream import (
+    stream_workflow_phase_updates,
 )
 from rag_backend.application.services.carousel.editorial_workflow_support import (
     ChatModelRoles,
@@ -158,17 +161,20 @@ class EditorialWorkflowService:
         if existing is not None and str(existing.get("current_phase", "")).strip():
             return existing
 
-        with propagate_attributes(
-            metadata={
-                TRACE_FIELD_PROJECT_ID: project_id,
-                TRACE_FIELD_PHASE: PHASE_RESEARCH,
-                TRACE_FIELD_USER_ID: workflow_input.user_id,
-                "workflow": WORKFLOW_METADATA_EDITORIAL_7_PHASE,
-            },
-            trace_input={
-                "topic": workflow_input.topic,
-                "source_count": len(workflow_input.sources),
-            },
+        with (
+            telling_work(project_id),
+            propagate_attributes(
+                metadata={
+                    TRACE_FIELD_PROJECT_ID: project_id,
+                    TRACE_FIELD_PHASE: PHASE_RESEARCH,
+                    TRACE_FIELD_USER_ID: workflow_input.user_id,
+                    "workflow": WORKFLOW_METADATA_EDITORIAL_7_PHASE,
+                },
+                trace_input={
+                    "topic": workflow_input.topic,
+                    "source_count": len(workflow_input.sources),
+                },
+            ),
         ):
             policy = await start_claims_policy(db, project_id)
             enriched_sources = await self._orchestrator.enrich_research_sources(
@@ -555,7 +561,7 @@ class EditorialWorkflowService:
                 and str(project.phase_status) == PHASE_STATUS_IN_PROGRESS
                 and str(state.get("phase_status", "")) == PHASE_STATUS_AWAITING_HUMAN
             ):
-                state["phase_status"] = PHASE_STATUS_IN_PROGRESS
+                state.update(phase_status=PHASE_STATUS_IN_PROGRESS, decision_taken=True)
         return state
 
     async def mark_resume_in_progress(

@@ -157,4 +157,60 @@ describe("useEditorialWorkflow start", () => {
       API_ENDPOINTS.CAROUSEL_WORKFLOW_START(PROJECT_ID),
     );
   });
+
+  const BRIEF = { topic: "T", audience: "A", brief: "B", sources: [] };
+
+  /** A project without any state, whose start waits for `answer`. */
+  function newProject(answer: Promise<Response>) {
+    mockFetch.mockImplementation((url) =>
+      url === API_ENDPOINTS.CAROUSEL_WORKFLOW_START(PROJECT_ID)
+        ? answer
+        : Promise.resolve(
+            jsonResponse({}, { ok: false, status: HTTP_STATUS.NOT_FOUND }),
+          ),
+    );
+    return renderHook(() =>
+      useEditorialWorkflow(PROJECT_ID, { initialFetch: false }),
+    ).result;
+  }
+
+  // Scenario: The box shows from the click on start
+  it("says that the research is being made while the start is answered", async () => {
+    const answer = Promise.withResolvers<Response>();
+    const result = newProject(answer.promise);
+    let started: Promise<unknown> = Promise.resolve();
+    act(() => {
+      started = result.current.start(BRIEF);
+    });
+    expect(result.current.state).toMatchObject({
+      phase_status: WORKFLOW_PHASE_STATUS.IN_PROGRESS,
+      run_phase: "research",
+    });
+
+    answer.resolve(
+      jsonResponse(researchState, { ok: true, status: HTTP_STATUS.OK }),
+    );
+    await act(async () => {
+      await started;
+    });
+    expect(result.current.state).toEqual(researchState);
+  });
+
+  // Scenario: The box shows from the click on start
+  it("leaves nothing running when the start fails", async () => {
+    const result = newProject(
+      Promise.resolve(
+        jsonResponse(
+          { detail: "no sources" },
+          { ok: false, status: HTTP_STATUS.INTERNAL_SERVER_ERROR },
+        ),
+      ),
+    );
+    await act(async () => {
+      await result.current.start(BRIEF).catch(() => null);
+    });
+    expect(result.current.state).toBeNull();
+    expect(result.current.hasActiveWorkflow).toBe(false);
+    expect(result.current.error).toBe("no sources");
+  });
 });

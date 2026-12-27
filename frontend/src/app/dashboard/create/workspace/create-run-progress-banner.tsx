@@ -1,147 +1,76 @@
 "use client";
 
 /**
- * Live "revision in progress" banner for the create flow.
+ * Who works on the carousel now, on every step while its run is in progress.
  *
- * While the step waits for its turn it says so instead, with how many are ahead and
- * no clock.
- *
- * Rendered on EVERY step while `phase_status === in_progress`: shows the
- * running phase, the coarse stage, when the run started, and a live elapsed
- * timer. Past the stale threshold it offers "Check again" (a state refetch —
- * the backend reaper clears genuinely dead runs), so the UI is never
- * permanently disabled. Reconstructs entirely from workflow state
- * (`run_started_at`/`run_stage`), with no dependency on having witnessed the
- * `run.started` SSE event.
+ * Shows the portrait and the name of the person, one line in their words, and the
+ * facts that are known. While the step waits for its turn it says how many are ahead.
+ * A run that takes longer than its step usually does offers to read the state again
+ * (the backend ends runs that are really dead), so the page is never stuck.
  */
 
 import { useEffect, useRef, useState } from "react";
-import { useTranslations } from "next-intl";
-import {
-  NeonAlert,
-  NeonAlertDescription,
-  NeonAlertTitle,
-} from "@/components/molecules/neon-alert";
+import { useLocale, useTranslations } from "next-intl";
 import { NeonButton } from "@/components/atoms/neon-button";
+import { NEON_BORDER_FOCUS, NEON_CYAN_DIM, TEXT } from "@/constants/neon";
 import {
-  EDITORIAL_RUN_CHECK_AGAIN_AFTER_MS,
   EDITORIAL_RUN_REFRESH_MS,
-  EDITORIAL_RUN_STAGES,
+  EDITORIAL_RUN_USUAL_MAX_MS,
+  EDITORIAL_RUN_USUAL_MS,
 } from "@/constants/editorial-workflow";
-import { EDITORIAL_REVIEW_ACTIONS } from "@/constants/blog-ai";
-import {
-  nextEditorialPhase,
-  usePhaseLabel,
-} from "@/app/dashboard/create/workspace/editorial-phase-labels";
+import { AgentFace, useAgentName } from "@/modules/studio-team";
+import type { EditorialWorkflowState } from "@/modules/publishing";
+import { phaseBeingMade, runStatus, type RunText } from "./run-status";
 
-const ELAPSED_TICK_MS = 1_000;
-const KNOWN_STAGES: readonly string[] = Object.values(EDITORIAL_RUN_STAGES);
+const CLOCK_TICK_MS = 10_000;
+const MINUTE_MS = 60_000;
 
 export interface CreateRunProgressBannerProps {
-  /** How many carousels run before this step; null once it has started. */
-  waitingAhead?: number | null;
-  currentPhase: string;
-  runStartedAt?: string | null;
-  runStage?: string | null;
-  /**
-   * The review action that started the run ("approve" runs the
-   * NEXT phase, "revise" re-runs the current one); null after a reload.
-   */
+  state: EditorialWorkflowState;
+  /** The decision taken on this page that started the run; null after a reload. */
   runningAction?: string | null;
   onCheckAgain: () => void;
   checkAgainDisabled?: boolean;
 }
 
-type RunningBannerProps = Omit<CreateRunProgressBannerProps, "waitingAhead">;
-
-interface WaitingBannerProps {
-  ahead: number;
-}
-
-function parseStartedAt(runStartedAt: string | null | undefined): Date | null {
-  if (!runStartedAt) {
+function startOf(state: EditorialWorkflowState): number | null {
+  if (typeof state.waiting_ahead === "number" || !state.run_started_at) {
     return null;
   }
-  const parsed = new Date(runStartedAt);
-  return Number.isNaN(parsed.getTime()) ? null : parsed;
+  const started = new Date(state.run_started_at).getTime();
+  return Number.isNaN(started) ? null : started;
 }
 
-interface BannerCopy {
-  titleKey: string;
-  phaseKey: string;
-  phase: string;
-}
-
-/** Name the phase that is really running. */
-function bannerCopy(
-  currentPhase: string,
-  runningAction: string | null | undefined,
-): BannerCopy {
-  if (runningAction === EDITORIAL_REVIEW_ACTIONS.APPROVE) {
-    return {
-      titleKey: "titleApprove",
-      phaseKey: "phaseNext",
-      phase: nextEditorialPhase(currentPhase),
-    };
-  }
-  if (runningAction === EDITORIAL_REVIEW_ACTIONS.REVISE) {
-    return {
-      titleKey: "title",
-      phaseKey: "phaseRevising",
-      phase: currentPhase,
-    };
-  }
-  return {
-    titleKey: "titleRunning",
-    phaseKey: "phaseAfter",
-    phase: currentPhase,
-  };
-}
-
-function formatClock(date: Date): string {
-  const hours = String(date.getHours()).padStart(2, "0");
-  const minutes = String(date.getMinutes()).padStart(2, "0");
-  return `${hours}:${minutes}`;
-}
-
-interface Elapsed {
-  ms: number;
+interface RunClock {
   minutes: number;
-  seconds: number;
+  /** Past the time its step usually takes. */
+  isSlow: boolean;
 }
 
-function elapsedSince(startedAtMs: number, now: number): Elapsed {
-  const ms = Math.max(0, now - startedAtMs);
-  return {
-    ms,
-    minutes: Math.floor(ms / 60_000),
-    seconds: Math.floor((ms % 60_000) / 1_000),
-  };
-}
-
-/** Offer "check again" once the run has been going for a while. */
-function checkAgainDue(elapsed: Elapsed | null): boolean {
-  return elapsed !== null && elapsed.ms >= EDITORIAL_RUN_CHECK_AGAIN_AFTER_MS;
-}
-
-/** Live elapsed time since the run started (a UI timer, not data fetching). */
-function useElapsed(startedAtMs: number | null): Elapsed | null {
+/** How long the run has been going; zero when its start is not known. */
+function useRunClock(
+  state: EditorialWorkflowState,
+  phase: string | null,
+): RunClock {
   const [now, setNow] = useState<number>(() => Date.now());
   useEffect(() => {
-    if (startedAtMs === null) {
-      return;
-    }
     const interval = window.setInterval(() => {
       setNow(Date.now());
-    }, ELAPSED_TICK_MS);
+    }, CLOCK_TICK_MS);
     return () => {
       window.clearInterval(interval);
     };
-  }, [startedAtMs]);
-  return startedAtMs === null ? null : elapsedSince(startedAtMs, now);
+  }, []);
+  const elapsed = Math.max(0, now - (startOf(state) ?? now));
+  const usual =
+    EDITORIAL_RUN_USUAL_MS[phase ?? ""] ?? EDITORIAL_RUN_USUAL_MAX_MS;
+  return {
+    minutes: Math.floor(elapsed / MINUTE_MS),
+    isSlow: elapsed >= usual,
+  };
 }
 
-/** Read the state again while the banner shows: no event tells the place in line. */
+/** Read the state again while the box shows: no event tells the place in line. */
 function useRefreshing(refresh: () => void): void {
   const latest = useRef(refresh);
   useEffect(() => {
@@ -158,85 +87,83 @@ function useRefreshing(refresh: () => void): void {
   }, []);
 }
 
-function WaitingBanner({
-  ahead,
-}: Readonly<WaitingBannerProps>): React.JSX.Element {
+/** Says a text, naming its slides the way the language lists things. */
+function useSay(): (text: RunText) => string {
   const t = useTranslations("editorialWorkflow.runProgress");
-  return (
-    <NeonAlert role="status" data-testid="run-waiting-banner">
-      <NeonAlertTitle>{t("waitingTitle")}</NeonAlertTitle>
-      <NeonAlertDescription>
-        <p>{t("waitingAhead", { count: ahead })}</p>
-        <p>{t("waitingHint")}</p>
-      </NeonAlertDescription>
-    </NeonAlert>
-  );
+  const locale = useLocale();
+  return ({ key, values, slides }) => {
+    if (!slides) {
+      return t(key, values);
+    }
+    const names = new Intl.ListFormat(locale).format(slides.map(String));
+    return t(key, { ...values, slides: names });
+  };
 }
 
 export function CreateRunProgressBanner({
-  waitingAhead,
-  ...running
-}: Readonly<CreateRunProgressBannerProps>): React.JSX.Element {
-  useRefreshing(running.onCheckAgain);
-  return typeof waitingAhead === "number" ? (
-    <WaitingBanner ahead={waitingAhead} />
-  ) : (
-    <RunningBanner {...running} />
-  );
-}
-
-function RunningBanner({
-  currentPhase,
-  runStartedAt,
-  runStage,
+  state,
   runningAction,
   onCheckAgain,
   checkAgainDisabled = false,
-}: Readonly<RunningBannerProps>): React.JSX.Element {
+}: Readonly<CreateRunProgressBannerProps>): React.JSX.Element {
+  useRefreshing(onCheckAgain);
   const t = useTranslations("editorialWorkflow.runProgress");
-  const phaseLabel = usePhaseLabel();
-  const copy = bannerCopy(currentPhase, runningAction);
-  const startedAt = parseStartedAt(runStartedAt);
-  const elapsed = useElapsed(startedAt?.getTime() ?? null);
-  const showCheckAgain = checkAgainDue(elapsed);
-  const stageLabel =
-    runStage && KNOWN_STAGES.includes(runStage) ? t(`stage.${runStage}`) : null;
+  const roleName = useTranslations("studioTeam.roles");
+  const agentName = useAgentName();
+  const say = useSay();
+
+  const phase = phaseBeingMade(state, runningAction);
+  const { role, line, fact } = runStatus(state, phase);
+  const name = agentName(role) ?? roleName(role);
+  const { minutes, isSlow } = useRunClock(state, phase);
+  const facts = [
+    fact ? say(fact) : "",
+    minutes > 0 ? t("facts.time", { minutes }) : "",
+  ].filter(Boolean);
+  const isWaiting = typeof state.waiting_ahead === "number";
 
   return (
-    <NeonAlert role="status" data-testid="run-progress-banner">
-      <NeonAlertTitle>{t(copy.titleKey)}</NeonAlertTitle>
-      <NeonAlertDescription>
-        <div className="space-y-1">
-          <p>
-            {t(copy.phaseKey, { phase: phaseLabel(copy.phase) })}
-            {stageLabel ? ` — ${stageLabel}` : null}
-          </p>
-          {startedAt && elapsed !== null && (
-            <p>
-              {t("startedAt", { time: formatClock(startedAt) })}{" "}
-              {t("elapsed", {
-                minutes: elapsed.minutes,
-                seconds: elapsed.seconds,
-              })}
-            </p>
-          )}
-          <p>{t("actionsDisabled")}</p>
-          {showCheckAgain && (
-            <div className="pt-1">
-              <p className="pb-1">{t("stillRunningHint")}</p>
-              <NeonButton
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={onCheckAgain}
-                disabled={checkAgainDisabled}
-              >
-                {t("checkAgain")}
-              </NeonButton>
-            </div>
-          )}
+    <div
+      className="flex gap-4 rounded-md border p-4 text-sm"
+      style={{
+        background: NEON_CYAN_DIM,
+        borderColor: NEON_BORDER_FOCUS,
+        color: TEXT,
+      }}
+      data-testid={isWaiting ? "run-waiting-banner" : "run-progress-banner"}
+    >
+      <AgentFace
+        key={role}
+        role={role}
+        name={name}
+        large
+        working={!isWaiting}
+      />
+      <div className="min-w-0 flex-1 space-y-1">
+        <div role="status">
+          <p className="font-semibold">{name}</p>
+          <p className="break-words text-base">{say(line)}</p>
         </div>
-      </NeonAlertDescription>
-    </NeonAlert>
+        {facts.length > 0 ? (
+          <p className="tabular-nums opacity-80" data-testid="run-facts">
+            {facts.join(" · ")}
+          </p>
+        ) : null}
+        {isSlow ? (
+          <div className="flex flex-wrap items-center gap-3 pt-1">
+            <p>{t("slow")}</p>
+            <NeonButton
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={onCheckAgain}
+              disabled={checkAgainDisabled}
+            >
+              {t("checkAgain")}
+            </NeonButton>
+          </div>
+        ) : null}
+      </div>
+    </div>
   );
 }

@@ -8,7 +8,7 @@ import { WORKFLOW_PHASE_STATUS } from "@/constants/workflow";
 import { CREATE_STEP_IDS } from "@/app/dashboard/create/step-ids";
 import { WorkflowFailedCard } from "@/modules/editorial";
 import { BriefStepContent } from "@/app/dashboard/create/workspace/brief-step-content";
-import { slidesWithoutPicture } from "@/app/dashboard/create/workspace/create-workflow-progress";
+import { slidesWithoutPicture } from "@/app/dashboard/create/workspace/live-pictures";
 import { WorkflowStepContent } from "@/app/dashboard/create/workspace/workflow-step-content";
 import { useWorkspaceRecovery } from "./create-workspace-recovery";
 import type { WorkspaceRecovery } from "./types";

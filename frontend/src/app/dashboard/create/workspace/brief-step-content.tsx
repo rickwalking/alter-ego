@@ -6,6 +6,7 @@ import { BG_CARD, TEXT_DIM } from "@/constants/neon";
 import { CreateDraftBlogPreview } from "./create-draft-blog-preview";
 import { CreateMaterialsGate } from "./create-materials-gate";
 import { CreateSourceMaterials } from "./create-source-materials";
+import { WorkflowRunNotices } from "./create-workflow-panel-parts";
 import type { ContentSource } from "@/modules/publishing";
 import type { CarouselProjectResponse } from "@/schemas/carousel";
 import type { useEditorialWorkflow } from "@/modules/editorial";
@@ -73,15 +74,7 @@ export function BriefStepContent({
         />
       )}
 
-      {workflowStarted && editorialWorkflow.loading && (
-        <p
-          style={{ fontSize: "13px", color: TEXT_DIM, margin: 0 }}
-          role="status"
-          data-testid="workflow-starting"
-        >
-          {t("workspace.startingWorkflow")}
-        </p>
-      )}
+      <WorkflowRunNotices workflow={editorialWorkflow} />
 
       {editorialWorkflow.error && (
         <p

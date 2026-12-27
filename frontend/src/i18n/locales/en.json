@@ -507,8 +507,7 @@
       "reconnectStream": "Reconnect stream",
       "error": "An error occurred while processing your request.",
       "workflowTitle": "Workflow",
-      "activePhase": "Active phase",
-      "startingWorkflow": "Starting editorial workflow…"
+      "activePhase": "Active phase"
     },
     "generationLog": {
       "title": "Generation log",
@@ -1366,26 +1365,44 @@
       "retry": "Retry"
     },
     "runProgress": {
-      "waitingTitle": "Waiting in line",
-      "waitingAhead": "{count, plural, =0 {This carousel is next.} one {1 carousel is ahead of this one.} other {# carousels are ahead of this one.}}",
-      "waitingHint": "It starts by itself. You can leave this page and come back later.",
-      "title": "Revision in progress",
-      "phase": "Running phase: {phase}",
-      "stage": {
-        "generating": "generating content",
-        "validating": "validating result",
-        "persisting": "saving changes"
+      "lines": {
+        "reading": "I am reading {site}. I only keep what has a source.",
+        "readingPage": "I am reading a page. I only keep what has a source.",
+        "searching": "I am looking for sources on your topic.",
+        "found": "{kept, plural, =0 {I have not found a source worth keeping yet.} one {I found only 1 source worth keeping.} =2 {I found only 2 sources worth keeping.} other {I found # good sources{dropped, plural, =0 {.} other { and dropped #.}}}}",
+        "summingUp": "I am summing up what {site} says.",
+        "summingUpSource": "I am summing up one of the sources.",
+        "planning": "I am deciding what comes first: the hook changes everything.",
+        "writing": "I am writing the slides.",
+        "voice": "I am rereading the slides to see if they have your voice.",
+        "rewriting": "{count, plural, =0 {One passage is not good enough yet. I am rewriting it.} one {Slide {slides} is not good enough yet. I am rewriting it.} other {Slides {slides} are not good enough yet. I am rewriting them.}}",
+        "tellingApart": "{count, plural, =0 {One slide is too close to another. I am rewriting it.} one {Slide {slides} is too close to another. I am rewriting it.} other {Slides {slides} are too close to each other. I am rewriting them.}}",
+        "checking": "I am reading everything as if I had never seen the topic.",
+        "translating": "I am putting the slides into English.",
+        "posts": "I am writing the caption and the posts.",
+        "drawing": "{count, plural, one {I am drawing slide {slides}.} other {I am drawing slides {slides}.}}",
+        "pictureFailed": "{count, plural, one {The picture of slide {slides} did not work. I am going on with the others.} other {The pictures of slides {slides} did not work. I am going on with the others.}}",
+        "phase": {
+          "research": "I am taking care of the research.",
+          "outline": "I am taking care of the order of the slides.",
+          "content": "I am taking care of the texts.",
+          "design": "I am taking care of how the slides look.",
+          "images": "I am taking care of the pictures.",
+          "final_review": "I am taking care of the final review."
+        },
+        "unknown": "This carousel is moving. I will tell you who has it in a moment."
       },
-      "startedAt": "Started at {time}.",
-      "elapsed": "Elapsed: {minutes}min {seconds}s.",
-      "actionsDisabled": "Review actions are temporarily unavailable while the revision runs.",
-      "stillRunningHint": "This run is taking longer than usual. You can check whether it is still active.",
-      "checkAgain": "Check again",
-      "titleApprove": "Generating the next phase",
-      "titleRunning": "Phase running",
-      "phaseNext": "Generating: {phase}",
-      "phaseRevising": "Revising: {phase}",
-      "phaseAfter": "Running from the {phase} step"
+      "facts": {
+        "sources": "{done} of {total} sources read",
+        "written": "{done} of {total} slides written",
+        "reread": "{done} of {total} slides reread",
+        "pictures": "{done} of {total} pictures ready",
+        "time": "started {minutes} min ago"
+      },
+      "waitingAhead": "{count, plural, =0 {Your carousel is next.} one {1 carousel to finish, then I start yours.} other {# carousels to finish, then I start yours.}}",
+      "waitingHint": "You can close this page, I start all the same.",
+      "slow": "This is taking longer than usual.",
+      "checkAgain": "Check again"
     }
   },
   "palettes": {

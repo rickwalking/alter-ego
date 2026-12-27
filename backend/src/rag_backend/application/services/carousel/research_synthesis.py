@@ -11,6 +11,7 @@ from collections.abc import Mapping
 from typing import Protocol
 
 from rag_backend.domain.constants.carousel_workflow import SOURCE_TYPE_DOCUMENT
+from rag_backend.domain.run_work import WORK_SUMMING_UP, RunWork, site_of, tell_work
 from rag_backend.modules.business_profile import SEED_SOURCE_TYPE
 
 _SOURCE_TYPE = "source_type"
@@ -41,7 +42,15 @@ async def synthesize_research(
 ) -> list[dict[str, object]]:
     """Extract research findings from source documents."""
     research_findings: list[dict[str, object]] = []
-    for source in sources:
+    for read, source in enumerate(sources):
+        await tell_work(
+            RunWork(
+                WORK_SUMMING_UP,
+                done=read,
+                total=len(sources),
+                site=site_of(source.get("url", "")),
+            )
+        )
         extracted = own_source_findings(
             source
         ) or await source_agent.extract_key_points(

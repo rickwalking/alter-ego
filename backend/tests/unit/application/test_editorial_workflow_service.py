@@ -645,6 +645,7 @@ class TestGetWorkflowStateDBMerge:
 
         assert state is not None
         assert state["phase_status"] == PHASE_STATUS_IN_PROGRESS
+        assert state["decision_taken"] is True
 
     @pytest.mark.asyncio
     async def test_db_awaiting_human_preserved_when_checkpoint_agrees(

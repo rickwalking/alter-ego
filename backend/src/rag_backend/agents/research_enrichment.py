@@ -45,6 +45,13 @@ from rag_backend.domain.constants.research_enrichment import (
     SOURCE_TYPE_WEB_SEARCH,
 )
 from rag_backend.domain.protocols import ResearchEnrichmentParams, ResearchTool
+from rag_backend.domain.run_work import (
+    WORK_READING,
+    WORK_SEARCHING,
+    RunWork,
+    site_of,
+    tell_work,
+)
 from rag_backend.infrastructure.logging import get_logger
 
 logger = get_logger()
@@ -60,6 +67,7 @@ async def enrich_sources(
     if params.research_tool is None:
         return sources
     enriched = await _scrape_url_sources(sources, params.research_tool)
+    await tell_work(RunWork(WORK_SEARCHING))
     enriched.extend(await _search_topic_sources(params.research_tool, params.topic))
     return enriched
 
@@ -129,6 +137,7 @@ async def _scrape_one(
     """Scrape one URL; ``None`` keeps the original content (graceful path)."""
     try:
         async with semaphore:
+            await tell_work(RunWork(WORK_READING, site=site_of(url)))
             scraped = await research_tool.scrape_url(url)
     except Exception as exc:
         logger.warning("research_url_scrape_failed", url=url, error=str(exc))
@@ -155,12 +164,12 @@ async def _search_topic_sources(
     except Exception as exc:
         logger.warning("research_search_failed", topic=topic, error=str(exc))
         return []
-    sources: list[dict[str, str]] = []
-    for hit in hits:
-        source = _relevant_source(hit, query)
-        if source is not None:
-            sources.append(source)
-    return sources[:MAX_WEB_SEARCH_RESULTS]
+    found = [_relevant_source(hit, query) for hit in hits]
+    sources = [source for source in found if source][:MAX_WEB_SEARCH_RESULTS]
+    await tell_work(
+        RunWork(WORK_SEARCHING, done=len(sources), dropped=len(hits) - len(sources))
+    )
+    return sources
 
 
 def _relevant_source(hit: dict[str, str], query: str) -> dict[str, str] | None:

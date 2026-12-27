@@ -35,6 +35,7 @@ from rag_backend.domain.constants.slide_fix import (
     PERSONA_SCORE_SLIDE_KEY,
 )
 from rag_backend.domain.persona_score import on_hundred_scale_entry, stored_overall
+from rag_backend.domain.run_work import WORK_VOICE, WorkCount
 
 VOICE_TEXT_FINGERPRINT_KEY = "text_sha256"
 _PRESENTATION_PT_KEY = "presentation_pt"
@@ -179,9 +180,14 @@ async def score_slide_voices(command: SlideVoiceScoring) -> dict[str, object]:
             kept[index] = reused
             continue
         pending[index] = _ToJudge(key, text, fingerprint)
+    count = WorkCount(WORK_VOICE, len(pending))
+    await count.begin()
     results = await gather_bounded(
         [
-            partial(judge_voice, command.judge, item.text, command.fallback)
+            partial(
+                count.after,
+                partial(judge_voice, command.judge, item.text, command.fallback),
+            )
             for item in pending.values()
         ],
         command.concurrency,

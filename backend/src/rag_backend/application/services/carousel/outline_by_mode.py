@@ -59,6 +59,7 @@ from rag_backend.domain.models.pov_prompts import (
     SizedOutlineRequest,
     SlidePolicyContext,
 )
+from rag_backend.domain.run_work import WORK_PLANNING, RunWork, tell_work
 
 logger = structlog.get_logger(__name__)
 
@@ -281,6 +282,7 @@ async def generate_outline_for_mode(
     agent: OutlineAgent, request: ModeOutlineRequest
 ) -> list[dict[str, object]]:
     """The outline for the project's mode (legacy when there is no role contract)."""
+    await tell_work(RunWork(WORK_PLANNING))
     brief = request.brief
     workflow_input = request.workflow_input
     if brief is not None and brief.is_pov:

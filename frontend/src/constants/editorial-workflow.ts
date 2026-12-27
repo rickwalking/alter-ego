@@ -11,6 +11,7 @@ export const EDITORIAL_WORKFLOW_SSE_EVENTS = {
   RUN_STARTED: "run.started",
   RUN_STAGE_CHANGED: "run.stage_changed",
   RUN_FINISHED: "run.finished",
+  RUN_WORK: "run.work",
 } as const;
 
 /** Coarse run stages emitted by the backend at stage boundaries. */
@@ -23,16 +24,26 @@ export const EDITORIAL_RUN_STAGES = {
 export type EditorialRunStage =
   (typeof EDITORIAL_RUN_STAGES)[keyof typeof EDITORIAL_RUN_STAGES];
 
-/**
- * Past this elapsed time the in-progress banner offers "Check
- * again" (the backend reaper clears genuinely dead runs within a few
- * watchdog ticks; healthy runs observed in prod take ~13-15 min, so the
- * escape hatch appears well before that without ever blocking the run).
- */
-export const EDITORIAL_RUN_CHECK_AGAIN_AFTER_MS = 5 * 60_000;
+/** What a step tells it is doing (must match backend WORK_*). */
+export const RUN_WORK_ACTS = {
+  READING: "reading",
+  SEARCHING: "searching",
+  SUMMING_UP: "summing_up",
+  PLANNING: "planning",
+  WRITING: "writing",
+  VOICE: "voice",
+  REWRITING: "rewriting",
+  TELLING_APART: "telling_apart",
+  CHECKING: "checking",
+  TRANSLATING: "translating",
+  POSTS: "posts",
+} as const;
 
 /** How often the banner reads the state again: the place in line has no event. */
 export const EDITORIAL_RUN_REFRESH_MS = 15_000;
+
+/** Where a carousel stands until its first step is made (mirrors PHASE_BRIEF). */
+export const EDITORIAL_PHASE_BRIEF = "brief";
 
 /** Editorial workflow phase identifiers (mirror backend PHASE_*). */
 export const EDITORIAL_PHASES = {
@@ -55,6 +66,25 @@ export const PHASE_PROGRESS_TAG_TO_EDITORIAL_PHASE: Readonly<
 > = {
   generating_images: EDITORIAL_PHASES.IMAGES,
 };
+
+const MINUTE_MS = 60_000;
+
+/**
+ * How long a step takes at most, nine times out of ten, on the live site. Past it the
+ * status box says that it is slow and offers to check. Research has no measure.
+ */
+export const EDITORIAL_RUN_USUAL_MS: Readonly<Record<string, number>> = {
+  [EDITORIAL_PHASES.RESEARCH]: 10 * MINUTE_MS,
+  [EDITORIAL_PHASES.OUTLINE]: 7 * MINUTE_MS,
+  [EDITORIAL_PHASES.CONTENT]: 35 * MINUTE_MS,
+  [EDITORIAL_PHASES.DESIGN]: 13 * MINUTE_MS,
+  [EDITORIAL_PHASES.IMAGES]: 7 * MINUTE_MS,
+  [EDITORIAL_PHASES.FINAL_REVIEW]: 4 * MINUTE_MS,
+  [EDITORIAL_PHASES.PUBLISHED]: 6 * MINUTE_MS,
+};
+
+/** The same for a run whose step is not known: the longest of them. */
+export const EDITORIAL_RUN_USUAL_MAX_MS = 35 * MINUTE_MS;
 
 /** Workflow state transport modes for UI observability. */
 export const EDITORIAL_WORKFLOW_TRANSPORT_MODE = {

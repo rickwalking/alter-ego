@@ -40,6 +40,7 @@ from rag_backend.domain.models.carousel_rubric import (
     RubricJudgeRequest,
 )
 from rag_backend.domain.protocols.carousel_rubric import RubricJudge
+from rag_backend.domain.run_work import WORK_CHECKING, RunWork, tell_work
 from rag_backend.modules.editorial.public import CarouselRubricAcl
 
 logger = structlog.get_logger(__name__)
@@ -149,6 +150,7 @@ class CarouselRubricStep:
         if previous.get(STATE_KEY_CONTENT_HASH) == scored_for:
             logger.info(LOG_EVENT_RUBRIC_SCORING_SKIPPED, project_id=request.project_id)
             return {}
+        await tell_work(RunWork(WORK_CHECKING))
         return await self._judge(request, rubric, (content, scored_for))
 
     async def _judge(
