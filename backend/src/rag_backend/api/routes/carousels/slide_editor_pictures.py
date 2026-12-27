@@ -40,6 +40,8 @@ from rag_backend.application.services.carousel.workflow_state import (
 )
 from rag_backend.domain.constants.carousel import LANGUAGE_PT
 from rag_backend.domain.constants.carousel_workflow import (
+    PHASE_DESIGN,
+    PHASE_IMAGES,
     PHASE_STATUS_FAILED,
     REVIEW_ACTION_APPROVE,
     REVIEW_ACTION_REVISE,
@@ -71,6 +73,13 @@ _STARTS = {
 }
 
 
+_MADE_AFTER = {
+    PHASE_DESIGN: PictureState.MAKING,
+    PHASE_IMAGES: PictureState.MAKING,
+}
+"""The workflow still says the step before the pictures while they are drawn."""
+
+
 async def slide_pictures(editor: OpenEditor) -> SlidePicturesResponse | None:
     """Where the pictures are; None once the final files exist."""
     if editor.deck.finished:
@@ -78,11 +87,12 @@ async def slide_pictures(editor: OpenEditor) -> SlidePicturesResponse | None:
     if editor.mark.phase_status == PHASE_STATUS_FAILED:
         return SlidePicturesResponse(state=PictureState.FAILED)
     drawn = editor.deck.stage is EditorStage.PICTURES
-    if editor.in_progress:
-        state = PictureState.MAKING if drawn else PictureState.STARTING
-        return SlidePicturesResponse(state=state)
-    if drawn:
+    if drawn and (editor.mark.runs.approves or not editor.in_progress):
         return SlidePicturesResponse(state=PictureState.READY)
+    if editor.in_progress:
+        phase = editor.deck.source.state.get("current_phase")
+        state = _MADE_AFTER.get(str(phase), PictureState.STARTING)
+        return SlidePicturesResponse(state=state)
     view = await read_picture_start(editor.db, str(editor.deck.project.id))
     return SlidePicturesResponse(
         state=_STARTS[view.start],

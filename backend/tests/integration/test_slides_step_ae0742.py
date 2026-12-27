@@ -5,6 +5,7 @@ Gherkin: tests/features/slides_step_ae0742.feature
 
 from __future__ import annotations
 
+import os
 from datetime import UTC, datetime
 from typing import cast
 from unittest.mock import AsyncMock
@@ -139,7 +140,7 @@ async def test_a_text_is_saved_while_its_picture_is_made(
     assert (await page.put(titled(3))).status_code == 200
 
     state = studio.still.states[page.project_id]
-    state["current_phase"] = PHASE_IMAGES
+    state["current_phase"] = PHASE_DESIGN
     await page.load()
     assert (page.seen["running"], _pictures(page)) == (False, "making")
     assert _heading(page) == HEADING
@@ -202,6 +203,19 @@ async def test_edited_texts_are_judged_again(studio: Studio) -> None:
     assert cast(Json, run["structured_feedback"])["edited_localized_slides"]
 
 
+# Scenario: There is one approval
+async def test_the_approval_of_the_pictures_ends_the_editing(studio: Studio) -> None:
+    page = await studio.page(TEST_COMPANY)
+    await page.approve_all()
+    done = await page.finish()
+    assert done.json() == {"outcome": "review_continues"}
+    studio.still.states[page.project_id]["phase_status"] = _BUSY
+    await page.load()
+    assert (page.seen["running"], _pictures(page)) == (True, "ready")
+    refused = await page.put({"index": 3})
+    assert refused.status_code == 409
+
+
 # Scenario: The pictures are asked for twice
 async def test_pictures_are_asked_for_once(studio: Studio) -> None:
     page = await _starting(studio, TEST_COMPANY)
@@ -245,6 +259,21 @@ async def test_a_slide_waits_for_its_picture(studio: Studio) -> None:
     plain = {"index": 3, "approved": True, "look": _FLAT}
     approved = await page.put(plain)
     assert approved.status_code == 200, approved.text
+
+
+# Scenario: A picture that is drawn again is shown
+async def test_a_new_picture_has_another_address(studio: Studio) -> None:
+    page = await studio.page(None)
+    picture = studio.folder / "images" / "slide_3.jpg"
+
+    async def drawn() -> str:
+        answer = await page.client.get(f"{page.url}/drawing/pt", headers=page.headers)
+        return str(answer.json()["page"])
+
+    before = await drawn()
+    assert await drawn() == before
+    os.utime(picture, ns=(1, 1))
+    assert "/files/images/slide_3.jpg?v=1" in await drawn()
 
 
 # Scenario: There is one approval

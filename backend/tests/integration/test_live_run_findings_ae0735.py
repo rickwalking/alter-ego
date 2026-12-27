@@ -46,9 +46,7 @@ async def test_a_finished_picture_is_drawn(studio: Studio) -> None:
     images.mkdir(exist_ok=True)
     (images / "slide_3.jpg").write_bytes(b"picture")
     sources = await _sources(page)
-    assert [
-        source for source in sources if source.endswith("/files/images/slide_3.jpg")
-    ]
+    assert [source for source in sources if "/files/images/slide_3.jpg?v=" in source]
     found = await page.client.get(
         f"{page.url}/files/images/slide_3.jpg", headers=page.headers
     )

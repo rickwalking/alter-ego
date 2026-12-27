@@ -52,7 +52,7 @@ from rag_backend.domain.models.carousel_conflict import (
     CarouselConflict,
     CarouselConflictError,
 )
-from rag_backend.modules.generation_queue.public import only_approves_steps
+from rag_backend.modules.generation_queue.public import StepRuns, step_runs
 from rag_backend.modules.slide_editor.public import (
     CarouselSource,
     DraftChangedError,
@@ -90,8 +90,8 @@ class CarouselMark:
     phase_status: str
     lock_version: int
     files_pending: bool
-    texts_final: bool = False
-    only_approves: bool = False
+    texts_final: bool
+    runs: StepRuns
 
 
 @dataclass(frozen=True)
@@ -127,7 +127,7 @@ class OpenEditor:
         One that goes from the approved texts to their pictures does not: the slides can
         be edited meanwhile.
         """
-        return self.in_progress and not keeps_texts(self.deck, self.mark.only_approves)
+        return self.in_progress and not keeps_texts(self.deck, self.mark.runs)
 
     def refuse_while_busy(self) -> None:
         """Refuse a change while the slides may be rewritten."""
@@ -149,9 +149,9 @@ class OpenEditor:
         if version_now == self.mark.lock_version and not started:
             return
         deck = await self._deck_now()
-        only_approves = await only_approves_steps(self.db, project_id)
+        runs = await step_runs(self.db, project_id)
         if status_now == PHASE_STATUS_IN_PROGRESS and not (
-            deck and keeps_texts(deck, only_approves)
+            deck and keeps_texts(deck, runs)
         ):
             raise CarouselConflictError(
                 CarouselConflict.for_code(CONFLICT_CODE_RUN_IN_PROGRESS)
@@ -171,11 +171,16 @@ class OpenEditor:
             return None
 
 
-def keeps_texts(deck: EditorDeck, only_approves: bool) -> bool:
-    """Whether the run of now leaves the texts of ``deck`` as they are."""
+def keeps_texts(deck: EditorDeck, runs: StepRuns) -> bool:
+    """Whether the run of now leaves the texts of ``deck`` to be edited.
+
+    The approval of the pictures ends the step, so nothing is edited after it.
+    """
     if deck.stage is EditorStage.PICTURES:
-        return True
-    return only_approves and deck.stage is EditorStage.REVIEW and deck.texts_are_written
+        return not runs.approves
+    return (
+        runs.keeps_texts and deck.stage is EditorStage.REVIEW and deck.texts_are_written
+    )
 
 
 def _refusal(
@@ -248,7 +253,7 @@ async def open_editor(
         lock_version=int(row.lock_version or 1),
         files_pending=row.needs_republish_since is not None,
         texts_final=texts_final,
-        only_approves=await only_approves_steps(db, str(project_id)),
+        runs=await step_runs(db, str(project_id)),
     )
     project = await _carousel(db, project_id)
     rows = await get_carousel_repo(db).get_slides_by_project(project_id)

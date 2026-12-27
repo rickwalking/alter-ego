@@ -65,6 +65,11 @@ Feature: One step for the slides, from the texts to the pictures
     When it is approved
     Then it is refused, unless a colour takes the place of the picture
 
+  Scenario: A picture that is drawn again is shown
+    Given an open editor
+    When a picture is drawn again
+    Then the drawing names it with another address
+
   Scenario: There is one approval
     Given a carousel whose pictures are not ready
     When it is finished
