@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { WORKFLOW_PHASE_STATUS } from "@/constants/workflow";
 import { NeonToast } from "@/components/molecules/neon-toast";
 import {
   CarouselReprocess,
@@ -31,6 +32,7 @@ export function useWorkspaceRecovery(
     projectId,
     enabled: hasPhase,
     fallbackExpectedVersion: state?.lock_version,
+    failed: state?.phase_status === WORKFLOW_PHASE_STATUS.FAILED,
     refreshWorkflow: editorialWorkflow.refreshState,
   });
   const retry = useCarouselRetry({
@@ -47,6 +49,7 @@ export function useWorkspaceRecovery(
         pending={reprocess.pending}
         canSubmit={reprocess.canSubmit}
         error={reprocess.error}
+        failedAgain={reprocess.failedAgain}
         onReprocess={() => {
           void reprocess.reprocess();
         }}
@@ -65,6 +68,7 @@ export function useWorkspaceRecovery(
         />
       ) : null,
     retryPending: retry.pending,
+    checking: reprocess.checking || retry.checking,
     startOverLabel: t("startOver"),
     retryToast: retry.toast ? (
       <NeonToast

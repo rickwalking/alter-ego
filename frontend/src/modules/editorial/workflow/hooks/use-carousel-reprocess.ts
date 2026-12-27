@@ -30,6 +30,7 @@ import type {
   CarouselReprocessErrorDeps,
   CarouselReprocessRequest,
   CarouselReprocessRunDeps,
+  CarouselReprocessStanding,
   CarouselReprocessState,
   UseCarouselReprocessOptions,
 } from "./types";
@@ -48,37 +49,33 @@ function isStatus(error: unknown, status: number): boolean {
   return error instanceof ApiError && error.status === status;
 }
 
-function isProgressVisible(
+function isActive(
   capability: CarouselReprocessCapability | null,
-  runId: string | null,
-): boolean {
-  return (
-    runId !== null &&
-    capability?.run_id === runId &&
-    capability.status !== null &&
-    ACTIVE_STATUSES.has(capability.status)
-  );
+): capability is CarouselReprocessCapability {
+  return Boolean(capability?.status && ACTIVE_STATUSES.has(capability.status));
 }
 
+/** `isWaited` tells that a person waits for what the queue says. */
 function queryPollInterval(
-  capability: CarouselReprocessCapability | undefined,
+  capability: CarouselReprocessCapability | null,
   error: unknown,
-  progressRunId: string | null,
+  isWaited: boolean,
 ): number | false {
   let interval: number | false = false;
-  if (
-    !isStatus(error, HTTP_STATUS.FORBIDDEN) &&
-    capability?.status &&
-    ACTIVE_STATUSES.has(capability.status)
-  ) {
-    const tracking =
-      progressRunId !== null && capability.run_id === progressRunId;
+  if (!isStatus(error, HTTP_STATUS.FORBIDDEN) && isActive(capability)) {
     interval =
-      capability.stuck_kind === null && !tracking
+      capability.stuck_kind === null && !isWaited
         ? WORKFLOW_BOARD_POLL_INTERVAL_MS
         : REPROCESS_POLL_INTERVAL_MS;
   }
   return interval;
+}
+
+function isAskedRun(
+  capability: CarouselReprocessCapability | null,
+  runId: string | null,
+): boolean {
+  return runId !== null && capability?.run_id === runId;
 }
 
 function refusalCode(error: unknown): string | null {
@@ -225,9 +222,22 @@ function useRefreshOnNewVersion(
   }, [projectId, queryClient, version]);
 }
 
+/** The queue ends a broken run a moment after the carousel says so. */
+function useAskAgainOnFailure(projectId: string, failed: boolean): void {
+  const queryClient = useQueryClient();
+  const before = useRef(failed);
+  useEffect(() => {
+    if (failed && !before.current) {
+      void queryClient.invalidateQueries({
+        queryKey: carouselReprocessKeys.detail(projectId),
+      });
+    }
+    before.current = failed;
+  }, [failed, projectId, queryClient]);
+}
+
 function useReprocessQuery(
-  projectId: string,
-  enabled: boolean,
+  { projectId, enabled, failed = false }: UseCarouselReprocessOptions,
   progressRunId: string | null,
 ): UseQueryResult<CarouselReprocessCapability> {
   return useQuery({
@@ -236,8 +246,12 @@ function useReprocessQuery(
       fetchCarouselReprocessCapability(projectId),
     enabled,
     retry: false,
-    refetchInterval: (current): number | false =>
-      queryPollInterval(current.state.data, current.state.error, progressRunId),
+    refetchInterval: ({ state }): number | false =>
+      queryPollInterval(
+        state.data ?? null,
+        state.error,
+        failed || isAskedRun(state.data ?? null, progressRunId),
+      ),
     refetchOnWindowFocus: false,
   });
 }
@@ -303,33 +317,56 @@ function useReprocessAction(
   return { pending, canSubmit, actionError, reprocess };
 }
 
+/** The last answer of the queue; none for a person who may not ask. */
+function readCapability({
+  data,
+  error,
+}: UseQueryResult<CarouselReprocessCapability>): CarouselReprocessCapability | null {
+  return isStatus(error, HTTP_STATUS.FORBIDDEN) ? null : (data ?? null);
+}
+
+/** What the queue says of the run, of the one asked for here and of a broken one. */
+function useRunStanding(
+  options: UseCarouselReprocessOptions,
+  progressRunId: string | null,
+): CarouselReprocessStanding {
+  const t = useTranslations("workflow.reprocess");
+  const { projectId } = options;
+  const isWaiting = options.enabled && options.failed === true;
+  const query = useReprocessQuery(options, progressRunId);
+  useAskAgainOnFailure(projectId, isWaiting);
+  useGenerationLogPollRefresh(projectId, query.dataUpdatedAt);
+  useRefreshOnNewVersion(projectId, options.fallbackExpectedVersion);
+  const forbidden = isStatus(query.error, HTTP_STATUS.FORBIDDEN);
+  const capability = readCapability(query);
+  const active = isActive(capability);
+  const asked = isAskedRun(capability, progressRunId);
+  return {
+    capability,
+    forbidden,
+    loadError: query.isError && !forbidden ? t("errors.loadFailed") : null,
+    progressVisible: asked && active,
+    failedAgain: asked && !active,
+    checking: isWaiting && (query.isFetching || active),
+  };
+}
+
 /** Owner/admin recovery capability, one idempotent POST, and active-run polling. */
 export function useCarouselReprocess(
   options: UseCarouselReprocessOptions,
 ): CarouselReprocessState {
-  const t = useTranslations("workflow.reprocess");
   const [progressRunId, setProgressRunId] = useState<string | null>(null);
-  const markProgressRequested = useCallback((runId: string): void => {
-    setProgressRunId(runId);
-  }, []);
-  const query = useReprocessQuery(
-    options.projectId,
-    options.enabled,
-    progressRunId,
+  const { loadError, ...standing } = useRunStanding(options, progressRunId);
+  const action = useReprocessAction(
+    options,
+    standing.capability,
+    setProgressRunId,
   );
-  useGenerationLogPollRefresh(options.projectId, query.dataUpdatedAt);
-  useRefreshOnNewVersion(options.projectId, options.fallbackExpectedVersion);
-  const forbidden = isStatus(query.error, HTTP_STATUS.FORBIDDEN);
-  const capability = forbidden ? null : (query.data ?? null);
-  const action = useReprocessAction(options, capability, markProgressRequested);
-  const loadError = query.isError && !forbidden ? t("errors.loadFailed") : null;
   return {
-    capability,
+    ...standing,
     pending: action.pending,
-    forbidden,
     canSubmit: action.canSubmit,
     error: action.actionError ?? loadError,
-    progressVisible: isProgressVisible(capability, progressRunId),
     reprocess: action.reprocess,
   };
 }

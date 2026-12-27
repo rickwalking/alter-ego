@@ -1334,7 +1334,10 @@
       "retryButton": "Tentar Novamente",
       "retrying": "Reiniciando fluxo…",
       "goBack": "← Voltar ao workspace",
-      "pictures": "{count, plural, one {A imagem do slide {slides} não foi feita.} other {As imagens dos slides {slides} não foram feitas.}} Tente de novo: as outras imagens ficam como estão."
+      "picturesTitle": "{count, plural, one {Uma imagem não foi feita} other {# imagens não foram feitas}}",
+      "pictures": "{count, plural, one {A imagem do slide {slides} não foi feita.} other {As imagens dos slides {slides} não foram feitas.}}",
+      "picturesAgain": "Tente de novo: as outras imagens ficam como estão.",
+      "checking": "Vendo como tentar de novo…"
     },
     "errors": {
       "startFailed": "Falha ao iniciar o fluxo editorial",
@@ -2128,8 +2131,7 @@
         "runningUnknown": "O reprocessamento está em execução",
         "position": "posição {position}",
         "eta": "início estimado em {minutes} min",
-        "failed": "O reprocessamento falhou.",
-        "failedWithCode": "O reprocessamento falhou ({code})."
+        "failed": "O reprocessamento falhou."
       }
     },
     "retry": {

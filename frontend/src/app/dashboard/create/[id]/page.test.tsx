@@ -70,13 +70,15 @@ vi.mock("@/modules/editorial", () => ({
     recoveryAction,
     restartLabel,
     restartDisabled,
+    checkingRecovery,
   }: {
     onRetry: () => void;
     recoveryAction?: ReactNode;
     restartLabel?: string;
     restartDisabled?: boolean;
+    checkingRecovery?: boolean;
   }) => (
-    <div data-testid="failed-card">
+    <div data-testid="failed-card" data-checking={checkingRecovery}>
       {recoveryAction}
       <button
         type="button"
@@ -210,6 +212,7 @@ interface ReprocessMock {
   pending?: boolean;
   error?: string | null;
   progressVisible?: boolean;
+  checking?: boolean;
 }
 
 function setReprocess(overrides: ReprocessMock = {}): void {
@@ -218,6 +221,7 @@ function setReprocess(overrides: ReprocessMock = {}): void {
     pending = false,
     error = null,
     progressVisible = false,
+    checking = false,
   } = overrides;
   hooks.reprocess.mockReturnValue({
     capability: { stuck_kind: stuckKind },
@@ -225,6 +229,8 @@ function setReprocess(overrides: ReprocessMock = {}): void {
     canSubmit: false,
     error,
     progressVisible,
+    failedAgain: false,
+    checking,
     reprocess: vi.fn(),
   });
 }
@@ -246,6 +252,7 @@ function setRetry(overrides: RetryMock = {}): void {
     canSubmit: visible,
     error: null,
     visible,
+    checking: false,
     toast,
     dismissToast,
     retry: retryAction,
@@ -495,6 +502,17 @@ describe("CreateWorkspacePage", () => {
     const card = screen.getByTestId("failed-card");
     expect(within(card).getByText("reprocess-control")).toBeInTheDocument();
     expect(screen.getAllByText("reprocess-control")).toHaveLength(1);
+  });
+
+  // Scenario: Starting over waits until the page knows of another way
+  it.each([true, false])("tells the card that it looks: %s", (checking) => {
+    setWorkflow(workflowState({ phase_status: WORKFLOW_PHASE_STATUS.FAILED }));
+    setReprocess({ checking });
+    render(<CreateWorkspacePage />);
+    expect(screen.getByTestId("failed-card")).toHaveAttribute(
+      "data-checking",
+      String(checking),
+    );
   });
 
   // Scenario: The Retry button shows on a failed card

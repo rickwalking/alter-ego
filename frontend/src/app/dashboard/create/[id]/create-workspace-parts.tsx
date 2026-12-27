@@ -93,8 +93,7 @@ function WorkspaceStepContent({
   recovery: WorkspaceRecovery;
 }>): React.ReactElement {
   const { editorialWorkflow, activeStepId, projectId, starter } = workspace;
-  const { reprocessControl, retryControl, retryPending, startOverLabel } =
-    recovery;
+  const { reprocessControl, retryControl, startOverLabel } = recovery;
   const state = editorialWorkflow.state;
   if (state?.phase_status === WORKFLOW_PHASE_STATUS.FAILED) {
     return (
@@ -107,7 +106,8 @@ function WorkspaceStepContent({
         isRetrying={starter.retrying}
         recoveryAction={reprocessControl ?? retryControl}
         restartLabel={startOverLabel}
-        restartDisabled={retryPending}
+        restartDisabled={recovery.retryPending}
+        checkingRecovery={recovery.checking}
         slidesWithoutPicture={slidesWithoutPicture(state)}
       />
     );

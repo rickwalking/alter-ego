@@ -36,9 +36,11 @@ When a picture cannot be made, the page says which one and offers a new try. A c
 - [x] WHEN a review waits for a person THEN a failure SHALL not close it.
 - [x] WHEN the stream says that a failed step is approved THEN the page SHALL read the state before it changes.
 - [x] WHEN pictures failed THEN the notice SHALL name the slides, offer the new try first and not say to start from the beginning.
+- [x] WHEN a step breaks while the page is open THEN the page SHALL ask every two seconds what can be done, and SHALL not offer to start over before it knows.
+- [x] WHEN a step breaks for the first time THEN nothing SHALL say that a new try failed, and no internal code SHALL show.
 - [x] WHEN two carousels ask for the same picture THEN each SHALL have its own file.
 - [x] WHEN pictures are made again THEN the ones the carousel has SHALL be kept.
-- [ ] Seen on a real run with a refused picture.
+- [ ] Seen again on a real run with a refused picture, with the new notice.
 
 ## Gherkin Scenarios
 
@@ -48,3 +50,4 @@ When a picture cannot be made, the page says which one and offers a new try. A c
 ## Progress Log
 
 - 2026-12-27: both fixes written with their tests. A read-only count on the live site found one carousel with pictures of another, both of the same owner.
+- 2026-12-27: a real run with a refused picture passed on state, names, retry and own files. It found that starting over was the only button for about ten seconds; the page now asks at once.

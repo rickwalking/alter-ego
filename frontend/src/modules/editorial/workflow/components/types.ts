@@ -42,11 +42,14 @@ export interface CarouselReprocessProps {
   pending: boolean;
   canSubmit: boolean;
   error: string | null;
+  /** The run a person asked for here broke too. */
+  failedAgain?: boolean;
   onReprocess: () => void;
 }
 
 export interface CarouselReprocessProgressProps {
   capability: CarouselReprocessCapability;
+  failedAgain?: boolean;
 }
 
 export interface CarouselReprocessActionProps {

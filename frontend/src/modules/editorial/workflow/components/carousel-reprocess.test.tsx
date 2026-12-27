@@ -73,18 +73,26 @@ describe("CarouselReprocess", () => {
   });
 
   /** Scenario: Reprocess shows progress after acceptance */
-  it("shows only the safe failure code and never a raw last error", () => {
+  // Scenario: Only a new try that broke is told as one
+  it("tells a new try that broke, without any code", () => {
     const withRawError = {
       ...capability(),
       last_error: "sensitive raw exception",
     } as CarouselReprocessCapability;
-    renderControl({ capability: withRawError });
+    renderControl({ capability: withRawError, failedAgain: true });
     expect(screen.getByRole("alert")).toHaveTextContent(
-      "Reprocessing failed (run_budget_exhausted).",
+      /^Reprocessing failed\.$/,
     );
     expect(
       screen.queryByText(/sensitive raw exception/),
     ).not.toBeInTheDocument();
+  });
+
+  // Scenario: Only a new try that broke is told as one
+  it("says nothing of a new try when none was asked for", () => {
+    renderControl();
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    expect(screen.queryByText(/run_budget_exhausted/)).not.toBeInTheDocument();
   });
 
   /** Scenario: Not stuck reasons are accessible */

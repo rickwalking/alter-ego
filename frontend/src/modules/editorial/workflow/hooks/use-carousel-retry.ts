@@ -5,6 +5,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { HTTP_STATUS } from "@/constants/api";
 import {
+  REPROCESS_POLL_INTERVAL_MS,
   RETRY_REFUSAL,
   RETRY_REFUSAL_CODES,
   RETRY_TEMPORARY_REFUSALS,
@@ -219,25 +220,49 @@ function shouldPollCapability(
   return RETRY_TEMPORARY_REFUSALS.has(refusalCode ?? "");
 }
 
+/** The queue ends a broken run a moment after the carousel says so. */
+function isStillEnding(
+  refusalCode: string | null | undefined,
+  phaseStatus: string | undefined,
+): boolean {
+  return (
+    phaseStatus === WORKFLOW_PHASE_STATUS.FAILED &&
+    refusalCode === RETRY_REFUSAL.RUN_IN_PROGRESS
+  );
+}
+
+function capabilityInterval(
+  refusalCode: string | null | undefined,
+  phaseStatus: string | undefined,
+): number | false {
+  let interval: number | false = false;
+  if (shouldPollCapability(refusalCode, phaseStatus)) {
+    interval = isStillEnding(refusalCode, phaseStatus)
+      ? REPROCESS_POLL_INTERVAL_MS
+      : WORKFLOW_BOARD_POLL_INTERVAL_MS;
+  }
+  return interval;
+}
+
 function useRetryCapability(
   { projectId, enabled, workflowState }: UseCarouselRetryOptions,
   stateKey: string,
-): CarouselRetryCapability | null {
+): { capability: CarouselRetryCapability | null; checking: boolean } {
+  const phaseStatus = workflowState?.phase_status;
   const query = useQuery({
     queryKey: [RETRY_QUERY_KEY, projectId, stateKey],
     queryFn: (): Promise<CarouselRetryCapability> =>
       fetchCarouselRetryCapability(projectId),
     enabled,
     retry: false,
-    refetchInterval: (current): number | false =>
-      shouldPollCapability(
-        current.state.data?.refusal_code,
-        workflowState?.phase_status,
-      )
-        ? WORKFLOW_BOARD_POLL_INTERVAL_MS
-        : false,
+    refetchInterval: ({ state }): number | false =>
+      capabilityInterval(state.data?.refusal_code, phaseStatus),
   });
-  return query.data ?? null;
+  return {
+    capability: query.data ?? null,
+    checking:
+      query.isLoading || isStillEnding(query.data?.refusal_code, phaseStatus),
+  };
 }
 
 /** The refusal text, the error and whether the Retry can run now. */
@@ -264,7 +289,7 @@ export function useCarouselRetry(
   const [pending, setPending] = useState(false);
   const { toast, showToast, dismissToast } = useRetryToast();
   const stateKey = workflowStateKey(options.workflowState);
-  const capability = useRetryCapability(options, stateKey);
+  const { capability, checking } = useRetryCapability(options, stateKey);
   const { error, offered, ready, setRefusal } = useRetryAvailability(
     options,
     capability,
@@ -290,6 +315,7 @@ export function useCarouselRetry(
     canSubmit: ready && !pending,
     error,
     visible: offered || pending || error !== null,
+    checking,
     toast,
     dismissToast,
     retry,

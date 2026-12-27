@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { API_ENDPOINTS, HTTP_METHODS } from "@/constants/api";
 import {
   RETRY_KIND,
+  REPROCESS_POLL_INTERVAL_MS,
   RETRY_REFUSAL,
   WORKFLOW_API,
   WORKFLOW_BOARD_POLL_INTERVAL_MS,
@@ -243,19 +244,41 @@ describe("useCarouselRetry polling", () => {
   });
 
   // Scenario: The capability is polled while its refusal is temporary
-  it.each([
-    RETRY_REFUSAL.RUN_IN_PROGRESS,
-    RETRY_REFUSAL.MUTATION_IN_PROGRESS,
-    RETRY_REFUSAL.AUTOPILOT_ACTIVE,
-  ])("keeps polling %s while the phase is not running", async (code) => {
+  it.each([RETRY_REFUSAL.MUTATION_IN_PROGRESS, RETRY_REFUSAL.AUTOPILOT_ACTIVE])(
+    "keeps polling %s while the phase is not running",
+    async (code) => {
+      vi.useFakeTimers({ shouldAdvanceTime: true });
+      answer(capability({ can_retry: false, refusal_code: code }));
+      const { result } = setup();
+      await vi.waitFor(() => expect(result.current.capability).not.toBeNull());
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(WORKFLOW_BOARD_POLL_INTERVAL_MS);
+      });
+      await vi.waitFor(() => expect(reads(RETRY_URL)).toBe(2));
+      expect(result.current.checking).toBe(false);
+    },
+  );
+
+  /** Gherkin: picture-failures-ae0741.feature */
+  // Scenario: The new try shows soon after the failure
+  it("asks every two seconds while the queue still ends a broken run", async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
-    answer(capability({ can_retry: false, refusal_code: code }));
+    answer(
+      capability({
+        can_retry: false,
+        refusal_code: RETRY_REFUSAL.RUN_IN_PROGRESS,
+      }),
+    );
     const { result } = setup();
+    expect(result.current.checking).toBe(true);
     await vi.waitFor(() => expect(result.current.capability).not.toBeNull());
+    expect(result.current.checking).toBe(true);
+    answer(capability());
     await act(async () => {
-      await vi.advanceTimersByTimeAsync(WORKFLOW_BOARD_POLL_INTERVAL_MS);
+      await vi.advanceTimersByTimeAsync(REPROCESS_POLL_INTERVAL_MS);
     });
-    await vi.waitFor(() => expect(reads(RETRY_URL)).toBe(2));
+    await vi.waitFor(() => expect(result.current.visible).toBe(true));
+    expect(result.current.checking).toBe(false);
   });
 });
 

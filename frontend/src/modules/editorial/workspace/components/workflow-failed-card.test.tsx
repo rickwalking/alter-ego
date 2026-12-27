@@ -194,6 +194,7 @@ describe("WorkflowFailedCard", () => {
   });
 
   // Scenario: The failure names the pictures that failed
+  // Scenario: A failure with named slides does not ask to start over
   it("names the slides whose picture was not made", () => {
     render(
       <WorkflowFailedCard
@@ -202,13 +203,40 @@ describe("WorkflowFailedCard", () => {
         onRetry={vi.fn()}
         isRetrying={false}
         slidesWithoutPicture={[3, 6]}
+        recoveryAction={<button type="button">Retry</button>}
+        restartLabel="Start over"
       />,
     );
+    expect(screen.getByText(/# pictures were not made/)).toBeInTheDocument();
     expect(
-      screen.getByText(/The pictures of slides 3, 6 were not made/),
+      screen.getByText(/The pictures of slides 3, 6 .* Try again:/),
     ).toBeInTheDocument();
-    // Scenario: A failure with named slides does not ask to start over
     expect(screen.queryByText(/from the beginning/)).not.toBeInTheDocument();
+    expect(screen.queryByText("Workflow failed")).not.toBeInTheDocument();
+  });
+
+  /** Gherkin: picture-failures-ae0741.feature */
+  // Scenario: Starting over waits until the page knows of another way
+  it("does not offer to start over while it looks for another way", () => {
+    const card = (checkingRecovery: boolean): React.ReactElement => (
+      <WorkflowFailedCard
+        currentPhase="images"
+        errorMessage={null}
+        onRetry={vi.fn()}
+        isRetrying={false}
+        slidesWithoutPicture={[3]}
+        restartLabel="Start over"
+        checkingRecovery={checkingRecovery}
+      />
+    );
+    const { rerender } = render(card(true));
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent("Checking how to try");
+    expect(screen.queryByText(/Try again:/)).not.toBeInTheDocument();
+    rerender(card(false));
+    expect(screen.getByRole("button", { name: "Start over" })).not.toHaveClass(
+      "bg-gradient-to-r",
+    );
   });
 
   it("says nothing of pictures when none failed", () => {

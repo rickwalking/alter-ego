@@ -16,3 +16,20 @@ Feature: A failed picture is told as a failure
     When a person opens the carousel
     Then the notice names the slide
     And it does not say to try from the beginning
+
+  Scenario: Starting over waits until the page knows of another way
+    Given a step that broke while the page was open
+    When the page does not know yet what can be done
+    Then it says that it is looking
+    And it does not offer to start over
+
+  Scenario: The new try shows soon after the failure
+    Given a step that broke while the page was open
+    When the queue ends the run a moment later
+    Then the page asks again every two seconds until it knows
+
+  Scenario: Only a new try that broke is told as one
+    Given a step that broke for the first time
+    When a person opens the carousel
+    Then nothing says that a new try failed
+    And no internal code is shown

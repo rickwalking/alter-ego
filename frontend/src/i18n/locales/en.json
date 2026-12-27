@@ -1334,7 +1334,10 @@
       "retryButton": "Retry Workflow",
       "retrying": "Restarting workflow…",
       "goBack": "← Back to workspace",
-      "pictures": "{count, plural, one {The picture of slide {slides} was not made.} other {The pictures of slides {slides} were not made.}} Try again: the other pictures stay as they are."
+      "picturesTitle": "{count, plural, one {One picture was not made} other {# pictures were not made}}",
+      "pictures": "{count, plural, one {The picture of slide {slides} was not made.} other {The pictures of slides {slides} were not made.}}",
+      "picturesAgain": "Try again: the other pictures stay as they are.",
+      "checking": "Checking how to try again…"
     },
     "errors": {
       "startFailed": "Failed to start editorial workflow",
@@ -2128,8 +2131,7 @@
         "runningUnknown": "Reprocessing is running",
         "position": "position {position}",
         "eta": "estimated start in {minutes} min",
-        "failed": "Reprocessing failed.",
-        "failedWithCode": "Reprocessing failed ({code})."
+        "failed": "Reprocessing failed."
       }
     },
     "retry": {
