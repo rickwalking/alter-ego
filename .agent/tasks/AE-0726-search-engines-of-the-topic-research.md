@@ -1,6 +1,6 @@
 # AE-0726 — Stop asking the search engine that answers with unrelated pages
 
-Status: Review
+Status: Done
 Tier: T1
 Priority: High
 Type: Bug
@@ -8,7 +8,7 @@ Area: Backend
 Owner: Unassigned
 Branch: fix/ae-0726-search-engines
 Created: 2026-12-26
-Updated: 2026-12-26
+Updated: 2026-12-27
 
 ## Goal
 
@@ -40,3 +40,7 @@ On 2026-12-26 a run stopped with `research_sources_insufficient`: it had two sou
 ## Progress Log
 
 - 2026-12-26: measured from the live server; four searches without Yahoo gave 9, 10, 9 and 10 usable pages.
+
+## Final Summary
+
+Merged in #453 on 2026-12-26 (UTC) and live on production. On production, four searches found 5 to 10 usable pages out of 10 each.

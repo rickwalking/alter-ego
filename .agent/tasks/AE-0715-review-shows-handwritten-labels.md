@@ -1,6 +1,6 @@
 # AE-0715 — Show the handwritten labels in the review, and problems without codes
 
-Status: Review
+Status: Done
 Tier: T2
 Priority: Low
 Type: Bug
@@ -8,7 +8,7 @@ Area: Backend, Frontend
 Owner: Unassigned
 Branch: fix/ae-0715-review-labels
 Created: 2026-12-26
-Updated: 2026-12-26
+Updated: 2026-12-27
 
 ## Goal
 
@@ -53,3 +53,7 @@ Three findings of the browser testers on a company's studio:
 ## Progress Log
 
 - 2026-12-26: the review and the page now ask the same function which labels a slide draws.
+
+## Final Summary
+
+Merged in #444 on 2026-12-26 (UTC) and live on production.

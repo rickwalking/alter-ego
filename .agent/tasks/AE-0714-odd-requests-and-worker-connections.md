@@ -1,6 +1,6 @@
 # AE-0714 — Refuse text nobody can store, hide other companies' ids, and keep worker connections
 
-Status: Review
+Status: Done
 Tier: T2
 Priority: Medium
 Type: Bug
@@ -8,7 +8,7 @@ Area: Backend
 Owner: Unassigned
 Branch: fix/ae-0714-server-bugs
 Created: 2026-12-26
-Updated: 2026-12-26
+Updated: 2026-12-27
 
 ## Goal
 
@@ -48,3 +48,7 @@ The three server problems found by the adversarial test of the studio are gone.
 
 - 2026-12-26: found by the adversarial test on a local copy; each one reproduced before it was fixed, except the
   connections, where the pool's arithmetic explains the failure.
+
+## Final Summary
+
+Merged in #442 on 2026-12-26 (UTC) and live on production.

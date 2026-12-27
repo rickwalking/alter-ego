@@ -1,6 +1,6 @@
 # AE-0719 — Purge weak tests and make CI faster
 
-Status: Review
+Status: Done
 Tier: T2
 Priority: High
 Type: Refactor
@@ -8,7 +8,7 @@ Area: Backend, Frontend, CI
 Owner: Unassigned
 Branch: test/ae-0719-test-purge
 Created: 2026-12-26
-Updated: 2026-12-26
+Updated: 2026-12-27
 
 ## Goal
 
@@ -54,3 +54,7 @@ A pull request gets its verdict in a fraction of the time, red means something i
 ## Progress Log
 
 - 2026-12-26: judged 12,535 tests; split CI; deleted 278 and trimmed 23. CI from 77 to 21 minutes.
+
+## Final Summary
+
+Merged in #447 on 2026-12-26 (UTC) and live on production.

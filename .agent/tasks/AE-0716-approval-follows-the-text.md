@@ -1,6 +1,6 @@
 # AE-0716 — Ask for approval again when an approved text changes, and name the slide that stops the files
 
-Status: Review
+Status: Done
 Tier: T2
 Priority: High
 Type: Bug
@@ -8,7 +8,7 @@ Area: Backend, Frontend
 Owner: Unassigned
 Branch: fix/ae-0716-editor-finish
 Created: 2026-12-26
-Updated: 2026-12-26
+Updated: 2026-12-27
 
 ## Goal
 
@@ -61,3 +61,7 @@ Three findings of the browser testers, and one that came with them:
 ## Progress Log
 
 - 2026-12-26: a change opens the final review again, the way a cover change already does.
+
+## Final Summary
+
+Merged in #445 on 2026-12-26 (UTC) and live on production.

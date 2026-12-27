@@ -1,6 +1,6 @@
 # AE-0700 — Give each company its own line for generation
 
-Status: Dev Complete
+Status: Done
 Tier: T2
 Priority: High
 Type: Feature
@@ -8,7 +8,7 @@ Area: Full-stack
 Owner: Unassigned
 Branch: feat/ae-0700-company-queues
 Created: 2026-12-25
-Updated: 2026-12-25
+Updated: 2026-12-27
 
 ## Goal
 
@@ -90,3 +90,7 @@ so one carousel waits several times. Meanwhile the screen said "Generating: Outl
 Ticket created from the live test.
 
 Implemented with tests on the real queue. See `.agent/reports/AE-0700.dev-summary.md`.
+
+## Final Summary
+
+Merged in #432 on 2026-12-25 (UTC) and live on production.

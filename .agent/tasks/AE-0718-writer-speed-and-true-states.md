@@ -1,6 +1,6 @@
 # AE-0718 — Ask the second model when the writer is slow, and show states that are true
 
-Status: Review
+Status: Done
 Tier: T2
 Priority: Medium
 Type: Bug
@@ -8,7 +8,7 @@ Area: Backend, Frontend
 Owner: Unassigned
 Branch: fix/ae-0718-reword-and-status
 Created: 2026-12-26
-Updated: 2026-12-26
+Updated: 2026-12-27
 
 ## Goal
 
@@ -60,3 +60,7 @@ Six findings of the live check with real models and of the browser testers:
 ## Progress Log
 
 - 2026-12-26: written on top of AE-0716.
+
+## Final Summary
+
+Merged in #448 on 2026-12-26 (UTC) and live on production.

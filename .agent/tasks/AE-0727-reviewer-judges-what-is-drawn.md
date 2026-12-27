@@ -1,6 +1,6 @@
 # AE-0727 — The reviewer judges what a slide draws
 
-Status: Review
+Status: Done
 Tier: T1
 Priority: Medium
 Type: Bug
@@ -8,7 +8,7 @@ Area: Backend
 Owner: Unassigned
 Branch: fix/ae-0727-review-what-is-drawn
 Created: 2026-12-26
-Updated: 2026-12-26
+Updated: 2026-12-27
 
 ## Goal
 
@@ -41,3 +41,7 @@ The scores of the final review read every saved text of a slide. The company's t
 
 - 2026-12-26: found in a live test of the final review.
 - 2026-12-26: built. Tests, gates and the Python 3.11 import pass; in review.
+
+## Final Summary
+
+Merged in #455 on 2026-12-26 (UTC) and live on production. Not yet seen on production.
