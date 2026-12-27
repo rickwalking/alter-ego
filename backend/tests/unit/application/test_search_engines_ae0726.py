@@ -5,6 +5,8 @@ Gherkin: tests/features/search_engines_ae0726.feature
 
 from __future__ import annotations
 
+from itertools import chain
+
 import pytest
 from ddgs.engines import ENGINES
 
@@ -42,9 +44,8 @@ class TestSearchEngines:
         library = _Library()
         monkeypatch.setattr("ddgs.DDGS", lambda: library)
         hits = await PlaywrightResearchTool.search_web("Alugar um Mac Studio", [])
-        asked = str(library.asked["backend"]).split(",")
-        assert asked == list(WEB_SEARCH_ENGINES)
-        assert not {"yahoo", "auto", "all"} & set(asked)
+        assert library.asked["backend"] == ",".join(WEB_SEARCH_ENGINES[0])
+        assert not {"yahoo", "auto", "all"} & set(chain(*WEB_SEARCH_ENGINES))
         assert library.asked["query"] == "Alugar um Mac Studio"
         assert hits == [
             {"url": "https://example.com/mac", "title": "Mac", "snippet": "Rent one"}
@@ -52,4 +53,4 @@ class TestSearchEngines:
 
     def test_the_library_knows_every_engine(self) -> None:
         # Scenario: Every engine named is one the search library knows
-        assert set(WEB_SEARCH_ENGINES) <= set(ENGINES["text"])
+        assert set(chain(*WEB_SEARCH_ENGINES)) <= set(ENGINES["text"])

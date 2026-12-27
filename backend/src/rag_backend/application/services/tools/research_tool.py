@@ -1,5 +1,7 @@
 """Web research tool for carousel content generation."""
 
+import asyncio
+
 from rag_backend.application.services.tools.research_fetch import (
     fetch_public_document,
     strip_resource_hints,
@@ -7,7 +9,10 @@ from rag_backend.application.services.tools.research_fetch import (
 from rag_backend.application.services.tools.research_route_guard import (
     block_all_requests,
 )
-from rag_backend.domain.constants.research_enrichment import WEB_SEARCH_ENGINES
+from rag_backend.domain.constants.research_enrichment import (
+    WEB_ADDRESS_PREFIXES,
+    WEB_SEARCH_ENGINES,
+)
 from rag_backend.domain.constants.url_safety import (
     CHROMIUM_DISABLE_DNS_PREFETCH,
     MEDIA_TYPE_TEXT_PLAIN,
@@ -16,6 +21,45 @@ from rag_backend.domain.constants.url_safety import (
 )
 from rag_backend.domain.models import ResearchSourceType
 from rag_backend.domain.protocols import ResearchTool
+
+
+def _pages(query: str, engines: tuple[str, ...]) -> list[dict[str, str]]:
+    """The pages the engines give, leaving out a row without a full web address."""
+    from ddgs import DDGS
+
+    with DDGS() as ddgs:
+        raw = list(ddgs.text(query, max_results=10, backend=",".join(engines)))
+    return [
+        {
+            "url": row["href"],
+            "title": row.get("title", ""),
+            "snippet": row.get("body", ""),
+        }
+        for row in raw
+        if row.get("href", "").startswith(WEB_ADDRESS_PREFIXES)
+    ]
+
+
+def _first_answer(query: str) -> list[dict[str, str]]:
+    """The pages of the first group of engines that has any.
+
+    A group that fails does not stop the next one. When none has a page, the last
+    failure is raised, so the caller can log why.
+    """
+    from ddgs.exceptions import DDGSException
+
+    failure: DDGSException | None = None
+    for engines in WEB_SEARCH_ENGINES:
+        try:
+            pages = _pages(query, engines)
+        except DDGSException as exc:
+            failure = exc
+            continue
+        if pages:
+            return pages
+    if failure is not None:
+        raise failure
+    return []
 
 
 class PlaywrightResearchTool(ResearchTool):
@@ -65,31 +109,11 @@ class PlaywrightResearchTool(ResearchTool):
 
         DuckDuckGo's HTML endpoint returns 403 to headless browsers from many
         server IPs, so we use the `ddgs` client library which handles UA
-        rotation, backend fallbacks, and returns clean results. Only the engines of
-        ``WEB_SEARCH_ENGINES`` are asked.
+        rotation and returns clean results. The engine groups of
+        ``WEB_SEARCH_ENGINES`` are asked one after the other until one has pages.
 
-        Runs the sync `DDGS.text()` call in a worker thread so it doesn't
-        block the event loop.
+        Runs the sync library in a worker thread so it doesn't block the event loop.
 
         Returns list of dicts with 'url', 'title', 'snippet' keys.
         """
-        import asyncio
-
-        from ddgs import DDGS
-
-        engines = ",".join(WEB_SEARCH_ENGINES)
-
-        def _search_sync() -> list[dict[str, str]]:
-            with DDGS() as ddgs:
-                raw = list(ddgs.text(query, max_results=10, backend=engines))
-            return [
-                {
-                    "url": r.get("href", ""),
-                    "title": r.get("title", ""),
-                    "snippet": r.get("body", ""),
-                }
-                for r in raw
-                if r.get("href")
-            ]
-
-        return await asyncio.to_thread(_search_sync)
+        return await asyncio.to_thread(_first_answer, query)
