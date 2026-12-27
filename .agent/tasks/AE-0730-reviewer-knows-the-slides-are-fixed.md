@@ -1,6 +1,6 @@
 # AE-0730 — The reviewer never asks for another number of slides
 
-Status: In Development
+Status: Review
 Tier: T1
 Priority: Medium
 Type: Bug
@@ -29,8 +29,8 @@ On a live test the reviewer asked twice, in both rounds, to split two slides. Th
 
 ## Acceptance Criteria
 
-- [ ] WHEN the final text is reviewed THE reviewer SHALL be told that the slides are fixed and to ask for changes of words only.
-- [ ] WHEN an earlier review asked for a split THE next one SHALL judge the slide as it is now.
+- [x] WHEN the final text is reviewed THE reviewer SHALL be told that the slides are fixed and to ask for changes of words only.
+- [x] WHEN an earlier review asked for a split THE next one SHALL judge the slide as it is now.
 
 ## Gherkin Scenarios
 
@@ -39,3 +39,4 @@ On a live test the reviewer asked twice, in both rounds, to split two slides. Th
 ## Progress Log
 
 - 2026-12-27: found in a live test of the final review.
+- 2026-12-27: built. Tests, gates and the Python 3.11 import pass; in review.
