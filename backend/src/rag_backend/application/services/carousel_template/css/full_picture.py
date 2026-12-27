@@ -16,6 +16,11 @@ from collections.abc import Mapping
 from rag_backend.application.services.carousel_template.css.export_canvas import (
     EXPORT_PAGE_WIDTH,
 )
+from rag_backend.application.services.carousel_template.readable_color import (
+    READABLE,
+    READABLE_LARGE,
+    ShadedPicture,
+)
 from rag_backend.application.services.carousel_template.theme_mode import (
     is_light_background,
 )
@@ -24,6 +29,8 @@ FULL_PICTURE_CLASS = "full-picture"
 
 _DARK_INK = "255,255,255"
 _LIGHT_INK = "22,24,29"
+_LIGHT_INK_HEX, _DARK_INK_HEX = "#16181d", "#ffffff"
+_SHADE = 0.84
 _HD_PAGE_WIDTH = EXPORT_PAGE_WIDTH * 2
 
 _RULES = """
@@ -32,8 +39,11 @@ _RULES = """
     --text-60: rgba({ink},0.88);
     --text-55: rgba({ink},0.84);
     --text-48: rgba({ink},0.84);
-    --shade: color-mix(in srgb, var(--bg) 84%, transparent);
+    --shade: color-mix(in srgb, var(--bg) {shade}%, transparent);
     --shade-foot: color-mix(in srgb, var(--bg) 92%, transparent);
+    --title-accent: {title_accent};
+    --text-accent: {text_accent};
+    --number: {number};
   }}
   @media (min-width: {page}px) {{ .full-picture {{ --px: 1px; }} }}
   @media (min-width: {hd_page}px) {{ .full-picture {{ --px: 2px; }} }}
@@ -67,16 +77,29 @@ _RULES = """
   .full-picture [data-layout="cover-card"] {{
     justify-content: flex-start !important;
   }}
+  .full-picture [data-layout="pov-hook"] {{
+    padding-top: calc(56 * var(--px)) !important;
+  }}
+  .full-picture .pov-hook-heading {{
+    font-size: calc(var(--hook-size) * var(--px)) !important;
+    max-width: none !important;
+  }}
+  .full-picture .pov-hook-sub {{
+    font-size: calc(32 * var(--px)) !important;
+    max-width: none !important;
+    margin-top: calc(12 * var(--px)) !important;
+  }}
   .full-picture [data-layout="pov-hook"] .slide-presentation-copy::before {{
-    inset: calc(-120 * var(--px)) calc(-120 * var(--px)) calc(-170 * var(--px));
+    inset: calc(-120 * var(--px)) calc(-120 * var(--px)) calc(-80 * var(--px));
     background: linear-gradient(
-      0deg, transparent 0, var(--shade) calc(170 * var(--px)), var(--shade) 100%
+      0deg, transparent 0, var(--shade) calc(80 * var(--px)), var(--shade) 100%
     );
   }}
-  .full-picture .pov-hook-photo::after {{
-    background: linear-gradient(
-      180deg, transparent 76%, var(--shade-foot) 90%, var(--shade-foot) 100%
-    );
+  .full-picture .pov-hook-photo::after {{ content: none; }}
+  .full-picture [data-layout="pov-hook"] .pov-footer > * {{
+    padding: calc(8 * var(--px)) calc(16 * var(--px));
+    border-radius: calc(8 * var(--px));
+    background: var(--shade);
   }}
   .full-picture [data-layout="cover-card"] .slide-presentation-copy::before {{
     content: none;
@@ -124,10 +147,16 @@ _RULES = """
   .full-picture .pov-footer .s1-swipe {{ position: static; }}
   .full-picture .slide-hero-heading,
   .full-picture .slide-heading,
-  .full-picture .s1-title,
-  .full-picture .slide-hero-body strong {{ color: var(--text); }}
+  .full-picture .s1-title {{ color: var(--text); }}
+  .full-picture .s1-title strong,
+  .full-picture .slide-heading strong,
+  .full-picture .slide-hero-heading strong,
+  .full-picture .pov-statement-heading strong,
+  .full-picture .pov-hook-heading strong,
+  .full-picture .cover-card-heading strong {{ color: var(--title-accent); }}
+  .full-picture .slide-hero-body strong {{ color: var(--text-accent); }}
   .full-picture .slide-hero-number,
-  .full-picture .slide-number {{ color: var(--text) !important; }}
+  .full-picture .slide-number {{ color: var(--number) !important; }}
 
   .full-picture .feature-icon,
   .full-picture .feature-icon svg {{
@@ -161,8 +190,19 @@ _RULES = """
 
 def full_picture_css(theme: Mapping[str, str]) -> str:
     """The rules of the look for this palette."""
-    ink = _LIGHT_INK if is_light_background(theme["background"]) else _DARK_INK
-    return _RULES.format(ink=ink, page=EXPORT_PAGE_WIDTH, hd_page=_HD_PAGE_WIDTH)
+    light = is_light_background(theme["background"])
+    picture = ShadedPicture(
+        theme["background"], _SHADE, _LIGHT_INK_HEX if light else _DARK_INK_HEX
+    )
+    return _RULES.format(
+        ink=_LIGHT_INK if light else _DARK_INK,
+        page=EXPORT_PAGE_WIDTH,
+        hd_page=_HD_PAGE_WIDTH,
+        shade=round(_SHADE * 100),
+        title_accent=picture.readable(theme["accent"], READABLE_LARGE),
+        text_accent=picture.readable(theme["accent"], READABLE),
+        number=picture.readable(theme["primary"], READABLE),
+    )
 
 
 __all__ = ["FULL_PICTURE_CLASS", "full_picture_css"]

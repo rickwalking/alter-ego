@@ -44,10 +44,12 @@ pytestmark = pytest.mark.integration
 
 DARK = {"primary": "#8b5cf6", "accent": "#f59e0b", "background": "#0a0e17"}
 LIGHT = {"primary": "#1f3a5f", "accent": "#c2410c", "background": "#f8f6f0"}
+PURPLE = {"primary": "#a855f7", "accent": "#a855f7", "background": "#0a0a14"}
 SLIDE = ".ig-slide-inner"
 SMALLEST, LARGE = 24, 38
 READABLE, READABLE_LARGE = 4.5, 3.0
 LONG_TITLE = "Quem revisa o código quando **cem agentes** escrevem juntos?"
+SHORT_TEXT = "**Previsibilidade** é contrato, não favor."
 LONG_TEXT = (
     "A equipe ganhou velocidade para escrever, mas a revisão continua feita por "
     "**pessoas**, uma mudança de cada vez, e a fila cresce toda semana."
@@ -119,6 +121,7 @@ async def _texts(browser: Browser, page_file: Path) -> list[Text]:
     await page.route("https://**", lambda route: route.abort())
     await page.goto(page_file.as_uri())
     await page.add_style_tag(content=EXPORT_CANVAS_CSS + pov_export_css(hd=False))
+    await page.evaluate("document.fonts.ready")
     found = await page.evaluate(_TEXTS, SLIDE)
     await page.add_style_tag(content=_NO_TEXT)
     pictures = [
@@ -144,6 +147,10 @@ async def _texts(browser: Browser, page_file: Path) -> list[Text]:
 
 
 def _slide(number: int, kind: str) -> SlideDict:
+    if kind == "intro":
+        return SlideDict(
+            number=str(number), type=kind, heading=LONG_TITLE, body=SHORT_TEXT
+        )
     slide = SlideDict(number=str(number), type=kind, heading=LONG_TITLE, body=LONG_TEXT)
     if kind == "summary":
         slide["body"] = ""
@@ -177,7 +184,9 @@ def _stored(folder: Path, mode: str, count: int, theme: dict[str, str]) -> Path:
 
 
 # Scenario: Every text can be read over any picture
-@pytest.mark.parametrize("theme", [DARK, LIGHT], ids=["dark", "light"])
+@pytest.mark.parametrize(
+    "theme", [DARK, LIGHT, PURPLE], ids=["dark", "light", "purple"]
+)
 @pytest.mark.parametrize("picture", ["white", "black"])
 @pytest.mark.parametrize(
     ("mode", "count"), [("news_analysis", 7), ("pov", 9), ("educational", 8)]
@@ -203,6 +212,29 @@ async def test_every_text_can_be_read(
         for text in texts
         if text.contrast < (READABLE_LARGE if text.size >= LARGE else READABLE)
     ] == []
+
+
+# Scenario: The title of a cover stays above the person
+async def test_the_photo_is_untouched_below_the_title(tmp_path: Path) -> None:
+    (tmp_path / "images").mkdir()
+    for number in range(1, 9):
+        Image.new("RGB", (512, 640), "white").save(
+            tmp_path / f"images/slide_{number}.jpg", quality=100
+        )
+    file = _stored(tmp_path, "pov", 9, DARK)
+    async with async_playwright() as playwright:
+        browser = await playwright.chromium.launch()
+        page = await browser.new_page(viewport={"width": 1400, "height": 1800})
+        await page.route("https://**", lambda route: route.abort())
+        await page.goto(file.as_uri())
+        await page.add_style_tag(content=EXPORT_CANVAS_CSS + pov_export_css(hd=False))
+        picture = await page.locator(SLIDE).first.screenshot()
+        await browser.close()
+    cover = Image.open(io.BytesIO(picture)).convert("RGB")
+    person = cover.crop((4, int(cover.height * 0.28), 1076, int(cover.height * 0.9)))
+    assert min(low for low, _high in person.getextrema()) >= 245
+    foot = cover.crop((420, int(cover.height * 0.9), 700, 1345))
+    assert min(low for low, _high in foot.getextrema()) >= 245
 
 
 # Scenario: A slide says that its picture is missing

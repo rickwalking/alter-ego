@@ -40,6 +40,8 @@ A new carousel has a picture on every slide but the closing card, and every text
 - [x] WHEN a picture is asked for THEN it SHALL be tall and SHALL not ask for a wide frame.
 - [x] WHEN a slide is drawn THEN no text SHALL be under 24 pixels, and its contrast SHALL be at least 4.5:1, or 3:1 for large text.
 - [x] WHEN the subject is longer than 30 characters or is the whole topic THEN slide 1 SHALL not show it.
+- [x] WHEN a cover shows the owner's photo THEN the title, the text below it and their shade SHALL end in the top 28 percent of the slide, with the longest title the rules allow, and only the two small texts at the bottom SHALL have a shade of their own.
+- [x] WHEN a colour of the deck is hard to read THEN highlighted words and slide numbers SHALL move only as far from it as reading needs.
 - [x] WHEN a picture is missing THEN the editor and the failure notice SHALL say so and offer a new try.
 - [x] WHEN a carousel uses an earlier contract THEN its drawing and its picture requests SHALL not change.
 - [ ] Time and cost of the extra pictures measured on the live site.
@@ -53,3 +55,4 @@ A new carousel has a picture on every slide but the closing card, and every text
 
 - 2026-12-27: contracts, pictures, look and notices written; sample decks measured in both languages, on light and dark colours, over real, white and black pictures.
 - 2026-12-27: full local run done; pull request opened.
+- 2026-12-27: a second look at real covers found a title over the owner's face, a shade over the photo and lost deck colours. All three are fixed and have a test.

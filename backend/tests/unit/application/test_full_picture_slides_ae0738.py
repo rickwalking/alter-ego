@@ -30,8 +30,17 @@ from rag_backend.application.services.carousel.project_policy import (
     project_policy,
 )
 from rag_backend.application.services.carousel.types import SlideData, SlideDict
+from rag_backend.application.services.carousel_template.hook_title import (
+    HOOK_TEXT_ROOM,
+    hook_title_size,
+)
 from rag_backend.application.services.carousel_template.html_template import (
     build_carousel_html,
+)
+from rag_backend.application.services.carousel_template.readable_color import (
+    READABLE,
+    READABLE_LARGE,
+    ShadedPicture,
 )
 from rag_backend.application.services.carousel_template.strategies.registry import (
     bootstrap_strategies,
@@ -207,3 +216,44 @@ def test_the_contracts_differ_only_in_pictures_and_look() -> None:
         assert new.copy_budgets == old.copy_budgets
         assert new.rule_severities == old.rule_severities
         assert [slide.role for slide in new.slides] == [s.role for s in old.slides]
+
+
+# Scenario: The title of a cover stays above the person
+@pytest.mark.parametrize(
+    ("title", "size"),
+    [
+        ("Erro.", 92),
+        ("IA embarcada não vem de modelo maior.", 76),
+        ("'Nvidia é só hardware.' Mentira. Virou modelo de fronteira.", 60),
+        ("palavra " * 40, 52),
+    ],
+)
+def test_a_longer_title_has_smaller_letters(title: str, size: int) -> None:
+    assert hook_title_size(title) == size
+    assert size <= HOOK_TEXT_ROOM
+
+
+def test_only_the_new_look_sizes_the_title() -> None:
+    assert '"--hook-size: 92"' in _page(_project("pov", 9))
+    assert "--hook-size:" not in _page(_project("pov", 9, EARLIER["pov"]))
+
+
+# Scenario: The colours of the deck stay
+def test_a_readable_colour_does_not_change() -> None:
+    dark = ShadedPicture("#0f0a17", 0.84, "#ffffff")
+    assert dark.readable("#f97316", READABLE_LARGE) == "#f97316"
+    assert dark.readable("#a855f7", 3) == "#a855f7"
+
+
+def test_a_weak_colour_moves_only_as_far_as_reading_needs() -> None:
+    dark = ShadedPicture("#0f0a17", 0.84, "#ffffff")
+    lighter = dark.readable("#a855f7", READABLE)
+    assert lighter not in {"#a855f7", "#ffffff"}
+    red, green, blue = bytes.fromhex(lighter[1:])
+    assert blue > red > green
+    light = ShadedPicture("#f8f6f0", 0.84, "#16181d")
+    assert light.readable("#facc15", READABLE) not in {"#facc15", "#16181d"}
+
+
+def test_a_colour_that_never_passes_becomes_the_text_colour() -> None:
+    assert ShadedPicture("#777777", 0.84, "#ffffff").readable("#777777", 9) == "#ffffff"

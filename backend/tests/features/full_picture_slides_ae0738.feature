@@ -28,6 +28,17 @@ Feature: Every slide looks finished
     Then no text is smaller than 24 pixels
     And every text stands out from what is behind it
 
+  Scenario: The title of a cover stays above the person
+    Given a new "Ponto de Vista" carousel with the owner's photo
+    When its title is as long as the rules allow
+    Then the title, the text below it and their shade end in the top 28 percent of the slide
+    And the rest of the photo has no shade, but behind the two small texts at the bottom
+
+  Scenario: The colours of the deck stay
+    Given a new carousel with a colour that is hard to read over a picture
+    When its highlighted words and slide numbers are drawn
+    Then they keep that colour, only as much lighter or darker as reading needs
+
   Scenario: The subject above the title is short or absent
     Given a new carousel
     When its subject is the whole topic or a long text
