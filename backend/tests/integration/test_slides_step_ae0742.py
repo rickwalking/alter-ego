@@ -294,9 +294,15 @@ async def test_nothing_is_finished_before_the_pictures(
 
 
 # Scenario: The editor shows where the pictures are
+# Scenario: The slides with a low voice score are named
 async def test_the_editor_says_where_the_pictures_are(studio: Studio) -> None:
     page = await studio.page(TEST_COMPANY, phase=PHASE_CONTENT)
     assert _pictures(page) == "asked"
+    studio.still.states[page.project_id]["persona_scores"] = {
+        "slide_1": {"overall": 90.0},
+        "slide_3": {"overall": 41.0},
+        "slide_4": {"overall": 6.8},
+    }
     stop = {
         "stop_reason": "voice_score",
         "stop_detail": "41",
@@ -319,6 +325,10 @@ async def test_the_editor_says_where_the_pictures_are(studio: Studio) -> None:
         "state": "held",
         "reason": "voice_score",
         "detail": "41",
+        "low_voice": [
+            {"slide_index": 3, "score": 41},
+            {"slide_index": 4, "score": 68},
+        ],
     }
     async with get_session_maker()() as session:
         await session.execute(delete(CarouselPictureStartModel))
@@ -328,6 +338,7 @@ async def test_the_editor_says_where_the_pictures_are(studio: Studio) -> None:
         "state": "failed",
         "reason": None,
         "detail": "",
+        "low_voice": [],
     }
     ready = await studio.page(TEST_COMPANY)
     assert _pictures(ready) == "ready"

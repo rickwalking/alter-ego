@@ -17,6 +17,7 @@ from rag_backend.modules.dashboard_autopilot.constants import (
     SCAN_INTERVAL_SECONDS,
     Drive,
     PictureStart,
+    StopReason,
 )
 from rag_backend.modules.dashboard_autopilot.domain.models import (
     PictureStartView,
@@ -86,6 +87,7 @@ __all__ = [
     "DashboardAutopilotConfig",
     "PictureStart",
     "PictureStartView",
+    "StopReason",
     "dashboard_autopilot_pass",
     "follow_studio_default",
     "read_picture_start",

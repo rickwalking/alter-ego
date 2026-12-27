@@ -39,6 +39,7 @@ A person edits the slides as they will be published from the moment the texts ex
 
 - [x] WHEN the texts of a new carousel pass the checks THEN its pictures SHALL be made without an approval.
 - [x] WHEN a check holds the texts THEN no picture SHALL be made and the editor SHALL say why and let a person start them.
+- [x] WHEN the voice score holds the texts THEN the editor SHALL name each slide under the minimum with its score.
 - [x] WHEN a text is changed while pictures are made THEN it SHALL be saved, and the picture of the slide SHALL stay.
 - [x] WHEN a run may write the texts THEN the editor SHALL not take changes.
 - [x] WHEN a picture is missing THEN its slide SHALL not be approved, and the carousel not finished.

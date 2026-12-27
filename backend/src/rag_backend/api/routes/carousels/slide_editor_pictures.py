@@ -28,10 +28,14 @@ from rag_backend.api.routes.carousels.slide_editor_support import (
 from rag_backend.api.schemas.carousel_conflict import CarouselConflictResponse
 from rag_backend.api.schemas.slide_editor import (
     DraftTokenBody,
+    LowVoiceSlide,
     SlidePicturesResponse,
     StartPicturesResponse,
 )
-from rag_backend.application.services.carousel.claims_approval import deck_to_approve
+from rag_backend.application.services.carousel.claims_approval import (
+    deck_to_approve,
+    slides_under_minimum,
+)
 from rag_backend.application.services.carousel.editorial_workflow_service_helpers import (
     validate_content_approve_persona_score,
 )
@@ -49,6 +53,7 @@ from rag_backend.domain.constants.carousel_workflow import (
 from rag_backend.domain.constants.rate_limits import RATE_LIMIT_AI_ENDPOINTS
 from rag_backend.modules.dashboard_autopilot import (
     PictureStart,
+    StopReason,
     read_picture_start,
     start_pictures_by_itself,
 )
@@ -94,10 +99,14 @@ async def slide_pictures(editor: OpenEditor) -> SlidePicturesResponse | None:
         state = _MADE_AFTER.get(str(phase), PictureState.STARTING)
         return SlidePicturesResponse(state=state)
     view = await read_picture_start(editor.db, str(editor.deck.project.id))
+    low = {}
+    if view.reason is StopReason.VOICE_SCORE:
+        low = slides_under_minimum(editor.deck.source.state)
     return SlidePicturesResponse(
         state=_STARTS[view.start],
         reason=view.reason.value if view.reason else None,
         detail=view.detail,
+        low_voice=[LowVoiceSlide(slide_index=i, score=n) for i, n in low.items()],
     )
 
 

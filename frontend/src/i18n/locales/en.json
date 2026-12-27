@@ -3268,7 +3268,9 @@
         "slide_draft_changed": "The slides changed in another window. These are the newest ones: check them and try again.",
         "slides_held": "Something on the marked slides has to be fixed. Fix it and try again.",
         "failed": "The pictures did not start. Your changes are saved. Try again."
-      }
+      },
+      "lowVoice": "Low score: {slides}.",
+      "lowVoiceSlide": "slide {number} with {score}"
     }
   }
 }

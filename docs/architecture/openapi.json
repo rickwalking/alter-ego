@@ -8105,6 +8105,25 @@
         "title": "LoginRequest",
         "type": "object"
       },
+      "LowVoiceSlide": {
+        "description": "A slide whose text sounds too little like the persona, from 0 to 100.",
+        "properties": {
+          "score": {
+            "title": "Score",
+            "type": "integer"
+          },
+          "slide_index": {
+            "title": "Slide Index",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "slide_index",
+          "score"
+        ],
+        "title": "LowVoiceSlide",
+        "type": "object"
+      },
       "MaintenanceProcessResponse": {
         "description": "The inserted or existing durable full-maintenance control job.",
         "properties": {
@@ -12638,12 +12657,19 @@
         "type": "object"
       },
       "SlidePicturesResponse": {
-        "description": "Where the pictures are before the final review.\n\n``reason`` names the check that holds them and ``detail`` what it found.",
+        "description": "Where the pictures are before the final review.\n\n``reason`` names the check that holds them and ``detail`` what it found.\n``low_voice`` names the slides when it was the voice score.",
         "properties": {
           "detail": {
             "default": "",
             "title": "Detail",
             "type": "string"
+          },
+          "low_voice": {
+            "items": {
+              "$ref": "#/components/schemas/LowVoiceSlide"
+            },
+            "title": "Low Voice",
+            "type": "array"
           },
           "reason": {
             "anyOf": [

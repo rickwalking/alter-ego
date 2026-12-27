@@ -95,3 +95,8 @@ Feature: One step for the slides, from the texts to the pictures
     When the board is read
     Then its card names the step being made
     And a carousel that waits, or waits for its turn, names none
+
+  Scenario: The slides with a low voice score are named
+    Given texts of which some are under the least voice score
+    When the editor opens
+    Then it names those slides with their scores and no other

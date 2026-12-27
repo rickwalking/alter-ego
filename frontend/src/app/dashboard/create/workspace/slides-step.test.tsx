@@ -88,7 +88,7 @@ const pictures = (
   state: SlidePictures["state"],
   reason: string | null = null,
   detail = "",
-): SlidePictures => ({ state, reason, detail });
+): SlidePictures => ({ state, reason, detail, low_voice: [] });
 
 async function open(workflow: CreateWorkflowApi): Promise<void> {
   api.serve();
@@ -185,6 +185,21 @@ describe("the pictures that wait for a person", () => {
     await userEvent.click(button("Create the pictures like this"));
     await waitFor(() => expect(api.picturesAsked).toBe(1));
     await waitFor(() => expect(screen.queryByText(/out of 100/)).toBeNull());
+  });
+
+  // Scenario: The slides with a low voice score are named
+  it("names the slides whose text holds the pictures", async () => {
+    api.pictures = {
+      ...pictures("held", "voice_score", "61"),
+      low_voice: [
+        { slide_index: 2, score: 61 },
+        { slide_index: 8, score: 68 },
+      ],
+    };
+    await open(workflowOf(content));
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "Low score: slide 2 with 61 and slide 8 with 68.",
+    );
   });
 
   // Scenario: The pictures wait for a person

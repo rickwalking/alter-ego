@@ -76,3 +76,8 @@ Feature: Texts and pictures are one step, done in the editor
     Given a list of steps wider than the screen
     When a later step is open
     Then the list has moved to it
+
+  Scenario: The slides with a low voice score are named
+    Given pictures that a voice score holds
+    When the step opens
+    Then it names each slide under the minimum with its score

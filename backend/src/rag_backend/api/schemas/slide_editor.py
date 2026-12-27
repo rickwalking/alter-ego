@@ -145,15 +145,24 @@ class EditorSlideResponse(SlideWorkResponse):
     limits: dict[str, dict[str, TextLimitResponse]]
 
 
+class LowVoiceSlide(BaseModel):
+    """A slide whose text sounds too little like the persona, from 0 to 100."""
+
+    slide_index: int
+    score: int
+
+
 class SlidePicturesResponse(BaseModel):
     """Where the pictures are before the final review.
 
     ``reason`` names the check that holds them and ``detail`` what it found.
+    ``low_voice`` names the slides when it was the voice score.
     """
 
     state: PictureState
     reason: str | None = None
     detail: str = ""
+    low_voice: list[LowVoiceSlide] = Field(default_factory=list)
 
 
 class SlideEditorResponse(BaseModel):

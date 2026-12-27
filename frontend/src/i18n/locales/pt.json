@@ -3268,7 +3268,9 @@
         "slide_draft_changed": "Os slides mudaram em outra janela. Estes são os mais novos: confira e tente de novo.",
         "slides_held": "Há algo a corrigir nos slides marcados. Corrija e tente de novo.",
         "failed": "As imagens não começaram. Suas mudanças estão salvas. Tente de novo."
-      }
+      },
+      "lowVoice": "Nota baixa: {slides}.",
+      "lowVoiceSlide": "slide {number} com {score}"
     }
   }
 }

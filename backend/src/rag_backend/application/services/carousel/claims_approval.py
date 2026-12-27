@@ -35,7 +35,7 @@ from rag_backend.domain.constants.content_feedback import (
     FEEDBACK_SOURCE_AUTOPILOT,
     STRUCTURED_FEEDBACK_SOURCE_KEY,
 )
-from rag_backend.domain.constants.persona import PERSON_TEXT_KEY
+from rag_backend.domain.constants.persona import PERSON_TEXT_KEY, VOICE_MATCH_MIN_SCORE
 from rag_backend.domain.constants.slide_fix import PERSONA_SCORE_SLIDE_KEY
 from rag_backend.domain.constants.workflow_state_fields import (
     STATE_FIELD_CLAIM_RULES,
@@ -43,6 +43,7 @@ from rag_backend.domain.constants.workflow_state_fields import (
     STATE_FIELD_SLIDE_INDEX,
 )
 from rag_backend.domain.copy_sanitize import sanitize_edited_copy
+from rag_backend.domain.persona_score import stored_overall
 
 
 def _scores(state: Mapping[str, object]) -> dict[str, object]:
@@ -88,6 +89,19 @@ def held_scores(state: Mapping[str, object]) -> dict[str, object]:
     """The scores that can hold the approval: all but those of a person's text."""
     ours = written_by_person(state)
     return {key: entry for key, entry in _scores(state).items() if key not in ours}
+
+
+def slides_under_minimum(state: Mapping[str, object]) -> dict[int, int]:
+    """The slides whose voice score holds the approval, with their scores."""
+    held = held_scores(state)
+    slides = state.get(WORKFLOW_STATE_LOCALIZED_SLIDES_KEY)
+    low: dict[int, int] = {}
+    for slide in slides if isinstance(slides, list) else []:
+        index = slide.get(STATE_FIELD_SLIDE_INDEX)
+        score = stored_overall(held.get(PERSONA_SCORE_SLIDE_KEY.format(index=index)))
+        if isinstance(index, int) and score is not None:
+            low |= {index: int(score)} if score < VOICE_MATCH_MIN_SCORE else {}
+    return low
 
 
 def page_scores(state: Mapping[str, object]) -> dict[str, object]:
@@ -155,5 +169,6 @@ __all__ = [
     "held_scores",
     "page_scores",
     "person_marks",
+    "slides_under_minimum",
     "written_by_person",
 ]

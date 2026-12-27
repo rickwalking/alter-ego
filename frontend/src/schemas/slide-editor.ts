@@ -41,6 +41,9 @@ const slidePicturesSchema = z.object({
   state: z.enum(["asked", "held", "starting", "making", "ready", "failed"]),
   reason: z.string().nullable(),
   detail: z.string(),
+  low_voice: z
+    .array(z.object({ slide_index: z.number(), score: z.number() }))
+    .default([]),
 });
 
 /** `GET` and `PUT /api/carousels/{id}/editor`. */

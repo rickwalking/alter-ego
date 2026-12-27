@@ -79,7 +79,12 @@ export class SlideEditorApi {
   stage: SlideEditorState["stage"] = "review";
   languages = ["pt", "en"];
   running = false;
-  pictures: SlidePictures = { state: "ready", reason: null, detail: "" };
+  pictures: SlidePictures = {
+    state: "ready",
+    reason: null,
+    detail: "",
+    low_voice: [],
+  };
   /** How often the pictures were asked for. */
   picturesAsked = 0;
   changed = false;
@@ -276,7 +281,12 @@ export class SlideEditorApi {
           return instead.pictures();
         }
         this.picturesAsked += 1;
-        this.pictures = { state: "starting", reason: null, detail: "" };
+        this.pictures = {
+          state: "starting",
+          reason: null,
+          detail: "",
+          low_voice: [],
+        };
         return HttpResponse.json({ outcome: "started" });
       }),
       http.post(at(API_ENDPOINTS.SLIDE_EDITOR_FINISH(EDITED_PROJECT)), () => {
