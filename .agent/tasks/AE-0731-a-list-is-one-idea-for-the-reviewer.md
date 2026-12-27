@@ -1,6 +1,6 @@
 # AE-0731 — A list is one idea for the reviewer
 
-Status: In Development
+Status: Review
 Tier: T1
 Priority: Medium
 Type: Bug
@@ -29,9 +29,9 @@ After AE-0730 the reviewer no longer asks to split a slide, but on a live test i
 
 ## Acceptance Criteria
 
-- [ ] WHEN a slide lists points THE reviewer SHALL be told so, with their number.
-- [ ] WHEN a list is judged THE number of its points SHALL not lower a score.
-- [ ] WHEN an earlier review called a list too many ideas THE next one SHALL let that go.
+- [x] WHEN a slide lists points THE reviewer SHALL be told so, with their number.
+- [x] WHEN a list is judged THE number of its points SHALL not lower a score.
+- [x] WHEN an earlier review called a list too many ideas THE next one SHALL let that go.
 
 ## Gherkin Scenarios
 
@@ -40,3 +40,4 @@ After AE-0730 the reviewer no longer asks to split a slide, but on a live test i
 ## Progress Log
 
 - 2026-12-27: found in a live test after AE-0730.
+- 2026-12-27: full local run done; pull request opened.
