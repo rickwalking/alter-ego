@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { cn } from "@/lib/utils";
 import { NeonButton } from "@/components/atoms/neon-button";
 import { NeonSpinner } from "@/components/atoms/neon-spinner";
 import { useLiveDrawing } from "../hooks/use-live-drawing";
@@ -101,7 +102,10 @@ export function SlideStage({
   return (
     <section
       aria-label={t("label")}
-      className="flex min-w-0 flex-col gap-2 p-2 max-lg:h-[42dvh] max-lg:shrink-0 lg:flex-1 lg:gap-4 lg:p-5"
+      className={cn(
+        "flex min-w-0 flex-col gap-2 p-2 max-lg:shrink-0 lg:flex-1 lg:gap-4 lg:p-5",
+        status === undefined ? "max-lg:h-[42dvh]" : "max-lg:h-[64dvh]",
+      )}
     >
       {status}
       <div

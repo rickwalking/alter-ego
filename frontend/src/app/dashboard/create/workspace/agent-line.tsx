@@ -8,6 +8,28 @@ import {
   type StudioRole,
 } from "@/modules/studio-team";
 
+const BOX_STYLE = {
+  background: NEON_CYAN_DIM,
+  borderColor: NEON_BORDER_FOCUS,
+  color: TEXT,
+} as const;
+
+const BOXED = {
+  className: "flex gap-4 rounded-md border p-4 text-sm",
+  style: BOX_STYLE,
+  face: "large",
+  words: "min-w-0 flex-1 space-y-1",
+  line: "break-words text-base",
+} as const;
+
+const PLAIN = {
+  className: "flex gap-3 px-1 text-sm",
+  style: { color: TEXT },
+  face: "medium",
+  words: "min-w-0 flex-1",
+  line: "break-words",
+} as const;
+
 export interface AgentLineProps {
   role: StudioRole;
   /** What they say. */
@@ -15,6 +37,8 @@ export interface AgentLineProps {
   facts?: readonly string[];
   /** Whether they are at it now. */
   working?: boolean;
+  /** Without a box and smaller, for a place that has its own frame. */
+  plain?: boolean;
   testId?: string;
   children?: React.ReactNode;
 }
@@ -25,32 +49,26 @@ export function AgentLine({
   line,
   facts = [],
   working = false,
+  plain = false,
   testId,
   children,
 }: Readonly<AgentLineProps>): React.JSX.Element {
   const roleName = useTranslations("studioTeam.roles");
   const name = useAgentName()(role) ?? roleName(role);
+  const shape = plain ? PLAIN : BOXED;
   return (
-    <div
-      className="flex gap-4 rounded-md border p-4 text-sm"
-      style={{
-        background: NEON_CYAN_DIM,
-        borderColor: NEON_BORDER_FOCUS,
-        color: TEXT,
-      }}
-      data-testid={testId}
-    >
+    <div className={shape.className} style={shape.style} data-testid={testId}>
       <AgentFace
         key={role}
         role={role}
         name={name}
-        size="large"
+        size={shape.face}
         working={working}
       />
-      <div className="min-w-0 flex-1 space-y-1">
+      <div className={shape.words}>
         <div role="status">
           <p className="font-semibold">{name}</p>
-          <p className="break-words text-base">{line}</p>
+          <p className={shape.line}>{line}</p>
         </div>
         {facts.length > 0 ? (
           <p className="tabular-nums opacity-80" data-testid="run-facts">

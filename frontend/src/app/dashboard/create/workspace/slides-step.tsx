@@ -35,6 +35,7 @@ function WhoWorks({
         runningAction={runningAction}
         onCheckAgain={() => void refreshState()}
         checkAgainDisabled={loading}
+        plain
       />
     );
   }
@@ -43,7 +44,7 @@ function WhoWorks({
     state?.current_phase === EDITORIAL_PHASES.IMAGES &&
     state.phase_status === WORKFLOW_PHASE_STATUS.AWAITING_HUMAN;
   return picturesWait ? (
-    <AgentLine role="design" line={t("picturesReady", { count })} />
+    <AgentLine role="design" line={t("picturesReady", { count })} plain />
   ) : null;
 }
 

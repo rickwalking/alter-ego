@@ -71,3 +71,8 @@ Feature: Texts and pictures are one step, done in the editor
     When a person looks at the board
     Then its card shows the portrait and the name of the designer
     And a carousel that nobody works on names no one
+
+  Scenario: A phone shows the step that is open
+    Given a list of steps wider than the screen
+    When a later step is open
+    Then the list has moved to it

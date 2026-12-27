@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import { useTranslations } from "next-intl";
 import {
   BG_CARD,
@@ -59,6 +60,22 @@ export interface CreateProgressStepsProps {
   completedStepIds?: readonly CreateStepId[];
 }
 
+/** Brings the current step into the part of the list that a phone shows. */
+function useActiveInView(
+  activeStepId: CreateStepId,
+): React.RefObject<HTMLDivElement | null> {
+  const list = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const tab = list.current?.querySelector<HTMLElement>(
+      "[aria-selected=true]",
+    );
+    if (list.current && tab) {
+      list.current.scrollLeft = tab.offsetLeft - list.current.offsetLeft;
+    }
+  }, [activeStepId]);
+  return list;
+}
+
 /**
  * Scrolls horizontally on mobile instead of clipping or squishing the steps
  * (each step is shrink-0 with a minimum width, at least 44px tall on touch
@@ -70,9 +87,11 @@ export function CreateProgressSteps({
   completedStepIds,
 }: Readonly<CreateProgressStepsProps>): React.ReactElement {
   const t = useTranslations("create.steps");
+  const list = useActiveInView(activeStepId);
   const doneSteps = completedStepIds ?? completedStepsBefore(activeStepId);
   return (
     <div
+      ref={list}
       role="tablist"
       aria-label={t("ariaLabel")}
       className="mb-7 flex overflow-x-auto rounded-lg"

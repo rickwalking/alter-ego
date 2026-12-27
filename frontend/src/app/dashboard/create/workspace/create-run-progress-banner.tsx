@@ -31,6 +31,8 @@ export interface CreateRunProgressBannerProps {
   runningAction?: string | null;
   onCheckAgain: () => void;
   checkAgainDisabled?: boolean;
+  /** Without its box, above a slide. */
+  plain?: boolean;
 }
 
 function startOf(state: EditorialWorkflowState): number | null {
@@ -120,6 +122,7 @@ export function CreateRunProgressBanner({
   runningAction,
   onCheckAgain,
   checkAgainDisabled = false,
+  plain,
 }: Readonly<CreateRunProgressBannerProps>): React.JSX.Element {
   useRefreshing(onCheckAgain);
   const t = useTranslations("editorialWorkflow.runProgress");
@@ -138,6 +141,7 @@ export function CreateRunProgressBanner({
       line={say(line)}
       facts={facts}
       working={!isWaiting}
+      plain={plain}
       testId={isWaiting ? "run-waiting-banner" : "run-progress-banner"}
     >
       {isSlow ? (
