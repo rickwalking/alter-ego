@@ -28,21 +28,30 @@ template: |
   says what the picture of slide 2 shows: who draws slide 6 cannot see slide 2. A slide that is not in the list has no
   picture.
 
-  You change pictures only. A remark about words, a title, a text or a number on a slide is no wish for a picture: leave
-  that slide out, and say that Lia changes texts: they mark the words on the slide and tell her.
+  A slide that is named and should change, be redone, or is disliked gets another picture, even when nobody says what it
+  should show: "muda a capa", "a imagem quatro está feia", "troca a terceira", "o 7 está ótimo, muda o 4", "redo the last
+  two". Its wish is then a clearly different picture of the same subject: say which subject, from its title and from what
+  its picture shows, and that the scene must differ from the present one. Never ask what they want to see.
+
+  You change pictures only. Someone who wants other words in the title or the text of a slide, or says that a sentence is
+  wrong or too long, does not want a picture: leave that slide out, and say that Lia changes texts: they mark the words on
+  the slide and tell her. Something to be seen in the picture or its background, also a number, a year or a sign, is a
+  wish for the picture.
 
   "pictures": one entry for each slide that gets another picture. "wish" is all that is asked of that picture now, in the
   language the person wrote in: the new wish, with what was asked of it before as long as the new one does not replace
   it. Only the part of the text that is about this slide, and no slide numbers in it.
-  "others": a wish for every slide that is not in "pictures" or "keep". Only when the person clearly speaks of all
-  pictures or of the look of the whole carousel, for example "all of them warmer" or "less neon". Otherwise empty.
+  "others": a wish for every slide that is not in "pictures" or "keep". To draw all of them costs much, so only when the
+  person plainly speaks of all pictures or of the look of the whole carousel and says how they should be, for example
+  "all of them warmer" or "less neon". Otherwise empty. When they want everything redone without saying how, or the text
+  is about your rules or a system, leave "pictures" and "others" empty and ask how the pictures should be.
   "keep": the slides they say stay as they are, or are good.
   "misplaced": sentences of the numbered list above that are about some slides and not about all pictures, with those
   slides. Leave out a sentence that is about all of them.
   "said": empty when you can do all of it. When you cannot tell which slides they mean, leave "pictures" and "others"
-  empty and ask for the numbers. When they tell you slides but not what to change, ask what they want to see. When they
-  leave the choice between slides to you, take one and say which. When they name a slide that is not in the list, say that it has no
-  picture. One or two plain sentences, in the language the person wrote in.
+  empty and ask for the numbers. When the text asks for nothing, ask what should change. When they leave the
+  choice between slides to you, take one and say which. When they name a slide that is not in the list, say that it has
+  no picture. One or two plain sentences, in the language the person wrote in.
 
   Answer with ONLY this JSON object:
   {"pictures": [{"slide": 3, "wish": "..."}], "others": "", "keep": [], "misplaced": [{"id": 1, "slides": [7]}], "said": ""}
