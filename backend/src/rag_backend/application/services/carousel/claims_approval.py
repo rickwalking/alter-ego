@@ -134,11 +134,12 @@ def deck_to_approve(
 ) -> CarouselWorkflowState:
     """``prior`` with the edits sent along with the approval.
 
-    A deck without claim rules is returned as it is.
+    An approval is of the words sent with it, on every deck: the words before the edits
+    can be the ones a check holds. Only a deck with claim rules gets its slides marked.
     """
     sent = feedback or {}
     edited = sent.get(STRUCTURED_FEEDBACK_EDITED_SLIDES_KEY)
-    if not prior.get(STATE_FIELD_CLAIM_RULES) or not isinstance(edited, list):
+    if not isinstance(edited, list):
         return prior
     slides = [each for each in edited if isinstance(each, dict)]
     if not slides:
