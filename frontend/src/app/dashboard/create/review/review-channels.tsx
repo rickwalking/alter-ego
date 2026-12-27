@@ -1,0 +1,122 @@
+"use client";
+
+import { useTranslations } from "next-intl";
+import { usePersonalDeployment } from "@/components/providers";
+import { usePublicationAllowed } from "@/modules/business-profile";
+import {
+  ChannelBlock,
+  FilesBlock,
+  InstagramBlock,
+  LinkedInBlock,
+  RegenerateStrategySection,
+  SiteBlock,
+} from "@/modules/publishing";
+import { resolveRubricScores } from "@/app/dashboard/create/workspace/create-phase-review-helpers";
+import { isApproved, offersRadarTemplates } from "./readiness";
+import { approvalReason } from "./rubric-scores";
+import { SideHeading } from "./side-heading";
+import type { ReviewPageData } from "./use-review-page";
+
+interface ReviewChannelsProps {
+  page: ReviewPageData;
+}
+
+interface FilesProps extends ReviewChannelsProps {
+  main: boolean;
+}
+
+function Files({ page, main }: Readonly<FilesProps>): React.JSX.Element {
+  const { project, files, refreshAll } = page;
+  return (
+    <FilesBlock
+      projectId={project.id}
+      title={files.title}
+      slideUrls={files.slides.map((slide) => slide.url)}
+      pdfHrefs={files.pdfHrefs}
+      main={main}
+      onRebuilt={page.onRebuilt}
+      onStale={() => void refreshAll()}
+    >
+      {offersRadarTemplates(project) ? (
+        <RegenerateStrategySection project={project} projectId={project.id} />
+      ) : null}
+    </FilesBlock>
+  );
+}
+
+/** Where a carousel of a studio that may publish goes. */
+function Channels({ page }: Readonly<ReviewChannelsProps>): React.JSX.Element {
+  const { project, workflow, texts, language, files, refreshAll } = page;
+  const hasLinkedIn = usePersonalDeployment();
+  const approved = isApproved(workflow.state);
+  const { saved } = texts.editor;
+  const isPublic = project.is_public === true;
+  return (
+    <>
+      {approved ? (
+        <InstagramBlock
+          projectId={project.id}
+          caption={saved.caption}
+          slideCount={files.slides.length}
+          unsaved={texts.waiting}
+          onPublished={refreshAll}
+        />
+      ) : null}
+      {hasLinkedIn ? (
+        <LinkedInBlock
+          text={language === "pt" ? saved.linkedinPt : saved.linkedinEn}
+          language={language}
+          pdfHref={files.pdfHrefs[language]}
+          unsaved={texts.waiting}
+        />
+      ) : null}
+      {approved || isPublic ? (
+        <SiteBlock
+          projectId={project.id}
+          isPublic={isPublic}
+          mayPublish={approved}
+          unsaved={texts.waiting}
+          onChanged={refreshAll}
+        />
+      ) : null}
+      <Files page={page} main={false} />
+    </>
+  );
+}
+
+/** The approved carousel: where it goes, or its files where nothing is published. */
+export function ReviewChannels({
+  page,
+}: Readonly<ReviewChannelsProps>): React.JSX.Element {
+  const t = useTranslations("reviewPage.channels");
+  const allowed = usePublicationAllowed();
+  const { state } = page.workflow;
+  const reason = state ? approvalReason(resolveRubricScores(state)) : "";
+  return (
+    <section aria-label={t("title")} className="space-y-5">
+      <SideHeading
+        title={state ? "approved" : "ready"}
+        line={t(allowed ? "choose" : "filesReady")}
+      />
+      {reason ? <p className="text-sm">{t("reason", { reason })}</p> : null}
+      {page.texts.waiting ? (
+        <p role="status" className="text-sm text-neon-amber">
+          {t("textsWait")}
+        </p>
+      ) : null}
+      {allowed ? (
+        <Channels page={page} />
+      ) : (
+        <>
+          <Files page={page} main />
+          <ChannelBlock title={t("off.title")}>
+            <p className="text-sm text-text-muted">{t("off.body")}</p>
+          </ChannelBlock>
+        </>
+      )}
+      <p className="text-sm text-text-muted">
+        {t(allowed ? "changedMind" : "changedMindFiles")}
+      </p>
+    </section>
+  );
+}

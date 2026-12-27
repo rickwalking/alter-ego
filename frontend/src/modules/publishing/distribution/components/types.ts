@@ -1,4 +1,3 @@
-import type { ViewerLanguage } from "@/modules/publishing/distribution/types";
 /**
  * Distribution component prop/state types (colocated `types.ts`).
  *
@@ -7,7 +6,6 @@ import type { ViewerLanguage } from "@/modules/publishing/distribution/types";
  * live here rather than inline in the `.tsx` files.
  */
 
-import type { CarouselProjectResponse } from "@/schemas/carousel";
 import type { ReactNode } from "react";
 import type {
   CoverGeneration,
@@ -24,13 +22,10 @@ import type {
 } from "@/modules/publishing/distribution/hooks/types";
 import type { SavedCover } from "@/modules/publishing/distribution/hooks/use-saved-covers";
 import type { usePickCover } from "@/modules/publishing/distribution/hooks/use-cover-picker";
-import type { LocalizedSlideReview } from "@/modules/publishing/blog/types-ai";
 import type {
-  CopyEditor,
   CopyHistory,
   CopySaveStatus,
   LeaveGuard,
-  SaveCopy,
   SavedCoverFocus,
   SavedCoverHiding,
 } from "@/modules/publishing/distribution/hooks/types";
@@ -42,38 +37,6 @@ export interface CaptionEditorProps {
   placeholder: string;
   ariaLabel: string;
   helpText?: string;
-}
-
-export interface HorizontalCarouselViewerProps {
-  slideUrls: string[];
-  alt: string;
-}
-
-export interface PublishFailedNoticeProps {
-  currentPhase: string;
-  errorMessage: string | null | undefined;
-  workspaceHref: string;
-}
-
-export interface PublishPanelProps {
-  project: CarouselProjectResponse;
-  onPublishInstagram?: (caption: string) => Promise<void>;
-  isPublishingInstagram?: boolean;
-  publishResult?: { status: "idle" | "success" | "error"; message?: string };
-  /**
-   * Extra cache-buster (the freshly built artifact version) appended to
-   * PDF/slide URLs after a "Rebuild PDF" so the browser fetches the new
-   * artifact rather than a cached prior version.
-   */
-  cacheBustToken?: string;
-  /** 1-based numbers of the real slides; the viewer counts these. */
-  slideNumbers?: readonly number[];
-  /** Saves caption / LinkedIn edits; without it the texts are not saved. */
-  onSaveCopy?: SaveCopy;
-  /** The caption / LinkedIn version history shown under the editors. */
-  copyHistory?: CopyHistory;
-  /** The Instagram schedule; present when "Publicar agora" is offered. */
-  instagramSchedule?: InstagramScheduleControls;
 }
 
 /** Save button + state line of one publish-panel text. */
@@ -253,28 +216,6 @@ export interface CoverPickerSectionProps {
   uploadPhoto?: UploadLibraryPhoto;
 }
 
-export interface RebuildPdfSectionProps {
-  projectId: string;
-  onRebuilt: (artifactVersion: string | null) => void;
-}
-
-/**
- * Publish-page text editor for a completed carousel. Reuses the shared
- * ``SlideCopyEditor``; on save it PATCHes the slides then chains the republish so
- * the served PDF reflects the edit (images never regenerate).
- */
-export interface SlideTextEditSectionProps {
-  projectId: string;
-  slides: LocalizedSlideReview[];
-  policyVersion?: string | null;
-  /** True while a workflow run is in progress — editing is blocked. */
-  runInProgress: boolean;
-  /** True while a server-guaranteed rebuild is still owed (marker set). */
-  rebuildPending?: boolean;
-  /** Refetch project + workflow state after a successful edit + republish. */
-  onEdited: () => void;
-}
-
 export interface CoverPickDeps {
   projectId: string;
   currentAssetId: string | null;
@@ -294,73 +235,11 @@ export interface CoverPick {
   handleChoose: (assetId: string) => void;
 }
 
-/** Save/cancel buttons of the publish-page slide text editor. */
-export interface SlideEditActionsProps {
-  refused: boolean;
-  canSave: boolean;
-  saving: boolean;
-  onSave: () => void;
-  onCancel: () => void;
-}
-
-/** Rebuild/success line of the publish-page slide text editor. */
-export interface SlideEditStatusProps {
-  pending: boolean;
-  done: boolean;
-}
-
 /** Copy-to-clipboard button of a publish-panel text. */
 export interface CopyTextButtonProps {
   text: string;
   label: string;
   disabled: boolean;
-}
-
-/** PT / EN tab strip of the publish panel. */
-export interface LanguageTabsProps {
-  language: ViewerLanguage;
-  onChange: (language: ViewerLanguage) => void;
-  ariaLabel: string;
-  className: string;
-}
-
-/** Instagram tab of the publish panel. */
-export interface InstagramTabProps extends Pick<
-  PublishPanelProps,
-  | "onPublishInstagram"
-  | "isPublishingInstagram"
-  | "publishResult"
-  | "instagramSchedule"
-> {
-  caption: string;
-  onCaptionChange: (caption: string) => void;
-  language: ViewerLanguage;
-  /** Present when saving is wired: the save bar of the caption. */
-  save?: Omit<CopySaveBarProps, "invalid">;
-  history?: CopyHistory;
-  /** The saved texts by API field (the history hides Restore on equal ones). */
-  savedTexts?: Readonly<Record<string, string>>;
-}
-
-/** LinkedIn tab of the publish panel. */
-export interface LinkedInTabProps {
-  text: string;
-  onTextChange: (text: string) => void;
-  language: ViewerLanguage;
-  setLanguage: (language: ViewerLanguage) => void;
-  pdfHref: string;
-  /** Present when saving is wired: the save bar of the LinkedIn posts. */
-  save?: Omit<CopySaveBarProps, "invalid">;
-  history?: CopyHistory;
-  /** The saved texts by API field (the history hides Restore on equal ones). */
-  savedTexts?: Readonly<Record<string, string>>;
-}
-
-/** A review-step editor (or its leave guard) over the shared copy editor. */
-export interface ReviewCopyEditorProps {
-  editor: CopyEditor;
-  /** The version history shown under the editor. */
-  history?: CopyHistory;
 }
 
 /** The version list under one text editor. */
@@ -385,6 +264,8 @@ export interface InstagramScheduleSectionProps {
   controls: InstagramScheduleControls;
   /** Unsaved or invalid caption, or a publish running: no schedule action. */
   blocked?: boolean;
+  /** What stands before "Agendar". */
+  children?: ReactNode;
 }
 
 /** The picker of the schedule section: days, their times, and another time. */
@@ -409,13 +290,4 @@ export interface ScheduleOtherTimeProps {
 /** The refusal message of the last schedule action (null: none). */
 export interface ScheduleErrorProps {
   code: string | null;
-}
-
-/** The Instagram tab's action row: copy, publish now and the schedule. */
-export interface InstagramActionsProps extends Pick<
-  InstagramTabProps,
-  "onPublishInstagram" | "isPublishingInstagram" | "instagramSchedule"
-> {
-  caption: string;
-  unsaved: boolean;
 }

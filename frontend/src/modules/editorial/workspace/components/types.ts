@@ -6,42 +6,14 @@
  * live here rather than inline in the `.tsx` files.
  */
 
-import type {
-  LocalizedSlideReview,
-  SlideImagePrompt,
-  SlideValidationViolation,
-} from "@/modules/editorial/workspace/types-ai";
-import type { NeonTextareaProps } from "@/components/atoms/neon-textarea";
+import type { SlideImagePrompt } from "@/modules/editorial/workspace/types-ai";
 import type { CoverIdeaSource } from "@/constants/cover-prompt-ideas";
 import type { CoverIdeasPalette } from "@/schemas/cover-prompt-ideas";
-import type { SlideFieldErrors } from "@/modules/editorial/workspace/lib/slide-field-errors";
-import type { PresentationStructuredItem } from "@/modules/editorial/workspace/lib/presentation-review-utils";
-import type { PresentationInsightQuote } from "@/modules/editorial/workspace/lib/presentation-insight-quote";
 import type { RepairSlideDiff } from "@/modules/editorial/workspace/hooks/use-repair-carousel";
-import type {
-  PresentationLocaleKey,
-  SlideCopyEdit,
-  SlideStructuredItemEdit,
-} from "@/modules/editorial/workspace/lib/presentation-slide-resolution";
 
 export interface ImagePromptReviewProps {
   prompts: SlideImagePrompt[] | null | undefined;
   readOnly?: boolean;
-}
-
-export interface PresentationIconPreviewProps {
-  iconName: string;
-  className?: string;
-}
-
-export interface PresentationStructuredItemsProps {
-  items: PresentationStructuredItem[];
-  className?: string;
-}
-
-/** The ``pov_news`` quote card shown in the content review. */
-export interface PresentationInsightQuoteCardProps {
-  insight: PresentationInsightQuote;
 }
 
 export interface PhaseFailedProps {
@@ -87,50 +59,6 @@ export interface WorkflowFailedCardProps {
   slidesWithoutPicture?: number[];
 }
 
-/**
- * Shared slide-text editor used by both the review-step recovery panel
- * and the publish-page editor (one component, no duplicated editor bodies).
- * ``onStructuredItemChange``/``showBudget`` are opt-in so the design-recovery
- * panel keeps its exact DOM while the publish page enables extras + budget.
- */
-export interface SlideCopyEditorProps {
-  slides: LocalizedSlideReview[];
-  idPrefix: string;
-  onCopyChange: (edit: SlideCopyEdit) => void;
-  flagged?: Set<number>;
-  policyVersion?: string | null;
-  showBudget?: boolean;
-  onStructuredItemChange?: (edit: SlideStructuredItemEdit) => void;
-  /** Blocking violations per field (red border + message + aria). */
-  fieldErrors?: SlideFieldErrors;
-  /** Open violations listed at the bottom of each slide form. */
-  violations?: SlideValidationViolation[];
-}
-
-/** A locale's editable structured-item list (summary points/features). */
-export interface StructuredList {
-  listKey: string;
-  items: Record<string, unknown>[];
-}
-
-/** The list a slide shows and the indexes of the items the editor offers. */
-export interface ShownItems {
-  list: StructuredList;
-  itemIndexes: number[];
-}
-
-/** The editable fields of one structured item (what the slide shows). */
-export interface StructuredItemFieldsProps {
-  slide: LocalizedSlideReview;
-  locale: PresentationLocaleKey;
-  list: StructuredList;
-  itemIndex: number;
-  /** The item's place among the shown items (its line number minus one). */
-  position: number;
-  onChange: (edit: SlideStructuredItemEdit) => void;
-  props: SlideCopyEditorProps;
-}
-
 export interface AutoRepairButtonProps {
   projectId: string;
   /** Refresh workflow state/slides after a repair (and on a run-in-progress 409). */
@@ -152,31 +80,6 @@ export interface HookPickerProps {
   initialHook: string;
   /** False when no thesis word shows up on slides 1-2 (outline check). */
   thesisEarly?: boolean;
-}
-
-/** A textarea that shows its own field error (border + aria). */
-export interface FlaggableTextareaProps extends NeonTextareaProps {
-  id: string;
-  violations: SlideValidationViolation[] | undefined;
-}
-
-/** The error message rendered under one flagged field. */
-export interface FieldErrorMessageProps {
-  id: string;
-  violations: SlideValidationViolation[] | undefined;
-}
-
-/** Per-slide summary at the bottom of a slide form. */
-export interface SlideViolationSummaryProps {
-  slideIndex: number;
-  violations: SlideValidationViolation[];
-}
-
-/** The global blocking line, linking every slide still flagged. */
-export interface BlockingSlidesNoticeProps {
-  message: string;
-  slideIndexes: number[];
-  onSelectSlide: (slideIndex: number) => void;
 }
 
 /** What one auto-repair fixed and how many blockers it left. */
@@ -226,11 +129,4 @@ export interface CoverPromptCopyProps {
 export interface CoverAiIdeas {
   context: string;
   ideas: readonly string[];
-}
-
-/** The list-level errors of one slide's structured items (``ListErrors``). */
-export interface ListErrorsProps {
-  slide: LocalizedSlideReview;
-  locale: PresentationLocaleKey;
-  props: SlideCopyEditorProps;
 }

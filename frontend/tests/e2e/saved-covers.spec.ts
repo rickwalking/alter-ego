@@ -71,7 +71,10 @@ async function openForm(page: Page, lang: Lang): Promise<void> {
 
 async function openPublish(page: Page, lang: Lang): Promise<void> {
   await chooseLanguage(page, lang);
-  await page.goto(`/dashboard/create/${STUDIO_PROJECT}/publish`);
+  await page.goto(`/dashboard/create/${STUDIO_PROJECT}?step=review`);
+  await page
+    .getByRole("button", { name: TEXT[lang].reviewPage.cover.change })
+    .click();
 }
 
 function source(page: Page, lang: Lang, kind: "saved" | "new"): Locator {

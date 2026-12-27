@@ -1,19 +1,13 @@
 "use client";
 
-import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { BG_CARD, CYAN_GRADIENT, TEXT_DIM } from "@/constants/neon";
-import { DASHBOARD_ROUTES } from "@/constants/dashboard-routes";
-import { EDITORIAL_WORKFLOW_STATUS } from "@/constants/editorial-workflow";
+import { BG_CARD, TEXT_DIM } from "@/constants/neon";
 import type { CarouselProjectResponse } from "@/schemas/carousel";
 import type { EditorialWorkflowState } from "@/modules/publishing";
 import { OpenEditorLink } from "@/modules/slide-editor";
 import { StudioTeamCard } from "@/modules/studio-team";
 import type { GenerationLogView } from "@/modules/editorial";
-import {
-  CREATE_STEP_IDS,
-  type CreateStepId,
-} from "@/app/dashboard/create/step-ids";
+import type { CreateStepId } from "@/app/dashboard/create/step-ids";
 import { CreateWorkflowArtifacts } from "@/app/dashboard/create/workspace/create-workflow-artifacts";
 import { CreateGenerationLog } from "@/app/dashboard/create/workspace/create-generation-log";
 import { ProjectSummaryCard } from "@/app/dashboard/create/workspace/project-summary-card";
@@ -95,13 +89,6 @@ export function CreateWorkspaceSidebar({
   generationLog,
   onStepBehind,
 }: Readonly<CreateWorkspaceSidebarProps>): React.ReactElement {
-  const t = useTranslations("create");
-
-  const showPublishCta =
-    workflowState?.workflow_status ===
-      EDITORIAL_WORKFLOW_STATUS.APPROVED_FOR_PUBLISH ||
-    activeStepId === CREATE_STEP_IDS.PUBLISH;
-
   return (
     <div
       className={OWN_SCROLL_CLASS}
@@ -120,27 +107,6 @@ export function CreateWorkspaceSidebar({
         niche={project.niche}
         {...summaryPhase(workflowState)}
       />
-
-      {showPublishCta && (
-        <Link
-          href={DASHBOARD_ROUTES.CREATE_PUBLISH(projectId)}
-          style={{
-            display: "block",
-            width: "100%",
-            padding: "12px",
-            borderRadius: "6px",
-            border: "none",
-            background: CYAN_GRADIENT,
-            color: "rgb(var(--rgb-ground))",
-            fontSize: "13px",
-            fontWeight: 700,
-            textAlign: "center",
-            textDecoration: "none",
-          }}
-        >
-          {t("publishCta")}
-        </Link>
-      )}
 
       <ActivePhaseCard workflowState={workflowState} />
 

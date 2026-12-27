@@ -29,7 +29,3 @@ Feature: The slides and the review show what is really there
     When the carousel moves on
     Then the page asks again and shows the newest run
 
-  Scenario: A carousel that is never scored has no quality tab
-    Given a personal carousel without scores in its final review
-    When the review is open
-    Then there is no quality tab

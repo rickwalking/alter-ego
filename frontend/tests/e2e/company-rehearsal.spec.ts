@@ -121,19 +121,22 @@ test("a topic becomes files in both languages, and nothing is published", async 
   const carousel = await createCarousel(page);
   await approveEveryStep(page);
 
-  await page.goto(`${carousel}/publish`);
+  await page.goto(`${carousel}?step=review`);
   await expect(
-    page.getByText("A publicação está desligada neste perfil"),
+    page.getByText(/A publicação está desligada neste perfil/),
   ).toBeVisible();
   await expect(page.getByRole("button", { name: /Publicar/ })).toHaveCount(0);
-  for (const language of ["pt", "en"]) {
-    await page.getByRole("tab", { name: language, exact: true }).click();
+  for (const [language, pdfName] of [
+    ["pt", /PDF em português/],
+    ["en", /PDF em inglês/],
+  ] as const) {
+    await page.getByRole("button", { name: language, exact: true }).click();
     const zip = await JSZip.loadAsync(await download(page, /Baixar imagens/));
     const images = Object.keys(zip.files).filter((name) =>
       name.endsWith(".jpg"),
     );
     expect(images).toHaveLength(SLIDES);
-    const pdf = await download(page, /Baixar PDF/);
+    const pdf = await download(page, pdfName);
     expect(pdf.subarray(0, 4).toString()).toBe("%PDF");
     expect(pdf.length).toBeGreaterThan(MIN_PDF_BYTES);
   }

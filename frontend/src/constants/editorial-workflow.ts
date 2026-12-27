@@ -150,18 +150,6 @@ export const FINAL_REVIEW_SEND_BACK_PHASES = [
 export type FinalReviewSendBackPhase =
   (typeof FINAL_REVIEW_SEND_BACK_PHASES)[number];
 
-/** Final review tab identifiers. */
-export const FINAL_REVIEW_TABS = {
-  CAROUSEL: "carousel",
-  BLOG: "blog",
-  CAPTION: "caption",
-  LINKEDIN: "linkedin",
-  QUALITY: "quality",
-} as const;
-
-export type FinalReviewTab =
-  (typeof FINAL_REVIEW_TABS)[keyof typeof FINAL_REVIEW_TABS];
-
 /** Editorial workflow status values from backend. */
 export const EDITORIAL_WORKFLOW_STATUS = {
   APPROVED_FOR_PUBLISH: "approved_for_publish",
@@ -213,26 +201,3 @@ export const EDITORIAL_RESUME_ERROR_CODES: ReadonlySet<string> = new Set([
   "not_assigned_reviewer",
   "persona_not_found",
 ]);
-
-/**
- * The structured item list each slide type renders (mirrors the
- * backend gate: a summary needs ``summary_points``, a closing slide needs 3
- * ``actions``, a content slide may carry ``features``). The editor offers this
- * list even when it is empty, so a missing list can be filled by hand.
- */
-export const SLIDE_TYPE_ITEM_LIST_KEY: Readonly<Record<string, string>> = {
-  summary: "summary_points",
-  closing: "actions",
-  content: "features",
-};
-
-/** Most items a structured list holds (features allow 2-4). */
-export const STRUCTURED_LIST_MAX_ITEMS = 4;
-
-/** Icons a new item takes by position (Lucide contract allowlist). */
-export const STRUCTURED_ITEM_DEFAULT_ICONS = [
-  "target",
-  "wrench",
-  "book-open",
-  "shield-check",
-] as const;

@@ -111,25 +111,21 @@ test.describe("Carousel editorial consolidation — browser E2E", () => {
   });
 
   // Scenario: Final review tab shows carousel blog caption and quality scores
-  test("final review tabs show carousel blog caption and quality scores", async ({
+  test("the last page shows the slides, the texts and the scores", async ({
     page,
   }) => {
     await openCreateWorkspace(page, E2E_FIXTURES.finalReview);
 
-    await expect(page.getByRole("tab", { name: "Carousel" })).toBeVisible();
-    await expect(page.getByRole("tab", { name: "Blog" })).toBeVisible();
+    await expect(
+      page.getByRole("region", { name: "Slides of the carousel" }),
+    ).toBeVisible();
     await expect(page.getByRole("tab", { name: "Caption" })).toBeVisible();
-    await expect(page.getByRole("tab", { name: "Quality" })).toBeVisible();
-
     await page.getByRole("tab", { name: "Blog" }).click();
     await expect(page.getByText("E2E Published Blog")).toBeVisible();
-    await expect(page).toHaveURL(
-      new RegExp(`/dashboard/create/${E2E_FIXTURES.finalReview}`),
-    );
 
-    await page.getByRole("tab", { name: "Quality" }).click();
-    await expect(page.getByText("voice match")).toBeVisible();
-    await expect(page.getByText("88")).toBeVisible();
+    const scores = page.getByRole("region", { name: "Scores" });
+    await expect(scores.getByText("voice match")).toBeVisible();
+    await expect(scores.getByText("88")).toBeVisible();
   });
 
   // Scenario: No progress polling loop at awaiting_human gate
@@ -190,23 +186,6 @@ test.describe("Carousel editorial consolidation — browser E2E", () => {
     ).toBeVisible();
   });
 
-  // Scenario: Editor previews draft blog inside create workspace
-  test("editor previews draft blog inside create workspace", async ({
-    page,
-  }) => {
-    await openCreateWorkspace(page, E2E_FIXTURES.finalReview);
-
-    await expect(
-      page.getByRole("heading", { name: "Draft blog preview" }),
-    ).toBeVisible();
-    await page.getByRole("button", { name: "Load preview" }).click();
-    await expect(page.getByText("E2E Published Blog")).toBeVisible();
-    expect(page.url()).toContain(
-      `/dashboard/create/${E2E_FIXTURES.finalReview}`,
-    );
-    expect(page.url()).not.toContain("/blog/");
-  });
-
   // Scenario: Public blog page has no admin publish panel
   test("public blog page has no admin publish panel", async ({ page }) => {
     await page.goto(`/blog/${E2E_FIXTURES.publicBlog}`);
@@ -214,41 +193,33 @@ test.describe("Carousel editorial consolidation — browser E2E", () => {
       timeout: 15_000,
     });
     await expect(
-      page.getByRole("button", { name: "Publish to site" }),
+      page.getByRole("button", { name: "Publish on the site" }),
     ).toHaveCount(0);
-    await expect(page.getByText("Publish to Instagram")).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Publish now" })).toHaveCount(
+      0,
+    );
   });
 
   // Scenario: Publish panel appears after final review approval
-  test("publish panel shows Instagram LinkedIn and Publish to site when approved", async ({
-    page,
-  }) => {
+  test("the approved carousel offers its channels", async ({ page }) => {
     await page.goto(
-      `/dashboard/create/${E2E_FIXTURES.approvedPublish}/publish`,
+      `/dashboard/create/${E2E_FIXTURES.approvedPublish}?step=review`,
     );
-    await page.reload({ waitUntil: "domcontentloaded" });
-
-    await expect(page.getByRole("tab", { name: "Instagram" })).toBeVisible();
-    await expect(page.getByRole("tab", { name: "LinkedIn" })).toBeVisible();
+    for (const name of ["Instagram", "LinkedIn", "Site and blog"]) {
+      await expect(page.getByRole("region", { name })).toBeVisible();
+    }
     await expect(
-      page.getByRole("button", { name: "Publish to site" }),
+      page.getByRole("button", { name: "Publish on the site" }),
     ).toBeVisible();
   });
 
   // Scenario: Publish panel gated before approval
-  test("publish panel hides Publish to site before final approval", async ({
-    page,
-  }) => {
-    await page.goto(`/dashboard/create/${E2E_FIXTURES.outline}/publish`);
-    await page.reload({ waitUntil: "domcontentloaded" });
-
+  test("nothing can be published before the final review", async ({ page }) => {
+    await page.goto(`/dashboard/create/${E2E_FIXTURES.outline}?step=review`);
+    await expect(page.getByRole("tab", { selected: true })).toBeVisible();
     await expect(
-      page.getByText("Complete final review in the create workspace"),
-    ).toBeVisible();
-    await expect(
-      page.getByRole("button", { name: "Publish to site" }),
+      page.getByRole("button", { name: "Publish on the site" }),
     ).toHaveCount(0);
-    await expect(page.getByRole("tab", { name: "Instagram" })).toBeVisible();
   });
 
   // Scenario: Send final review back to content phase (UI controls)
@@ -257,13 +228,12 @@ test.describe("Carousel editorial consolidation — browser E2E", () => {
   }) => {
     await openCreateWorkspace(page, E2E_FIXTURES.finalReview);
 
-    await expect(page.getByLabel("Send back to phase")).toBeVisible();
-    await page.getByLabel("Send back to phase").selectOption("content");
+    await page.getByLabel("Go back to").selectOption("content");
     await page
-      .locator("#editorial-feedback")
+      .getByLabel("Ask for changes")
       .fill("Intro slide needs a personal anecdote");
     await expect(
-      page.getByRole("button", { name: "Request revision" }),
+      page.getByRole("button", { name: "Send request" }),
     ).toBeEnabled();
   });
 
@@ -495,14 +465,15 @@ test.describe("Publish to site — full browser flow", () => {
     browser,
   }) => {
     await page.goto(
-      `/dashboard/create/${E2E_FIXTURES.approvedPublish}/publish`,
+      `/dashboard/create/${E2E_FIXTURES.approvedPublish}?step=review`,
     );
-    await page.reload({ waitUntil: "domcontentloaded" });
 
-    const publishButton = page.getByRole("button", { name: "Publish to site" });
+    const publishButton = page.getByRole("button", {
+      name: "Publish on the site",
+    });
     await expect(publishButton).toBeVisible({ timeout: 15_000 });
     await publishButton.click();
-    await expect(page.getByText(/public on the blog/i)).toBeVisible({
+    await expect(page.getByText("The carousel is on the site")).toBeVisible({
       timeout: 15_000,
     });
 

@@ -11,10 +11,6 @@ Feature: The final review says which scores hold the approval
     Given a company's carousel at the final review whose scoring failed
     Then the page says it could not be scored and that approving again repeats it
 
-  Scenario: Nothing is said when nothing holds the approval
-    Given a carousel whose scores reach their minimum, or that is already approved
-    Then the page has no notice about scores
-
   Scenario: The personal studio has no hold
     Given a personal carousel at the final review with a score below its minimum
     Then the page has no notice about scores

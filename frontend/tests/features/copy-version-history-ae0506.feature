@@ -21,10 +21,6 @@ Feature: The owner sees and restores versions of the caption and the LinkedIn po
     And the texts, the history and the lock version are refetched
     And the restore stays "Restaurando…" until that refetch is done
 
-  Scenario: Approve and send back wait while a restore runs
-    Given the reviewer clicked "Restaurar" in Revisão final
-    Then "Aprovar" and "Pedir mudanças" stay disabled until the restore and its refetch are done
-
   Scenario: A text with unsaved edits cannot be restored
     Given the owner edited the caption without saving
     Then "Restaurar" is disabled with a hint to save or discard the edit first

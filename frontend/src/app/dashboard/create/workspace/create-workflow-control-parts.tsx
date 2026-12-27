@@ -1,68 +1,24 @@
 "use client";
 
-import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { NeonTextarea } from "@/components/atoms/neon-textarea";
-import { CYAN_GRADIENT } from "@/constants/neon";
-import { DASHBOARD_ROUTES } from "@/constants/dashboard-routes";
-import {
-  FINAL_REVIEW_SEND_BACK_PHASES,
-  type FinalReviewSendBackPhase,
-} from "@/constants/editorial-workflow";
 import type { CreateWorkflowControlsProps } from "@/modules/editorial";
 
 export type FeedbackFieldsProps = Pick<
   CreateWorkflowControlsProps,
-  | "feedback"
-  | "setFeedback"
-  | "feedbackError"
-  | "setFeedbackError"
-  | "sendBackTarget"
-  | "setSendBackTarget"
-> & { isFinalReviewGate: boolean };
+  "feedback" | "setFeedback" | "feedbackError" | "setFeedbackError"
+>;
 
-/** Reviewer feedback (and, at final review, the phase to send back to). */
+/** Reviewer feedback. */
 export function FeedbackFields({
   feedback,
   setFeedback,
   feedbackError,
   setFeedbackError,
-  sendBackTarget,
-  setSendBackTarget,
-  isFinalReviewGate,
-}: FeedbackFieldsProps): React.JSX.Element {
+}: Readonly<FeedbackFieldsProps>): React.JSX.Element {
   const t = useTranslations("editorialWorkflow");
   return (
     <div className="space-y-2">
-      {isFinalReviewGate && (
-        <div className="space-y-1">
-          <label
-            className="block font-medium"
-            htmlFor="editorial-send-back-phase"
-          >
-            {t("sendBack.label")}
-          </label>
-          <select
-            id="editorial-send-back-phase"
-            className="w-full rounded-md border px-3 py-2 text-sm"
-            style={{
-              border: "1px solid rgb(var(--rgb-fg) / 0.08)",
-              background: "rgb(var(--rgb-ground) / 0.45)",
-              color: "rgb(var(--rgb-fg) / 0.88)",
-            }}
-            value={sendBackTarget}
-            onChange={(event) => {
-              setSendBackTarget(event.target.value as FinalReviewSendBackPhase);
-            }}
-          >
-            {FINAL_REVIEW_SEND_BACK_PHASES.map((phase) => (
-              <option key={phase} value={phase}>
-                {t(`sendBack.phases.${phase}`)}
-              </option>
-            ))}
-          </select>
-        </div>
-      )}
       <label className="block font-medium" htmlFor="editorial-feedback">
         {t("feedback.label")}
       </label>
@@ -81,29 +37,6 @@ export function FeedbackFields({
       {feedbackError && (
         <p className="text-destructive text-xs">{feedbackError}</p>
       )}
-    </div>
-  );
-}
-
-/** The end of the workflow: nothing is left to approve, the files are there. */
-export function CarouselReady({
-  projectId,
-}: Readonly<{ projectId: string }>): React.JSX.Element {
-  const t = useTranslations("editorialWorkflow");
-  const tCreate = useTranslations("create");
-  return (
-    <div className="space-y-3" role="status">
-      <p className="text-sm">{t("publishReady")}</p>
-      <Link
-        href={DASHBOARD_ROUTES.CREATE_PUBLISH(projectId)}
-        className="inline-block rounded-md px-4 py-2 text-sm font-bold"
-        style={{
-          background: CYAN_GRADIENT,
-          color: "rgb(var(--rgb-ground))",
-        }}
-      >
-        {tCreate("publishCta")}
-      </Link>
     </div>
   );
 }

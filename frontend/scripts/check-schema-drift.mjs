@@ -181,12 +181,6 @@ const SCHEMA_MAP = [
     kind: "response",
   },
   {
-    zod: "slideFieldViolationSchema",
-    file: "carousel.ts",
-    openapi: "SlideFieldViolation",
-    kind: "response",
-  },
-  {
     zod: "queueItemSchema",
     file: "generation-queue.ts",
     openapi: "QueueItemResponse",

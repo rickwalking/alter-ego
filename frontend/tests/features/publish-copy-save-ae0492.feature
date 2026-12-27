@@ -19,11 +19,6 @@ Feature: The publish page saves the caption and the LinkedIn posts
     When the owner edits the PT post and saves
     Then only linkedin_post_pt is sent
 
-  Scenario: Copy and publish wait for the edit to be saved
-    Given the owner edited the caption without saving
-    Then "Copiar legenda" and "Publicar no Instagram" are disabled with a hint to save first
-    And after saving, publishing sends the saved caption
-
   Scenario: A refreshed project keeps the edits that were not saved
     Given the owner edited the caption and saved the LinkedIn post
     When the project is refetched with the saved post
@@ -38,10 +33,3 @@ Feature: The publish page saves the caption and the LinkedIn posts
     When the save is refused as "version_conflict"
     Then the page refetches the carousel and its current lock version
     And saving again, without a reload, sends the current lock version
-
-  Scenario: Leaving with unsaved edits asks first in the page's own dialog
-    Given the owner edited a text without saving
-    When they follow a link to another dashboard page
-    Then a dialog asks whether to discard the edits
-    And "Continuar editando" keeps them on the page
-    And "Descartar e sair" follows the link

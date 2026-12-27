@@ -51,7 +51,7 @@ export default function CreateWorkspacePage(): React.ReactElement {
       <div className="p-7">
         <CreateProgressSteps
           activeStepId={progressActiveStep}
-          onStepChange={workspace.navigation.goToStep}
+          onStepChange={workspace.navigation.pushStep}
           completedStepIds={
             hasActiveWorkflow ? completedStepsBefore(workflowStepId) : undefined
           }

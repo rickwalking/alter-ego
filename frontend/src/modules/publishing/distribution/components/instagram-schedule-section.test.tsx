@@ -35,6 +35,7 @@ function controls(
 ): InstagramScheduleControls {
   return {
     scheduledAt: null,
+    post: { state: "none", permalink: null },
     days: DAYS,
     loadingDays: false,
     pending: false,
@@ -129,11 +130,10 @@ describe("InstagramScheduleSection (AE-0643)", () => {
     expect(screen.getByRole("alert")).toHaveTextContent("errorGeneric");
   });
 
-  /** Scenario: A scheduled carousel shows its time */
-  it("shows the scheduled time with change and cancel", () => {
+  /** Scenario: The Instagram post is scheduled, moved and cancelled */
+  it("offers to change and to cancel a scheduled time", () => {
     current = controls({ scheduledAt: "2026-12-11T21:00:00Z" });
     render(<InstagramScheduleSection controls={current} />);
-    expect(screen.getByRole("status")).toHaveTextContent("18:00");
     expect(screen.getByRole("button", { name: "change" })).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "cancel" }));
     expect(current.unschedule).toHaveBeenCalledTimes(1);

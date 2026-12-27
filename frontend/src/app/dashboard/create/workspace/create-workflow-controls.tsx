@@ -2,27 +2,10 @@
 
 import { useTranslations } from "next-intl";
 import { NeonButton } from "@/components/atoms/neon-button";
-import { EDITORIAL_PHASES } from "@/constants/editorial-workflow";
 import type { CreateWorkflowControlsProps } from "@/modules/editorial";
 import { WaitingEditsNotice } from "@/modules/slide-editor";
-import { CarouselReady, FeedbackFields } from "./create-workflow-control-parts";
-import { ApproveWithReason } from "./phase-review/approve-with-reason";
+import { FeedbackFields } from "./create-workflow-control-parts";
 import { slidesAreWritten } from "./slides-written";
-
-/** The final review's "save or discard the caption / LinkedIn edit" note. */
-function CopyBlockedNotice({
-  shown,
-}: Readonly<{ shown: boolean }>): React.JSX.Element | null {
-  const t = useTranslations("editorialWorkflow");
-  if (!shown) {
-    return null;
-  }
-  return (
-    <p className="text-[var(--color-text-muted)] text-xs">
-      {t("review.finalReview.copyBlocked")}
-    </p>
-  );
-}
 
 /** The changes of the slide editor that this decision would leave out. */
 function EditorChanges({
@@ -44,16 +27,14 @@ function EditorChanges({
 
 /** Approve, or ask for another version, with why one of them is closed. */
 function Decisions({
-  state,
   showLiveControls,
   loading,
   handleRevise,
   approve,
   presentationApproveBlocked,
-  copyBlocked = false,
 }: Readonly<CreateWorkflowControlsProps>): React.JSX.Element {
   const t = useTranslations("editorialWorkflow");
-  const closed = loading || !showLiveControls || copyBlocked;
+  const closed = loading || !showLiveControls;
   const approveClosed = closed || presentationApproveBlocked;
   return (
     <div className="flex flex-col gap-2">
@@ -85,14 +66,6 @@ function Decisions({
           {t("actions.requestRevision")}
         </NeonButton>
       </div>
-      <ApproveWithReason
-        state={state}
-        disabled={approveClosed}
-        onApprove={(approvalReason) => {
-          approve({ approvalReason });
-        }}
-      />
-      <CopyBlockedNotice shown={copyBlocked} />
       {presentationApproveBlocked && (
         <p className="text-destructive text-xs">
           {t("presentation.blockedApproval")}
@@ -102,33 +75,16 @@ function Decisions({
   );
 }
 
-function ReviewControls(
+/** What a person decides at a step. */
+export function CreateWorkflowControls(
   props: Readonly<CreateWorkflowControlsProps>,
 ): React.JSX.Element {
   const { state, showLiveControls } = props;
   return (
     <div className="space-y-2 text-sm">
-      {showLiveControls && (
-        <FeedbackFields
-          {...props}
-          isFinalReviewGate={
-            state?.current_phase === EDITORIAL_PHASES.FINAL_REVIEW
-          }
-        />
-      )}
+      {showLiveControls && <FeedbackFields {...props} />}
       <EditorChanges state={state} showLiveControls={showLiveControls} />
       <Decisions {...props} />
     </div>
   );
-}
-
-/** What a person decides at a step, or the way to the files once all are done. */
-export function CreateWorkflowControls(
-  props: Readonly<CreateWorkflowControlsProps>,
-): React.JSX.Element {
-  const { state, showPublishLink, showLiveControls, loading } = props;
-  if (state && showPublishLink && !showLiveControls && !loading) {
-    return <CarouselReady projectId={state.project_id} />;
-  }
-  return <ReviewControls {...props} />;
 }

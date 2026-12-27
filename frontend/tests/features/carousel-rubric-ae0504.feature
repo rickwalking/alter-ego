@@ -15,15 +15,3 @@ Feature: The owner picks the quality rubric of a carousel and sees its scores
     When the owner picks "Política padrão (sem rubrica)"
     Then the request carries rubric_id null
     And before any choice the request leaves rubric_id out (the server default)
-
-  Scenario: Final review shows each criterion's score against its threshold
-    Given the carousel was scored against its rubric
-    When the owner opens "Qualidade" in Revisão final
-    Then the rubric name and the overall score out of 100 are shown
-    And each criterion shows its score and its minimum
-    And a criterion below its minimum is flagged
-
-  Scenario: Final review without rubric scores
-    Given the carousel has no rubric scores, or scores without an overall score
-    When the owner opens "Qualidade"
-    Then the empty note is shown

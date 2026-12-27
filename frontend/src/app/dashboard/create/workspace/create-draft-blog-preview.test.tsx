@@ -37,6 +37,7 @@ describe("CreateDraftBlogPreview", () => {
     ).not.toBeInTheDocument();
   });
 
+  // Scenario: Editor previews draft blog inside create workspace
   it("shows the markdown when the preview exists", async () => {
     respond(200, { markdown: "# Draft" });
     render(<CreateDraftBlogPreview projectId="p1" />);

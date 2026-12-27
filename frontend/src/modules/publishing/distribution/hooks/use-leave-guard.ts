@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import type { LeaveGuard } from "./types";
 
-const LINK_SELECTOR = "a[href]";
+/** Links, and the buttons that say they lead away (``data-leaves-page``). */
+const LEAVING_SELECTOR = "a[href], button[data-leaves-page]";
 const NEW_TAB_TARGET = "_blank";
 const PRIMARY_BUTTON = 0;
 
@@ -17,31 +18,32 @@ function isPlainClick(event: MouseEvent): boolean {
   );
 }
 
-function isSameTabLink(link: Element | null): link is HTMLAnchorElement {
-  return (
-    link instanceof HTMLAnchorElement &&
-    link.target !== NEW_TAB_TARGET &&
-    link.origin === window.location.origin
-  );
+function leavesInThisTab(found: Element | null): found is HTMLElement {
+  if (found instanceof HTMLAnchorElement) {
+    return (
+      found.target !== NEW_TAB_TARGET && found.origin === window.location.origin
+    );
+  }
+  return found instanceof HTMLButtonElement;
 }
 
-function guardedLink(event: MouseEvent): HTMLAnchorElement | null {
+function guardedTarget(event: MouseEvent): HTMLElement | null {
   if (!isPlainClick(event) || !(event.target instanceof Element)) {
     return null;
   }
-  const link = event.target.closest(LINK_SELECTOR);
-  return isSameTabLink(link) ? link : null;
+  const found = event.target.closest(LEAVING_SELECTOR);
+  return leavesInThisTab(found) ? found : null;
 }
 
 /**
- * Asks before leaving the page while ``dirty``. An in-app link click is held
+ * Asks before leaving the page while ``dirty``. A click that leads away in this tab is held
  * and ``asking`` turns on so the page shows its own dialog; ``leave`` replays
  * the click (the router then navigates), ``stay`` drops it. Closing or
  * reloading the tab keeps the browser's own ``beforeunload`` prompt, the only
  * one a page may show there.
  */
 export function useLeaveGuard(dirty: boolean): LeaveGuard {
-  const [held, setHeld] = useState<HTMLAnchorElement | null>(null);
+  const [held, setHeld] = useState<HTMLElement | null>(null);
   const replaying = useRef(false);
   const leaving = useRef(false);
 
@@ -60,7 +62,7 @@ export function useLeaveGuard(dirty: boolean): LeaveGuard {
         replaying.current = false;
         return;
       }
-      const link = guardedLink(event);
+      const link = guardedTarget(event);
       if (!link) {
         return;
       }

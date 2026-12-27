@@ -48,12 +48,6 @@ Feature: The reviewer edits the caption and the LinkedIn posts in the final revi
     When the reviewer saves an edited caption
     Then the tab says the caption can no longer be changed and keeps the edited text
 
-  Scenario: The saved texts cannot be loaded
-    Given the carousel project cannot be loaded
-    When the reviewer opens "Legenda"
-    Then the tab says the texts could not be loaded and offers "Tentar de novo"
-    And "Tentar de novo" loads the project again
-
   Scenario: Switching tabs keeps unsaved drafts
     Given the reviewer edited the caption without saving
     When they open "LinkedIn" and come back to "Legenda"

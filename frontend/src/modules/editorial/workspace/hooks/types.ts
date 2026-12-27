@@ -15,9 +15,7 @@ import type {
 import type {
   EditorialWorkflowState,
   LocalizedSlideReview,
-  SlideValidationViolation,
 } from "@/modules/editorial/workspace/types-ai";
-import type { SlideFieldErrors } from "@/modules/editorial/workspace/lib/slide-field-errors";
 import type { GenerationLogPage } from "@/schemas/carousel-generation-log";
 
 export interface GenerationLogView {
@@ -185,16 +183,6 @@ export interface SaveHookInput {
 export interface UploadCreatorPhotoInput {
   file: File;
   role: string;
-}
-
-/** The per-field error state of a slide review form. */
-export interface SlideFieldErrorState {
-  /** Blocking violations still open (edited fields drop out). */
-  open: SlideValidationViolation[];
-  fieldErrors: SlideFieldErrors;
-  slideIndexes: number[];
-  /** Drop a field's errors as soon as that field is edited. */
-  clearField: (key: string) => void;
 }
 
 /** The reconnect backoff timer. */

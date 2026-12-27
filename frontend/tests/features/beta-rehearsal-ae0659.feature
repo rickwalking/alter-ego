@@ -15,11 +15,6 @@ Feature: Beta rehearsal in the studio
     When the presenter reviews the carousel and opens its files
     Then no blog or LinkedIn tab and no blog preview is offered
 
-  Scenario: A company reads finished text
-    Given slide copy with emphasis marks, in either language
-    When the presenter reads it on a company deployment
-    Then the emphasis is bold, the marks are gone and the slide type is in words
-
   Scenario: A long source is folded
     Given a source with more passages than fit at a glance
     When a company deployment shows the research

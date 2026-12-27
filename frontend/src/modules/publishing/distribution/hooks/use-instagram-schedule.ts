@@ -5,9 +5,17 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { z } from "zod";
 import { ApiError, apiCall, apiCallNoContent } from "@/lib/api-client";
 import { API_ENDPOINTS, HTTP_METHODS } from "@/constants/api";
-import type { InstagramScheduleControls, ScheduleSlotDay } from "./types";
+import { POST_STATE } from "@/modules/publishing/distribution/constants";
+import type {
+  InstagramPost,
+  InstagramScheduleControls,
+  ScheduleSlotDay,
+} from "./types";
 
 const statusSchema = z.object({
+  state: z.string().optional(),
+  permalink: z.string().nullable().optional(),
+  error: z.string().nullable().optional(),
   scheduled_at: z.string().nullable().optional(),
 });
 
@@ -42,7 +50,24 @@ function refusalCode(error: unknown): string | null {
   return error instanceof ApiError ? error.message : null;
 }
 
-function useScheduleStatus(projectId: string): string | null {
+/**
+ * How the Instagram post stands. ``failed`` is also the state of an autopilot run
+ * that never came to publish; only a failed post comes with an error.
+ */
+function postOf(
+  status: z.infer<typeof statusSchema> | undefined,
+): InstagramPost {
+  const { state, permalink = null, error } = status ?? {};
+  if (state === POST_STATE.PUBLISHED || state === POST_STATE.PUBLISHING) {
+    return { state, permalink };
+  }
+  return { state: error ? POST_STATE.FAILED : POST_STATE.NONE, permalink };
+}
+
+function useScheduleStatus(projectId: string): {
+  scheduledAt: string | null;
+  post: InstagramPost;
+} {
   const query = useQuery({
     queryKey: instagramScheduleKeys.status(projectId),
     queryFn: () =>
@@ -51,7 +76,10 @@ function useScheduleStatus(projectId: string): string | null {
         statusSchema,
       ),
   });
-  return query.data?.scheduled_at ?? null;
+  return {
+    scheduledAt: query.data?.scheduled_at ?? null,
+    post: postOf(query.data),
+  };
 }
 
 function useScheduleSlots(
@@ -101,11 +129,12 @@ export function useInstagramSchedule(
 ): InstagramScheduleControls {
   const [pickerOpen, setPickerOpen] = useState(false);
   const [errorCode, setErrorCode] = useState<string | null>(null);
-  const scheduledAt = useScheduleStatus(projectId);
+  const { scheduledAt, post } = useScheduleStatus(projectId);
   const slots = useScheduleSlots(projectId, pickerOpen);
   const { schedule, unschedule } = useScheduleMutations(projectId);
   return {
     scheduledAt,
+    post,
     days: slots.days,
     loadingDays: slots.loading,
     pending: schedule.isPending || unschedule.isPending,

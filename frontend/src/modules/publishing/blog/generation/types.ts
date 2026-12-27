@@ -42,11 +42,6 @@ export interface CarouselPrivateWarningProps {
   projectId: string | null;
 }
 
-export interface CreateBlogFromCarouselProps {
-  projectId: string;
-  isPublic: boolean;
-}
-
 export interface UseOpenBlogEditorResult {
   pending: boolean;
   failed: boolean;

@@ -9,7 +9,6 @@ import { WORKFLOW_PHASE_STATUS } from "@/constants/workflow";
 import { CREATE_STEP_IDS } from "@/app/dashboard/create/step-ids";
 import type { EditorialWorkflowState } from "@/modules/publishing";
 import {
-  approvalGates,
   stepVisibility,
   useWorkflowFeedback,
   useWorkflowLifecycle,
@@ -147,16 +146,6 @@ describe("useWorkflowFeedback", () => {
     expect(revise).toHaveBeenCalledWith("shorter", {
       targetPhase: EDITORIAL_PHASES.CONTENT,
     });
-  });
-});
-
-describe("approvalGates", () => {
-  it("shows the publish link once approved for publish", () => {
-    const gates = approvalGates({
-      ...baseState,
-      workflow_status: EDITORIAL_WORKFLOW_STATUS.APPROVED_FOR_PUBLISH,
-    });
-    expect(gates.showPublishLink).toBe(true);
   });
 });
 

@@ -66,7 +66,7 @@ function FilesNotice({
   const waits = made === FINISH_OUTCOMES.APPROVAL_NEEDED;
   const href = waits
     ? DASHBOARD_ROUTES.CREATE_WORKSPACE(projectId)
-    : DASHBOARD_ROUTES.CREATE_PUBLISH(projectId);
+    : DASHBOARD_ROUTES.CREATE_REVIEW(projectId);
   return (
     <Notice urgent={waits}>
       <p>{t(waits ? "approvalNeeded" : "filesMade")}</p>

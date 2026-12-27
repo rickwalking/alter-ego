@@ -2,29 +2,13 @@ import { describe, expect, it } from "vitest";
 import { EDITORIAL_PHASES } from "@/constants/editorial-workflow";
 import { WORKFLOW_PHASE_STATUS } from "@/constants/workflow";
 import type { EditorialWorkflowState } from "@/modules/editorial";
-import type { LocalizedSlideReview } from "@/modules/editorial";
 import {
   hasBlockingPresentationViolations,
   isWarningViolation,
-  listPresentationIconNames,
-  listPresentationStructuredItems,
   listPresentationViolations,
-  listStructuredExtras,
-  resolvePresentationPreviewText,
-  violationToneClasses,
+  violationLimit,
 } from "./presentation-review-utils";
-import {
-  formatBudgetUsage,
-  isBudgetExceeded,
-  localizedSlidesHaveBudgetViolations,
-  resolveBodyBudget,
-  resolveHeadingBudget,
-} from "./presentation-copy-budgets";
-import {
-  applySlideCopyEdit,
-  resolveLocalizedSlides,
-  slidesHaveCopyChanges,
-} from "./presentation-slide-resolution";
+import { resolveLocalizedSlides } from "./presentation-slide-resolution";
 
 const baseState: EditorialWorkflowState = {
   project_id: "project-1",
@@ -123,146 +107,6 @@ describe("presentation review utils", () => {
     expect(localized[0]?.presentation_pt.heading).toBe("Hook");
     expect(localized[0]?.presentation_pt.body).toBe("Subtitle");
   });
-
-  it("lists structured extras and icon names from union payloads", () => {
-    const presentation = {
-      slide_type: "content",
-      heading: "Title",
-      body: "Body",
-      features: [{ icon_name: "brain", title: "Signal", body: "Detail" }],
-    };
-
-    expect(listStructuredExtras(presentation)).toEqual([]);
-    expect(listPresentationStructuredItems(presentation)).toEqual(
-      presentation.features,
-    );
-    expect(listPresentationIconNames(presentation)).toEqual(["brain"]);
-  });
-
-  it("builds preview text from body and structured items", () => {
-    const presentation = {
-      slide_type: "summary",
-      heading: "Summary",
-      body: "",
-      summary_points: [
-        {
-          icon_name: "book-open",
-          title: "Origin",
-          body: "Where the term comes from.",
-        },
-      ],
-    };
-
-    expect(resolvePresentationPreviewText(presentation)).toBe(
-      "• Origin: Where the term comes from.",
-    );
-  });
-
-  it("formats heading budget usage for hero_lower_third_v1", () => {
-    const budget = resolveHeadingBudget("intro", "hero_lower_third_v1");
-    const usage = formatBudgetUsage("Hook", budget);
-
-    expect(usage).toBe("4/72 chars · 1/3 lines");
-  });
-
-  it("applies slide copy edits by slide index and locale", () => {
-    const slides: LocalizedSlideReview[] = [
-      {
-        slide_index: 1,
-        slide_type: "intro",
-        presentation_pt: {
-          slide_type: "intro",
-          heading: "Antigo",
-          body: "Corpo",
-        },
-        presentation_en: { slide_type: "intro", heading: "Old", body: "Body" },
-      },
-    ];
-
-    const edited = applySlideCopyEdit(slides, {
-      slideIndex: 1,
-      locale: "presentation_pt",
-      field: "heading",
-      value: "Novo",
-    });
-
-    expect(edited[0]?.presentation_pt.heading).toBe("Novo");
-    expect(edited[0]?.presentation_en.heading).toBe("Old");
-  });
-
-  it("detects copy changes between baseline and edited slides", () => {
-    const baseline: LocalizedSlideReview[] = [
-      {
-        slide_index: 1,
-        slide_type: "intro",
-        presentation_pt: { slide_type: "intro", heading: "A", body: "B" },
-        presentation_en: { slide_type: "intro", heading: "A", body: "B" },
-      },
-    ];
-    const unchanged = applySlideCopyEdit(baseline, {
-      slideIndex: 1,
-      locale: "presentation_pt",
-      field: "heading",
-      value: "A",
-    });
-
-    expect(slidesHaveCopyChanges(baseline, unchanged)).toBe(false);
-    expect(
-      slidesHaveCopyChanges(
-        baseline,
-        applySlideCopyEdit(baseline, {
-          slideIndex: 1,
-          locale: "presentation_en",
-          field: "body",
-          value: "Changed",
-        }),
-      ),
-    ).toBe(true);
-  });
-
-  it("does not apply website budget to cta body copy", () => {
-    const slides: LocalizedSlideReview[] = [
-      {
-        slide_index: 7,
-        slide_type: "cta",
-        presentation_pt: {
-          slide_type: "cta",
-          heading: "Fique por dentro",
-          body: "Salve este carrossel e siga o perfil para acompanhar as novidades sobre modelos de IA avançados.",
-          creator_website: "ia-avancada.com.br",
-        },
-        presentation_en: {
-          slide_type: "cta",
-          heading: "Stay in the loop",
-          body: "Save this carousel and follow the profile to keep up with the latest on advanced AI models.",
-          creator_website: "ia-avancada.com.br",
-        },
-      },
-    ];
-
-    expect(resolveBodyBudget("cta", "hero_lower_third_v1")).toBeNull();
-    expect(
-      localizedSlidesHaveBudgetViolations(slides, "hero_lower_third_v1"),
-    ).toBe(false);
-  });
-
-  it("flags budget violations in edited localized slides", () => {
-    const budget = resolveHeadingBudget("intro", "hero_lower_third_v1");
-    const oversized = "X".repeat((budget?.maxCharacters ?? 0) + 1);
-    const slides: LocalizedSlideReview[] = [
-      {
-        slide_index: 1,
-        slide_type: "intro",
-        presentation_pt: { slide_type: "intro", heading: oversized, body: "" },
-        presentation_en: { slide_type: "intro", heading: "OK", body: "" },
-      },
-    ];
-
-    expect(isBudgetExceeded(oversized, budget)).toBe(true);
-    expect(
-      localizedSlidesHaveBudgetViolations(slides, "hero_lower_third_v1"),
-    ).toBe(true);
-  });
 });
 
 /** Gherkin: tests/features/carousel_pt_casing_severity.feature (warning-tier violations render distinctly from blockers). */
@@ -289,20 +133,19 @@ describe("violation severity styling (AE-0312)", () => {
       false,
     );
   });
+});
 
-  it("gives warnings and blockers distinct tone classes", () => {
-    const warning = violationToneClasses({
-      code: "proper_noun_casing",
-      message: "w",
-      severity: "warning",
-    });
-    const blocker = violationToneClasses({
-      code: "heading_empty",
-      message: "b",
-    });
-
-    expect(warning).not.toBe(blocker);
-    expect(blocker).toContain("destructive");
-    expect(warning).not.toContain("destructive");
+describe("violationLimit", () => {
+  // Scenario: A length violation names its limit
+  it("reads the limit the message carries, and nothing where it carries none", () => {
+    expect(
+      violationLimit({
+        code: "body_too_long",
+        message: "body exceeds max 220 characters (got 300)",
+      }),
+    ).toBe(220);
+    expect(
+      violationLimit({ code: "body_too_long", message: "too long" }),
+    ).toBeNull();
   });
 });

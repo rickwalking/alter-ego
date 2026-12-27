@@ -82,6 +82,7 @@ export const API_ENDPOINTS = {
   CAROUSEL_PUBLISH_INSTAGRAM_SLOTS: (id: string) =>
     `/api/carousels/${id}/publish/instagram/slots`,
   CAROUSEL_PUBLISH: (id: string) => `/api/carousels/${id}/publish`,
+  CAROUSEL_UNPUBLISH: (id: string) => `/api/carousels/${id}/unpublish`,
   CAROUSEL_REPAIR: (id: string) => `/api/carousels/${id}/repair`,
   CAROUSEL_REPUBLISH: (id: string) => `/api/carousels/${id}/republish`,
   /** The POV slide-1 cover picker on the publish step. */
@@ -181,7 +182,6 @@ export const ROUTE_PATHS = {
   BLOG_POST: (slug: string) => `/blog/${slug}`,
   CREATE: "/dashboard/create",
   CREATE_WORKSPACE: (id: string) => `/dashboard/create/${id}`,
-  CREATE_PUBLISH: (id: string) => `/dashboard/create/${id}/publish`,
   ADMIN: "/admin",
   ADMIN_USERS: "/admin/users",
   BLOG_POSTS: "/dashboard/blog-posts",

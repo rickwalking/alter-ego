@@ -118,8 +118,8 @@ vi.mock("@/app/dashboard/create/create-progress-steps", () => ({
     <div>
       <span>progress:{activeStepId}</span>
       <span>completed:{completedStepIds?.join(",") ?? "none"}</span>
-      <button type="button" onClick={() => onStepChange("publish")}>
-        step-publish
+      <button type="button" onClick={() => onStepChange("review")}>
+        step-review
       </button>
       <button type="button" onClick={() => onStepChange("outline")}>
         step-outline
@@ -177,6 +177,17 @@ vi.mock("@/app/dashboard/create/workspace/slides-step-tools", () => ({
   SlidesStepTools: ({ live }: { live: boolean }) => (
     <div>tools live:{String(live)}</div>
   ),
+}));
+vi.mock("@/app/dashboard/create/review/review-page", () => ({
+  ReviewPage: ({ failedCard }: { failedCard: ReactNode }) => (
+    <div data-testid="review-page">{failedCard}</div>
+  ),
+}));
+vi.mock("@/modules/studio-team", () => ({
+  StudioTeamCard: () => <div>team</div>,
+}));
+vi.mock("@/app/dashboard/create/workspace/create-generation-log", () => ({
+  CreateGenerationLog: () => <div>log</div>,
 }));
 vi.mock("./drawing-font", () => ({ drawingFont: { className: "font" } }));
 
@@ -408,13 +419,13 @@ describe("CreateWorkspacePage", () => {
     );
   });
 
-  it("routes step changes, sending publish to its own page", () => {
+  it("routes step changes", () => {
     setWorkflow(workflowState());
     nav.step = "slides";
     render(<CreateWorkspacePage />);
     expect(screen.getByText("slides-editor")).toBeInTheDocument();
-    fireEvent.click(screen.getByText("step-publish"));
-    expect(nav.push).toHaveBeenCalledWith("/dashboard/create/p1/publish");
+    fireEvent.click(screen.getByText("step-review"));
+    expect(nav.push).toHaveBeenCalledWith("/dashboard/create/p1?step=review");
     fireEvent.click(screen.getByText("step-outline"));
     expect(nav.push).toHaveBeenCalledWith("/dashboard/create/p1?step=outline");
   });
@@ -447,13 +458,45 @@ describe("CreateWorkspacePage", () => {
     expect(screen.getByText("tools live:false")).toBeInTheDocument();
   });
 
-  it("hands the publish step off to the publish page", () => {
+  /** Gherkin: review-publish-page-ae0749.feature */
+  // Scenario: The old addresses open the page
+  it.each(["review", "publish"])(
+    "opens the last page from ?step=%s",
+    (step) => {
+      setWorkflow(
+        workflowState({ current_phase: EDITORIAL_PHASES.FINAL_REVIEW }),
+      );
+      nav.step = step;
+      render(<CreateWorkspacePage />);
+      expect(screen.getByTestId("review-page")).toBeInTheDocument();
+      expect(screen.getByText("team")).toBeInTheDocument();
+      expect(screen.queryByText("sidebar")).not.toBeInTheDocument();
+    },
+  );
+
+  // Scenario: The carousel is not at the final review yet
+  it("keeps the ordinary step until the final review", () => {
     setWorkflow(workflowState());
-    nav.step = "publish";
+    nav.step = "review";
     render(<CreateWorkspacePage />);
-    expect(screen.getByText("publishStep.hint")).toBeInTheDocument();
-    fireEvent.click(screen.getByText("publishStep.goToPublish"));
-    expect(nav.push).toHaveBeenCalledWith("/dashboard/create/p1/publish");
+    expect(screen.getByText("workflow-step:review")).toBeInTheDocument();
+    expect(screen.queryByTestId("review-page")).not.toBeInTheDocument();
+  });
+
+  // Scenario: The run failed
+  it("hands the failed run to the last page, with its way out once", () => {
+    setWorkflow(
+      workflowState({
+        current_phase: EDITORIAL_PHASES.FINAL_REVIEW,
+        phase_status: WORKFLOW_PHASE_STATUS.FAILED,
+      }),
+    );
+    nav.step = "review";
+    setReprocess({ stuckKind: "dead_letter" });
+    render(<CreateWorkspacePage />);
+    const page = screen.getByTestId("review-page");
+    expect(within(page).getByText("retry-card")).toBeInTheDocument();
+    expect(screen.getAllByText("reprocess-control")).toHaveLength(1);
   });
 
   it("retries a failed workflow and opens the outline", async () => {
@@ -474,7 +517,7 @@ describe("CreateWorkspacePage", () => {
   /** Scenario: Idle workspace steps hide Reprocessar */
   it.each([
     [EDITORIAL_PHASES.FINAL_REVIEW, CREATE_STEP_IDS.REVIEW],
-    [EDITORIAL_PHASES.PUBLISHED, CREATE_STEP_IDS.PUBLISH],
+    [EDITORIAL_PHASES.PUBLISHED, CREATE_STEP_IDS.REVIEW],
   ])("hides idle Reprocessar on the %s step", (phase, step) => {
     setWorkflow(workflowState({ current_phase: phase }));
     nav.step = step;
@@ -509,9 +552,9 @@ describe("CreateWorkspacePage", () => {
   });
 
   /** Scenario: Idle workspace steps hide Reprocessar */
-  it("keeps pending recovery feedback on the publish step", () => {
+  it("keeps pending recovery feedback of a published carousel", () => {
     setWorkflow(workflowState({ current_phase: EDITORIAL_PHASES.PUBLISHED }));
-    nav.step = CREATE_STEP_IDS.PUBLISH;
+    nav.step = CREATE_STEP_IDS.REVIEW;
     setReprocess({ pending: true });
     render(<CreateWorkspacePage />);
     expect(screen.getByText("reprocess-control")).toBeInTheDocument();

@@ -2,7 +2,6 @@
 
 import { useEffect, useRef } from "react";
 import {
-  CREATE_STEP_IDS,
   isFutureCreateStep,
   type CreateStepId,
 } from "@/app/dashboard/create/step-ids";
@@ -42,10 +41,7 @@ export function useFollowWorkflowStep({
     }
     const wasOnLiveStep = activeStepId === previous;
     const wasAhead = isFutureCreateStep(activeStepId, previous);
-    if (
-      (wasOnLiveStep || wasAhead) &&
-      activeStepId !== CREATE_STEP_IDS.PUBLISH
-    ) {
+    if (wasOnLiveStep || wasAhead) {
       onFollow(workflowStepId);
     }
   }, [activeStepId, hasActiveWorkflow, onFollow, workflowStepId]);

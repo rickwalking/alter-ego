@@ -1,14 +1,13 @@
 import { EDITORIAL_PHASES } from "@/constants/editorial-workflow";
 import type { StudioRole } from "@/schemas/studio-team";
 
-/** Tab identifiers for the neon create workspace (6 steps). */
+/** Tab identifiers for the neon create workspace (5 steps). */
 export const CREATE_STEP_IDS = {
   BRIEF: "brief",
   RESEARCH: "research",
   OUTLINE: "outline",
   SLIDES: "slides",
   REVIEW: "review",
-  PUBLISH: "publish",
 } as const;
 
 export type CreateStepId =
@@ -20,7 +19,6 @@ export const CREATE_STEP_ORDER: readonly CreateStepId[] = [
   CREATE_STEP_IDS.OUTLINE,
   CREATE_STEP_IDS.SLIDES,
   CREATE_STEP_IDS.REVIEW,
-  CREATE_STEP_IDS.PUBLISH,
 ];
 
 /** Maps workflow phase → create tab (texts and pictures are made in one tab). */
@@ -31,7 +29,7 @@ export const EDITORIAL_PHASE_TO_STEP: Record<string, CreateStepId> = {
   [EDITORIAL_PHASES.DESIGN]: CREATE_STEP_IDS.SLIDES,
   [EDITORIAL_PHASES.IMAGES]: CREATE_STEP_IDS.SLIDES,
   [EDITORIAL_PHASES.FINAL_REVIEW]: CREATE_STEP_IDS.REVIEW,
-  [EDITORIAL_PHASES.PUBLISHED]: CREATE_STEP_IDS.PUBLISH,
+  [EDITORIAL_PHASES.PUBLISHED]: CREATE_STEP_IDS.REVIEW,
 };
 
 export const CREATE_STEP_TO_EDITORIAL_PHASE: Partial<
@@ -40,10 +38,9 @@ export const CREATE_STEP_TO_EDITORIAL_PHASE: Partial<
   [CREATE_STEP_IDS.RESEARCH]: EDITORIAL_PHASES.RESEARCH,
   [CREATE_STEP_IDS.OUTLINE]: EDITORIAL_PHASES.OUTLINE,
   [CREATE_STEP_IDS.SLIDES]: EDITORIAL_PHASES.CONTENT,
-  [CREATE_STEP_IDS.REVIEW]: EDITORIAL_PHASES.FINAL_REVIEW,
 };
 
-/** Who of the team does each tab; the brief and publishing are the user's. */
+/** Who of the team does each tab; the brief is the user's. */
 export const CREATE_STEP_TO_ROLES: Partial<
   Record<CreateStepId, readonly StudioRole[]>
 > = {
@@ -53,11 +50,12 @@ export const CREATE_STEP_TO_ROLES: Partial<
   [CREATE_STEP_IDS.REVIEW]: ["review"],
 };
 
-/** The names links used while texts and pictures were two tabs, and the step between. */
+/** The names links used while there were more tabs. */
 const EARLIER_STEP_IDS: ReadonlyMap<string, CreateStepId> = new Map([
   ["content", CREATE_STEP_IDS.SLIDES],
   ["design", CREATE_STEP_IDS.SLIDES],
   ["images", CREATE_STEP_IDS.SLIDES],
+  ["publish", CREATE_STEP_IDS.REVIEW],
 ]);
 
 export function isCreateStepId(value: string): value is CreateStepId {

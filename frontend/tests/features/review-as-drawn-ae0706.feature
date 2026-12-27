@@ -3,15 +3,6 @@ Feature: The review shows a company's slides as they are drawn
   I want the review to show what the slides really say
   So that what I approve is what gets published
 
-  Scenario: The last slide shows the sentence that is drawn
-    Given a company's carousel whose last slide draws the company's own sentence
-    When the review cannot be edited
-    Then it shows that sentence in both languages instead of the slide's stored copy
-
-  Scenario: A slide shows the source in its footer
-    Given a slide that names a source
-    Then the review shows that source under the slide's copy
-
   Scenario: New slides show their own source without a reload
     Given a review page that is open while the slides are written again
     When the run reaches its review
