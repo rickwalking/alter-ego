@@ -57,7 +57,7 @@ needs every template twice, and the two would drift.
 - **Finishing** needs every slide approved. Before the final approval it is the approval of the current step with the edited
   slides, queued like any other. On a finished carousel it is the slide edit and the republish; when the files cannot be made,
   the earlier ones stay and finishing can be repeated. Both keep the run guard, the project lock and `lock_version`.
-- **While pictures are reviewed** the slides can be seen, not changed: the pictures belong to the texts they were made for.
+- **While pictures are made and reviewed** the slides can be changed, and keep their pictures (AE-0742, see [ADR-0038](0038-slides-in-one-step.md)).
 - **Access** is the access of the carousel, so a company's users reach only its own drafts.
 
 ### Consequences

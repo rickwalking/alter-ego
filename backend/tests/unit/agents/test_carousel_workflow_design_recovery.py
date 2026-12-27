@@ -41,6 +41,7 @@ from rag_backend.domain.constants.carousel_workflow import (
     PHASE_DESIGN,
     PHASE_FINAL_REVIEW,
     PHASE_IMAGES,
+    PHASE_OUTLINE,
     REVIEW_ACTION_APPROVE,
     REVIEW_ACTION_REVISE,
     SEND_BACK_TARGET_PHASE_KEY,
@@ -225,9 +226,14 @@ class TestDesignEditedSlides:
 
         assert WORKFLOW_STATE_LOCALIZED_SLIDES_KEY in updates
 
-    def test_edited_slides_ignored_outside_allowed_phases(self) -> None:
-        """The node helper still short-circuits off the allowlist (images)."""
-        state = _prod_shaped_design_state(current_phase=PHASE_IMAGES)
+    @pytest.mark.parametrize(
+        ("phase", "taken"), [(PHASE_IMAGES, True), (PHASE_OUTLINE, False)]
+    )
+    def test_edited_slides_are_taken_only_at_the_allowed_phases(
+        self, phase: str, taken: bool
+    ) -> None:
+        """The approval of the pictures takes them; the outline has no slides yet."""
+        state = _prod_shaped_design_state(current_phase=phase)
         updates = review_updates_from_response(
             {
                 "action": REVIEW_ACTION_APPROVE,
@@ -238,10 +244,10 @@ class TestDesignEditedSlides:
                 },
             },
             state=state,
-            phase=PHASE_IMAGES,
+            phase=phase,
         )
 
-        assert WORKFLOW_STATE_LOCALIZED_SLIDES_KEY not in updates
+        assert (WORKFLOW_STATE_LOCALIZED_SLIDES_KEY in updates) is taken
 
 
 @pytest.mark.unit
