@@ -559,7 +559,7 @@ class EditorialWorkflowService:
                 and str(project.phase_status) == PHASE_STATUS_IN_PROGRESS
                 and str(state.get("phase_status", "")) == PHASE_STATUS_AWAITING_HUMAN
             ):
-                state["phase_status"] = PHASE_STATUS_IN_PROGRESS
+                state.update(phase_status=PHASE_STATUS_IN_PROGRESS, decision_taken=True)
         return state
 
     async def mark_resume_in_progress(

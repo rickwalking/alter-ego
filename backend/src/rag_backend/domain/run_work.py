@@ -32,6 +32,7 @@ WORK_PLANNING = "planning"
 WORK_WRITING = "writing"
 WORK_VOICE = "voice"
 WORK_REWRITING = "rewriting"
+WORK_TELLING_APART = "telling_apart"
 WORK_CHECKING = "checking"
 WORK_TRANSLATING = "translating"
 WORK_POSTS = "posts"
@@ -74,7 +75,7 @@ _REVISED_IN_PLACE = frozenset({
 
 
 def phase_being_made(phase: str, action: str | None) -> str | None:
-    """The step a run makes when ``action`` was taken at ``phase``; None if unknown.
+    """The step the run of an ``action`` taken at ``phase`` makes; None if unknown.
 
     An approval makes the next step. The design step and the final review may be sent
     back to an earlier step, so a revision there does not say which one is made.
@@ -133,6 +134,7 @@ __all__ = [
     "WORK_REWRITING",
     "WORK_SEARCHING",
     "WORK_SUMMING_UP",
+    "WORK_TELLING_APART",
     "WORK_TRANSLATING",
     "WORK_VOICE",
     "WORK_WRITING",

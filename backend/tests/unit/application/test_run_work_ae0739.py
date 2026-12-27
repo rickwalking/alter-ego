@@ -47,6 +47,7 @@ from rag_backend.application.services.carousel.workflow_sse_hub import (
 from rag_backend.domain.protocols import ResearchEnrichmentParams
 from rag_backend.domain.run_work import (
     WORK_CHECKING,
+    WORK_TELLING_APART,
     WORK_WRITING,
     RunWork,
     WorkCount,
@@ -151,7 +152,9 @@ class TestWhatStepsTell:
 
         async def draft_slide(slide_index: int, **_: object) -> dict[str, object]:
             await asyncio.sleep(0)
-            return {"draft_text": f"Texto próprio {slide_index}"}
+            return {
+                "draft_text": " ".join(f"{word}{slide_index}" for word in "abcdefgh")
+            }
 
         outline = [
             {"slide_index": at, "title": f"Título {at}", "slide_type": "content"}
@@ -170,6 +173,27 @@ class TestWhatStepsTell:
             (2, 3),
             (3, 3),
         ]
+
+    async def test_telling_apart(self, told: list[RunWork]) -> None:
+        """Scenario: A slide too close to another is named"""
+
+        async def draft_slide(**_: object) -> dict[str, object]:
+            return {"draft_text": "O mesmo texto em todos os slides, palavra a palavra"}
+
+        await generate_slide_drafts(
+            cast(ContentDraftAgent, MagicMock(draft_slide=draft_slide)),
+            SlideDraftGenerationParams(
+                outline=[
+                    {"slide_index": at, "title": "Título", "slide_type": "content"}
+                    for at in (3, 4)
+                ]
+            ),
+        )
+
+        apart = [work for work in told if work.act == WORK_TELLING_APART]
+        assert apart
+        assert told[-len(apart) :] == apart
+        assert {work.slides for work in apart} <= {(3,), (4,)}
 
     async def test_rewriting(self, told: list[RunWork]) -> None:
         """Scenario: A rewrite names its slides"""
@@ -240,8 +264,30 @@ class TestWhoHearsIt:
         project_id, event = publish.await_args.args
         assert (project_id, event["run_work"]) == (_PROJECT, _CHECKING)
 
+    async def test_counts_arrive_in_order(self) -> None:
+        """Scenario: A count never goes back"""
+        arrived: list[object] = []
+        waits = iter((0.02, 0.01, 0, 0))
+
+        async def notify(payload: str) -> None:
+            await asyncio.sleep(next(waits))
+            received = decode(payload)
+            assert received is not None
+            arrived.append(received[1]["run_work"])
+
+        async def nothing() -> None:
+            await asyncio.sleep(0)
+
+        install_workflow_sse_hub(RelayingWorkflowSseHub(notify))
+        with telling_work(_PROJECT):
+            count = WorkCount(WORK_WRITING, 4)
+            await asyncio.gather(*(count.after(nothing) for _ in range(4)))
+            assert get_run_work(_PROJECT) == arrived[-1]
+
+        assert [cast(dict[str, int], each)["done"] for each in arrived] == [1, 2, 3, 4]
+
     @pytest.mark.parametrize(
-        "kind", ["phase_change", "review_required", "run.finished"]
+        "kind", ["phase_change", "review_required", "run.started", "run.finished"]
     )
     def test_work_ends_with_its_step(self, kind: str) -> None:
         """Scenario: Work ends with its step"""
@@ -266,6 +312,7 @@ class TestTheState:
             run_stage=None,
             run_work={"act": "rewriting", "slides": [2, 5]},
             action="approve",
+            at_gate=True,
         )
         working = apply_run_metadata(self._response("outline", "in_progress"), run)
         assert working.run_phase == "content"
@@ -275,6 +322,30 @@ class TestTheState:
         waiting = apply_run_metadata(self._response("outline", "awaiting_human"), run)
         assert waiting.run_phase is None
         assert waiting.run_work is None
+
+    @pytest.mark.parametrize(
+        ("status", "action", "made"),
+        [
+            ("in_progress", "approve", "content"),
+            ("approved", "approve", "content"),
+            ("in_progress", "revise", "content"),
+            ("in_progress", None, "content"),
+        ],
+    )
+    def test_past_its_gate_the_workflow_names_the_step(
+        self, status: str, action: str | None, made: str
+    ) -> None:
+        """Scenario: A run past its gate"""
+        run = RunMetadataInput(None, None, action=action, running=True)
+        assert apply_run_metadata(self._response("content", status), run).run_phase == (
+            made
+        )
+
+    def test_a_company_fix_of_an_approved_carousel(self) -> None:
+        """Scenario: The state names the step that is made"""
+        run = RunMetadataInput(None, None, action="company_fix", running=True)
+        fixing = apply_run_metadata(self._response("final_review", "approved"), run)
+        assert fixing.run_phase == "content"
 
     @pytest.mark.parametrize(
         ("phase", "action", "made"),

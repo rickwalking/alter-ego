@@ -12,13 +12,17 @@ from rag_backend.api.schemas.carousel_workflow import (
 from rag_backend.domain.constants.carousel_workflow import (
     PHASE_STATUS_APPROVED,
     PHASE_STATUS_IN_PROGRESS,
+    RUN_ACTION_COMPANY_FIX,
 )
 from rag_backend.domain.run_work import phase_being_made
 
 
 @dataclass(frozen=True)
 class RunMetadataInput:
-    """Row-sourced run metadata overlaid on the state response."""
+    """Row-sourced run metadata overlaid on the state response.
+
+    ``at_gate`` tells that the run of ``action`` has not left the gate of its decision.
+    """
 
     run_started_at: datetime | None
     run_stage: str | None
@@ -26,6 +30,18 @@ class RunMetadataInput:
     action: str | None = None
     waiting_ahead: int | None = None
     running: bool = False
+    at_gate: bool = False
+
+
+def _made(phase: str, run: RunMetadataInput) -> str | None:
+    """The step the run makes: past its gate, the workflow names it itself.
+
+    The gate of an approved carousel does not count as one, so a company's fix there is
+    known by its action alone.
+    """
+    if run.at_gate or run.action == RUN_ACTION_COMPANY_FIX:
+        return phase_being_made(phase, run.action)
+    return phase
 
 
 def apply_run_metadata(
@@ -49,7 +65,7 @@ def apply_run_metadata(
             "run_started_at": run.run_started_at,
             "run_stage": run.run_stage,
             "run_work": run.run_work and RunWorkResponse.model_validate(run.run_work),
-            "run_phase": phase_being_made(response.current_phase, run.action),
+            "run_phase": _made(response.current_phase, run),
             "waiting_ahead": run.waiting_ahead,
         }
     )

@@ -33,6 +33,7 @@ export const RUN_WORK_ACTS = {
   WRITING: "writing",
   VOICE: "voice",
   REWRITING: "rewriting",
+  TELLING_APART: "telling_apart",
   CHECKING: "checking",
   TRANSLATING: "translating",
   POSTS: "posts",

@@ -18,6 +18,16 @@ Feature: A run tells what it is doing
     When its slides are written side by side
     Then the count goes from zero to all of them
 
+  Scenario: A count never goes back
+    Given slides that end side by side
+    When each one is told
+    Then the counts arrive one after the other, in their order
+
+  Scenario: A slide too close to another is named
+    Given written slides that say almost the same
+    When one of them is written again
+    Then it is named
+
   Scenario: A rewrite names its slides
     Given slides that break a rule
     When the texts are repaired
@@ -36,7 +46,7 @@ Feature: A run tells what it is doing
 
   Scenario: Work ends with its step
     Given work that was told
-    When the step changes, waits for a review or finishes
+    When the step changes, waits for a review, finishes or another run starts
     Then the workflow state tells no work
 
   Scenario: Nobody listens outside of a run
@@ -44,7 +54,12 @@ Feature: A run tells what it is doing
     When it tells its work
     Then nothing happens
 
+  Scenario: A run past its gate
+    Given an approval whose run already makes the next step
+    When the workflow state is read
+    Then the step it names is the one being made, not the one after it
+
   Scenario: The state names the step that is made
     Given a decision taken at a step
-    When its run waits or works
+    When its run has not left the gate yet
     Then the workflow state names the step it makes, or none when that is not known

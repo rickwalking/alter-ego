@@ -178,6 +178,15 @@ describe("what the person says", () => {
   });
 
   // Scenario: The slides are named
+  it("names a slide that is too close to another", () => {
+    show(running({ run_work: { act: "telling_apart", slides: [4] } }));
+    expect(
+      screen.getByText(
+        "O slide 4 está parecido com outro. Estou reescrevendo.",
+      ),
+    ).toBeInTheDocument();
+  });
+
   it.each([
     [[], "Um trecho ainda não está bom. Estou reescrevendo."],
     [[4], "O slide 4 ainda não está bom. Estou reescrevendo."],

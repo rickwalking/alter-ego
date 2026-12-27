@@ -59,7 +59,8 @@ Feature: The person who works on a carousel says what they are doing
   Scenario: What was told ends with its step
     Given a page that shows what the writer is doing
     When the step ends or the run finishes
-    Then that line is not shown for the next step
+    Then the person stays until the state is read again
+    And that line is not shown for the next step
 
   Scenario: The live box is not read aloud every minute
     Given a run whose clock moves

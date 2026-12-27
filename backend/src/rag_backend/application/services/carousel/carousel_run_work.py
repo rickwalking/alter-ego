@@ -7,6 +7,7 @@ thing is told, and the page then says only who works.
 
 from __future__ import annotations
 
+import asyncio
 from collections.abc import Iterator
 from contextlib import contextmanager
 
@@ -20,6 +21,7 @@ from rag_backend.application.services.carousel.editorial_workflow_sse_constants 
 )
 from rag_backend.domain.constants.carousel_run import (
     SSE_EVENT_RUN_FINISHED,
+    SSE_EVENT_RUN_STARTED,
     SSE_EVENT_RUN_WORK,
     SSE_PAYLOAD_FIELD_RUN_WORK,
 )
@@ -29,6 +31,7 @@ from rag_backend.domain.run_work import RunWork, work_listener
 _ENDS_WORK = frozenset({
     SSE_EVENT_PHASE_CHANGE,
     SSE_EVENT_REVIEW_REQUIRED,
+    SSE_EVENT_RUN_STARTED,
     SSE_EVENT_RUN_FINISHED,
 })
 
@@ -41,7 +44,7 @@ def get_run_work(project_id: str) -> dict[str, object] | None:
 
 
 def follow_run_work(project_id: str, event: dict[str, object]) -> None:
-    """Keep the work an event tells, and forget it when the event ends a step."""
+    """Keep the work an event tells, and forget it when a step starts or ends."""
     kind = event.get(SSE_PAYLOAD_FIELD_EVENT)
     if kind in _ENDS_WORK:
         _run_work.pop(project_id, None)
@@ -53,7 +56,12 @@ def follow_run_work(project_id: str, event: dict[str, object]) -> None:
 
 @contextmanager
 def telling_work(project_id: str) -> Iterator[None]:
-    """While it is open, what the steps tell reaches the people watching."""
+    """While it is open, what the steps tell reaches the people watching.
+
+    Parts of a step end side by side and each event travels on a connection of its own,
+    so one is sent only after the one before it: a count never goes back.
+    """
+    in_turn = asyncio.Lock()
 
     async def _publish(work: RunWork) -> None:
         from rag_backend.application.services.carousel.workflow_sse_hub import (
@@ -66,8 +74,9 @@ def telling_work(project_id: str) -> Iterator[None]:
             phase_status=PHASE_STATUS_IN_PROGRESS,
             **{SSE_PAYLOAD_FIELD_RUN_WORK: work.as_payload()},
         )
-        follow_run_work(project_id, event)
-        await get_workflow_sse_hub().publish(project_id, event)
+        async with in_turn:
+            follow_run_work(project_id, event)
+            await get_workflow_sse_hub().publish(project_id, event)
 
     token = work_listener.set(_publish)
     try:

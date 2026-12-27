@@ -75,8 +75,8 @@ function searchLine({ done, dropped }: Work): RunText {
     : line("searching");
 }
 
-function rewriteLine({ slides = [] }: Work): RunText {
-  return { ...line("rewriting", { count: slides.length }), slides };
+function slidesLine(key: string, { slides = [] }: Work): RunText {
+  return { ...line(key, { count: slides.length }), slides };
 }
 
 const WORK_STATUS: Readonly<Record<string, (work: Work) => RunStatus>> = {
@@ -114,7 +114,12 @@ const WORK_STATUS: Readonly<Record<string, (work: Work) => RunStatus>> = {
   }),
   [RUN_WORK_ACTS.REWRITING]: (work) => ({
     role: "writing",
-    line: rewriteLine(work),
+    line: slidesLine("rewriting", work),
+    fact: null,
+  }),
+  [RUN_WORK_ACTS.TELLING_APART]: (work) => ({
+    role: "writing",
+    line: slidesLine("tellingApart", work),
     fact: null,
   }),
   [RUN_WORK_ACTS.CHECKING]: () => ({

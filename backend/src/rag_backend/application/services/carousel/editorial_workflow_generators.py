@@ -51,7 +51,13 @@ from rag_backend.domain.models.carousel_rubric import CarouselRubric, agent_for_
 from rag_backend.domain.models.persona import PersonaProfile
 from rag_backend.domain.models.pov_prompts import SlidePolicyContext
 from rag_backend.domain.news_quote_cards import place_quote_cards
-from rag_backend.domain.run_work import WORK_WRITING, WorkCount
+from rag_backend.domain.run_work import (
+    WORK_TELLING_APART,
+    WORK_WRITING,
+    RunWork,
+    WorkCount,
+    tell_work,
+)
 
 from .editorial_workflow_support import EditorialWorkflowStartInput
 
@@ -238,6 +244,8 @@ async def _redraft_duplicates(
     """Re-draft each near-duplicate slide at most once, keeping the more distinct."""
     bodies = [_draft_body(draft) for draft in drafts]
     for index in find_duplicate_slide_indices(bodies):
+        number = int(runner.outline[positions[index]].get(_SLIDE_INDEX_KEY, 0))
+        await tell_work(RunWork(WORK_TELLING_APART, slides=(number,)))
         candidate = await runner.redraft_at(positions[index], bodies[index])
         candidate_body = _draft_body(candidate)
         others = _others(bodies, index)

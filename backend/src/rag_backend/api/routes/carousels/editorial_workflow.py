@@ -170,6 +170,7 @@ async def get_editorial_workflow_state(
             action=turn.action,
             waiting_ahead=turn.ahead,
             running=project.phase_status == PHASE_STATUS_IN_PROGRESS,
+            at_gate=view.state.get("decision_taken", False),
         ),
     )
 

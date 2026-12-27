@@ -1377,6 +1377,7 @@
         "writing": "Estou escrevendo os slides.",
         "voice": "Estou relendo os slides para ver se têm a sua voz.",
         "rewriting": "{count, plural, =0 {Um trecho ainda não está bom. Estou reescrevendo.} one {O slide {slides} ainda não está bom. Estou reescrevendo.} other {Os slides {slides} ainda não estão bons. Estou reescrevendo.}}",
+        "tellingApart": "{count, plural, =0 {Um slide está parecido com outro. Estou reescrevendo.} one {O slide {slides} está parecido com outro. Estou reescrevendo.} other {Os slides {slides} estão parecidos entre si. Estou reescrevendo.}}",
         "checking": "Estou lendo tudo como se nunca tivesse visto o tema.",
         "translating": "Estou passando os slides para o inglês.",
         "posts": "Estou escrevendo a legenda e os posts.",
