@@ -276,13 +276,15 @@ async def test_the_page_gets_the_real_start_time(queue: _Queue) -> None:
     mine = await queue.approved(ACME)
     async with queue.sessions() as session:
         staged = await session.scalar(select(GenerationRunModel.created_at))
-        assert (await run_turn(session, mine)).started_at is None
+        waiting = await run_turn(session, mine)
+        assert waiting.started_at is None
     assert await queue.pick() == mine
     async with queue.sessions() as session:
         turn = await run_turn(session, mine)
     assert turn.ahead is None
     assert turn.started_at is not None
     assert turn.started_at > staged
+    assert waiting.action == turn.action == "approve"
 
 
 async def test_the_shown_order_is_the_order_that_runs(queue: _Queue) -> None:

@@ -1,0 +1,80 @@
+"""Tells the people watching a carousel what is being done in its run.
+
+Like the coarse stage, the work is not stored: it goes out as an event and is kept in
+memory, for the page that opens later. After a restart it is unknown until the next
+thing is told, and the page then says only who works.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Iterator
+from contextlib import contextmanager
+
+from rag_backend.application.services.carousel.editorial_workflow_sse_build import (
+    build_workflow_event,
+)
+from rag_backend.application.services.carousel.editorial_workflow_sse_constants import (
+    SSE_EVENT_PHASE_CHANGE,
+    SSE_EVENT_REVIEW_REQUIRED,
+    SSE_PAYLOAD_FIELD_EVENT,
+)
+from rag_backend.domain.constants.carousel_run import (
+    SSE_EVENT_RUN_FINISHED,
+    SSE_EVENT_RUN_WORK,
+    SSE_PAYLOAD_FIELD_RUN_WORK,
+)
+from rag_backend.domain.constants.carousel_workflow import PHASE_STATUS_IN_PROGRESS
+from rag_backend.domain.run_work import RunWork, work_listener
+
+_ENDS_WORK = frozenset({
+    SSE_EVENT_PHASE_CHANGE,
+    SSE_EVENT_REVIEW_REQUIRED,
+    SSE_EVENT_RUN_FINISHED,
+})
+
+_run_work: dict[str, dict[str, object]] = {}
+
+
+def get_run_work(project_id: str) -> dict[str, object] | None:
+    """What is being done in the carousel's run; None when it is not known."""
+    return _run_work.get(project_id)
+
+
+def follow_run_work(project_id: str, event: dict[str, object]) -> None:
+    """Keep the work an event tells, and forget it when the event ends a step."""
+    kind = event.get(SSE_PAYLOAD_FIELD_EVENT)
+    if kind in _ENDS_WORK:
+        _run_work.pop(project_id, None)
+        return
+    work = event.get(SSE_PAYLOAD_FIELD_RUN_WORK)
+    if kind == SSE_EVENT_RUN_WORK and isinstance(work, dict):
+        _run_work[project_id] = work
+
+
+@contextmanager
+def telling_work(project_id: str) -> Iterator[None]:
+    """While it is open, what the steps tell reaches the people watching."""
+
+    async def _publish(work: RunWork) -> None:
+        from rag_backend.application.services.carousel.workflow_sse_hub import (
+            get_workflow_sse_hub,
+        )
+
+        event = build_workflow_event(
+            SSE_EVENT_RUN_WORK,
+            project_id=project_id,
+            phase_status=PHASE_STATUS_IN_PROGRESS,
+            **{SSE_PAYLOAD_FIELD_RUN_WORK: work.as_payload()},
+        )
+        follow_run_work(project_id, event)
+        await get_workflow_sse_hub().publish(project_id, event)
+
+    token = work_listener.set(_publish)
+    try:
+        yield
+    finally:
+        work_listener.reset(token)
+        _run_work.pop(project_id, None)
+
+
+__all__ = ["follow_run_work", "get_run_work", "telling_work"]

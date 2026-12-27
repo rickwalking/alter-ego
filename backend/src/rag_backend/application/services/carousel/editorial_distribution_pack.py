@@ -53,6 +53,7 @@ from rag_backend.domain.constants.carousel_workflow import (
 from rag_backend.domain.content_mode import is_pov_news
 from rag_backend.domain.models import CarouselProject, CarouselSlide
 from rag_backend.domain.news_quote_cards import with_en_quote_cards
+from rag_backend.domain.run_work import WORK_POSTS, RunWork, tell_work
 from rag_backend.domain.source_footer import with_source_footer
 from rag_backend.infrastructure.database.carousel_repository import (
     PostgresCarouselRepository,
@@ -191,6 +192,7 @@ async def build_editorial_distribution_updates(
     }
 
     notes = await carousel_notes(context.db, project)
+    await tell_work(RunWork(WORK_POSTS))
     caption = await _generate_caption(
         context.llm, project, CaptionDrafts(context.slide_drafts, notes)
     )

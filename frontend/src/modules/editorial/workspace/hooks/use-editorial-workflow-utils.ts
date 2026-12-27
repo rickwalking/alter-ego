@@ -166,12 +166,28 @@ function isFullWorkflowState(
   );
 }
 
-/** A stage means the work has started, so the step no longer waits. */
+/** What the event says, or what was known before it. */
+function latest<T>(told: T | null | undefined, known: T | null | undefined) {
+  return told ?? known ?? null;
+}
+
+/** What was being done ends with its step; until then the last thing told stands. */
+function mergeRunWork(
+  prev: EditorialWorkflowState | null,
+  payload: WorkflowEventPayload,
+): EditorialWorkflowState["run_work"] {
+  const stepEnded =
+    payload.event === EDITORIAL_WORKFLOW_SSE_EVENTS.PHASE_CHANGED ||
+    payload.event === EDITORIAL_WORKFLOW_SSE_EVENTS.REVIEW_REQUIRED;
+  return stepEnded ? null : (payload.run_work ?? prev?.run_work ?? null);
+}
+
+/** Something told by the run means it has started, so the step no longer waits. */
 function mergeWaitingAhead(
   prev: EditorialWorkflowState | null,
   payload: WorkflowEventPayload,
 ): number | null {
-  if (payload.run_stage) {
+  if (payload.run_stage || payload.run_work) {
     return null;
   }
   return payload.waiting_ahead ?? prev?.waiting_ahead ?? null;
@@ -186,14 +202,22 @@ function mergeRunMetadata(
   payload: WorkflowEventPayload,
 ): Pick<
   EditorialWorkflowState,
-  "run_started_at" | "run_stage" | "waiting_ahead"
+  "run_started_at" | "run_stage" | "run_phase" | "run_work" | "waiting_ahead"
 > {
   if (payload.event === EDITORIAL_WORKFLOW_SSE_EVENTS.RUN_FINISHED) {
-    return { run_started_at: null, run_stage: null, waiting_ahead: null };
+    return {
+      run_started_at: null,
+      run_stage: null,
+      run_phase: null,
+      run_work: null,
+      waiting_ahead: null,
+    };
   }
   return {
-    run_started_at: payload.run_started_at ?? prev?.run_started_at ?? null,
-    run_stage: payload.run_stage ?? prev?.run_stage ?? null,
+    run_started_at: latest(payload.run_started_at, prev?.run_started_at),
+    run_stage: latest(payload.run_stage, prev?.run_stage),
+    run_phase: latest(payload.run_phase, prev?.run_phase),
+    run_work: mergeRunWork(prev, payload),
     waiting_ahead: mergeWaitingAhead(prev, payload),
   };
 }
@@ -208,6 +232,8 @@ type CarriedWorkflowFields = Omit<
   | "slide_drafts"
   | "run_started_at"
   | "run_stage"
+  | "run_phase"
+  | "run_work"
   | "waiting_ahead"
 >;
 

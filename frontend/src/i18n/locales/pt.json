@@ -1366,26 +1366,43 @@
       "retry": "Tentar de novo"
     },
     "runProgress": {
-      "waitingTitle": "Esperando na fila",
-      "waitingAhead": "{count, plural, =0 {Este carrossel é o próximo.} one {Há 1 carrossel na frente deste.} other {Há # carrosséis na frente deste.}}",
-      "waitingHint": "Ele começa sozinho. Você pode sair desta página e voltar depois.",
-      "title": "Revisão em andamento",
-      "phase": "Fase em execução: {phase}",
-      "stage": {
-        "generating": "gerando conteúdo",
-        "validating": "validando resultado",
-        "persisting": "salvando alterações"
+      "lines": {
+        "reading": "Estou lendo {site}. Só guardo o que tem fonte.",
+        "readingPage": "Estou lendo uma página. Só guardo o que tem fonte.",
+        "searching": "Estou procurando fontes sobre o seu tema.",
+        "found": "{kept, plural, =0 {Ainda não achei uma fonte que preste.} one {Só achei 1 fonte que presta.} =2 {Só achei 2 fontes que prestam.} other {Achei # fontes boas{dropped, plural, =0 {.} other { e descartei #.}}}}",
+        "summingUp": "Estou resumindo o que diz {site}.",
+        "summingUpSource": "Estou resumindo uma das fontes.",
+        "planning": "Estou decidindo o que vem primeiro: o gancho muda tudo.",
+        "writing": "Estou escrevendo os slides.",
+        "voice": "Estou relendo os slides para ver se têm a sua voz.",
+        "rewriting": "{count, plural, =0 {Um trecho ainda não está bom. Estou reescrevendo.} one {O slide {slides} ainda não está bom. Estou reescrevendo.} other {Os slides {slides} ainda não estão bons. Estou reescrevendo.}}",
+        "checking": "Estou lendo tudo como se nunca tivesse visto o tema.",
+        "translating": "Estou passando os slides para o inglês.",
+        "posts": "Estou escrevendo a legenda e os posts.",
+        "drawing": "{count, plural, one {Estou desenhando o slide {slides}.} other {Estou desenhando os slides {slides}.}}",
+        "pictureFailed": "{count, plural, one {A imagem do slide {slides} não saiu. Sigo com as outras.} other {As imagens dos slides {slides} não saíram. Sigo com as outras.}}",
+        "phase": {
+          "research": "Estou cuidando da pesquisa.",
+          "outline": "Estou cuidando da ordem dos slides.",
+          "content": "Estou cuidando dos textos.",
+          "design": "Estou cuidando do visual dos slides.",
+          "images": "Estou cuidando das imagens.",
+          "final_review": "Estou cuidando da revisão final."
+        },
+        "unknown": "Este carrossel está andando. Já digo quem está com ele."
       },
-      "startedAt": "Iniciada às {time}.",
-      "elapsed": "Tempo decorrido: {minutes}min {seconds}s.",
-      "actionsDisabled": "As ações de revisão ficam temporariamente indisponíveis enquanto a revisão roda.",
-      "stillRunningHint": "Esta execução está demorando mais que o normal. Você pode verificar se ela ainda está ativa.",
-      "checkAgain": "Verificar novamente",
-      "titleApprove": "Gerando a próxima etapa",
-      "titleRunning": "Etapa em execução",
-      "phaseNext": "Gerando: {phase}",
-      "phaseRevising": "Revisando: {phase}",
-      "phaseAfter": "Em execução a partir da etapa {phase}"
+      "facts": {
+        "sources": "{done} de {total} fontes lidas",
+        "written": "{done} de {total} slides escritos",
+        "reread": "{done} de {total} slides relidos",
+        "pictures": "{done} de {total} imagens prontas",
+        "time": "começou há {minutes} min"
+      },
+      "waitingAhead": "{count, plural, =0 {O seu carrossel é o próximo.} one {Falta terminar 1 carrossel e eu começo o seu.} other {Faltam # carrosséis e eu começo o seu.}}",
+      "waitingHint": "Pode fechar a página, eu começo do mesmo jeito.",
+      "slow": "Está demorando mais que o normal.",
+      "checkAgain": "Verificar novamente"
     }
   },
   "palettes": {

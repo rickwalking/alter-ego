@@ -51,6 +51,7 @@ from rag_backend.domain.models.carousel_rubric import CarouselRubric, agent_for_
 from rag_backend.domain.models.persona import PersonaProfile
 from rag_backend.domain.models.pov_prompts import SlidePolicyContext
 from rag_backend.domain.news_quote_cards import place_quote_cards
+from rag_backend.domain.run_work import WORK_WRITING, WorkCount
 
 from .editorial_workflow_support import EditorialWorkflowStartInput
 
@@ -281,8 +282,10 @@ async def generate_slide_drafts(
         mode=params.mode,
     )
     positions = _positions(params)
+    count = WorkCount(WORK_WRITING, len(positions))
+    await count.begin()
     drafts = await gather_bounded(
-        [partial(runner.draft_at, index) for index in positions],
+        [partial(count.after, partial(runner.draft_at, index)) for index in positions],
         params.concurrency,
     )
     redrafted = await _redraft_duplicates(runner, drafts, positions)

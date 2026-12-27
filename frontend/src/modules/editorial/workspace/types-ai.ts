@@ -119,6 +119,17 @@ export interface SlideImagePrompt {
 export type WorkflowPhaseStatus =
   (typeof WORKFLOW_PHASE_STATUS)[keyof typeof WORKFLOW_PHASE_STATUS];
 
+/** One thing being done in a run, told by the step that does it. */
+export interface RunWork {
+  act: string;
+  done?: number | null;
+  total?: number | null;
+  /** Sources that were not kept. */
+  dropped?: number | null;
+  site?: string | null;
+  slides?: number[];
+}
+
 export interface EditorialWorkflowState {
   project_id: string;
   current_phase: string;
@@ -168,6 +179,10 @@ export interface EditorialWorkflowState {
    */
   run_started_at?: string | null;
   run_stage?: EditorialRunStage | (string & {}) | null;
+  /** The step the run makes; null when it is not known. */
+  run_phase?: string | null;
+  /** What is being done now, with only the facts that are known. */
+  run_work?: RunWork | null;
   /** While the step waits for its turn: how many carousels run before it. */
   waiting_ahead?: number | null;
 }

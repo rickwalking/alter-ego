@@ -6211,6 +6211,18 @@
             "title": "Rubric Scores",
             "type": "object"
           },
+          "run_phase": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The step the run makes; null when it is not known.",
+            "title": "Run Phase"
+          },
           "run_stage": {
             "anyOf": [
               {
@@ -6233,6 +6245,17 @@
               }
             ],
             "title": "Run Started At"
+          },
+          "run_work": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RunWorkResponse"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What is being done now, with only the facts that are known. Null when the step has told nothing yet."
           },
           "slide_drafts": {
             "items": {
@@ -11389,6 +11412,71 @@
           "passed"
         ],
         "title": "RubricEvaluationScore",
+        "type": "object"
+      },
+      "RunWorkResponse": {
+        "description": "One thing being done in a run.\n\n``done`` of ``total`` counts sources or slides, and ``dropped`` the sources that\nwere not kept. ``slides`` names the slides the work is about.",
+        "properties": {
+          "act": {
+            "title": "Act",
+            "type": "string"
+          },
+          "done": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Done"
+          },
+          "dropped": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dropped"
+          },
+          "site": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Site"
+          },
+          "slides": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Slides",
+            "type": "array"
+          },
+          "total": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total"
+          }
+        },
+        "required": [
+          "act"
+        ],
+        "title": "RunWorkResponse",
         "type": "object"
       },
       "SaveSlidesRequest": {

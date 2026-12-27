@@ -16,12 +16,14 @@ from unittest.mock import AsyncMock, patch
 import pytest
 
 from rag_backend.api.routes.carousels.editorial_workflow_routes_response import (
-    RunMetadataInput,
-    apply_run_metadata,
     build_editorial_workflow_state_response,
 )
 from rag_backend.api.routes.carousels.editorial_workflow_routes_validate import (
     ensure_resume_not_in_progress,
+)
+from rag_backend.api.routes.carousels.editorial_workflow_run_metadata import (
+    RunMetadataInput,
+    apply_run_metadata,
 )
 from rag_backend.application.services.carousel.carousel_run_stage import (
     clear_run_stage,

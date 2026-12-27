@@ -95,9 +95,7 @@ export function CreateWorkflowPanel({
 
       <WorkflowErrorAlert error={error} />
 
-      {view.isLiveStep ? (
-        <CreateWorkflowProgress state={state} loading={loading} />
-      ) : null}
+      {view.isLiveStep ? <CreateWorkflowProgress state={state} /> : null}
 
       <CreateWorkflowArtifacts state={state} />
 

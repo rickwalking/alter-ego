@@ -53,10 +53,7 @@ export function WorkflowRunNotices({
     <>
       {state?.phase_status === WORKFLOW_PHASE_STATUS.IN_PROGRESS ? (
         <CreateRunProgressBanner
-          currentPhase={state.current_phase}
-          runStartedAt={state.run_started_at}
-          runStage={state.run_stage}
-          waitingAhead={state.waiting_ahead}
+          state={state}
           runningAction={workflow.runningAction}
           onCheckAgain={() => {
             void refreshState();

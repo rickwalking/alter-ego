@@ -16,6 +16,7 @@ import asyncio
 
 import structlog
 
+from rag_backend.application.services.carousel.carousel_run_work import telling_work
 from rag_backend.application.services.carousel.editorial_workflow_resume_failures import (
     FailedResume,
     MarkFailedParams,
@@ -158,7 +159,8 @@ async def _execute_owned_run(
     token = carousel_run_epoch_var.set(fence) if fence is not None else None
     heartbeat = start_heartbeat(fence)
     try:
-        await _run_background_resume(service, params)
+        with telling_work(params.project_id):
+            await _run_background_resume(service, params)
     except StaleRunEpochError:
         logger.warning(LOG_EVENT_RUN_FENCED, project_id=params.project_id)
         await record_workflow_outcome(

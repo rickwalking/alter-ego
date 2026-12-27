@@ -27,6 +27,9 @@ from rag_backend.application.services.carousel.carousel_run_stage import (
     clear_run_stage,
     set_run_stage,
 )
+from rag_backend.application.services.carousel.carousel_run_work import (
+    follow_run_work,
+)
 from rag_backend.application.services.carousel.editorial_workflow_service import (
     EditorialWorkflowService,
 )
@@ -131,12 +134,13 @@ class RelayingWorkflowSseHub(WorkflowSseHub):
 
 
 async def deliver(project_id: str, event: Event, refetch: GateRefetch) -> None:
-    """Mirror the run stage and publish one relayed event into the web's hub."""
+    """Mirror the run stage and work, and publish the event into the web's hub."""
     kind = event.get(SSE_PAYLOAD_FIELD_EVENT)
     if kind == SSE_EVENT_RUN_STAGE_CHANGED:
         set_run_stage(project_id, str(event.get(SSE_PAYLOAD_FIELD_RUN_STAGE, "")))
     if kind == SSE_EVENT_RUN_FINISHED:
         clear_run_stage(project_id)
+    follow_run_work(project_id, event)
     if event.get(FIELD_REFETCH):
         rebuilt = await refetch(project_id)
         if rebuilt is None:

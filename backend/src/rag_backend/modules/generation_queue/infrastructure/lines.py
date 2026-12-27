@@ -126,8 +126,12 @@ class SqlGenerationLines:
 
 @dataclass(frozen=True, kw_only=True)
 class RunTurn:
-    """Whether a carousel's step waits for its turn, and since when it runs."""
+    """Whether a carousel's step waits for its turn, and since when it runs.
 
+    ``action`` is the decision that asked for the step.
+    """
+
+    action: str | None = None
     ahead: int | None = None
     started_at: datetime | None = None
 
@@ -150,8 +154,10 @@ async def run_turn(session: AsyncSession, project_id: str) -> RunTurn:
     )
     if mine is None:
         return RunTurn()
+    asked = (mine.payload or {}).get("action")
+    action = asked if isinstance(asked, str) else None
     if mine.status != STATUS_QUEUED:
-        return RunTurn(started_at=mine.started_at)
+        return RunTurn(action=action, started_at=mine.started_at)
     now = UTC_CLOCK.now()
     others = await session.scalars(
         select(_G).where(
@@ -160,7 +166,8 @@ async def run_turn(session: AsyncSession, project_id: str) -> RunTurn:
             or_(_G.next_attempt_at.is_(None), _G.next_attempt_at <= now),
         )
     )
-    return RunTurn(ahead=sum(_before(other, mine) for other in others.all()))
+    ahead = sum(_before(other, mine) for other in others.all())
+    return RunTurn(action=action, ahead=ahead)
 
 
 def _before(other: GenerationRunModel, mine: GenerationRunModel) -> bool:

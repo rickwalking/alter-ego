@@ -71,6 +71,7 @@ from rag_backend.domain.models.prompt_scope import (
 )
 from rag_backend.domain.models.team_notes import NO_NOTES, TeamNotes
 from rag_backend.domain.prompt_trace import prompt_trace
+from rag_backend.domain.run_work import WORK_TRANSLATING, RunWork, tell_work
 from rag_backend.infrastructure.llm.json_utils import extract_json
 from rag_backend.infrastructure.monitoring_langfuse import get_langfuse_runnable_config
 
@@ -280,6 +281,7 @@ async def _generate_en_translations(
         ),
     )
     ask = options.answers or _SingleCall(llm)
+    await tell_work(RunWork(WORK_TRANSLATING))
     try:
         with prompt_trace(prompt.trace):
             translations = await ask(prompt.text, _parse_translation_answer)
