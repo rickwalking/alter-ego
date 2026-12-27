@@ -103,7 +103,7 @@ def parse_reading(raw: str) -> WishReading:
         raise TypeError(ERR_INVALID_JSON)
     mode, scene = data.get("mode"), _text(data.get("scene"), _MAX_SCENE_CHARS)
     said = _text(data.get("said"), _MAX_SAID_CHARS)
-    if mode == _ASK:
+    if mode == _ASK and said:
         return WishReading(None, said=said)
     if mode not in set(PictureMode) or not scene:
         raise ValueError(ERR_INVALID_JSON)

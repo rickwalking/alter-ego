@@ -133,7 +133,8 @@ def test_a_reading_needs_a_scene_or_a_question() -> None:
     assert read == WishReading(PictureMode.EDIT, "a b", "")
     asked = parse_reading(json.dumps({"mode": "ask", "scene": "x", "said": "Qual?"}))
     assert asked == WishReading(None, said="Qual?")
-    for bad in ("nothing", json.dumps({"mode": "new"}), json.dumps({"mode": "x"})):
+    without_words = json.dumps({"mode": "ask", "said": " "})
+    for bad in ("nothing", without_words, '{"mode": "new"}', '{"mode": "x"}'):
         with pytest.raises(ValueError, match="JSON"):
             parse_reading(bad)
     with pytest.raises(TypeError):
