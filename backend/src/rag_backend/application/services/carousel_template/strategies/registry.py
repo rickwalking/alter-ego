@@ -56,18 +56,15 @@ class SlideLayoutRegistry:
         ``hero_content`` draws the heading and the body. A slide that has only points
         gets the layout that draws them.
         """
-        if preferred == _FALLBACK_STRATEGY and slide is not None and _no_body(slide):
-            structured = self._find_by_structured_content(slide_type, slide)
-            if structured is not None:
-                return structured
-        if preferred:
+        content = slide or {}
+        structured = self._find_by_structured_content(slide_type, content)
+        only_points = structured is not None and _no_body(content)
+        if preferred and not (only_points and preferred == _FALLBACK_STRATEGY):
             strategy = self._strategies.get(preferred)
             if strategy and slide_type in strategy.supported_slide_types:
                 return strategy
-        if slide is not None:
-            structured = self._find_by_structured_content(slide_type, slide)
-            if structured is not None:
-                return structured
+        if structured is not None:
+            return structured
         for strategy in self._strategies.values():
             if slide_type in strategy.supported_slide_types:
                 return strategy
