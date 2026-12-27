@@ -20194,7 +20194,7 @@
     },
     "/api/carousels/{project_id}/repair": {
       "post": {
-        "description": "Run the deterministic repair, and queue a company's model fix when needed.",
+        "description": "Run the deterministic repair, and queue the model fix when a check still holds.",
         "operationId": "repair_carousel_api_carousels__project_id__repair_post",
         "parameters": [
           {

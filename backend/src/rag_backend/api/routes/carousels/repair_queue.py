@@ -1,4 +1,4 @@
-"""Queue the model fix of a company's carousel for the generation worker.
+"""Queue the model fix of a held carousel for the generation worker.
 
 Like a resume, the lock bump, the queued run and the ``in_progress`` flip share one
 transaction, and the web process never runs the models.

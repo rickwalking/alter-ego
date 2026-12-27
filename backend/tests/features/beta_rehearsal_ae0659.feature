@@ -105,8 +105,13 @@ Feature: Beta rehearsal of the insurance deployment
     When the editor asks for the automatic fix
     Then the slides fixed by then are kept and the others are reported as failing
 
-  Scenario: A personal carousel is repaired as before
+  Scenario: The fix button works in the personal studio
     Given a carousel of the personal profile held by its voice score
+    When the editor asks for the automatic fix
+    Then the held slide is rewritten and scored again
+
+  Scenario: No check holds the personal carousel
+    Given a carousel of the personal profile that passed its checks
     When the editor asks for the automatic fix
     Then no model is asked
 

@@ -770,12 +770,30 @@ class TestCompanyDeck:
         assert not asked
 
 
-async def test_a_personal_carousel_asks_no_model(
+async def test_a_personal_carousel_is_fixed_too(
     deck: _Deck, models: Callable[[int], list[str]]
 ) -> None:
-    """Scenario: A personal carousel is repaired as before"""
+    """Scenario: The fix button works in the personal studio"""
     asked = models(90)
     await deck.seed("content", signed=False)
+
+    report = await deck.fix()
+
+    assert report.status == AUTOFIX_STATUS_FIXED
+    assert asked
+    assert await deck.body() == _REWRITTEN
+    assert await deck.score() == 90
+
+
+async def test_a_personal_carousel_that_nothing_holds_asks_no_model(
+    deck: _Deck, models: Callable[[int], list[str]]
+) -> None:
+    """Scenario: No check holds the personal carousel"""
+    asked = models(90)
+    await deck.seed("content", signed=False)
+    await deck.engine.update_workflow_state(
+        deck.project_id, {"persona_scores": {"slide_3": {"overall": 85.0}}}
+    )
 
     assert (await deck.click()).status == REPAIR_STATUS_NOOP
     assert not asked
