@@ -1,6 +1,6 @@
 # AE-0752 — Choose another picture inside the slide editor
 
-Status: In Development
+Status: Review
 Tier: T2
 Priority: High
 Type: Feature
