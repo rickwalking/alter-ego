@@ -181,7 +181,7 @@ describe("BlogGenerationStatus (AE-0425)", () => {
     expect(warning).toHaveTextContent("returns 404 on the public site");
     expect(screen.getByRole("link")).toHaveAttribute(
       "href",
-      "/dashboard/create/proj-9/publish",
+      "/dashboard/create/proj-9?step=review",
     );
   });
 

@@ -27,7 +27,6 @@ type WorkflowState = EditorialWorkflowState | null;
 const PHASE_REVIEW_STEPS: ReadonlySet<CreateStepId> = new Set([
   CREATE_STEP_IDS.RESEARCH,
   CREATE_STEP_IDS.OUTLINE,
-  CREATE_STEP_IDS.REVIEW,
 ]);
 
 /** The start input of an auto-started workflow. */
@@ -129,14 +128,11 @@ export function useWorkflowFeedback(
 
 export interface ApprovalGates {
   presentationApproveBlocked: boolean;
-  showPublishLink: boolean;
 }
 
 export function approvalGates(state: WorkflowState): ApprovalGates {
   return {
     presentationApproveBlocked: hasBlockingPresentationViolations(state),
-    showPublishLink:
-      state?.workflow_status === EDITORIAL_WORKFLOW_STATUS.APPROVED_FOR_PUBLISH,
   };
 }
 

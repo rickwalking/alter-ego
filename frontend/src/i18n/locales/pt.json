@@ -402,7 +402,6 @@
     "contentLanguageEn": "EN"
   },
   "create": {
-    "pageTitle": "Criar Carrossel",
     "pageDescription": "Descreva seu tópico e deixe a IA gerar um post de blog e um carrossel do Instagram para você.",
     "lightThemeHint": "Tema claro — alterado para o preset Flat Editorial para renderizar corretamente.",
     "form": {
@@ -475,17 +474,12 @@
       "previousSlide": "Slide anterior",
       "nextSlide": "Próximo slide"
     },
-    "publishCta": "Abrir Publicação",
     "futureStep": "Esta etapa ainda não foi alcançada. O fluxo está atualmente em {phase}.",
     "startWorkflowHint": "Inicie o fluxo na aba Brief para executar esta fase.",
     "stepHistory": {
       "historicalHint": "Fase concluída: {phase}. Visualização somente leitura.",
       "researchTitle": "{count} fontes de pesquisa",
       "outlineTitle": "{count} slides no outline",
-      "reviewHint": "Durante a revisão final, use a aba Revisão final para ver carrossel, blog e legenda.",
-      "publishEmpty": "Legenda e textos do LinkedIn aparecem após a fase de conteúdo.",
-      "publishCaptionLabel": "Legenda do Instagram",
-      "publishLinkedInLabel": "Post do LinkedIn (PT)",
       "empty": "Ainda não há artefatos salvos para esta etapa.",
       "untitledSlide": "Slide sem título"
     },
@@ -692,8 +686,8 @@
       "research": "Pesquisa",
       "outline": "Roteiro",
       "slides": "Slides",
-      "review": "Revisão final",
-      "publish": "Publicar"
+      "review": "Revisar e publicar",
+      "reviewFiles": "Revisar e baixar"
     },
     "templates": {
       "stat_card_grid": {
@@ -764,10 +758,6 @@
       "previous": "← Anterior",
       "next": "Próximo →",
       "position": "{position} / {total} em {column}"
-    },
-    "publishStep": {
-      "hint": "A aprovação final e a distribuição ficam na tela Publicar.",
-      "goToPublish": "Ir para Publicar"
     },
     "coverIdeas": {
       "label": "Prompt da nova foto",
@@ -1097,7 +1087,6 @@
       "required": "O feedback é obrigatório ao solicitar revisão."
     },
     "sendBack": {
-      "label": "Enviar de volta para a fase",
       "phases": {
         "research": "Pesquisa",
         "outline": "Outline",
@@ -1109,7 +1098,6 @@
     "presentation": {
       "blockedApproval": "Resolva as violações de apresentação bloqueantes antes de aprovar o conteúdo."
     },
-    "publishReady": "Revisão final aprovada. Abra o painel de publicação para liberar o carrossel no site público.",
     "gate": {
       "title": "Pronto para iniciar?",
       "description": "Adicione materiais de origem ou continue sem eles. A geração só começa após sua confirmação.",
@@ -1141,34 +1129,7 @@
       "removeSource": "Tirar",
       "removeSourceLabel": "Tirar a fonte {source}",
       "findingPoints": "Ver os {count} trechos",
-      "slideTypes": {
-        "intro": "Abertura",
-        "summary": "Resumo",
-        "content": "Conteúdo",
-        "closing": "Fechamento",
-        "cta": "Convite final"
-      },
       "outlineTitle": "Outline para revisão",
-      "contentTitle": "Textos dos slides para revisão",
-      "localePt": "Português",
-      "localeEn": "Inglês",
-      "slideLabel": "Slide {index}",
-      "drawn": {
-        "sentence": "É esta frase que aparece no slide.",
-        "source": "Fonte no rodapé do slide: {source}",
-        "labels": "Escrito à mão no desenho ({language}):"
-      },
-      "presentationPolicy": "Política {version}",
-      "contentGateBlocked": "A geração automática não produziu texto válido para alguns slides mesmo após reparo e uma nova tentativa. Revise as violações abaixo antes de aprovar.",
-      "presentationBlocked": "A aprovação está bloqueada até que todas as violações de apresentação sejam resolvidas.",
-      "violationsTitle": "Violações de apresentação",
-      "violationSeverityBlocker": "Bloqueio",
-      "violationSeverityWarning": "Aviso",
-      "structuredItems": "Itens estruturados",
-      "structuredItemLabel": "Corpo do item {index}",
-      "structuredItemTitleLabel": "Título do item {index}",
-      "checklistItemLabel": "Linha {index} do checklist",
-      "checklistItemBodyLabel": "Corpo da linha {index} do checklist (não aparece no slide)",
       "autoRepair": {
         "button": "Corrigir problemas automaticamente",
         "pending": "Corrigindo…",
@@ -1185,53 +1146,17 @@
       "imagePromptForSlide": "Prompt de imagem do slide {index}",
       "imagePromptTextareaLabel": "Prompt de imagem para o slide {index}",
       "untitledSlide": "Slide sem título",
-      "headingLabel": "Título",
-      "bodyLabel": "Corpo",
-      "structuredExtra": "Campo estruturado: {field}",
-      "insightQuoteLabel": "Cartão de citação",
-      "insightQuoteAria": "Citação de {name}",
-      "insightQuoteSource": "{handle} · {platform}",
-      "imagePromptsLink": "{count, plural, one {# prompt de imagem está disponível na etapa Slides.} other {# prompts de imagem estão disponíveis na etapa Slides.}}",
       "emptyPhase": "Nenhum conteúdo gerado está disponível para esta fase. Tente atualizar ou aprovar novamente a etapa anterior.",
       "finalReview": {
         "title": "Revisão final",
-        "tabs": {
-          "carousel": "Carrossel",
-          "blog": "Blog",
-          "caption": "Legenda",
-          "linkedin": "LinkedIn",
-          "quality": "Qualidade"
-        },
-        "carouselEmpty": "Nenhum conteúdo de slide disponível ainda.",
         "blogPlaceholder": "O markdown do blog aparecerá aqui quando gerado.",
         "blogPreviewLoading": "Carregando pré-visualização do rascunho…",
         "blogPreviewError": "Não foi possível carregar a pré-visualização do rascunho.",
-        "copyLoading": "Carregando os textos salvos…",
-        "copyLoadFailed": "Não foi possível carregar os textos salvos.",
-        "copyRetry": "Tentar de novo",
-        "copyBlocked": "Salve ou descarte a edição da legenda ou do LinkedIn antes de aprovar ou pedir mudanças.",
-        "qualityEmpty": "Pontuações de qualidade ainda não estão disponíveis.",
-        "scoreHold": {
-          "title": "A aprovação espera estas notas",
-          "row": "{name}: {score} de 100, mínimo {threshold}",
-          "oneSlide": "slide {slides}",
-          "slides": "slides {slides}",
-          "how": "Corrija os textos e aprove de novo. O carrossel é avaliado outra vez antes de a aprovação valer.",
-          "notScored": "Não foi possível avaliar o carrossel. Aprove de novo para repetir a avaliação."
-        },
         "withReason": {
           "title": "Aprovar abaixo do mínimo",
           "explain": "Duas revisões seguidas falharam. Se você discorda das notas, pode aprovar e dizer por quê. O motivo fica registrado na sua conta. As regras legais continuam valendo.",
           "label": "Por que este carrossel está pronto?",
           "approve": "Aprovar com este motivo"
-        },
-        "rubric": {
-          "summary": "Rubrica {name}: nota geral {score}/100",
-          "passed": "Todos os critérios atingiram o mínimo.",
-          "failed": "Há critérios abaixo do mínimo.",
-          "score": "{score}/100 (mínimo {threshold})",
-          "belowThreshold": "Abaixo do mínimo",
-          "approvedWith": "Aprovado abaixo do mínimo por uma pessoa: {reason}"
         }
       },
       "hookPicker": {
@@ -1295,39 +1220,7 @@
         "locales": {
           "pt": "PT",
           "en": "EN"
-        },
-        "summaryLine": "Slide {slide} · {field}: {message}",
-        "slideSummary": "Erros do slide {slide}",
-        "slidesToFix": "Slides para corrigir:",
-        "slideLink": "Slide {slide}",
-        "submitManualFixes": "Enviar correções manuais",
-        "submittingManualFixes": "Enviando correções…"
-      },
-      "copyField": {
-        "chars": "{count, plural, one {# caractere} other {# caracteres}}",
-        "charsOfMax": "{count}/{max} caracteres",
-        "linesOfMax": "{count}/{max} linhas",
-        "overBudget": "acima do limite: o validador vai bloquear este texto",
-        "itemBody": "Corpo do item",
-        "removeItem": "Remover {list} {index}",
-        "itemLists": {
-          "summary_points": "Ponto de resumo",
-          "features": "Destaque",
-          "actions": "Ação"
-        },
-        "extraLabels": {
-          "tldr_strip": "Faixa de resumo (TL;DR)",
-          "creator_name": "Nome do criador",
-          "creator_handle": "Perfil do criador",
-          "creator_website": "Site do criador"
-        },
-        "extraParts": {
-          "title": "título",
-          "body": "corpo",
-          "quote": "citação",
-          "attribution": "autoria"
-        },
-        "emptyValue": "(vazio)"
+        }
       }
     },
     "failed": {
@@ -1592,56 +1485,10 @@
     }
   },
   "publish": {
-    "loading": "Carregando carrossel…",
-    "notFound": "Carrossel não encontrado.",
-    "backToWorkspace": "← Voltar à área de trabalho",
-    "awaitingFinalApproval": "Conclua a revisão final na área de criação antes de publicar no site público.",
-    "publishToSite": "Publicar no site",
-    "sitePublished": "O carrossel agora está público no blog.",
-    "sitePublishedLink": "Ver post público",
-    "sitePublishFailed": "Não foi possível publicar no site público.",
-    "carouselLabel": "Prévia do carrossel",
-    "platformTabsLabel": "Escolha uma plataforma",
-    "downloadPdf": "Baixar PDF",
-    "tabs": {
-      "instagram": "Instagram",
-      "linkedin": "LinkedIn"
-    },
     "instagram": {
-      "captionLabel": "Legenda do Instagram (PT)",
-      "captionPtOnly": "A legenda do Instagram é publicada só em português. O texto em inglês está no post do LinkedIn e no PDF EN.",
-      "placeholder": "Escreva sua legenda do Instagram…",
-      "hashtagHelp": "Hashtags: {count} / {max}",
-      "hashtagOver": "Acima do limite de 30 hashtags — o Instagram rejeitará o post.",
-      "copyCaption": "Copiar legenda",
-      "publishNow": "Publicar no Instagram",
-      "publishing": "Publicando…",
       "queued": "Na fila para publicação.",
       "published": "Publicado no Instagram.",
-      "failed": "Falha na publicação."
-    },
-    "linkedin": {
-      "languageTabsLabel": "Idioma do post",
-      "postLabel": "Post do LinkedIn ({language})",
-      "placeholder": "Escreva seu post do LinkedIn…",
-      "help": "O LinkedIn renderiza texto puro — sem markdown. Máx 3000 caracteres.",
-      "copyPost": "Copiar post",
-      "downloadPdf": "Baixar PDF",
-      "openLinkedIn": "Abrir LinkedIn",
-      "manualSteps": "O LinkedIn não permite posts programáticos de documentos para contas solo. Copie o post, baixe o PDF, abra o LinkedIn, cole a legenda e anexe o PDF como documento."
-    },
-    "chatLabel": "Chat com o agente do carrossel",
-    "chatTitle": "Refinar com o agente",
-    "chatHelp": "Peça ao agente para ajustar uma legenda, encurtar um post do LinkedIn ou reescrever um título de slide. As alterações são salvas automaticamente.",
-    "viewerLanguageLabel": "Idioma do carrossel",
-    "carouselViewer": {
-      "previousSlide": "Slide anterior",
-      "nextSlide": "Próximo slide",
-      "goToSlide": "Ir para slide {number}",
-      "downloadImages": "Baixar imagens",
-      "downloadingImages": "Baixando...",
-      "slideAlt": "{title} – slide {number}",
-      "slideNotRendered": "Slide ainda não renderizado"
+      "failed": "A publicação no Instagram falhou."
     },
     "regenerateStrategy": {
       "title": "Layout dos Slides",
@@ -1652,18 +1499,6 @@
       "success": "Slides regenerados com novo layout.",
       "fetchError": "Não foi possível carregar as opções de layout.",
       "retry": "Tentar novamente"
-    },
-    "rebuildPdf": {
-      "title": "Reconstruir PDF",
-      "description": "Re-renderize os slides e o PDF a partir do texto mais recente e reconstrua o arquivo para download.",
-      "rebuild": "Reconstruir PDF",
-      "rebuilding": "Reconstruindo…",
-      "confirmTitle": "Reconstruir o PDF?",
-      "confirmBody": "Isso re-renderiza cada slide e PDF a partir dos dados atuais dos slides e ativa uma nova versão do artefato. A versão anterior continua ativa até a nova ficar pronta.",
-      "confirm": "Reconstruir",
-      "cancel": "Cancelar",
-      "success": "PDF reconstruído com o texto mais recente dos slides.",
-      "failed": "Não foi possível reconstruir o PDF."
     },
     "coverPicker": {
       "title": "Capa (slide 1)",
@@ -1734,24 +1569,6 @@
       },
       "empty": "Nenhuma foto na biblioteca ainda. Envie uma abaixo, ou descreva a capa e gere a partir das suas palavras."
     },
-    "slideEditor": {
-      "title": "Editar texto dos slides",
-      "noImageRegen": "Corrija erros de digitação ou caixa no texto dos slides. Editar o texto nunca regenera as imagens.",
-      "editText": "Editar texto",
-      "save": "Salvar alterações",
-      "saving": "Salvando…",
-      "cancel": "Cancelar",
-      "rebuildPending": "Reconstrução do PDF pendente — o novo PDF refletirá sua edição em breve.",
-      "success": "Texto dos slides atualizado e o PDF foi reconstruído.",
-      "blockedRunInProgress": "A edição fica indisponível enquanto uma execução do fluxo está em andamento. Tente novamente ao terminar.",
-      "blockingViolations": "Algumas edições ainda violam as regras de conteúdo. Corrija os campos destacados e envie as correções manuais."
-    },
-    "pageTitle": "Publicar",
-    "breadcrumb": "publicar",
-    "notReady": {
-      "title": "Ainda não está pronto para publicar",
-      "body": "O PDF, as imagens dos slides e as ações de publicação aparecem quando o carrossel chega à revisão final. Continue a revisão na área de trabalho."
-    },
     "blogEditorLink": {
       "body": "O corpo do blog é editado no editor do blog.",
       "open": "Abrir no editor do blog",
@@ -1764,16 +1581,6 @@
         "confirm": "Abrir ou gerar o post",
         "cancel": "Cancelar"
       }
-    },
-    "blogFromCarousel": {
-      "title": "Post do blog",
-      "body": "Escreva um artigo contínuo na sua voz a partir da pesquisa e das notas deste carrossel, com capa própria e uma imagem por slide. Ele é criado como rascunho.",
-      "create": "Criar post a partir deste carrossel",
-      "creating": "Iniciando…",
-      "failed": "Não foi possível criar o post. Tente de novo.",
-      "privateWarning": "Este carrossel é privado: o post dá 404 no site até o carrossel ficar público.",
-      "exists": "Este carrossel já tem um post, então nenhum novo foi criado.",
-      "openExisting": "Abrir o post existente"
     },
     "copy": {
       "save": "Salvar",
@@ -1807,10 +1614,9 @@
       }
     },
     "schedule": {
-      "schedule": "🗓 Agendar",
-      "change": "🗓 Mudar horário",
-      "cancel": "❌ Cancelar agendamento",
-      "scheduledFor": "🗓 Agendado para {when} (horário de Brasília)",
+      "schedule": "Agendar",
+      "change": "Mudar horário",
+      "cancel": "Cancelar agendamento",
       "chooseDay": "Escolha o dia (horário de Brasília). ⭐ = melhores dias pelo seu público.",
       "daysLabel": "Dias",
       "timesLabel": "Horários de {day}",
@@ -1826,11 +1632,6 @@
       "errorApproveRefused": "A revisão final não pôde ser aprovada. Atualize a página e tente de novo.",
       "errorNotScheduled": "Não há agendamento para cancelar.",
       "errorGeneric": "Não foi possível agendar. Tente de novo."
-    },
-    "off": {
-      "title": "A publicação está desligada neste perfil",
-      "export": "Baixe as imagens e o PDF abaixo.",
-      "later": "Quando a revisão final terminar, as imagens e o PDF ficam aqui para baixar."
     },
     "savedCovers": {
       "title": "Capas salvas",
@@ -3306,6 +3107,166 @@
       },
       "lowVoice": "Nota baixa: {slides}.",
       "lowVoiceSlide": "slide {number} com {score}"
+    }
+  },
+  "reviewPage": {
+    "stage": {
+      "slides": "Slides do carrossel",
+      "position": "Slide {position} de {total}",
+      "language": "Idioma",
+      "openEditor": "Abrir no editor",
+      "notDrawn": "Slide ainda não renderizado",
+      "show": "Ver slide {number}",
+      "showMarked": "Ver slide {number}, tem um ponto para olhar",
+      "previous": "Slide anterior",
+      "next": "Próximo slide",
+      "alt": "{title}, slide {number}"
+    },
+    "cover": {
+      "change": "Trocar capa",
+      "close": "Fechar capas"
+    },
+    "heading": {
+      "reviewer": "Revisão",
+      "reviewDone": "Revisão feita",
+      "reviewed": "{name} revisou",
+      "approved": "Aprovado",
+      "ready": "Pronto"
+    },
+    "findings": {
+      "title": "O que a revisão achou",
+      "holding": "{count, plural, one {# ponto segura a aprovação} other {# pontos seguram a aprovação}}",
+      "toLookAt": "{count, plural, =0 {Nenhum ponto para olhar.} one {# ponto para você olhar} other {# pontos para você olhar}}",
+      "notScored": "Não foi possível dar as notas. Aprove de novo para repetir a avaliação.",
+      "score": "{name}: {score} de 100, mínimo {threshold}.",
+      "seeSlide": "Ver slide {number}"
+    },
+    "scores": {
+      "title": "Notas",
+      "why": "O que pesou nas notas",
+      "overall": "{name}: nota geral {score} de 100"
+    },
+    "decisions": {
+      "title": "Sua decisão",
+      "wish": "Pedir mudanças",
+      "wishExample": "Escreva o que mudar. Ex.: no slide 6, um título mais simples.",
+      "step": "Voltar para",
+      "steps": {
+        "research": "a pesquisa",
+        "outline": "o roteiro",
+        "content": "os textos",
+        "design": "o design",
+        "images": "as imagens"
+      },
+      "send": "Enviar pedido",
+      "approve": "Aprovar carrossel",
+      "approveHint": "Aprovar não publica nada. Depois você escolhe aqui o que fazer com o carrossel.",
+      "scoresHold": "Mude os slides no editor ou peça a mudança aqui, e aprove de novo. O carrossel recebe novas notas antes de a aprovação valer.",
+      "blocked": "A aprovação abre quando os pontos em vermelho forem resolvidos. Mude os slides no editor ou peça a mudança aqui.",
+      "textsWait": "Salve ou descarte a edição do texto antes de aprovar ou pedir mudanças."
+    },
+    "channels": {
+      "title": "Publicar e baixar",
+      "choose": "Escolha onde publicar",
+      "filesReady": "Os arquivos estão prontos",
+      "reason": "Aprovado abaixo do mínimo por uma pessoa: {reason}",
+      "textsWait": "Salve ou descarte a edição do texto antes de publicar.",
+      "off": {
+        "title": "Publicar",
+        "body": "A publicação está desligada neste perfil. Baixe os arquivos e publique pela conta da empresa. Quando ela for ligada, os botões aparecem aqui."
+      },
+      "changedMind": "Mudou de ideia? Edite e salve de novo. Os arquivos são refeitos, mas o que já saiu no Instagram e no LinkedIn não muda.",
+      "changedMindFiles": "Mudou de ideia? Edite e salve de novo. Os arquivos são refeitos."
+    },
+    "instagram": {
+      "title": "Instagram",
+      "hint": "{count, plural, one {# imagem} other {# imagens}} e a legenda em português.",
+      "publishNow": "Publicar agora",
+      "again": "Tentar de novo",
+      "published": "Publicado no Instagram",
+      "seePost": "Ver post",
+      "publishing": "Publicando no Instagram…",
+      "scheduled": "Agendado para {when} (horário de Brasília)",
+      "failed": "A última publicação no Instagram falhou.",
+      "overLimit": "A legenda passa do limite do Instagram. Encurte-a para publicar."
+    },
+    "linkedin": {
+      "title": "LinkedIn",
+      "hint": "O LinkedIn é publicado à mão, em três passos.",
+      "copy": "Copiar o texto ({language})",
+      "pdf": "Baixar o PDF ({language})",
+      "open": "Abrir o LinkedIn",
+      "attach": "Cole o texto e anexe o PDF como documento.",
+      "overLimit": "O texto passa do limite do LinkedIn. Encurte-o para publicar."
+    },
+    "site": {
+      "title": "Site",
+      "titleWithBlog": "Site e blog",
+      "online": "O carrossel está no site",
+      "see": "Ver página",
+      "publish": "Publicar no site",
+      "failed": "Não foi possível publicar no site. Tente de novo.",
+      "takeOff": "Tirar do site",
+      "confirm": {
+        "title": "Tirar o carrossel do site?",
+        "body": "A página do carrossel deixa de abrir para visitantes. Textos, imagens e arquivos ficam aqui, e você pode publicar de novo no mesmo endereço.",
+        "stays": "O que já saiu no Instagram ou no LinkedIn continua lá.",
+        "staysWithBlog": "O post do blog feito a partir dele continua no ar, e o que já saiu no Instagram ou no LinkedIn também.",
+        "pictures": "Quem já tem o endereço direto de uma imagem ainda consegue abri-la.",
+        "cancel": "Deixar no site",
+        "failed": "Não foi possível tirar do site. Tente de novo."
+      },
+      "blog": {
+        "create": "Escrever post do blog",
+        "creating": "Iniciando…",
+        "private": "Se o carrossel nunca esteve no site, o post só abre para visitantes depois que ele for publicado lá.",
+        "exists": "Este carrossel já tem um post.",
+        "open": "Abrir o post",
+        "failed": "Não foi possível criar o post. Tente de novo."
+      }
+    },
+    "files": {
+      "title": "Arquivos",
+      "hint": "{count, plural, one {# imagem} other {# imagens}} e um PDF em cada idioma.",
+      "pdfPt": "PDF em português",
+      "pdfEn": "PDF em inglês",
+      "download": "Baixar imagens",
+      "downloading": "Baixando…",
+      "refresh": "Refazer arquivos",
+      "refreshing": "Refazendo…",
+      "outcomes": {
+        "done": "Arquivos refeitos com os textos atuais.",
+        "running": "Uma etapa deste carrossel está em andamento. Tente de novo quando ela terminar.",
+        "queued": "Os textos estão sendo corrigidos. Refaça os arquivos quando terminar.",
+        "failed": "Não foi possível refazer os arquivos. Os anteriores continuam valendo."
+      }
+    },
+    "texts": {
+      "title": "Textos do carrossel",
+      "tabs": {
+        "caption": "Legenda",
+        "linkedin": "LinkedIn",
+        "blog": "Blog"
+      },
+      "characters": "{count, number} de {max, number} caracteres",
+      "hashtags": "{count} de {max} hashtags",
+      "versions": "Versões anteriores ({count})",
+      "hideVersions": "Esconder versões",
+      "copy": "Copiar",
+      "discard": "Descartar edição",
+      "caption": {
+        "edit": "Editar legenda",
+        "label": "Legenda do Instagram (PT)",
+        "placeholder": "Escreva a legenda do Instagram…",
+        "empty": "Ainda não há legenda.",
+        "portugueseOnly": "A legenda do Instagram sai só em português. O texto em inglês está no LinkedIn e no PDF em inglês."
+      },
+      "linkedin": {
+        "edit": "Editar post",
+        "label": "Post do LinkedIn ({language})",
+        "placeholder": "Escreva o post do LinkedIn…",
+        "empty": "Ainda não há post do LinkedIn neste idioma."
+      }
     }
   }
 }

@@ -7,9 +7,7 @@ import {
 } from "@/app/dashboard/create/step-ids";
 import {
   OutlineHistory,
-  PublishHistory,
   ResearchHistory,
-  ReviewHistory,
   StepHistoryEmpty,
   type StepHistorySectionProps,
 } from "./create-step-history-sections";
@@ -25,8 +23,6 @@ const STEP_HISTORY_SECTIONS: Partial<
 > = {
   [CREATE_STEP_IDS.RESEARCH]: ResearchHistory,
   [CREATE_STEP_IDS.OUTLINE]: OutlineHistory,
-  [CREATE_STEP_IDS.REVIEW]: ReviewHistory,
-  [CREATE_STEP_IDS.PUBLISH]: PublishHistory,
 };
 
 export function CreateStepHistoryPanel({

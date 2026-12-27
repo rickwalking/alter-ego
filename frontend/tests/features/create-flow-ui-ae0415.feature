@@ -15,7 +15,6 @@ Feature: Create-flow UI fixes from the 2026-10-16 QA run (AE-0415)
   #   src/app/dashboard/create/helpers.test.ts
   #   src/app/dashboard/create/workspace/labeled-field.test.tsx
   #   src/app/dashboard/create/workspace/create-template-section.test.tsx
-  #   src/app/dashboard/create/[id]/publish/publish-readiness.test.ts
   #   src/app/dashboard/workflow/localize-board.test.ts
   #   src/modules/editorial/workspace/hooks/use-editorial-workflow-sse.test.ts
   #   src/modules/editorial/workspace/hooks/use-editorial-workflow-resume.test.ts
@@ -111,13 +110,7 @@ Feature: Create-flow UI fixes from the 2026-10-16 QA run (AE-0415)
   Scenario: POV photo thumbnails have alt text
     Then each thumbnail image has a non-empty alt text
 
-  # --- B25: publish page of an unfinished carousel ---------------------------
-
-  Scenario: The publish page of an unfinished carousel says it is not ready
-    Given the workflow is still on the content phase
-    When the owner opens the publish page
-    Then a "not ready yet" notice is shown
-    And no PDF link, slide viewer, rebuild, regenerate, text edit or auto-fix is offered
+  # --- What the last page offers per content mode ---------------------------
 
   Scenario: A POV project is not offered Radar templates
     Given an approved POV project

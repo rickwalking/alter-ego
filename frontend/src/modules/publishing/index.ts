@@ -75,7 +75,6 @@ export type {
 export { useBlogAi } from "./blog/hooks/use-blog-ai";
 
 export { BlogGenerationStatus } from "./blog/generation/blog-generation-status";
-export { CreateBlogFromCarousel } from "./blog/generation/create-blog-from-carousel";
 export { OpenBlogEditorButton } from "./blog/generation/open-blog-editor-button";
 export { generateStandaloneBlogPost } from "./blog/generation/generation-requests";
 export { isGenerationInProgress } from "./blog/generation/generation-state";
@@ -118,12 +117,23 @@ export {
   useRepublishCarousel,
   type RepublishCarouselResponse,
 } from "./distribution/hooks/use-republish-carousel";
-export {
-  useEditCarouselSlides,
-  type EditCarouselSlidesResponse,
-} from "./distribution/hooks/use-edit-carousel-slides";
 
-export { PublishPanel } from "./distribution/components/publish-panel";
+export {
+  ChannelBlock,
+  TextButton,
+} from "./distribution/components/review/channel-block";
+export { FilesBlock } from "./distribution/components/review/files-block";
+export { InstagramBlock } from "./distribution/components/review/instagram-block";
+export { LinkedInBlock } from "./distribution/components/review/linkedin-block";
+export { ReviewTexts } from "./distribution/components/review/review-texts";
+export { SiteBlock } from "./distribution/components/review/site-block";
+export { SlideStage } from "./distribution/components/review/slide-stage";
+export { UnsavedTextsGuard } from "./distribution/components/review/unsaved-texts-guard";
+export {
+  carouselFiles,
+  type CarouselFiles,
+} from "./distribution/lib/carousel-files";
+export type { ViewerLanguage } from "./distribution/types";
 export type { RenderPromptSuggestions } from "./distribution/components/types";
 export {
   useSaveCarouselCopy,
@@ -131,33 +141,24 @@ export {
 } from "./distribution/hooks/use-save-carousel-copy";
 export type {
   CarouselCopyTexts,
+  CopyEditor,
   CopyHistory,
-  CopySource,
 } from "./distribution/hooks/types";
 export { COPY_FIELDS } from "./distribution/lib/copy-editor-state";
 export { useCopySave } from "./distribution/hooks/use-copy-save";
 export { useCopyHistory } from "./distribution/hooks/use-copy-history";
 export { useCopyEditor } from "./distribution/hooks/use-copy-editor";
 export {
-  ReviewCaptionEditor,
-  ReviewCopyLeaveGuard,
-  ReviewLinkedInEditor,
-} from "./distribution/components/review-copy-editor";
-export { HorizontalCarouselViewer } from "./distribution/components/horizontal-carousel-viewer";
-export {
   CaptionEditor,
   countHashtags,
 } from "./distribution/components/caption-editor";
-export { PublishFailedNotice } from "./distribution/components/publish-failed-notice";
 export { RegenerateStrategySection } from "./distribution/components/regenerate-strategy-section";
-export { RebuildPdfSection } from "./distribution/components/rebuild-pdf-section";
 export { CoverPickerSection } from "./distribution/components/cover-picker-section";
 export { SavedCoverChoice } from "./distribution/components/saved-cover-choice";
 export { savedCoverKeys } from "./distribution/hooks/use-saved-covers";
 export { useStartCoverGeneration } from "./distribution/hooks/use-cover-generation";
 export { apiErrorCode } from "./distribution/hooks/use-cover-generate-form";
 export { generationErrorKey } from "./distribution/components/cover-generate-parts";
-export { SlideTextEditSection } from "./distribution/components/slide-text-edit-section";
 
 export { mergePublishProjectWithWorkflow } from "./distribution/lib/merge-publish-project";
 export type { RegenerateStrategySectionProps } from "./distribution/types";

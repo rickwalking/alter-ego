@@ -215,22 +215,6 @@ export const carouselPhaseProgressSchema = z.object({
   slides: z.array(carouselPhaseProgressSlideSchema).optional(),
 });
 
-/**
- * One slide-edit violation addressed to its form field
- * (``CarouselSlideEditResponse.field_violations``).
- */
-export const slideFieldViolationSchema = z.object({
-  code: z.string(),
-  message: z.string(),
-  severity: z.enum(["blocker", "warning"]),
-  slide_index: z.number().nullable().optional(),
-  locale: z.string().nullable().optional(),
-  field: z.string().nullable().optional(),
-  item_list: z.string().nullable().optional(),
-  item_index: z.number().nullable().optional(),
-  item_field: z.string().nullable().optional(),
-});
-
 export type CarouselDesignResponse = z.infer<
   typeof carouselDesignResponseSchema
 >;

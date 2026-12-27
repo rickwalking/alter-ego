@@ -133,7 +133,7 @@ function CarouselPrivateWarning({
       {t("carouselPrivate")}{" "}
       {projectId ? (
         <Link
-          href={DASHBOARD_ROUTES.CREATE_PUBLISH(projectId)}
+          href={DASHBOARD_ROUTES.CREATE_REVIEW(projectId)}
           style={{ color: NEON_CYAN }}
         >
           {t("carouselVisibilityLink")}

@@ -43,7 +43,7 @@ A wish for one picture changes that picture and no other.
 - [x] WHEN a round breaks or is approved THEN pictures it already drew SHALL not be drawn again.
 - [x] WHEN a person returns to an earlier wording THEN the picture SHALL be drawn again.
 - [x] WHEN a round ends THEN the page SHALL name the slides that changed.
-- [ ] Seen on the live site: two slides of seven changed.
+- [x] Seen on the live site: two slides of seven changed.
 
 ## Gherkin Scenarios
 

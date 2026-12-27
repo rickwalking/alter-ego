@@ -85,10 +85,12 @@ from rag_backend.modules.publishing.public import (
     bootstrap_module,
     build_public_slide_image_urls,
     build_public_story_image_url,
+    is_off_the_site,
     load_instagram_publish_target,
     prepare_story_image,
     public_blog_visibility_clause,
     story_image_file,
+    take_off_the_site,
 )
 
 __all__ = [
@@ -146,8 +148,10 @@ __all__ = [
     "bootstrap_module",
     "build_public_slide_image_urls",
     "build_public_story_image_url",
+    "is_off_the_site",
     "load_instagram_publish_target",
     "prepare_story_image",
     "public_blog_visibility_clause",
     "story_image_file",
+    "take_off_the_site",
 ]

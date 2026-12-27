@@ -21442,7 +21442,7 @@
     },
     "/api/carousels/{project_id}/story-image/pt.jpg": {
       "get": {
-        "description": "Serve the rendered ``story_pt.jpg`` of a public carousel.",
+        "description": "Serve the rendered ``story_pt.jpg`` of a carousel that was released.",
         "operationId": "get_carousel_story_image_api_carousels__project_id__story_image_pt_jpg_get",
         "parameters": [
           {
@@ -21544,6 +21544,64 @@
         "tags": [
           "carousels",
           "carousels-strategies"
+        ]
+      }
+    },
+    "/api/carousels/{project_id}/unpublish": {
+      "post": {
+        "description": "Hide the carousel from the site. One that is not there stays as it is.",
+        "operationId": "unpublish_carousel_api_carousels__project_id__unpublish_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CarouselProjectResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Not authenticated"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Unpublish Carousel",
+        "tags": [
+          "carousels"
         ]
       }
     },

@@ -4,7 +4,8 @@ The carousel dual-write stamps every ``origin='carousel'`` blog row as
 ``published`` the moment the workflow composes it, while the carousel itself only
 becomes public on the explicit site release (``is_public=True``). The public blog
 surface therefore must also require the parent carousel to be public, or a
-never-released carousel's blog leaks through ``/public/blog-posts``.
+never-released carousel's blog leaks through ``/public/blog-posts``. A carousel a
+person took off the site was released, so its blog stays.
 """
 
 from __future__ import annotations
@@ -16,26 +17,33 @@ from rag_backend.domain.constants.blog_post import BlogPostOrigin, BlogPostStatu
 from rag_backend.infrastructure.database.models.blog_post import BlogPostModel
 from rag_backend.infrastructure.database.models.carousel import CarouselProjectModel
 from rag_backend.modules.business_profile import may_publish, publishable_carousels
+from rag_backend.modules.publishing.infrastructure.site_removal import off_the_site
 
 BLOG_ORIGIN_CAROUSEL = BlogPostOrigin.CAROUSEL.value
 
 
 def public_blog_visibility_clause() -> ColumnElement[bool]:
-    """Rows readable anonymously: published AND (not carousel OR carousel public).
+    """Rows readable anonymously: published AND (not carousel OR carousel released).
 
     Nothing is readable when the deployment's profile may not publish.
     """
     if not may_publish():
         return false()
-    parent_is_public = (
+    parent_was_released = (
         select(CarouselProjectModel.id)
         .where(CarouselProjectModel.id == BlogPostModel.project_id)
-        .where(CarouselProjectModel.is_public.is_(True), publishable_carousels())
+        .where(
+            or_(
+                CarouselProjectModel.is_public.is_(True),
+                off_the_site(CarouselProjectModel.id),
+            ),
+            publishable_carousels(),
+        )
         .exists()
     )
     return and_(
         BlogPostModel.status == BlogPostStatus.PUBLISHED.value,
-        or_(BlogPostModel.origin != BLOG_ORIGIN_CAROUSEL, parent_is_public),
+        or_(BlogPostModel.origin != BLOG_ORIGIN_CAROUSEL, parent_was_released),
     )
 
 

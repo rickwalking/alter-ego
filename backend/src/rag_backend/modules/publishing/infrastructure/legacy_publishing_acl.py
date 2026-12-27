@@ -69,6 +69,7 @@ from rag_backend.modules.business_profile import (
     ensure_profile_can_publish,
 )
 from rag_backend.modules.publishing.domain.ports import CarouselRepository
+from rag_backend.modules.publishing.infrastructure.site_removal import forget_removal
 from rag_backend.platform.database import SqlAlchemyUnitOfWork
 
 _ERR_NOT_CAROUSEL = "release_public expected a CarouselProject entity"
@@ -111,7 +112,8 @@ class LegacyPublishingAcl:
         tries again, and raises ``version_conflict`` after
         ``_RELEASE_ATTEMPTS``. No other column is written, so a caption edit
         landing after the route loaded ``project`` is never overwritten. A
-        missing row writes and commits nothing.
+        missing row writes and commits nothing. A carousel that was off the site is
+        back on it.
         """
         if not isinstance(project, CarouselProject):
             raise TypeError(_ERR_NOT_CAROUSEL)
@@ -121,6 +123,7 @@ class LegacyPublishingAcl:
             if written is None:
                 return project
             if written:
+                await forget_removal(self._session, project_id)
                 await self._uow.commit()
                 project.is_public = True
                 project.current_phase = PHASE_PUBLISHED

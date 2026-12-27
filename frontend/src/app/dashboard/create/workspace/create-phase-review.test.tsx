@@ -11,9 +11,6 @@ vi.mock("./phase-review/research-phase-review", () => ({
 vi.mock("./phase-review/outline-phase-review", () => ({
   OutlinePhaseReview: () => <div>outline</div>,
 }));
-vi.mock("./phase-review/final-review-phase-review", () => ({
-  FinalReviewPhaseReview: () => <div>final</div>,
-}));
 
 const state = (phase: string): EditorialWorkflowState =>
   ({ current_phase: phase }) as EditorialWorkflowState;
@@ -22,7 +19,6 @@ describe("what a step shows to review", () => {
   it.each([
     [EDITORIAL_PHASES.RESEARCH, "research"],
     [EDITORIAL_PHASES.OUTLINE, "outline"],
-    [EDITORIAL_PHASES.FINAL_REVIEW, "final"],
   ])("shows the %s", (phase, shown) => {
     render(<CreatePhaseReview projectId="p1" state={state(phase)} />);
     expect(screen.getByText(shown)).toBeInTheDocument();
@@ -33,7 +29,8 @@ describe("what a step shows to review", () => {
     EDITORIAL_PHASES.CONTENT,
     EDITORIAL_PHASES.DESIGN,
     EDITORIAL_PHASES.IMAGES,
-  ])("leaves %s to the editor of the slides", (phase) => {
+    EDITORIAL_PHASES.FINAL_REVIEW,
+  ])("leaves %s to a page of its own", (phase) => {
     const { container } = render(
       <CreatePhaseReview projectId="p1" state={state(phase)} />,
     );

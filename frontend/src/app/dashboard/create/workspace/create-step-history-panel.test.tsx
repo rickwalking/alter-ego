@@ -12,9 +12,6 @@ vi.mock("next-intl", () => ({
     if (key === "contentTitle") {
       return `${String(values?.count)} drafts`;
     }
-    if (key === "publishCaptionLabel") {
-      return "Instagram caption";
-    }
     return key;
   },
 }));
@@ -43,22 +40,6 @@ describe("CreateStepHistoryPanel", () => {
     );
     expect(screen.getByText("2 outline slides")).toBeInTheDocument();
     expect(screen.getByText("Hook slide")).toBeInTheDocument();
-  });
-
-  it("renders publish caption when present", () => {
-    const state: EditorialWorkflowState = {
-      ...baseState,
-      caption: "Check out this carousel #ai",
-      linkedin_post_pt: "Long form post",
-    };
-    render(
-      <CreateStepHistoryPanel
-        viewStepId={CREATE_STEP_IDS.PUBLISH}
-        state={state}
-      />,
-    );
-    expect(screen.getByText("Instagram caption")).toBeInTheDocument();
-    expect(screen.getByText(/Check out this carousel/)).toBeInTheDocument();
   });
 
   it("lists research sources, falling back to the untitled label", () => {
@@ -90,37 +71,6 @@ describe("CreateStepHistoryPanel", () => {
     );
     expect(screen.getByText("From heading")).toBeInTheDocument();
     expect(screen.getByText("untitledSlide")).toBeInTheDocument();
-  });
-
-  it("shows the review hint on the review step", () => {
-    render(
-      <CreateStepHistoryPanel
-        viewStepId={CREATE_STEP_IDS.REVIEW}
-        state={baseState}
-      />,
-    );
-    expect(screen.getByText("reviewHint")).toBeInTheDocument();
-  });
-
-  it("shows the publish placeholder when no copy exists yet", () => {
-    render(
-      <CreateStepHistoryPanel
-        viewStepId={CREATE_STEP_IDS.PUBLISH}
-        state={{ ...baseState, caption: "  " }}
-      />,
-    );
-    expect(screen.getByText("publishEmpty")).toBeInTheDocument();
-  });
-
-  it("shows only the LinkedIn copy when the caption is blank", () => {
-    render(
-      <CreateStepHistoryPanel
-        viewStepId={CREATE_STEP_IDS.PUBLISH}
-        state={{ ...baseState, linkedin_post_pt: "Post PT" }}
-      />,
-    );
-    expect(screen.getByText("publishLinkedInLabel")).toBeInTheDocument();
-    expect(screen.queryByText("Instagram caption")).not.toBeInTheDocument();
   });
 
   it("falls back to the empty notice for the brief step", () => {

@@ -26,7 +26,7 @@ from rag_backend.domain.constants.rate_limits import RATE_LIMIT_CAROUSEL_PUBLISH
 from rag_backend.modules.presentation import PresentationHandlers
 from rag_backend.modules.publishing import story_image_file
 
-from .carousel_access import assert_carousel_public
+from .carousel_access import ReleasedPictures
 
 router = APIRouter()
 
@@ -39,12 +39,13 @@ async def get_carousel_story_image(
     request: Request,
     project_id: UUID,
     handlers: Annotated[PresentationHandlers, Depends(get_presentation_handlers)],
+    pictures: Annotated[ReleasedPictures, Depends()],
 ) -> FileResponse:
-    """Serve the rendered ``story_pt.jpg`` of a public carousel."""
+    """Serve the rendered ``story_pt.jpg`` of a carousel that was released."""
     project = await handlers.get_project(project_id)
     if project is None:
         raise HTTPException(status_code=404, detail=ERR_CAROUSEL_NOT_FOUND)
-    assert_carousel_public(project)
+    await pictures.check(project)
     story = story_image_file(project.output_dir, project.artifact_version)
     if story is None:
         raise HTTPException(status_code=404, detail=ERR_IMAGE_NOT_FOUND)

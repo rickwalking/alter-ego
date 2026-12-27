@@ -27,6 +27,7 @@ from .publishing import router as publishing_router
 from .repair import router as repair_router
 from .republish import router as republish_router
 from .saved_covers import router as saved_covers_router
+from .site_removal import router as site_removal_router
 from .slide_edit import router as slide_edit_router
 from .slide_editor import router as slide_editor_router
 from .slide_editor_finish import router as slide_editor_finish_router
@@ -59,6 +60,7 @@ router.include_router(publishing_router, prefix=PREFIX)
 router.include_router(publish_schedule_router, prefix=PREFIX)
 router.include_router(repair_router, prefix=PREFIX)
 router.include_router(republish_router, prefix=PREFIX)
+router.include_router(site_removal_router, prefix=PREFIX)
 router.include_router(slide_edit_router, prefix=PREFIX)
 router.include_router(slide_editor_router, prefix=PREFIX)
 router.include_router(slide_editor_finish_router, prefix=PREFIX)

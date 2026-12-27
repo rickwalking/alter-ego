@@ -16,11 +16,6 @@ export interface BlogAiImproveResult {
   action: string;
 }
 
-export interface BlogGenerateImageResult {
-  prompt: string;
-  image_url: string;
-}
-
 export interface VoiceScoreResult {
   tone_match: number;
   sentence_structure_match: number;

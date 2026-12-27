@@ -24,14 +24,12 @@ export type {
 export type {
   BlogAiSuggestResult,
   BlogAiImproveResult,
-  BlogGenerateImageResult,
   VoiceScoreResult,
   RubricEvaluationResult,
   ContentSource,
   SlideValidationViolation,
   ViolationSeverity,
   SlideValidationReport,
-  DrawnSlide,
   LocalizedSlideReview,
   SlideImagePrompt,
   WorkflowPhaseStatus,
@@ -80,138 +78,30 @@ export { CoverPromptField } from "./workspace/components/cover-prompt-field";
 export { CoverPromptSuggestions } from "./workspace/components/cover-prompt-suggestions";
 export { HookPicker } from "./workspace/components/hook-picker";
 export { ImagePromptReview } from "./workspace/components/image-prompt-review";
-export { PresentationIconPreview } from "./workspace/components/presentation-icon-preview";
-export { EmphasizedText } from "./workspace/components/emphasized-text";
-export { PresentationStructuredItems } from "./workspace/components/presentation-structured-items";
-export { PresentationInsightQuoteCard } from "./workspace/components/presentation-insight-quote-card";
-export { SlideCopyEditor } from "./workspace/components/slide-copy-editor";
-export {
-  BlockingSlidesNotice,
-  FlaggableTextarea,
-  SlideViolationSummary,
-} from "./workspace/components/slide-field-errors";
 export { WorkflowFailedCard } from "./workspace/components/workflow-failed-card";
 export type {
   AutoRepairButtonProps,
   HookPickerProps,
   ImagePromptReviewProps,
-  PresentationIconPreviewProps,
-  PresentationInsightQuoteCardProps,
-  PresentationStructuredItemsProps,
-  SlideCopyEditorProps,
   WorkflowFailedCardProps,
 } from "./workspace/components/types";
 
 export {
-  addressViolations,
-  buildSlideFieldErrors,
-  fieldDomId,
-  fieldErrorKey,
-  focusInvalidField,
-  listFieldErrorKeys,
-  slideDomId,
-  structuredItemFieldPath,
-  violationsForSlide,
-  type SlideFieldErrors,
-} from "./workspace/lib/slide-field-errors";
-export { useSlideFieldErrors } from "./workspace/hooks/use-slide-field-errors";
-export {
   useFieldErrorMessage,
   useViolationFieldLabel,
 } from "./workspace/hooks/use-field-error-message";
-export type { SlideFieldErrorState } from "./workspace/hooks/types";
 
 export {
-  PRESENTATION_STRUCTURED_EXTRA_KEYS,
-  PRESENTATION_STRUCTURED_ITEM_LIST_KEYS,
   asRecord,
-  presentationHeading,
-  presentationBody,
-  isPresentationStructuredItem,
-  isPresentationStructuredItemList,
-  listPresentationStructuredItems,
-  resolvePresentationPreviewText,
-  listStructuredExtras,
-  collectIconNames,
-  listPresentationIconNames,
   hasBlockingPresentationViolations,
   listPresentationViolations,
-  hasBlockingContentGateValidation,
   listContentGateViolations,
   listContentReviewViolations,
   isWarningViolation,
-  violationToneClasses,
   VIOLATION_SEVERITY_WARNING,
-  VIOLATION_SEVERITY_BLOCKER,
-  type PresentationStructuredItem,
 } from "./workspace/lib/presentation-review-utils";
 
-export {
-  resolveHeadingBudget,
-  resolveBodyBudget,
-  resolveItemBudget,
-  resolveExtraBudget,
-  measureBudgetUsage,
-  formatBudgetUsage,
-  isBudgetExceeded,
-  localizedSlidesHaveBudgetViolations,
-  type BudgetUsage,
-  type PresentationFieldBudget,
-} from "./workspace/lib/presentation-copy-budgets";
-
-export {
-  INSIGHT_QUOTE_EXTRA_KEY,
-  QUOTE_HANDLE_PREFIX,
-  QUOTE_SOURCE_PLATFORM,
-  formatQuoteHandle,
-  isPresentationInsightQuotePayload,
-  parsePresentationInsightQuote,
-  type PresentationInsightQuote,
-  type PresentationInsightQuotePayload,
-} from "./workspace/lib/presentation-insight-quote";
-
-export {
-  applySlideCopyEdit,
-  applySlideExtraEdit,
-  applySlideStructuredItemEdit,
-  changedLocalizedSlides,
-  slidesHaveCopyChanges,
-  resolveLocalizedSlides,
-  type SlideExtraEdit,
-  type PresentationLocaleKey,
-  type EditableCopyField,
-  type SlideCopyEdit,
-  type SlideStructuredItemEdit,
-  type StructuredItemField,
-} from "./workspace/lib/presentation-slide-resolution";
-
-export {
-  CHECKLIST_BODY_FIELD,
-  CHECKLIST_ITEM_FIELD,
-  checklistItemEdit,
-  checklistItemText,
-  checklistLines,
-  DISPLAYED_ITEM_FIELDS,
-} from "./workspace/lib/checklist-items";
-
-export {
-  applySlideStructuredListEdit,
-  canAddStructuredItem,
-  editableStructuredListKey,
-  type SlideStructuredListEdit,
-  type StructuredListOperation,
-} from "./workspace/lib/presentation-structured-lists";
-
-export {
-  mirrorLocaleStructure,
-  otherLocaleKey,
-} from "./workspace/lib/presentation-locale-mirror";
-
-export {
-  EMPHASIS_EXAMPLE_BY_LOCALE,
-  emphasisConventionMismatch,
-  normalizeEmphasis,
-} from "./workspace/lib/presentation-emphasis";
+export { resolveLocalizedSlides } from "./workspace/lib/presentation-slide-resolution";
 
 export type { ReviewAssignmentPayload, ContentLock } from "./workflow/types";
 

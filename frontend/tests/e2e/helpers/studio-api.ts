@@ -9,6 +9,8 @@ export const STUDIO_PROJECT = "dd11bb22-0000-4000-8000-000000000001";
 export const STUDIO_PHOTO = "dd11bb22-0000-4000-8000-0000000000aa";
 export const LOCK_VERSION = 3;
 
+/** Every page renews the sign-in by itself: not something the studio is asked. */
+const RENEW_PATH = "/api/auth/renew";
 const CREATED_AT = "2026-10-20T10:00:00Z";
 const COLORS = ["#0f766e", "#7c2d12", "#4338ca", "#a16207", "#9d174d"];
 
@@ -64,7 +66,14 @@ const WORKFLOW = {
   current_phase: "published",
   phase_status: "approved",
   slide_drafts: [],
-  localized_slides: [],
+  localized_slides: [
+    {
+      slide_index: 1,
+      slide_type: "cover",
+      presentation_pt: { heading: "Agentes" },
+      presentation_en: { heading: "Agents" },
+    },
+  ],
   review_issues: [],
 };
 
@@ -176,6 +185,10 @@ export async function openStudio(
     }
     if (path === "/api/carousels/saved-covers" && library === "failed") {
       await route.fulfill({ status: 500, json: { detail: "down" } });
+      return;
+    }
+    if (path === RENEW_PATH) {
+      await route.fulfill({ status: 204 });
       return;
     }
     if (request.method() !== "GET") {

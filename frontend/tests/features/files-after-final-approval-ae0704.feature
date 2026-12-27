@@ -15,8 +15,3 @@ Feature: Show the way to the files after the final approval
     Given a step before the final review
     When it is read as approved
     Then the page keeps waiting for the next step
-
-  Scenario: A company finishes a carousel
-    Given a company that does not publish from the studio
-    When its carousel is ready
-    Then the page speaks of files to download and not of publishing

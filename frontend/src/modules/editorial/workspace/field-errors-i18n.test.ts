@@ -34,12 +34,4 @@ describe("field-error i18n (AE-0403)", () => {
       expect(ptCodes[code]).toEqual(expect.any(String));
     },
   );
-
-  it("keeps the manual-fix and blocking strings in both locales", () => {
-    expect(ptErrors.submitManualFixes).toBe("Enviar correções manuais");
-    expect(enErrors.submitManualFixes).toBe("Submit manual fixes");
-    expect(pt.publish.slideEditor.blockingViolations).toContain(
-      "correções manuais",
-    );
-  });
 });

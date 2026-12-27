@@ -61,7 +61,7 @@ describe("finishing", () => {
     expect(api.slides[0]?.texts.pt?.heading).toBe("Outro");
     expect(
       screen.getByRole("link", { name: /See and publish/ }),
-    ).toHaveAttribute("href", DASHBOARD_ROUTES.CREATE_PUBLISH(EDITED_PROJECT));
+    ).toHaveAttribute("href", DASHBOARD_ROUTES.CREATE_REVIEW(EDITED_PROJECT));
     expect(finishButton()).toBeDisabled();
   });
 

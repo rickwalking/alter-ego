@@ -101,8 +101,8 @@ describe("the studio team", () => {
     expect(screen.getByRole("tab", { name: /Outline/ })).toHaveTextContent(
       "Tomás",
     );
-    expect(screen.getByRole("tab", { name: /Publish/ })).toHaveTextContent(
-      /^6Publish$/,
+    expect(screen.getByRole("tab", { name: /Review/ })).toHaveTextContent(
+      /^5Review and download.*Lauren$/,
     );
   });
 

@@ -95,14 +95,6 @@ export const FIELD_ERROR_LIMIT_CODES: ReadonlySet<string> = new Set([
 /** The EN emphasis markup shown inside the emphasis field error. */
 export const EMPHASIS_TAG_EXAMPLE = "<strong>…</strong>";
 
-/** Backend locale codes → the localized-slide payload keys. */
-export const VIOLATION_LOCALE_TO_PRESENTATION_KEY: Readonly<
-  Record<string, "presentation_pt" | "presentation_en">
-> = {
-  pt: "presentation_pt",
-  en: "presentation_en",
-};
-
 /** ``POST /repair`` status when nothing could be changed. */
 export const REPAIR_STATUS_NOOP = "noop";
 /** A company's held slides wait for the generation worker to rewrite them. */

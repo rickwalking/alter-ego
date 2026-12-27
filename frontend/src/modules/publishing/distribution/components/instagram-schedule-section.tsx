@@ -1,15 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import {
   SCHEDULE_ERROR_FALLBACK_KEY,
   SCHEDULE_ERROR_MESSAGE_KEYS,
 } from "@/constants/instagram-schedule";
-import {
-  brasiliaToIso,
-  formatScheduledAt,
-} from "@/modules/publishing/distribution/lib/schedule-time";
+import { brasiliaToIso } from "@/modules/publishing/distribution/lib/schedule-time";
 import type {
   InstagramScheduleSectionProps,
   ScheduleErrorProps,
@@ -20,7 +17,7 @@ import type {
 
 const STAR = "⭐";
 const BUTTON_CLASS =
-  "rounded-md border border-[var(--color-border)] px-3 py-1.5 text-sm hover:bg-[var(--color-background)] disabled:cursor-not-allowed disabled:opacity-50";
+  "rounded-md border border-[var(--color-border)] min-h-10 px-3 py-1.5 text-sm hover:bg-[var(--color-background)] disabled:cursor-not-allowed disabled:opacity-50";
 const CHIP_CLASS =
   "rounded-md border px-2.5 py-1 text-xs disabled:cursor-not-allowed disabled:opacity-50";
 const CHIP_SELECTED =
@@ -160,16 +157,16 @@ function ScheduleError({
 }
 
 /**
- * "Agendar" next to "Publicar agora": pick a recommended slot or another
- * Brasília time. While scheduled (from the site or Telegram) it shows the time,
+ * "Agendar" next to "Publicar agora" (``children``): pick a recommended slot or
+ * another Brasília time. While scheduled (from the site or Telegram) it offers
  * "Mudar horário" and "Cancelar agendamento".
  */
 export function InstagramScheduleSection({
   controls,
   blocked = false,
+  children,
 }: Readonly<InstagramScheduleSectionProps>): React.ReactElement {
   const t = useTranslations("publish.schedule");
-  const locale = useLocale();
   const [editing, setEditing] = useState(false);
   const disabled = controls.pending || blocked;
   const open = (): void => {
@@ -178,15 +175,9 @@ export function InstagramScheduleSection({
   };
   return (
     <div className="space-y-2">
-      {controls.scheduledAt && (
-        <p role="status" className="text-sm">
-          {t("scheduledFor", {
-            when: formatScheduledAt(controls.scheduledAt, locale),
-          })}
-        </p>
-      )}
       {!editing && (
         <div className="flex flex-wrap gap-2">
+          {children}
           <button
             type="button"
             onClick={open}

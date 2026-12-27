@@ -1,4 +1,7 @@
-import type { UPLOAD_FAILURE } from "@/modules/publishing/distribution/constants";
+import type {
+  POST_STATE,
+  UPLOAD_FAILURE,
+} from "@/modules/publishing/distribution/constants";
 import type { Dispatch, KeyboardEvent, SetStateAction } from "react";
 import type { UseMutationResult } from "@tanstack/react-query";
 import type { ChatStream } from "@/lib/use-chat-stream";
@@ -90,6 +93,51 @@ export interface CopyEditor {
   isDirty: (fields: readonly CopyField[]) => boolean;
   setText: (field: CopyField, text: string) => void;
   save: (fields: readonly CopyField[]) => Promise<void>;
+}
+
+/** How the Instagram post stands, and where it is once it is out. */
+export interface InstagramPost {
+  state: (typeof POST_STATE)[keyof typeof POST_STATE];
+  permalink: string | null;
+}
+
+/** Publishing on Instagram now. */
+export interface InstagramPublishControls {
+  result: InstagramPublishResult;
+  isPublishing: boolean;
+  publish: (caption: string) => Promise<void>;
+}
+
+/** What the last attempt on this page answered. */
+export interface InstagramPublishResult {
+  status: "idle" | "success" | "error";
+  message?: string;
+}
+
+/** The carousel on the public site. */
+export interface SitePublication {
+  /** Its page there. */
+  href: string;
+  pending: boolean;
+  /** The last try to publish it failed. */
+  failed: boolean;
+  publish: () => Promise<void>;
+  /** Rejects when it is refused. */
+  takeOff: () => Promise<void>;
+}
+
+/** Making the files of a carousel again. */
+export interface RefreshFiles {
+  refresh: () => Promise<void>;
+  pending: boolean;
+  outcome: "idle" | "done" | "running" | "queued" | "failed";
+}
+
+/** Who is told once the files were made, or could not be. */
+export interface RefreshFilesDeps {
+  projectId: string;
+  onRebuilt: (artifactVersion: string | null) => void;
+  onStale: () => void;
 }
 
 /** What ``useLeaveGuard`` hands the page: the open dialog and its answers. */
@@ -288,6 +336,7 @@ export interface ScheduleSlotDay {
  */
 export interface InstagramScheduleControls {
   scheduledAt: string | null;
+  post: InstagramPost;
   days: readonly ScheduleSlotDay[];
   loadingDays: boolean;
   pending: boolean;

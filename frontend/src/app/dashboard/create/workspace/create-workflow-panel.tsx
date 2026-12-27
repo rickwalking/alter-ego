@@ -1,7 +1,5 @@
 "use client";
 
-import { useState } from "react";
-
 import { CreateWorkflowArtifacts } from "@/app/dashboard/create/workspace/create-workflow-artifacts";
 import { CreatePhaseReview } from "@/app/dashboard/create/workspace/create-phase-review";
 import { CreateWorkflowProgress } from "@/app/dashboard/create/workspace/create-workflow-progress";
@@ -48,13 +46,12 @@ export function CreateWorkflowPanel({
   viewStepId,
   workflowStepId,
 }: Readonly<CreateWorkflowPanelProps>): React.JSX.Element {
-  const { state, phaseEvents, loading, error, revise, refreshState } = workflow;
+  const { state, phaseEvents, loading, error, revise } = workflow;
   useWorkflowLifecycle(
     workflow,
     { autoStart, input: { topic, audience, brief, sources } },
     onPublished,
   );
-  const [copyBusy, setCopyBusy] = useState(false);
   const feedback = useWorkflowFeedback(state, revise);
   const gates = approvalGates(state);
   const view = stepVisibility(
@@ -88,8 +85,6 @@ export function CreateWorkflowPanel({
         <CreatePhaseReview
           projectId={projectId}
           state={state}
-          onCopySaved={refreshState}
-          onCopyBusyChange={setCopyBusy}
           onRemoveSource={
             view.showLiveControls && !loading
               ? (position) => {
@@ -109,7 +104,6 @@ export function CreateWorkflowPanel({
           approve={(options) => {
             void workflow.approve(options);
           }}
-          copyBlocked={copyBusy}
           {...gates}
         />
       )}

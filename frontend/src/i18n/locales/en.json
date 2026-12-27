@@ -402,7 +402,6 @@
     "contentLanguageEn": "EN"
   },
   "create": {
-    "pageTitle": "Create Carousel",
     "pageDescription": "Describe your topic and let AI generate a blog post and Instagram carousel for you.",
     "lightThemeHint": "Light theme — switched to the Flat Editorial preset so it renders correctly.",
     "form": {
@@ -475,17 +474,12 @@
       "previousSlide": "Previous slide",
       "nextSlide": "Next slide"
     },
-    "publishCta": "Open Publish",
     "futureStep": "This step has not been reached yet. The workflow is currently in {phase}.",
     "startWorkflowHint": "Start the workflow from the Brief tab to run this phase.",
     "stepHistory": {
       "historicalHint": "Completed phase: {phase}. Read-only snapshot.",
       "researchTitle": "{count} research sources",
       "outlineTitle": "{count} outline slides",
-      "reviewHint": "Open the Final review tab during final review for carousel, blog, and caption previews.",
-      "publishEmpty": "Caption and LinkedIn copy will appear after the content phase completes.",
-      "publishCaptionLabel": "Instagram caption",
-      "publishLinkedInLabel": "LinkedIn post (PT)",
       "empty": "No artifacts saved for this step yet.",
       "untitledSlide": "Untitled slide"
     },
@@ -692,8 +686,8 @@
       "research": "Research",
       "outline": "Outline",
       "slides": "Slides",
-      "review": "Final review",
-      "publish": "Publish"
+      "review": "Review and publish",
+      "reviewFiles": "Review and download"
     },
     "templates": {
       "stat_card_grid": {
@@ -764,10 +758,6 @@
       "previous": "← Prev",
       "next": "Next →",
       "position": "{position} / {total} in {column}"
-    },
-    "publishStep": {
-      "hint": "Final approval and distribution live on the Publish screen.",
-      "goToPublish": "Go to Publish"
     },
     "coverIdeas": {
       "label": "Prompt for the new photo",
@@ -1097,7 +1087,6 @@
       "required": "Feedback is required when requesting a revision."
     },
     "sendBack": {
-      "label": "Send back to phase",
       "phases": {
         "research": "Research",
         "outline": "Outline",
@@ -1109,7 +1098,6 @@
     "presentation": {
       "blockedApproval": "Blocking presentation violations must be resolved before approving content."
     },
-    "publishReady": "Final review approved. Open the publish panel to release the carousel to the public site.",
     "gate": {
       "title": "Ready to start?",
       "description": "Add source materials or continue without them. Generation begins only after you confirm.",
@@ -1141,34 +1129,7 @@
       "removeSource": "Remove",
       "removeSourceLabel": "Remove the source {source}",
       "findingPoints": "Show the {count} passages",
-      "slideTypes": {
-        "intro": "Opening",
-        "summary": "Summary",
-        "content": "Content",
-        "closing": "Closing",
-        "cta": "Final call"
-      },
       "outlineTitle": "Outline for review",
-      "contentTitle": "Slide copy for review",
-      "localePt": "Portuguese",
-      "localeEn": "English",
-      "slideLabel": "Slide {index}",
-      "drawn": {
-        "sentence": "This is the sentence on the slide.",
-        "source": "Source in the slide footer: {source}",
-        "labels": "Handwritten in the drawing ({language}):"
-      },
-      "presentationPolicy": "Policy {version}",
-      "contentGateBlocked": "Automatic drafting could not produce valid copy for some slides after repair and one retry. Review the violations below before approving.",
-      "presentationBlocked": "Approval is blocked until all presentation violations are resolved.",
-      "violationsTitle": "Presentation violations",
-      "violationSeverityBlocker": "Blocker",
-      "violationSeverityWarning": "Warning",
-      "structuredItems": "Structured items",
-      "structuredItemLabel": "Item {index} body",
-      "structuredItemTitleLabel": "Item {index} title",
-      "checklistItemLabel": "Checklist line {index}",
-      "checklistItemBodyLabel": "Checklist line {index} body (not shown on the slide)",
       "autoRepair": {
         "button": "Fix issues automatically",
         "pending": "Fixing…",
@@ -1185,53 +1146,17 @@
       "imagePromptForSlide": "Slide {index} image prompt",
       "imagePromptTextareaLabel": "Image prompt for slide {index}",
       "untitledSlide": "Untitled slide",
-      "headingLabel": "Heading",
-      "bodyLabel": "Body",
-      "structuredExtra": "Structured field: {field}",
-      "insightQuoteLabel": "Quote card",
-      "insightQuoteAria": "Quote from {name}",
-      "insightQuoteSource": "{handle} · {platform}",
-      "imagePromptsLink": "{count, plural, one {# image prompt is available in the Slides step.} other {# image prompts are available in the Slides step.}}",
       "emptyPhase": "No generated content is available for this phase yet. Try refreshing or re-approving the previous step.",
       "finalReview": {
         "title": "Final review",
-        "tabs": {
-          "carousel": "Carousel",
-          "blog": "Blog",
-          "caption": "Caption",
-          "linkedin": "LinkedIn",
-          "quality": "Quality"
-        },
-        "carouselEmpty": "No slide content is available yet.",
         "blogPlaceholder": "Blog markdown will appear here once generated.",
         "blogPreviewLoading": "Loading draft blog preview…",
         "blogPreviewError": "Could not load draft blog preview.",
-        "copyLoading": "Loading the saved texts…",
-        "copyLoadFailed": "Could not load the saved texts.",
-        "copyRetry": "Try again",
-        "copyBlocked": "Save or discard the caption or LinkedIn edit before approving or requesting changes.",
-        "qualityEmpty": "Quality scores are not available yet.",
-        "scoreHold": {
-          "title": "Approval is waiting for these scores",
-          "row": "{name}: {score} out of 100, minimum {threshold}",
-          "oneSlide": "slide {slides}",
-          "slides": "slides {slides}",
-          "how": "Correct the texts and approve again. The carousel is scored again before the approval counts.",
-          "notScored": "The carousel could not be scored. Approve again to repeat the scoring."
-        },
         "withReason": {
           "title": "Approve below the minimum",
           "explain": "Two reviews in a row failed. If you disagree with the scores, you can approve and say why. Your reason is stored with your account. The legal rules still apply.",
           "label": "Why is this carousel ready?",
           "approve": "Approve with this reason"
-        },
-        "rubric": {
-          "summary": "Rubric {name}: overall score {score}/100",
-          "passed": "Every criterion reached its minimum.",
-          "failed": "Some criteria are below their minimum.",
-          "score": "{score}/100 (minimum {threshold})",
-          "belowThreshold": "Below the minimum",
-          "approvedWith": "Approved below the minimum by a person: {reason}"
         }
       },
       "hookPicker": {
@@ -1295,39 +1220,7 @@
         "locales": {
           "pt": "PT",
           "en": "EN"
-        },
-        "summaryLine": "Slide {slide} · {field}: {message}",
-        "slideSummary": "Slide {slide} errors",
-        "slidesToFix": "Slides to fix:",
-        "slideLink": "Slide {slide}",
-        "submitManualFixes": "Submit manual fixes",
-        "submittingManualFixes": "Submitting fixes…"
-      },
-      "copyField": {
-        "chars": "{count, plural, one {# character} other {# characters}}",
-        "charsOfMax": "{count}/{max} characters",
-        "linesOfMax": "{count}/{max} lines",
-        "overBudget": "over the limit: the validator will block this copy",
-        "itemBody": "Item body",
-        "removeItem": "Remove {list} {index}",
-        "itemLists": {
-          "summary_points": "Summary point",
-          "features": "Feature",
-          "actions": "Action"
-        },
-        "extraLabels": {
-          "tldr_strip": "Summary strip (TL;DR)",
-          "creator_name": "Creator name",
-          "creator_handle": "Creator handle",
-          "creator_website": "Creator website"
-        },
-        "extraParts": {
-          "title": "title",
-          "body": "body",
-          "quote": "quote",
-          "attribution": "attribution"
-        },
-        "emptyValue": "(empty)"
+        }
       }
     },
     "failed": {
@@ -1592,56 +1485,10 @@
     }
   },
   "publish": {
-    "loading": "Loading carousel…",
-    "notFound": "Carousel not found.",
-    "backToWorkspace": "← Back to workspace",
-    "awaitingFinalApproval": "Complete final review in the create workspace before publishing to the public site.",
-    "publishToSite": "Publish to site",
-    "sitePublished": "Carousel is now public on the blog.",
-    "sitePublishedLink": "View public post",
-    "sitePublishFailed": "Could not publish to the public site.",
-    "carouselLabel": "Carousel preview",
-    "platformTabsLabel": "Choose a platform",
-    "downloadPdf": "Download PDF",
-    "tabs": {
-      "instagram": "Instagram",
-      "linkedin": "LinkedIn"
-    },
     "instagram": {
-      "captionLabel": "Instagram caption (PT)",
-      "captionPtOnly": "The Instagram caption is published in Portuguese only. The English copy is in the LinkedIn post and the EN PDF.",
-      "placeholder": "Write your Instagram caption…",
-      "hashtagHelp": "Hashtags: {count} / {max}",
-      "hashtagOver": "Over the 30-hashtag limit — Instagram will reject the post.",
-      "copyCaption": "Copy caption",
-      "publishNow": "Publish to Instagram",
-      "publishing": "Publishing…",
       "queued": "Queued for publishing.",
       "published": "Published to Instagram.",
-      "failed": "Publishing failed."
-    },
-    "linkedin": {
-      "languageTabsLabel": "Post language",
-      "postLabel": "LinkedIn post ({language})",
-      "placeholder": "Write your LinkedIn post…",
-      "help": "LinkedIn renders plain text — no markdown. Max 3000 characters.",
-      "copyPost": "Copy post",
-      "downloadPdf": "Download PDF",
-      "openLinkedIn": "Open LinkedIn",
-      "manualSteps": "LinkedIn does not allow programmatic document posts for solo accounts. Copy the post, download the PDF, open LinkedIn, paste the caption, and attach the PDF as a document."
-    },
-    "chatLabel": "Chat with the carousel agent",
-    "chatTitle": "Refine with the agent",
-    "chatHelp": "Ask the agent to tweak a caption, shorten a LinkedIn post, or rewrite a slide heading. Changes save automatically.",
-    "viewerLanguageLabel": "Carousel language",
-    "carouselViewer": {
-      "previousSlide": "Previous slide",
-      "nextSlide": "Next slide",
-      "goToSlide": "Go to slide {number}",
-      "downloadImages": "Download images",
-      "downloadingImages": "Downloading...",
-      "slideAlt": "{title} – slide {number}",
-      "slideNotRendered": "Slide not rendered yet"
+      "failed": "Publishing on Instagram failed."
     },
     "regenerateStrategy": {
       "title": "Slide Layout",
@@ -1652,18 +1499,6 @@
       "success": "Slides regenerated with new layout.",
       "fetchError": "Could not load layout options.",
       "retry": "Retry"
-    },
-    "rebuildPdf": {
-      "title": "Rebuild PDF",
-      "description": "Re-render the slides and PDF from the latest slide text and rebuild the downloadable artifact.",
-      "rebuild": "Rebuild PDF",
-      "rebuilding": "Rebuilding…",
-      "confirmTitle": "Rebuild the PDF?",
-      "confirmBody": "This re-renders every slide and PDF from the current slide data and activates a new artifact version. The previous version keeps serving until the new one is ready.",
-      "confirm": "Rebuild",
-      "cancel": "Cancel",
-      "success": "PDF rebuilt with the latest slide text.",
-      "failed": "Could not rebuild the PDF."
     },
     "coverPicker": {
       "title": "Cover (slide 1)",
@@ -1734,24 +1569,6 @@
       },
       "empty": "No photos in your library yet. Upload one below, or describe the cover and generate it from your words."
     },
-    "slideEditor": {
-      "title": "Edit slide text",
-      "noImageRegen": "Fix typos or casing in the slide text. Editing text never regenerates the images.",
-      "editText": "Edit text",
-      "save": "Save changes",
-      "saving": "Saving…",
-      "cancel": "Cancel",
-      "rebuildPending": "PDF rebuild pending — the new PDF will reflect your edit shortly.",
-      "success": "Slide text updated and the PDF was rebuilt.",
-      "blockedRunInProgress": "Editing is unavailable while a workflow run is in progress. Try again once it finishes.",
-      "blockingViolations": "Some edits still violate the content rules. Fix the highlighted fields and submit your manual fixes."
-    },
-    "pageTitle": "Publish",
-    "breadcrumb": "publish",
-    "notReady": {
-      "title": "Not ready to publish yet",
-      "body": "The PDF, the slide images and the publishing actions appear once the carousel reaches the final review. Continue the review in the workspace."
-    },
     "blogEditorLink": {
       "body": "The blog body is edited in the blog editor.",
       "open": "Open in the blog editor",
@@ -1764,16 +1581,6 @@
         "confirm": "Open or generate the post",
         "cancel": "Cancel"
       }
-    },
-    "blogFromCarousel": {
-      "title": "Blog post",
-      "body": "Write one continuous article in your voice from this carousel's research and notes, with its own cover and one image per slide. It is created as a draft.",
-      "create": "Create blog post from this carousel",
-      "creating": "Starting…",
-      "failed": "Could not create the blog post. Try again.",
-      "privateWarning": "This carousel is private: the post will return 404 on the public site until the carousel is public.",
-      "exists": "This carousel already has a blog post, so no new one was created.",
-      "openExisting": "Open the existing post"
     },
     "copy": {
       "save": "Save",
@@ -1807,10 +1614,9 @@
       }
     },
     "schedule": {
-      "schedule": "🗓 Schedule",
-      "change": "🗓 Change time",
-      "cancel": "❌ Cancel schedule",
-      "scheduledFor": "🗓 Scheduled for {when} (Brasília time)",
+      "schedule": "Schedule",
+      "change": "Change time",
+      "cancel": "Cancel schedule",
       "chooseDay": "Pick the day (Brasília time). ⭐ = best days for your audience.",
       "daysLabel": "Days",
       "timesLabel": "Times on {day}",
@@ -1826,11 +1632,6 @@
       "errorApproveRefused": "The final review could not be approved. Refresh the page and try again.",
       "errorNotScheduled": "There is no schedule to cancel.",
       "errorGeneric": "Could not schedule. Try again."
-    },
-    "off": {
-      "title": "Publishing is off for this profile",
-      "export": "Download the images and the PDF below.",
-      "later": "Once the final review is done, the images and the PDF will be here to download."
     },
     "savedCovers": {
       "title": "Saved covers",
@@ -3306,6 +3107,166 @@
       },
       "lowVoice": "Low score: {slides}.",
       "lowVoiceSlide": "slide {number} with {score}"
+    }
+  },
+  "reviewPage": {
+    "stage": {
+      "slides": "Slides of the carousel",
+      "position": "Slide {position} of {total}",
+      "language": "Language",
+      "openEditor": "Open in the editor",
+      "notDrawn": "Slide not rendered yet",
+      "show": "Show slide {number}",
+      "showMarked": "Show slide {number}, it has a point to look at",
+      "previous": "Previous slide",
+      "next": "Next slide",
+      "alt": "{title}, slide {number}"
+    },
+    "cover": {
+      "change": "Change cover",
+      "close": "Close covers"
+    },
+    "heading": {
+      "reviewer": "Review",
+      "reviewDone": "Review done",
+      "reviewed": "{name} reviewed it",
+      "approved": "Approved",
+      "ready": "Ready"
+    },
+    "findings": {
+      "title": "What the review found",
+      "holding": "{count, plural, one {# point holds the approval} other {# points hold the approval}}",
+      "toLookAt": "{count, plural, =0 {Nothing to look at.} one {# point for you to look at} other {# points for you to look at}}",
+      "notScored": "The carousel could not be scored. Approve again to repeat it.",
+      "score": "{name}: {score} out of 100, minimum {threshold}.",
+      "seeSlide": "Show slide {number}"
+    },
+    "scores": {
+      "title": "Scores",
+      "why": "What the scores are based on",
+      "overall": "{name}: overall {score} out of 100"
+    },
+    "decisions": {
+      "title": "Your decision",
+      "wish": "Ask for changes",
+      "wishExample": "Write what to change. E.g. on slide 6, a simpler title.",
+      "step": "Go back to",
+      "steps": {
+        "research": "the research",
+        "outline": "the outline",
+        "content": "the texts",
+        "design": "the design",
+        "images": "the pictures"
+      },
+      "send": "Send request",
+      "approve": "Approve carousel",
+      "approveHint": "Approving publishes nothing. Afterwards you choose here what to do with the carousel.",
+      "scoresHold": "Change the slides in the editor or ask for it here, and approve again. The carousel gets new scores before the approval counts.",
+      "blocked": "The approval opens once the points in red are solved. Change the slides in the editor or ask for it here.",
+      "textsWait": "Save or discard the edited text before approving or asking for changes."
+    },
+    "channels": {
+      "title": "Publish and download",
+      "choose": "Choose where to publish",
+      "filesReady": "The files are ready",
+      "reason": "Approved below the minimum by a person: {reason}",
+      "textsWait": "Save or discard the edited text before publishing.",
+      "off": {
+        "title": "Publish",
+        "body": "Publishing is off for this profile. Download the files and post them from the company's account. Once it is on, the buttons show up here."
+      },
+      "changedMind": "Changed your mind? Edit and save again. The files are made again, but what is already on Instagram and LinkedIn does not change.",
+      "changedMindFiles": "Changed your mind? Edit and save again. The files are made again."
+    },
+    "instagram": {
+      "title": "Instagram",
+      "hint": "{count, plural, one {# picture} other {# pictures}} and the caption in Portuguese.",
+      "publishNow": "Publish now",
+      "again": "Try again",
+      "published": "Published on Instagram",
+      "seePost": "See post",
+      "publishing": "Publishing on Instagram…",
+      "scheduled": "Scheduled for {when} (Brasília time)",
+      "failed": "The last try to publish on Instagram failed.",
+      "overLimit": "The caption is over Instagram's limit. Shorten it to publish."
+    },
+    "linkedin": {
+      "title": "LinkedIn",
+      "hint": "LinkedIn is posted by hand, in three steps.",
+      "copy": "Copy the text ({language})",
+      "pdf": "Download the PDF ({language})",
+      "open": "Open LinkedIn",
+      "attach": "Paste the text and attach the PDF as a document.",
+      "overLimit": "The text is over LinkedIn's limit. Shorten it to publish."
+    },
+    "site": {
+      "title": "Site",
+      "titleWithBlog": "Site and blog",
+      "online": "The carousel is on the site",
+      "see": "See page",
+      "publish": "Publish on the site",
+      "failed": "Could not publish on the site. Try again.",
+      "takeOff": "Take off the site",
+      "confirm": {
+        "title": "Take the carousel off the site?",
+        "body": "The carousel's page stops opening for visitors. Texts, pictures and files stay here, and you can publish it again at the same address.",
+        "stays": "What is already on Instagram or LinkedIn stays there.",
+        "staysWithBlog": "The blog post made from it stays online, and so does what is already on Instagram or LinkedIn.",
+        "pictures": "Whoever has the direct address of a picture can still open it.",
+        "cancel": "Leave it on the site",
+        "failed": "Could not take it off the site. Try again."
+      },
+      "blog": {
+        "create": "Write blog post",
+        "creating": "Starting…",
+        "private": "If the carousel was never on the site, visitors can open the post only once it is published there.",
+        "exists": "This carousel already has a post.",
+        "open": "Open the post",
+        "failed": "Could not create the post. Try again."
+      }
+    },
+    "files": {
+      "title": "Files",
+      "hint": "{count, plural, one {# picture} other {# pictures}} and a PDF in each language.",
+      "pdfPt": "PDF in Portuguese",
+      "pdfEn": "PDF in English",
+      "download": "Download pictures",
+      "downloading": "Downloading…",
+      "refresh": "Make files again",
+      "refreshing": "Making them again…",
+      "outcomes": {
+        "done": "Files made again from the current texts.",
+        "running": "A step of this carousel is running. Try again when it is done.",
+        "queued": "The texts are being corrected. Make the files again when that is done.",
+        "failed": "Could not make the files again. The previous ones still count."
+      }
+    },
+    "texts": {
+      "title": "Texts of the carousel",
+      "tabs": {
+        "caption": "Caption",
+        "linkedin": "LinkedIn",
+        "blog": "Blog"
+      },
+      "characters": "{count, number} of {max, number} characters",
+      "hashtags": "{count} of {max} hashtags",
+      "versions": "Earlier versions ({count})",
+      "hideVersions": "Hide versions",
+      "copy": "Copy",
+      "discard": "Discard edit",
+      "caption": {
+        "edit": "Edit caption",
+        "label": "Instagram caption (PT)",
+        "placeholder": "Write the Instagram caption…",
+        "empty": "There is no caption yet.",
+        "portugueseOnly": "The Instagram caption is published in Portuguese only. The English text is in the LinkedIn post and the English PDF."
+      },
+      "linkedin": {
+        "edit": "Edit post",
+        "label": "LinkedIn post ({language})",
+        "placeholder": "Write the LinkedIn post…",
+        "empty": "There is no LinkedIn post in this language yet."
+      }
     }
   }
 }

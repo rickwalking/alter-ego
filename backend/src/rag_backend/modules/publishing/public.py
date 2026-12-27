@@ -121,6 +121,10 @@ from rag_backend.modules.publishing.infrastructure.publishing_port_adapters impo
 from rag_backend.modules.publishing.infrastructure.publishing_read_acl import (
     PublishingReadAcl,
 )
+from rag_backend.modules.publishing.infrastructure.site_removal import (
+    is_off_the_site,
+    take_off_the_site,
+)
 from rag_backend.modules.publishing.infrastructure.story_image_target import (
     prepare_story_image,
 )
@@ -180,8 +184,10 @@ __all__ = [
     "bootstrap_module",
     "build_public_slide_image_urls",
     "build_public_story_image_url",
+    "is_off_the_site",
     "load_instagram_publish_target",
     "prepare_story_image",
     "public_blog_visibility_clause",
     "story_image_file",
+    "take_off_the_site",
 ]

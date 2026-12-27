@@ -18,27 +18,6 @@ Feature: QA follow-ups from the 2026-10-16 run, frontend (AE-0416)
     When the publish panel renders
     Then the viewer shows "1 / 6"
 
-  Scenario: A slide whose image is not rendered shows a placeholder
-    Given a slide image that fails to load
-    When the viewer renders it
-    Then the slide shows "Slide not rendered yet" instead of a broken image
-
-  Scenario: The EN viewer tab requests the EN slide images
-    Given the publish panel on the Instagram tab
-    When the user selects the EN viewer tab
-    Then every slide URL asks for lang=en
-    And the slide alt text uses the English title
-
-  Scenario: The EN tab says the Instagram caption is Portuguese
-    Given the publish panel on the Instagram tab
-    When the user selects the EN viewer tab
-    Then a notice says the Instagram caption is published in Portuguese only
-    And the caption field is labelled as the PT caption
-
-  Scenario: The PT tab shows no caption-language notice
-    Given the publish panel on the Instagram tab with the PT viewer tab
-    Then no caption-language notice is shown
-
   # --- Locale (Accept-Language ignored) ---
 
   Scenario: A locale cookie wins over the browser language

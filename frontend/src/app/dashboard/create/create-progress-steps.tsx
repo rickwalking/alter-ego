@@ -117,6 +117,7 @@ export function CreateProgressSteps({
             aria-selected={isActive}
             aria-controls={`create-step-${step.id}`}
             id={`create-tab-${step.id}`}
+            data-leaves-page={isActive ? undefined : ""}
             onClick={() => onStepChange(step.id)}
             className="flex shrink-0 items-center gap-2 px-4 py-3 text-left [@media(pointer:coarse)]:min-h-11 md:flex-1 md:shrink"
             style={{

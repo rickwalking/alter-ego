@@ -79,21 +79,16 @@ describe("useFollowWorkflowStep", () => {
     expect(onFollow).not.toHaveBeenCalled();
   });
 
-  it("does nothing without an active workflow or on the publish step", () => {
+  it("does nothing without an active workflow", () => {
     const { rerender, onFollow } = setup({
-      activeStepId: CREATE_STEP_IDS.PUBLISH,
+      activeStepId: CREATE_STEP_IDS.BRIEF,
       workflowStepId: CREATE_STEP_IDS.BRIEF,
       hasActiveWorkflow: false,
     });
     rerender({
-      activeStepId: CREATE_STEP_IDS.PUBLISH,
+      activeStepId: CREATE_STEP_IDS.BRIEF,
       workflowStepId: CREATE_STEP_IDS.REVIEW,
-      hasActiveWorkflow: true,
-    });
-    rerender({
-      activeStepId: CREATE_STEP_IDS.PUBLISH,
-      workflowStepId: CREATE_STEP_IDS.PUBLISH,
-      hasActiveWorkflow: true,
+      hasActiveWorkflow: false,
     });
     expect(onFollow).not.toHaveBeenCalled();
   });

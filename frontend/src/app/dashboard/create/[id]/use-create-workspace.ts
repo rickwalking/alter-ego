@@ -33,14 +33,10 @@ interface WorkflowSource {
   source_type?: string;
 }
 
-/** Push / replace the workspace URL of one step (publish has its own page). */
+/** Push / replace the workspace URL of one step. */
 export interface WorkspaceNavigation {
-  /** Push a step's URL (publish included). */
   pushStep: (stepId: CreateStepId) => void;
-  /** Push a step, sending publish to its own page. */
-  goToStep: (stepId: CreateStepId) => void;
   replaceStep: (stepId: CreateStepId) => void;
-  goToPublish: () => void;
 }
 
 function useWorkspaceNavigation(projectId: string): WorkspaceNavigation {
@@ -50,29 +46,15 @@ function useWorkspaceNavigation(projectId: string): WorkspaceNavigation {
       `${DASHBOARD_ROUTES.CREATE_WORKSPACE(projectId)}?step=${stepId}`,
     [projectId],
   );
-  const goToPublish = useCallback(
-    () => router.push(DASHBOARD_ROUTES.CREATE_PUBLISH(projectId)),
-    [projectId, router],
-  );
   const pushStep = useCallback(
     (stepId: CreateStepId): void => router.push(stepUrl(stepId)),
     [router, stepUrl],
-  );
-  const goToStep = useCallback(
-    (stepId: CreateStepId): void => {
-      if (stepId === CREATE_STEP_IDS.PUBLISH) {
-        goToPublish();
-        return;
-      }
-      pushStep(stepId);
-    },
-    [goToPublish, pushStep],
   );
   const replaceStep = useCallback(
     (stepId: CreateStepId): void => router.replace(stepUrl(stepId)),
     [router, stepUrl],
   );
-  return { pushStep, goToStep, replaceStep, goToPublish };
+  return { pushStep, replaceStep };
 }
 
 /** An active workflow never sits on the brief step: open its real step. */

@@ -6,9 +6,10 @@ Gherkin: tests/features/autopilot_story_and_music.feature
 from __future__ import annotations
 
 import uuid
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
+from unittest.mock import AsyncMock
 from uuid import UUID
 
 import pytest
@@ -17,6 +18,7 @@ from httpx import ASGITransport, AsyncClient
 from PIL import Image
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from rag_backend.api.dependencies.database import get_db
 from rag_backend.api.routes.carousels import story_image as story_route
 from rag_backend.infrastructure.database.models.carousel import CarouselProjectModel
 from rag_backend.modules.autopilot.domain.publish import StoredContainer
@@ -190,6 +192,7 @@ class _Project:
     artifact_version: str | None = None
     business_profile_key: str | None = None
     business_profile_snapshot: dict[str, object] | None = None
+    id: UUID = field(default_factory=uuid.uuid4)
 
 
 class _Handlers:
@@ -207,6 +210,9 @@ def _client(project: _Project | None) -> AsyncClient:
     app.dependency_overrides[story_route.get_presentation_handlers] = lambda: _Handlers(
         project
     )
+    nobody_took_it_off = AsyncMock(spec=AsyncSession)
+    nobody_took_it_off.scalar.return_value = None
+    app.dependency_overrides[get_db] = lambda: nobody_took_it_off
     return AsyncClient(transport=ASGITransport(app=app), base_url="http://test")
 
 

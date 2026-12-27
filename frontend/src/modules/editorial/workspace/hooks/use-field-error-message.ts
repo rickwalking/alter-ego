@@ -5,7 +5,7 @@ import {
   FIELD_ERROR_LIMIT_CODES,
   FIELD_ERROR_MESSAGE_CODES,
 } from "@/modules/editorial/workspace/constants";
-import { violationLimit } from "@/modules/editorial/workspace/lib/slide-field-errors";
+import { violationLimit } from "@/modules/editorial/workspace/lib/presentation-review-utils";
 import type { SlideValidationViolation } from "@/modules/editorial/workspace/types-ai";
 
 const FIELD_LABEL_KEYS: Readonly<Record<string, string>> = {

@@ -65,6 +65,7 @@ from rag_backend.modules.publishing import (
     PublishingModule,
 )
 
+from .carousel_access import ReleasedPictures
 from .deps import get_carousel_repo
 from .helpers import (
     _JPEG_CACHE_HEADERS,
@@ -327,9 +328,11 @@ async def get_carousel_slide_image(
     lang: Annotated[str, FastPath(pattern="^(pt|en)$")],
     filename: str,
     handlers: PresentationHandlersDep,
+    pictures: Annotated[ReleasedPictures, Depends()],
 ) -> FileResponse:
     """Serve a per-language rendered slide JPG (from <output>/<lang>/)."""
-    project = await _load_public_project_with_output(handlers, project_id)
+    project = await _load_project_or_404(handlers, project_id)
+    await pictures.check(project)
     image_path = resolve_slide_image_path(project, lang, filename)
     if image_path is None:
         image_path = _resolve_image_file(

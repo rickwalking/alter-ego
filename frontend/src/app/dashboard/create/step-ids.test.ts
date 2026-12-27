@@ -26,18 +26,20 @@ describe("create step ids", () => {
     ["design", CREATE_STEP_IDS.SLIDES],
     ["images", CREATE_STEP_IDS.SLIDES],
     ["slides", CREATE_STEP_IDS.SLIDES],
+    // Scenario: The old addresses open the page
+    ["publish", CREATE_STEP_IDS.REVIEW],
     ["toString", CREATE_STEP_IDS.BRIEF],
     [null, CREATE_STEP_IDS.BRIEF],
   ])("reads %s from a link as %s", (value, step) => {
     expect(parseCreateStepId(value)).toBe(step);
   });
 
-  it("maps published phase to publish tab", () => {
+  it("maps the published phase to the last tab", () => {
     expect(resolveStepFromWorkflowPhase(EDITORIAL_PHASES.PUBLISHED)).toBe(
-      CREATE_STEP_IDS.PUBLISH,
+      CREATE_STEP_IDS.REVIEW,
     );
     expect(EDITORIAL_PHASE_TO_STEP[EDITORIAL_PHASES.PUBLISHED]).toBe(
-      CREATE_STEP_IDS.PUBLISH,
+      CREATE_STEP_IDS.REVIEW,
     );
   });
 
@@ -52,7 +54,7 @@ describe("create step ids", () => {
 
   it("isFutureCreateStep when view is after workflow step", () => {
     expect(
-      isFutureCreateStep(CREATE_STEP_IDS.PUBLISH, CREATE_STEP_IDS.SLIDES),
+      isFutureCreateStep(CREATE_STEP_IDS.REVIEW, CREATE_STEP_IDS.SLIDES),
     ).toBe(true);
     expect(
       isFutureCreateStep(CREATE_STEP_IDS.OUTLINE, CREATE_STEP_IDS.SLIDES),

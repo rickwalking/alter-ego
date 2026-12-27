@@ -18,10 +18,4 @@ export interface CreateWorkflowControlsProps extends WorkflowFeedback {
   loading: boolean;
   approve: (options?: object) => void;
   presentationApproveBlocked: boolean;
-  showPublishLink: boolean;
-  /**
-   * Final review: a caption / LinkedIn edit is unsaved or still saving, so
-   * approve and send back wait (they would drop it or send a stale lock).
-   */
-  copyBlocked?: boolean;
 }

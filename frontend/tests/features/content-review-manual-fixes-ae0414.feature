@@ -6,9 +6,6 @@ Feature: Content review shows, edits and submits every slide honestly (AE-0414)
   # QA report 2026-10-16: B10, B11, B04, B09, B02 (frontend part), B29, B24 (violation messages)
   # Tests:
   #   src/modules/editorial/workspace/lib/presentation-slide-resolution.test.ts
-  #   src/modules/editorial/workspace/lib/presentation-copy-budgets.test.ts
-  #   src/modules/editorial/workspace/lib/presentation-emphasis.test.ts
-  #   src/app/dashboard/create/workspace/phase-review/content-phase-review.manual-fixes.test.tsx
   #   src/modules/editorial/workspace/components/auto-repair-button.test.tsx
   #   src/modules/editorial/workspace/hooks/use-editorial-workflow.manual-fixes.test.ts
 
@@ -29,23 +26,6 @@ Feature: Content review shows, edits and submits every slide honestly (AE-0414)
     When the owner opens the content review
     Then slide 1 shows the draft presentation
 
-  # B11
-  Scenario: A flagged summary point is editable in both locales
-    Given slide 2's EN "summary_points[0].body" carries "body_too_long"
-    When the owner opens the editable content review
-    Then the PT and EN columns show a title and a body field for each summary point
-    And the EN item 1 body field is flagged with the translated message
-    When the owner edits the EN item 1 body
-    Then its error clears and the manual fixes include the edited item
-
-  # B04
-  Scenario: Manual fixes send only the changed slides, verbatim
-    Given slide 1's PT body is 300 characters (over its 220 budget)
-    And slide 2 is untouched
-    When the owner edits slide 1's EN heading and submits the manual fixes
-    Then the payload carries slide 1 only
-    And slide 1's PT body is the full 300 characters, never cut
-
   # B09
   Scenario: Auto-fix that cannot fix anything says so
     Given "POST /repair" returns status "noop" with remaining codes and 38 blocking violations
@@ -65,14 +45,3 @@ Feature: Content review shows, edits and submits every slide honestly (AE-0414)
     When the owner submits manual fixes
     Then the workflow error shows the translated message, not the raw code
     And the submission resolves without an uncaught rejection
-
-  # B29
-  Scenario: A live counter warns when copy is over budget on a v4 deck
-    Given the deck uses policy "hero_lower_third_v4"
-    When the owner types a 5000 character body on a content slide
-    Then the counter under the body shows "5000/220 characters" as an alert
-
-  Scenario: Copy using the other locale's emphasis can be converted
-    Given the PT body contains "<strong>limites claros</strong>"
-    When the owner clicks "Convert emphasis"
-    Then the PT body contains "**limites claros**"
