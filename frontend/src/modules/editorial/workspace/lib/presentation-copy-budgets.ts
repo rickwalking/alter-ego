@@ -2,10 +2,10 @@
  * Copy budgets of the carousel presentation policies (mirrors the backend
  * contracts in ``backend/.../carousel-pipeline/contracts/*.yaml``).
  *
- * every ``hero_lower_third_v1..v4`` contract carries the SAME copy
+ * every ``hero_lower_third_v1..v5`` contract carries the SAME copy
  * budgets, so the budgets apply to every hero version (they used to apply to v1
  * only, which hid the live counter and the over-budget warning on v4 decks).
- * ``pov_hook_v1`` has its own (tighter hook) budgets. An unknown policy has no
+ * ``pov_hook_v1`` and ``v2`` have their own (tighter hook) budgets. An unknown policy has no
  * budget: the editor still shows a plain character count.
  */
 import type { LocalizedSlideReview } from "@/modules/editorial/workspace/types-ai";
@@ -61,7 +61,9 @@ const POLICY_BUDGETS: Readonly<Record<string, BudgetTable>> = {
   hero_lower_third_v2: HERO_LOWER_THIRD_BUDGETS,
   hero_lower_third_v3: HERO_LOWER_THIRD_BUDGETS,
   hero_lower_third_v4: HERO_LOWER_THIRD_BUDGETS,
+  hero_lower_third_v5: HERO_LOWER_THIRD_BUDGETS,
   pov_hook_v1: POV_HOOK_BUDGETS,
+  pov_hook_v2: POV_HOOK_BUDGETS,
 };
 
 /** The backend default policy (``DEFAULT_PRESENTATION_POLICY_VERSION``). */

@@ -1,7 +1,7 @@
 """The presentation policy a project is built against (ADR-0021).
 
 Resolves the project's stamped contract and sizes it to the project's slide
-count: a ranged contract (``pov_hook_v1``, ``hero_lower_third_v4``) is expanded
+count: a ranged contract (``pov_hook_v2``, ``hero_lower_third_v5``) is expanded
 to ``project.slide_count`` (or the contract default); a fixed contract (v1-v3)
 is returned as loaded.
 """

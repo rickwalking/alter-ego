@@ -1,6 +1,7 @@
 """Google Gemini image generation service."""
 
 import asyncio
+from math import gcd
 from pathlib import Path
 
 from google import genai
@@ -14,6 +15,15 @@ _ERR_NO_IMAGE_DATA = "No image data in Gemini response"
 _ERR_GEMINI_NOT_CONFIGURED = (
     "Gemini API key is not configured. Set GEMINI_API_KEY or GOOGLE_API_KEY."
 )
+
+
+def _shape(size: str | None) -> types.ImageConfig | None:
+    """The model takes proportions, not pixels: "1024x1536" is "2:3"."""
+    if size is None:
+        return None
+    width, height = (int(side) for side in size.split("x"))
+    unit = gcd(width, height)
+    return types.ImageConfig(aspect_ratio=f"{width // unit}:{height // unit}")
 
 
 class GeminiImageService(ImageGenerationService):
@@ -37,6 +47,7 @@ class GeminiImageService(ImageGenerationService):
         self,
         prompt: str,
         output_path: str,
+        size: str | None,
     ) -> str:
         """Synchronous image generation; runs in a thread pool.
 
@@ -54,6 +65,7 @@ class GeminiImageService(ImageGenerationService):
                     contents=prompt,
                     config=types.GenerateContentConfig(
                         response_modalities=["IMAGE", "TEXT"],
+                        image_config=_shape(size),
                     ),
                 )
 
@@ -71,11 +83,12 @@ class GeminiImageService(ImageGenerationService):
         self,
         prompt: str,
         output_path: str,
+        size: str | None = None,
     ) -> str:
         """Generate an image from a text prompt and save to output_path.
 
         Returns the path to the saved image file.
         """
         return await asyncio.to_thread(
-            self._generate_image_blocking, prompt, output_path
+            self._generate_image_blocking, prompt, output_path, size
         )

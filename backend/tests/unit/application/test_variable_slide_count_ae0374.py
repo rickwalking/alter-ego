@@ -157,9 +157,9 @@ def test_invalid_ranged_contracts_are_rejected(change: str) -> None:
 class TestProjectPolicy:
     # Scenario: Projects are stamped by mode
     def test_create_time_versions(self) -> None:
-        assert create_time_policy_version("pov") == _POV
-        assert create_time_policy_version("news_analysis") == _V4
-        assert create_time_policy_version(None) == _V4
+        assert create_time_policy_version("pov") == "pov_hook_v2"
+        assert create_time_policy_version("news_analysis") == "hero_lower_third_v5"
+        assert create_time_policy_version(None) == "hero_lower_third_v5"
 
     # Scenario: A project's policy is sized to its slide count
     def test_sized_to_the_project(self) -> None:

@@ -89,7 +89,9 @@ class TestParallelImageGeneration:
         in_flight = 0
         lock = asyncio.Lock()
 
-        async def slow_generate(prompt: str, output_path: str) -> str:
+        async def slow_generate(
+            prompt: str, output_path: str, size: str | None = None
+        ) -> str:
             nonlocal call_count, max_concurrent, in_flight
             async with lock:
                 in_flight += 1
@@ -122,7 +124,9 @@ class TestParallelImageGeneration:
         """Each slide transitions pending → in_flight → done on the project."""
         published_states: list[list[str]] = []
 
-        async def capture(prompt: str, output_path: str) -> str:
+        async def capture(
+            prompt: str, output_path: str, size: str | None = None
+        ) -> str:
             return output_path
 
         image_service = AsyncMock()
@@ -160,7 +164,7 @@ class TestParallelImageGeneration:
 
         image_service = AsyncMock()
         image_service.generate_image = AsyncMock(
-            side_effect=lambda prompt, output_path: output_path
+            side_effect=lambda prompt, output_path, size=None: output_path
         )
         registry, repo = _registry_with_image_service(image_service)
         slide_entity = CarouselSlide(
@@ -200,7 +204,7 @@ class TestParallelImageGeneration:
         """
         captured_states: list[list[str]] = []
 
-        async def flaky(prompt: str, output_path: str) -> str:
+        async def flaky(prompt: str, output_path: str, size: str | None = None) -> str:
             if "slide 2" in prompt:
                 raise RuntimeError("OpenAI flaked")
             return output_path
@@ -298,7 +302,7 @@ class TestRateLimitAwareGeneration:
         # Scenario: Given a provider that 429s once then succeeds, when the images phase runs, then the runner waits >= the stated retry-after and the phase completes instead of aborting.
         attempts = 0
 
-        async def flaky(prompt: str, output_path: str) -> str:
+        async def flaky(prompt: str, output_path: str, size: str | None = None) -> str:
             nonlocal attempts
             attempts += 1
             if attempts == 1:
@@ -341,7 +345,7 @@ class TestRateLimitAwareGeneration:
         in_flight = 0
         lock = asyncio.Lock()
 
-        async def slow(prompt: str, output_path: str) -> str:
+        async def slow(prompt: str, output_path: str, size: str | None = None) -> str:
             nonlocal max_concurrent, in_flight
             async with lock:
                 in_flight += 1
@@ -393,7 +397,7 @@ class TestPartialCommitAndReentry:
         project = _project(tmp_path)
         entities = [self._slide_entity(project.id, i) for i in range(1, 3)]
 
-        async def flaky(prompt: str, output_path: str) -> str:
+        async def flaky(prompt: str, output_path: str, size: str | None = None) -> str:
             if "slide 2" in prompt:
                 raise RuntimeError("OpenAI flaked")
             return output_path
@@ -467,7 +471,9 @@ class TestPartialCommitAndReentry:
 
         generated_for: list[str] = []
 
-        async def generate(prompt: str, output_path: str) -> str:
+        async def generate(
+            prompt: str, output_path: str, size: str | None = None
+        ) -> str:
             generated_for.append(output_path)
             from PIL import Image as Inner
 
@@ -519,7 +525,7 @@ class TestProgressCallbackPort:
 
         image_service = AsyncMock()
         image_service.generate_image = AsyncMock(
-            side_effect=lambda prompt, output_path: output_path
+            side_effect=lambda prompt, output_path, size=None: output_path
         )
         registry, repo = _registry_with_image_service(image_service)
 
@@ -549,7 +555,7 @@ class TestProgressCallbackPort:
         """Without a progress port, the node still writes phase_progress (legacy)."""
         image_service = AsyncMock()
         image_service.generate_image = AsyncMock(
-            side_effect=lambda prompt, output_path: output_path
+            side_effect=lambda prompt, output_path, size=None: output_path
         )
         registry, repo = _registry_with_image_service(image_service)
 

@@ -3,7 +3,14 @@
 import html as html_module
 from dataclasses import dataclass
 
+from rag_backend.application.services.carousel.image_artwork import (
+    takes_full_pictures,
+)
 from rag_backend.application.services.carousel.types import SlideDict
+from rag_backend.application.services.carousel_template.css.full_picture import (
+    FULL_PICTURE_CLASS,
+    full_picture_css,
+)
 from rag_backend.application.services.carousel_template.css.styles import (
     get_neon_shell_css,
 )
@@ -207,6 +214,7 @@ def build_carousel_html(
     slides_html = ""
     role_layouts = pov_slide_strategies(project, total_slides)
     artwork = deck_artwork_slides(project, total_slides)
+    full_picture = takes_full_pictures(project)
     for slide in slides:
         slide_type = slide["type"]
         is_first_or_last = slide["number"] in {_FIRST_SLIDE_NUMBER, str(total_slides)}
@@ -231,6 +239,7 @@ def build_carousel_html(
                     total_slides=total_slides,
                     language=lang,
                     artwork=artwork is None or int(slide["number"]) in artwork,
+                    full_picture=full_picture,
                 ),
             )
         elif slide_type == SLIDE_TYPE_INTRO:
@@ -269,6 +278,10 @@ def build_carousel_html(
         override_block = ""
 
     css = get_neon_shell_css(theme)
+    page_class = "dark"
+    if full_picture:
+        css += full_picture_css(theme)
+        page_class = f"{page_class} {FULL_PICTURE_CLASS}"
 
     esc = html_module.escape
     title_text = esc(project.title or project.topic, quote=True)
@@ -277,7 +290,7 @@ def build_carousel_html(
     niche_text = esc(project.niche, quote=True)
 
     return f"""<!DOCTYPE html>
-<html class="dark" lang="{lang_attr}">
+<html class="{page_class}" lang="{lang_attr}">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">

@@ -91,7 +91,9 @@ class _Provider:
         self.during: Callable[[], Awaitable[None]] | None = None
         self.after_write: Callable[[], Awaitable[None]] | None = None
 
-    async def generate_image(self, prompt: str, output_path: str) -> str:
+    async def generate_image(
+        self, prompt: str, output_path: str, size: str | None = None
+    ) -> str:
         self.calls += 1
         if self.fail:
             raise RuntimeError("provider down")

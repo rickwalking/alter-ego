@@ -81,7 +81,9 @@ class _WritingProvider:
         self.payload = payload
         self.prompts: list[str] = []
 
-    async def generate_image(self, prompt: str, output_path: str) -> str:
+    async def generate_image(
+        self, prompt: str, output_path: str, size: str | None = None
+    ) -> str:
         self.prompts.append(prompt)
         if self.payload:
             Path(output_path).write_bytes(self.payload)

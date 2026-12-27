@@ -1,5 +1,6 @@
 "use client";
 
+import { SLIDE_GENERATION_STATUS } from "@/constants/create";
 import { PHASE_PROGRESS_TAG_TO_EDITORIAL_PHASE } from "@/constants/editorial-workflow";
 import { WORKFLOW_PHASES, WORKFLOW_PHASE_STATUS } from "@/constants/workflow";
 import type { EditorialWorkflowState } from "@/modules/publishing";
@@ -65,6 +66,19 @@ function isMaking(
 function progressOf(state: EditorialWorkflowState | null): LiveProgress | null {
   const progress = parseProgress(state?.phase_progress);
   return progress?.total === 0 ? null : progress;
+}
+
+/** The slides whose picture failed in the last try of the pictures' step. */
+export function slidesWithoutPicture(
+  state: EditorialWorkflowState | null,
+): number[] {
+  const progress = parseProgress(state?.phase_progress);
+  if (!progress || !isProgressOfPhase(progress, state?.current_phase)) {
+    return [];
+  }
+  return (progress.slides ?? [])
+    .filter((slide) => slide.status === SLIDE_GENERATION_STATUS.FAILED)
+    .map((slide) => slide.number);
 }
 
 /**

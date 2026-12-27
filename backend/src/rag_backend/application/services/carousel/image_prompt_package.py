@@ -10,6 +10,9 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from hashlib import sha256
 
+from rag_backend.application.services.carousel.image_artwork import (
+    takes_full_pictures,
+)
 from rag_backend.application.services.carousel.theme_resolver import resolve_theme
 from rag_backend.application.services.carousel.types import SlideData
 from rag_backend.application.services.image_prompt_sanitizer import (
@@ -18,12 +21,14 @@ from rag_backend.application.services.image_prompt_sanitizer import (
 from rag_backend.application.services.image_style_strategies import (
     IMAGE_STRATEGY_REGISTRY,
     OpenAIComicNeonStrategy,
+    tall_picture_prompt,
 )
 from rag_backend.domain.constants import IMAGE_MODEL_OPENAI
 from rag_backend.domain.models import CarouselProject
 from rag_backend.domain.protocols import ImageStyleStrategy
 
 HASH_SEPARATOR = b"\0"
+TALL_PICTURE_SIZE = "1024x1536"
 METADATA_CONTENT_SHA = "image_content_sha256"
 METADATA_GENERATION_KEY = "image_generation_key"
 METADATA_MODEL = "image_generation_model"
@@ -55,6 +60,7 @@ class ImagePromptPackage:
     style: str
     theme_name: str
     theme_colors: dict[str, str]
+    size: str | None = None
 
 
 def render_image_prompt_package(
@@ -66,6 +72,9 @@ def render_image_prompt_package(
         raw_prompt = sanitize_image_prompt(raw_prompt)
     theme = request.theme or resolve_theme(request.project)
     rendered_prompt = _strategy_for_project(request.project).wrap(raw_prompt, theme)
+    tall = takes_full_pictures(request.project)
+    if tall:
+        rendered_prompt = tall_picture_prompt(rendered_prompt)
     generation_key = sha256_parts((
         request.project.image_model,
         request.project.image_style,
@@ -82,6 +91,7 @@ def render_image_prompt_package(
         style=request.project.image_style,
         theme_name=request.project.theme,
         theme_colors=dict(theme),
+        size=TALL_PICTURE_SIZE if tall else None,
     )
 
 

@@ -221,7 +221,9 @@ class FakeImageGenerator:
     write_file: bool = True
     honor_marker: bool = True
 
-    async def generate_image(self, prompt: str, output_path: str) -> str:
+    async def generate_image(
+        self, prompt: str, output_path: str, size: str | None = None
+    ) -> str:
         self.prompts.append(prompt)
         if self.honor_marker and FAIL_IMAGE_MARKER in prompt:
             raise RuntimeError("provider refused the prompt")

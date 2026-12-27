@@ -1,4 +1,4 @@
-"""Slide-count ranges and roles in presentation contracts (ADR-0021).
+"""Slide-count ranges, roles and the look in presentation contracts (ADR-0021).
 
 A contract without ``slide_count_min``/``slide_count_max`` keeps its fixed
 ``slide_count`` exactly as before. A ranged contract lists its LONGEST
@@ -19,12 +19,15 @@ from rag_backend.application.services.carousel.presentation_policy_types import 
 )
 from rag_backend.domain.constants.presentation_policy import (
     ERR_PRESENTATION_POLICY_INVALID,
+    LOOK_CLASSIC,
+    PRESENTATION_LOOKS,
 )
 from rag_backend.domain.constants.presentation_roles import (
     KNOWN_ROLES,
     ROLE_SLIDE_TYPES,
 )
 
+KEY_LOOK = "look"
 KEY_SLIDE_COUNT_MIN = "slide_count_min"
 KEY_SLIDE_COUNT_MAX = "slide_count_max"
 KEY_SLIDE_COUNT_DEFAULT = "slide_count_default"
@@ -73,6 +76,14 @@ def parse_slide_range(
     return span
 
 
+def parse_look(document: Mapping[str, object]) -> str:
+    """How the contract's slides are drawn; the classic look when it names none."""
+    look = document.get(KEY_LOOK, LOOK_CLASSIC)
+    if not isinstance(look, str) or look not in PRESENTATION_LOOKS:
+        raise PresentationPolicyError(ERR_PRESENTATION_POLICY_INVALID)
+    return look
+
+
 def _check_range(span: SlideCountRange, longest: int, optional: int) -> None:
     valid = (
         1 <= span.minimum <= span.maximum
@@ -115,10 +126,12 @@ def expand_policy_for_count(
 
 __all__ = [
     "ERR_SLIDE_COUNT_OUT_OF_RANGE",
+    "KEY_LOOK",
     "KEY_SLIDE_COUNT_DEFAULT",
     "KEY_SLIDE_COUNT_MAX",
     "KEY_SLIDE_COUNT_MIN",
     "expand_policy_for_count",
+    "parse_look",
     "parse_slide_range",
     "validate_roles",
 ]

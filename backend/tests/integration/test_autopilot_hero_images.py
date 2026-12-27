@@ -142,7 +142,9 @@ class _ImageVendor:
 
     calls: list[str] = field(default_factory=list)
 
-    async def generate_image(self, prompt: str, output_path: str) -> str:
+    async def generate_image(
+        self, prompt: str, output_path: str, size: str | None = None
+    ) -> str:
         del prompt
         self.calls.append(output_path)
         Path(output_path).parent.mkdir(parents=True, exist_ok=True)

@@ -4,7 +4,10 @@ Rules for Gemini-based slide images. Style is **server-enforced** — the LLM de
 
 ## Scope
 
-Generate images for **intro + content slides only** (slides 1-4). Closing (5) and CTA (6) slides do not get images — closing is a checklist layout; CTA is save/share buttons.
+The deck's contract names the slides that get an image (`image_required`, `artwork_slides`):
+
+- **New decks** (`hero_lower_third_v5`, `pov_hook_v2`, `educational_v2`): every slide except the CTA has its own image, tall (1024x1536) because it fills the slide. Slide 1 of a "Ponto de Vista" deck is the owner's photo. A template that draws its own objects takes no image.
+- **Earlier contracts**: intro + content slides only (slides 1-4 of the fixed Radar IA deck). Closing and CTA slides do not get images.
 
 **Anti-pattern:** Filtering to `slide_type == 'content'` only skips the intro hero image. See [`anti-patterns.md`](anti-patterns.md).
 
@@ -27,7 +30,7 @@ The LLM's `image_prompt` is a **scene description only**. The server wraps it wi
 Full contract and examples: [`content-contracts.md`](content-contracts.md#image_prompt-contract-scene-description-only).
 
 **"Ponto de Vista" decks (AE-0376, `pov_hook_v1` + `pov_editorial`):** the cyberpunk rule
-above is for Radar IA artwork. A POV deck generates artwork only for its `point` slides, as a
+above is for Radar IA artwork. An earlier POV deck generates artwork only for its `point` slides, as a
 light flat-editorial illustration (calm, explanatory, not neon). Slide 1 is the owner's uploaded
 photo and the statement/twist/save slides have no artwork. Real screenshots and diagrams the
 owner uploads as source materials may be described as the scene; never invent a UI, a result or

@@ -8,6 +8,7 @@ from rag_backend.domain.constants.carousel_presentation import (
     DEFAULT_VIOLATION_SEVERITY,
     SEVERITY_WARNING,
 )
+from rag_backend.domain.constants.presentation_policy import LOOK_CLASSIC
 
 
 @dataclass(frozen=True)
@@ -123,7 +124,8 @@ class CarouselPresentationPolicy:
     Severity and casing metadata parse as empty for v1 policies, so every violation
     defaults to blocker and no casing rules fire. ``quality_rubric`` is the LLM quality
     rubric (empty for v1). ``slide_count_range`` lists the accepted deck sizes; None
-    means exactly ``slide_count``.
+    means exactly ``slide_count``. ``look`` is how the slides are drawn: ``classic``
+    unless the contract names another.
     """
 
     version: str
@@ -143,6 +145,7 @@ class CarouselPresentationPolicy:
     proper_nouns: tuple[str, ...] = ()
     quality_rubric: tuple[QualityRubricItem, ...] = ()
     slide_count_range: SlideCountRange | None = None
+    look: str = LOOK_CLASSIC
 
     @property
     def slide_range(self) -> SlideCountRange:

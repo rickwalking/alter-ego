@@ -19,7 +19,14 @@ in-flight and completed projects keep their frozen semantics.
 
 | `hero_lower_third_v4` | AE-0374 (ADR-0021): v3 + per-slide `role` for the Radar IA angle (hook, one `news` summary, `impact` slides, optional `twist`, `verdict` closing); 7 slides, or 8 with the twist; no generated artwork on the news summary, twist and verdict. Stamped on new Radar IA carousels. |
 | `pov_hook_v1` | AE-0374 (ADR-0021): "Ponto de Vista". 8-10 slides (hook, rehook, pov, 2-4 points, twist, save, cta); only the point slides need artwork; POV copy budgets. Stamped on new POV carousels. |
+| `hero_lower_third_v5`, `pov_hook_v2`, `educational_v2` | The three contracts above with `image_required` on every slide but the CTA (slide 1 of `pov_hook_v2` keeps the owner's photo) and `look: full_picture`: tall 1024x1536 pictures that fill the slide, no text under 24 px, a shade only behind the copy, a subject badge only when it is short, no audience line. Stamped on new carousels. A template that draws its own objects takes neither. |
 | `educational_v1` | AE-0651: explains a rule without news. 7-8 slides (hook, overview, three `rule`, optional `twist`, save, cta). No generated artwork. A `rule` or `twist` slide without a citation is a blocker (`citation_missing`). Stamped on new educational carousels. |
+
+## Look (`look`)
+
+How the slides are drawn: `classic` (the default) or `full_picture`
+(`css/full_picture.py`). The look is part of the contract, so a carousel made before
+keeps the slides it was approved with, and a new render of it draws the same.
 
 ## Slide-count ranges and roles (`slide_count_min/max/default`, `role`, `optional`; v4+)
 

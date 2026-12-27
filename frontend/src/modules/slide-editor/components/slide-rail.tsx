@@ -2,20 +2,37 @@
 
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
+import { STAGE } from "../constants";
 import { toFix } from "../lib/issues";
 import type { EditorPartProps, SlideThumbProps } from "../types";
 import { SlideFrame } from "./slide-frame";
 
+type SlideState = Pick<SlideThumbProps, "slide" | "toFix" | "pictureMissing">;
+
 const THUMB_ROOM = { width: 96, height: 120 };
 
-function stateColor(approved: boolean, open: number): string {
+function stateColor({
+  slide: { approved },
+  toFix: open,
+  pictureMissing,
+}: Readonly<SlideState>): string {
+  if (pictureMissing) {
+    return "text-neon-amber";
+  }
   if (approved) {
     return "text-neon-green";
   }
   return open > 0 ? "text-neon-amber" : "text-text-muted";
 }
 
-function stateOf(approved: boolean, open: number): string {
+function stateOf({
+  slide: { approved },
+  toFix: open,
+  pictureMissing,
+}: Readonly<SlideState>): string {
+  if (pictureMissing) {
+    return "noPicture";
+  }
   if (approved) {
     return "approved";
   }
@@ -26,12 +43,14 @@ function SlideThumb({
   slide,
   toFix: open,
   drawing,
+  pictureMissing,
   position,
   current,
   onShow,
 }: Readonly<SlideThumbProps>): React.ReactElement {
   const t = useTranslations("slideEditor.rail");
-  const state = t(stateOf(slide.approved, open), { count: open });
+  const known = { slide, toFix: open, pictureMissing };
+  const state = t(stateOf(known), { count: open });
   return (
     <button
       type="button"
@@ -67,7 +86,7 @@ function SlideThumb({
         <span
           className={cn(
             "mt-1.5 block text-xs font-semibold max-lg:h-1 max-lg:overflow-hidden max-lg:rounded-sm max-lg:bg-current",
-            stateColor(slide.approved, open),
+            stateColor(known),
           )}
         >
           {state}
@@ -82,6 +101,10 @@ export function SlideRail({
   view,
 }: Readonly<EditorPartProps>): React.ReactElement {
   const t = useTranslations("slideEditor.rail");
+  const missing =
+    view.editing.server.stage === STAGE.REVIEW
+      ? []
+      : (view.drawing?.withoutPicture ?? []);
   return (
     <nav
       aria-label={t("label")}
@@ -93,6 +116,7 @@ export function SlideRail({
           slide={slide}
           toFix={view.version ? 0 : toFix(view.editing, slide.index)}
           drawing={view.drawing}
+          pictureMissing={missing.includes(slide.index)}
           position={position}
           current={slide.index === view.current}
           onShow={() => view.show(slide.index)}

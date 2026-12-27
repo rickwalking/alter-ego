@@ -15,6 +15,7 @@ from rag_backend.application.services.carousel_template.helpers import (
 )
 from rag_backend.application.services.carousel_template.pov_shell import (
     PovShellConfig,
+    has_full_picture,
     render_pov_shell,
 )
 from rag_backend.application.services.carousel_template.strategies import news_quote
@@ -49,13 +50,11 @@ class InsightQuoteStrategy:
         *,
         options: _RenderOptions | None = None,
     ) -> str:
-        opts = options or {}
-        total_slides: int = opts.get("total_slides", 0)  # type: ignore[assignment]
         insight = slide.get("insight")
         if not insight or not isinstance(insight, dict):
             return _FALLBACK.render(slide, project, theme, options=options)
         if news_quote.is_news_quote(insight):
-            return _render_news_quote(slide, project, total_slides)
+            return _render_news_quote(slide, project, options)
 
         quote = _render_inline(str(insight.get("quote") or ""))
         attribution = _render_inline(str(insight.get("attribution") or ""))
@@ -75,7 +74,9 @@ class InsightQuoteStrategy:
 
 
 def _render_news_quote(
-    slide: Mapping[str, object], project: CarouselProject, total_slides: int
+    slide: Mapping[str, object],
+    project: CarouselProject,
+    options: _RenderOptions | None,
 ) -> str:
     """Heading, body and the verified quote card on the POV shell."""
     insight = slide.get("insight")
@@ -85,12 +86,14 @@ def _render_news_quote(
     return render_pov_shell(
         PovShellConfig(
             slide_number=str(slide.get("number", "")),
-            total_slides=total_slides,
+            total_slides=(options or {}).get("total_slides", 0),
             copy_inner_html=(
                 f'<h2 class="pov-statement-heading">{heading}</h2>\n'
                 f"      {body_html}\n      {card}"
             ),
             layout=_NEWS_QUOTE_LAYOUT,
+            show_picture=has_full_picture(options),
+            picture_alt=str(slide.get("heading") or ""),
         ),
         project,
     )

@@ -22,6 +22,7 @@ export function WorkflowFailedCard({
   recoveryAction,
   restartLabel,
   restartDisabled = false,
+  slidesWithoutPicture = [],
 }: Readonly<WorkflowFailedCardProps>): React.ReactElement {
   const t = useTranslations("editorialWorkflow");
 
@@ -42,6 +43,14 @@ export function WorkflowFailedCard({
       <p style={{ color: TEXT_DIM, fontSize: "13px", margin: "0 0 4px 0" }}>
         {t("failed.description", { phase: phaseLabel })}
       </p>
+      {slidesWithoutPicture.length > 0 ? (
+        <p style={{ color: TEXT, fontSize: "13px", margin: "8px 0 4px 0" }}>
+          {t("failed.pictures", {
+            count: slidesWithoutPicture.length,
+            slides: slidesWithoutPicture.join(", "),
+          })}
+        </p>
+      ) : null}
       {errorMessage ? (
         <>
           <p

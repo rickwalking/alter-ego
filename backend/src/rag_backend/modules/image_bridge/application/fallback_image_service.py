@@ -39,10 +39,14 @@ class FallbackImageService(ImageGenerationService):
     def __init__(self, config: FallbackImageConfig) -> None:
         self._config = config
 
-    async def generate_image(self, prompt: str, output_path: str) -> str:
+    async def generate_image(
+        self, prompt: str, output_path: str, size: str | None = None
+    ) -> str:
         """Generate with the primary, falling back on any exception."""
         try:
-            result = await self._config.primary.generate_image(prompt, output_path)
+            result = await self._config.primary.generate_image(
+                prompt, output_path, size
+            )
         except Exception as exc:
             if not self._config.fallback_enabled:
                 raise
@@ -51,7 +55,9 @@ class FallbackImageService(ImageGenerationService):
                 image_provider=PROVIDER_OPENAI_FALLBACK,
                 reason=failure_reason(exc),
             )
-            result = await self._config.fallback.generate_image(prompt, output_path)
+            result = await self._config.fallback.generate_image(
+                prompt, output_path, size
+            )
             logger.info(LOG_IMAGE_GENERATED, image_provider=PROVIDER_OPENAI_FALLBACK)
             return result
         logger.info(LOG_IMAGE_GENERATED, image_provider=PROVIDER_GROKBOT)

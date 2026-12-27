@@ -163,7 +163,8 @@ class SlideDrawingResponse(BaseModel):
     """A page with every slide drawn as in the final files.
 
     ``slide_selector`` finds the slides in it, in order. The page is meant for a frame
-    of ``page_width`` by ``page_height`` without scripts.
+    of ``page_width`` by ``page_height`` without scripts. ``without_picture`` names the
+    slides whose picture is not made.
     """
 
     revision: int
@@ -171,6 +172,7 @@ class SlideDrawingResponse(BaseModel):
     slide_selector: str
     page_width: int
     page_height: int
+    without_picture: list[int] = Field(default_factory=list)
 
 
 class SlideVersionResponse(BaseModel):

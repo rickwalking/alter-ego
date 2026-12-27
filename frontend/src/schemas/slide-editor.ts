@@ -57,6 +57,7 @@ export const slideDrawingSchema = z.object({
   slide_selector: z.string(),
   page_width: z.number(),
   page_height: z.number(),
+  without_picture: z.array(z.number()).default([]),
 });
 
 const slideVersionSchema = z.object({

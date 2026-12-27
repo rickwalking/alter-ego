@@ -61,6 +61,8 @@ export interface DrawnDeck {
   selector: string;
   width: number;
   height: number;
+  /** The slides whose picture is not made. */
+  withoutPicture: number[];
 }
 
 /** What a person does in the drawing. */
@@ -218,6 +220,8 @@ export interface SlideThumbProps {
   slide: SlideWork;
   toFix: number;
   drawing: DrawnDeck | null;
+  /** The slide should have a picture by now and has none. */
+  pictureMissing: boolean;
   position: number;
   current: boolean;
   onShow: () => void;
@@ -311,6 +315,11 @@ export interface FilesNoticeProps {
   made: FilesMade;
   projectId: string;
 }
+
+export type PictureNoticeProps = Pick<
+  EditorNoticesProps,
+  "view" | "running" | "projectId"
+>;
 
 export type StateNoticesProps = Pick<EditorNoticesProps, "view" | "running">;
 

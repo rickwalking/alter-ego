@@ -60,7 +60,9 @@ class FakeImageService(ImageGenerationService):
     def __init__(self) -> None:
         self.calls: list[tuple[str, str]] = []
 
-    async def generate_image(self, prompt: str, output_path: str) -> str:
+    async def generate_image(
+        self, prompt: str, output_path: str, size: str | None = None
+    ) -> str:
         self.calls.append((prompt, output_path))
         path = Path(output_path)
         path.parent.mkdir(parents=True, exist_ok=True)

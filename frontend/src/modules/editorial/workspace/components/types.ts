@@ -54,6 +54,8 @@ export interface WorkflowFailedCardProps {
   /** Names the restart and makes it the secondary action. */
   restartLabel?: string;
   restartDisabled?: boolean;
+  /** The slides whose picture was not made; the others keep theirs. */
+  slidesWithoutPicture?: number[];
 }
 
 /**

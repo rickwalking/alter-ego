@@ -89,7 +89,9 @@ class SlowImageGenerator(FakeImageGenerator):
 
     started: list[str] = field(default_factory=list)
 
-    async def generate_image(self, prompt: str, output_path: str) -> str:
+    async def generate_image(
+        self, prompt: str, output_path: str, size: str | None = None
+    ) -> str:
         self.started.append(prompt)
         if SLOW_MARKER in prompt:
             await asyncio.sleep(30)
