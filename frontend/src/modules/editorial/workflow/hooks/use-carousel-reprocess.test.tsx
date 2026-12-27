@@ -187,6 +187,44 @@ describe("useCarouselReprocess", () => {
     expect(mockFetch).toHaveBeenCalledTimes(terminalCalls);
   });
 
+  /** Scenario: An old failure goes away when the carousel moves on (AE-0735) */
+  it("asks again when the carousel has a new version", async () => {
+    mockFetch.mockResolvedValueOnce(reply(200, capability()));
+    const { result, rerender } = renderHook(
+      ({ version }: { version: number | undefined }) =>
+        useCarouselReprocess({
+          projectId: PROJECT_ID,
+          enabled: true,
+          fallbackExpectedVersion: version,
+          refreshWorkflow: () => Promise.resolve(null),
+        }),
+      { wrapper, initialProps: { version: undefined as number | undefined } },
+    );
+    await waitFor(() =>
+      expect(result.current.capability?.status).toBe("dead_letter"),
+    );
+    rerender({ version: 4 });
+    rerender({ version: 4 });
+    expect(mockFetch).toHaveBeenCalledTimes(1);
+
+    mockFetch.mockResolvedValueOnce(
+      reply(
+        200,
+        capability({
+          status: "succeeded",
+          stuck_kind: null,
+          last_error_code: null,
+          lock_version: 5,
+        }),
+      ),
+    );
+    rerender({ version: 5 });
+    await waitFor(() =>
+      expect(result.current.capability?.status).toBe("succeeded"),
+    );
+    expect(mockFetch).toHaveBeenCalledTimes(2);
+  });
+
   /** Scenario: Ordinary active work polls slowly while stuck work polls for progress */
   it("uses slow polling for ordinary work after an accepted run settles", async () => {
     mockFetch.mockResolvedValueOnce(reply(200, capability()));

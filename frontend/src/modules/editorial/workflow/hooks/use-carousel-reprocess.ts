@@ -207,6 +207,24 @@ function useGenerationLogPollRefresh(
   }, [dataUpdatedAt, projectId, queryClient]);
 }
 
+/** A finished answer is not polled, so ask again once the carousel moves on. */
+function useRefreshOnNewVersion(
+  projectId: string,
+  version: number | undefined,
+): void {
+  const queryClient = useQueryClient();
+  const previous = useRef(version);
+  useEffect(() => {
+    if (version === undefined || previous.current === version) return;
+    const first = previous.current === undefined;
+    previous.current = version;
+    if (first) return;
+    void queryClient.invalidateQueries({
+      queryKey: carouselReprocessKeys.detail(projectId),
+    });
+  }, [projectId, queryClient, version]);
+}
+
 function useReprocessQuery(
   projectId: string,
   enabled: boolean,
@@ -300,6 +318,7 @@ export function useCarouselReprocess(
     progressRunId,
   );
   useGenerationLogPollRefresh(options.projectId, query.dataUpdatedAt);
+  useRefreshOnNewVersion(options.projectId, options.fallbackExpectedVersion);
   const forbidden = isStatus(query.error, HTTP_STATUS.FORBIDDEN);
   const capability = forbidden ? null : (query.data ?? null);
   const action = useReprocessAction(options, capability, markProgressRequested);

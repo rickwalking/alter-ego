@@ -23,7 +23,10 @@ import {
   type FinalReviewCopy,
 } from "./phase-review/use-final-review-copy";
 import { resolveBlogMarkdown } from "./create-phase-review-helpers";
-import { QualityTab } from "./phase-review/final-review-quality-tab";
+import {
+  hasQualityScores,
+  QualityTab,
+} from "./phase-review/final-review-quality-tab";
 import { ScoreHold } from "./phase-review/score-hold";
 
 interface FinalReviewTabsProps {
@@ -117,8 +120,10 @@ export function CreateFinalReviewTabs({
     { id: FINAL_REVIEW_TABS.LINKEDIN, label: t("tabs.linkedin") },
     { id: FINAL_REVIEW_TABS.QUALITY, label: t("tabs.quality") },
   ];
-  const shownTabs = tabs.filter(
-    (tab) => personal || !PERSONAL_TABS.includes(tab.id),
+  const shownTabs = tabs.filter((tab) =>
+    personal
+      ? tab.id !== FINAL_REVIEW_TABS.QUALITY || hasQualityScores(state)
+      : !PERSONAL_TABS.includes(tab.id),
   );
   const copyTab =
     activeTab === FINAL_REVIEW_TABS.CAPTION ||

@@ -52,6 +52,7 @@ router = APIRouter(tags=["carousel-slide-editor"], responses=REFUSALS)
 PATH_EDITOR = "/{project_id}/editor"
 ERR_VERSION_NOT_FOUND = "slide_version_not_found"
 _FILE_CACHE_HEADERS = {"Cache-Control": "private, max-age=60"}
+_NO_STORE_HEADERS = {"Cache-Control": "no-store"}
 _FILES_URL = "/api/carousels/{project_id}/editor/files/"
 
 
@@ -141,10 +142,18 @@ async def draw_slides(
     response_class=FileResponse,
 )
 async def get_drawing_file(name: str, carousel: OpenCarouselDep) -> FileResponse:
-    """The artwork itself: the preview route answers with the finished slide."""
+    """The artwork itself: the preview route answers with the finished slide.
+
+    A picture that is not made yet comes later under the same name, so nothing may
+    keep the answer that it is missing.
+    """
     found = drawing_file(carousel, name)
     if found is None:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, detail=ERR_IMAGE_NOT_FOUND)
+        raise HTTPException(
+            status.HTTP_404_NOT_FOUND,
+            detail=ERR_IMAGE_NOT_FOUND,
+            headers=_NO_STORE_HEADERS,
+        )
     return FileResponse(found, headers=_FILE_CACHE_HEADERS)
 
 

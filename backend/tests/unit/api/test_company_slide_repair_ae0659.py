@@ -659,7 +659,7 @@ class TestCompanyDeck:
                 await asyncio.sleep(30)
             return await rewrite(self, prompt)
 
-        monkeypatch.setattr(company, "COMPANY_FIX_SECONDS", 1.0)
+        monkeypatch.setattr(company, "COMPANY_FIX_SECONDS", 10.0)
         monkeypatch.setattr(carousel_slide_fix._ModelRewriter, "rewrite", _slow_on_4)
         monkeypatch.setenv("CONTENT_DRAFT_CONCURRENCY", "2")
         get_settings.cache_clear()

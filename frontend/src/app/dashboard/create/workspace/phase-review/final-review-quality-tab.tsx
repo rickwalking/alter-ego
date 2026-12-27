@@ -66,6 +66,12 @@ function RubricScoresPanel({
   );
 }
 
+/** A personal carousel without a rubric is never scored, so it has no scores. */
+export function hasQualityScores(state: EditorialWorkflowState): boolean {
+  const scores = resolveRubricScores(state);
+  return Object.keys(scores).length > 0 && !isNotScored(scores);
+}
+
 /**
  * The final review "Qualidade" tab: the carousel's rubric scores (each
  * criterion flagged when below its threshold), any other score map as
