@@ -4,20 +4,17 @@ import { NeonInput } from "@/components/atoms/neon-input";
 import { NeonFormField } from "@/components/molecules/neon-form-field";
 import { LOGIN_FORM_ACTION } from "@/constants/auth";
 import { BG_CARD } from "@/constants/neon";
-import type { LoginController } from "./use-login";
+import { LOGIN_FIELDS, type LoginController } from "./use-login";
 
 /**
  * The sign-in form. It is a real POST form: submitted before hydration (or
  * without JavaScript) it posts to `/auth/login`, never a GET that would put the
- * email and password in the URL. Hydrated, `handleSubmit` takes over.
+ * email and password in the URL. Hydrated, `handleSubmit` takes over. The
+ * fields keep their own values: a browser may fill them before React runs.
  */
 export function LoginForm({
-  email,
-  password,
   error,
   isLoading,
-  setEmail,
-  setPassword,
   handleSubmit,
 }: Readonly<LoginController>) {
   const t = useTranslations("auth");
@@ -55,11 +52,10 @@ export function LoginForm({
       <NeonFormField label={t("emailLabel")} name="email" required>
         <NeonInput
           id="email"
-          name="email"
+          name={LOGIN_FIELDS.EMAIL}
           type="email"
           required
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
+          autoComplete="username"
           placeholder={t("emailPlaceholder")}
         />
       </NeonFormField>
@@ -72,11 +68,10 @@ export function LoginForm({
       >
         <NeonInput
           id="password"
-          name="password"
+          name={LOGIN_FIELDS.PASSWORD}
           type="password"
           required
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
+          autoComplete="current-password"
           placeholder={t("passwordPlaceholder")}
         />
       </NeonFormField>

@@ -13,30 +13,35 @@ import {
 } from "@/constants/auth";
 import { HTTP_STATUS } from "@/constants/api";
 import { sanitizeLoginRedirect } from "@/modules/identity";
+import { formText } from "@/lib/form-text";
 import { errorBodyCode, responseErrorBody } from "@/lib/response-error";
 
 export interface LoginController {
-  email: string;
-  password: string;
   error: string;
   isLoading: boolean;
-  setEmail: (value: string) => void;
-  setPassword: (value: string) => void;
-  handleSubmit: (e: React.SubmitEvent) => Promise<void>;
+  handleSubmit: (e: React.SubmitEvent<HTMLFormElement>) => Promise<void>;
 }
 
 const HTTP_TOO_MANY_REQUESTS = 429;
+const HTTP_UNPROCESSABLE = 422;
+
+/** The names of the fields of the sign-in form. */
+export const LOGIN_FIELDS = { EMAIL: "email", PASSWORD: "password" } as const;
+
 const LOGIN_ERROR_KEY = "loginError";
 const SERVER_UNREACHABLE_KEY = "serverUnreachable";
 
 /**
  * The `auth` message key of a failed sign-in: rate-limited, a server or proxy
- * failure (5xx), a deactivated account (its stable `code`), else invalid
+ * failure (5xx), fields the API could not read (422), a deactivated account (its stable `code`), else invalid
  * credentials. The API's English `detail` is never shown.
  */
 async function loginFailureKey(response: Response): Promise<string> {
   if (response.status === HTTP_TOO_MANY_REQUESTS) {
     return "tooManyAttempts";
+  }
+  if (response.status === HTTP_UNPROCESSABLE) {
+    return "loginIncomplete";
   }
   if (response.status >= HTTP_STATUS.INTERNAL_SERVER_ERROR) {
     return SERVER_UNREACHABLE_KEY;
@@ -68,15 +73,15 @@ function useSessionExpiredNotice(setError: (message: string) => void) {
 export function useLogin(): LoginController {
   const t = useTranslations("auth");
   const router = useRouter();
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
 
   useSessionExpiredNotice(setError);
 
-  const handleSubmit = async (e: React.SubmitEvent) => {
+  const handleSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
+    const email = formText(e.currentTarget, LOGIN_FIELDS.EMAIL);
+    const password = formText(e.currentTarget, LOGIN_FIELDS.PASSWORD);
     setError("");
     setIsLoading(true);
 
@@ -107,12 +112,8 @@ export function useLogin(): LoginController {
   };
 
   return {
-    email,
-    password,
     error,
     isLoading,
-    setEmail,
-    setPassword,
     handleSubmit,
   };
 }

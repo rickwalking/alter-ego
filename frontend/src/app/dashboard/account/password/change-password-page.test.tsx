@@ -85,6 +85,27 @@ afterEach(() => {
 });
 
 describe("change-password page", () => {
+  // Scenario: The browser fills in the current password
+  it("sends a current password that no change event told", async () => {
+    const fetchMock = stubApi({ forced: true, change: { status: 204 } });
+    renderPage();
+    const fill = (label: RegExp, value: string): void => {
+      screen.getByLabelText<HTMLInputElement>(label).value = value;
+    };
+    await screen.findByLabelText(/temporary password/i);
+    fill(/temporary password/i, CURRENT);
+    fill(/^new password/i, NEXT);
+    fill(/confirm the new password/i, NEXT);
+    await userEvent.click(
+      screen.getByRole("button", { name: "Change password" }),
+    );
+
+    await waitFor(() => expect(changeCalls(fetchMock)).toHaveLength(1));
+    const sent = changeCalls(fetchMock)[0]?.[1] as RequestInit;
+    expect(sent.body).toContain(CURRENT);
+    expect(sent.body).toContain(NEXT);
+  });
+
   // Scenario: A user changes their password from the dashboard
   it("changes the password, shows success and clears the form", async () => {
     const fetchMock = stubApi({ forced: false, change: { status: 204 } });

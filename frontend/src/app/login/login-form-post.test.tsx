@@ -14,15 +14,7 @@ describe("server-rendered password forms", () => {
   // Scenario: The login form is a POST form before hydration
   it("renders the login form as a POST to /auth/login", () => {
     const markup = renderToString(
-      <LoginForm
-        email=""
-        password=""
-        error=""
-        isLoading={false}
-        setEmail={vi.fn()}
-        setPassword={vi.fn()}
-        handleSubmit={vi.fn()}
-      />,
+      <LoginForm error="" isLoading={false} handleSubmit={vi.fn()} />,
     );
 
     const form = formTagOf(markup);

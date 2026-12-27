@@ -52,10 +52,8 @@ export type PasswordChangeErrorKey =
 
 /** State and actions of the change-password form. */
 export interface ChangePasswordController {
-  values: PasswordChangeValues;
   errorKey: PasswordChangeErrorKey | null;
   succeeded: boolean;
   isLoading: boolean;
-  setField: (field: keyof PasswordChangeValues, value: string) => void;
-  handleSubmit: (event: React.SubmitEvent) => Promise<void>;
+  handleSubmit: (event: React.SubmitEvent<HTMLFormElement>) => Promise<void>;
 }

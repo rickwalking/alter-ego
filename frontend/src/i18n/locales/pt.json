@@ -1845,6 +1845,7 @@
     "signIn": "Entrar",
     "signingIn": "Entrando...",
     "loginError": "Email ou senha inválidos",
+    "loginIncomplete": "Digite o email completo e a senha e tente de novo.",
     "tooManyAttempts": "Muitas tentativas de entrar. Aguarde um minuto e tente de novo.",
     "sessionExpired": "Sua sessão expirou. Entre novamente.",
     "forbiddenTitle": "Acesso Negado",

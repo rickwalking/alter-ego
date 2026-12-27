@@ -11,9 +11,10 @@ import {
   NEON_GREEN,
   NEON_RED,
 } from "@/constants/neon";
-import type {
-  ChangePasswordController,
-  PasswordChangeValues,
+import {
+  PASSWORD_FIELD_NAMES,
+  type ChangePasswordController,
+  type PasswordChangeValues,
 } from "@/modules/identity";
 
 const AUTOCOMPLETE_CURRENT = "current-password";
@@ -26,13 +27,12 @@ const ALERT_STYLE = {
 const ERROR_BACKGROUND = "rgb(var(--rgb-red) / 0.12)";
 const SUCCESS_BACKGROUND = "rgb(var(--rgb-green) / 0.12)";
 
-/** One password input of the form, labelled and wired to the controller. */
+/** One labelled password input. It keeps its own value: a browser may fill it. */
 interface PasswordFieldProps {
   field: keyof PasswordChangeValues;
   label: string;
   autoComplete: string;
   hint?: string;
-  controller: ChangePasswordController;
 }
 
 function PasswordField({
@@ -40,9 +40,8 @@ function PasswordField({
   label,
   autoComplete,
   hint,
-  controller,
 }: Readonly<PasswordFieldProps>): React.ReactElement {
-  const id = `password-${field}`;
+  const id = PASSWORD_FIELD_NAMES[field];
   return (
     <NeonFormField label={label} name={id} hint={hint} required>
       <NeonInput
@@ -51,8 +50,6 @@ function PasswordField({
         type="password"
         required
         autoComplete={autoComplete}
-        value={controller.values[field]}
-        onChange={(e) => controller.setField(field, e.target.value)}
       />
     </NeonFormField>
   );
@@ -132,20 +129,17 @@ export function ChangePasswordForm({
         field="current"
         label={forced ? t("temporaryLabel") : t("currentLabel")}
         autoComplete={AUTOCOMPLETE_CURRENT}
-        controller={controller}
       />
       <PasswordField
         field="next"
         label={t("newLabel")}
         hint={t("newHint", { min: USER_PASSWORD_MIN_LENGTH })}
         autoComplete={AUTOCOMPLETE_NEW}
-        controller={controller}
       />
       <PasswordField
         field="confirm"
         label={t("confirmLabel")}
         autoComplete={AUTOCOMPLETE_NEW}
-        controller={controller}
       />
       <NeonButton
         type="submit"
