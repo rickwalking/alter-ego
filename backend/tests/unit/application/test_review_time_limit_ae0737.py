@@ -25,7 +25,6 @@ from rag_backend.infrastructure.config.llm_routing_constants import (
 )
 from rag_backend.infrastructure.external.chat_model_factory import role_timeout
 
-
 pytestmark = pytest.mark.unit
 
 
