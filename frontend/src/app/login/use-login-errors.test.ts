@@ -21,7 +21,8 @@ async function submitWith(response: Response | Error): Promise<string> {
   await act(() =>
     result.current.handleSubmit({
       preventDefault: vi.fn(),
-    } as unknown as React.SubmitEvent),
+      currentTarget: document.createElement("form"),
+    } as unknown as React.SubmitEvent<HTMLFormElement>),
   );
   return result.current.error;
 }
@@ -55,9 +56,16 @@ describe("useLogin failures", () => {
   it.each([
     jsonResponse({ detail: "Some English text" }, 401),
     jsonResponse({ detail: "Invalid email or password" }, 401),
-    jsonResponse({ detail: [{ loc: ["body", "email"] }] }, 422),
   ])("shows the translated invalid-credentials message", async (response) => {
     expect(await submitWith(response)).toBe("Invalid email or password");
+  });
+
+  // Scenario: Fields the server cannot read are not called wrong
+  it("asks for the fields again when the server cannot read them", async () => {
+    const refused = jsonResponse({ detail: [{ loc: ["body", "email"] }] }, 422);
+    expect(await submitWith(refused)).toBe(
+      "Type your full email and your password and try again.",
+    );
   });
 
   // Scenario: A server failure says the server could not be reached

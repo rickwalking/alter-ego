@@ -46,7 +46,8 @@ describe("useLogin notices", () => {
     await act(() =>
       result.current.handleSubmit({
         preventDefault: vi.fn(),
-      } as unknown as React.SubmitEvent),
+        currentTarget: document.createElement("form"),
+      } as unknown as React.SubmitEvent<HTMLFormElement>),
     );
 
     expect(result.current.error).toBe(
