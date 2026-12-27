@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from collections.abc import AsyncIterator
 from dataclasses import dataclass
 from typing import TypedDict
 
@@ -25,19 +24,11 @@ from rag_backend.application.services.carousel.editorial_workflow_feedback impor
     settle_feedback_before_resume,
 )
 from rag_backend.application.services.carousel.editorial_workflow_support import (
-    EventParams,
     PhaseFeedbackPersistParams,
-    build_phase_change_event,
-    build_progress_event,
-    build_review_gate_payload,
-    build_review_required_event,
     persist_phase_feedback,
 )
 from rag_backend.application.services.carousel.presentation_review import (
     has_blocking_presentation_validation,
-)
-from rag_backend.application.services.carousel.workflow_sse_hub import (
-    get_workflow_sse_hub,
 )
 from rag_backend.application.services.carousel.workflow_state import (
     CarouselWorkflowState,
@@ -55,7 +46,6 @@ from rag_backend.domain.constants.carousel_workflow import (
     FINAL_REVIEW_SEND_BACK_PHASES,
     PHASE_CONTENT,
     PHASE_DESIGN,
-    PHASE_STATUS_AWAITING_HUMAN,
     REVIEW_ACTION_APPROVE,
     REVIEW_ACTION_REVISE,
     SLIDE_DRAFT_TEXT_KEY,
@@ -345,47 +335,6 @@ def _resume_target_phase(
     return target if isinstance(target, str) else None
 
 
-async def stream_workflow_phase_updates(
-    orchestrator: CarouselEditorialOrchestrator,
-    project_id: str,
-    *,
-    phase_progress: dict[str, object] | None = None,
-) -> AsyncIterator[dict[str, object]]:
-    """Yield initial workflow snapshot events, then hub updates."""
-    state = await orchestrator.get_state(project_id)
-    if state is None:
-        return
-    current_phase = str(state.get("current_phase", ""))
-    if not current_phase:
-        return
-    yield build_phase_change_event(
-        project_id,
-        current_phase,
-        str(state.get("phase_status", "")),
-    )
-
-    resolved_progress = phase_progress
-    if resolved_progress is None:
-        raw_progress = state.get("phase_progress")
-        if isinstance(raw_progress, dict):
-            resolved_progress = raw_progress
-
-    if resolved_progress:
-        yield build_progress_event(project_id, current_phase, resolved_progress)
-
-    phase_status = str(state.get("phase_status", ""))
-    if phase_status == PHASE_STATUS_AWAITING_HUMAN:
-        yield build_review_required_event(
-            EventParams(project_id=project_id, phase=current_phase),
-            phase_status=phase_status,
-            gate_payload=build_review_gate_payload(state),
-        )
-
-    hub = get_workflow_sse_hub()
-    async for event in hub.listen(project_id):
-        yield event
-
-
 __all__ = [
     "FeedbackCorrectionContext",
     "ResumeContext",
@@ -394,7 +343,6 @@ __all__ = [
     "record_feedback_correction",
     "resolve_revision_cap_phase",
     "revision_cap_reached",
-    "stream_workflow_phase_updates",
     "validate_content_approve_persona_score",
     "validate_content_approve_presentation",
     "validate_revision_cap",

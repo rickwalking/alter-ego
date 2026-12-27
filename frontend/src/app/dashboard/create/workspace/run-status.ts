@@ -175,7 +175,10 @@ function phaseStatus(phase: string | null): RunStatus {
     : { role: "autopilot", line: line("unknown"), fact: null };
 }
 
-/** Who works now and what they say. */
+/**
+ * Who works now and what they say. The last step passes over the pictures that are
+ * ready, and nobody draws them again.
+ */
 export function runStatus(
   state: EditorialWorkflowState,
   phase: string | null,
@@ -191,5 +194,7 @@ export function runStatus(
   if (told && state.run_work) {
     return told(state.run_work);
   }
-  return pictureStatus(state) ?? phaseStatus(phase);
+  const pictures =
+    phase === EDITORIAL_PHASES.FINAL_REVIEW ? null : pictureStatus(state);
+  return pictures ?? phaseStatus(phase);
 }

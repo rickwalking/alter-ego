@@ -54,6 +54,16 @@ def follow_run_work(project_id: str, event: dict[str, object]) -> None:
         _run_work[project_id] = work
 
 
+def run_work_event(project_id: str, work: dict[str, object]) -> dict[str, object]:
+    """The event that tells ``work`` to the open pages."""
+    return build_workflow_event(
+        SSE_EVENT_RUN_WORK,
+        project_id=project_id,
+        phase_status=PHASE_STATUS_IN_PROGRESS,
+        **{SSE_PAYLOAD_FIELD_RUN_WORK: work},
+    )
+
+
 @contextmanager
 def telling_work(project_id: str) -> Iterator[None]:
     """While it is open, what the steps tell reaches the people watching.
@@ -68,12 +78,7 @@ def telling_work(project_id: str) -> Iterator[None]:
             get_workflow_sse_hub,
         )
 
-        event = build_workflow_event(
-            SSE_EVENT_RUN_WORK,
-            project_id=project_id,
-            phase_status=PHASE_STATUS_IN_PROGRESS,
-            **{SSE_PAYLOAD_FIELD_RUN_WORK: work.as_payload()},
-        )
+        event = run_work_event(project_id, work.as_payload())
         async with in_turn:
             follow_run_work(project_id, event)
             await get_workflow_sse_hub().publish(project_id, event)
@@ -86,4 +91,4 @@ def telling_work(project_id: str) -> Iterator[None]:
         _run_work.pop(project_id, None)
 
 
-__all__ = ["follow_run_work", "get_run_work", "telling_work"]
+__all__ = ["follow_run_work", "get_run_work", "run_work_event", "telling_work"]

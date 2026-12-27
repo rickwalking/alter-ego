@@ -29,6 +29,17 @@ Feature: The person who works on a carousel says what they are doing
     When the page shows it
     Then the line names its slide and says that the others go on
 
+  Scenario: The box shows from the click on start
+    Given a new carousel
+    When the person starts it
+    Then the researcher shows at once and says what they read
+    And a start that fails takes the box away and offers to start again
+
+  Scenario: Ready pictures are not drawn again
+    Given pictures that were approved
+    When the last step passes over them
+    Then the reviewer stays and no picture is told as being drawn
+
   Scenario: Nothing was told yet
     Given a run that told nothing
     When the page knows which step it makes

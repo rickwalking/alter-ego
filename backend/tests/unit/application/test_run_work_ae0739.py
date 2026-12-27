@@ -36,6 +36,9 @@ from rag_backend.application.services.carousel.editorial_workflow_generators imp
     SlideDraftGenerationParams,
     generate_slide_drafts,
 )
+from rag_backend.application.services.carousel.editorial_workflow_stream import (
+    stream_workflow_phase_updates,
+)
 from rag_backend.application.services.carousel.research_synthesis import (
     synthesize_research,
 )
@@ -264,6 +267,19 @@ class TestWhoHearsIt:
         project_id, event = publish.await_args.args
         assert (project_id, event["run_work"]) == (_PROJECT, _CHECKING)
 
+    async def test_the_first_step_is_followed(self) -> None:
+        """Scenario: A page that opens during the first step"""
+        workflow = MagicMock(get_state=AsyncMock(return_value=None))
+        with telling_work(_PROJECT):
+            await tell_work(RunWork(WORK_CHECKING))
+            updates = stream_workflow_phase_updates(workflow, _PROJECT)
+            assert (await anext(updates))["run_work"] == _CHECKING
+            following = asyncio.ensure_future(anext(updates))
+            await asyncio.sleep(0)
+            await tell_work(RunWork(WORK_WRITING))
+            told = await asyncio.wait_for(following, timeout=5)
+        assert told["run_work"] == {"act": WORK_WRITING}
+
     async def test_counts_arrive_in_order(self) -> None:
         """Scenario: A count never goes back"""
         arrived: list[object] = []
@@ -346,6 +362,12 @@ class TestTheState:
         run = RunMetadataInput(None, None, action="company_fix", running=True)
         fixing = apply_run_metadata(self._response("final_review", "approved"), run)
         assert fixing.run_phase == "content"
+
+    def test_a_start_makes_the_research(self) -> None:
+        """Scenario: A carousel that starts"""
+        run = RunMetadataInput(None, None, running=True)
+        starting = apply_run_metadata(self._response("brief", "in_progress"), run)
+        assert starting.run_phase == "research"
 
     @pytest.mark.parametrize(
         ("phase", "action", "made"),

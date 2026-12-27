@@ -42,6 +42,9 @@ export const RUN_WORK_ACTS = {
 /** How often the banner reads the state again: the place in line has no event. */
 export const EDITORIAL_RUN_REFRESH_MS = 15_000;
 
+/** Where a carousel stands until its first step is made (mirrors PHASE_BRIEF). */
+export const EDITORIAL_PHASE_BRIEF = "brief";
+
 /** Editorial workflow phase identifiers (mirror backend PHASE_*). */
 export const EDITORIAL_PHASES = {
   RESEARCH: "research",

@@ -5,6 +5,8 @@ import { useTranslations } from "next-intl";
 import { API_ENDPOINTS, HTTP_METHODS, HTTP_STATUS } from "@/constants/api";
 import { EDITORIAL_REVIEW_ACTIONS } from "@/constants/blog-ai";
 import {
+  EDITORIAL_PHASE_BRIEF,
+  EDITORIAL_PHASES,
   EDITORIAL_WORKFLOW_TRANSPORT_MODE,
   type EditorialWorkflowTransportMode,
 } from "@/constants/editorial-workflow";
@@ -91,6 +93,31 @@ function adoptState(
   }
 }
 
+/**
+ * What is known from the click on: the research is being made. The API has no state
+ * before it ends, and what the run tells meanwhile is added to this one.
+ */
+function startingState(projectId: string): EditorialWorkflowState {
+  return {
+    project_id: projectId,
+    current_phase: EDITORIAL_PHASE_BRIEF,
+    phase_status: WORKFLOW_PHASE_STATUS.IN_PROGRESS,
+    research_findings: [],
+    outline: [],
+    slide_drafts: [],
+    status: "draft",
+    run_started_at: new Date().toISOString(),
+    run_phase: EDITORIAL_PHASES.RESEARCH,
+  };
+}
+
+/** A start that failed before the API had any state leaves the page as it was. */
+function withoutStart(
+  state: EditorialWorkflowState | null,
+): EditorialWorkflowState | null {
+  return state?.current_phase === EDITORIAL_PHASE_BRIEF ? null : state;
+}
+
 async function postWorkflowStart(
   projectId: string,
   input: StartWorkflowInput,
@@ -125,6 +152,7 @@ function useStartWorkflow(
     async (input: StartWorkflowInput): Promise<EditorialWorkflowState> => {
       setLoading(true);
       setError(null);
+      setState((known) => known ?? startingState(projectId));
       try {
         const workflowState = await postWorkflowStart(
           projectId,
@@ -137,7 +165,9 @@ function useStartWorkflow(
       } catch (err) {
         const message = err instanceof Error ? err.message : t("startUnknown");
         setError(message);
-        await refreshState();
+        if (!(await refreshState())) {
+          setState(withoutStart);
+        }
         throw err;
       } finally {
         setLoading(false);

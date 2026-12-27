@@ -35,8 +35,10 @@ from rag_backend.application.services.carousel.editorial_workflow_service_helper
     RevisionCapValidationContext,
     prepare_resume_workflow,
     record_feedback_correction,
-    stream_workflow_phase_updates,
     validate_revision_cap,
+)
+from rag_backend.application.services.carousel.editorial_workflow_stream import (
+    stream_workflow_phase_updates,
 )
 from rag_backend.application.services.carousel.editorial_workflow_support import (
     ChatModelRoles,

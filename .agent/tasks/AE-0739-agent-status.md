@@ -54,3 +54,4 @@ While a carousel is made, the page shows the portrait and the name of who has it
 - 2026-12-27: server, box and texts written; seen in Portuguese and English, on a desktop and a phone, with and without motion.
 - 2026-12-27: full local run done; pull request opened.
 - 2026-12-27: review by a second session: the step was named one too far once it ran, counts could arrive out of order, and rewriting a slide too close to another was not told. All three fixed, with tests.
+- 2026-12-27: second round of that review: the researcher shows from the click on start (the live updates now stay open before a carousel has a state), and the last step no longer says that ready pictures are being drawn.

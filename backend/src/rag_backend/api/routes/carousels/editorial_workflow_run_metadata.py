@@ -10,6 +10,8 @@ from rag_backend.api.schemas.carousel_workflow import (
     RunWorkResponse,
 )
 from rag_backend.domain.constants.carousel_workflow import (
+    PHASE_BRIEF,
+    PHASE_RESEARCH,
     PHASE_STATUS_APPROVED,
     PHASE_STATUS_IN_PROGRESS,
     RUN_ACTION_COMPANY_FIX,
@@ -36,9 +38,12 @@ class RunMetadataInput:
 def _made(phase: str, run: RunMetadataInput) -> str | None:
     """The step the run makes: past its gate, the workflow names it itself.
 
-    The gate of an approved carousel does not count as one, so a company's fix there is
-    known by its action alone.
+    A carousel that starts still stands at its brief while the research is made. The gate
+    of an approved carousel does not count as one, so a company's fix there is known by
+    its action alone.
     """
+    if phase == PHASE_BRIEF:
+        return PHASE_RESEARCH
     if run.at_gate or run.action == RUN_ACTION_COMPANY_FIX:
         return phase_being_made(phase, run.action)
     return phase

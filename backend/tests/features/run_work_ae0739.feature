@@ -59,6 +59,16 @@ Feature: A run tells what it is doing
     When the workflow state is read
     Then the step it names is the one being made, not the one after it
 
+  Scenario: A page that opens during the first step
+    Given a carousel whose research is being made and has no state yet
+    When its live updates are opened
+    Then what is being done now comes first and the updates go on
+
+  Scenario: A carousel that starts
+    Given a carousel whose research is being made
+    When the workflow state still stands at the brief
+    Then the step it names is the research
+
   Scenario: The state names the step that is made
     Given a decision taken at a step
     When its run has not left the gate yet

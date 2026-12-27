@@ -507,8 +507,7 @@
       "reconnectStream": "Reconectar stream",
       "error": "Ocorreu um erro ao processar sua solicitação.",
       "workflowTitle": "Fluxo editorial",
-      "activePhase": "Fase ativa",
-      "startingWorkflow": "Iniciando o fluxo editorial…"
+      "activePhase": "Fase ativa"
     },
     "generationLog": {
       "title": "Registro de geração",

@@ -254,6 +254,17 @@ describe("the pictures", () => {
     ).toBeInTheDocument();
   });
 
+  // Scenario: Ready pictures are not drawn again
+  it("leaves the last step to the reviewer", async () => {
+    show({
+      ...drawing("in_flight", "in_flight"),
+      current_phase: "final_review",
+      run_phase: "final_review",
+    });
+    expect(await screen.findByText("Lauren")).toBeInTheDocument();
+    expect(screen.queryByText(/desenhando/)).not.toBeInTheDocument();
+  });
+
   it("draws nothing once every picture ended", () => {
     show({ ...drawing("done", "failed"), run_phase: "images" });
     expect(screen.getByText("Estou cuidando das imagens.")).toBeInTheDocument();

@@ -507,8 +507,7 @@
       "reconnectStream": "Reconnect stream",
       "error": "An error occurred while processing your request.",
       "workflowTitle": "Workflow",
-      "activePhase": "Active phase",
-      "startingWorkflow": "Starting editorial workflow…"
+      "activePhase": "Active phase"
     },
     "generationLog": {
       "title": "Generation log",
