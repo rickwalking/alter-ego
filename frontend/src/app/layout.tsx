@@ -6,6 +6,7 @@ import { getRequestLocale } from "@/i18n/request-locale";
 import "./globals.css";
 import { DeploymentProvider, QueryProvider } from "@/components/providers";
 import { VercelInsights } from "@/components/vercel-insights";
+import { SITE_URL } from "@/constants/api";
 import { NEUTRAL_THEME } from "@/constants/theme";
 import { servedCompanies } from "@/lib/deployment";
 import { siteDescription } from "@/lib/page-metadata";
@@ -21,7 +22,9 @@ const inter = Inter({
   variable: "--font-sans",
 });
 
+/** Pictures of a shared link are loaded by other servers: full addresses. */
 const PERSONAL_METADATA = {
+  metadataBase: new URL(SITE_URL),
   referrer: "no-referrer",
   title: SITE_TITLE,
   icons: SITE_ICONS,

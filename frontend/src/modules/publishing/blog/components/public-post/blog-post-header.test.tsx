@@ -37,7 +37,6 @@ describe("BlogPostHeader Component", () => {
     const defaultProps = {
       title: "Understanding Zero Trust Architecture",
       badge: "Cybersecurity",
-      swipeHint: "Deslize →",
       design: MOCK_DESIGN,
     };
 
@@ -78,15 +77,10 @@ describe("BlogPostHeader Component", () => {
       });
     });
 
-    // Scenario: The swipe hint is translated
-    describe("When the swipe hint is rendered", () => {
-      it("Then it displays the localized hint, not the design's English text", () => {
-        render(<BlogPostHeader {...defaultProps} />);
-        expect(screen.getByText("Deslize →")).toBeInTheDocument();
-        expect(
-          screen.queryByText(MOCK_DESIGN.layout.swipe_text),
-        ).not.toBeInTheDocument();
-      });
+    // Scenario: A post made from a carousel is not swiped
+    it("shows no hint to swipe", () => {
+      render(<BlogPostHeader {...defaultProps} />);
+      expect(screen.queryByText(/swipe|deslize/i)).not.toBeInTheDocument();
     });
 
     // Scenario: A long niche is not used as a category chip

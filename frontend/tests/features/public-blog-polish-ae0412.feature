@@ -77,10 +77,6 @@ Feature: Public blog renders correctly for anonymous visitors (AE-0412)
     When the card renders
     Then no "Invalid Date" text is shown
 
-  Scenario: The swipe hint is translated
-    Given a Portuguese visitor on a public post
-    Then the hint reads "Deslize →"
-
   Scenario: Each post page has its own metadata
     Given a public post titled "Opinião impopular"
     When the page metadata is generated

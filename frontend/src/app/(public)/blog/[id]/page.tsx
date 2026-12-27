@@ -5,7 +5,7 @@ import { getTranslations } from "next-intl/server";
 import { BLOG_LANGUAGES } from "@/constants/api";
 import { designTokensToCssVars } from "@/constants/blog";
 import { resolvePublicBlogView } from "@/lib/public-blog";
-import { toCategoryLabel } from "@/lib/public-blog-text";
+import { leadSentences, toCategoryLabel } from "@/lib/public-blog-text";
 import { getRequestLocale } from "@/i18n/request-locale";
 import {
   BackLink,
@@ -46,7 +46,8 @@ function truncateDescription(text: string): string {
 }
 
 /**
- * Per-post title/description instead of the generic site title.
+ * Per-post title/description instead of the generic site title; a post
+ * without a subtitle is described by its first sentences.
  *
  * The OG image is the post's own cover only, never a carousel slide.
  */
@@ -62,9 +63,13 @@ export async function generateMetadata({
   }
   const t = await getTranslations("blog");
   const title = `${view.title || t("untitledPost")}${META_TITLE_SEPARATOR}${t("metaTitleSuffix")}`;
-  const description = view.subtitle
-    ? truncateDescription(view.subtitle)
-    : undefined;
+  const text =
+    view.subtitle ??
+    leadSentences(
+      view.sections.map((section) => section.body_md),
+      META_DESCRIPTION_MAX_CHARS,
+    );
+  const description = text ? truncateDescription(text) : undefined;
   const image = view.cover?.url;
   return {
     title,
@@ -144,7 +149,6 @@ export default async function PublicBlogPostPage({
             title={title}
             subtitle={view.subtitle ?? undefined}
             badge={badge}
-            swipeHint={t("swipeHint")}
             design={design}
           />
           <BlogLanguageSwitch

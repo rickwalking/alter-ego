@@ -85,8 +85,29 @@ describe("generateMetadata for /blog/[id]", () => {
     expect(metadata.openGraph?.images).toBeUndefined();
   });
 
-  it("omits the description without a subtitle", async () => {
-    mockResolve.mockResolvedValue({ ...VIEW, subtitle: null });
+  // Scenario: A post without a subtitle is described by its first sentences
+  it("describes a post without a subtitle by its text", async () => {
+    const body = (body_md: string) => ({
+      id: "s",
+      heading: null,
+      body_md,
+      image: null,
+    });
+    mockResolve.mockResolvedValue({
+      ...VIEW,
+      subtitle: null,
+      sections: [
+        body("## Título\n\nO agente **copia** o [bug](https://x.example)."),
+        body(`Ninguém vê. ${"Uma frase longa demais ".repeat(9)}.`),
+      ],
+    });
+    const { description, openGraph } = await generateMetadata(props("post-3"));
+    expect(description).toBe("O agente copia o bug. Ninguém vê.");
+    expect(openGraph?.description).toBe(description);
+  });
+
+  it("omits the description of a post without any text", async () => {
+    mockResolve.mockResolvedValue({ ...VIEW, subtitle: null, sections: [] });
     const metadata = await generateMetadata(props("post-3"));
     expect(metadata.description).toBeUndefined();
   });
