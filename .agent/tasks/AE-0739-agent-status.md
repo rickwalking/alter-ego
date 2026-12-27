@@ -1,6 +1,6 @@
 # AE-0739 — The person who works on a carousel says what they are doing
 
-Status: In Development
+Status: Review
 Tier: T2
 Priority: High
 Type: Feature
@@ -52,3 +52,4 @@ While a carousel is made, the page shows the portrait and the name of who has it
 ## Progress Log
 
 - 2026-12-27: server, box and texts written; seen in Portuguese and English, on a desktop and a phone, with and without motion.
+- 2026-12-27: full local run done; pull request opened.
