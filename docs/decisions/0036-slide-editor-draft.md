@@ -43,9 +43,15 @@ needs every template twice, and the two would drift.
 - **The drawing** is the page the exporter opens. Texts are wrapped in private characters before a template draws them and
   become elements with their path afterwards, so no template knows about editing. The page shows it in a sandboxed frame
   without scripts and edits it from outside. A deck without a resized text takes the same code path as before.
-- **Sizes** are whole steps from -3 to 3, 8 % each, stored as `text_sizes` with the slide and applied by the renderer. The paper
+- **Sizes** are whole steps from -3 to 8, 8 % each, stored as `text_sizes` with the slide and applied by the renderer. The paper
   template measures its own type and grows a text only as far as it fits. Elsewhere, approving a resized slide runs the layout
   checks of the export and looks for text cut off by its card.
+- **The look** (AE-0740) is one record per slide, `look`, kept beside the sizes and carried the same way: background, shade,
+  label, and the style of whole texts and of words. It has a version and refuses what it does not know, so a font family, a
+  picture frame or more layers can be added. The renderer turns it into rules that name the slide; a slide without a look has
+  no new markup and keeps its hash. Words are found by their text and which of several equal ones they are; when they are
+  gone, so is their style. A look that changes colours is checked in the exporter's browser: a text needs 4.5:1, or 3:1 when
+  large, over what is drawn behind it. Approving refuses a slide where it has less.
 - **Approving** a slide runs the validator, the claim rules and the slop gate on it. An approved slide refuses any change until it
   is reopened. On a finished carousel, what already held it before the edit does not hold it again.
 - **Finishing** needs every slide approved. Before the final approval it is the approval of the current step with the edited
