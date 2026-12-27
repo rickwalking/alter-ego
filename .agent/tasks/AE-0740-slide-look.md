@@ -1,6 +1,6 @@
 # AE-0740 — Change how a slide looks in the editor
 
-Status: In Development
+Status: Review
 Tier: T2
 Priority: High
 Type: Feature
@@ -56,3 +56,4 @@ A person changes the background, the filter, the shade, the label and the letter
 
 - 2026-12-27: model, drawing, check and page written. Tried in a real browser over Postgres: twenty quick moves of the zoom were nine saves and one step to undo.
 - 2026-12-27: tests written; one of them reads the drawn slide in the exporter's browser.
+- 2026-12-27: full local run. Two tests and two page gates failed and are fixed: a test that did not know the new field, the list of routes, a circular import and a doubled control.

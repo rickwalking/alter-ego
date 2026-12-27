@@ -52,6 +52,7 @@
   "GET /api/carousels/{project_id}/editor",
   "GET /api/carousels/{project_id}/editor/drawing/{lang}",
   "GET /api/carousels/{project_id}/editor/files/{name:path}",
+  "GET /api/carousels/{project_id}/editor/slides/{number}/readability/{lang}",
   "GET /api/carousels/{project_id}/editor/versions",
   "GET /api/carousels/{project_id}/editor/versions/{number}",
   "GET /api/carousels/{project_id}/generation-log",

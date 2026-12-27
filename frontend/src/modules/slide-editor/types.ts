@@ -10,12 +10,20 @@ import type {
 } from "@/schemas/slide-editor";
 import type { SlideLook } from "@/schemas/slide-look";
 import type { SAVE_STATUS, WISHES } from "./constants";
-import type { Restyle } from "./types-look";
 
 export type SaveStatus = (typeof SAVE_STATUS)[keyof typeof SAVE_STATUS];
 
 /** What is asked of the writer. */
 export type Wish = (typeof WISHES)[keyof typeof WISHES];
+
+export type LookChange = (look: SlideLook) => SlideLook;
+
+/** One change of a slide's look; `control` joins the moves of one slider in one step. */
+export interface Restyle {
+  slide: number;
+  change: LookChange;
+  control?: string;
+}
 
 /** One text of one slide in one language. */
 export interface TextPlace {

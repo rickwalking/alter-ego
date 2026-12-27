@@ -237,6 +237,7 @@ def test_a_slide_without_a_citation_keeps_its_fingerprint() -> None:
     assert extras.pop("citation") is None
     assert extras.pop("visual") is None
     assert extras.pop("text_sizes") is None
+    assert extras.pop("look") is None
     before = [
         {
             "slide_number": 3,

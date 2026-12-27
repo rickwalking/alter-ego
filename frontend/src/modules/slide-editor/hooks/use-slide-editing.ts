@@ -11,8 +11,7 @@ import {
   workOf,
 } from "../lib/slides";
 import { withLookOnAll } from "../lib/look";
-import type { SlideEditing, TextPlace } from "../types";
-import type { Restyle } from "../types-look";
+import type { Restyle, SlideEditing, TextPlace } from "../types";
 import { useAutosave } from "./use-autosave";
 import { useSlideHistory } from "./use-slide-history";
 import type { Autosave, SlideEditingInput, SlideHistory } from "./types";

@@ -18,13 +18,22 @@ export type StyledWords = Pick<WordStyle, "words" | "nth">;
 export type WordChange = Partial<Pick<WordStyle, "bold" | "italic" | "color">>;
 export type TextChange = Partial<TextStyle>;
 
-export type LookChange = (look: SlideLook) => SlideLook;
+/** Slant or colour, which words and whole texts change the same way. */
+export type LetterChange = (
+  change: Pick<WordChange, "italic" | "color">,
+  control?: string,
+) => void;
 
-/** One change of a slide's look; `control` joins the moves of one slider in one step. */
-export interface Restyle {
-  slide: number;
-  change: LookChange;
-  control?: string;
+export interface ItalicToggleProps {
+  italic: boolean | null | undefined;
+  onChange: LetterChange;
+}
+
+export interface LetterColorProps {
+  color: string | null;
+  /** What is coloured, so that one move of the colour is one step. */
+  control: string;
+  onChange: LetterChange;
 }
 
 export interface ChoiceOption<Value extends string> {

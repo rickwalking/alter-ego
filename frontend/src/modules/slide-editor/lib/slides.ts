@@ -1,6 +1,5 @@
 import type { SlideEditorState, SlideWork } from "@/schemas/slide-editor";
-import type { TextPlace } from "../types";
-import type { LookChange } from "../types-look";
+import type { LookChange, TextPlace } from "../types";
 import { sameLook } from "./look";
 
 type ByLanguage<Value> = Record<string, Record<string, Value>>;

@@ -14,6 +14,8 @@ import {
 import { ALIGNMENTS, WEIGHTS } from "../look-constants";
 import type { TextInPlaceProps } from "../types";
 import type {
+  ItalicToggleProps,
+  LetterColorProps,
   TextChange,
   ToggleProps,
   WordChange,
@@ -38,6 +40,37 @@ function Toggle({
     >
       {label}
     </button>
+  );
+}
+
+function ItalicToggle({
+  italic,
+  onChange,
+}: Readonly<ItalicToggleProps>): React.ReactElement {
+  const t = useTranslations("slideEditor.style");
+  return (
+    <Toggle
+      label={t("italic")}
+      className="italic"
+      pressed={italic === true}
+      onToggle={(on) => onChange({ italic: on || null })}
+    />
+  );
+}
+
+function LetterColor({
+  color,
+  control,
+  onChange,
+}: Readonly<LetterColorProps>): React.ReactElement {
+  const t = useTranslations("slideEditor.style");
+  return (
+    <ColorField
+      label={t("color")}
+      value={color}
+      onChange={(chosen) => onChange({ color: chosen }, control)}
+      onClear={() => onChange({ color: null })}
+    />
   );
 }
 
@@ -72,18 +105,12 @@ function WordControls({
             onToggle={(bold) => change({ bold })}
           />
         ) : null}
-        <Toggle
-          label={t("italic")}
-          className="italic"
-          pressed={style.italic === true}
-          onToggle={(on) => change({ italic: on || null })}
-        />
+        <ItalicToggle italic={style.italic} onChange={change} />
       </div>
-      <ColorField
-        label={t("color")}
-        value={style.color}
-        onChange={(color) => change({ color }, `words ${style.words}`)}
-        onClear={() => change({ color: null })}
+      <LetterColor
+        color={style.color}
+        control={`words ${style.words}`}
+        onChange={change}
       />
     </>
   );
@@ -139,18 +166,12 @@ function WholeTextControls({
             change({ align: align === style.align ? null : align })
           }
         />
-        <Toggle
-          label={t("italic")}
-          className="italic"
-          pressed={style.italic === true}
-          onToggle={(on) => change({ italic: on || null })}
-        />
+        <ItalicToggle italic={style.italic} onChange={change} />
       </div>
-      <ColorField
-        label={t("color")}
-        value={style.color}
-        onChange={(color) => change({ color }, `text ${place.path}`)}
-        onClear={() => change({ color: null })}
+      <LetterColor
+        color={style.color}
+        control={`text ${place.path}`}
+        onChange={change}
       />
       <p className="text-sm text-text-muted">{t("selectWords")}</p>
     </>
