@@ -1,6 +1,6 @@
 # AE-0734 — Finishing in the editor approves the corrected words
 
-Status: In Development
+Status: Review
 Tier: T1
 Priority: High
 Type: Bug
@@ -29,8 +29,8 @@ On the live site a content review was held by a repeated text. After correcting 
 
 ## Acceptance Criteria
 
-- [ ] WHEN an approval brings corrected slides THE workflow SHALL check those words and go on.
-- [ ] WHEN the slides sent are still wrong THE workflow SHALL refuse the approval.
+- [x] WHEN an approval brings corrected slides THE workflow SHALL check those words and go on.
+- [x] WHEN the slides sent are still wrong THE workflow SHALL refuse the approval.
 
 ## Gherkin Scenarios
 
@@ -39,3 +39,4 @@ On the live site a content review was held by a repeated text. After correcting 
 ## Progress Log
 
 - 2026-12-27: found while recording the demonstration on the live site.
+- 2026-12-27: full local run done; pull request opened.
