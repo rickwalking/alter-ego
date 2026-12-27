@@ -127,6 +127,7 @@ describe("the drawing", () => {
         slide_selector: ".s",
         page_width: 10,
         page_height: 20,
+        without_picture: [],
       },
       "@font-face{}",
     );
@@ -147,6 +148,7 @@ describe("the drawing", () => {
         slide_selector: ".s",
         page_width: 1,
         page_height: 1,
+        without_picture: [],
       },
       "",
     );

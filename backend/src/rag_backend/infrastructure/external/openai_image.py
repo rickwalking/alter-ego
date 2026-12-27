@@ -10,8 +10,8 @@ error shapes — missing API key and 403 organization-verification errors
 are converted into `RuntimeError`s with actionable messages that end up
 in the project's `error_message` field and the Gherkin contract.
 
-``_DEFAULT_SIZE`` is the widest 2:3-ish size OpenAI offers; it fits the 3.5:1
-hero-img CSS frame of the carousel template better than the square variants.
+``_DEFAULT_SIZE`` is wide, for a picture above the text. A picture that fills a tall
+slide names its own size.
 """
 
 from __future__ import annotations
@@ -88,10 +88,13 @@ class OpenAIImageService(ImageGenerationService):
         self,
         prompt: str,
         output_path: str,
+        size: str | None = None,
     ) -> str:
-        return await asyncio.to_thread(self._generate_sync, prompt, output_path)
+        return await asyncio.to_thread(
+            self._generate_sync, prompt, output_path, size or self._size
+        )
 
-    def _generate_sync(self, prompt: str, output_path: str) -> str:
+    def _generate_sync(self, prompt: str, output_path: str, size: str) -> str:
         """Generate one image synchronously and write it to ``output_path``.
 
         The SDK types ``size`` as a strict Literal; settings validate it, but mypy
@@ -102,7 +105,7 @@ class OpenAIImageService(ImageGenerationService):
             resp = client.images.generate(  # type: ignore[call-overload]
                 model=self._model,
                 prompt=prompt,
-                size=self._size,
+                size=size,
                 n=1,
             )
         except APIStatusError as exc:

@@ -59,6 +59,7 @@ _ETIQUETA_FONTS = (HEADING_FACE.filename, HAND_FACE.filename)
 _NEON_SLIDE, _ETIQUETA_SLIDE = ".ig-slide-inner", "[data-etiqueta-slide]"
 _HEAD_END = "</head>"
 _PICTURE_SOURCE = re.compile(r'(<img\b[^>]*?\bsrc=")([^"]+)(")')
+_SLIDE_PICTURE = re.compile(rf"{SHARED_IMAGES_DIR_NAME}/slide_(\d+)\.jpg$")
 _EMPTY_PICTURE = (
     "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="
 )
@@ -66,12 +67,16 @@ _EMPTY_PICTURE = (
 
 @dataclass(frozen=True)
 class Drawing:
-    """A page with every slide, and how to find a slide in it."""
+    """A page with every slide, and how to find a slide in it.
+
+    ``without_picture`` names the slides whose picture is not made.
+    """
 
     page: str
     slide_selector: str
     page_width: int = EXPORT_PAGE_WIDTH
     page_height: int = EXPORT_PAGE_HEIGHT
+    without_picture: tuple[int, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -101,7 +106,7 @@ class Painter:
         page = rewrite_asset_paths(
             self._page(marked, language, editing=True), files_url
         )
-        page = self._without_missing(page, files_url)
+        page, missing = self._without_missing(page, files_url)
         if self._is_etiqueta():
             for font in _ETIQUETA_FONTS:
                 page = page.replace(
@@ -109,19 +114,32 @@ class Painter:
                 )
             return Drawing(page, _ETIQUETA_SLIDE)
         rules = f"<style>{EXPORT_CANVAS_CSS}{pov_export_css(hd=False)}</style>"
-        return Drawing(page.replace(_HEAD_END, f"{rules}\n{_HEAD_END}", 1), _NEON_SLIDE)
+        return Drawing(
+            page.replace(_HEAD_END, f"{rules}\n{_HEAD_END}", 1),
+            _NEON_SLIDE,
+            without_picture=missing,
+        )
 
-    def _without_missing(self, page: str, files_url: str) -> str:
-        """A picture that is not made yet leaves its place empty, not a broken sign."""
+    def _without_missing(
+        self, page: str, files_url: str
+    ) -> tuple[str, tuple[int, ...]]:
+        """A picture that is not made leaves its place empty, not a broken sign.
+
+        Returns the page, and the slides left without their picture.
+        """
+        missing: set[int] = set()
 
         def _shown(found: re.Match[str]) -> str:
             source = found[2]
             name = unescape(source).removeprefix(files_url)
             if name == source or drawing_file(self.deck.project, name) is not None:
                 return found[0]
+            if picture := _SLIDE_PICTURE.search(name):
+                missing.add(int(picture[1]))
             return f"{found[1]}{_EMPTY_PICTURE}{found[3]}"
 
-        return _PICTURE_SOURCE.sub(_shown, page)
+        drawn = _PICTURE_SOURCE.sub(_shown, page)
+        return drawn, tuple(sorted(missing))
 
     def _is_etiqueta(self) -> bool:
         profile = carousel_profile(self.deck.project)

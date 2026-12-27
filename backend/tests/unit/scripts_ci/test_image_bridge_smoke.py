@@ -39,7 +39,9 @@ class _Service:
     error: Exception | None = None
     calls: list[str] = field(default_factory=list)
 
-    async def generate_image(self, prompt: str, output_path: str) -> str:
+    async def generate_image(
+        self, prompt: str, output_path: str, size: str | None = None
+    ) -> str:
         self.calls.append(prompt)
         if self.error is not None:
             raise self.error

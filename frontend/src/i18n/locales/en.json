@@ -1334,7 +1334,8 @@
       "errorDetail": "Error details",
       "retryButton": "Retry Workflow",
       "retrying": "Restarting workflow…",
-      "goBack": "← Back to workspace"
+      "goBack": "← Back to workspace",
+      "pictures": "{count, plural, one {The picture of slide {slides} was not made.} other {The pictures of slides {slides} were not made.}} Try again: the other pictures stay as they are."
     },
     "errors": {
       "startFailed": "Failed to start editorial workflow",
@@ -3016,7 +3017,8 @@
       "drawing": "Small view of slide {number}",
       "approved": "Approved",
       "draft": "Draft",
-      "toFix": "{count} to fix"
+      "toFix": "{count} to fix",
+      "noPicture": "No picture"
     },
     "stage": {
       "label": "Slide",
@@ -3144,7 +3146,10 @@
       "textsFinal": "This carousel is already published, so its Portuguese texts can no longer change.",
       "approvalNeeded": "The new files are ready. The texts changed, so the carousel has to be approved again before it can be published.",
       "approveAgain": "Review and approve it",
-      "seeFiles": "See and publish them"
+      "seeFiles": "See and publish them",
+      "pictureLater": "This slide's picture is made after the texts are approved.",
+      "pictureMissing": "The picture of slide {number} was not made. The carousel does not finish without it.",
+      "makePicture": "Make the picture again"
     },
     "finish": {
       "slide_draft_changed": "The carousel changed after this page was opened. These are the slides as they are now.",

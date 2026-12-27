@@ -1334,7 +1334,8 @@
       "errorDetail": "Detalhes do erro",
       "retryButton": "Tentar Novamente",
       "retrying": "Reiniciando fluxo…",
-      "goBack": "← Voltar ao workspace"
+      "goBack": "← Voltar ao workspace",
+      "pictures": "{count, plural, one {A imagem do slide {slides} não foi feita.} other {As imagens dos slides {slides} não foram feitas.}} Tente de novo: as outras imagens ficam como estão."
     },
     "errors": {
       "startFailed": "Falha ao iniciar o fluxo editorial",
@@ -3016,7 +3017,8 @@
       "drawing": "Miniatura do slide {number}",
       "approved": "Aprovado",
       "draft": "Rascunho",
-      "toFix": "{count} a corrigir"
+      "toFix": "{count} a corrigir",
+      "noPicture": "Sem imagem"
     },
     "stage": {
       "label": "Slide",
@@ -3144,7 +3146,10 @@
       "textsFinal": "Este carrossel já foi publicado, por isso os textos em português não podem mais mudar.",
       "approvalNeeded": "Os novos arquivos estão prontos. Os textos mudaram, então o carrossel precisa ser aprovado de novo antes de ser publicado.",
       "approveAgain": "Revisar e aprovar",
-      "seeFiles": "Ver e publicar"
+      "seeFiles": "Ver e publicar",
+      "pictureLater": "A imagem deste slide é feita depois que os textos forem aprovados.",
+      "pictureMissing": "A imagem do slide {number} não foi feita. O carrossel não termina sem ela.",
+      "makePicture": "Fazer a imagem de novo"
     },
     "finish": {
       "slide_draft_changed": "O carrossel mudou depois que esta página foi aberta. Estes são os slides como estão agora.",

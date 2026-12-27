@@ -192,4 +192,32 @@ describe("WorkflowFailedCard", () => {
 
     expect(screen.getByRole("button", { name: "Start over" })).toBeDisabled();
   });
+
+  // Scenario: The failure names the pictures that failed
+  it("names the slides whose picture was not made", () => {
+    render(
+      <WorkflowFailedCard
+        currentPhase="images"
+        errorMessage={null}
+        onRetry={vi.fn()}
+        isRetrying={false}
+        slidesWithoutPicture={[3, 6]}
+      />,
+    );
+    expect(
+      screen.getByText(/The pictures of slides 3, 6 were not made/),
+    ).toBeInTheDocument();
+  });
+
+  it("says nothing of pictures when none failed", () => {
+    render(
+      <WorkflowFailedCard
+        currentPhase="images"
+        errorMessage={null}
+        onRetry={vi.fn()}
+        isRetrying={false}
+      />,
+    );
+    expect(screen.queryByText(/not made/)).not.toBeInTheDocument();
+  });
 });

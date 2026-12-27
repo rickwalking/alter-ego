@@ -11796,7 +11796,7 @@
         "type": "object"
       },
       "SlideDrawingResponse": {
-        "description": "A page with every slide drawn as in the final files.\n\n``slide_selector`` finds the slides in it, in order. The page is meant for a frame\nof ``page_width`` by ``page_height`` without scripts.",
+        "description": "A page with every slide drawn as in the final files.\n\n``slide_selector`` finds the slides in it, in order. The page is meant for a frame\nof ``page_width`` by ``page_height`` without scripts. ``without_picture`` names the\nslides whose picture is not made.",
         "properties": {
           "page": {
             "title": "Page",
@@ -11817,6 +11817,13 @@
           "slide_selector": {
             "title": "Slide Selector",
             "type": "string"
+          },
+          "without_picture": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Without Picture",
+            "type": "array"
           }
         },
         "required": [

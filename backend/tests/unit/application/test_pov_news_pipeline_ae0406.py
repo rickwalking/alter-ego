@@ -101,9 +101,9 @@ class TestBrief:
         assert brief.prompts == PromptScope(mode="pov")
 
     def test_create_time_contract(self) -> None:
-        assert create_time_policy_version("pov_news") == "pov_hook_v1"
-        assert create_time_policy_version("pov") == "pov_hook_v1"
-        assert create_time_policy_version(None) == "hero_lower_third_v4"
+        assert create_time_policy_version("pov_news") == "pov_hook_v2"
+        assert create_time_policy_version("pov") == "pov_hook_v2"
+        assert create_time_policy_version(None) == "hero_lower_third_v5"
 
     def test_slide_context_carries_domain_and_quotes(self) -> None:
         context = slide_policy_context(

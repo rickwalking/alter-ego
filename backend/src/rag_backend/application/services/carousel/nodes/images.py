@@ -283,6 +283,7 @@ async def _generate_new_image(
     await provider.service.generate_image(
         prompt=prompt.rendered_prompt,
         output_path=image_path,
+        size=prompt.size,
     )
     _ensure_jpeg_format(image_path)
 
@@ -752,6 +753,7 @@ async def run_image_one(
         await provider.service.generate_image(
             prompt=prompt.rendered_prompt,
             output_path=image_path,
+            size=prompt.size,
         )
         _ensure_jpeg_format(image_path)
     except Exception as exc:

@@ -42,13 +42,15 @@ class ImageGenerationService(Protocol):
     the agent pipeline can stay provider-agnostic. The caller is
     responsible for composing the final prompt (style wrapper + scene)
     before invoking `generate_image` — this protocol only handles the
-    vendor call and persistence to disk.
+    vendor call and persistence to disk. ``size`` ("1024x1536") is the shape the
+    caller needs; without it the service uses its own.
     """
 
     async def generate_image(
         self,
         prompt: str,
         output_path: str,
+        size: str | None = None,
     ) -> str: ...
 
 
@@ -149,6 +151,8 @@ class _RenderOptions(TypedDict, total=False):
     """Language code (pt, en) for localized text."""
     artwork: bool
     """False when the contract plans no generated artwork for the slide (AE-0434)."""
+    full_picture: bool
+    """True when the contract draws the picture on the whole slide."""
 
 
 class SlideLayoutStrategy(Protocol):

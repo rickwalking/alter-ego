@@ -7,6 +7,7 @@ from typing_extensions import override
 from rag_backend.application.services.carousel_template.helpers import _render_inline
 from rag_backend.application.services.carousel_template.pov_shell import (
     PovShellConfig,
+    has_full_picture,
     render_pov_shell,
 )
 from rag_backend.application.services.carousel_template.strategies.statement import (
@@ -79,6 +80,8 @@ class SaveChecklistStrategy:
                     f'      <ul class="pov-checklist">{rows}</ul>'
                 ),
                 layout=_LAYOUT,
+                show_picture=has_full_picture(options),
+                picture_alt=str(slide.get("heading") or ""),
             ),
             project,
         )

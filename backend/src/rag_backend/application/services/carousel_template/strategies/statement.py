@@ -1,4 +1,4 @@
-"""Statement strategy: big text, no artwork (POV rehook/pov/point)."""
+"""Statement strategy: big text (POV rehook/pov/twist), on its picture if it has one."""
 
 from collections.abc import Mapping
 
@@ -10,6 +10,7 @@ from rag_backend.application.services.carousel_template.helpers import (
 )
 from rag_backend.application.services.carousel_template.pov_shell import (
     PovShellConfig,
+    has_full_picture,
     render_pov_shell,
 )
 from rag_backend.domain.models import CarouselProject
@@ -20,7 +21,7 @@ _LAYOUT = "pov-statement"
 
 
 class StatementStrategy:
-    """One idea per slide in large type on a solid palette background."""
+    """One idea per slide in large type."""
 
     strategy_name = STATEMENT_STRATEGY
     display_name = "Statement"
@@ -47,6 +48,8 @@ class StatementStrategy:
                     f"      {body_html}"
                 ),
                 layout=_LAYOUT,
+                show_picture=has_full_picture(options),
+                picture_alt=str(slide.get("heading") or ""),
             ),
             project,
         )

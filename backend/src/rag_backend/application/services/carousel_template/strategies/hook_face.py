@@ -15,6 +15,9 @@ from rag_backend.application.services.carousel_template.helpers import (
     _plain_text_for_attribute,
     _render_inline,
 )
+from rag_backend.application.services.carousel_template.hook_title import (
+    hook_title_size,
+)
 from rag_backend.application.services.carousel_template.pov_shell import (
     PovShellConfig,
     render_pov_shell,
@@ -61,6 +64,15 @@ def _photo_html(project: CarouselProject, alt: str) -> str:
     )
 
 
+def _heading_html(heading: str, options: _RenderOptions | None) -> str:
+    """The title; over a full picture its letters are as large as its room allows."""
+    size = ""
+    if (options or {}).get("full_picture"):
+        letters = hook_title_size(_plain_text_for_attribute(heading))
+        size = f' style="--hook-size: {letters}"'
+    return f'<h1 class="pov-hook-heading"{size}>{_render_inline(heading)}</h1>'
+
+
 class HookFaceStrategy:
     """Slide 1 of a POV deck: big hook top-left, the owner's cut-out photo."""
 
@@ -89,8 +101,7 @@ class HookFaceStrategy:
                 slide_number=str(slide.get("number", "1")),
                 total_slides=int(str(opts.get("total_slides", 0))),
                 copy_inner_html=(
-                    f'<h1 class="pov-hook-heading">{_render_inline(heading)}</h1>\n'
-                    f"      {sub_html}"
+                    f"{_heading_html(heading, options)}\n      {sub_html}"
                 ),
                 layout=_LAYOUT,
                 background_html=_photo_html(project, heading),

@@ -150,19 +150,22 @@ class GrokBotImageService(ImageGenerationService):
         self._size = ImageSize.parse(config.size)
         self._slots = asyncio.Semaphore(config.max_concurrency)
 
-    async def generate_image(self, prompt: str, output_path: str) -> str:
+    async def generate_image(
+        self, prompt: str, output_path: str, size: str | None = None
+    ) -> str:
         """Run one bridge job and write its normalized image to ``output_path``."""
         run = current_run_context()
+        wanted = ImageSize.parse(size) if size else self._size
         spec = _JobSpec(
             prompt=prompt,
             model=self._config.model,
-            size=self._config.size,
+            size=size or self._config.size,
             project_id=run.project_id if run is not None else None,
             job_id=image_job_id(output_path, prompt),
             reusable=True,
         )
         image = await self._run(spec)
-        request = NormalizeRequest(image, self._size.width, self._size.height)
+        request = NormalizeRequest(image, wanted.width, wanted.height)
         png = await asyncio.to_thread(self._deps.codec.normalize, request)
         await asyncio.to_thread(_write_file, output_path, png)
         return output_path

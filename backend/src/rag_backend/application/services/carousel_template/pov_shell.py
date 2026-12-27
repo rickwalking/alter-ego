@@ -1,8 +1,9 @@
 """Shared markup for the "Ponto de Vista" layouts (ADR-0021).
 
-No generated artwork: a solid palette background with a subtle texture, the
-standard ``.slide-presentation`` / ``.slide-presentation-copy`` /
-``.slide-footer`` regions, the slide counter and a footer with the handle.
+A solid palette background with a subtle texture, under the slide's picture when its
+contract makes one, the standard ``.slide-presentation`` /
+``.slide-presentation-copy`` / ``.slide-footer`` regions, the slide counter and a
+footer with the handle.
 """
 
 from __future__ import annotations
@@ -14,10 +15,14 @@ from rag_backend.application.services.carousel_template.identity import (
     handle_with_at,
     slide_identity,
 )
+from rag_backend.application.services.carousel_template.lower_third_shell import (
+    render_slide_artwork,
+)
 from rag_backend.application.services.carousel_template.slide_number import (
     format_slide_counter,
 )
 from rag_backend.domain.models import CarouselProject
+from rag_backend.domain.protocols.carousel import _RenderOptions
 
 
 @dataclass(frozen=True)
@@ -31,11 +36,26 @@ class PovShellConfig:
     background_html: str = ""
     footer_extra_html: str = ""
     include_counter: bool = True
+    show_picture: bool = False
+    picture_alt: str = ""
 
 
 def handle_html(project: CarouselProject) -> str:
     """The creator handle with ``@``, escaped."""
     return html.escape(handle_with_at(slide_identity(project).handle), quote=True)
+
+
+def _background(config: PovShellConfig) -> str:
+    if not config.show_picture:
+        return config.background_html
+    picture = render_slide_artwork(config.slide_number, alt=config.picture_alt)
+    return f'{picture}\n  <div class="slide-overlay"></div>'
+
+
+def has_full_picture(options: _RenderOptions | None) -> bool:
+    """Whether the slide being rendered has a picture behind its text."""
+    opts = options or {}
+    return opts.get("full_picture", False) and opts.get("artwork", False)
 
 
 def render_pov_shell(config: PovShellConfig, project: CarouselProject) -> str:
@@ -46,7 +66,7 @@ def render_pov_shell(config: PovShellConfig, project: CarouselProject) -> str:
         counter = f'<div class="slide-hero-number">{label}</div>'
     return (
         f'  <div class="pov-solid"></div>\n'
-        f"  {config.background_html}\n"
+        f"  {_background(config)}\n"
         f'  <section class="slide-presentation pov-presentation" '
         f'data-layout="{config.layout}">\n'
         f'    <div class="slide-presentation-copy pov-copy">\n'
@@ -60,4 +80,4 @@ def render_pov_shell(config: PovShellConfig, project: CarouselProject) -> str:
     )
 
 
-__all__ = ["PovShellConfig", "handle_html", "render_pov_shell"]
+__all__ = ["PovShellConfig", "handle_html", "has_full_picture", "render_pov_shell"]

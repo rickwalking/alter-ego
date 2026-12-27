@@ -26,6 +26,34 @@ from rag_backend.domain.constants import (
 )
 from rag_backend.domain.protocols import ImageStyleStrategy
 
+_TALL_FRAME = (
+    "Tall portrait picture for a 4:5 slide. The scene fills the whole frame, edge "
+    "to edge: no black bars, no letterbox, no border, no frame, no empty band. Keep "
+    "the main subject large and complete in the upper two thirds; the lower third is "
+    "calmer, because text is written over it. "
+)
+_WIDE_WORDS = (
+    ("Wide panoramic 3:1 ratio. ", ""),
+    ("anamorphic 2.39:1 composition", "vertical composition"),
+    ("dynamic wide composition", "dynamic vertical composition"),
+    (" Wide panoramic 3:1 composition. ", " "),
+    ("generous negative space, soft paper grain", "soft paper grain"),
+    (" matte fills, generous negative space.", " matte fills."),
+)
+_SCENE_LABEL = "Scene: "
+
+
+def tall_picture_prompt(prompt: str) -> str:
+    """The same style for a tall picture that fills its slide.
+
+    The styles were written for a wide band above the text. Their words for a wide
+    frame make the model paint cinema bars into a tall picture, so they are taken out.
+    """
+    style, label, scene = prompt.partition(_SCENE_LABEL)
+    for wide, tall in _WIDE_WORDS:
+        style = style.replace(wide, tall)
+    return f"{style}{_TALL_FRAME}{label}{scene}"
+
 
 def _palette_fragment(theme: Mapping[str, str]) -> str:
     """Render a single line referencing the project's palette.

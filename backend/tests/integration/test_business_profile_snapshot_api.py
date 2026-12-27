@@ -101,7 +101,7 @@ class TestCreate:
         response = await client.post(_URL, json=body)
         assert response.status_code == 201, response.text
         row = await _row(str(response.json()["id"]))
-        assert row.presentation_policy_version == "educational_v1"
+        assert row.presentation_policy_version == "educational_v2"
         assert row.slide_count == 8
 
         for refused in ({"slide_count": 9}, {"pov_thesis": "Tese"}):

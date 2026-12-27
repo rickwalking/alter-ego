@@ -11,6 +11,7 @@ import type {
   EditorNoticesProps,
   EditorPartProps,
   FilesNoticeProps,
+  PictureNoticeProps,
   StateNoticesProps,
 } from "../types";
 
@@ -94,6 +95,33 @@ function StateNotices({
   );
 }
 
+/** The slide on the page has no picture: it comes later, or it was not made. */
+function PictureNotice({
+  view,
+  running,
+  projectId,
+}: Readonly<PictureNoticeProps>): React.ReactElement | null {
+  const t = useTranslations("slideEditor.notices");
+  const missing = view.drawing?.withoutPicture.includes(view.current) ?? false;
+  if (!missing || running) {
+    return null;
+  }
+  if (view.editing.server.stage === STAGE.REVIEW) {
+    return <Notice>{t("pictureLater")}</Notice>;
+  }
+  return (
+    <Notice urgent>
+      <p>{t("pictureMissing", { number: view.current })}</p>
+      <Link
+        href={DASHBOARD_ROUTES.CREATE_WORKSPACE(projectId)}
+        className="inline-flex min-h-11 items-center text-neon-cyan underline underline-offset-4 lg:min-h-6"
+      >
+        {t("makePicture")}
+      </Link>
+    </Notice>
+  );
+}
+
 /** What a person has to know now: a run, a refusal, a conflict, new files. */
 export function EditorNotices({
   view,
@@ -112,6 +140,7 @@ export function EditorNotices({
       <SaveNotice view={view} />
       <VersionNotice view={view} />
       <StateNotices view={view} running={running} />
+      <PictureNotice view={view} running={running} projectId={projectId} />
       {held ? (
         <Notice urgent>
           {t("refused", { number: held.slide_index ?? view.current })}

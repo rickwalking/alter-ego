@@ -16,6 +16,7 @@ import structlog
 import yaml
 
 from rag_backend.application.services.carousel.presentation_policy_range import (
+    parse_look,
     parse_slide_range,
     validate_roles,
 )
@@ -229,6 +230,7 @@ def _parse_policy_document(
             document.get("quality_rubric"), casing.rule_severities
         ),
         slide_count_range=parse_slide_range(document, slides),
+        look=parse_look(document),
     )
 
 

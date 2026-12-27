@@ -31,8 +31,8 @@ The project's `content_mode` and stamped contract pick the prompts:
 
 | Mode | Contract | Outline / content prompts | Notes |
 |------|----------|---------------------------|-------|
-| `news_analysis` (Radar IA, default) | `hero_lower_third_v4` (new) or v1-v3 (existing) | `carousel/v3` outline + `carousel/v6` content (`carousel/v7` from AE-0376) | ≤1 "what happened" slide, ≥3 "what it changes for you", closing = the owner's verdict. |
-| `pov` (Ponto de Vista) | `pov_hook_v1` (8-10 slides) | `carousel_pov/v1/{hook,outline,content,caption}` | From the owner's thesis; 5 hook candidates on outline slide 1, picked at the outline gate. |
+| `news_analysis` (Radar IA, default) | `hero_lower_third_v5` (new) or v1-v4 (existing) | `carousel/v3` outline + `carousel/v6` content (`carousel/v7` from AE-0376) | ≤1 "what happened" slide, ≥3 "what it changes for you", closing = the owner's verdict. |
+| `pov` (Ponto de Vista) | `pov_hook_v2` (new) or `pov_hook_v1` (existing), 8-10 slides | `carousel_pov/v1/{hook,outline,content,caption}` | From the owner's thesis; 5 hook candidates on outline slide 1, picked at the outline gate. |
 
 Roles (`hook`, `rehook`, `pov`, `point`, `twist`, `save`, `cta`; Radar IA v4: `news`, `impact`,
 `verdict`) are stamped on the outline by position from the contract, never taken from the model.

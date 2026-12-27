@@ -131,7 +131,9 @@ async def test_concurrency_is_bounded(tmp_path: Path) -> None:
     peak = 0
 
     class SlowGenerator(FakeImageGenerator):
-        async def generate_image(self, prompt: str, output_path: str) -> str:
+        async def generate_image(
+            self, prompt: str, output_path: str, size: str | None = None
+        ) -> str:
             nonlocal in_flight, peak
             in_flight += 1
             peak = max(peak, in_flight)

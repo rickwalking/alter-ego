@@ -79,6 +79,7 @@ export class SlideEditorApi {
   changed = false;
   filesPending = false;
   textsFinal = false;
+  withoutPicture: number[] = [];
   saves: SlideWork[][] = [];
   finished = 0;
   /** Answers given instead of the usual one, by request. */
@@ -208,6 +209,7 @@ export class SlideEditorApi {
                 slide_selector: ".slide",
                 page_width: 1400,
                 page_height: 1800,
+                without_picture: this.withoutPicture,
               }),
       ),
       http.get(at(API_ENDPOINTS.SLIDE_EDITOR_VERSIONS(EDITED_PROJECT)), () =>

@@ -2,7 +2,10 @@ import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { WORKFLOW_PHASE_STATUS } from "@/constants/workflow";
 import type { EditorialWorkflowState } from "@/modules/publishing";
-import { CreateWorkflowProgress } from "./create-workflow-progress";
+import {
+  CreateWorkflowProgress,
+  slidesWithoutPicture,
+} from "./create-workflow-progress";
 
 function state(
   overrides: Partial<EditorialWorkflowState>,
@@ -187,5 +190,39 @@ describe("CreateWorkflowProgress malformed phase progress (AE-0446)", () => {
       />,
     );
     expect(container).toBeEmptyDOMElement();
+  });
+});
+
+describe("slidesWithoutPicture", () => {
+  const slides = [
+    { number: 1, status: "done" },
+    { number: 3, status: "failed" },
+  ];
+
+  // Scenario: The failure names the pictures that failed
+  it("names the slides that failed in the pictures' step", () => {
+    const failed = state({
+      current_phase: "images",
+      phase_status: WORKFLOW_PHASE_STATUS.FAILED,
+      phase_progress: { phase: "generating_images", label: "Pictures", slides },
+    });
+    expect(slidesWithoutPicture(failed)).toEqual([3]);
+  });
+
+  it("names none for another step, or without progress", () => {
+    const other = state({
+      current_phase: "content",
+      phase_progress: { phase: "generating_images", label: "Pictures", slides },
+    });
+    expect(slidesWithoutPicture(other)).toEqual([]);
+    expect(slidesWithoutPicture(null)).toEqual([]);
+    expect(
+      slidesWithoutPicture(
+        state({
+          current_phase: "images",
+          phase_progress: { phase: "generating_images", label: "Pictures" },
+        }),
+      ),
+    ).toEqual([]);
   });
 });
