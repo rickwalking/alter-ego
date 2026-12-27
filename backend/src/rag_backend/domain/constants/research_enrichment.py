@@ -17,19 +17,21 @@ enough to judge, and a keyword stem shared with the query.
 ``WEB_SEARCH_ENGINES`` are the engines the search library may ask, instead of its own
 random pick. Yahoo is left out: it answers the live server with pages that have nothing
 to do with the query. An unknown name makes the library use every engine again.
+
+The groups are asked in order, and the next one only when the one before gave no page.
+Yandex goes first and alone: it is the one that answers the live server every time.
+Mojeek does not answer there, and asked together with Yandex it uses up the time both
+share.
 """
 
 MAX_URL_SOURCES_SCRAPED = 5
 MAX_CONCURRENT_SCRAPES = 2
 MAX_WEB_SEARCH_RESULTS = 3
 WEB_SEARCH_ENGINES = (
-    "wikipedia",
-    "grokipedia",
-    "brave",
-    "duckduckgo",
-    "mojeek",
-    "yandex",
+    ("yandex",),
+    ("wikipedia", "grokipedia", "brave", "duckduckgo", "mojeek"),
 )
+WEB_ADDRESS_PREFIXES = ("http://", "https://")
 
 SOURCE_TYPE_WEB_SEARCH = "web_search"
 
@@ -65,5 +67,6 @@ __all__ = [
     "MIN_LANGUAGE_FILTER_WORDS",
     "MIN_LATIN_LETTER_RATIO",
     "SOURCE_TYPE_WEB_SEARCH",
+    "WEB_ADDRESS_PREFIXES",
     "WEB_SEARCH_ENGINES",
 ]
