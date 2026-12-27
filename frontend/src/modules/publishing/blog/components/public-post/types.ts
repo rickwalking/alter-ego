@@ -36,7 +36,6 @@ export interface BlogPostHeaderProps {
   title: string;
   subtitle?: string;
   badge?: string;
-  swipeHint: string;
   design: CarouselDesignResponse;
 }
 

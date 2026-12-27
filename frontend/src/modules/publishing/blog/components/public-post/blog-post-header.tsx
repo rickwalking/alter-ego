@@ -4,7 +4,6 @@ export function BlogPostHeader({
   title,
   subtitle,
   badge,
-  swipeHint,
   design,
 }: Readonly<BlogPostHeaderProps>) {
   const { colors, typography } = design;
@@ -41,13 +40,9 @@ export function BlogPostHeader({
         </p>
       )}
       <div
-        className="mb-8 border-b pb-6"
+        className="mb-8 border-b"
         style={{ borderColor: `${colors.primary}0F` }}
-      >
-        <span className="flex items-center gap-1 text-sm text-muted-foreground/45">
-          {swipeHint}
-        </span>
-      </div>
+      />
     </>
   );
 }

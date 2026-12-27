@@ -5,7 +5,7 @@ import { getTranslations } from "next-intl/server";
 import { BLOG_LANGUAGES } from "@/constants/api";
 import { designTokensToCssVars } from "@/constants/blog";
 import { resolvePublicBlogView } from "@/lib/public-blog";
-import { toCategoryLabel } from "@/lib/public-blog-text";
+import { leadSentences, toCategoryLabel } from "@/lib/public-blog-text";
 import { getRequestLocale } from "@/i18n/request-locale";
 import {
   BackLink,
@@ -30,14 +30,11 @@ const META_TITLE_SEPARATOR = " · ";
 /** One backend round-trip per request for both the page and its metadata. */
 const loadView = cache(resolvePublicBlogView);
 
-async function resolveLang(langParam: string | undefined): Promise<string> {
-  if (
-    langParam === BLOG_LANGUAGES.ENGLISH ||
-    langParam === BLOG_LANGUAGES.PORTUGUESE
-  ) {
-    return langParam;
-  }
-  return getRequestLocale();
+/** The language the address itself asks for. */
+function namedLang(langParam: string | undefined): string | undefined {
+  return [BLOG_LANGUAGES.ENGLISH, BLOG_LANGUAGES.PORTUGUESE].find(
+    (language) => language === langParam,
+  );
 }
 
 function truncateDescription(text: string): string {
@@ -46,7 +43,11 @@ function truncateDescription(text: string): string {
 }
 
 /**
- * Per-post title/description instead of the generic site title.
+ * Per-post title/description instead of the generic site title; a post
+ * without a subtitle is described by its first sentences.
+ *
+ * A post has one title, in Portuguese. Services that show a preview tell no
+ * language, so the description is Portuguese too unless the address names one.
  *
  * The OG image is the post's own cover only, never a carousel slide.
  */
@@ -56,15 +57,19 @@ export async function generateMetadata({
 }: BlogPostPageProps): Promise<Metadata> {
   const { id } = await params;
   const { lang } = await searchParams;
-  const view = await loadView(id, await resolveLang(lang));
+  const view = await loadView(id, namedLang(lang) ?? BLOG_LANGUAGES.PORTUGUESE);
   if (!view) {
     return {};
   }
   const t = await getTranslations("blog");
   const title = `${view.title || t("untitledPost")}${META_TITLE_SEPARATOR}${t("metaTitleSuffix")}`;
-  const description = view.subtitle
-    ? truncateDescription(view.subtitle)
-    : undefined;
+  const text =
+    view.subtitle ??
+    leadSentences(
+      view.sections.map((section) => section.body_md),
+      META_DESCRIPTION_MAX_CHARS,
+    );
+  const description = text ? truncateDescription(text) : undefined;
   const image = view.cover?.url;
   return {
     title,
@@ -84,7 +89,7 @@ export default async function PublicBlogPostPage({
 }: Readonly<BlogPostPageProps>) {
   const { id } = await params;
   const { lang: langParam } = await searchParams;
-  const currentLang = await resolveLang(langParam);
+  const currentLang = namedLang(langParam) ?? (await getRequestLocale());
   const t = await getTranslations("blog");
 
   const view = await loadView(id, currentLang);
@@ -144,7 +149,6 @@ export default async function PublicBlogPostPage({
             title={title}
             subtitle={view.subtitle ?? undefined}
             badge={badge}
-            swipeHint={t("swipeHint")}
             design={design}
           />
           <BlogLanguageSwitch

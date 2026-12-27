@@ -45,6 +45,29 @@ export function stripEmphasisMarkup(text: string): string {
     .trim();
 }
 
+/** A line that is a heading or a picture says nothing in a preview. */
+const NO_TEXT_LINE_PATTERN = /^(?:#|!\[)/;
+const LIST_MARK_PATTERN = /^[-+>] /;
+const LINK_PATTERN = /\[([^[\]]{1,200})\]\([^()\s]{1,500}\)/g;
+const SENTENCE_END_PATTERN = /[.!?](?=\s|$)/g;
+
+/** The first whole sentences of a text that fit; the text when none does. */
+export function leadSentences(
+  bodies: readonly string[],
+  maxChars: number,
+): string {
+  const lines = bodies
+    .flatMap((body) => body.split("\n"))
+    .map((line) => line.trim())
+    .filter((line) => !NO_TEXT_LINE_PATTERN.test(line))
+    .map((line) => line.replace(LIST_MARK_PATTERN, ""));
+  const text = stripEmphasisMarkup(lines.join(" ").replace(LINK_PATTERN, "$1"));
+  const ends = [...text.matchAll(SENTENCE_END_PATTERN)]
+    .map((mark) => mark.index + 1)
+    .filter((end) => end <= maxChars);
+  return text.slice(0, ends.at(-1) ?? text.length);
+}
+
 /** Convert inline emphasis HTML to markdown so the body renders it safely. */
 export function emphasisHtmlToMarkdown(markdown: string): string {
   return markdown

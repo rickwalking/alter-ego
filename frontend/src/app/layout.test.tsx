@@ -1,11 +1,13 @@
 /**
  * Gherkin: tests/features/studio-per-deployment-ae0657.feature,
  * tests/features/site-icon-ae0690.feature,
- * tests/features/link-previews-ae0675.feature
+ * tests/features/link-previews-ae0675.feature,
+ * tests/features/blog-link-preview-ae0746.feature
  */
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { SITE_URL } from "@/constants/api";
 import RootLayout, { generateMetadata } from "./layout";
 import { dynamic } from "./robots";
 
@@ -94,6 +96,20 @@ describe("the description of a page without its own", () => {
     const { description, openGraph } = await generateMetadata();
     expect(description).toBe("tagline");
     expect(openGraph).toBeUndefined();
+  });
+});
+
+describe("the address of a shared picture", () => {
+  // Scenario: The picture of a shared link has the public address
+  it("starts with the public site", async () => {
+    vi.stubEnv("BUSINESS_PROFILE_KEY", "pedro");
+    const { metadataBase } = await generateMetadata();
+    const picture = new URL(
+      "/api/blog-images/post/cover.jpg",
+      metadataBase ?? "",
+    );
+    expect(picture.href).toBe(`${SITE_URL}/api/blog-images/post/cover.jpg`);
+    expect(picture.hostname).not.toBe("localhost");
   });
 });
 
