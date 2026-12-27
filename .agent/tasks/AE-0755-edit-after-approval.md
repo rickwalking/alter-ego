@@ -1,6 +1,6 @@
 # AE-0755 — Go on editing after the approval, and only save again
 
-Status: In Development
+Status: Review
 Tier: T2
 Priority: High
 Type: Feature
@@ -33,11 +33,12 @@ An approved carousel can be changed at any time, and saving is all it takes.
 
 ## Acceptance Criteria
 
-- [ ] WHEN a person changes a slide of a finished carousel and saves THEN the files SHALL be made again without another step.
-- [ ] WHEN a check holds the change THEN the slide SHALL be shown with the reason and no files SHALL be made.
-- [ ] WHEN the change is undone THEN there SHALL be nothing to save.
-- [ ] WHEN an approved slide is changed before the final approval THEN it SHALL wait for its approval again.
-- [ ] WHEN the carousel is on Instagram THEN the editor SHALL say that the post does not change.
+- [x] WHEN a person changes a slide of a finished carousel and saves THEN the files SHALL be made again without another step.
+- [x] WHEN a check holds the change THEN the slide SHALL be shown with the reason and no files SHALL be made.
+- [x] WHEN the change is undone THEN there SHALL be nothing to save.
+- [x] WHEN an approved slide is changed before the final approval THEN it SHALL wait for its approval again.
+- [x] WHEN the carousel is on Instagram THEN the editor SHALL say that the post does not change.
+- [x] WHEN a public company carousel is opened THEN its Portuguese texts SHALL be closed, and a change left from before SHALL be named and can be put back.
 - [ ] Seen on the live site.
 
 ## Gherkin Scenarios
