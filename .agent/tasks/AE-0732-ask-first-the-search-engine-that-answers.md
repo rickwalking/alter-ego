@@ -1,6 +1,6 @@
 # AE-0732 — Ask first the search engine that answers
 
-Status: In Development
+Status: Review
 Tier: T1
 Priority: High
 Type: Bug
@@ -30,9 +30,9 @@ On 2026-12-27 a new carousel stopped with too few sources: its search gave no pa
 
 ## Acceptance Criteria
 
-- [ ] WHEN the first engine has pages THE search SHALL return them and ask no other.
-- [ ] WHEN the first engine fails or has no page THE search SHALL ask the others.
-- [ ] WHEN a row has no full web address THE search SHALL leave it out.
+- [x] WHEN the first engine has pages THE search SHALL return them and ask no other.
+- [x] WHEN the first engine fails or has no page THE search SHALL ask the others.
+- [x] WHEN a row has no full web address THE search SHALL leave it out.
 
 ## Gherkin Scenarios
 
@@ -41,3 +41,4 @@ On 2026-12-27 a new carousel stopped with too few sources: its search gave no pa
 ## Progress Log
 
 - 2026-12-27: found while recording the demonstration on the live site.
+- 2026-12-27: full local run done; pull request opened.
