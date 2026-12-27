@@ -5608,10 +5608,14 @@
         "type": "object"
       },
       "EditorSlideResponse": {
-        "description": "One slide with what its texts may hold.",
+        "description": "One slide with what its texts may hold.\n\n``changed`` tells that it differs from the carousel's own slide. ``published`` are\nthe texts that must stay, by path; empty while they may change.",
         "properties": {
           "approved": {
             "title": "Approved",
+            "type": "boolean"
+          },
+          "changed": {
+            "title": "Changed",
             "type": "boolean"
           },
           "index": {
@@ -5630,6 +5634,13 @@
           },
           "look": {
             "$ref": "#/components/schemas/SlideLook"
+          },
+          "published": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Published",
+            "type": "object"
           },
           "sizes": {
             "additionalProperties": {
@@ -5663,6 +5674,8 @@
           "approved",
           "look",
           "slide_type",
+          "changed",
+          "published",
           "limits"
         ],
         "title": "EditorSlideResponse",

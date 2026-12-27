@@ -108,10 +108,10 @@ export function EditorTopBar({
   const approved = slides.filter((slide) => slide.approved).length;
   const texts = barTexts(finish, status);
   return (
-    <header className="flex flex-wrap items-center gap-x-2 border-b border-[var(--color-neon-card-border)] bg-bg-card px-2 py-1 lg:gap-x-3 lg:px-5 lg:py-2">
+    <header className="flex flex-wrap items-center gap-x-2 border-b lg:flex-nowrap border-[var(--color-neon-card-border)] bg-bg-card px-2 py-1 lg:gap-x-3 lg:px-5 lg:py-2">
       <div
         className={cn(
-          "flex min-w-0 items-center gap-3 max-lg:basis-[calc(100%-6rem)] lg:max-w-[34%]",
+          "flex min-w-0 items-center gap-3 max-lg:basis-[calc(100%-6rem)] lg:shrink-[2]",
           isStep ? "max-lg:pl-2" : "max-lg:pl-12",
         )}
       >
@@ -130,16 +130,16 @@ export function EditorTopBar({
       <UndoButtons view={view} />
       <p
         role="status"
-        className="min-w-0 text-xs text-text-muted max-lg:order-1 max-lg:flex-1 lg:text-sm"
+        className="min-w-0 text-xs text-text-muted max-lg:order-1 max-lg:flex-1 lg:truncate lg:text-sm"
       >
         {t(texts.status)}
       </p>
-      <div className="ml-auto items-center gap-2 max-lg:contents lg:flex">
+      <div className="ml-auto items-center gap-2 max-lg:contents lg:flex lg:shrink-0">
         <VersionsMenu projectId={projectId} onVersion={view.seeVersion} />
         <LanguageChoice view={view} />
         <span
           id={PROGRESS_ID}
-          className="text-sm text-text-muted max-lg:sr-only"
+          className="whitespace-nowrap text-sm text-text-muted max-lg:sr-only"
         >
           {t(texts.progress, { approved, count: slides.length })}
         </span>

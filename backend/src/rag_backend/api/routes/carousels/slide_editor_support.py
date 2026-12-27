@@ -39,6 +39,7 @@ from rag_backend.application.services.carousel.cover_switch_guard import (
     ReopenRefusedError,
 )
 from rag_backend.application.services.carousel.final_review_scores import is_scored
+from rag_backend.domain.constants.blog_generation import LANGUAGE_PT
 from rag_backend.domain.constants.carousel_conflicts import (
     CONFLICT_CODE_RUN_IN_PROGRESS,
     CONFLICT_CODE_SLIDE_DRAFT_CHANGED,
@@ -302,6 +303,13 @@ def editor_response(
     """Everything the page shows around the drawing."""
     deck, limits = editor.deck, text_limits(editor.deck)
     types = [str(record.get(_SLIDE_TYPE) or "") for record in deck.records]
+    changed = changed_slides(deck.current.slides, draft.slides)
+    published: dict[int, dict[str, str]] = {}
+    if editor.mark.texts_final:
+        published = {
+            own.index: dict(own.texts.get(LANGUAGE_PT) or {})
+            for own in deck.current.slides
+        }
     return SlideEditorResponse(
         revision=draft.token.revision,
         based_on=draft.token.based_on,
@@ -311,7 +319,7 @@ def editor_response(
         languages=list(deck.languages),
         running=editor.running,
         pictures=pictures,
-        changed=bool(changed_slides(deck.current.slides, draft.slides)),
+        changed=bool(changed),
         files_pending=editor.mark.files_pending,
         texts_final=editor.mark.texts_final,
         on_instagram=editor.mark.on_instagram,
@@ -320,6 +328,8 @@ def editor_response(
                 **SlideWorkResponse.values(slide),
                 _SLIDE_TYPE: slide_type,
                 "limits": _limits(limits[slide.index]),
+                "changed": slide.index in changed,
+                "published": published.get(slide.index, {}),
             })
             for slide, slide_type in zip(draft.slides, types, strict=True)
         ],

@@ -131,6 +131,46 @@ describe("finishing", () => {
     },
   );
 
+  // Scenario: Published texts are closed
+  it("closes the Portuguese texts and leaves the English ones open", async () => {
+    api.stage = "finished";
+    api.textsFinal = true;
+    api.approveAll();
+    await open();
+    await press(/^Title/);
+    expect(screen.getByLabelText("Text")).toHaveAttribute("readonly");
+    expect(screen.queryByText(/^Ask /)).toBeNull();
+    await press("en");
+    expect(screen.getByLabelText("Text")).not.toHaveAttribute("readonly");
+    expect(screen.getAllByText(/^Ask /)).not.toHaveLength(0);
+  });
+
+  // Scenario: A published text was changed before
+  it("names the slide and puts the published text back", async () => {
+    api.stage = "finished";
+    api.textsFinal = true;
+    api.approveAll();
+    api.published = { 1: { heading: "Publicado" }, 2: {} };
+    await open();
+    expect(screen.getByText(/On slide 1 the Portuguese/)).toBeVisible();
+    await press("Put the published text back");
+    expect(screen.queryByText(/On slide 1 the Portuguese/)).toBeNull();
+    await waitFor(() =>
+      expect(api.slides[0]?.texts.pt?.heading).toBe("Publicado"),
+    );
+  });
+
+  // Scenario: The files were refused
+  it("goes on naming the slides the files do not show", async () => {
+    api.stage = "finished";
+    api.approveAll();
+    api.changed = true;
+    api.ownChanged = [2];
+    await open();
+    expect(button("Slide 1: Approved")).toBeInTheDocument();
+    expect(button("Slide 2: Changed")).toBeInTheDocument();
+  });
+
   // Scenario: A finished carousel that needs an approval again
   it("says that the new texts have to be approved", async () => {
     api.stage = "finished";

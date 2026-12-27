@@ -2876,7 +2876,8 @@
       "step": "{step, plural, =0 {Normal} other {{step, number, ::sign-always}}}",
       "length": "Comprimento",
       "lengthOf": "{length} de {max}",
-      "tooLong": "{over, plural, one {# caractere a mais} other {# caracteres a mais}}"
+      "tooLong": "{over, plural, one {# caractere a mais} other {# caracteres a mais}}",
+      "hintPublished": "Os textos em português deste carrossel já foram publicados e não mudam mais. O inglês e o visual ainda podem mudar."
     },
     "side": {
       "label": "O que mudar",
@@ -3140,7 +3141,9 @@
       "pictureMissing": "A imagem do slide {number} não foi feita. O carrossel não termina sem ela.",
       "makePicture": "Fazer a imagem de novo",
       "onInstagram": "Este carrossel já está no Instagram. O que você salvar aqui muda os arquivos, mas não o que foi publicado lá.",
-      "notSavedYet": "O slide {number} tem algo a corrigir antes de salvar. A lista ao lado diz o quê."
+      "notSavedYet": "O slide {number} tem algo a corrigir antes de salvar. A lista ao lado diz o quê.",
+      "publishedChanged": "{count, plural, one {No slide {slides}, o texto em português mudou} other {Nos slides {slides}, os textos em português mudaram}}, mas este carrossel já foi publicado e o texto não pode mais mudar. Enquanto estiver assim, os arquivos não são refeitos.",
+      "putPublishedBack": "Voltar ao texto publicado"
     },
     "finish": {
       "slide_draft_changed": "O carrossel mudou depois que esta página foi aberta. Estes são os slides como estão agora.",

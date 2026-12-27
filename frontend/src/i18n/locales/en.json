@@ -2876,7 +2876,8 @@
       "step": "{step, plural, =0 {Normal} other {{step, number, ::sign-always}}}",
       "length": "Length",
       "lengthOf": "{length} of {max}",
-      "tooLong": "{over, plural, one {# character too many} other {# characters too many}}"
+      "tooLong": "{over, plural, one {# character too many} other {# characters too many}}",
+      "hintPublished": "The Portuguese texts of this carousel are published and no longer change. The English texts and the look still can."
     },
     "side": {
       "label": "What to change",
@@ -3140,7 +3141,9 @@
       "pictureMissing": "The picture of slide {number} was not made. The carousel does not finish without it.",
       "makePicture": "Make the picture again",
       "onInstagram": "This carousel is already on Instagram. What you save here changes the files, but not what was posted there.",
-      "notSavedYet": "Slide {number} has something to fix before saving. The list beside it says what."
+      "notSavedYet": "Slide {number} has something to fix before saving. The list beside it says what.",
+      "publishedChanged": "{count, plural, one {On slide {slides} the Portuguese text was changed} other {On slides {slides} the Portuguese texts were changed}}, but this carousel is published and that text can no longer change. While it is like this, no new files are made.",
+      "putPublishedBack": "Put the published text back"
     },
     "finish": {
       "slide_draft_changed": "The carousel changed after this page was opened. These are the slides as they are now.",

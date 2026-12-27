@@ -139,9 +139,15 @@ def _plain(by_language: Mapping[str, Mapping[str, object]]) -> dict[str, object]
 
 
 class EditorSlideResponse(SlideWorkResponse):
-    """One slide with what its texts may hold."""
+    """One slide with what its texts may hold.
+
+    ``changed`` tells that it differs from the carousel's own slide. ``published`` are
+    the texts that must stay, by path; empty while they may change.
+    """
 
     slide_type: str
+    changed: bool
+    published: dict[str, str]
     limits: dict[str, dict[str, TextLimitResponse]]
 
 

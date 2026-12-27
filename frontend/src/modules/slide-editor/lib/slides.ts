@@ -1,4 +1,5 @@
 import type { SlideEditorState, SlideWork } from "@/schemas/slide-editor";
+import { LANGUAGE_PT } from "../constants";
 import type { LookChange, TextPlace } from "../types";
 import { sameLook } from "./look";
 import { withMovedWords } from "./moved-words";
@@ -129,6 +130,37 @@ export function withText(
       text,
     ]),
   }));
+}
+
+/** The slides whose published texts were changed, though they have to stay. */
+export function withoutPublished(
+  { slides: stored }: SlideEditorState,
+  slides: SlideWork[],
+): number[] {
+  return slides
+    .filter((slide) =>
+      Object.entries(slideAt(stored, slide.index)?.published ?? {}).some(
+        ([path, text]) =>
+          text.trim() !== (slide.texts[LANGUAGE_PT]?.[path] ?? "").trim(),
+      ),
+    )
+    .map((slide) => slide.index);
+}
+
+/** Every published text as it was; everything else stays changed. */
+export function withPublished(
+  { slides: stored }: SlideEditorState,
+  slides: SlideWork[],
+): SlideWork[] {
+  return stored.reduce(
+    (all, { index, published }) =>
+      Object.entries(published).reduce(
+        (each, [path, text]) =>
+          withText(each, { slide: index, language: LANGUAGE_PT, path }, text),
+        all,
+      ),
+    slides,
+  );
 }
 
 /** A text at its own size has no step. */

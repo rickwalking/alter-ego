@@ -333,9 +333,15 @@ async def test_the_editor_says_which_texts_are_final(
 ) -> None:
     page = await studio.page(company, finished=True)
     assert page.seen["texts_final"] is False
+    own = cast(dict[str, Json], page.slide(3)["texts"])["pt"]
     await _give_approval(page, is_public=is_public)
     final = company is not None and is_public
     assert (await page.load())["texts_final"] is final
+    saved = await page.put(titled(3))
+    slides = cast(list[Json], saved.json()["slides"])
+    assert [each["index"] for each in slides if each["changed"]] == [3]
+    published = cast(dict[str, str], slides[2]["published"])
+    assert published == (own if final else {})
 
 
 # Scenario: A change typed back

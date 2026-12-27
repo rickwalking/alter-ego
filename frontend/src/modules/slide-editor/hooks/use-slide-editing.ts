@@ -7,6 +7,7 @@ import {
   withAllApproved,
   withApproval,
   withLook,
+  withPublished,
   withStep,
   withText,
   workOf,
@@ -22,7 +23,10 @@ type SlideActions = Pick<
   "type" | "replace" | "resize" | "approve"
 >;
 type LookActions = Pick<SlideEditing, "restyle" | "restyleAll">;
-type DeckActions = Pick<SlideEditing, "approveAll" | "putBack" | "loadNewer">;
+type DeckActions = Pick<
+  SlideEditing,
+  "approveAll" | "putBack" | "putPublishedBack" | "loadNewer"
+>;
 
 /** The slide to look at after `slides` replaced what was there. */
 function firstChanged(before: SlideWork[], slides: SlideWork[]): number {
@@ -102,7 +106,7 @@ function useLookActions(
 /** Changes of all slides at once; each can be undone. */
 function useDeckActions(
   { now, change, correct }: SlideHistory,
-  { readNewer, forgetRefused, meetConflict }: Autosave,
+  { server, readNewer, forgetRefused, meetConflict }: Autosave,
 ): DeckActions {
   const replace = useCallback(
     (next: SlideWork[]): void => {
@@ -131,6 +135,10 @@ function useDeckActions(
     putBack: useCallback(
       (version) => replace(putBack(now(), version)),
       [replace, now],
+    ),
+    putPublishedBack: useCallback(
+      () => replace(withPublished(server, now())),
+      [replace, server, now],
     ),
     loadNewer,
   };

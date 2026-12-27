@@ -92,6 +92,10 @@ export class SlideEditorApi {
   filesPending = false;
   textsFinal = false;
   onInstagram = false;
+  /** The published Portuguese texts, by slide. */
+  published: Record<number, Record<string, string>> = {};
+  /** Slides the files do not show as they are saved. */
+  ownChanged: number[] = [];
   withoutPicture: number[] = [];
   backgrounds = true;
   /** The slides that show a picture. */
@@ -138,6 +142,8 @@ export class SlideEditorApi {
       slides: this.slides.map((one) => ({
         ...one,
         slide_type: "content",
+        changed: this.ownChanged.includes(one.index),
+        published: this.published[one.index] ?? {},
         limits: { pt: { heading: LIMIT }, en: { heading: LIMIT } },
       })),
       issues: tooLong(this.slides),

@@ -45,9 +45,13 @@ function TextRow({
   );
 }
 
-function hintOf({ readOnly, slide, editing }: EditorView): string {
+function hintOf(view: EditorView): string {
+  const { readOnly, textsLocked, slide, editing } = view;
   if (readOnly) {
     return "hintLocked";
+  }
+  if (textsLocked) {
+    return "hintPublished";
   }
   const reviewed = editing.server.stage !== STAGE.FINISHED && slide.approved;
   return reviewed ? "hintApproved" : "hint";

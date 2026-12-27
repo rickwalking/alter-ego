@@ -6,7 +6,13 @@ import { cn } from "@/lib/utils";
 import { STAGE } from "../constants";
 import { toFix } from "../lib/issues";
 import { pictureOf } from "../lib/pictures";
-import type { EditorPartProps, PicturePlace, SlideThumbProps } from "../types";
+import { slideAt } from "../lib/slides";
+import type {
+  EditorPartProps,
+  EditorView,
+  PicturePlace,
+  SlideThumbProps,
+} from "../types";
 import { SlideFrame } from "./slide-frame";
 
 type SlideState = Pick<
@@ -127,6 +133,19 @@ function SlideThumb({
   );
 }
 
+/** A finished carousel's slide its files do not show yet, saved as approved or not. */
+function waitsForFiles(
+  { editing, version }: EditorView,
+  index: number,
+): boolean {
+  const { server } = editing;
+  return (
+    server.stage === STAGE.FINISHED &&
+    version === null &&
+    slideAt(server.slides, index)?.changed === true
+  );
+}
+
 /** All slides, to go to one and see which are approved. */
 export function SlideRail({
   view,
@@ -140,7 +159,11 @@ export function SlideRail({
       {view.slides.map((slide, position) => (
         <SlideThumb
           key={slide.index}
-          slide={slide}
+          slide={
+            waitsForFiles(view, slide.index)
+              ? { ...slide, approved: false }
+              : slide
+          }
           toFix={view.version ? 0 : toFix(view.editing, slide.index)}
           drawing={view.drawing}
           picture={pictureOf(view, slide.index)}

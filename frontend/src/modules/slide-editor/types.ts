@@ -126,6 +126,8 @@ export interface SlideEditing {
   /** The slide the checks held at the last save, if any. */
   heldSlide: () => number | null;
   putBack: (slides: SlideWork[]) => void;
+  /** Take back what was changed in texts that are published. */
+  putPublishedBack: () => void;
   undo: () => number | null;
   redo: () => number | null;
   save: () => Promise<SlideEditorState | null>;
@@ -208,6 +210,8 @@ export interface EditorView {
   version: SlideVersionSlides | null;
   /** No slide takes a change: a run is on or a version is seen. */
   readOnly: boolean;
+  /** The texts of this language take no change; the look still may. */
+  textsLocked: boolean;
   pictures: SlidePictures | null;
   /** The slides whose picture is being drawn right now. */
   beingDrawn: readonly number[];
