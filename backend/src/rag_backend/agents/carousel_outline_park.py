@@ -14,12 +14,19 @@ from __future__ import annotations
 from collections.abc import Mapping
 
 from rag_backend.agents.harness.interrupts import iter_interrupt_values
+from rag_backend.application.services.carousel.content_feedback_lifecycle import (
+    active_feedback_notes,
+)
 from rag_backend.domain.constants.carousel_workflow import (
     INTERRUPT_TYPE_OUTLINE_REVIEW,
     PHASE_OUTLINE,
 )
 from rag_backend.domain.constants.content_feedback import PAYLOAD_KEY_PARKED_ARTIFACTS
-from rag_backend.domain.constants.workflow_state_fields import STATE_FIELD_OUTLINE
+from rag_backend.domain.constants.workflow_state_fields import (
+    STATE_FIELD_OUTLINE,
+    STATE_FIELD_OUTLINE_IN_REVISION,
+)
+from rag_backend.domain.round_answer import notes_answered
 
 FIELD_OUTLINE_APPROVED = "outline_approved"
 _FIELD_CURRENT_PHASE = "current_phase"
@@ -60,11 +67,25 @@ def has_no_outline_to_review(snapshot: object) -> bool:
     return isinstance(values, dict) and not values.get(STATE_FIELD_OUTLINE)
 
 
-def dropped_outline_updates(review_update: Mapping[str, object]) -> dict[str, object]:
-    """Forget an outline that was not approved, so the next entry plans a new one."""
+def dropped_outline_updates(
+    state: Mapping[str, object], review_update: Mapping[str, object]
+) -> dict[str, object]:
+    """Take an outline that was not approved out of the review.
+
+    The next entry plans a new one, unless the person said what to change: then the
+    outline they saw is kept aside to be changed. The state that replays the decision
+    already holds the new note.
+    """
     if review_update.get(FIELD_OUTLINE_APPROVED):
         return {}
-    return {STATE_FIELD_OUTLINE: []}
+    notes = len(active_feedback_notes(state, PHASE_OUTLINE))
+    asked = notes > notes_answered(state, PHASE_OUTLINE)
+    return {
+        STATE_FIELD_OUTLINE: [],
+        STATE_FIELD_OUTLINE_IN_REVISION: (
+            state.get(STATE_FIELD_OUTLINE) or [] if asked else []
+        ),
+    }
 
 
 __all__ = [

@@ -31,6 +31,7 @@ from rag_backend.modules.autopilot.constants import (
     REASON_DESIGN,
     REASON_FORBIDDEN,
     REASON_IMAGES,
+    REASON_OFF_TOPIC,
     REASON_OUTLINE,
     REASON_PASSED,
     REASON_PERSONA_SCORE,
@@ -149,6 +150,8 @@ def _from_check(snapshot: GateSnapshot, reason: str | None) -> PolicyDecision:
 
 
 def _research(snapshot: GateSnapshot) -> str | None:
+    if snapshot.off_topic:
+        return REASON_OFF_TOPIC
     usable = sum(1 for source in snapshot.sources if source_has_content(source))
     if usable >= MIN_RESEARCH_SOURCES:
         return None
@@ -238,7 +241,7 @@ def _valid_jpeg(image: ImageFact) -> bool:
     return image.present and image.is_jpeg and image.width > 0 and image.height > 0
 
 
-_NO_REVISE_REASONS = frozenset({REASON_PERSONA_NOT_SCORED})
+_NO_REVISE_REASONS = frozenset({REASON_PERSONA_NOT_SCORED, REASON_OFF_TOPIC})
 
 _ENGINE_REASONS: dict[str, str] = {
     ERR_PERSONA_SCORE_TOO_LOW: REASON_PERSONA_SCORE,

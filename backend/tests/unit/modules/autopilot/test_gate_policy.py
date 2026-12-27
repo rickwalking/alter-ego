@@ -24,6 +24,7 @@ from rag_backend.modules.autopilot.constants import (
     REASON_DESIGN,
     REASON_FORBIDDEN,
     REASON_IMAGES,
+    REASON_OFF_TOPIC,
     REASON_OUTLINE,
     REASON_PASSED,
     REASON_PERSONA_SCORE,
@@ -83,6 +84,15 @@ def test_research_passes_at_three_sources_with_content() -> None:
     decision = decide(_snapshot())
     assert decision.action is GateAction.APPROVE
     assert decision.reason == REASON_PASSED
+
+
+# Scenario: Nothing about the topic is said out loud
+def test_research_about_something_else_waits_for_a_person() -> None:
+    decision = decide(_snapshot(off_topic=True))
+    assert (decision.action, decision.reason) == (
+        GateAction.ESCALATE,
+        REASON_OFF_TOPIC,
+    )
 
 
 def test_research_accepts_summary_or_key_points() -> None:

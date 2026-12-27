@@ -963,6 +963,25 @@
       "refused": "O carrossel foi criado, mas não foi possível gerar a capa. {reason} Por enquanto, o slide 1 usa a foto da sua biblioteca. Você pode escolher outra capa na etapa de publicação.",
       "open": "Abrir o carrossel"
     },
+    "roundAnswer": {
+      "research": {
+        "changed": "Fiz na pesquisa o que você pediu.",
+        "partly": "Fiz uma parte. Não achei páginas novas sobre o que você pediu.",
+        "unchanged": "Não achei nada novo sobre o que você pediu. A pesquisa ficou como estava.",
+        "question": "Diga o que falta na pesquisa: um fato, uma data, um caso?",
+        "off_topic": "Não achei nada sobre o tema. Escreva o que devo buscar, ou mude o tema."
+      },
+      "outline": {
+        "changed": "Mudei o que você pediu. O resto do roteiro ficou como estava.",
+        "partly": "Fiz uma parte do que você pediu.",
+        "unchanged": "O roteiro ficou como estava.",
+        "question": "Diga o que mudar e em qual slide.",
+        "off_topic": "O pedido não é sobre este tema. O roteiro ficou como estava."
+      },
+      "slides": "{count, plural, one {Mudou o slide {list}} other {Mudaram os slides {list}}}",
+      "added": "{count, plural, one {# fonte nova} other {# fontes novas}}",
+      "removed": "{count, plural, one {# fonte tirada} other {# fontes tiradas}}"
+    },
     "slidesStep": {
       "picturesReady": "{count, plural, =0 {As imagens estão prontas. Confira cada slide e aprove.} one {A imagem está pronta. Confira o slide e aprove.} other {As # imagens estão prontas. Confira cada slide e aprove.}}",
       "again": {
@@ -973,7 +992,7 @@
         },
         "pictures": {
           "label": "Pedir outras imagens",
-          "hint": "Todas as imagens são feitas de novo a partir do que você disser. Os textos ficam como estão.",
+          "hint": "Diga o número do slide para mudar só a imagem dele. Sem um número, todas são feitas de novo. Os textos ficam como estão.",
           "send": "Pedir outras imagens"
         }
       }
@@ -1108,6 +1127,8 @@
     "review": {
       "researchTitle": "Achados de pesquisa",
       "findingFallback": "Achado {index}",
+      "removeSource": "Tirar",
+      "removeSourceLabel": "Tirar a fonte {source}",
       "findingPoints": "Ver os {count} trechos",
       "slideTypes": {
         "intro": "Abertura",
@@ -2953,6 +2974,7 @@
       },
       "reasons": {
         "research": "A pesquisa encontrou poucas fontes. Veja a pesquisa e aprove ou peça mais.",
+        "off_topic": "A pesquisa não encontrou nada sobre o tema. Peça outra busca ou mude o tema.",
         "outline": "O roteiro não tem o número certo de slides. Peça outro ou aprove.",
         "voice_score": "O texto parece pouco com a sua voz: {detail} de 100. Use a correção automática ou reescreva você, depois aprove.",
         "voice_not_scored": "A voz do texto não foi medida. Leia o texto e aprove você.",

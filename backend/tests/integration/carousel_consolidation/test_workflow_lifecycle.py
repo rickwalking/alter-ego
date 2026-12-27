@@ -72,7 +72,7 @@ class TestEditorialWorkflowLifecycle:
 
     @pytest.mark.asyncio
     @patch(
-        "rag_backend.application.services.carousel.phase_artifact_runner.generate_outline",
+        "rag_backend.application.services.carousel.outline_step.generate_outline",
         new_callable=AsyncMock,
     )
     async def test_approve_research_advances_to_outline_gate(

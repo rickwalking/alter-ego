@@ -78,6 +78,11 @@ class TestValidateResumeAction:
 
         assert validate_resume_action(request) == ""
 
+    def test_sources_to_take_out_need_no_feedback(self) -> None:
+        request = _request(None, EditorialStructuredFeedback(removed_sources=[1]))
+
+        assert validate_resume_action(request) == ""
+
     def test_revise_without_edits_still_requires_feedback(self) -> None:
         request = _request("   ", None)
 

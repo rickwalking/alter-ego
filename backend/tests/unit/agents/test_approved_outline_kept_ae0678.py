@@ -10,6 +10,7 @@ from __future__ import annotations
 
 from dataclasses import replace
 from types import SimpleNamespace
+from typing import cast
 
 import pytest
 
@@ -39,6 +40,10 @@ from rag_backend.domain.constants.presentation_policy import (
     PRESENTATION_POLICY_VERSION_EDUCATIONAL_V1,
     PRESENTATION_POLICY_VERSION_HERO_LOWER_THIRD_V3,
 )
+from rag_backend.domain.models.outline_revision import (
+    OutlineRevision,
+    OutlineRevisionRequest,
+)
 from tests.unit.agents.content_feedback_flow_ae0405 import (
     GENERATE_TARGET,
     PROJECT_ID,
@@ -49,7 +54,7 @@ from tests.unit.agents.content_feedback_flow_ae0405 import (
     state_of,
 )
 
-_RUNNER = "rag_backend.application.services.carousel.phase_artifact_runner."
+_SERVICES = "rag_backend.application.services.carousel."
 PICKED = "O gancho que o dono escolheu"
 
 
@@ -61,7 +66,7 @@ def _planned(call: int) -> list[dict[str, object]]:
 
 
 class _Planner:
-    """Stands in for ``generate_outline``: every call writes another outline."""
+    """Stands in for the planner: every call writes another outline."""
 
     def __init__(self) -> None:
         self.calls = 0
@@ -76,11 +81,15 @@ class _Planner:
         self.calls += 1
         return _planned(self.calls)
 
+    async def revise_outline(self, request: OutlineRevisionRequest) -> OutlineRevision:
+        slides = await self(None, cast(ModeOutlineRequest, request))
+        return OutlineRevision(slides=slides, changed=tuple(range(1, 8)))
+
 
 @pytest.fixture
 def planner(monkeypatch: pytest.MonkeyPatch) -> _Planner:
     fake = _Planner()
-    monkeypatch.setattr(f"{_RUNNER}generate_outline", fake)
+    monkeypatch.setattr(f"{_SERVICES}outline_step.generate_outline", fake)
     return fake
 
 
@@ -91,7 +100,7 @@ async def engine(
     """A workflow waiting at the outline review."""
     drafting = DraftingModel()
     monkeypatch.setattr(GENERATE_TARGET, drafting)
-    waiting = build_engine(drafting)
+    waiting = build_engine(drafting, planner)
     await waiting.start(
         PROJECT_ID,
         {"topic": "Agentes"},
@@ -133,10 +142,10 @@ class TestOutlineReview:
         assert await _titles(engine) == _titles_of(1)
         assert (await state_of(engine))["current_phase"] == PHASE_CONTENT
 
-    async def test_requesting_changes_plans_a_new_outline(
+    async def test_requesting_changes_changes_the_outline(
         self, engine: CarouselWorkflowEngine, planner: _Planner
     ) -> None:
-        # Scenario: Requesting changes plans a new outline
+        # Scenario: Requesting changes changes the outline
         await review(engine, Review(action=REVIEW_ACTION_REVISE, feedback="Outro"))
         assert await _titles(engine) == _titles_of(2)
         assert (await state_of(engine))["current_phase"] == PHASE_OUTLINE
@@ -163,7 +172,9 @@ class TestOutlineReview:
         async def picked(_db: object, _project_id: str) -> ContentModeBrief:
             return _brief(PICKED)
 
-        monkeypatch.setattr(f"{_RUNNER}load_content_mode_brief", picked)
+        monkeypatch.setattr(
+            f"{_SERVICES}phase_artifact_runner.load_content_mode_brief", picked
+        )
 
         await review(engine, Review(action=REVIEW_ACTION_APPROVE))
 

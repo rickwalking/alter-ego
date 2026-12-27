@@ -6,8 +6,8 @@ Feature: Asking for more research searches again
   Scenario: A revision of the research adds the pages found
     Given a carousel waiting at the research review
     When a person asks for more
-    Then the topic and what they asked for are searched
-    And the new pages join the sources and the findings are written again
+    Then what they asked for is searched
+    And the new pages join the sources and their summaries join the findings
     And the carousel waits at the research review
 
   Scenario: A page that is already a source is not added twice

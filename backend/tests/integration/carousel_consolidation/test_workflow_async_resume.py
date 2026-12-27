@@ -46,7 +46,7 @@ class TestAsyncEditorialResume:
 
     @pytest.mark.asyncio
     @patch(
-        "rag_backend.application.services.carousel.phase_artifact_runner.generate_outline",
+        "rag_backend.application.services.carousel.outline_step.generate_outline",
         new_callable=AsyncMock,
     )
     async def test_approve_research_returns_202_within_two_seconds(
@@ -159,7 +159,7 @@ class TestAsyncEditorialResume:
 
     @pytest.mark.asyncio
     @patch(
-        "rag_backend.application.services.carousel.phase_artifact_runner.generate_outline",
+        "rag_backend.application.services.carousel.outline_step.generate_outline",
         new_callable=AsyncMock,
     )
     async def test_background_resume_does_not_wait_for_a_hanging_exporter(
@@ -211,7 +211,7 @@ class TestAsyncEditorialResume:
 
     @pytest.mark.asyncio
     @patch(
-        "rag_backend.application.services.carousel.phase_artifact_runner.generate_outline",
+        "rag_backend.application.services.carousel.outline_step.generate_outline",
         new_callable=AsyncMock,
     )
     async def test_background_resume_publishes_review_required_for_outline_gate(

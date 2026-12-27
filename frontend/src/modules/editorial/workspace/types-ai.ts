@@ -130,6 +130,19 @@ export interface RunWork {
   slides?: number[];
 }
 
+/** What the agent of a step did with the newest feedback. */
+export interface RoundAnswer {
+  outcome: "changed" | "partly" | "unchanged" | "question" | "off_topic";
+  /** Their own words; may be empty. */
+  said: string;
+  /** Slides that changed. */
+  slides: number[];
+  /** Sources that are new. */
+  added: number;
+  /** Sources that were taken out. */
+  removed: number;
+}
+
 export interface EditorialWorkflowState {
   project_id: string;
   current_phase: string;
@@ -153,6 +166,8 @@ export interface EditorialWorkflowState {
   error_message?: string;
   presentation_policy_version?: string | null;
   localized_slides?: LocalizedSlideReview[];
+  /** The newest answer per step; absent when there is none. */
+  round_answers?: Record<string, RoundAnswer>;
   /** Slides whose structured items render as one checklist line each. */
   checklist_slide_indexes?: number[];
   /** Only on a company's carousel. */

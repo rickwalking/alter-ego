@@ -299,6 +299,7 @@ const OPTIONAL_CARRIED_KEYS = [
   "takes_artwork",
   "lock_version",
   "presentation_validation",
+  "round_answers",
 ] as const satisfies readonly CarryKey[];
 
 function mergeOptionalFields(

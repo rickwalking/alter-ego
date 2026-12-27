@@ -33,7 +33,7 @@ def own_source_findings(source: Mapping[str, str]) -> dict[str, object] | None:
         return None
     lines = source.get(_CONTENT, "").splitlines()
     articles = [line.strip() for line in lines if line.startswith(_ARTICLE)]
-    return {"key_points": articles, "summary": ""}
+    return {"key_points": articles, "summary": "", "from_studio": True}
 
 
 async def synthesize_research(

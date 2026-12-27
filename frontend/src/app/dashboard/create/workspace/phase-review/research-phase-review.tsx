@@ -2,8 +2,11 @@
 
 import { useTranslations } from "next-intl";
 import { usePersonalDeployment } from "@/components/providers";
+import { NeonButton } from "@/components/atoms/neon-button";
+import { EDITORIAL_PHASES } from "@/constants/editorial-workflow";
 import { asString } from "../create-phase-review-helpers";
 import type { EditorialWorkflowState } from "@/modules/publishing";
+import { RoundAnswerLine } from "../round-answer-line";
 
 /** A company's source is a whole law: past this many points the list is folded. */
 const OPEN_POINTS = 5;
@@ -38,38 +41,75 @@ function FindingPoints({
 
 export interface ResearchPhaseReviewProps {
   state: EditorialWorkflowState;
+  /** Take out the source at this place, counted from 1. */
+  onRemoveSource?: (position: number) => void;
+}
+
+interface FindingProps {
+  finding: Record<string, unknown>;
+  position: number;
+  onRemove?: (position: number) => void;
+}
+
+/** One source with its points; the studio's own sources cannot be taken out. */
+function Finding({
+  finding,
+  position,
+  onRemove,
+}: Readonly<FindingProps>): React.JSX.Element {
+  const t = useTranslations("editorialWorkflow.review");
+  const source =
+    asString(finding.source) || t("findingFallback", { index: position });
+  const points = Array.isArray(finding.key_points)
+    ? finding.key_points.filter((p): p is string => typeof p === "string")
+    : [];
+  return (
+    <li className="space-y-1">
+      <div className="flex items-start justify-between gap-3">
+        <p className="min-w-0 break-words font-medium text-[var(--color-text)]">
+          {source}
+        </p>
+        {onRemove && finding.from_studio !== true ? (
+          <NeonButton
+            size="sm"
+            variant="ghost"
+            aria-label={t("removeSourceLabel", { source })}
+            onClick={() => {
+              onRemove(position);
+            }}
+          >
+            {t("removeSource")}
+          </NeonButton>
+        ) : null}
+      </div>
+      <FindingPoints points={points} />
+    </li>
+  );
 }
 
 export function ResearchPhaseReview({
   state,
-}: Readonly<ResearchPhaseReviewProps>): React.ReactElement | null {
+  onRemoveSource,
+}: Readonly<ResearchPhaseReviewProps>): React.JSX.Element {
   const t = useTranslations("editorialWorkflow.review");
-
-  if (state.research_findings.length === 0) {
-    return null;
-  }
-
   return (
-    <div className="space-y-2 rounded-md border border-[var(--color-border)] bg-[var(--color-background)] p-3 text-sm">
-      <p className="font-medium">{t("researchTitle")}</p>
-      <ul className="space-y-2">
-        {state.research_findings.map((finding, index) => {
-          const source =
-            asString(finding.source) ||
-            t("findingFallback", { index: index + 1 });
-          const points = Array.isArray(finding.key_points)
-            ? finding.key_points.filter(
-                (p): p is string => typeof p === "string",
-              )
-            : [];
-          return (
-            <li key={source} className="space-y-1">
-              <p className="font-medium text-[var(--color-text)]">{source}</p>
-              <FindingPoints points={points} />
-            </li>
-          );
-        })}
-      </ul>
+    <div className="space-y-3">
+      <RoundAnswerLine state={state} phase={EDITORIAL_PHASES.RESEARCH} />
+      {state.research_findings.length > 0 ? (
+        <div className="space-y-2 rounded-md border border-[var(--color-border)] bg-[var(--color-background)] p-3 text-sm">
+          <p className="font-medium">{t("researchTitle")}</p>
+          <ul className="space-y-2">
+            {state.research_findings.map((finding, index) => (
+              <Finding
+                key={`${asString(finding.source)}-${String(index)}`}
+                finding={finding}
+                position={index + 1}
+                onRemove={onRemoveSource}
+              />
+            ))}
+          </ul>
+        </div>
+      ) : null}
     </div>
   );
 }

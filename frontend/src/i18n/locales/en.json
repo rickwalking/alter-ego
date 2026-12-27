@@ -963,6 +963,25 @@
       "refused": "The carousel was created, but the cover could not be generated. {reason} Slide 1 uses your library photo for now. You can choose another cover on the publish step.",
       "open": "Open the carousel"
     },
+    "roundAnswer": {
+      "research": {
+        "changed": "I did what you asked for in the research.",
+        "partly": "I did part of it. I found no new pages about what you asked.",
+        "unchanged": "I found nothing new about what you asked. The research stays as it was.",
+        "question": "Tell me what the research is missing: a fact, a date, a case?",
+        "off_topic": "I found nothing about the topic. Write what I should look for, or change the topic."
+      },
+      "outline": {
+        "changed": "I changed what you asked. The rest of the plan stays as it was.",
+        "partly": "I did part of what you asked.",
+        "unchanged": "The plan stays as it was.",
+        "question": "Tell me what to change and on which slide.",
+        "off_topic": "The request is not about this topic. The plan stays as it was."
+      },
+      "slides": "{count, plural, one {Slide {list} changed} other {Slides {list} changed}}",
+      "added": "{count, plural, one {# new source} other {# new sources}}",
+      "removed": "{count, plural, one {# source removed} other {# sources removed}}"
+    },
     "slidesStep": {
       "picturesReady": "{count, plural, =0 {The pictures are ready. Check each slide and approve it.} one {The picture is ready. Check the slide and approve it.} other {The # pictures are ready. Check each slide and approve it.}}",
       "again": {
@@ -973,7 +992,7 @@
         },
         "pictures": {
           "label": "Ask for other pictures",
-          "hint": "Every picture is made again from what you say. The texts stay as they are.",
+          "hint": "Name the slide number to change only its picture. Without a number, all of them are made again. The texts stay as they are.",
           "send": "Ask for other pictures"
         }
       }
@@ -1108,6 +1127,8 @@
     "review": {
       "researchTitle": "Research findings",
       "findingFallback": "Finding {index}",
+      "removeSource": "Remove",
+      "removeSourceLabel": "Remove the source {source}",
       "findingPoints": "Show the {count} passages",
       "slideTypes": {
         "intro": "Opening",
@@ -2953,6 +2974,7 @@
       },
       "reasons": {
         "research": "The research found too few sources. Look at the research, then approve it or ask for more.",
+        "off_topic": "The research found nothing about the topic. Ask for another search or change the topic.",
         "outline": "The outline does not have the right number of slides. Ask for a new one or approve it.",
         "voice_score": "The text sounds too little like your voice: {detail} of 100. Use the automatic fix or rewrite it yourself, then approve.",
         "voice_not_scored": "The voice of the text was not measured. Read the text, then approve it yourself.",

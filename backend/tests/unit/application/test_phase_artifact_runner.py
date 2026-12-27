@@ -84,7 +84,7 @@ async def test_outline_artifact_publishes_sse_update() -> None:
 
     with (
         patch(
-            "rag_backend.application.services.carousel.phase_artifact_runner.generate_outline",
+            "rag_backend.application.services.carousel.outline_step.generate_outline",
             new=AsyncMock(return_value=outline),
         ),
         patch(

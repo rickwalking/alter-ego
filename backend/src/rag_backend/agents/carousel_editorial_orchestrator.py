@@ -13,6 +13,7 @@ from rag_backend.agents.content_draft_agent import ContentDraftAgent
 from rag_backend.agents.llm_json_retry import JsonRetryAnswers
 from rag_backend.agents.outline_agent import OutlineAgent
 from rag_backend.agents.research_enrichment import enrich_sources
+from rag_backend.agents.research_judge import ResearchJudge
 from rag_backend.agents.source_synthesis_agent import SourceSynthesisAgent
 from rag_backend.application.services.carousel.editorial_workflow_generators import (
     synthesize_research,
@@ -33,6 +34,11 @@ from rag_backend.application.services.image_provider_registry import (
 )
 from rag_backend.domain.constants.ai_agents import AGENT_EN_TRANSLATION
 from rag_backend.domain.constants.copy_budget_fit import COPY_BUDGET_TRACE_DETAIL
+from rag_backend.domain.models.research_judgement import (
+    ResearchToJudge,
+    ResearchWish,
+    SourceFit,
+)
 from rag_backend.domain.protocols import ResearchEnrichmentParams
 from rag_backend.infrastructure.database.carousel_recent_hooks import (
     SqlRecentHookReader,
@@ -80,6 +86,7 @@ class CarouselEditorialOrchestrator:
             artifact_runner=self._artifact_runner,
         )
         self._source_agent = SourceSynthesisAgent(llm=roles.reasoning)
+        self._research_judge = ResearchJudge(roles.fast)
 
     @property
     def engine(self) -> CarouselWorkflowEngine:
@@ -100,6 +107,14 @@ class CarouselEditorialOrchestrator:
     ) -> list[dict[str, str]]:
         """Deterministic scrape + topic-search enrichment pre-synthesis."""
         return await enrich_sources(sources, params)
+
+    async def judge_sources(self, request: ResearchToJudge) -> SourceFit:
+        """Which sources are about the topic, and what else to search for."""
+        return await self._research_judge.fit(request)
+
+    async def read_research_wish(self, request: ResearchToJudge) -> ResearchWish:
+        """What a person who read the research wants done about it."""
+        return await self._research_judge.read_wish(request)
 
     def _bind_resume_context(
         self,

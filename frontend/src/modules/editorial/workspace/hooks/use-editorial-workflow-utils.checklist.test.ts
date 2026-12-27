@@ -47,3 +47,30 @@ describe("checklist slides across workflow events", () => {
     expect(merged.checklist_slide_indexes).toEqual([3, 4]);
   });
 });
+
+/** Gherkin: tests/features/feedback-rounds-ae0745.feature */
+describe("the answers to feedback across workflow events", () => {
+  const answer = {
+    outcome: "changed",
+    said: "Feito.",
+    slides: [2],
+    added: 0,
+    removed: 0,
+  } as const;
+  const known = {
+    ...PREVIOUS,
+    round_answers: { outline: { ...answer, slides: [2] } },
+  };
+
+  // Scenario: An answer that was taken back is not shown again
+  it("are the ones the event tells, even when it tells none", () => {
+    const full = { ...PREVIOUS, round_answers: {} };
+    expect(mergeWorkflowState("project-1", known, full).round_answers).toEqual(
+      {},
+    );
+    const partial = { phase: "content" };
+    expect(
+      mergeWorkflowState("project-1", known, partial).round_answers,
+    ).toEqual(known.round_answers);
+  });
+});

@@ -10,6 +10,7 @@ from langchain_core.language_models import BaseChatModel
 from rag_backend.agents.cited_outline import sized_outline_parser
 from rag_backend.agents.input_sanitizer import sanitize_llm_input
 from rag_backend.agents.llm_json_retry import JsonRetryPolicy, ainvoke_json
+from rag_backend.agents.outline_revision import OutlineRevisionMixin
 from rag_backend.agents.pov_outline_mixin import PovOutlineMixin
 from rag_backend.agents.prompts.registry import render_scoped_prompt
 from rag_backend.application.services.carousel.instruction_context_loader import (
@@ -60,8 +61,8 @@ def _outline_instruction(
     )
 
 
-class OutlineAgent(PovOutlineMixin):
-    """Generates human-editable carousel outlines and POV outlines."""
+class OutlineAgent(PovOutlineMixin, OutlineRevisionMixin):
+    """Plans carousels and POV carousels, and changes a plan after feedback."""
 
     def __init__(self, llm: BaseChatModel, model_id: str = "outline-agent") -> None:
         self.llm = llm

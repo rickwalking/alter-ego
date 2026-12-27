@@ -47,6 +47,7 @@ interface ResumePayload {
     edited_text?: string;
     edited_localized_slides?: LocalizedSlideReview[];
     approval_reason?: string;
+    removed_sources?: number[];
   };
 }
 
@@ -127,6 +128,7 @@ function structuredFeedback(
       ? options.editedLocalizedSlides
       : undefined,
     approval_reason: nonEmpty(options?.approvalReason),
+    removed_sources: options?.removedSources,
   };
   const present = Object.entries(fields).filter(
     ([, value]) => value !== undefined,

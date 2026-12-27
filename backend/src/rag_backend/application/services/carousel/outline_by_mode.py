@@ -51,6 +51,10 @@ from rag_backend.domain.constants.presentation_roles import (
     VIOLATION_CITATION_MISSING,
 )
 from rag_backend.domain.constants.workflow_state_fields import STATE_FIELD_OUTLINE
+from rag_backend.domain.models.outline_revision import (
+    OutlineRevision,
+    OutlineRevisionRequest,
+)
 from rag_backend.domain.models.pov_prompts import (
     PovHookRequest,
     PovOutlineRequest,
@@ -81,6 +85,10 @@ class OutlineAgent(Protocol):
     async def hook_candidates(self, request: PovHookRequest) -> list[str]: ...
 
     async def radar_hook_candidates(self, request: RadarHookRequest) -> list[str]: ...
+
+    async def revise_outline(
+        self, request: OutlineRevisionRequest
+    ) -> OutlineRevision: ...
 
 
 @dataclass(frozen=True)

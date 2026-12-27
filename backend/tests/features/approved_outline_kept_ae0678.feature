@@ -12,7 +12,7 @@ Feature: The outline a reviewer approves is the outline the carousel uses (AE-06
     Then the planning model was called once
     And the workflow holds the outline the reviewer saw
 
-  Scenario: Requesting changes plans a new outline
+  Scenario: Requesting changes changes the outline
     When the reviewer requests changes to the outline
     Then the reviewer sees a second outline
     And approving it keeps the second outline

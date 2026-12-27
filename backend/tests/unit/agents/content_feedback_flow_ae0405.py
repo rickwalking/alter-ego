@@ -150,11 +150,13 @@ class Review:
     structured: dict[str, object] | None = None
 
 
-def build_engine(model: DraftingModel) -> CarouselWorkflowEngine:
-    """Engine + real artifact runner whose only model is ``model``."""
+def build_engine(
+    model: DraftingModel, planner: object | None = None
+) -> CarouselWorkflowEngine:
+    """Engine + real artifact runner whose only models are fakes."""
     runner = _CountingRunner(
         PhaseArtifactRunnerConfig(
-            outline_agent=MagicMock(),
+            outline_agent=planner or MagicMock(),
             content_agent=MagicMock(),
             llm=MagicMock(),
             workflow_input=EditorialWorkflowStartInput(

@@ -31,6 +31,7 @@ from rag_backend.domain.constants.carousel_workflow import (
 from rag_backend.domain.constants.workflow_state_fields import (
     STATE_FIELD_DESIGN_RECOVERY_HINT,
 )
+from rag_backend.domain.round_answer import STATE_FIELD_ROUND_ANSWERS, round_answers
 
 
 @dataclass(frozen=True)
@@ -78,7 +79,7 @@ def build_review_gate_payload(state: CarouselWorkflowState) -> dict[str, object]
     """Build a review gate snapshot for SSE consumers.
 
     Image assets are sent as preview URLs, never container paths. The design recovery
-    hint rides the snapshot ("" when clear) so SSE consumers see it without an extra
+    hint and the answers to feedback ride the snapshot (empty when clear) so SSE consumers see them without an extra
     state fetch.
     """
     from rag_backend.application.services.carousel.claims_approval import page_scores
@@ -112,6 +113,7 @@ def build_review_gate_payload(state: CarouselWorkflowState) -> dict[str, object]
         STATE_FIELD_DESIGN_RECOVERY_HINT: str(
             state.get(STATE_FIELD_DESIGN_RECOVERY_HINT) or ""
         ),
+        STATE_FIELD_ROUND_ANSWERS: round_answers(state),
         **review,
     }
 
