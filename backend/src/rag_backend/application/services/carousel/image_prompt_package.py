@@ -13,6 +13,7 @@ from hashlib import sha256
 from rag_backend.application.services.carousel.image_artwork import (
     takes_full_pictures,
 )
+from rag_backend.application.services.carousel.picture_wishes import details_of
 from rag_backend.application.services.carousel.theme_resolver import resolve_theme
 from rag_backend.application.services.carousel.types import SlideData
 from rag_backend.application.services.image_prompt_sanitizer import (
@@ -100,12 +101,15 @@ _NOTE_PREFIX = "Studio preference, only where the style rules allow it:"
 
 
 def _visual_direction(request: ImagePromptPackageRequest) -> str | None:
-    """The carousel's visual details, then the studio's standing note."""
+    """The visual details for this slide, then the studio's standing note."""
     note = " ".join(request.note.split())
+    asked = details_of(
+        request.project.custom_visual_details, request.slide.slide_number
+    )
     if not note:
-        return request.project.custom_visual_details
+        return asked
     preference = f"{_NOTE_PREFIX} {note}"
-    details = (request.project.custom_visual_details or "").strip()
+    details = (asked or "").strip()
     return f"{details}. {preference}" if details else preference
 
 

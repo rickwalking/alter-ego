@@ -9,7 +9,8 @@ Now the scope is enforced in code:
 
 - ``revision_scope``: the slides the active revision notes name ("slide 6",
   "slides 2 e 6", "slides 2-4", the autopilot's "slide 6 (pt body): ..."),
-  plus the slides the content gate currently blocks. ``None`` when no note
+  plus the slides the content gate currently blocks, minus the ones the notes
+  want left alone ("não mexa nos slides 2 e 3"). ``None`` when no note
   names a slide: a general note ("make it shorter") still rewrites the deck.
 - ``SlideDraftGenerationParams.only_slides``: only those slides are drafted
   (each still sees the whole outline as sibling context).
@@ -18,15 +19,14 @@ Now the scope is enforced in code:
   scope gets its stored localized copy back (written like an owner edit, so
   drafts, translations and both validation reports stay in step).
 
-Slide lists are read in forms like "slide 6", "Slides 2 e 6", "slides 2, 3 and 7",
-"slides 2-4" and "slide nº 5".
+``named_slides`` tells how the lists of slides in a note are read.
 """
 
 from __future__ import annotations
 
-import re
 from collections.abc import Mapping
 
+from rag_backend.application.services.carousel.named_slides import read_named_slides
 from rag_backend.application.services.carousel.presentation_review_edits import (
     apply_localized_slide_edits,
 )
@@ -41,32 +41,12 @@ from rag_backend.domain.constants.workflow_state_fields import (
     STATE_FIELD_VIOLATIONS,
 )
 
-_SLIDE_LIST = re.compile(
-    r"\bslides?\s*(?:n[º°o.]\s*)?#?\s*"
-    r"(\d{1,2}(?:\s*(?:,|/|&|-|\u2013|\be\b|\band\b|\bou\b|\bor\b)\s*\d{1,2})*)",
-    flags=re.IGNORECASE,
-)
-_RANGE = re.compile(r"(\d{1,2})\s*[-\u2013]\s*(\d{1,2})")
-_NUMBER = re.compile(r"\d{1,2}")
 _SEVERITY_KEY = "severity"
 
 
-def _numbers(group: str) -> set[int]:
-    found: set[int] = set()
-    for start, end in _RANGE.findall(group):
-        low, high = sorted((int(start), int(end)))
-        found.update(range(low, high + 1))
-    found.update(int(number) for number in _NUMBER.findall(_RANGE.sub("", group)))
-    return found
-
-
 def named_slides(notes: list[str]) -> frozenset[int]:
-    """Every slide number the notes name."""
-    named: set[int] = set()
-    for note in notes:
-        for match in _SLIDE_LIST.finditer(note):
-            named.update(_numbers(match.group(1)))
-    return frozenset(number for number in named if number > 0)
+    """Every slide number the notes ask to change."""
+    return read_named_slides(notes).wanted
 
 
 def blocked_slides(state: Mapping[str, object]) -> frozenset[int]:
@@ -111,12 +91,17 @@ def revision_scope(
 
     Scoping needs stored slides to keep: a first draft is never scoped.
     """
-    named = named_slides(notes)
+    named = read_named_slides(notes)
     stored = _dicts(state.get(STATE_FIELD_LOCALIZED_SLIDES))
-    if not named or not stored or not _dicts(state.get(STATE_FIELD_SLIDE_DRAFTS)):
+    if (
+        not (named.wanted or named.kept)
+        or not stored
+        or not _dicts(state.get(STATE_FIELD_SLIDE_DRAFTS))
+    ):
         return None
     known = {_index(slide, position) for position, slide in enumerate(stored, 1)}
-    scope = (named | blocked_slides(state)) & known
+    asked = named.wanted or known
+    scope = ((asked | blocked_slides(state)) & known) - named.kept
     return frozenset(scope) if scope else None
 
 

@@ -61,6 +61,9 @@ from rag_backend.application.services.carousel.image_rate_limit import (
     build_image_semaphore,
     generate_with_retry_after,
 )
+from rag_backend.application.services.carousel.picture_wishes import (
+    keep_earlier_picture,
+)
 from rag_backend.application.services.carousel.theme_resolver import resolve_theme
 from rag_backend.application.services.carousel.types import (
     SlideData,
@@ -279,7 +282,8 @@ async def _generate_new_image(
     prompt: ImagePromptPackage,
     image_path: str,
 ) -> None:
-    """Generate a new image and ensure it is JPEG."""
+    """Generate a new image as JPEG; the one it replaces is kept beside it."""
+    keep_earlier_picture(image_path)
     await provider.service.generate_image(
         prompt=prompt.rendered_prompt,
         output_path=image_path,
@@ -360,11 +364,7 @@ def _make_retry_logger(
     project: CarouselProject,
     slide: SlideData,
 ) -> Callable[[RetryEvent], None]:
-    """Build an ``on_retry`` callback that logs a provider rate-limit retry.
-
-    Keeps the (infrastructure-aware) logging in the image node while the
-    retry helper itself stays infrastructure-free.
-    """
+    """Build an ``on_retry`` callback that logs a provider rate-limit retry."""
 
     def _log(event: RetryEvent) -> None:
         logger.warning(
