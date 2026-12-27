@@ -29,7 +29,7 @@ A browser that filled in the email and the password before React ran gave no cha
 - [x] WHEN a sign-in is refused THEN the fields SHALL keep what they held.
 - [x] WHEN the server cannot read the fields THEN the page SHALL not call them wrong.
 - [x] WHEN the browser filled the current password THEN the change of password SHALL send it.
-- [ ] Seen on the live site.
+- [x] Seen on the live site.
 
 ## Gherkin Scenarios
 

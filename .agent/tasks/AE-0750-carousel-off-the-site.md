@@ -1,6 +1,6 @@
 # AE-0750 — A carousel can be taken off the site
 
-Status: In Development
+Status: Review
 Tier: T2
 Priority: High
 Type: Bug
@@ -33,13 +33,13 @@ A person can take a published carousel off the public site and keep the carousel
 
 ## Acceptance Criteria
 
-- [ ] WHEN a person takes a carousel off the site THEN the public list, its public page and the sitemap SHALL not show it, and a visitor SHALL get "not found".
-- [ ] WHEN it is off the site THEN the texts, pictures, files, approval and versions SHALL stay as they were.
-- [ ] WHEN it is published again THEN it SHALL be back at the same address.
-- [ ] WHEN an Instagram post is scheduled THEN taking the carousel off the site SHALL not make that post fail.
-- [ ] WHEN a blog post was made from the carousel THEN it SHALL stay online with its pictures.
-- [ ] WHEN the carousel is already off the site THEN a second request SHALL change nothing and not fail.
-- [ ] WHEN a person may not publish this carousel THEN they SHALL not be able to take it off the site.
+- [x] WHEN a person takes a carousel off the site THEN the public list, its public page and the sitemap SHALL not show it, and a visitor SHALL get "not found".
+- [x] WHEN it is off the site THEN the texts, pictures, files, approval and versions SHALL stay as they were.
+- [x] WHEN it is published again THEN it SHALL be back at the same address.
+- [x] WHEN an Instagram post is scheduled THEN taking the carousel off the site SHALL not make that post fail.
+- [x] WHEN a blog post was made from the carousel THEN it SHALL stay online with its pictures.
+- [x] WHEN the carousel is already off the site THEN a second request SHALL change nothing and not fail.
+- [x] WHEN a person may not publish this carousel THEN they SHALL not be able to take it off the site.
 - [ ] Seen on the live site.
 
 ## Gherkin Scenarios

@@ -28,11 +28,8 @@ export function useInstagramPublish(
       }
       setResult({ status: "success", message: t(answer.status) });
       void onPublished();
-    } catch (error) {
-      setResult({
-        status: "error",
-        message: error instanceof Error ? error.message : t("failed"),
-      });
+    } catch {
+      setResult({ status: "error", message: t("failed") });
     }
   };
   return { result, isPublishing: isPending, publish };

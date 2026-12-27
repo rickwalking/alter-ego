@@ -1488,7 +1488,7 @@
     "instagram": {
       "queued": "Queued for publishing.",
       "published": "Published to Instagram.",
-      "failed": "Publishing failed."
+      "failed": "Publishing on Instagram failed."
     },
     "regenerateStrategy": {
       "title": "Slide Layout",

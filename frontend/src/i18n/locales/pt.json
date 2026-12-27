@@ -1488,7 +1488,7 @@
     "instagram": {
       "queued": "Na fila para publicação.",
       "published": "Publicado no Instagram.",
-      "failed": "Falha na publicação."
+      "failed": "A publicação no Instagram falhou."
     },
     "regenerateStrategy": {
       "title": "Layout dos Slides",

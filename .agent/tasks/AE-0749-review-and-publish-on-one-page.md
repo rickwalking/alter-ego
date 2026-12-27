@@ -1,6 +1,6 @@
 # AE-0749 — Review and publish on one page
 
-Status: In Development
+Status: Review
 Tier: T2
 Priority: High
 Type: Feature
@@ -35,14 +35,14 @@ A person reviews, approves and publishes a carousel on one page, with the slides
 
 ## Acceptance Criteria
 
-- [ ] WHEN a carousel reaches the final review THEN step 5 SHALL show its slides, what to look at, the texts and the decisions on one page.
-- [ ] WHEN it is approved THEN the same page SHALL offer the channels and files the company may use, and nothing SHALL be published by the approval.
-- [ ] WHEN an old publish address is opened THEN the new page SHALL open.
-- [ ] WHEN a text has unsaved edits THEN approving, asking for changes, publishing, copying and the blog post SHALL wait, and leaving SHALL ask first.
-- [ ] WHEN a company's score is below the minimum THEN the page SHALL say so on top and under the approve button, and approving SHALL score the new texts again.
-- [ ] WHEN publication is off THEN the page SHALL say so and offer the files.
-- [ ] WHEN the run failed, still works or the files are not ready THEN the page SHALL say it in place of the actions.
-- [ ] The page SHALL work at 390 px and 1440 px in both themes.
+- [x] WHEN a carousel reaches the final review THEN step 5 SHALL show its slides, what to look at, the texts and the decisions on one page.
+- [x] WHEN it is approved THEN the same page SHALL offer the channels and files the company may use, and nothing SHALL be published by the approval.
+- [x] WHEN an old publish address is opened THEN the new page SHALL open.
+- [x] WHEN a text has unsaved edits THEN approving, asking for changes, publishing, copying and the blog post SHALL wait, and leaving SHALL ask first.
+- [x] WHEN a company's score is below the minimum THEN the page SHALL say so on top and under the approve button, and approving SHALL score the new texts again.
+- [x] WHEN publication is off THEN the page SHALL say so and offer the files.
+- [x] WHEN the run failed, still works or the files are not ready THEN the page SHALL say it in place of the actions.
+- [x] The page SHALL work at 390 px and 1440 px in both themes.
 - [ ] Seen on the live site.
 
 ## Gherkin Scenarios

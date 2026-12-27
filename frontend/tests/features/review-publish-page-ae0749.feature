@@ -80,6 +80,11 @@ Feature: Review and publish a carousel on one page
     Given the last Instagram post failed
     Then the block says why and offers "Tentar de novo"
 
+  Scenario: The server refuses to publish
+    When the server refuses the post
+    Then the block says in plain words that the publishing failed
+    And it does not show the server's own error
+
   Scenario: An Instagram post that is out links to it
     Given the carousel is on Instagram
     Then the block says so with a link to the post

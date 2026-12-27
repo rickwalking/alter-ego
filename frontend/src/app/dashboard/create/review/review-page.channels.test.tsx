@@ -116,6 +116,18 @@ describe("Instagram", () => {
     expect(screen.getByRole("button", { name: "Try again" })).toBeEnabled();
   });
 
+  // Scenario: The server refuses to publish
+  it("says a refusal in plain words", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    approved({ answers: { [PUBLISH_ROUTE]: { status: 503, body: {} } } });
+    fireEvent.click(screen.getByRole("button", { name: "Publish now" }));
+    expect(
+      await screen.findByText("Publishing on Instagram failed."),
+    ).toBeVisible();
+    expect(screen.queryByText(/HTTP/)).toBeNull();
+    expect(screen.getByRole("button", { name: "Try again" })).toBeEnabled();
+  });
+
   // Scenario: An Instagram post that failed can be tried again
   it("knows a post that failed before the page was opened", async () => {
     approved(status({ state: "failed", error: "timeout" }));
