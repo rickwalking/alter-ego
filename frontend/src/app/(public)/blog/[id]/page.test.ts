@@ -18,6 +18,7 @@ vi.mock("@/lib/public-blog", () => ({
   resolvePublicBlogView: vi.fn(),
 }));
 
+import { cookies } from "next/headers";
 import { resolvePublicBlogView } from "@/lib/public-blog";
 import { generateMetadata } from "./page";
 
@@ -62,7 +63,17 @@ describe("generateMetadata for /blog/[id]", () => {
     });
   });
 
-  it("prefers the lang query over the cookie", async () => {
+  // Scenario: The preview has one language
+  it("is Portuguese like the title, whatever the visitor's language", async () => {
+    vi.mocked(cookies).mockResolvedValueOnce({
+      get: () => ({ value: "en" }),
+    } as unknown as Awaited<ReturnType<typeof cookies>>);
+    mockResolve.mockResolvedValue(VIEW);
+    await generateMetadata(props("post-1"));
+    expect(mockResolve).toHaveBeenCalledWith("post-1", "pt");
+  });
+
+  it("prefers the lang query", async () => {
     mockResolve.mockResolvedValue(VIEW);
     await generateMetadata(props("post-1", "en"));
     expect(mockResolve).toHaveBeenCalledWith("post-1", "en");

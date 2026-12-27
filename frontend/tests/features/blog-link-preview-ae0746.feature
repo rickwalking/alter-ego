@@ -13,6 +13,11 @@ Feature: The link to a blog post looks right where it is shared
     When its link is shared
     Then the description is the first sentences of the text, without markup
 
+  Scenario: The preview has one language
+    Given a post whose only title is Portuguese
+    When a service that tells no language asks for its preview
+    Then the description is Portuguese like the title
+
   Scenario: A post made from a carousel is not swiped
     Given a post made from a carousel
     When it is opened

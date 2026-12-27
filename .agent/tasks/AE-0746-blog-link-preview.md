@@ -24,11 +24,13 @@ The link to a public blog post has a preview with its picture and a description.
 
 - The personal site gives its public address as the base of page metadata.
 - A post without a subtitle is described by its first whole sentences.
+- A post has one title, in Portuguese. The preview is Portuguese too, unless the address names a language.
 - The hint to swipe is gone from blog posts. The carousel viewer keeps its own.
 
 ## Non-Goals
 
 - A focus point for the blog cover.
+- An English title for a post.
 
 ## Acceptance Criteria
 
