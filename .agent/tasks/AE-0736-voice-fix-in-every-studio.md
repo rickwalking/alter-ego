@@ -1,6 +1,6 @@
 # AE-0736 — The fix button corrects a low voice score in every studio
 
-Status: In Development
+Status: Review
 Tier: T1
 Priority: High
 Type: Bug
@@ -41,3 +41,4 @@ In a live run of a personal carousel the autopilot stopped on a voice score of 5
 ## Progress Log
 
 - 2026-12-27: found while recording a live run.
+- 2026-12-27: full local run done; pull request opened.
