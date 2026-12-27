@@ -59,6 +59,8 @@ export const slideEditorSchema = z.object({
   changed: z.boolean(),
   files_pending: z.boolean(),
   texts_final: z.boolean(),
+  /** The files made next do not change the post that is there. */
+  on_instagram: z.boolean(),
   slides: z.array(editorSlideSchema),
   issues: z.array(slideIssueSchema),
 });

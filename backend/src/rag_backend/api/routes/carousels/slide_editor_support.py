@@ -52,6 +52,10 @@ from rag_backend.domain.models.carousel_conflict import (
     CarouselConflict,
     CarouselConflictError,
 )
+from rag_backend.modules.autopilot.public import (
+    AutopilotBootstrapDeps,
+    bootstrap_module,
+)
 from rag_backend.modules.generation_queue.public import StepRuns, step_runs
 from rag_backend.modules.slide_editor.public import (
     CarouselSource,
@@ -91,6 +95,7 @@ class CarouselMark:
     lock_version: int
     files_pending: bool
     texts_final: bool
+    on_instagram: bool
     runs: StepRuns
 
 
@@ -237,6 +242,11 @@ class EditorCall:
     user: EditorUser
 
 
+async def _is_posted(db: AsyncSession, project_id: str) -> bool:
+    module = bootstrap_module(AutopilotBootstrapDeps(session=db))
+    return (await module.instagram_status(project_id)).ig_post_id is not None
+
+
 async def open_editor(
     project_id: UUID, call: Annotated[EditorCall, Depends()]
 ) -> OpenEditor:
@@ -253,6 +263,7 @@ async def open_editor(
         lock_version=int(row.lock_version or 1),
         files_pending=row.needs_republish_since is not None,
         texts_final=texts_final,
+        on_instagram=await _is_posted(db, str(project_id)),
         runs=await step_runs(db, str(project_id)),
     )
     project = await _carousel(db, project_id)
@@ -303,6 +314,7 @@ def editor_response(
         changed=bool(changed_slides(deck.current.slides, draft.slides)),
         files_pending=editor.mark.files_pending,
         texts_final=editor.mark.texts_final,
+        on_instagram=editor.mark.on_instagram,
         slides=[
             EditorSlideResponse.model_validate({
                 **SlideWorkResponse.values(slide),

@@ -2,12 +2,14 @@
 
 Gherkin: tests/features/slide_editor_ae0710.feature,
 tests/features/edit_after_approval_ae0716.feature,
-tests/features/editor_waits_and_states_ae0718.feature and
+tests/features/editor_waits_and_states_ae0718.feature,
+tests/features/edit_approved_slides_ae0755.feature and
 tests/features/law_warning_stays_ae0720.feature
 """
 
 from __future__ import annotations
 
+from datetime import UTC, datetime
 from typing import cast
 from unittest.mock import AsyncMock
 
@@ -27,6 +29,7 @@ from rag_backend.infrastructure.database.models.carousel import CarouselProjectM
 from rag_backend.infrastructure.database.models.persona_rubric import (
     QualityRubricModel,
 )
+from rag_backend.modules.autopilot.infrastructure.models import ManualPublishModel
 from rag_backend.modules.generation_queue.infrastructure.models import (
     GenerationRunModel,
 )
@@ -333,6 +336,26 @@ async def test_the_editor_says_which_texts_are_final(
     await _give_approval(page, is_public=is_public)
     final = company is not None and is_public
     assert (await page.load())["texts_final"] is final
+
+
+# Scenario: The editor says that a post stays as it is
+@pytest.mark.parametrize("post", [None, "ig_post_1"])
+async def test_the_editor_says_that_a_post_stays(
+    studio: Studio, post: str | None
+) -> None:
+    page = await studio.page(None, finished=True)
+    assert page.seen["on_instagram"] is False
+    async with get_session_maker()() as session:
+        session.add(
+            ManualPublishModel(
+                carousel_project_id=page.project_id,
+                state="published" if post else "publish_failed",
+                ig_post_id=post,
+                claimed_at=datetime.now(UTC),
+            )
+        )
+        await session.commit()
+    assert (await page.load())["on_instagram"] is (post is not None)
 
 
 # Scenario: An approval that cannot be taken back keeps the text

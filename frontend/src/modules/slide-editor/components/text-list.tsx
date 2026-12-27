@@ -3,6 +3,7 @@
 import { useMemo } from "react";
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
+import { STAGE } from "../constants";
 import { useTextName } from "../hooks/use-text-name";
 import { drawnPaths } from "../lib/drawing";
 import { toTyped } from "../lib/inline-text";
@@ -44,11 +45,12 @@ function TextRow({
   );
 }
 
-function hintOf({ readOnly, slide }: EditorView): string {
+function hintOf({ readOnly, slide, editing }: EditorView): string {
   if (readOnly) {
     return "hintLocked";
   }
-  return slide.approved ? "hintApproved" : "hint";
+  const reviewed = editing.server.stage !== STAGE.FINISHED && slide.approved;
+  return reviewed ? "hintApproved" : "hint";
 }
 
 /** Every text of the slide, to be changed without the drawing. */

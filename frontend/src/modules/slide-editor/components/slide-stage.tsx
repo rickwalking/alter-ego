@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import { NeonButton } from "@/components/atoms/neon-button";
 import { NeonSpinner } from "@/components/atoms/neon-spinner";
+import { STAGE } from "../constants";
 import { useLiveDrawing } from "../hooks/use-live-drawing";
 import { useRoom } from "../hooks/use-room";
 import { pictureOf } from "../lib/pictures";
@@ -29,25 +30,31 @@ function PictureSign({
   );
 }
 
-/** Approve the slide on the page, or open it again. */
+/** Approve the slide on the page; a finished carousel is only saved. */
 function ApproveButton({
   view,
 }: Readonly<EditorPartProps>): React.ReactElement | null {
   const t = useTranslations("slideEditor.stage");
   const { slide, editing } = view;
-  if (view.readOnly) {
+  if (view.readOnly || editing.server.stage === STAGE.FINISHED) {
     return null;
   }
-  const noPicture = !slide.approved && pictureOf(view, slide.index) !== null;
+  if (slide.approved) {
+    return (
+      <p className="px-3 text-sm font-semibold text-neon-green">
+        {t("approved")}
+      </p>
+    );
+  }
+  const noPicture = pictureOf(view, slide.index) !== null;
   return (
     <NeonButton
-      variant={slide.approved ? "outline" : "primary"}
       className="h-11 lg:h-10"
       disabled={noPicture}
       title={noPicture ? t("approveLater") : undefined}
-      onClick={() => editing.setApproved(slide.index, !slide.approved)}
+      onClick={() => editing.approve(slide.index)}
     >
-      {t(slide.approved ? "reopen" : "approve")}
+      {t("approve")}
     </NeonButton>
   );
 }

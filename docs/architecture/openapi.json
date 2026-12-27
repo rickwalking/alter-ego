@@ -12648,7 +12648,7 @@
         "type": "object"
       },
       "SlideEditorResponse": {
-        "description": "The slides open in the editor and what can be done with them.\n\n``changed`` tells whether they differ from the carousel's own slides, and\n``files_pending`` that saved slides still wait to be made into files. ``running``\ntells that the slides are being written and cannot be changed; ``pictures`` is empty\nonce the final files exist. ``texts_final`` tells that the carousel is public and\nits scored texts must stay.",
+        "description": "The slides open in the editor and what can be done with them.\n\n``changed`` tells whether they differ from the carousel's own slides, and\n``files_pending`` that saved slides still wait to be made into files. ``running``\ntells that the slides are being written and cannot be changed; ``pictures`` is empty\nonce the final files exist. ``texts_final`` tells that the carousel is public and\nits scored texts must stay, and ``on_instagram`` that new files do not change the\npost that is already there.",
         "properties": {
           "based_on": {
             "title": "Based On",
@@ -12675,6 +12675,10 @@
             },
             "title": "Languages",
             "type": "array"
+          },
+          "on_instagram": {
+            "title": "On Instagram",
+            "type": "boolean"
           },
           "pictures": {
             "anyOf": [
@@ -12736,6 +12740,7 @@
           "changed",
           "files_pending",
           "texts_final",
+          "on_instagram",
           "slides",
           "issues"
         ],

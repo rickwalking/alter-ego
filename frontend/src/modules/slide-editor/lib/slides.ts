@@ -100,13 +100,25 @@ function withSlide(
   return slides.map((slide) => (slide.index === index ? change(slide) : slide));
 }
 
+/** An approval was given to a slide as it was: changed, it is a draft again. */
+function withContent(
+  slides: SlideWork[],
+  index: number,
+  change: (slide: SlideWork) => SlideWork,
+): SlideWork[] {
+  return withSlide(slides, index, (before) => {
+    const after = change(before);
+    return sameContent(before, after) ? after : { ...after, approved: false };
+  });
+}
+
 /** A text changed; the words styled in it keep their style. */
 export function withText(
   slides: SlideWork[],
   { slide, language, path }: TextPlace,
   text: string,
 ): SlideWork[] {
-  return withSlide(slides, slide, (each) => ({
+  return withContent(slides, slide, (each) => ({
     ...each,
     texts: {
       ...each.texts,
@@ -125,7 +137,7 @@ export function withStep(
   { slide, language, path }: TextPlace,
   step: number,
 ): SlideWork[] {
-  return withSlide(slides, slide, (each) => {
+  return withContent(slides, slide, (each) => {
     const others = Object.entries(each.sizes[language] ?? {}).filter(
       ([other]) => other !== path,
     );
@@ -141,7 +153,7 @@ export function withLook(
   index: number,
   change: LookChange,
 ): SlideWork[] {
-  return withSlide(slides, index, (each) => ({
+  return withContent(slides, index, (each) => ({
     ...each,
     look: change(each.look),
   }));
@@ -153,6 +165,11 @@ export function withApproval(
   approved: boolean,
 ): SlideWork[] {
   return withSlide(slides, index, (each) => ({ ...each, approved }));
+}
+
+/** Saving a finished carousel approves what was changed in it. */
+export function withAllApproved(slides: SlideWork[]): SlideWork[] {
+  return slides.map((slide) => ({ ...slide, approved: true }));
 }
 
 /** The slides approved now that were not in `saved`. */

@@ -76,6 +76,7 @@ export function useAutosave(input: SaveLoopInput): Autosave {
     status:
       unsaved && status === SAVE_STATUS.SAVED ? SAVE_STATUS.SAVING : status,
     refused: saved.refused,
+    heldSlide: saved.heldSlide,
     save,
     readNewer,
     forgetRefused: useCallback(() => setRefused([]), [setRefused]),

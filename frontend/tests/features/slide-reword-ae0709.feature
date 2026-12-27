@@ -47,6 +47,6 @@ Feature: Ask the writer for other words
     Then the page says why and the text stays
 
   Scenario: Nothing to ask on a locked slide
-    Given an approved slide or an empty text
+    Given slides a run is writing or an empty text
     When it is opened
     Then the writer is not offered

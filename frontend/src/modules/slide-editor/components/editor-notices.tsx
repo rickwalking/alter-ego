@@ -86,10 +86,11 @@ function StateNotices({
   running,
 }: Readonly<StateNoticesProps>): React.ReactElement {
   const t = useTranslations("slideEditor.notices");
-  const { texts_final: final } = view.editing.server;
+  const { texts_final: final, on_instagram: posted } = view.editing.server;
   return (
     <>
       {final ? <Notice>{t("textsFinal")}</Notice> : null}
+      {posted ? <Notice>{t("onInstagram")}</Notice> : null}
       {running ? <Notice>{t("running")}</Notice> : null}
     </>
   );
@@ -134,7 +135,9 @@ function FinishNotices({
     <>
       {held ? (
         <Notice urgent>
-          {t("refused", { number: held.slide_index ?? view.current })}
+          {t(finish.finished ? "notSavedYet" : "refused", {
+            number: held.slide_index ?? view.current,
+          })}
         </Notice>
       ) : null}
       {finish.refused ? (

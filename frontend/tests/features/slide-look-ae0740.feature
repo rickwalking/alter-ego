@@ -59,11 +59,6 @@ Feature: Change how a slide looks in the editor
     When the saved slide is looked at
     Then the page says so and names what to change
 
-  Scenario: An approved slide keeps its look
-    Given an approved slide
-    When a person opens its look
-    Then nothing can be changed
-
   Scenario: A template that draws its own objects
     Given a studio whose template has no picture
     When a person opens a slide

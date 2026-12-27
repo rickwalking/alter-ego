@@ -45,6 +45,8 @@ export interface SavedSlides {
   setStatus: (status: SaveStatus) => void;
   refused: SlideIssue[];
   setRefused: (issues: SlideIssue[]) => void;
+  /** The slide that was refused last, also between two renders. */
+  heldSlide: () => number | null;
 }
 
 export interface Autosave {
@@ -56,6 +58,7 @@ export interface Autosave {
   save: () => Promise<SlideEditorState | null>;
   /** The newest saved slides, read after someone else saved. */
   readNewer: () => Promise<{ base: SlideWork[]; newer: SlideWork[] }>;
+  heldSlide: () => number | null;
   forgetRefused: () => void;
   meetConflict: () => void;
 }

@@ -142,12 +142,15 @@ describe("the background", () => {
     expect(api.slides[1]?.approved).toBe(false);
   });
 
-  // Scenario: An approved slide keeps its look
-  it("cannot change on an approved slide", async () => {
+  // Scenario: An approved slide before the final approval
+  it("changes on an approved slide, which is a draft again", async () => {
     api.approveAll();
     await openLook();
-    expect(button("Vivid")).toBeDisabled();
-    expect(slider("Zoom")).toBeDisabled();
+    await press("Vivid");
+    await savedAs({
+      backdrop: { ...NEW_BACKDROP, saturation: 145, contrast: 110 },
+    });
+    expect(api.slides.map((slide) => slide.approved)).toEqual([false, true]);
   });
 
   // Scenario: A template that draws its own objects

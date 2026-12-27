@@ -3,12 +3,16 @@
 import { useTranslations } from "next-intl";
 import { NeonSpinner } from "@/components/atoms/neon-spinner";
 import { cn } from "@/lib/utils";
+import { STAGE } from "../constants";
 import { toFix } from "../lib/issues";
 import { pictureOf } from "../lib/pictures";
 import type { EditorPartProps, PicturePlace, SlideThumbProps } from "../types";
 import { SlideFrame } from "./slide-frame";
 
-type SlideState = Pick<SlideThumbProps, "slide" | "toFix" | "picture">;
+type SlideState = Pick<
+  SlideThumbProps,
+  "slide" | "toFix" | "picture" | "finished"
+>;
 
 /** What the slide says instead of its own state, and in which colour. */
 const WITHOUT_PICTURE: Partial<
@@ -40,6 +44,7 @@ function stateOf({
   slide: { approved },
   toFix: open,
   picture,
+  finished,
 }: Readonly<SlideState>): string {
   const instead = picture && WITHOUT_PICTURE[picture];
   if (instead) {
@@ -48,7 +53,10 @@ function stateOf({
   if (approved) {
     return "approved";
   }
-  return open > 0 ? "toFix" : "draft";
+  if (open > 0) {
+    return "toFix";
+  }
+  return finished ? "changed" : "draft";
 }
 
 /** Over a slide whose picture is being drawn. */
@@ -65,12 +73,13 @@ function SlideThumb({
   toFix: open,
   drawing,
   picture,
+  finished,
   position,
   current,
   onShow,
 }: Readonly<SlideThumbProps>): React.ReactElement {
   const t = useTranslations("slideEditor.rail");
-  const known = { slide, toFix: open, picture };
+  const known = { slide, toFix: open, picture, finished };
   const state = t(stateOf(known), { count: open });
   return (
     <button
@@ -135,6 +144,7 @@ export function SlideRail({
           toFix={view.version ? 0 : toFix(view.editing, slide.index)}
           drawing={view.drawing}
           picture={pictureOf(view, slide.index)}
+          finished={view.editing.server.stage === STAGE.FINISHED}
           position={position}
           current={slide.index === view.current}
           onShow={() => view.show(slide.index)}

@@ -37,7 +37,7 @@ export function TextPanel({
   const { editing, slide, language } = view;
   const place = { slide: slide.index, language, path };
   const text = slide.texts[language]?.[path] ?? "";
-  const locked = view.readOnly || slide.approved;
+  const locked = view.readOnly;
   return (
     <div className="flex flex-col gap-4 px-3 pb-4 pt-1">
       <div>

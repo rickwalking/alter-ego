@@ -55,10 +55,6 @@ Feature: Edit the slides as they look
     When the slide is approved
     Then it stays open and the page says which text to fix
 
-  Scenario: An approved slide is locked
-    Given an approved slide
-    Then its texts and sizes cannot be changed until it is reopened
-
   Scenario: Larger and smaller
     When a text is made larger or smaller
     Then the page shows its size on the slide, within the steps there are
@@ -78,7 +74,7 @@ Feature: Edit the slides as they look
 
   Scenario: Finishing a finished carousel
     Given a finished carousel with a changed slide
-    When every slide is approved and it is finished
+    When it is saved
     Then the page says the new files are ready
 
   Scenario: Finishing before the final approval

@@ -18,7 +18,7 @@ export function useLiveDrawing(
       names,
       selected,
       look: slide.look,
-      locked: readOnly || slide.approved,
+      locked: readOnly,
       select,
       choose,
       undo,

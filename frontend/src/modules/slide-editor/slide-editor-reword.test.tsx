@@ -247,11 +247,14 @@ it("asks nothing while the text cannot be saved", async () => {
 });
 
 // Scenario: Nothing to ask on a locked slide
-it("is not there for an approved slide or an empty text", async () => {
+it("is not there while the slides are written or for an empty text", async () => {
   await open(/^Step 1/);
   expect(screen.queryByRole("region", { name: /^Ask/ })).toBeNull();
   await press(/^Main text/);
   await box();
+  api.running = true;
+  api.instead.save = () =>
+    HttpResponse.json({ detail: "run_in_progress" }, { status: 409 });
   await press("Approve slide");
   await waitFor(() =>
     expect(screen.queryByRole("region", { name: /^Ask/ })).toBeNull(),

@@ -91,6 +91,7 @@ export class SlideEditorApi {
   changed = false;
   filesPending = false;
   textsFinal = false;
+  onInstagram = false;
   withoutPicture: number[] = [];
   backgrounds = true;
   /** The slides that show a picture. */
@@ -133,6 +134,7 @@ export class SlideEditorApi {
       changed: this.changed,
       files_pending: this.filesPending,
       texts_final: this.textsFinal,
+      on_instagram: this.onInstagram,
       slides: this.slides.map((one) => ({
         ...one,
         slide_type: "content",

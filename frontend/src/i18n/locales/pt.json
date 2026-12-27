@@ -2827,9 +2827,13 @@
       "failed": "Não salvo",
       "conflict": "Não salvo",
       "approved": "{approved} de {count} aprovados",
-      "unchanged": "Nada novo para finalizar",
+      "unchanged": "Nada novo para salvar",
       "finish": "Finalizar",
-      "finishAndContinue": "Finalizar e continuar"
+      "finishAndContinue": "Finalizar e continuar",
+      "saveChanges": "Salvar mudanças",
+      "save": "Salvar",
+      "draftKept": "Rascunho guardado",
+      "toSave": "Mudanças por salvar"
     },
     "rail": {
       "label": "Slides",
@@ -2840,7 +2844,8 @@
       "toFix": "{count} a corrigir",
       "noPicture": "Sem imagem",
       "drawing_now": "Desenhando",
-      "queued": "Na fila"
+      "queued": "Na fila",
+      "changed": "Mudado"
     },
     "stage": {
       "label": "Slide",
@@ -2849,17 +2854,17 @@
       "next": "Próximo slide",
       "position": "Slide {number} de {count}",
       "approve": "Aprovar slide",
-      "reopen": "Reabrir slide",
       "failed": "Não foi possível desenhar o slide.",
       "retry": "Tentar de novo",
       "pictureComes": "A imagem deste slide aparece aqui",
       "pictureQueued": "A imagem deste slide está na fila",
-      "approveLater": "Dá para aprovar quando a imagem estiver no slide"
+      "approveLater": "Dá para aprovar quando a imagem estiver no slide",
+      "approved": "Aprovado"
     },
     "text": {
       "title": "Textos",
       "hint": "Digite no slide ou abra um texto aqui. Dois asteriscos em volta das palavras deixam em **negrito**. Parênteses são retirados.",
-      "hintApproved": "Este slide está aprovado. Reabra para mudar.",
+      "hintApproved": "Este slide está aprovado. Se você mudar algo, ele precisa ser aprovado de novo.",
       "hintLocked": "Este slide não pode ser mudado agora.",
       "words": "Texto",
       "empty": "Vazio",
@@ -3077,7 +3082,8 @@
       "titleApproved": "Verificações",
       "none": "Nada a corrigir neste slide.",
       "open": "Ir para o texto",
-      "checking": "Conferindo se os textos aparecem bem…"
+      "checking": "Conferindo se os textos aparecem bem…",
+      "titleFinished": "Antes de salvar"
     },
     "issues": {
       "slop_cliche": "Esta frase é bloqueada. Diga o fato concreto.",
@@ -3125,22 +3131,24 @@
       "running": "O carrossel está sendo feito. Você pode mudar os slides quando esta parte terminar.",
       "refused": "O slide {number} não foi aprovado. A lista ao lado diz o que corrigir.",
       "finishing": "Gerando os arquivos. Pode levar alguns minutos; os anteriores ficam até os novos estarem prontos.",
-      "filesPending": "Os novos arquivos estão sendo gerados; os anteriores ficam até eles estarem prontos. Se passar de alguns minutos, finalize de novo.",
+      "filesPending": "Os novos arquivos estão sendo gerados; os anteriores ficam até eles estarem prontos. Se passar de alguns minutos, salve de novo.",
       "filesMade": "Os novos arquivos estão prontos.",
       "textsFinal": "Este carrossel já foi publicado, por isso os textos em português não podem mais mudar.",
       "approvalNeeded": "Os novos arquivos estão prontos. Os textos mudaram, então o carrossel precisa ser aprovado de novo antes de ser publicado.",
       "approveAgain": "Revisar e aprovar",
       "seeFiles": "Ver e publicar",
       "pictureMissing": "A imagem do slide {number} não foi feita. O carrossel não termina sem ela.",
-      "makePicture": "Fazer a imagem de novo"
+      "makePicture": "Fazer a imagem de novo",
+      "onInstagram": "Este carrossel já está no Instagram. O que você salvar aqui muda os arquivos, mas não o que foi publicado lá.",
+      "notSavedYet": "O slide {number} tem algo a corrigir antes de salvar. A lista ao lado diz o quê."
     },
     "finish": {
       "slide_draft_changed": "O carrossel mudou depois que esta página foi aberta. Estes são os slides como estão agora.",
       "slides_held": "Ainda há algo a corrigir neste slide antes de finalizar.",
       "slides_not_approved": "Aprove todos os slides antes.",
       "slide_photo_missing": "Falta a foto do primeiro slide. Escolha de novo na página do carrossel.",
-      "text_too_large_for_slide": "Um texto não cabe neste slide, por isso os arquivos não foram gerados. Reabra o slide e encurte o texto.",
-      "text_unreadable": "Um texto quase não aparece sobre o fundo deste slide, por isso os arquivos não foram gerados. Reabra o slide e mude a cor do texto, o fundo ou a sombra.",
+      "text_too_large_for_slide": "Um texto não cabe neste slide, por isso os arquivos não foram gerados. Encurte o texto.",
+      "text_unreadable": "Um texto quase não aparece sobre o fundo deste slide, por isso os arquivos não foram gerados. Mude a cor do texto, o fundo ou a sombra.",
       "carousel_published": "Este carrossel já foi publicado, por isso os textos dele não podem mudar.",
       "review_not_reopened": "Este carrossel não pode mais ser aprovado de novo, por isso os textos dele não podem mudar.",
       "nothing_to_finish": "Nada mudou desde os últimos arquivos.",
