@@ -8,7 +8,7 @@ import type { SlideWork } from "@/schemas/slide-editor";
 import { NEW_BACKDROP, NEW_LABEL, PLAIN_TEXT } from "../look-constants";
 import type { TextPart, TextPlace } from "../types";
 import type { StyledWords, TextChange, WordChange } from "../types-look";
-import { withoutBold } from "./inline-text";
+import { placesOf, seen } from "./moved-words";
 
 /** A value as text, without what is null or empty and with its keys in order. */
 function plain(value: unknown): unknown {
@@ -121,25 +121,14 @@ export function withTextStyle(
   };
 }
 
-/** What a reader sees of typed text: without its signs of emphasis. */
-function seen(typed: string): string {
-  return withoutBold(typed).replaceAll("`", "");
-}
-
 /** The words of a selection, and which of several equal ones they are. */
 export function styledWords({ text, start, end }: TextPart): StyledWords {
   const raw = seen(text.slice(start, end));
   const words = raw.trim();
   const place =
     seen(text.slice(0, start)).length + raw.length - raw.trimStart().length;
-  const all = seen(text);
-  let nth = 1;
-  let at = all.indexOf(words);
-  while (at >= 0 && at < place) {
-    nth += 1;
-    at = all.indexOf(words, at + 1);
-  }
-  return { words, nth };
+  const before = placesOf(seen(text), words).filter((at) => at < place);
+  return { words, nth: before.length + 1 };
 }
 
 const isSameWords = (one: StyledWords, other: StyledWords): boolean =>

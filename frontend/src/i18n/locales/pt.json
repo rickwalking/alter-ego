@@ -3119,6 +3119,7 @@
       "label": "Etiqueta",
       "labelWords": "Texto da etiqueta ({language})",
       "labelPlaceholder": "Por exemplo: Notícia",
+      "labelOnlyHere": "No {language} o slide sai sem etiqueta. Troque o idioma para escrever.",
       "labelColor": "Cor da etiqueta",
       "clearColor": "Tirar",
       "clearColorOf": "Tirar a cor: {label}",

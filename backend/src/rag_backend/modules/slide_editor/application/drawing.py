@@ -32,6 +32,7 @@ from rag_backend.application.services.carousel_template.etiqueta.type_fit import
     font_data_uri,
     font_file,
 )
+from rag_backend.application.services.carousel_template.look_css import NO_PICTURE
 from rag_backend.application.services.carousel_template.strategies.photo_errors import (
     HookPhotoError,
 )
@@ -60,9 +61,6 @@ _NEON_SLIDE, _ETIQUETA_SLIDE = ".ig-slide-inner", "[data-etiqueta-slide]"
 _HEAD_END = "</head>"
 _PICTURE_SOURCE = re.compile(r'(<img\b[^>]*?\bsrc=")([^"]+)(")')
 _SLIDE_PICTURE = re.compile(rf"{SHARED_IMAGES_DIR_NAME}/slide_(\d+)\.jpg$")
-_EMPTY_PICTURE = (
-    "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="
-)
 
 
 @dataclass(frozen=True)
@@ -139,7 +137,7 @@ class Painter:
                 return found[0]
             if picture := _SLIDE_PICTURE.search(name):
                 missing.add(int(picture[1]))
-            return f"{found[1]}{_EMPTY_PICTURE}{found[3]}"
+            return f"{found[1]}{NO_PICTURE}{found[3]}"
 
         drawn = _PICTURE_SOURCE.sub(_shown, page)
         return drawn, tuple(sorted(missing))

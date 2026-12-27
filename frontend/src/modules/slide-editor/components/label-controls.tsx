@@ -20,6 +20,7 @@ export function LabelControls({
   const id = useId();
   const label = look.label ?? NEW_LABEL;
   const own = language === LANGUAGE_EN ? "en" : "pt";
+  const other = own === "en" ? "pt" : "en";
   const change = (part: Partial<SlideLabel>, control: string): void =>
     onChange({ label: { ...label, ...part } }, `label ${control}`);
   return (
@@ -36,6 +37,11 @@ export function LabelControls({
           className="h-11 text-base lg:h-10 lg:text-sm"
           onChange={(event) => change({ [own]: event.target.value }, own)}
         />
+        {label[own].trim() && !label[other].trim() ? (
+          <p className="mt-1.5 text-sm text-text-muted">
+            {t("labelOnlyHere", { language: other.toUpperCase() })}
+          </p>
+        ) : null}
       </div>
       {label.pt || label.en ? (
         <ColorField

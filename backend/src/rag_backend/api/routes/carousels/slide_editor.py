@@ -149,6 +149,8 @@ async def check_readability(
 ) -> list[SlideIssueResponse]:
     """Nothing when every text can be read, or when nobody styled the slide."""
     opened = await editor.drafts.open()
+    if number not in {slide.index for slide in opened.slides}:
+        raise HTTPException(status.HTTP_404_NOT_FOUND)
     with named_refusals():
         found = await unreadable_texts(editor, opened.slides, (lang, {number}))
     return [SlideIssueResponse.of(issue) for issue in found]

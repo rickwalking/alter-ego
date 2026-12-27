@@ -141,6 +141,11 @@ class SlideLook(_Part):
             or any(style.color for style in styled)
         )
 
+    @property
+    def hides_picture(self) -> bool:
+        """Whether a colour lies in the place of the picture, so none is needed."""
+        return self.backdrop is not None and self.backdrop.source != "picture"
+
     def styles_of(self, language: str) -> Mapping[str, TextStyle]:
         """The styled texts of one language, by path."""
         return next((v for name, v in self.texts.items() if name == language), {})
@@ -179,6 +184,12 @@ def look_of(raw: object) -> SlideLook | None:
     return None if stored is None else SlideLook.model_validate(stored)
 
 
+def hides_picture(raw: object) -> bool:
+    """Whether the look of a slide leaves it without a need for its picture."""
+    look = look_of(raw)
+    return look is not None and look.hides_picture
+
+
 def with_styling(
     record: dict[str, object], source: Mapping[str, object]
 ) -> dict[str, object]:
@@ -200,6 +211,7 @@ __all__ = [
     "TextStyle",
     "WordStyle",
     "clean_look",
+    "hides_picture",
     "look_of",
     "with_styling",
 ]

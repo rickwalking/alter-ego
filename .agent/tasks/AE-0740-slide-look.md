@@ -45,6 +45,8 @@ A person changes the background, the filter, the shade, the label and the letter
 - [x] WHEN a text has less than 4.5:1, or 3:1 when large, over what is behind it THEN the page SHALL say so and the approval SHALL be refused.
 - [x] WHEN words are styled THEN emphasis in them SHALL stay, and the style SHALL go when the words do.
 - [x] WHEN a value cannot be drawn THEN the API SHALL refuse it.
+- [x] WHEN a text changes THEN a style SHALL stay on the words it was given to, and go when they do.
+- [x] WHEN a slide has a colour in the place of its picture THEN a picture that was not made SHALL not hold it.
 - [ ] Seen on the live site: a carousel styled, approved and exported.
 
 ## Gherkin Scenarios
@@ -57,3 +59,4 @@ A person changes the background, the filter, the shade, the label and the letter
 - 2026-12-27: model, drawing, check and page written. Tried in a real browser over Postgres: twenty quick moves of the zoom were nine saves and one step to undo.
 - 2026-12-27: tests written; one of them reads the drawn slide in the exporter's browser.
 - 2026-12-27: full local run. Two tests and two page gates failed and are fixed: a test that did not know the new field, the list of routes, a circular import and a doubled control.
+- 2026-12-27: a second check in the browser found that a style moved to another equal word when one was typed before it, and that a slide of colour still asked for its picture. Both fixed; also a line for a label written in one language only.

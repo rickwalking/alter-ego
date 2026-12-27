@@ -24,7 +24,7 @@ from rag_backend.application.services.carousel_template.identity import slide_id
 from rag_backend.application.services.carousel_template.look_css import (
     LOOK_ATTRIBUTE,
     look_style,
-    with_label,
+    styled_markup,
 )
 from rag_backend.application.services.carousel_template.role_layouts import (
     deck_artwork_slides,
@@ -268,7 +268,7 @@ def build_carousel_html(
 
         slides_html += _wrap_slide(
             SlideWrapContext(
-                inner_html=with_label(inner, slide.get("look"), lang),
+                inner_html=styled_markup(inner, slide.get("look"), lang),
                 slide_num=int(slide["number"]),
                 total_slides=total_slides,
                 watermark_html=watermark_html,

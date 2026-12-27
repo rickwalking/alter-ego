@@ -3119,6 +3119,7 @@
       "label": "Label",
       "labelWords": "Label text ({language})",
       "labelPlaceholder": "For example: News",
+      "labelOnlyHere": "The {language} slide has no label. Change the language to write it.",
       "labelColor": "Label color",
       "clearColor": "Remove",
       "clearColorOf": "Remove the color: {label}",

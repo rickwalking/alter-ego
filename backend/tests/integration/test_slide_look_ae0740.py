@@ -170,6 +170,29 @@ async def _hidden_texts(page: Page, language: str = "pt") -> list[Json]:
     return cast(list[Json], answer.json())
 
 
+# Scenario: A colour in the place of a picture that was not made
+async def test_a_slide_of_colour_does_not_miss_its_picture(studio: Studio) -> None:
+    page = await studio.page(None, finished=True)
+
+    async def _missing() -> list[int]:
+        drawn = await page.client.get(f"{page.url}/drawing/pt", headers=page.headers)
+        return cast(list[int], drawn.json()["without_picture"])
+
+    before = await _missing()
+    assert 3 in before
+    await page.put(_with({"backdrop": {"source": "gradient"}}, approved=False))
+    assert await _missing() == [each for each in before if each != 3]
+
+
+# Scenario: A slide that does not exist
+async def test_nothing_is_said_of_a_slide_that_does_not_exist(studio: Studio) -> None:
+    page = await studio.page(None)
+    answer = await page.client.get(
+        f"{page.url}/slides/99/readability/pt", headers=page.headers
+    )
+    assert answer.status_code == 404
+
+
 # Scenario: A text too close to its background
 # Scenario: A look the texts can be read on
 async def test_the_browser_finds_a_text_that_is_hidden(studio: Studio) -> None:

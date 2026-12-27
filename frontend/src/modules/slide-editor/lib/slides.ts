@@ -1,6 +1,7 @@
 import type { SlideEditorState, SlideWork } from "@/schemas/slide-editor";
 import type { LookChange, TextPlace } from "../types";
 import { sameLook } from "./look";
+import { withMovedWords } from "./moved-words";
 
 type ByLanguage<Value> = Record<string, Record<string, Value>>;
 
@@ -99,6 +100,7 @@ function withSlide(
   return slides.map((slide) => (slide.index === index ? change(slide) : slide));
 }
 
+/** A text changed; the words styled in it keep their style. */
 export function withText(
   slides: SlideWork[],
   { slide, language, path }: TextPlace,
@@ -110,6 +112,10 @@ export function withText(
       ...each.texts,
       [language]: { ...each.texts[language], [path]: text },
     },
+    look: withMovedWords(each.look, { language, path }, [
+      each.texts[language]?.[path] ?? "",
+      text,
+    ]),
   }));
 }
 
@@ -206,6 +212,20 @@ export function putBack(
   });
 }
 
+/** The look of `from` on other texts: its styled words are looked for in them. */
+function lookOn(from: SlideWork, texts: SlideWork["texts"]): SlideWork["look"] {
+  const places = Object.entries(from.look.words).flatMap(([language, own]) =>
+    Object.keys(own).map((path) => ({ language, path })),
+  );
+  return places.reduce((look, place) => {
+    const { language, path } = place;
+    const [before, after] = [from.texts, texts].map(
+      (each) => each[language]?.[path] ?? "",
+    );
+    return withMovedWords(look, place, [before ?? "", after ?? ""]);
+  }, from.look);
+}
+
 /**
  * The newer slides with the changes made here on top. A slide changed here is open
  * again; one changed only by the other person is theirs.
@@ -227,11 +247,13 @@ export function onTopOf(
         ? text
         : now;
     };
+    const texts = mapTexts(theirs.texts, typed);
+    const styled = sameLook(before.look, own.look) ? theirs : own;
     return {
       ...theirs,
-      texts: mapTexts(theirs.texts, typed),
+      texts,
       sizes: sameByLanguage(before.sizes, own.sizes) ? theirs.sizes : own.sizes,
-      look: sameLook(before.look, own.look) ? theirs.look : own.look,
+      look: lookOn(styled, texts),
       approved: false,
     };
   });

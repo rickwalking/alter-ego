@@ -18,7 +18,7 @@ export function ColorField({
           type="color"
           value={value ?? PICKER_START}
           onChange={(event) => onChange(event.target.value)}
-          className="h-9 w-12 shrink-0 cursor-pointer rounded-md border border-[var(--color-neon-card-border)] bg-transparent p-1 focus-visible:outline-2 focus-visible:outline-neon-cyan disabled:cursor-not-allowed disabled:opacity-50"
+          className="h-11 w-12 shrink-0 cursor-pointer rounded-md border border-[var(--color-neon-card-border)] bg-transparent p-1 lg:h-9 focus-visible:outline-2 focus-visible:outline-neon-cyan disabled:cursor-not-allowed disabled:opacity-50"
         />
       </label>
       {onClear && value !== null ? (

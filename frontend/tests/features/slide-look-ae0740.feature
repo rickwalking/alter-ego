@@ -68,3 +68,23 @@ Feature: Change how a slide looks in the editor
     Given a studio whose template has no picture
     When a person opens a slide
     Then no background is offered
+
+  Scenario: Typing before styled words
+    Given a text that says a word twice, with a style on the second one
+    When a person types the same word before both
+    Then the style stays on the word it was given to
+
+  Scenario: Styled words that are deleted
+    Given words with a style of their own
+    When a person deletes them or writes another text
+    Then the style is gone and no other word has it
+
+  Scenario: Typing inside styled words
+    Given words with a style of their own
+    When a person corrects a letter in them
+    Then they keep their style
+
+  Scenario: A label in one language
+    Given a label written only in Portuguese
+    When a person looks at its field
+    Then the page says that the English slide has none

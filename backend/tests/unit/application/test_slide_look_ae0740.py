@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import replace
+from pathlib import Path
 
 import pytest
 
@@ -22,7 +23,7 @@ from rag_backend.application.services.carousel.presentation_review_edits import 
 )
 from rag_backend.application.services.carousel_template.look_css import (
     look_style,
-    with_label,
+    styled_markup,
 )
 from rag_backend.application.services.carousel_template.readable_color import (
     contrast_of,
@@ -39,6 +40,9 @@ from rag_backend.domain.models.slide_look import (
     WordStyle,
     clean_look,
     look_of,
+)
+from rag_backend.infrastructure.external.playwright_artwork_check import (
+    missing_artwork_violations,
 )
 from rag_backend.modules.slide_editor.application.deck import (
     CarouselSource,
@@ -177,7 +181,7 @@ class TestDrawn:
         for sign in ("data-look", "slide-text", "slide-word", "look-label"):
             assert sign not in page
         assert look_style(3, None, THEME) == ""
-        assert with_label("<b>x</b>", None, "pt") == "<b>x</b>"
+        assert styled_markup("<b>x</b>", None, "pt") == "<b>x</b>"
 
     def test_only_the_styled_slide_and_language_change(self) -> None:
         # Scenario: A look is kept and drawn
@@ -245,6 +249,19 @@ class TestDrawn:
             assert contrast_of(found[1], color) >= NEEDED
         assert "visibility: hidden" in css
         assert ("linear-gradient" in css) is (second is not None)
+
+
+# Scenario: A colour in the place of a picture that was not made
+@pytest.mark.parametrize("source", ["flat", "gradient"])
+def test_a_slide_of_colour_needs_no_picture(source: str, tmp_path: Path) -> None:
+    deck = _deck()
+    page = _page(deck, _styled(deck, {"backdrop": {"source": source}}))
+    named = {each.slide_number for each in missing_artwork_violations(page, tmp_path)}
+    assert named
+    assert 3 not in named
+    filtered = _page(deck, _styled(deck, {"backdrop": {"saturation": 0}}))
+    everywhere = missing_artwork_violations(filtered, tmp_path)
+    assert {each.slide_number for each in everywhere} == named | {3}
 
 
 class TestWords:

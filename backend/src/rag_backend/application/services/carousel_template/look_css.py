@@ -34,6 +34,13 @@ _PICTURES = (
     ".slide-hero-bg-img",
 )
 _GROUNDS = (".slide-artwork", ".pov-solid", ".slide-1-bg-img", ".slide-hero-bg-img")
+_PICTURE_SOURCE = re.compile(
+    rf'(<div class="(?:{"|".join(each[1:] for each in _PICTURES)})">\s*<img src=")[^"]+'
+)
+NO_PICTURE = (
+    "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="
+)
+"""An empty picture: it takes a place without a file."""
 _LIGHT_INK, _DARK_INK = "#ffffff", "#16181d"
 _LIGHT_SIDE, _DARK_SIDE = "#ffffff", "#000000"
 _UNCHANGED = 100
@@ -243,15 +250,22 @@ def look_style(slide: int, look: SlideLook | None, theme: Mapping[str, str]) -> 
     return f"<style>{scale}{_slide_rules(slide, look, theme)}</style>"
 
 
-def with_label(inner: str, look: SlideLook | None, language: str) -> str:
-    """The slide's markup with its label above the title."""
-    if look is None or look.label is None:
+def styled_markup(inner: str, look: SlideLook | None, language: str) -> str:
+    """The slide's markup with its label, and without a picture nobody would see."""
+    if look is None:
         return inner
-    words = look.label.en if language == LANGUAGE_EN else look.label.pt
+    if look.hides_picture:
+        inner = _PICTURE_SOURCE.sub(rf"\g<1>{NO_PICTURE}", inner)
+    return _with_label(inner, look.label, language)
+
+
+def _with_label(inner: str, label: Label | None, language: str) -> str:
+    """The markup with the label above the title."""
+    words = "" if label is None else label.en if language == LANGUAGE_EN else label.pt
     if not words:
         return inner
-    label = f'<div class="look-label">{html.escape(words)}</div>'
-    return _COPY_START.sub(lambda found: f"{found[1]}\n      {label}", inner, count=1)
+    block = f'<div class="look-label">{html.escape(words)}</div>'
+    return _COPY_START.sub(lambda found: f"{found[1]}\n      {block}", inner, count=1)
 
 
-__all__ = ["LOOK_ATTRIBUTE", "look_style", "with_label"]
+__all__ = ["LOOK_ATTRIBUTE", "NO_PICTURE", "look_style", "styled_markup"]

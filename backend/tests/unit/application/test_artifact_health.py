@@ -484,6 +484,19 @@ class TestValidateRawImages:
         result = _validate_raw_images(request, tmp_path)
         assert any("raw" in e.lower() for e in result)
 
+    @pytest.mark.parametrize(("source", "missing"), [("flat", 0), ("picture", 1)])
+    def test_a_slide_of_colour_needs_no_raw_file(
+        self, tmp_path: Path, source: str, missing: int
+    ) -> None:
+        project = _make_project(output_dir=str(tmp_path), generate_images=True)
+        slide = _make_slide(
+            slide_type=SLIDE_TYPE_INTRO,
+            image_prompt="scene",
+            extras={"look": {"backdrop": {"source": source, "zoom": 120}}},
+        )
+        request = CarouselArtifactHealthRequest(project=project, slides=[slide])
+        assert len(_validate_raw_images(request, tmp_path)) == missing
+
     def test_valid_raw_image_passes(self, tmp_path: Path) -> None:
         from PIL import Image as PILImage
 

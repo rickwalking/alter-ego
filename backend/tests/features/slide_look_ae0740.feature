@@ -64,3 +64,14 @@ Feature: Each slide has a look of its own
     Given a finished edit with a look
     When the slides are stored
     Then the stored slide has the look
+
+  Scenario: A colour in the place of a picture that was not made
+    Given a slide whose picture was not made
+    When a person chooses a colour or two as its background
+    Then the slide is not told as missing its picture
+    And the carousel can be finished without it
+
+  Scenario: A slide that does not exist
+    Given a carousel open in the editor
+    When the texts of a slide it does not have are asked about
+    Then the answer is that there is none

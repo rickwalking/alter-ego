@@ -103,6 +103,10 @@ describe("the background", () => {
     await openLook();
     set(screen.getByRole("textbox", { name: "Label text (PT)" }), "Notícia");
     await savedAs({ label: { pt: "Notícia", en: "", color: "#e11d2e" } });
+    // Scenario: A label in one language
+    expect(
+      screen.getByText(/labelOnlyHere|No EN o slide|The EN slide/),
+    ).toBeVisible();
     await press("From above");
     await press("Back to the original");
     await savedAs(NO_LOOK);
