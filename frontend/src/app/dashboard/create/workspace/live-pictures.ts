@@ -84,3 +84,18 @@ export function slidesWithoutPicture(
     .filter((slide) => slide.status === SLIDE_GENERATION_STATUS.FAILED)
     .map((slide) => slide.number);
 }
+
+/**
+ * The slides that have a picture of their own. A carousel that was made before the
+ * progress was kept only tells how many slides it has.
+ */
+export function pictureNumbers(state: EditorialWorkflowState | null): number[] {
+  if (state?.takes_artwork === false) {
+    return [];
+  }
+  const told = toldPictures(state).map(({ number }) => number);
+  if (told.length > 0) {
+    return told;
+  }
+  return (state?.localized_slides ?? []).map(({ slide_index }) => slide_index);
+}

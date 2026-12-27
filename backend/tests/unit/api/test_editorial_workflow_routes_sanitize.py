@@ -61,10 +61,19 @@ def test_the_sources_to_take_out_are_passed_on() -> None:
 
 
 @pytest.mark.unit
+def test_the_pictures_to_draw_are_passed_on() -> None:
+    feedback = EditorialStructuredFeedback(picture_slides=[4, 2])
+
+    assert sanitize_structured_feedback(feedback) == {"picture_slides": [4, 2]}
+
+
+@pytest.mark.unit
 @pytest.mark.parametrize("sent", [[0], [1] * 51])
 def test_places_no_source_can_have_are_refused(sent: list[int]) -> None:
     with pytest.raises(ValidationError):
         EditorialStructuredFeedback(removed_sources=sent)
+    with pytest.raises(ValidationError):
+        EditorialStructuredFeedback(picture_slides=sent)
 
 
 @pytest.mark.unit

@@ -37,6 +37,8 @@ export interface EditorialReviseOptions {
   approvalReason?: string;
   /** Sources to take out at the research review, counted from 1. */
   removedSources?: number[];
+  /** Slides whose picture is drawn again; the others keep theirs. */
+  pictureSlides?: number[];
 }
 
 export interface UseEditorialWorkflowResumeParams {

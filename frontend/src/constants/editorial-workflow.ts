@@ -202,6 +202,7 @@ export const EDITORIAL_WORKFLOW_CONFLICT_CODES = {
  */
 export const EDITORIAL_RESUME_ERROR_CODES: ReadonlySet<string> = new Set([
   "edited_localized_slides_phase_not_allowed",
+  "picture_slides_images_only",
   "structured_feedback_final_review_only",
   "send_back_target_phase_not_allowed",
   "revise_feedback_required",

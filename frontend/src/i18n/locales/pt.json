@@ -977,6 +977,13 @@
         "question": "Diga o que mudar e em qual slide.",
         "off_topic": "O pedido não é sobre este tema. O roteiro ficou como estava."
       },
+      "images": {
+        "changed": "Refiz as imagens que você pediu. Confira e aprove.",
+        "partly": "Fiz uma parte do que você pediu.",
+        "unchanged": "As imagens ficaram como estavam.",
+        "question": "Não entendi o que mudar e em quais imagens, então não mexi em nenhuma. Marque os slides, diga o que quer ver e envie de novo.",
+        "off_topic": "Não entendi o pedido. As imagens ficaram como estavam."
+      },
       "slides": "{count, plural, one {Mudou o slide {list}} other {Mudaram os slides {list}}}",
       "added": "{count, plural, one {# fonte nova} other {# fontes novas}}",
       "removed": "{count, plural, one {# fonte tirada} other {# fontes tiradas}}"
@@ -991,7 +998,12 @@
         },
         "pictures": {
           "label": "Pedir outras imagens",
-          "hint": "Diga o número do slide para mudar só a imagem dele. Sem um número, todas são feitas de novo. Os textos ficam como estão.",
+          "hint": "Só as imagens marcadas são feitas de novo. As outras e os textos ficam como estão.",
+          "which": "Quais imagens?",
+          "slide": "Slide {number}",
+          "all": "Todas",
+          "plan": "{count, plural, one {Só a imagem do slide {list} será refeita.} other {Só as imagens dos slides {list} serão refeitas.}}",
+          "pickOne": "Marque pelo menos uma imagem.",
           "send": "Pedir outras imagens"
         }
       }
@@ -1342,6 +1354,7 @@
       "versionConflict": "Este carrossel foi alterado em outra sessão. Atualize a página e tente novamente.",
       "resumeCodes": {
         "edited_localized_slides_phase_not_allowed": "As correções manuais não podem ser enviadas nesta etapa agora. Suas edições continuam aqui; atualize a página e tente de novo.",
+        "picture_slides_images_only": "O carrossel já saiu da revisão das imagens. Atualize a página.",
         "structured_feedback_final_review_only": "Este tipo de ajuste só pode ser enviado na revisão final.",
         "send_back_target_phase_not_allowed": "Não é possível devolver o fluxo para essa etapa a partir daqui.",
         "revise_feedback_required": "Escreva o feedback antes de solicitar uma revisão.",

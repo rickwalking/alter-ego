@@ -6,7 +6,7 @@ Feature: Carousel editorial workflow safety net (resume after human review)
 from __future__ import annotations
 
 from collections.abc import Iterator, Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import cast
 from unittest.mock import AsyncMock, MagicMock, patch
 
@@ -63,7 +63,8 @@ _REVIEWER_KEY = "reviewer_id"
 _FEEDBACK_KEY = "feedback"
 _CURRENT_PHASE_KEY = "current_phase"
 _PHASE_STATUS_KEY = "phase_status"
-_APPEND_VISUAL_FEEDBACK = "_append_image_visual_feedback"
+_DECIDE_PICTURES = f"{_SERVICE}.decide_pictures"
+_DECIDED = {"round_answers": {"images": {"outcome": "changed"}}}
 
 
 @dataclass
@@ -82,7 +83,7 @@ class _Harness:
     emit_review: AsyncMock
     publish_sse: AsyncMock
     finalize: AsyncMock
-    append_visual: AsyncMock
+    decide_pictures: AsyncMock
     persona: MagicMock
     db: AsyncMock
     structured: dict[str, object]
@@ -103,9 +104,7 @@ def harness() -> Iterator[_Harness]:
     orchestrator.resume = AsyncMock()
     service._orchestrator = orchestrator
     with (
-        patch.object(
-            service, _APPEND_VISUAL_FEEDBACK, new=AsyncMock()
-        ) as append_visual,
+        patch(_DECIDE_PICTURES, new=AsyncMock(return_value=_DECIDED)) as decide,
         patch(f"{_SERVICE}.validate_revision_cap", new=AsyncMock()) as validate_cap,
         patch(f"{_SERVICE}.prepare_resume_workflow", new=AsyncMock()) as prepare,
         patch(f"{_SERVICE}.record_human_review") as record_review,
@@ -133,7 +132,7 @@ def harness() -> Iterator[_Harness]:
             emit_review=emit_review,
             publish_sse=sse,
             finalize=finalize,
-            append_visual=append_visual,
+            decide_pictures=decide,
             persona=MagicMock(),
             db=AsyncMock(),
             structured={"slides": [{"slide_index": 1}]},
@@ -293,48 +292,37 @@ class TestReviewAndGraphInput:
 
 
 @pytest.mark.unit
-class TestImageVisualFeedback:
-    """Scenario: an image-phase revise stores the note as visual direction."""
+class TestPictureDecision:
+    """Scenario: what was decided about the pictures goes along with the review."""
 
-    async def test_image_revise_appends_the_note(self, harness: _Harness) -> None:
-        _with_states(harness, {_CURRENT_PHASE_KEY: PHASE_IMAGES}, _next_state())
-        await harness.service.resume_workflow(_input(harness, REVIEW_ACTION_REVISE))
-        harness.append_visual.assert_awaited_once_with(
-            harness.db, _PROJECT_ID, _FEEDBACK
-        )
-
-    async def test_image_revise_without_a_note_appends_nothing(
+    async def test_a_decision_on_the_pictures_is_stored_first(
         self, harness: _Harness
     ) -> None:
-        _with_states(harness, {_CURRENT_PHASE_KEY: PHASE_IMAGES}, _next_state())
-        await harness.service.resume_workflow(
-            _input(harness, REVIEW_ACTION_REVISE, feedback="")
-        )
-        harness.append_visual.assert_not_awaited()
-
-    async def test_image_revise_without_a_session_appends_nothing(
-        self, harness: _Harness
-    ) -> None:
-        _with_states(harness, {_CURRENT_PHASE_KEY: PHASE_IMAGES}, _next_state())
+        prior = {_CURRENT_PHASE_KEY: PHASE_IMAGES}
+        _with_states(harness, prior, _next_state())
         params = _input(harness, REVIEW_ACTION_REVISE)
-        await harness.service.resume_workflow(
-            ResumeWorkflowInput(
-                project_id=params.project_id,
-                action=params.action,
-                reviewer_id=params.reviewer_id,
-                feedback=params.feedback,
-                db=None,
-                persona=params.persona,
-                project_title=params.project_title,
-                structured_feedback=params.structured_feedback,
-            )
+        await harness.service.resume_workflow(params)
+        harness.decide_pictures.assert_awaited_once_with(
+            harness.orchestrator, (params, prior), harness.db.get.return_value
         )
-        harness.append_visual.assert_not_awaited()
+        harness.db.commit.assert_awaited()
+        sent = harness.orchestrator.resume.await_args.args[1]
+        assert sent["state_updates"] == _DECIDED
 
-    async def test_content_revise_appends_nothing(self, harness: _Harness) -> None:
+    async def test_without_a_session_or_a_row_nothing_is_decided(
+        self, harness: _Harness
+    ) -> None:
+        params = _input(harness, REVIEW_ACTION_REVISE)
+        harness.db.get.return_value = None
+        for each in (params, replace(params, db=None)):
+            _with_states(harness, {_CURRENT_PHASE_KEY: PHASE_IMAGES}, _next_state())
+            await harness.service.resume_workflow(each)
+        harness.decide_pictures.assert_not_awaited()
+
+    async def test_other_reviews_decide_no_pictures(self, harness: _Harness) -> None:
         _with_states(harness, {_CURRENT_PHASE_KEY: PHASE_CONTENT}, _next_state())
         await harness.service.resume_workflow(_input(harness, REVIEW_ACTION_REVISE))
-        harness.append_visual.assert_not_awaited()
+        harness.decide_pictures.assert_not_awaited()
 
 
 @pytest.mark.unit

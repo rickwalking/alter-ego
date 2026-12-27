@@ -149,6 +149,23 @@ describe("the pictures on the way", () => {
     expect(button("Approve slide")).toBeEnabled();
   });
 
+  // Scenario: The designer says which pictures changed
+  it("tells which pictures the last wish changed", async () => {
+    const answer = { outcome: "changed", said: "", added: 0, removed: 0 };
+    await open(
+      workflowOf(
+        carousel({
+          round_answers: { images: { ...answer, slides: [2] } },
+        } as Partial<EditorialWorkflowState>),
+      ),
+    );
+    expect(screen.getByText(/I redid the pictures/)).toBeInTheDocument();
+    expect(screen.getByTestId("run-facts")).toHaveTextContent(
+      "Slide 2 changed",
+    );
+    expect(screen.queryByText(/pictures are ready/)).toBeNull();
+  });
+
   // Scenario: The page looks again when the pictures get further
   it("has the page read the carousel again", async () => {
     api.pictures = pictures("starting");
@@ -231,35 +248,27 @@ describe("the pictures that wait for a person", () => {
   });
 });
 
-describe("another version", () => {
-  function tools(state: EditorialWorkflowState, live = true) {
-    const workflow = workflowOf(state);
-    renderWithProviders(
-      <SlidesStepTools
-        projectId={EDITED_PROJECT}
-        workflow={workflow}
-        live={live}
-      />,
-    );
-    return workflow;
-  }
+function tools(state: EditorialWorkflowState, live = true): CreateWorkflowApi {
+  const workflow = workflowOf(state);
+  renderWithProviders(
+    <SlidesStepTools
+      projectId={EDITED_PROJECT}
+      workflow={workflow}
+      live={live}
+    />,
+  );
+  return workflow;
+}
 
+describe("another version", () => {
   // Scenario: Another version of all texts
-  // Scenario: Another version of all pictures
-  it.each([
-    [
-      EDITORIAL_PHASES.CONTENT,
-      "Ask for another version",
-      /by hand is replaced/,
-    ],
-    [
-      EDITORIAL_PHASES.IMAGES,
-      "Ask for other pictures",
-      /texts stay as they are/,
-    ],
-  ])("is asked for at %s", async (phase, send, hint) => {
-    const workflow = tools(carousel({ current_phase: phase }));
-    expect(screen.getByText(hint)).toBeInTheDocument();
+  it("is asked for at the texts", async () => {
+    const workflow = tools(
+      carousel({ current_phase: EDITORIAL_PHASES.CONTENT }),
+    );
+    const send = "Ask for another version";
+    expect(screen.getByText(/by hand is replaced/)).toBeInTheDocument();
+    expect(screen.queryByRole("checkbox")).toBeNull();
     await userEvent.click(button(send));
     expect(screen.getByRole("alert")).toHaveTextContent(/required/i);
     expect(workflow.revise).not.toHaveBeenCalled();
@@ -299,5 +308,77 @@ describe("another version", () => {
     expect(screen.getByLabelText("Image prompt for slide 1")).toHaveValue(
       "a lamp on a desk",
     );
+  });
+});
+
+describe("other pictures", () => {
+  const send = "Ask for other pictures";
+  const tick = (name: string): HTMLElement =>
+    screen.getByRole("checkbox", { name });
+  const threePictures = carousel({
+    phase_progress: {
+      phase: "generating_images",
+      label: "",
+      slides: [1, 3, 4].map((number) => ({ number, status: "done" })),
+    },
+  });
+
+  // Scenario: Only slides with a picture can get a tick
+  // Scenario: Nothing is sent without a tick
+  // Scenario: The ticked slides are sent
+  // Scenario: The page says what will be made before it is sent
+  it("are asked for the slides with a tick", async () => {
+    const workflow = tools(threePictures);
+    expect(
+      screen.getAllByRole("checkbox").map((box) => box.closest("label")),
+    ).toHaveLength(4);
+    expect(screen.queryByLabelText("Slide 2")).toBeNull();
+    await userEvent.type(screen.getByRole("textbox"), "a padlock");
+    await userEvent.click(button(send));
+    expect(screen.getByRole("alert")).toHaveTextContent("Tick at least one");
+    expect(workflow.revise).not.toHaveBeenCalled();
+
+    await userEvent.click(tick("Slide 4"));
+    await userEvent.click(tick("Slide 1"));
+    await userEvent.click(tick("Slide 3"));
+    await userEvent.click(tick("Slide 4"));
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "Only the pictures of slides 1, 3 will be redone.",
+    );
+    await userEvent.click(button(send));
+    expect(workflow.revise).toHaveBeenCalledWith("a padlock", {
+      pictureSlides: [1, 3],
+    });
+    await waitFor(() => expect(tick("Slide 1")).not.toBeChecked());
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
+  // Scenario: All pictures are picked at once
+  it("can be all of them", async () => {
+    tools(threePictures);
+    await userEvent.click(tick("All"));
+    expect(tick("Slide 3")).toBeChecked();
+    await userEvent.click(tick("All"));
+    expect(tick("Slide 3")).not.toBeChecked();
+  });
+
+  it("need words too", async () => {
+    const workflow = tools(threePictures);
+    await userEvent.click(tick("Slide 1"));
+    await userEvent.click(button(send));
+    expect(screen.getByRole("alert")).toHaveTextContent(/required/i);
+    expect(workflow.revise).not.toHaveBeenCalled();
+  });
+
+  it("offer every slide when the progress was not kept", () => {
+    tools(carousel());
+    expect(screen.getAllByRole("checkbox")).toHaveLength(3);
+  });
+
+  // Scenario: A template that draws its own pictures offers none
+  it("are not offered when the template draws them", () => {
+    tools(carousel({ takes_artwork: false }));
+    expect(screen.queryByRole("button")).toBeNull();
   });
 });

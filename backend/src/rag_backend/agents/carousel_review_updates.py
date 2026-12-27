@@ -23,6 +23,7 @@ from rag_backend.domain.constants.carousel_workflow import (
     REVIEW_ACTION_REJECT,
     REVIEW_ACTION_REOPEN,
     REVIEW_ACTION_REVISE,
+    REVIEW_STATE_UPDATES_KEY,
     SEND_BACK_TARGET_PHASE_KEY,
     STRUCTURED_FEEDBACK_EDITED_SLIDES_KEY,
     STRUCTURED_FEEDBACK_KEY,
@@ -91,6 +92,12 @@ def _given_reason(review: dict[str, object], phase: str | None) -> dict[str, obj
     return {APPROVAL_GIVEN_KEY: given}
 
 
+def _decided_updates(review: dict[str, object]) -> dict[str, object]:
+    """What was worked out about this decision before the graph ran again."""
+    updates = review.get(REVIEW_STATE_UPDATES_KEY)
+    return updates if isinstance(updates, dict) else {}
+
+
 def review_updates_from_response(
     review: dict[str, object],
     *,
@@ -107,7 +114,10 @@ def review_updates_from_response(
     approved_for_publish.
     """
     action = review.get("action")
-    edit_updates = _edited_slide_updates(review, state, phase)
+    edit_updates = {
+        **_edited_slide_updates(review, state, phase),
+        **_decided_updates(review),
+    }
     if action == REVIEW_ACTION_APPROVE:
         return {
             **edit_updates,

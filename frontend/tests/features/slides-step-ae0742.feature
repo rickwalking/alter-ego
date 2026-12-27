@@ -51,11 +51,6 @@ Feature: Texts and pictures are one step, done in the editor
     Then the texts are written again
     And the page said that changes made by hand are replaced
 
-  Scenario: Another version of all pictures
-    Given the pictures wait for a person
-    When the person says what should change
-    Then the pictures are made again
-
   Scenario: Another version of the texts while the design check holds the pictures
     Given a carousel that waits at the design check
     When the person says what should change

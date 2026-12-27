@@ -5887,7 +5887,7 @@
         "type": "object"
       },
       "EditorialStructuredFeedback": {
-        "description": "Phase-specific structured feedback for workflow resume (CP-019).\n\n``approval_reason`` is why a person approves a company's carousel below a minimum\nscore; it counts at the final review only, after two failed rounds.\n``removed_sources`` are the sources to take out at the research review,\ncounted from 1.",
+        "description": "Phase-specific structured feedback for workflow resume (CP-019).\n\n``approval_reason`` is why a person approves a company's carousel below a minimum\nscore; it counts at the final review only, after two failed rounds.\n``removed_sources`` are the sources to take out at the research review,\ncounted from 1. ``picture_slides`` are the slides whose picture is drawn again at\nthe review of the pictures; the others keep theirs.",
         "properties": {
           "approval_reason": {
             "anyOf": [
@@ -5925,6 +5925,22 @@
               }
             ],
             "title": "Edited Text"
+          },
+          "picture_slides": {
+            "anyOf": [
+              {
+                "items": {
+                  "minimum": 1.0,
+                  "type": "integer"
+                },
+                "maxItems": 50,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Picture Slides"
           },
           "removed_sources": {
             "anyOf": [

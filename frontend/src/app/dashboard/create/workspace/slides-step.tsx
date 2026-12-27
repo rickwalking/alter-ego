@@ -12,7 +12,8 @@ import { SlideEditorPage } from "@/modules/slide-editor";
 import { AgentLine } from "./agent-line";
 import { CreateRunProgressBanner } from "./create-run-progress-banner";
 import type { CreateWorkflowApi } from "./create-workflow-panel-state";
-import { livePictures } from "./live-pictures";
+import { livePictures, pictureNumbers } from "./live-pictures";
+import { RoundAnswerLine } from "./round-answer-line";
 import { WorkflowLiveUpdatesDisconnected } from "./workflow-live-updates-disconnected";
 
 interface SlidesStepProps {
@@ -39,13 +40,19 @@ function WhoWorks({
       />
     );
   }
-  const count = state?.localized_slides?.length ?? 0;
-  const picturesWait =
-    state?.current_phase === EDITORIAL_PHASES.IMAGES &&
-    state.phase_status === WORKFLOW_PHASE_STATUS.AWAITING_HUMAN;
-  return picturesWait ? (
-    <AgentLine role="design" line={t("picturesReady", { count })} plain />
-  ) : null;
+  if (
+    state?.current_phase !== EDITORIAL_PHASES.IMAGES ||
+    state.phase_status !== WORKFLOW_PHASE_STATUS.AWAITING_HUMAN
+  ) {
+    return null;
+  }
+  if (state.round_answers?.[EDITORIAL_PHASES.IMAGES]) {
+    return (
+      <RoundAnswerLine state={state} phase={EDITORIAL_PHASES.IMAGES} plain />
+    );
+  }
+  const count = pictureNumbers(state).length;
+  return <AgentLine role="design" line={t("picturesReady", { count })} plain />;
 }
 
 /** The slides as they look, with who works on them above. */

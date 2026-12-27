@@ -33,13 +33,8 @@ from rag_backend.application.services.carousel.image_generation_constants import
 )
 from rag_backend.application.services.carousel.image_generation_records import (
     GENERATION_STATUS_FAILED,
-    GENERATION_STATUS_RECOVERED,
-    GENERATION_STATUS_REUSED,
-    GENERATION_STATUS_SUCCEEDED,
     ImageGenerationRecordInput,
     file_sha256,
-    is_own_picture,
-    reuse_recorded_generation,
     upsert_generation_record,
 )
 from rag_backend.application.services.carousel.image_prompt_package import (
@@ -61,8 +56,14 @@ from rag_backend.application.services.carousel.image_rate_limit import (
     build_image_semaphore,
     generate_with_retry_after,
 )
+from rag_backend.application.services.carousel.picture_reuse import (
+    PictureLookup,
+    ensure_jpeg_format,
+    picture_to_reuse,
+)
 from rag_backend.application.services.carousel.picture_wishes import (
     keep_earlier_picture,
+    round_of,
 )
 from rag_backend.application.services.carousel.theme_resolver import resolve_theme
 from rag_backend.application.services.carousel.types import (
@@ -79,6 +80,7 @@ from rag_backend.domain.constants import (
 )
 from rag_backend.domain.constants.carousel_workflow import PHASE_IMAGES
 from rag_backend.domain.models import CarouselProject, CarouselSlide
+from rag_backend.domain.picture_round import PictureRound
 from rag_backend.domain.protocols import CarouselRepository
 from rag_backend.infrastructure.external.openai_image import (
     _openai_status_error_detail,
@@ -117,9 +119,6 @@ STATUS_IN_FLIGHT = "in_flight"
 STATUS_DONE = "done"
 STATUS_FAILED = "failed"
 
-_PNG_MAGIC = b"\x89PNG"
-_ERR_INVALID_IMAGE = "Generated image is not a valid JPEG: {}"
-
 
 @dataclass
 class ImageGenerationConfig:
@@ -151,59 +150,6 @@ class SlideImageMetadataUpdate:
     image_path: str
     prompt: ImagePromptPackage
     project: CarouselProject
-
-
-def _ensure_jpeg_format(image_path: str) -> str:
-    """Convert PNG image data to JPEG if the file was saved with a .jpg extension.
-
-    Some providers (e.g. OpenAI DALL-E) return PNG bytes but the pipeline
-    hardcodes a .jpg path. Re-encode to JPEG so content-type and extension agree.
-    """
-    path = Path(image_path)
-    if not path.exists():
-        return image_path
-    with path.open("rb") as f:
-        header = f.read(4)
-    try:
-        from PIL import Image as PILImage
-
-        if header == _PNG_MAGIC:
-            with PILImage.open(path) as img:
-                if img.mode in {"RGBA", "P"}:
-                    img = img.convert("RGB")
-                img.save(path, "JPEG", quality=95)
-        with PILImage.open(path) as img:
-            image_format = img.format
-            img.verify()
-    except Exception as exc:
-        raise RuntimeError(_ERR_INVALID_IMAGE.format(path)) from exc
-    if image_format != "JPEG":
-        raise RuntimeError(_ERR_INVALID_IMAGE.format(path))
-    return image_path
-
-
-def _candidate_image_paths(slide: CarouselSlide, image_path: str) -> tuple[Path, ...]:
-    own = Path(image_path)
-    stored = Path(slide.image_path) if (slide.image_path or "").strip() else own
-    return (stored, own) if is_own_picture(stored, own.parent) else (own,)
-
-
-def _reuse_existing_image(
-    slide: CarouselSlide,
-    prompt: ImagePromptPackage,
-    image_path: str,
-) -> str | None:
-    stored_key = slide.metadata.get(METADATA_GENERATION_KEY)
-    if isinstance(stored_key, str) and stored_key != prompt.generation_key:
-        return None
-    for candidate in _candidate_image_paths(slide, image_path):
-        if not candidate.is_file():
-            continue
-        try:
-            return _ensure_jpeg_format(str(candidate))
-        except RuntimeError:
-            continue
-    return None
 
 
 def _apply_image_metadata(update: SlideImageMetadataUpdate) -> None:
@@ -289,7 +235,7 @@ async def _generate_new_image(
         output_path=image_path,
         size=prompt.size,
     )
-    _ensure_jpeg_format(image_path)
+    ensure_jpeg_format(image_path)
 
 
 async def _handle_generation_error(
@@ -415,6 +361,7 @@ class _ImageRunContext:
     semaphore: asyncio.Semaphore
     max_attempts: int
     note: str = ""
+    round: PictureRound | None = None
 
 
 def _resolve_rate_limit_settings(
@@ -484,6 +431,7 @@ async def _build_image_run_context(
         semaphore=build_image_semaphore(concurrency),
         max_attempts=max_attempts,
         note=config.note,
+        round=round_of(project.custom_visual_details),
     )
 
 
@@ -554,21 +502,10 @@ async def _run_one_image(
         )
     )
     persisted_slide = ctx.slides_by_number.get(slide.slide_number)
-    recorded_path = await reuse_recorded_generation(ctx.repo, prompt, ctx.images_dir)
-    legacy_path = (
-        _reuse_existing_image(persisted_slide, prompt, image_path)
-        if persisted_slide is not None
-        else None
+    reused_path, generation_status = await picture_to_reuse(
+        ctx.repo, PictureLookup(prompt, image_path, persisted_slide, ctx.round)
     )
-    reused_path = recorded_path or legacy_path
     generation_succeeded = reused_path is None
-    generation_status = (
-        GENERATION_STATUS_REUSED
-        if recorded_path
-        else GENERATION_STATUS_RECOVERED
-        if reused_path
-        else GENERATION_STATUS_SUCCEEDED
-    )
     if reused_path is None:
         try:
             async with ctx.semaphore:
@@ -642,6 +579,8 @@ async def _run_one_image(
     ctx.slide_status[index]["status"] = STATUS_DONE
     ctx.done_count += 1
     if persisted_slide is not None:
+        if ctx.round is not None and generation_succeeded:
+            ctx.round.mark_drawn(persisted_slide.metadata)
         await _persist_slide_image(
             _PersistContext(
                 persisted_slide=persisted_slide,
@@ -755,7 +694,7 @@ async def run_image_one(
             output_path=image_path,
             size=prompt.size,
         )
-        _ensure_jpeg_format(image_path)
+        ensure_jpeg_format(image_path)
     except Exception as exc:
         logger.error(
             "carousel_image_generation_failed",
