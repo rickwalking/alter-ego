@@ -4,13 +4,10 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 from dataclasses import dataclass
+from typing import Protocol
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from rag_backend.agents.carousel_editorial_orchestrator import (
-    CarouselEditorialOrchestrator,
-)
-from rag_backend.agents.input_sanitizer import sanitize_llm_input
 from rag_backend.application.services.carousel.claims_policy import (
     start_claims_policy,
 )
@@ -28,9 +25,28 @@ from rag_backend.domain.constants.carousel_workflow import (
 from rag_backend.domain.protocols import ResearchEnrichmentParams, ResearchTool
 
 
+class Researcher(Protocol):
+    """Reads the web, sums up sources and keeps the carousel's state."""
+
+    async def enrich_research_sources(
+        self, sources: list[dict[str, str]], params: ResearchEnrichmentParams
+    ) -> list[dict[str, str]]: ...
+
+    async def synthesize_research(
+        self, sources: list[dict[str, str]], note: str = ""
+    ) -> list[dict[str, object]]: ...
+
+    async def update_state(
+        self, project_id: str, values: dict[str, object]
+    ) -> None: ...
+
+
 @dataclass(frozen=True)
 class MoreResearch:
-    """A review decision, and what is needed to research again."""
+    """A review decision, and what is needed to research again.
+
+    The route cleaned the feedback before it was queued.
+    """
 
     project_id: str
     action: str
@@ -59,7 +75,7 @@ def _added(
 
 
 async def _found(
-    orchestrator: CarouselEditorialOrchestrator,
+    researcher: Researcher,
     request: MoreResearch,
     questions: Sequence[str],
 ) -> list[dict[str, str]]:
@@ -69,13 +85,13 @@ async def _found(
         params = ResearchEnrichmentParams(
             topic=question, research_tool=request.research_tool
         )
-        pages.extend(await orchestrator.enrich_research_sources([], params))
+        pages.extend(await researcher.enrich_research_sources([], params))
     policy = await start_claims_policy(request.db, request.project_id)
     return policy.with_own_sources(pages)
 
 
 async def research_again(
-    orchestrator: CarouselEditorialOrchestrator,
+    researcher: Researcher,
     prior: CarouselWorkflowState | None,
     request: MoreResearch,
 ) -> None:
@@ -89,19 +105,19 @@ async def research_again(
     brief = dict(prior.get("brief") or {})
     kept = brief.get("sources")
     known = list(kept) if isinstance(kept, list) else []
-    wish = sanitize_llm_input(request.feedback or "").strip()
+    wish = (request.feedback or "").strip()
     questions = [text for text in (str(brief.get("topic", "")), wish) if text]
-    added = _added(known, await _found(orchestrator, request, questions))
+    added = _added(known, await _found(researcher, request, questions))
     if not added:
         return
     mode = await load_content_mode_brief(request.db, request.project_id)
     note = "\n".join(text for text in (prompts_of(mode).notes.research, wish) if text)
     sources = [*known, *added]
-    findings = await orchestrator.synthesize_research(sources, note)
-    await orchestrator.update_state(
+    findings = await researcher.synthesize_research(sources, note)
+    await researcher.update_state(
         request.project_id,
         {"research_findings": findings, "brief": {**brief, "sources": sources}},
     )
 
 
-__all__ = ["MoreResearch", "research_again"]
+__all__ = ["MoreResearch", "Researcher", "research_again"]
