@@ -14,13 +14,15 @@ class PictureWishToRead:
 
     ``slides`` maps each number to what the slide says, ``known`` to what was asked of
     its picture before. ``chosen`` are the slides the person ticked, empty when they
-    ticked none. ``direction`` are the sentences every picture is drawn with.
+    ticked none. ``scenes`` say what each picture shows. ``direction`` are the
+    sentences every picture is drawn with.
     """
 
     wish: str
     slides: Mapping[int, str]
     known: Mapping[int, str] = field(default_factory=dict)
     chosen: frozenset[int] = frozenset()
+    scenes: Mapping[int, str] = field(default_factory=dict)
     direction: tuple[str, ...] = ()
 
 

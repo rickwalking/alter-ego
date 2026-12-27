@@ -22,7 +22,8 @@ from rag_backend.infrastructure.llm.json_utils import extract_json
 AGENT_PICTURE_WISH = "picture_wish_reader"
 _DOMAIN, _NAME, _VERSION = "picture_wish", "read", "v1"
 _NO_TEXT = "-"
-_SLIDE_LINE = "{number}. {heading} | {known}"
+_SLIDE_LINE = "{number}. {heading} | {scene} | {known}"
+_MAX_SCENE_CHARS = 400
 _SENTENCE_LINE = "[{number}] {sentence}"
 
 
@@ -35,6 +36,7 @@ def _variables(request: PictureWishToRead) -> dict[str, object]:
         _SLIDE_LINE.format(
             number=number,
             heading=heading or _NO_TEXT,
+            scene=_text(request.scenes.get(number))[:_MAX_SCENE_CHARS] or _NO_TEXT,
             known=request.known.get(number) or _NO_TEXT,
         )
         for number, heading in sorted(request.slides.items())

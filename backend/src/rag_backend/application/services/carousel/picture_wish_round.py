@@ -33,6 +33,7 @@ from rag_backend.domain.constants.carousel_workflow import (
 from rag_backend.domain.constants.workflow_state_fields import (
     STATE_FIELD_IMAGE_ASSETS,
     STATE_FIELD_LOCALIZED_SLIDES,
+    STATE_FIELD_SLIDE_DRAFTS,
     STATE_FIELD_SLIDE_INDEX,
 )
 from rag_backend.domain.models.picture_wish import PictureWish, PictureWishToRead
@@ -73,6 +74,18 @@ def _slides_of(state: Mapping[str, object]) -> dict[int, str]:
         found[number if isinstance(number, int) else position] = str(heading or "")
     drawn = _slides_with_pictures(state)
     return {n: heading for n, heading in found.items() if not drawn or n in drawn}
+
+
+def _scenes_of(state: Mapping[str, object]) -> dict[int, str]:
+    """What each picture was planned to show."""
+    raw = state.get(STATE_FIELD_SLIDE_DRAFTS)
+    drafts = raw if isinstance(raw, list) else []
+    return {
+        number: str(draft.get("image_prompt") or "")
+        for draft in drafts
+        if isinstance(draft, dict)
+        and isinstance(number := draft.get(STATE_FIELD_SLIDE_INDEX), int)
+    }
 
 
 def _by_numbers(request: PictureWishToRead) -> PictureWish:
@@ -153,6 +166,7 @@ async def decide_pictures(
         slides=slides,
         known=wishes_of(details),
         chosen=ticked & set(slides),
+        scenes=_scenes_of(prior),
         direction=direction_of(details),
     )
     nothing_to_draw = bool(ticked) and not request.chosen

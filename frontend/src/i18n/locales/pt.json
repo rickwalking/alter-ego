@@ -981,7 +981,7 @@
         "changed": "Refiz as imagens que você pediu. Confira e aprove.",
         "partly": "Fiz uma parte do que você pediu.",
         "unchanged": "As imagens ficaram como estavam.",
-        "question": "Não entendi quais imagens mudar, então não mexi em nenhuma. Marque os slides e envie de novo.",
+        "question": "Não entendi o que mudar e em quais imagens, então não mexi em nenhuma. Marque os slides, diga o que quer ver e envie de novo.",
         "off_topic": "Não entendi o pedido. As imagens ficaram como estavam."
       },
       "slides": "{count, plural, one {Mudou o slide {list}} other {Mudaram os slides {list}}}",

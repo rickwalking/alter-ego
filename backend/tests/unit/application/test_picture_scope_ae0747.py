@@ -235,11 +235,14 @@ async def test_the_designer_sees_only_slides_with_a_picture() -> None:
     project = CarouselProject(topic="T", audience="A", niche="N")
     project.custom_visual_details = "Escuro. Sem texto.\n@slides 3: gato\n@round a: 3"
     designer = _Designer(PictureWish())
-    await decide_pictures(designer, (_revise(" oi "), STATE), project)
+    drafts = [{"slide_index": 2, "image_prompt": "um gato"}, "x", {"title": "y"}]
+    state = {**STATE, "slide_drafts": drafts}
+    await decide_pictures(designer, (_revise(" oi "), state), project)
     assert designer.request == PictureWishToRead(
         wish="oi",
         slides={number: f"H{number}" for number in NUMBERS},
         known={3: "gato"},
+        scenes={2: "um gato"},
         direction=("Escuro.", "Sem texto."),
     )
 

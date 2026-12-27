@@ -29,6 +29,7 @@ _REQUEST = PictureWishToRead(
     wish="no 3 um cadeado",
     slides={1: "Capa", 2: "", 3: "Senhas"},
     known={3: "sem texto"},
+    scenes={1: "um\ngato", 3: "c" * 500},
     direction=("Cores escuras.", "Slide 2 com gente."),
 )
 
@@ -92,7 +93,8 @@ async def test_the_model_is_shown_the_carousel() -> None:
     llm.ainvoke.return_value = MagicMock(content='{"said": "?"}')
     assert await read_picture_wish(llm, _REQUEST) == PictureWish(said="?")
     prompt = str(llm.ainvoke.call_args.args[0][0].content)
-    assert "1. Capa | -\n2. - | -\n3. Senhas | sem texto" in prompt
+    assert "1. Capa | um gato | -\n2. - | - | -\n" in prompt
+    assert f"3. Senhas | {'c' * 400} | sem texto" in prompt
     assert "[1] Cores escuras.\n[2] Slide 2 com gente." in prompt
     assert "<wish>\nno 3 um cadeado\n</wish>" in prompt
     assert "ticked" not in prompt
