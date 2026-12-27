@@ -1,16 +1,18 @@
 import { z } from "zod";
+import { NO_LOOK, slideLookSchema } from "./slide-look";
 
 const byLanguage = <Value extends z.ZodType>(
   value: Value,
 ): z.ZodRecord<z.ZodString, z.ZodRecord<z.ZodString, Value>> =>
   z.record(z.string(), z.record(z.string(), value));
 
-/** The texts, size steps and approval of one slide. */
+/** The texts, size steps, approval and look of one slide. */
 const slideWorkSchema = z.object({
   index: z.number(),
   texts: byLanguage(z.string()),
   sizes: byLanguage(z.number()),
   approved: z.boolean(),
+  look: slideLookSchema.default(NO_LOOK),
 });
 
 const textLimitSchema = z.object({
@@ -50,6 +52,9 @@ export const slideEditorSchema = z.object({
   issues: z.array(slideIssueSchema),
 });
 
+/** `GET /api/carousels/{id}/editor/slides/{number}/readability/{language}`. */
+export const slideIssuesSchema = z.array(slideIssueSchema);
+
 /** `GET /api/carousels/{id}/editor/drawing/{language}`. */
 export const slideDrawingSchema = z.object({
   revision: z.number(),
@@ -58,6 +63,7 @@ export const slideDrawingSchema = z.object({
   page_width: z.number(),
   page_height: z.number(),
   without_picture: z.array(z.number()).default([]),
+  backgrounds: z.boolean().default(true),
 });
 
 const slideVersionSchema = z.object({

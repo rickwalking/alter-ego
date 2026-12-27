@@ -1,6 +1,6 @@
 /** The size steps the API accepts. */
 export const MIN_SIZE_STEP = -3;
-export const MAX_SIZE_STEP = 3;
+export const MAX_SIZE_STEP = 8;
 
 /** How long the page waits after the last change before it saves. */
 export const AUTOSAVE_DELAY_MS = 700;
@@ -94,6 +94,7 @@ export const FINISH_REFUSALS: ReadonlySet<string> = new Set([
   "presentation_validation_blocked",
   "not_assigned_reviewer",
   "text_too_large_for_slide",
+  "text_unreadable",
   "carousel_published",
   "review_not_reopened",
 ]);
@@ -107,6 +108,7 @@ export const OWN_ISSUE_CODES: ReadonlySet<string> = new Set([
   "slop_generic_heading",
   "slop_heading_off_topic",
   "text_too_large_for_slide",
+  "text_unreadable",
   "hook_word_limit",
   "first_person_missing",
   "citation_missing",
@@ -121,6 +123,9 @@ export const OWN_ISSUE_CODES: ReadonlySet<string> = new Set([
   "claim_law_unsourced",
   "claim_forbidden_phrase",
 ]);
+
+/** What the panel beside the slide shows. */
+export const SIDE_TABS = { TEXTS: "texts", LOOK: "look" } as const;
 
 /** What finishing did, as the API names it. */
 export const FINISH_OUTCOMES = {

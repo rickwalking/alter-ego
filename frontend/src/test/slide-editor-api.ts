@@ -6,6 +6,7 @@ import type {
   SlideVersionSlides,
   SlideWork,
 } from "@/schemas/slide-editor";
+import { NO_LOOK } from "@/schemas/slide-look";
 import { server } from "./mocks/server";
 
 export const EDITED_PROJECT = "550e8400-e29b-41d4-a716-446655440000";
@@ -51,6 +52,7 @@ function slide(index: number, title: string): SlideWork {
     },
     sizes: {},
     approved: false,
+    look: NO_LOOK,
   };
 }
 
@@ -80,6 +82,9 @@ export class SlideEditorApi {
   filesPending = false;
   textsFinal = false;
   withoutPicture: number[] = [];
+  backgrounds = true;
+  /** The slides whose look hides a text. */
+  unreadable: number[] = [];
   saves: SlideWork[][] = [];
   finished = 0;
   /** Answers given instead of the usual one, by request. */
@@ -210,7 +215,29 @@ export class SlideEditorApi {
                 page_width: 1400,
                 page_height: 1800,
                 without_picture: this.withoutPicture,
+                backgrounds: this.backgrounds,
               }),
+      ),
+      http.get(
+        at(
+          API_ENDPOINTS.SLIDE_EDITOR_READABILITY(EDITED_PROJECT, {
+            slide: ":slide",
+            language: ":language",
+          }),
+        ),
+        ({ params }) =>
+          HttpResponse.json(
+            this.unreadable
+              .filter((slide) => String(slide) === params.slide)
+              .map((slide) => ({
+                code: "text_unreadable",
+                message: "",
+                slide_index: slide,
+                locale: params.language,
+                field: null,
+                blocking: true,
+              })),
+          ),
       ),
       http.get(at(API_ENDPOINTS.SLIDE_EDITOR_VERSIONS(EDITED_PROJECT)), () =>
         instead.versions

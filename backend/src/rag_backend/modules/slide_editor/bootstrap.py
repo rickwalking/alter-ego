@@ -25,22 +25,39 @@ def slide_drafts(session: AsyncSession, deck: EditorDeck) -> SlideDrafts:
     return SlideDrafts(rows, deck.current, _now)
 
 
+def _export_config(deck: EditorDeck) -> ExportConfig:
+    project = deck.project
+    return ExportConfig(
+        policy_version=project.presentation_policy_version,
+        slide_count=len(deck.records),
+        template=carousel_profile(project).visual.template,
+    )
+
+
+async def unreadable(
+    deck: EditorDeck, page: str, slides: frozenset[int]
+) -> frozenset[int]:
+    """The ones of ``slides`` with a text too close to what lies behind it."""
+    from rag_backend.infrastructure.external.playwright_unreadable_text import (
+        StyledPage,
+        unreadable_slides,
+    )
+
+    return await unreadable_slides(
+        StyledPage(page, slides, _export_config(deck)),
+        partial(drawing_file, deck.project),
+    )
+
+
 async def overflowing(deck: EditorDeck, page: str) -> frozenset[int]:
     """The slides of ``page`` the export would refuse for the room their text takes."""
     from rag_backend.infrastructure.external.playwright_export import (
         overflowing_slides,
     )
 
-    project = deck.project
     return await overflowing_slides(
-        page,
-        ExportConfig(
-            policy_version=project.presentation_policy_version,
-            slide_count=len(deck.records),
-            template=carousel_profile(project).visual.template,
-        ),
-        partial(drawing_file, project),
+        page, _export_config(deck), partial(drawing_file, deck.project)
     )
 
 
-__all__ = ["overflowing", "slide_drafts"]
+__all__ = ["overflowing", "slide_drafts", "unreadable"]

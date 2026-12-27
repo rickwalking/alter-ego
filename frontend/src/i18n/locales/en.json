@@ -3067,6 +3067,89 @@
       "lengthOf": "{length} of {max}",
       "tooLong": "{over, plural, one {# character too many} other {# characters too many}}"
     },
+    "side": {
+      "label": "What to change",
+      "texts": "Texts",
+      "look": "Look"
+    },
+    "look": {
+      "title": "Look of the slide",
+      "background": "Background",
+      "source": "Kind of background",
+      "sources": {
+        "picture": "Picture",
+        "gradient": "Gradient",
+        "flat": "Color"
+      },
+      "filter": "Filter",
+      "filters": {
+        "original": "Original",
+        "mono": "Black and white",
+        "vivid": "Vivid",
+        "soft": "Soft",
+        "dark": "Dark",
+        "blurred": "Blurred",
+        "led": "LED dots"
+      },
+      "zoom": "Zoom",
+      "focusX": "Horizontal position",
+      "focusY": "Vertical position",
+      "fineTune": "Adjust light and color",
+      "brightness": "Brightness",
+      "contrast": "Contrast",
+      "saturation": "Saturation",
+      "blur": "Blur",
+      "color": "Color",
+      "firstColor": "First color",
+      "lastColor": "Second color",
+      "angle": "Direction",
+      "shade": "Shade",
+      "shadeHint": "It lies between the background and the texts, so that they stand out.",
+      "shades": {
+        "automatic": "Automatic",
+        "bottom": "From below",
+        "top": "From above",
+        "whole": "Whole slide",
+        "none": "No shade"
+      },
+      "shadeColor": "Shade color",
+      "strength": "Strength",
+      "start": "Start",
+      "end": "End",
+      "label": "Label",
+      "labelWords": "Label text ({language})",
+      "labelPlaceholder": "For example: News",
+      "labelColor": "Label color",
+      "clearColor": "Remove",
+      "clearColorOf": "Remove the color: {label}",
+      "templateColor": "From the template",
+      "useOnAll": "Use on all slides",
+      "useOnAllHint": "Takes the background, the filter and the shade. Approved slides that change have to be approved again.",
+      "reset": "Back to the original"
+    },
+    "style": {
+      "title": "Text style",
+      "only": "Only:",
+      "bold": "Bold",
+      "italic": "Italic",
+      "color": "Color",
+      "weight": "Letter weight",
+      "asTemplate": "From the template",
+      "weights": {
+        "300": "Thin",
+        "400": "Normal",
+        "500": "Medium",
+        "700": "Bold",
+        "900": "Extra bold"
+      },
+      "align": "Alignment",
+      "alignments": {
+        "left": "Left",
+        "center": "Center",
+        "right": "Right"
+      },
+      "selectWords": "Select words to change only them."
+    },
     "ask": {
       "writer": "the writer",
       "title": "Ask {name} to change it",
@@ -3112,7 +3195,8 @@
       "title": "Before you approve",
       "titleApproved": "Checks",
       "none": "Nothing to fix on this slide.",
-      "open": "Go to the text"
+      "open": "Go to the text",
+      "checking": "Checking that the texts stand out…"
     },
     "issues": {
       "slop_cliche": "This phrase is blocked. Say the concrete fact instead.",
@@ -3122,6 +3206,7 @@
       "slop_generic_heading": "This title fits any subject. Name what the slide is about.",
       "slop_heading_off_topic": "The title does not mention the subject. Check that it says what the slide is about.",
       "text_too_large_for_slide": "A text does not fit on the slide. Make it smaller or shorter.",
+      "text_unreadable": "A text hardly shows on the background. Change the text color, the background or the shade.",
       "hook_word_limit": "The title of the first slide has too many words.",
       "first_person_missing": "Nothing on the slides is said in the first person.",
       "citation_missing": "This slide needs its source.",
@@ -3176,6 +3261,7 @@
       "slides_not_approved": "Approve every slide first.",
       "slide_photo_missing": "The photo of the first slide is missing. Choose it again on the carousel page.",
       "text_too_large_for_slide": "A text does not fit on this slide, so the files could not be made. Reopen the slide and make the text shorter.",
+      "text_unreadable": "A text hardly shows on this slide's background, so the files were not made. Reopen the slide and change the text color, the background or the shade.",
       "carousel_published": "This carousel is already published, so its texts cannot change.",
       "review_not_reopened": "This carousel can no longer be approved again, so its texts cannot change.",
       "nothing_to_finish": "Nothing changed since the last files.",

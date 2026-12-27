@@ -1,5 +1,7 @@
 import type { SlideEditorState, SlideWork } from "@/schemas/slide-editor";
 import type { TextPlace } from "../types";
+import type { LookChange } from "../types-look";
+import { sameLook } from "./look";
 
 type ByLanguage<Value> = Record<string, Record<string, Value>>;
 
@@ -52,7 +54,8 @@ function mapTexts(
 export function sameContent(one: SlideWork, other: SlideWork): boolean {
   return (
     sameByLanguage(trimmed(one.texts), trimmed(other.texts)) &&
-    sameByLanguage(one.sizes, other.sizes)
+    sameByLanguage(one.sizes, other.sizes) &&
+    sameLook(one.look, other.look)
   );
 }
 
@@ -69,11 +72,12 @@ export function slideAt<Slide extends SlideWork>(
 
 /** Only the work of each slide, without what the API adds to it. */
 export function workOf(slides: SlideWork[]): SlideWork[] {
-  return slides.map(({ index, texts, sizes, approved }) => ({
+  return slides.map(({ index, texts, sizes, approved, look }) => ({
     index,
     texts,
     sizes,
     approved,
+    look,
   }));
 }
 
@@ -125,6 +129,17 @@ export function withStep(
     );
     return { ...each, sizes: { ...each.sizes, [language]: steps } };
   });
+}
+
+export function withLook(
+  slides: SlideWork[],
+  index: number,
+  change: LookChange,
+): SlideWork[] {
+  return withSlide(slides, index, (each) => ({
+    ...each,
+    look: change(each.look),
+  }));
 }
 
 export function withApproval(
@@ -217,6 +232,7 @@ export function onTopOf(
       ...theirs,
       texts: mapTexts(theirs.texts, typed),
       sizes: sameByLanguage(before.sizes, own.sizes) ? theirs.sizes : own.sizes,
+      look: sameLook(before.look, own.look) ? theirs.look : own.look,
       approved: false,
     };
   });

@@ -11,12 +11,14 @@ import {
   finishSlidesSchema,
   slideDrawingSchema,
   slideEditorSchema,
+  slideIssuesSchema,
   slideSuggestionSchema,
   slideVersionSlidesSchema,
   slideVersionsSchema,
   type FinishSlides,
   type SlideDrawing,
   type SlideEditorState,
+  type SlideIssue,
   type SlideSuggestion,
   type SlideVersion,
   type SlideVersionSlides,
@@ -31,6 +33,7 @@ const EDITOR_KEY = "slide-editor";
 const DRAWING_KEY = "drawing";
 const VERSIONS_KEY = "versions";
 const WAITING_KEY = "waiting";
+const READABILITY_KEY = "readability";
 const DRAWING_CACHE_MS = 60_000;
 
 const editorKey = (projectId: string): readonly string[] => [
@@ -179,6 +182,22 @@ export function useDrawing(request: DrawingRequest): DrawingQuery {
   );
   const retry = useCallback(() => void refetch(), [refetch]);
   return { drawing, failed: isError, retry };
+}
+
+export const readabilityKey = (projectId: string): readonly string[] => [
+  ...editorKey(projectId),
+  READABILITY_KEY,
+];
+
+/** The texts of a saved slide that cannot be read on what is behind them. */
+export function readReadability(
+  projectId: string,
+  place: { slide: number; language: string },
+): Promise<SlideIssue[]> {
+  return apiCall<SlideIssue[]>(
+    API_ENDPOINTS.SLIDE_EDITOR_READABILITY(projectId, place),
+    slideIssuesSchema,
+  );
 }
 
 /** Keeps the last answer of the API as what the page reads. */

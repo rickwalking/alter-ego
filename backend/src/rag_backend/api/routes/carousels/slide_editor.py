@@ -15,6 +15,7 @@ from fastapi.responses import FileResponse
 from rag_backend.api.constants import ERR_IMAGE_NOT_FOUND
 from rag_backend.api.routes.carousels.slide_editor_fit import (
     unfit_texts,
+    unreadable_texts,
     worked_on,
 )
 from rag_backend.api.routes.carousels.slide_editor_support import (
@@ -31,6 +32,7 @@ from rag_backend.api.schemas.slide_editor import (
     SaveSlidesRequest,
     SlideDrawingResponse,
     SlideEditorResponse,
+    SlideIssueResponse,
     SlideVersionResponse,
     SlideVersionSlidesResponse,
     SlideWorkResponse,
@@ -134,7 +136,22 @@ async def draw_slides(
         page_width=drawing.page_width,
         page_height=drawing.page_height,
         without_picture=list(drawing.without_picture),
+        backgrounds=drawing.backgrounds,
     )
+
+
+@router.get(
+    f"{PATH_EDITOR}/slides/{{number}}/readability/{{lang}}",
+    summary="Whether the saved look of a slide leaves its texts readable",
+)
+async def check_readability(
+    number: int, lang: Language, editor: OpenEditorDep
+) -> list[SlideIssueResponse]:
+    """Nothing when every text can be read, or when nobody styled the slide."""
+    opened = await editor.drafts.open()
+    with named_refusals():
+        found = await unreadable_texts(editor, opened.slides, (lang, {number}))
+    return [SlideIssueResponse.of(issue) for issue in found]
 
 
 @router.get(

@@ -30,7 +30,8 @@ def _mix(color: str, other: str, share: float) -> str:
     return f"#{bytes(mixed).hex()}"
 
 
-def _contrast(first: str, second: str) -> float:
+def contrast_of(first: str, second: str) -> float:
+    """How far apart two colours are, from 1 to 21, as WCAG counts it."""
     low, high = sorted((relative_luminance(first), relative_luminance(second)))
     return (high + _FLARE) / (low + _FLARE)
 
@@ -51,9 +52,9 @@ class ShadedPicture:
         ]
         for step in range(_STEPS):
             seen = _mix(color, self.ink, step / _STEPS)
-            if all(_contrast(seen, each) >= contrast for each in behind):
+            if all(contrast_of(seen, each) >= contrast for each in behind):
                 return seen
         return self.ink
 
 
-__all__ = ["READABLE", "READABLE_LARGE", "ShadedPicture"]
+__all__ = ["READABLE", "READABLE_LARGE", "ShadedPicture", "contrast_of"]

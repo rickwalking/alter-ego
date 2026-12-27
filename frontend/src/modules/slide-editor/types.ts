@@ -8,7 +8,9 @@ import type {
   SlideVersionSlides,
   SlideWork,
 } from "@/schemas/slide-editor";
+import type { SlideLook } from "@/schemas/slide-look";
 import type { SAVE_STATUS, WISHES } from "./constants";
+import type { Restyle } from "./types-look";
 
 export type SaveStatus = (typeof SAVE_STATUS)[keyof typeof SAVE_STATUS];
 
@@ -63,6 +65,8 @@ export interface DrawnDeck {
   height: number;
   /** The slides whose picture is not made. */
   withoutPicture: number[];
+  /** Whether a slide can get another background, shade, label and letter weight. */
+  backgrounds: boolean;
 }
 
 /** What a person does in the drawing. */
@@ -80,6 +84,7 @@ export interface DrawingContent {
   texts: Record<string, string>;
   names: (path: string) => string;
   selected: string | null;
+  look: SlideLook;
   locked: boolean;
 }
 
@@ -100,6 +105,9 @@ export interface SlideEditing {
   /** Put a text in place of another, as one step to undo. */
   replace: (place: TextPlace, text: string) => void;
   resize: (place: TextPlace, step: number) => void;
+  restyle: (restyle: Restyle) => void;
+  /** Put the background and shade of a slide on every slide. */
+  restyleAll: (slide: SlideWork) => void;
   setApproved: (slide: number, approved: boolean) => void;
   putBack: (slides: SlideWork[]) => void;
   undo: () => number | null;

@@ -1,4 +1,4 @@
-"""What a person keeps while editing slides: texts, sizes and approvals."""
+"""What a person keeps while editing slides: texts, sizes, looks and approvals."""
 
 from __future__ import annotations
 
@@ -6,6 +6,7 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import datetime
 
+from rag_backend.domain.models.slide_look import LOOK_KEY, clean_look
 from rag_backend.domain.text_sizes import TEXT_SIZES_KEY, clean_text_sizes
 from rag_backend.modules.slide_editor.constants import CODE_SLIDES_HELD, VersionKind
 
@@ -15,24 +16,35 @@ _INDEX, _TEXTS, _APPROVED = "index", "texts", "approved"
 
 @dataclass(frozen=True)
 class SlideWork:
-    """One slide: its texts and size steps by language and path, and its approval."""
+    """One slide: its texts and size steps by language and path, look and approval.
+
+    An empty ``look`` is the template's own. None, in what a page sends, says nothing
+    about it.
+    """
 
     index: int
     texts: Mapping[str, Mapping[str, str]]
     sizes: Mapping[str, Mapping[str, int]] = field(default_factory=dict)
     approved: bool = False
+    look: Mapping[str, object] | None = None
 
     def same_content(self, other: SlideWork) -> bool:
         """Whether both would be drawn alike, approved or not."""
-        return self.texts == other.texts and self.sizes == other.sizes
+        return (
+            self.texts == other.texts
+            and self.sizes == other.sizes
+            and (self.look or {}) == (other.look or {})
+        )
 
     def as_json(self) -> dict[str, object]:
         """The slide as it is stored."""
+        look = {LOOK_KEY: dict(self.look)} if self.look else {}
         return {
             _INDEX: self.index,
             _TEXTS: {language: dict(each) for language, each in self.texts.items()},
             TEXT_SIZES_KEY: {name: dict(each) for name, each in self.sizes.items()},
             _APPROVED: self.approved,
+            **look,
         }
 
 
@@ -54,6 +66,7 @@ def slides_from_json(raw: object) -> tuple[SlideWork, ...]:
             texts=_texts(item.get(_TEXTS)),
             sizes=clean_text_sizes(item.get(TEXT_SIZES_KEY)) or {},
             approved=item.get(_APPROVED) is True,
+            look=clean_look(item.get(LOOK_KEY)),
         )
         for item in items
         if isinstance(item, Mapping) and isinstance(item.get(_INDEX), int)

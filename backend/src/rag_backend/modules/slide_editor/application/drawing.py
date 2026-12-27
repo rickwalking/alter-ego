@@ -69,7 +69,9 @@ _EMPTY_PICTURE = (
 class Drawing:
     """A page with every slide, and how to find a slide in it.
 
-    ``without_picture`` names the slides whose picture is not made.
+    ``without_picture`` names the slides whose picture is not made. ``backgrounds``
+    tells whether a slide can get another background, shade, label and letter weight: a
+    template that draws its own objects and measures its type has its own.
     """
 
     page: str
@@ -77,6 +79,7 @@ class Drawing:
     page_width: int = EXPORT_PAGE_WIDTH
     page_height: int = EXPORT_PAGE_HEIGHT
     without_picture: tuple[int, ...] = ()
+    backgrounds: bool = True
 
 
 @dataclass(frozen=True)
@@ -112,7 +115,7 @@ class Painter:
                 page = page.replace(
                     font_data_uri(font), f"{files_url}{FONTS_DIR}/{font}"
                 )
-            return Drawing(page, _ETIQUETA_SLIDE)
+            return Drawing(page, _ETIQUETA_SLIDE, backgrounds=False)
         rules = f"<style>{EXPORT_CANVAS_CSS}{pov_export_css(hd=False)}</style>"
         return Drawing(
             page.replace(_HEAD_END, f"{rules}\n{_HEAD_END}", 1),

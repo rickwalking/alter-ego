@@ -11,6 +11,7 @@ import type { TextInPlaceProps, TextPanelProps } from "../types";
 import { AskWriter } from "./ask-writer";
 import { LengthMeter } from "./length-meter";
 import { SizeControl } from "./size-control";
+import { StyleControls } from "./style-controls";
 
 function RoomLeft({
   view: { editing, slide },
@@ -63,6 +64,7 @@ export function TextPanel({
         onStep={(step) => editing.resize(place, step)}
       />
       <RoomLeft view={view} place={place} />
+      <StyleControls view={view} place={place} />
       {locked || lengthOf(text) === 0 ? null : (
         <AskWriter key={placeKey(place)} view={view} place={place} />
       )}

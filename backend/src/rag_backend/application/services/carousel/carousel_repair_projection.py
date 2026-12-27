@@ -46,11 +46,8 @@ from rag_backend.application.services.carousel.types import (
 )
 from rag_backend.domain.citations import with_citation
 from rag_backend.domain.models.carousel import CarouselSlide
+from rag_backend.domain.models.slide_look import STYLING_KEYS, with_styling
 from rag_backend.domain.slide_objects import with_visual
-from rag_backend.domain.text_sizes import (
-    TEXT_SIZES_KEY,
-    with_text_sizes,
-)
 
 _SLIDE_TYPE_KEY = "slide_type"
 _HEADING_KEY = "heading"
@@ -105,7 +102,7 @@ def _localized_record_from_slide(slide: CarouselSlide) -> dict[str, object]:
             translation_en,
         ),
     }
-    return with_text_sizes(with_visual(with_citation(record, extras), extras), extras)
+    return with_styling(with_visual(with_citation(record, extras), extras), extras)
 
 
 def localized_from_slides(slides: list[CarouselSlide]) -> list[dict[str, object]]:
@@ -172,9 +169,10 @@ def _apply_record_to_slide(slide: CarouselSlide, record: dict[str, object]) -> b
     )
     if translation != stored_en:
         copy[_TRANSLATION_EN_KEY] = translation
-    if TEXT_SIZES_KEY in record:
-        copy.pop(TEXT_SIZES_KEY, None)
-        copy = with_text_sizes(copy, record)
+    for key in STYLING_KEYS:
+        if key in record:
+            copy.pop(key, None)
+            copy = with_styling(copy, {key: record[key]})
     if copy == stored:
         return False
     slide.heading = str(copy.pop(_HEADING_KEY))

@@ -1,0 +1,205 @@
+"""How a person made a slide look: its background, shade, label and text styles.
+
+A slide nobody styled has no such record, so its files and hashes stay as they were.
+What cannot be read as a look counts as none: a slide is always drawn.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Mapping
+from typing import Annotated, Literal
+
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, ValidationError
+
+from rag_backend.domain.text_sizes import TEXT_SIZES_KEY, with_text_sizes
+
+LOOK_KEY = "look"
+STYLING_KEYS = (TEXT_SIZES_KEY, LOOK_KEY)
+"""What a person set on a slide by hand, beside its texts."""
+
+LOOK_VERSION = 1
+LABEL_MAX_CHARS = 28
+MAX_STYLED_TEXTS = 60
+MAX_STYLED_WORDS = 12
+
+Color = Annotated[str, StringConstraints(pattern=r"^#[0-9a-f]{6}$", to_lower=True)]
+Percent = Annotated[int, Field(ge=0, le=100)]
+Strength = Annotated[int, Field(ge=0, le=200)]
+Angle = Annotated[int, Field(ge=0, lt=360)]
+Weight = Literal[100, 200, 300, 400, 500, 600, 700, 800, 900]
+Path = Annotated[
+    str, StringConstraints(pattern=r"^\w{1,40}(?:\[\d{1,2}\]\.\w{1,40})?$")
+]
+LabelText = Annotated[
+    str, StringConstraints(strip_whitespace=True, max_length=LABEL_MAX_CHARS)
+]
+Words = Annotated[
+    str, StringConstraints(strip_whitespace=True, min_length=1, max_length=120)
+]
+Language = Literal["pt", "en"]
+
+
+class _Part(BaseModel):
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+
+class Backdrop(_Part):
+    """What lies behind the texts.
+
+    ``focus_x`` and ``focus_y`` say which point of the picture stays in view; without
+    them it is the template's own.
+    """
+
+    source: Literal["picture", "gradient", "flat"] = "picture"
+    color: Color = "#101418"
+    color_to: Color = "#2b3440"
+    angle: Angle = 180
+    focus_x: Percent | None = None
+    focus_y: Percent | None = None
+    zoom: Annotated[int, Field(ge=100, le=300)] = 100
+    brightness: Strength = 100
+    contrast: Strength = 100
+    saturation: Strength = 100
+    blur: Annotated[int, Field(ge=0, le=20)] = 0
+    effect: Literal["none", "dots"] = "none"
+
+
+class Shade(_Part):
+    """A colour over the picture: none at ``start``, ``strength`` at ``end``."""
+
+    color: Color = "#000000"
+    strength: Percent = 80
+    angle: Angle = 180
+    start: Percent = 30
+    end: Percent = 100
+
+
+class TextStyle(_Part):
+    """What a person changed about one whole text."""
+
+    weight: Weight | None = None
+    italic: bool | None = None
+    color: Color | None = None
+    align: Literal["left", "center", "right"] | None = None
+
+
+class WordStyle(_Part):
+    """What a person changed about some words of a text.
+
+    ``nth`` tells which of several equal words. When the words are gone, so is the
+    style.
+    """
+
+    words: Words
+    nth: Annotated[int, Field(ge=1, le=20)] = 1
+    bold: bool | None = None
+    italic: bool | None = None
+    color: Color | None = None
+
+
+class Label(_Part):
+    """One to three words in a block of colour above the title."""
+
+    pt: LabelText = ""
+    en: LabelText = ""
+    color: Color = "#e11d2e"
+
+
+TextStyles = Annotated[dict[Path, TextStyle], Field(max_length=MAX_STYLED_TEXTS)]
+WordStyles = Annotated[
+    dict[Path, Annotated[list[WordStyle], Field(max_length=MAX_STYLED_WORDS)]],
+    Field(max_length=MAX_STYLED_TEXTS),
+]
+
+
+class SlideLook(_Part):
+    """The look of one slide; a part that is None is the template's own."""
+
+    version: Literal[1] = LOOK_VERSION
+    backdrop: Backdrop | None = None
+    shade: Shade | None = None
+    label: Label | None = None
+    texts: dict[Language, TextStyles] = Field(default_factory=dict)
+    words: dict[Language, WordStyles] = Field(default_factory=dict)
+
+    @property
+    def recolors(self) -> bool:
+        """Whether a text may lie on, or have, a colour the template did not pick."""
+        styled: list[TextStyle | WordStyle] = [
+            *(style for each in self.texts.values() for style in each.values()),
+            *(
+                style
+                for each in self.words.values()
+                for styles in each.values()
+                for style in styles
+            ),
+        ]
+        return (
+            self.backdrop is not None
+            or self.shade is not None
+            or self.label is not None
+            or any(style.color for style in styled)
+        )
+
+    def styles_of(self, language: str) -> Mapping[str, TextStyle]:
+        """The styled texts of one language, by path."""
+        return next((v for name, v in self.texts.items() if name == language), {})
+
+    def words_of(self, language: str) -> Mapping[str, list[WordStyle]]:
+        """The styled words of one language, by path."""
+        return next((v for name, v in self.words.items() if name == language), {})
+
+
+def _without_empty(look: SlideLook) -> dict[str, object]:
+    stored = look.model_dump(exclude_none=True)
+    for field in ("texts", "words"):
+        stored[field] = {
+            language: kept
+            for language, by_path in stored[field].items()
+            if (kept := {path: style for path, style in by_path.items() if style})
+        }
+    return {key: value for key, value in stored.items() if value != {}}
+
+
+def clean_look(raw: object) -> dict[str, object] | None:
+    """The look as it is stored, or None when it changes nothing or cannot be read."""
+    if not isinstance(raw, Mapping) or not raw:
+        return None
+    try:
+        look = SlideLook.model_validate(dict(raw))
+    except ValidationError:
+        return None
+    stored = _without_empty(look)
+    return stored if stored.keys() - {"version"} else None
+
+
+def look_of(raw: object) -> SlideLook | None:
+    """The look to draw, or None when the slide has none."""
+    stored = clean_look(raw)
+    return None if stored is None else SlideLook.model_validate(stored)
+
+
+def with_styling(
+    record: dict[str, object], source: Mapping[str, object]
+) -> dict[str, object]:
+    """``record`` with the text sizes and the look of ``source``, when it has them."""
+    look = clean_look(source.get(LOOK_KEY))
+    styled = record if look is None else {**record, LOOK_KEY: look}
+    return with_text_sizes(styled, source)
+
+
+__all__ = [
+    "LABEL_MAX_CHARS",
+    "LOOK_KEY",
+    "LOOK_VERSION",
+    "STYLING_KEYS",
+    "Backdrop",
+    "Label",
+    "Shade",
+    "SlideLook",
+    "TextStyle",
+    "WordStyle",
+    "clean_look",
+    "look_of",
+    "with_styling",
+]

@@ -26,6 +26,7 @@ from rag_backend.application.services.carousel.owner_autofix_paths import (
     with_text,
 )
 from rag_backend.domain.copy_sanitize import sanitize_edited_copy
+from rag_backend.domain.models.slide_look import LOOK_KEY, clean_look
 from rag_backend.domain.text_sizes import TEXT_SIZES_KEY, clean_text_sizes
 from rag_backend.modules.slide_editor.constants import (
     CODE_SLIDE_LOCKED,
@@ -83,12 +84,13 @@ def work_from_records(
             for language, each in payloads.items()
         }
         sizes = clean_text_sizes(record.get(TEXT_SIZES_KEY)) or {}
-        found.append(SlideWork(record_index(record), texts, sizes, approved))
+        look = clean_look(record.get(LOOK_KEY))
+        found.append(SlideWork(record_index(record), texts, sizes, approved, look))
     return tuple(found)
 
 
 def fingerprint(slides: Sequence[SlideWork]) -> str:
-    """A name for exactly these texts and sizes."""
+    """A name for exactly these texts, sizes and looks."""
     content = [replace(slide, approved=False).as_json() for slide in slides]
     text = json.dumps(content, sort_keys=True, separators=(",", ":"))
     return hashlib.sha256(text.encode("utf-8")).hexdigest()[:_HASH_LENGTH]
@@ -97,7 +99,7 @@ def fingerprint(slides: Sequence[SlideWork]) -> str:
 def records_with_work(
     records: Sequence[Record], slides: Sequence[SlideWork]
 ) -> list[Record]:
-    """``records`` with the texts and sizes of ``slides``."""
+    """``records`` with the texts, sizes and looks of ``slides``."""
     by_index = {slide.index: slide for slide in slides}
     return [
         _written(record, by_index[index])
@@ -119,6 +121,8 @@ def _written(record: Record, slide: SlideWork) -> Record:
         updated[TEXT_SIZES_KEY] = {
             language: dict(steps) for language, steps in slide.sizes.items()
         }
+    if (clean_look(record.get(LOOK_KEY)) or {}) != (slide.look or {}):
+        updated[LOOK_KEY] = dict(slide.look or {})
     return updated
 
 
@@ -177,7 +181,8 @@ def _accepted(saved: SlideWork, sent: SlideWork) -> SlideWork:
         for language, steps in (clean_text_sizes(sent.sizes) or {}).items()
         if (known := {p: s for p, s in steps.items() if p in texts.get(language, {})})
     }
-    result = SlideWork(saved.index, texts, sizes, sent.approved)
+    look = saved.look if sent.look is None else clean_look(sent.look)
+    result = SlideWork(saved.index, texts, sizes, sent.approved, look)
     if saved.approved and sent.approved and not result.same_content(saved):
         raise EditorRefusalError(CODE_SLIDE_LOCKED, saved.index)
     return result

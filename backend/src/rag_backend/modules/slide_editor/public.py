@@ -35,11 +35,16 @@ from rag_backend.modules.slide_editor.application.work import (
     newly_approved,
     placed_on,
 )
-from rag_backend.modules.slide_editor.bootstrap import overflowing, slide_drafts
+from rag_backend.modules.slide_editor.bootstrap import (
+    overflowing,
+    slide_drafts,
+    unreadable,
+)
 from rag_backend.modules.slide_editor.constants import (
     CODE_NOTHING_TO_FINISH,
     CODE_SLIDES_NOT_APPROVED,
     CODE_TEXT_TOO_LARGE,
+    CODE_TEXT_UNREADABLE,
     CODE_WAITING_FOR_PICTURES,
     CODE_WRITER_UNAVAILABLE,
     FEEDBACK_MAX_CHARS,
@@ -69,6 +74,7 @@ __all__ = [
     "CODE_NOTHING_TO_FINISH",
     "CODE_SLIDES_NOT_APPROVED",
     "CODE_TEXT_TOO_LARGE",
+    "CODE_TEXT_UNREADABLE",
     "CODE_WAITING_FOR_PICTURES",
     "CODE_WRITER_UNAVAILABLE",
     "FEEDBACK_MAX_CHARS",
@@ -114,4 +120,5 @@ __all__ = [
     "slide_issues",
     "start_rewording",
     "text_limits",
+    "unreadable",
 ]

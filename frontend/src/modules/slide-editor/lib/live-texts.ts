@@ -2,6 +2,7 @@ import { reportFrameActivity } from "@/lib/user-activity";
 import { EDIT_ATTRIBUTE } from "../constants";
 import type { DrawingActions, DrawingContent, TextRange } from "../types";
 import { drawInline, toTyped } from "./inline-text";
+import { showPicture } from "./live-look";
 
 const TEXTS = `[${EDIT_ATTRIBUTE}]`;
 const EDITABLE = "plaintext-only";
@@ -19,6 +20,53 @@ function textOf(target: EventTarget | null): HTMLElement | null {
   return (target as Element | null)?.closest<HTMLElement>(TEXTS) ?? null;
 }
 
+/** Each text as the API drew it, with the styles of its words. */
+const drawn = new WeakMap<HTMLElement, string>();
+
+/**
+ * Whether the person is typing in the drawing. Its text keeps the focus there while
+ * they use the panel beside it, and then the slide shows how the text looks.
+ */
+function isTyping(page: Document): boolean {
+  const frame = page.defaultView?.frameElement;
+  const outer = frame?.ownerDocument;
+  if (!outer?.hasFocus()) {
+    return true;
+  }
+  return [frame, outer.body, null].includes(outer.activeElement);
+}
+
+/** How many characters of `element` come before a place in it. */
+function charactersTo(
+  element: HTMLElement,
+  node: Node,
+  offset: number,
+): number {
+  const before = element.ownerDocument.createRange();
+  before.selectNodeContents(element);
+  before.setEnd(node, offset);
+  return before.toString().length;
+}
+
+/** The place in `element` after so many characters, or its end. */
+function placeAfter(element: HTMLElement, characters: number): [Node, number] {
+  const texts = element.ownerDocument.createTreeWalker(
+    element,
+    NodeFilter.SHOW_TEXT,
+  );
+  let left = characters;
+  let last: [Node, number] = [element, 0];
+  while (texts.nextNode()) {
+    const node = texts.currentNode as Text;
+    if (left <= node.length) {
+      return [node, left];
+    }
+    left -= node.length;
+    last = [node, node.length];
+  }
+  return last;
+}
+
 /** Where the caret is in the text being typed, or both ends of a selection. */
 interface Caret {
   path: string;
@@ -28,14 +76,16 @@ interface Caret {
 
 function caretIn(page: Document): Caret | null {
   const element = textOf(page.activeElement);
-  if (!element) {
+  if (!element || !isTyping(page)) {
     return null;
   }
   const selection = page.getSelection();
+  const at = (node: Node | null | undefined, offset = 0): number =>
+    node && element.contains(node) ? charactersTo(element, node, offset) : 0;
   return {
     path: pathOf(element),
-    anchor: selection?.anchorOffset ?? 0,
-    focus: selection?.focusOffset ?? 0,
+    anchor: at(selection?.anchorNode, selection?.anchorOffset),
+    focus: at(selection?.focusNode, selection?.focusOffset),
   };
 }
 
@@ -47,11 +97,14 @@ export function redraw(
 ): void {
   const caret = caretIn(page);
   page.body.innerHTML = body;
+  allTexts(page).forEach((each) => drawn.set(each, each.innerHTML));
   const element = caret && findText(page, caret.path);
   if (caret && element && content && !content.locked) {
     const typed = toTyped(content.texts[caret.path] ?? "");
     setEditable(element, content);
-    element.textContent = typed;
+    if (element.textContent !== typed) {
+      element.textContent = typed;
+    }
     element.dataset.shown = typed;
     putCaret(page, caret);
   }
@@ -64,14 +117,12 @@ function putCaret(page: Document, caret: Caret): void {
     return;
   }
   element.focus();
-  const text = element.firstChild;
-  if (text) {
-    const length = text.textContent?.length ?? 0;
-    const [anchor, focus] = [caret.anchor, caret.focus].map((offset) =>
-      Math.min(offset, length),
+  page
+    .getSelection()
+    ?.setBaseAndExtent(
+      ...placeAfter(element, caret.anchor),
+      ...placeAfter(element, caret.focus),
     );
-    page.getSelection()?.setBaseAndExtent(text, anchor ?? 0, text, focus ?? 0);
-  }
 }
 
 export function findText(page: Document, path: string): HTMLElement | null {
@@ -104,20 +155,33 @@ function isBehind(element: HTMLElement, typed: string): boolean {
     : shown !== typed;
 }
 
+/** Draw a text: as the API did while its words are the same, else with bold only. */
+function drawText(element: HTMLElement, typed: string): void {
+  const known = drawn.get(element);
+  if (known !== undefined) {
+    element.innerHTML = known;
+    if (words(element.textContent) === words(typed)) {
+      return;
+    }
+  }
+  drawInline(element, typed);
+}
+
 /** Bring the drawing up to what was typed, on the slide or beside it. */
 export function showContent(page: Document, content: DrawingContent): void {
+  showPicture(page, content.look);
   for (const element of allTexts(page)) {
     const path = pathOf(element);
     setEditable(element, content);
     element.toggleAttribute("data-selected", path === content.selected);
     const typed = toTyped(content.texts[path] ?? "");
-    const focused = page.activeElement === element;
+    const focused = page.activeElement === element && isTyping(page);
     if (focused && element.textContent !== typed) {
       const caret = caretIn(page) ?? { path, anchor: 0, focus: 0 };
       element.textContent = typed;
       putCaret(page, caret);
     } else if (!focused && isBehind(element, typed)) {
-      drawInline(element, typed);
+      drawText(element, typed);
     }
     element.dataset.shown = typed;
   }
@@ -133,10 +197,7 @@ function selectedIn(page: Document, element: HTMLElement): TextRange | null {
   if (!element.contains(range.commonAncestorContainer)) {
     return null;
   }
-  const before = page.createRange();
-  before.selectNodeContents(element);
-  before.setEnd(range.startContainer, range.startOffset);
-  const start = before.toString().length;
+  const start = charactersTo(element, range.startContainer, range.startOffset);
   return { start, end: start + range.toString().length };
 }
 
@@ -224,7 +285,7 @@ export function listen(
     const element = textOf(target);
     typedIn = null;
     if (element) {
-      drawInline(element, element.textContent);
+      drawText(element, element.textContent);
     }
   });
   on("input", (event) => {

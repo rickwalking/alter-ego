@@ -1,15 +1,46 @@
+"use client";
+
+import { useState } from "react";
+import { useTranslations } from "next-intl";
+import { SIDE_TABS } from "../constants";
 import type { SidePanelProps } from "../types";
+import { Choice } from "./choice";
+import { LookPanel } from "./look-panel";
 import { SlideChecks } from "./slide-checks";
 import { TextList } from "./text-list";
 
-/** The texts and the checks of the slide on the page. */
+/** The texts or the look of the slide on the page, and its checks. */
 export function SidePanel({
   view,
   pixels,
 }: Readonly<SidePanelProps>): React.ReactElement {
+  const t = useTranslations("slideEditor.side");
+  const [tab, setTab] = useState<string>(SIDE_TABS.TEXTS);
+  const hasLook = view.drawing?.backgrounds ?? true;
+  const showsLook = hasLook && tab === SIDE_TABS.LOOK && view.selected === null;
+  const choose = (next: string): void => {
+    setTab(next);
+    view.select(null);
+  };
   return (
     <aside className="flex flex-col gap-6 overflow-y-auto border-[var(--color-neon-card-border)] bg-bg-card p-4 max-lg:min-h-0 max-lg:flex-1 max-lg:border-t lg:w-[316px] lg:shrink-0 lg:border-l lg:p-5">
-      <TextList view={view} pixels={pixels} />
+      {hasLook ? (
+        <Choice
+          label={t("label")}
+          hideLabel
+          value={showsLook ? SIDE_TABS.LOOK : SIDE_TABS.TEXTS}
+          options={[
+            { value: SIDE_TABS.TEXTS, label: t("texts") },
+            { value: SIDE_TABS.LOOK, label: t("look") },
+          ]}
+          onChoose={choose}
+        />
+      ) : null}
+      {showsLook ? (
+        <LookPanel key={view.slide.index} view={view} />
+      ) : (
+        <TextList view={view} pixels={pixels} />
+      )}
       <SlideChecks view={view} />
     </aside>
   );

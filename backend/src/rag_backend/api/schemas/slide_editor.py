@@ -8,6 +8,7 @@ from typing import Annotated, Literal, Self
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
+from rag_backend.domain.models.slide_look import SlideLook, clean_look
 from rag_backend.domain.text_sizes import MAX_SIZE_STEP, MIN_SIZE_STEP
 from rag_backend.modules.slide_editor.public import (
     MAX_TEXTS_PER_LANGUAGE,
@@ -34,7 +35,7 @@ class SlideWorkBody(BaseModel):
     """One slide as a person left it.
 
     A text left out keeps what is saved. ``sizes`` names every text that is not at its
-    own size.
+    own size. ``look`` left out keeps what is saved; an empty one is the template's own.
     """
 
     model_config = ConfigDict(extra="forbid")
@@ -43,12 +44,16 @@ class SlideWorkBody(BaseModel):
     texts: dict[Language, Texts] = Field(default_factory=dict)
     sizes: dict[Language, Sizes] = Field(default_factory=dict)
     approved: bool = False
+    look: SlideLook | None = None
 
     def to_work(self) -> SlideWork:
         """The slide in the editor's own terms."""
         texts = {str(language): each for language, each in self.texts.items()}
         sizes = {str(language): each for language, each in self.sizes.items()}
-        return SlideWork(self.index, texts, sizes, self.approved)
+        look = None
+        if self.look is not None:
+            look = clean_look(self.look.model_dump()) or {}
+        return SlideWork(self.index, texts, sizes, self.approved, look)
 
 
 class DraftTokenBody(BaseModel):
@@ -103,12 +108,13 @@ class SlideIssueResponse(BaseModel):
 
 
 class SlideWorkResponse(BaseModel):
-    """The texts, size steps and approval of one slide."""
+    """The texts, size steps, approval and look of one slide."""
 
     index: int
     texts: dict[str, dict[str, str]]
     sizes: dict[str, dict[str, int]]
     approved: bool
+    look: SlideLook
 
     @staticmethod
     def values(slide: SlideWork) -> dict[str, object]:
@@ -118,6 +124,7 @@ class SlideWorkResponse(BaseModel):
             "texts": _plain(slide.texts),
             "sizes": _plain(slide.sizes),
             "approved": slide.approved,
+            "look": dict(slide.look or {}),
         }
 
     @classmethod
@@ -164,7 +171,8 @@ class SlideDrawingResponse(BaseModel):
 
     ``slide_selector`` finds the slides in it, in order. The page is meant for a frame
     of ``page_width`` by ``page_height`` without scripts. ``without_picture`` names the
-    slides whose picture is not made.
+    slides whose picture is not made. Without ``backgrounds`` only the colour, slant and
+    side of texts can be changed.
     """
 
     revision: int
@@ -173,6 +181,7 @@ class SlideDrawingResponse(BaseModel):
     page_width: int
     page_height: int
     without_picture: list[int] = Field(default_factory=list)
+    backgrounds: bool = True
 
 
 class SlideVersionResponse(BaseModel):

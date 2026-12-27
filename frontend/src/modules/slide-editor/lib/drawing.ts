@@ -66,6 +66,7 @@ export function takeApart(drawing: SlideDrawing, fonts: string): DrawnDeck {
     width: drawing.page_width,
     height: drawing.page_height,
     withoutPicture: drawing.without_picture,
+    backgrounds: drawing.backgrounds,
   };
 }
 
