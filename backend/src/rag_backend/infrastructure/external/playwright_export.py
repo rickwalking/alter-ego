@@ -275,7 +275,7 @@ async def _render_slides(html_file: Path, cfg: ExportConfig) -> list[str]:
     """
     async with async_playwright() as p:
         browser = await p.chromium.launch(args=list(CHROMIUM_EXPORT_ARGS))
-        page = await _open_page(browser, cfg)
+        page = await open_page(browser, cfg)
         await page.goto(f"file://{html_file.absolute()}")
         await _prepare_page(page, cfg)
         exported_paths = await _capture_slides(page, html_file.parent, cfg)
@@ -283,7 +283,7 @@ async def _render_slides(html_file: Path, cfg: ExportConfig) -> list[str]:
     return exported_paths
 
 
-async def _open_page(browser: Browser, cfg: ExportConfig) -> Page:
+async def open_page(browser: Browser, cfg: ExportConfig) -> Page:
     """An empty page of the size every export uses."""
     scale = HD_SCALE_FACTOR if cfg.hd else 1
     return await browser.new_page(
@@ -308,9 +308,9 @@ async def overflowing_slides(
     async with export_slot(), async_playwright() as p:
         browser = await p.chromium.launch(args=list(CHROMIUM_EXPORT_ARGS))
         try:
-            page = await _open_page(browser, cfg)
+            page = await open_page(browser, cfg)
             await open_with_files(page, html_content, find_file)
-            refused = await _refused_layouts(page, cfg)
+            refused = await lay_out(page, cfg)
             if cfg.template == TEMPLATE_ETIQUETA:
                 return refused
             return refused | await clipped_slides(page, _NEON_SLIDE_SELECTOR)
@@ -318,7 +318,8 @@ async def overflowing_slides(
             await browser.close()
 
 
-async def _refused_layouts(page: Page, cfg: ExportConfig) -> frozenset[int]:
+async def lay_out(page: Page, cfg: ExportConfig) -> frozenset[int]:
+    """Lay the slides out as the export does; the ones whose layout it refuses."""
     try:
         await _prepare_page(page, cfg)
     except PlaywrightExportPreflightError as refused:

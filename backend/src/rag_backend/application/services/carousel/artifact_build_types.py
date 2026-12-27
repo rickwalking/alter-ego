@@ -16,8 +16,8 @@ from rag_backend.domain.constants.artifact_build import (
     RENDERER_CONTRACT_VERSION,
 )
 from rag_backend.domain.models import CarouselProject, CarouselSlide
+from rag_backend.domain.models.slide_look import STYLING_KEYS
 from rag_backend.domain.slide_objects import VISUAL_KEY
-from rag_backend.domain.text_sizes import TEXT_SIZES_KEY
 
 
 @dataclass(frozen=True)
@@ -68,7 +68,7 @@ class ArtifactBuildFailure:
 def _hashed_extras(slide: CarouselSlide) -> dict[str, object]:
     """The slide's extras; an absent citation, object or size keeps older hashes."""
     extras: dict[str, object] = asdict(unpack_extras(slide))
-    for key in (CITATION_KEY, VISUAL_KEY, TEXT_SIZES_KEY):
+    for key in (CITATION_KEY, VISUAL_KEY, *STYLING_KEYS):
         if extras[key] is None:
             del extras[key]
     return extras

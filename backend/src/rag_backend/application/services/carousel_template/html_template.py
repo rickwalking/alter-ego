@@ -21,6 +21,11 @@ from rag_backend.application.services.carousel_template.helpers import (
     _build_watermark_html,
 )
 from rag_backend.application.services.carousel_template.identity import slide_identity
+from rag_backend.application.services.carousel_template.look_css import (
+    LOOK_ATTRIBUTE,
+    look_style,
+    styled_markup,
+)
 from rag_backend.application.services.carousel_template.role_layouts import (
     deck_artwork_slides,
     pov_slide_strategies,
@@ -165,6 +170,7 @@ class SlideWrapContext:
     include_action_bar: bool = False
     caption_html: str = ""
     include_watermark: bool = True
+    look_style: str = ""
 
 
 def _wrap_slide(ctx: SlideWrapContext) -> str:
@@ -172,10 +178,11 @@ def _wrap_slide(ctx: SlideWrapContext) -> str:
     counter = _build_slide_counter(ctx.total_slides, ctx.slide_num)
     action_bar = _build_action_bar() if ctx.include_action_bar else ""
     watermark = ctx.watermark_html if ctx.include_watermark else ""
+    look = f' {LOOK_ATTRIBUTE}="{ctx.slide_num}"' if ctx.look_style else ""
     return (
-        f'<div class="ig-post">'
+        f'<div class="ig-post">{ctx.look_style}'
         f'<div class="ig-slide">'
-        f'<div class="ig-slide-inner">'
+        f'<div class="ig-slide-inner"{look}>'
         f"{ctx.inner_html}"
         f"{watermark}"
         f"</div>"
@@ -261,13 +268,14 @@ def build_carousel_html(
 
         slides_html += _wrap_slide(
             SlideWrapContext(
-                inner_html=inner,
+                inner_html=styled_markup(inner, slide.get("look"), lang),
                 slide_num=int(slide["number"]),
                 total_slides=total_slides,
                 watermark_html=watermark_html,
                 include_action_bar=is_first_or_last,
                 caption_html=caption_html if is_first_or_last else "",
                 include_watermark=False,
+                look_style=look_style(int(slide["number"]), slide.get("look"), theme),
             ),
         )
 

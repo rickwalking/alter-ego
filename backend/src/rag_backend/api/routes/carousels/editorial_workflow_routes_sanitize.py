@@ -16,6 +16,7 @@ from rag_backend.domain.constants.final_review_rounds import (
     STRUCTURED_FEEDBACK_APPROVAL_REASON_KEY,
 )
 from rag_backend.domain.copy_sanitize import sanitize_edited_copy
+from rag_backend.domain.models.slide_look import LOOK_KEY, clean_look
 from rag_backend.domain.text_sizes import TEXT_SIZES_KEY, clean_text_sizes
 
 
@@ -61,6 +62,8 @@ def sanitize_edited_slides(
         }
         if slide.text_sizes is not None:
             edited[TEXT_SIZES_KEY] = clean_text_sizes(slide.text_sizes) or {}
+        if slide.look is not None:
+            edited[LOOK_KEY] = clean_look(slide.look.model_dump()) or {}
         sanitized.append(edited)
     return sanitized
 

@@ -17,6 +17,7 @@ export function useLiveDrawing(
       texts: slide.texts[language] ?? {},
       names,
       selected,
+      look: slide.look,
       locked: readOnly || slide.approved,
       select,
       choose,

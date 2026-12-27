@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import type { SlideIssue } from "@/schemas/slide-editor";
 import { useIssueText } from "../hooks/use-issue-text";
+import { useReadability } from "../hooks/use-readability";
 import { useTextName } from "../hooks/use-text-name";
 import { issuesOf } from "../lib/issues";
 import type { EditorPartProps, IssueRowProps } from "../types";
@@ -45,10 +46,11 @@ export function SlideChecks({
 }: Readonly<EditorPartProps>): React.ReactElement | null {
   const t = useTranslations("slideEditor.checks");
   const { slide } = view;
+  const readability = useReadability(view);
   if (view.version) {
     return null;
   }
-  const issues = issuesOf(view.editing, slide.index);
+  const issues = issuesOf(view.editing, slide.index, readability.issues);
   const openerOf = ({ locale, field }: SlideIssue): (() => void) | null => {
     if (!locale || !field || slide.texts[locale]?.[field] === undefined) {
       return null;
@@ -64,7 +66,9 @@ export function SlideChecks({
         {t(slide.approved ? "titleApproved" : "title")}
       </h2>
       {issues.length === 0 ? (
-        <p className="mt-1 text-sm text-text-muted">{t("none")}</p>
+        <p className="mt-1 text-sm text-text-muted">
+          {t(readability.checking ? "checking" : "none")}
+        </p>
       ) : (
         <ul className="mt-2 flex flex-col gap-3">
           {issues.map((issue, at) => (

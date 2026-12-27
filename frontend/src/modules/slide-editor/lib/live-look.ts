@@ -1,0 +1,42 @@
+import type { Backdrop, SlideLook } from "@/schemas/slide-look";
+import { PLAIN_FOCUS } from "../look-constants";
+
+const PICTURES = [
+  ".slide-artwork img",
+  ".pov-hook-photo img",
+  ".slide-1-bg-img img",
+  ".slide-hero-bg-img img",
+].join(", ");
+const PREVIEWED = [
+  "object-position",
+  "transform-origin",
+  "transform",
+  "filter",
+];
+const FULL = 100;
+/** The export draws a blurred picture a little larger, to hide its soft edges. */
+const BLUR_GROWTH = 0.004;
+
+function stylesOf(backdrop: Backdrop): Record<string, string> {
+  const { focus_x, focus_y, zoom, brightness, contrast, saturation, blur } =
+    backdrop;
+  const focus = `${focus_x ?? PLAIN_FOCUS.x}% ${focus_y ?? PLAIN_FOCUS.y}%`;
+  const moved = focus_x !== null || focus_y !== null;
+  return {
+    ...(moved && { "object-position": focus }),
+    "transform-origin": focus,
+    transform: `scale(${(zoom / FULL) * (1 + blur * BLUR_GROWTH)})`,
+    filter: `brightness(${brightness}%) contrast(${contrast}%) saturate(${saturation}%) blur(calc(${blur} * var(--px, 1px)))`,
+  };
+}
+
+/** Move and filter the picture at once; the drawing that follows shows the same. */
+export function showPicture(page: Document, { backdrop }: SlideLook): void {
+  const styles = backdrop?.source === "picture" ? stylesOf(backdrop) : {};
+  page.querySelectorAll<HTMLElement>(PICTURES).forEach((picture) => {
+    PREVIEWED.forEach((name) => picture.style.removeProperty(name));
+    Object.entries(styles).forEach(([name, value]) => {
+      picture.style.setProperty(name, value, "important");
+    });
+  });
+}

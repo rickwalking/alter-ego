@@ -132,6 +132,12 @@ export interface Asking extends Omit<Answer, "about"> {
   forget: () => void;
 }
 
+/** Texts that the colours of a slide hide, and whether that is being looked at. */
+export interface Readability {
+  issues: SlideIssue[];
+  checking: boolean;
+}
+
 /** What to draw: the draft as it is saved, or one of its versions. */
 export interface DrawingRequest {
   projectId: string;

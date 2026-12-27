@@ -3067,6 +3067,90 @@
       "lengthOf": "{length} de {max}",
       "tooLong": "{over, plural, one {# caractere a mais} other {# caracteres a mais}}"
     },
+    "side": {
+      "label": "O que mudar",
+      "texts": "Textos",
+      "look": "Visual"
+    },
+    "look": {
+      "title": "Visual do slide",
+      "background": "Fundo",
+      "source": "Tipo de fundo",
+      "sources": {
+        "picture": "Imagem",
+        "gradient": "Degradê",
+        "flat": "Cor"
+      },
+      "filter": "Filtro",
+      "filters": {
+        "original": "Original",
+        "mono": "Preto e branco",
+        "vivid": "Vivo",
+        "soft": "Suave",
+        "dark": "Escuro",
+        "blurred": "Desfocado",
+        "led": "Pontos de LED"
+      },
+      "zoom": "Zoom",
+      "focusX": "Posição horizontal",
+      "focusY": "Posição vertical",
+      "fineTune": "Ajustar luz e cor",
+      "brightness": "Brilho",
+      "contrast": "Contraste",
+      "saturation": "Saturação",
+      "blur": "Desfoque",
+      "color": "Cor",
+      "firstColor": "Primeira cor",
+      "lastColor": "Segunda cor",
+      "angle": "Direção",
+      "shade": "Sombra",
+      "shadeHint": "Fica entre o fundo e os textos, para que eles apareçam bem.",
+      "shades": {
+        "automatic": "Automática",
+        "bottom": "De baixo",
+        "top": "De cima",
+        "whole": "No slide todo",
+        "none": "Sem sombra"
+      },
+      "shadeColor": "Cor da sombra",
+      "strength": "Força",
+      "start": "Início",
+      "end": "Fim",
+      "label": "Etiqueta",
+      "labelWords": "Texto da etiqueta ({language})",
+      "labelPlaceholder": "Por exemplo: Notícia",
+      "labelOnlyHere": "No {language} o slide sai sem etiqueta. Troque o idioma para escrever.",
+      "labelColor": "Cor da etiqueta",
+      "clearColor": "Tirar",
+      "clearColorOf": "Tirar a cor: {label}",
+      "templateColor": "Do modelo",
+      "useOnAll": "Usar em todos os slides",
+      "useOnAllHint": "Leva o fundo, o filtro e a sombra. Slides aprovados que mudarem precisam ser aprovados de novo.",
+      "reset": "Voltar ao original"
+    },
+    "style": {
+      "title": "Estilo do texto",
+      "only": "Só:",
+      "bold": "Negrito",
+      "italic": "Itálico",
+      "color": "Cor",
+      "weight": "Peso da letra",
+      "asTemplate": "Do modelo",
+      "weights": {
+        "300": "Fina",
+        "400": "Normal",
+        "500": "Média",
+        "700": "Negrito",
+        "900": "Extra negrito"
+      },
+      "align": "Alinhamento",
+      "alignments": {
+        "left": "Esquerda",
+        "center": "Centro",
+        "right": "Direita"
+      },
+      "selectWords": "Selecione palavras para mudar só elas."
+    },
     "ask": {
       "writer": "quem escreve",
       "title": "Peça para {name} mudar",
@@ -3112,7 +3196,8 @@
       "title": "Antes de aprovar",
       "titleApproved": "Verificações",
       "none": "Nada a corrigir neste slide.",
-      "open": "Ir para o texto"
+      "open": "Ir para o texto",
+      "checking": "Conferindo se os textos aparecem bem…"
     },
     "issues": {
       "slop_cliche": "Esta frase é bloqueada. Diga o fato concreto.",
@@ -3122,6 +3207,7 @@
       "slop_generic_heading": "Este título serve para qualquer assunto. Diga do que trata o slide.",
       "slop_heading_off_topic": "O título não cita o assunto. Confira se ele diz do que trata o slide.",
       "text_too_large_for_slide": "Um texto não cabe no slide. Diminua o tamanho ou encurte.",
+      "text_unreadable": "Um texto quase não aparece sobre o fundo. Mude a cor do texto, o fundo ou a sombra.",
       "hook_word_limit": "O título do primeiro slide tem palavras demais.",
       "first_person_missing": "Nada nos slides está em primeira pessoa.",
       "citation_missing": "Este slide precisa da fonte.",
@@ -3176,6 +3262,7 @@
       "slides_not_approved": "Aprove todos os slides antes.",
       "slide_photo_missing": "Falta a foto do primeiro slide. Escolha de novo na página do carrossel.",
       "text_too_large_for_slide": "Um texto não cabe neste slide, por isso os arquivos não foram gerados. Reabra o slide e encurte o texto.",
+      "text_unreadable": "Um texto quase não aparece sobre o fundo deste slide, por isso os arquivos não foram gerados. Reabra o slide e mude a cor do texto, o fundo ou a sombra.",
       "carousel_published": "Este carrossel já foi publicado, por isso os textos dele não podem mudar.",
       "review_not_reopened": "Este carrossel não pode mais ser aprovado de novo, por isso os textos dele não podem mudar.",
       "nothing_to_finish": "Nada mudou desde os últimos arquivos.",

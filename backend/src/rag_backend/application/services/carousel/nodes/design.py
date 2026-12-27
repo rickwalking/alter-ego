@@ -25,6 +25,7 @@ from rag_backend.application.services.carousel_template.text_marks import (
 from rag_backend.domain.constants import ENCODING_UTF8, LANGUAGE_EN, LANGUAGE_PT
 from rag_backend.domain.constants.visual_templates import TEMPLATE_ETIQUETA
 from rag_backend.domain.models import CarouselProject
+from rag_backend.domain.models.slide_look import look_of
 from rag_backend.modules.business_profile import carousel_profile
 
 OVERRIDES_FILENAME = "design_overrides.css"
@@ -83,6 +84,7 @@ def run_design(
             "citation": s.citation,
             "visual": s.visual,
             "text_sizes": (s.text_sizes or {}).get(locale),
+            "look": look_of(s.look),
         }
         for s in slides
     ]
@@ -101,6 +103,5 @@ def run_design(
         )
 
     sized_by_layout = carousel_profile(project).visual.template == TEMPLATE_ETIQUETA
-    return draw_marked(
-        slide_dicts, draw, MarkUse(editing=editing, scaling=not sized_by_layout)
-    )
+    use = MarkUse(editing=editing, scaling=not sized_by_layout, language=locale)
+    return draw_marked(slide_dicts, draw, use)

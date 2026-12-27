@@ -9,7 +9,7 @@ import re
 from collections.abc import Mapping
 
 TEXT_SIZES_KEY = "text_sizes"
-MIN_SIZE_STEP, MAX_SIZE_STEP = -3, 3
+MIN_SIZE_STEP, MAX_SIZE_STEP = -3, 8
 _STEP_FACTOR = 1.08
 _LANGUAGES = ("pt", "en")
 _PATH = re.compile(r"^\w{1,40}(?:\[\d{1,2}\]\.\w{1,40})?$")

@@ -54,6 +54,7 @@ REWORD_PATIENCE_SECONDS = 8.0
 REWORD_TOTAL_SECONDS = 90.0
 
 CODE_TEXT_TOO_LARGE = "text_too_large_for_slide"
+CODE_TEXT_UNREADABLE = "text_unreadable"
 CODE_SLIDE_LOCKED = "slide_locked"
 CODE_SLIDES_HELD = "slides_held"
 CODE_SLIDES_NOT_APPROVED = "slides_not_approved"
@@ -77,6 +78,7 @@ __all__ = [
     "CODE_SLIDES_NOT_READY",
     "CODE_SLIDE_LOCKED",
     "CODE_TEXT_TOO_LARGE",
+    "CODE_TEXT_UNREADABLE",
     "CODE_UNKNOWN_TEXT",
     "CODE_WAITING_FOR_PICTURES",
     "CODE_WORDS_CHANGED",

@@ -165,7 +165,7 @@ def test_a_size_is_stored_with_the_slide_and_leaves_it_again(
         (None, None),
         ({"pt": {"heading": 0}}, None),
         ({"pt": ["heading"], "fr": {"heading": 1}}, None),
-        ({"pt": {"heading": 9, "body": -9}}, {"pt": {"heading": 3, "body": -3}}),
+        ({"pt": {"heading": 9, "body": -9}}, {"pt": {"heading": 8, "body": -3}}),
         (
             {"en": {"features[1].title": 1, "a b": 1, "x[1]": 1, "body": True}},
             {"en": {"features[1].title": 1}},

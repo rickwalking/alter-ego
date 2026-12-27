@@ -1,5 +1,6 @@
 /** Gherkin: tests/features/slide-editor-ae0710.feature */
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { NO_LOOK } from "@/schemas/slide-look";
 import { listenForActivity } from "@/lib/user-activity";
 import type { SlideWork } from "@/schemas/slide-editor";
 import { SlideEditorApi } from "@/test/slide-editor-api";
@@ -128,6 +129,7 @@ describe("the drawing", () => {
         page_width: 10,
         page_height: 20,
         without_picture: [],
+        backgrounds: true,
       },
       "@font-face{}",
     );
@@ -149,6 +151,7 @@ describe("the drawing", () => {
         page_width: 1,
         page_height: 1,
         without_picture: [],
+        backgrounds: true,
       },
       "",
     );
@@ -200,6 +203,7 @@ describe("the texts in the drawing", () => {
       texts: { heading: "Um título" },
       names: () => "Título",
       selected: "heading",
+      look: NO_LOOK,
       locked: false,
     };
     showContent(page, content);

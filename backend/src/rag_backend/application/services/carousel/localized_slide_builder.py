@@ -36,8 +36,8 @@ from rag_backend.domain.constants.news_quotes import INSIGHT_KEY
 from rag_backend.domain.constants.presentation_policy import (
     DEFAULT_PRESENTATION_POLICY_VERSION,
 )
+from rag_backend.domain.models.slide_look import with_styling
 from rag_backend.domain.slide_objects import with_visual
-from rag_backend.domain.text_sizes import with_text_sizes
 
 PRESENTATION_PT_KEY = "presentation_pt"
 PRESENTATION_EN_KEY = "presentation_en"
@@ -251,8 +251,8 @@ def _fallback_failures(
 def _with_slide_extras(
     record: dict[str, object], slide: Mapping[str, object]
 ) -> dict[str, object]:
-    """``record`` with the slide's source, object and text sizes, when it has them."""
-    return with_text_sizes(with_visual(with_citation(record, slide), slide), slide)
+    """``record`` with the slide's source, object, text sizes and look, when it has them."""
+    return with_styling(with_visual(with_citation(record, slide), slide), slide)
 
 
 def build_localized_slide_with_failures(

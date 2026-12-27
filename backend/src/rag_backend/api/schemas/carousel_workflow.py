@@ -10,6 +10,7 @@ from pydantic import BaseModel, Field
 from rag_backend.domain.constants.carousel_presentation import SEVERITY_BLOCKER
 from rag_backend.domain.constants.carousel_workflow import SOURCE_TYPE_DOCUMENT
 from rag_backend.domain.constants.final_review_rounds import APPROVAL_REASON_MAX_CHARS
+from rag_backend.domain.models.slide_look import SlideLook
 
 ReviewAction = Literal["approve", "reject", "revise", "edit"]
 
@@ -38,6 +39,7 @@ class LocalizedSlideReview(BaseModel):
 
     ``text_sizes`` is sent with an edit only: a size step per language and text. Without
     it the stored sizes stay; an empty one puts every text back to its own size.
+    ``look`` works the same way.
     """
 
     slide_index: int
@@ -47,6 +49,7 @@ class LocalizedSlideReview(BaseModel):
     text_sizes: dict[str, dict[str, int]] | None = Field(
         default=None, exclude_if=lambda sizes: sizes is None
     )
+    look: SlideLook | None = Field(default=None, exclude_if=lambda look: look is None)
 
 
 class DrawnSlide(BaseModel):

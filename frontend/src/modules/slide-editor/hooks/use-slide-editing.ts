@@ -5,11 +5,13 @@ import {
   placeKey,
   putBack,
   withApproval,
+  withLook,
   withStep,
   withText,
   workOf,
 } from "../lib/slides";
-import type { SlideEditing, TextPlace } from "../types";
+import { withLookOnAll } from "../lib/look";
+import type { Restyle, SlideEditing, TextPlace } from "../types";
 import { useAutosave } from "./use-autosave";
 import { useSlideHistory } from "./use-slide-history";
 import type { Autosave, SlideEditingInput, SlideHistory } from "./types";
@@ -18,6 +20,7 @@ type SlideActions = Pick<
   SlideEditing,
   "type" | "replace" | "resize" | "setApproved"
 >;
+type LookActions = Pick<SlideEditing, "restyle" | "restyleAll">;
 type DeckActions = Pick<SlideEditing, "putBack" | "loadNewer">;
 
 /** The slide to look at after `slides` replaced what was there. */
@@ -64,6 +67,36 @@ function useSlideActions(
     [apply, now],
   );
   return { type, replace, resize, setApproved };
+}
+
+/** Changes of how slides look; moving one slider is one step to undo. */
+function useLookActions(
+  { now, change }: SlideHistory,
+  { save, forgetRefused }: Autosave,
+): LookActions {
+  const restyle = useCallback(
+    ({ slide, change: styled, control }: Restyle): void => {
+      forgetRefused();
+      change({
+        slides: withLook(now(), slide, styled),
+        slide,
+        ...(control && {
+          typing: { key: ["look", slide, control].join(" "), at: Date.now() },
+        }),
+      });
+      void save();
+    },
+    [now, change, save, forgetRefused],
+  );
+  const restyleAll = useCallback(
+    (from: SlideWork): void => {
+      forgetRefused();
+      change({ slides: withLookOnAll(now(), from), slide: from.index });
+      void save();
+    },
+    [now, change, save, forgetRefused],
+  );
+  return { restyle, restyleAll };
 }
 
 /** Changes of all slides at once; each can be undone. */
@@ -113,6 +146,7 @@ export function useSlideEditing(input: SlideEditingInput): SlideEditing {
     canUndo: history.past.length > 0,
     canRedo: history.future.length > 0,
     ...useSlideActions(slides, saving),
+    ...useLookActions(slides, saving),
     ...useDeckActions(slides, saving),
     undo: slides.undo,
     redo: slides.redo,

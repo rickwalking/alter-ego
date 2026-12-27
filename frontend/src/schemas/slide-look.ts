@@ -1,0 +1,76 @@
+import { z } from "zod";
+
+const backdropSchema = z.object({
+  source: z.enum(["picture", "gradient", "flat"]),
+  color: z.string(),
+  color_to: z.string(),
+  angle: z.number(),
+  focus_x: z.number().nullable().default(null),
+  focus_y: z.number().nullable().default(null),
+  zoom: z.number(),
+  brightness: z.number(),
+  contrast: z.number(),
+  saturation: z.number(),
+  blur: z.number(),
+  effect: z.enum(["none", "dots"]),
+});
+
+const shadeSchema = z.object({
+  color: z.string(),
+  strength: z.number(),
+  angle: z.number(),
+  start: z.number(),
+  end: z.number(),
+});
+
+const labelSchema = z.object({
+  pt: z.string(),
+  en: z.string(),
+  color: z.string(),
+});
+
+const textStyleSchema = z.object({
+  weight: z.number().nullable().default(null),
+  italic: z.boolean().nullable().default(null),
+  color: z.string().nullable().default(null),
+  align: z.enum(["left", "center", "right"]).nullable().default(null),
+});
+
+const wordStyleSchema = z.object({
+  words: z.string(),
+  nth: z.number(),
+  bold: z.boolean().nullable().default(null),
+  italic: z.boolean().nullable().default(null),
+  color: z.string().nullable().default(null),
+});
+
+/** What a person changed about a slide's background and type; a null is the template's. */
+export const slideLookSchema = z.object({
+  version: z.literal(1).default(1),
+  backdrop: backdropSchema.nullable().default(null),
+  shade: shadeSchema.nullable().default(null),
+  label: labelSchema.nullable().default(null),
+  texts: z
+    .record(z.string(), z.record(z.string(), textStyleSchema))
+    .default({}),
+  words: z
+    .record(z.string(), z.record(z.string(), z.array(wordStyleSchema)))
+    .default({}),
+});
+
+export type SlideLook = z.infer<typeof slideLookSchema>;
+export type Backdrop = z.infer<typeof backdropSchema>;
+export type Shade = z.infer<typeof shadeSchema>;
+export type SlideLabel = z.infer<typeof labelSchema>;
+export type TextStyle = z.infer<typeof textStyleSchema>;
+export type WordStyle = z.infer<typeof wordStyleSchema>;
+
+/** The template's own look. */
+export const NO_LOOK: SlideLook = {
+  version: 1,
+  backdrop: null,
+  shade: null,
+  label: null,
+  texts: {},
+  words: {},
+};

@@ -23,6 +23,12 @@ from rag_backend.application.services.carousel.presentation_copy_repair import (
 )
 from rag_backend.domain.citations import CITATION_KEY, clean_citation
 from rag_backend.domain.models import CarouselSlide
+from rag_backend.domain.models.slide_look import (
+    LOOK_KEY,
+    STYLING_KEYS,
+    SlideLook,
+    clean_look,
+)
 from rag_backend.domain.slide_objects import VISUAL_KEY, clean_visual
 from rag_backend.domain.text_sizes import TEXT_SIZES_KEY, clean_text_sizes
 
@@ -45,7 +51,7 @@ EXTRAS_FIELDS: tuple[str, ...] = (
     "long_form_notes",
     CITATION_KEY,
     VISUAL_KEY,
-    TEXT_SIZES_KEY,
+    *STYLING_KEYS,
 )
 
 IMAGE_PRESET_DISPLAY: dict[tuple[str, str], str] = {
@@ -74,6 +80,7 @@ class SlideDict(TypedDict, total=False):
     citation: dict[str, str] | None
     visual: dict[str, object] | None
     text_sizes: dict[str, int] | None
+    look: SlideLook | None
 
 
 @dataclass
@@ -89,7 +96,8 @@ class SlideData:
     the intro subtitle, and ``long_form_notes`` are extended notes for the blog,
     separate from the constrained slide copy. ``citation`` is the source of the slide's
     rule and ``visual`` the object it shows, the same in both languages. ``text_sizes``
-    are the size steps a person gave to texts, by language.
+    are the size steps a person gave to texts, by language, and ``look`` is what they
+    changed about the slide's background and type.
     """
 
     slide_number: int
@@ -107,6 +115,7 @@ class SlideData:
     citation: dict[str, str] | None = None
     visual: dict[str, object] | None = None
     text_sizes: dict[str, dict[str, int]] | None = None
+    look: dict[str, object] | None = None
 
 
 def slide_count_from_config(slides_config: str) -> int:
@@ -210,6 +219,7 @@ def unpack_extras(slide: CarouselSlide) -> SlideData:
         citation=clean_citation(extras.get(CITATION_KEY)),
         visual=clean_visual(extras.get(VISUAL_KEY)),
         text_sizes=clean_text_sizes(extras.get(TEXT_SIZES_KEY)),
+        look=clean_look(extras.get(LOOK_KEY)),
     )
 
 
@@ -279,6 +289,7 @@ def slides_data_for_language(
                 citation=sd.citation,
                 visual=sd.visual,
                 text_sizes=sd.text_sizes,
+                look=sd.look,
             )
         )
     return swapped

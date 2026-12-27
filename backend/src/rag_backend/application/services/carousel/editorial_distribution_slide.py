@@ -22,6 +22,7 @@ from rag_backend.application.services.carousel.outline_normalize import (
 )
 from rag_backend.application.services.carousel.types import SlideData
 from rag_backend.domain.citations import CITATION_KEY, clean_citation
+from rag_backend.domain.models.slide_look import LOOK_KEY, clean_look
 from rag_backend.domain.slide_objects import VISUAL_KEY, clean_visual
 from rag_backend.domain.text_sizes import TEXT_SIZES_KEY, clean_text_sizes
 
@@ -146,6 +147,7 @@ def _slide_data_from_draft(
         citation=clean_citation(input.draft.get(CITATION_KEY)),
         visual=clean_visual(input.draft.get(VISUAL_KEY)),
         text_sizes=clean_text_sizes(input.draft.get(TEXT_SIZES_KEY)),
+        look=clean_look(input.draft.get(LOOK_KEY)),
     )
 
 

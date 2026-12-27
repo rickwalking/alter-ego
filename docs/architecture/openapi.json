@@ -133,6 +133,113 @@
         "title": "AutopilotSwitch",
         "type": "object"
       },
+      "Backdrop": {
+        "additionalProperties": false,
+        "description": "What lies behind the texts.\n\n``focus_x`` and ``focus_y`` say which point of the picture stays in view; without\nthem it is the template's own.",
+        "properties": {
+          "angle": {
+            "default": 180,
+            "exclusiveMaximum": 360.0,
+            "minimum": 0.0,
+            "title": "Angle",
+            "type": "integer"
+          },
+          "blur": {
+            "default": 0,
+            "maximum": 20.0,
+            "minimum": 0.0,
+            "title": "Blur",
+            "type": "integer"
+          },
+          "brightness": {
+            "default": 100,
+            "maximum": 200.0,
+            "minimum": 0.0,
+            "title": "Brightness",
+            "type": "integer"
+          },
+          "color": {
+            "default": "#101418",
+            "pattern": "^#[0-9a-f]{6}$",
+            "title": "Color",
+            "type": "string"
+          },
+          "color_to": {
+            "default": "#2b3440",
+            "pattern": "^#[0-9a-f]{6}$",
+            "title": "Color To",
+            "type": "string"
+          },
+          "contrast": {
+            "default": 100,
+            "maximum": 200.0,
+            "minimum": 0.0,
+            "title": "Contrast",
+            "type": "integer"
+          },
+          "effect": {
+            "default": "none",
+            "enum": [
+              "none",
+              "dots"
+            ],
+            "title": "Effect",
+            "type": "string"
+          },
+          "focus_x": {
+            "anyOf": [
+              {
+                "maximum": 100.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Focus X"
+          },
+          "focus_y": {
+            "anyOf": [
+              {
+                "maximum": 100.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Focus Y"
+          },
+          "saturation": {
+            "default": 100,
+            "maximum": 200.0,
+            "minimum": 0.0,
+            "title": "Saturation",
+            "type": "integer"
+          },
+          "source": {
+            "default": "picture",
+            "enum": [
+              "picture",
+              "gradient",
+              "flat"
+            ],
+            "title": "Source",
+            "type": "string"
+          },
+          "zoom": {
+            "default": 100,
+            "maximum": 300.0,
+            "minimum": 100.0,
+            "title": "Zoom",
+            "type": "integer"
+          }
+        },
+        "title": "Backdrop",
+        "type": "object"
+      },
       "BacklogItemResponse": {
         "description": "A theme waiting in the backlog.",
         "properties": {
@@ -5456,6 +5563,9 @@
             "title": "Limits",
             "type": "object"
           },
+          "look": {
+            "$ref": "#/components/schemas/SlideLook"
+          },
           "sizes": {
             "additionalProperties": {
               "additionalProperties": {
@@ -5486,6 +5596,7 @@
           "texts",
           "sizes",
           "approved",
+          "look",
           "slide_type",
           "limits"
         ],
@@ -7816,6 +7927,32 @@
         "title": "KanbanColumnResponse",
         "type": "object"
       },
+      "Label": {
+        "additionalProperties": false,
+        "description": "One to three words in a block of colour above the title.",
+        "properties": {
+          "color": {
+            "default": "#e11d2e",
+            "pattern": "^#[0-9a-f]{6}$",
+            "title": "Color",
+            "type": "string"
+          },
+          "en": {
+            "default": "",
+            "maxLength": 28,
+            "title": "En",
+            "type": "string"
+          },
+          "pt": {
+            "default": "",
+            "maxLength": 28,
+            "title": "Pt",
+            "type": "string"
+          }
+        },
+        "title": "Label",
+        "type": "object"
+      },
       "LastRepostView": {
         "description": "The newest repost of the Reel.",
         "properties": {
@@ -7856,8 +7993,18 @@
         "type": "object"
       },
       "LocalizedSlideReview": {
-        "description": "Bilingual slide copy exposed at content review.\n\n``text_sizes`` is sent with an edit only: a size step per language and text. Without\nit the stored sizes stay; an empty one puts every text back to its own size.",
+        "description": "Bilingual slide copy exposed at content review.\n\n``text_sizes`` is sent with an edit only: a size step per language and text. Without\nit the stored sizes stay; an empty one puts every text back to its own size.\n``look`` works the same way.",
         "properties": {
+          "look": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SlideLook"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "presentation_en": {
             "additionalProperties": true,
             "title": "Presentation En",
@@ -11782,6 +11929,48 @@
         "title": "SeoAnalysisResponse",
         "type": "object"
       },
+      "Shade": {
+        "additionalProperties": false,
+        "description": "A colour over the picture: none at ``start``, ``strength`` at ``end``.",
+        "properties": {
+          "angle": {
+            "default": 180,
+            "exclusiveMaximum": 360.0,
+            "minimum": 0.0,
+            "title": "Angle",
+            "type": "integer"
+          },
+          "color": {
+            "default": "#000000",
+            "pattern": "^#[0-9a-f]{6}$",
+            "title": "Color",
+            "type": "string"
+          },
+          "end": {
+            "default": 100,
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "End",
+            "type": "integer"
+          },
+          "start": {
+            "default": 30,
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Start",
+            "type": "integer"
+          },
+          "strength": {
+            "default": 80,
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Strength",
+            "type": "integer"
+          }
+        },
+        "title": "Shade",
+        "type": "object"
+      },
       "Signal": {
         "description": "One deduped trend item. ``handle`` and ``score_hint`` are optional.",
         "properties": {
@@ -11884,8 +12073,13 @@
         "type": "object"
       },
       "SlideDrawingResponse": {
-        "description": "A page with every slide drawn as in the final files.\n\n``slide_selector`` finds the slides in it, in order. The page is meant for a frame\nof ``page_width`` by ``page_height`` without scripts. ``without_picture`` names the\nslides whose picture is not made.",
+        "description": "A page with every slide drawn as in the final files.\n\n``slide_selector`` finds the slides in it, in order. The page is meant for a frame\nof ``page_width`` by ``page_height`` without scripts. ``without_picture`` names the\nslides whose picture is not made. Without ``backgrounds`` only the colour, slant and\nside of texts can be changed.",
         "properties": {
+          "backgrounds": {
+            "default": true,
+            "title": "Backgrounds",
+            "type": "boolean"
+          },
           "page": {
             "title": "Page",
             "type": "string"
@@ -12323,6 +12517,92 @@
         "title": "SlideIssueResponse",
         "type": "object"
       },
+      "SlideLook": {
+        "additionalProperties": false,
+        "description": "The look of one slide; a part that is None is the template's own.",
+        "properties": {
+          "backdrop": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Backdrop"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "label": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Label"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "shade": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Shade"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "texts": {
+            "additionalProperties": {
+              "maxProperties": 60,
+              "patternProperties": {
+                "^\\w{1,40}(?:\\[\\d{1,2}\\]\\.\\w{1,40})?$": {
+                  "$ref": "#/components/schemas/TextStyle"
+                }
+              },
+              "type": "object"
+            },
+            "propertyNames": {
+              "enum": [
+                "pt",
+                "en"
+              ]
+            },
+            "title": "Texts",
+            "type": "object"
+          },
+          "version": {
+            "const": 1,
+            "default": 1,
+            "title": "Version",
+            "type": "integer"
+          },
+          "words": {
+            "additionalProperties": {
+              "maxProperties": 60,
+              "patternProperties": {
+                "^\\w{1,40}(?:\\[\\d{1,2}\\]\\.\\w{1,40})?$": {
+                  "items": {
+                    "$ref": "#/components/schemas/WordStyle"
+                  },
+                  "maxItems": 12,
+                  "type": "array"
+                }
+              },
+              "type": "object"
+            },
+            "propertyNames": {
+              "enum": [
+                "pt",
+                "en"
+              ]
+            },
+            "title": "Words",
+            "type": "object"
+          }
+        },
+        "title": "SlideLook",
+        "type": "object"
+      },
       "SlideSuggestionResponse": {
         "description": "Other words for a place; nothing is saved.\n\n``before`` and ``after`` show bold between two asterisks. ``text`` is the whole\ntext with the new words, to be saved like any edit when they are accepted.",
         "properties": {
@@ -12615,7 +12895,7 @@
       },
       "SlideWorkBody": {
         "additionalProperties": false,
-        "description": "One slide as a person left it.\n\nA text left out keeps what is saved. ``sizes`` names every text that is not at its\nown size.",
+        "description": "One slide as a person left it.\n\nA text left out keeps what is saved. ``sizes`` names every text that is not at its\nown size. ``look`` left out keeps what is saved; an empty one is the template's own.",
         "properties": {
           "approved": {
             "default": false,
@@ -12626,10 +12906,20 @@
             "title": "Index",
             "type": "integer"
           },
+          "look": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SlideLook"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "sizes": {
             "additionalProperties": {
               "additionalProperties": {
-                "maximum": 3.0,
+                "maximum": 8.0,
                 "minimum": -3.0,
                 "type": "integer"
               },
@@ -12677,7 +12967,7 @@
         "type": "object"
       },
       "SlideWorkResponse": {
-        "description": "The texts, size steps and approval of one slide.",
+        "description": "The texts, size steps, approval and look of one slide.",
         "properties": {
           "approved": {
             "title": "Approved",
@@ -12686,6 +12976,9 @@
           "index": {
             "title": "Index",
             "type": "integer"
+          },
+          "look": {
+            "$ref": "#/components/schemas/SlideLook"
           },
           "sizes": {
             "additionalProperties": {
@@ -12712,7 +13005,8 @@
           "index",
           "texts",
           "sizes",
-          "approved"
+          "approved",
+          "look"
         ],
         "title": "SlideWorkResponse",
         "type": "object"
@@ -12929,6 +13223,75 @@
           "max_characters"
         ],
         "title": "TextLimitResponse",
+        "type": "object"
+      },
+      "TextStyle": {
+        "additionalProperties": false,
+        "description": "What a person changed about one whole text.",
+        "properties": {
+          "align": {
+            "anyOf": [
+              {
+                "enum": [
+                  "left",
+                  "center",
+                  "right"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Align"
+          },
+          "color": {
+            "anyOf": [
+              {
+                "pattern": "^#[0-9a-f]{6}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Color"
+          },
+          "italic": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Italic"
+          },
+          "weight": {
+            "anyOf": [
+              {
+                "enum": [
+                  100,
+                  200,
+                  300,
+                  400,
+                  500,
+                  600,
+                  700,
+                  800,
+                  900
+                ],
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weight"
+          }
+        },
+        "title": "TextStyle",
         "type": "object"
       },
       "TokenResponse": {
@@ -13435,6 +13798,64 @@
         ],
         "title": "Wish",
         "type": "string"
+      },
+      "WordStyle": {
+        "additionalProperties": false,
+        "description": "What a person changed about some words of a text.\n\n``nth`` tells which of several equal words. When the words are gone, so is the\nstyle.",
+        "properties": {
+          "bold": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bold"
+          },
+          "color": {
+            "anyOf": [
+              {
+                "pattern": "^#[0-9a-f]{6}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Color"
+          },
+          "italic": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Italic"
+          },
+          "nth": {
+            "default": 1,
+            "maximum": 20.0,
+            "minimum": 1.0,
+            "title": "Nth",
+            "type": "integer"
+          },
+          "words": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Words",
+            "type": "string"
+          }
+        },
+        "required": [
+          "words"
+        ],
+        "title": "WordStyle",
+        "type": "object"
       },
       "WorkflowAuditEntryResponse": {
         "description": "Single audit log entry.",
@@ -19204,6 +19625,82 @@
           }
         ],
         "summary": "Ask the writer for other words in one place",
+        "tags": [
+          "carousels",
+          "carousel-slide-editor"
+        ]
+      }
+    },
+    "/api/carousels/{project_id}/editor/slides/{number}/readability/{lang}": {
+      "get": {
+        "description": "Nothing when every text can be read, or when nobody styled the slide.",
+        "operationId": "check_readability_api_carousels__project_id__editor_slides__number__readability__lang__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "number",
+            "required": true,
+            "schema": {
+              "title": "Number",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "lang",
+            "required": true,
+            "schema": {
+              "enum": [
+                "pt",
+                "en"
+              ],
+              "title": "Lang",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/SlideIssueResponse"
+                  },
+                  "title": "Response Check Readability Api Carousels  Project Id  Editor Slides  Number  Readability  Lang  Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SlideEditorRefusalResponse"
+                }
+              }
+            },
+            "description": "Refused: locked, held by a check, or not ready"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Whether the saved look of a slide leaves its texts readable",
         "tags": [
           "carousels",
           "carousel-slide-editor"

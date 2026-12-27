@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { SlideVersionSlides, SlideWork } from "@/schemas/slide-editor";
+import { NO_LOOK } from "@/schemas/slide-look";
 import { LANGUAGE_PT } from "../constants";
 import { toTyped } from "../lib/inline-text";
 import { undoOnKey } from "../lib/live-texts";
@@ -9,7 +10,13 @@ import type { EditorView, SlideEditing, TextPart, TextRange } from "../types";
 import { useDrawing } from "./use-slide-queries";
 import type { EditorViewInput } from "./types";
 
-const NO_SLIDE: SlideWork = { index: 1, texts: {}, sizes: {}, approved: false };
+const NO_SLIDE: SlideWork = {
+  index: 1,
+  texts: {},
+  sizes: {},
+  approved: false,
+  look: NO_LOOK,
+};
 
 type Steps = Pick<EditorView, "undo" | "redo">;
 type Place = Pick<EditorView, "current" | "language" | "selected" | "version"> &
