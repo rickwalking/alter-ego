@@ -61,6 +61,7 @@ from rag_backend.application.services.carousel.last_run_status import tell_last_
 from rag_backend.application.services.carousel.outline_by_mode import (
     ensure_citable_sources,
 )
+from rag_backend.application.services.carousel.picture_wishes import with_wish
 from rag_backend.application.services.carousel.research_again import (
     MoreResearch,
     research_again,
@@ -532,8 +533,8 @@ class EditorialWorkflowService:
     ) -> None:
         """Append image-phase revision feedback to custom visual direction.
 
-        Persisted before the graph re-runs so the image node (which reloads
-        the project) renders a different scene and bypasses prompt reuse.
+        Persisted before the graph re-runs: the image node reloads the project and
+        draws the slides the note is about; the others find their picture again.
         """
         note = feedback.strip()
         if not note:
@@ -541,8 +542,7 @@ class EditorialWorkflowService:
         project = await db.get(CarouselProjectModel, project_id)
         if project is None:
             return
-        existing = (project.custom_visual_details or "").strip()
-        project.custom_visual_details = f"{existing}. {note}" if existing else note
+        project.custom_visual_details = with_wish(project.custom_visual_details, note)
         await db.commit()
 
     async def get_workflow_state(
