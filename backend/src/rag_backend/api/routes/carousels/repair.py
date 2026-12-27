@@ -92,7 +92,7 @@ async def repair_carousel(
     deps: Annotated[CarouselRepairRouteDeps, Depends(get_carousel_repair_route_deps)],
     current_user: EditorUser,
 ) -> CarouselRepairResponse:
-    """Run the deterministic repair, and queue a company's model fix when needed."""
+    """Run the deterministic repair, and queue the model fix when a check still holds."""
     project = await get_carousel_project_for_workflow_user(
         deps.db, project_id, current_user
     )

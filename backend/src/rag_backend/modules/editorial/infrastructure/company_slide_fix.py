@@ -1,9 +1,9 @@
-"""The slide fixer for a company's carousel that a check holds at the content step.
+"""The slide fixer for a carousel that a check holds at the content step.
 
 The deterministic repair cannot change the voice of a slide, so a carousel held by a
 low voice score had no way forward but a new draft of every slide. Here the failing
-slides are rewritten one by one, with the fixer the autopilot uses. Personal carousels
-keep the deterministic repair alone.
+slides are rewritten one by one, with the fixer the autopilot uses. It works for every
+studio: the page of a personal carousel recommends the same button.
 
 The generation worker runs the fix. No lock is held while a model works, the write is
 refused when the carousel changed, and ``COMPANY_FIX_SECONDS`` ends the fix and keeps
@@ -31,10 +31,8 @@ from rag_backend.domain.constants.langfuse_tracing import (
     TRACE_FIELD_PROJECT_ID,
     TRACE_FIELD_USER_ID,
 )
-from rag_backend.domain.constants.prompt_packs import PROMPT_PACK_LEGACY
 from rag_backend.infrastructure.database.models.carousel import CarouselProjectModel
 from rag_backend.infrastructure.monitoring_langfuse import propagate_attributes
-from rag_backend.modules.business_profile import carousel_profile
 from rag_backend.modules.editorial.infrastructure.carousel_automation import (
     EditorialWorkflowEngine,
 )
@@ -46,16 +44,14 @@ from rag_backend.modules.editorial.infrastructure.carousel_slide_fix import (
 
 
 def _applies(project: CarouselProjectModel) -> bool:
-    """A company's carousel at the content step."""
-    if project.current_phase != PHASE_CONTENT:
-        return False
-    return carousel_profile(project).editorial.prompt_pack != PROMPT_PACK_LEGACY
+    """A carousel at the content step."""
+    return project.current_phase == PHASE_CONTENT
 
 
 async def company_fix_needed(
     db: AsyncSession, project_id: str, engine: EditorialWorkflowEngine
 ) -> bool:
-    """A check holds a slide of a company's carousel that waits for a person."""
+    """A check holds a slide of a carousel that waits for a person."""
     from rag_backend.application.services.carousel.owner_autofix_source import (
         AutofixSourceRequest,
     )
