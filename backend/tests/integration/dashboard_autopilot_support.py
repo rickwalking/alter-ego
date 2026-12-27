@@ -88,6 +88,7 @@ class StandInWriter:
     score: float = 90.0
     wrote: list[str] = field(default_factory=list)
     fails_at: str = ""
+    texts: object = None
 
     async def write(self, state: CarouselWorkflowState) -> dict[str, object]:
         """The artifacts of the step that starts."""
@@ -101,6 +102,7 @@ class StandInWriter:
             return {"outline": [{"title": f"Slide {n}"} for n in range(self.slides)]}
         if phase == PHASE_CONTENT:
             return {
+                **({"localized_slides": self.texts} if self.texts else {}),
                 "persona_scores": {"slide_1": {"overall": self.score}},
                 "presentation_validation": {"blocking": False, "violations": []},
             }

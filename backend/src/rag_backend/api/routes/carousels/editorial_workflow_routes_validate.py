@@ -394,7 +394,7 @@ async def ensure_structured_feedback_allowed(
 ) -> None:
     """Reject structured feedback fields submitted outside their allowed phase.
 
-    ``edited_localized_slides`` is accepted at content, design and final_review;
+    ``edited_localized_slides`` is accepted at every review after the outline;
     ``target_phase`` at design (content only) and final_review; ``edited_text``
     at final_review only.
     """

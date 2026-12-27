@@ -56,6 +56,7 @@ from rag_backend.infrastructure.database.models.conversation import (
 )
 from rag_backend.infrastructure.database.models.dashboard_autopilot import (
     CarouselAutopilotModel,
+    CarouselPictureStartModel,
     StudioAutopilotDefaultModel,
 )
 from rag_backend.infrastructure.database.models.document import DocumentModel
@@ -104,6 +105,7 @@ __all__ = [
     "CarouselCoverSceneModel",
     "CarouselCreatorAssetModel",
     "CarouselImageGenerationModel",
+    "CarouselPictureStartModel",
     "CarouselProjectModel",
     "CarouselSlideModel",
     "CompanyDailyCarouselsModel",

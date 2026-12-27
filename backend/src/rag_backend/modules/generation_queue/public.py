@@ -118,6 +118,7 @@ __all__ = [
     "hold_project_drive",
     "listen_for_progress",
     "mark_recovery_attempt",
+    "only_approves_steps",
     "project_has_active_run",
     "project_has_held_run",
     "projects_with_active_runs",
@@ -341,6 +342,15 @@ async def run_turn(session: AsyncSession, project_id: str) -> RunTurn:
     from rag_backend.modules.generation_queue.infrastructure import lines
 
     return await lines.run_turn(session, project_id)
+
+
+async def only_approves_steps(session: AsyncSession, project_id: str) -> bool:
+    """Whether the carousel's active runs leave the texts of its slides alone."""
+    from rag_backend.modules.generation_queue.infrastructure.kept_texts import (
+        only_approves,
+    )
+
+    return await only_approves(session, project_id)
 
 
 async def recent_drive_minutes(session: AsyncSession, limit: int) -> list[float]:

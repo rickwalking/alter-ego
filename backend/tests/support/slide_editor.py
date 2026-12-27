@@ -7,6 +7,7 @@ from pathlib import Path
 from uuid import UUID
 
 import pytest
+from PIL import Image
 
 from rag_backend.api.routes.carousels import (
     editorial_workflow,
@@ -25,8 +26,8 @@ from rag_backend.application.services.carousel.project_policy import (
 )
 from rag_backend.application.services.carousel.types import SlideData, pack_extras
 from rag_backend.domain.constants.carousel_workflow import (
-    PHASE_CONTENT,
     PHASE_FINAL_REVIEW,
+    PHASE_IMAGES,
     PHASE_STATUS_APPROVED,
     PHASE_STATUS_AWAITING_HUMAN,
 )
@@ -98,7 +99,17 @@ def slide_rows(project: CarouselProject) -> list[CarouselSlide]:
     ]
 
 
-async def stored_deck(company: str | None, folder: Path, *, finished: bool) -> str:
+def draw_pictures(folder: Path, count: int = 10) -> None:
+    """Put the picture of every slide where the carousel keeps them."""
+    images = folder / "images"
+    images.mkdir(parents=True, exist_ok=True)
+    for number in range(1, count + 1):
+        Image.new("RGB", (64, 64)).save(images / f"slide_{number}.jpg", "JPEG")
+
+
+async def stored_deck(
+    company: str | None, folder: Path, *, finished: bool, phase: str = PHASE_IMAGES
+) -> str:
     """Store a carousel with its slides; its files are under ``folder`` once made."""
     project = new_project(company, output_dir=str(folder))
     project.status = (
@@ -113,7 +124,7 @@ async def stored_deck(company: str | None, folder: Path, *, finished: bool) -> s
         await session.commit()
         stored = await session.get(CarouselProjectModel, str(project.id))
         assert stored is not None
-        stored.current_phase = PHASE_FINAL_REVIEW if finished else PHASE_CONTENT
+        stored.current_phase = PHASE_FINAL_REVIEW if finished else phase
         stored.phase_status = (
             PHASE_STATUS_APPROVED if finished else PHASE_STATUS_AWAITING_HUMAN
         )
@@ -121,7 +132,7 @@ async def stored_deck(company: str | None, folder: Path, *, finished: bool) -> s
     return str(project.id)
 
 
-def review_state(company: str | None, phase: str = PHASE_CONTENT) -> Record:
+def review_state(company: str | None, phase: str = PHASE_IMAGES) -> Record:
     """The workflow of a carousel waiting for a person."""
     return {
         "current_phase": phase,
@@ -187,6 +198,7 @@ async def stored_rows(project_id: str) -> list[CarouselSlide]:
 __all__ = [
     "StillWorkflow",
     "company_slides",
+    "draw_pictures",
     "new_project",
     "personal_slides",
     "review_state",

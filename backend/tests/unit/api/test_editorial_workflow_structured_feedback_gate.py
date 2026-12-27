@@ -71,10 +71,9 @@ class TestStructuredFeedbackGate:
 
         await ensure_structured_feedback_allowed(service, "project-1", request)
 
-    async def test_edited_slides_accepted_at_design_and_final_review(self) -> None:
-        """The edited-slides allowlist is widened to
-        {content, design, final_review} — all three phases accept edits."""
-        for phase in (PHASE_DESIGN, PHASE_FINAL_REVIEW):
+    async def test_edited_slides_accepted_at_every_later_review(self) -> None:
+        """Every review after the outline takes edited slides along."""
+        for phase in (PHASE_DESIGN, PHASE_IMAGES, PHASE_FINAL_REVIEW):
             service = _service(phase)
             request = _request(
                 EditorialStructuredFeedback(
@@ -86,10 +85,9 @@ class TestStructuredFeedbackGate:
 
             await ensure_structured_feedback_allowed(service, "project-1", request)
 
-    async def test_edited_slides_rejected_at_images_checkpoint(self) -> None:
-        """Edits stay rejected outside {content, design, final_review}
-        (images), with the renamed phase-not-allowed error."""
-        service = _service(PHASE_IMAGES)
+    async def test_edited_slides_rejected_before_there_are_slides(self) -> None:
+        """The outline has no slides to edit."""
+        service = _service(PHASE_OUTLINE)
         request = _request(
             EditorialStructuredFeedback(
                 edited_localized_slides=[

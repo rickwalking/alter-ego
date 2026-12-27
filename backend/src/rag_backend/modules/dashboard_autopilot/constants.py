@@ -22,6 +22,20 @@ APPROVABLE_PHASES = frozenset({
 """The only steps the autopilot may approve. The final review is a person's."""
 
 
+class Drive(StrEnum):
+    """Who asked for the approvals: the autopilot, or the slides step."""
+
+    AUTOPILOT = "autopilot"
+    PICTURES = "pictures"
+
+
+DRIVEN_PHASES = {
+    Drive.AUTOPILOT: APPROVABLE_PHASES,
+    Drive.PICTURES: frozenset({PHASE_CONTENT, PHASE_DESIGN}),
+}
+"""The steps each drive approves. The slides step approves the two before pictures."""
+
+
 class StopReason(StrEnum):
     """Why the autopilot stopped before the final review."""
 
@@ -52,6 +66,14 @@ class AutopilotState(StrEnum):
     OWNER = "owner"
 
 
+class PictureStart(StrEnum):
+    """How the pictures of written slides come to be made."""
+
+    BY_ITSELF = "by_itself"
+    HELD = "held"
+    ASKED = "asked"
+
+
 DETAIL_MAX_CHARS = 200
 SCAN_INTERVAL_SECONDS = 10.0
 
@@ -70,6 +92,7 @@ __all__ = [
     "APPROVABLE_PHASES",
     "DASHBOARD_AUTOPILOT_TAG",
     "DETAIL_MAX_CHARS",
+    "DRIVEN_PHASES",
     "ERR_NOT_APPROVABLE",
     "ERR_OWNER_AUTOPILOT",
     "LOG_APPROVED",
@@ -79,5 +102,7 @@ __all__ = [
     "PATH_STUDIO_DEFAULT",
     "SCAN_INTERVAL_SECONDS",
     "AutopilotState",
+    "Drive",
+    "PictureStart",
     "StopReason",
 ]

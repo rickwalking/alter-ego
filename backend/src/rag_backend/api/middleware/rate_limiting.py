@@ -58,7 +58,8 @@ ENVELOPE_RATE_LIMITED = {
 def _rate_limit_exceeded_handler(request, exc):
     """Handle rate limit exceeded errors.
 
-    The Reels repost routes answer in their ``{"error": {...}}`` shape.
+    The Reels repost routes answer in their ``{"error": {...}}`` shape. ``retry_after``
+    is the whole window of the limit, after which a call is allowed again for certain.
     """
     from fastapi.responses import JSONResponse
 
@@ -66,11 +67,13 @@ def _rate_limit_exceeded_handler(request, exc):
 
     if request.url.path.startswith(ENVELOPE_PATH_PREFIXES):
         return JSONResponse(status_code=429, content=ENVELOPE_RATE_LIMITED)
+    window_seconds = exc.limit.limit.get_expiry()
     return JSONResponse(
         status_code=429,
+        headers={"Retry-After": str(window_seconds)},
         content=ErrorResponse(
             error="Rate Limit Exceeded",
             message="Too many requests. Please try again later.",
-            details={"retry_after": getattr(exc, "retry_after", None)},
+            details={"retry_after": window_seconds},
         ).model_dump(),
     )

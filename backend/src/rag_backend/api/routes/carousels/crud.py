@@ -59,7 +59,10 @@ from rag_backend.modules.business_profile import (
     take_daily_carousel,
     works_as_member,
 )
-from rag_backend.modules.dashboard_autopilot import follow_studio_default
+from rag_backend.modules.dashboard_autopilot import (
+    follow_studio_default,
+    start_pictures_by_itself,
+)
 from rag_backend.modules.presentation import PresentationHandlers
 from rag_backend.modules.publishing import (
     CarouselReleaseCommand,
@@ -153,6 +156,7 @@ async def create_carousel(
     if model is not None:
         model.owner_id = str(user.id)
         await follow_studio_default(session, created, str(user.id))
+        await start_pictures_by_itself(session, str(created.id), str(user.id))
         await session.commit()
     created.owner_id = str(user.id)
     created = await bind_hook_photo(assets, created, user)

@@ -23,8 +23,9 @@ async def has_unapplied_edit(
 ) -> bool:
     """Hold the carousel and compare its slides with the saved draft of them.
 
-    An edit can only be applied while the slides are reviewed. A draft of slides that
-    were rewritten since does not count, because the editor does not offer it either.
+    The approval of the pictures is the one that takes the edits along, so an edit waits
+    there and holds no step before it. A draft of slides that were rewritten since does
+    not count, because the editor does not offer it either.
     """
     from rag_backend.infrastructure.database.carousel_repository import (
         PostgresCarouselRepository,
@@ -41,7 +42,7 @@ async def has_unapplied_edit(
         deck = open_deck(CarouselSource(project, rows, dict(state)))
     except EditorRefusalError:
         return False
-    if deck.stage is not EditorStage.REVIEW:
+    if deck.stage is not EditorStage.PICTURES:
         return False
     draft = await slide_drafts(session, deck).open()
     return bool(changed_slides(deck.current.slides, draft.slides))

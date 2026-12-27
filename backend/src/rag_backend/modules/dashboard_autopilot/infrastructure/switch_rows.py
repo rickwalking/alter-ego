@@ -17,6 +17,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from rag_backend.modules.dashboard_autopilot.constants import (
     DETAIL_MAX_CHARS,
+    Drive,
     StopReason,
 )
 from rag_backend.modules.dashboard_autopilot.domain.models import (
@@ -29,8 +30,14 @@ from rag_backend.modules.dashboard_autopilot.domain.models import (
 if TYPE_CHECKING:
     from rag_backend.infrastructure.database.models import (
         CarouselAutopilotModel,
+        CarouselPictureStartModel,
         StudioAutopilotDefaultModel,
     )
+    from rag_backend.infrastructure.database.models.dashboard_autopilot import (
+        StepApprovals,
+    )
+
+    SwitchModel = type[CarouselAutopilotModel] | type[CarouselPictureStartModel]
 
 _POSTGRESQL = "postgresql"
 _NOTHING_HAPPENED: Mapping[str, None] = {
@@ -47,12 +54,25 @@ _NOTHING_APPROVED: Mapping[str, None] = {
 }
 
 
+def switch_table(drive: Drive) -> SwitchModel:
+    """The table that keeps the switches of ``drive``."""
+    from rag_backend.infrastructure.database.models import (
+        CarouselAutopilotModel,
+        CarouselPictureStartModel,
+    )
+
+    if drive is Drive.PICTURES:
+        return CarouselPictureStartModel
+    return CarouselAutopilotModel
+
+
 @dataclass(frozen=True)
 class SqlSwitchRows:
-    """Reads and writes ``carousel_autopilot``; the caller commits."""
+    """Reads and writes the switches of one drive; the caller commits."""
 
     session: AsyncSession
     now: Callable[[], datetime]
+    drive: Drive = Drive.AUTOPILOT
 
     async def read(self, project_id: str) -> Switch:
         """The switch; off when nobody ever touched it."""
@@ -64,8 +84,6 @@ class SqlSwitchRows:
 
     async def turn(self, project_id: str, turn: Turn) -> None:
         """Set the switch and forget why it stopped and what it approved."""
-        from rag_backend.infrastructure.database.models import CarouselAutopilotModel
-
         values = {
             "is_on": turn.is_on,
             "set_by": turn.user_id,
@@ -73,7 +91,7 @@ class SqlSwitchRows:
             **_NOTHING_HAPPENED,
             **_NOTHING_APPROVED,
         }
-        upsert = _Upsert(CarouselAutopilotModel, {"project_id": project_id}, values)
+        upsert = _Upsert(switch_table(self.drive), {"project_id": project_id}, values)
         await upsert.run(self.session)
 
     async def stopped(self, project_id: str, stop: Stop) -> None:
@@ -102,23 +120,19 @@ class SqlSwitchRows:
         )
 
     async def _load(self, project_id: str, *, lock: bool) -> Switch:
-        from rag_backend.infrastructure.database.models import CarouselAutopilotModel
-
+        table = switch_table(self.drive)
         query = (
-            select(CarouselAutopilotModel)
-            .where(CarouselAutopilotModel.project_id == project_id)
+            select(table)
+            .where(table.project_id == project_id)
             .execution_options(populate_existing=True)
         )
         row = await self.session.scalar(query.with_for_update() if lock else query)
         return Switch() if row is None else _switch(row)
 
     async def _change(self, project_id: str, values: Mapping[str, object]) -> None:
-        from rag_backend.infrastructure.database.models import CarouselAutopilotModel
-
+        table = switch_table(self.drive)
         await self.session.execute(
-            update(CarouselAutopilotModel)
-            .where(CarouselAutopilotModel.project_id == project_id)
-            .values(**values)
+            update(table).where(table.project_id == project_id).values(**values)
         )
 
 
@@ -159,7 +173,7 @@ class SqlStudioDefaults:
 class _Upsert:
     """A row to store; the last save wins when two arrive together."""
 
-    model: type[CarouselAutopilotModel] | type[StudioAutopilotDefaultModel]
+    model: SwitchModel | type[StudioAutopilotDefaultModel]
     key: Mapping[str, str]
     values: Mapping[str, object]
 
@@ -176,7 +190,7 @@ class _Upsert:
         )
 
 
-def _switch(row: CarouselAutopilotModel) -> Switch:
+def _switch(row: StepApprovals) -> Switch:
     return Switch(
         is_on=row.is_on,
         set_by=row.set_by,
@@ -185,7 +199,7 @@ def _switch(row: CarouselAutopilotModel) -> Switch:
     )
 
 
-def _stop(row: CarouselAutopilotModel) -> Stop | None:
+def _stop(row: StepApprovals) -> Stop | None:
     at = _mark(row.stop_phase, row.stop_version)
     if at is None or row.stop_reason is None:
         return None
@@ -198,4 +212,4 @@ def _mark(phase: str | None, version: int | None) -> StepMark | None:
     return StepMark(phase, version)
 
 
-__all__ = ["SqlStudioDefaults", "SqlSwitchRows"]
+__all__ = ["SqlStudioDefaults", "SqlSwitchRows", "switch_table"]

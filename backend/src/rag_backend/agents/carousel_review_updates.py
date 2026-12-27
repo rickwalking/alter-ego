@@ -51,7 +51,7 @@ def _edited_slide_updates(
 ) -> dict[str, object]:
     """Apply reviewer slide edits to workflow state updates.
 
-    Uniform semantics at every allowed phase (content, design, final_review):
+    Uniform semantics at every allowed phase:
     apply the edits to ``localized_slides``, re-run presentation validation,
     and store the fresh report. At the content gate of a company's carousel the slides
     a person rewrote are marked, so their voice score does not hold them.

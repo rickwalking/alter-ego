@@ -10,12 +10,14 @@ from typing import cast
 import pytest
 from httpx import AsyncClient, Response
 
+from rag_backend.domain.constants.carousel_workflow import PHASE_IMAGES
 from rag_backend.infrastructure.config.settings import get_settings
 from tests.support.company_users import admin_headers, company_user, signed_in
 from tests.support.new_company import NEW_COMPANY, add_new_company
 from tests.support.served_companies import TEST_COMPANY
 from tests.support.slide_editor import (
     StillWorkflow,
+    draw_pictures,
     review_state,
     still_workflow,
     stored_deck,
@@ -103,10 +105,17 @@ class Studio:
             return await admin_headers()
         return signed_in(await company_user(company))
 
-    async def page(self, company: str | None, *, finished: bool = False) -> Page:
-        project_id = await stored_deck(company, self.folder, finished=finished)
+    async def page(
+        self, company: str | None, *, finished: bool = False, phase: str = PHASE_IMAGES
+    ) -> Page:
+        """A carousel whose pictures are there, or one at an earlier ``phase``."""
+        if phase == PHASE_IMAGES and not finished:
+            draw_pictures(self.folder)
+        project_id = await stored_deck(
+            company, self.folder, finished=finished, phase=phase
+        )
         if not finished:
-            self.still.states[project_id] = review_state(company)
+            self.still.states[project_id] = review_state(company, phase)
         page = Page(
             self.client,
             f"/api/carousels/{project_id}/editor",

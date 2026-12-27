@@ -9,6 +9,7 @@ import re
 
 import pytest
 
+from rag_backend.domain.constants.carousel_workflow import PHASE_CONTENT
 from tests.support.slide_editor_pages import Page, Studio, companies, studio, workflow
 
 __all__ = ["companies", "studio", "workflow"]
@@ -26,7 +27,7 @@ async def _sources(page: Page) -> list[str]:
 
 # Scenario: A picture that is not made yet leaves its place empty
 async def test_a_missing_picture_is_not_asked_for_and_not_kept(studio: Studio) -> None:
-    page = await studio.page(None)
+    page = await studio.page(None, phase=PHASE_CONTENT)
     sources = await _sources(page)
     assert sources
     assert not [source for source in sources if "/files/images/slide" in source]

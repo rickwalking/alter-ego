@@ -16,6 +16,7 @@ from rag_backend.modules.slide_editor.public import (
     DraftToken,
     DraftVersion,
     EditorStage,
+    PictureState,
     SlideIssue,
     SlideWork,
     VersionKind,
@@ -144,12 +145,25 @@ class EditorSlideResponse(SlideWorkResponse):
     limits: dict[str, dict[str, TextLimitResponse]]
 
 
+class SlidePicturesResponse(BaseModel):
+    """Where the pictures are before the final review.
+
+    ``reason`` names the check that holds them and ``detail`` what it found.
+    """
+
+    state: PictureState
+    reason: str | None = None
+    detail: str = ""
+
+
 class SlideEditorResponse(BaseModel):
     """The slides open in the editor and what can be done with them.
 
     ``changed`` tells whether they differ from the carousel's own slides, and
-    ``files_pending`` that saved slides still wait to be made into files.
-    ``texts_final`` tells that the carousel is public and its scored texts must stay.
+    ``files_pending`` that saved slides still wait to be made into files. ``running``
+    tells that the slides are being written and cannot be changed; ``pictures`` is empty
+    once the final files exist. ``texts_final`` tells that the carousel is public and
+    its scored texts must stay.
     """
 
     revision: int
@@ -159,6 +173,7 @@ class SlideEditorResponse(BaseModel):
     stage: EditorStage
     languages: list[str]
     running: bool
+    pictures: SlidePicturesResponse | None = None
     changed: bool
     files_pending: bool
     texts_final: bool
@@ -215,6 +230,12 @@ class FinishSlidesResponse(BaseModel):
     outcome: Literal["files_made", "approval_needed", "review_continues"]
 
 
+class StartPicturesResponse(BaseModel):
+    """The pictures start, or the voice of the edited texts is judged first."""
+
+    outcome: Literal["started", "checking_voice"]
+
+
 class SlideEditorRefusal(BaseModel):
     """Why a request was refused, with what the checks found."""
 
@@ -240,8 +261,10 @@ __all__ = [
     "SlideEditorRefusalResponse",
     "SlideEditorResponse",
     "SlideIssueResponse",
+    "SlidePicturesResponse",
     "SlideVersionResponse",
     "SlideVersionSlidesResponse",
     "SlideWorkResponse",
+    "StartPicturesResponse",
     "TextLimitResponse",
 ]

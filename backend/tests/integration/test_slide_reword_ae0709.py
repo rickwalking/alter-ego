@@ -15,7 +15,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from rag_backend.api.dependencies.slide_reword import slide_writer
 from rag_backend.api.routes.carousels import slide_editor_reword
 from rag_backend.domain.constants.carousel_workflow import (
-    PHASE_IMAGES,
+    PHASE_DESIGN,
     PHASE_STATUS_IN_PROGRESS,
 )
 from rag_backend.domain.constants.workflow_state_fields import (
@@ -148,10 +148,8 @@ async def test_nothing_is_asked_where_nothing_can_change(
     assert _refusal(await _ask(page, "Você")) == "slide_locked"
 
     state = studio.still.states[page.project_id]
-    state["phase_status"] = PHASE_STATUS_IN_PROGRESS
+    state.update(phase_status=PHASE_STATUS_IN_PROGRESS, current_phase=PHASE_DESIGN)
     assert (await _ask(page, "Você")).status_code == 409
-    state.update(phase_status="awaiting_human", current_phase=PHASE_IMAGES)
-    assert _refusal(await _ask(page, "Você")) == "waiting_for_pictures"
     assert writer.prompts == []
 
 
