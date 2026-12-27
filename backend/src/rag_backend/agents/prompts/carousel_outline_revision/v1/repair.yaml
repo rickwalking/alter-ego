@@ -1,0 +1,12 @@
+---
+name: carousel_outline_revision_repair
+version: "1.0.0"
+description: "A changed slide of the plan lacks a usable source"
+
+template: |
+  Sua resposta foi recusada. Estes slides dizem uma regra sem uma fonte que a sustente: {{ slides | join(', ') }}.
+  Cada um precisa de "citation": {"source_id": "...", "label": "..."}.
+  source_id é um destes: {{ known_sources | join(', ') }}. label tem de 1 a {{ label_max_chars }} caracteres.
+  Uma citation nomeia uma só fonte, e todos os artigos dela estão escritos nessa fonte.
+  Se nenhuma fonte sustenta a regra, não mude o slide e explique isso em "said", com "refused": true.
+  Responda SOMENTE com o objeto JSON completo, corrigido.

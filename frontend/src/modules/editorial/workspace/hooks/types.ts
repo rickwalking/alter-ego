@@ -35,6 +35,8 @@ export interface EditorialReviseOptions {
   editedLocalizedSlides?: LocalizedSlideReview[];
   /** Why a person approves a carousel whose scores are below the minimum. */
   approvalReason?: string;
+  /** Sources to take out at the research review, counted from 1. */
+  removedSources?: number[];
 }
 
 export interface UseEditorialWorkflowResumeParams {
@@ -141,6 +143,7 @@ export interface WorkflowEventPayload {
   drawn_slides?: EditorialWorkflowState["drawn_slides"];
   takes_artwork?: EditorialWorkflowState["takes_artwork"];
   presentation_validation?: EditorialWorkflowState["presentation_validation"];
+  round_answers?: EditorialWorkflowState["round_answers"];
   /** Run lifecycle payload field (``run.started`` / ``run.stage_changed`` / ``run.finished``). */
   run_started_at?: string | null;
   run_stage?: string | null;

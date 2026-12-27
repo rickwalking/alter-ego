@@ -36,6 +36,7 @@ export type {
   SlideImagePrompt,
   WorkflowPhaseStatus,
   EditorialWorkflowState,
+  RoundAnswer,
 } from "./workspace/types-ai";
 
 export {

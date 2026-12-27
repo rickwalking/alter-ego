@@ -26,6 +26,7 @@ from rag_backend.modules.autopilot.autofix_constants import (
     REASON_PERSONA_JUDGE_UNAVAILABLE,
     TEXT_PERSONA_JUDGE_UNAVAILABLE,
 )
+from rag_backend.modules.autopilot.constants import REASON_OFF_TOPIC
 from rag_backend.modules.autopilot.cover_constants import (
     REASON_COVER_RENDER_FAILED,
     REASON_COVER_REQUIRES_REVIEW,
@@ -107,7 +108,12 @@ TEXT_HOOK_PHOTO_MISSING = (
     '📸 POV sem foto do slide 1: envie uma foto com o papel "hook" na sua '
     "biblioteca de fotos do dashboard. Nada foi gerado."
 )
+TEXT_OFF_TOPIC = (
+    "a pesquisa não achou nada sobre o tema. Abra o carrossel no estúdio e peça outra "
+    "busca, ou mude o tema."
+)
 POV_TEXT_BY_REASON: dict[str, str] = {
+    REASON_OFF_TOPIC: TEXT_OFF_TOPIC,
     REASON_PERSONA_NOT_SCORED: TEXT_PERSONA_NOT_SCORED,
     REASON_HOOK_PHOTO_MISSING: TEXT_HOOK_PHOTO_MISSING,
     REASON_COVER_RENDER_FAILED: TEXT_COVER_RENDER_FAILED,

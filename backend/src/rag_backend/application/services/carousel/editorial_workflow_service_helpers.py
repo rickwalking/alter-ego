@@ -51,6 +51,7 @@ from rag_backend.domain.constants.carousel_workflow import (
     SLIDE_DRAFT_TEXT_KEY,
     STRUCTURED_FEEDBACK_EDITED_SLIDES_KEY,
     STRUCTURED_FEEDBACK_EDITED_TEXT_KEY,
+    STRUCTURED_FEEDBACK_REMOVED_SOURCES_KEY,
     STRUCTURED_FEEDBACK_TARGET_PHASE_KEY,
 )
 from rag_backend.domain.constants.content_feedback import (
@@ -131,14 +132,17 @@ def validate_content_approve_presentation(prior: CarouselWorkflowState) -> None:
         raise ValueError(ERR_PRESENTATION_VALIDATION_BLOCKED)
 
 
-def _has_edited_localized_slides(
-    structured_feedback: dict[str, object] | None,
-) -> bool:
-    """True when the resume submission carries non-empty edited slides."""
+def _is_work_of_a_person(structured_feedback: dict[str, object] | None) -> bool:
+    """True when a person sent edited slides or took sources out."""
     if not isinstance(structured_feedback, dict):
         return False
-    edited = structured_feedback.get(STRUCTURED_FEEDBACK_EDITED_SLIDES_KEY)
-    return isinstance(edited, list) and bool(edited)
+    return any(
+        isinstance(sent := structured_feedback.get(key), list) and bool(sent)
+        for key in (
+            STRUCTURED_FEEDBACK_EDITED_SLIDES_KEY,
+            STRUCTURED_FEEDBACK_REMOVED_SOURCES_KEY,
+        )
+    )
 
 
 def resolve_revision_cap_phase(
@@ -151,7 +155,7 @@ def resolve_revision_cap_phase(
     - a send-back charges the TARGET phase — the phase whose LLM re-runs
       (fixes the pre-existing check/increment divergence: the increment
       already bumped the target while the check read the current phase);
-    - an ``edited_localized_slides`` submission charges NO phase — human
+    - edited slides or sources a person took out charge NO phase — human
       edits are uncapped, the guaranteed escape hatch;
     - a plain design revise while a blocking validation report exists charges
       NO phase — it is a provable content no-op (re-validate + re-interrupt);
@@ -160,7 +164,7 @@ def resolve_revision_cap_phase(
     target = _resume_target_phase(structured_feedback)
     if target in FINAL_REVIEW_SEND_BACK_PHASES:
         return target
-    if _has_edited_localized_slides(structured_feedback):
+    if _is_work_of_a_person(structured_feedback):
         return None
     current = str(prior.get("current_phase", ""))
     if current == PHASE_DESIGN and has_blocking_presentation_validation(prior):

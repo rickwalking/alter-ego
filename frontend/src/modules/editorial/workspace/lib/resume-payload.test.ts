@@ -22,4 +22,14 @@ describe("buildResumePayload", () => {
       ...(sent && { structured_feedback: sent }),
     });
   });
+
+  /** Scenario: A source is taken out on the page */
+  it("sends the places of the sources to take out", async () => {
+    const payload = await buildResumePayload(ctx, {
+      action: "revise",
+      feedback: "",
+      options: { removedSources: [2] },
+    });
+    expect(payload.structured_feedback).toEqual({ removed_sources: [2] });
+  });
 });

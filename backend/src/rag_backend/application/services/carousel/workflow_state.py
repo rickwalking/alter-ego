@@ -20,7 +20,9 @@ class CarouselWorkflowState(TypedDict, total=False):
     and the state response for the recovery UI. ``phase_feedback_notes`` holds tagged
     active notes, the consumed-note history and the parked-content marker; ``claim_rules`` is the
     profile's claim rule set, frozen at the start (absent: no claim check); ``final_review_rounds``
-    is what the last scoring of the finished text said; ``decision_taken`` is only set on a
+    is what the last scoring of the finished text said; ``outline_in_revision`` is the plan a
+    person asked to change, until it is changed; ``round_answers`` is what each step's agent
+    told about the newest feedback; ``decision_taken`` is only set on a
     state that was read, while the run of a decision has not left its gate; keys outside
     this schema are dropped by LangGraph.
     """
@@ -69,6 +71,8 @@ class CarouselWorkflowState(TypedDict, total=False):
     content_artifacts_parked: bool
     claim_rules: dict[str, object]
     final_review_rounds: dict[str, object]
+    outline_in_revision: list[dict[str, object]]
+    round_answers: dict[str, dict[str, object]]
     decision_taken: bool
 
 

@@ -13,6 +13,7 @@ export const AUTOPILOT_STATES = [
 /** Why the autopilot stopped before the final review. */
 export const AUTOPILOT_STOP_REASONS = [
   "research",
+  "off_topic",
   "outline",
   "voice_score",
   "voice_not_scored",

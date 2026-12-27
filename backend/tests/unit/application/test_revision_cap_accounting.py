@@ -36,8 +36,10 @@ from rag_backend.domain.constants.carousel_workflow import (
     PHASE_CONTENT,
     PHASE_DESIGN,
     PHASE_FINAL_REVIEW,
+    PHASE_RESEARCH,
     REVIEW_ACTION_REVISE,
     STRUCTURED_FEEDBACK_EDITED_SLIDES_KEY,
+    STRUCTURED_FEEDBACK_REMOVED_SOURCES_KEY,
     STRUCTURED_FEEDBACK_TARGET_PHASE_KEY,
 )
 
@@ -256,3 +258,17 @@ class TestUncappedSubmissionsDoNotIncrement:
         assert update["phase_feedback"][PHASE_CONTENT] == [
             "Regenerate slide 4 without scaffold"
         ]
+
+
+# Scenario: A source is taken out with a click
+@pytest.mark.parametrize(
+    ("sent", "charged"), [([1], None), ([], PHASE_RESEARCH), (None, PHASE_RESEARCH)]
+)
+def test_taking_sources_out_counts_no_round(
+    sent: list[int] | None, charged: str | None
+) -> None:
+    prior = cast(CarouselWorkflowState, {"current_phase": PHASE_RESEARCH})
+    found = resolve_revision_cap_phase(
+        prior, {STRUCTURED_FEEDBACK_REMOVED_SOURCES_KEY: sent}
+    )
+    assert found == charged

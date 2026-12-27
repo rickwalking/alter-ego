@@ -90,6 +90,13 @@ export function CreateWorkflowPanel({
           state={state}
           onCopySaved={refreshState}
           onCopyBusyChange={setCopyBusy}
+          onRemoveSource={
+            view.showLiveControls && !loading
+              ? (position) => {
+                  void revise("", { removedSources: [position] });
+                }
+              : undefined
+          }
         />
       )}
 

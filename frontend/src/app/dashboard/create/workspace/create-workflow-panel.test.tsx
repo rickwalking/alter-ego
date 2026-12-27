@@ -233,3 +233,33 @@ describe("CreateWorkflowPanel live updates (AE-0440)", () => {
     ).not.toBeInTheDocument();
   });
 });
+
+/** Gherkin: tests/features/feedback-rounds-ae0745.feature */
+describe("CreateWorkflowPanel taking a source out", () => {
+  const research = gateState({ research_findings: [{ source: "Page" }] });
+  const panel = (workflow: ReturnType<typeof useEditorialWorkflow>) => (
+    <CreateWorkflowPanel
+      projectId="project-1"
+      topic="AI"
+      audience="Leaders"
+      brief=""
+      workflow={workflow}
+      viewStepId={CREATE_STEP_IDS.RESEARCH}
+      workflowStepId={CREATE_STEP_IDS.RESEARCH}
+    />
+  );
+
+  // Scenario: A source is taken out on the page
+  it("sends its place without any feedback", async () => {
+    const workflow = buildWorkflow(research);
+    render(panel(workflow));
+    await userEvent.click(screen.getByRole("button", { name: /source/i }));
+    expect(workflow.revise).toHaveBeenCalledWith("", { removedSources: [1] });
+  });
+
+  // Scenario: Nothing can be taken out while a run is going
+  it("offers nothing while a decision is being sent", () => {
+    render(panel(buildWorkflow(research, { loading: true })));
+    expect(screen.queryByRole("button", { name: /source/i })).toBeNull();
+  });
+});

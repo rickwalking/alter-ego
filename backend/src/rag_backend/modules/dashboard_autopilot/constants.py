@@ -40,6 +40,7 @@ class StopReason(StrEnum):
     """Why the autopilot stopped before the final review."""
 
     RESEARCH = "research"
+    OFF_TOPIC = "off_topic"
     OUTLINE = "outline"
     VOICE_SCORE = "voice_score"
     VOICE_NOT_SCORED = "voice_not_scored"

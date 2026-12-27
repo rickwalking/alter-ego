@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from datetime import datetime
-from typing import Literal
+from typing import Annotated, Literal
 
 from pydantic import BaseModel, Field
 
@@ -11,8 +11,10 @@ from rag_backend.domain.constants.carousel_presentation import SEVERITY_BLOCKER
 from rag_backend.domain.constants.carousel_workflow import SOURCE_TYPE_DOCUMENT
 from rag_backend.domain.constants.final_review_rounds import APPROVAL_REASON_MAX_CHARS
 from rag_backend.domain.models.slide_look import SlideLook
+from rag_backend.domain.round_answer import RoundOutcome
 
 ReviewAction = Literal["approve", "reject", "revise", "edit"]
+REMOVED_SOURCES_MAX = 50
 
 
 class EditorialSourceInput(BaseModel):
@@ -68,6 +70,8 @@ class EditorialStructuredFeedback(BaseModel):
 
     ``approval_reason`` is why a person approves a company's carousel below a minimum
     score; it counts at the final review only, after two failed rounds.
+    ``removed_sources`` are the sources to take out at the research review,
+    counted from 1.
     """
 
     target_phase: str | None = None
@@ -75,6 +79,9 @@ class EditorialStructuredFeedback(BaseModel):
     edited_localized_slides: list[LocalizedSlideReview] | None = None
     approval_reason: str | None = Field(
         default=None, max_length=APPROVAL_REASON_MAX_CHARS
+    )
+    removed_sources: list[Annotated[int, Field(ge=1)]] | None = Field(
+        default=None, max_length=REMOVED_SOURCES_MAX
     )
 
 
@@ -151,6 +158,20 @@ class PhaseFeedbackHistoryEntryResponse(BaseModel):
     settled_at: str
 
 
+class RoundAnswerResponse(BaseModel):
+    """What the agent of a step did with the newest feedback.
+
+    ``said`` is in the agent's own words and may be empty. ``slides`` changed;
+    ``added`` and ``removed`` count sources.
+    """
+
+    outcome: RoundOutcome
+    said: str = ""
+    slides: list[int] = Field(default_factory=list)
+    added: int = 0
+    removed: int = 0
+
+
 class RunWorkResponse(BaseModel):
     """One thing being done in a run.
 
@@ -200,6 +221,11 @@ class EditorialWorkflowStateResponse(BaseModel):
     phase_feedback: dict[str, list[str]] = Field(default_factory=dict)
     phase_feedback_history: dict[str, list[PhaseFeedbackHistoryEntryResponse]] = Field(
         default_factory=dict
+    )
+    round_answers: dict[str, RoundAnswerResponse] = Field(
+        default_factory=dict,
+        exclude_if=lambda answers: not answers,
+        description="Per step: what its agent did with the newest feedback.",
     )
     revision_count: dict[str, int] = Field(default_factory=dict)
     error_message: str | None = None
@@ -265,6 +291,7 @@ __all__ = [
     "LocalizedSlideReview",
     "PhaseFeedbackHistoryEntryResponse",
     "ReviewAction",
+    "RoundAnswerResponse",
     "RunWorkResponse",
     "SlideImagePrompt",
     "SlideValidationReportResponse",

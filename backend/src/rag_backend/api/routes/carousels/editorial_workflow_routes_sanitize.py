@@ -10,6 +10,7 @@ from rag_backend.api.schemas.carousel_workflow import (
 from rag_backend.domain.constants.carousel_workflow import (
     FINAL_REVIEW_SEND_BACK_PHASES,
     STRUCTURED_FEEDBACK_EDITED_SLIDES_KEY,
+    STRUCTURED_FEEDBACK_REMOVED_SOURCES_KEY,
     STRUCTURED_FEEDBACK_TARGET_PHASE_KEY,
 )
 from rag_backend.domain.constants.final_review_rounds import (
@@ -91,6 +92,8 @@ def sanitize_structured_feedback(
         sanitized[STRUCTURED_FEEDBACK_EDITED_SLIDES_KEY] = sanitize_edited_slides(
             feedback.edited_localized_slides
         )
+    if feedback.removed_sources:
+        sanitized[STRUCTURED_FEEDBACK_REMOVED_SOURCES_KEY] = feedback.removed_sources
     return sanitized or None
 
 

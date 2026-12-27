@@ -12,9 +12,6 @@ from rag_backend.agents.carousel_editorial_orchestrator import (
     CarouselEditorialOrchestrator,
 )
 from rag_backend.application.services.carousel.carousel_run_work import telling_work
-from rag_backend.application.services.carousel.claims_policy import (
-    start_claims_policy,
-)
 from rag_backend.application.services.carousel.content_mode_brief import (
     load_content_mode_brief,
     prompts_of,
@@ -66,6 +63,10 @@ from rag_backend.application.services.carousel.research_again import (
     MoreResearch,
     research_again,
 )
+from rag_backend.application.services.carousel.research_sources import (
+    FirstResearch,
+    first_research,
+)
 from rag_backend.application.services.carousel.workflow_state import (
     CarouselWorkflowState,
 )
@@ -93,7 +94,7 @@ from rag_backend.domain.constants.langfuse_tracing import (
 from rag_backend.domain.constants.workflow_validation import CONTENT_TYPE_CAROUSEL
 from rag_backend.domain.models.carousels import ReviewEventParams
 from rag_backend.domain.models.persona import PersonaProfile
-from rag_backend.domain.protocols import ResearchEnrichmentParams, ResearchTool
+from rag_backend.domain.protocols import ResearchTool
 from rag_backend.infrastructure.database.models.carousel import CarouselProjectModel
 from rag_backend.infrastructure.monitoring_langfuse import (
     flush_langfuse,
@@ -177,15 +178,16 @@ class EditorialWorkflowService:
                 },
             ),
         ):
-            policy = await start_claims_policy(db, project_id)
-            enriched_sources = await self._orchestrator.enrich_research_sources(
-                policy.allowed(workflow_input.sources),
-                ResearchEnrichmentParams(
-                    topic=workflow_input.topic,
+            research = await first_research(
+                self._orchestrator,
+                FirstResearch(
+                    project_id=project_id,
+                    workflow_input=workflow_input,
+                    db=db,
                     research_tool=self._research_tool,
                 ),
             )
-            enriched_sources = policy.with_own_sources(enriched_sources)
+            enriched_sources = research.sources
             await ensure_citable_sources(
                 db, project_id, replace(workflow_input, sources=enriched_sources)
             )
@@ -203,7 +205,7 @@ class EditorialWorkflowService:
         }
         overrides: dict[str, object] = {
             "research_findings": research_findings,
-            **policy.state_fields(),
+            **research.state_fields,
         }
         policy_version = await self._resolve_presentation_policy_version(db, project_id)
         if policy_version:
@@ -388,13 +390,7 @@ class EditorialWorkflowService:
         await research_again(
             self._orchestrator,
             prior,
-            MoreResearch(
-                project_id=params.project_id,
-                action=params.action,
-                feedback=params.feedback,
-                db=params.db,
-                research_tool=self._research_tool,
-            ),
+            MoreResearch.decided(params, self._research_tool),
         )
         record_human_review(
             params=ReviewEventParams(

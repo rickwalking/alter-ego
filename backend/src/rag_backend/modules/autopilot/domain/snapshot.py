@@ -9,6 +9,7 @@ from __future__ import annotations
 from collections.abc import Mapping
 
 from rag_backend.domain.persona_score import lowest_overall, pending_rescores
+from rag_backend.domain.round_answer import RoundOutcome, outcome_at
 from rag_backend.modules.autopilot.constants import (
     BLOCKER_BLOCKING,
     BLOCKER_MISSING,
@@ -32,6 +33,7 @@ from rag_backend.modules.autopilot.constants import (
     FIELD_VIOLATIONS,
     GATE_CONTENT,
     GATE_DESIGN,
+    GATE_RESEARCH,
     SEVERITY_BLOCKER,
 )
 from rag_backend.modules.autopilot.domain.gate import (
@@ -70,6 +72,7 @@ def assemble_snapshot(parts: SnapshotParts) -> GateSnapshot:
         pov=parts.pov,
         render_pending=parts.render_pending,
         render_overdue=parts.render_overdue,
+        off_topic=outcome_at(state, GATE_RESEARCH) is RoundOutcome.OFF_TOPIC,
     )
 
 

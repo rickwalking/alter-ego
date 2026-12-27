@@ -1,0 +1,43 @@
+"use client";
+
+import { useTranslations } from "next-intl";
+import { EDITORIAL_PHASES } from "@/constants/editorial-workflow";
+import type { EditorialWorkflowState } from "@/modules/editorial";
+import { AgentLine } from "./agent-line";
+
+const ROLE_OF_PHASE = {
+  [EDITORIAL_PHASES.RESEARCH]: "research",
+  [EDITORIAL_PHASES.OUTLINE]: "story",
+} as const;
+
+export interface RoundAnswerLineProps {
+  state: EditorialWorkflowState;
+  phase: keyof typeof ROLE_OF_PHASE;
+}
+
+/** What the agent of a step did with the newest feedback, in their own words. */
+export function RoundAnswerLine({
+  state,
+  phase,
+}: Readonly<RoundAnswerLineProps>): React.JSX.Element | null {
+  const t = useTranslations("create.roundAnswer");
+  const answer = state.round_answers?.[phase];
+  if (!answer) {
+    return null;
+  }
+  const { slides, added, removed } = answer;
+  const facts = [
+    slides.length > 0 &&
+      t("slides", { count: slides.length, list: slides.join(", ") }),
+    added > 0 && t("added", { count: added }),
+    removed > 0 && t("removed", { count: removed }),
+  ].filter((fact) => fact !== false);
+  return (
+    <AgentLine
+      role={ROLE_OF_PHASE[phase]}
+      line={answer.said || t(`${phase}.${answer.outcome}`)}
+      facts={facts}
+      testId="round-answer"
+    />
+  );
+}

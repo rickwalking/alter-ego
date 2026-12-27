@@ -106,10 +106,8 @@ from rag_backend.infrastructure.external.openai_embeddings import (  # type: ign
 from .carousel_rubric_step import CarouselRubricStep, RubricScoreInput
 from .claims_gate import (
     add_claims,
-    checks_claims,
     cited_passages,
     with_cited_sources,
-    without_refused_labels,
 )
 from .content_mode_brief import ContentModeBrief, load_content_mode_brief, prompts_of
 from .content_review_step import (
@@ -126,7 +124,6 @@ from .editorial_workflow_generators import (
     ContentRegenInputs,
     SlideDraftGenerationParams,
     build_slide_draft_retry,
-    generate_outline,
     generate_slide_drafts,
     resolve_workflow_input,
 )
@@ -137,9 +134,9 @@ from .editorial_workflow_support import (
 from .final_review_scores import FinalScores, score_final_text
 from .json_answers import JsonAnswers
 from .localized_rows_sync import sync_rows_to_localized
-from .outline_by_mode import ModeOutlineRequest, picked_hook_updates
+from .outline_by_mode import picked_hook_updates
 from .outline_normalize import normalize_editorial_outline
-from .recent_hooks import load_recent_hooks
+from .outline_step import OutlineStep, plan_outline
 
 logger = structlog.get_logger()
 
@@ -361,30 +358,16 @@ class PhaseArtifactRunner:
 
     async def _outline(
         self, state: CarouselWorkflowState, resolved: EditorialWorkflowStartInput
-    ) -> list[dict[str, object]]:
-        """The outline, with the owner's recent openings for hook diversity."""
-        project_id = str(state.get("project_id", ""))
-        brief = await self._mode_brief(state)
-        if brief is None or not brief.is_pov:
-            outline = await generate_outline(
-                self._outline_agent,
-                ModeOutlineRequest(
-                    workflow_input=resolved,
-                    brief=brief,
-                    checks_claims=checks_claims(state),
-                ),
-            )
-            return without_refused_labels(state, outline)
-        recent = await load_recent_hooks(self._recent_hooks, project_id)
-        return await generate_outline(
-            self._outline_agent,
-            ModeOutlineRequest(
-                workflow_input=resolved,
-                brief=brief,
-                recent_hooks=recent.headings,
-                hook_seed=recent.total,
-            ),
+    ) -> dict[str, object]:
+        """A new slide plan, or the seen one changed the way the person asked."""
+        step = OutlineStep(
+            agent=self._outline_agent,
+            workflow_input=resolved,
+            brief=await self._mode_brief(state),
+            db=self._db,
+            recent_hooks=self._recent_hooks,
         )
+        return await plan_outline(step, state)
 
     async def ensure_for_phase(self, state: CarouselWorkflowState) -> dict[str, object]:
         """Build missing artifacts for the active workflow phase."""
@@ -396,7 +379,7 @@ class PhaseArtifactRunner:
         updates: dict[str, object] = {**outline_updates}
 
         if phase == PHASE_OUTLINE and not state.get("outline"):
-            updates["outline"] = await self._outline(state, resolved)
+            updates.update(await self._outline(state, resolved))
         elif phase == PHASE_OUTLINE:
             brief = await self._mode_brief(state)
             updates.update(picked_hook_updates(brief, state["outline"]))

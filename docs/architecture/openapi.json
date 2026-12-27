@@ -5887,7 +5887,7 @@
         "type": "object"
       },
       "EditorialStructuredFeedback": {
-        "description": "Phase-specific structured feedback for workflow resume (CP-019).\n\n``approval_reason`` is why a person approves a company's carousel below a minimum\nscore; it counts at the final review only, after two failed rounds.",
+        "description": "Phase-specific structured feedback for workflow resume (CP-019).\n\n``approval_reason`` is why a person approves a company's carousel below a minimum\nscore; it counts at the final review only, after two failed rounds.\n``removed_sources`` are the sources to take out at the research review,\ncounted from 1.",
         "properties": {
           "approval_reason": {
             "anyOf": [
@@ -5925,6 +5925,22 @@
               }
             ],
             "title": "Edited Text"
+          },
+          "removed_sources": {
+            "anyOf": [
+              {
+                "items": {
+                  "minimum": 1.0,
+                  "type": "integer"
+                },
+                "maxItems": 50,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Removed Sources"
           },
           "target_phase": {
             "anyOf": [
@@ -6315,6 +6331,14 @@
               "type": "integer"
             },
             "title": "Revision Count",
+            "type": "object"
+          },
+          "round_answers": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/RoundAnswerResponse"
+            },
+            "description": "Per step: what its agent did with the newest feedback.",
+            "title": "Round Answers",
             "type": "object"
           },
           "rubric_scores": {
@@ -11370,6 +11394,53 @@
         "title": "RootPaletteResponse",
         "type": "object"
       },
+      "RoundAnswerResponse": {
+        "description": "What the agent of a step did with the newest feedback.\n\n``said`` is in the agent's own words and may be empty. ``slides`` changed;\n``added`` and ``removed`` count sources.",
+        "properties": {
+          "added": {
+            "default": 0,
+            "title": "Added",
+            "type": "integer"
+          },
+          "outcome": {
+            "$ref": "#/components/schemas/RoundOutcome"
+          },
+          "removed": {
+            "default": 0,
+            "title": "Removed",
+            "type": "integer"
+          },
+          "said": {
+            "default": "",
+            "title": "Said",
+            "type": "string"
+          },
+          "slides": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Slides",
+            "type": "array"
+          }
+        },
+        "required": [
+          "outcome"
+        ],
+        "title": "RoundAnswerResponse",
+        "type": "object"
+      },
+      "RoundOutcome": {
+        "description": "What came of a round.\n\n``QUESTION``: the agent needs to know more. ``OFF_TOPIC``: nothing about the topic\nwas found, or the topic is not what the studio's sources are about.",
+        "enum": [
+          "changed",
+          "partly",
+          "unchanged",
+          "question",
+          "off_topic"
+        ],
+        "title": "RoundOutcome",
+        "type": "string"
+      },
       "RubricCriterion": {
         "description": "Schema for a rubric criterion.\n\nevaluation_method is \"ai_auto\", \"human_required\" or \"hybrid\"; scoring_scale is\n\"1-10\", \"pass_fail\", \"grade_a_f\" or \"0-100\".",
         "properties": {
@@ -13161,6 +13232,7 @@
         "description": "Why the autopilot stopped before the final review.",
         "enum": [
           "research",
+          "off_topic",
           "outline",
           "voice_score",
           "voice_not_scored",

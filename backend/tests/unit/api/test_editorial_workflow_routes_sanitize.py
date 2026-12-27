@@ -10,6 +10,7 @@ from __future__ import annotations
 from typing import cast
 
 import pytest
+from pydantic import ValidationError
 
 from rag_backend.api.routes.carousels.editorial_workflow_routes_sanitize import (
     sanitize_structured_feedback,
@@ -50,6 +51,20 @@ class TestSanitizeEditedSlidesPreservesCase:
         )
         assert slide["presentation_pt"]["heading"] == "Modelos de IA e a disputa"
         assert "GLM 5.2" in slide["presentation_en"]["body"]
+
+
+@pytest.mark.unit
+def test_the_sources_to_take_out_are_passed_on() -> None:
+    feedback = EditorialStructuredFeedback(removed_sources=[2, 1])
+
+    assert sanitize_structured_feedback(feedback) == {"removed_sources": [2, 1]}
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize("sent", [[0], [1] * 51])
+def test_places_no_source_can_have_are_refused(sent: list[int]) -> None:
+    with pytest.raises(ValidationError):
+        EditorialStructuredFeedback(removed_sources=sent)
 
 
 @pytest.mark.unit

@@ -155,6 +155,7 @@ class GateSnapshot:
     the step re-scores these before approving. ``render_pending``: the final
     review waits until slide changes are rendered, so its review shows them;
     ``render_overdue``: the render never landed in time, the run is escalated.
+    ``off_topic``: the researcher found nothing about the topic, so a person decides.
     """
 
     phase: str
@@ -178,6 +179,7 @@ class GateSnapshot:
     pov: bool = False
     render_pending: bool = False
     render_overdue: bool = False
+    off_topic: bool = False
 
 
 @dataclass(frozen=True, kw_only=True)

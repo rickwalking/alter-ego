@@ -23,6 +23,7 @@ from rag_backend.api.schemas.carousel_workflow import (
 )
 from rag_backend.domain.constants.carousel_workflow import (
     ERR_EDITED_SLIDES_PHASE_NOT_ALLOWED,
+    ERR_REMOVED_SOURCES_RESEARCH_ONLY,
     ERR_SEND_BACK_TARGET_NOT_ALLOWED,
     ERR_STRUCTURED_FEEDBACK_FINAL_REVIEW_ONLY,
     PHASE_CONTENT,
@@ -30,6 +31,7 @@ from rag_backend.domain.constants.carousel_workflow import (
     PHASE_FINAL_REVIEW,
     PHASE_IMAGES,
     PHASE_OUTLINE,
+    PHASE_RESEARCH,
     REVIEW_ACTION_REVISE,
 )
 
@@ -84,6 +86,24 @@ class TestStructuredFeedbackGate:
             )
 
             await ensure_structured_feedback_allowed(service, "project-1", request)
+
+    async def test_sources_are_taken_out_at_the_research_review(self) -> None:
+        request = _request(EditorialStructuredFeedback(removed_sources=[1]))
+
+        await ensure_structured_feedback_allowed(
+            _service(PHASE_RESEARCH), "project-1", request
+        )
+
+    # Scenario: Sources can only be taken out while the research is reviewed
+    @pytest.mark.parametrize("phase", [PHASE_OUTLINE, PHASE_FINAL_REVIEW])
+    async def test_sources_stay_once_the_research_is_approved(self, phase: str) -> None:
+        request = _request(EditorialStructuredFeedback(removed_sources=[1]))
+
+        with pytest.raises(HTTPException) as exc:
+            await ensure_structured_feedback_allowed(
+                _service(phase), "project-1", request
+            )
+        assert exc.value.detail == ERR_REMOVED_SOURCES_RESEARCH_ONLY
 
     async def test_edited_slides_rejected_before_there_are_slides(self) -> None:
         """The outline has no slides to edit."""

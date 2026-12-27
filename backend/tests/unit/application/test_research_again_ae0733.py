@@ -31,6 +31,7 @@ from rag_backend.domain.constants.carousel_workflow import (
     REVIEW_ACTION_REVISE,
 )
 from rag_backend.domain.models import ResearchSourceType
+from rag_backend.domain.models.research_judgement import ResearchWish, SourceFit
 
 pytestmark = [
     pytest.mark.unit,
@@ -40,6 +41,7 @@ pytestmark = [
 
 _TOPIC = "Pilotos de inteligência artificial nas empresas"
 _WISH = "Busque o estudo sobre pilotos de inteligência artificial"
+_QUESTION = "estudo pilotos inteligência artificial"
 _KNOWN = {"title": "Um", "content": "Texto um", "url": "https://a.com/1"}
 
 
@@ -80,7 +82,12 @@ def _service(web: _Web) -> EditorialWorkflowService:
     ) -> list[dict[str, object]]:
         return [{"finding": source["url"], "note": note} for source in sources]
 
-    service._orchestrator.synthesize_research = AsyncMock(side_effect=summed)
+    engine = service._orchestrator
+    engine.synthesize_research = AsyncMock(side_effect=summed)
+    engine.read_research_wish = AsyncMock(
+        return_value=ResearchWish(questions=(_QUESTION,))
+    )
+    engine.judge_sources = AsyncMock(return_value=SourceFit(frozenset(range(9))))
     return service
 
 
@@ -104,28 +111,24 @@ async def _review(service: EditorialWorkflowService, action: str) -> None:
 
 async def test_new_pages_join_the_sources() -> None:
     # Scenario: A revision of the research adds the pages found
-    web = _Web({
-        _TOPIC: ["https://a.com/1", "https://b.com/2"],
-        _WISH: ["https://c.com/3"],
-    })
+    web = _Web({_QUESTION: ["https://a.com/1", "https://b.com/2"]})
     service = await _waiting(web)
 
     await _review(service, REVIEW_ACTION_REVISE)
 
     state = await service._orchestrator.get_state("p1")
     assert state is not None
-    addresses = ["https://a.com/1", "https://b.com/2", "https://c.com/3"]
-    assert web.asked == [_TOPIC, _WISH]
+    addresses = ["https://a.com/1", "https://b.com/2"]
+    assert web.asked == [_QUESTION]
     assert [source["url"] for source in state["brief"]["sources"]] == addresses
-    assert [f["finding"] for f in state["research_findings"]] == addresses
-    assert state["research_findings"][0]["note"] == _WISH
+    assert [f["finding"] for f in state["research_findings"]] == ["old", addresses[1]]
     assert state["current_phase"] == PHASE_RESEARCH
     assert state["phase_status"] == PHASE_STATUS_AWAITING_HUMAN
 
 
 async def test_a_known_page_changes_nothing() -> None:
     # Scenario: A page that is already a source is not added twice
-    service = await _waiting(_Web({_TOPIC: ["https://a.com/1"]}))
+    service = await _waiting(_Web({_QUESTION: ["https://a.com/1"]}))
 
     await _review(service, REVIEW_ACTION_REVISE)
 
@@ -145,8 +148,10 @@ async def test_a_known_page_changes_nothing() -> None:
 )
 async def test_nothing_else_searches(action: str, phase: str) -> None:
     # Scenario: Only a revision of the research searches
-    web = _Web({_TOPIC: ["https://b.com/2"]})
-    request = MoreResearch("p1", action, _WISH, None, web)
+    web = _Web({_QUESTION: ["https://b.com/2"]})
+    request = MoreResearch(
+        project_id="p1", action=action, feedback=_WISH, research_tool=web
+    )
     orchestrator = _service(web)._orchestrator
 
     await research_again(
@@ -162,7 +167,7 @@ async def test_the_company_sites_hold(monkeypatch: pytest.MonkeyPatch) -> None:
     policy = MagicMock(spec=ClaimsPolicy)
     policy.with_own_sources.return_value = []
     monkeypatch.setattr(subject, "start_claims_policy", AsyncMock(return_value=policy))
-    service = await _waiting(_Web({_TOPIC: ["https://b.com/2"]}))
+    service = await _waiting(_Web({_QUESTION: ["https://b.com/2"]}))
 
     await _review(service, REVIEW_ACTION_REVISE)
 

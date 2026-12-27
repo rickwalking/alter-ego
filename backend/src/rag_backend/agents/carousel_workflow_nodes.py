@@ -406,7 +406,7 @@ async def outline_phase_async(
         config,
         _outline_artifact_config(outline_updates),
     )
-    return {**merged, **sync_result, **dropped_outline_updates(sync_result)}
+    return {**merged, **sync_result, **dropped_outline_updates(merged, sync_result)}
 
 
 async def _content_ensure_or_reuse(

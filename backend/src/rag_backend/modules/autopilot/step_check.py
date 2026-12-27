@@ -20,6 +20,7 @@ from rag_backend.modules.autopilot.constants import (
     REASON_DESIGN,
     REASON_FORBIDDEN,
     REASON_IMAGES,
+    REASON_OFF_TOPIC,
     REASON_OUTLINE,
     REASON_PERSONA_SCORE,
     REASON_PHASE_FAILED,
@@ -55,6 +56,7 @@ class HeldBy(StrEnum):
     """The check that holds a step."""
 
     RESEARCH = "research"
+    OFF_TOPIC = "off_topic"
     OUTLINE = "outline"
     VOICE_SCORE = "voice_score"
     VOICE_NOT_SCORED = "voice_not_scored"
@@ -68,6 +70,7 @@ class HeldBy(StrEnum):
 
 _HELD_BY = {
     REASON_RESEARCH: HeldBy.RESEARCH,
+    REASON_OFF_TOPIC: HeldBy.OFF_TOPIC,
     REASON_OUTLINE: HeldBy.OUTLINE,
     REASON_PERSONA_SCORE: HeldBy.VOICE_SCORE,
     REASON_PERSONA_NOT_SCORED: HeldBy.VOICE_NOT_SCORED,
