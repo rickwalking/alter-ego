@@ -50,11 +50,7 @@ describe("the approval beside the slide editor", () => {
   );
 
   // Scenario: Approving while changes wait in the slide editor
-  it.each([
-    ["nothing changed", { changed: false }],
-    ["the pictures come first", { changed: true, stage: "pictures" }],
-  ] as const)("says nothing when %s", async (_name, state) => {
-    Object.assign(api, state);
+  it("says nothing when nothing changed", async () => {
     show();
     await settled();
     await Promise.resolve();

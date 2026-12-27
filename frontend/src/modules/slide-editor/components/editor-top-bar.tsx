@@ -77,6 +77,7 @@ export function EditorTopBar({
   view,
   projectId,
   finish,
+  isStep,
 }: Readonly<EditorTopBarProps>): React.ReactElement {
   const t = useTranslations("slideEditor.bar");
   const { editing } = view;
@@ -85,13 +86,20 @@ export function EditorTopBar({
   const last = server.stage === STAGE.FINISHED ? "finish" : "finishAndContinue";
   return (
     <header className="flex flex-wrap items-center gap-x-2 border-b border-[var(--color-neon-card-border)] bg-bg-card px-2 py-1 lg:gap-x-3 lg:px-5 lg:py-2">
-      <div className="flex min-w-0 items-center gap-3 max-lg:basis-[calc(100%-6rem)] max-lg:pl-12 lg:max-w-[34%]">
-        <BackLink
-          projectId={projectId}
-          unsaved={
-            status === SAVE_STATUS.FAILED || status === SAVE_STATUS.CONFLICT
-          }
-        />
+      <div
+        className={cn(
+          "flex min-w-0 items-center gap-3 max-lg:basis-[calc(100%-6rem)] lg:max-w-[34%]",
+          isStep ? "max-lg:pl-2" : "max-lg:pl-12",
+        )}
+      >
+        {isStep ? null : (
+          <BackLink
+            projectId={projectId}
+            unsaved={
+              status === SAVE_STATUS.FAILED || status === SAVE_STATUS.CONFLICT
+            }
+          />
+        )}
         <h1 className="truncate text-sm font-semibold lg:text-base">
           {server.title}
         </h1>

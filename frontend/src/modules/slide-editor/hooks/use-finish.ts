@@ -10,6 +10,7 @@ import {
   STAGE,
 } from "../constants";
 import { isBusy, isDraftChanged, refusalCode, refusalOf } from "../lib/refusal";
+import { areReady } from "../lib/pictures";
 import { changedSlides } from "../lib/slides";
 import type { FinishControls } from "../types";
 import { finishSlides } from "./use-slide-queries";
@@ -26,13 +27,12 @@ function isUnchanged({ editing, filesPending }: FinishInput): boolean {
   );
 }
 
-/** Whether every slide is approved and nothing else is in the way. */
-function isReady({ editing, running }: FinishInput): boolean {
-  const { server, slides } = editing;
+/** Whether every slide is approved with its picture and nothing else is in the way. */
+function isReady({ editing, running, pictures }: FinishInput): boolean {
   return (
     !running &&
-    server.stage !== STAGE.PICTURES &&
-    slides.every((slide) => slide.approved)
+    areReady(pictures) &&
+    editing.slides.every((slide) => slide.approved)
   );
 }
 
@@ -74,7 +74,7 @@ function useExplain(
 
 /** Save what is left and make the final files, or go on with the carousel. */
 export function useFinish(input: FinishInput): FinishControls {
-  const { projectId, editing, onReload } = input;
+  const { projectId, editing, onReload, onDecided } = input;
   const { save } = editing;
   const router = useRouter();
   const [finishing, setFinishing] = useState(false);
@@ -89,6 +89,8 @@ export function useFinish(input: FinishInput): FinishControls {
       const made = saved && (await finishSlides(projectId, saved));
       if (made && made.outcome !== FINISH_OUTCOMES.REVIEW_CONTINUES) {
         onReload(made.outcome);
+      } else if (made && onDecided) {
+        onDecided();
       } else if (made) {
         router.push(DASHBOARD_ROUTES.CREATE_WORKSPACE(projectId));
       }
@@ -97,7 +99,7 @@ export function useFinish(input: FinishInput): FinishControls {
     } finally {
       setFinishing(false);
     }
-  }, [save, projectId, onReload, router, explain]);
+  }, [save, projectId, onReload, onDecided, router, explain]);
 
   const unchanged = isUnchanged(input);
   return {

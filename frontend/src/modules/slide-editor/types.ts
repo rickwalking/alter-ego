@@ -3,6 +3,7 @@ import type {
   FinishSlides,
   SlideEditorState,
   SlideIssue,
+  SlidePictures,
   SlideSuggestion,
   SlideVersion,
   SlideVersionSlides,
@@ -12,6 +13,9 @@ import type { SlideLook } from "@/schemas/slide-look";
 import type { SAVE_STATUS, WISHES } from "./constants";
 
 export type SaveStatus = (typeof SAVE_STATUS)[keyof typeof SAVE_STATUS];
+
+/** Where the picture of one slide is, when it is not on the slide. */
+export type PicturePlace = "drawing" | "queued" | "missing" | "later";
 
 /** What is asked of the writer. */
 export type Wish = (typeof WISHES)[keyof typeof WISHES];
@@ -128,8 +132,20 @@ export interface SlideEditing {
   meetBusy: () => void;
 }
 
+/** The editor as a step of the page that makes the carousel. */
+export interface SlidesStep {
+  /** Who works on the carousel now, above the slide. */
+  status: React.ReactNode;
+  /** The slides whose picture is being drawn right now. */
+  drawing: readonly number[];
+  /** Something was decided or got further: the page has to look at the carousel again. */
+  onDecided: () => void;
+}
+
 export interface SlideEditorPageProps {
   projectId: string;
+  /** Left out when the editor has a page of its own. */
+  step?: SlidesStep;
   /** The class of a font the drawings use and the page has to load. */
   fontClassName: string;
 }
@@ -160,6 +176,9 @@ export interface SlideEditorProps {
   initial: SlideEditorState;
   /** Whether a run is changing the carousel right now. */
   running: boolean;
+  /** Where the pictures are; null once the final files exist. */
+  pictures: SlidePictures | null;
+  step?: SlidesStep;
   /** Whether saved slides still wait to be made into files. */
   filesPending: boolean;
   /** What finishing did just before this editor opened again. */
@@ -183,8 +202,11 @@ export interface EditorView {
   /** The words selected in the open text, while the text is as it was then. */
   part: TextPart | null;
   version: SlideVersionSlides | null;
-  /** No slide takes a change: a run is on, pictures are reviewed or a version is seen. */
+  /** No slide takes a change: a run is on or a version is seen. */
   readOnly: boolean;
+  pictures: SlidePictures | null;
+  /** The slides whose picture is being drawn right now. */
+  beingDrawn: readonly number[];
   drawing: DrawnDeck | null;
   drawingFailed: boolean;
   retryDrawing: () => void;
@@ -214,6 +236,8 @@ export interface FinishControls {
 
 export interface EditorTopBarProps extends EditorPartProps {
   projectId: string;
+  /** The page around it has its own way back. */
+  isStep: boolean;
   finish: FinishControls;
 }
 
@@ -236,8 +260,8 @@ export interface SlideThumbProps {
   slide: SlideWork;
   toFix: number;
   drawing: DrawnDeck | null;
-  /** The slide should have a picture by now and has none. */
-  pictureMissing: boolean;
+  /** Where the picture is, when it is not on the slide. */
+  picture: PicturePlace | null;
   position: number;
   current: boolean;
   onShow: () => void;
@@ -253,6 +277,8 @@ export interface SlideFrameProps {
 }
 
 export interface SlideStageProps extends EditorPartProps {
+  /** Who works on the carousel now. */
+  status: React.ReactNode;
   onMeasured: (pixels: number | null) => void;
 }
 
@@ -334,8 +360,20 @@ export interface FilesNoticeProps {
 
 export type PictureNoticeProps = Pick<
   EditorNoticesProps,
-  "view" | "running" | "projectId"
+  "view" | "running" | "projectId" | "isStep"
 >;
+
+export interface StartNoticeProps {
+  pictures: SlidePictures;
+  start: StartControls;
+}
+
+/** Asking for the pictures, and why the last try was refused. */
+export interface StartControls {
+  starting: boolean;
+  refused: string | null;
+  start: () => void;
+}
 
 export type StateNoticesProps = Pick<EditorNoticesProps, "view" | "running">;
 
@@ -345,7 +383,14 @@ export interface EditorNoticesProps extends EditorPartProps {
   filesPending: boolean;
   made: FilesMade | null;
   finish: FinishControls;
+  start: StartControls;
+  isStep: boolean;
 }
+
+export type FinishNoticesProps = Pick<
+  EditorNoticesProps,
+  "view" | "finish" | "filesPending"
+>;
 
 export interface DrawingQuery {
   drawing: DrawnDeck | null;

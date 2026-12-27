@@ -154,7 +154,7 @@ export function CreateFinalReviewTabs({
       </div>
       <div role="tabpanel">
         {activeTab === FINAL_REVIEW_TABS.CAROUSEL && (
-          <ContentPhaseReview state={state} editable={false} />
+          <ContentPhaseReview state={state} />
         )}
         {activeTab === FINAL_REVIEW_TABS.BLOG && (
           <FinalReviewBlogTab

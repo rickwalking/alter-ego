@@ -102,6 +102,7 @@ export function mapApiKanbanColumn(column: ApiKanbanColumn): KanbanColumn {
       updatedAt: card.updated_at,
       archiveRefusal: archiveRefusalOf(card),
       canArchive: card.can_archive ?? false,
+      stepNow: card.step_now ?? null,
     })),
   };
 }

@@ -277,13 +277,12 @@ describe("while something else is on", () => {
   });
 
   // Scenario: The pictures are being reviewed
-  it("shows the slides and changes nothing", async () => {
+  it("lets the texts change and the slides be approved", async () => {
     api.stage = "pictures";
     await open();
-    expect(screen.getByText(/pictures are being reviewed/)).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Approve slide" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Approve slide" })).toBeEnabled();
     await press(/^Title/);
-    expect(screen.getByRole("textbox", { name: "Text" })).toHaveAttribute(
+    expect(screen.getByRole("textbox", { name: "Text" })).not.toHaveAttribute(
       "readonly",
     );
   });

@@ -10,12 +10,18 @@ import type { EditorialWorkflowState } from "@/modules/publishing";
 import { OpenEditorLink } from "@/modules/slide-editor";
 import { StudioTeamCard } from "@/modules/studio-team";
 import type { GenerationLogView } from "@/modules/editorial";
-import { CREATE_STEP_IDS } from "@/app/dashboard/create/step-ids";
+import {
+  CREATE_STEP_IDS,
+  type CreateStepId,
+} from "@/app/dashboard/create/step-ids";
 import { CreateWorkflowArtifacts } from "@/app/dashboard/create/workspace/create-workflow-artifacts";
 import { CreateGenerationLog } from "@/app/dashboard/create/workspace/create-generation-log";
 import { ProjectSummaryCard } from "@/app/dashboard/create/workspace/project-summary-card";
 import { WorkflowStatusBadge } from "@/app/dashboard/create/workspace/workflow-status-badge";
-import { slidesAreWritten } from "@/app/dashboard/create/workspace/slides-written";
+import {
+  showsSlideEditor,
+  slidesAreWritten,
+} from "@/app/dashboard/create/workspace/slides-written";
 import { usePhaseLabel } from "@/app/dashboard/create/workspace/editorial-phase-labels";
 
 const sidebarCardStyle = {
@@ -32,7 +38,7 @@ const OWN_SCROLL_CLASS =
 export interface CreateWorkspaceSidebarProps {
   project: CarouselProjectResponse;
   workflowState: EditorialWorkflowState | null;
-  activeStepId: string;
+  activeStepId: CreateStepId;
   projectId: string;
   generationLog?: GenerationLogView;
   /** Reads the workflow again when it moved without this page. */
@@ -140,7 +146,10 @@ export function CreateWorkspaceSidebar({
 
       <OpenEditorLink
         projectId={projectId}
-        ready={slidesAreWritten(workflowState)}
+        ready={
+          slidesAreWritten(workflowState) &&
+          !showsSlideEditor(activeStepId, workflowState)
+        }
       />
 
       <StudioTeamCard

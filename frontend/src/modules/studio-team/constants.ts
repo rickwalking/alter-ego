@@ -6,11 +6,22 @@ import {
   NEON_PURPLE,
   NEON_TEAL,
 } from "@/constants/neon";
+import { EDITORIAL_PHASES } from "@/constants/editorial-workflow";
 import type { StudioRole } from "@/schemas/studio-team";
 
 /** The limits the API refuses to pass. */
 export const NAME_MAX_CHARS = 40;
 export const WAY_OF_WORKING_MAX_CHARS = 500;
+
+/** Who makes each step of the workflow. */
+export const ROLE_OF_PHASE: Readonly<Record<string, StudioRole>> = {
+  [EDITORIAL_PHASES.RESEARCH]: "research",
+  [EDITORIAL_PHASES.OUTLINE]: "story",
+  [EDITORIAL_PHASES.CONTENT]: "writing",
+  [EDITORIAL_PHASES.DESIGN]: "design",
+  [EDITORIAL_PHASES.IMAGES]: "design",
+  [EDITORIAL_PHASES.FINAL_REVIEW]: "review",
+};
 
 export const AUTOPILOT_ROLE: StudioRole = "autopilot";
 

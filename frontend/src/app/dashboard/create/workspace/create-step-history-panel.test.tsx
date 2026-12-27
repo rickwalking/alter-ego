@@ -92,56 +92,6 @@ describe("CreateStepHistoryPanel", () => {
     expect(screen.getByText("untitledSlide")).toBeInTheDocument();
   });
 
-  it("shows the draft count when the content step has no slides", () => {
-    render(
-      <CreateStepHistoryPanel
-        viewStepId={CREATE_STEP_IDS.CONTENT}
-        state={baseState}
-      />,
-    );
-    expect(screen.getByText("0 drafts")).toBeInTheDocument();
-  });
-
-  it("shows the read-only content review once drafts exist", () => {
-    const state: EditorialWorkflowState = {
-      ...baseState,
-      slide_drafts: [{ title: "Draft one", body: "Body text" }],
-    };
-    render(
-      <CreateStepHistoryPanel
-        viewStepId={CREATE_STEP_IDS.CONTENT}
-        state={state}
-      />,
-    );
-    expect(screen.getByText("slideLabel")).toBeInTheDocument();
-    expect(screen.queryByText("1 drafts")).not.toBeInTheDocument();
-  });
-
-  it("counts images and notes an applied design", () => {
-    const state: EditorialWorkflowState = {
-      ...baseState,
-      image_assets: ["a.png", "b.png"],
-      design_applied: true,
-    };
-    render(
-      <CreateStepHistoryPanel
-        viewStepId={CREATE_STEP_IDS.IMAGES}
-        state={state}
-      />,
-    );
-    expect(screen.getByText("imagesTitle · designApplied")).toBeInTheDocument();
-  });
-
-  it("counts zero images when none were generated", () => {
-    render(
-      <CreateStepHistoryPanel
-        viewStepId={CREATE_STEP_IDS.IMAGES}
-        state={baseState}
-      />,
-    );
-    expect(screen.getByText("imagesTitle")).toBeInTheDocument();
-  });
-
   it("shows the review hint on the review step", () => {
     render(
       <CreateStepHistoryPanel

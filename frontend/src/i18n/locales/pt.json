@@ -483,10 +483,7 @@
       "historicalHint": "Fase concluída: {phase}. Visualização somente leitura.",
       "researchTitle": "{count} fontes de pesquisa",
       "outlineTitle": "{count} slides no outline",
-      "contentTitle": "{count} rascunhos de conteúdo",
-      "imagesTitle": "{count} imagens geradas",
-      "designApplied": "design aplicado",
-      "reviewHint": "Durante a revisão final, use a aba Revisão para ver carrossel, blog e legenda.",
+      "reviewHint": "Durante a revisão final, use a aba Revisão final para ver carrossel, blog e legenda.",
       "publishEmpty": "Legenda e textos do LinkedIn aparecem após a fase de conteúdo.",
       "publishCaptionLabel": "Legenda do Instagram",
       "publishLinkedInLabel": "Post do LinkedIn (PT)",
@@ -692,12 +689,11 @@
     },
     "steps": {
       "ariaLabel": "Etapas de criação do carrossel",
-      "brief": "Brief",
+      "brief": "Briefing",
       "research": "Pesquisa",
-      "outline": "Outline",
-      "content": "Conteúdo",
-      "images": "Imagens",
-      "review": "Revisão",
+      "outline": "Roteiro",
+      "slides": "Slides",
+      "review": "Revisão final",
       "publish": "Publicar"
     },
     "templates": {
@@ -966,6 +962,21 @@
       "consent": "Concordo em enviar esta descrição e a foto escolhida abaixo ao Grok Bot, para processamento pela OpenAI (ChatGPT). A capa nova conta no limite do mês.",
       "refused": "O carrossel foi criado, mas não foi possível gerar a capa. {reason} Por enquanto, o slide 1 usa a foto da sua biblioteca. Você pode escolher outra capa na etapa de publicação.",
       "open": "Abrir o carrossel"
+    },
+    "slidesStep": {
+      "picturesReady": "{count, plural, =0 {As imagens estão prontas. Confira cada slide e aprove.} one {A imagem está pronta. Confira o slide e aprove.} other {As # imagens estão prontas. Confira cada slide e aprove.}}",
+      "again": {
+        "texts": {
+          "label": "Pedir outra versão dos textos",
+          "hint": "Todos os slides são escritos de novo a partir do que você disser. O que você mudou à mão é substituído. Para mudar só um trecho, selecione-o no slide.",
+          "send": "Pedir outra versão"
+        },
+        "pictures": {
+          "label": "Pedir outras imagens",
+          "hint": "Todas as imagens são feitas de novo a partir do que você disser. Os textos ficam como estão.",
+          "send": "Pedir outras imagens"
+        }
+      }
     }
   },
   "blogEditorial": {
@@ -1065,18 +1076,8 @@
         "images": "Imagens"
       }
     },
-    "persona": {
-      "belowThreshold": "A correspondência de voz da persona está abaixo do limite exigido. Revise o conteúdo antes de aprovar.",
-      "belowThresholdSlides": "A correspondência de voz da persona está abaixo de {threshold}/100 em {slides}. Revise esses slides antes de aprovar.",
-      "belowThresholdCompany": "A correspondência de voz está abaixo de {threshold}/100 em {slides}. Use a correção automática ou reescreva o texto em português desses slides.",
-      "personText": "Texto reescrito por uma pessoa, que não precisa da nota de voz: slide {slides}. As regras legais e de linguagem continuam valendo.",
-      "slideScore": "Slide {slide} ({score}/100)"
-    },
     "presentation": {
-      "blockedApproval": "Resolva as violações de apresentação bloqueantes antes de aprovar o conteúdo.",
-      "editBudgetBlocked": "O texto editado excede os orçamentos de campo da apresentação. Encurte os campos destacados antes de aprovar.",
-      "unsavedEdits": "O texto editado dos slides será enviado na aprovação com a versão atual do workflow.",
-      "designReviseDisabled": "Solicitar uma revisão simples está desabilitado enquanto houver violações bloqueantes — ela não altera o texto dos slides. Use \"Editar texto dos slides\" ou \"Devolver para conteúdo\" acima."
+      "blockedApproval": "Resolva as violações de apresentação bloqueantes antes de aprovar o conteúdo."
     },
     "publishReady": "Revisão final aprovada. Abra o painel de publicação para liberar o carrossel no site público.",
     "gate": {
@@ -1122,7 +1123,6 @@
       "slideLabel": "Slide {index}",
       "drawn": {
         "sentence": "É esta frase que aparece no slide.",
-        "fieldsNotShown": "É esta frase que aparece no slide. Os campos abaixo não aparecem nele.",
         "source": "Fonte no rodapé do slide: {source}",
         "labels": "Escrito à mão no desenho ({language}):"
       },
@@ -1132,22 +1132,6 @@
       "violationsTitle": "Violações de apresentação",
       "violationSeverityBlocker": "Bloqueio",
       "violationSeverityWarning": "Aviso",
-      "designTitle": "Revisão de design",
-      "designReady": "Tokens de design aplicados. Aprove para gerar as imagens dos slides.",
-      "designPending": "Revise o outline e o conteúdo acima, depois aprove para aplicar o design e gerar imagens.",
-      "designRecovery": {
-        "blockedTitle": "Violações de conteúdo estão bloqueando a etapa de design",
-        "hint": "Corrija estas violações editando o texto dos slides diretamente ou devolvendo o fluxo para a fase de conteúdo. Solicitar uma revisão simples não altera o texto.",
-        "editAction": "Editar texto dos slides",
-        "sendBackAction": "Devolver para conteúdo",
-        "submitEdits": "Enviar texto editado",
-        "cancel": "Cancelar",
-        "sendBackFeedbackLabel": "Feedback para regeneração do conteúdo",
-        "sendBackFeedbackPlaceholder": "Descreva o que a fase de conteúdo deve corrigir (ex.: remover texto de rascunho do slide 4)…",
-        "sendBackSubmit": "Devolver",
-        "sendBackFeedbackRequired": "O feedback é obrigatório para devolver o fluxo para conteúdo.",
-        "violationHint": "Abrir o editor deste slide"
-      },
       "structuredItems": "Itens estruturados",
       "structuredItemLabel": "Corpo do item {index}",
       "structuredItemTitleLabel": "Título do item {index}",
@@ -1164,7 +1148,6 @@
         "remaining": "{count, plural, one {Não foi possível corrigir # problema automaticamente.} other {Não foi possível corrigir # problemas automaticamente.}} Edite os campos destacados ou solicite uma revisão."
       },
       "outlineSlides": "{count, plural, one {# slide no outline} other {# slides no outline}}",
-      "imagesTitle": "Imagens geradas",
       "imagePromptsTitle": "Prompts de imagem dos slides",
       "imagePromptsCount": "{count} prompts",
       "imagePromptForSlide": "Prompt de imagem do slide {index}",
@@ -1176,7 +1159,7 @@
       "insightQuoteLabel": "Cartão de citação",
       "insightQuoteAria": "Citação de {name}",
       "insightQuoteSource": "{handle} · {platform}",
-      "imagePromptsLink": "{count, plural, one {# prompt de imagem está disponível na etapa Imagens.} other {# prompts de imagem estão disponíveis na etapa Imagens.}}",
+      "imagePromptsLink": "{count, plural, one {# prompt de imagem está disponível na etapa Slides.} other {# prompts de imagem estão disponíveis na etapa Slides.}}",
       "emptyPhase": "Nenhum conteúdo gerado está disponível para esta fase. Tente atualizar ou aprovar novamente a etapa anterior.",
       "finalReview": {
         "title": "Revisão final",
@@ -1286,25 +1269,15 @@
         "slidesToFix": "Slides para corrigir:",
         "slideLink": "Slide {slide}",
         "submitManualFixes": "Enviar correções manuais",
-        "submittingManualFixes": "Enviando correções…",
-        "manualFixesHint": "Corrija os campos destacados e envie as correções manuais. Isso salva as edições e valida de novo, sem aprovar a etapa."
+        "submittingManualFixes": "Enviando correções…"
       },
       "copyField": {
         "chars": "{count, plural, one {# caractere} other {# caracteres}}",
         "charsOfMax": "{count}/{max} caracteres",
         "linesOfMax": "{count}/{max} linhas",
         "overBudget": "acima do limite: o validador vai bloquear este texto",
-        "emphasisHint": "Ênfase nesta coluna: use {example}",
-        "emphasisMismatch": "Este texto usa a marcação de ênfase do outro idioma; aqui use {example}",
-        "emphasisConvert": "Converter ênfase",
-        "itemHeading": "{list} {index}",
-        "itemTitle": "Título do item",
         "itemBody": "Corpo do item",
-        "checklistLine": "Linha do checklist (como aparece no slide)",
-        "checklistLineBody": "Corpo da linha (não aparece no slide)",
-        "addItem": "Adicionar {list}",
         "removeItem": "Remover {list} {index}",
-        "itemSlotsHint": "Adicionar ou remover um item muda o PT e o EN juntos.",
         "itemLists": {
           "summary_points": "Ponto de resumo",
           "features": "Destaque",
@@ -1316,7 +1289,6 @@
           "creator_handle": "Perfil do criador",
           "creator_website": "Site do criador"
         },
-        "extraPart": "{field} · {part}",
         "extraParts": {
           "title": "título",
           "body": "corpo",
@@ -1400,7 +1372,8 @@
         "written": "{done} de {total} slides escritos",
         "reread": "{done} de {total} slides relidos",
         "pictures": "{done} de {total} imagens prontas",
-        "time": "começou há {minutes} min"
+        "time": "começou há {minutes} min",
+        "seconds": "começou há {seconds} s"
       },
       "waitingAhead": "{count, plural, =0 {O seu carrossel é o próximo.} one {Falta terminar 1 carrossel e eu começo o seu.} other {Faltam # carrosséis e eu começo o seu.}}",
       "waitingHint": "Pode fechar a página, eu começo do mesmo jeito.",
@@ -3037,7 +3010,9 @@
       "approved": "Aprovado",
       "draft": "Rascunho",
       "toFix": "{count} a corrigir",
-      "noPicture": "Sem imagem"
+      "noPicture": "Sem imagem",
+      "drawing_now": "Desenhando",
+      "queued": "Na fila"
     },
     "stage": {
       "label": "Slide",
@@ -3048,7 +3023,10 @@
       "approve": "Aprovar slide",
       "reopen": "Reabrir slide",
       "failed": "Não foi possível desenhar o slide.",
-      "retry": "Tentar de novo"
+      "retry": "Tentar de novo",
+      "pictureComes": "A imagem deste slide aparece aqui",
+      "pictureQueued": "A imagem deste slide está na fila",
+      "approveLater": "Dá para aprovar quando a imagem estiver no slide"
     },
     "text": {
       "title": "Textos",
@@ -3242,8 +3220,7 @@
       "keepMine": "Pôr as minhas mudanças por cima",
       "notSaved": "Não foi possível salvar suas últimas mudanças. Elas continuam nesta página.",
       "saveAgain": "Salvar de novo",
-      "running": "O carrossel está sendo feito. Você pode mudar os slides quando terminar.",
-      "pictures": "As imagens estão em revisão. Aprove-as na página do carrossel e depois mude os slides aqui.",
+      "running": "O carrossel está sendo feito. Você pode mudar os slides quando esta parte terminar.",
       "refused": "O slide {number} não foi aprovado. A lista ao lado diz o que corrigir.",
       "finishing": "Gerando os arquivos. Pode levar alguns minutos; os anteriores ficam até os novos estarem prontos.",
       "filesPending": "Os novos arquivos estão sendo gerados; os anteriores ficam até eles estarem prontos. Se passar de alguns minutos, finalize de novo.",
@@ -3252,7 +3229,6 @@
       "approvalNeeded": "Os novos arquivos estão prontos. Os textos mudaram, então o carrossel precisa ser aprovado de novo antes de ser publicado.",
       "approveAgain": "Revisar e aprovar",
       "seeFiles": "Ver e publicar",
-      "pictureLater": "A imagem deste slide é feita depois que os textos forem aprovados.",
       "pictureMissing": "A imagem do slide {number} não foi feita. O carrossel não termina sem ela.",
       "makePicture": "Fazer a imagem de novo"
     },
@@ -3266,12 +3242,33 @@
       "carousel_published": "Este carrossel já foi publicado, por isso os textos dele não podem mudar.",
       "review_not_reopened": "Este carrossel não pode mais ser aprovado de novo, por isso os textos dele não podem mudar.",
       "nothing_to_finish": "Nada mudou desde os últimos arquivos.",
-      "waiting_for_pictures": "As imagens precisam ser aprovadas antes.",
+      "waiting_for_pictures": "As imagens precisam estar prontas antes.",
       "persona_score_too_low": "Os textos ainda não soam como a persona. Reescreva aqui ou peça uma nova versão na página do carrossel.",
       "rubric_score_too_low": "Há nota de qualidade abaixo do mínimo. Reescreva os slides que a página do carrossel aponta.",
       "presentation_validation_blocked": "Ainda há algo a corrigir nos slides antes de finalizar.",
       "not_assigned_reviewer": "Só o revisor deste carrossel pode finalizar.",
       "failed": "Não foi possível gerar os arquivos. Os anteriores não mudaram. Tente de novo."
+    },
+    "pictures": {
+      "asked": "Os textos estão prontos. As imagens são feitas a partir deles, e você continua editando enquanto isso.",
+      "start": "Criar as imagens",
+      "startAnyway": "Criar as imagens assim",
+      "reasons": {
+        "voice_score": "As imagens esperam: o texto parece pouco com a sua voz, {detail} de 100. Mude os textos dos slides com nota baixa e crie as imagens.",
+        "voice_not_scored": "As imagens esperam: a voz do texto não foi medida. Leia os textos e crie as imagens.",
+        "blocked_phrase": "As imagens esperam: há uma frase que não é permitida, {detail}. Mude o texto e crie as imagens.",
+        "quality": "As imagens esperam: {detail, select, none {uma verificação encontrou algo nos slides} other {uma verificação encontrou algo no slide {detail}}}. Corrija e crie as imagens.",
+        "design": "As imagens esperam: a verificação do design não passou. Corrija os slides marcados e crie as imagens.",
+        "came_back": "As imagens não começaram depois da última tentativa. Tente de novo.",
+        "other_reviewer": "Outra pessoa foi escolhida para revisar este carrossel. Ela cria as imagens.",
+        "check_failed": "As imagens esperam: uma verificação não passou. Veja os slides marcados e crie as imagens."
+      },
+      "refused": {
+        "voice_score_too_low": "A nota de voz está abaixo do mínimo e nenhum texto mudou. Mude os textos com nota baixa, ou peça outra versão abaixo do editor.",
+        "slide_draft_changed": "Os slides mudaram em outra janela. Estes são os mais novos: confira e tente de novo.",
+        "slides_held": "Há algo a corrigir nos slides marcados. Corrija e tente de novo.",
+        "failed": "As imagens não começaram. Suas mudanças estão salvas. Tente de novo."
+      }
     }
   }
 }

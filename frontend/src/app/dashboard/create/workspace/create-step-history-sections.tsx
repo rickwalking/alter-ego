@@ -1,10 +1,8 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { ContentPhaseReview } from "@/app/dashboard/create/workspace/phase-review/content-phase-review";
 import { TEXT_DIM } from "@/constants/neon";
 import type { EditorialWorkflowState } from "@/modules/publishing";
-import { resolveLocalizedSlides } from "@/modules/editorial";
 
 const TITLE_COLOR = "rgb(var(--rgb-fg) / 0.88)";
 
@@ -74,47 +72,6 @@ export function OutlineHistory({
         ))}
       </ol>
     </div>
-  );
-}
-
-/**
- * The localized review of the content step. `resolveLocalizedSlides` turns
- * every slide draft into a localized slide, so with no localized slides there
- * are no drafts either and only the empty count is shown.
- */
-export function ContentHistory({
-  state,
-}: Readonly<StepHistorySectionProps>): React.JSX.Element {
-  const t = useTranslations("create.stepHistory");
-  const localizedSlides = resolveLocalizedSlides(state);
-  if (localizedSlides.length > 0) {
-    return (
-      <ContentPhaseReview
-        state={state}
-        editable={false}
-        slides={localizedSlides}
-      />
-    );
-  }
-  return (
-    <div className="space-y-2 text-sm" style={{ color: TEXT_DIM }}>
-      <p className="font-medium" style={{ color: TITLE_COLOR }}>
-        {t("contentTitle", { count: 0 })}
-      </p>
-    </div>
-  );
-}
-
-export function ImagesHistory({
-  state,
-}: Readonly<StepHistorySectionProps>): React.JSX.Element {
-  const t = useTranslations("create.stepHistory");
-  const count = state.image_assets?.length ?? 0;
-  return (
-    <p className="text-sm" style={{ color: TEXT_DIM }}>
-      {t("imagesTitle", { count })}
-      {state.design_applied ? ` · ${t("designApplied")}` : ""}
-    </p>
   );
 }
 

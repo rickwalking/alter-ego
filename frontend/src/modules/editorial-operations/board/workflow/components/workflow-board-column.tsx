@@ -9,6 +9,7 @@ import { TEXT, TEXT_DIM, TEXT_MUTED } from "@/constants/neon";
 import { WORKFLOW_PHASE_STATUS } from "@/constants/workflow";
 import { formatLocaleRelative } from "@/lib/locale-format";
 import { WORKFLOW_BOARD_PHASE_PUBLISHED } from "../constants";
+import { AgentFace } from "@/modules/studio-team";
 import type { KanbanCard } from "@/schemas/neon-kanban";
 import type { WorkflowBoardColumnProps } from "./types";
 
@@ -54,6 +55,36 @@ function CardStatus({
       {card.phaseStatus}
     </NeonBadge>
   );
+}
+
+/** Who works on the card now, or whom it is assigned to. */
+function CardPerson({
+  card,
+}: Readonly<{ card: KanbanCard }>): React.ReactElement | null {
+  if (card.worker) {
+    return (
+      <span
+        className="flex min-w-0 items-center gap-1.5 text-[11px]"
+        style={{ color: TEXT_MUTED }}
+      >
+        <AgentFace {...card.worker} size="small" />
+        <span className="truncate">{card.worker.name}</span>
+      </span>
+    );
+  }
+  return card.assignee ? (
+    <span
+      className="text-[10px]"
+      style={{ fontFamily: "var(--font-code)", color: TEXT_DIM }}
+    >
+      {card.assignee}
+    </span>
+  ) : null;
+}
+
+/** What a screen reader says for the card. */
+function cardLabel({ title, phaseStatus, worker }: KanbanCard): string {
+  return [title, phaseStatus, worker?.name].filter(Boolean).join(", ");
 }
 
 /** One expanded workflow column or its compact vertical rail. */
@@ -148,7 +179,7 @@ export function WorkflowBoardColumn({
             <Link
               href={DASHBOARD_ROUTES.CREATE_WORKSPACE(card.id)}
               onClick={() => onCardClick(column)}
-              aria-label={`${card.title}, ${card.phaseStatus}`}
+              aria-label={cardLabel(card)}
               data-board-card-id={card.id}
               tabIndex={card.id === tabbableCardId ? 0 : -1}
               ref={(element) => registerCard(card.id, element)}
@@ -167,19 +198,9 @@ export function WorkflowBoardColumn({
                 >
                   {card.description}
                 </p>
-                <div className="flex items-center justify-between">
+                <div className="flex items-center justify-between gap-2">
                   <CardStatus card={card} locale={locale} />
-                  {card.assignee && (
-                    <span
-                      className="text-[10px]"
-                      style={{
-                        fontFamily: "var(--font-code)",
-                        color: TEXT_DIM,
-                      }}
-                    >
-                      {card.assignee}
-                    </span>
-                  )}
+                  <CardPerson card={card} />
                 </div>
               </NeonCard>
             </Link>

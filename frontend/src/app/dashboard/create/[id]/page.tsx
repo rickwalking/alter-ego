@@ -5,21 +5,14 @@ import { NeonTopBar } from "@/components/organisms/neon-top-bar";
 import { DASHBOARD_ROUTES } from "@/constants/dashboard-routes";
 import { carouselDisplayTitle } from "@/lib/carousel-display-title";
 import { CreateProgressSteps } from "@/app/dashboard/create/create-progress-steps";
-import { CreateWorkspaceSidebar } from "@/app/dashboard/create/create-workspace-sidebar";
 import {
   CREATE_STEP_IDS,
   completedStepsBefore,
 } from "@/app/dashboard/create/step-ids";
 import { useCreateWorkspace } from "./use-create-workspace";
-import {
-  WorkspaceLoading,
-  WorkspaceNotFound,
-  WorkspaceStepBody,
-} from "./create-workspace-parts";
+import { WorkspaceLoading, WorkspaceNotFound } from "./create-workspace-parts";
+import { WorkspaceBody } from "./workspace-body";
 import { BoardSequenceNavigation } from "./board-sequence-navigation";
-
-const LAYOUT_GRID_CLASS =
-  "grid grid-cols-1 gap-6 md:grid-cols-[minmax(0,1fr)_360px]";
 
 export default function CreateWorkspacePage(): React.ReactElement {
   const t = useTranslations("create");
@@ -64,24 +57,7 @@ export default function CreateWorkspacePage(): React.ReactElement {
           }
         />
 
-        <div className={LAYOUT_GRID_CLASS}>
-          <div
-            role="tabpanel"
-            id={`create-step-${activeStepId}`}
-            aria-labelledby={`create-tab-${activeStepId}`}
-          >
-            <WorkspaceStepBody workspace={workspace} project={project} />
-          </div>
-
-          <CreateWorkspaceSidebar
-            project={project}
-            workflowState={editorialWorkflow.state}
-            activeStepId={activeStepId}
-            projectId={workspace.projectId}
-            generationLog={workspace.generationLog}
-            onStepBehind={editorialWorkflow.refreshState}
-          />
-        </div>
+        <WorkspaceBody workspace={workspace} project={project} />
       </div>
     </div>
   );

@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { neonBadgeVariantSchema } from "@/schemas/neon-badge";
+import { studioAgentSchema } from "@/schemas/studio-team";
 
 export const kanbanCardSchema = z.object({
   id: z.string(),
@@ -17,6 +18,10 @@ export const kanbanCardSchema = z.object({
     .nullable()
     .optional(),
   canArchive: z.boolean().optional(),
+  /** The step a run is making right now. */
+  stepNow: z.string().nullable().optional(),
+  /** Who makes that step, by the name the studio gave them. */
+  worker: studioAgentSchema.pick({ role: true, name: true }).optional(),
 });
 
 export const kanbanColumnSchema = z.object({

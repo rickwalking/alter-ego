@@ -29,12 +29,7 @@ function props(
     setSendBackTarget: vi.fn(),
     handleRevise: vi.fn(),
     approve: vi.fn(),
-    contentHasEdits: false,
-    contentSlides: [],
-    personaApproveBlocked: false,
     presentationApproveBlocked: false,
-    editBudgetBlocked: false,
-    designReviseBlocked: false,
     showPublishLink: false,
     ...overrides,
   };

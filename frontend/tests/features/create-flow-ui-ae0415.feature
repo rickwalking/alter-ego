@@ -6,7 +6,6 @@ Feature: Create-flow UI fixes from the 2026-10-16 QA run (AE-0415)
 
   # REPORT: ~/alter-ego-qa/2026-10-16-ui/REPORT.md (B01 B13 B15 B18 B24 B25 B26 B27 B28 B30 B31 B32 B33)
   # Tests:
-  #   src/app/dashboard/create/workspace/persona-score.test.ts
   #   src/app/dashboard/create/workspace/create-workflow-panel.test.tsx
   #   src/app/dashboard/create/workspace/create-run-progress-banner.test.tsx
   #   src/app/dashboard/create/workspace/create-workflow-progress.test.tsx
@@ -20,22 +19,6 @@ Feature: Create-flow UI fixes from the 2026-10-16 QA run (AE-0415)
   #   src/app/dashboard/workflow/localize-board.test.ts
   #   src/modules/editorial/workspace/hooks/use-editorial-workflow-sse.test.ts
   #   src/modules/editorial/workspace/hooks/use-editorial-workflow-resume.test.ts
-
-  # --- B01: persona voice gate on one 0-100 scale ---------------------------
-
-  Scenario: A 0-10 persona score is read on the 0-100 scale
-    Given the content gate has persona scores slide_1 84 and slide_2 8.7
-    Then the lowest voice score is 84
-    And "Aprovar Fase" is not blocked by the persona gate
-
-  Scenario: An unscored slide is ignored by the persona gate
-    Given the content gate has persona scores slide_1 80, slide_4 0 and no score for slide_7
-    Then the persona gate is not blocked
-
-  Scenario: The persona hint names the slides below the threshold
-    Given the content gate has persona scores slide_2 6.5 and slide_3 91
-    Then approval is blocked
-    And the hint names "Slide 2 (65/100)" and the threshold 70
 
   # --- B13: research and outline gates show what is being reviewed ----------
 
@@ -58,7 +41,6 @@ Feature: Create-flow UI fixes from the 2026-10-16 QA run (AE-0415)
     When the page loads
     Then the stale snapshot is confirmed against workflow/state before it is applied
     And the running banner shows and the review actions stay hidden
-    And the content is read-only and auto-fix is disabled
 
   Scenario: Requesting a revision shows the running state at once
     Given the research gate is awaiting review

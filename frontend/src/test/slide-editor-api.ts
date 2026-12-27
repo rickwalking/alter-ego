@@ -3,6 +3,7 @@ import { API_ENDPOINTS } from "@/constants/api";
 import type {
   SlideEditorState,
   SlideIssue,
+  SlidePictures,
   SlideVersionSlides,
   SlideWork,
 } from "@/schemas/slide-editor";
@@ -78,6 +79,9 @@ export class SlideEditorApi {
   stage: SlideEditorState["stage"] = "review";
   languages = ["pt", "en"];
   running = false;
+  pictures: SlidePictures = { state: "ready", reason: null, detail: "" };
+  /** How often the pictures were asked for. */
+  picturesAsked = 0;
   changed = false;
   filesPending = false;
   textsFinal = false;
@@ -96,6 +100,7 @@ export class SlideEditorApi {
     versions?: () => Response;
     version?: () => Response;
     reword?: () => Response;
+    pictures?: () => Response;
   } = {};
   /** What the writer was asked, and the words they answer with. */
   asked: RewordRequest[] = [];
@@ -114,6 +119,7 @@ export class SlideEditorApi {
       stage: this.stage,
       languages: this.languages,
       running: this.running,
+      pictures: this.stage === "finished" ? null : this.pictures,
       changed: this.changed,
       files_pending: this.filesPending,
       texts_final: this.textsFinal,
@@ -265,6 +271,14 @@ export class SlideEditorApi {
           return instead.reword ? instead.reword() : this.reword(body);
         },
       ),
+      http.post(at(API_ENDPOINTS.SLIDE_EDITOR_PICTURES(EDITED_PROJECT)), () => {
+        if (instead.pictures) {
+          return instead.pictures();
+        }
+        this.picturesAsked += 1;
+        this.pictures = { state: "starting", reason: null, detail: "" };
+        return HttpResponse.json({ outcome: "started" });
+      }),
       http.post(at(API_ENDPOINTS.SLIDE_EDITOR_FINISH(EDITED_PROJECT)), () => {
         if (instead.finish) {
           return instead.finish();

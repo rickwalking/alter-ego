@@ -6,6 +6,8 @@ const translators = {
   phase: (key: string): string => `phase:${key}`,
   status: (key: string): string => `status:${key}`,
   knownPhases: new Set(["research", "final_review", "content"]),
+  agentName: (role: string): string | undefined =>
+    role === "design" ? "Davi" : undefined,
   rejectedColumn: "Rejected",
   untitled: "Sem título",
 };
@@ -42,6 +44,27 @@ describe("localizeBoardColumns", () => {
       "status:readyToPublish",
       "status:rejected",
     ]);
+  });
+
+  /** Gherkin: tests/features/slides-step-ae0742.feature */
+  // Scenario: The board says who works on a carousel
+  it.each([
+    ["images", { role: "design", name: "Davi" }],
+    ["content", undefined],
+    ["a_new_step", undefined],
+    [null, undefined],
+  ])("names who makes the step %s", (stepNow, worker) => {
+    const running = column("content", ["in_progress"]);
+    const [localized] = localizeBoardColumns(
+      [
+        {
+          ...running,
+          cards: running.cards.map((card) => ({ ...card, stepNow })),
+        },
+      ],
+      translators,
+    );
+    expect(localized!.cards[0]!.worker).toEqual(worker);
   });
 
   it("titlecases unknown phases and statuses instead of throwing", () => {

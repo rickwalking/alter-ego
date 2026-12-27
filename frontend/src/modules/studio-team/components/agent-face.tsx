@@ -7,11 +7,17 @@ import { cn } from "@/lib/utils";
 import { PORTRAIT_SIZE_PX, ROLE_COLORS, ROLE_PORTRAITS } from "../constants";
 import type { AgentFaceProps } from "../types";
 
+const SIZES = {
+  small: "h-6 w-6 border text-[11px]",
+  medium: "h-12 w-12 border-2 text-base",
+  large: "h-14 w-14 border-2 text-base",
+} as const;
+
 /** The portrait of a member's role, or the first letter of the name without it. */
 export function AgentFace({
   role,
   name,
-  large = false,
+  size = "medium",
   working = false,
 }: Readonly<AgentFaceProps>): React.ReactElement {
   const [missing, setMissing] = useState(false);
@@ -27,8 +33,8 @@ export function AgentFace({
       ) : null}
       <span
         className={cn(
-          "relative flex items-center justify-center overflow-hidden rounded-full border-2 text-base font-bold",
-          large ? "h-14 w-14" : "h-12 w-12",
+          "relative flex items-center justify-center overflow-hidden rounded-full font-bold",
+          SIZES[size],
         )}
         style={{
           color,

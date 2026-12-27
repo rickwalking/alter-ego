@@ -46,6 +46,8 @@ export interface KanbanCard {
   can_archive?: boolean;
   /** Why the archive rules refuse it now, if they do. */
   archive_refusal?: string | null;
+  /** The step a run is making right now, if one is. */
+  step_now?: string | null;
 }
 
 export interface KanbanColumn {

@@ -1,10 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { SAVE_STATUS, STAGE } from "../constants";
+import { cn } from "@/lib/utils";
+import { SAVE_STATUS } from "../constants";
 import { useEditorView } from "../hooks/use-editor-view";
 import { useFinish } from "../hooks/use-finish";
 import { useSlideEditing } from "../hooks/use-slide-editing";
+import { useStartPictures } from "../hooks/use-start-pictures";
+import { NONE_DRAWN } from "../lib/pictures";
 import type { FilesMade, SlideEditing, SlideEditorProps } from "../types";
 import { EditorNotices } from "./editor-notices";
 import { EditorTopBar } from "./editor-top-bar";
@@ -34,11 +37,28 @@ function useRunEnd(
   }, [running, status, save, onReload]);
 }
 
+/** Tells the page around the editor when a run or the pictures got further. */
+function useTellMoves(
+  { running, pictures }: Pick<SlideEditorProps, "running" | "pictures">,
+  onMoved: (() => void) | undefined,
+): void {
+  const place = `${String(running)}:${pictures?.state ?? ""}`;
+  const told = useRef(place);
+  useEffect(() => {
+    if (told.current !== place) {
+      told.current = place;
+      onMoved?.();
+    }
+  }, [place, onMoved]);
+}
+
 /** The slides as they look, to be changed, approved and finished. */
 export function SlideEditor({
   projectId,
   initial,
   running,
+  pictures,
+  step,
   filesPending,
   made,
   onBusy,
@@ -46,29 +66,50 @@ export function SlideEditor({
 }: Readonly<SlideEditorProps>): React.ReactElement {
   const [pixels, setPixels] = useState<number | null>(null);
   const editing = useSlideEditing({ projectId, initial, onBusy });
-  const pictures = editing.server.stage === STAGE.PICTURES;
   const [locked, setLocked] = useState(false);
   const view = useEditorView({
     projectId,
     editing,
-    readOnly: running || pictures || locked,
+    readOnly: running || locked,
+    pictures,
+    beingDrawn: step?.drawing ?? NONE_DRAWN,
   });
   const finish = useFinish({
     projectId,
     editing,
     running,
+    pictures,
     filesPending,
     onBusy,
+    onDecided: step?.onDecided,
     onReload,
     show: view.show,
   });
+  const start = useStartPictures({
+    projectId,
+    editing,
+    onBusy,
+    onDecided: step?.onDecided,
+  });
+  const isStep = step !== undefined;
   useRunEnd(running, editing, onReload);
+  useTellMoves({ running, pictures }, step?.onDecided);
   if (locked !== finish.finishing) {
     setLocked(finish.finishing);
   }
   return (
-    <div className="flex h-[100dvh] flex-col bg-bg-deep text-text-primary">
-      <EditorTopBar view={view} projectId={projectId} finish={finish} />
+    <div
+      className={cn(
+        "flex flex-col bg-bg-deep text-text-primary",
+        isStep ? "min-h-0 flex-1" : "h-[100dvh]",
+      )}
+    >
+      <EditorTopBar
+        view={view}
+        projectId={projectId}
+        finish={finish}
+        isStep={isStep}
+      />
       <EditorNotices
         view={view}
         projectId={projectId}
@@ -76,10 +117,12 @@ export function SlideEditor({
         filesPending={filesPending}
         made={made}
         finish={finish}
+        start={start}
+        isStep={isStep}
       />
       <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
         <SlideRail view={view} />
-        <SlideStage view={view} onMeasured={setPixels} />
+        <SlideStage view={view} status={step?.status} onMeasured={setPixels} />
         <SidePanel view={view} pixels={pixels} />
       </div>
     </div>

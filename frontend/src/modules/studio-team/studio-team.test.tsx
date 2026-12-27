@@ -94,7 +94,7 @@ describe("the studio team", () => {
   it("names who does each step", async () => {
     serve(team("Bia"));
     show(steps);
-    const content = screen.getByRole("tab", { name: /Content/ });
+    const content = screen.getByRole("tab", { name: /Slides/ });
     await waitFor(() => expect(content).toHaveTextContent("Bia"));
     const brief = screen.getByRole("tab", { name: /Brief/ });
     expect(brief).toHaveTextContent(/^1Brief$/);
@@ -102,7 +102,7 @@ describe("the studio team", () => {
       "Tomás",
     );
     expect(screen.getByRole("tab", { name: /Publish/ })).toHaveTextContent(
-      /^7Publish$/,
+      /^6Publish$/,
     );
   });
 
@@ -116,7 +116,7 @@ describe("the studio team", () => {
     expect(await screen.findByText("Saved")).toBeInTheDocument();
     expect(sent()).toEqual({ name: "Bia", way_of_working: "" });
     expect(input).toHaveValue("Bia");
-    expect(screen.getByRole("tab", { name: /Content/ })).toHaveTextContent(
+    expect(screen.getByRole("tab", { name: /Slides/ })).toHaveTextContent(
       "Bia",
     );
     expect(screen.queryByRole("button", { name: "Save" })).toBeNull();
@@ -179,8 +179,8 @@ describe("the studio team", () => {
     expect(
       await screen.findByText("The team could not be loaded."),
     ).toBeVisible();
-    expect(screen.getByRole("tab", { name: /Content/ })).toHaveTextContent(
-      /^4Content$/,
+    expect(screen.getByRole("tab", { name: /Slides/ })).toHaveTextContent(
+      /^4Slides$/,
     );
   });
 });

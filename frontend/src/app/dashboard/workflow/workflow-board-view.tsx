@@ -9,6 +9,7 @@ import {
   mapApiWorkflowKanbanToNeon,
 } from "@/modules/editorial-operations";
 import { useWorkflowKanban, type WorkflowKanban } from "@/modules/editorial";
+import { useAgentName } from "@/modules/studio-team";
 import { localizeBoardColumns } from "@/app/dashboard/workflow/localize-board";
 import {
   countBoardStatusBuckets,
@@ -69,6 +70,7 @@ export function WorkflowBoardView({
   const t = useTranslations("workflow");
   const tPhase = useTranslations("create.phases");
   const tStatus = useTranslations("create.status");
+  const agentName = useAgentName();
   const locale = useLocale();
   const { filters, setFilters } = useBoardFilters();
   const { board, loading, error, refetch } = useWorkflowKanban(archived);
@@ -80,6 +82,7 @@ export function WorkflowBoardView({
       : localizeBoardColumns(mapApiWorkflowKanbanToNeon(board), {
           phase: tPhase,
           status: tStatus,
+          agentName,
           knownPhases: BOARD_PHASES,
           rejectedColumn: t("board.rejectedColumn"),
           untitled: t("queue.untitled"),

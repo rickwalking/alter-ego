@@ -1,13 +1,12 @@
 import { EDITORIAL_PHASES } from "@/constants/editorial-workflow";
 import type { StudioRole } from "@/schemas/studio-team";
 
-/** Tab identifiers for the neon create workspace (7 steps). */
+/** Tab identifiers for the neon create workspace (6 steps). */
 export const CREATE_STEP_IDS = {
   BRIEF: "brief",
   RESEARCH: "research",
   OUTLINE: "outline",
-  CONTENT: "content",
-  IMAGES: "images",
+  SLIDES: "slides",
   REVIEW: "review",
   PUBLISH: "publish",
 } as const;
@@ -19,19 +18,18 @@ export const CREATE_STEP_ORDER: readonly CreateStepId[] = [
   CREATE_STEP_IDS.BRIEF,
   CREATE_STEP_IDS.RESEARCH,
   CREATE_STEP_IDS.OUTLINE,
-  CREATE_STEP_IDS.CONTENT,
-  CREATE_STEP_IDS.IMAGES,
+  CREATE_STEP_IDS.SLIDES,
   CREATE_STEP_IDS.REVIEW,
   CREATE_STEP_IDS.PUBLISH,
 ];
 
-/** Maps workflow phase → create tab (design rolls into images tab). */
+/** Maps workflow phase → create tab (texts and pictures are made in one tab). */
 export const EDITORIAL_PHASE_TO_STEP: Record<string, CreateStepId> = {
   [EDITORIAL_PHASES.RESEARCH]: CREATE_STEP_IDS.RESEARCH,
   [EDITORIAL_PHASES.OUTLINE]: CREATE_STEP_IDS.OUTLINE,
-  [EDITORIAL_PHASES.CONTENT]: CREATE_STEP_IDS.CONTENT,
-  [EDITORIAL_PHASES.DESIGN]: CREATE_STEP_IDS.IMAGES,
-  [EDITORIAL_PHASES.IMAGES]: CREATE_STEP_IDS.IMAGES,
+  [EDITORIAL_PHASES.CONTENT]: CREATE_STEP_IDS.SLIDES,
+  [EDITORIAL_PHASES.DESIGN]: CREATE_STEP_IDS.SLIDES,
+  [EDITORIAL_PHASES.IMAGES]: CREATE_STEP_IDS.SLIDES,
   [EDITORIAL_PHASES.FINAL_REVIEW]: CREATE_STEP_IDS.REVIEW,
   [EDITORIAL_PHASES.PUBLISHED]: CREATE_STEP_IDS.PUBLISH,
 };
@@ -41,19 +39,25 @@ export const CREATE_STEP_TO_EDITORIAL_PHASE: Partial<
 > = {
   [CREATE_STEP_IDS.RESEARCH]: EDITORIAL_PHASES.RESEARCH,
   [CREATE_STEP_IDS.OUTLINE]: EDITORIAL_PHASES.OUTLINE,
-  [CREATE_STEP_IDS.CONTENT]: EDITORIAL_PHASES.CONTENT,
-  [CREATE_STEP_IDS.IMAGES]: EDITORIAL_PHASES.IMAGES,
+  [CREATE_STEP_IDS.SLIDES]: EDITORIAL_PHASES.CONTENT,
   [CREATE_STEP_IDS.REVIEW]: EDITORIAL_PHASES.FINAL_REVIEW,
 };
 
 /** Who of the team does each tab; the brief and publishing are the user's. */
-export const CREATE_STEP_TO_ROLE: Partial<Record<CreateStepId, StudioRole>> = {
-  [CREATE_STEP_IDS.RESEARCH]: "research",
-  [CREATE_STEP_IDS.OUTLINE]: "story",
-  [CREATE_STEP_IDS.CONTENT]: "writing",
-  [CREATE_STEP_IDS.IMAGES]: "design",
-  [CREATE_STEP_IDS.REVIEW]: "review",
+export const CREATE_STEP_TO_ROLES: Partial<
+  Record<CreateStepId, readonly StudioRole[]>
+> = {
+  [CREATE_STEP_IDS.RESEARCH]: ["research"],
+  [CREATE_STEP_IDS.OUTLINE]: ["story"],
+  [CREATE_STEP_IDS.SLIDES]: ["writing", "design"],
+  [CREATE_STEP_IDS.REVIEW]: ["review"],
 };
+
+/** The names links used while texts and pictures were two tabs. */
+const EARLIER_STEP_IDS: ReadonlyMap<string, CreateStepId> = new Map([
+  ["content", CREATE_STEP_IDS.SLIDES],
+  ["images", CREATE_STEP_IDS.SLIDES],
+]);
 
 export function isCreateStepId(value: string): value is CreateStepId {
   return (CREATE_STEP_ORDER as readonly string[]).includes(value);
@@ -65,7 +69,7 @@ export function parseCreateStepId(
   if (value && isCreateStepId(value)) {
     return value;
   }
-  return CREATE_STEP_IDS.BRIEF;
+  return EARLIER_STEP_IDS.get(value ?? "") ?? CREATE_STEP_IDS.BRIEF;
 }
 
 export function stepIndex(stepId: CreateStepId): number {

@@ -2,6 +2,7 @@ import type { RefObject } from "react";
 import type {
   SlideEditorState,
   SlideIssue,
+  SlidePictures,
   SlideSuggestion,
   SlideWork,
 } from "@/schemas/slide-editor";
@@ -69,16 +70,28 @@ export interface EditorViewInput {
   projectId: string;
   editing: SlideEditing;
   readOnly: boolean;
+  pictures: SlidePictures | null;
+  beingDrawn: readonly number[];
 }
 
 export interface FinishInput {
   projectId: string;
   editing: SlideEditing;
   running: boolean;
+  pictures: SlidePictures | null;
   filesPending: boolean;
   onBusy: () => void;
+  /** On the page of the carousel: look at it again instead of going there. */
+  onDecided?: () => void;
   onReload: (made: FilesMade | null) => void;
   show: (slide: number) => void;
+}
+
+export interface StartInput {
+  projectId: string;
+  editing: SlideEditing;
+  onBusy: () => void;
+  onDecided?: () => void;
 }
 
 export interface Room {
@@ -145,4 +158,6 @@ export interface DrawingRequest {
   revision: number;
   basedOn: string;
   version: number | null;
+  /** Whether pictures are still on the way. */
+  coming: boolean;
 }

@@ -46,6 +46,7 @@ function EditorUnavailable({
 export function SlideEditorPage({
   projectId,
   fontClassName,
+  step,
 }: Readonly<SlideEditorPageProps>): React.ReactElement {
   const t = useTranslations("slideEditor.open");
   const { data, error, refetch } = useSlideEditorQuery(projectId);
@@ -63,14 +64,22 @@ export function SlideEditorPage({
     [refetch],
   );
   return (
-    <div className={cn("flex min-h-[100dvh] flex-col", fontClassName)}>
-      <div className="flex flex-1 flex-col font-sans">
+    <div
+      className={cn(
+        "flex flex-col",
+        step ? "h-full" : "min-h-[100dvh]",
+        fontClassName,
+      )}
+    >
+      <div className="flex min-h-0 flex-1 flex-col font-sans">
         {data ? (
           <SlideEditor
             key={opened.times}
             projectId={projectId}
             initial={data}
             running={data.running}
+            pictures={data.pictures}
+            step={step}
             filesPending={data.files_pending}
             made={opened.made}
             onBusy={ask}

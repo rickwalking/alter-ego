@@ -36,6 +36,13 @@ const slideIssueSchema = z.object({
   blocking: z.boolean(),
 });
 
+/** Where the pictures of the slides are, and what holds them. */
+const slidePicturesSchema = z.object({
+  state: z.enum(["asked", "held", "starting", "making", "ready", "failed"]),
+  reason: z.string().nullable(),
+  detail: z.string(),
+});
+
 /** `GET` and `PUT /api/carousels/{id}/editor`. */
 export const slideEditorSchema = z.object({
   revision: z.number(),
@@ -45,6 +52,7 @@ export const slideEditorSchema = z.object({
   stage: z.enum(["review", "pictures", "finished"]),
   languages: z.array(z.string()),
   running: z.boolean(),
+  pictures: slidePicturesSchema.nullable().default(null),
   changed: z.boolean(),
   files_pending: z.boolean(),
   texts_final: z.boolean(),
@@ -86,6 +94,11 @@ export const finishSlidesSchema = z.object({
   outcome: z.enum(["files_made", "approval_needed", "review_continues"]),
 });
 
+/** `POST /api/carousels/{id}/editor/pictures`. */
+export const startPicturesSchema = z.object({
+  outcome: z.enum(["started", "checking_voice"]),
+});
+
 /** `POST /api/carousels/{id}/editor/reword`. */
 export const slideSuggestionSchema = z.object({
   before: z.string(),
@@ -100,6 +113,8 @@ export const slideRefusalSchema = z.object({
   issues: z.array(slideIssueSchema),
 });
 
+export type SlidePictures = z.infer<typeof slidePicturesSchema>;
+export type StartPictures = z.infer<typeof startPicturesSchema>;
 export type SlideWork = z.infer<typeof slideWorkSchema>;
 export type SlideIssue = z.infer<typeof slideIssueSchema>;
 export type SlideEditorState = z.infer<typeof slideEditorSchema>;

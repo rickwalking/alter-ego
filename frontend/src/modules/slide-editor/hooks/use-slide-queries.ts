@@ -15,6 +15,7 @@ import {
   slideSuggestionSchema,
   slideVersionSlidesSchema,
   slideVersionsSchema,
+  startPicturesSchema,
   type FinishSlides,
   type SlideDrawing,
   type SlideEditorState,
@@ -23,9 +24,11 @@ import {
   type SlideVersion,
   type SlideVersionSlides,
   type SlideWork,
+  type StartPictures,
 } from "@/schemas/slide-editor";
 import { RUNNING_POLL_MS, WAITING_EDITS_POLL_MS } from "../constants";
 import { pageFonts, takeApart } from "../lib/drawing";
+import { areComing } from "../lib/pictures";
 import type { DrawingQuery, WaitingEditsProps } from "../types";
 import type { DrawingRequest, RewordInput } from "./types";
 
@@ -41,6 +44,14 @@ const editorKey = (projectId: string): readonly string[] => [
   projectId,
 ];
 
+/** Whether something is on the way that a person did not do on this page. */
+function isMoving(data: SlideEditorState | undefined): boolean {
+  return (
+    data !== undefined &&
+    (data.running || data.files_pending || areComing(data.pictures))
+  );
+}
+
 /** The saved slides of a carousel; asked again while a run or new files are on the way. */
 export function useSlideEditorQuery(
   projectId: string,
@@ -49,7 +60,7 @@ export function useSlideEditorQuery(
     queryKey: editorKey(projectId),
     queryFn: () => readSlides(projectId),
     refetchInterval: ({ state: { data } }) =>
-      data?.running || data?.files_pending ? RUNNING_POLL_MS : false,
+      isMoving(data) ? RUNNING_POLL_MS : false,
     refetchOnWindowFocus: false,
     refetchOnMount: "always",
     retry: false,
@@ -57,9 +68,9 @@ export function useSlideEditorQuery(
 }
 
 /**
- * Whether saved changes wait in the editor and can be applied now: at any step but the
- * pictures. At the final review the slides count as finished and can still change. Read again now
- * and then, and when the page is looked at, since the editor may be open beside it.
+ * Whether saved changes wait in the editor. At the final review the slides count as
+ * finished and can still change. Read again now and then, and when the page is looked
+ * at, since the editor may be open beside it.
  */
 export function useWaitingEdits({
   projectId,
@@ -73,7 +84,7 @@ export function useWaitingEdits({
     refetchInterval: WAITING_EDITS_POLL_MS,
     retry: false,
   });
-  return data?.changed === true && data.stage !== "pictures";
+  return data?.changed === true;
 }
 
 export function readSlides(projectId: string): Promise<SlideEditorState> {
@@ -107,6 +118,22 @@ export function finishSlides(
   return apiCall<FinishSlides>(
     API_ENDPOINTS.SLIDE_EDITOR_FINISH(projectId),
     finishSlidesSchema,
+    {
+      method: HTTP_METHODS.POST,
+      body: JSON.stringify({ revision, based_on }),
+    },
+  );
+}
+
+/** Have the pictures made from the slides as they are saved. */
+export function startPictures(
+  projectId: string,
+  seen: SlideEditorState,
+): Promise<StartPictures> {
+  const { revision, based_on } = seen;
+  return apiCall<StartPictures>(
+    API_ENDPOINTS.SLIDE_EDITOR_PICTURES(projectId),
+    startPicturesSchema,
     {
       method: HTTP_METHODS.POST,
       body: JSON.stringify({ revision, based_on }),
@@ -165,7 +192,10 @@ function readDrawing(request: DrawingRequest): Promise<SlideDrawing> {
   return apiCall<SlideDrawing>(`${path}${query}`, slideDrawingSchema);
 }
 
-/** The drawing of the saved slides; the earlier one stays until the next arrives. */
+/**
+ * The drawing of the saved slides; the earlier one stays until the next arrives. While
+ * pictures are made it is asked for again, so that each one shows once it is there.
+ */
 export function useDrawing(request: DrawingRequest): DrawingQuery {
   const { projectId } = request;
   const { data, isError, refetch } = useQuery({
@@ -173,6 +203,7 @@ export function useDrawing(request: DrawingRequest): DrawingQuery {
     queryFn: () => readDrawing(request),
     placeholderData: keepPreviousData,
     staleTime: Infinity,
+    refetchInterval: request.coming ? RUNNING_POLL_MS : false,
     refetchOnMount: "always",
     gcTime: DRAWING_CACHE_MS,
   });

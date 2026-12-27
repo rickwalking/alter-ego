@@ -483,10 +483,7 @@
       "historicalHint": "Completed phase: {phase}. Read-only snapshot.",
       "researchTitle": "{count} research sources",
       "outlineTitle": "{count} outline slides",
-      "contentTitle": "{count} content drafts",
-      "imagesTitle": "{count} images generated",
-      "designApplied": "design applied",
-      "reviewHint": "Open the Review tab during final review for carousel, blog, and caption previews.",
+      "reviewHint": "Open the Final review tab during final review for carousel, blog, and caption previews.",
       "publishEmpty": "Caption and LinkedIn copy will appear after the content phase completes.",
       "publishCaptionLabel": "Instagram caption",
       "publishLinkedInLabel": "LinkedIn post (PT)",
@@ -695,9 +692,8 @@
       "brief": "Brief",
       "research": "Research",
       "outline": "Outline",
-      "content": "Content",
-      "images": "Images",
-      "review": "Review",
+      "slides": "Slides",
+      "review": "Final review",
       "publish": "Publish"
     },
     "templates": {
@@ -966,6 +962,21 @@
       "consent": "I agree to send this description and the photo selected below to the Grok Bot, to be processed by OpenAI (ChatGPT). The new cover counts towards the monthly limit.",
       "refused": "The carousel was created, but the cover could not be generated. {reason} Slide 1 uses your library photo for now. You can choose another cover on the publish step.",
       "open": "Open the carousel"
+    },
+    "slidesStep": {
+      "picturesReady": "{count, plural, =0 {The pictures are ready. Check each slide and approve it.} one {The picture is ready. Check the slide and approve it.} other {The # pictures are ready. Check each slide and approve it.}}",
+      "again": {
+        "texts": {
+          "label": "Ask for another version of the texts",
+          "hint": "Every slide is written again from what you say. What you changed by hand is replaced. To change only a part, select it on the slide.",
+          "send": "Ask for another version"
+        },
+        "pictures": {
+          "label": "Ask for other pictures",
+          "hint": "Every picture is made again from what you say. The texts stay as they are.",
+          "send": "Ask for other pictures"
+        }
+      }
     }
   },
   "blogEditorial": {
@@ -1065,18 +1076,8 @@
         "images": "Images"
       }
     },
-    "persona": {
-      "belowThreshold": "Persona voice match is below the required threshold. Revise content before approving.",
-      "belowThresholdSlides": "Persona voice match is below {threshold}/100 on {slides}. Revise these slides before approving.",
-      "belowThresholdCompany": "Voice match is below {threshold}/100 on {slides}. Use the automatic fix or rewrite the Portuguese text of these slides.",
-      "personText": "Rewritten by a person, no voice score needed: slide {slides}. The legal and wording rules still apply.",
-      "slideScore": "Slide {slide} ({score}/100)"
-    },
     "presentation": {
-      "blockedApproval": "Blocking presentation violations must be resolved before approving content.",
-      "editBudgetBlocked": "Edited copy exceeds the presentation field budgets. Shorten the highlighted fields before approving.",
-      "unsavedEdits": "Edited slide copy will be submitted with approval using the current workflow version.",
-      "designReviseDisabled": "Requesting a plain revision is disabled while blocking violations are present — it does not change the slide text. Use \"Edit slide copy\" or \"Send back to content\" above."
+      "blockedApproval": "Blocking presentation violations must be resolved before approving content."
     },
     "publishReady": "Final review approved. Open the publish panel to release the carousel to the public site.",
     "gate": {
@@ -1122,7 +1123,6 @@
       "slideLabel": "Slide {index}",
       "drawn": {
         "sentence": "This is the sentence on the slide.",
-        "fieldsNotShown": "This is the sentence on the slide. The fields below do not appear on it.",
         "source": "Source in the slide footer: {source}",
         "labels": "Handwritten in the drawing ({language}):"
       },
@@ -1132,22 +1132,6 @@
       "violationsTitle": "Presentation violations",
       "violationSeverityBlocker": "Blocker",
       "violationSeverityWarning": "Warning",
-      "designTitle": "Design review",
-      "designReady": "Design tokens are applied. Approve to generate slide images.",
-      "designPending": "Review the outline and content above, then approve to apply design and generate images.",
-      "designRecovery": {
-        "blockedTitle": "Content violations are blocking the design step",
-        "hint": "Fix these violations by editing the slide copy directly or by sending the workflow back to the content phase. Requesting a plain revision does not change the text.",
-        "editAction": "Edit slide copy",
-        "sendBackAction": "Send back to content",
-        "submitEdits": "Submit edited copy",
-        "cancel": "Cancel",
-        "sendBackFeedbackLabel": "Feedback for content regeneration",
-        "sendBackFeedbackPlaceholder": "Describe what the content phase should fix (e.g. remove scaffold text from slide 4)…",
-        "sendBackSubmit": "Send back",
-        "sendBackFeedbackRequired": "Feedback is required to send the workflow back to content.",
-        "violationHint": "Open the editor for this slide"
-      },
       "structuredItems": "Structured items",
       "structuredItemLabel": "Item {index} body",
       "structuredItemTitleLabel": "Item {index} title",
@@ -1164,7 +1148,6 @@
         "remaining": "{count, plural, one {Could not fix # issue automatically.} other {Could not fix # issues automatically.}} Edit the highlighted fields or request a revision."
       },
       "outlineSlides": "{count, plural, one {# slide in outline} other {# slides in outline}}",
-      "imagesTitle": "Generated images",
       "imagePromptsTitle": "Slide image prompts",
       "imagePromptsCount": "{count} prompts",
       "imagePromptForSlide": "Slide {index} image prompt",
@@ -1176,7 +1159,7 @@
       "insightQuoteLabel": "Quote card",
       "insightQuoteAria": "Quote from {name}",
       "insightQuoteSource": "{handle} · {platform}",
-      "imagePromptsLink": "{count, plural, one {# image prompt is available in the Images step.} other {# image prompts are available in the Images step.}}",
+      "imagePromptsLink": "{count, plural, one {# image prompt is available in the Slides step.} other {# image prompts are available in the Slides step.}}",
       "emptyPhase": "No generated content is available for this phase yet. Try refreshing or re-approving the previous step.",
       "finalReview": {
         "title": "Final review",
@@ -1286,25 +1269,15 @@
         "slidesToFix": "Slides to fix:",
         "slideLink": "Slide {slide}",
         "submitManualFixes": "Submit manual fixes",
-        "submittingManualFixes": "Submitting fixes…",
-        "manualFixesHint": "Fix the highlighted fields and submit your manual fixes. This saves the edits and validates again; it does not approve the step."
+        "submittingManualFixes": "Submitting fixes…"
       },
       "copyField": {
         "chars": "{count, plural, one {# character} other {# characters}}",
         "charsOfMax": "{count}/{max} characters",
         "linesOfMax": "{count}/{max} lines",
         "overBudget": "over the limit: the validator will block this copy",
-        "emphasisHint": "Emphasis in this column: use {example}",
-        "emphasisMismatch": "This copy uses the other language's emphasis markup; here use {example}",
-        "emphasisConvert": "Convert emphasis",
-        "itemHeading": "{list} {index}",
-        "itemTitle": "Item title",
         "itemBody": "Item body",
-        "checklistLine": "Checklist line (as shown on the slide)",
-        "checklistLineBody": "Line body (not shown on the slide)",
-        "addItem": "Add {list}",
         "removeItem": "Remove {list} {index}",
-        "itemSlotsHint": "Adding or removing an item changes PT and EN together.",
         "itemLists": {
           "summary_points": "Summary point",
           "features": "Feature",
@@ -1316,7 +1289,6 @@
           "creator_handle": "Creator handle",
           "creator_website": "Creator website"
         },
-        "extraPart": "{field} · {part}",
         "extraParts": {
           "title": "title",
           "body": "body",
@@ -1400,7 +1372,8 @@
         "written": "{done} of {total} slides written",
         "reread": "{done} of {total} slides reread",
         "pictures": "{done} of {total} pictures ready",
-        "time": "started {minutes} min ago"
+        "time": "started {minutes} min ago",
+        "seconds": "started {seconds} s ago"
       },
       "waitingAhead": "{count, plural, =0 {Your carousel is next.} one {1 carousel to finish, then I start yours.} other {# carousels to finish, then I start yours.}}",
       "waitingHint": "You can close this page, I start all the same.",
@@ -3037,7 +3010,9 @@
       "approved": "Approved",
       "draft": "Draft",
       "toFix": "{count} to fix",
-      "noPicture": "No picture"
+      "noPicture": "No picture",
+      "drawing_now": "Drawing",
+      "queued": "In line"
     },
     "stage": {
       "label": "Slide",
@@ -3048,7 +3023,10 @@
       "approve": "Approve slide",
       "reopen": "Reopen slide",
       "failed": "The slide could not be drawn.",
-      "retry": "Try again"
+      "retry": "Try again",
+      "pictureComes": "The picture of this slide appears here",
+      "pictureQueued": "The picture of this slide is in line",
+      "approveLater": "You can approve once the picture is on the slide"
     },
     "text": {
       "title": "Texts",
@@ -3242,8 +3220,7 @@
       "keepMine": "Put my changes on top",
       "notSaved": "Your last changes could not be saved. They are still on this page.",
       "saveAgain": "Save again",
-      "running": "The carousel is being made. You can change the slides when it is done.",
-      "pictures": "The pictures are being reviewed. Approve them on the carousel page, then change the slides here.",
+      "running": "The carousel is being made. You can change the slides when this part ends.",
       "refused": "Slide {number} was not approved. The list beside it says what to fix.",
       "finishing": "Making the files. This can take a few minutes; the earlier files stay until the new ones are ready.",
       "filesPending": "The new files are being made; the earlier ones stay until they are ready. If this takes more than a few minutes, finish again.",
@@ -3252,7 +3229,6 @@
       "approvalNeeded": "The new files are ready. The texts changed, so the carousel has to be approved again before it can be published.",
       "approveAgain": "Review and approve it",
       "seeFiles": "See and publish them",
-      "pictureLater": "This slide's picture is made after the texts are approved.",
       "pictureMissing": "The picture of slide {number} was not made. The carousel does not finish without it.",
       "makePicture": "Make the picture again"
     },
@@ -3266,12 +3242,33 @@
       "carousel_published": "This carousel is already published, so its texts cannot change.",
       "review_not_reopened": "This carousel can no longer be approved again, so its texts cannot change.",
       "nothing_to_finish": "Nothing changed since the last files.",
-      "waiting_for_pictures": "The pictures have to be approved first.",
+      "waiting_for_pictures": "The pictures have to be ready first.",
       "persona_score_too_low": "The texts do not sound like the persona yet. Rewrite them here, or ask for a new version on the carousel page.",
       "rubric_score_too_low": "A quality score is below its minimum. Rewrite the slides the carousel page points to.",
       "presentation_validation_blocked": "Something still has to be fixed on the slides before you finish.",
       "not_assigned_reviewer": "Only the reviewer of this carousel can finish it.",
       "failed": "The files could not be made. The earlier ones are unchanged. Try again."
+    },
+    "pictures": {
+      "asked": "The texts are ready. The pictures are made from them, and you can keep editing meanwhile.",
+      "start": "Create the pictures",
+      "startAnyway": "Create the pictures like this",
+      "reasons": {
+        "voice_score": "The pictures wait: the text sounds little like your voice, {detail} out of 100. Change the texts of the slides with a low score and create the pictures.",
+        "voice_not_scored": "The pictures wait: the voice of the text was not measured. Read the texts and create the pictures.",
+        "blocked_phrase": "The pictures wait: there is a phrase that is not allowed, {detail}. Change the text and create the pictures.",
+        "quality": "The pictures wait: {detail, select, none {a check found something in the slides} other {a check found something on slide {detail}}}. Fix it and create the pictures.",
+        "design": "The pictures wait: the design check did not pass. Fix the marked slides and create the pictures.",
+        "came_back": "The pictures did not start after the last try. Try again.",
+        "other_reviewer": "Someone else was chosen to review this carousel. They create the pictures.",
+        "check_failed": "The pictures wait: a check did not pass. Look at the marked slides and create the pictures."
+      },
+      "refused": {
+        "voice_score_too_low": "The voice score is below the minimum and no text changed. Change the texts with a low score, or ask for another version below the editor.",
+        "slide_draft_changed": "The slides changed in another window. These are the newest ones: check them and try again.",
+        "slides_held": "Something on the marked slides has to be fixed. Fix it and try again.",
+        "failed": "The pictures did not start. Your changes are saved. Try again."
+      }
     }
   }
 }

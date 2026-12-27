@@ -1,8 +1,7 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { DeploymentProvider } from "@/components/providers";
 import { ContentViolationList } from "./content-phase-violations";
-import { ViolationList } from "./design-recovery-sections";
 
 /** Gherkin: tests/features/review-labels-ae0715.feature. */
 
@@ -15,17 +14,10 @@ const PROBLEM = {
   severity: "warning" as const,
 };
 
-function renderBoth(personal: boolean): void {
+function renderProblem(personal: boolean): void {
   render(
     <DeploymentProvider personal={personal}>
       <ContentViolationList violations={[PROBLEM]} />
-      <ViolationList
-        violations={[PROBLEM]}
-        onSelect={vi.fn()}
-        selectHint="open"
-        slideLabel={(index) => `Slide ${index}`}
-        severityLabel={() => "Warning"}
-      />
     </DeploymentProvider>,
   );
 }
@@ -33,15 +25,15 @@ function renderBoth(personal: boolean): void {
 describe("the code of a problem", () => {
   /** Scenario: A company reads problems without their code */
   it("is not shown to a company", () => {
-    renderBoth(false);
-    expect(screen.getAllByRole("listitem")).toHaveLength(2);
-    expect(screen.getByText(/Slide 2 names no source/)).toBeInTheDocument();
+    renderProblem(false);
+    expect(screen.getAllByRole("listitem")).toHaveLength(1);
+    expect(screen.getByText(/shows no source/)).toBeInTheDocument();
     expect(screen.queryByText(CODE)).toBeNull();
   });
 
   /** Scenario: The personal studio keeps the code */
   it("stays in the personal studio", () => {
-    renderBoth(true);
-    expect(screen.getAllByText(CODE)).toHaveLength(2);
+    renderProblem(true);
+    expect(screen.getAllByText(CODE)).toHaveLength(1);
   });
 });

@@ -3,109 +3,96 @@
 import { useTranslations } from "next-intl";
 import {
   EmphasizedText,
-  fieldDomId,
-  fieldErrorKey,
+  isPresentationStructuredItemList,
+  listPresentationStructuredItems,
+  listStructuredExtras,
   presentationBody,
   presentationHeading,
+  PRESENTATION_STRUCTURED_ITEM_LIST_KEYS,
+  PresentationStructuredItems,
   resolveBodyBudget,
   resolveHeadingBudget,
-  type EditableCopyField,
+  type PresentationLocaleKey,
 } from "@/modules/editorial";
+import type { LocalizedSlideReview } from "@/modules/publishing";
 
-import {
-  ContentCopyField,
-  CopyLengthCounter,
-  EmphasisConventionHint,
-} from "./content-phase-copy-field";
+import { CopyLengthCounter } from "./copy-length-counter";
+import { IconRow, ReadOnlyExtra } from "./content-phase-readonly-extras";
 
-import { CONTENT_REVIEW_ID_PREFIX } from "./content-phase-structured-fields";
-import { PresentationExtras } from "./content-phase-locale-extras";
-import type { ContentLocaleFieldsProps } from "./content-phase-locale-extras";
+export interface ContentLocaleFieldsProps {
+  slide: LocalizedSlideReview;
+  localeKey: PresentationLocaleKey;
+  localeLabel: string;
+  /** Drives the copy budgets (every policy version has them). */
+  policyVersion?: string | null;
+}
 
-export { CONTENT_REVIEW_ID_PREFIX };
-
-function CopyField({
-  props,
-  field,
-  value,
-}: Readonly<{
-  props: ContentLocaleFieldsProps;
-  field: EditableCopyField;
-  value: string;
-}>): React.ReactElement {
-  const t = useTranslations("editorialWorkflow.review");
-  const { slide, localeKey, policyVersion } = props;
-  const budget =
-    field === "heading"
-      ? resolveHeadingBudget(slide.slide_type, policyVersion)
-      : resolveBodyBudget(slide.slide_type, policyVersion);
-  const key = fieldErrorKey(slide.slide_index, localeKey, field);
-  if (!props.onCopyChange) {
-    return (
-      <>
-        <p
-          className={
-            field === "heading"
-              ? "font-medium text-[var(--color-text)]"
-              : "whitespace-pre-wrap text-[var(--color-text-muted)] text-xs"
-          }
-        >
-          <EmphasizedText text={value} />
-        </p>
-        {budget ? <CopyLengthCounter value={value} budget={budget} /> : null}
-      </>
-    );
-  }
-  const onCopyChange = props.onCopyChange;
-  return (
-    <ContentCopyField
-      id={fieldDomId(CONTENT_REVIEW_ID_PREFIX, key)}
-      label={field === "heading" ? t("headingLabel") : t("bodyLabel")}
-      value={value}
-      rows={field === "heading" ? 2 : 4}
-      localeKey={localeKey}
-      budget={budget}
-      violations={props.fieldErrors.get(key)}
-      onChange={(next) =>
-        onCopyChange({
-          slideIndex: slide.slide_index,
-          locale: localeKey,
-          field,
-          value: next,
-        })
-      }
-    />
+function hasItems(presentation: Record<string, unknown>): boolean {
+  return PRESENTATION_STRUCTURED_ITEM_LIST_KEYS.some((key) =>
+    isPresentationStructuredItemList(presentation[key]),
   );
 }
 
-/**
- * One locale column of a content-review slide (read-only or editable).
- *
- * An editable heading shows what is stored (even empty) so it can be fixed.
- */
+/** What a slide has besides its title and text. */
+function PresentationExtras({
+  slide,
+  localeKey,
+  localeLabel,
+}: Readonly<ContentLocaleFieldsProps>): React.ReactElement {
+  const presentation = slide[localeKey];
+  const extras = listStructuredExtras(presentation);
+  return (
+    <>
+      <IconRow presentation={presentation} localeLabel={localeLabel} />
+      {hasItems(presentation) ? (
+        <PresentationStructuredItems
+          items={listPresentationStructuredItems(presentation)}
+        />
+      ) : null}
+      {extras.length > 0 ? (
+        <div className="space-y-1 pt-1">
+          {extras.map(({ key, value }) => (
+            <ReadOnlyExtra
+              key={`${localeLabel}-${key}`}
+              extraKey={key}
+              value={value}
+            />
+          ))}
+        </div>
+      ) : null}
+    </>
+  );
+}
+
+/** One language of a slide, to read. */
 export function ContentLocaleFields(
   props: Readonly<ContentLocaleFieldsProps>,
 ): React.ReactElement {
   const t = useTranslations("editorialWorkflow.review");
-  const { slide, localeKey, localeLabel } = props;
+  const { slide, localeKey, localeLabel, policyVersion } = props;
   const presentation = slide[localeKey];
-  const canEdit = props.onCopyChange !== undefined;
-  const heading = canEdit
-    ? presentationHeading(presentation, "")
-    : presentationHeading(presentation, t("untitledSlide"));
+  const heading = presentationHeading(presentation, t("untitledSlide"));
+  const body = presentationBody(presentation);
+  const headingBudget = resolveHeadingBudget(slide.slide_type, policyVersion);
+  const bodyBudget = resolveBodyBudget(slide.slide_type, policyVersion);
   return (
     <div className="space-y-1 rounded-md border border-[var(--color-border)] p-2">
       <p className="font-medium text-[var(--color-text-muted)] text-xs uppercase tracking-wide">
         {localeLabel}
       </p>
-      {canEdit ? <EmphasisConventionHint localeKey={localeKey} /> : null}
-      <CopyField props={props} field="heading" value={heading} />
-      <CopyField
-        props={props}
-        field="body"
-        value={presentationBody(presentation)}
-      />
-      <PresentationExtras props={props} />
+      <p className="font-medium text-[var(--color-text)]">
+        <EmphasizedText text={heading} />
+      </p>
+      {headingBudget ? (
+        <CopyLengthCounter value={heading} budget={headingBudget} />
+      ) : null}
+      <p className="whitespace-pre-wrap text-[var(--color-text-muted)] text-xs">
+        <EmphasizedText text={body} />
+      </p>
+      {bodyBudget ? (
+        <CopyLengthCounter value={body} budget={bodyBudget} />
+      ) : null}
+      <PresentationExtras {...props} />
     </div>
   );
 }

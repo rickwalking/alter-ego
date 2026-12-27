@@ -20,25 +20,13 @@ vi.mock("@/modules/slide-editor", () => ({
   ),
 }));
 
-const stateWithPrompts: EditorialWorkflowState = {
+const waitingState: EditorialWorkflowState = {
   project_id: "project-1",
-  current_phase: EDITORIAL_PHASES.IMAGES,
+  current_phase: EDITORIAL_PHASES.FINAL_REVIEW,
   phase_status: WORKFLOW_PHASE_STATUS.AWAITING_HUMAN,
   research_findings: [],
   outline: [],
   slide_drafts: [],
-  slide_image_prompts: [
-    {
-      slide_index: 1,
-      title: "AI security hook",
-      image_prompt: "Cybersecurity analyst reviewing AI risk dashboard",
-    },
-    {
-      slide_index: 2,
-      title: "Risk pattern",
-      image_prompt: "Layered threat model diagram with clear contrast",
-    },
-  ],
   status: "draft",
 };
 
@@ -68,8 +56,8 @@ function buildWorkflow(
 
 function renderPanel(
   state: EditorialWorkflowState,
-  viewStepId: CreateStepId = CREATE_STEP_IDS.IMAGES,
-  workflowStepId: CreateStepId = CREATE_STEP_IDS.IMAGES,
+  viewStepId: CreateStepId = CREATE_STEP_IDS.REVIEW,
+  workflowStepId: CreateStepId = CREATE_STEP_IDS.REVIEW,
 ): void {
   render(
     <CreateWorkflowPanel
@@ -88,34 +76,16 @@ function renderPanel(
 describe("CreateWorkflowPanel changes in the slide editor", () => {
   // Scenario: Approving while changes wait in the slide editor
   it.each([
-    [EDITORIAL_PHASES.IMAGES, CREATE_STEP_IDS.IMAGES, true],
+    [EDITORIAL_PHASES.FINAL_REVIEW, CREATE_STEP_IDS.REVIEW, true],
     [EDITORIAL_PHASES.OUTLINE, CREATE_STEP_IDS.OUTLINE, false],
   ])("looks for them at %s: %s %s", (phase, step, looks) => {
     renderPanel(
-      { ...stateWithPrompts, current_phase: phase, lock_version: 4 },
+      { ...waitingState, current_phase: phase, lock_version: 4 },
       step,
       step,
     );
     const notice = screen.queryByText(`edits wait at ${phase}:4`);
     expect(notice !== null).toBe(looks);
-  });
-});
-
-describe("CreateWorkflowPanel image prompts", () => {
-  it("shows image prompts and prompt artifact count on the images tab", () => {
-    renderPanel(stateWithPrompts);
-
-    expect(screen.getByText("2 image prompts ready")).toBeInTheDocument();
-    expect(screen.getByText("Slide image prompts")).toBeInTheDocument();
-    expect(screen.getByLabelText("Image prompt for slide 1")).toHaveValue(
-      "Cybersecurity analyst reviewing AI risk dashboard",
-    );
-  });
-
-  it("hides image prompts outside the images tab", () => {
-    renderPanel(stateWithPrompts, CREATE_STEP_IDS.CONTENT);
-
-    expect(screen.queryByText("Slide image prompts")).not.toBeInTheDocument();
   });
 });
 
@@ -180,8 +150,8 @@ describe("CreateWorkflowPanel live gates (AE-0415)", () => {
         current_phase: EDITORIAL_PHASES.CONTENT,
         phase_status: WORKFLOW_PHASE_STATUS.IN_PROGRESS,
       }),
-      CREATE_STEP_IDS.CONTENT,
-      CREATE_STEP_IDS.CONTENT,
+      CREATE_STEP_IDS.SLIDES,
+      CREATE_STEP_IDS.SLIDES,
     );
 
     expect(screen.getByTestId("run-progress-banner")).toBeInTheDocument();
@@ -193,68 +163,21 @@ describe("CreateWorkflowPanel live gates (AE-0415)", () => {
   });
 });
 
-describe("CreateWorkflowPanel persona gate (AE-0415, B01)", () => {
-  const contentGate = (
-    personaScores: Record<string, unknown>,
-  ): EditorialWorkflowState =>
-    gateState({
-      current_phase: EDITORIAL_PHASES.CONTENT,
-      persona_scores: personaScores,
-    });
-
-  // Scenario: A 0-10 persona score is read on the 0-100 scale
-  it("does not block approval for a 0-10 score above the threshold", () => {
-    renderPanel(
-      contentGate({ slide_1: { overall: 84 }, slide_2: { overall: 8.7 } }),
-      CREATE_STEP_IDS.CONTENT,
-      CREATE_STEP_IDS.CONTENT,
-    );
-    expect(screen.queryByText(/Persona voice match/)).not.toBeInTheDocument();
-  });
-
-  // Scenario: An unscored slide is ignored by the persona gate
-  it("ignores unscored slides", () => {
-    renderPanel(
-      contentGate({ slide_1: { overall: 80 }, slide_4: { overall: 0 } }),
-      CREATE_STEP_IDS.CONTENT,
-      CREATE_STEP_IDS.CONTENT,
-    );
-    expect(screen.queryByText(/Persona voice match/)).not.toBeInTheDocument();
-  });
-
-  // Scenario: The persona hint names the slides below the threshold
-  it("names the slides below the threshold with their scores", () => {
-    renderPanel(
-      contentGate({ slide_3: { overall: 91 }, slide_2: { overall: 6.5 } }),
-      CREATE_STEP_IDS.CONTENT,
-      CREATE_STEP_IDS.CONTENT,
-    );
-    expect(
-      screen.getByText(
-        "Persona voice match is below 70/100 on Slide 2 (65/100). Revise these slides before approving.",
-      ),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole("button", { name: "Approve Phase" }),
-    ).toBeDisabled();
-  });
-});
-
 /** Scenarios: tests/features/workflow-stream-recovery-ae0440.feature. */
 describe("CreateWorkflowPanel live updates (AE-0440)", () => {
   function renderWithTransport(
     workflow: ReturnType<typeof useEditorialWorkflow>,
-    viewStepId: CreateStepId = CREATE_STEP_IDS.IMAGES,
+    viewStepId: CreateStepId = CREATE_STEP_IDS.REVIEW,
   ): void {
     render(
       <CreateWorkflowPanel
-        projectId={stateWithPrompts.project_id}
+        projectId={waitingState.project_id}
         topic="AI security"
         audience="Security leaders"
         brief="Review AI security risks"
         workflow={workflow}
         viewStepId={viewStepId}
-        workflowStepId={CREATE_STEP_IDS.IMAGES}
+        workflowStepId={CREATE_STEP_IDS.REVIEW}
       />,
     );
   }
@@ -264,7 +187,7 @@ describe("CreateWorkflowPanel live updates (AE-0440)", () => {
   it("shows the disconnected state and retries on click", async () => {
     const reconnectLiveUpdates = vi.fn();
     renderWithTransport(
-      buildWorkflow(stateWithPrompts, {
+      buildWorkflow(waitingState, {
         transportMode: EDITORIAL_WORKFLOW_TRANSPORT_MODE.DISCONNECTED,
         reconnectLiveUpdates,
       }),
@@ -277,17 +200,17 @@ describe("CreateWorkflowPanel live updates (AE-0440)", () => {
 
   it("shows the disconnected state on a past step too", () => {
     renderWithTransport(
-      buildWorkflow(stateWithPrompts, {
+      buildWorkflow(waitingState, {
         transportMode: EDITORIAL_WORKFLOW_TRANSPORT_MODE.DISCONNECTED,
       }),
-      CREATE_STEP_IDS.CONTENT,
+      CREATE_STEP_IDS.SLIDES,
     );
 
     expect(screen.getByTestId("live-updates-disconnected")).toBeInTheDocument();
   });
 
   it("hides the disconnected state while the stream is live", () => {
-    renderWithTransport(buildWorkflow(stateWithPrompts));
+    renderWithTransport(buildWorkflow(waitingState));
 
     expect(
       screen.queryByTestId("live-updates-disconnected"),

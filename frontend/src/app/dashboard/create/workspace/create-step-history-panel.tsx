@@ -6,8 +6,6 @@ import {
   type CreateStepId,
 } from "@/app/dashboard/create/step-ids";
 import {
-  ContentHistory,
-  ImagesHistory,
   OutlineHistory,
   PublishHistory,
   ResearchHistory,
@@ -27,8 +25,6 @@ const STEP_HISTORY_SECTIONS: Partial<
 > = {
   [CREATE_STEP_IDS.RESEARCH]: ResearchHistory,
   [CREATE_STEP_IDS.OUTLINE]: OutlineHistory,
-  [CREATE_STEP_IDS.CONTENT]: ContentHistory,
-  [CREATE_STEP_IDS.IMAGES]: ImagesHistory,
   [CREATE_STEP_IDS.REVIEW]: ReviewHistory,
   [CREATE_STEP_IDS.PUBLISH]: PublishHistory,
 };

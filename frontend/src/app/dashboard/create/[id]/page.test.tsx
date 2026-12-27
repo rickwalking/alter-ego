@@ -170,6 +170,16 @@ vi.mock("@/app/dashboard/create/workspace/workflow-step-content", () => ({
   ),
 }));
 
+vi.mock("@/app/dashboard/create/workspace/slides-step", () => ({
+  SlidesStep: () => <div>slides-editor</div>,
+}));
+vi.mock("@/app/dashboard/create/workspace/slides-step-tools", () => ({
+  SlidesStepTools: ({ live }: { live: boolean }) => (
+    <div>tools live:{String(live)}</div>
+  ),
+}));
+vi.mock("./drawing-font", () => ({ drawingFont: { className: "font" } }));
+
 const project = {
   id: "p1",
   topic: "AI",
@@ -368,17 +378,17 @@ describe("CreateWorkspacePage", () => {
   it("moves an active workflow off the brief step", () => {
     setWorkflow(workflowState());
     render(<CreateWorkspacePage />);
-    expect(screen.getByText("progress:content")).toBeInTheDocument();
+    expect(screen.getByText("progress:slides")).toBeInTheDocument();
     expect(
       screen.getByText("completed:brief,research,outline"),
     ).toBeInTheDocument();
     expect(nav.replace).toHaveBeenCalledWith(
-      "/dashboard/create/p1?step=content",
+      "/dashboard/create/p1?step=slides",
     );
     expect(hooks.follow).toHaveBeenCalledWith(
       expect.objectContaining({
         activeStepId: "brief",
-        workflowStepId: "content",
+        workflowStepId: "slides",
         hasActiveWorkflow: true,
       }),
     );
@@ -386,27 +396,55 @@ describe("CreateWorkspacePage", () => {
 
   it("follows the workflow with a replace", () => {
     setWorkflow(workflowState());
-    nav.step = "content";
+    nav.step = "slides";
     render(<CreateWorkspacePage />);
     expect(nav.replace).not.toHaveBeenCalled();
     const { onFollow } = hooks.follow.mock.calls[0]?.[0] as {
       onFollow: (id: string) => void;
     };
-    onFollow("images");
+    onFollow("review");
     expect(nav.replace).toHaveBeenCalledWith(
-      "/dashboard/create/p1?step=images",
+      "/dashboard/create/p1?step=review",
     );
   });
 
   it("routes step changes, sending publish to its own page", () => {
     setWorkflow(workflowState());
-    nav.step = "content";
+    nav.step = "slides";
     render(<CreateWorkspacePage />);
-    expect(screen.getByText("workflow-step:content")).toBeInTheDocument();
+    expect(screen.getByText("slides-editor")).toBeInTheDocument();
     fireEvent.click(screen.getByText("step-publish"));
     expect(nav.push).toHaveBeenCalledWith("/dashboard/create/p1/publish");
     fireEvent.click(screen.getByText("step-outline"));
     expect(nav.push).toHaveBeenCalledWith("/dashboard/create/p1?step=outline");
+  });
+
+  /** Gherkin: slides-step-ae0742.feature */
+  // Scenario: The first texts are being written
+  it("keeps the ordinary step while the first texts are written", () => {
+    const writing = { phase_status: WORKFLOW_PHASE_STATUS.IN_PROGRESS };
+    setWorkflow(workflowState(writing));
+    nav.step = "slides";
+    const { rerender } = render(<CreateWorkspacePage />);
+    expect(screen.getByText("workflow-step:slides")).toBeInTheDocument();
+    expect(screen.queryByText("slides-editor")).not.toBeInTheDocument();
+
+    setWorkflow(workflowState());
+    rerender(<CreateWorkspacePage />);
+    expect(screen.getByText("slides-editor")).toBeInTheDocument();
+    expect(screen.getByText("tools live:true")).toBeInTheDocument();
+    expect(screen.getByText("sidebar")).toBeInTheDocument();
+  });
+
+  // Scenario: The slides stay open to look at after the step
+  it("opens the editor from a later step without its tools", () => {
+    setWorkflow(
+      workflowState({ current_phase: EDITORIAL_PHASES.FINAL_REVIEW }),
+    );
+    nav.step = "slides";
+    render(<CreateWorkspacePage />);
+    expect(screen.getByText("slides-editor")).toBeInTheDocument();
+    expect(screen.getByText("tools live:false")).toBeInTheDocument();
   });
 
   it("hands the publish step off to the publish page", () => {
@@ -422,7 +460,7 @@ describe("CreateWorkspacePage", () => {
     const start = setWorkflow(
       workflowState({ phase_status: WORKFLOW_PHASE_STATUS.FAILED }),
     );
-    nav.step = "content";
+    nav.step = "slides";
     render(<CreateWorkspacePage />);
     fireEvent.click(screen.getByText("retry-card"));
     await waitFor(() =>
@@ -482,7 +520,7 @@ describe("CreateWorkspacePage", () => {
   /** Scenario: Stuck failed phases keep Reprocessar visible */
   it("renders Reprocessar before the failed workflow content", () => {
     setWorkflow(workflowState({ phase_status: WORKFLOW_PHASE_STATUS.FAILED }));
-    nav.step = "content";
+    nav.step = "slides";
     setReprocess({ stuckKind: "dead_letter" });
     render(<CreateWorkspacePage />);
     const control = screen.getByText("reprocess-control");
@@ -530,11 +568,11 @@ describe("CreateWorkspacePage", () => {
   // Scenario: The Retry button shows on a blocked gate
   it("renders Retry above a blocked gate's phase content", () => {
     setWorkflow(workflowState());
-    nav.step = "content";
+    nav.step = "slides";
     setRetry({ visible: true });
     render(<CreateWorkspacePage />);
     const control = screen.getByText("retry-control");
-    const content = screen.getByText("workflow-step:content");
+    const content = screen.getByText("slides-editor");
     expect(
       control.compareDocumentPosition(content) &
         Node.DOCUMENT_POSITION_FOLLOWING,
@@ -546,7 +584,7 @@ describe("CreateWorkspacePage", () => {
     setWorkflow(
       workflowState({ phase_status: WORKFLOW_PHASE_STATUS.REJECTED }),
     );
-    nav.step = "content";
+    nav.step = "slides";
     setRetry({ visible: true });
     render(<CreateWorkspacePage />);
     expect(screen.getByText("retry-control")).toBeInTheDocument();
@@ -557,7 +595,7 @@ describe("CreateWorkspacePage", () => {
     "hides Retry at %s when the capability refuses",
     (phaseStatus) => {
       setWorkflow(workflowState({ phase_status: phaseStatus }));
-      nav.step = "content";
+      nav.step = "slides";
       render(<CreateWorkspacePage />);
       expect(screen.queryByText("retry-control")).not.toBeInTheDocument();
     },
@@ -568,7 +606,7 @@ describe("CreateWorkspacePage", () => {
     "never shows Retry together with Reprocessar at %s",
     (phaseStatus) => {
       setWorkflow(workflowState({ phase_status: phaseStatus }));
-      nav.step = "content";
+      nav.step = "slides";
       setReprocess({ stuckKind: "dead_letter" });
       setRetry({ visible: true });
       render(<CreateWorkspacePage />);
@@ -591,7 +629,7 @@ describe("CreateWorkspacePage", () => {
     setWorkflow(
       workflowState({ phase_status: WORKFLOW_PHASE_STATUS.IN_PROGRESS }),
     );
-    nav.step = "content";
+    nav.step = "slides";
     setRetry({ toast: { id: 1, message: "accepted", variant: "success" } });
     render(<CreateWorkspacePage />);
     expect(screen.queryByText("retry-control")).not.toBeInTheDocument();
@@ -612,7 +650,7 @@ describe("CreateWorkspacePage", () => {
   it("gives the retry hook the workflow state", () => {
     const state = workflowState({ lock_version: 7 });
     setWorkflow(state);
-    nav.step = "content";
+    nav.step = "slides";
     render(<CreateWorkspacePage />);
     expect(hooks.retryOptions).toHaveBeenCalledWith(
       expect.objectContaining({
