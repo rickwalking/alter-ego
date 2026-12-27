@@ -14,9 +14,6 @@ from __future__ import annotations
 from collections.abc import Mapping
 
 from rag_backend.agents.harness.interrupts import iter_interrupt_values
-from rag_backend.application.services.carousel.content_feedback_lifecycle import (
-    active_feedback_notes,
-)
 from rag_backend.domain.constants.carousel_workflow import (
     INTERRUPT_TYPE_OUTLINE_REVIEW,
     PHASE_OUTLINE,
@@ -26,6 +23,7 @@ from rag_backend.domain.constants.workflow_state_fields import (
     STATE_FIELD_OUTLINE,
     STATE_FIELD_OUTLINE_IN_REVISION,
 )
+from rag_backend.domain.phase_notes import active_feedback_notes
 from rag_backend.domain.round_answer import notes_answered
 
 FIELD_OUTLINE_APPROVED = "outline_approved"

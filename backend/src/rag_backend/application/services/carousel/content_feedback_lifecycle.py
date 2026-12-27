@@ -51,6 +51,7 @@ from rag_backend.domain.constants.workflow_state_fields import (
     STATE_FIELD_PHASE_STATUS,
     STATE_FIELD_PROJECT_ID,
 )
+from rag_backend.domain.phase_notes import active_feedback_notes, phase_map
 
 logger = structlog.get_logger()
 
@@ -97,18 +98,6 @@ def _now() -> str:
     return datetime.now(UTC).isoformat()
 
 
-def _phase_map(state: Mapping[str, object], field: str) -> dict[str, object]:
-    raw = state.get(field)
-    return dict(raw) if isinstance(raw, dict) else {}
-
-
-def _active_texts(state: Mapping[str, object], phase: str) -> list[str]:
-    raw = _phase_map(state, STATE_FIELD_PHASE_FEEDBACK).get(phase)
-    if not isinstance(raw, list):
-        return []
-    return [str(note) for note in raw if str(note).strip()]
-
-
 def _as_note(raw: object) -> FeedbackNote | None:
     if not isinstance(raw, dict) or not isinstance(raw.get(FEEDBACK_ENTRY_NOTE), str):
         return None
@@ -120,7 +109,7 @@ def _as_note(raw: object) -> FeedbackNote | None:
 
 
 def _tagged_notes(state: Mapping[str, object], phase: str) -> list[FeedbackNote]:
-    raw = _phase_map(state, STATE_FIELD_FEEDBACK_NOTES).get(phase)
+    raw = phase_map(state, STATE_FIELD_FEEDBACK_NOTES).get(phase)
     if not isinstance(raw, list):
         return []
     return [note for note in (_as_note(item) for item in raw) if note is not None]
@@ -130,17 +119,12 @@ def _active_notes(state: Mapping[str, object], phase: str) -> list[_Active]:
     """Active texts in order, each matched to its tag (untagged = legacy)."""
     pool = _tagged_notes(state, phase)
     active: list[_Active] = []
-    for text in _active_texts(state, phase):
+    for text in active_feedback_notes(state, phase):
         tag = next((note for note in pool if note["note"] == text), None)
         if tag is not None:
             pool.remove(tag)
         active.append(_Active(text=text, tag=tag))
     return active
-
-
-def active_feedback_notes(state: Mapping[str, object], phase: str) -> list[str]:
-    """The note texts the next regeneration of ``phase`` will use."""
-    return _active_texts(state, phase)
 
 
 def active_note_sources(state: Mapping[str, object], phase: str) -> list[str]:
@@ -155,7 +139,7 @@ def feedback_history(
     state: Mapping[str, object], phase: str
 ) -> list[FeedbackHistoryEntry]:
     """Consumed notes of ``phase``, oldest first (persona feedback loop, AC6)."""
-    raw = _phase_map(state, STATE_FIELD_FEEDBACK_HISTORY).get(phase)
+    raw = phase_map(state, STATE_FIELD_FEEDBACK_HISTORY).get(phase)
     if not isinstance(raw, list):
         return []
     entries: list[FeedbackHistoryEntry] = []
@@ -177,9 +161,9 @@ def add_feedback_note(
     state: Mapping[str, object], new: NewFeedbackNote
 ) -> dict[str, object]:
     """Updates filing ``new`` as an active, tagged note."""
-    texts = _phase_map(state, STATE_FIELD_PHASE_FEEDBACK)
-    texts[new.phase] = [*_active_texts(state, new.phase), new.note]
-    notes = _phase_map(state, STATE_FIELD_FEEDBACK_NOTES)
+    texts = phase_map(state, STATE_FIELD_PHASE_FEEDBACK)
+    texts[new.phase] = [*active_feedback_notes(state, new.phase), new.note]
+    notes = phase_map(state, STATE_FIELD_FEEDBACK_NOTES)
     tag = FeedbackNote(note=new.note, source=new.source, added_at=_now())
     notes[new.phase] = [*_tagged_notes(state, new.phase), tag]
     return {STATE_FIELD_PHASE_FEEDBACK: texts, STATE_FIELD_FEEDBACK_NOTES: notes}
@@ -215,11 +199,11 @@ def _settled_updates(
     split: tuple[list[_Active], list[dict[str, object]]],
 ) -> dict[str, object]:
     kept, moved = split
-    texts = _phase_map(state, STATE_FIELD_PHASE_FEEDBACK)
+    texts = phase_map(state, STATE_FIELD_PHASE_FEEDBACK)
     texts[phase] = [active.text for active in kept]
-    notes = _phase_map(state, STATE_FIELD_FEEDBACK_NOTES)
+    notes = phase_map(state, STATE_FIELD_FEEDBACK_NOTES)
     notes[phase] = [active.tag for active in kept if active.tag is not None]
-    history = _phase_map(state, STATE_FIELD_FEEDBACK_HISTORY)
+    history = phase_map(state, STATE_FIELD_FEEDBACK_HISTORY)
     prior = history.get(phase)
     history[phase] = [*(prior if isinstance(prior, list) else []), *moved]
     return {
