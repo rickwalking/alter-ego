@@ -3,10 +3,8 @@
 from __future__ import annotations
 
 from collections.abc import AsyncIterator, Iterator
+from typing import Protocol
 
-from rag_backend.agents.carousel_editorial_orchestrator import (
-    CarouselEditorialOrchestrator,
-)
 from rag_backend.application.services.carousel.carousel_run_work import (
     get_run_work,
     run_work_event,
@@ -25,6 +23,14 @@ from rag_backend.application.services.carousel.workflow_state import (
     CarouselWorkflowState,
 )
 from rag_backend.domain.constants.carousel_workflow import PHASE_STATUS_AWAITING_HUMAN
+
+
+class WorkflowStateReader(Protocol):
+    """Knows where a carousel's workflow stands."""
+
+    async def get_state(self, project_id: str) -> CarouselWorkflowState | None:
+        """The stored state, or None when the workflow has none yet."""
+        ...
 
 
 def _snapshot(
@@ -59,7 +65,7 @@ def _snapshot(
 
 
 async def stream_workflow_phase_updates(
-    orchestrator: CarouselEditorialOrchestrator,
+    workflow: WorkflowStateReader,
     project_id: str,
     *,
     phase_progress: dict[str, object] | None = None,
@@ -69,7 +75,7 @@ async def stream_workflow_phase_updates(
     A carousel whose first step is being made has no state yet: it gets what is being
     done now instead.
     """
-    state = await orchestrator.get_state(project_id)
+    state = await workflow.get_state(project_id)
     if state is not None and str(state.get("current_phase", "")):
         for event in _snapshot(project_id, state, phase_progress):
             yield event
@@ -81,4 +87,4 @@ async def stream_workflow_phase_updates(
         yield event
 
 
-__all__ = ["stream_workflow_phase_updates"]
+__all__ = ["WorkflowStateReader", "stream_workflow_phase_updates"]
