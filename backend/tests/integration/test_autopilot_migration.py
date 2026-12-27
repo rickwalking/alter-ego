@@ -34,7 +34,8 @@ _IG_MEDIA_PARENT = "e7a91c4d2f60"
 _BOOSTS_REVISION = "a8b9c0d1e2f3"
 _FLAG_REVISION = "b9c0d1e2f3a4"
 _TOKEN_VERSION_REVISION = "c0d1e2f3a4b5"
-ALEMBIC_HEAD = "b6c7d8e9f0a2"
+ALEMBIC_HEAD = "f7e2a4c9b1d8"
+_SITE_REMOVALS_REVISION = "b6c7d8e9f0a2"
 _PICTURE_STARTS_REVISION = "a5b6c7d8e9f1"
 _DASHBOARD_AUTOPILOT_REVISION = "f4a5b6c8d9e0"
 _SLIDE_DRAFTS_REVISION = "e3f4a5b6c8d9"
@@ -112,7 +113,10 @@ def test_autopilot_revision_is_the_only_head() -> None:
     _command, cfg, script_cls = _alembic_config()
     script = script_cls.from_config(cfg)
     assert list(script.get_heads()) == [ALEMBIC_HEAD]
-    site_removals = script.get_revision(ALEMBIC_HEAD)
+    picture_requests = script.get_revision(ALEMBIC_HEAD)
+    assert picture_requests is not None
+    assert picture_requests.down_revision == _SITE_REMOVALS_REVISION
+    site_removals = script.get_revision(_SITE_REMOVALS_REVISION)
     assert site_removals is not None
     assert site_removals.down_revision == _PICTURE_STARTS_REVISION
     picture_starts = script.get_revision(_PICTURE_STARTS_REVISION)

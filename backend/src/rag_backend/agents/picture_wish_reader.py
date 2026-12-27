@@ -20,7 +20,7 @@ from rag_backend.domain.models.picture_wish import (
 from rag_backend.infrastructure.llm.json_utils import extract_json
 
 AGENT_PICTURE_WISH = "picture_wish_reader"
-_DOMAIN, _NAME, _VERSION = "picture_wish", "read", "v1"
+_DOMAIN, _NAME, _VERSION = "picture_wish", "read", "v2"
 _NO_TEXT = "-"
 _SLIDE_LINE = "{number}. {heading} | {scene} | {known}"
 _MAX_SCENE_CHARS = 400

@@ -42,7 +42,7 @@ A person gives one slide another picture, from those that exist or from their co
 - [x] WHEN a file is sent THEN it SHALL be checked, written anew and lose its hidden data.
 - [x] WHEN a slide with a chosen picture never got its own THEN its files SHALL count as complete.
 - [x] WHEN a carousel has no chosen picture THEN its slides and files SHALL stay exactly as they were.
-- [ ] Seen on the live site.
+- [x] Seen on the live site.
 
 ## Gherkin Scenarios
 

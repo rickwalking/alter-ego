@@ -157,6 +157,12 @@ async def test_a_refused_wish_is_answered(
     assert len(updates["outline"]) == _COUNT
 
 
+async def test_words_without_a_change_ask_the_person_back() -> None:
+    # Scenario: An agent only asks back
+    updates = await plan_outline(_step(_Planner(said="Qual ano?")), _state("Corrija"))
+    assert outcome_at(updates, PHASE_OUTLINE) is RoundOutcome.QUESTION
+
+
 def _role_brief(hook_text: str = "") -> ContentModeBrief:
     return ContentModeBrief(
         content_mode=CONTENT_MODE_NEWS_ANALYSIS,

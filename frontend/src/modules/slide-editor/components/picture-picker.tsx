@@ -4,8 +4,7 @@ import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { NeonButton } from "@/components/atoms/neon-button";
 import { NeonModal } from "@/components/molecules/neon-modal";
-import { hasPicturePlace } from "../lib/live-look";
-import { areReady } from "../lib/pictures";
+import { takesPictures } from "../lib/pictures";
 import { NEW_PLACE } from "../look-constants";
 import type { PicturePickerProps } from "../types-picture";
 import { PictureDialog } from "./picture-dialog";
@@ -19,8 +18,7 @@ export function PicturePicker({
   const t = useTranslations("slideEditor.pictureChoice");
   const [open, setOpen] = useState(false);
   const close = (): void => setOpen(false);
-  const body = view.drawing?.bodies[view.slides.indexOf(view.slide)] ?? "";
-  if (!areReady(view.pictures) || !hasPicturePlace(body)) {
+  if (!takesPictures(view)) {
     return null;
   }
   return (

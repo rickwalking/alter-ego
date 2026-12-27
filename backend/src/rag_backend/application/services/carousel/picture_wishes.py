@@ -13,6 +13,7 @@ import shutil
 from pathlib import Path
 
 from rag_backend.domain.models.picture_wish import PictureWish
+from rag_backend.domain.models.slide_look import EARLIER_PICTURES_DIR
 from rag_backend.domain.picture_round import PictureRound
 
 _LINE = "\n@slides {number}: {note}"
@@ -22,7 +23,6 @@ _ROUND = re.compile(r"\n@round (\w+): ([\d,]*)")
 _SENTENCE_END = re.compile(r"(?<=[.!?])\s+")
 _SEPARATOR = ","
 _JOINT = ". "
-_EARLIER_DIR = "earlier"
 _EARLIER_NAME = "{stem}-{stamp}{suffix}"
 
 
@@ -105,7 +105,7 @@ def keep_earlier_picture(image_path: str) -> None:
     path = Path(image_path)
     if not path.is_file():
         return
-    folder = path.parent / _EARLIER_DIR
+    folder = path.parent / EARLIER_PICTURES_DIR
     folder.mkdir(exist_ok=True)
     name = _EARLIER_NAME.format(
         stem=path.stem, stamp=path.stat().st_mtime_ns, suffix=path.suffix

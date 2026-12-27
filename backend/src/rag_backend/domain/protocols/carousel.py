@@ -8,6 +8,7 @@ from uuid import UUID
 from rag_backend.domain.constants.visual_templates import TEMPLATE_NEON_SHELL
 from rag_backend.domain.models import CarouselProject, ResearchSourceType
 from rag_backend.domain.models.cover_generation import CoverEditJob
+from rag_backend.domain.models.picture_edit import PictureEdit
 
 
 class StrategyNotFoundError(LookupError):
@@ -52,6 +53,16 @@ class ImageGenerationService(Protocol):
         output_path: str,
         size: str | None = None,
     ) -> str: ...
+
+
+class EditingImageService(ImageGenerationService, Protocol):
+    """An image service that can also change a picture it is given.
+
+    ``edit_picture`` returns the changed picture as PNG bytes and raises
+    ``RuntimeError`` on any failure or timeout.
+    """
+
+    async def edit_picture(self, edit: PictureEdit) -> bytes: ...
 
 
 class CoverImageEditor(Protocol):

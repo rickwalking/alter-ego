@@ -84,6 +84,9 @@ from rag_backend.infrastructure.database.models.slide_editor import (
     SlideDraftModel,
     SlideDraftVersionModel,
 )
+from rag_backend.infrastructure.database.models.slide_picture_request import (
+    SlidePictureRequestModel,
+)
 from rag_backend.infrastructure.database.models.source_comment import (
     ContentSourceModel,
     ContentVersionModel,
@@ -130,6 +133,7 @@ __all__ = [
     "RubricEvaluationScoreModel",
     "SlideDraftModel",
     "SlideDraftVersionModel",
+    "SlidePictureRequestModel",
     "StudioAgentModel",
     "StudioAutopilotDefaultModel",
     "UserCompanyModel",

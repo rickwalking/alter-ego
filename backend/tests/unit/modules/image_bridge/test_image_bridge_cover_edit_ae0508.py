@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import io
 import json
+from pathlib import Path
 from uuid import UUID
 
 import pytest
@@ -16,6 +17,7 @@ from PIL import Image
 from pydantic import SecretStr
 
 from rag_backend.domain.models.cover_generation import CoverEditJob
+from rag_backend.domain.models.picture_edit import PictureEdit
 from rag_backend.infrastructure.config.settings import Settings
 from rag_backend.modules.image_bridge import (
     IMAGE_BRIDGE_MODEL,
@@ -100,6 +102,30 @@ def _job() -> CoverEditJob:
     )
 
 
+async def test_a_drawn_picture_is_sent_to_be_changed() -> None:
+    """Scenario: The same picture with a small change"""
+    webhook, clock = FakeWebhook(), FakeClock()
+    edit = PictureEdit(
+        job_id=_JOB_ID,
+        project_id="proj-9",
+        prompt="remove the coins",
+        source=Path("slide_3.jpg"),
+        size="1536x1024",
+    )
+    async with sqlite_repository() as repo:
+        clock.on_sleep = _answer(repo, webhook, clock)
+        image = await _service(repo, (webhook, clock)).edit_picture(edit)
+
+    body = webhook.requests[0].payload()
+    inputs = f"{_BASE_URL}/api/v1/image-bridge/jobs/{_JOB_ID}/inputs"
+    assert body["operation"] == "images.edit"
+    assert body["image"] == [f"{inputs}/0"]
+    assert body["size"] == "1536x1024"
+    assert body["metadata"]["content_type"] == "carousel"
+    with Image.open(io.BytesIO(image)) as changed:
+        assert (changed.format, changed.size) == ("PNG", (1536, 1024))
+
+
 async def test_edit_job_links_the_photos_and_returns_a_cover_png() -> None:
     """Scenario: A confirmed generation links the photos and stores a private cover."""
     webhook, clock = FakeWebhook(), FakeClock()
@@ -140,7 +166,7 @@ async def test_edit_job_links_the_photos_and_returns_a_cover_png() -> None:
     assert len(json.dumps(body)) < 4096
     assert job is not None
     assert job.size == "1024x1536"
-    with Image.open(io.BytesIO(image)) as cover:
+    with Image.open(io.io.BytesIO(image)) as cover:
         assert cover.format == "PNG"
         assert cover.size == (1080, 1350)
 

@@ -69,8 +69,11 @@ class NormalizedCreatorAsset:
 
 @dataclass(frozen=True)
 class CreatorAssetUpload:
+    """A sent file; with ``enough`` it is made smaller, but still covers that size."""
+
     content: bytes
     declared_mime: str
+    enough: tuple[int, int] | None = None
 
 
 def validate_and_normalize_creator_asset(
@@ -80,7 +83,7 @@ def validate_and_normalize_creator_asset(
     _validate_upload_size(upload.content)
     _validate_declared_mime(upload.declared_mime)
     _validate_magic_bytes(upload.content, upload.declared_mime)
-    return _decode_and_normalize(upload.content)
+    return _decode_and_normalize(upload)
 
 
 def _validate_upload_size(content: bytes) -> None:
@@ -164,7 +167,18 @@ def open_within_pixel_budget(content: bytes) -> PilImage:
         return Image.open(BytesIO(content))
 
 
-def _decode_and_normalize(content: bytes) -> NormalizedCreatorAsset:
+def _covering(image: PilImage, size: tuple[int, int]) -> PilImage:
+    """The image no larger than it must be to cover ``size``."""
+    from PIL import Image
+
+    scale = max(wanted / side for wanted, side in zip(size, image.size, strict=True))
+    if scale >= 1:
+        return image
+    width, height = (max(1, round(side * scale)) for side in image.size)
+    return image.resize((width, height), Image.Resampling.LANCZOS)
+
+
+def _decode_and_normalize(upload: CreatorAssetUpload) -> NormalizedCreatorAsset:
     """Decode the upload, apply its EXIF orientation and normalize the colour mode.
 
     Transparency is kept so pre-cut PNG or WebP photos sit on the POV slide-1
@@ -173,7 +187,7 @@ def _decode_and_normalize(content: bytes) -> NormalizedCreatorAsset:
     from PIL import Image, ImageOps
 
     try:
-        with open_within_pixel_budget(content) as image:
+        with open_within_pixel_budget(upload.content) as image:
             _reject_if_animated(image)
             width, height = image.size
             _validate_dimensions(width, height)
@@ -190,6 +204,9 @@ def _decode_and_normalize(content: bytes) -> NormalizedCreatorAsset:
     except Exception:
         raise CreatorAssetValidationError(ERR_CREATOR_ASSET_DECODE_FAILED) from None
 
+    if upload.enough is not None:
+        rgb = _covering(rgb, upload.enough)
+        width, height = rgb.size
     buffer = BytesIO()
     try:
         rgb.save(

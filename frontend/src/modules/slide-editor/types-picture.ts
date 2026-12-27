@@ -1,6 +1,15 @@
 import type { Backdrop } from "@/schemas/slide-look";
-import type { PictureChoice, PictureGroup } from "@/schemas/slide-picture";
-import type { PICTURE_PROBLEMS, PICTURE_SOURCES } from "./look-constants";
+import type {
+  PictureChoice,
+  PictureGroup,
+  PictureRequest,
+  PictureRequests,
+} from "@/schemas/slide-picture";
+import type {
+  PICTURE_PROBLEMS,
+  PICTURE_SOURCES,
+  REQUEST_PROBLEMS,
+} from "./look-constants";
 import type { EditorPartProps } from "./types";
 
 export type PictureSource = (typeof PICTURE_SOURCES)[number];
@@ -46,4 +55,76 @@ export interface KeepingPicture {
   problem: PictureProblem | null;
   choose: (choice: PictureChoice) => void;
   send: (file: File) => void;
+}
+
+export type RequestProblem =
+  | (typeof REQUEST_PROBLEMS)[number]
+  | "tooOften"
+  | "failed";
+
+/** What a person wants on one slide, and the picture it has now. */
+export interface PictureWish {
+  slide: number;
+  wish: string;
+  style: string;
+  picture: string | null;
+}
+
+/** The pictures asked for on the slides, and how to ask for one. */
+export interface AskedPictures {
+  asked: PictureRequests | undefined;
+  /** The answers could not be read. */
+  unread: boolean;
+  sending: boolean;
+  /** Why the last wish was not taken. */
+  refused: RequestProblem | null;
+  ask: (wish: PictureWish) => Promise<boolean>;
+  readAgain: () => void;
+}
+
+export interface AskPictureFormProps {
+  name: string;
+  /** What to start with: the wish that got a question or failed, and the style. */
+  wish: string;
+  style: string;
+  left: number;
+  sending: boolean;
+  onAsk: (wish: string, style: string) => void;
+  onCancel: () => void;
+}
+
+export interface PictureOfferProps {
+  request: PictureRequest;
+  name: string;
+  onUse: (picture: string) => void;
+  onAgain: () => void;
+}
+
+export interface PictureAnswerProps {
+  request: PictureRequest;
+  name: string;
+}
+
+/** What came of the wish for one slide, and what its form starts with. */
+export interface SlideRequest {
+  /** The newest request that still has something to say. */
+  request: PictureRequest | null;
+  underWay: boolean;
+  /** Whether a wish can be written now: nothing is being made or offered. */
+  takesWish: boolean;
+  /** The wish that got a question or failed; empty for a new one. */
+  wish: string;
+  /** The style chosen last on this slide, or the one of the carousel. */
+  style: string;
+  /** The person has read it and goes on. */
+  settle: () => void;
+}
+
+export interface AskingProps extends PicturePickerProps {
+  asked: PictureRequests;
+  asking: AskedPictures;
+}
+
+export interface PictureNewsProps extends PictureOfferProps {
+  underWay: boolean;
 }

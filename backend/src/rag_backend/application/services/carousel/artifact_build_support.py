@@ -5,7 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 import shutil
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -25,6 +25,7 @@ from rag_backend.application.services.carousel.artifact_manifest import (
     CarouselArtifactManifest,
 )
 from rag_backend.application.services.carousel.cover_render_guard import cover_identity
+from rag_backend.application.services.carousel.types import unpack_extras
 from rag_backend.domain.constants import (
     HD_SUBDIR_NAME,
     LANGUAGE_EN,
@@ -41,6 +42,12 @@ from rag_backend.domain.constants.carousel_presentation import (
     DEFAULT_PRESENTATION_POLICY_VERSION,
 )
 from rag_backend.domain.models import CarouselProject
+from rag_backend.domain.models.carousel import CarouselSlide
+from rag_backend.domain.models.slide_look import (
+    CHOSEN_PICTURES_DIR,
+    EARLIER_PICTURES_DIR,
+    look_of,
+)
 
 _PDF_FILENAME = "carousel.pdf"
 _SLIDE_FILENAME_TEMPLATE = "slide_{}.jpg"
@@ -76,7 +83,28 @@ def creator_asset_hash(project: CarouselProject) -> str | None:
     return sha256_file(asset_path)
 
 
-def populate_staging(project_root: Path, staging_dir: Path) -> None:
+def _without_unused(
+    images: Path, slides: Sequence[CarouselSlide]
+) -> Callable[[str, list[str]], set[str]]:
+    """Leave out the chosen pictures no slide shows and those that were replaced.
+
+    They stay beside the carousel for an undo; its files never show them.
+    """
+    looks = (look_of(unpack_extras(slide).look) for slide in slides)
+    files = {look.picture_file for look in looks if look is not None}
+    used = {Path(file).name for file in files if file}
+
+    def _ignored(folder: str, names: list[str]) -> set[str]:
+        if Path(folder) == images / CHOSEN_PICTURES_DIR:
+            return set(names) - used
+        return {EARLIER_PICTURES_DIR} & set(names) if Path(folder) == images else set()
+
+    return _ignored
+
+
+def populate_staging(
+    project_root: Path, staging_dir: Path, slides: Sequence[CarouselSlide]
+) -> None:
     if staging_dir.exists():
         shutil.rmtree(staging_dir)
     staging_dir.mkdir(parents=True, exist_ok=True)
@@ -86,7 +114,11 @@ def populate_staging(project_root: Path, staging_dir: Path) -> None:
             shutil.copytree(source, staging_dir / language)
     images_source = project_root / SHARED_IMAGES_DIR_NAME
     if images_source.is_dir():
-        shutil.copytree(images_source, staging_dir / SHARED_IMAGES_DIR_NAME)
+        shutil.copytree(
+            images_source,
+            staging_dir / SHARED_IMAGES_DIR_NAME,
+            ignore=_without_unused(images_source, slides),
+        )
 
 
 def build_manifest(

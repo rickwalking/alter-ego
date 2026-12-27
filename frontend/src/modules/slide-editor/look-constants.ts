@@ -1,4 +1,5 @@
 import { HTTP_STATUS } from "@/constants/api";
+import { IMAGE_STYLES } from "@/constants/create";
 import type {
   Backdrop,
   Shade,
@@ -76,6 +77,35 @@ export const PICTURE_PROBLEMS = {
   tooOften: [HTTP_STATUS.TOO_MANY_REQUESTS],
   failed: [],
 } as const;
+
+/** Who draws, as the studio's team names the role. */
+export const DESIGNER = "design";
+
+export const WISH_LENGTH = { min: 3, max: 600 } as const;
+
+/** From how few pictures left the page says so. */
+export const FEW_LEFT = 5;
+
+/** The styles a picture can be drawn in, as keys of `slideEditor.askPicture.styles`. */
+export const PICTURE_STYLES = Object.values(IMAGE_STYLES);
+
+/** Why no picture was drawn, as keys of `slideEditor.askPicture.problems`. */
+export const REQUEST_PROBLEMS = [
+  "picture_not_drawn_here",
+  "wish_not_read",
+  "not_drawn",
+  "interrupted",
+  "picture_under_way",
+  "too_many_pictures_waiting",
+  "no_pictures_left",
+  "waiting_for_pictures",
+] as const;
+
+/** A sent photo is made smaller until it covers a slide in the large files. */
+export const PHOTO_ENOUGH = { width: 2160, height: 2700 } as const;
+export const PHOTO_QUALITY = 0.92;
+/** In bytes: a photo no larger than a slide and this light is not touched. */
+export const PHOTO_SENT_AS_IT_IS = 2_000_000;
 
 /** Where the template looks at a picture, in percent of what does not fit. */
 export const PLAIN_FOCUS = { x: 50, y: 25 } as const;

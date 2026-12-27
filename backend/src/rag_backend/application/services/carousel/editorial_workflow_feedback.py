@@ -12,6 +12,7 @@ from rag_backend.application.services.carousel.content_feedback_lifecycle import
 )
 from rag_backend.application.services.carousel.editorial_workflow_types import (
     PhaseFeedbackPersistParams,
+    ResumeWorkflowInput,
 )
 from rag_backend.application.services.carousel.workflow_state import (
     CarouselWorkflowState,
@@ -19,7 +20,14 @@ from rag_backend.application.services.carousel.workflow_state import (
 from rag_backend.domain.carousel_gate_phase import checkpoint_gate_phase
 from rag_backend.domain.constants.carousel_workflow import (
     FINAL_REVIEW_SEND_BACK_PHASES,
+    REVIEW_ACTION_REVISE,
+    STRUCTURED_FEEDBACK_TARGET_PHASE_KEY,
 )
+from rag_backend.domain.constants.content_feedback import (
+    FEEDBACK_SOURCE_AUTOPILOT,
+    STRUCTURED_FEEDBACK_SOURCE_KEY,
+)
+from rag_backend.domain.round_answer import RoundOutcome, outcome_at
 
 
 def _resolve_feedback_phase(params: PhaseFeedbackPersistParams) -> str:
@@ -85,6 +93,32 @@ async def persist_phase_feedback(
     await engine.update_state(params.project_id, updates)
 
 
+async def give_back_question_round(
+    engine: CarouselWorkflowEngine,
+    params: ResumeWorkflowInput,
+    states: tuple[CarouselWorkflowState | None, CarouselWorkflowState],
+) -> CarouselWorkflowState:
+    """Do not count the round of a person whom the agent only asked back.
+
+    ``states`` are the ones before and after the round. The autopilot's own rounds
+    always count, so it can never go on without an end.
+    """
+    prior, state = states
+    phase = str((prior or {}).get("current_phase", ""))
+    structured = params.structured_feedback or {}
+    asked_here = (
+        params.action == REVIEW_ACTION_REVISE
+        and STRUCTURED_FEEDBACK_TARGET_PHASE_KEY not in structured
+        and structured.get(STRUCTURED_FEEDBACK_SOURCE_KEY) != FEEDBACK_SOURCE_AUTOPILOT
+    )
+    if not asked_here or outcome_at(state, phase) is not RoundOutcome.QUESTION:
+        return state
+    counted = dict((prior or {}).get("revision_count") or {})
+    updates: dict[str, object] = {"revision_count": counted}
+    await engine.update_state(params.project_id, updates)
+    return cast(CarouselWorkflowState, {**state, **updates})
+
+
 async def settle_feedback_before_resume(
     engine: CarouselWorkflowEngine,
     prior: CarouselWorkflowState,
@@ -104,6 +138,7 @@ async def settle_feedback_before_resume(
 
 
 __all__ = [
+    "give_back_question_round",
     "persist_phase_feedback",
     "read_checkpoint_phase",
     "settle_feedback_before_resume",

@@ -1,6 +1,7 @@
 "use client";
 
 import { type ReactNode, useEffect, useId, useRef } from "react";
+import { createPortal } from "react-dom";
 import { NeonButton } from "@/components/atoms/neon-button";
 import { NeonCard } from "@/components/molecules/neon-card";
 import { useFocusTrap } from "@/lib/use-focus-trap";
@@ -26,7 +27,8 @@ const DEFAULT_CLOSE_LABEL = "Close modal";
  * Modal dialog: Escape or the backdrop closes it; keyboard focus moves into the
  * card on open, Tab / Shift+Tab stay inside it, and focus returns to the
  * element that opened it on close. The card scrolls inside the viewport, so a
- * tall dialog still fits a phone screen.
+ * tall dialog still fits a phone screen. It is drawn at the end of the page, so no
+ * button of the page around it lies over it.
  */
 export function NeonModal({
   open,
@@ -58,9 +60,9 @@ export function NeonModal({
     return null;
   }
 
-  return (
+  return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 text-text-primary"
       style={{ background: "rgb(var(--rgb-ground) / 0.85)" }}
       role={role}
       aria-modal="true"
@@ -92,6 +94,7 @@ export function NeonModal({
           </div>
         )}
       </NeonCard>
-    </div>
+    </div>,
+    document.body,
   );
 }

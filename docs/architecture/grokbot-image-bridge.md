@@ -175,6 +175,12 @@ body that arrives cut off still carries the callback:
 | `prompt` | string | yes | Up to a few KB. It asks to keep the person in the images recognisable, a 4:5 cover, a calm top third for the title, and no text or logos. |
 | `image` | array of strings, 1–3 items | yes | Each item is an HTTPS URL `…/api/v1/image-bridge/jobs/{job_id}/inputs/{n}` with `n` = 0, 1, 2. In OpenAI `images.edit` terms this is the `image` parameter as a list; fetch each URL and pass the PNG as the image file. |
 
+**Changing a picture we drew (AE-0754).** When a person asks for a small change on the picture of one
+slide, the same edit job is sent with exactly one `image` link, `content_type` `"carousel"`, and `size`
+`"1024x1536"` or `"1536x1024"` (the shape the carousel's pictures have). The link serves the slide's
+present picture while the change is being drawn. When the job fails, `OpenAIImageService.edit_picture`
+sends the same change to OpenAI's `images.edit` (the photos of a cover never go there).
+
 Body size: a few KB. A non-2xx answer, or no answer within 15 s, fails the job at once (no retry).
 
 #### Fetching a photo (Grok Bot → alter-ego)

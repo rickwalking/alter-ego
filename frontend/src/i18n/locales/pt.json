@@ -985,18 +985,10 @@
           "label": "Pedir outra versão dos textos",
           "hint": "Todos os slides são escritos de novo a partir do que você disser. O que você mudou à mão é substituído. Para mudar só um trecho, selecione-o no slide.",
           "send": "Pedir outra versão"
-        },
-        "pictures": {
-          "label": "Pedir outras imagens",
-          "hint": "Só as imagens marcadas são feitas de novo. As outras e os textos ficam como estão.",
-          "which": "Quais imagens?",
-          "slide": "Slide {number}",
-          "all": "Todas",
-          "plan": "{count, plural, one {Só a imagem do slide {list} será refeita.} other {Só as imagens dos slides {list} serão refeitas.}}",
-          "pickOne": "Marque pelo menos uma imagem.",
-          "send": "Pedir outras imagens"
         }
-      }
+      },
+      "otherPicture": "Quer outra imagem? Abra o slide, vá em Visual e troque a imagem ou peça uma nova a {name}.",
+      "designer": "quem desenha"
     }
   },
   "blogEditorial": {
@@ -2950,7 +2942,7 @@
       "hint": "Só este slide muda, e dá para desfazer.",
       "upload": "Enviar uma imagem",
       "sending": "Preparando…",
-      "uploadHint": "JPEG, PNG ou WebP, até 5 MB. Use só imagens que você pode publicar.",
+      "uploadHint": "JPEG, PNG ou WebP. Fotos grandes são reduzidas antes do envio. Use só imagens que você pode publicar.",
       "from": "Onde procurar",
       "sources": {
         "this_carousel": "Deste carrossel",
@@ -2972,6 +2964,48 @@
         "gone": "Esta imagem não está mais lá. Escolha outra.",
         "tooOften": "Muitos pedidos em pouco tempo. Espere um minuto e tente de novo.",
         "failed": "Não foi possível usar esta imagem. O slide continua como estava."
+      }
+    },
+    "askPicture": {
+      "open": "Pedir uma imagem nova",
+      "title": "Pedir uma imagem a {name}",
+      "designer": "quem desenha",
+      "wish": "O que deve aparecer?",
+      "hint": "Descreva a cena. Para mudar só um detalhe da imagem atual, diga qual: “a mesma, só sem as moedas”.",
+      "style": "Estilo",
+      "styles": {
+        "comic_neon": "Comic Neon",
+        "cinematic": "Cinematic Photoreal",
+        "hyperreal": "Hyperreal Graphic Novel",
+        "neo_anime": "Neo-Anime",
+        "flat_editorial": "Flat Editorial",
+        "pov_editorial": "Foto + Editorial (POV)"
+      },
+      "send": "Pedir a {name}",
+      "cancel": "Cancelar",
+      "sending": "Enviando…",
+      "reading": "{name} está lendo o seu pedido.",
+      "drawing": "{name} está desenhando. Costuma levar uns dois minutos, e você pode continuar editando.",
+      "ready": "{name} terminou a imagem deste slide.",
+      "preview": "A imagem nova",
+      "use": "Usar neste slide",
+      "again": "Pedir de novo",
+      "undo": "Só este slide muda, e dá para desfazer.",
+      "asks": "{name} pergunta",
+      "few": "{left, plural, =0 {As imagens novas deste carrossel acabaram. Você ainda pode trocar por uma que já existe.} one {Resta # imagem nova neste carrossel.} other {Restam # imagens novas neste carrossel.}}",
+      "unread": "Não foi possível ver as imagens pedidas.",
+      "retry": "Tentar de novo",
+      "problems": {
+        "picture_not_drawn_here": "Só dá para mudar um detalhe em imagens desenhadas neste carrossel, e a deste slide veio de fora. Descreva a cena inteira para receber uma imagem nova.",
+        "wish_not_read": "Não foi possível ler o pedido agora. Tente de novo.",
+        "not_drawn": "A imagem não pôde ser desenhada. Nada mudou e ela não foi contada. Tente de novo ou descreva de outro jeito.",
+        "interrupted": "O desenho foi interrompido. Nada mudou e ele não foi contado. Peça de novo.",
+        "picture_under_way": "Uma imagem deste slide já está a caminho.",
+        "too_many_pictures_waiting": "Três imagens já estão a caminho. Espere uma ficar pronta.",
+        "no_pictures_left": "As imagens novas deste carrossel acabaram.",
+        "waiting_for_pictures": "As primeiras imagens deste carrossel ainda não foram feitas.",
+        "tooOften": "Muitos pedidos em pouco tempo. Espere um minuto e tente de novo.",
+        "failed": "O pedido não foi enviado. Tente de novo."
       }
     },
     "style": {

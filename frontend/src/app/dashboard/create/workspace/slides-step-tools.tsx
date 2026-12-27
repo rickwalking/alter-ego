@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { NeonButton } from "@/components/atoms/neon-button";
 import { NeonTextarea } from "@/components/atoms/neon-textarea";
@@ -12,15 +11,16 @@ import {
   type WorkflowFeedback,
 } from "@/modules/editorial";
 import type { EditorialWorkflowState } from "@/modules/publishing";
+import { useAgentName } from "@/modules/studio-team";
 import {
   useWorkflowFeedback,
   type CreateWorkflowApi,
 } from "./create-workflow-panel-state";
 import { WorkflowErrorAlert } from "./create-workflow-panel-parts";
 import { pictureNumbers } from "./live-pictures";
-import { PicturesToDraw } from "./pictures-to-draw";
 
 const FIELD_ID = "slides-feedback";
+const DESIGNER = "design";
 
 interface WorkflowProps {
   workflow: CreateWorkflowApi;
@@ -38,25 +38,18 @@ function picturesAreMade(state: EditorialWorkflowState | null): boolean {
 
 interface AnotherVersionProps {
   workflow: CreateWorkflowApi;
-  what: "texts" | "pictures";
   form: WorkflowFeedback;
-  /** What is missing before it can be sent, besides the words. */
-  missing?: string | null;
   onSend: () => void;
-  children?: React.ReactNode;
 }
 
 /** Say what should be different, and send it. */
 function AnotherVersion({
   workflow,
-  what,
   form,
-  missing = null,
   onSend,
-  children,
 }: Readonly<AnotherVersionProps>): React.JSX.Element {
-  const t = useTranslations("create.slidesStep.again");
-  const problem = missing ?? form.feedbackError;
+  const t = useTranslations("create.slidesStep.again.texts");
+  const problem = form.feedbackError;
   return (
     <form
       className="space-y-3"
@@ -67,13 +60,12 @@ function AnotherVersion({
     >
       <div className="space-y-1">
         <label className="block font-semibold" htmlFor={FIELD_ID}>
-          {t(`${what}.label`)}
+          {t("label")}
         </label>
         <p id={`${FIELD_ID}-hint`} className="text-text-muted">
-          {t(`${what}.hint`)}
+          {t("hint")}
         </p>
       </div>
-      {children}
       <NeonTextarea
         id={FIELD_ID}
         aria-describedby={`${FIELD_ID}-hint`}
@@ -94,7 +86,7 @@ function AnotherVersion({
         variant="outline"
         disabled={workflow.loading || !workflow.awaitingHumanReview}
       >
-        {t(`${what}.send`)}
+        {t("send")}
       </NeonButton>
     </form>
   );
@@ -106,51 +98,24 @@ function OtherTexts({ workflow }: Readonly<WorkflowProps>): React.JSX.Element {
   return (
     <AnotherVersion
       workflow={workflow}
-      what="texts"
       form={form}
       onSend={form.handleRevise}
     />
   );
 }
 
-/** Ask for other pictures on the slides that get a tick. */
-function OtherPictures({
-  workflow,
-}: Readonly<WorkflowProps>): React.JSX.Element {
-  const { state, revise } = workflow;
-  const t = useTranslations("create.slidesStep.again.pictures");
-  const [picked, setPicked] = useState<number[]>([]);
-  const [asked, setAsked] = useState(false);
-  const form = useWorkflowFeedback(state, async (feedback) => {
-    const next = await revise(feedback, { pictureSlides: picked });
-    setPicked([]);
-    setAsked(false);
-    return next;
-  });
-  const nonePicked = picked.length === 0;
+/** Another picture is asked for in the editor. */
+function OtherPicture(): React.JSX.Element {
+  const t = useTranslations("create.slidesStep");
+  const agentName = useAgentName();
   return (
-    <AnotherVersion
-      workflow={workflow}
-      what="pictures"
-      form={form}
-      missing={asked && nonePicked ? t("pickOne") : null}
-      onSend={() => {
-        setAsked(true);
-        if (!nonePicked) {
-          form.handleRevise();
-        }
-      }}
-    >
-      <PicturesToDraw
-        numbers={pictureNumbers(state)}
-        picked={picked}
-        onPick={setPicked}
-      />
-    </AnotherVersion>
+    <p className="text-text-muted">
+      {t("otherPicture", { name: agentName(DESIGNER) ?? t("designer") })}
+    </p>
   );
 }
 
-/** Below the editor: ask for other texts or pictures. */
+/** Below the editor: ask for other texts, or read where another picture comes from. */
 export function SlidesStepTools({
   workflow,
   projectId,
@@ -158,16 +123,16 @@ export function SlidesStepTools({
 }: Readonly<SlidesStepToolsProps>): React.JSX.Element {
   const { state, awaitingHumanReview, refreshState } = workflow;
   const atPictures = picturesAreMade(state);
-  const Again = atPictures ? OtherPictures : OtherTexts;
-  const asks = live && !(atPictures && pictureNumbers(state).length === 0);
+  const hasPictures = atPictures && pictureNumbers(state).length > 0;
   return (
     <div className="space-y-4 text-sm">
       <WorkflowErrorAlert error={workflow.error} />
-      {asks ? (
+      {live && !atPictures ? (
         <div className="rounded-lg p-5" style={{ background: BG_CARD }}>
-          <Again workflow={workflow} />
+          <OtherTexts workflow={workflow} />
         </div>
       ) : null}
+      {live && hasPictures ? <OtherPicture /> : null}
       {live && awaitingHumanReview && !atPictures ? (
         <AutoRepairButton
           projectId={projectId}
