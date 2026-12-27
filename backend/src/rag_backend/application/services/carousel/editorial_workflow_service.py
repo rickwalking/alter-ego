@@ -57,6 +57,10 @@ from rag_backend.application.services.carousel.final_review_claims import (
 from rag_backend.application.services.carousel.outline_by_mode import (
     ensure_citable_sources,
 )
+from rag_backend.application.services.carousel.research_again import (
+    MoreResearch,
+    research_again,
+)
 from rag_backend.application.services.carousel.workflow_state import (
     CarouselWorkflowState,
 )
@@ -372,6 +376,17 @@ class EditorialWorkflowService:
                 prior=prior,
                 feedback=params.feedback,
                 structured_feedback=params.structured_feedback,
+            ),
+        )
+        await research_again(
+            self._orchestrator,
+            prior,
+            MoreResearch(
+                project_id=params.project_id,
+                action=params.action,
+                feedback=params.feedback,
+                db=params.db,
+                research_tool=self._research_tool,
             ),
         )
         record_human_review(
