@@ -1,6 +1,6 @@
 # AE-0702 — Close the gaps in saved covers
 
-Status: Dev Complete
+Status: Done
 Tier: T1
 Priority: Medium
 Type: Bug
@@ -8,7 +8,7 @@ Area: Cross-cutting
 Owner: developer
 Branch: fix/ae-0702-saved-cover-follow-ups
 Created: 2026-12-25
-Updated: 2026-12-25
+Updated: 2026-12-27
 
 ## Goal
 
@@ -105,3 +105,7 @@ Pending.
 ## Blockers
 
 None.
+
+## Final Summary
+
+Merged in #431 on 2026-12-26 (UTC) and live on production.

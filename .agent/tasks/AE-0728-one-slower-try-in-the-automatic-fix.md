@@ -1,6 +1,6 @@
 # AE-0728 — One try on the slower model in the automatic fix
 
-Status: Review
+Status: Done
 Tier: T1
 Priority: Medium
 Type: Task
@@ -8,7 +8,7 @@ Area: Backend
 Owner: Unassigned
 Branch: fix/ae-0728-one-slower-try
 Created: 2026-12-26
-Updated: 2026-12-26
+Updated: 2026-12-27
 
 ## Goal
 
@@ -39,3 +39,7 @@ A slide that no try fixes gets three tries on the fast model and two on the reas
 
 - 2026-12-26: approved by the owner. A few more slides will go to a person.
 - 2026-12-26: built. Tests, gates and the Python 3.11 import pass; in review.
+
+## Final Summary
+
+Merged in #454 on 2026-12-26 (UTC) and live on production. On production the setting is 1. In the first automatic fix there every slide passed on a fast try, so the slower one was not needed.

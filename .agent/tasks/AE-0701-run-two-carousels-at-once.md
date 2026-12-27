@@ -1,6 +1,6 @@
 # AE-0701 — Run two carousels at once
 
-Status: Dev Complete
+Status: Done
 Tier: T2
 Priority: High
 Type: Feature
@@ -8,7 +8,7 @@ Area: Backend
 Owner: Unassigned
 Branch: feat/ae-0701-two-at-once
 Created: 2026-12-25
-Updated: 2026-12-25
+Updated: 2026-12-27
 
 ## Goal
 
@@ -54,3 +54,7 @@ for the owner's automatic carousel to finish.
 ### 2026-12-25
 
 Ticket created. The owner's limit of one (ADR-0026) changes only with the owner's approval.
+
+## Final Summary
+
+Merged in #432 on 2026-12-25 (UTC) and live on production.

@@ -1,6 +1,6 @@
 # AE-0709 — Ask the writer to change a small piece
 
-Status: Review
+Status: Done
 Tier: T2
 Priority: High
 Type: Feature
@@ -10,7 +10,7 @@ Agent Lane: planner → architect → developer → qa → release
 Branch: feat/ae-0709-ask-the-writer
 Kanban Card: TBD
 Created: 2026-12-25
-Updated: 2026-12-26
+Updated: 2026-12-27
 
 ## Goal
 
@@ -94,3 +94,7 @@ Feature: Ask the writer to change a small piece
 - 2026-12-25: Written from the approved editor design.
 - 2026-12-26: Implemented, backend and page; dev summary in `.agent/reports/AE-0709.dev-summary.md`. Waiting for QA.
 - 2026-12-26: Rebased onto the autopilot; all suites and static gates pass. QA report added.
+
+## Final Summary
+
+Merged in #438 on 2026-12-26 (UTC) and live on production.

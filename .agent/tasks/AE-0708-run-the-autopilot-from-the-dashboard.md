@@ -1,6 +1,6 @@
 # AE-0708 — Run the autopilot from the dashboard
 
-Status: Review
+Status: Done
 Tier: T2
 Priority: High
 Type: Feature
@@ -10,7 +10,7 @@ Agent Lane: planner → architect → developer → qa → release
 Branch: feat/ae-0708-dashboard-autopilot
 Kanban Card: TBD
 Created: 2026-12-25
-Updated: 2026-12-26
+Updated: 2026-12-27
 
 ## Goal
 
@@ -101,3 +101,7 @@ Feature: Run the autopilot from the dashboard
 - 2026-12-25: Written from the approved editor design.
 - 2026-12-26: Implemented, backend and page; dev summary in `.agent/reports/AE-0708.dev-summary.md`. Waiting for QA.
 - 2026-12-26: Independent review: the autopilot now waits for slide edits that were not applied and skips archived carousels. QA report added.
+
+## Final Summary
+
+Merged in #436 on 2026-12-26 (UTC) and live on production.
