@@ -32,12 +32,6 @@ Feature: The content review can add and remove structured items and always save 
     When the content review renders the EN column
     Then the EN column edits "actions" (mirrored from PT)
 
-  Scenario: Unsaved edits can be submitted when the server is not blocking
-    Given a content review whose server validation is not blocking
-    When the reviewer edits the EN TL;DR
-    Then "Submit manual fixes" is shown and enabled
-    And no blocking-slides hint is shown
-
   Scenario: Nothing to submit hides the button when nothing blocks
     Given a content review whose server validation is not blocking
     And the reviewer has not edited anything

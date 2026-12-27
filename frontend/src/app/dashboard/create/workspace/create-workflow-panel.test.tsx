@@ -143,6 +143,22 @@ describe("CreateWorkflowPanel live gates (AE-0415)", () => {
     expect(screen.getByText("Closing slide")).toBeInTheDocument();
   });
 
+  // Scenario: Keep prompt review scoped to the slides step
+  it("does not show what the pictures were asked for on another step", () => {
+    renderPanel(
+      gateState({
+        current_phase: EDITORIAL_PHASES.IMAGES,
+        slide_image_prompts: [
+          { slide_index: 1, title: "Hook", image_prompt: "a lamp on a desk" },
+        ],
+      }),
+      CREATE_STEP_IDS.OUTLINE,
+      CREATE_STEP_IDS.SLIDES,
+    );
+
+    expect(screen.queryByDisplayValue("a lamp on a desk")).toBeNull();
+  });
+
   // Scenario: A reload during a running phase keeps the running state
   it("shows the running banner and no review actions while a run executes", () => {
     renderPanel(

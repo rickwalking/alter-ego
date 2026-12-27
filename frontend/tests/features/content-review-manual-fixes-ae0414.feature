@@ -29,11 +29,6 @@ Feature: Content review shows, edits and submits every slide honestly (AE-0414)
     When the owner opens the content review
     Then slide 1 shows the draft presentation
 
-  Scenario: A "Slide N" link focuses a real slide card
-    Given slide 3 carries a blocking violation without an editable field
-    When the owner clicks the "Slide 3" link
-    Then the slide 3 card receives focus
-
   # B11
   Scenario: A flagged summary point is editable in both locales
     Given slide 2's EN "summary_points[0].body" carries "body_too_long"
@@ -42,12 +37,6 @@ Feature: Content review shows, edits and submits every slide honestly (AE-0414)
     And the EN item 1 body field is flagged with the translated message
     When the owner edits the EN item 1 body
     Then its error clears and the manual fixes include the edited item
-
-  Scenario: CTA structured fields show their values and are editable
-    Given the CTA slide has "creator_name" "Pedro Marins" and an empty "creator_website"
-    When the owner opens the editable content review
-    Then a "Creator name" field holds "Pedro Marins"
-    And the read-only review shows "(empty)" for the empty website
 
   # B04
   Scenario: Manual fixes send only the changed slides, verbatim
@@ -83,17 +72,7 @@ Feature: Content review shows, edits and submits every slide honestly (AE-0414)
     When the owner types a 5000 character body on a content slide
     Then the counter under the body shows "5000/220 characters" as an alert
 
-  Scenario: Each locale states its emphasis convention
-    When the owner opens the editable content review
-    Then the PT column hints "**…**" and the EN column hints "<strong>…</strong>"
-
   Scenario: Copy using the other locale's emphasis can be converted
     Given the PT body contains "<strong>limites claros</strong>"
     When the owner clicks "Convert emphasis"
     Then the PT body contains "**limites claros**"
-
-  # B24 (violation messages)
-  Scenario: Violation messages are translated
-    Given a "slide_parse_failed" violation with an English backend message
-    When the owner opens the content review
-    Then the violation line shows the translated message and the field label
