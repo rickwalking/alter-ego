@@ -278,12 +278,12 @@ class _RepoNotImplemented:
 @pytest.mark.unit
 class TestReuseRecordedGeneration:
     @pytest.mark.asyncio
-    async def test_missing_method_returns_none_and_warns(self) -> None:
+    async def test_missing_method_returns_none_and_warns(self, tmp_path: Path) -> None:
         # Scenario: repository without get_image_generation_by_key
         repo = cast(CarouselRepository, _RepoWithoutLookup())
         prompt = _make_prompt()
         with capture_logs() as logs:
-            result = await reuse_recorded_generation(repo, prompt)
+            result = await reuse_recorded_generation(repo, prompt, tmp_path)
         assert result is None
         warnings = [
             entry
@@ -295,12 +295,12 @@ class TestReuseRecordedGeneration:
         assert warnings[0]["generation_key"] == prompt.generation_key
 
     @pytest.mark.asyncio
-    async def test_not_implemented_returns_none_and_warns(self) -> None:
+    async def test_not_implemented_returns_none_and_warns(self, tmp_path: Path) -> None:
         # Scenario: lookup raises NotImplementedError (suppressed but logged)
         repo = cast(CarouselRepository, _RepoNotImplemented())
         prompt = _make_prompt()
         with capture_logs() as logs:
-            result = await reuse_recorded_generation(repo, prompt)
+            result = await reuse_recorded_generation(repo, prompt, tmp_path)
         assert result is None
         warnings = [
             entry

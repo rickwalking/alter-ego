@@ -98,21 +98,18 @@ function WorkspaceStepContent({
   const state = editorialWorkflow.state;
   if (state?.phase_status === WORKFLOW_PHASE_STATUS.FAILED) {
     return (
-      <>
-        {reprocessControl}
-        <WorkflowFailedCard
-          currentPhase={state.current_phase}
-          errorMessage={state.error_message}
-          onRetry={() => {
-            void starter.handleRetryWorkflow();
-          }}
-          isRetrying={starter.retrying}
-          recoveryAction={retryControl}
-          restartLabel={startOverLabel}
-          restartDisabled={retryPending}
-          slidesWithoutPicture={slidesWithoutPicture(state)}
-        />
-      </>
+      <WorkflowFailedCard
+        currentPhase={state.current_phase}
+        errorMessage={state.error_message}
+        onRetry={() => {
+          void starter.handleRetryWorkflow();
+        }}
+        isRetrying={starter.retrying}
+        recoveryAction={reprocessControl ?? retryControl}
+        restartLabel={startOverLabel}
+        restartDisabled={retryPending}
+        slidesWithoutPicture={slidesWithoutPicture(state)}
+      />
     );
   }
   if (activeStepId === CREATE_STEP_IDS.PUBLISH) {

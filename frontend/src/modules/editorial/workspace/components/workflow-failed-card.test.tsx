@@ -207,6 +207,8 @@ describe("WorkflowFailedCard", () => {
     expect(
       screen.getByText(/The pictures of slides 3, 6 were not made/),
     ).toBeInTheDocument();
+    // Scenario: A failure with named slides does not ask to start over
+    expect(screen.queryByText(/from the beginning/)).not.toBeInTheDocument();
   });
 
   it("says nothing of pictures when none failed", () => {

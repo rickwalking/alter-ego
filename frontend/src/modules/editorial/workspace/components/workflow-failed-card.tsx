@@ -40,9 +40,6 @@ export function WorkflowFailedCard({
       <p style={{ color: TEXT, fontSize: "13px", margin: "0 0 4px 0" }}>
         {t("failed.phaseLabel", { phase: phaseLabel })}
       </p>
-      <p style={{ color: TEXT_DIM, fontSize: "13px", margin: "0 0 4px 0" }}>
-        {t("failed.description", { phase: phaseLabel })}
-      </p>
       {slidesWithoutPicture.length > 0 ? (
         <p style={{ color: TEXT, fontSize: "13px", margin: "8px 0 4px 0" }}>
           {t("failed.pictures", {
@@ -50,7 +47,11 @@ export function WorkflowFailedCard({
             slides: slidesWithoutPicture.join(", "),
           })}
         </p>
-      ) : null}
+      ) : (
+        <p style={{ color: TEXT_DIM, fontSize: "13px", margin: "0 0 4px 0" }}>
+          {t("failed.description", { phase: phaseLabel })}
+        </p>
+      )}
       {errorMessage ? (
         <>
           <p

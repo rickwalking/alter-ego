@@ -38,6 +38,7 @@ from rag_backend.application.services.carousel.image_generation_records import (
     GENERATION_STATUS_SUCCEEDED,
     ImageGenerationRecordInput,
     file_sha256,
+    is_own_picture,
     reuse_recorded_generation,
     upsert_generation_record,
 )
@@ -179,10 +180,9 @@ def _ensure_jpeg_format(image_path: str) -> str:
 
 
 def _candidate_image_paths(slide: CarouselSlide, image_path: str) -> tuple[Path, ...]:
-    path_value = slide.image_path
-    if isinstance(path_value, str) and path_value.strip():
-        return (Path(path_value), Path(image_path))
-    return (Path(image_path),)
+    own = Path(image_path)
+    stored = Path(slide.image_path) if (slide.image_path or "").strip() else own
+    return (stored, own) if is_own_picture(stored, own.parent) else (own,)
 
 
 def _reuse_existing_image(
@@ -554,7 +554,7 @@ async def _run_one_image(
         )
     )
     persisted_slide = ctx.slides_by_number.get(slide.slide_number)
-    recorded_path = await reuse_recorded_generation(ctx.repo, prompt)
+    recorded_path = await reuse_recorded_generation(ctx.repo, prompt, ctx.images_dir)
     legacy_path = (
         _reuse_existing_image(persisted_slide, prompt, image_path)
         if persisted_slide is not None

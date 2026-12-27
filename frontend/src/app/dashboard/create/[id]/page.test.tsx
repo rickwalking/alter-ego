@@ -486,6 +486,17 @@ describe("CreateWorkspacePage", () => {
     ).not.toBe(0);
   });
 
+  /** Gherkin: picture-failures-ae0741.feature */
+  // Scenario: The notice offers a new try first
+  it("renders Reprocessar inside the failed card", () => {
+    setWorkflow(workflowState({ phase_status: WORKFLOW_PHASE_STATUS.FAILED }));
+    setReprocess({ stuckKind: "dead_letter" });
+    render(<CreateWorkspacePage />);
+    const card = screen.getByTestId("failed-card");
+    expect(within(card).getByText("reprocess-control")).toBeInTheDocument();
+    expect(screen.getAllByText("reprocess-control")).toHaveLength(1);
+  });
+
   // Scenario: The Retry button shows on a failed card
   it("renders Retry inside the failed card", () => {
     setWorkflow(workflowState({ phase_status: WORKFLOW_PHASE_STATUS.FAILED }));

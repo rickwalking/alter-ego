@@ -50,6 +50,12 @@ const CONFIRMED_STATUSES: ReadonlySet<string> = new Set([
   WORKFLOW_PHASE_STATUS.APPROVED,
 ]);
 
+/** Statuses that only the carousel's row knows, not the stream's first events. */
+const ROW_STATUSES: ReadonlySet<string> = new Set([
+  WORKFLOW_PHASE_STATUS.IN_PROGRESS,
+  WORKFLOW_PHASE_STATUS.FAILED,
+]);
+
 /** What applying one stream event needs. */
 export type StreamEventContext = Pick<
   UseEditorialWorkflowSseParams,
@@ -63,7 +69,7 @@ export type StreamEventContext = Pick<
  * in_progress) on the SAME phase. A running -> ready flip on the same phase is
  * therefore confirmed against GET workflow/state (the DB-merged source of
  * truth) before it is applied, so a reload mid-run keeps the running banner and
- * hides the actions. A flip to another phase is a real new gate: applied as is.
+ * hides the actions. A failed run is only told by the row too. A flip to another phase is a real new gate: applied as is.
  * The end of the final review is read the same way: its event has no
  * ``workflow_status``, which says that the files are ready.
  */
@@ -72,7 +78,8 @@ export function needsReadyConfirmation(
   next: EditorialWorkflowState,
 ): boolean {
   return (
-    prev?.phase_status === WORKFLOW_PHASE_STATUS.IN_PROGRESS &&
+    prev !== null &&
+    ROW_STATUSES.has(prev.phase_status) &&
     CONFIRMED_STATUSES.has(next.phase_status) &&
     prev.current_phase === next.current_phase
   );
