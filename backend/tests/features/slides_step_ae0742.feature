@@ -89,3 +89,9 @@ Feature: One step for the slides, from the texts to the pictures
     Given a person who asked too many times
     When the next request is refused
     Then the answer says after how many seconds to ask again
+
+  Scenario: The board says which step is being made
+    Given a carousel with a run that works on it
+    When the board is read
+    Then its card names the step being made
+    And a carousel that waits, or waits for its turn, names none

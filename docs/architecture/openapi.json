@@ -7865,6 +7865,17 @@
             "title": "Phase Status",
             "type": "string"
           },
+          "step_now": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Step Now"
+          },
           "title": {
             "title": "Title",
             "type": "string"

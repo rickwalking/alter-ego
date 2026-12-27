@@ -1,9 +1,9 @@
-"""Workflow-board rows and the archive fields of their cards.
+"""Workflow-board rows and what their cards say besides their own fields.
 
 The board lists the caller's carousels (an admin's: all; anyone else's: owned or
 reviewed), active or archived only. Each card says whether the caller may
 archive it (its owner or an admin, not a reviewer) and, when the archive rules
-refuse it now, why.
+refuse it now, why. A carousel that a run works on names the step being made.
 """
 
 from __future__ import annotations
@@ -22,6 +22,7 @@ from rag_backend.infrastructure.database.models.carousel_archive import (
     heartbeat_stale_seconds,
 )
 from rag_backend.modules.business_profile import chosen_carousels
+from rag_backend.modules.generation_queue.board_public import steps_now
 from rag_backend.modules.publishing.domain.projections import BoardCard, BoardQuery
 
 
@@ -50,12 +51,15 @@ async def board_projects(
     return list(result.scalars().all())
 
 
-class BoardArchiveFields:
-    """Fills ``can_archive`` and ``archive_refusal`` on the board's cards."""
+class BoardCardFields:
+    """Fills the archive fields and ``step_now`` on the board's cards."""
 
-    def __init__(self, board: BoardQuery, refusals: dict[str, str]) -> None:
+    def __init__(
+        self, board: BoardQuery, refusals: dict[str, str], steps: dict[str, str]
+    ) -> None:
         self._author_id = board.author_id
         self._refusals = refusals
+        self._steps = steps
 
     @classmethod
     async def load(
@@ -63,18 +67,23 @@ class BoardArchiveFields:
         session: AsyncSession,
         board: BoardQuery,
         projects: Sequence[CarouselProjectModel],
-    ) -> BoardArchiveFields:
-        """Read the archive refusals of ``projects`` in one query."""
+    ) -> BoardCardFields:
+        """Read the refusals and the running steps of ``projects``, a query each."""
         refusals = await archive_refusals(
             session,
             [str(project.id) for project in projects],
             (utc_now(), heartbeat_stale_seconds()),
         )
-        return cls(board, refusals)
+        phases = {str(each.id): each.current_phase or "" for each in projects}
+        steps = await steps_now(session, phases)
+        return cls(board, refusals, steps)
 
     def apply(self, card: BoardCard, project: CarouselProjectModel) -> BoardCard:
-        """``card`` with the caller's archive permission and the refusal, if any."""
+        """``card`` with the caller's archive permission, refusal and running step."""
         owner = self._author_id is None or str(project.owner_id) == self._author_id
         return replace(
-            card, can_archive=owner, archive_refusal=self._refusals.get(card.id)
+            card,
+            can_archive=owner,
+            archive_refusal=self._refusals.get(card.id),
+            step_now=self._steps.get(card.id),
         )
