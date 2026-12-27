@@ -12,6 +12,7 @@ from rag_backend.agents.carousel_workflow import CarouselWorkflowEngine
 from rag_backend.agents.content_draft_agent import ContentDraftAgent
 from rag_backend.agents.llm_json_retry import JsonRetryAnswers
 from rag_backend.agents.outline_agent import OutlineAgent
+from rag_backend.agents.picture_wish_reader import read_picture_wish
 from rag_backend.agents.research_enrichment import enrich_sources
 from rag_backend.agents.research_judge import ResearchJudge
 from rag_backend.agents.source_synthesis_agent import SourceSynthesisAgent
@@ -34,6 +35,7 @@ from rag_backend.application.services.image_provider_registry import (
 )
 from rag_backend.domain.constants.ai_agents import AGENT_EN_TRANSLATION
 from rag_backend.domain.constants.copy_budget_fit import COPY_BUDGET_TRACE_DETAIL
+from rag_backend.domain.models.picture_wish import PictureWish, PictureWishToRead
 from rag_backend.domain.models.research_judgement import (
     ResearchToJudge,
     ResearchWish,
@@ -115,6 +117,10 @@ class CarouselEditorialOrchestrator:
     async def read_research_wish(self, request: ResearchToJudge) -> ResearchWish:
         """What a person who read the research wants done about it."""
         return await self._research_judge.read_wish(request)
+
+    async def read_picture_wish(self, request: PictureWishToRead) -> PictureWish:
+        """Which pictures a person wants drawn again, and how."""
+        return await read_picture_wish(self._llm, request)
 
     def _bind_resume_context(
         self,

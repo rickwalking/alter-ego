@@ -32,4 +32,14 @@ describe("buildResumePayload", () => {
     });
     expect(payload.structured_feedback).toEqual({ removed_sources: [2] });
   });
+
+  /** Scenario: The ticked slides are sent */
+  it("sends the slides whose picture is drawn again", async () => {
+    const payload = await buildResumePayload(ctx, {
+      action: "revise",
+      feedback: "a padlock",
+      options: { pictureSlides: [1, 3] },
+    });
+    expect(payload.structured_feedback).toEqual({ picture_slides: [1, 3] });
+  });
 });

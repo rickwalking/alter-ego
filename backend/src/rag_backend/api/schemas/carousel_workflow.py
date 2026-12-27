@@ -15,6 +15,7 @@ from rag_backend.domain.round_answer import RoundOutcome
 
 ReviewAction = Literal["approve", "reject", "revise", "edit"]
 REMOVED_SOURCES_MAX = 50
+PICTURE_SLIDES_MAX = 50
 
 
 class EditorialSourceInput(BaseModel):
@@ -71,7 +72,8 @@ class EditorialStructuredFeedback(BaseModel):
     ``approval_reason`` is why a person approves a company's carousel below a minimum
     score; it counts at the final review only, after two failed rounds.
     ``removed_sources`` are the sources to take out at the research review,
-    counted from 1.
+    counted from 1. ``picture_slides`` are the slides whose picture is drawn again at
+    the review of the pictures; the others keep theirs.
     """
 
     target_phase: str | None = None
@@ -82,6 +84,9 @@ class EditorialStructuredFeedback(BaseModel):
     )
     removed_sources: list[Annotated[int, Field(ge=1)]] | None = Field(
         default=None, max_length=REMOVED_SOURCES_MAX
+    )
+    picture_slides: list[Annotated[int, Field(ge=1)]] | None = Field(
+        default=None, max_length=PICTURE_SLIDES_MAX
     )
 
 

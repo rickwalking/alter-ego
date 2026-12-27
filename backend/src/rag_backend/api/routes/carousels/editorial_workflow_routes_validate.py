@@ -56,6 +56,7 @@ from rag_backend.domain.constants.carousel_workflow import (
     EDITED_SLIDES_ALLOWED_PHASES,
     ERR_EDITED_SLIDES_PHASE_NOT_ALLOWED,
     ERR_PERSONA_SCORE_TOO_LOW,
+    ERR_PICTURE_SLIDES_IMAGES_ONLY,
     ERR_PRESENTATION_VALIDATION_BLOCKED,
     ERR_REMOVED_SOURCES_RESEARCH_ONLY,
     ERR_REVISE_FEEDBACK_REQUIRED,
@@ -65,6 +66,7 @@ from rag_backend.domain.constants.carousel_workflow import (
     ERR_UNSUPPORTED_REVIEW_ACTION,
     PHASE_DESIGN,
     PHASE_FINAL_REVIEW,
+    PHASE_IMAGES,
     PHASE_RESEARCH,
     PHASE_STATUS_IN_PROGRESS,
     PHASE_STATUS_REJECTED,
@@ -400,7 +402,8 @@ async def ensure_structured_feedback_allowed(
 
     ``edited_localized_slides`` is accepted at every review after the outline;
     ``target_phase`` at design (content only) and final_review; ``edited_text``
-    at final_review only; ``removed_sources`` at the research review only.
+    at final_review only; ``removed_sources`` at the research review only;
+    ``picture_slides`` at the review of the pictures only.
     """
     feedback = body.structured_feedback
     if feedback is None:
@@ -408,6 +411,8 @@ async def ensure_structured_feedback_allowed(
     checkpoint_phase = await service.read_checkpoint_phase(project_id)
     if feedback.removed_sources and checkpoint_phase != PHASE_RESEARCH:
         raise _refused(ERR_REMOVED_SOURCES_RESEARCH_ONLY)
+    if feedback.picture_slides and checkpoint_phase != PHASE_IMAGES:
+        raise _refused(ERR_PICTURE_SLIDES_IMAGES_ONLY)
     if feedback.edited_text and checkpoint_phase != PHASE_FINAL_REVIEW:
         raise _refused(ERR_STRUCTURED_FEEDBACK_FINAL_REVIEW_ONLY)
     if feedback.target_phase:

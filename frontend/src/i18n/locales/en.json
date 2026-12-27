@@ -977,6 +977,13 @@
         "question": "Tell me what to change and on which slide.",
         "off_topic": "The request is not about this topic. The plan stays as it was."
       },
+      "images": {
+        "changed": "I redid the pictures you asked for. Check and approve them.",
+        "partly": "I did part of what you asked.",
+        "unchanged": "The pictures stay as they were.",
+        "question": "I could not tell which pictures to change, so I left them all. Tick the slides and send it again.",
+        "off_topic": "I did not understand the request. The pictures stay as they were."
+      },
       "slides": "{count, plural, one {Slide {list} changed} other {Slides {list} changed}}",
       "added": "{count, plural, one {# new source} other {# new sources}}",
       "removed": "{count, plural, one {# source removed} other {# sources removed}}"
@@ -991,7 +998,12 @@
         },
         "pictures": {
           "label": "Ask for other pictures",
-          "hint": "Name the slide number to change only its picture. Without a number, all of them are made again. The texts stay as they are.",
+          "hint": "Only the pictures with a tick are made again. The others and the texts stay as they are.",
+          "which": "Which pictures?",
+          "slide": "Slide {number}",
+          "all": "All",
+          "plan": "{count, plural, one {Only the picture of slide {list} will be redone.} other {Only the pictures of slides {list} will be redone.}}",
+          "pickOne": "Tick at least one picture.",
           "send": "Ask for other pictures"
         }
       }
@@ -1342,6 +1354,7 @@
       "versionConflict": "This carousel changed in another session. Refresh the page and try again.",
       "resumeCodes": {
         "edited_localized_slides_phase_not_allowed": "Manual fixes cannot be submitted at this step right now. Your edits are still here; refresh the page and try again.",
+        "picture_slides_images_only": "The review of the pictures is over. Refresh the page.",
         "structured_feedback_final_review_only": "This kind of change can only be submitted at the final review.",
         "send_back_target_phase_not_allowed": "The workflow cannot be sent back to that step from here.",
         "revise_feedback_required": "Write your feedback before requesting a revision.",

@@ -23,6 +23,7 @@ from rag_backend.api.schemas.carousel_workflow import (
 )
 from rag_backend.domain.constants.carousel_workflow import (
     ERR_EDITED_SLIDES_PHASE_NOT_ALLOWED,
+    ERR_PICTURE_SLIDES_IMAGES_ONLY,
     ERR_REMOVED_SOURCES_RESEARCH_ONLY,
     ERR_SEND_BACK_TARGET_NOT_ALLOWED,
     ERR_STRUCTURED_FEEDBACK_FINAL_REVIEW_ONLY,
@@ -104,6 +105,18 @@ class TestStructuredFeedbackGate:
                 _service(phase), "project-1", request
             )
         assert exc.value.detail == ERR_REMOVED_SOURCES_RESEARCH_ONLY
+
+    # Scenario: Pictures can only be picked while they are reviewed
+    async def test_pictures_are_picked_at_their_review_only(self) -> None:
+        request = _request(EditorialStructuredFeedback(picture_slides=[3]))
+        await ensure_structured_feedback_allowed(
+            _service(PHASE_IMAGES), "project-1", request
+        )
+        with pytest.raises(HTTPException) as exc:
+            await ensure_structured_feedback_allowed(
+                _service(PHASE_OUTLINE), "project-1", request
+            )
+        assert exc.value.detail == ERR_PICTURE_SLIDES_IMAGES_ONLY
 
     async def test_edited_slides_rejected_before_there_are_slides(self) -> None:
         """The outline has no slides to edit."""

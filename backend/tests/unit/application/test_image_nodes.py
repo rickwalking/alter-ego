@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 
 from rag_backend.application.services.carousel.nodes.images import (
-    _ensure_jpeg_format,
+    ensure_jpeg_format,
     filter_image_slides,
 )
 from rag_backend.application.services.carousel.types import SlideData
@@ -19,14 +19,14 @@ class TestEnsureJpegFormat:
 
     def test_returns_unchanged_when_file_missing(self, tmp_path: Path) -> None:
         missing = str(tmp_path / "missing.jpg")
-        assert _ensure_jpeg_format(missing) == missing
+        assert ensure_jpeg_format(missing) == missing
 
     def test_accepts_existing_jpeg(self, tmp_path: Path) -> None:
         from PIL import Image as PILImage
 
         file_path = tmp_path / "already.jpg"
         PILImage.new("RGB", (10, 10), color="blue").save(file_path, format="JPEG")
-        assert _ensure_jpeg_format(str(file_path)) == str(file_path)
+        assert ensure_jpeg_format(str(file_path)) == str(file_path)
 
     def test_converts_png_to_jpeg(self, tmp_path: Path) -> None:
         from PIL import Image as PILImage
@@ -35,7 +35,7 @@ class TestEnsureJpegFormat:
         img = PILImage.new("RGB", (10, 10), color="red")
         img.save(png_path, format="PNG")
 
-        result = _ensure_jpeg_format(str(png_path))
+        result = ensure_jpeg_format(str(png_path))
         assert result == str(png_path)
         with PILImage.open(png_path) as converted:
             assert converted.format == "JPEG"
@@ -47,7 +47,7 @@ class TestEnsureJpegFormat:
         img = PILImage.new("RGBA", (10, 10), color=(255, 0, 0, 128))
         img.save(png_path, format="PNG")
 
-        result = _ensure_jpeg_format(str(png_path))
+        result = ensure_jpeg_format(str(png_path))
         assert result == str(png_path)
         with PILImage.open(png_path) as converted:
             assert converted.format == "JPEG"
@@ -58,14 +58,14 @@ class TestEnsureJpegFormat:
         invalid_path.write_bytes(b"img")
 
         with pytest.raises(RuntimeError, match="not a valid JPEG"):
-            _ensure_jpeg_format(str(invalid_path))
+            ensure_jpeg_format(str(invalid_path))
 
     def test_rejects_invalid_png_data(self, tmp_path: Path) -> None:
         png_path = tmp_path / "test.jpg"
         png_path.write_bytes(b"\x89PNG\r\n\x1a\ninvalid")
 
         with pytest.raises(RuntimeError, match="not a valid JPEG"):
-            _ensure_jpeg_format(str(png_path))
+            ensure_jpeg_format(str(png_path))
 
 
 @pytest.mark.unit

@@ -8,17 +8,21 @@ import { AgentLine } from "./agent-line";
 const ROLE_OF_PHASE = {
   [EDITORIAL_PHASES.RESEARCH]: "research",
   [EDITORIAL_PHASES.OUTLINE]: "story",
+  [EDITORIAL_PHASES.IMAGES]: "design",
 } as const;
 
 export interface RoundAnswerLineProps {
   state: EditorialWorkflowState;
   phase: keyof typeof ROLE_OF_PHASE;
+  /** Without a box, for a place that has its own frame. */
+  plain?: boolean;
 }
 
 /** What the agent of a step did with the newest feedback, in their own words. */
 export function RoundAnswerLine({
   state,
   phase,
+  plain,
 }: Readonly<RoundAnswerLineProps>): React.JSX.Element | null {
   const t = useTranslations("create.roundAnswer");
   const answer = state.round_answers?.[phase];
@@ -37,6 +41,7 @@ export function RoundAnswerLine({
       role={ROLE_OF_PHASE[phase]}
       line={answer.said || t(`${phase}.${answer.outcome}`)}
       facts={facts}
+      plain={plain}
       testId="round-answer"
     />
   );

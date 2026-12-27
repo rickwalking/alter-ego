@@ -58,7 +58,10 @@ from rag_backend.application.services.carousel.last_run_status import tell_last_
 from rag_backend.application.services.carousel.outline_by_mode import (
     ensure_citable_sources,
 )
-from rag_backend.application.services.carousel.picture_wishes import with_wish
+from rag_backend.application.services.carousel.picture_wish_round import (
+    decide_pictures,
+    reviews_pictures,
+)
 from rag_backend.application.services.carousel.research_again import (
     MoreResearch,
     research_again,
@@ -82,6 +85,7 @@ from rag_backend.domain.constants.carousel_workflow import (
     REVIEW_ACTION_APPROVE,
     REVIEW_ACTION_REJECT,
     REVIEW_ACTION_REVISE,
+    REVIEW_STATE_UPDATES_KEY,
     STRUCTURED_FEEDBACK_KEY,
     WORKFLOW_METADATA_EDITORIAL_7_PHASE,
     WORKFLOW_TRACE_PHASE_REVIEW,
@@ -428,14 +432,6 @@ class EditorialWorkflowService:
                     db=params.db,
                 ),
             )
-            if (
-                params.db is not None
-                and params.feedback
-                and str(prior.get("current_phase", "")) == PHASE_IMAGES
-            ):
-                await self._append_image_visual_feedback(
-                    params.db, params.project_id, params.feedback
-                )
         await persist_edited_slide_copy(
             EditedSlidePersistCommand(
                 db=params.db,
@@ -449,6 +445,8 @@ class EditorialWorkflowService:
             "reviewer_id": params.reviewer_id,
             "feedback": params.feedback,
         }
+        if decided := await self._decided_pictures(params, prior):
+            human_input[REVIEW_STATE_UPDATES_KEY] = decided
         if params.structured_feedback:
             human_input[STRUCTURED_FEEDBACK_KEY] = params.structured_feedback
         state = await self._orchestrator.resume(
@@ -490,6 +488,19 @@ class EditorialWorkflowService:
         await publish_workflow_sse_updates(params.project_id, state)
         return state
 
+    async def _decided_pictures(
+        self, params: ResumeWorkflowInput, prior: CarouselWorkflowState | None
+    ) -> dict[str, object]:
+        """What a decision on the pictures leaves in the state; stored on the row."""
+        if params.db is None or prior is None or not reviews_pictures(prior):
+            return {}
+        project = await params.db.get(CarouselProjectModel, params.project_id)
+        if project is None:
+            return {}
+        updates = await decide_pictures(self._orchestrator, (params, prior), project)
+        await params.db.commit()
+        return updates
+
     async def is_parked_before_node(self, project_id: str) -> bool:
         """True when a re-drive has a pending node to re-run."""
         return await self._orchestrator.engine.is_parked(project_id)
@@ -522,24 +533,6 @@ class EditorialWorkflowService:
         await self._sync_and_release_row(db, project_id, state)
         await publish_workflow_sse_updates(project_id, state)
         return state
-
-    @staticmethod
-    async def _append_image_visual_feedback(
-        db: AsyncSession, project_id: str, feedback: str
-    ) -> None:
-        """Append image-phase revision feedback to custom visual direction.
-
-        Persisted before the graph re-runs: the image node reloads the project and
-        draws the slides the note is about; the others find their picture again.
-        """
-        note = feedback.strip()
-        if not note:
-            return
-        project = await db.get(CarouselProjectModel, project_id)
-        if project is None:
-            return
-        project.custom_visual_details = with_wish(project.custom_visual_details, note)
-        await db.commit()
 
     async def get_workflow_state(
         self,
