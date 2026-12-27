@@ -1,4 +1,4 @@
-"""The pictures of the slides being edited (AE-0735).
+"""The pictures of the slides being edited.
 
 Gherkin: tests/features/live_run_findings_ae0735.feature
 """

@@ -112,7 +112,7 @@ describe("a company's studio", () => {
 
 describe("the personal studio", () => {
   // Scenario: The personal studio stays as it was
-  // Scenario: A carousel that is never scored has no quality tab (AE-0735)
+  // Scenario: A carousel that is never scored has no quality tab
   it("keeps its tabs, the blog draft, the stored text and the open list", () => {
     show(
       <>

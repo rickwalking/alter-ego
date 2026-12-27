@@ -1,4 +1,4 @@
-"""The layout of a slide that has only points (AE-0735)."""
+"""The layout of a slide that has only points."""
 
 import pytest
 

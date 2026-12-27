@@ -187,7 +187,7 @@ describe("useCarouselReprocess", () => {
     expect(mockFetch).toHaveBeenCalledTimes(terminalCalls);
   });
 
-  /** Scenario: An old failure goes away when the carousel moves on (AE-0735) */
+  /** Scenario: An old failure goes away when the carousel moves on */
   it("asks again when the carousel has a new version", async () => {
     mockFetch.mockResolvedValueOnce(reply(200, capability()));
     const { result, rerender } = renderHook(
