@@ -10,11 +10,13 @@ from rag_backend.domain.constants.workflow_state_fields import (
 
 
 def phase_map(state: Mapping[str, object], field: str) -> dict[str, object]:
+    """A field of the state that holds one value per step."""
     raw = state.get(field)
     return dict(raw) if isinstance(raw, dict) else {}
 
 
 def active_feedback_notes(state: Mapping[str, object], phase: str) -> list[str]:
+    """The note texts the next round of ``phase`` will use."""
     raw = phase_map(state, STATE_FIELD_PHASE_FEEDBACK).get(phase)
     if not isinstance(raw, list):
         return []
