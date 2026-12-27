@@ -1,6 +1,6 @@
 # AE-0733 — Asking for more research searches again
 
-Status: In Development
+Status: Review
 Tier: T1
 Priority: High
 Type: Bug
@@ -29,10 +29,10 @@ When the research finds too few sources the page says to approve it or to ask fo
 
 ## Acceptance Criteria
 
-- [ ] WHEN a person asks for more research THE new pages SHALL join the sources and the findings SHALL be written again.
-- [ ] WHEN a page is already a source THE search SHALL not add it twice.
-- [ ] WHEN the decision is not a revision of the research THE web SHALL not be searched.
-- [ ] WHEN a company allows only some sites THE new search SHALL keep to them.
+- [x] WHEN a person asks for more research THE new pages SHALL join the sources and the findings SHALL be written again.
+- [x] WHEN a page is already a source THE search SHALL not add it twice.
+- [x] WHEN the decision is not a revision of the research THE web SHALL not be searched.
+- [x] WHEN a company allows only some sites THE new search SHALL keep to them.
 
 ## Gherkin Scenarios
 
@@ -41,3 +41,4 @@ When the research finds too few sources the page says to approve it or to ask fo
 ## Progress Log
 
 - 2026-12-27: found while recording the demonstration on the live site.
+- 2026-12-27: full local run done; added to the pull request of AE-0732.
