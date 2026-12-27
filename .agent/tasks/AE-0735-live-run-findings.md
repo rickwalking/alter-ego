@@ -1,6 +1,6 @@
 # AE-0735 — The slides and the review show what is really there
 
-Status: In Development
+Status: Review
 Tier: T1
 Priority: High
 Type: Bug
@@ -52,3 +52,4 @@ A full live run of a personal carousel, recorded on video, showed:
 ## Progress Log
 
 - 2026-12-27: found while recording a live run.
+- 2026-12-27: full local run done; pull request opened.
