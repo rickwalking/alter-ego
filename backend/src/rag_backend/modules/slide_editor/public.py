@@ -20,6 +20,14 @@ from rag_backend.modules.slide_editor.application.drawing import (
     Painter,
     drawing_file,
 )
+from rag_backend.modules.slide_editor.application.pictures import (
+    KeptPicture,
+    carousel_pictures,
+    keep_picture,
+    picture_file,
+    refuse_gone_pictures,
+    small_picture,
+)
 from rag_backend.modules.slide_editor.application.reword import (
     Rewording,
     RewordRequest,
@@ -42,6 +50,7 @@ from rag_backend.modules.slide_editor.bootstrap import (
 )
 from rag_backend.modules.slide_editor.constants import (
     CODE_NOTHING_TO_FINISH,
+    CODE_PICTURE_GONE,
     CODE_PICTURES_STARTED,
     CODE_SLIDES_NOT_APPROVED,
     CODE_TEXT_TOO_LARGE,
@@ -76,6 +85,7 @@ from rag_backend.modules.slide_editor.infrastructure.model_writer import (
 __all__ = [
     "CODE_NOTHING_TO_FINISH",
     "CODE_PICTURES_STARTED",
+    "CODE_PICTURE_GONE",
     "CODE_SLIDES_NOT_APPROVED",
     "CODE_TEXT_TOO_LARGE",
     "CODE_TEXT_UNREADABLE",
@@ -93,6 +103,7 @@ __all__ = [
     "EditorDeck",
     "EditorRefusalError",
     "EditorStage",
+    "KeptPicture",
     "ModelWriter",
     "OpenDraft",
     "Painter",
@@ -113,17 +124,22 @@ __all__ = [
     "WriterTask",
     "WriterUnavailableError",
     "accept",
+    "carousel_pictures",
     "changed_slides",
     "drawing_file",
     "hold_carousel",
+    "keep_picture",
     "newly_approved",
     "open_deck",
     "overflowing",
+    "picture_file",
     "placed_on",
+    "refuse_gone_pictures",
     "refuse_held",
     "refuse_unfinished",
     "slide_drafts",
     "slide_issues",
+    "small_picture",
     "start_rewording",
     "text_limits",
     "unreadable",

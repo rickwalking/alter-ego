@@ -251,11 +251,15 @@ def look_style(slide: int, look: SlideLook | None, theme: Mapping[str, str]) -> 
 
 
 def styled_markup(inner: str, look: SlideLook | None, language: str) -> str:
-    """The slide's markup with its label, and without a picture nobody would see."""
+    """The slide's markup with its label and the picture a person chose.
+
+    A picture nobody would see is left out.
+    """
     if look is None:
         return inner
-    if look.hides_picture:
-        inner = _PICTURE_SOURCE.sub(rf"\g<1>{NO_PICTURE}", inner)
+    shown = NO_PICTURE if look.hides_picture else look.picture_file
+    if shown is not None:
+        inner = _PICTURE_SOURCE.sub(rf"\g<1>{shown}", inner)
     return _with_label(inner, look.label, language)
 
 

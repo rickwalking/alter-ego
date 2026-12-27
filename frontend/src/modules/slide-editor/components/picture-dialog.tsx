@@ -1,0 +1,92 @@
+"use client";
+
+import { useId, useState } from "react";
+import { useTranslations } from "next-intl";
+import { cn } from "@/lib/utils";
+import { useKeepPicture } from "../hooks/use-pictures";
+import { PICTURE_SOURCES, PICTURE_TYPES } from "../look-constants";
+import type {
+  PictureDialogProps,
+  PictureSource,
+  PictureUploadProps,
+} from "../types-picture";
+import { Choice } from "./choice";
+import { PictureList } from "./picture-list";
+
+/** Send a picture from the computer or the phone. */
+function PictureUpload({
+  busy,
+  onSend,
+}: Readonly<PictureUploadProps>): React.ReactElement {
+  const t = useTranslations("slideEditor.pictureChoice");
+  const hintId = useId();
+  return (
+    <div className="flex flex-col gap-1.5 text-sm">
+      <label
+        className={cn(
+          "relative inline-flex min-h-11 w-fit items-center rounded-md border border-neon-cyan px-4 font-semibold text-neon-cyan focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-neon-cyan lg:min-h-9",
+          busy ? "opacity-50" : "cursor-pointer hover:bg-neon-cyan-dim",
+        )}
+      >
+        {t(busy ? "sending" : "upload")}
+        <input
+          type="file"
+          accept={PICTURE_TYPES}
+          disabled={busy}
+          aria-describedby={hintId}
+          className="sr-only"
+          onChange={({ target }) => {
+            const file = target.files?.[0];
+            target.value = "";
+            if (file) {
+              onSend(file);
+            }
+          }}
+        />
+      </label>
+      <p id={hintId} className="text-text-muted">
+        {t("uploadHint")}
+      </p>
+    </div>
+  );
+}
+
+/** Where a picture can come from, and the pictures there. */
+export function PictureDialog({
+  projectId,
+  chosen,
+  onKept,
+}: Readonly<PictureDialogProps>): React.ReactElement {
+  const t = useTranslations("slideEditor.pictureChoice");
+  const [source, setSource] = useState<PictureSource>(PICTURE_SOURCES[0]);
+  const { busy, problem, choose, send } = useKeepPicture({ projectId, onKept });
+  return (
+    <div className="flex flex-col gap-4">
+      <p className="text-sm text-text-muted">{t("hint")}</p>
+      <PictureUpload busy={busy} onSend={send} />
+      {problem === null ? null : (
+        <p role="alert" className="text-sm text-neon-red">
+          {t(`problems.${problem}`)}
+        </p>
+      )}
+      <Choice
+        label={t("from")}
+        hideLabel
+        value={source}
+        options={PICTURE_SOURCES.map((value) => ({
+          value,
+          label: t(`sources.${value}`),
+        }))}
+        onChoose={setSource}
+      />
+      <PictureList
+        key={source}
+        projectId={projectId}
+        source={source}
+        chosen={chosen}
+        busy={busy}
+        onChoose={choose}
+      />
+    </div>
+  );
+}

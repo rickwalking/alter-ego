@@ -36,7 +36,7 @@ export function LookPanel({
         disabled={view.readOnly || slide.approved}
         className="flex min-w-0 flex-col gap-5"
       >
-        <BackdropControls look={look} onChange={change} />
+        <BackdropControls view={view} look={look} onChange={change} />
         <ShadeControls look={look} onChange={change} />
         <LabelControls look={look} language={language} onChange={change} />
         <div className="flex flex-col gap-2 border-t border-[var(--color-neon-card-border)] pt-4">

@@ -6,7 +6,7 @@ import type {
   WordStyle,
 } from "@/schemas/slide-look";
 import type { FILTERS, SHADES } from "./look-constants";
-import type { EditorPartProps, TextPart } from "./types";
+import type { EditorPartProps, EditorView, TextPart } from "./types";
 
 export type FilterName = keyof typeof FILTERS;
 export type ShadeName = keyof typeof SHADES;
@@ -74,6 +74,10 @@ export interface LookPartProps {
   look: SlideLook;
   /** Change one part of the look. */
   onChange: (change: Partial<SlideLook>, control?: string) => void;
+}
+
+export interface BackdropControlsProps extends LookPartProps {
+  view: EditorView;
 }
 
 export interface LabelControlsProps extends LookPartProps {
