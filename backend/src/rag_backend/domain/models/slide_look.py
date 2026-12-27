@@ -11,6 +11,7 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, ValidationError
 
+from rag_backend.domain.constants.carousel import SHARED_IMAGES_DIR_NAME
 from rag_backend.domain.text_sizes import TEXT_SIZES_KEY, with_text_sizes
 
 LOOK_KEY = "look"
@@ -21,6 +22,8 @@ LOOK_VERSION = 1
 LABEL_MAX_CHARS = 28
 MAX_STYLED_TEXTS = 60
 MAX_STYLED_WORDS = 12
+CHOSEN_PICTURES_DIR = "chosen"
+"""The folder, beside the pictures of the slides, of those a person chose."""
 
 Color = Annotated[str, StringConstraints(pattern=r"^#[0-9a-f]{6}$", to_lower=True)]
 Percent = Annotated[int, Field(ge=0, le=100)]
@@ -37,6 +40,7 @@ Words = Annotated[
     str, StringConstraints(strip_whitespace=True, min_length=1, max_length=120)
 ]
 Language = Literal["pt", "en"]
+PictureName = Annotated[str, StringConstraints(pattern=r"^[0-9a-f]{32}\.(?:jpg|webp)$")]
 
 
 class _Part(BaseModel):
@@ -46,11 +50,13 @@ class _Part(BaseModel):
 class Backdrop(_Part):
     """What lies behind the texts.
 
+    ``picture`` is one a person chose in the place of the slide's own.
     ``focus_x`` and ``focus_y`` say which point of the picture stays in view; without
     them it is the template's own.
     """
 
     source: Literal["picture", "gradient", "flat"] = "picture"
+    picture: PictureName | None = None
     color: Color = "#101418"
     color_to: Color = "#2b3440"
     angle: Angle = 180
@@ -146,6 +152,13 @@ class SlideLook(_Part):
         """Whether a colour lies in the place of the picture, so none is needed."""
         return self.backdrop is not None and self.backdrop.source != "picture"
 
+    @property
+    def picture_file(self) -> str | None:
+        """The file of the chosen picture; None when the slide shows its own."""
+        if self.backdrop is None or self.hides_picture or not self.backdrop.picture:
+            return None
+        return chosen_file(self.backdrop.picture)
+
     def styles_of(self, language: str) -> Mapping[str, TextStyle]:
         """The styled texts of one language, by path."""
         return next((v for name, v in self.texts.items() if name == language), {})
@@ -153,6 +166,11 @@ class SlideLook(_Part):
     def words_of(self, language: str) -> Mapping[str, list[WordStyle]]:
         """The styled words of one language, by path."""
         return next((v for name, v in self.words.items() if name == language), {})
+
+
+def chosen_file(picture: str) -> str:
+    """Where a chosen picture is, from the folder of the carousel's files."""
+    return f"{SHARED_IMAGES_DIR_NAME}/{CHOSEN_PICTURES_DIR}/{picture}"
 
 
 def _without_empty(look: SlideLook) -> dict[str, object]:
@@ -184,10 +202,10 @@ def look_of(raw: object) -> SlideLook | None:
     return None if stored is None else SlideLook.model_validate(stored)
 
 
-def hides_picture(raw: object) -> bool:
-    """Whether the look of a slide leaves it without a need for its picture."""
+def picture_of(raw: object) -> str | None:
+    """The name of the picture a look chose, shown now or not; None without one."""
     look = look_of(raw)
-    return look is not None and look.hides_picture
+    return look.backdrop.picture if look and look.backdrop else None
 
 
 def with_styling(
@@ -200,6 +218,7 @@ def with_styling(
 
 
 __all__ = [
+    "CHOSEN_PICTURES_DIR",
     "LABEL_MAX_CHARS",
     "LOOK_KEY",
     "LOOK_VERSION",
@@ -210,8 +229,9 @@ __all__ = [
     "SlideLook",
     "TextStyle",
     "WordStyle",
+    "chosen_file",
     "clean_look",
-    "hides_picture",
     "look_of",
+    "picture_of",
     "with_styling",
 ]

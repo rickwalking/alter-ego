@@ -30,6 +30,12 @@ function stylesOf(backdrop: Backdrop): Record<string, string> {
   };
 }
 
+/** Whether a drawn slide has a place for a picture. */
+export function hasPicturePlace(body: string): boolean {
+  const page = new DOMParser().parseFromString(body, "text/html");
+  return page.querySelector(PICTURES) !== null;
+}
+
 /** Move and filter the picture at once; the drawing that follows shows the same. */
 export function showPicture(page: Document, { backdrop }: SlideLook): void {
   const styles = backdrop?.source === "picture" ? stylesOf(backdrop) : {};

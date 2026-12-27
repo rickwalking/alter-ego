@@ -2,6 +2,8 @@ import { z } from "zod";
 
 const backdropSchema = z.object({
   source: z.enum(["picture", "gradient", "flat"]),
+  /** One a person chose in the place of the slide's own. */
+  picture: z.string().nullable().default(null),
   color: z.string(),
   color_to: z.string(),
   angle: z.number(),

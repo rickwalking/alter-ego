@@ -71,6 +71,7 @@ CODE_SLIDES_HELD = "slides_held"
 CODE_SLIDES_NOT_APPROVED = "slides_not_approved"
 CODE_SLIDES_NOT_READY = "slides_not_ready"
 CODE_WAITING_FOR_PICTURES = "waiting_for_pictures"
+CODE_PICTURE_GONE = "picture_gone"
 CODE_PICTURES_STARTED = "pictures_already_started"
 CODE_VOICE_TOO_LOW = "voice_score_too_low"
 CODE_NOTHING_TO_FINISH = "nothing_to_finish"
@@ -87,6 +88,7 @@ __all__ = [
     "CODE_NO_WORDS",
     "CODE_PHOTO_MISSING",
     "CODE_PICTURES_STARTED",
+    "CODE_PICTURE_GONE",
     "CODE_SLIDES_HELD",
     "CODE_SLIDES_NOT_APPROVED",
     "CODE_SLIDES_NOT_READY",

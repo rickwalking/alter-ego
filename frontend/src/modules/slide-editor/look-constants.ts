@@ -1,3 +1,4 @@
+import { HTTP_STATUS } from "@/constants/api";
 import type {
   Backdrop,
   Shade,
@@ -8,6 +9,7 @@ import type {
 /** What a part of the look starts from, as the API fills it in. */
 export const NEW_BACKDROP: Backdrop = {
   source: "picture",
+  picture: null,
   color: "#101418",
   color_to: "#2b3440",
   angle: 180,
@@ -34,6 +36,46 @@ export const PLAIN_TEXT: TextStyle = {
   color: null,
   align: null,
 };
+
+/** Another picture is seen whole again, where the template looks at it. */
+export const NEW_PLACE: Partial<Backdrop> = {
+  source: "picture",
+  focus_x: null,
+  focus_y: null,
+  zoom: NEW_BACKDROP.zoom,
+};
+
+/** Where a picture can come from, as the API names it. */
+export const PICTURE_SOURCES = [
+  "this_carousel",
+  "other_carousels",
+  "photos",
+] as const;
+
+/** The files that can be sent. */
+export const PICTURE_TYPES = "image/jpeg,image/png,image/webp";
+
+/** Why no picture came, as keys of `slideEditor.pictureChoice.problems`. */
+export const PICTURE_PROBLEMS = {
+  tooLarge: [
+    "creator_asset_too_large",
+    "creator_asset_dimensions_exceeded",
+    "creator_asset_pixel_budget_exceeded",
+    "creator_asset_decompression_bomb",
+    HTTP_STATUS.PAYLOAD_TOO_LARGE,
+  ],
+  notAPicture: [
+    "creator_asset_empty",
+    "creator_asset_mime_not_allowed",
+    "creator_asset_magic_bytes_mismatch",
+    "creator_asset_decode_failed",
+    "creator_asset_animated",
+    "creator_asset_truncated",
+  ],
+  gone: [HTTP_STATUS.NOT_FOUND],
+  tooOften: [HTTP_STATUS.TOO_MANY_REQUESTS],
+  failed: [],
+} as const;
 
 /** Where the template looks at a picture, in percent of what does not fit. */
 export const PLAIN_FOCUS = { x: 50, y: 25 } as const;

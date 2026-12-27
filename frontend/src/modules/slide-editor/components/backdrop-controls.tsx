@@ -3,12 +3,16 @@
 import { useTranslations } from "next-intl";
 import type { Backdrop } from "@/schemas/slide-look";
 import { BACKDROP_SOURCES, NEW_BACKDROP, RANGES } from "../look-constants";
-import type { LookPartProps, PictureControlsProps } from "../types-look";
+import type {
+  BackdropControlsProps,
+  PictureControlsProps,
+} from "../types-look";
 import { Choice } from "./choice";
 import { ColorField } from "./color-field";
 import { LookSection } from "./look-section";
 import { LookSlider } from "./look-slider";
 import { PictureControls } from "./picture-controls";
+import { PicturePicker } from "./picture-picker";
 
 /** One colour, or two and the way from one to the other. */
 function ColorControls({
@@ -45,9 +49,10 @@ function ColorControls({
 
 /** What is behind the texts of the slide. */
 export function BackdropControls({
+  view,
   look,
   onChange,
-}: Readonly<LookPartProps>): React.ReactElement {
+}: Readonly<BackdropControlsProps>): React.ReactElement {
   const t = useTranslations("slideEditor.look");
   const backdrop = look.backdrop ?? NEW_BACKDROP;
   const change = (part: Partial<Backdrop>, control?: string): void =>
@@ -69,6 +74,9 @@ export function BackdropControls({
         }))}
         onChoose={(source) => change({ source })}
       />
+      {backdrop.source === "picture" ? (
+        <PicturePicker view={view} backdrop={backdrop} onChange={change} />
+      ) : null}
       <Controls backdrop={backdrop} onChange={change} />
     </LookSection>
   );

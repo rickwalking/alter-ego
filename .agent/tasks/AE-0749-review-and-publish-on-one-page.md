@@ -43,7 +43,7 @@ A person reviews, approves and publishes a carousel on one page, with the slides
 - [x] WHEN publication is off THEN the page SHALL say so and offer the files.
 - [x] WHEN the run failed, still works or the files are not ready THEN the page SHALL say it in place of the actions.
 - [x] The page SHALL work at 390 px and 1440 px in both themes.
-- [ ] Seen on the live site.
+- [x] Seen on the live site.
 
 ## Gherkin Scenarios
 

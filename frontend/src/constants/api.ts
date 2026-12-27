@@ -60,6 +60,15 @@ export const API_ENDPOINTS = {
     `/api/carousels/${id}/editor/versions/${version}`,
   SLIDE_EDITOR_REWORD: (id: string) => `/api/carousels/${id}/editor/reword`,
   SLIDE_EDITOR_PICTURES: (id: string) => `/api/carousels/${id}/editor/pictures`,
+  SLIDE_EDITOR_PICTURE_CHOICES: (
+    id: string,
+    { source, offset }: { source: string; offset: number },
+  ) =>
+    `/api/carousels/${id}/editor/picture-choices?source=${source}&offset=${String(offset)}`,
+  SLIDE_EDITOR_PICTURE_KEEP: (id: string) =>
+    `/api/carousels/${id}/editor/picture-choices`,
+  SLIDE_EDITOR_PICTURE_UPLOAD: (id: string) =>
+    `/api/carousels/${id}/editor/picture-choices/upload`,
   SLIDE_EDITOR_FINISH: (id: string) => `/api/carousels/${id}/editor/finish`,
   CAROUSEL_COPY: (id: string) => `/api/carousels/${id}/copy`,
   CAROUSEL_COPY_VERSIONS: (id: string) => `/api/carousels/${id}/copy/versions`,
@@ -211,6 +220,7 @@ export const HTTP_STATUS = {
   NOT_FOUND: 404,
   CONFLICT: 409,
   UNPROCESSABLE_ENTITY: 422,
+  PAYLOAD_TOO_LARGE: 413,
   TOO_MANY_REQUESTS: 429,
   INTERNAL_SERVER_ERROR: 500,
   BAD_GATEWAY: 502,

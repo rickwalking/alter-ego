@@ -76,3 +76,10 @@ def test_check_fires_on_drifted_proxy_headers() -> None:
     line = "            proxy_set_header X-Forwarded-Host $host;\n"
     seeded = head + tail.replace(line, "", 1)
     assert _upload_problems(seeded) == ["proxy headers differ from /api/"]
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize("name", _CONFIGS)
+def test_a_photo_reaches_the_rest_of_the_api(name: str) -> None:
+    config = (_REPO_ROOT / name).read_text(encoding="utf-8")
+    assert _BODY_SIZE in (_block(config, _API_LOCATION) or "")

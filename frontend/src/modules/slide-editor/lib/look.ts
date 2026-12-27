@@ -175,11 +175,12 @@ export function withWordStyle(
   };
 }
 
-/** The background of `from` around the picture of another slide, which keeps its place. */
+/** The background of `from` around the picture another slide has, in its place. */
 function backdropFor(slide: SlideWork, from: SlideWork): SlideLook["backdrop"] {
-  const { focus_x, focus_y, zoom } = slide.look.backdrop ?? NEW_BACKDROP;
+  const { picture, focus_x, focus_y, zoom } =
+    slide.look.backdrop ?? NEW_BACKDROP;
   const backdrop = from.look.backdrop ?? NEW_BACKDROP;
-  return { ...backdrop, focus_x, focus_y, zoom };
+  return { ...backdrop, picture, focus_x, focus_y, zoom };
 }
 
 /**

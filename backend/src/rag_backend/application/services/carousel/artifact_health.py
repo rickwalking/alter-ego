@@ -47,7 +47,7 @@ from rag_backend.domain.constants.artifact_build import (
     ERR_ARTIFACT_MANIFEST_VERSION_MISMATCH,
 )
 from rag_backend.domain.models import CarouselProject, CarouselSlide
-from rag_backend.domain.models.slide_look import hides_picture
+from rag_backend.domain.models.slide_look import SlideLook, look_of
 
 _MIN_JPEG_BYTES = 1024
 _PDF_FILENAME = "carousel.pdf"
@@ -326,11 +326,13 @@ def _validate_raw_images(
         if _needs_artwork(slide, artwork) and not slide.image_prompt
     ]
     for slide in filter_image_slides(slide_data, artwork):
-        name = _slide_filename(slide.slide_number)
-        path = output_dir / SHARED_IMAGES_DIR_NAME / name
+        own = f"{SHARED_IMAGES_DIR_NAME}/{_slide_filename(slide.slide_number)}"
+        path = output_dir / own
         if path.is_file():
             errors.extend(_validate_jpeg(JpegCheck(path, str(path), None)))
-        elif not hides_picture(slide.look):
+        look = look_of(slide.look) or SlideLook()
+        shown = output_dir / (look.picture_file or own)
+        if not look.hides_picture and not shown.is_file():
             errors.append(_MISSING_RAW_IMAGE.format(slide.slide_number))
     return errors
 

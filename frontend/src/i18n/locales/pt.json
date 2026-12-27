@@ -2942,6 +2942,38 @@
       "useOnAllHint": "Leva o fundo, o filtro e a sombra. Slides aprovados que mudarem precisam ser aprovados de novo.",
       "reset": "Voltar ao original"
     },
+    "pictureChoice": {
+      "open": "Trocar imagem",
+      "own": "Voltar à imagem original",
+      "title": "Imagem do slide {number}",
+      "close": "Fechar",
+      "hint": "Só este slide muda, e dá para desfazer.",
+      "upload": "Enviar uma imagem",
+      "sending": "Preparando…",
+      "uploadHint": "JPEG, PNG ou WebP, até 5 MB. Use só imagens que você pode publicar.",
+      "from": "Onde procurar",
+      "sources": {
+        "this_carousel": "Deste carrossel",
+        "other_carousels": "De outros carrosséis",
+        "photos": "Minhas fotos"
+      },
+      "picture": "Usar a imagem {number}",
+      "more": "Mostrar mais carrosséis",
+      "notRead": "Não foi possível ler as imagens.",
+      "retry": "Tentar de novo",
+      "none": {
+        "this_carousel": "Este carrossel ainda não tem imagens.",
+        "other_carousels": "Nenhum outro carrossel tem imagens ainda.",
+        "photos": "Nenhuma foto guardada aqui. Envie uma imagem acima."
+      },
+      "problems": {
+        "tooLarge": "A imagem é grande demais. Envie uma de até 5 MB e 4096 pixels de lado.",
+        "notAPicture": "Este arquivo não é uma imagem que dá para usar. Envie um JPEG, PNG ou WebP sem animação.",
+        "gone": "Esta imagem não está mais lá. Escolha outra.",
+        "tooOften": "Muitos pedidos em pouco tempo. Espere um minuto e tente de novo.",
+        "failed": "Não foi possível usar esta imagem. O slide continua como estava."
+      }
+    },
     "style": {
       "title": "Estilo do texto",
       "only": "Só:",

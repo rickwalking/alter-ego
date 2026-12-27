@@ -466,6 +466,21 @@ class TestValidateRawImages:
         result = _validate_raw_images(request, Path("/tmp"))
         assert result == []
 
+    # Scenario: The final files of a slide with a chosen picture
+    def test_a_chosen_picture_stands_for_the_own_one(self, tmp_path: Path) -> None:
+        project = _make_project(output_dir=str(tmp_path), generate_images=True)
+        picture = f"{'a' * 32}.webp"
+        slide = _make_slide(
+            slide_number=1, slide_type=SLIDE_TYPE_CONTENT, image_prompt="scene"
+        )
+        slide.extras = {"look": {"backdrop": {"picture": picture}}}
+        request = CarouselArtifactHealthRequest(project=project, slides=[slide])
+        assert len(_validate_raw_images(request, tmp_path)) == 1
+        chosen = tmp_path / "images" / "chosen" / picture
+        chosen.parent.mkdir(parents=True)
+        chosen.write_bytes(b"picture")
+        assert _validate_raw_images(request, tmp_path) == []
+
     def test_flags_missing_image_prompt(self, tmp_path: Path) -> None:
         project = _make_project(output_dir=str(tmp_path), generate_images=True)
         slide = _make_slide(

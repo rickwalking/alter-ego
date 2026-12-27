@@ -92,6 +92,8 @@ export class SlideEditorApi {
   textsFinal = false;
   withoutPicture: number[] = [];
   backgrounds = true;
+  /** The slides that show a picture. */
+  picturePlaces: number[] = [];
   /** The slides whose look hides a text. */
   unreadable: number[] = [];
   saves: SlideWork[][] = [];
@@ -188,11 +190,17 @@ export class SlideEditorApi {
     });
   }
 
+  private pictureOf(index: number): string {
+    return this.picturePlaces.includes(index)
+      ? '<div class="slide-artwork"><img alt=""></div>'
+      : "";
+  }
+
   private page(language: string): string {
     const drawn = this.slides.map(
       ({ index, texts }) =>
         `<li><div class="slide" id="s${index}"><h2><slide-text data-edit="heading">${texts[language]?.heading ?? ""}</slide-text></h2>` +
-        `<p><slide-text data-edit="body">${texts[language]?.body ?? ""}</slide-text></p></div></li>`,
+        `<p><slide-text data-edit="body">${texts[language]?.body ?? ""}</slide-text></p>${this.pictureOf(index)}</div></li>`,
     );
     return `<!doctype html><html><head><link rel="stylesheet" href="https://fonts.example/x"><style>h2{color:red}</style></head><body><ul>${drawn.join("")}</ul><footer>f</footer></body></html>`;
   }
