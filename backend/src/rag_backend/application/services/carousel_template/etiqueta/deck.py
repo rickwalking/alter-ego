@@ -229,20 +229,30 @@ def drawn_labels(
     }
 
 
-def _words(deck: _Deck, plan: _Plan) -> tuple[str, ...]:
+@dataclass(frozen=True)
+class DrawnText:
+    """What a reader reads on one slide, and how many points it lists."""
+
+    words: tuple[str, ...]
+    points: int = 0
+
+
+def _words(deck: _Deck, plan: _Plan) -> DrawnText:
     """The copy and labels of one slide; the last one draws its own sentence."""
     labels = _labels(deck, plan.slide, plan.composition)
     if plan.composition == _CTA:
         identity = slide_identity(deck.project)
-        return identity.cta_sentence(deck.project.cta_goal, deck.language), *labels
+        sentence = identity.cta_sentence(deck.project.cta_goal, deck.language)
+        return DrawnText((sentence, *labels))
     copy = compositions.copy_of(plan.slide)
     points = (text for point in copy.points for text in point)
-    return tuple(text for text in (copy.heading, copy.body, *points, *labels) if text)
+    texts = (copy.heading, copy.body, *points, *labels)
+    return DrawnText(tuple(text for text in texts if text), len(copy.points))
 
 
 def drawn_words(
     project: CarouselProject, slides: Sequence[SlideDict], language: str
-) -> dict[int, tuple[str, ...]]:
+) -> dict[int, DrawnText]:
     """Slide number to the texts a reader sees on it, without the footer."""
     deck = _Deck(project, carousel_profile(project), language, len(slides))
     return {plan.number: _words(deck, plan) for plan in _composed(deck, slides)}
@@ -265,4 +275,4 @@ def render_etiqueta_deck(
     )
 
 
-__all__ = ["drawn_labels", "drawn_words", "render_etiqueta_deck"]
+__all__ = ["DrawnText", "drawn_labels", "drawn_words", "render_etiqueta_deck"]

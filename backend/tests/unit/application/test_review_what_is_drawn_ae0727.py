@@ -60,7 +60,8 @@ def _words(
         )
         for each in slides
     ]
-    return drawn_words(project, given, "pt")
+    drawn = drawn_words(project, given, "pt")
+    return {number: slide.words for number, slide in drawn.items()}
 
 
 # Scenario: The reviewer gets the words of every slide as they are drawn
