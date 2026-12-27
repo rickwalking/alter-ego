@@ -72,7 +72,7 @@ function Finding({
         {onRemove && finding.from_studio !== true ? (
           <NeonButton
             size="sm"
-            variant="ghost"
+            variant="outline"
             aria-label={t("removeSourceLabel", { source })}
             onClick={() => {
               onRemove(position);
