@@ -42,7 +42,7 @@ A person can write another closing line for one carousel, and colour one icon or
 - [x] WHEN a point of the company template gets a colour THEN what is written on it SHALL be readable and the files SHALL be made.
 - [x] WHEN a new text is added THEN it SHALL not start on a drawing or a photo while there is room, nor exactly on another new text.
 - [x] The eye icon is drawn whole.
-- [ ] Seen on the live site.
+- [x] Seen on the live site.
 
 ## Gherkin Scenarios
 
