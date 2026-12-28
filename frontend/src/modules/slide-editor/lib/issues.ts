@@ -31,7 +31,7 @@ export function toFix(checked: Checked, slide: number): number {
 }
 
 const EXCERPT =
-  /^Generic: "([\s\S]+)"\. |^Not allowed, or not in the source: ([\s\S]+)$/;
+  /^Generic: "([\s\S]+)"\. |^(?:Not allowed, or not in the source|On your list of banned phrases): ([\s\S]+)$/;
 
 /** The words a finding is about, in quotes; empty when it names none. */
 export function excerptOf({ message }: SlideIssue): string {

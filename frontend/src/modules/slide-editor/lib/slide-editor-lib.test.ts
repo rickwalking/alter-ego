@@ -113,6 +113,7 @@ describe("the names of texts", () => {
     };
     const said = (message: string): string => excerptOf({ ...issue, message });
     expect(said("Not allowed, or not in the source: 90%")).toBe("“90%”");
+    expect(said("On your list of banned phrases: jornada")).toBe("“jornada”");
     expect(said("Too long")).toBe("");
   });
 });

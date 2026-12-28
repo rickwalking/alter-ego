@@ -20,6 +20,9 @@ from rag_backend.modules.slide_editor.application.drawing import (
     Painter,
     drawing_file,
 )
+from rag_backend.modules.slide_editor.application.own_phrases import (
+    banned_in_own_words,
+)
 from rag_backend.modules.slide_editor.application.picture_requests import (
     PictureRun,
     SlideDesigner,
@@ -169,6 +172,7 @@ __all__ = [
     "WriterTask",
     "WriterUnavailableError",
     "accept",
+    "banned_in_own_words",
     "carousel_pictures",
     "changed_slides",
     "drawing_file",
