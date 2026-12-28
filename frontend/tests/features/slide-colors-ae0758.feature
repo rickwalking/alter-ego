@@ -12,6 +12,11 @@ Feature: Change the colours of a slide in the editor
     Then the ground, texts, icons and boxes can be coloured
     And no picture, shade or label is offered
 
+  Scenario: No colour chosen
+    Given a part of a slide with the template's colour
+    When a person opens "Visual"
+    Then its swatch is empty, until a colour is chosen
+
   Scenario: The same colours on every slide
     Given a slide with chosen colours
     When a person uses its look on all slides

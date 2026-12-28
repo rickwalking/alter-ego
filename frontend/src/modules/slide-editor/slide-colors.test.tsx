@@ -88,7 +88,13 @@ describe("the colours of a slide", () => {
     await open();
     await press("Look");
     expect(screen.queryByLabelText("Slide background")).toBeNull();
-    expect(screen.getByLabelText("Boxes and labels")).toBeVisible();
+    // Scenario: No colour chosen
+    const boxes = screen.getByLabelText("Boxes and labels");
+    expect(boxes).toHaveClass("opacity-0");
+    expect(boxes.parentElement).toHaveClass("border-dashed");
+    color("Boxes and labels", RED);
+    expect(boxes).not.toHaveClass("opacity-0");
+    expect(boxes.parentElement).not.toHaveClass("border-dashed");
   });
 
   // Scenario: The same colours on every slide

@@ -1,6 +1,6 @@
 # AE-0758 — Change the colours of a slide
 
-Status: In Development
+Status: Review
 Tier: T2
 Priority: High
 Type: Feature
@@ -36,13 +36,13 @@ A person changes the colour of every part of a slide in the editor, in every stu
 
 ## Acceptance Criteria
 
-- [ ] WHEN a person colours texts, icons and numbers, or boxes THEN the slide SHALL show it at once and the files SHALL have the same colours.
-- [ ] WHEN a carousel is of a company THEN the same colours and the ground SHALL be offered, and the files SHALL be made with them.
-- [ ] WHEN a colour hides a text THEN the slide SHALL not be approved and the person SHALL be told.
-- [ ] WHEN a person uses the look on all slides THEN the colours SHALL go along, and one undo SHALL take them back.
-- [ ] WHEN a colour is taken away THEN the template's own SHALL be back.
-- [ ] WHEN nobody coloured a slide THEN its page and files SHALL stay as they were.
-- [ ] WHEN a font is chosen THEN the text SHALL have it without waiting for the save.
+- [x] WHEN a person colours texts, icons and numbers, or boxes THEN the slide SHALL show it at once and the files SHALL have the same colours.
+- [x] WHEN a carousel is of a company THEN the same colours and the ground SHALL be offered, and the files SHALL be made with them.
+- [x] WHEN a colour hides a text THEN the slide SHALL not be approved and the person SHALL be told.
+- [x] WHEN a person uses the look on all slides THEN the colours SHALL go along, and one undo SHALL take them back.
+- [x] WHEN a colour is taken away THEN the template's own SHALL be back.
+- [x] WHEN nobody coloured a slide THEN its page and files SHALL stay as they were.
+- [x] WHEN a font is chosen THEN the text SHALL have it without waiting for the save.
 - [ ] Seen on the live site.
 
 ## Gherkin Scenarios
