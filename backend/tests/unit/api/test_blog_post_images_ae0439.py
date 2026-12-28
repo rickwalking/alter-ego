@@ -113,4 +113,7 @@ class TestBlogImageNotFoundCache:
         ):
             response = await _handler()(request=None, target=_target(user=user))
         assert isinstance(response, FileResponse)
-        assert response.headers[CACHE_CONTROL_HEADER] == "private, no-store"
+        assert (
+            response.headers[CACHE_CONTROL_HEADER]
+            == "private, max-age=31536000, immutable"
+        )

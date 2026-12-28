@@ -9,7 +9,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from pathlib import Path
 from typing import cast
-from urllib.parse import unquote
+from urllib.parse import unquote, urlsplit
 
 from playwright.async_api import Page, Route
 
@@ -51,10 +51,13 @@ _CLIPPED_SLIDES_SCRIPT = """
 
 
 async def open_with_files(page: Page, html: str, find_file: FindFile) -> None:
-    """Open ``html`` with its own files, without writing any of them to disk."""
+    """Open ``html`` with its own files, without writing any of them to disk.
+
+    A file is found by its name alone: the version in its address is not part of it.
+    """
 
     async def answer(route: Route) -> None:
-        name = unquote(route.request.url.removeprefix(_ORIGIN))
+        name = unquote(urlsplit(route.request.url).path.removeprefix("/"))
         if not name:
             await route.fulfill(body=html, content_type="text/html; charset=utf-8")
             return

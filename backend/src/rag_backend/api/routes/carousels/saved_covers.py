@@ -19,6 +19,7 @@ from rag_backend.api.constants import ERR_FORBIDDEN, ERR_NOT_AUTHENTICATED
 from rag_backend.api.dependencies import require_editor_or_admin
 from rag_backend.api.dependencies.database import get_db
 from rag_backend.api.middleware.rate_limiting import limiter
+from rag_backend.api.picture_response import Picture, PictureResponse
 from rag_backend.api.schemas.carousel_saved_cover import (
     SavedCoverListResponse,
     SavedCoverResponse,
@@ -93,7 +94,9 @@ async def saved_cover_image(
     path = await ctx.covers.image(ctx.shelf, asset_id)
     if path is None:
         raise _not_found()
-    return FileResponse(path, media_type=CREATOR_ASSET_MEDIA_TYPE_WEBP)
+    return PictureResponse(
+        Picture(file=path, media_type=CREATOR_ASSET_MEDIA_TYPE_WEBP, never_changes=True)
+    )
 
 
 @router.patch(

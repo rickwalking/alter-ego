@@ -106,15 +106,15 @@ class TestPublicCarouselEndpoint:
         assert payload["language"] == "pt-BR"
         assert payload["slide_count"] == 2
         assert payload["available_languages"] == ["pt", "en"]
-        assert payload["slides_by_language"]["pt"][0] == {
-            "slide_number": 1,
-            "heading": "Heading 1",
-            "image_url": f"/api/carousels/{project_id}/slide-images/pt/slide_1.jpg",
-        }
-        assert payload["slides_by_language"]["en"][0]["image_url"].endswith(
-            "/slide-images/en/slide_1.jpg"
-        )
-        assert payload["cover_url"].endswith("/slide-images/pt/slide_1.jpg")
+        first = payload["slides_by_language"]["pt"][0]
+        assert (first["slide_number"], first["heading"]) == (1, "Heading 1")
+        assert set(first) == {"slide_number", "heading", "image_url"}
+        address, version = first["image_url"].split("?v=")
+        assert address == f"/api/carousels/{project_id}/slide-images/pt/slide_1.jpg"
+        assert version
+        english = payload["slides_by_language"]["en"][0]["image_url"]
+        assert english.split("?v=")[0].endswith("/slide-images/en/slide_1.jpg")
+        assert payload["cover_url"] == first["image_url"]
         assert "image_path" not in response.text
         assert "/preview/" not in response.text
 

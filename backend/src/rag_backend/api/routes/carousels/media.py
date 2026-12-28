@@ -46,18 +46,23 @@ from rag_backend.api.dependencies.publishing import (
 )
 from rag_backend.api.dependencies.resource_access import assert_carousel_access
 from rag_backend.api.middleware.rate_limiting import limiter
+from rag_backend.api.picture_response import Picture, PictureResponse
 from rag_backend.api.schemas import (
     CarouselBlogI18nResponse,
     CarouselBlogResponse,
     CarouselDesignResponse,
     CarouselSlideResponse,
 )
-from rag_backend.application.services.carousel.artifact_path_resolver import (
-    resolve_shared_images_dir,
-    resolve_slide_image_path,
+from rag_backend.application.services.carousel.picture_files import (
+    public_picture,
+    slide_picture,
 )
 from rag_backend.domain.constants import LANGUAGE_PT, SWIPE_TEXT_EN
-from rag_backend.domain.constants.rate_limits import RATE_LIMIT_CAROUSEL_PUBLISH
+from rag_backend.domain.constants.pictures import SMALL_PICTURES_DIR
+from rag_backend.domain.constants.rate_limits import (
+    RATE_LIMIT_CAROUSEL_PUBLISH,
+    RATE_LIMIT_PICTURES,
+)
 from rag_backend.domain.models import CarouselProject, User
 from rag_backend.modules.presentation import PresentationHandlers
 from rag_backend.modules.publishing import (
@@ -68,8 +73,6 @@ from rag_backend.modules.publishing import (
 from .carousel_access import ReleasedPictures
 from .deps import get_carousel_repo
 from .helpers import (
-    _JPEG_CACHE_HEADERS,
-    _resolve_image_file,
     _resolve_pdf_file,
     _safe_relative_file_path,
     assert_carousel_public,
@@ -281,13 +284,24 @@ async def get_carousel_design(
     return design_response(tokens, SWIPE_TEXT_EN, theme_name)
 
 
+def _public_response(project: CarouselProject, file: Path) -> PictureResponse:
+    return PictureResponse(
+        Picture(
+            file=file,
+            media_type=MEDIA_TYPE_JPEG,
+            public=True,
+            kept_in=Path(project.output_dir or file.parent),
+        )
+    )
+
+
 @router.get(
     "/{project_id}/images/{filename}",
     responses={
         404: {"description": ERR_NOT_FOUND},
     },
 )
-@limiter.limit(RATE_LIMIT_CAROUSEL_PUBLISH)
+@limiter.limit(RATE_LIMIT_PICTURES)
 async def get_carousel_image(
     request: Request,
     project_id: UUID,
@@ -302,17 +316,10 @@ async def get_carousel_image(
     route uses, so a public page never 404s on an image the owner can see.
     """
     project = await _load_public_project_with_output(handlers, project_id)
-    images_dir = resolve_shared_images_dir(project)
-    image_path = _resolve_image_file(images_dir, filename) if images_dir else None
-    if image_path is None:
-        image_path = resolve_slide_image_path(project, lang, filename)
+    image_path = public_picture(project, lang, filename)
     if image_path is None:
         raise HTTPException(status_code=404, detail=ERR_IMAGE_NOT_FOUND)
-    return FileResponse(
-        path=str(image_path),
-        media_type=MEDIA_TYPE_JPEG,
-        headers=_JPEG_CACHE_HEADERS,
-    )
+    return _public_response(project, image_path)
 
 
 @router.get(
@@ -321,7 +328,7 @@ async def get_carousel_image(
         404: {"description": ERR_NOT_FOUND},
     },
 )
-@limiter.limit(RATE_LIMIT_CAROUSEL_PUBLISH)
+@limiter.limit(RATE_LIMIT_PICTURES)
 async def get_carousel_slide_image(
     request: Request,
     project_id: UUID,
@@ -333,19 +340,10 @@ async def get_carousel_slide_image(
     """Serve a per-language rendered slide JPG (from <output>/<lang>/)."""
     project = await _load_project_or_404(handlers, project_id)
     await pictures.check(project)
-    image_path = resolve_slide_image_path(project, lang, filename)
-    if image_path is None:
-        image_path = _resolve_image_file(
-            Path(project.output_dir or "") / lang,
-            filename,
-        )
+    image_path = slide_picture(project, lang, filename)
     if image_path is None:
         raise HTTPException(status_code=404, detail=f"Slide image not found for {lang}")
-    return FileResponse(
-        path=str(image_path),
-        media_type=MEDIA_TYPE_JPEG,
-        headers=_JPEG_CACHE_HEADERS,
-    )
+    return _public_response(project, image_path)
 
 
 @router.get(
@@ -395,6 +393,7 @@ async def download_carousel(
     files = [
         relative
         for path in output_path.rglob("*")
-        if (relative := _safe_relative_file_path(path, output_path)) is not None
+        if SMALL_PICTURES_DIR not in path.parts
+        and (relative := _safe_relative_file_path(path, output_path)) is not None
     ]
     return {"files": files}

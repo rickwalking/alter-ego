@@ -34,29 +34,28 @@ from rag_backend.api.constants import (
 from rag_backend.api.dependencies import require_authenticated_user
 from rag_backend.api.dependencies.presentation import get_presentation_handlers
 from rag_backend.api.middleware.rate_limiting import limiter
+from rag_backend.api.picture_response import Picture, PictureResponse
 from rag_backend.api.schemas import (
     CarouselBlogI18nResponse,
     CarouselDesignResponse,
 )
-from rag_backend.domain.constants import (
-    HD_SUBDIR_NAME,
-    SHARED_IMAGES_DIR_NAME,
-)
+from rag_backend.application.services.carousel.picture_files import preview_picture
 from rag_backend.domain.constants.blog_language import (
     BLOG_LANGUAGE_EN,
     BLOG_LANGUAGE_PT,
     CAROUSEL_SWIPE_TEXT_EN,
     CAROUSEL_SWIPE_TEXT_PT,
 )
-from rag_backend.domain.constants.rate_limits import RATE_LIMIT_CAROUSEL_PUBLISH
+from rag_backend.domain.constants.rate_limits import (
+    RATE_LIMIT_CAROUSEL_PUBLISH,
+    RATE_LIMIT_PICTURES,
+)
 from rag_backend.domain.models import CarouselProject, User
 from rag_backend.modules.presentation import PresentationHandlers
 
 from .helpers import (
-    _PREVIEW_JPEG_CACHE_HEADERS,
     _extract_first_paragraph,
     _extract_title_and_subtitle,
-    _resolve_image_file,
     assert_carousel_project_access,
     design_response,
 )
@@ -212,7 +211,7 @@ async def preview_carousel_design(
         404: {"description": ERR_NOT_FOUND},
     },
 )
-@limiter.limit(RATE_LIMIT_CAROUSEL_PUBLISH)
+@limiter.limit(RATE_LIMIT_PICTURES)
 async def preview_carousel_image(
     request: Request,
     project_id: UUID,
@@ -228,21 +227,14 @@ async def preview_carousel_image(
     ctx = PreviewAccessContext(project_id=project_id, user=user, handlers=handlers)
     project = await _load_accessible_project_with_output(ctx)
 
-    lang_dir = Path(project.output_dir or "") / lang
-    hd_dir = lang_dir / HD_SUBDIR_NAME
-    image_path = _resolve_image_file(hd_dir, filename)
-    if image_path is None:
-        image_path = _resolve_image_file(lang_dir, filename)
-    if image_path is None:
-        image_path = _resolve_image_file(
-            Path(project.output_dir or "") / SHARED_IMAGES_DIR_NAME,
-            filename,
-        )
+    image_path = preview_picture(project, lang, filename)
     if image_path is None:
         raise HTTPException(status_code=404, detail=ERR_IMAGE_NOT_FOUND)
 
-    return FileResponse(
-        path=str(image_path),
-        media_type=MEDIA_TYPE_JPEG,
-        headers=_PREVIEW_JPEG_CACHE_HEADERS,
+    return PictureResponse(
+        Picture(
+            file=image_path,
+            media_type=MEDIA_TYPE_JPEG,
+            kept_in=Path(project.output_dir or image_path.parent),
+        )
     )

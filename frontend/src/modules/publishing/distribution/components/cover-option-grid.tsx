@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useTranslations } from "next-intl";
-import { API_ENDPOINTS } from "@/constants/api";
+import { libraryThumbnail } from "@/lib/carousel-media-url";
 import { BG_CARD, NEON_CYAN, TEXT_DIM } from "@/constants/neon";
 import type { CoverOptionGridProps, CoverThumbProps } from "./types";
 
@@ -90,7 +90,7 @@ function CoverThumb({
         }}
       >
         <Image
-          src={API_ENDPOINTS.CREATOR_ASSET_IMAGE(option.asset_id)}
+          src={libraryThumbnail(option.asset_id)}
           alt=""
           width={THUMB_WIDTH}
           height={THUMB_HEIGHT}

@@ -143,7 +143,8 @@ class CarouselProjectResponse(ContentModeResponseFields):
     a reload. needs_republish_since is set while a post-completion edit still owes a PDF
     rebuild; the publish page shows a "rebuild pending" state until the watchdog or the
     client republishes and clears it. files says whether a carousel at its last step has
-    the files of its present slides.
+    the files of its present slides. picture_versions names what the studio's picture of
+    each slide is now, by language and file name; only a single carousel has it.
     """
 
     id: UUID
@@ -184,6 +185,7 @@ class CarouselProjectResponse(ContentModeResponseFields):
     phase_status: str | None = None
     needs_republish_since: datetime | None = None
     files: FilesState | None = None
+    picture_versions: dict[str, dict[str, str]] = Field(default_factory=dict)
     business_profile_key: str | None = None
     slides: list[CarouselSlideResponse] = Field(default_factory=list)
     research_sources: list[ResearchSourceResponse] = Field(default_factory=list)

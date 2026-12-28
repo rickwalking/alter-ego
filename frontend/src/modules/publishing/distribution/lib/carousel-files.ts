@@ -34,6 +34,7 @@ export function carouselFiles(source: CarouselFilesSource): CarouselFiles {
     paths,
     language,
     updatedAt,
+    versions: project.picture_versions,
   });
   const pdf = (lang: ViewerLanguage): string =>
     appendCacheBuster(

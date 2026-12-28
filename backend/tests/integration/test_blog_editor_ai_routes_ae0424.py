@@ -146,7 +146,7 @@ class TestSectionImages:
         assert served.status_code == 200
         assert served.content == PNG_BYTES
         assert served.headers["content-type"] == "image/png"
-        assert served.headers["cache-control"] == "private, no-store"
+        assert served.headers["cache-control"] == "private, max-age=31536000, immutable"
         assert len(await versions(clients.author, post["id"])) == 1
 
     # Scenario: Regenerating uses an edited prompt
@@ -354,7 +354,8 @@ class TestBlogImageServing:
             public = await anonymous.get(url)
         assert public.status_code == 200
         assert (
-            public.headers["cache-control"] == "public, max-age=3600, must-revalidate"
+            public.headers["cache-control"]
+            == "public, max-age=604800, s-maxage=300, immutable"
         )
 
     async def test_unknown_post_is_404(self, clients: EditorClients) -> None:

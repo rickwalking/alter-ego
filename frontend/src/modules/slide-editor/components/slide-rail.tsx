@@ -6,6 +6,7 @@ import { SKELETON_SHADE } from "@/constants/loading-signs";
 import { NeonSpinner } from "@/components/atoms/neon-spinner";
 import { cn } from "@/lib/utils";
 import { STAGE } from "../constants";
+import { withSmallPictures } from "../lib/drawing";
 import { toFix } from "../lib/issues";
 import { pictureOf } from "../lib/pictures";
 import { workOn } from "../lib/slide-work";
@@ -178,6 +179,7 @@ export function SlideRail({
   view,
 }: Readonly<EditorPartProps>): React.ReactElement {
   const t = useTranslations("slideEditor.rail");
+  const drawing = view.drawing && withSmallPictures(view.drawing);
   return (
     <nav
       aria-label={t("label")}
@@ -192,8 +194,8 @@ export function SlideRail({
               : slide
           }
           toFix={view.version ? 0 : toFix(view.editing, slide.index)}
-          drawing={view.drawing}
           reading={view.drawing === null && !view.drawingFailed}
+          drawing={drawing}
           picture={pictureOf(view, slide.index)}
           work={workOn(view, slide.index)}
           finished={view.editing.server.stage === STAGE.FINISHED}

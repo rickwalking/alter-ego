@@ -18,6 +18,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from rag_backend.application.services.asset_cdn_service import AssetCdnService
+from rag_backend.application.services.pictures.small import forget_small
 from rag_backend.domain.constants.blog_editor import (
     BLOG_IMAGE_PARTIAL_SUFFIX,
     BLOG_IMAGE_PRUNE_GRACE_SECONDS,
@@ -48,6 +49,12 @@ def _urls(value: object) -> Iterable[str]:
     elif isinstance(value, list):
         for child in value:
             yield from _urls(child)
+
+
+def _remove(path: Path) -> None:
+    """One image and its small copies."""
+    path.unlink(missing_ok=True)
+    forget_small(path, path.parent)
 
 
 def _basename(url: str) -> str:
@@ -108,7 +115,7 @@ class BlogImageStore:
 
     def delete(self, post_id: str, filename: str) -> None:
         """Remove one stored file (no error when it is already gone)."""
-        (self.root / post_id / filename).unlink(missing_ok=True)
+        _remove(self.root / post_id / filename)
 
     def prune(self, post_id: str, keep: set[str]) -> int:
         """Delete this post's files not in ``keep`` and older than the grace.
@@ -130,7 +137,7 @@ class BlogImageStore:
             and path.stat().st_mtime < cutoff
         ]
         for path in stale:
-            path.unlink(missing_ok=True)
+            _remove(path)
         return len(stale)
 
 
