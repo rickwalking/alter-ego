@@ -2945,7 +2945,16 @@
       "clearColorOf": "Remove the color: {label}",
       "templateColor": "From the template",
       "useOnAll": "Use on all slides",
-      "useOnAllHint": "Takes the background, the filter and the shade. Approved slides that change have to be approved again.",
+      "useOnAllHint": "Takes the background, the filter, the shade and the colors. Approved slides that change have to be approved again.",
+      "colorsOnAllHint": "Takes the colors. Approved slides that change have to be approved again.",
+      "colors": "Colors",
+      "colorsHint": "The color of a single text is on the text itself, under Texts.",
+      "parts": {
+        "text": "Texts",
+        "accent": "Icons, numbers and highlights",
+        "boxes": "Boxes and labels",
+        "ground": "Slide background"
+      },
       "reset": "Back to the original"
     },
     "pictureChoice": {

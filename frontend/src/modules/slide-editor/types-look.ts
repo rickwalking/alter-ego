@@ -88,6 +88,11 @@ export interface BackdropControlsProps extends LookPartProps {
   view: EditorView;
 }
 
+export interface PartColorsProps extends LookPartProps {
+  /** Without one the slide has a ground to colour. */
+  hasPicture: boolean;
+}
+
 export interface LabelControlsProps extends LookPartProps {
   language: string;
 }

@@ -3,7 +3,8 @@
 A template keeps its own texts readable. A person can choose another background, shade
 or colour, so those slides are looked at as they are drawn: each text is hidden, and its
 colour is compared with every point the page shows in its place. Where the background
-cannot be changed, only the texts a person coloured are looked at.
+cannot be a picture, only texts a person coloured are looked at, or all of a slide whose
+colours they changed; what is written on a drawing takes black or white by itself.
 """
 
 from __future__ import annotations
@@ -53,6 +54,7 @@ _LINES_SCRIPT = """
 ([selector, everyText]) => [...document.querySelectorAll(selector)].map((slide) => {
   const walker = document.createTreeWalker(slide, NodeFilter.SHOW_TEXT);
   const origin = slide.getBoundingClientRect();
+  const recoloured = slide.matches('[data-colored]');
   const lines = [];
   const coloured = (node) => {
     const whole = node.closest('slide-text');
@@ -64,9 +66,9 @@ _LINES_SCRIPT = """
   while (walker.nextNode()) {
     const text = walker.currentNode;
     const own = getComputedStyle(text.parentElement);
-    if (!everyText && !coloured(text.parentElement)) continue;
+    if (!everyText && !recoloured && !coloured(text.parentElement)) continue;
     if (!text.data.trim() || own.visibility === 'hidden'
-        || text.parentElement.closest('.slide-footer, .s1-footer, '
+        || text.parentElement.closest('.slide-footer, .s1-footer, svg, .foot, '
           + '.creator-watermark, .slide-hero-number')) continue;
     const range = document.createRange();
     range.selectNodeContents(text);

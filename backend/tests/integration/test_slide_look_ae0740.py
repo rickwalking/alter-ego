@@ -41,6 +41,7 @@ NO_LOOK: Json = {
     "backdrop": None,
     "shade": None,
     "label": None,
+    "colors": None,
     "texts": {},
     "words": {},
 }

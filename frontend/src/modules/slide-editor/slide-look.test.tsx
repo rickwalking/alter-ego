@@ -156,8 +156,9 @@ describe("the background", () => {
   // Scenario: A template that draws its own objects
   it("is not offered when the template has its own", async () => {
     api.backgrounds = false;
-    await open();
-    expect(screen.queryByRole("button", { name: "Look" })).toBeNull();
+    await openLook();
+    expect(screen.queryByRole("slider", { name: "Zoom" })).toBeNull();
+    await press("Texts");
     await press(/^Title/);
     expect(
       screen.queryByRole("combobox", { name: "Letter weight" }),

@@ -2,6 +2,7 @@ import { reportFrameActivity } from "@/lib/user-activity";
 import { EDIT_ATTRIBUTE } from "../constants";
 import type { DrawingActions, DrawingContent, TextRange } from "../types";
 import { drawInline, toTyped } from "./inline-text";
+import { showColors, showStyle } from "./live-colors";
 import { showPicture } from "./live-look";
 
 const TEXTS = `[${EDIT_ATTRIBUTE}]`;
@@ -170,9 +171,11 @@ function drawText(element: HTMLElement, typed: string): void {
 /** Bring the drawing up to what was typed, on the slide or beside it. */
 export function showContent(page: Document, content: DrawingContent): void {
   showPicture(page, content.look);
+  showColors(page, content);
   for (const element of allTexts(page)) {
     const path = pathOf(element);
     setEditable(element, content);
+    showStyle(element, path, content);
     element.toggleAttribute("data-selected", path === content.selected);
     const typed = toTyped(content.texts[path] ?? "");
     const focused = page.activeElement === element && isTyping(page);

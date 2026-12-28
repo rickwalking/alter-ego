@@ -5,7 +5,12 @@ import {
   type WordStyle,
 } from "@/schemas/slide-look";
 import type { SlideWork } from "@/schemas/slide-editor";
-import { NEW_BACKDROP, NEW_LABEL, PLAIN_TEXT } from "../look-constants";
+import {
+  NEW_BACKDROP,
+  NEW_LABEL,
+  NO_COLORS,
+  PLAIN_TEXT,
+} from "../look-constants";
 import type { TextPart, TextPlace } from "../types";
 import type { StyledWords, TextChange, WordChange } from "../types-look";
 import { placesOf, seen } from "./moved-words";
@@ -51,6 +56,7 @@ export function recolors({
   backdrop,
   shade,
   label,
+  colors,
   texts,
   words,
 }: SlideLook): boolean {
@@ -59,14 +65,19 @@ export function recolors({
     ...Object.values(words).flatMap((byPath) => Object.values(byPath).flat()),
   ];
   return (
-    [backdrop, shade, label].some((part) => part !== null) ||
+    [backdrop, shade, label, colors].some((part) => part !== null) ||
     styles.some((style) => style.color !== null)
   );
 }
 
-/** Whether the background, shade or label is another than the template's. */
-export function hasBackground({ backdrop, shade, label }: SlideLook): boolean {
-  return [backdrop, shade, label].some((part) => part !== null);
+/** Whether the background, shade, label or colours are others than the template's. */
+export function hasBackground({
+  backdrop,
+  shade,
+  label,
+  colors,
+}: SlideLook): boolean {
+  return [backdrop, shade, label, colors].some((part) => part !== null);
 }
 
 const isAlike = (one: unknown, other: unknown): boolean =>
@@ -82,6 +93,7 @@ export function withParts(
     ...next,
     backdrop: isAlike(next.backdrop, NEW_BACKDROP) ? null : next.backdrop,
     label: isAlike(next.label, NEW_LABEL) ? null : next.label,
+    colors: isAlike(next.colors, NO_COLORS) ? null : next.colors,
   };
 }
 
@@ -184,17 +196,17 @@ function backdropFor(slide: SlideWork, from: SlideWork): SlideLook["backdrop"] {
 }
 
 /**
- * The slides with the background, filter and shade of one of them on all. Each keeps
+ * The slides with the background, filter, shade and colours of one of them on all. Each keeps
  * the place and size of its own picture; those that change are approved again.
  */
 export function withLookOnAll(
   slides: SlideWork[],
   from: SlideWork,
 ): SlideWork[] {
-  const { shade } = from.look;
+  const { shade, colors } = from.look;
   return slides.map((slide) => {
     const backdrop = backdropFor(slide, from);
-    const look = withParts(slide.look, { backdrop, shade });
+    const look = withParts(slide.look, { backdrop, shade, colors });
     return slide.index === from.index || sameLook(look, slide.look)
       ? slide
       : { ...slide, look, approved: false };

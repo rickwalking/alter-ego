@@ -1,5 +1,6 @@
 import { useTranslations } from "next-intl";
-import { PICKER_START } from "../look-constants";
+import { cn } from "@/lib/utils";
+import { PALETTE_ID, PICKER_START } from "../look-constants";
 import type { ColorFieldProps } from "../types-look";
 
 /** A colour of the look; one the person chose can go back to the template's. */
@@ -14,12 +15,24 @@ export function ColorField({
     <div className="flex min-h-11 items-center gap-3 text-sm lg:min-h-9">
       <label className="flex flex-1 items-center justify-between gap-3">
         {label}
-        <input
-          type="color"
-          value={value ?? PICKER_START}
-          onChange={(event) => onChange(event.target.value)}
-          className="h-11 w-12 shrink-0 cursor-pointer rounded-md border border-[var(--color-neon-card-border)] bg-transparent p-1 lg:h-9 focus-visible:outline-2 focus-visible:outline-neon-cyan disabled:cursor-not-allowed disabled:opacity-50"
-        />
+        <span
+          className={cn(
+            "relative h-11 w-12 shrink-0 rounded-md border border-[var(--color-neon-card-border)] focus-within:outline-2 focus-within:outline-neon-cyan lg:h-9",
+            value === null &&
+              "border-dashed text-text-muted before:pointer-events-none before:absolute before:inset-0 before:flex before:items-center before:justify-center before:content-['+']",
+          )}
+        >
+          <input
+            type="color"
+            list={PALETTE_ID}
+            value={value ?? PICKER_START}
+            onChange={(event) => onChange(event.target.value)}
+            className={cn(
+              "h-full w-full cursor-pointer bg-transparent p-1 outline-none disabled:cursor-not-allowed disabled:opacity-50",
+              value === null && "opacity-0 disabled:opacity-0",
+            )}
+          />
+        </span>
       </label>
       {onClear && value !== null ? (
         <button

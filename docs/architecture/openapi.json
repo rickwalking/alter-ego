@@ -4121,6 +4121,62 @@
         "title": "CollectorError",
         "type": "object"
       },
+      "Colors": {
+        "additionalProperties": false,
+        "description": "The colours a person gave a slide's own parts, for all of its texts and items.\n\n``accent`` is for icons, numbers and highlighted words, ``boxes`` for what lies\nunder a list or a label. ``ground`` is for a template without a picture; the others\nhave a backdrop.",
+        "properties": {
+          "accent": {
+            "anyOf": [
+              {
+                "pattern": "^#[0-9a-f]{6}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Accent"
+          },
+          "boxes": {
+            "anyOf": [
+              {
+                "pattern": "^#[0-9a-f]{6}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Boxes"
+          },
+          "ground": {
+            "anyOf": [
+              {
+                "pattern": "^#[0-9a-f]{6}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ground"
+          },
+          "text": {
+            "anyOf": [
+              {
+                "pattern": "^#[0-9a-f]{6}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Text"
+          }
+        },
+        "title": "Colors",
+        "type": "object"
+      },
       "CompanyChoiceResponse": {
         "description": "One company an administrator can choose in the dashboard.",
         "properties": {
@@ -12632,7 +12688,7 @@
         "type": "object"
       },
       "SlideDrawingResponse": {
-        "description": "A page with every slide drawn as in the final files.\n\n``slide_selector`` finds the slides in it, in order. The page is meant for a frame\nof ``page_width`` by ``page_height`` without scripts. ``without_picture`` names the\nslides whose picture is not made. Without ``backgrounds`` only the colour, slant and\nside of texts can be changed.",
+        "description": "A page with every slide drawn as in the final files.\n\n``slide_selector`` finds the slides in it, in order. The page is meant for a frame\nof ``page_width`` by ``page_height`` without scripts. ``without_picture`` names the\nslides whose picture is not made. Without ``backgrounds`` a slide has\nno picture, shade, label or letter weight to change. ``palette`` are the colours of\nthe template.",
         "properties": {
           "backgrounds": {
             "default": true,
@@ -12650,6 +12706,13 @@
           "page_width": {
             "title": "Page Width",
             "type": "integer"
+          },
+          "palette": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Palette",
+            "type": "array"
           },
           "revision": {
             "title": "Revision",
@@ -13124,6 +13187,16 @@
             "anyOf": [
               {
                 "$ref": "#/components/schemas/Backdrop"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "colors": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Colors"
               },
               {
                 "type": "null"

@@ -31,6 +31,14 @@ const labelSchema = z.object({
   color: z.string(),
 });
 
+const colorsSchema = z.object({
+  text: z.string().nullable().default(null),
+  accent: z.string().nullable().default(null),
+  boxes: z.string().nullable().default(null),
+  /** Only where a slide has no picture behind it. */
+  ground: z.string().nullable().default(null),
+});
+
 const textStyleSchema = z.object({
   family: z.string().nullable().default(null),
   weight: z.number().nullable().default(null),
@@ -53,6 +61,7 @@ export const slideLookSchema = z.object({
   backdrop: backdropSchema.nullable().default(null),
   shade: shadeSchema.nullable().default(null),
   label: labelSchema.nullable().default(null),
+  colors: colorsSchema.nullable().default(null),
   texts: z
     .record(z.string(), z.record(z.string(), textStyleSchema))
     .default({}),
@@ -65,6 +74,7 @@ export type SlideLook = z.infer<typeof slideLookSchema>;
 export type Backdrop = z.infer<typeof backdropSchema>;
 export type Shade = z.infer<typeof shadeSchema>;
 export type SlideLabel = z.infer<typeof labelSchema>;
+export type SlideColors = z.infer<typeof colorsSchema>;
 export type TextStyle = z.infer<typeof textStyleSchema>;
 export type WordStyle = z.infer<typeof wordStyleSchema>;
 
@@ -74,6 +84,7 @@ export const NO_LOOK: SlideLook = {
   backdrop: null,
   shade: null,
   label: null,
+  colors: null,
   texts: {},
   words: {},
 };

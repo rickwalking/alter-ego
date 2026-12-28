@@ -13,6 +13,7 @@ from rag_backend.application.services.carousel.carousel_export_assets import (
 )
 from rag_backend.application.services.carousel.nodes.design import run_design
 from rag_backend.application.services.carousel.nodes.export import rewrite_asset_paths
+from rag_backend.application.services.carousel.theme_resolver import resolve_theme
 from rag_backend.application.services.carousel.types import (
     SlideData,
     slides_data_for_language,
@@ -58,6 +59,7 @@ from rag_backend.modules.slide_editor.domain.models import (
 FONTS_DIR = "fonts"
 _ETIQUETA_FONTS = (HEADING_FACE.filename, HAND_FACE.filename)
 _NEON_SLIDE, _ETIQUETA_SLIDE = ".ig-slide-inner", "[data-etiqueta-slide]"
+_COLOR = re.compile(r"#[0-9a-f]{6}$")
 _HEAD_END = "</head>"
 _PICTURE_SOURCE = re.compile(r'(<img\b[^>]*?\bsrc=")([^"]+)(")')
 _SLIDE_PICTURE = re.compile(rf"{SHARED_IMAGES_DIR_NAME}/slide_(\d+)\.jpg$")
@@ -69,7 +71,8 @@ class Drawing:
 
     ``without_picture`` names the slides whose picture is not made. ``backgrounds``
     tells whether a slide can get another background, shade, label and letter weight: a
-    template that draws its own objects and measures its type has its own.
+    template that draws its own objects and measures its type has its own. ``palette``
+    are the colours the template uses, to choose from.
     """
 
     page: str
@@ -78,6 +81,7 @@ class Drawing:
     page_height: int = EXPORT_PAGE_HEIGHT
     without_picture: tuple[int, ...] = ()
     backgrounds: bool = True
+    palette: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -113,13 +117,25 @@ class Painter:
                 page = page.replace(
                     font_data_uri(font), f"{files_url}{FONTS_DIR}/{font}"
                 )
-            return Drawing(page, _ETIQUETA_SLIDE, backgrounds=False)
+            return Drawing(
+                page, _ETIQUETA_SLIDE, backgrounds=False, palette=self._palette()
+            )
         rules = f"<style>{EXPORT_CANVAS_CSS}{pov_export_css(hd=False)}</style>"
         return Drawing(
             page.replace(_HEAD_END, f"{rules}\n{_HEAD_END}", 1),
             _NEON_SLIDE,
             without_picture=missing,
+            palette=self._palette(),
         )
+
+    def _palette(self) -> tuple[str, ...]:
+        """The template's own colours, each once."""
+        if self._is_etiqueta():
+            colors = carousel_profile(self.deck.project).visual.palette
+        else:
+            colors = resolve_theme(self.deck.project)
+        found = (value.lower() for value in colors.values())
+        return tuple(dict.fromkeys(each for each in found if _COLOR.match(each)))
 
     def _without_missing(
         self, page: str, files_url: str

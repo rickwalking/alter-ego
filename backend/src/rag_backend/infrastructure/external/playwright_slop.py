@@ -1,7 +1,8 @@
 """Finds generic visual patterns on the drawn slides, from their computed styles.
 
 What the template draws on purpose is not a pattern: the paper grain, and SVG filters
-that only displace an edge. Nor is the color, font or size a person chose for a text.
+that only displace an edge. Nor is the color, font or size a person chose for a text, or
+the colors they gave a slide.
 """
 
 from __future__ import annotations
@@ -80,9 +81,11 @@ _PROBE = """
     const id = value.match(/url\\(["']?#([^"')]+)/);
     return id ? document.getElementById(id[1]) : null;
   };
+  const given = new Map();
   const checkColor = (color, slide) => {
     const value = rgb(color);
-    if (value !== null && !allowed.has(value)) report(codes.color, slide);
+    if (value === null || allowed.has(value) || given.get(slide)?.has(value)) return;
+    report(codes.color, slide);
   };
   const checkGradient = (value, slide) => {
     if (/radial-gradient/.test(value)) report(codes.orb, slide);
@@ -184,6 +187,9 @@ _PROBE = """
   const roots = [...document.querySelectorAll(slides)];
   for (const root of roots) {
     const slide = Number(root.dataset.etiquetaSlide);
+    const names = [...root.style].filter((name) => name.startsWith('--'));
+    given.set(slide, new Set(names.map((name) =>
+      rgb(root.style.getPropertyValue(name).trim()))));
     const grain = root.querySelector(':scope > svg.grain');
     const nodes = [root, ...root.querySelectorAll('*')].filter((node) =>
       !node.closest('defs, clipPath, mask, filter')

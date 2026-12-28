@@ -130,6 +130,7 @@ describe("the drawing", () => {
         page_height: 20,
         without_picture: [],
         backgrounds: true,
+        palette: [],
       },
       "@font-face{}",
     );
@@ -152,6 +153,7 @@ describe("the drawing", () => {
         page_height: 1,
         without_picture: [],
         backgrounds: true,
+        palette: [],
       },
       "",
     );
@@ -204,6 +206,8 @@ describe("the texts in the drawing", () => {
       names: () => "Título",
       selected: "heading",
       look: NO_LOOK,
+      language: "pt",
+      fonts: [],
       locked: false,
     };
     showContent(page, content);

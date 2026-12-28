@@ -24,7 +24,7 @@ export function useReadability(view: EditorView): Readability {
   const saved = slideAt(editing.server.slides, slide.index);
   const enabled =
     version === null &&
-    drawing?.backgrounds === true &&
+    drawing !== null &&
     recolors(slide.look) &&
     saved !== undefined &&
     sameContent(saved, slide);
