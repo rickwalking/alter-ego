@@ -4,8 +4,10 @@ import {
   onTopOf,
   placeKey,
   putBack,
+  withAllApproved,
   withApproval,
   withLook,
+  withPublished,
   withStep,
   withText,
   workOf,
@@ -18,10 +20,13 @@ import type { Autosave, SlideEditingInput, SlideHistory } from "./types";
 
 type SlideActions = Pick<
   SlideEditing,
-  "type" | "replace" | "resize" | "setApproved"
+  "type" | "replace" | "resize" | "approve"
 >;
 type LookActions = Pick<SlideEditing, "restyle" | "restyleAll">;
-type DeckActions = Pick<SlideEditing, "putBack" | "loadNewer">;
+type DeckActions = Pick<
+  SlideEditing,
+  "approveAll" | "putBack" | "putPublishedBack" | "loadNewer"
+>;
 
 /** The slide to look at after `slides` replaced what was there. */
 function firstChanged(before: SlideWork[], slides: SlideWork[]): number {
@@ -61,12 +66,11 @@ function useSlideActions(
       apply(withStep(now(), place, step), place.slide),
     [apply, now],
   );
-  const setApproved = useCallback(
-    (slide: number, approved: boolean): void =>
-      apply(withApproval(now(), slide, approved), slide),
+  const approve = useCallback(
+    (slide: number): void => apply(withApproval(now(), slide, true), slide),
     [apply, now],
   );
-  return { type, replace, resize, setApproved };
+  return { type, replace, resize, approve };
 }
 
 /** Changes of how slides look; moving one slider is one step to undo. */
@@ -101,8 +105,8 @@ function useLookActions(
 
 /** Changes of all slides at once; each can be undone. */
 function useDeckActions(
-  { now, change }: SlideHistory,
-  { readNewer, forgetRefused, meetConflict }: Autosave,
+  { now, change, correct }: SlideHistory,
+  { server, readNewer, forgetRefused, meetConflict }: Autosave,
 ): DeckActions {
   const replace = useCallback(
     (next: SlideWork[]): void => {
@@ -122,10 +126,19 @@ function useDeckActions(
     },
     [readNewer, replace, now, meetConflict],
   );
+  const approveAll = useCallback((): void => {
+    forgetRefused();
+    correct(withAllApproved(now()));
+  }, [forgetRefused, correct, now]);
   return {
+    approveAll,
     putBack: useCallback(
       (version) => replace(putBack(now(), version)),
       [replace, now],
+    ),
+    putPublishedBack: useCallback(
+      () => replace(withPublished(server, now())),
+      [replace, server, now],
     ),
     loadNewer,
   };
@@ -151,6 +164,7 @@ export function useSlideEditing(input: SlideEditingInput): SlideEditing {
     undo: slides.undo,
     redo: slides.redo,
     save: saving.save,
+    heldSlide: saving.heldSlide,
     meetConflict: saving.meetConflict,
     meetBusy: onBusy,
   };

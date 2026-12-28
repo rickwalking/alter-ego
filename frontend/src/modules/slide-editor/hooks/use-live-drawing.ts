@@ -9,7 +9,7 @@ export function useLiveDrawing(
   onMeasured: (pixels: number | null) => void,
 ): LiveDrawing {
   const names = useTextName();
-  const { slide, language, selected, readOnly, select, choose, undo, redo } =
+  const { slide, language, selected, textsLocked, select, choose, undo, redo } =
     view;
   const { type } = view.editing;
   return useMemo(
@@ -18,7 +18,7 @@ export function useLiveDrawing(
       names,
       selected,
       look: slide.look,
-      locked: readOnly || slide.approved,
+      locked: textsLocked,
       select,
       choose,
       undo,
@@ -32,7 +32,7 @@ export function useLiveDrawing(
       language,
       names,
       selected,
-      readOnly,
+      textsLocked,
       select,
       choose,
       undo,

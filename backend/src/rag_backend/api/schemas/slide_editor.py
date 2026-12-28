@@ -139,9 +139,15 @@ def _plain(by_language: Mapping[str, Mapping[str, object]]) -> dict[str, object]
 
 
 class EditorSlideResponse(SlideWorkResponse):
-    """One slide with what its texts may hold."""
+    """One slide with what its texts may hold.
+
+    ``changed`` tells that it differs from the carousel's own slide. ``published`` are
+    the texts that must stay, by path; empty while they may change.
+    """
 
     slide_type: str
+    changed: bool
+    published: dict[str, str]
     limits: dict[str, dict[str, TextLimitResponse]]
 
 
@@ -172,7 +178,8 @@ class SlideEditorResponse(BaseModel):
     ``files_pending`` that saved slides still wait to be made into files. ``running``
     tells that the slides are being written and cannot be changed; ``pictures`` is empty
     once the final files exist. ``texts_final`` tells that the carousel is public and
-    its scored texts must stay.
+    its scored texts must stay, and ``on_instagram`` that new files do not change the
+    post that is already there.
     """
 
     revision: int
@@ -186,6 +193,7 @@ class SlideEditorResponse(BaseModel):
     changed: bool
     files_pending: bool
     texts_final: bool
+    on_instagram: bool
     slides: list[EditorSlideResponse]
     issues: list[SlideIssueResponse]
 

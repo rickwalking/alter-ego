@@ -1,4 +1,5 @@
 import type { SlideEditorState, SlideWork } from "@/schemas/slide-editor";
+import { LANGUAGE_PT } from "../constants";
 import type { LookChange, TextPlace } from "../types";
 import { sameLook } from "./look";
 import { withMovedWords } from "./moved-words";
@@ -100,13 +101,25 @@ function withSlide(
   return slides.map((slide) => (slide.index === index ? change(slide) : slide));
 }
 
+/** An approval was given to a slide as it was: changed, it is a draft again. */
+function withContent(
+  slides: SlideWork[],
+  index: number,
+  change: (slide: SlideWork) => SlideWork,
+): SlideWork[] {
+  return withSlide(slides, index, (before) => {
+    const after = change(before);
+    return sameContent(before, after) ? after : { ...after, approved: false };
+  });
+}
+
 /** A text changed; the words styled in it keep their style. */
 export function withText(
   slides: SlideWork[],
   { slide, language, path }: TextPlace,
   text: string,
 ): SlideWork[] {
-  return withSlide(slides, slide, (each) => ({
+  return withContent(slides, slide, (each) => ({
     ...each,
     texts: {
       ...each.texts,
@@ -119,13 +132,44 @@ export function withText(
   }));
 }
 
+/** The slides whose published texts were changed, though they have to stay. */
+export function withoutPublished(
+  { slides: stored }: SlideEditorState,
+  slides: SlideWork[],
+): number[] {
+  return slides
+    .filter((slide) =>
+      Object.entries(slideAt(stored, slide.index)?.published ?? {}).some(
+        ([path, text]) =>
+          text.trim() !== (slide.texts[LANGUAGE_PT]?.[path] ?? "").trim(),
+      ),
+    )
+    .map((slide) => slide.index);
+}
+
+/** Every published text as it was; everything else stays changed. */
+export function withPublished(
+  { slides: stored }: SlideEditorState,
+  slides: SlideWork[],
+): SlideWork[] {
+  return stored.reduce(
+    (all, { index, published }) =>
+      Object.entries(published).reduce(
+        (each, [path, text]) =>
+          withText(each, { slide: index, language: LANGUAGE_PT, path }, text),
+        all,
+      ),
+    slides,
+  );
+}
+
 /** A text at its own size has no step. */
 export function withStep(
   slides: SlideWork[],
   { slide, language, path }: TextPlace,
   step: number,
 ): SlideWork[] {
-  return withSlide(slides, slide, (each) => {
+  return withContent(slides, slide, (each) => {
     const others = Object.entries(each.sizes[language] ?? {}).filter(
       ([other]) => other !== path,
     );
@@ -141,7 +185,7 @@ export function withLook(
   index: number,
   change: LookChange,
 ): SlideWork[] {
-  return withSlide(slides, index, (each) => ({
+  return withContent(slides, index, (each) => ({
     ...each,
     look: change(each.look),
   }));
@@ -153,6 +197,11 @@ export function withApproval(
   approved: boolean,
 ): SlideWork[] {
   return withSlide(slides, index, (each) => ({ ...each, approved }));
+}
+
+/** Saving a finished carousel approves what was changed in it. */
+export function withAllApproved(slides: SlideWork[]): SlideWork[] {
+  return slides.map((slide) => ({ ...slide, approved: true }));
 }
 
 /** The slides approved now that were not in `saved`. */

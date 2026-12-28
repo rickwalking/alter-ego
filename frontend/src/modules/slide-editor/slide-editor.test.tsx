@@ -1,4 +1,4 @@
-/** Gherkin: tests/features/slide-editor-ae0710.feature */
+/** Gherkin: tests/features/edit-approved-slides-ae0755.feature, tests/features/slide-editor-ae0710.feature */
 import {
   act,
   fireEvent,
@@ -163,7 +163,7 @@ describe("undo and redo", () => {
       shiftKey: true,
     });
     fireEvent.keyDown(document.body, { key: "y", ctrlKey: true });
-    expect(button("Reopen slide")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Approve slide" })).toBeNull();
     expect(button("Redo")).toBeDisabled();
     await saved();
     expect(api.slides[0]).toMatchObject({
@@ -371,15 +371,16 @@ describe("approving", () => {
     );
   });
 
-  // Scenario: An approved slide is locked
-  it("changes nothing until the slide is reopened", async () => {
+  // Scenario: An approved slide before the final approval
+  it("asks for the approval again when an approved slide changes", async () => {
     api.approveAll();
     await open();
+    expect(screen.queryByRole("button", { name: "Approve slide" })).toBeNull();
     await openText();
-    expect(field()).toHaveAttribute("readonly");
-    expect(button("Larger")).toBeDisabled();
-    expect(drawn()).not.toHaveAttribute("contenteditable");
-    await press("Reopen slide");
+    await press("Larger");
+    expect(button("Approve slide")).toBeInTheDocument();
+    await press("Undo");
+    expect(screen.queryByRole("button", { name: "Approve slide" })).toBeNull();
     expect(drawn()).toHaveAttribute("contenteditable");
     typeBeside("Outro");
     await press("Approve slide");

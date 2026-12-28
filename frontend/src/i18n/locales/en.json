@@ -2802,7 +2802,7 @@
   "slideEditor": {
     "open": {
       "link": "Edit the slides",
-      "linkHint": "Change texts and sizes on the slide itself, then finish.",
+      "linkHint": "Change texts, pictures and looks on the slide itself.",
       "waiting": "There are changes in the slide editor that are not applied yet. If you approve now, they are left out.",
       "waitingLink": "Finish or undo the changes",
       "loading": "Opening the slides",
@@ -2827,9 +2827,13 @@
       "failed": "Not saved",
       "conflict": "Not saved",
       "approved": "{approved} of {count} approved",
-      "unchanged": "No changes to finish",
+      "unchanged": "Nothing new to save",
       "finish": "Finish",
-      "finishAndContinue": "Finish and continue"
+      "finishAndContinue": "Finish and continue",
+      "saveChanges": "Save changes",
+      "save": "Save",
+      "draftKept": "Draft kept",
+      "toSave": "Changes to save"
     },
     "rail": {
       "label": "Slides",
@@ -2840,7 +2844,8 @@
       "toFix": "{count} to fix",
       "noPicture": "No picture",
       "drawing_now": "Drawing",
-      "queued": "In line"
+      "queued": "In line",
+      "changed": "Changed"
     },
     "stage": {
       "label": "Slide",
@@ -2849,17 +2854,17 @@
       "next": "Next slide",
       "position": "Slide {number} of {count}",
       "approve": "Approve slide",
-      "reopen": "Reopen slide",
       "failed": "The slide could not be drawn.",
       "retry": "Try again",
       "pictureComes": "The picture of this slide appears here",
       "pictureQueued": "The picture of this slide is in line",
-      "approveLater": "You can approve once the picture is on the slide"
+      "approveLater": "You can approve once the picture is on the slide",
+      "approved": "Approved"
     },
     "text": {
       "title": "Texts",
       "hint": "Type on the slide, or open a text here. Two asterisks around words make them **bold**. Parentheses are left out.",
-      "hintApproved": "This slide is approved. Reopen it to change it.",
+      "hintApproved": "This slide is approved. If you change something, it has to be approved again.",
       "hintLocked": "This slide cannot be changed now.",
       "words": "Text",
       "empty": "Empty",
@@ -2871,7 +2876,8 @@
       "step": "{step, plural, =0 {Normal} other {{step, number, ::sign-always}}}",
       "length": "Length",
       "lengthOf": "{length} of {max}",
-      "tooLong": "{over, plural, one {# character too many} other {# characters too many}}"
+      "tooLong": "{over, plural, one {# character too many} other {# characters too many}}",
+      "hintPublished": "The Portuguese texts of this carousel are published and no longer change. The English texts and the look still can."
     },
     "side": {
       "label": "What to change",
@@ -3077,7 +3083,8 @@
       "titleApproved": "Checks",
       "none": "Nothing to fix on this slide.",
       "open": "Go to the text",
-      "checking": "Checking that the texts stand out…"
+      "checking": "Checking that the texts stand out…",
+      "titleFinished": "Before saving"
     },
     "issues": {
       "slop_cliche": "This phrase is blocked. Say the concrete fact instead.",
@@ -3125,22 +3132,26 @@
       "running": "The carousel is being made. You can change the slides when this part ends.",
       "refused": "Slide {number} was not approved. The list beside it says what to fix.",
       "finishing": "Making the files. This can take a few minutes; the earlier files stay until the new ones are ready.",
-      "filesPending": "The new files are being made; the earlier ones stay until they are ready. If this takes more than a few minutes, finish again.",
+      "filesPending": "The new files are being made; the earlier ones stay until they are ready. If this takes more than a few minutes, save again.",
       "filesMade": "The new files are ready.",
       "textsFinal": "This carousel is already published, so its Portuguese texts can no longer change.",
       "approvalNeeded": "The new files are ready. The texts changed, so the carousel has to be approved again before it can be published.",
       "approveAgain": "Review and approve it",
       "seeFiles": "See and publish them",
       "pictureMissing": "The picture of slide {number} was not made. The carousel does not finish without it.",
-      "makePicture": "Make the picture again"
+      "makePicture": "Make the picture again",
+      "onInstagram": "This carousel is already on Instagram. What you save here changes the files, but not what was posted there.",
+      "notSavedYet": "Slide {number} has something to fix before saving. The list beside it says what.",
+      "publishedChanged": "{count, plural, one {On slide {slides} the Portuguese text was changed} other {On slides {slides} the Portuguese texts were changed}}, but this carousel is published and that text can no longer change. While it is like this, no new files are made.",
+      "putPublishedBack": "Put the published text back"
     },
     "finish": {
       "slide_draft_changed": "The carousel changed after this page was opened. These are the slides as they are now.",
       "slides_held": "Something still has to be fixed on this slide before you finish.",
       "slides_not_approved": "Approve every slide first.",
       "slide_photo_missing": "The photo of the first slide is missing. Choose it again on the carousel page.",
-      "text_too_large_for_slide": "A text does not fit on this slide, so the files could not be made. Reopen the slide and make the text shorter.",
-      "text_unreadable": "A text hardly shows on this slide's background, so the files were not made. Reopen the slide and change the text color, the background or the shade.",
+      "text_too_large_for_slide": "A text does not fit on this slide, so the files could not be made. Make the text shorter.",
+      "text_unreadable": "A text hardly shows on this slide's background, so the files were not made. Change the text color, the background or the shade.",
       "carousel_published": "This carousel is already published, so its texts cannot change.",
       "review_not_reopened": "This carousel can no longer be approved again, so its texts cannot change.",
       "nothing_to_finish": "Nothing changed since the last files.",

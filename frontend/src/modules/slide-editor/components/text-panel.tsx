@@ -37,7 +37,7 @@ export function TextPanel({
   const { editing, slide, language } = view;
   const place = { slide: slide.index, language, path };
   const text = slide.texts[language]?.[path] ?? "";
-  const locked = view.readOnly || slide.approved;
+  const { readOnly: locked, textsLocked } = view;
   return (
     <div className="flex flex-col gap-4 px-3 pb-4 pt-1">
       <div>
@@ -48,7 +48,7 @@ export function TextPanel({
           id={fieldId}
           ref={field}
           value={toTyped(text)}
-          readOnly={locked}
+          readOnly={textsLocked}
           lang={language}
           rows={4}
           className="text-base lg:text-sm"
@@ -65,7 +65,7 @@ export function TextPanel({
       />
       <RoomLeft view={view} place={place} />
       <StyleControls view={view} place={place} />
-      {locked || lengthOf(text) === 0 ? null : (
+      {textsLocked || lengthOf(text) === 0 ? null : (
         <AskWriter key={placeKey(place)} view={view} place={place} />
       )}
     </div>

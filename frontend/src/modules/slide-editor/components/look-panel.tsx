@@ -27,13 +27,11 @@ export function LookPanel({
     });
   return (
     <section aria-label={t("title")}>
-      {view.readOnly || slide.approved ? (
-        <p className="mb-3 text-sm text-text-muted">
-          {hints(view.readOnly ? "hintLocked" : "hintApproved")}
-        </p>
+      {view.readOnly ? (
+        <p className="mb-3 text-sm text-text-muted">{hints("hintLocked")}</p>
       ) : null}
       <fieldset
-        disabled={view.readOnly || slide.approved}
+        disabled={view.readOnly}
         className="flex min-w-0 flex-col gap-5"
       >
         <BackdropControls view={view} look={look} onChange={change} />

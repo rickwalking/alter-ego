@@ -43,15 +43,21 @@ def asset_dirs(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Path
 
 
 @pytest.fixture
-async def client():
-    """Async test client with in-memory SQLite and editor JWT auth."""
+def database_url() -> str:
+    """In memory: all sessions share one connection, so none may run at once."""
+    return "sqlite+aiosqlite:///:memory:"
+
+
+@pytest.fixture
+async def client(database_url: str):
+    """Async test client with SQLite and editor JWT auth."""
     from sqlalchemy.ext.asyncio import create_async_engine
 
     import rag_backend.infrastructure.database.config as db_config
     from rag_backend.api.app import create_app
     from rag_backend.infrastructure.database.config import Base, close_db
 
-    engine = create_async_engine("sqlite+aiosqlite:///:memory:", echo=False)
+    engine = create_async_engine(database_url, echo=False)
 
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)

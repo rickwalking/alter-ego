@@ -39,6 +39,7 @@ from rag_backend.application.services.carousel.cover_switch_guard import (
     ReopenRefusedError,
 )
 from rag_backend.application.services.carousel.final_review_scores import is_scored
+from rag_backend.domain.constants.blog_generation import LANGUAGE_PT
 from rag_backend.domain.constants.carousel_conflicts import (
     CONFLICT_CODE_RUN_IN_PROGRESS,
     CONFLICT_CODE_SLIDE_DRAFT_CHANGED,
@@ -51,6 +52,10 @@ from rag_backend.domain.models import CarouselProject
 from rag_backend.domain.models.carousel_conflict import (
     CarouselConflict,
     CarouselConflictError,
+)
+from rag_backend.modules.autopilot.public import (
+    AutopilotBootstrapDeps,
+    bootstrap_module,
 )
 from rag_backend.modules.generation_queue.public import StepRuns, step_runs
 from rag_backend.modules.slide_editor.public import (
@@ -91,6 +96,7 @@ class CarouselMark:
     lock_version: int
     files_pending: bool
     texts_final: bool
+    on_instagram: bool
     runs: StepRuns
 
 
@@ -237,6 +243,11 @@ class EditorCall:
     user: EditorUser
 
 
+async def _is_posted(db: AsyncSession, project_id: str) -> bool:
+    module = bootstrap_module(AutopilotBootstrapDeps(session=db))
+    return (await module.instagram_status(project_id)).ig_post_id is not None
+
+
 async def open_editor(
     project_id: UUID, call: Annotated[EditorCall, Depends()]
 ) -> OpenEditor:
@@ -253,6 +264,7 @@ async def open_editor(
         lock_version=int(row.lock_version or 1),
         files_pending=row.needs_republish_since is not None,
         texts_final=texts_final,
+        on_instagram=await _is_posted(db, str(project_id)),
         runs=await step_runs(db, str(project_id)),
     )
     project = await _carousel(db, project_id)
@@ -291,6 +303,13 @@ def editor_response(
     """Everything the page shows around the drawing."""
     deck, limits = editor.deck, text_limits(editor.deck)
     types = [str(record.get(_SLIDE_TYPE) or "") for record in deck.records]
+    changed = changed_slides(deck.current.slides, draft.slides)
+    published: dict[int, dict[str, str]] = {}
+    if editor.mark.texts_final:
+        published = {
+            own.index: dict(own.texts.get(LANGUAGE_PT) or {})
+            for own in deck.current.slides
+        }
     return SlideEditorResponse(
         revision=draft.token.revision,
         based_on=draft.token.based_on,
@@ -300,14 +319,17 @@ def editor_response(
         languages=list(deck.languages),
         running=editor.running,
         pictures=pictures,
-        changed=bool(changed_slides(deck.current.slides, draft.slides)),
+        changed=bool(changed),
         files_pending=editor.mark.files_pending,
         texts_final=editor.mark.texts_final,
+        on_instagram=editor.mark.on_instagram,
         slides=[
             EditorSlideResponse.model_validate({
                 **SlideWorkResponse.values(slide),
                 _SLIDE_TYPE: slide_type,
                 "limits": _limits(limits[slide.index]),
+                "changed": slide.index in changed,
+                "published": published.get(slide.index, {}),
             })
             for slide, slide_type in zip(draft.slides, types, strict=True)
         ],

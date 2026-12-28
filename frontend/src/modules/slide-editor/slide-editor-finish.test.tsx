@@ -1,4 +1,4 @@
-/** Gherkin: tests/features/slide-editor-ae0710.feature, edit-after-approval-ae0716.feature, true-states-ae0718.feature, finish-after-reload-ae0723.feature */
+/** Gherkin: tests/features/edit-approved-slides-ae0755.feature, tests/features/slide-editor-ae0710.feature, edit-after-approval-ae0716.feature, true-states-ae0718.feature, finish-after-reload-ae0723.feature */
 import { fireEvent, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { HttpResponse } from "msw";
@@ -14,6 +14,7 @@ vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
 
 const REFUSED = 422;
 const CONFLICT = 409;
+const SAVED = { timeout: 4000 };
 let api: SlideEditorApi;
 
 const button = (name: string | RegExp): HTMLElement =>
@@ -21,6 +22,17 @@ const button = (name: string | RegExp): HTMLElement =>
 const press = (name: string | RegExp): Promise<void> =>
   userEvent.click(button(name));
 const finishButton = (): HTMLElement => button(/^Finish/);
+
+const saveButton = (): HTMLElement => button(/^Save changes/);
+
+async function typeTitle(text: string): Promise<void> {
+  if (!screen.queryByRole("textbox", { name: "Text" })) {
+    await press(/^Title/);
+  }
+  fireEvent.change(screen.getByRole("textbox", { name: "Text" }), {
+    target: { value: text },
+  });
+}
 
 function render(): void {
   api.serve();
@@ -40,29 +52,69 @@ beforeEach(() => {
 
 describe("finishing", () => {
   // Scenario: Finishing a finished carousel
+  // Scenario: A finished carousel is saved again
   it("makes the files of a changed carousel and says they are ready", async () => {
     api.stage = "finished";
     api.approveAll();
     await open();
-    expect(screen.getByText("No changes to finish")).toBeInTheDocument();
-    expect(finishButton()).toBeDisabled();
+    expect(screen.getByText("Nothing new to save")).toBeInTheDocument();
+    expect(saveButton()).toBeDisabled();
+    expect(screen.queryByRole("button", { name: "Approve slide" })).toBeNull();
 
-    await press("Reopen slide");
-    expect(finishButton()).toBeDisabled();
-    await press(/^Title/);
-    fireEvent.change(screen.getByRole("textbox", { name: "Text" }), {
-      target: { value: "Outro" },
-    });
-    await press("Approve slide");
-    await waitFor(() => expect(finishButton()).toBeEnabled());
-    await press(/^Finish/);
+    await typeTitle("Outro");
+    expect(button("Slide 1: Changed")).toBeInTheDocument();
+    expect(await screen.findByText("Draft kept", {}, SAVED)).toBeVisible();
+    await press(/^Save changes/);
     await screen.findByText("The new files are ready.");
     expect(api.finished).toBe(1);
+    expect(api.slides[0]).toMatchObject({ approved: true });
     expect(api.slides[0]?.texts.pt?.heading).toBe("Outro");
     expect(
       screen.getByRole("link", { name: /See and publish/ }),
     ).toHaveAttribute("href", DASHBOARD_ROUTES.CREATE_REVIEW(EDITED_PROJECT));
-    expect(finishButton()).toBeDisabled();
+    expect(saveButton()).toBeDisabled();
+  });
+
+  // Scenario: A check holds the changed slide
+  it("shows the slide that cannot be saved, and makes nothing", async () => {
+    api.stage = "finished";
+    api.approveAll();
+    await open();
+    await typeTitle("Descubra tudo o que ninguém conta sobre isso");
+    await press("Next slide");
+    await typeTitle("Outro");
+    await press(/^Save changes/);
+    await screen.findByText(/Slide 1 has something to fix before saving/);
+    expect(screen.getByText("Slide 1 of 2")).toBeInTheDocument();
+    expect(api.finished).toBe(0);
+    await typeTitle("Curto");
+    expect(screen.queryByText(/has something to fix/)).toBeNull();
+    await press(/^Save changes/);
+    await screen.findByText("The new files are ready.");
+    expect(api.slides.map((one) => one.texts.pt?.heading)).toEqual([
+      "Curto",
+      "Outro",
+    ]);
+  });
+
+  // Scenario: A change taken back
+  it("has nothing to save when the change is undone", async () => {
+    api.stage = "finished";
+    api.approveAll();
+    await open();
+    await typeTitle("Outro");
+    expect(saveButton()).toBeEnabled();
+    await press("Undo");
+    expect(saveButton()).toBeDisabled();
+    expect(button("Slide 1: Approved")).toBeInTheDocument();
+  });
+
+  // Scenario: The carousel is already on Instagram
+  it.each([true, false])("says that a post stays as it is: %s", async (on) => {
+    api.stage = "finished";
+    api.onInstagram = on;
+    await open();
+    expect(screen.queryByText(/already on Instagram/) !== null).toBe(on);
   });
 
   // Scenario: A published carousel is opened
@@ -79,6 +131,46 @@ describe("finishing", () => {
     },
   );
 
+  // Scenario: Published texts are closed
+  it("closes the Portuguese texts and leaves the English ones open", async () => {
+    api.stage = "finished";
+    api.textsFinal = true;
+    api.approveAll();
+    await open();
+    await press(/^Title/);
+    expect(screen.getByLabelText("Text")).toHaveAttribute("readonly");
+    expect(screen.queryByText(/^Ask /)).toBeNull();
+    await press("en");
+    expect(screen.getByLabelText("Text")).not.toHaveAttribute("readonly");
+    expect(screen.getAllByText(/^Ask /)).not.toHaveLength(0);
+  });
+
+  // Scenario: A published text was changed before
+  it("names the slide and puts the published text back", async () => {
+    api.stage = "finished";
+    api.textsFinal = true;
+    api.approveAll();
+    api.published = { 1: { heading: "Publicado" }, 2: {} };
+    await open();
+    expect(screen.getByText(/On slide 1 the Portuguese/)).toBeVisible();
+    await press("Put the published text back");
+    expect(screen.queryByText(/On slide 1 the Portuguese/)).toBeNull();
+    await waitFor(() =>
+      expect(api.slides[0]?.texts.pt?.heading).toBe("Publicado"),
+    );
+  });
+
+  // Scenario: The files were refused
+  it("goes on naming the slides the files do not show", async () => {
+    api.stage = "finished";
+    api.approveAll();
+    api.changed = true;
+    api.ownChanged = [2];
+    await open();
+    expect(button("Slide 1: Approved")).toBeInTheDocument();
+    expect(button("Slide 2: Changed")).toBeInTheDocument();
+  });
+
   // Scenario: A finished carousel that needs an approval again
   it("says that the new texts have to be approved", async () => {
     api.stage = "finished";
@@ -89,7 +181,7 @@ describe("finishing", () => {
       return HttpResponse.json({ outcome: "approval_needed" });
     };
     await open();
-    await press(/^Finish/);
+    await press(/^Save changes/);
     await screen.findByText(/has to be approved again/);
     expect(
       screen.getByRole("link", { name: "Review and approve it" }),
@@ -175,11 +267,11 @@ describe("finishing", () => {
       );
     };
     await open();
-    await press(/^Finish/);
+    await press(/^Save changes/);
     await screen.findByText(/changed after this page was opened/);
     await screen.findByRole("button", { name: /Title\s*De outra pessoa/ });
     expect(screen.queryByText(/Someone else changed/)).toBeNull();
-    expect(screen.getByText("All changes saved")).toBeInTheDocument();
+    expect(screen.getByText("Draft kept")).toBeInTheDocument();
     expect(api.saves).toEqual([]);
   });
 
@@ -198,22 +290,23 @@ describe("finishing", () => {
       );
     };
     await open();
-    fireEvent.click(finishButton());
+    fireEvent.click(saveButton());
     await screen.findByText(/new files are being made/);
-    expect(finishButton()).toBeEnabled();
+    expect(saveButton()).toBeEnabled();
     api.filesPending = false;
     await vi.advanceTimersByTimeAsync(RUNNING_POLL_MS);
-    await screen.findByText("No changes to finish");
+    await screen.findByText("Nothing new to save");
     expect(screen.queryByText(/new files are being made/)).toBeNull();
-    expect(finishButton()).toBeDisabled();
+    expect(saveButton()).toBeDisabled();
     vi.useRealTimers();
   });
 
   it("does not finish while the last change cannot be saved", async () => {
-    api.approveAll();
+    api.slides = api.slides.map((one) => ({
+      ...one,
+      approved: one.index === 2,
+    }));
     await open();
-    await press("Reopen slide");
-    await screen.findByText("All changes saved");
     api.instead.save = () => HttpResponse.error();
     await press("Approve slide");
     await waitFor(() => expect(finishButton()).toBeEnabled());

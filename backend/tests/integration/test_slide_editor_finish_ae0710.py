@@ -2,12 +2,14 @@
 
 Gherkin: tests/features/slide_editor_ae0710.feature,
 tests/features/edit_after_approval_ae0716.feature,
-tests/features/editor_waits_and_states_ae0718.feature and
+tests/features/editor_waits_and_states_ae0718.feature,
+tests/features/edit_approved_slides_ae0755.feature and
 tests/features/law_warning_stays_ae0720.feature
 """
 
 from __future__ import annotations
 
+from datetime import UTC, datetime
 from typing import cast
 from unittest.mock import AsyncMock
 
@@ -27,6 +29,7 @@ from rag_backend.infrastructure.database.models.carousel import CarouselProjectM
 from rag_backend.infrastructure.database.models.persona_rubric import (
     QualityRubricModel,
 )
+from rag_backend.modules.autopilot.infrastructure.models import ManualPublishModel
 from rag_backend.modules.generation_queue.infrastructure.models import (
     GenerationRunModel,
 )
@@ -194,7 +197,7 @@ async def test_an_open_slide_holds_the_finish(
     studio: Studio, files: AsyncMock, *, finished: bool
 ) -> None:
     page = await studio.page(TEST_COMPANY, finished=finished)
-    await page.put({"index": 3})
+    await page.put(titled(3))
     refused = await page.finish()
     assert refused.status_code == 422
     assert refused.json()["detail"]["code"] == "slides_not_approved"
@@ -330,9 +333,48 @@ async def test_the_editor_says_which_texts_are_final(
 ) -> None:
     page = await studio.page(company, finished=True)
     assert page.seen["texts_final"] is False
+    own = cast(dict[str, Json], page.slide(3)["texts"])["pt"]
     await _give_approval(page, is_public=is_public)
     final = company is not None and is_public
     assert (await page.load())["texts_final"] is final
+    saved = await page.put(titled(3))
+    slides = cast(list[Json], saved.json()["slides"])
+    assert [each["index"] for each in slides if each["changed"]] == [3]
+    published = cast(dict[str, str], slides[2]["published"])
+    assert published == (own if final else {})
+
+
+# Scenario: A change typed back
+async def test_a_slide_typed_back_is_approved_again(studio: Studio) -> None:
+    page = await studio.page(None, finished=True)
+    first = cast(list[Json], page.seen["slides"])[0]
+    own = cast(dict[str, dict[str, str]], first["texts"])["pt"]["heading"]
+    changed = await page.put(titled(1))
+    assert changed.json()["slides"][0]["approved"] is False
+    assert changed.json()["changed"] is True
+    back = await page.put(titled(1, own))
+    assert back.json()["slides"][0]["approved"] is True
+    assert back.json()["changed"] is False
+
+
+# Scenario: The editor says that a post stays as it is
+@pytest.mark.parametrize("post", [None, "ig_post_1"])
+async def test_the_editor_says_that_a_post_stays(
+    studio: Studio, post: str | None
+) -> None:
+    page = await studio.page(None, finished=True)
+    assert page.seen["on_instagram"] is False
+    async with get_session_maker()() as session:
+        session.add(
+            ManualPublishModel(
+                carousel_project_id=page.project_id,
+                state="published" if post else "publish_failed",
+                ig_post_id=post,
+                claimed_at=datetime.now(UTC),
+            )
+        )
+        await session.commit()
+    assert (await page.load())["on_instagram"] is (post is not None)
 
 
 # Scenario: An approval that cannot be taken back keeps the text

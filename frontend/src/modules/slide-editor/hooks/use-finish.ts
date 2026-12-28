@@ -1,7 +1,7 @@
 import { useRouter } from "next/navigation";
 import { useCallback, useState } from "react";
 import { DASHBOARD_ROUTES } from "@/constants/dashboard-routes";
-import type { SlideRefusal } from "@/schemas/slide-editor";
+import type { SlideEditorState, SlideRefusal } from "@/schemas/slide-editor";
 import {
   FINISH_FAILED,
   FINISH_OUTCOMES,
@@ -16,11 +16,17 @@ import type { FinishControls } from "../types";
 import { finishSlides } from "./use-slide-queries";
 import type { FinishInput } from "./types";
 
+/** Whether the final files exist, so that saving is all that is left to do. */
+function isFinished({ editing }: FinishInput): boolean {
+  return editing.server.stage === STAGE.FINISHED;
+}
+
 /** Whether a finished carousel is still as its files show it. */
-function isUnchanged({ editing, filesPending }: FinishInput): boolean {
+function isUnchanged(input: FinishInput): boolean {
+  const { editing, filesPending } = input;
   const { server, slides } = editing;
   return (
-    server.stage === STAGE.FINISHED &&
+    isFinished(input) &&
     !server.changed &&
     !filesPending &&
     changedSlides(server.slides, slides).length === 0
@@ -28,11 +34,12 @@ function isUnchanged({ editing, filesPending }: FinishInput): boolean {
 }
 
 /** Whether every slide is approved with its picture and nothing else is in the way. */
-function isReady({ editing, running, pictures }: FinishInput): boolean {
+function isReady(input: FinishInput): boolean {
+  const { editing, running, pictures } = input;
   return (
     !running &&
     areReady(pictures) &&
-    editing.slides.every((slide) => slide.approved)
+    (isFinished(input) || editing.slides.every((slide) => slide.approved))
   );
 }
 
@@ -72,10 +79,34 @@ function useExplain(
   );
 }
 
+/**
+ * Saves what is left. A finished carousel needs no more than that, so its changes are
+ * approved with it; a slide the checks hold is shown, and there is nothing to finish.
+ */
+function useSaveLast(
+  input: FinishInput,
+): () => Promise<SlideEditorState | null> {
+  const { save, approveAll, heldSlide } = input.editing;
+  const { show } = input;
+  const finished = isFinished(input);
+  return useCallback(async () => {
+    if (finished) {
+      approveAll();
+    }
+    const saved = await save();
+    const held = finished ? heldSlide() : null;
+    if (held !== null) {
+      show(held);
+      return null;
+    }
+    return saved;
+  }, [finished, approveAll, save, heldSlide, show]);
+}
+
 /** Save what is left and make the final files, or go on with the carousel. */
 export function useFinish(input: FinishInput): FinishControls {
-  const { projectId, editing, onReload, onDecided } = input;
-  const { save } = editing;
+  const { projectId, onReload, onDecided } = input;
+  const saveLast = useSaveLast(input);
   const router = useRouter();
   const [finishing, setFinishing] = useState(false);
   const [refused, setRefused] = useState<string | null>(null);
@@ -85,7 +116,7 @@ export function useFinish(input: FinishInput): FinishControls {
     setFinishing(true);
     setRefused(null);
     try {
-      const saved = await save();
+      const saved = await saveLast();
       const made = saved && (await finishSlides(projectId, saved));
       if (made && made.outcome !== FINISH_OUTCOMES.REVIEW_CONTINUES) {
         onReload(made.outcome);
@@ -99,7 +130,7 @@ export function useFinish(input: FinishInput): FinishControls {
     } finally {
       setFinishing(false);
     }
-  }, [save, projectId, onReload, onDecided, router, explain]);
+  }, [saveLast, projectId, onReload, onDecided, router, explain]);
 
   const unchanged = isUnchanged(input);
   return {
@@ -107,6 +138,7 @@ export function useFinish(input: FinishInput): FinishControls {
     refused,
     ready: isReady(input) && !unchanged,
     unchanged,
+    finished: isFinished(input),
     finish: () => void finish(),
   };
 }

@@ -46,7 +46,7 @@ A person says on the slide which picture they want and in which style, and gets 
 - [x] WHEN someone else's carousel, too many pictures or a second wish for the same slide is asked THEN it SHALL be refused.
 - [x] WHEN an agent only asks back THEN the round SHALL not be counted.
 - [x] WHEN a version of the files is made THEN it SHALL hold only the chosen pictures its slides show.
-- [ ] Seen on the live site.
+- [x] Seen on the live site.
 
 ## Gherkin Scenarios
 

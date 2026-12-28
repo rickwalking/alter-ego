@@ -105,6 +105,16 @@ class Designer:
 
 
 @pytest.fixture
+def database_url(tmp_path: Path) -> str:
+    """A file: one connection per session, as on the server.
+
+    Pictures are drawn while the page is read. On a shared connection, a reader that
+    closes takes back what the drawer has not committed yet.
+    """
+    return f"sqlite+aiosqlite:///{tmp_path / 'studio.db'}"
+
+
+@pytest.fixture
 def designer(monkeypatch: pytest.MonkeyPatch) -> Iterator[Designer]:
     painter = Painter()
     painter.gate.set()

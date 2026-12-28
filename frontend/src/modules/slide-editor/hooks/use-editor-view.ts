@@ -136,6 +136,8 @@ export function useEditorView(input: EditorViewInput): EditorView {
     slides,
     slide,
     readOnly: locked,
+    textsLocked:
+      locked || (editing.server.texts_final && place.language === LANGUAGE_PT),
     pictures,
     beingDrawn,
     drawing: drawn.drawing,

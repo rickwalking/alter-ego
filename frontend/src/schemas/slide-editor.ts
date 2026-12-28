@@ -25,6 +25,10 @@ const textLimitSchema = z.object({
 const editorSlideSchema = slideWorkSchema.extend({
   slide_type: z.string(),
   limits: byLanguage(textLimitSchema),
+  /** Its files do not show it like this yet. */
+  changed: z.boolean(),
+  /** The Portuguese texts that must stay; empty while they may change. */
+  published: z.record(z.string(), z.string()),
 });
 
 const slideIssueSchema = z.object({
@@ -59,6 +63,8 @@ export const slideEditorSchema = z.object({
   changed: z.boolean(),
   files_pending: z.boolean(),
   texts_final: z.boolean(),
+  /** The files made next do not change the post that is there. */
+  on_instagram: z.boolean(),
   slides: z.array(editorSlideSchema),
   issues: z.array(slideIssueSchema),
 });

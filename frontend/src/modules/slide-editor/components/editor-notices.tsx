@@ -6,6 +6,7 @@ import { NeonButton } from "@/components/atoms/neon-button";
 import { DASHBOARD_ROUTES } from "@/constants/dashboard-routes";
 import { FINISH_OUTCOMES, SAVE_STATUS } from "../constants";
 import { areWaiting, pictureOf } from "../lib/pictures";
+import { withoutPublished } from "../lib/slides";
 import { Notice, NOTICE_BUTTON } from "./notice";
 import { StartNotice } from "./start-notice";
 import { VersionNotice } from "./version-notice";
@@ -80,16 +81,45 @@ function FilesNotice({
   );
 }
 
+/** Published texts stay; what was changed in them before can be taken back. */
+function PublishedNotice({
+  view: { editing },
+}: Readonly<EditorPartProps>): React.ReactElement | null {
+  const t = useTranslations("slideEditor.notices");
+  const { server, slides, putPublishedBack } = editing;
+  if (!server.texts_final) {
+    return null;
+  }
+  const changed = withoutPublished(server, slides);
+  if (changed.length === 0) {
+    return <Notice>{t("textsFinal")}</Notice>;
+  }
+  return (
+    <Notice urgent>
+      <p>
+        {t("publishedChanged", {
+          count: changed.length,
+          slides: changed.join(", "),
+        })}
+      </p>
+      <NeonButton className={NOTICE_BUTTON} onClick={putPublishedBack}>
+        {t("putPublishedBack")}
+      </NeonButton>
+    </Notice>
+  );
+}
+
 /** What the carousel does not let a person change, now or any more. */
 function StateNotices({
   view,
   running,
 }: Readonly<StateNoticesProps>): React.ReactElement {
   const t = useTranslations("slideEditor.notices");
-  const { texts_final: final } = view.editing.server;
+  const { on_instagram: posted } = view.editing.server;
   return (
     <>
-      {final ? <Notice>{t("textsFinal")}</Notice> : null}
+      <PublishedNotice view={view} />
+      {posted ? <Notice>{t("onInstagram")}</Notice> : null}
       {running ? <Notice>{t("running")}</Notice> : null}
     </>
   );
@@ -134,7 +164,9 @@ function FinishNotices({
     <>
       {held ? (
         <Notice urgent>
-          {t("refused", { number: held.slide_index ?? view.current })}
+          {t(finish.finished ? "notSavedYet" : "refused", {
+            number: held.slide_index ?? view.current,
+          })}
         </Notice>
       ) : null}
       {finish.refused ? (

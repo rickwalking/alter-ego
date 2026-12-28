@@ -120,8 +120,14 @@ export interface SlideEditing {
   restyle: (restyle: Restyle) => void;
   /** Put the background and shade of a slide on every slide. */
   restyleAll: (slide: SlideWork) => void;
-  setApproved: (slide: number, approved: boolean) => void;
+  approve: (slide: number) => void;
+  /** Approve every slide, to be saved next. */
+  approveAll: () => void;
+  /** The slide the checks held at the last save, if any. */
+  heldSlide: () => number | null;
   putBack: (slides: SlideWork[]) => void;
+  /** Take back what was changed in texts that are published. */
+  putPublishedBack: () => void;
   undo: () => number | null;
   redo: () => number | null;
   save: () => Promise<SlideEditorState | null>;
@@ -204,6 +210,8 @@ export interface EditorView {
   version: SlideVersionSlides | null;
   /** No slide takes a change: a run is on or a version is seen. */
   readOnly: boolean;
+  /** The texts of this language take no change; the look still may. */
+  textsLocked: boolean;
   pictures: SlidePictures | null;
   /** The slides whose picture is being drawn right now. */
   beingDrawn: readonly number[];
@@ -229,6 +237,8 @@ export interface FinishControls {
   ready: boolean;
   /** A finished carousel that nobody changed since its files were made. */
   unchanged: boolean;
+  /** The final files exist: finishing saves the changes and makes them again. */
+  finished: boolean;
   /** Why the last try was refused, as a message key. */
   refused: string | null;
   finish: () => void;
@@ -262,6 +272,8 @@ export interface SlideThumbProps {
   drawing: DrawnDeck | null;
   /** Where the picture is, when it is not on the slide. */
   picture: PicturePlace | null;
+  /** The final files exist: a slide without approval was changed since. */
+  finished: boolean;
   position: number;
   current: boolean;
   onShow: () => void;

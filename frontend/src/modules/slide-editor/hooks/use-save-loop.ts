@@ -33,7 +33,8 @@ export function useSavedSlides({
 }: SaveLoopInput): SavedSlides {
   const [server, setServer] = useState(initial);
   const [status, setStatus] = useState<SaveStatus>(SAVE_STATUS.SAVED);
-  const [refused, setRefused] = useState<SlideIssue[]>([]);
+  const [refused, setRefusedNow] = useState<SlideIssue[]>([]);
+  const held = useRef<number | null>(null);
   const latest = useRef(initial);
   const store = useStoreSlides(projectId);
   const keep = useCallback(
@@ -45,9 +46,23 @@ export function useSavedSlides({
     [store],
   );
   const known = useCallback(() => latest.current, []);
+  const setRefused = useCallback((issues: SlideIssue[]): void => {
+    held.current = issues[0]?.slide_index ?? null;
+    setRefusedNow(issues);
+  }, []);
+  const heldSlide = useCallback(() => held.current, []);
   return useMemo(
-    () => ({ server, known, keep, status, setStatus, refused, setRefused }),
-    [server, known, keep, status, refused],
+    () => ({
+      server,
+      known,
+      keep,
+      status,
+      setStatus,
+      refused,
+      setRefused,
+      heldSlide,
+    }),
+    [server, known, keep, status, refused, setRefused, heldSlide],
   );
 }
 

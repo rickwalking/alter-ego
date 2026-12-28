@@ -2,11 +2,12 @@
 
 import { useTranslations } from "next-intl";
 import type { SlideIssue } from "@/schemas/slide-editor";
+import { STAGE } from "../constants";
 import { useIssueText } from "../hooks/use-issue-text";
 import { useReadability } from "../hooks/use-readability";
 import { useTextName } from "../hooks/use-text-name";
 import { issuesOf } from "../lib/issues";
-import type { EditorPartProps, IssueRowProps } from "../types";
+import type { EditorPartProps, EditorView, IssueRowProps } from "../types";
 
 function IssueRow({
   issue,
@@ -40,6 +41,13 @@ function IssueRow({
   );
 }
 
+function titleOf({ editing, slide }: EditorView): string {
+  if (editing.server.stage === STAGE.FINISHED) {
+    return "titleFinished";
+  }
+  return slide.approved ? "titleApproved" : "title";
+}
+
 /** What the checks say about the slide, before it is approved. */
 export function SlideChecks({
   view,
@@ -63,7 +71,7 @@ export function SlideChecks({
   return (
     <section aria-labelledby="slide-editor-checks">
       <h2 id="slide-editor-checks" className="text-base font-semibold">
-        {t(slide.approved ? "titleApproved" : "title")}
+        {t(titleOf(view))}
       </h2>
       {issues.length === 0 ? (
         <p className="mt-1 text-sm text-text-muted">

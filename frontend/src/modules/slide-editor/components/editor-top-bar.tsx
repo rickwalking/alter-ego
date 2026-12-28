@@ -3,8 +3,13 @@
 import { useTranslations } from "next-intl";
 import { NeonButton } from "@/components/atoms/neon-button";
 import { cn } from "@/lib/utils";
-import { SAVE_STATUS, STAGE } from "../constants";
-import type { EditorPartProps, EditorTopBarProps } from "../types";
+import { SAVE_STATUS } from "../constants";
+import type {
+  EditorPartProps,
+  EditorTopBarProps,
+  FinishControls,
+  SaveStatus,
+} from "../types";
 import { BackLink } from "./back-link";
 import { VersionsMenu } from "./versions-menu";
 
@@ -72,6 +77,24 @@ function LanguageChoice({
   );
 }
 
+/** A finished carousel is saved; before that, its review goes on. */
+function barTexts(
+  { finished, unchanged }: FinishControls,
+  status: SaveStatus,
+): Record<"button" | "short" | "status" | "progress", string> {
+  if (!finished) {
+    const progress = "approved";
+    return { button: "finishAndContinue", short: "finish", status, progress };
+  }
+  const kept = !unchanged && status === SAVE_STATUS.SAVED;
+  return {
+    button: "saveChanges",
+    short: "save",
+    status: kept ? "draftKept" : status,
+    progress: unchanged ? "unchanged" : "toSave",
+  };
+}
+
 /** What can be done with all slides: undo, versions, language and finishing. */
 export function EditorTopBar({
   view,
@@ -83,12 +106,12 @@ export function EditorTopBar({
   const { editing } = view;
   const { server, slides, status } = editing;
   const approved = slides.filter((slide) => slide.approved).length;
-  const last = server.stage === STAGE.FINISHED ? "finish" : "finishAndContinue";
+  const texts = barTexts(finish, status);
   return (
-    <header className="flex flex-wrap items-center gap-x-2 border-b border-[var(--color-neon-card-border)] bg-bg-card px-2 py-1 lg:gap-x-3 lg:px-5 lg:py-2">
+    <header className="flex flex-wrap items-center gap-x-2 border-b lg:flex-nowrap border-[var(--color-neon-card-border)] bg-bg-card px-2 py-1 lg:gap-x-3 lg:px-5 lg:py-2">
       <div
         className={cn(
-          "flex min-w-0 items-center gap-3 max-lg:basis-[calc(100%-6rem)] lg:max-w-[34%]",
+          "flex min-w-0 items-center gap-3 max-lg:basis-[calc(100%-6rem)] lg:shrink-[2]",
           isStep ? "max-lg:pl-2" : "max-lg:pl-12",
         )}
       >
@@ -107,20 +130,18 @@ export function EditorTopBar({
       <UndoButtons view={view} />
       <p
         role="status"
-        className="min-w-0 text-xs text-text-muted max-lg:order-1 max-lg:flex-1 lg:text-sm"
+        className="min-w-0 text-xs text-text-muted max-lg:order-1 max-lg:flex-1 lg:truncate lg:text-sm"
       >
-        {t(status)}
+        {t(texts.status)}
       </p>
-      <div className="ml-auto items-center gap-2 max-lg:contents lg:flex">
+      <div className="ml-auto items-center gap-2 max-lg:contents lg:flex lg:shrink-0">
         <VersionsMenu projectId={projectId} onVersion={view.seeVersion} />
         <LanguageChoice view={view} />
         <span
           id={PROGRESS_ID}
-          className="text-sm text-text-muted max-lg:sr-only"
+          className="whitespace-nowrap text-sm text-text-muted max-lg:sr-only"
         >
-          {finish.unchanged
-            ? t("unchanged")
-            : t("approved", { approved, count: slides.length })}
+          {t(texts.progress, { approved, count: slides.length })}
         </span>
         <NeonButton
           className="h-11 max-lg:order-1 lg:h-10"
@@ -129,9 +150,9 @@ export function EditorTopBar({
           loading={finish.finishing}
           onClick={finish.finish}
         >
-          <span className="max-lg:sr-only">{t(last)}</span>
+          <span className="max-lg:sr-only">{t(texts.button)}</span>
           <span aria-hidden="true" className="lg:hidden">
-            {t("finish")}
+            {t(texts.short)}
           </span>
         </NeonButton>
       </div>

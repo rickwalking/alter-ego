@@ -188,7 +188,7 @@ export function StyleControls({
   return (
     <fieldset
       aria-label={t("title")}
-      disabled={view.readOnly || view.slide.approved}
+      disabled={view.readOnly}
       className="flex min-w-0 flex-col gap-3"
     >
       {part?.path === place.path ? (
