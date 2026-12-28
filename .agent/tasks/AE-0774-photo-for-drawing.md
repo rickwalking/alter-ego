@@ -1,6 +1,6 @@
 # AE-0774 — A photo in the place of the drawing on a company's slides
 
-Status: In Development
+Status: Review
 Tier: T2
 Priority: High
 Type: Feature
@@ -59,7 +59,7 @@ no picture there, while the personal studio has photos, uploads and a search.
 
 ## Progress Log
 
-- 2026-12-28: built.
+- 2026-12-28: built, checked in full and tried in a browser.
 
 ## Files Touched
 
