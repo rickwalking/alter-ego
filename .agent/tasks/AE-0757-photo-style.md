@@ -41,7 +41,7 @@ A carousel, or one slide of it, can have calm realistic photographs instead of d
 - [x] WHEN one of the older styles is used THEN its prompt SHALL stay as it was.
 - [x] WHEN a person asks the designer for real photos THEN the designer SHALL name the style, and SHALL draw nothing when the style is all that is asked.
 - [ ] Real pictures looked at through the usual service.
-- [ ] Seen on the live site.
+- [x] Seen on the live site.
 
 ## Gherkin Scenarios
 

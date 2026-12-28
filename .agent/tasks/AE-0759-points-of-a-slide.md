@@ -1,6 +1,6 @@
 # AE-0759 — Add, move and delete the points of a slide
 
-Status: In Development
+Status: Review
 Tier: T2
 Priority: High
 Type: Feature
