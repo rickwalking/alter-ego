@@ -11,7 +11,9 @@ import { useContentCalendar } from "@/modules/editorial";
 
 interface UseCalendarDaysResult {
   days: CalendarDay[];
+  /** The first load only; another window reports `refreshing`. */
   loading: boolean;
+  refreshing: boolean;
   error: string | null;
   /** Re-fetches the current window; resolves true when the new data was stored. */
   refetch: () => Promise<boolean>;
@@ -46,7 +48,7 @@ export function useCalendarDays(
     };
   }, [view, focus]);
 
-  const { calendar, loading, error, refetch } = useContentCalendar(
+  const { calendar, loading, refreshing, error, refetch } = useContentCalendar(
     window?.start,
     window?.end,
     window !== null,
@@ -60,5 +62,5 @@ export function useCalendarDays(
     [view, focus, today, calendar],
   );
 
-  return { days, loading, error, refetch };
+  return { days, loading, refreshing, error, refetch };
 }

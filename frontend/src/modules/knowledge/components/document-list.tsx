@@ -9,15 +9,29 @@ import { SCOPE_FILTER_ALL, type ScopeFilterValue } from "@/constants/knowledge";
 import { DocumentCard } from "./document-card";
 import { scopeChoiceOf } from "./document-scope";
 import { ScopeFilter } from "./scope-parts";
-import { type DocumentListProps } from "./types";
+import { type DeleteProblemProps, type DocumentListProps } from "./types";
 
 const NO_IDS: ReadonlySet<string> = new Set();
+
+/** Says that the last delete did not work. */
+function DeleteProblem({
+  failed,
+}: Readonly<DeleteProblemProps>): React.ReactElement | null {
+  const tDocument = useTranslations("knowledge.document");
+  return failed ? (
+    <p role="alert" className="text-sm text-[var(--color-destructive)]">
+      {tDocument("deleteFailed")}
+    </p>
+  ) : null;
+}
 
 export function DocumentList({
   documents,
   onCreateNew,
   onUploadNew,
   onDeleteDocument,
+  deletingId,
+  deleteFailed,
   onRetryDocument,
   retryingIds = NO_IDS,
   retryFailedIds = NO_IDS,
@@ -67,6 +81,8 @@ export function DocumentList({
         </NeonButton>
       </div>
 
+      <DeleteProblem failed={deleteFailed} />
+
       {filteredDocuments.length === 0 ? (
         <div className="text-center py-12 text-[var(--color-muted-foreground)]">
           {searchQuery || scopeFilter !== SCOPE_FILTER_ALL ? (
@@ -85,6 +101,7 @@ export function DocumentList({
               key={document.id}
               document={document}
               onDelete={() => onDeleteDocument(document.id)}
+              deletingId={deletingId}
               onRetry={
                 onRetryDocument ? () => onRetryDocument(document.id) : undefined
               }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { NeonButton } from "@/components/atoms/neon-button";
@@ -32,6 +32,7 @@ function useCompanyForm(profile: BusinessProfile): CompanyFormController {
   const router = useRouter();
   const t = useTranslations("create");
   const createCarousel = useCreateCarousel();
+  const [opening, startOpening] = useTransition();
   const [form, setForm] = useState(() => initialCompanyForm(profile));
   const [error, setError] = useState<string | null>(null);
   const submit = async (): Promise<void> => {
@@ -40,7 +41,9 @@ function useCompanyForm(profile: BusinessProfile): CompanyFormController {
       const project = await createCarousel.mutateAsync(
         companyCreateRequest(form),
       );
-      router.push(DASHBOARD_ROUTES.CREATE_WORKSPACE(project.id));
+      startOpening(() => {
+        router.push(DASHBOARD_ROUTES.CREATE_WORKSPACE(project.id));
+      });
     } catch (err) {
       setError(createErrorMessage(err, t));
     }
@@ -48,7 +51,7 @@ function useCompanyForm(profile: BusinessProfile): CompanyFormController {
   return {
     form,
     error,
-    isPending: createCarousel.isPending,
+    isPending: createCarousel.isPending || opening,
     change: (patch) => {
       setForm((prev) => ({ ...prev, ...patch }));
       setError(null);

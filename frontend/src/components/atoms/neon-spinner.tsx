@@ -5,7 +5,7 @@ import { NEON_CYAN } from "@/constants/neon";
 
 const DEFAULT_LOADING_LABEL = "Loading";
 
-const neonSpinnerVariants = cva("animate-spin", {
+const neonSpinnerVariants = cva("animate-spin motion-reduce:animate-none", {
   variants: {
     size: {
       sm: "h-4 w-4",

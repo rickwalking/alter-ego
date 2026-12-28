@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useQueryClient } from "@tanstack/react-query";
@@ -25,11 +25,28 @@ export interface CoverRefused {
 
 export interface CreateWithCover {
   submit: (form: CreateCarouselFormState) => Promise<void>;
+  /** From the first request until the new carousel is on the screen. */
   pending: boolean;
   error: string | null;
   clearError: () => void;
   refused: CoverRefused | null;
   open: (projectId: string) => void;
+}
+
+/** Opens a carousel, and tells for how long the page is on its way. */
+function useOpenCarousel(): Pick<CreateWithCover, "open"> & {
+  opening: boolean;
+} {
+  const router = useRouter();
+  const [opening, startOpening] = useTransition();
+  const open = useCallback(
+    (projectId: string): void =>
+      startOpening(() => {
+        router.push(DASHBOARD_ROUTES.CREATE_WORKSPACE(projectId));
+      }),
+    [router],
+  );
+  return { opening, open };
 }
 
 /**
@@ -40,18 +57,13 @@ export interface CreateWithCover {
 export function useCreateWithCover(): CreateWithCover {
   const t = useTranslations("create");
   const tCover = useTranslations("publish.coverPicker.generate");
-  const router = useRouter();
   const queryClient = useQueryClient();
   const { mutateAsync: create, isPending: creating } = useCreateCarousel();
   const { mutateAsync: generate, isPending: generating } =
     useStartCoverGeneration();
+  const { opening, open } = useOpenCarousel();
   const [error, setError] = useState<string | null>(null);
   const [refused, setRefused] = useState<CoverRefused | null>(null);
-  const open = useCallback(
-    (projectId: string): void =>
-      router.push(DASHBOARD_ROUTES.CREATE_WORKSPACE(projectId)),
-    [router],
-  );
   const submit = async (form: CreateCarouselFormState): Promise<void> => {
     setError(null);
     let projectId: string;
@@ -80,7 +92,7 @@ export function useCreateWithCover(): CreateWithCover {
   };
   return {
     submit,
-    pending: creating || generating,
+    pending: creating || generating || opening,
     error,
     clearError: useCallback(() => setError(null), []),
     refused,

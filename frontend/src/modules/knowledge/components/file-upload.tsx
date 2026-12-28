@@ -57,7 +57,8 @@ export function FileUpload({
         )}
         <NeonButton
           onClick={() => form.submit(onUploadComplete)}
-          disabled={!selectedFile || !isFileTypeValid || upload.isPending}
+          loading={upload.isPending}
+          disabled={!selectedFile || !isFileTypeValid}
         >
           {upload.isPending ? t("uploading") : t("uploadButton")}
         </NeonButton>

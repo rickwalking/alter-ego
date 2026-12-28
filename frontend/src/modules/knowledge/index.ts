@@ -24,6 +24,7 @@ export { useUploadDocument } from "./hooks/use-upload";
 export { mapDocumentToCardProps } from "./adapters/document-adapter";
 
 export { KnowledgeBaseInterface } from "./components/knowledge-base-interface";
+export { DocumentListSkeleton } from "./components/document-list-skeleton";
 export { DocumentCard } from "./components/document-card";
 export { DocumentList } from "./components/document-list";
 export { DocumentForm } from "./components/document-form";

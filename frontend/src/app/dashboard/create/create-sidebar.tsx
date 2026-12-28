@@ -158,6 +158,7 @@ export function CreateSidebar({
         <button
           type="button"
           onClick={onSubmit}
+          aria-busy={isPending}
           disabled={isPending || !canSubmitCreateForm(form)}
           style={{
             width: "100%",
@@ -177,7 +178,7 @@ export function CreateSidebar({
             fontFamily: "inherit",
           }}
         >
-          {isPending ? <NeonSpinner size="sm" /> : null}
+          {isPending ? <NeonSpinner size="sm" aria-hidden="true" /> : null}
           {t("form.startCarousel")}
         </button>
       )}

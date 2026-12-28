@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { NeonButton } from "@/components/atoms/neon-button";
-import { NeonSpinner } from "@/components/atoms/neon-spinner";
 import { NeonTopBar } from "@/components/organisms/neon-top-bar";
 import { NEON_RED } from "@/constants/neon";
 import { ApiError } from "@/lib/api-client";
@@ -20,11 +19,11 @@ import type {
 } from "@/schemas/palette";
 import { PaletteCard } from "./palette-card";
 import { PaletteFormModal } from "./palette-form-modal";
+import { PALETTE_GRID_CLASS } from "./constants";
 import { PalettesEmptyState } from "./palettes-empty-state";
+import { PalettesSkeleton } from "./palettes-skeleton";
 
 const PAGE_FONT_FAMILY = "Inter, system-ui, sans-serif";
-/** Responsive auto-fill grid; the 200px minimum fits cards on a 360px phone. */
-const GRID_CLASS = "grid grid-cols-[repeat(auto-fill,minmax(200px,1fr))] gap-4";
 
 type FormTarget = { kind: "create" } | { kind: "edit"; palette: CustomPalette };
 
@@ -121,18 +120,27 @@ export default function PalettesPage(): React.ReactElement {
       />
 
       <div className="page-content px-4 py-6 md:px-8">
-        {isLoading && (
-          <div className="flex justify-center py-12">
-            <NeonSpinner size="lg" />
-          </div>
-        )}
+        {isLoading && <PalettesSkeleton />}
         {error && (
-          <p className="text-center py-8" style={{ color: NEON_RED }}>
+          <p
+            role="alert"
+            className="text-center py-8"
+            style={{ color: NEON_RED }}
+          >
             {t("error.load")}
           </p>
         )}
+        {archivePalette.isError && (
+          <p
+            role="alert"
+            className="text-center py-2"
+            style={{ color: NEON_RED }}
+          >
+            {t("error.generic")}
+          </p>
+        )}
 
-        {!isLoading && !error && data && (
+        {data && (
           <div className="flex flex-col gap-8">
             <section className="flex flex-col gap-3">
               <h2 className="text-xs font-semibold uppercase tracking-wide text-text-muted">
@@ -143,7 +151,7 @@ export default function PalettesPage(): React.ReactElement {
                   onCreate={() => setTarget({ kind: "create" })}
                 />
               ) : (
-                <div className={GRID_CLASS}>
+                <div className={PALETTE_GRID_CLASS}>
                   {data.custom.map((palette) => (
                     <PaletteCard
                       key={palette.id}
@@ -155,8 +163,12 @@ export default function PalettesPage(): React.ReactElement {
                       keywords={palette.keywords}
                       isRoot={false}
                       onEdit={() => setTarget({ kind: "edit", palette })}
+                      archiveBlocked={archivePalette.isPending}
                       onArchive={() => archivePalette.mutate(palette.id)}
-                      isArchiving={archivePalette.isPending}
+                      isArchiving={
+                        archivePalette.isPending &&
+                        archivePalette.variables === palette.id
+                      }
                     />
                   ))}
                 </div>
@@ -167,7 +179,7 @@ export default function PalettesPage(): React.ReactElement {
               <h2 className="text-xs font-semibold uppercase tracking-wide text-text-muted">
                 {t("section.roots")}
               </h2>
-              <div className={GRID_CLASS}>
+              <div className={PALETTE_GRID_CLASS}>
                 {data.roots.map((root) => (
                   <PaletteCard
                     key={root.key}

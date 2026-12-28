@@ -81,7 +81,6 @@ export interface CalendarViewBodyProps {
 }
 
 export interface CalendarHeaderProps {
-  loading: boolean;
   /** Opens the Schedule Post dialog. */
   onSchedule: () => void;
   sync: CalendarSyncButtonProps;

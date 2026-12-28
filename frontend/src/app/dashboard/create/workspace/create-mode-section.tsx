@@ -39,6 +39,8 @@ export interface CreateModeSectionProps {
   onChange: (patch: Partial<CreateCarouselFormState>) => void;
   personas: readonly PersonaOption[];
   rubrics: readonly RubricOption[];
+  personasLoading?: boolean;
+  rubricsLoading?: boolean;
 }
 
 /** POV decks switch to the "Foto + Editorial" preset, Radar IA back. */
@@ -64,6 +66,8 @@ export function CreateModeSection({
   onChange,
   personas,
   rubrics,
+  personasLoading,
+  rubricsLoading,
 }: Readonly<CreateModeSectionProps>): React.ReactElement {
   const t = useTranslations("create.mode");
   const personaOptions = [
@@ -127,12 +131,14 @@ export function CreateModeSection({
         label={t("personaLabel")}
         value={form.personaId}
         options={personaOptions}
+        pending={personasLoading}
         onChange={(personaId) => onChange({ personaId })}
       />
       <LabeledSelect
         label={t("rubricLabel")}
         value={form.rubricId}
         options={rubricOptions}
+        pending={rubricsLoading}
         onChange={(rubricId) => onChange({ rubricId })}
       />
     </div>

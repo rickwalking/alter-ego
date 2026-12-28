@@ -42,7 +42,8 @@ const SORT_ORDER: readonly BoardSort[] = BOARD_SORTS;
 
 export interface WorkflowToolbarProps {
   filters: BoardFilters;
-  counts: Record<BoardStatusFilter, number>;
+  /** Null until the board is known: no count is shown then, not a zero. */
+  counts: Record<BoardStatusFilter, number> | null;
   onChange: (next: BoardFilters) => void;
 }
 
@@ -95,7 +96,9 @@ export function WorkflowToolbar({
             }
             onClick={() => onChange({ ...filters, status })}
           >
-            {`${t(CHIP_LABEL_KEYS[status])} (${counts[status]})`}
+            {counts === null
+              ? t(CHIP_LABEL_KEYS[status])
+              : `${t(CHIP_LABEL_KEYS[status])} (${counts[status]})`}
           </button>
         ))}
       </div>

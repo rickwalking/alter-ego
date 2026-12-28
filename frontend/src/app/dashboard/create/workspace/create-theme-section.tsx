@@ -10,6 +10,7 @@ import {
 } from "@/app/dashboard/create/theme-options";
 import { PALETTE_MODES } from "@/schemas/palette";
 import { SectionNumber } from "./section-number";
+import { SelectSkeleton } from "./select-skeleton";
 import {
   INPUT_FOCUS_CLASS,
   inputStyle,
@@ -25,6 +26,7 @@ export interface CreateThemeSectionProps {
   onChange: (patch: Partial<CreateCarouselFormState>) => void;
   /** Theme options from the dynamic catalog (roots + active custom + auto). */
   themeOptions: readonly ThemeOption[];
+  themesLoading?: boolean;
 }
 
 /**
@@ -35,6 +37,7 @@ export function CreateThemeSection({
   form,
   onChange,
   themeOptions,
+  themesLoading = false,
 }: Readonly<CreateThemeSectionProps>): React.ReactElement {
   const t = useTranslations("create");
   const selectedIsLight =
@@ -70,19 +73,23 @@ export function CreateThemeSection({
           >
             {t("form.themeLabel")}
           </label>
-          <select
-            id={THEME_SELECT_ID}
-            value={form.theme}
-            onChange={(e) => handleThemeChange(e.target.value)}
-            className={INPUT_FOCUS_CLASS}
-            style={inputStyle}
-          >
-            {themeOptions.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </select>
+          {themesLoading ? (
+            <SelectSkeleton />
+          ) : (
+            <select
+              id={THEME_SELECT_ID}
+              value={form.theme}
+              onChange={(e) => handleThemeChange(e.target.value)}
+              className={INPUT_FOCUS_CLASS}
+              style={inputStyle}
+            >
+              {themeOptions.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
+          )}
           {selectedIsLight && (
             <p
               role="note"

@@ -51,6 +51,7 @@ export function BlogEditorSidebar({
         status={post.status}
         scheduledPublishAt={post.scheduled_publish_at ?? null}
         disabled={busy}
+        running={review.running}
         error={review.error}
         onSubmitReview={(reviewerId) => void review.submitForReview(reviewerId)}
         onApprove={() => void review.approve()}

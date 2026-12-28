@@ -2,6 +2,7 @@
 
 import { useCallback, useState } from "react";
 import { useTranslations } from "next-intl";
+import { NeonButton } from "@/components/atoms/neon-button";
 import {
   API_ENDPOINTS,
   DEFAULT_BLOG_LANGUAGE,
@@ -54,17 +55,19 @@ export function CreateDraftBlogPreview({
     <div className="rounded-lg border border-[var(--color-border)] bg-[var(--color-background)] p-4">
       <div className="flex items-center justify-between gap-2">
         <h3 className="font-medium text-sm">{t("draftBlogPreview")}</h3>
-        <button
-          type="button"
+        <NeonButton
+          size="sm"
+          variant="outline"
+          loading={loading}
           onClick={() => void loadPreview()}
-          disabled={loading}
-          className="rounded-md border border-[var(--color-border)] px-3 py-1 font-medium text-xs transition-colors hover:bg-[var(--color-surface)] disabled:opacity-50"
         >
           {loading ? t("loadingPreview") : t("loadDraftBlog")}
-        </button>
+        </NeonButton>
       </div>
       {error ? (
-        <p className="mt-2 text-[var(--color-text-muted)] text-sm">{error}</p>
+        <p role="alert" className="mt-2 text-destructive text-sm">
+          {error}
+        </p>
       ) : null}
       {markdown !== null ? (
         <pre className="mt-3 max-h-64 overflow-auto whitespace-pre-wrap rounded-md bg-[var(--color-surface)] p-3 text-[var(--color-text-muted)] text-xs">

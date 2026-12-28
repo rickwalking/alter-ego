@@ -5,6 +5,7 @@ import { Cog, Globe, Lock } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { NeonBadge } from "@/components/atoms/neon-badge";
+import { NeonButton } from "@/components/atoms/neon-button";
 import { NeonLabel } from "@/components/atoms/neon-label";
 import {
   DOCUMENT_SCOPE,
@@ -134,14 +135,15 @@ export function ScopeSwitch({
           {t("changeFailed")}
         </p>
       )}
-      <button
-        type="button"
+      <NeonButton
+        size="sm"
+        variant="outline"
+        className="mb-3"
+        loading={changing}
         onClick={onSwitch}
-        disabled={changing}
-        className="mb-3 inline-flex items-center gap-1.5 rounded-md border border-[var(--color-border)] px-2.5 py-1 text-xs font-medium hover:bg-[var(--color-primary)]/10 disabled:opacity-50"
       >
         {changing ? t("changing") : label}
-      </button>
+      </NeonButton>
     </>
   );
 }

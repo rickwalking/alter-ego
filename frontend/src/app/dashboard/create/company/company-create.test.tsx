@@ -179,7 +179,9 @@ describe("the create screen of a company", () => {
   it("says the profile is loading", () => {
     m.apiCall.mockReturnValue(new Promise(() => undefined));
     renderPage();
-    expect(screen.getByText(COPY.loading)).toBeVisible();
+    expect(screen.getByRole("status")).toHaveTextContent(
+      pt.studioLoading.createForm,
+    );
     expect(
       screen.queryByRole("button", { name: COPY.submit }),
     ).not.toBeInTheDocument();

@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { NeonButton } from "@/components/atoms/neon-button";
 import { NeonTextarea } from "@/components/atoms/neon-textarea";
+import { usePressed } from "@/lib/use-pressed";
 import { BG_CARD } from "@/constants/neon";
 import { EDITORIAL_PHASES } from "@/constants/editorial-workflow";
 import {
@@ -20,6 +21,7 @@ import { pictureNumbers } from "./live-pictures";
 import { OtherPicture } from "./other-picture";
 
 const FIELD_ID = "slides-feedback";
+const SEND = "send";
 
 interface WorkflowProps {
   workflow: CreateWorkflowApi;
@@ -48,12 +50,16 @@ function AnotherVersion({
   onSend,
 }: Readonly<AnotherVersionProps>): React.JSX.Element {
   const t = useTranslations("create.slidesStep.again.texts");
+  const { pressed, press } = usePressed(workflow.loading);
   const problem = form.feedbackError;
   return (
     <form
       className="space-y-3"
       onSubmit={(event) => {
         event.preventDefault();
+        if (form.feedback.trim()) {
+          press(SEND);
+        }
         onSend();
       }}
     >
@@ -83,6 +89,7 @@ function AnotherVersion({
       <NeonButton
         type="submit"
         variant="outline"
+        loading={pressed === SEND}
         disabled={workflow.loading || !workflow.awaitingHumanReview}
       >
         {t("send")}

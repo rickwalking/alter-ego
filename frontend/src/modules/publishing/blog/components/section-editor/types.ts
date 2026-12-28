@@ -7,6 +7,7 @@ import type {
   BlogImage,
   BlogSection,
 } from "@/schemas/blog-document";
+import type { BlogReviewAction } from "@/constants/blog-editor";
 import type { BlogDocumentIssue } from "../../editor-content";
 import type { BlogEditorError, SlotStatus } from "../../hooks/types";
 import type {
@@ -79,6 +80,8 @@ export interface ReviewBarProps {
   scheduledPublishAt: string | null;
   /** Pending edits or a running action disable the workflow controls. */
   disabled: boolean;
+  /** The action that runs now, for the busy sign on its button. */
+  running?: BlogReviewAction | null;
   /** The failed review/publish action, shown in the bar. */
   error: BlogEditorError | null;
   onSubmitReview: (reviewerId: string | null) => void;
@@ -94,6 +97,7 @@ export interface ReviewBarProps {
 export interface ScheduleControlProps {
   scheduledPublishAt: string | null;
   disabled: boolean;
+  running?: BlogReviewAction | null;
   onSchedule: (scheduledAtIso: string) => void;
   onCancelSchedule: () => void;
 }

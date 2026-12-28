@@ -27,6 +27,7 @@ const SELECT_STYLE = {
 export function BlogPostsFilters({
   statusFilter,
   onStatusFilterChange,
+  loading,
   shownCount,
   totalCount,
 }: Readonly<BlogPostsFiltersProps>): React.ReactElement {
@@ -61,7 +62,7 @@ export function BlogPostsFilters({
           color: TEXT_DIM,
         }}
       >
-        {counter}
+        {!loading && counter}
       </span>
     </div>
   );

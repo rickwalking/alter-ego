@@ -17,7 +17,6 @@ import {
  * and the actions take their own full-width row, so nothing is clipped.
  */
 export function CalendarHeader({
-  loading,
   onSchedule,
   sync,
 }: Readonly<CalendarHeaderProps>): React.ReactElement {
@@ -29,7 +28,6 @@ export function CalendarHeader({
         borderBottom: `1px solid ${CALENDAR_COLORS.bdr}`,
         background: "rgb(var(--rgb-ground) / 0.6)",
         backdropFilter: "blur(12px)",
-        opacity: loading ? 0.5 : 1,
       }}
     >
       <div className="flex min-w-0 items-center gap-3">

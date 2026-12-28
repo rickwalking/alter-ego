@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { authenticatedFetch } from "@/lib/authenticated-fetch";
 import { API_ENDPOINTS, HTTP_STATUS } from "@/constants/api";
+import { useLoadState } from "@/lib/use-load-state";
 import type { EditorialAnalytics, EditorialAnalyticsState } from "./types";
 
 export type {
@@ -26,12 +27,12 @@ const ERR_UNKNOWN = "Unknown error";
 
 export function useEditorialAnalytics(): EditorialAnalyticsState {
   const [data, setData] = useState<EditorialAnalytics | null>(null);
-  const [loading, setLoading] = useState(false);
+  const { loading, begin, finish } = useLoadState();
   const [error, setError] = useState<string | null>(null);
   const [disabled, setDisabled] = useState(false);
 
   const fetchAnalytics = useCallback(async () => {
-    setLoading(true);
+    begin();
     setError(null);
     try {
       const response = await authenticatedFetch(
@@ -40,17 +41,18 @@ export function useEditorialAnalytics(): EditorialAnalyticsState {
       if (ANALYTICS_DISABLED_STATUSES.has(response.status)) {
         setDisabled(true);
         setData(null);
+        finish(true);
         return;
       }
       if (!response.ok) throw new Error(ERR_ANALYTICS_LOAD_FAILED);
       setDisabled(false);
       setData((await response.json()) as EditorialAnalytics);
+      finish(true);
     } catch (err) {
       setError(err instanceof Error ? err.message : ERR_UNKNOWN);
-    } finally {
-      setLoading(false);
+      finish(false);
     }
-  }, []);
+  }, [begin, finish]);
 
   useEffect(() => {
     void fetchAnalytics();

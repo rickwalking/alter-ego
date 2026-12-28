@@ -67,3 +67,18 @@ export const BLOG_HEADING_MARKER = "#";
 
 /** Voice score bar (ADR-0003): >= 70 before human review. */
 export const BLOG_VOICE_SCORE_MIN = 70;
+
+/** The review-bar buttons; the one that runs shows its own busy sign. */
+export const BLOG_REVIEW_ACTIONS = {
+  SUBMIT: "submit",
+  APPROVE: "approve",
+  REJECT: "reject",
+  PUBLISH: "publish",
+  PUBLISH_NOW: "publishNow",
+  UNPUBLISH: "unpublish",
+  SCHEDULE: "schedule",
+  CANCEL_SCHEDULE: "cancelSchedule",
+} as const;
+
+export type BlogReviewAction =
+  (typeof BLOG_REVIEW_ACTIONS)[keyof typeof BLOG_REVIEW_ACTIONS];

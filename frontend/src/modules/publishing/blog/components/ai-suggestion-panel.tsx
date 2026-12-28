@@ -7,12 +7,19 @@ import {
   NeonAlertDescription,
 } from "@/components/molecules/neon-alert";
 import { NeonBadge } from "@/components/atoms/neon-badge";
-import { NeonButton } from "@/components/atoms/neon-button";
+import {
+  NeonButton,
+  type NeonButtonProps,
+} from "@/components/atoms/neon-button";
 import { NeonTextarea } from "@/components/atoms/neon-textarea";
+import { useSingleFlight } from "@/lib/use-single-flight";
 import { BLOG_AI_ACTIONS, VOICE_MATCH_MIN_SCORE } from "@/constants/blog-ai";
 import { useBlogAi } from "@/modules/publishing/blog/hooks/use-blog-ai";
 import type { BlogAiSuggestResult } from "@/modules/publishing/blog/types-ai";
 import type { AiSuggestionPanelProps } from "./types";
+
+/** Asks for a better text and puts it in the post at once. */
+const APPLY_IMPROVEMENT = "applyImprovement";
 
 export function AiSuggestionPanel({
   postId,
@@ -21,11 +28,12 @@ export function AiSuggestionPanel({
   personaId,
 }: Readonly<AiSuggestionPanelProps>): React.JSX.Element {
   const t = useTranslations("blogEditorial");
-  const { suggest, improve, scoreVoice, loading, error } = useBlogAi(postId);
+  const { suggest, improve, scoreVoice, error } = useBlogAi(postId);
+  const { pending, run } = useSingleFlight();
   const [suggestions, setSuggestions] = useState<BlogAiSuggestResult[]>([]);
   const [voiceScore, setVoiceScore] = useState<number | null>(null);
 
-  const runSuggestion = async (action: string): Promise<void> => {
+  const askSuggestion = async (action: string): Promise<void> => {
     if (!selectedText.trim()) {
       return;
     }
@@ -37,7 +45,7 @@ export function AiSuggestionPanel({
     }
   };
 
-  const runImprove = async (): Promise<void> => {
+  const applyImprovement = async (): Promise<void> => {
     if (!selectedText.trim()) {
       return;
     }
@@ -48,6 +56,16 @@ export function AiSuggestionPanel({
     });
     onApplySuggestion(result.improved_text);
   };
+
+  /** Run one button's work; the hook already shows the error. */
+  const start = (action: string, work: () => Promise<void>): void =>
+    void run(action, work).catch(() => undefined);
+  const buttonState = (
+    action: string,
+  ): Pick<NeonButtonProps, "loading" | "disabled"> => ({
+    loading: pending === action,
+    disabled: pending !== null || !selectedText.trim(),
+  });
 
   return (
     <div className="space-y-4 rounded-lg border p-4">
@@ -79,32 +97,44 @@ export function AiSuggestionPanel({
       <div className="flex flex-wrap gap-2">
         <NeonButton
           size="sm"
-          disabled={loading || !selectedText.trim()}
-          onClick={() => void runSuggestion(BLOG_AI_ACTIONS.IMPROVE)}
+          {...buttonState(BLOG_AI_ACTIONS.IMPROVE)}
+          onClick={() =>
+            start(BLOG_AI_ACTIONS.IMPROVE, () =>
+              askSuggestion(BLOG_AI_ACTIONS.IMPROVE),
+            )
+          }
         >
           {t("actions.improve")}
         </NeonButton>
         <NeonButton
           size="sm"
           variant="outline"
-          disabled={loading || !selectedText.trim()}
-          onClick={() => void runSuggestion(BLOG_AI_ACTIONS.SHORTEN)}
+          {...buttonState(BLOG_AI_ACTIONS.SHORTEN)}
+          onClick={() =>
+            start(BLOG_AI_ACTIONS.SHORTEN, () =>
+              askSuggestion(BLOG_AI_ACTIONS.SHORTEN),
+            )
+          }
         >
           {t("actions.shorten")}
         </NeonButton>
         <NeonButton
           size="sm"
           variant="outline"
-          disabled={loading || !selectedText.trim()}
-          onClick={() => void runSuggestion(BLOG_AI_ACTIONS.ADD_OPINION)}
+          {...buttonState(BLOG_AI_ACTIONS.ADD_OPINION)}
+          onClick={() =>
+            start(BLOG_AI_ACTIONS.ADD_OPINION, () =>
+              askSuggestion(BLOG_AI_ACTIONS.ADD_OPINION),
+            )
+          }
         >
           {t("actions.addOpinion")}
         </NeonButton>
         <NeonButton
           size="sm"
           variant="secondary"
-          disabled={loading || !selectedText.trim()}
-          onClick={() => void runImprove()}
+          {...buttonState(APPLY_IMPROVEMENT)}
+          onClick={() => start(APPLY_IMPROVEMENT, applyImprovement)}
         >
           {t("actions.applyImprovement")}
         </NeonButton>

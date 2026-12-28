@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { NeonIcon } from "@/components/atoms/neon-icon";
 import { NeonBadge } from "@/components/atoms/neon-badge";
+import { LinkPending } from "@/components/molecules/link-pending";
 import { NeonLogoMark } from "@/components/atoms/neon-logo-mark";
 import {
   NEON_CYAN,
@@ -178,6 +179,7 @@ export function SidebarNav({
               >
                 <NeonIcon path={item.icon} />
                 <span style={{ flex: 1 }}>{t(item.labelKey)}</span>
+                <LinkPending />
                 {item.badge && (
                   <NeonBadge
                     variant="magenta"

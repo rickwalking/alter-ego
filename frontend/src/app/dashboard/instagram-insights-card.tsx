@@ -15,6 +15,9 @@ import {
 import { InstagramKpiTiles } from "./instagram-kpi-tiles";
 import { InsightsCardShell } from "./insights-card-shell";
 
+/** Follows per post and shares per 100 views, after the totals. */
+const RATE_TILES = 2;
+
 /**
  * The dashboard's Instagram KPIs — totals over the recent published
  * posts, follows per post and shares per 100 views, then the latest posts.
@@ -31,6 +34,7 @@ export function InstagramInsightsCard(): React.ReactElement {
       loadFailed={t("loadFailed")}
       isLoading={isLoading}
       isError={isError}
+      tiles={INSTAGRAM_KPI_KEYS.length + RATE_TILES}
     >
       {data && <InsightsBody data={data} />}
     </InsightsCardShell>

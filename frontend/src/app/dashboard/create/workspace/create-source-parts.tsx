@@ -73,7 +73,7 @@ export function AddSourceForm({
           required
         />
       </div>
-      <NeonButton type="submit" size="sm" disabled={form.adding}>
+      <NeonButton type="submit" size="sm" loading={form.adding}>
         {form.adding ? t("actions.adding") : t("actions.addSource")}
       </NeonButton>
     </form>
@@ -83,9 +83,12 @@ export function AddSourceForm({
 /** One source with its extracted key points and the extract action. */
 export function SourceItem({
   source,
+  extracting,
   onExtract,
 }: Readonly<{
   source: ContentSource;
+  /** The source that is being read now; null while none is. */
+  extracting: string | null;
   onExtract: (sourceId: string) => Promise<void>;
 }>): React.JSX.Element {
   const t = useTranslations("editorialWorkflow");
@@ -105,7 +108,12 @@ export function SourceItem({
           ))}
         </ul>
       )}
-      <NeonButton size="sm" onClick={() => void onExtract(source.id)}>
+      <NeonButton
+        size="sm"
+        loading={extracting === source.id}
+        disabled={extracting !== null}
+        onClick={() => void onExtract(source.id)}
+      >
         {t("actions.extract")}
       </NeonButton>
     </div>

@@ -4,10 +4,11 @@
  * Hook for content calendar (UI-020).
  */
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { WORKFLOW_API } from "@/constants/workflow";
 import { authenticatedFetch } from "@/lib/authenticated-fetch";
+import { useLoadOnChange, useLoadState } from "@/lib/use-load-state";
 import type { ContentCalendar } from "./types";
 
 function buildCalendarUrl(start?: string, end?: string): string {
@@ -41,7 +42,8 @@ function errorMessage(err: unknown, fallback: string): string {
  * and clears it so a superseded request's `finally` cannot write state after
  * unmount. `enabled: false` skips the fetch (e.g. until the window is known).
  * `refetch` resolves true only when its own response was stored; a failed,
- * aborted or superseded request resolves false (it never rejects).
+ * aborted or superseded request resolves false (it never rejects). `loading` is
+ * the first load only; another window or a refetch reports `refreshing`.
  */
 export function useContentCalendar(
   start?: string,
@@ -50,7 +52,7 @@ export function useContentCalendar(
 ) {
   const t = useTranslations("workflow.errors");
   const [calendar, setCalendar] = useState<ContentCalendar | null>(null);
-  const [loading, setLoading] = useState(false);
+  const { loading, refreshing, begin, finish } = useLoadState();
   const [error, setError] = useState<string | null>(null);
   const controllerRef = useRef<AbortController | null>(null);
 
@@ -59,9 +61,9 @@ export function useContentCalendar(
     const controller = new AbortController();
     controllerRef.current = controller;
     const isCurrent = (): boolean => controllerRef.current === controller;
-    setLoading(true);
-    setError(null);
     try {
+      begin();
+      setError(null);
       const data = await requestCalendar(
         buildCalendarUrl(start, end),
         controller.signal,
@@ -69,26 +71,21 @@ export function useContentCalendar(
       );
       if (!isCurrent()) return false;
       setCalendar(data);
+      finish(true);
       return true;
     } catch (err) {
       if (controller.signal.aborted || !isCurrent()) return false;
       setError(errorMessage(err, t("unknown")));
+      finish(false);
       return false;
-    } finally {
-      if (isCurrent()) setLoading(false);
     }
-  }, [start, end, t]);
+  }, [start, end, t, begin, finish]);
 
-  useEffect(() => {
-    if (!enabled) {
-      return undefined;
-    }
-    void fetchCalendar();
-    return () => {
-      controllerRef.current?.abort();
-      controllerRef.current = null;
-    };
-  }, [fetchCalendar, enabled]);
+  const stop = useCallback((): void => {
+    controllerRef.current?.abort();
+    controllerRef.current = null;
+  }, []);
+  useLoadOnChange(enabled ? fetchCalendar : null, stop);
 
-  return { calendar, loading, error, refetch: fetchCalendar };
+  return { calendar, loading, refreshing, error, refetch: fetchCalendar };
 }

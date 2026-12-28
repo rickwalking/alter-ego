@@ -54,9 +54,8 @@ export function useArchivePalette() {
       apiCallNoContent(API_ENDPOINTS.PALETTE_BY_ID(id), {
         method: HTTP_METHODS.DELETE,
       }),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: paletteKeys.catalog() });
-    },
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: paletteKeys.catalog() }),
   });
 }
 

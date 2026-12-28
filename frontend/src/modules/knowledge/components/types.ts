@@ -18,9 +18,16 @@ import type {
   ScopeFilterValue,
 } from "@/constants/knowledge";
 
+export interface DocumentListSkeletonProps {
+  /** Also the tabs over the list, while the page itself is on its way. */
+  withTabs?: boolean;
+}
+
 export interface DocumentCardProps {
   document: Document;
   onDelete?: () => void;
+  /** The document that is being deleted now; null while none is. */
+  deletingId?: string | null;
   /** Reprocess a failed or stuck document. */
   onRetry?: () => void;
   /** A retry of this document is in flight. */
@@ -35,8 +42,23 @@ export interface DocumentCardProps {
   scopeChangeFailed?: boolean;
 }
 
+export interface DocumentDeleteButtonProps {
+  title: string;
+  deleting: boolean;
+  /** Some document is being deleted now. */
+  blocked: boolean;
+  onDelete: () => void;
+}
+
+export interface DeleteProblemProps {
+  failed?: boolean;
+}
+
 /** The action row of a document card (everything but delete). */
-export type DocumentCardActionsProps = Omit<DocumentCardProps, "onDelete"> & {
+export type DocumentCardActionsProps = Omit<
+  DocumentCardProps,
+  "onDelete" | "deletingId"
+> & {
   /** Render-time clock (ms) the stale check compares against. */
   now: number;
 };
@@ -59,6 +81,10 @@ export interface DocumentListProps {
   onCreateNew: () => void;
   onUploadNew: () => void;
   onDeleteDocument: (id: string) => void;
+  /** The document that is being deleted now; null while none is. */
+  deletingId?: string | null;
+  /** The last delete did not work. */
+  deleteFailed?: boolean;
   onRetryDocument?: (id: string) => void;
   /** Ids of the documents whose retry is in flight. */
   retryingIds?: ReadonlySet<string>;
@@ -81,6 +107,8 @@ export interface DocumentListSectionProps {
   onCreateNew: () => void;
   onUploadNew: () => void;
   onDeleteDocument: (id: string) => void;
+  deletingId: string | null;
+  deleteFailed: boolean;
   onRetryDocument: (id: string) => void;
   retryingIds: ReadonlySet<string>;
   retryFailedIds: ReadonlySet<string>;
@@ -91,6 +119,9 @@ export interface DocumentListSectionProps {
 
 export interface DocumentFormProps {
   onSubmit: (data: CreateDocumentRequest) => void;
+  /** The new document is being saved. */
+  saving?: boolean;
+  saveFailed?: boolean;
   onCancel: () => void;
 }
 
@@ -167,5 +198,7 @@ export interface SourcesPagerProps {
   offset: number;
   shown: number;
   total: number;
+  /** Another page is on its way. */
+  waiting: boolean;
   onOffsetChange: (offset: number) => void;
 }

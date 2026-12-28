@@ -8,7 +8,7 @@ import {
 import { NeonBadge } from "@/components/atoms/neon-badge";
 
 import { useState } from "react";
-import { FileText, Trash2 } from "lucide-react";
+import { FileText } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { formatDate } from "@/lib/utils";
 import { type DocumentCardProps, type DocumentStateRowProps } from "./types";
@@ -18,6 +18,7 @@ import {
   isStaleDocument,
 } from "./document-state";
 import { DocumentCardActions } from "./document-card-actions";
+import { DocumentDeleteButton } from "./document-delete-button";
 import { ScopeBadge } from "./scope-parts";
 
 /** Status badge, failure reason and the stale notice of a document. */
@@ -58,6 +59,7 @@ function DocumentStateRow({
 export function DocumentCard({
   document,
   onDelete,
+  deletingId,
   onRetry,
   retrying = false,
   retryFailed = false,
@@ -99,17 +101,12 @@ export function DocumentCard({
             </div>
           </div>
           {onDelete && (
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                onDelete();
-              }}
-              className="shrink-0 rounded-md p-1.5 text-[var(--color-muted-foreground)] hover:bg-[var(--color-destructive)]/10 hover:text-[var(--color-destructive)] transition-colors"
-              aria-label={t("delete", { title: document.title })}
-            >
-              <Trash2 className="h-4 w-4" aria-hidden="true" />
-            </button>
+            <DocumentDeleteButton
+              title={document.title}
+              deleting={deletingId === document.id}
+              blocked={Boolean(deletingId)}
+              onDelete={onDelete}
+            />
           )}
         </div>
       </NeonCardHeader>

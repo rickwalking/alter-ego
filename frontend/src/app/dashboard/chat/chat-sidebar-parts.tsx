@@ -1,3 +1,9 @@
+import { NeonSpinner } from "@/components/atoms/neon-spinner";
+import {
+  LoadingRegion,
+  SkeletonLine,
+  SkeletonRepeat,
+} from "@/components/molecules/neon-loading";
 import {
   DASHBOARD_CHAT_BG_INPUT_DARK,
   DASHBOARD_CHAT_BORDER_LIGHT,
@@ -5,6 +11,22 @@ import {
   DASHBOARD_CHAT_TEXT,
   DASHBOARD_CHAT_TEXT_DIM,
 } from "@/modules/editorial-operations";
+
+const CONVERSATION_COUNT = 8;
+
+/** The conversations before the first answer. */
+export function ChatSidebarSkeleton(): React.ReactElement {
+  return (
+    <LoadingRegion what="conversations">
+      <SkeletonRepeat count={CONVERSATION_COUNT}>
+        <div className="flex items-center justify-between gap-2.5 px-3 py-2.5">
+          <SkeletonLine height={20} width={150} />
+          <SkeletonLine height={20} width={40} />
+        </div>
+      </SkeletonRepeat>
+    </LoadingRegion>
+  );
+}
 
 /** The sidebar's search box (the parent owns the text and the matching). */
 export function ChatSidebarSearch({
@@ -70,25 +92,29 @@ export function ChatSidebarNoMatches({
 export function ChatSidebarMore({
   onLoadMore,
   label,
+  loading,
 }: Readonly<{
   onLoadMore?: () => void;
   label: string;
+  loading?: boolean;
 }>): React.ReactElement | null {
   if (!onLoadMore) return null;
   return (
     <button
       type="button"
       onClick={onLoadMore}
-      className="min-h-11 w-full rounded-md"
+      disabled={loading}
+      aria-busy={loading}
+      className="flex min-h-11 w-full items-center justify-center gap-2 rounded-md disabled:cursor-wait disabled:opacity-60"
       style={{
         marginTop: "8px",
         border: `1px solid ${DASHBOARD_CHAT_BORDER_LIGHT}`,
         background: "transparent",
         color: DASHBOARD_CHAT_TEXT,
         fontSize: "12px",
-        cursor: "pointer",
       }}
     >
+      {loading && <NeonSpinner size="sm" aria-hidden="true" />}
       {label}
     </button>
   );

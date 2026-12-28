@@ -20,11 +20,14 @@ export interface SidebarConversations {
   /** What the sidebar lists, and how it searches and pages. */
   sidebar: {
     conversations: DashboardConversation[];
+    /** Nothing has been loaded yet. */
+    loading: boolean;
     query: string;
     onQueryChange: (query: string) => void;
     searching: boolean;
     hasMore: boolean;
     onLoadMore: () => void;
+    loadingMore: boolean;
   };
 }
 
@@ -82,11 +85,13 @@ export function useSidebarConversations(
     refetch: pages.refetch,
     sidebar: {
       conversations,
+      loading: pages.isLoading,
       query,
       onQueryChange: setQuery,
       searching,
       hasMore: pages.hasNextPage && !query.trim(),
       onLoadMore: () => void pages.fetchNextPage(),
+      loadingMore: pages.isFetchingNextPage,
     },
   };
 }

@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useSyncExternalStore } from "react";
+import { useEffect, useSyncExternalStore, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { NeonButton } from "@/components/atoms/neon-button";
 import { DASHBOARD_ROUTES } from "@/constants/dashboard-routes";
 import { TEXT_MUTED } from "@/constants/neon";
+import { usePressed } from "@/lib/use-pressed";
 import {
   boardSequenceSnapshot,
   type BoardSequence,
@@ -77,6 +78,8 @@ export function BoardSequenceNavigation({
 }: Readonly<BoardSequenceNavigationProps>): React.ReactElement | null {
   const t = useTranslations("create.boardSequence");
   const router = useRouter();
+  const [opening, startOpening] = useTransition();
+  const { pressed, press } = usePressed(opening);
   const sequence: BoardSequence | null = useSyncExternalStore(
     subscribeToStorage,
     boardSequenceSnapshot,
@@ -88,8 +91,12 @@ export function BoardSequenceNavigation({
   const nextId = adjacentId(ids, index, 1);
   useSequenceShortcuts(previousId, nextId);
   if (sequence === null || index < 0) return null;
-  const open = (id: string | null): void => {
-    if (id !== null) router.push(DASHBOARD_ROUTES.CREATE_WORKSPACE(id));
+  const open = (id: string | null, key: string): void => {
+    if (id === null) return;
+    press(key);
+    startOpening(() => {
+      router.push(DASHBOARD_ROUTES.CREATE_WORKSPACE(id));
+    });
   };
   return (
     <div
@@ -101,8 +108,9 @@ export function BoardSequenceNavigation({
         size="sm"
         variant="secondary"
         aria-keyshortcuts={PREVIOUS_KEY}
-        disabled={previousId === null}
-        onClick={() => open(previousId)}
+        loading={pressed === PREVIOUS_KEY}
+        disabled={opening || previousId === null}
+        onClick={() => open(previousId, PREVIOUS_KEY)}
       >
         {t("previous")}
       </NeonButton>
@@ -117,8 +125,9 @@ export function BoardSequenceNavigation({
         size="sm"
         variant="secondary"
         aria-keyshortcuts={NEXT_KEY}
-        disabled={nextId === null}
-        onClick={() => open(nextId)}
+        loading={pressed === NEXT_KEY}
+        disabled={opening || nextId === null}
+        onClick={() => open(nextId, NEXT_KEY)}
       >
         {t("next")}
       </NeonButton>

@@ -2,13 +2,13 @@
 
 import { useTranslations } from "next-intl";
 import { NeonButton } from "@/components/atoms/neon-button";
-import { NeonSpinner } from "@/components/atoms/neon-spinner";
 import { NeonEntityWorkspace } from "@/components/molecules/neon-entity-workspace";
 import { NeonTopBar } from "@/components/organisms/neon-top-bar";
 import { NEON_RED } from "@/constants/neon";
 import { useEntityEditor } from "@/lib/use-entity-editor";
 import { RubricForm } from "@/app/dashboard/rubrics/rubric-form";
 import { RubricPanel } from "@/app/dashboard/rubrics/rubric-panel";
+import { RubricsSkeleton } from "@/app/dashboard/rubrics/rubrics-skeleton";
 import { RubricsEmptyState } from "@/app/dashboard/rubrics/rubrics-empty-state";
 import { mapQualityRubricToPanelData } from "@/modules/editorial-operations";
 import {
@@ -57,11 +57,7 @@ function RubricList({
 }: Readonly<RubricListProps>): React.ReactElement {
   const t = useTranslations("rubrics.page");
   if (loading) {
-    return (
-      <div className="flex justify-center py-12">
-        <NeonSpinner size="lg" />
-      </div>
-    );
+    return <RubricsSkeleton />;
   }
   if (failed) {
     return (

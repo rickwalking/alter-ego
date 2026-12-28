@@ -69,7 +69,7 @@ describe("VersionHistorySidebar", () => {
         onRestore={vi.fn()}
       />,
     );
-    expect(screen.getByText("Loading versions…")).toBeInTheDocument();
+    expect(screen.getByText("Loading the versions…")).toBeInTheDocument();
     rerender(
       <VersionHistorySidebar
         versions={[]}

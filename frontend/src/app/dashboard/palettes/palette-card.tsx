@@ -19,6 +19,8 @@ export interface PaletteCardProps {
   onEdit?: () => void;
   onArchive?: () => void;
   isArchiving?: boolean;
+  /** Another palette is being archived. */
+  archiveBlocked?: boolean;
 }
 
 const MODE_BADGE_VARIANT: Record<PaletteMode, "teal" | "magenta"> = {
@@ -37,6 +39,7 @@ export function PaletteCard({
   onEdit,
   onArchive,
   isArchiving = false,
+  archiveBlocked = false,
 }: Readonly<PaletteCardProps>): React.ReactElement {
   const t = useTranslations("palettes");
   const [confirmingArchive, setConfirmingArchive] = useState(false);
@@ -101,6 +104,7 @@ export function PaletteCard({
                 variant="danger"
                 size="sm"
                 loading={isArchiving}
+                disabled={archiveBlocked}
                 onClick={onArchive}
               >
                 {t("archive.action")}

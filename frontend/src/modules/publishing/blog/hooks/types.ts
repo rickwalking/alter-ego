@@ -8,6 +8,7 @@
 
 import type { Dispatch, RefObject, SetStateAction } from "react";
 
+import type { BlogReviewAction } from "@/constants/blog-editor";
 import type { DraftMergeFn, EditorSessionState } from "../lib/editor-session";
 import type { LockedPost } from "../blog-editor-requests";
 import type { BlogEditorDraft, BlogEditorValidation } from "../editor-content";
@@ -101,6 +102,8 @@ export interface BlogEditorSlotActions {
 
 export interface BlogReviewActions {
   pending: boolean;
+  /** The action that runs now; null while none does. */
+  running: BlogReviewAction | null;
   /** The last failed review/publish/schedule action (shown in the review bar). */
   error: BlogEditorError | null;
   submitForReview: (reviewerId: string | null) => Promise<void>;
@@ -148,6 +151,7 @@ export interface BlogPostList {
   setPosts: Dispatch<SetStateAction<BlogPost[]>>;
   total: number;
   loading: boolean;
+  refreshing: boolean;
   error: string | null;
   filters: BlogPostFilters;
   setFilters: Dispatch<SetStateAction<BlogPostFilters>>;
@@ -185,4 +189,14 @@ export interface CarouselPublicPostHref {
   href: string | null;
   /** Look the post up again (e.g. right after a site publish). */
   refetch: () => Promise<unknown>;
+}
+
+/** What an action does with the post; the answer replaces it. */
+export type ReviewTask = (post: BlogPost) => Promise<BlogPost>;
+
+/** The action that runs now, and how the last one ended. */
+export interface ReviewRun {
+  running: BlogReviewAction | null;
+  error: BlogEditorError | null;
+  run: (action: BlogReviewAction, task: ReviewTask) => Promise<void>;
 }
