@@ -19,6 +19,14 @@ from rag_backend.infrastructure.external.playwright_geometry import (
     PlaywrightExportPreflightError,
 )
 
+MOVES = "style[data-moves]"
+
+
+def _injected(evaluate: AsyncMock) -> list[str]:
+    """The scripts run on the page, without those that switch the moves off and on."""
+    scripts = [call.args[0] for call in evaluate.await_args_list]
+    return [script for script in scripts if MOVES not in script]
+
 
 @pytest.fixture(autouse=True)
 def _no_chosen_fonts(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -124,10 +132,10 @@ class TestPlaywrightExportService:
                 config=ExportConfig(css_overrides="body { margin: 0; }"),
             )
 
-        evaluate_calls = mock_page.evaluate.await_args_list
-        assert len(evaluate_calls) == 3
+        scripts = _injected(mock_page.evaluate)
+        assert len(scripts) == 3
         # Scenario: The exporter applies the POV rules (AE-0394)
-        assert "playwright-export-pov" in evaluate_calls[1].args[0]
+        assert "playwright-export-pov" in scripts[1]
 
     async def test_exports_hd(self, tmp_path: Path) -> None:
         service = PlaywrightExportService()
@@ -285,5 +293,5 @@ async def test_each_template_gets_only_its_own_checks(
     config = ExportConfig(template=template)
     await playwright_export._prepare_page(page, config)
     assert (checks["neon"].await_count, checks["own"].await_count) == (neon, own)
-    assert bool(page.evaluate.await_count) is bool(neon)
+    assert bool(_injected(page.evaluate)) is bool(neon)
     assert playwright_export._fallback_selector(config) == selector
