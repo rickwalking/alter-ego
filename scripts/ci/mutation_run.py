@@ -110,7 +110,7 @@ def run_jobs(jobs: list[Job], work: Callable[[Job], None]) -> bool:
     return True
 
 
-class ParallelRunner(mutmut_main.PytestRunner):  # type: ignore[misc]
+class ParallelRunner(mutmut_main.PytestRunner):
     """mutmut's pytest runner with parallel statistics and clean passes."""
 
     def __init__(self) -> None:
