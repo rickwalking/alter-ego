@@ -45,7 +45,8 @@ A person puts a photo of a real person or place on a slide without leaving the e
 - [x] WHEN the licence changed or Commons does not answer THEN the person SHALL be told and nothing SHALL be kept.
 - [x] WHEN Commons is asked THEN it SHALL learn the words and the address of the installation, and nothing of the person.
 - [x] WHEN a slide has no such photo THEN it SHALL be drawn as before.
-- [ ] Seen on the live site.
+- [x] Seen on the live site: search, credit in both languages, undo, and the refusal in a company. The tick box in the page
+  was not seen there, because no company carousel shows a picture yet.
 
 ## Gherkin Scenarios
 

@@ -55,6 +55,7 @@ from rag_backend.modules.autopilot import (
     bootstrap_module,
     drop_site_schedule,
     manual_instagram_publish,
+    ready_approved_run,
     site_publish_scheduled_at,
 )
 from rag_backend.modules.business_profile import ensure_profile_can_publish
@@ -171,7 +172,8 @@ async def publish_to_instagram(
     """Publish the carousel's slides to Instagram with the saved caption.
 
     A carousel still at final review is approved first, as the Telegram
-    "Publicar agora" does, once every other check passed. Returns 409 when that
+    "Publicar agora" does, once every other check passed. One approved already takes
+    its autopilot run along, wherever the approval left it. Returns 409 when that
     approve is refused, an autopilot run owns the carousel, a publish is running,
     the saved caption is empty, or the request carries a caption that differs
     from the saved one (``caption_not_saved``).
@@ -213,12 +215,10 @@ async def publish_to_instagram(
             detail=ERR_INSTAGRAM_PUBLIC_BASE_URL_NOT_CONFIGURED,
         ) from None
 
-    if not approved:
-        await ensure_avatar_to_publish(db, str(project_id))
-    if not approved and not await approve_for_site_publish(
-        db, request.app.state, str(project_id)
-    ):
-        raise HTTPException(status_code=409, detail=ERR_FINAL_REVIEW_APPROVE_REFUSED)
+    if approved:
+        await ready_approved_run(db, str(project_id))
+    else:
+        await _approve_final_review(request, db, str(project_id))
     await drop_site_schedule(db, str(project_id))
 
     try:
@@ -239,6 +239,15 @@ async def publish_to_instagram(
         ig_post_id=outcome.ig_post_id,
         error_message=outcome.error_message,
     )
+
+
+async def _approve_final_review(
+    request: Request, db: AsyncSession, project_id: str
+) -> None:
+    """Approve the final review for the publish that follows; 409 when refused."""
+    await ensure_avatar_to_publish(db, project_id)
+    if not await approve_for_site_publish(db, request.app.state, project_id):
+        raise HTTPException(status_code=409, detail=ERR_FINAL_REVIEW_APPROVE_REFUSED)
 
 
 def _at_final_review(model: CarouselProjectModel) -> bool:

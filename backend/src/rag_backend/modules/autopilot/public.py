@@ -133,6 +133,7 @@ __all__ = [
     "notifier_is_configured",
     "prepare_instagram_credentials",
     "project_cover_offer",
+    "ready_approved_run",
     "register_persistence_models",
     "schedule_site_publish",
     "site_publish_schedulable",
@@ -159,6 +160,15 @@ async def approve_for_site_publish(
     if build is None:
         return False
     return await build_site_publish_approval(build).approve_for_publish(project_id)
+
+
+async def ready_approved_run(session: AsyncSession, project_id: str) -> None:
+    """Let the autopilot run of an approved carousel be published from the site."""
+    from rag_backend.modules.autopilot.bootstrap_site_publish import (
+        build_approved_publish,
+    )
+
+    await build_approved_publish(session).ready_run(project_id)
 
 
 @dataclass(frozen=True, kw_only=True)

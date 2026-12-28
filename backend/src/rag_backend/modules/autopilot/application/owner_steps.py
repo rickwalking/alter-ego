@@ -3,7 +3,8 @@
 ``APPROVE_REFUSED_STEP``: the editorial approve refused the owner's Approve, so
 the review stays open. ``COVER_STEP``: "Usar capa do Grok" on the review queues
 a slide-1 re-render. ``AUTOFIX_STEP``: "Fix issues" queues a deterministic
-repair for the worker tick.
+repair for the worker tick. ``EXPIRED_PUBLISH_STEP``: the review window ended on a
+carousel the owner had approved in the studio, who publishes it later.
 """
 
 from __future__ import annotations
@@ -27,6 +28,7 @@ _PUBLISHING = AutopilotRunState.PUBLISHING
 _REJECTED = AutopilotRunState.REJECTED
 _REWORKING = AutopilotRunState.REWORKING
 _PUBLISH_FAILED = AutopilotRunState.PUBLISH_FAILED
+_EXPIRED = AutopilotRunState.EXPIRED
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -57,6 +59,11 @@ RETRY_STEP = OwnerStep(
     expected=_PUBLISH_FAILED,
     new=_PUBLISHING,
     reason=REASON_OWNER_RETRY,
+)
+EXPIRED_PUBLISH_STEP = OwnerStep(
+    expected=_EXPIRED,
+    new=_PUBLISHING,
+    reason=REASON_OWNER_APPROVED,
 )
 REWORK_STEP = OwnerStep(
     expected=_AWAITING,

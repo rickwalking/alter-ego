@@ -3,9 +3,10 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { z } from "zod";
-import { ApiError, apiCall, apiCallNoContent } from "@/lib/api-client";
+import { apiCall, apiCallNoContent } from "@/lib/api-client";
 import { API_ENDPOINTS, HTTP_METHODS } from "@/constants/api";
 import { POST_STATE } from "@/modules/publishing/distribution/constants";
+import { refusalCode } from "@/modules/publishing/distribution/lib/refusal-code";
 import type {
   InstagramPost,
   InstagramScheduleControls,
@@ -41,14 +42,6 @@ export const instagramScheduleKeys = {
   slots: (projectId: string) =>
     ["carousel", projectId, "instagram-schedule", "slots"] as const,
 };
-
-/** The server's refusal code, or null for any other failure. */
-function refusalCode(error: unknown): string | null {
-  if (error instanceof ApiError && typeof error.detail === "string") {
-    return error.detail;
-  }
-  return error instanceof ApiError ? error.message : null;
-}
 
 /**
  * How the Instagram post stands. ``failed`` is also the state of an autopilot run

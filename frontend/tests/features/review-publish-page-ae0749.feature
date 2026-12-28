@@ -85,6 +85,10 @@ Feature: Review and publish a carousel on one page
     Then the block says in plain words that the publishing failed
     And it does not show the server's own error
 
+  Scenario: The server says why it does not publish
+    Given the server refuses the post with a reason the page knows
+    Then the block says that reason in the language of the page
+
   Scenario: An Instagram post that is out links to it
     Given the carousel is on Instagram
     Then the block says so with a link to the post
