@@ -7,7 +7,11 @@ import { STAGE } from "../constants";
 import { useTextName } from "../hooks/use-text-name";
 import { drawnPaths } from "../lib/drawing";
 import { toTyped } from "../lib/inline-text";
+import { listOf } from "../lib/points";
+import type { SlideWork } from "@/schemas/slide-editor";
 import type { EditorView, SidePanelProps, TextRowProps } from "../types";
+import type { DrawnText } from "../types-points";
+import { PointList } from "./point-list";
 import { TextPanel } from "./text-panel";
 
 function TextRow({
@@ -45,6 +49,18 @@ function TextRow({
   );
 }
 
+/** Whether the slide has the text, or a place for one that is still empty. */
+function isShown(
+  slide: SlideWork,
+  language: string,
+  { path, drawn }: DrawnText,
+): boolean {
+  const list = listOf(slide, path);
+  const isEmpty = !slide.texts[language]?.[path];
+  const hasPlace = [...drawn].some((each) => each.startsWith(`${list ?? ""}[`));
+  return drawn.has(path) || (isEmpty && hasPlace);
+}
+
 function hintOf(view: EditorView): string {
   const { readOnly, textsLocked, slide, editing } = view;
   if (readOnly) {
@@ -68,6 +84,22 @@ export function TextList({
   const position = slides.indexOf(slide);
   const body = drawing?.bodies[position];
   const drawn = useMemo(() => (body ? drawnPaths(body) : null), [body]);
+  const row = (
+    path: string,
+    name: string,
+  ): React.ReactElement<TextRowProps> => (
+    <TextRow
+      key={path}
+      view={view}
+      path={path}
+      name={name}
+      shown={!drawn || isShown(slide, language, { path, drawn })}
+      pixels={pixels}
+    />
+  );
+  const outside = Object.keys(slide.texts[language] ?? {}).filter(
+    (path) => !listOf(slide, path),
+  );
   return (
     <section aria-labelledby="slide-editor-texts">
       <h2 id="slide-editor-texts" className="text-base font-semibold">
@@ -75,17 +107,17 @@ export function TextList({
       </h2>
       <p className="mt-1 text-sm text-text-muted">{t(hintOf(view))}</p>
       <ul className="mt-3 flex flex-col gap-2">
-        {Object.keys(slide.texts[language] ?? {}).map((path) => (
-          <TextRow
-            key={path}
-            view={view}
-            path={path}
-            name={nameOf(path)}
-            shown={drawn?.has(path) ?? true}
-            pixels={pixels}
-          />
-        ))}
+        {outside.map((path) => row(path, nameOf(path)))}
       </ul>
+      {Object.keys(slide.lists).map((list) => (
+        <PointList
+          key={[slide.index, list].join(" ")}
+          view={view}
+          list={list}
+          row={row}
+          pixels={pixels}
+        />
+      ))}
     </section>
   );
 }

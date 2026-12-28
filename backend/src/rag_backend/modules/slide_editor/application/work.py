@@ -15,11 +15,7 @@ from itertools import takewhile
 from rag_backend.application.services.carousel.editorial_distribution_constants import (
     SLIDE_INDEX_KEY,
 )
-from rag_backend.application.services.carousel.localized_slide_builder import (
-    PRESENTATION_EN_KEY,
-    PRESENTATION_PT_KEY,
-    as_dict,
-)
+from rag_backend.application.services.carousel.localized_slide_builder import as_dict
 from rag_backend.application.services.carousel.owner_autofix_paths import (
     text_at,
     visible_paths,
@@ -28,17 +24,25 @@ from rag_backend.application.services.carousel.owner_autofix_paths import (
 from rag_backend.domain.copy_sanitize import sanitize_edited_copy
 from rag_backend.domain.models.slide_look import LOOK_KEY, clean_look
 from rag_backend.domain.text_sizes import TEXT_SIZES_KEY, clean_text_sizes
+from rag_backend.modules.slide_editor.application.lists import (
+    PAYLOAD_KEYS,
+    accepted_lists,
+    list_of,
+    list_paths,
+    lists_of,
+    with_lists,
+)
 from rag_backend.modules.slide_editor.constants import (
     CODE_SLIDE_LOCKED,
     CODE_UNKNOWN_TEXT,
 )
 from rag_backend.modules.slide_editor.domain.models import (
     EditorRefusalError,
+    Lists,
     SlideWork,
 )
 
 Record = dict[str, object]
-PAYLOAD_KEYS = {"pt": PRESENTATION_PT_KEY, "en": PRESENTATION_EN_KEY}
 _STATS, _STAT_TEXTS = "stats", ("value", "label", "detail")
 _HASH_LENGTH = 32
 _MASK = str.maketrans("()", "\ue000\ue001")
@@ -84,14 +88,19 @@ def work_from_records(
             for language, each in payloads.items()
         }
         sizes = clean_text_sizes(record.get(TEXT_SIZES_KEY)) or {}
-        look = clean_look(record.get(LOOK_KEY))
-        found.append(SlideWork(record_index(record), texts, sizes, approved, look))
+        look, lists = clean_look(record.get(LOOK_KEY)), lists_of(record)
+        for language, own in texts.items():
+            if payloads[language]:
+                own.update({p: "" for p in list_paths(lists) if p not in own})
+        found.append(
+            SlideWork(record_index(record), texts, sizes, approved, look, lists)
+        )
     return tuple(found)
 
 
 def fingerprint(slides: Sequence[SlideWork]) -> str:
     """A name for exactly these texts, sizes and looks."""
-    content = [replace(slide, approved=False).as_json() for slide in slides]
+    content = [replace(slide, approved=False, lists=None).as_json() for slide in slides]
     text = json.dumps(content, sort_keys=True, separators=(",", ":"))
     return hashlib.sha256(text.encode("utf-8")).hexdigest()[:_HASH_LENGTH]
 
@@ -110,13 +119,16 @@ def records_with_work(
 
 
 def _written(record: Record, slide: SlideWork) -> Record:
-    updated = dict(record)
+    updated, lists = dict(record), (lists_of(record), slide.lists or {})
     for language, key in PAYLOAD_KEYS.items():
-        payload = as_dict(record.get(key)) or {}
-        for path, text in slide.texts.get(language, {}).items():
+        stored = as_dict(record.get(key)) or {}
+        texts = slide.texts.get(language, {})
+        payload = with_lists(stored, texts, lists) if stored else stored
+        for path, text in texts.items():
             if text != text_at(payload, path):
                 payload = with_text(payload, path, text)
-                updated[key] = payload
+        if payload != stored:
+            updated[key] = payload
     if (clean_text_sizes(record.get(TEXT_SIZES_KEY)) or {}) != slide.sizes:
         updated[TEXT_SIZES_KEY] = {
             language: dict(steps) for language, steps in slide.sizes.items()
@@ -166,15 +178,16 @@ def accept(
 
 
 def _accepted(saved: SlideWork, sent: SlideWork) -> SlideWork:
+    lists = accepted_lists(saved, sent.lists)
+    places = {
+        language: _places(own, lists) for language, own in saved.texts.items() if own
+    }
     for language, given in sent.texts.items():
-        if not given.keys() <= saved.texts.get(language, {}).keys():
+        if not given.keys() <= places.get(language, {}).keys():
             raise EditorRefusalError(CODE_UNKNOWN_TEXT, saved.index)
     texts = {
-        language: {
-            path: _clean(text, sent.texts.get(language, {}).get(path, text))
-            for path, text in own.items()
-        }
-        for language, own in saved.texts.items()
+        language: _typed(places.get(language, {}), sent.texts.get(language, {}))
+        for language in saved.texts
     }
     sizes = {
         language: known
@@ -182,10 +195,25 @@ def _accepted(saved: SlideWork, sent: SlideWork) -> SlideWork:
         if (known := {p: s for p, s in steps.items() if p in texts.get(language, {})})
     }
     look = saved.look if sent.look is None else clean_look(sent.look)
-    result = SlideWork(saved.index, texts, sizes, sent.approved, look)
+    result = SlideWork(saved.index, texts, sizes, sent.approved, look, lists)
     if saved.approved and sent.approved and not result.same_content(saved):
         raise EditorRefusalError(CODE_SLIDE_LOCKED, saved.index)
     return result
+
+
+def _places(own: Mapping[str, str], lists: Lists) -> dict[str, str]:
+    """The texts there are to write: those outside the lists and those of each point."""
+    kept = {path: text for path, text in own.items() if list_of(path) not in lists}
+    return kept | {path: own.get(path, "") for path in list_paths(lists)}
+
+
+def _typed(saved: Mapping[str, str], sent: Mapping[str, str]) -> dict[str, str]:
+    """``saved`` with what was typed; a text that only moved is kept to the letter."""
+    known = set(saved.values())
+    return {
+        path: given if (given := sent.get(path, text)) in known else _clean(text, given)
+        for path, text in saved.items()
+    }
 
 
 def _shared(one: str, other: str) -> int:
@@ -207,6 +235,12 @@ def _clean(saved: str, sent: str) -> str:
     return sanitize_edited_copy(masked).translate(_UNMASK)
 
 
+def _older_lists(slide: SlideWork, old: SlideWork) -> Lists:
+    """The lists of ``slide``, with the points they had in ``old``."""
+    known = old.lists or {}
+    return {name: known.get(name, own) for name, own in (slide.lists or {}).items()}
+
+
 def placed_on(
     current: Sequence[SlideWork], older: Sequence[SlideWork]
 ) -> tuple[SlideWork, ...]:
@@ -218,14 +252,15 @@ def placed_on(
         if old is None:
             placed.append(slide)
             continue
+        lists = _older_lists(slide, old)
         texts = {
             language: {
                 path: old.texts.get(language, {}).get(path, text)
-                for path, text in own.items()
+                for path, text in _places(own, lists).items()
             }
             for language, own in slide.texts.items()
         }
-        placed.append(replace(old, texts=texts))
+        placed.append(replace(old, texts=texts, lists=lists))
     return tuple(placed)
 
 

@@ -27,9 +27,15 @@ from rag_backend.domain.models.carousel_presentation import (
     SlideValidationViolation,
 )
 from rag_backend.modules.slide_editor.application.deck import EditorDeck
-from rag_backend.modules.slide_editor.application.work import (
+from rag_backend.modules.slide_editor.application.lists import (
     PAYLOAD_KEYS,
-    record_index,
+    empty_points,
+    list_paths,
+)
+from rag_backend.modules.slide_editor.application.work import record_index
+from rag_backend.modules.slide_editor.constants import (
+    CODE_POINT_EMPTY,
+    MAX_LIST_POINTS,
 )
 from rag_backend.modules.slide_editor.domain.models import (
     SlideIssue,
@@ -38,6 +44,7 @@ from rag_backend.modules.slide_editor.domain.models import (
 )
 
 _SLIDE_TYPE = "slide_type"
+_POINT_EMPTY = "This point has no text"
 SlideLimits = dict[str, dict[str, FieldLimit]]
 
 
@@ -59,7 +66,7 @@ def slide_issues(
         if state.get(STATE_FIELD_CLAIM_RULES)
         else []
     )
-    return tuple(
+    found = tuple(
         SlideIssue(
             code=each.code,
             message=each.message,
@@ -70,6 +77,18 @@ def slide_issues(
         )
         for each in (*report.violations, *judged)
         if LANGUAGE_EN in deck.languages or not _about_english(each)
+    )
+    return (*found, *_empty(slides, deck.languages))
+
+
+def _empty(
+    slides: Sequence[SlideWork], languages: Sequence[str]
+) -> tuple[SlideIssue, ...]:
+    """The points nobody wrote yet, in any language the files are made in."""
+    return tuple(
+        SlideIssue(CODE_POINT_EMPTY, _POINT_EMPTY, slide.index, language, path)
+        for slide in slides
+        for language, path in empty_points(slide, languages)
     )
 
 
@@ -127,8 +146,10 @@ def text_limits(deck: EditorDeck) -> dict[int, SlideLimits]:
             payload = as_dict(record.get(PAYLOAD_KEYS[language])) or {}
             scope = LimitScope(slide_type, role_at(deck.policy, index), language)
             typed = {**payload, _SLIDE_TYPE: slide_type}
+            room = dict.fromkeys(work.lists or {}, ("",) * MAX_LIST_POINTS)
             limits = {
-                path: field_limit(typed, path, (scope, deck.policy)) for path in texts
+                path: field_limit(typed, path, (scope, deck.policy))
+                for path in dict.fromkeys((*texts, *list_paths(room)))
             }
             found[index][language] = {
                 path: limit for path, limit in limits.items() if limit is not None

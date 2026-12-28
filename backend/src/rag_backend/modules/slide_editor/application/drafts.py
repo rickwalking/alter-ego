@@ -80,14 +80,20 @@ class CurrentSlides:
     based_on: str
 
     def settled(self, slides: Sequence[SlideWork]) -> tuple[SlideWork, ...]:
-        """``slides``, where one changed back is as approved as the carousel's own."""
-        own = {slide.index: slide for slide in self.slides if slide.approved}
-        return tuple(
-            replace(slide, approved=True)
-            if slide.index in own and slide.same_content(own[slide.index])
-            else slide
-            for slide in slides
-        )
+        """``slides``, where one changed back is as approved as the carousel's own.
+
+        Work kept before slides had lists has the points of the carousel's own.
+        """
+        own = {slide.index: slide for slide in self.slides}
+        settled = []
+        for slide in slides:
+            known = own.get(slide.index)
+            if known and slide.lists is None:
+                slide = replace(slide, lists=known.lists)
+            if known and known.approved and slide.same_content(known):
+                slide = replace(slide, approved=True)
+            settled.append(slide)
+        return tuple(settled)
 
 
 @dataclass(frozen=True)

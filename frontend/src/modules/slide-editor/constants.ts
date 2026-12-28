@@ -72,6 +72,11 @@ export const ASK_REFUSALS: ReadonlySet<string> = new Set([
   "writer_unavailable",
 ]);
 
+/** As many points as every template draws. */
+export const MOST_POINTS = 4;
+/** The icon of the first point of an empty list. */
+export const NEW_POINT_ICON = "circle-check";
+
 /** The attribute the drawing puts on each text, with its path. */
 export const EDIT_ATTRIBUTE = "data-edit";
 
@@ -151,6 +156,7 @@ export const OWN_ISSUE_CODES: ReadonlySet<string> = new Set([
   "text_too_large_for_slide",
   "text_unreadable",
   "fonts_unreachable",
+  "point_empty",
   "hook_word_limit",
   "first_person_missing",
   "citation_missing",

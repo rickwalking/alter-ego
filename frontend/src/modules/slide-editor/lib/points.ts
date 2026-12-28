@@ -1,0 +1,108 @@
+import type { SlideWork } from "@/schemas/slide-editor";
+import type { Point } from "../types-points";
+
+type ByLanguage<Value> = Record<string, Record<string, Value>>;
+
+/** The texts of a point, in the order a reader meets them. */
+export const POINT_TEXTS = ["title", "body"] as const;
+
+/** Where one text of a point is. */
+export function pointPath(
+  list: string,
+  at: number,
+  text: (typeof POINT_TEXTS)[number] = "title",
+): string {
+  return `${list}[${at}].${text}`;
+}
+
+/** The list a text belongs to, if it is a point's. */
+export function listOf(slide: SlideWork, path: string): string | undefined {
+  return Object.keys(slide.lists).find((list) => path.startsWith(`${list}[`));
+}
+
+/** The points of a list as they are. */
+export function pointsOf(slide: SlideWork, list: string): Point[] {
+  return (slide.lists[list] ?? []).map((icon, from) => ({ from, icon }));
+}
+
+/** What is kept by path, where every point takes along what it had. */
+function carried<Value>(
+  own: Record<string, Value>,
+  list: string,
+  points: Point[],
+): Record<string, Value> {
+  const others = Object.entries(own).filter(
+    ([path]) => !path.startsWith(`${list}[`),
+  );
+  const moved = points.flatMap(({ from }, at) => {
+    const before = `${list}[${String(from)}].`;
+    return Object.entries(own)
+      .filter(([path]) => path.startsWith(before))
+      .map(([path, value]): [string, Value] => [
+        `${list}[${at}].${path.slice(before.length)}`,
+        value,
+      ]);
+  });
+  return Object.fromEntries([...others, ...moved]);
+}
+
+function inEveryLanguage<Value>(
+  own: ByLanguage<Value>,
+  change: (each: Record<string, Value>) => Record<string, Value>,
+): ByLanguage<Value> {
+  return Object.fromEntries(
+    Object.entries(own).map(([language, each]) => [language, change(each)]),
+  );
+}
+
+/** The slide with other points in a list: their words, sizes and styles go along. */
+export function withPoints(
+  slide: SlideWork,
+  list: string,
+  points: Point[],
+): SlideWork {
+  const carry = <Value>(own: ByLanguage<Value>): ByLanguage<Value> =>
+    inEveryLanguage(own, (each) => carried(each, list, points));
+  const empty = Object.fromEntries(
+    points.flatMap((_point, at) =>
+      POINT_TEXTS.map((text) => [pointPath(list, at, text), ""]),
+    ),
+  );
+  return {
+    ...slide,
+    lists: { ...slide.lists, [list]: points.map(({ icon }) => icon) },
+    texts: inEveryLanguage(carry(slide.texts), (each) =>
+      Object.keys(each).length > 0 ? { ...empty, ...each } : each,
+    ),
+    sizes: carry(slide.sizes),
+    look: {
+      ...slide.look,
+      texts: carry(slide.look.texts),
+      words: carry(slide.look.words),
+    },
+  };
+}
+
+/** The points with the one at `at` one place further, by `step` 1 or -1. */
+export function movedPoint(points: Point[], at: number, step: number): Point[] {
+  const others = points.filter((_point, other) => other !== at);
+  return [
+    ...others.slice(0, at + step),
+    ...points.slice(at, at + 1),
+    ...others.slice(at + step),
+  ];
+}
+
+/** Whether both slides have the same points with the same icons. */
+export function samePoints(one: SlideWork, other: SlideWork): boolean {
+  const names = new Set([
+    ...Object.keys(one.lists),
+    ...Object.keys(other.lists),
+  ]);
+  return [...names].every(
+    (list) =>
+      (one.lists[list] ?? []).join(" ") ===
+        (other.lists[list] ?? []).join(" ") &&
+      one.lists[list]?.length === other.lists[list]?.length,
+  );
+}

@@ -9,10 +9,15 @@ from typing import Annotated, Literal, Self
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
 from rag_backend.api.schemas.carousel import FilesState
+from rag_backend.application.services.carousel_template.icon_registry import (
+    render_lucide_icon,
+)
 from rag_backend.domain.models.slide_look import SlideLook, clean_look
 from rag_backend.domain.slide_fonts import FAMILIES, font_address
+from rag_backend.domain.slide_icons import ICON_NAMES
 from rag_backend.domain.text_sizes import MAX_SIZE_STEP, MIN_SIZE_STEP
 from rag_backend.modules.slide_editor.public import (
+    MAX_LIST_POINTS,
     MAX_TEXTS_PER_LANGUAGE,
     TEXT_MAX_CHARS,
     DraftToken,
@@ -31,6 +36,9 @@ TextPath = Annotated[str, StringConstraints(max_length=64)]
 SlideText = Annotated[str, StringConstraints(max_length=TEXT_MAX_CHARS)]
 SizeStep = Annotated[int, Field(ge=MIN_SIZE_STEP, le=MAX_SIZE_STEP)]
 Texts = Annotated[dict[TextPath, SlideText], Field(max_length=MAX_TEXTS_PER_LANGUAGE)]
+ListName = Annotated[str, StringConstraints(max_length=20)]
+IconName = Annotated[str, StringConstraints(max_length=24)]
+Points = Annotated[list[IconName], Field(max_length=MAX_LIST_POINTS)]
 Sizes = Annotated[dict[TextPath, SizeStep], Field(max_length=MAX_TEXTS_PER_LANGUAGE)]
 
 
@@ -39,6 +47,7 @@ class SlideWorkBody(BaseModel):
 
     A text left out keeps what is saved. ``sizes`` names every text that is not at its
     own size. ``look`` left out keeps what is saved; an empty one is the template's own.
+    ``lists`` has the icon of each point, "" for none; left out, the points stay.
     """
 
     model_config = ConfigDict(extra="forbid")
@@ -48,6 +57,7 @@ class SlideWorkBody(BaseModel):
     sizes: dict[Language, Sizes] = Field(default_factory=dict)
     approved: bool = False
     look: SlideLook | None = None
+    lists: dict[ListName, Points] | None = None
 
     def to_work(self) -> SlideWork:
         """The slide in the editor's own terms."""
@@ -56,7 +66,10 @@ class SlideWorkBody(BaseModel):
         look = None
         if self.look is not None:
             look = clean_look(self.look.model_dump()) or {}
-        return SlideWork(self.index, texts, sizes, self.approved, look)
+        lists = None
+        if self.lists is not None:
+            lists = {name: tuple(icons) for name, icons in self.lists.items()}
+        return SlideWork(self.index, texts, sizes, self.approved, look, lists)
 
 
 class DraftTokenBody(BaseModel):
@@ -111,13 +124,14 @@ class SlideIssueResponse(BaseModel):
 
 
 class SlideWorkResponse(BaseModel):
-    """The texts, size steps, approval and look of one slide."""
+    """The texts, size steps, approval, look and points of one slide."""
 
     index: int
     texts: dict[str, dict[str, str]]
     sizes: dict[str, dict[str, int]]
     approved: bool
     look: SlideLook
+    lists: dict[str, list[str]]
 
     @staticmethod
     def values(slide: SlideWork) -> dict[str, object]:
@@ -128,6 +142,7 @@ class SlideWorkResponse(BaseModel):
             "sizes": _plain(slide.sizes),
             "approved": slide.approved,
             "look": dict(slide.look or {}),
+            "lists": {name: list(each) for name, each in (slide.lists or {}).items()},
         }
 
     @classmethod
@@ -197,6 +212,21 @@ class FontResponse(BaseModel):
         ]
 
 
+class IconResponse(BaseModel):
+    """An icon to give a point; ``drawing`` is an image of it."""
+
+    name: str
+    drawing: str
+
+    @classmethod
+    def offered(cls) -> list[Self]:
+        """Every icon, by name."""
+        return [
+            cls(name=name, drawing=render_lucide_icon(name))
+            for name in sorted(ICON_NAMES)
+        ]
+
+
 class SlideEditorResponse(BaseModel):
     """The slides open in the editor and what can be done with them.
 
@@ -223,6 +253,7 @@ class SlideEditorResponse(BaseModel):
     texts_final: bool
     on_instagram: bool
     fonts: list[FontResponse]
+    icons: list[IconResponse]
     slides: list[EditorSlideResponse]
     issues: list[SlideIssueResponse]
 
@@ -303,6 +334,7 @@ __all__ = [
     "EditorSlideResponse",
     "FinishSlidesResponse",
     "FontResponse",
+    "IconResponse",
     "Language",
     "SaveSlidesRequest",
     "SlideDrawingResponse",

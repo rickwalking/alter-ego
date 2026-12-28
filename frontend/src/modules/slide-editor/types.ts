@@ -11,6 +11,7 @@ import type {
   SlideWork,
 } from "@/schemas/slide-editor";
 import type { SlideLook } from "@/schemas/slide-look";
+import type { Rearranged } from "./types-points";
 import type { SAVE_STATUS, WISHES } from "./constants";
 
 export type SaveStatus = (typeof SAVE_STATUS)[keyof typeof SAVE_STATUS];
@@ -125,6 +126,8 @@ export interface SlideEditing {
   /** Put a text in place of another, as one step to undo. */
   replace: (place: TextPlace, text: string) => void;
   resize: (place: TextPlace, step: number) => void;
+  /** Other points for a list, or the same ones in another order or with other icons. */
+  arrange: (points: Rearranged) => void;
   restyle: (restyle: Restyle) => void;
   /** Put the background and shade of a slide on every slide. */
   /** One family for every text of every slide; without one, the template's own. */

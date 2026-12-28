@@ -58,9 +58,12 @@ from rag_backend.domain.models.carousel_presentation import (
 from rag_backend.domain.models.carousel_presentation_adapters import (
     detect_translation_shape_mismatch,
 )
+from rag_backend.domain.slide_icons import EXTRA_ICONS
 
 REPAIR_TIMEOUT_SECONDS_DEFAULT = 60
 REPAIR_MAX_ATTEMPTS_PER_LOCALE = 1
+ICONS_OF_A_PERSON = frozenset(EXTRA_ICONS)
+"""Allowed beside those of the contract, which is all the writers are told."""
 
 
 @dataclass
@@ -249,7 +252,7 @@ def validate_slide_payload(
         locale=command.locale,
         slide_index=command.slide_index,
         violations=violations,
-        allowlist=frozenset(active_policy.lucide_icon_allowlist),
+        allowlist=ICONS_OF_A_PERSON | set(active_policy.lucide_icon_allowlist),
         policy=active_policy,
     )
 

@@ -3,6 +3,7 @@ import { API_ENDPOINTS } from "@/constants/api";
 import type {
   SlideEditorState,
   SlideFont,
+  SlideIcon,
   SlideIssue,
   SlidePictures,
   SlideVersionSlides,
@@ -56,6 +57,7 @@ function slide(index: number, title: string): SlideWork {
     sizes: {},
     approved: false,
     look: NO_LOOK,
+    lists: {},
   };
 }
 
@@ -93,6 +95,11 @@ export const FONTS: SlideFont[] = [
   },
 ];
 
+/** Three of the icons a point can have. */
+export const ICONS: SlideIcon[] = ["circle-check", "eye", "rocket"].map(
+  (name) => ({ name, drawing: `<svg viewBox="0 0 24 24" id="${name}"></svg>` }),
+);
+
 /** The editor's API with one draft, as strict about revisions and approvals. */
 export class SlideEditorApi {
   revision = 1;
@@ -121,6 +128,8 @@ export class SlideEditorApi {
   ownChanged: number[] = [];
   withoutPicture: number[] = [];
   backgrounds = true;
+  /** Whether the template draws an icon beside each point. */
+  drawsIcons = true;
   palette = ["#0a0e17", "#f59e0b"];
   /** The slides that show a picture. */
   picturePlaces: number[] = [];
@@ -172,6 +181,7 @@ export class SlideEditorApi {
       texts_final: this.textsFinal,
       on_instagram: this.onInstagram,
       fonts: FONTS,
+      icons: ICONS,
       slides: this.slides.map((one) => ({
         ...one,
         slide_type: "content",
@@ -240,6 +250,19 @@ export class SlideEditorApi {
       : "";
   }
 
+  private pointsOf({ lists, texts }: SlideWork, language: string): string {
+    const icon = this.drawsIcons ? '<i class="summary-icon"></i>' : "";
+    return Object.entries(lists)
+      .flatMap(([list, icons]) =>
+        icons.map((_icon, at) => `${list}[${at}].title`),
+      )
+      .map(
+        (path) =>
+          `${icon}<slide-text data-edit="${path}">${texts[language]?.[path] ?? ""}</slide-text>`,
+      )
+      .join("");
+  }
+
   private fontLinks(): string {
     const used = JSON.stringify(this.slides.map(({ look }) => look));
     return FONTS.filter(({ name }) => used.includes(`"${name}"`))
@@ -248,11 +271,13 @@ export class SlideEditorApi {
   }
 
   private page(language: string): string {
-    const drawn = this.slides.map(
-      ({ index, texts }) =>
+    const drawn = this.slides.map((one) => {
+      const { index, texts } = one;
+      return (
         `<li><div class="slide" data-etiqueta-slide="${index}" id="s${index}"><h2><slide-text data-edit="heading">${texts[language]?.heading ?? ""}</slide-text></h2>` +
-        `<p><slide-text data-edit="body">${texts[language]?.body ?? ""}</slide-text></p>${this.pictureOf(index)}</div></li>`,
-    );
+        `<p><slide-text data-edit="body">${texts[language]?.body ?? ""}</slide-text></p>${this.pointsOf(one, language)}${this.pictureOf(index)}</div></li>`
+      );
+    });
     return `<!doctype html><html><head><link rel="stylesheet" href="https://fonts.example/x">${this.fontLinks()}<style>h2{color:red}</style></head><body><ul>${drawn.join("")}</ul><footer>f</footer></body></html>`;
   }
 

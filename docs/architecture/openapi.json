@@ -5715,6 +5715,16 @@
             "title": "Limits",
             "type": "object"
           },
+          "lists": {
+            "additionalProperties": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "title": "Lists",
+            "type": "object"
+          },
           "look": {
             "$ref": "#/components/schemas/SlideLook"
           },
@@ -5756,6 +5766,7 @@
           "sizes",
           "approved",
           "look",
+          "lists",
           "slide_type",
           "changed",
           "published",
@@ -7092,6 +7103,25 @@
           "hook_text"
         ],
         "title": "HookSelectResponse",
+        "type": "object"
+      },
+      "IconResponse": {
+        "description": "An icon to give a point; ``drawing`` is an image of it.",
+        "properties": {
+          "drawing": {
+            "title": "Drawing",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "drawing"
+        ],
+        "title": "IconResponse",
         "type": "object"
       },
       "IdeaLocale": {
@@ -12823,6 +12853,13 @@
             "title": "Fonts",
             "type": "array"
           },
+          "icons": {
+            "items": {
+              "$ref": "#/components/schemas/IconResponse"
+            },
+            "title": "Icons",
+            "type": "array"
+          },
           "issues": {
             "items": {
               "$ref": "#/components/schemas/SlideIssueResponse"
@@ -12904,6 +12941,7 @@
           "texts_final",
           "on_instagram",
           "fonts",
+          "icons",
           "slides",
           "issues"
         ],
@@ -13603,7 +13641,7 @@
       },
       "SlideWorkBody": {
         "additionalProperties": false,
-        "description": "One slide as a person left it.\n\nA text left out keeps what is saved. ``sizes`` names every text that is not at its\nown size. ``look`` left out keeps what is saved; an empty one is the template's own.",
+        "description": "One slide as a person left it.\n\nA text left out keeps what is saved. ``sizes`` names every text that is not at its\nown size. ``look`` left out keeps what is saved; an empty one is the template's own.\n``lists`` has the icon of each point, \"\" for none; left out, the points stay.",
         "properties": {
           "approved": {
             "default": false,
@@ -13613,6 +13651,28 @@
           "index": {
             "title": "Index",
             "type": "integer"
+          },
+          "lists": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "items": {
+                    "maxLength": 24,
+                    "type": "string"
+                  },
+                  "maxItems": 6,
+                  "type": "array"
+                },
+                "propertyNames": {
+                  "maxLength": 20
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lists"
           },
           "look": {
             "anyOf": [
@@ -13675,7 +13735,7 @@
         "type": "object"
       },
       "SlideWorkResponse": {
-        "description": "The texts, size steps, approval and look of one slide.",
+        "description": "The texts, size steps, approval, look and points of one slide.",
         "properties": {
           "approved": {
             "title": "Approved",
@@ -13684,6 +13744,16 @@
           "index": {
             "title": "Index",
             "type": "integer"
+          },
+          "lists": {
+            "additionalProperties": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "title": "Lists",
+            "type": "object"
           },
           "look": {
             "$ref": "#/components/schemas/SlideLook"
@@ -13714,7 +13784,8 @@
           "texts",
           "sizes",
           "approved",
-          "look"
+          "look",
+          "lists"
         ],
         "title": "SlideWorkResponse",
         "type": "object"

@@ -39,6 +39,7 @@ function slideOf(body: string, look: SlideLook): SlideWork {
     sizes: {},
     approved: false,
     look,
+    lists: {},
   };
 }
 

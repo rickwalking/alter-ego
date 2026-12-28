@@ -20,6 +20,7 @@ from rag_backend.application.services.carousel.localized_slide_builder import (
 from rag_backend.application.services.carousel.outline_normalize import (
     OUTLINE_FIELD_TITLE,
 )
+from rag_backend.application.services.carousel.owner_autofix_paths import ITEM_LISTS
 from rag_backend.application.services.carousel.presentation_casing_markers import (
     drop_casing_repair_markers,
 )
@@ -155,6 +156,14 @@ def _apply_edits_to_drafts(
     return updated_drafts
 
 
+def _without_deleted_lists(
+    translation: Mapping[str, object], english: Mapping[str, object]
+) -> dict[str, object]:
+    """The first translation without the lists a person took off the slide."""
+    gone = {name for name in ITEM_LISTS if name not in english}
+    return {key: value for key, value in translation.items() if key not in gone}
+
+
 def _apply_edits_to_translations(
     state: Mapping[str, object],
     merged_by_index: dict[int, dict[str, object]],
@@ -166,12 +175,11 @@ def _apply_edits_to_translations(
         index: dict(payload) for index, payload in existing.items()
     }
     for index, localized in merged_by_index.items():
-        heading, body = _locale_heading_body(
-            as_dict(localized.get(PRESENTATION_EN_KEY))
-        )
+        english = as_dict(localized.get(PRESENTATION_EN_KEY)) or {}
+        heading, body = _locale_heading_body(english)
         if not heading and not body:
             continue
-        entry = dict(result.get(index) or {})
+        entry = _without_deleted_lists(result.get(index) or {}, english)
         if heading:
             entry[OUTLINE_LEGACY_HEADING_KEY] = heading
         if body:

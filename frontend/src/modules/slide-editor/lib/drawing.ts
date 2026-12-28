@@ -3,6 +3,7 @@ import { DRAWING_FONT_FAMILIES, EDIT_ATTRIBUTE } from "../constants";
 import type { DrawnDeck } from "../types";
 
 const HTML_TYPE = "text/html";
+const POINT_ICONS = ".feature-icon:not(.numbered-step), .summary-icon";
 const FONT_URL = /url\("?([^")]+)"?\)/g;
 const FONT_LINKS =
   'link[href^="https://fonts.googleapis.com/css2?"][href$="&display=block"]';
@@ -98,6 +99,12 @@ export function drawnPaths(body: string): Set<string> {
   const page = new DOMParser().parseFromString(body, HTML_TYPE);
   const texts = [...page.querySelectorAll(`[${EDIT_ATTRIBUTE}]`)];
   return new Set(texts.map((each) => each.getAttribute(EDIT_ATTRIBUTE) ?? ""));
+}
+
+/** Whether one slide of a drawing has icons beside its points. */
+export function drawsIcons(body: string): boolean {
+  const page = new DOMParser().parseFromString(body, HTML_TYPE);
+  return page.querySelector(POINT_ICONS) !== null;
 }
 
 function familyOf(rule: CSSFontFaceRule): string | undefined {
