@@ -89,6 +89,7 @@ export function takeApart(drawing: SlideDrawing, fonts: string): DrawnDeck {
     height: drawing.page_height,
     withoutPicture: drawing.without_picture,
     backgrounds: drawing.backgrounds,
+    palette: drawing.palette,
   };
 }
 

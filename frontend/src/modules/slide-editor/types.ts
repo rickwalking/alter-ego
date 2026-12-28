@@ -82,6 +82,8 @@ export interface DrawnDeck {
   withoutPicture: number[];
   /** Whether a slide can get another background, shade, label and letter weight. */
   backgrounds: boolean;
+  /** The colours of the template. */
+  palette: string[];
 }
 
 /** What a person does in the drawing. */
@@ -100,6 +102,9 @@ export interface DrawingContent {
   names: (path: string) => string;
   selected: string | null;
   look: SlideLook;
+  language: string;
+  /** Every family there is to choose. */
+  fonts: SlideFont[];
   locked: boolean;
 }
 

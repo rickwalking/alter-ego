@@ -7,9 +7,10 @@ import { hasBackground, withParts } from "../lib/look";
 import type { EditorPartProps } from "../types";
 import { BackdropControls } from "./backdrop-controls";
 import { LabelControls } from "./label-controls";
+import { PartColors } from "./part-colors";
 import { ShadeControls } from "./shade-controls";
 
-const TEMPLATE = { backdrop: null, shade: null, label: null };
+const TEMPLATE = { backdrop: null, shade: null, label: null, colors: null };
 
 /** The background, shade and label of the slide on the page. */
 export function LookPanel({
@@ -19,6 +20,7 @@ export function LookPanel({
   const hints = useTranslations("slideEditor.text");
   const { slide, editing, language } = view;
   const { look } = slide;
+  const hasPicture = view.drawing?.backgrounds ?? true;
   const change = (part: Partial<SlideLook>, control?: string): void =>
     editing.restyle({
       slide: slide.index,
@@ -34,9 +36,14 @@ export function LookPanel({
         disabled={view.readOnly}
         className="flex min-w-0 flex-col gap-5"
       >
-        <BackdropControls view={view} look={look} onChange={change} />
-        <ShadeControls look={look} onChange={change} />
-        <LabelControls look={look} language={language} onChange={change} />
+        {hasPicture ? (
+          <>
+            <BackdropControls view={view} look={look} onChange={change} />
+            <ShadeControls look={look} onChange={change} />
+            <LabelControls look={look} language={language} onChange={change} />
+          </>
+        ) : null}
+        <PartColors look={look} hasPicture={hasPicture} onChange={change} />
         <div className="flex flex-col gap-2 border-t border-[var(--color-neon-card-border)] pt-4">
           <NeonButton
             variant="outline"
@@ -45,7 +52,9 @@ export function LookPanel({
           >
             {t("useOnAll")}
           </NeonButton>
-          <p className="text-sm text-text-muted">{t("useOnAllHint")}</p>
+          <p className="text-sm text-text-muted">
+            {t(hasPicture ? "useOnAllHint" : "colorsOnAllHint")}
+          </p>
           <NeonButton
             variant="ghost"
             className="h-11 lg:h-9"

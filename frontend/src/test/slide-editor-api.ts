@@ -121,6 +121,7 @@ export class SlideEditorApi {
   ownChanged: number[] = [];
   withoutPicture: number[] = [];
   backgrounds = true;
+  palette = ["#0a0e17", "#f59e0b"];
   /** The slides that show a picture. */
   picturePlaces: number[] = [];
   /** The pictures asked for in the editor. */
@@ -249,7 +250,7 @@ export class SlideEditorApi {
   private page(language: string): string {
     const drawn = this.slides.map(
       ({ index, texts }) =>
-        `<li><div class="slide" id="s${index}"><h2><slide-text data-edit="heading">${texts[language]?.heading ?? ""}</slide-text></h2>` +
+        `<li><div class="slide" data-etiqueta-slide="${index}" id="s${index}"><h2><slide-text data-edit="heading">${texts[language]?.heading ?? ""}</slide-text></h2>` +
         `<p><slide-text data-edit="body">${texts[language]?.body ?? ""}</slide-text></p>${this.pictureOf(index)}</div></li>`,
     );
     return `<!doctype html><html><head><link rel="stylesheet" href="https://fonts.example/x">${this.fontLinks()}<style>h2{color:red}</style></head><body><ul>${drawn.join("")}</ul><footer>f</footer></body></html>`;
@@ -285,6 +286,7 @@ export class SlideEditorApi {
                 page_height: 1800,
                 without_picture: this.withoutPicture,
                 backgrounds: this.backgrounds,
+                palette: this.palette,
               }),
       ),
       http.get(

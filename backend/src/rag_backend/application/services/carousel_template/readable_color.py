@@ -6,12 +6,14 @@ far as it needs, so a deck keeps its own colours.
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass
 
 from rag_backend.application.services.carousel_template.theme_mode import (
     relative_luminance,
 )
 
+LIGHT_INK, DARK_INK = "#ffffff", "#16181d"
 READABLE = 4.9
 READABLE_LARGE = 3.3
 """A little over the 4.5 and 3 of the rule: a shade is thinner where it starts."""
@@ -36,6 +38,20 @@ def contrast_of(first: str, second: str) -> float:
     return (high + _FLARE) / (low + _FLARE)
 
 
+def best_ink(colors: Sequence[str]) -> str:
+    """Black or white, whichever is easier to read on every one of ``colors``."""
+    return max(
+        (LIGHT_INK, DARK_INK),
+        key=lambda ink: min(contrast_of(ink, color) for color in colors),
+    )
+
+
+def faded(color: str, percent: float) -> str:
+    """``color`` as CSS, with ``percent`` of its strength."""
+    red, green, blue = bytes.fromhex(color.removeprefix("#"))
+    return f"rgba({red},{green},{blue},{percent / 100:g})"
+
+
 @dataclass(frozen=True)
 class ShadedPicture:
     """Any picture under a shade of ``background``, and the text colour over it."""
@@ -57,4 +73,13 @@ class ShadedPicture:
         return self.ink
 
 
-__all__ = ["READABLE", "READABLE_LARGE", "ShadedPicture", "contrast_of"]
+__all__ = [
+    "DARK_INK",
+    "LIGHT_INK",
+    "READABLE",
+    "READABLE_LARGE",
+    "ShadedPicture",
+    "best_ink",
+    "contrast_of",
+    "faded",
+]

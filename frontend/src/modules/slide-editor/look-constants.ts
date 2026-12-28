@@ -3,6 +3,7 @@ import { IMAGE_STYLES } from "@/constants/create";
 import type {
   Backdrop,
   Shade,
+  SlideColors,
   SlideLabel,
   TextStyle,
 } from "@/schemas/slide-look";
@@ -31,6 +32,19 @@ export const NEW_SHADE: Shade = {
   end: 90,
 };
 export const NEW_LABEL: SlideLabel = { pt: "", en: "", color: "#e11d2e" };
+export const NO_COLORS: SlideColors = {
+  text: null,
+  accent: null,
+  boxes: null,
+  ground: null,
+};
+
+/** The parts of a slide that take a colour, as keys of `slideEditor.look.colors`. */
+export const COLORED_PARTS = {
+  picture: ["text", "accent", "boxes"],
+  paper: ["ground", "text", "accent", "boxes"],
+} as const;
+
 export const PLAIN_TEXT: TextStyle = {
   family: null,
   weight: null,
@@ -112,6 +126,11 @@ export const PHOTO_SENT_AS_IT_IS = 2_000_000;
 export const PLAIN_FOCUS = { x: 50, y: 25 } as const;
 
 export const LABEL_MAX_LENGTH = 28;
+
+/** The list of colours every picker offers first. */
+export const PALETTE_ID = "slide-editor-palette";
+/** How many of them. */
+export const PALETTE_LENGTH = 16;
 
 /** The colour a picker opens with when none was chosen. */
 export const PICKER_START = "#ffffff";

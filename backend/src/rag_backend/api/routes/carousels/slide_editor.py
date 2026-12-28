@@ -149,6 +149,7 @@ async def draw_slides(
         page_height=drawing.page_height,
         without_picture=list(drawing.without_picture),
         backgrounds=drawing.backgrounds,
+        palette=list(drawing.palette),
     )
 
 

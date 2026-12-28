@@ -11,13 +11,16 @@ export function useLiveDrawing(
   const names = useTextName();
   const { slide, language, selected, textsLocked, select, choose, undo, redo } =
     view;
-  const { type } = view.editing;
+  const { type, server } = view.editing;
+  const { fonts } = server;
   return useMemo(
     () => ({
       texts: slide.texts[language] ?? {},
       names,
       selected,
       look: slide.look,
+      language,
+      fonts,
       locked: textsLocked,
       select,
       choose,
@@ -30,6 +33,7 @@ export function useLiveDrawing(
     [
       slide,
       language,
+      fonts,
       names,
       selected,
       textsLocked,

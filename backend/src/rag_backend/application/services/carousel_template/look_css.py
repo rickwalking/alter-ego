@@ -15,15 +15,29 @@ from rag_backend.application.services.carousel_template.css.export_canvas import
     EXPORT_PAGE_WIDTH,
 )
 from rag_backend.application.services.carousel_template.readable_color import (
+    DARK_INK,
     READABLE,
     ShadedPicture,
-    contrast_of,
+    best_ink,
+    faded,
+)
+from rag_backend.application.services.carousel_template.slide_colors import (
+    BOXES,
+    ICONS,
+    ON_ACCENT,
+    neon_names,
 )
 from rag_backend.application.services.carousel_template.theme_mode import (
     surface_css_vars,
 )
 from rag_backend.domain.constants import LANGUAGE_EN
-from rag_backend.domain.models.slide_look import Backdrop, Label, Shade, SlideLook
+from rag_backend.domain.models.slide_look import (
+    Backdrop,
+    Colors,
+    Label,
+    Shade,
+    SlideLook,
+)
 
 LOOK_ATTRIBUTE = "data-look"
 _COPY_START = re.compile(r'(<div class="slide-presentation-copy[^"]*">)')
@@ -41,7 +55,6 @@ NO_PICTURE = (
     "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="
 )
 """An empty picture: it takes a place without a file."""
-_LIGHT_INK, _DARK_INK = "#ffffff", "#16181d"
 _LIGHT_SIDE, _DARK_SIDE = "#ffffff", "#000000"
 _UNCHANGED = 100
 _PLAIN_FOCUS = (50, 25)
@@ -68,11 +81,6 @@ _SCALE = """
   [data-look] :has(> [data-align="center"]) {{ margin-inline: auto !important; }}
   [data-look] :has(> [data-align="right"]) {{ margin-left: auto !important; }}
 """
-
-
-def _rgba(color: str, percent: float) -> str:
-    red, green, blue = bytes.fromhex(color.removeprefix("#"))
-    return f"rgba({red},{green},{blue},{percent / 100:g})"
 
 
 def _rule(slide: int, targets: Sequence[str], body: str) -> str:
@@ -130,14 +138,6 @@ def _picture_rules(slide: int, backdrop: Backdrop) -> str:
     return rules
 
 
-def _best_ink(colors: Sequence[str]) -> str:
-    """Black or white, whichever is easier to read on every one of ``colors``."""
-    return max(
-        (_LIGHT_INK, _DARK_INK),
-        key=lambda ink: min(contrast_of(ink, color) for color in colors),
-    )
-
-
 def _readable_on(color: str, colors: Sequence[str], ink: str) -> str:
     for ground in colors:
         color = ShadedPicture(ground, 1.0, ink).readable(color, READABLE)
@@ -146,17 +146,17 @@ def _readable_on(color: str, colors: Sequence[str], ink: str) -> str:
 
 def _ink_rules(slide: int, colors: Sequence[str], theme: Mapping[str, str]) -> str:
     """The deck's palette, moved as far as its texts need on these colours."""
-    ink = _best_ink(colors)
-    side = _LIGHT_SIDE if ink == _DARK_INK else _DARK_SIDE
+    ink = best_ink(colors)
+    side = _LIGHT_SIDE if ink == DARK_INK else _DARK_SIDE
     surface = surface_css_vars({"background": side})
     accent = _readable_on(theme["accent"], colors, ink)
     primary = _readable_on(theme["primary"], colors, ink)
     names = {
         "--bg": colors[-1],
         "--text": ink,
-        "--text-60": _rgba(ink, 88),
-        "--text-55": _rgba(ink, 84),
-        "--text-48": _rgba(ink, 84),
+        "--text-60": faded(ink, 88),
+        "--text-55": faded(ink, 84),
+        "--text-48": faded(ink, 84),
         "--text-06": surface["text_06"],
         "--card-bg-1": surface["card_bg_1"],
         "--card-bg-2": surface["card_bg_2"],
@@ -209,8 +209,8 @@ def _no_own_shade(slide: int) -> str:
 def _shade_rules(slide: int, shade: Shade) -> str:
     first, last = sorted((shade.start, shade.end))
     fade = (
-        f"linear-gradient({shade.angle}deg, {_rgba(shade.color, 0)} {first}%, "
-        f"{_rgba(shade.color, shade.strength)} {last}%)"
+        f"linear-gradient({shade.angle}deg, {faded(shade.color, 0)} {first}%, "
+        f"{faded(shade.color, shade.strength)} {last}%)"
     )
     return _no_own_shade(slide) + _rule(
         slide,
@@ -221,8 +221,28 @@ def _shade_rules(slide: int, shade: Shade) -> str:
 
 
 def _label_rules(slide: int, label: Label) -> str:
-    ink = _best_ink([label.color])
+    ink = best_ink([label.color])
     return _rule(slide, (".look-label",), f"background: {label.color}; color: {ink};")
+
+
+def _color_rules(slide: int, colors: Colors) -> str:
+    """The palette of one slide as a person set it; the check says what hides a text."""
+    names = "".join(f"{name}: {value}; " for name, value in neon_names(colors).items())
+    css = _rule(slide, ("",), names.rstrip()) if names else ""
+    if colors.text is not None:
+        css += _rule(slide, ("",), f"color: {colors.text};")
+    if colors.boxes is not None:
+        css += _rule(slide, BOXES, f"background: {colors.boxes} !important;")
+    if colors.accent is not None:
+        edge = f"border-color: {faded(colors.accent, 30)} !important;"
+        ink = best_ink([colors.accent])
+        filled = f"background: {colors.accent} !important; color: {ink} !important;"
+        css += (
+            _rule(slide, BOXES, edge)
+            + _rule(slide, ICONS, f"color: {colors.accent} !important;")
+            + _rule(slide, ON_ACCENT, filled)
+        )
+    return css
 
 
 def _slide_rules(slide: int, look: SlideLook, theme: Mapping[str, str]) -> str:
@@ -235,6 +255,8 @@ def _slide_rules(slide: int, look: SlideLook, theme: Mapping[str, str]) -> str:
         css += _shade_rules(slide, look.shade)
     if look.label is not None:
         css += _label_rules(slide, look.label)
+    if look.colors is not None:
+        css += _color_rules(slide, look.colors)
     return css
 
 

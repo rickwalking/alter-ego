@@ -115,6 +115,20 @@ class Label(_Part):
     color: Color = "#e11d2e"
 
 
+class Colors(_Part):
+    """The colours a person gave a slide's own parts, for all of its texts and items.
+
+    ``accent`` is for icons, numbers and highlighted words, ``boxes`` for what lies
+    under a list or a label. ``ground`` is for a template without a picture; the others
+    have a backdrop.
+    """
+
+    text: Color | None = None
+    accent: Color | None = None
+    boxes: Color | None = None
+    ground: Color | None = None
+
+
 TextStyles = Annotated[dict[Path, TextStyle], Field(max_length=MAX_STYLED_TEXTS)]
 WordStyles = Annotated[
     dict[Path, Annotated[list[WordStyle], Field(max_length=MAX_STYLED_WORDS)]],
@@ -129,6 +143,7 @@ class SlideLook(_Part):
     backdrop: Backdrop | None = None
     shade: Shade | None = None
     label: Label | None = None
+    colors: Colors | None = None
     texts: dict[Language, TextStyles] = Field(default_factory=dict)
     words: dict[Language, WordStyles] = Field(default_factory=dict)
 
@@ -148,6 +163,7 @@ class SlideLook(_Part):
             self.backdrop is not None
             or self.shade is not None
             or self.label is not None
+            or self.colors is not None
             or any(style.color for style in styled)
         )
 
@@ -229,6 +245,7 @@ __all__ = [
     "LOOK_VERSION",
     "STYLING_KEYS",
     "Backdrop",
+    "Colors",
     "Label",
     "Shade",
     "SlideLook",

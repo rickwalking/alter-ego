@@ -2945,7 +2945,16 @@
       "clearColorOf": "Tirar a cor: {label}",
       "templateColor": "Do modelo",
       "useOnAll": "Usar em todos os slides",
-      "useOnAllHint": "Leva o fundo, o filtro e a sombra. Slides aprovados que mudarem precisam ser aprovados de novo.",
+      "useOnAllHint": "Leva o fundo, o filtro, a sombra e as cores. Slides aprovados que mudarem precisam ser aprovados de novo.",
+      "colorsOnAllHint": "Leva as cores. Slides aprovados que mudarem precisam ser aprovados de novo.",
+      "colors": "Cores",
+      "colorsHint": "A cor de um só texto fica no próprio texto, na aba Textos.",
+      "parts": {
+        "text": "Textos",
+        "accent": "Ícones, números e destaques",
+        "boxes": "Caixas e etiquetas",
+        "ground": "Fundo do slide"
+      },
       "reset": "Voltar ao original"
     },
     "pictureChoice": {

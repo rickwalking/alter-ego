@@ -21,6 +21,10 @@ from rag_backend.application.services.carousel_template.etiqueta.styles import (
     stylesheet,
 )
 from rag_backend.application.services.carousel_template.identity import slide_identity
+from rag_backend.application.services.carousel_template.slide_colors import (
+    PAPER_RULES,
+    paper_attributes,
+)
 from rag_backend.domain.citations import CITATION_KEY, CITATION_LABEL, clean_citation
 from rag_backend.domain.constants import (
     SLIDE_TYPE_CLOSING,
@@ -30,6 +34,7 @@ from rag_backend.domain.constants.carousel import LANGUAGE_EN
 from rag_backend.domain.constants.carousel_cta import CTA_GOAL_SEND, DEFAULT_CTA_GOAL
 from rag_backend.domain.constants.presentation_roles import ROLE_SAVE
 from rag_backend.domain.models import CarouselProject
+from rag_backend.domain.models.slide_look import LOOK_KEY
 from rag_backend.domain.slide_objects import VISUAL_KEY
 from rag_backend.modules.business_profile import BusinessProfile, carousel_profile
 
@@ -208,10 +213,11 @@ def _inner(deck: _Deck, plan: _Plan) -> str:
 
 def _slide_html(deck: _Deck, plan: _Plan) -> str:
     source = html.escape(_source_line(deck, plan))
+    colored = paper_attributes(plan.slide.get(LOOK_KEY))
     counter = _COUNTER[deck.language == LANGUAGE_EN].format(plan.number, deck.total)
     return (
         f'<section class="slide on-{plan.ground}" data-etiqueta-slide="{plan.number}" '
-        f'data-composition="{plan.composition}" data-object="{plan.item.key}">'
+        f'data-composition="{plan.composition}" data-object="{plan.item.key}"{colored}>'
         f"{_inner(deck, plan)}"
         f'<div class="foot" data-foot><span>{source}</span>'
         f"<span>{counter}</span></div>{GRAIN}</section>"
@@ -266,11 +272,12 @@ def render_etiqueta_deck(
     deck = _Deck(project, profile, language, len(slides))
     sections = "\n".join(_slide_html(deck, plan) for plan in _plan(deck, slides))
     colors = {**profile.visual.palette, **profile.visual.shades}
+    extra = PAPER_RULES if "data-colored" in sections else ""
     return (
         f'<!DOCTYPE html>\n<html lang="{html.escape(language)}">\n<head>\n'
         '<meta charset="UTF-8">\n'
         f"<title>{html.escape(project.title or project.topic)}</title>\n"
-        f"<style>\n{stylesheet(colors)}</style>\n</head>\n<body>\n{SHARED_FILTERS}\n"
+        f"<style>\n{stylesheet(colors)}{extra}</style>\n</head>\n<body>\n{SHARED_FILTERS}\n"
         f"{sections}\n</body>\n</html>"
     )
 
