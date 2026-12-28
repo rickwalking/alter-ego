@@ -56,9 +56,9 @@ export function PicturePicker({
         <PictureDialog
           projectId={view.projectId}
           chosen={backdrop.picture}
-          onKept={(picture) => {
+          onKept={(kept) => {
             close();
-            onChange({ ...NEW_PLACE, picture });
+            onChange({ ...NEW_PLACE, ...kept });
           }}
         />
       </NeonModal>

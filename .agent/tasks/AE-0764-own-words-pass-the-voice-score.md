@@ -41,7 +41,8 @@ A text that a person wrote by hand is not held for its voice score, in the perso
 - [x] WHEN the owner writes a phrase their voice bans THEN the editor SHALL name it with its place, and SHALL NOT hold the slide.
 - [x] WHEN the phrase is taken out, or the text was already in the carousel THEN nothing SHALL be named.
 - [x] WHEN the carousel is of a company THEN this warning SHALL not appear.
-- [ ] Seen on the live site.
+- [x] Seen on the live site: the warning in the personal studio and the block in a company studio. The approval with a
+  banned phrase and the autopilot rule were checked by tests only.
 
 ## Gherkin Scenarios
 

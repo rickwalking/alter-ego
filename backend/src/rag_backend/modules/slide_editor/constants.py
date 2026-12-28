@@ -75,6 +75,13 @@ DRAWN_POINTS = 4
 MAX_LIST_POINTS = 6
 """More than any template draws; an older list may hold one or two it does not."""
 
+PICTURE_ENOUGH = (2160, 2700)
+"""A slide in the size of the large files; a bigger picture shows nothing more."""
+
+CODE_PHOTOS_UNREACHABLE = "photos_unreachable"
+CODE_PHOTO_NOT_FREE = "photo_not_free"
+CODE_RIGHTS_NOT_CONFIRMED = "rights_not_confirmed"
+
 FEEDBACK_MAX_CHARS = 500
 
 REWORD_ATTEMPTS = 3
@@ -148,11 +155,14 @@ __all__ = [
     "CODE_NO_PICTURES_LEFT",
     "CODE_NO_SUGGESTION",
     "CODE_NO_WORDS",
+    "CODE_PHOTOS_UNREACHABLE",
     "CODE_PHOTO_MISSING",
+    "CODE_PHOTO_NOT_FREE",
     "CODE_PICTURES_STARTED",
     "CODE_PICTURE_GONE",
     "CODE_PICTURE_UNDER_WAY",
     "CODE_POINT_EMPTY",
+    "CODE_RIGHTS_NOT_CONFIRMED",
     "CODE_SLIDES_HELD",
     "CODE_SLIDES_NOT_APPROVED",
     "CODE_SLIDES_NOT_READY",
@@ -177,6 +187,7 @@ __all__ = [
     "PICTURES_PER_CAROUSEL",
     "PICTURE_ATTEMPTS_PER_CAROUSEL",
     "PICTURE_BEAT_SECONDS",
+    "PICTURE_ENOUGH",
     "PICTURE_SILENCE",
     "PICTURE_TOTAL_SECONDS",
     "PICTURE_WISH_MAX_CHARS",

@@ -7,22 +7,26 @@ import {
 import { API_ENDPOINTS, HTTP_METHODS } from "@/constants/api";
 import { ApiError, apiCall, apiUpload } from "@/lib/api-client";
 import {
+  foundPhotosSchema,
   keptPictureSchema,
   pictureChoicesSchema,
+  type FoundPhotos,
   type KeptPicture,
-  type PictureChoice,
   type PictureChoices,
 } from "@/schemas/slide-picture";
 import { smallerPhoto } from "../lib/smaller-photo";
+import { refusalCode } from "../lib/refusal";
 import { PICTURE_PROBLEMS } from "../look-constants";
 import type {
   KeepingPicture,
   PictureDialogProps,
   PictureProblem,
   PictureSource,
+  PictureWanted,
 } from "../types-picture";
 
 const CHOICES_KEY = "slide-editor-picture-choices";
+const PHOTOS_KEY = "slide-editor-photos";
 const FILE_FIELD = "file";
 
 /** The pictures of one place, read again each time the list opens. */
@@ -48,9 +52,32 @@ export function usePictureChoices(
   });
 }
 
+/** The photos of the library for a name. */
+export function useFoundPhotos(
+  projectId: string,
+  name: string,
+): UseInfiniteQueryResult<InfiniteData<FoundPhotos>> {
+  return useInfiniteQuery({
+    queryKey: [PHOTOS_KEY, projectId, name],
+    queryFn: ({ pageParam }) =>
+      apiCall<FoundPhotos>(
+        API_ENDPOINTS.SLIDE_EDITOR_PHOTO_SEARCH(projectId, {
+          name,
+          offset: pageParam,
+        }),
+        foundPhotosSchema,
+      ),
+    initialPageParam: 0,
+    getNextPageParam: (page) => page.next_offset,
+    refetchOnWindowFocus: false,
+    staleTime: Infinity,
+    retry: false,
+  });
+}
+
 async function keep(
   projectId: string,
-  wanted: PictureChoice | File,
+  wanted: PictureWanted,
 ): Promise<KeptPicture> {
   if (wanted instanceof File) {
     const form = new FormData();
@@ -59,6 +86,19 @@ async function keep(
       API_ENDPOINTS.SLIDE_EDITOR_PICTURE_UPLOAD(projectId),
       keptPictureSchema,
       form,
+    );
+  }
+  if ("rightsKnown" in wanted) {
+    return apiCall<KeptPicture>(
+      API_ENDPOINTS.SLIDE_EDITOR_PHOTOS(projectId),
+      keptPictureSchema,
+      {
+        method: HTTP_METHODS.POST,
+        body: JSON.stringify({
+          title: wanted.title,
+          rights_known: wanted.rightsKnown,
+        }),
+      },
     );
   }
   const { carousel_id, name } = wanted;
@@ -72,13 +112,14 @@ async function keep(
   );
 }
 
-function problemOf(error: unknown): PictureProblem {
+/** Why a picture or the photos did not come. */
+export function problemOf(error: unknown): PictureProblem {
   const status = error instanceof ApiError ? error.status : null;
-  const detail = error instanceof ApiError ? error.detail : null;
+  const code = refusalCode(error);
   const names = Object.keys(PICTURE_PROBLEMS) as PictureProblem[];
   const known = names.find((name) => {
     const codes: readonly unknown[] = PICTURE_PROBLEMS[name];
-    return codes.includes(detail) || codes.includes(status);
+    return codes.includes(code) || codes.includes(status);
   });
   return known ?? "failed";
 }
@@ -89,13 +130,14 @@ export function useKeepPicture({
   onKept,
 }: Omit<PictureDialogProps, "chosen">): KeepingPicture {
   const { mutate, isPending, error } = useMutation({
-    mutationFn: (wanted: PictureChoice | File) => keep(projectId, wanted),
-    onSuccess: ({ picture }) => onKept(picture),
+    mutationFn: (wanted: PictureWanted) => keep(projectId, wanted),
+    onSuccess: onKept,
   });
   return {
     busy: isPending,
     problem: error === null ? null : problemOf(error),
     choose: mutate,
     send: mutate,
+    take: mutate,
   };
 }

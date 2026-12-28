@@ -49,7 +49,10 @@ from rag_backend.domain.models import CarouselProject
 from rag_backend.domain.models.picture_edit import PictureEdit
 from rag_backend.domain.protocols import EditingImageService
 from rag_backend.infrastructure.llm.json_utils import extract_json
-from rag_backend.modules.slide_editor.application.pictures import keep_picture
+from rag_backend.modules.slide_editor.application.pictures import (
+    NewPicture,
+    keep_picture,
+)
 from rag_backend.modules.slide_editor.constants import PictureMode
 from rag_backend.modules.slide_editor.domain.picture_request import (
     PictureRequest,
@@ -146,7 +149,9 @@ class ModelDesigner:
                 await self._draw_new(request, place)
             await asyncio.to_thread(ensure_jpeg_format, str(place))
             content = await asyncio.to_thread(place.read_bytes)
-        return await asyncio.to_thread(keep_picture, self.project, content, _JPEG)
+        return await asyncio.to_thread(
+            keep_picture, self.project, NewPicture(content, _JPEG)
+        )
 
     async def _draw_new(self, request: PictureRequest, place: Path) -> None:
         prompt, size = self._styled(request, request.scene)

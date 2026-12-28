@@ -200,10 +200,10 @@ export function withWordStyle(
 
 /** The background of `from` around the picture another slide has, in its place. */
 function backdropFor(slide: SlideWork, from: SlideWork): SlideLook["backdrop"] {
-  const { picture, focus_x, focus_y, zoom } =
+  const { picture, credit, focus_x, focus_y, zoom } =
     slide.look.backdrop ?? NEW_BACKDROP;
   const backdrop = from.look.backdrop ?? NEW_BACKDROP;
-  return { ...backdrop, picture, focus_x, focus_y, zoom };
+  return { ...backdrop, picture, credit, focus_x, focus_y, zoom };
 }
 
 /**

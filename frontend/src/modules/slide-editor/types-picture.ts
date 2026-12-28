@@ -1,11 +1,15 @@
 import type { Backdrop } from "@/schemas/slide-look";
 import type {
+  FoundPhoto,
+  FoundPhotos,
+  KeptPicture,
   PictureChoice,
   PictureGroup,
   PictureRequest,
   PictureRequests,
 } from "@/schemas/slide-picture";
 import type {
+  PICTURE_PLACES,
   PICTURE_PROBLEMS,
   PICTURE_SOURCES,
   REQUEST_PROBLEMS,
@@ -13,6 +17,7 @@ import type {
 import type { EditorPartProps } from "./types";
 
 export type PictureSource = (typeof PICTURE_SOURCES)[number];
+export type PicturePlaceName = (typeof PICTURE_PLACES)[number];
 export type PictureProblem = keyof typeof PICTURE_PROBLEMS;
 
 export interface PicturePickerProps extends EditorPartProps {
@@ -25,7 +30,7 @@ export interface PictureDialogProps {
   /** The picture the slide has now, by the name its look gives it. */
   chosen: string | null;
   /** A picture is kept for the carousel: put it on the slide. */
-  onKept: (picture: string) => void;
+  onKept: (kept: KeptPicture) => void;
 }
 
 export interface PictureListProps extends Pick<
@@ -49,12 +54,56 @@ export interface PictureUploadProps {
   onSend: (file: File) => void;
 }
 
+/** A photo of the library a person takes, and what they said about its rights. */
+export interface TakenPhoto {
+  title: string;
+  rightsKnown: boolean;
+}
+
+/** What a carousel can be asked to keep. */
+export type PictureWanted = PictureChoice | File | TakenPhoto;
+
+export interface PhotoSearchProps {
+  projectId: string;
+  busy: boolean;
+  onTake: (photo: TakenPhoto) => void;
+}
+
+export interface PhotoFormProps {
+  onSearch: (name: string) => void;
+}
+
+export interface FoundPhotosProps extends PhotoSearchProps {
+  name: string;
+}
+
+export interface FoundPhotoProps {
+  photo: FoundPhoto;
+  disabled: boolean;
+  onTake: () => void;
+}
+
+export interface PhotoGridProps extends Pick<
+  PhotoSearchProps,
+  "busy" | "onTake"
+> {
+  pages: FoundPhotos[];
+}
+
+export interface RightsNoteProps {
+  /** Whether the person has to say that they understood. */
+  asks: boolean;
+  known: boolean;
+  onKnown: (known: boolean) => void;
+}
+
 /** Keeps a picture for the carousel, one at a time. */
 export interface KeepingPicture {
   busy: boolean;
   problem: PictureProblem | null;
   choose: (choice: PictureChoice) => void;
   send: (file: File) => void;
+  take: (photo: TakenPhoto) => void;
 }
 
 export type RequestProblem =

@@ -174,7 +174,7 @@
       },
       "Backdrop": {
         "additionalProperties": false,
-        "description": "What lies behind the texts.\n\n``picture`` is one a person chose in the place of the slide's own.\n``focus_x`` and ``focus_y`` say which point of the picture stays in view; without\nthem it is the template's own.",
+        "description": "What lies behind the texts.\n\n``picture`` is one a person chose in the place of the slide's own; ``credit`` is\nits author when it is a photo of others.\n``focus_x`` and ``focus_y`` say which point of the picture stays in view; without\nthem it is the template's own.",
         "properties": {
           "angle": {
             "default": 180,
@@ -215,6 +215,16 @@
             "minimum": 0.0,
             "title": "Contrast",
             "type": "integer"
+          },
+          "credit": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PhotoCredit"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "effect": {
             "default": "none",
@@ -6722,6 +6732,39 @@
         "title": "FontResponse",
         "type": "object"
       },
+      "FoundPhotosResponse": {
+        "description": "Photos found for a name; ``next_offset`` asks for more, None at the end.\n\nWith ``asks_for_rights`` a person first says that they know about the rights of\nwhoever is on the photo.",
+        "properties": {
+          "asks_for_rights": {
+            "title": "Asks For Rights",
+            "type": "boolean"
+          },
+          "next_offset": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Offset"
+          },
+          "photos": {
+            "items": {
+              "$ref": "#/components/schemas/PhotoChoice"
+            },
+            "title": "Photos",
+            "type": "array"
+          }
+        },
+        "required": [
+          "photos",
+          "asks_for_rights"
+        ],
+        "title": "FoundPhotosResponse",
+        "type": "object"
+      },
       "GenerationEventResponse": {
         "description": "One content-free generation event.",
         "properties": {
@@ -8206,6 +8249,16 @@
       "KeptPictureResponse": {
         "description": "The chosen picture, as the look of a slide names it.",
         "properties": {
+          "credit": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PhotoCredit"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "picture": {
             "pattern": "^[0-9a-f]{32}\\.(?:jpg|webp)$",
             "title": "Picture",
@@ -9780,6 +9833,81 @@
           "settled_at"
         ],
         "title": "PhaseFeedbackHistoryEntryResponse",
+        "type": "object"
+      },
+      "PhotoChoice": {
+        "description": "A photo of others that may be used; ``small`` is an address that holds it.",
+        "properties": {
+          "credit": {
+            "$ref": "#/components/schemas/PhotoCredit"
+          },
+          "small": {
+            "title": "Small",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "small",
+          "credit"
+        ],
+        "title": "PhotoChoice",
+        "type": "object"
+      },
+      "PhotoCredit": {
+        "additionalProperties": false,
+        "description": "Who took a photo of others, how it may be used, and the page that says so.",
+        "properties": {
+          "author": {
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Author",
+            "type": "string"
+          },
+          "licence": {
+            "pattern": "^(?:CC BY \\d\\.\\d(?: [a-z-]{2,8})?|CC0|Public domain)$",
+            "title": "Licence",
+            "type": "string"
+          },
+          "page": {
+            "maxLength": 1000,
+            "pattern": "^https://commons\\.wikimedia\\.org/wiki/\\S+$",
+            "title": "Page",
+            "type": "string"
+          }
+        },
+        "required": [
+          "author",
+          "licence",
+          "page"
+        ],
+        "title": "PhotoCredit",
+        "type": "object"
+      },
+      "PhotoRef": {
+        "additionalProperties": false,
+        "description": "One photo by its title in Wikimedia Commons.",
+        "properties": {
+          "rights_known": {
+            "default": false,
+            "title": "Rights Known",
+            "type": "boolean"
+          },
+          "title": {
+            "maxLength": 250,
+            "pattern": "^File:[^|#<>\\[\\]{}]+$",
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title"
+        ],
+        "title": "PhotoRef",
         "type": "object"
       },
       "PictureChoice": {
@@ -20455,6 +20583,140 @@
           }
         ],
         "summary": "Make the edited slides the carousel's own",
+        "tags": [
+          "carousels",
+          "carousel-slide-editor"
+        ]
+      }
+    },
+    "/api/carousels/{project_id}/editor/photos": {
+      "get": {
+        "description": "Photos of Wikimedia Commons that may be changed and used by a company.",
+        "operationId": "find_photos_api_carousels__project_id__editor_photos_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "maxLength": 100,
+              "minLength": 2,
+              "title": "Name",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "maximum": 9000,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FoundPhotosResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SlideEditorRefusalResponse"
+                }
+              }
+            },
+            "description": "Refused: locked, held by a check, or not ready"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Find photos of a real person or place",
+        "tags": [
+          "carousels",
+          "carousel-slide-editor"
+        ]
+      },
+      "post": {
+        "description": "Copy it to the carousel with its credit, as its licence is now.\n\nA licence covers the photo and not the person on it, so somebody of a company says\nfirst that they know.",
+        "operationId": "keep_photo_api_carousels__project_id__editor_photos_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PhotoRef"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KeptPictureResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "description": "Not a usable picture"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SlideEditorRefusalResponse"
+                }
+              }
+            },
+            "description": "Refused: locked, held by a check, or not ready"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Keep a photo of a real person or place for a slide",
         "tags": [
           "carousels",
           "carousel-slide-editor"

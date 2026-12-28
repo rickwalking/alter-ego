@@ -40,6 +40,7 @@ from rag_backend.domain.models.slide_look import (
     Backdrop,
     Colors,
     Label,
+    PhotoCredit,
     Shade,
     SlideLook,
 )
@@ -61,6 +62,8 @@ NO_PICTURE = (
 )
 """An empty picture: it takes a place without a file."""
 _LIGHT_SIDE, _DARK_SIDE = "#ffffff", "#000000"
+_CREDIT, _CREDIT_EN = "Foto: {} · {} (editada)", "Photo: {} · {} (edited)"
+_PUBLIC_DOMAIN, _PUBLIC_DOMAIN_PT = "Public domain", "domínio público"
 _UNCHANGED = 100
 _PLAIN_FOCUS = (50, 25)
 _BLUR_GROWTH = 0.004
@@ -81,6 +84,24 @@ _SCALE = """
     font-weight: 800;
     line-height: 1.1;
     text-transform: uppercase;
+  }}
+  .look-credit {{
+    position: absolute;
+    top: calc(130 * var(--px));
+    right: calc(10 * var(--px));
+    z-index: 3;
+    padding: calc(12 * var(--px)) calc(5 * var(--px));
+    background: rgba(0, 0, 0, 0.72);
+    color: #ffffff;
+    font-family: Arial, sans-serif;
+    font-size: calc(20 * var(--px));
+    font-weight: 400;
+    letter-spacing: normal;
+    line-height: 1.2;
+    text-transform: none;
+    white-space: nowrap;
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
   }}
   [data-look]:has(.look-label) .s1-badge {{ display: none; }}
   [data-look] :has(> [data-align="center"]) {{ margin-inline: auto !important; }}
@@ -283,7 +304,7 @@ def look_style(slide: int, look: SlideLook | None, theme: Mapping[str, str]) -> 
 
 
 def styled_markup(inner: str, look: SlideLook | None, language: str) -> str:
-    """The slide's markup with its label and the picture a person chose.
+    """The slide's markup with its label, the chosen picture and who took it.
 
     A picture nobody would see is left out.
     """
@@ -292,7 +313,19 @@ def styled_markup(inner: str, look: SlideLook | None, language: str) -> str:
     shown = NO_PICTURE if look.hides_picture else look.picture_file
     if shown is not None:
         inner = _PICTURE_SOURCE.sub(rf"\g<1>{shown}", inner)
-    return _with_label(inner, look.label, language)
+    credit = _credit(look.shown_credit, language)
+    return _with_label(inner, look.label, language) + credit
+
+
+def _credit(credit: PhotoCredit | None, language: str) -> str:
+    """The author and the licence of a photo of others, along the side of the slide."""
+    if credit is None:
+        return ""
+    english, licence = language == LANGUAGE_EN, credit.licence
+    if licence == _PUBLIC_DOMAIN:
+        licence = licence.lower() if english else _PUBLIC_DOMAIN_PT
+    words = (_CREDIT_EN if english else _CREDIT).format(credit.author, licence)
+    return f'\n  <div class="look-credit">{html.escape(words)}</div>'
 
 
 def _with_label(inner: str, label: Label | None, language: str) -> str:
