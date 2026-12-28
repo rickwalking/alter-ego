@@ -42,7 +42,7 @@ A person chooses the font of a text in the editor, and the files have exactly th
 - [x] WHEN the site is open THEN it SHALL be allowed to reach only the two addresses of Google Fonts for fonts.
 - [x] WHEN a carousel is of a company THEN the same fonts SHALL be offered.
 - [x] WHEN a person chooses a colour, a font or a size in a company's studio THEN the files SHALL be made, and the same change by the template SHALL still stop them.
-- [ ] Seen on the live site.
+- [x] Seen on the live site.
 
 ## Gherkin Scenarios
 

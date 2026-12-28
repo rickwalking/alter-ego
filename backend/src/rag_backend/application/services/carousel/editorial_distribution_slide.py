@@ -20,6 +20,7 @@ from rag_backend.application.services.carousel.localized_slide_builder import (
 from rag_backend.application.services.carousel.outline_normalize import (
     OUTLINE_FIELD_TITLE,
 )
+from rag_backend.application.services.carousel.title_scene import title_scene
 from rag_backend.application.services.carousel.types import SlideData
 from rag_backend.domain.citations import CITATION_KEY, clean_citation
 from rag_backend.domain.models.slide_look import LOOK_KEY, clean_look
@@ -75,7 +76,7 @@ def _slide_image_prompt(slide: dict[str, object], *, heading: str) -> str:
     raw = slide.get("image_prompt")
     if isinstance(raw, str) and raw.strip():
         return raw.strip()
-    return f"Editorial illustration for carousel slide: {heading}"
+    return title_scene(heading)
 
 
 def _structured_from_presentation(

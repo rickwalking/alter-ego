@@ -153,6 +153,7 @@ export const SUPPORTED_IMAGE_COMBOS: readonly (readonly [string, string])[] = [
   ["openai", "neo_anime"],
   ["openai", "flat_editorial"],
   ["openai", "pov_editorial"],
+  ["openai", "photo_editorial"],
 ];
 
 export const carouselCreateRequestSchema = z
@@ -171,6 +172,7 @@ export const carouselCreateRequestSchema = z
         "neo_anime",
         "flat_editorial",
         "pov_editorial",
+        "photo_editorial",
       ])
       .default("flat_editorial"),
     strategy: z.string().max(50).optional(),

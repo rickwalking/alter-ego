@@ -23,6 +23,7 @@ from rag_backend.application.services.carousel.outline_normalize import (
 from rag_backend.application.services.carousel.palette_resolver_service import (
     snapshot_project_theme,
 )
+from rag_backend.application.services.carousel.title_scene import title_scene
 from rag_backend.application.services.carousel.types import (
     MAX_SLIDES,
     SlideData,
@@ -69,7 +70,7 @@ def _slide_data_from_outline_item(
         if isinstance(raw_type, str) and raw_type.strip()
         else canonical_slide_type(slide_number)
     )
-    image_prompt = f"Editorial illustration for carousel slide: {heading}"
+    image_prompt = title_scene(heading)
     return SlideData(
         slide_number=slide_number,
         slide_type=slide_type,

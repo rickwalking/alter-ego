@@ -15,6 +15,12 @@ POV point slides use the flat-editorial illustration.
 
 from collections.abc import Mapping
 
+from rag_backend.application.services.carousel_template.prompts import (
+    image_style_text,
+)
+from rag_backend.application.services.carousel_template.theme_mode import (
+    is_light_background,
+)
 from rag_backend.domain.constants import (
     IMAGE_MODEL_OPENAI,
     IMAGE_STYLE_CINEMATIC,
@@ -22,8 +28,10 @@ from rag_backend.domain.constants import (
     IMAGE_STYLE_FLAT_EDITORIAL,
     IMAGE_STYLE_HYPERREAL,
     IMAGE_STYLE_NEO_ANIME,
+    IMAGE_STYLE_PHOTO_EDITORIAL,
     IMAGE_STYLE_POV_EDITORIAL,
 )
+from rag_backend.domain.constants.image_style_prompts import PHOTO_EDITORIAL_PROMPT
 from rag_backend.domain.protocols import ImageStyleStrategy
 
 _TALL_FRAME = (
@@ -208,6 +216,23 @@ class OpenAINeoAnimeStrategy(ImageStyleStrategy):
         )
 
 
+class OpenAIPhotoEditorialStrategy(ImageStyleStrategy):
+    """A realistic editorial photograph, as dark or light as the palette."""
+
+    @staticmethod
+    def wrap(scene: str, theme: Mapping[str, str]) -> str:
+        background = theme.get("background", "")
+        look = image_style_text(
+            PHOTO_EDITORIAL_PROMPT,
+            {
+                "ground": "light" if is_light_background(background) else "dark",
+                "background": background,
+                "accent": theme.get("accent", ""),
+            },
+        )
+        return f"{look} {_SCENE_LABEL}{scene.strip()}"
+
+
 IMAGE_STRATEGY_REGISTRY: dict[tuple[str, str], type[ImageStyleStrategy]] = {
     (IMAGE_MODEL_OPENAI, IMAGE_STYLE_COMIC_NEON): OpenAIComicNeonStrategy,
     (IMAGE_MODEL_OPENAI, IMAGE_STYLE_CINEMATIC): OpenAICinematicStrategy,
@@ -215,4 +240,5 @@ IMAGE_STRATEGY_REGISTRY: dict[tuple[str, str], type[ImageStyleStrategy]] = {
     (IMAGE_MODEL_OPENAI, IMAGE_STYLE_NEO_ANIME): OpenAINeoAnimeStrategy,
     (IMAGE_MODEL_OPENAI, IMAGE_STYLE_FLAT_EDITORIAL): OpenAIFlatEditorialStrategy,
     (IMAGE_MODEL_OPENAI, IMAGE_STYLE_POV_EDITORIAL): OpenAIFlatEditorialStrategy,
+    (IMAGE_MODEL_OPENAI, IMAGE_STYLE_PHOTO_EDITORIAL): OpenAIPhotoEditorialStrategy,
 }

@@ -15,6 +15,7 @@ from rag_backend.application.services.carousel.image_artwork import (
 )
 from rag_backend.application.services.carousel.picture_wishes import details_of
 from rag_backend.application.services.carousel.theme_resolver import resolve_theme
+from rag_backend.application.services.carousel.title_scene import photo_scene
 from rag_backend.application.services.carousel.types import SlideData
 from rag_backend.application.services.image_prompt_sanitizer import (
     sanitize_image_prompt,
@@ -24,7 +25,10 @@ from rag_backend.application.services.image_style_strategies import (
     OpenAIComicNeonStrategy,
     tall_picture_prompt,
 )
-from rag_backend.domain.constants import IMAGE_MODEL_OPENAI
+from rag_backend.domain.constants import (
+    IMAGE_MODEL_OPENAI,
+    IMAGE_STYLE_PHOTO_EDITORIAL,
+)
 from rag_backend.domain.models import CarouselProject
 from rag_backend.domain.protocols import ImageStyleStrategy
 
@@ -67,7 +71,7 @@ class ImagePromptPackage:
 def render_image_prompt_package(
     request: ImagePromptPackageRequest,
 ) -> ImagePromptPackage:
-    raw_prompt = request.slide.image_prompt or ""
+    raw_prompt = _scene_of(request)
     raw_prompt = _compose_scene(raw_prompt, _visual_direction(request))
     if request.project.image_model == IMAGE_MODEL_OPENAI:
         raw_prompt = sanitize_image_prompt(raw_prompt)
@@ -94,6 +98,13 @@ def render_image_prompt_package(
         theme_colors=dict(theme),
         size=TALL_PICTURE_SIZE if tall else None,
     )
+
+
+def _scene_of(request: ImagePromptPackageRequest) -> str:
+    scene = request.slide.image_prompt or ""
+    if request.project.image_style != IMAGE_STYLE_PHOTO_EDITORIAL:
+        return scene
+    return photo_scene(scene, request.slide.slide_number, request.project.id)
 
 
 _VISUAL_DIRECTION_PREFIX = "Visual direction:"

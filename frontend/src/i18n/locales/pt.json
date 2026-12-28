@@ -450,7 +450,8 @@
       "openai_cinematic": "OpenAI · Cinematic Photoreal",
       "openai_neo_anime": "OpenAI · Neo-Anime",
       "openai_flat_editorial": "OpenAI · Flat Editorial (claro, padrão)",
-      "openai_pov_editorial": "OpenAI · Foto + Editorial (POV)"
+      "openai_pov_editorial": "OpenAI · Foto + Editorial (POV)",
+      "openai_photo_editorial": "OpenAI · Fotografia editorial"
     },
     "progress": {
       "complete": "Carrossel gerado com sucesso!",
@@ -2992,7 +2993,8 @@
         "hyperreal": "Hyperreal Graphic Novel",
         "neo_anime": "Neo-Anime",
         "flat_editorial": "Flat Editorial",
-        "pov_editorial": "Foto + Editorial (POV)"
+        "pov_editorial": "Foto + Editorial (POV)",
+        "photo_editorial": "Fotografia editorial"
       },
       "send": "Pedir a {name}",
       "cancel": "Cancelar",

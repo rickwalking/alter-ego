@@ -5,6 +5,10 @@ from dataclasses import dataclass, replace
 from rag_backend.application.services.carousel_template.identity import slide_identity
 from rag_backend.domain.constants.carousel import LANGUAGE_PT
 from rag_backend.domain.constants.content_mode import DEFAULT_CONTENT_MODE
+from rag_backend.domain.constants.image_style_prompts import (
+    IMAGE_STYLE_PROMPT_DOMAIN,
+    IMAGE_STYLE_PROMPT_VERSION,
+)
 from rag_backend.domain.constants.prompt_packs import (
     PROMPT_PACK_LEGACY,
     PromptCapability,
@@ -251,26 +255,33 @@ def build_gate_field_repair_prompt(variables: dict[str, object]) -> str:
     return prompt_text
 
 
-def _render_copy_budget_prompt(
-    name: str, variables: dict[str, object], version: str
+def _render(
+    where: tuple[str, str, str], variables: dict[str, object]
 ) -> tuple[str, dict[str, object]]:
-    """Render one ``carousel_copy_budget`` prompt at ``version`` and its model config.
+    """The text and model config of the (domain, name, version) prompt.
 
     Same baselined lazy registry import as the builders above.
     """
     from rag_backend.agents.prompts.registry import (  # integrity-ok: baselined pair
         render_prompt,
     )
-    from rag_backend.domain.constants.copy_budget_fit import (
-        COPY_BUDGET_PROMPT_DOMAIN,
-    )
 
-    return render_prompt(
-        COPY_BUDGET_PROMPT_DOMAIN,
-        name,
-        variables=variables,
-        version=version,
-    )
+    domain, name, version = where
+    return render_prompt(domain, name, variables=variables, version=version)
+
+
+def _render_copy_budget_prompt(
+    name: str, variables: dict[str, object], version: str
+) -> tuple[str, dict[str, object]]:
+    from rag_backend.domain.constants.copy_budget_fit import COPY_BUDGET_PROMPT_DOMAIN
+
+    return _render((COPY_BUDGET_PROMPT_DOMAIN, name, version), variables)
+
+
+def image_style_text(name: str, variables: dict[str, object]) -> str:
+    """What the image model is told about a style or a scene, on one line."""
+    where = (IMAGE_STYLE_PROMPT_DOMAIN, name, IMAGE_STYLE_PROMPT_VERSION)
+    return " ".join(_render(where, variables)[0].split())
 
 
 def build_copy_budget_fit_prompt(

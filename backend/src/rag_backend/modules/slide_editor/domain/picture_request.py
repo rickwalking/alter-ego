@@ -66,6 +66,7 @@ class SlideWish:
     shows: str
     direction: str
     can_change: bool
+    style: str
 
 
 @dataclass(frozen=True)
