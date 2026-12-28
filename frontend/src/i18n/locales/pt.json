@@ -2959,7 +2959,7 @@
       "templateColor": "Do modelo",
       "useOnAll": "Usar em todos os slides",
       "useOnAllHint": "Leva o fundo, o filtro, a sombra e as cores. Slides aprovados que mudarem precisam ser aprovados de novo.",
-      "colorsOnAllHint": "Leva as cores. Slides aprovados que mudarem precisam ser aprovados de novo.",
+      "colorsOnAllHint": "Leva as cores e o filtro da foto. Slides aprovados que mudarem precisam ser aprovados de novo.",
       "colors": "Cores",
       "colorsHint": "A cor de um só texto fica no próprio texto, e a de um só ícone ou caixa fica no ponto, na aba Textos.",
       "parts": {
@@ -2971,6 +2971,11 @@
       "reset": "Voltar ao original"
     },
     "pictureChoice": {
+      "photoTitle": "Foto",
+      "photo": "Usar uma foto",
+      "otherPhoto": "Trocar a foto",
+      "drawing": "Voltar ao desenho",
+      "photoHint": "A foto entra no lugar do desenho, como uma foto impressa.",
       "open": "Trocar imagem",
       "own": "Voltar à imagem original",
       "title": "Imagem do slide {number}",
@@ -3010,7 +3015,7 @@
       },
       "library": {
         "label": "Quem ou o quê?",
-        "hint": "Fotos do Wikimedia Commons que podem ser editadas e usadas por empresas. O autor aparece na lateral do slide.",
+        "hint": "Fotos do Wikimedia Commons que podem ser editadas e usadas por empresas. O autor aparece no slide.",
         "search": "Buscar",
         "none": "Nenhuma foto livre encontrada para “{name}”. Tente outro nome ou envie uma foto que você pode publicar.",
         "results": "Fotos de “{name}”",

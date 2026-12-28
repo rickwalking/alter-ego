@@ -19,6 +19,10 @@ from rag_backend.application.services.carousel_template.moved_parts import (
     moved_style,
     picture_moves,
 )
+from rag_backend.application.services.carousel_template.picture_css import (
+    picture_rules,
+    styled_rule,
+)
 from rag_backend.application.services.carousel_template.readable_color import (
     DARK_INK,
     READABLE,
@@ -64,10 +68,6 @@ NO_PICTURE = (
 _LIGHT_SIDE, _DARK_SIDE = "#ffffff", "#000000"
 _CREDIT, _CREDIT_EN = "Foto: {} · {} (editada)", "Photo: {} · {} (edited)"
 _PUBLIC_DOMAIN, _PUBLIC_DOMAIN_PT = "Public domain", "domínio público"
-_UNCHANGED = 100
-_PLAIN_FOCUS = (50, 25)
-_BLUR_GROWTH = 0.004
-"""How much larger a blurred picture is drawn, per pixel, to hide its soft edges."""
 
 _SCALE = """
   [data-look] {{ --px: 0.4px; }}
@@ -109,59 +109,16 @@ _SCALE = """
 """
 
 
+def _name(slide: int) -> str:
+    return f'[{LOOK_ATTRIBUTE}="{slide}"]' * 3
+
+
 def _rule(slide: int, targets: Sequence[str], body: str) -> str:
-    name = f'[{LOOK_ATTRIBUTE}="{slide}"]' * 3
-    return f"  {', '.join(f'{name} {each}'.strip() for each in targets)} {{ {body} }}\n"
+    return styled_rule(_name(slide), targets, body)
 
 
 def _images(suffix: str) -> list[str]:
     return [f"{each}{suffix}" for each in _PICTURES]
-
-
-def _filters(backdrop: Backdrop) -> str:
-    """The filters that change something, or nothing."""
-    given = {
-        "brightness": backdrop.brightness,
-        "contrast": backdrop.contrast,
-        "saturate": backdrop.saturation,
-    }
-    found = [
-        f"{name}({value}%)" for name, value in given.items() if value != _UNCHANGED
-    ]
-    if backdrop.blur:
-        found.append(f"blur(calc({backdrop.blur} * var(--px)))")
-    return f"filter: {' '.join(found)} !important;" if found else ""
-
-
-def _picture_rules(slide: int, backdrop: Backdrop) -> str:
-    moved = backdrop.focus_x is not None or backdrop.focus_y is not None
-    across, down = (
-        plain if given is None else given
-        for given, plain in zip(
-            (backdrop.focus_x, backdrop.focus_y), _PLAIN_FOCUS, strict=True
-        )
-    )
-    scale = backdrop.zoom / 100 * (1 + backdrop.blur * _BLUR_GROWTH)
-    body = [
-        f"object-position: {across}% {down}% !important;" if moved else "",
-        f"transform-origin: {across}% {down}%; transform: scale({scale:.4g});"
-        if scale != 1
-        else "",
-        _filters(backdrop),
-    ]
-    rules = ""
-    if any(body):
-        rules = _rule(slide, _images(" img"), " ".join(each for each in body if each))
-    if backdrop.effect == "dots":
-        size = "calc(14 * var(--px))"
-        rules += _rule(
-            slide,
-            _images("::before"),
-            'content: ""; position: absolute; inset: 0; z-index: 1; '
-            "background: radial-gradient(circle, transparent 38%, #000 46%) "
-            f"0 0 / {size} {size};",
-        )
-    return rules
 
 
 def _readable_on(color: str, colors: Sequence[str], ink: str) -> str:
@@ -274,7 +231,7 @@ def _color_rules(slide: int, colors: Colors) -> str:
 def _slide_rules(slide: int, look: SlideLook, theme: Mapping[str, str]) -> str:
     css = ""
     if look.backdrop is not None and look.backdrop.source == "picture":
-        css += _picture_rules(slide, look.backdrop)
+        css += picture_rules(_name(slide), _PICTURES, look.backdrop)
     elif look.backdrop is not None:
         css += _ground_rules(slide, look.backdrop, theme)
     if look.shade is not None:
@@ -283,8 +240,7 @@ def _slide_rules(slide: int, look: SlideLook, theme: Mapping[str, str]) -> str:
         css += _label_rules(slide, look.label)
     if look.colors is not None:
         css += _color_rules(slide, look.colors)
-    name = f'[{LOOK_ATTRIBUTE}="{slide}"]' * 3
-    return css + item_colors(name, look.parts, on_paper=False)
+    return css + item_colors(_name(slide), look.parts, on_paper=False)
 
 
 def look_style(slide: int, look: SlideLook | None, theme: Mapping[str, str]) -> str:
@@ -296,10 +252,9 @@ def look_style(slide: int, look: SlideLook | None, theme: Mapping[str, str]) -> 
     if look is None:
         return ""
     scale = _SCALE.format(page=EXPORT_PAGE_WIDTH, hd=EXPORT_PAGE_WIDTH * 2)
-    name = f'[{LOOK_ATTRIBUTE}="{slide}"]' * 3
     return (
         f"<style>{scale}{_slide_rules(slide, look, theme)}</style>"
-        f"{moved_style(picture_moves(name, look.moves))}"
+        f"{moved_style(picture_moves(_name(slide), look.moves))}"
     )
 
 
@@ -317,15 +272,20 @@ def styled_markup(inner: str, look: SlideLook | None, language: str) -> str:
     return _with_label(inner, look.label, language) + credit
 
 
-def _credit(credit: PhotoCredit | None, language: str) -> str:
-    """The author and the licence of a photo of others, along the side of the slide."""
-    if credit is None:
-        return ""
+def credit_words(credit: PhotoCredit, language: str) -> str:
+    """The author and the licence of a photo of others, and that it was edited."""
     english, licence = language == LANGUAGE_EN, credit.licence
     if licence == _PUBLIC_DOMAIN:
         licence = licence.lower() if english else _PUBLIC_DOMAIN_PT
-    words = (_CREDIT_EN if english else _CREDIT).format(credit.author, licence)
-    return f'\n  <div class="look-credit">{html.escape(words)}</div>'
+    return (_CREDIT_EN if english else _CREDIT).format(credit.author, licence)
+
+
+def _credit(credit: PhotoCredit | None, language: str) -> str:
+    """The credit of a photo of others, along the side of the slide."""
+    if credit is None:
+        return ""
+    words = html.escape(credit_words(credit, language))
+    return f'\n  <div class="look-credit">{words}</div>'
 
 
 def _with_label(inner: str, label: Label | None, language: str) -> str:
@@ -337,4 +297,10 @@ def _with_label(inner: str, label: Label | None, language: str) -> str:
     return _COPY_START.sub(lambda found: f"{found[1]}\n      {block}", inner, count=1)
 
 
-__all__ = ["LOOK_ATTRIBUTE", "NO_PICTURE", "look_style", "styled_markup"]
+__all__ = [
+    "LOOK_ATTRIBUTE",
+    "NO_PICTURE",
+    "credit_words",
+    "look_style",
+    "styled_markup",
+]
