@@ -1,9 +1,9 @@
-"""What an approval approves on a deck with claim rules, and which scores hold it.
+"""What an approval approves, and which voice scores hold it.
 
-A person who rewrites a slide of a company's carousel answers for its words, so its
-voice score does not hold the approval. The slide's score entry keeps the fingerprint
-of those words: once the slide says something else, its score holds again. The claim,
-wording and format rules are not touched. A deck without claim rules is never marked.
+A person who rewrites a slide answers for its words in every studio, so its voice
+score does not hold the approval. The slide's score entry keeps the fingerprint of
+those words: once the slide says something else, its score holds again. The claim,
+wording and format rules are not touched.
 """
 
 from __future__ import annotations
@@ -38,7 +38,6 @@ from rag_backend.domain.constants.content_feedback import (
 from rag_backend.domain.constants.persona import PERSON_TEXT_KEY, VOICE_MATCH_MIN_SCORE
 from rag_backend.domain.constants.slide_fix import PERSONA_SCORE_SLIDE_KEY
 from rag_backend.domain.constants.workflow_state_fields import (
-    STATE_FIELD_CLAIM_RULES,
     STATE_FIELD_PERSONA_SCORES,
     STATE_FIELD_SLIDE_INDEX,
 )
@@ -127,8 +126,7 @@ def person_marks(
     are no rewrite. A submitted text comes sanitized, so the old one is compared as
     the sanitizer would leave it: what it strips is no rewrite either.
     """
-    source = feedback.get(STRUCTURED_FEEDBACK_SOURCE_KEY)
-    if not state.get(STATE_FIELD_CLAIM_RULES) or source == FEEDBACK_SOURCE_AUTOPILOT:
+    if feedback.get(STRUCTURED_FEEDBACK_SOURCE_KEY) == FEEDBACK_SOURCE_AUTOPILOT:
         return {}
     before = _current_texts(state)
     scores = _scores(state)
@@ -149,7 +147,7 @@ def deck_to_approve(
     """``prior`` with the edits sent along with the approval.
 
     An approval is of the words sent with it, on every deck: the words before the edits
-    can be the ones a check holds. Only a deck with claim rules gets its slides marked.
+    can be the ones a check holds.
     """
     sent = feedback or {}
     edited = sent.get(STRUCTURED_FEEDBACK_EDITED_SLIDES_KEY)

@@ -165,6 +165,15 @@ def content_approve_blocker(state: Mapping[str, object]) -> str | None:
     return None
 
 
+def slides_in_own_words(state: Mapping[str, object]) -> frozenset[str]:
+    """The voice score keys of the slides that still say what a person wrote."""
+    from rag_backend.application.services.carousel.claims_approval import (
+        written_by_person,
+    )
+
+    return written_by_person(state)
+
+
 def slides_in_config(slides_config: str) -> int:
     """Slide count encoded in a ``slides_config`` string."""
     from rag_backend.application.services.carousel.types import (
@@ -370,4 +379,5 @@ __all__ = [
     "hero_image_total",
     "is_provider_outage",
     "slides_in_config",
+    "slides_in_own_words",
 ]

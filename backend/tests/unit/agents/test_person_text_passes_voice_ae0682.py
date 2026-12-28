@@ -1,4 +1,4 @@
-"""A person's own text passes the voice check of a company's carousel.
+"""A person's own text passes the voice check, in every studio.
 
 Real ``CarouselWorkflowEngine`` and ``PhaseArtifactRunner`` (the
 ``content_feedback_flow_ae0405`` harness); only the drafting model and the persona
@@ -291,19 +291,22 @@ class TestApproval:
         with pytest.raises(ValueError, match=ERR_PERSONA_SCORE_TOO_LOW):
             await review(engine, _approve(slide, source=FEEDBACK_SOURCE_AUTOPILOT))
 
-    async def test_a_personal_carousel_is_held_as_before(self) -> None:
-        """Scenario: A personal carousel is approved as before"""
+    async def test_a_personal_carousel_follows_the_same_rule(self) -> None:
+        """Scenario: The owner rewrites a slide of a personal carousel"""
         engine = await _held(company=False)
-        slide = edited_slide(await state_of(engine), 3)
-
+        before = await state_of(engine)
         with pytest.raises(ValueError, match=ERR_PERSONA_SCORE_TOO_LOW):
-            await review(engine, _approve(slide))
+            await review(engine, _approve(edited_slide(before, 2)))
+
+        slide = edited_slide(before, 3)
+        await _route_gate(before, _request(slide))
         await review(engine, manual_fixes(slide))
 
         saved = await state_of(engine)
-        assert PERSON_TEXT_KEY not in _entry(saved, "slide_3")
-        with pytest.raises(ValueError, match=ERR_PERSONA_SCORE_TOO_LOW):
-            await review(engine, Review(action=REVIEW_ACTION_APPROVE))
+        assert written_by_person(saved) == {"slide_3"}
+        assert _entry(saved, "slide_3")["overall"] == _LOW
+        await review(engine, Review(action=REVIEW_ACTION_APPROVE))
+        assert (await state_of(engine))["content_approved"] is True
 
 
 async def _saved_by_person() -> CarouselWorkflowState:

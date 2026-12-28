@@ -106,6 +106,7 @@ from rag_backend.modules.editorial.public import (
     is_provider_outage,
     redrive_automation_phase,
     run_automation_phase,
+    slides_in_own_words,
 )
 from rag_backend.modules.generation_queue.public import projects_with_active_runs
 from rag_backend.modules.slide_editor.public import EditorStage, has_open_edits
@@ -234,6 +235,7 @@ class InProcessEditorialDriver:
                 quote_violations=await quote_violations(self._acl, project_id, state),
                 render_pending=render.pending,
                 render_overdue=render.overdue,
+                own_words=slides_in_own_words(state),
             )
         )
 

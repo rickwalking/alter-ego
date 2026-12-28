@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 
+from rag_backend.domain.constants.slide_fix import PERSONA_SCORE_SLIDE_KEY
 from rag_backend.domain.persona_score import lowest_overall, pending_rescores
 from rag_backend.domain.round_answer import RoundOutcome, outcome_at
 from rag_backend.modules.autopilot.constants import (
@@ -57,7 +58,7 @@ def assemble_snapshot(parts: SnapshotParts) -> GateSnapshot:
         sources=_sources(state.get(FIELD_RESEARCH)),
         outline_count=_list_len(state.get(FIELD_OUTLINE)),
         slides_total=parts.slides_total,
-        persona_score=_persona_score(state.get(FIELD_PERSONA_SCORES)),
+        persona_score=_persona_score(parts),
         forbidden_hits=_forbidden(state),
         presentation_blockers=blockers,
         images=parts.images,
@@ -68,11 +69,12 @@ def assemble_snapshot(parts: SnapshotParts) -> GateSnapshot:
         parked_overdue=parts.parked_overdue,
         hero_images_total=parts.hero_images_total,
         quality_violations=_quality(state, phase) + _quotes(parts, phase),
-        pending_rescores=tuple(pending_rescores(state.get(FIELD_PERSONA_SCORES))),
+        pending_rescores=_pending(parts),
         pov=parts.pov,
         render_pending=parts.render_pending,
         render_overdue=parts.render_overdue,
         off_topic=outcome_at(state, GATE_RESEARCH) is RoundOutcome.OFF_TOPIC,
+        all_own_words=0 < parts.slides_total <= len(parts.own_words),
     )
 
 
@@ -90,15 +92,26 @@ def _source(item: Mapping[str, object]) -> ResearchSourceFact:
     )
 
 
-def _persona_score(raw: object) -> float | None:
+def _pending(parts: SnapshotParts) -> tuple[int, ...]:
+    """The slides to score again; a text a person wrote waits for no score."""
+    scores = parts.state.get(FIELD_PERSONA_SCORES)
+    return tuple(
+        index
+        for index in pending_rescores(scores)
+        if PERSONA_SCORE_SLIDE_KEY.format(index=index) not in parts.own_words
+    )
+
+
+def _persona_score(parts: SnapshotParts) -> float | None:
     """The lowest persona score on 0-100, or None when unscored.
 
     None means "not scored" (no persona), which the policy skips like the
     engine does. Both read through ``lowest_overall``, so a stored
     0-10 answer is scaled and a 0 / missing / unreadable entry (a failed
-    judge call) is unscored on both sides instead of failing one of them.
+    judge call) is unscored on both sides instead of failing one of them. The
+    slides a person wrote are left out on both sides too.
     """
-    return lowest_overall(raw)
+    return lowest_overall(parts.state.get(FIELD_PERSONA_SCORES), parts.own_words)
 
 
 def _forbidden(state: Mapping[str, object]) -> tuple[str, ...]:

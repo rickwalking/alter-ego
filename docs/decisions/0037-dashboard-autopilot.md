@@ -56,7 +56,7 @@ hides the pause from the queue, the limits and the audit log, and cannot be swit
 - Good, because a new company gets the switch without any code or data of its own.
 - Good, because a change to a check applies to people, to Telegram and to the dashboard at once.
 - Neutral, because a step waits up to 10 seconds before it is approved.
-- Bad, because a text that a person wrote by hand and that scores low for its voice stops the autopilot; they approve it themselves.
+- Good, because a text that a person wrote by hand does not stop the autopilot for its voice score (changed on 2026-12-28; it did before). The score of every other text still counts.
 
 ## More Information
 

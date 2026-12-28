@@ -165,7 +165,7 @@ def select_targets(query: TargetQuery) -> TargetSelection:
     stale (``rescore_pending``) is also a target — with no issues, so the
     fix loop only re-scores it (no rewrite). Without this, a stale PASSING
     score lets the gate approve and the pending marker never clears.
-    A text a person wrote on a company's carousel is no target for its voice.
+    A text a person wrote is no target for its voice.
     """
     by_index = {record.get(STATE_FIELD_SLIDE_INDEX): record for record in query.records}
     rules = slide_issues(query.records, query.policy_version, query.state)

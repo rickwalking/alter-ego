@@ -128,6 +128,8 @@ class SnapshotParts:
     ``quote_violations`` are ``pov_news`` quote cards that are not verbatim.
     ``render_pending``: slide changes still owe a render (no review goes out);
     ``render_overdue`` once that has lasted ``RENDER_PENDING_MAX_SECONDS``.
+    ``own_words``: the score keys of the slides a person wrote, whose voice score
+    holds nothing.
     """
 
     state: Mapping[str, object]
@@ -143,6 +145,7 @@ class SnapshotParts:
     quote_violations: tuple[QualityViolation, ...] = ()
     render_pending: bool = False
     render_overdue: bool = False
+    own_words: frozenset[str] = frozenset()
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -158,6 +161,7 @@ class GateSnapshot:
     review waits until slide changes are rendered, so its review shows them;
     ``render_overdue``: the render never landed in time, the run is escalated.
     ``off_topic``: the researcher found nothing about the topic, so a person decides.
+    ``all_own_words``: a person wrote every slide, so there is no voice to score.
     """
 
     phase: str
@@ -182,6 +186,7 @@ class GateSnapshot:
     render_pending: bool = False
     render_overdue: bool = False
     off_topic: bool = False
+    all_own_words: bool = False
 
 
 @dataclass(frozen=True, kw_only=True)
