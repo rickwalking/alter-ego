@@ -24,20 +24,21 @@ Each gate runs **once** per pull request (AE-0719). Before, both quality workflo
 
 Mutation does not wait for the tests. A new test file needs no registration: the parts are worked out from the files on disk.
 
+### Short gates share a job
+
+`frontend / Checks` and `backend / Checks` run every short gate as a step of its own, under the name its job had before (AE-0772). Each step runs even when another failed. GitHub runs a limited number of jobs at a time for an account, so a job per gate kept the long runs waiting.
+
+`frontend/node_modules` is cached per lockfile by the action [`frontend-deps`](../../.github/actions/frontend-deps/action.yml); `npm ci` runs only when the lockfile changed.
+
 ## Backend jobs
 
 | Job name | Purpose |
 |----------|---------|
-| `backend / Lint & Format` | Ruff format + lint on `src/` |
-| `backend / Strict Diff (args & complexity)` | `PLR0913`, `C901`, `PLR0912` on changed Python files only |
+| `backend / Checks` | integrity, Ruff format + lint, comment policy, OpenAPI freshness, strict diff (`PLR0913`, `C901`, `PLR0912` on changed lines), import-linter + architecture ratchet, interrogate ≥80%, vulture, bandit + pip-audit, and the short repository checks: inline prompts, Gherkin references, Redis factory, loopback health checks and others |
 | `backend / Type Check` | mypy |
-| `backend / Architecture` | import-linter |
-| `backend / Docstrings` | interrogate ≥80% |
-| `backend / Security` | bandit + pip-audit |
 | `backend / Test & Coverage` | pytest + diff-cover ≥75% vs `main` |
-| `backend / Dead Code` | vulture |
+| `backend / Migrations (fresh DB)` | alembic upgrade, drift and downgrade on an empty database |
 | `backend / Duplication` | jscpd (`backend/.jscpd.json`) |
-| `backend / Policy` | the short repository checks: inline prompts, Gherkin references, Redis factory, loopback health checks and others |
 | `backend / Mutation (blocking ≥75%)` | mutmut |
 
 ## Frontend jobs
@@ -45,12 +46,10 @@ Mutation does not wait for the tests. A new test file needs no registration: the
 | Job name | Purpose |
 |----------|---------|
 | `frontend / Lint` | ESLint errors repo-wide (`npm run lint` → `--quiet`) |
-| `frontend / Lint (changed)` | Strict ESLint on PR diff (`npm run lint:changed` → `--max-warnings=0`) |
-| `frontend / Type Check` | `tsc --noEmit` |
+| `frontend / Checks` | integrity, `tsc --noEmit`, strict ESLint on the PR diff, Prettier, OpenAPI/Zod drift, jscpd, dead exports, component types, Gherkin references, removed v1 code, `npm audit`; advisory: test duplication and dead files |
+| `frontend / Build` | `next build` |
 | `frontend / Test` | vitest |
-| `frontend / Format` | Prettier |
-| `frontend / Security` | `npm audit --audit-level=high` |
-| `frontend / Policy` | component types, Gherkin references, removed blog v1 code |
+| `frontend / E2E auth baseline` | Playwright without a backend |
 | `frontend / Mutation (advisory)` | Stryker (non-blocking) |
 
 ## Diff-scoped scripts
@@ -58,9 +57,9 @@ Mutation does not wait for the tests. A new test file needs no registration: the
 | Script | Used by |
 |--------|---------|
 | [`scripts/ci/changed-backend-files.sh`](../../scripts/ci/changed-backend-files.sh) | Backend strict ruff |
-| [`scripts/ci/ruff-strict-changed.sh`](../../scripts/ci/ruff-strict-changed.sh) | Backend strict diff job |
+| [`scripts/ci/ruff-strict-changed.sh`](../../scripts/ci/ruff-strict-changed.sh) | `Strict Diff` step of `backend / Checks` |
 | [`scripts/ci/changed-frontend-files.sh`](../../scripts/ci/changed-frontend-files.sh) | Frontend changed lint |
-| [`scripts/ci/eslint-changed.mjs`](../../scripts/ci/eslint-changed.mjs) | Frontend changed lint job |
+| [`scripts/ci/eslint-changed.mjs`](../../scripts/ci/eslint-changed.mjs) | `Lint (changed)` step of `frontend / Checks` |
 | [`scripts/ci/post-pr-quality-comment.sh`](../../scripts/ci/post-pr-quality-comment.sh) | PR summary on gate failure |
 
 ## PR feedback
