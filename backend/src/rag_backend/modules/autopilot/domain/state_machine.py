@@ -14,7 +14,8 @@ new review, keeping its time; when that time comes the due tick publishes it
 (approved again) or expires it, even while it is still ``reworking``.
 ``(escalated, generating)`` is the owner's "Tentar
 de novo" on a run the generation queue parked: the run resumes from its
-checkpoint.
+checkpoint. ``(expired, publishing)`` is "Publicar agora" on the site for a carousel
+the owner had approved there before the review window of its run ended.
 """
 
 from __future__ import annotations
@@ -59,6 +60,7 @@ ALLOWED_TRANSITIONS: frozenset[tuple[AutopilotRunState, AutopilotRunState]] = (
         (_S.SCHEDULED, _S.REWORKING),
         (_S.REWORKING, _S.PUBLISHING),
         (_S.REWORKING, _S.EXPIRED),
+        (_S.EXPIRED, _S.PUBLISHING),
     })
 )
 

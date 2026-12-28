@@ -1487,7 +1487,15 @@
     "instagram": {
       "queued": "Na fila para publicação.",
       "published": "Publicado no Instagram.",
-      "failed": "A publicação no Instagram falhou."
+      "failed": "A publicação no Instagram falhou.",
+      "refusedAtWork": "O piloto automático ainda está trabalhando neste carrossel, ou já encerrou. Atualize a página e confira a situação dele antes de publicar.",
+      "refusedInProgress": "Este carrossel já está sendo publicado. Espere um minuto e atualize a página.",
+      "refusedReview": "A revisão final não pôde ser aprovada. Atualize a página e tente de novo.",
+      "refusedNotApproved": "Este carrossel ainda não foi aprovado. Aprove a revisão final antes de publicar.",
+      "refusedNoFiles": "Os arquivos deste carrossel ainda não estão prontos.",
+      "refusedCaptionNotSaved": "A legenda da página é diferente da que está salva. Salve a legenda e tente de novo.",
+      "refusedNoCaption": "A legenda está vazia. Escreva e salve uma legenda para publicar.",
+      "refusedNoAvatar": "Falta a foto de perfil deste carrossel. Escolha uma antes de publicar."
     },
     "regenerateStrategy": {
       "title": "Layout dos Slides",

@@ -2,8 +2,19 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
+import {
+  PUBLISH_FAILED_KEY,
+  PUBLISH_REFUSAL_MESSAGE_KEYS,
+} from "@/constants/instagram-publish";
+import { refusalCode } from "@/modules/publishing/distribution/lib/refusal-code";
 import type { InstagramPublishControls, InstagramPublishResult } from "./types";
 import { usePublishInstagram } from "./use-publish";
+
+/** The message that says why the server did not publish. */
+function failureKey(error: unknown): string {
+  const code = refusalCode(error) ?? "";
+  return PUBLISH_REFUSAL_MESSAGE_KEYS[code] ?? PUBLISH_FAILED_KEY;
+}
 
 /** Publish (or queue) the caption and the slides on Instagram, and say how it went. */
 export function useInstagramPublish(
@@ -22,14 +33,14 @@ export function useInstagramPublish(
       if (answer.status === "failed") {
         setResult({
           status: "error",
-          message: answer.error_message ?? t("failed"),
+          message: answer.error_message ?? t(PUBLISH_FAILED_KEY),
         });
         return;
       }
       setResult({ status: "success", message: t(answer.status) });
       void onPublished();
-    } catch {
-      setResult({ status: "error", message: t("failed") });
+    } catch (error) {
+      setResult({ status: "error", message: t(failureKey(error)) });
     }
   };
   return { result, isPublishing: isPending, publish };

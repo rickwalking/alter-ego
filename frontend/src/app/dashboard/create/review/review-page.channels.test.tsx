@@ -128,6 +128,25 @@ describe("Instagram", () => {
     expect(screen.getByRole("button", { name: "Try again" })).toBeEnabled();
   });
 
+  // Scenario: The server says why it does not publish
+  it.each([
+    ["autopilot_run_not_publishing", /autopilot is still working/],
+    ["instagram_publish_in_progress", /already being published/],
+    ["final_review_approve_refused", /final review could not be approved/],
+    ["workflow_not_approved_for_publish", /not approved yet/],
+    ["carousel_not_completed", /files of this carousel are not ready/],
+    ["caption_not_saved", /differs from the saved one/],
+    ["caption_missing", /caption is empty/],
+    ["carousel_avatar_missing", /profile photo of this carousel is missing/],
+  ])("says why the server refused with %s", async (detail, reason) => {
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    approved({
+      answers: { [PUBLISH_ROUTE]: { status: 409, body: { detail } } },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Publish now" }));
+    expect(await screen.findByText(reason)).toBeVisible();
+  });
+
   // Scenario: An Instagram post that failed can be tried again
   it("knows a post that failed before the page was opened", async () => {
     approved(status({ state: "failed", error: "timeout" }));

@@ -1487,7 +1487,15 @@
     "instagram": {
       "queued": "Queued for publishing.",
       "published": "Published to Instagram.",
-      "failed": "Publishing on Instagram failed."
+      "failed": "Publishing on Instagram failed.",
+      "refusedAtWork": "The autopilot is still working on this carousel, or has closed it. Reload the page and check where it stands before publishing.",
+      "refusedInProgress": "This carousel is already being published. Wait a minute and reload the page.",
+      "refusedReview": "The final review could not be approved. Reload the page and try again.",
+      "refusedNotApproved": "This carousel is not approved yet. Approve the final review before publishing.",
+      "refusedNoFiles": "The files of this carousel are not ready yet.",
+      "refusedCaptionNotSaved": "The caption on the page differs from the saved one. Save the caption and try again.",
+      "refusedNoCaption": "The caption is empty. Write and save a caption to publish.",
+      "refusedNoAvatar": "The profile photo of this carousel is missing. Choose one before publishing."
     },
     "regenerateStrategy": {
       "title": "Slide Layout",

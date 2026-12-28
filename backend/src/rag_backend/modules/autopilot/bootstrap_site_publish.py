@@ -11,6 +11,9 @@ from dataclasses import dataclass
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from rag_backend.infrastructure.config.settings import Settings
+from rag_backend.modules.autopilot.application.approved_publish import (
+    ApprovedPublish,
+)
 from rag_backend.modules.autopilot.application.owner_approval import (
     FinalReviewApproval,
 )
@@ -72,4 +75,17 @@ def build_site_publish_approval(build: EditorialBuild) -> SitePublishApproval:
     )
 
 
-__all__ = ["EditorialBuild", "build_site_publish_approval", "editorial_driver"]
+def build_approved_publish(session: AsyncSession) -> ApprovedPublish:
+    """The run of an already approved carousel; it needs no editorial engine."""
+    return ApprovedPublish(
+        runs=SqlAlchemyAutopilotRepository(session),
+        release_port=PublishingCarouselReleaser(session),
+    )
+
+
+__all__ = [
+    "EditorialBuild",
+    "build_approved_publish",
+    "build_site_publish_approval",
+    "editorial_driver",
+]
