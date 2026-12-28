@@ -174,7 +174,7 @@ def _project(tmp_path: Path, **files: str) -> Path:
     """A suite that the set-up copies into ``mutants`` itself."""
     shutil.move(_suite(tmp_path, **files) / "mutants" / "tests", tmp_path / "tests")
     (tmp_path / "src").mkdir()
-    (tmp_path / "src" / "code.py").write_text("VALUE = 1\n", encoding="utf-8")
+    (tmp_path / "src" / "mutated_module.py").write_text("VALUE = 1\n", encoding="utf-8")
     config = CONFIG.replace('["."]', '["src"]')
     (tmp_path / "pyproject.toml").write_text(config, encoding="utf-8")
     return tmp_path
