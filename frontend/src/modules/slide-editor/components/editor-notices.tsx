@@ -45,12 +45,13 @@ function SaveNotice({
       </Notice>
     );
   }
-  if (status !== SAVE_STATUS.FAILED) {
+  const withoutFont = status === SAVE_STATUS.WITHOUT_FONT;
+  if (status !== SAVE_STATUS.FAILED && !withoutFont) {
     return null;
   }
   return (
     <Notice urgent>
-      <p>{t("notSaved")}</p>
+      <p>{t(withoutFont ? "notSavedFont" : "notSaved")}</p>
       <NeonButton className={NOTICE_BUTTON} onClick={() => void save()}>
         {t("saveAgain")}
       </NeonButton>

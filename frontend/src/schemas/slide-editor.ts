@@ -7,6 +7,15 @@ const byLanguage = <Value extends z.ZodType>(
 ): z.ZodRecord<z.ZodString, z.ZodRecord<z.ZodString, Value>> =>
   z.record(z.string(), z.record(z.string(), value));
 
+/** A family to choose, with the weights and the slant it has. */
+const slideFontSchema = z.object({
+  name: z.string(),
+  lightest: z.number(),
+  heaviest: z.number(),
+  italic: z.boolean(),
+  address: z.string(),
+});
+
 /** The texts, size steps, approval and look of one slide. */
 const slideWorkSchema = z.object({
   index: z.number(),
@@ -67,6 +76,7 @@ export const slideEditorSchema = z.object({
   texts_final: z.boolean(),
   /** The files made next do not change the post that is there. */
   on_instagram: z.boolean(),
+  fonts: z.array(slideFontSchema),
   slides: z.array(editorSlideSchema),
   issues: z.array(slideIssueSchema),
 });
@@ -124,6 +134,7 @@ export const slideRefusalSchema = z.object({
   issues: z.array(slideIssueSchema),
 });
 
+export type SlideFont = z.infer<typeof slideFontSchema>;
 export type SlidePictures = z.infer<typeof slidePicturesSchema>;
 export type StartPictures = z.infer<typeof startPicturesSchema>;
 export type SlideWork = z.infer<typeof slideWorkSchema>;

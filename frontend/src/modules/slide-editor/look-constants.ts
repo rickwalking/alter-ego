@@ -32,6 +32,7 @@ export const NEW_SHADE: Shade = {
 };
 export const NEW_LABEL: SlideLabel = { pt: "", en: "", color: "#e11d2e" };
 export const PLAIN_TEXT: TextStyle = {
+  family: null,
   weight: null,
   italic: null,
   color: null,

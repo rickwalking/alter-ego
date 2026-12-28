@@ -50,6 +50,14 @@ export interface ChoiceProps<Value extends string> {
   onChoose: (value: Value) => void;
 }
 
+export interface StyleSelectProps {
+  label: string;
+  /** Empty is the template's own. */
+  value: string;
+  options: ChoiceOption<string>[];
+  onChoose: (value: string) => void;
+}
+
 export interface LookSliderProps {
   label: string;
   value: number;

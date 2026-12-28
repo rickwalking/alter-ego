@@ -75,3 +75,9 @@ Feature: Each slide has a look of its own
     Given a carousel open in the editor
     When the texts of a slide it does not have are asked about
     Then the answer is that there is none
+
+  Scenario: Only the colour a person chose is judged
+    Given a company's slide with small texts of the template
+    When a person gives its title a colour that can be read
+    Then nothing is held against it
+    But a title in the colour of the ground is

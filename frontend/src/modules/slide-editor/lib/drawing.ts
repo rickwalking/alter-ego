@@ -4,6 +4,8 @@ import type { DrawnDeck } from "../types";
 
 const HTML_TYPE = "text/html";
 const FONT_URL = /url\("?([^")]+)"?\)/g;
+const FONT_LINKS =
+  'link[href^="https://fonts.googleapis.com/css2?"][href$="&display=block"]';
 const OUTSIDE_FILES = 'link, script, base, meta[http-equiv="refresh"]';
 
 /** The slide never scrolls, and the text to edit is outlined. */
@@ -44,9 +46,28 @@ function bodyOf(page: Document, selector: string, position: number): string {
   return body.innerHTML;
 }
 
+/** The stylesheets of the fonts a person chose; a template's own fonts are the page's. */
+function chosenFonts(page: Document): string[] {
+  return [...page.querySelectorAll<HTMLLinkElement>(FONT_LINKS)].map(
+    (each) => each.href,
+  );
+}
+
+/** Load the chosen fonts in a frame; one that is there stays as it is. */
+export function addFonts(page: Document, addresses: string[]): void {
+  const there = chosenFonts(page);
+  for (const address of addresses.filter((each) => !there.includes(each))) {
+    const link = page.createElement("link");
+    link.rel = "stylesheet";
+    link.href = address;
+    page.head.append(link);
+  }
+}
+
 /** Take a drawing apart, so that a frame shows one slide with the page's own fonts. */
 export function takeApart(drawing: SlideDrawing, fonts: string): DrawnDeck {
   const page = new DOMParser().parseFromString(drawing.page, HTML_TYPE);
+  const chosen = chosenFonts(page);
   page.querySelectorAll(OUTSIDE_FILES).forEach((each) => each.remove());
   const selector = drawing.slide_selector;
   const count = page.querySelectorAll(selector).length;
@@ -62,6 +83,7 @@ export function takeApart(drawing: SlideDrawing, fonts: string): DrawnDeck {
   return {
     shell: `<!doctype html>${page.documentElement.outerHTML}`,
     bodies,
+    fonts: chosen,
     selector,
     width: drawing.page_width,
     height: drawing.page_height,

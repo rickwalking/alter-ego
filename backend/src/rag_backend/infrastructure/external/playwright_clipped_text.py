@@ -13,6 +13,8 @@ from urllib.parse import unquote
 
 from playwright.async_api import Page, Route
 
+from rag_backend.infrastructure.external.playwright_fonts import open_address
+
 FindFile = Callable[[str], Path | None]
 _ORIGIN = "http://slides.invalid/"
 
@@ -63,7 +65,7 @@ async def open_with_files(page: Page, html: str, find_file: FindFile) -> None:
         await route.fulfill(path=found)
 
     await page.route(f"{_ORIGIN}**", answer)
-    await page.goto(_ORIGIN)
+    await open_address(page, _ORIGIN)
 
 
 async def clipped_slides(page: Page, selector: str) -> frozenset[int]:

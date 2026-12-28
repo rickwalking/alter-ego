@@ -2,7 +2,8 @@
 
 A template keeps its own texts readable. A person can choose another background, shade
 or colour, so those slides are looked at as they are drawn: each text is hidden, and its
-colour is compared with every point the page shows in its place.
+colour is compared with every point the page shows in its place. Where the background
+cannot be changed, only the texts a person coloured are looked at.
 """
 
 from __future__ import annotations
@@ -49,13 +50,21 @@ _SAMPLE = (48, 16)
 _NUMBER = re.compile(r"[\d.]+")
 
 _LINES_SCRIPT = """
-(selector) => [...document.querySelectorAll(selector)].map((slide) => {
+([selector, everyText]) => [...document.querySelectorAll(selector)].map((slide) => {
   const walker = document.createTreeWalker(slide, NodeFilter.SHOW_TEXT);
   const origin = slide.getBoundingClientRect();
   const lines = [];
+  const coloured = (node) => {
+    const whole = node.closest('slide-text');
+    for (let at = whole && node; at; at = at === whole ? null : at.parentElement) {
+      if (at.style.color) return true;
+    }
+    return false;
+  };
   while (walker.nextNode()) {
     const text = walker.currentNode;
     const own = getComputedStyle(text.parentElement);
+    if (!everyText && !coloured(text.parentElement)) continue;
     if (!text.data.trim() || own.visibility === 'hidden'
         || text.parentElement.closest('.slide-footer, .s1-footer, '
           + '.creator-watermark, .slide-hero-number')) continue;
@@ -139,7 +148,9 @@ def _is_unreadable(lines: Sequence[_Line], shot: bytes) -> bool:
 
 
 async def _judged(page: Page, slides: Collection[int], selector: str) -> frozenset[int]:
-    lines = cast(list[list[_Line]], await page.evaluate(_LINES_SCRIPT, selector))
+    every_text = selector != ETIQUETA_SLIDE_SELECTOR
+    found_lines = await page.evaluate(_LINES_SCRIPT, [selector, every_text])
+    lines = cast(list[list[_Line]], found_lines)
     await page.add_style_tag(content=_WITHOUT_TEXT)
     found = set()
     for number in sorted(slides):

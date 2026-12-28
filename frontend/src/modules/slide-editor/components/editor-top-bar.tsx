@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 import { NeonButton } from "@/components/atoms/neon-button";
 import { cn } from "@/lib/utils";
-import { SAVE_STATUS } from "../constants";
+import { NOT_SAVED, SAVE_STATUS } from "../constants";
 import type {
   EditorPartProps,
   EditorTopBarProps,
@@ -116,12 +116,7 @@ export function EditorTopBar({
         )}
       >
         {isStep ? null : (
-          <BackLink
-            projectId={projectId}
-            unsaved={
-              status === SAVE_STATUS.FAILED || status === SAVE_STATUS.CONFLICT
-            }
-          />
+          <BackLink projectId={projectId} unsaved={NOT_SAVED.has(status)} />
         )}
         <h1 className="truncate text-sm font-semibold lg:text-base">
           {server.title}

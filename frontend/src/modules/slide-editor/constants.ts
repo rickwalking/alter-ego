@@ -22,13 +22,22 @@ export const SAVE_STATUS = {
   SAVING: "saving",
   FAILED: "failed",
   CONFLICT: "conflict",
+  WITHOUT_FONT: "withoutFont",
 } as const;
+
+/** The ends of a save that leave changes on this page alone. */
+export const NOT_SAVED: ReadonlySet<string> = new Set([
+  SAVE_STATUS.FAILED,
+  SAVE_STATUS.CONFLICT,
+  SAVE_STATUS.WITHOUT_FONT,
+]);
 
 /** What the API answers when it refuses a request. */
 export const REFUSAL_CODES = {
   HELD: "slides_held",
   NOT_READY: "slides_not_ready",
   DRAFT_CHANGED: "slide_draft_changed",
+  FONTS_UNREACHABLE: "fonts_unreachable",
 } as const;
 
 /** What can be asked of the writer, as the API names it. */
@@ -126,6 +135,7 @@ export const FINISH_REFUSALS: ReadonlySet<string> = new Set([
   "not_assigned_reviewer",
   "text_too_large_for_slide",
   "text_unreadable",
+  "fonts_unreachable",
   "carousel_published",
   "review_not_reopened",
 ]);
@@ -140,6 +150,7 @@ export const OWN_ISSUE_CODES: ReadonlySet<string> = new Set([
   "slop_heading_off_topic",
   "text_too_large_for_slide",
   "text_unreadable",
+  "fonts_unreachable",
   "hook_word_limit",
   "first_person_missing",
   "citation_missing",

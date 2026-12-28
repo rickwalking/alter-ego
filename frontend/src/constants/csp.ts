@@ -31,8 +31,13 @@ const SCRIPT_SRC_DEVELOPMENT = `script-src 'self' 'unsafe-eval' 'unsafe-inline' 
 const CONNECT_SRC_PRODUCTION = `connect-src 'self' ${ANALYTICS_REPORTS}`;
 const CONNECT_SRC_DEVELOPMENT = "connect-src 'self' ws: wss: http: https:";
 
+/** The fonts a person chooses for a slide: their stylesheets and their files. */
+const SLIDE_FONT_STYLES = "https://fonts.googleapis.com";
+const SLIDE_FONT_FILES = "https://fonts.gstatic.com";
+const STYLE_SRC = `style-src 'self' 'unsafe-inline' ${SLIDE_FONT_STYLES}`;
+
 const CSP_DIRECTIVES_AFTER_IMG: readonly string[] = [
-  "font-src 'self'",
+  `font-src 'self' ${SLIDE_FONT_FILES}`,
   "object-src 'none'",
   "frame-ancestors 'none'",
   "base-uri 'self'",
@@ -46,7 +51,7 @@ export function buildContentSecurityPolicy(isProduction: boolean): string {
   const directives = [
     "default-src 'self'",
     isProduction ? SCRIPT_SRC_PRODUCTION : SCRIPT_SRC_DEVELOPMENT,
-    "style-src 'self' 'unsafe-inline'",
+    STYLE_SRC,
     imgSrc,
     isProduction ? CONNECT_SRC_PRODUCTION : CONNECT_SRC_DEVELOPMENT,
     ...CSP_DIRECTIVES_AFTER_IMG,

@@ -46,7 +46,6 @@ from rag_backend.domain.constants.rate_limits import RATE_LIMIT_AI_ENDPOINTS
 from rag_backend.modules.slide_editor.public import (
     CODE_NOTHING_TO_FINISH,
     CODE_SLIDES_NOT_APPROVED,
-    CODE_TEXT_TOO_LARGE,
     CODE_WAITING_FOR_PICTURES,
     DraftChangedError,
     EditorRefusalError,
@@ -145,7 +144,7 @@ async def _name_unfit(
     """Name the slide whose text stopped the export, when that is what did."""
     every = [slide.index for slide in opened.slides]
     for issue in await unfit_texts(editor, opened.slides, every):
-        raise EditorRefusalError(CODE_TEXT_TOO_LARGE, issue.slide_index) from cause
+        raise EditorRefusalError(issue.code, issue.slide_index) from cause
 
 
 __all__ = ["router"]

@@ -6621,6 +6621,40 @@
         "title": "FinishSlidesResponse",
         "type": "object"
       },
+      "FontResponse": {
+        "description": "A family to choose; ``address`` is the stylesheet that loads it.",
+        "properties": {
+          "address": {
+            "title": "Address",
+            "type": "string"
+          },
+          "heaviest": {
+            "title": "Heaviest",
+            "type": "integer"
+          },
+          "italic": {
+            "title": "Italic",
+            "type": "boolean"
+          },
+          "lightest": {
+            "title": "Lightest",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "lightest",
+          "heaviest",
+          "italic",
+          "address"
+        ],
+        "title": "FontResponse",
+        "type": "object"
+      },
       "GenerationEventResponse": {
         "description": "One content-free generation event.",
         "properties": {
@@ -12718,6 +12752,13 @@
             "title": "Files Pending",
             "type": "boolean"
           },
+          "fonts": {
+            "items": {
+              "$ref": "#/components/schemas/FontResponse"
+            },
+            "title": "Fonts",
+            "type": "array"
+          },
           "issues": {
             "items": {
               "$ref": "#/components/schemas/SlideIssueResponse"
@@ -12798,6 +12839,7 @@
           "files",
           "texts_final",
           "on_instagram",
+          "fonts",
           "slides",
           "issues"
         ],
@@ -13867,6 +13909,31 @@
               }
             ],
             "title": "Color"
+          },
+          "family": {
+            "anyOf": [
+              {
+                "enum": [
+                  "Inter",
+                  "Montserrat",
+                  "DM Sans",
+                  "Archivo",
+                  "Space Grotesk",
+                  "Anton",
+                  "Unbounded",
+                  "Oswald",
+                  "Playfair Display",
+                  "Lora",
+                  "JetBrains Mono",
+                  "Caveat"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Family"
           },
           "italic": {
             "anyOf": [

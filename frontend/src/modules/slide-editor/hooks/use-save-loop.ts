@@ -5,7 +5,7 @@ import type {
   SlideWork,
 } from "@/schemas/slide-editor";
 import { REFUSAL_CODES, SAVE_STATUS } from "../constants";
-import { isBusy, isDraftChanged, refusalOf } from "../lib/refusal";
+import { isBusy, isDraftChanged, refusalCode, refusalOf } from "../lib/refusal";
 import {
   adopted,
   changedSlides,
@@ -77,6 +77,16 @@ function withoutRefused(
   );
 }
 
+/** How a save that did not work ended. */
+function endOf(error: unknown): SaveStatus {
+  if (isDraftChanged(error)) {
+    return SAVE_STATUS.CONFLICT;
+  }
+  return refusalCode(error) === REFUSAL_CODES.FONTS_UNREACHABLE
+    ? SAVE_STATUS.WITHOUT_FONT
+    : SAVE_STATUS.FAILED;
+}
+
 /** Deals with a refused save; true when saving can go on. */
 function useRecover(
   { slides, onBusy }: SaveLoopInput,
@@ -93,9 +103,7 @@ function useRecover(
         correct(open);
         return true;
       }
-      setStatus(
-        isDraftChanged(error) ? SAVE_STATUS.CONFLICT : SAVE_STATUS.FAILED,
-      );
+      setStatus(endOf(error));
       if (isBusy(error)) {
         onBusy();
       }

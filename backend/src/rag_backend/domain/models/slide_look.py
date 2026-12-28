@@ -12,6 +12,7 @@ from typing import Annotated, Literal
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, ValidationError
 
 from rag_backend.domain.constants.carousel import SHARED_IMAGES_DIR_NAME
+from rag_backend.domain.slide_fonts import FamilyName
 from rag_backend.domain.text_sizes import TEXT_SIZES_KEY, with_text_sizes
 
 LOOK_KEY = "look"
@@ -85,6 +86,7 @@ class Shade(_Part):
 class TextStyle(_Part):
     """What a person changed about one whole text."""
 
+    family: FamilyName | None = None
     weight: Weight | None = None
     italic: bool | None = None
     color: Color | None = None

@@ -23,7 +23,7 @@ from rag_backend.application.services.carousel.nodes.export import (
 from rag_backend.application.services.pdf_slide_builder import PdfSlideBuilder
 from rag_backend.domain.constants import LANGUAGE_PT
 from rag_backend.domain.models import CarouselProject
-from rag_backend.infrastructure.external import export_lock
+from rag_backend.infrastructure.external import export_lock, playwright_export
 from rag_backend.infrastructure.external.playwright_export import (
     CHROMIUM_EXPORT_ARGS,
     PlaywrightExportService,
@@ -31,6 +31,12 @@ from rag_backend.infrastructure.external.playwright_export import (
 
 _MODULE = "rag_backend.infrastructure.external.playwright_export"
 _HTML = "<html><div class='ig-slide-inner'></div></html>"
+
+
+@pytest.fixture(autouse=True)
+def _no_chosen_fonts(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The stand-in page has no texts, so there is no font to wait for."""
+    monkeypatch.setattr(playwright_export, "load_chosen_fonts", AsyncMock())
 
 
 @dataclass

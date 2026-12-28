@@ -26,6 +26,7 @@ from rag_backend.api.routes.carousels.editorial_workflow_routes_support import (
 )
 from rag_backend.api.schemas.slide_editor import (
     EditorSlideResponse,
+    FontResponse,
     SlideEditorRefusal,
     SlideEditorRefusalResponse,
     SlideEditorResponse,
@@ -57,6 +58,10 @@ from rag_backend.domain.models import CarouselProject
 from rag_backend.domain.models.carousel_conflict import (
     CarouselConflict,
     CarouselConflictError,
+)
+from rag_backend.domain.slide_fonts import (
+    CODE_FONTS_UNREACHABLE,
+    FontsUnreachableError,
 )
 from rag_backend.modules.autopilot.public import (
     AutopilotBootstrapDeps,
@@ -223,6 +228,8 @@ def named_refusals() -> Iterator[None]:
         raise _refusal(exc.reason, None, ()) from exc
     except EditorRefusalError as exc:
         raise _refusal(exc.code, exc.slide_index, ()) from exc
+    except FontsUnreachableError as exc:
+        raise _refusal(CODE_FONTS_UNREACHABLE, None, ()) from exc
 
 
 async def _carousel(db: AsyncSession, project_id: UUID) -> CarouselProject:
@@ -331,6 +338,7 @@ def editor_response(
         files=editor.mark.files if deck.finished else None,
         texts_final=editor.mark.texts_final,
         on_instagram=editor.mark.on_instagram,
+        fonts=FontResponse.offered(),
         slides=[
             EditorSlideResponse.model_validate({
                 **SlideWorkResponse.values(slide),

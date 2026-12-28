@@ -57,6 +57,10 @@ from rag_backend.infrastructure.external.playwright_etiqueta import (
 from rag_backend.infrastructure.external.playwright_export_pov import (
     pov_export_injection,
 )
+from rag_backend.infrastructure.external.playwright_fonts import (
+    load_chosen_fonts,
+    open_address,
+)
 from rag_backend.infrastructure.external.playwright_geometry import (
     PlaywrightExportPreflightError,
     run_export_preflight,
@@ -276,7 +280,7 @@ async def _render_slides(html_file: Path, cfg: ExportConfig) -> list[str]:
     async with async_playwright() as p:
         browser = await p.chromium.launch(args=list(CHROMIUM_EXPORT_ARGS))
         page = await open_page(browser, cfg)
-        await page.goto(f"file://{html_file.absolute()}")
+        await open_address(page, f"file://{html_file.absolute()}")
         await _prepare_page(page, cfg)
         exported_paths = await _capture_slides(page, html_file.parent, cfg)
         await browser.close()
@@ -338,6 +342,7 @@ async def _prepare_page(page: Page, cfg: ExportConfig) -> None:
 
     A template that sets its own type gets none of that CSS, only its own checks.
     """
+    await load_chosen_fonts(page)
     if cfg.template == TEMPLATE_ETIQUETA:
         await run_etiqueta_preflight(page, hd=cfg.hd, slop_colors=cfg.slop_colors)
         return

@@ -212,6 +212,17 @@ async def test_the_browser_finds_a_text_that_is_hidden(studio: Studio) -> None:
     assert await _hidden_texts(page) == []
 
 
+# Scenario: Only the colour a person chose is judged
+@pytest.mark.parametrize(("color", "hidden"), [("#101040", False), ("#f2755c", True)])
+async def test_a_company_text_with_a_colour(
+    studio: Studio, color: str, *, hidden: bool
+) -> None:
+    page = await studio.page(TEST_COMPANY, finished=True)
+    texts: Json = {"pt": {"heading": {"color": color}}}
+    assert (await page.put(_with({"texts": texts}))).status_code == 200
+    assert bool(await _hidden_texts(page)) is hidden
+
+
 async def test_another_studio_cannot_ask(studio: Studio) -> None:
     page = await studio.page(TEST_COMPANY)
     headers = await studio.people(NEW_COMPANY)

@@ -1,8 +1,7 @@
 "use client";
 
-import { useId } from "react";
 import { useTranslations } from "next-intl";
-import { NeonSelect } from "@/components/atoms/neon-select";
+import { hasItalic } from "../lib/fonts";
 import { withoutBold } from "../lib/inline-text";
 import {
   isBold,
@@ -11,7 +10,7 @@ import {
   withWordStyle,
   wordStyle,
 } from "../lib/look";
-import { ALIGNMENTS, WEIGHTS } from "../look-constants";
+import { ALIGNMENTS } from "../look-constants";
 import type { TextInPlaceProps } from "../types";
 import type {
   ItalicToggleProps,
@@ -23,6 +22,7 @@ import type {
 } from "../types-look";
 import { Choice } from "./choice";
 import { ColorField } from "./color-field";
+import { FontControls } from "./font-controls";
 
 /** On or off for a style that a text has not by itself. */
 function Toggle({
@@ -105,7 +105,9 @@ function WordControls({
             onToggle={(bold) => change({ bold })}
           />
         ) : null}
-        <ItalicToggle italic={style.italic} onChange={change} />
+        {hasItalic(view, part) ? (
+          <ItalicToggle italic={style.italic} onChange={change} />
+        ) : null}
       </div>
       <LetterColor
         color={style.color}
@@ -116,14 +118,14 @@ function WordControls({
   );
 }
 
-/** Weight, slant, side and colour of a whole text. */
+/** Font, slant, side and colour of a whole text. */
 function WholeTextControls({
   view,
   place,
 }: Readonly<TextInPlaceProps>): React.ReactElement {
   const t = useTranslations("slideEditor.style");
-  const id = useId();
   const style = textStyle(view.slide.look, place);
+  const slanted = hasItalic(view, place);
   const change = (text: TextChange, control?: string): void =>
     view.editing.restyle({
       slide: place.slide,
@@ -132,28 +134,7 @@ function WholeTextControls({
     });
   return (
     <>
-      {view.drawing?.backgrounds ? (
-        <div className="flex items-center justify-between gap-3">
-          <label htmlFor={id} className="text-sm">
-            {t("weight")}
-          </label>
-          <NeonSelect
-            id={id}
-            className="h-11 w-40 lg:h-9 lg:py-1"
-            value={style.weight ?? ""}
-            onChange={({ target }) =>
-              change({ weight: Number(target.value) || null })
-            }
-          >
-            <option value="">{t("asTemplate")}</option>
-            {WEIGHTS.map((weight) => (
-              <option key={weight} value={weight}>
-                {t(`weights.${weight}`)}
-              </option>
-            ))}
-          </NeonSelect>
-        </div>
-      ) : null}
+      <FontControls view={view} place={place} />
       <div className="flex flex-wrap items-end gap-3">
         <Choice
           label={t("align")}
@@ -166,7 +147,9 @@ function WholeTextControls({
             change({ align: align === style.align ? null : align })
           }
         />
-        <ItalicToggle italic={style.italic} onChange={change} />
+        {slanted ? (
+          <ItalicToggle italic={style.italic} onChange={change} />
+        ) : null}
       </div>
       <LetterColor
         color={style.color}

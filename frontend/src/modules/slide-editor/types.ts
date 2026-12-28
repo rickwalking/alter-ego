@@ -1,6 +1,7 @@
 import type { RefObject } from "react";
 import type {
   FinishSlides,
+  SlideFont,
   SlideEditorState,
   SlideIssue,
   SlidePictures,
@@ -72,6 +73,8 @@ export interface Change {
 export interface DrawnDeck {
   shell: string;
   bodies: string[];
+  /** The stylesheets of the fonts a person chose. */
+  fonts: string[];
   selector: string;
   width: number;
   height: number;
@@ -119,6 +122,8 @@ export interface SlideEditing {
   resize: (place: TextPlace, step: number) => void;
   restyle: (restyle: Restyle) => void;
   /** Put the background and shade of a slide on every slide. */
+  /** One family for every text of every slide; without one, the template's own. */
+  fontOnAll: (slide: number, font: SlideFont | undefined) => void;
   restyleAll: (slide: SlideWork) => void;
   approve: (slide: number) => void;
   /** Approve every slide, to be saved next. */

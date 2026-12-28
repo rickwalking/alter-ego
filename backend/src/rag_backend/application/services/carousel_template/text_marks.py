@@ -29,6 +29,12 @@ from rag_backend.domain.models.slide_look import (
     TextStyle,
     WordStyle,
 )
+from rag_backend.domain.slide_fonts import (
+    FAMILIES,
+    FAMILY_NAMES,
+    FamilyName,
+    font_address,
+)
 from rag_backend.domain.text_sizes import (
     MAX_SIZE_STEP,
     MIN_SIZE_STEP,
@@ -38,6 +44,7 @@ from rag_backend.domain.text_sizes import (
 
 EDIT_ATTRIBUTE = "data-edit"
 TEXT_ELEMENT = "slide-text"
+SIZED_ATTRIBUTE = "data-sized"
 """An element no template styles: its rules for ``span`` must not reach a text."""
 
 WORD_ELEMENT = "slide-word"
@@ -46,12 +53,18 @@ ALIGN_ATTRIBUTE = "data-align"
 _OPEN, _CLOSE = "\ue000", "\ue001"
 _WORD_OPEN, _WORD_CLOSE = "\ue002", "\ue003"
 _FIRST_PATH, _FIRST_STEP, _FIRST_STYLE = 0xE100, 0xE200, 0xE300
+_FIRST_FAMILY = 0xE400
+"""No family of its own; the ones after it are in the order of their list."""
+
 _MAX_STYLES = 0x100
 _MAX_PATHS = _FIRST_STEP - _FIRST_PATH
-_START = re.compile(rf"{_OPEN}([\ue100-\ue1ff])([\ue200-\ue2ff])([\ue300-\ue3ff])")
+_START = re.compile(
+    rf"{_OPEN}([\ue100-\ue1ff])([\ue200-\ue2ff])([\ue300-\ue3ff])([\ue400-\ue4ff])"
+)
 _MARKED = re.compile(rf"{_START.pattern}(.*?){_CLOSE}", re.DOTALL)
 _WORD = re.compile(rf"{_WORD_OPEN}([\ue300-\ue3ff])(.*?){_WORD_CLOSE}", re.DOTALL)
-_OWN = re.compile(r"[\ue000-\ue3ff]")
+_OWN = re.compile(r"[\ue000-\ue4ff]")
+_HEAD_END = "</head>"
 _ALIGNED = re.compile(r"text-align:(\w+)")
 _PLAIN_FIELDS = ("heading", "body", "tldr_strip")
 _ITEM_FIELDS = ("features", "summary_points", "stats")
@@ -65,6 +78,7 @@ class MarkedDeck:
     slides: list[SlideDict]
     paths: tuple[str, ...] = ()
     styles: tuple[str, ...] = ("",)
+    families: frozenset[FamilyName] = frozenset()
 
 
 @dataclass(frozen=True)
@@ -116,6 +130,7 @@ class _Marker:
         self.use = use
         self.paths: list[str] = []
         self.styles: list[str] = [""]
+        self.families: set[FamilyName] = set()
 
     def _style(self, css: str) -> str:
         """The character of a style; the plain one when there is no room for more."""
@@ -123,6 +138,13 @@ class _Marker:
             self.styles.append(css)
         known = self.styles.index(css) if css in self.styles else 0
         return chr(_FIRST_STYLE + known)
+
+    def _family(self, style: TextStyle | None) -> str:
+        """The character of a text's family, which is remembered."""
+        if style is None or style.family is None:
+            return chr(_FIRST_FAMILY)
+        self.families.add(style.family)
+        return chr(_FIRST_FAMILY + 1 + FAMILY_NAMES.index(style.family))
 
     def mark(self, text: object, path: str, plan: _Plan) -> object:
         """``text`` between marks, or as it is when it is empty or not asked for."""
@@ -138,7 +160,8 @@ class _Marker:
         number = chr(_FIRST_PATH + self.paths.index(path))
         step = chr(_FIRST_STEP + plan.steps.get(path, 0) - MIN_SIZE_STEP)
         weighed = self.use.scaling
-        style = self._style(text_css(plan.styles.get(path), weighed=weighed))
+        asked = plan.styles.get(path)
+        style = self._style(text_css(asked, weighed=weighed)) + self._family(asked)
         marks = WordMarks(_WORD_OPEN, _WORD_CLOSE, self._style, weighed)
         words = mark_words(words, plan.words.get(path, ()), marks)
         return f"{_OPEN}{number}{step}{style}{words}{_CLOSE}"
@@ -174,6 +197,7 @@ def mark_deck(slides: Sequence[SlideDict], use: MarkUse | None = None) -> Marked
         [marker.slide(slide) for slide in slides],
         tuple(marker.paths),
         tuple(marker.styles),
+        frozenset(marker.families),
     )
 
 
@@ -189,6 +213,13 @@ def mark_factor(text: str) -> float:
         return 1.0
     step = ord(match.group(2)) - _FIRST_STEP + MIN_SIZE_STEP
     return size_factor(max(MIN_SIZE_STEP, min(MAX_SIZE_STEP, step)))
+
+
+def mark_width(text: str) -> float:
+    """How much wider than the template's font a marked text runs; 1 for any other."""
+    match = _START.search(text)
+    chosen = 0 if match is None else ord(match.group(4)) - _FIRST_FAMILY
+    return FAMILIES[FAMILY_NAMES[chosen - 1]].width if chosen else 1.0
 
 
 def _with_words(text: str, styles: Sequence[str]) -> str:
@@ -215,6 +246,13 @@ def _text_attributes(factor: float, style: str) -> str:
     return f'{side} style="{";".join(rule for rule in rules if rule)}"'
 
 
+def _addresses(deck: MarkedDeck) -> list[str]:
+    """The stylesheets of the chosen families, ready to stand in the page."""
+    return [
+        html.escape(font_address(name), quote=True) for name in sorted(deck.families)
+    ]
+
+
 def resolve_marks(page: str, deck: MarkedDeck, use: MarkUse) -> str:
     """``page`` with each mark turned into the element ``use`` asks for."""
 
@@ -223,15 +261,23 @@ def resolve_marks(page: str, deck: MarkedDeck, use: MarkUse) -> str:
         if use.editing:
             path = deck.paths[ord(match.group(1)) - _FIRST_PATH]
             attributes += f' {EDIT_ATTRIBUTE}="{html.escape(path, quote=True)}"'
-        factor = mark_factor(match.group(0)) if use.scaling else 1.0
+        factor = mark_factor(match.group(0))
         style = deck.styles[ord(match.group(3)) - _FIRST_STYLE]
-        attributes += _text_attributes(factor, style)
-        words = _with_words(match.group(4), deck.styles)
+        attributes += _text_attributes(factor if use.scaling else 1.0, style)
+        if factor != 1 and not use.scaling:
+            attributes += f" {SIZED_ATTRIBUTE}"
+        words = _with_words(match.group(5), deck.styles)
         if not attributes:
             return words
         return f"<{TEXT_ELEMENT}{attributes}>{words}</{TEXT_ELEMENT}>"
 
-    return _OWN.sub("", _MARKED.sub(element, page))
+    drawn = _OWN.sub("", _MARKED.sub(element, page))
+    if not deck.families:
+        return drawn
+    links = "".join(
+        f'<link href="{address}" rel="stylesheet">\n' for address in _addresses(deck)
+    )
+    return drawn.replace(_HEAD_END, f"{links}{_HEAD_END}", 1)
 
 
 def draw_marked(
@@ -250,6 +296,7 @@ def draw_marked(
 __all__ = [
     "ALIGN_ATTRIBUTE",
     "EDIT_ATTRIBUTE",
+    "SIZED_ATTRIBUTE",
     "TEXT_ELEMENT",
     "WORD_ELEMENT",
     "MarkUse",
@@ -258,6 +305,7 @@ __all__ = [
     "has_marks",
     "mark_deck",
     "mark_factor",
+    "mark_width",
     "resolve_marks",
     "without_marks",
 ]

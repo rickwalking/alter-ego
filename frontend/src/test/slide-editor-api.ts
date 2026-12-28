@@ -2,6 +2,7 @@ import { http, HttpResponse } from "msw";
 import { API_ENDPOINTS } from "@/constants/api";
 import type {
   SlideEditorState,
+  SlideFont,
   SlideIssue,
   SlidePictures,
   SlideVersionSlides,
@@ -70,6 +71,27 @@ function tooLong(slides: SlideWork[]): SlideIssue[] {
       blocking: true,
     }));
 }
+
+const address = (family: string): string =>
+  `https://fonts.googleapis.com/css2?family=${family}&display=block`;
+
+/** Two of the families a person can choose: one with every form, one with a single weight. */
+export const FONTS: SlideFont[] = [
+  {
+    name: "Inter",
+    lightest: 100,
+    heaviest: 900,
+    italic: true,
+    address: address("Inter:ital,wght@0,100..900;1,100..900"),
+  },
+  {
+    name: "Anton",
+    lightest: 400,
+    heaviest: 400,
+    italic: false,
+    address: address("Anton"),
+  },
+];
 
 /** The editor's API with one draft, as strict about revisions and approvals. */
 export class SlideEditorApi {
@@ -148,6 +170,7 @@ export class SlideEditorApi {
       files: this.files ?? this.filesOfStage(),
       texts_final: this.textsFinal,
       on_instagram: this.onInstagram,
+      fonts: FONTS,
       slides: this.slides.map((one) => ({
         ...one,
         slide_type: "content",
@@ -216,13 +239,20 @@ export class SlideEditorApi {
       : "";
   }
 
+  private fontLinks(): string {
+    const used = JSON.stringify(this.slides.map(({ look }) => look));
+    return FONTS.filter(({ name }) => used.includes(`"${name}"`))
+      .map((font) => `<link rel="stylesheet" href="${font.address}">`)
+      .join("");
+  }
+
   private page(language: string): string {
     const drawn = this.slides.map(
       ({ index, texts }) =>
         `<li><div class="slide" id="s${index}"><h2><slide-text data-edit="heading">${texts[language]?.heading ?? ""}</slide-text></h2>` +
         `<p><slide-text data-edit="body">${texts[language]?.body ?? ""}</slide-text></p>${this.pictureOf(index)}</div></li>`,
     );
-    return `<!doctype html><html><head><link rel="stylesheet" href="https://fonts.example/x"><style>h2{color:red}</style></head><body><ul>${drawn.join("")}</ul><footer>f</footer></body></html>`;
+    return `<!doctype html><html><head><link rel="stylesheet" href="https://fonts.example/x">${this.fontLinks()}<style>h2{color:red}</style></head><body><ul>${drawn.join("")}</ul><footer>f</footer></body></html>`;
   }
 
   /** Answer the page's requests from this draft. */

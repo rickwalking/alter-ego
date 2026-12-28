@@ -38,8 +38,8 @@ The review and publish page never offers to approve or publish a carousel whose 
 - [x] WHEN making the files breaks off THEN the page SHALL say so at once and SHALL offer it again.
 - [x] WHEN a slide stops the files THEN the editor SHALL open, name the slide and make the files with the next save.
 - [x] WHEN new files of a finished carousel could not be made THEN the approval SHALL wait for them.
-- [ ] WHEN three people open a review page at once from one address THEN every picture SHALL load.
-- [ ] Seen on the live site.
+- [x] WHEN three people open a review page at once from one address THEN every picture SHALL load.
+- [x] Seen on the live site.
 
 ## Gherkin Scenarios
 
