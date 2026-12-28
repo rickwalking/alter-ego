@@ -15,6 +15,7 @@ from rag_backend.domain.constants.carousel import (
     IMAGE_STYLE_FLAT_EDITORIAL,
     IMAGE_STYLE_HYPERREAL,
     IMAGE_STYLE_NEO_ANIME,
+    IMAGE_STYLE_PHOTO_EDITORIAL,
     IMAGE_STYLE_POV_EDITORIAL,
 )
 from rag_backend.domain.models.slide_look import PictureName
@@ -36,6 +37,7 @@ class PictureStyle(StrEnum):
     NEO_ANIME = IMAGE_STYLE_NEO_ANIME
     FLAT_EDITORIAL = IMAGE_STYLE_FLAT_EDITORIAL
     POV_EDITORIAL = IMAGE_STYLE_POV_EDITORIAL
+    PHOTO_EDITORIAL = IMAGE_STYLE_PHOTO_EDITORIAL
 
 
 class AskPictureBody(BaseModel):

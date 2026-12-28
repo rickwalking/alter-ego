@@ -121,6 +121,7 @@ def slide_wish(deck: EditorDeck, slide: SlideWork, asked: PictureRequest) -> Sli
         shows=asked.scene,
         direction=" ".join(direction_of(deck.project.custom_visual_details)),
         can_change=asked.source is not None,
+        style=asked.style,
     )
 
 

@@ -66,6 +66,7 @@ _WISH = SlideWish(
     shows="Um quarto",
     direction="Cores frias.",
     can_change=True,
+    style="photo_editorial",
 )
 
 
@@ -143,7 +144,7 @@ def test_a_reading_needs_a_scene_or_a_question() -> None:
 
 def test_the_reader_sees_the_slide_and_the_present_picture() -> None:
     prompt = wish_prompt(_WISH)
-    for each in ("sem o homem", "Durma bem", "Um quarto", "Cores frias."):
+    for each in ("sem o homem", "Durma bem", "Um quarto", "Cores frias.", "Fotografia"):
         assert each in prompt
 
 

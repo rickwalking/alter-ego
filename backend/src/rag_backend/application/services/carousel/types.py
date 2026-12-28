@@ -61,6 +61,7 @@ IMAGE_PRESET_DISPLAY: dict[tuple[str, str], str] = {
     ("openai", "neo_anime"): "OpenAI Neo-Anime",
     ("openai", "flat_editorial"): "OpenAI Flat Editorial",
     ("openai", "pov_editorial"): "OpenAI Foto + Editorial (POV)",
+    ("openai", "photo_editorial"): "OpenAI Editorial Photo",
 }
 
 

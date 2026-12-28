@@ -36,6 +36,7 @@ from rag_backend.application.services.image_prompt_sanitizer import (
 )
 from rag_backend.domain.constants import IMAGE_MODEL_OPENAI, SHARED_IMAGES_DIR_NAME
 from rag_backend.domain.constants.ai_agents import ERR_INVALID_JSON
+from rag_backend.domain.constants.image_style_prompts import STYLE_NAMES
 from rag_backend.domain.constants.langfuse_tracing import (
     TRACE_CONTENT_TYPE_CAROUSEL,
     TRACE_FIELD_AGENT_NAME,
@@ -56,7 +57,7 @@ from rag_backend.modules.slide_editor.domain.picture_request import (
     WishReading,
 )
 
-_DOMAIN, _READ, _EDIT, _VERSION = "picture_wish", "slide", "edit", "v2"
+_DOMAIN, _READ, _EDIT, _VERSION = "picture_wish", "slide", "edit", "v3"
 _AGENT = "slide_designer"
 _TRACE_PHASE = "slide_picture"
 _NO_TEXT = "-"
@@ -82,6 +83,7 @@ def wish_prompt(wish: SlideWish) -> str:
             "shows": _data(wish.shows, "shows"),
             "direction": _data(wish.direction, "direction"),
             "wish": _data(wish.wish, "wish"),
+            "style": STYLE_NAMES.get(wish.style, wish.style),
         },
         version=_VERSION,
     )

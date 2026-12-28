@@ -98,7 +98,8 @@ it(
     );
     const styles = screen.getByLabelText("Style");
     expect(styles).toHaveValue("comic_neon");
-    expect(styles.querySelectorAll("option")).toHaveLength(6);
+    expect(styles.querySelectorAll("option")).toHaveLength(7);
+    expect(styles).toHaveTextContent("Editorial photo");
     expect(button(/^Ask the designer/)).toBeDisabled();
     await userEvent.type(wish(), "  a padlock on a desk ");
     await userEvent.selectOptions(styles, "cinematic");

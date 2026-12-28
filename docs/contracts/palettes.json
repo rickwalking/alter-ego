@@ -24,6 +24,10 @@
     },
     {
       "model": "openai",
+      "style": "photo_editorial"
+    },
+    {
+      "model": "openai",
       "style": "pov_editorial"
     }
   ],

@@ -104,7 +104,7 @@ def test_scout_styles_match_the_openai_combos_exactly() -> None:
     openai_styles = {
         style for model, style in SUPPORTED_IMAGE_COMBOS if model == IMAGE_MODEL_OPENAI
     }
-    assert openai_styles - {"pov_editorial"} == SCOUT_IMAGE_STYLES
+    assert openai_styles - {"pov_editorial", "photo_editorial"} == SCOUT_IMAGE_STYLES
     assert "pov_editorial" in openai_styles
     assert SCOUT_IMAGE_STYLES <= VALID_IMAGE_STYLES
     assert DEFAULT_IMAGE_STYLE == "flat_editorial"

@@ -13,6 +13,8 @@ export const IMAGE_STYLES = {
   FLAT_EDITORIAL: "flat_editorial",
   /** "Foto + Editorial" for Ponto de Vista decks. */
   POV_EDITORIAL: "pov_editorial",
+  /** Realistic photographs on every slide with a picture. */
+  PHOTO_EDITORIAL: "photo_editorial",
 } as const;
 
 /**
@@ -61,6 +63,12 @@ export const IMAGE_PRESETS = [
     model: IMAGE_MODELS.OPENAI,
     style: IMAGE_STYLES.POV_EDITORIAL,
     labelKey: "imagePresets.openai_pov_editorial",
+  },
+  {
+    value: "openai__photo_editorial",
+    model: IMAGE_MODELS.OPENAI,
+    style: IMAGE_STYLES.PHOTO_EDITORIAL,
+    labelKey: "imagePresets.openai_photo_editorial",
   },
 ] as const;
 

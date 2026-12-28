@@ -1,0 +1,27 @@
+---
+name: image_style_photo_moment
+version: "1.0.0"
+description: "What a photograph shows when only the title of its slide is known"
+
+template: |
+  {%- set shots = [
+    "One person at work, seen from the side, busy with the matter itself.",
+    "A close view of hands and one real object of the subject. No face.",
+    "Two people of different ages talking about it, one of them listening.",
+    "The place where this happens, with nobody in it and a trace of what was just done.",
+    "A person on their feet and on the move, in a corridor, a street or a workshop.",
+    "A table seen from above with the few things the subject is about.",
+    "A small figure in a large room or in front of a building, seen from far away.",
+    "A person who has stopped and thinks, near a window, the work out of focus behind them.",
+  ] -%}
+  A real moment that shows what this sentence means for the people it is about, not a symbol of it: "{{ title }}".
+  This picture: {{ shots[(number - 1) % (shots | length)] }}
+  It is one picture of a series, so leave out the usual office worker with a sheet of paper.
+
+model:
+  temperature: 0.0
+
+metadata:
+  author: "content-team"
+  created_at: "2026-12-27"
+  tags: ["carousel", "images"]

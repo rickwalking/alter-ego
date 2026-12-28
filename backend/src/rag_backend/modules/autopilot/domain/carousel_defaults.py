@@ -24,6 +24,7 @@ from rag_backend.domain.constants import (
     IMAGE_MODEL_OPENAI,
     IMAGE_STYLE_DEFAULT,
     IMAGE_STYLE_NEO_ANIME,
+    IMAGE_STYLE_PHOTO_EDITORIAL,
     IMAGE_STYLE_POV_EDITORIAL,
     SUPPORTED_IMAGE_COMBOS,
 )
@@ -50,12 +51,16 @@ from rag_backend.modules.autopilot.carousel_constants import (
 from rag_backend.modules.autopilot.constants import DAILY_CAP_TIMEZONE
 from rag_backend.modules.autopilot.domain.topic_text import tokens
 
-POV_ONLY_IMAGE_STYLES: frozenset[str] = frozenset({IMAGE_STYLE_POV_EDITORIAL})
+NOT_PROPOSED_IMAGE_STYLES: frozenset[str] = frozenset({
+    IMAGE_STYLE_POV_EDITORIAL,
+    IMAGE_STYLE_PHOTO_EDITORIAL,
+})
+"""Styles only a person chooses; the scout does not know them."""
 
 SCOUT_IMAGE_STYLES: frozenset[str] = frozenset(
     style
     for model, style in SUPPORTED_IMAGE_COMBOS
-    if model == IMAGE_MODEL_OPENAI and style not in POV_ONLY_IMAGE_STYLES
+    if model == IMAGE_MODEL_OPENAI and style not in NOT_PROPOSED_IMAGE_STYLES
 )
 
 DEFAULT_IMAGE_STYLE = IMAGE_STYLE_DEFAULT

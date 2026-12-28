@@ -1,0 +1,20 @@
+---
+name: image_style_photo_editorial
+version: "1.0.0"
+description: "The look of a realistic editorial photograph, before its scene"
+
+template: |
+  Realistic editorial photograph for a business magazine feature, natural window light, 50mm lens, shallow depth of
+  field, true skin texture, candid unposed moment, muted neutral colors on a {{ ground }} background{% if background %} near {{ background }}{% endif %}
+  {%- if accent %} with one quiet accent of {{ accent }} in a piece of clothing or an object{% endif %}.
+  Not an illustration, not a 3D render, no neon, no glow, no icons or diagrams floating in the air.
+  STRICT: no readable text, no logos, no captions, no UI labels, no watermarks.
+  ALSO STRICT: no real-world brand names, no likeness of any real person, no company logos.
+
+model:
+  temperature: 0.0
+
+metadata:
+  author: "content-team"
+  created_at: "2026-12-27"
+  tags: ["carousel", "images"]

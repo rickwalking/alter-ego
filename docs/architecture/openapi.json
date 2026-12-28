@@ -9912,7 +9912,8 @@
           "hyperreal",
           "neo_anime",
           "flat_editorial",
-          "pov_editorial"
+          "pov_editorial",
+          "photo_editorial"
         ],
         "title": "PictureStyle",
         "type": "string"
