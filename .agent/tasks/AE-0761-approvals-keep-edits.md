@@ -1,6 +1,6 @@
 # AE-0761 — An approval never leaves out changes made in the editor
 
-Status: In Development
+Status: Review
 Tier: T2
 Priority: High
 Type: Bug
@@ -53,3 +53,4 @@ Changes a person saved in the slide editor are never left out of the files witho
 ## Progress Log
 
 - 2026-12-28: found in the independent test of AE-0759; the paths were read in the code.
+- 2026-12-28: full local run green; an independent test of the commit passed.

@@ -43,7 +43,7 @@ A person changes the colour of every part of a slide in the editor, in every stu
 - [x] WHEN a colour is taken away THEN the template's own SHALL be back.
 - [x] WHEN nobody coloured a slide THEN its page and files SHALL stay as they were.
 - [x] WHEN a font is chosen THEN the text SHALL have it without waiting for the save.
-- [ ] Seen on the live site.
+- [x] Seen on the live site.
 
 ## Gherkin Scenarios
 
