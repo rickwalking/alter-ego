@@ -1,6 +1,6 @@
 # AE-0764 — A person's own words pass the voice score in every studio
 
-Status: In Development
+Status: Review
 Tier: T2
 Priority: High
 Type: Feature
@@ -42,6 +42,7 @@ A text that a person wrote by hand is not held for its voice score, in the perso
 
 - `backend/tests/features/person_text_passes_voice_ae0682.feature`
 - `backend/tests/features/own_words_autopilot_ae0764.feature`
+- `backend/tests/features/slides_step_ae0742.feature`
 
 ## Implementation Plan
 
@@ -51,6 +52,7 @@ A text that a person wrote by hand is not held for its voice score, in the perso
 ## Decision Log
 
 - 2026-12-28: the owner approved it for the personal studio.
+- In the editor the pictures now start as soon as the held slide is rewritten; the text is not judged again first.
 - One changed Portuguese word makes the slide a person's text, as in the company studios since AE-0682.
 - An opinion carousel is approved without a score only when a person wrote every slide.
 - The decision record of the dashboard autopilot said that such a text stops the autopilot. It is updated.

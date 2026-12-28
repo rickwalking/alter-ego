@@ -20765,7 +20765,7 @@
     },
     "/api/carousels/{project_id}/editor/pictures": {
       "post": {
-        "description": "Approve the texts with what was edited, and let the pictures follow.\n\nEdited texts the voice score held are judged again first; the pictures start when\nthey pass.",
+        "description": "Approve the texts with what was edited, and let the pictures follow.\n\nA text a person rewrote is not held for its voice score. When it holds another one,\nthe texts are judged again first, and the pictures start when they pass.",
         "operationId": "start_pictures_api_carousels__project_id__editor_pictures_post",
         "parameters": [
           {

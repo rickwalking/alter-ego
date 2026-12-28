@@ -53,7 +53,13 @@ Feature: One step for the slides, from the texts to the pictures
   Scenario: The voice score held the texts
     Given texts under the least voice score
     When the pictures are asked for
-    Then the edited texts are judged again and the untouched ones are refused
+    Then untouched texts are refused
+    And with only another text edited they are judged again
+
+  Scenario: A person rewrote the text the voice score held
+    Given a personal carousel with a text under the least voice score
+    When the owner rewrites that text and asks for the pictures
+    Then the pictures start
 
   Scenario: The pictures are asked for twice
     Given pictures that are being made or are there

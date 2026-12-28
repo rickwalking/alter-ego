@@ -152,8 +152,8 @@ async def start_pictures(
 ) -> StartPicturesResponse:
     """Approve the texts with what was edited, and let the pictures follow.
 
-    Edited texts the voice score held are judged again first; the pictures start when
-    they pass.
+    A text a person rewrote is not held for its voice score. When it holds another one,
+    the texts are judged again first, and the pictures start when they pass.
     """
     del request
     editor = deciding.editor
