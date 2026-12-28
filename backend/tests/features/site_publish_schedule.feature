@@ -31,6 +31,21 @@ Feature: Schedule an Instagram publish from the publish page
     When the owner picks the day after at 12:00
     Then the carousel is scheduled for the day after at 12:00 only
 
+  Scenario Outline: Schedule an approved carousel whose run ended without a post
+    Given an approved carousel whose autopilot run is <state>
+    When the owner schedules it from the publish page
+    Then the run is scheduled for that time and nothing is published yet
+
+    Examples:
+      | state          |
+      | expired        |
+      | publish_failed |
+
+  Scenario: A run that ended is not scheduled without the approval
+    Given a carousel that is not approved and whose autopilot run is expired
+    When the owner schedules it from the publish page
+    Then the schedule is refused and the run stays as it is
+
   Scenario: Cancel a schedule
     Given a carousel scheduled for tomorrow 18:00
     When the owner cancels the schedule

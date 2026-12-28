@@ -107,6 +107,10 @@ class FinalReviewApproval:
         )
         return result.status
 
+    async def is_approved(self, project_id: str) -> bool:
+        """The carousel is approved already; nothing is approved here."""
+        return _is_approved(await self._snapshot(project_id))
+
     async def release(self, run: AutopilotRun) -> bool:
         """Make the carousel public. False when it is missing."""
         project_id = run.carousel_project_id or ""

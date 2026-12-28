@@ -197,6 +197,7 @@ both callers take a compare-and-set publish claim first.
 | `escalated` | `awaiting_owner` / `rejected` / `generating` | Pedro fixes it in the web UI / the carousel is rejected (web UI or stuck auto-reject), or 72 h pass with no fix, or Pedro taps "Descartar" on a queue dead letter / Pedro taps "Tentar de novo" on a queue dead letter (AE-0523: resumes from the checkpoint) |
 | `publishing` | `published` / `publish_failed` / `awaiting_owner` | IG success / 3 retries exhausted / the editorial approve refused the owner's Approve (review stays open) |
 | `publish_failed` | `publishing` | Pedro taps [Retry], or publishes tapproved carousel on the site |
+| `expired` / `publish_failed` | `scheduled` | Pedro schedules the approved carousel on the site |
 | `expired` | `publishing` | Pedro publishes on the site a carousel approved there before the review window ended |
 
 Columns:

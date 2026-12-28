@@ -1488,6 +1488,7 @@
       "queued": "Na fila para publicação.",
       "published": "Publicado no Instagram.",
       "failed": "A publicação no Instagram falhou.",
+      "failedWithCode": "A publicação no Instagram falhou. Tente de novo em alguns minutos. Se continuar, informe este código a quem cuida do estúdio: {code}",
       "refusedAtWork": "O piloto automático ainda está trabalhando neste carrossel, ou já encerrou. Atualize a página e confira a situação dele antes de publicar.",
       "refusedInProgress": "Este carrossel já está sendo publicado. Espere um minuto e atualize a página.",
       "refusedReview": "A revisão final não pôde ser aprovada. Atualize a página e tente de novo.",

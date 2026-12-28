@@ -1,6 +1,7 @@
 """Publish an approved carousel of the autopilot through the HTTP route.
 
-Gherkin: tests/features/publish_after_studio_approval_ae0766.feature
+Gherkin: tests/features/publish_after_studio_approval_ae0766.feature and
+tests/features/site_publish_schedule.feature
 
 Real: the app, the route, the runs and claims on SQLite. Fake: Instagram.
 """
@@ -23,8 +24,10 @@ from tests.integration.test_site_publish_schedule_ae0643 import (
     _Api,
     _awaiting_run,
     _run_state,
+    _schedule,
     _session,
     _test_settings,
+    _tomorrow,
     api,
 )
 
@@ -117,3 +120,21 @@ class TestPublishAfterStudioApproval:
         assert resp.json()["detail"] == "autopilot_run_not_publishing"
         assert posted.await_count == 0
         assert (await _run_state(run_id))[0] == state
+
+    # Scenario: Schedule an approved carousel whose run ended without a post
+    @pytest.mark.parametrize("state", ["expired", "publish_failed"])
+    @pytest.mark.asyncio
+    async def test_an_ended_run_is_scheduled_then_posted_now(
+        self, api: _Api, state: str
+    ) -> None:
+        project_id = await _seed_completed_project(api.client)
+        run_id = await _run_in(project_id, state)
+        with _instagram(api) as posted:
+            scheduled = await _schedule(api, project_id, _tomorrow())
+            assert scheduled.status_code == 200, scheduled.text
+            assert posted.await_count == 0
+            kept, at = await _run_state(run_id)
+            assert kept == "scheduled"
+            assert at is not None
+            assert (await _publish(api, project_id)).status_code == 200
+        assert posted.await_count == 1

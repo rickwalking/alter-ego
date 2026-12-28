@@ -1488,6 +1488,7 @@
       "queued": "Queued for publishing.",
       "published": "Published to Instagram.",
       "failed": "Publishing on Instagram failed.",
+      "failedWithCode": "Publishing on Instagram failed. Try again in a few minutes. If it goes on, give this code to whoever runs the studio: {code}",
       "refusedAtWork": "The autopilot is still working on this carousel, or has closed it. Reload the page and check where it stands before publishing.",
       "refusedInProgress": "This carousel is already being published. Wait a minute and reload the page.",
       "refusedReview": "The final review could not be approved. Reload the page and try again.",

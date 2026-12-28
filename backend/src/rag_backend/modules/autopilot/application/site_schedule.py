@@ -5,7 +5,8 @@ releases nothing; the due tick publishes a carousel still approved then, or
 expires it. A carousel with an autopilot run is scheduled through the run (claim
 ``scheduled`` first, then approve; a refused approve reopens the review), so the
 Telegram card and the site show the same time. A carousel without a run gets a
-site schedule row. Every run move is a compare-and-set.
+site schedule row. A run that expired or failed to post is scheduled too, when its
+carousel is approved. Every run move is a compare-and-set.
 """
 
 from __future__ import annotations
@@ -99,6 +100,8 @@ class SiteSchedule:
         handlers: dict[_S, _RunHandler] = {
             _S.AWAITING_OWNER: self._schedule_run,
             _S.SCHEDULED: self._reschedule_run,
+            _S.EXPIRED: self._schedule_approved,
+            _S.PUBLISH_FAILED: self._schedule_approved,
         }
         handler = handlers.get(run.state)
         if handler is None:
@@ -152,6 +155,17 @@ class SiteSchedule:
         )
         return SiteScheduleResult(status=STATUS_APPROVE_REFUSED)
 
+    async def _schedule_approved(
+        self, run: AutopilotRun, at: datetime
+    ) -> SiteScheduleResult:
+        """A run that ended without a post, of a carousel that is approved."""
+        approved = await self._deps.approval.is_approved(run.carousel_project_id or "")
+        if run.ig_post_id or not approved:
+            return SiteScheduleResult(status=STATUS_NOT_ALLOWED)
+        if not await self._move(run, run.state, at):
+            return SiteScheduleResult(status=STATUS_NOT_ALLOWED)
+        return _scheduled(at)
+
     async def _reschedule_run(
         self, run: AutopilotRun, at: datetime
     ) -> SiteScheduleResult:
@@ -164,9 +178,9 @@ class SiteSchedule:
         self, run: AutopilotRun, expected: AutopilotRunState, at: datetime
     ) -> bool:
         reason = (
-            REASON_SITE_SCHEDULED
-            if expected is _S.AWAITING_OWNER
-            else REASON_SITE_RESCHEDULED
+            REASON_SITE_RESCHEDULED
+            if expected is _S.SCHEDULED
+            else REASON_SITE_SCHEDULED
         )
         return await self._deps.runs.transition(
             TransitionCommand(
