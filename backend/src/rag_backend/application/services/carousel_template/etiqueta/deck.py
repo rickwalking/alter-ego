@@ -35,7 +35,7 @@ from rag_backend.domain.constants.carousel_cta import CTA_GOAL_SEND, DEFAULT_CTA
 from rag_backend.domain.constants.presentation_roles import ROLE_SAVE
 from rag_backend.domain.models import CarouselProject
 from rag_backend.domain.models.slide_look import LOOK_KEY
-from rag_backend.domain.slide_objects import VISUAL_KEY
+from rag_backend.domain.slide_objects import LABELLED_POINTS, VISUAL_KEY
 from rag_backend.modules.business_profile import BusinessProfile, carousel_profile
 
 _OBJECT, _OBJECT_BELOW, _TAGS, _CHECKLIST, _CTA = (
@@ -184,9 +184,10 @@ def _labels(deck: _Deck, slide: SlideDict, composition: str) -> tuple[str, ...]:
     labels = library.label_texts(visual, deck.language)
     if composition == _CTA:
         return labels[: compositions.SIGN_OFF_LINES] or _default_labels(deck)
-    if library.requested_object(visual) != _TAGS:
+    if library.requested_object(visual) != LABELLED_POINTS:
         return ()
-    return labels[: len(compositions.copy_of(slide).points)]
+    drawn = labels[: len(compositions.copy_of(slide).points)]
+    return drawn if any(drawn) else ()
 
 
 def _inner(deck: _Deck, plan: _Plan) -> str:

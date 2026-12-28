@@ -50,6 +50,9 @@ from rag_backend.domain.constants.visual_templates import TEMPLATE_ETIQUETA
 from rag_backend.domain.models import CarouselProject
 from rag_backend.modules.business_profile import carousel_profile
 from rag_backend.modules.slide_editor.application.deck import EditorDeck
+from rag_backend.modules.slide_editor.application.labels import (
+    is_label,
+)
 from rag_backend.modules.slide_editor.constants import CODE_PHOTO_MISSING
 from rag_backend.modules.slide_editor.domain.models import (
     EditorRefusalError,
@@ -186,11 +189,12 @@ class Painter:
 
 
 def _all_texts(slide: SlideWork) -> dict[str, dict[str, int]]:
-    """A step for every text of the slide, so each one is marked."""
+    """A step for every text of the slide, so each one is marked; a label has none."""
     return {
         language: {
             path: slide.sizes.get(language, {}).get(path, 0)
             for path in slide.texts.get(language, {})
+            if not is_label(path)
         }
         for language in (LANGUAGE_PT, LANGUAGE_EN)
     }

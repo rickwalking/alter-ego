@@ -20,6 +20,7 @@ from rag_backend.application.services.carousel.localized_slide_builder import (
 from rag_backend.application.services.carousel.outline_normalize import (
     OUTLINE_FIELD_TITLE,
 )
+from rag_backend.application.services.carousel.owner_autofix_paths import ITEM_LISTS
 from rag_backend.application.services.carousel.presentation_casing_markers import (
     drop_casing_repair_markers,
 )
@@ -43,7 +44,9 @@ from rag_backend.domain.constants.workflow_state_fields import (
     STATE_FIELD_CONTENT_GATE_VALIDATION,
 )
 from rag_backend.domain.models.slide_look import STYLING_KEYS
+from rag_backend.domain.slide_objects import VISUAL_KEY
 
+_DRAWN_KEYS = (VISUAL_KEY, *STYLING_KEYS)
 _LOCALE_BY_PAYLOAD_KEY: dict[str, str] = {
     PRESENTATION_PT_KEY: LANGUAGE_PT,
     PRESENTATION_EN_KEY: LANGUAGE_EN,
@@ -79,7 +82,7 @@ def merge_localized_slide_edits(
                 updated[locale_key] = dict(payload)
                 drop_parse_failure_marker(updated, _LOCALE_BY_PAYLOAD_KEY[locale_key])
                 drop_casing_repair_markers(updated, _LOCALE_BY_PAYLOAD_KEY[locale_key])
-        updated.update({key: edit[key] for key in STYLING_KEYS if key in edit})
+        updated.update({key: edit[key] for key in _DRAWN_KEYS if key in edit})
         merged.append(updated)
     return merged
 
@@ -134,7 +137,7 @@ def _merge_one_draft(
     en_payload = as_dict(localized.get(PRESENTATION_EN_KEY))
     if en_payload is not None:
         updated[PRESENTATION_EN_KEY] = dict(en_payload)
-    updated.update({key: localized[key] for key in STYLING_KEYS if key in localized})
+    updated.update({key: localized[key] for key in _DRAWN_KEYS if key in localized})
     return updated
 
 
@@ -155,6 +158,14 @@ def _apply_edits_to_drafts(
     return updated_drafts
 
 
+def _without_deleted_lists(
+    translation: Mapping[str, object], english: Mapping[str, object]
+) -> dict[str, object]:
+    """The first translation without the lists a person took off the slide."""
+    gone = {name for name in ITEM_LISTS if name not in english}
+    return {key: value for key, value in translation.items() if key not in gone}
+
+
 def _apply_edits_to_translations(
     state: Mapping[str, object],
     merged_by_index: dict[int, dict[str, object]],
@@ -166,12 +177,11 @@ def _apply_edits_to_translations(
         index: dict(payload) for index, payload in existing.items()
     }
     for index, localized in merged_by_index.items():
-        heading, body = _locale_heading_body(
-            as_dict(localized.get(PRESENTATION_EN_KEY))
-        )
+        english = as_dict(localized.get(PRESENTATION_EN_KEY)) or {}
+        heading, body = _locale_heading_body(english)
         if not heading and not body:
             continue
-        entry = dict(result.get(index) or {})
+        entry = _without_deleted_lists(result.get(index) or {}, english)
         if heading:
             entry[OUTLINE_LEGACY_HEADING_KEY] = heading
         if body:

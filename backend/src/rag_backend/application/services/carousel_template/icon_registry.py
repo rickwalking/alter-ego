@@ -4,10 +4,10 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 
-from rag_backend.domain.constants.carousel_presentation import LUCIDE_ICON_ALLOWLIST
 from rag_backend.domain.models.carousel_presentation_adapters import (
     resolve_structured_item_icon_name,
 )
+from rag_backend.domain.slide_icons import EXTRA_ICONS, ICON_NAMES
 
 _ERR_UNKNOWN_LUCIDE_ICON = "icon_name is not in the Lucide allowlist"
 _SVG_OPEN = (
@@ -92,9 +92,9 @@ class UnknownLucideIconError(ValueError):
 def render_lucide_icon(icon_name: str) -> str:
     """Return inline Lucide SVG markup for an allowlisted icon_name."""
     normalized = icon_name.strip()
-    if normalized not in LUCIDE_ICON_ALLOWLIST:
+    if normalized not in ICON_NAMES:
         raise UnknownLucideIconError(_ERR_UNKNOWN_LUCIDE_ICON)
-    inner = _LUCIDE_INNER_SVG.get(normalized)
+    inner = _LUCIDE_INNER_SVG.get(normalized) or EXTRA_ICONS.get(normalized)
     if inner is None:
         raise UnknownLucideIconError(_ERR_UNKNOWN_LUCIDE_ICON)
     return f"{_SVG_OPEN}{inner}{_SVG_CLOSE}"

@@ -47,7 +47,7 @@ from rag_backend.application.services.carousel.types import (
 from rag_backend.domain.citations import with_citation
 from rag_backend.domain.models.carousel import CarouselSlide
 from rag_backend.domain.models.slide_look import STYLING_KEYS, with_styling
-from rag_backend.domain.slide_objects import with_visual
+from rag_backend.domain.slide_objects import VISUAL_KEY, with_visual
 
 _SLIDE_TYPE_KEY = "slide_type"
 _HEADING_KEY = "heading"
@@ -173,6 +173,8 @@ def _apply_record_to_slide(slide: CarouselSlide, record: dict[str, object]) -> b
         if key in record:
             copy.pop(key, None)
             copy = with_styling(copy, {key: record[key]})
+    if VISUAL_KEY in record and record[VISUAL_KEY] != current.get(VISUAL_KEY):
+        copy = with_visual(copy, record)
     if copy == stored:
         return False
     slide.heading = str(copy.pop(_HEADING_KEY))

@@ -37,6 +37,19 @@ export interface TextPlace {
   path: string;
 }
 
+/** A point of a list: where it was, or null for a new one, and its icon. */
+export interface Point {
+  from: number | null;
+  icon: string;
+}
+
+/** Other points for one list of a slide. */
+export interface Rearranged {
+  slide: number;
+  list: string;
+  points: Point[];
+}
+
 /** A stretch of a text as it is typed, by its characters. */
 export interface TextRange {
   start: number;
@@ -125,6 +138,8 @@ export interface SlideEditing {
   /** Put a text in place of another, as one step to undo. */
   replace: (place: TextPlace, text: string) => void;
   resize: (place: TextPlace, step: number) => void;
+  /** Other points for a list, or the same ones in another order or with other icons. */
+  arrange: (points: Rearranged) => void;
   restyle: (restyle: Restyle) => void;
   /** Put the background and shade of a slide on every slide. */
   /** One family for every text of every slide; without one, the template's own. */

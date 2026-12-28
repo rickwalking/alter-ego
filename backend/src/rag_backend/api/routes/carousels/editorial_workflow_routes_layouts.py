@@ -114,8 +114,8 @@ def _drawn(
                 sentence_pt=identity.cta_sentence(goal, LANGUAGE_PT) if closes else "",
                 sentence_en=identity.cta_sentence(goal, LANGUAGE_EN) if closes else "",
                 source=sources.get(number, ""),
-                labels_pt=list(labels_pt.get(number, ())),
-                labels_en=list(labels_en.get(number, ())),
+                labels_pt=[each for each in labels_pt.get(number, ()) if each],
+                labels_en=[each for each in labels_en.get(number, ()) if each],
             )
         )
     return [each for each in drawn if each.sentence_pt or each.source or each.labels_pt]

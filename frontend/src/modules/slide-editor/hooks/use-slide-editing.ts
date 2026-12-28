@@ -6,6 +6,7 @@ import {
   putBack,
   withAllApproved,
   withApproval,
+  withArranged,
   withLook,
   withPublished,
   withStep,
@@ -15,13 +16,14 @@ import {
 import { withFontOnAll } from "../lib/fonts";
 import { withLookOnAll } from "../lib/look";
 import type { Restyle, SlideEditing, TextPlace } from "../types";
+import type { Rearranged } from "../types";
 import { useAutosave } from "./use-autosave";
 import { useSlideHistory } from "./use-slide-history";
 import type { Autosave, SlideEditingInput, SlideHistory } from "./types";
 
 type SlideActions = Pick<
   SlideEditing,
-  "type" | "replace" | "resize" | "approve"
+  "type" | "replace" | "resize" | "arrange" | "approve"
 >;
 type LookActions = Pick<SlideEditing, "restyle" | "restyleAll" | "fontOnAll">;
 type DeckActions = Pick<
@@ -67,11 +69,16 @@ function useSlideActions(
       apply(withStep(now(), place, step), place.slide),
     [apply, now],
   );
+  const arrange = useCallback(
+    (points: Rearranged): void =>
+      apply(withArranged(now(), points), points.slide),
+    [apply, now],
+  );
   const approve = useCallback(
     (slide: number): void => apply(withApproval(now(), slide, true), slide),
     [apply, now],
   );
-  return { type, replace, resize, approve };
+  return { type, replace, resize, arrange, approve };
 }
 
 /** Changes of how slides look; moving one slider is one step to undo. */

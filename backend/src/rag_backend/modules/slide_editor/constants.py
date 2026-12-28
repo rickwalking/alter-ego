@@ -70,6 +70,9 @@ SAME_VERSION_WINDOW = timedelta(minutes=5)
 TEXT_MAX_CHARS = 4000
 MAX_TEXTS_PER_LANGUAGE = 60
 
+MAX_LIST_POINTS = 6
+"""More than any template draws; an older list may hold one or two it does not."""
+
 FEEDBACK_MAX_CHARS = 500
 
 REWORD_ATTEMPTS = 3
@@ -122,6 +125,8 @@ CODE_PICTURES_STARTED = "pictures_already_started"
 CODE_VOICE_TOO_LOW = "voice_score_too_low"
 CODE_NOTHING_TO_FINISH = "nothing_to_finish"
 CODE_UNKNOWN_TEXT = "unknown_text"
+CODE_POINT_EMPTY = "point_empty"
+CODE_LABEL_TOO_LONG = "label_too_long"
 CODE_PHOTO_MISSING = "slide_photo_missing"
 CODE_WORDS_CHANGED = "words_changed"
 CODE_NO_WORDS = "no_words_selected"
@@ -130,6 +135,7 @@ CODE_WRITER_UNAVAILABLE = "writer_unavailable"
 
 __all__ = [
     "CODE_DRAWS_ITS_OWN",
+    "CODE_LABEL_TOO_LONG",
     "CODE_NOTHING_TO_FINISH",
     "CODE_NO_PICTURES_LEFT",
     "CODE_NO_SUGGESTION",
@@ -138,6 +144,7 @@ __all__ = [
     "CODE_PICTURES_STARTED",
     "CODE_PICTURE_GONE",
     "CODE_PICTURE_UNDER_WAY",
+    "CODE_POINT_EMPTY",
     "CODE_SLIDES_HELD",
     "CODE_SLIDES_NOT_APPROVED",
     "CODE_SLIDES_NOT_READY",
@@ -151,6 +158,7 @@ __all__ = [
     "CODE_WORDS_CHANGED",
     "CODE_WRITER_UNAVAILABLE",
     "FEEDBACK_MAX_CHARS",
+    "MAX_LIST_POINTS",
     "MAX_TEXTS_PER_LANGUAGE",
     "MAX_VERSIONS",
     "OPEN_PICTURES_PER_CAROUSEL",

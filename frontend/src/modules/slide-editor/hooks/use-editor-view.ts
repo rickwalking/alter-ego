@@ -17,6 +17,7 @@ const NO_SLIDE: SlideWork = {
   sizes: {},
   approved: false,
   look: NO_LOOK,
+  lists: {},
 };
 
 type Steps = Pick<EditorView, "undo" | "redo">;

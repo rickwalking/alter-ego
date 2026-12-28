@@ -16,13 +16,18 @@ const slideFontSchema = z.object({
   address: z.string(),
 });
 
-/** The texts, size steps, approval and look of one slide. */
+/** An icon a point can have, as an image. */
+const slideIconSchema = z.object({ name: z.string(), drawing: z.string() });
+
+/** The texts, size steps, approval, look and points of one slide. */
 const slideWorkSchema = z.object({
   index: z.number(),
   texts: byLanguage(z.string()),
   sizes: byLanguage(z.number()),
   approved: z.boolean(),
   look: slideLookSchema.default(NO_LOOK),
+  /** The icon of each point, by list. */
+  lists: z.record(z.string(), z.array(z.string())).default({}),
 });
 
 const textLimitSchema = z.object({
@@ -77,6 +82,7 @@ export const slideEditorSchema = z.object({
   /** The files made next do not change the post that is there. */
   on_instagram: z.boolean(),
   fonts: z.array(slideFontSchema),
+  icons: z.array(slideIconSchema).default([]),
   slides: z.array(editorSlideSchema),
   issues: z.array(slideIssueSchema),
 });
@@ -137,6 +143,7 @@ export const slideRefusalSchema = z.object({
 });
 
 export type SlideFont = z.infer<typeof slideFontSchema>;
+export type SlideIcon = z.infer<typeof slideIconSchema>;
 export type SlidePictures = z.infer<typeof slidePicturesSchema>;
 export type StartPictures = z.infer<typeof startPicturesSchema>;
 export type SlideWork = z.infer<typeof slideWorkSchema>;

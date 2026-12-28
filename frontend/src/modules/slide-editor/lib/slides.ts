@@ -1,8 +1,10 @@
 import type { SlideEditorState, SlideWork } from "@/schemas/slide-editor";
 import { LANGUAGE_PT } from "../constants";
 import type { LookChange, TextPlace } from "../types";
+import type { Rearranged } from "../types";
 import { sameLook } from "./look";
 import { withMovedWords } from "./moved-words";
+import { samePoints, withPoints } from "./points";
 
 type ByLanguage<Value> = Record<string, Record<string, Value>>;
 
@@ -56,7 +58,8 @@ export function sameContent(one: SlideWork, other: SlideWork): boolean {
   return (
     sameByLanguage(trimmed(one.texts), trimmed(other.texts)) &&
     sameByLanguage(one.sizes, other.sizes) &&
-    sameLook(one.look, other.look)
+    sameLook(one.look, other.look) &&
+    samePoints(one, other)
   );
 }
 
@@ -73,12 +76,13 @@ export function slideAt<Slide extends SlideWork>(
 
 /** Only the work of each slide, without what the API adds to it. */
 export function workOf(slides: SlideWork[]): SlideWork[] {
-  return slides.map(({ index, texts, sizes, approved, look }) => ({
+  return slides.map(({ index, texts, sizes, approved, look, lists }) => ({
     index,
     texts,
     sizes,
     approved,
     look,
+    lists,
   }));
 }
 
@@ -150,8 +154,13 @@ export function withoutPublished(
 /** Every published text as it was; everything else stays changed. */
 export function withPublished(
   { slides: stored }: SlideEditorState,
-  slides: SlideWork[],
+  changed: SlideWork[],
 ): SlideWork[] {
+  const slides = changed.map((slide) => {
+    const own = slideAt(stored, slide.index);
+    const isKept = !own || samePoints(own, slide);
+    return isKept ? slide : (workOf([own])[0] ?? slide);
+  });
   return stored.reduce(
     (all, { index, published }) =>
       Object.entries(published).reduce(
@@ -189,6 +198,14 @@ export function withLook(
     ...each,
     look: change(each.look),
   }));
+}
+
+/** Other points in a list of a slide. */
+export function withArranged(
+  slides: SlideWork[],
+  { slide, list, points }: Rearranged,
+): SlideWork[] {
+  return withContent(slides, slide, (each) => withPoints(each, list, points));
 }
 
 export function withApproval(
@@ -277,7 +294,8 @@ function lookOn(from: SlideWork, texts: SlideWork["texts"]): SlideWork["look"] {
 
 /**
  * The newer slides with the changes made here on top. A slide changed here is open
- * again; one changed only by the other person is theirs.
+ * again; one changed only by the other person is theirs. Where points came, went or
+ * moved, texts of the two cannot be told apart, and the slide is the one made here.
  */
 export function onTopOf(
   newer: SlideWork[],
@@ -289,6 +307,9 @@ export function onTopOf(
     const own = slideAt(mine, theirs.index);
     if (!before || !own || sameContent(before, own)) {
       return theirs;
+    }
+    if (!samePoints(before, own) || !samePoints(before, theirs)) {
+      return { ...own, approved: false };
     }
     const typed = (text: string, language: string, path: string): string => {
       const now = own.texts[language]?.[path];

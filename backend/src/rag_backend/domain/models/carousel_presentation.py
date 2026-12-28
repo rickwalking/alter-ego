@@ -42,7 +42,6 @@ from rag_backend.domain.constants.carousel_presentation import (
     ERR_VALID_REPORT_HAS_VIOLATIONS,
     FEATURE_ITEM_MAX,
     FEATURE_ITEM_MIN,
-    LUCIDE_ICON_ALLOWLIST,
     SEVERITY_BLOCKER,
     STAT_ITEM_COUNT,
     SUMMARY_POINT_COUNT,
@@ -50,6 +49,7 @@ from rag_backend.domain.constants.carousel_presentation import (
     VALIDATION_STATUS_INVALID,
     VALIDATION_STATUS_VALID,
 )
+from rag_backend.domain.slide_icons import ICON_NAMES
 
 ViolationSeverity = Literal["blocker", "warning"]
 
@@ -62,7 +62,7 @@ ValidationStatus = Literal["valid", "invalid"]
 
 def _validate_lucide_icon_name(value: str) -> str:
     normalized = value.strip()
-    if normalized not in LUCIDE_ICON_ALLOWLIST:
+    if normalized not in ICON_NAMES:
         raise ValueError(ERR_ICON_NAME_NOT_ALLOWLISTED)
     return normalized
 

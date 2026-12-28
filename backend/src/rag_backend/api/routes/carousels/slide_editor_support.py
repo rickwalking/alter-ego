@@ -27,6 +27,7 @@ from rag_backend.api.routes.carousels.editorial_workflow_routes_support import (
 from rag_backend.api.schemas.slide_editor import (
     EditorSlideResponse,
     FontResponse,
+    IconResponse,
     SlideEditorRefusal,
     SlideEditorRefusalResponse,
     SlideEditorResponse,
@@ -339,6 +340,7 @@ def editor_response(
         texts_final=editor.mark.texts_final,
         on_instagram=editor.mark.on_instagram,
         fonts=FontResponse.offered(),
+        icons=IconResponse.offered(),
         slides=[
             EditorSlideResponse.model_validate({
                 **SlideWorkResponse.values(slide),
