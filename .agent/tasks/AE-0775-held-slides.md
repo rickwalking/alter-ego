@@ -1,6 +1,6 @@
 # AE-0775 — A carousel whose slides hold the pictures says what to fix
 
-Status: In Development
+Status: Review
 Tier: T1
 Priority: High
 Type: Bug
@@ -61,7 +61,7 @@ written by the text repair.
 
 ## Progress Log
 
-- 2026-12-28: built.
+- 2026-12-28: built; full checks green; pull request opened.
 
 ## Files Touched
 
