@@ -18,7 +18,7 @@ Each gate runs **once** per pull request (AE-0719). Before, both quality workflo
 
 | Run | Parts | How the parts become one result |
 |-----|-------|-------------------------------|
-| Backend tests | 4 | [`test_shard.py`](../../scripts/ci/test_shard.py) gives each file to one part. `backend / Test & Coverage` joins the coverage and fails when any part failed |
+| Backend tests | 4 | [`test_shard.py`](../../scripts/ci/test_shard.py) gives each file to one part, balanced by the seconds in `test_seconds.json`. In a job, [`test_workers.py`](../../scripts/ci/test_workers.py) runs one pytest per CPU, each with its own database. `backend / Test & Coverage` joins the coverage and fails when any part failed |
 | Backend mutation | 5 | Each part tests the mutants whose number ends in its digits. `backend / Mutation (blocking ≥75%)` adds the results up with [`mutation_score.py`](../../scripts/ci/mutation_score.py) and fails when a mutant has no result |
 | Frontend tests | 2 | `vitest --shard` |
 
