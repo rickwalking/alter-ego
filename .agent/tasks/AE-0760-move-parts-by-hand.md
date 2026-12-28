@@ -1,6 +1,6 @@
 # AE-0760 — Move the parts of a slide by hand
 
-Status: In Development
+Status: Review
 Tier: T2
 Priority: High
 Type: Feature
