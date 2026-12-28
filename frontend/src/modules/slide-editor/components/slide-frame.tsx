@@ -26,6 +26,9 @@ function frameStyle(box: FrameBox | null, width: number): CSSProperties {
 /** What a small drawing is not: read aloud, reached by keyboard or clicked. */
 const PICTURE = { tabIndex: -1, "aria-hidden": true, inert: true } as const;
 
+/** How the slide a person works on is found. */
+const LIVE = { "data-live-slide": "" } as const;
+
 /** One slide as the final files show it, as large as `room` allows. */
 export function SlideFrame({
   drawing,
@@ -58,7 +61,7 @@ export function SlideFrame({
         height={drawing.height}
         className="absolute left-0 top-0 max-w-none border-0"
         style={frameStyle(box, width)}
-        {...(live ? {} : PICTURE)}
+        {...(live ? LIVE : PICTURE)}
       />
     </div>
   );

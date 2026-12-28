@@ -21,9 +21,13 @@ from rag_backend.application.services.carousel.outline_normalize import (
     OUTLINE_FIELD_TITLE,
 )
 from rag_backend.application.services.carousel.title_scene import title_scene
-from rag_backend.application.services.carousel.types import SlideData
+from rag_backend.application.services.carousel.types import (
+    COPY_EXTRAS_FIELDS,
+    SlideData,
+)
 from rag_backend.domain.citations import CITATION_KEY, clean_citation
 from rag_backend.domain.models.slide_look import LOOK_KEY, clean_look
+from rag_backend.domain.slide_additions import ADDED_KEY
 from rag_backend.domain.slide_objects import VISUAL_KEY, clean_visual
 from rag_backend.domain.text_sizes import TEXT_SIZES_KEY, clean_text_sizes
 
@@ -83,7 +87,7 @@ def _structured_from_presentation(
     presentation: dict[str, object],
 ) -> dict[str, object]:
     payload: dict[str, object] = {}
-    for key in ("features", "stats", "insight", "summary_points", "tldr_strip"):
+    for key in COPY_EXTRAS_FIELDS:
         value = presentation.get(key)
         if value is not None:
             payload[key] = value
@@ -149,6 +153,9 @@ def _slide_data_from_draft(
         visual=clean_visual(input.draft.get(VISUAL_KEY)),
         text_sizes=clean_text_sizes(input.draft.get(TEXT_SIZES_KEY)),
         look=clean_look(input.draft.get(LOOK_KEY)),
+        added=added
+        if isinstance(added := structured_pt.get(ADDED_KEY), list)
+        else None,
     )
 
 

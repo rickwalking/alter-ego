@@ -10,10 +10,19 @@ from __future__ import annotations
 import re
 from collections.abc import Mapping, Sequence
 
-from rag_backend.domain.models.slide_look import Move
+from rag_backend.domain.models.slide_look import (
+    LOOK_KEY,
+    Move,
+    SlideLook,
+    look_of,
+)
+from rag_backend.domain.slide_additions import ADDED_KEY, added_texts
 
 MOVES_ATTRIBUTE = "data-moves"
 LABEL_PART, DRAWING_PART = "label", "drawing"
+ADDED_EDGE = 90
+"""Where an added text starts, from the left and the top, before it is moved."""
+
 _STATS = "stats"
 _ITEM = re.compile(r"^(\w+)\[(\d+)\]$")
 _CARDS = ":is(.feature-item, .summary-item, .pov-check-item)"
@@ -25,6 +34,23 @@ _LINES_BEFORE_BOXES = 2
 def part_of(path: str) -> str:
     """The part a text moves with: its item, or itself."""
     return path.partition(".")[0]
+
+
+def drawn_look(slide: Mapping[str, object]) -> SlideLook | None:
+    """The look of a slide, with a place for every text a person added to it.
+
+    An added text has no place of the template's own, so it counts as moved even where
+    it lies at the start.
+    """
+    raw = slide.get(LOOK_KEY)
+    look = raw if isinstance(raw, SlideLook) else look_of(raw)
+    added = {
+        f"{ADDED_KEY}[{at}]": Move() for at, _ in added_texts(slide.get(ADDED_KEY))
+    }
+    if not added:
+        return look
+    look = look or SlideLook()
+    return look.model_copy(update={"moves": added | look.moves})
 
 
 def moved_mark(part: str) -> str:
@@ -57,10 +83,34 @@ def _picture_part(part: str) -> tuple[str, str]:
     return element, f":has({element})"
 
 
+def _added_place(name: str, at: int, move: Move) -> str:
+    """The rule that shows an added text of slide ``name`` where it was put.
+
+    It gets a place and no shift, so its lines end at the edge of the slide.
+    """
+    left, top = ADDED_EDGE + move.x, ADDED_EDGE + move.y
+    return (
+        f'{name} .added-item[data-added="{at}"] {{ display: flex; '
+        f"left: calc({left} * var(--px, 1px)); top: calc({top} * var(--px, 1px)); }}\n"
+    )
+
+
+def _parted(name: str, moves: Mapping[str, Move]) -> tuple[str, dict[str, Move]]:
+    """The rules of the added texts, and the moves of the template's own parts."""
+    css, own = "", {}
+    for part, move in moves.items():
+        item = _ITEM.match(part)
+        if item is not None and item[1] == ADDED_KEY:
+            css += _added_place(name, int(item[2]), move)
+        else:
+            own[part] = move
+    return css, own
+
+
 def picture_moves(name: str, moves: Mapping[str, Move]) -> str:
     """The rules for slide ``name`` of the picture template."""
-    css = ""
-    for part, move in moves.items():
+    css, own = _parted(name, moves)
+    for part, move in own.items():
         element, around = _picture_part(part)
         place = f"calc({move.x} * var(--px)) calc({move.y} * var(--px))"
         css += _rule(name, (element,), f"translate: {place} !important;")
@@ -92,17 +142,20 @@ def _paper_part(part: str, place: str) -> list[tuple[tuple[str, ...], str]]:
 
 def paper_moves(name: str, moves: Mapping[str, Move]) -> str:
     """The rules for slide ``name`` of the paper template."""
-    return "".join(
+    css, own = _parted(name, moves)
+    return css + "".join(
         _rule(name, targets, body)
-        for part, move in moves.items()
+        for part, move in own.items()
         for targets, body in _paper_part(part, f"{move.x}px {move.y}px")
     )
 
 
 __all__ = [
+    "ADDED_EDGE",
     "DRAWING_PART",
     "LABEL_PART",
     "MOVES_ATTRIBUTE",
+    "drawn_look",
     "moved_mark",
     "moved_style",
     "paper_moves",

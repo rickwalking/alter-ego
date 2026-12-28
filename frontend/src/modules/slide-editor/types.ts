@@ -48,6 +48,8 @@ export interface Rearranged {
   slide: number;
   list: string;
   points: Point[];
+  /** Where the last of the points goes, for one that has no place of its own. */
+  move?: Move;
 }
 
 /** A stretch of a text as it is typed, by its characters. */

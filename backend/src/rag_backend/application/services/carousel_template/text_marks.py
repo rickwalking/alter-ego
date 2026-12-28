@@ -17,6 +17,7 @@ from typing import cast
 
 from rag_backend.application.services.carousel.types import SlideDict
 from rag_backend.application.services.carousel_template.moved_parts import (
+    drawn_look,
     moved_mark,
     part_of,
 )
@@ -28,12 +29,12 @@ from rag_backend.application.services.carousel_template.word_runs import (
 from rag_backend.domain.constants import LANGUAGE_PT
 from rag_backend.domain.constants.carousel import SLIDE_TYPE_CLOSING
 from rag_backend.domain.models.slide_look import (
-    LOOK_KEY,
     Move,
     SlideLook,
     TextStyle,
     WordStyle,
 )
+from rag_backend.domain.slide_additions import ADDED_KEY
 from rag_backend.domain.slide_fonts import (
     FAMILIES,
     FAMILY_NAMES,
@@ -72,7 +73,7 @@ _OWN = re.compile(r"[\ue000-\ue4ff]")
 _HEAD_END = "</head>"
 _ALIGNED = re.compile(r"text-align:(\w+)")
 _PLAIN_FIELDS = ("heading", "body", "tldr_strip")
-_ITEM_FIELDS = ("features", "summary_points", "stats")
+_ITEM_FIELDS = ("features", "summary_points", "stats", ADDED_KEY)
 _FEATURES, _ACTIONS = "features", "actions"
 _ITEM_TEXTS = ("title", "body", "label", "value", "detail")
 
@@ -123,7 +124,7 @@ class _Plan:
 
 def _plan(slide: SlideDict, language: str) -> _Plan | None:
     """The plan of a slide, or None when none of its texts is marked."""
-    look = slide.get(LOOK_KEY) or SlideLook()
+    look = drawn_look(slide) or SlideLook()
     plan = _Plan(
         slide.get(TEXT_SIZES_KEY) or {},
         look.styles_of(language),

@@ -26,6 +26,11 @@ Feature: Move the parts of a slide by hand
     When the slide is checked
     Then it is named, and it cannot be approved
 
+  Scenario: Close is not in the way
+    Given a title moved up to just under the number of its slide
+    When the slide is checked
+    Then nothing is named until the letters meet
+
   Scenario: Only what was moved is read
     Given a slide with a moved text and no other colours
     When it is checked whether its texts can be read

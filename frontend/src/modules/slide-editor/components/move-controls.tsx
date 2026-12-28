@@ -11,7 +11,7 @@ import {
 import { NeonButton } from "@/components/atoms/neon-button";
 import type { Move } from "@/schemas/slide-look";
 import { WAYS } from "../move-constants";
-import { isPoint, moveOf, stepped, withMove } from "../lib/moves";
+import { isAdded, isPoint, moveOf, stepped, withMove } from "../lib/moves";
 import type { MoveControlsProps, Way } from "../types-move";
 
 const ARROWS: Record<Way, LucideIcon> = {
@@ -29,6 +29,7 @@ export function MoveControls({
   const t = useTranslations("slideEditor.move");
   const { slide, editing, readOnly } = view;
   const move = moveOf(slide.look, part);
+  const hasOwnPlace = !isAdded(part);
   const isMoved = move.x !== 0 || move.y !== 0;
   const go = (to: Move, control?: string): void =>
     editing.restyle({
@@ -42,7 +43,7 @@ export function MoveControls({
       className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2"
     >
       <legend className="float-left mr-auto text-sm font-semibold">
-        {t(isPoint(part) ? "titlePoint" : "title")}
+        {t(hasOwnPlace && isPoint(part) ? "titlePoint" : "title")}
       </legend>
       <div className="flex items-center rounded-md border border-[var(--color-neon-card-border)]">
         {(Object.keys(WAYS) as Way[]).map((way) => {
@@ -64,7 +65,7 @@ export function MoveControls({
         })}
       </div>
       <p className="w-full text-sm text-text-muted">{t("hint")}</p>
-      {isMoved ? (
+      {hasOwnPlace && isMoved ? (
         <NeonButton
           variant="outline"
           className="h-11 w-full lg:h-9"

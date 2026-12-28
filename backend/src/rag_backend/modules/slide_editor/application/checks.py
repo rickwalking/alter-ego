@@ -26,6 +26,7 @@ from rag_backend.domain.constants.workflow_state_fields import STATE_FIELD_CLAIM
 from rag_backend.domain.models.carousel_presentation import (
     SlideValidationViolation,
 )
+from rag_backend.domain.slide_additions import ADDED_KEY
 from rag_backend.domain.slide_objects import LABEL_MAX_CHARS
 from rag_backend.modules.slide_editor.application.deck import EditorDeck
 from rag_backend.modules.slide_editor.application.labels import (
@@ -118,7 +119,8 @@ def _not_drawn(deck: EditorDeck, slides: Sequence[SlideWork]) -> list[SlideIssue
         SlideIssue(CODE_TOO_MANY_POINTS, _TOO_MANY_POINTS, slide.index, None, name)
         for slide in slides
         for name, icons in (slide.lists or {}).items()
-        if len(icons) > max(DRAWN_POINTS, len(own.get(slide.index, {}).get(name, ())))
+        if name != ADDED_KEY
+        and len(icons) > max(DRAWN_POINTS, len(own.get(slide.index, {}).get(name, ())))
     ]
 
 

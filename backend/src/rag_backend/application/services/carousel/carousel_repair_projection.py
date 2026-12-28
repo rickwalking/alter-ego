@@ -47,6 +47,7 @@ from rag_backend.application.services.carousel.types import (
 from rag_backend.domain.citations import with_citation
 from rag_backend.domain.models.carousel import CarouselSlide
 from rag_backend.domain.models.slide_look import STYLING_KEYS, with_styling
+from rag_backend.domain.slide_additions import ADDED_KEY
 from rag_backend.domain.slide_objects import VISUAL_KEY, with_visual
 
 _SLIDE_TYPE_KEY = "slide_type"
@@ -145,7 +146,8 @@ def _with_changes(
         value = after.get(key) or None
         if value == (before.get(key) or None):
             continue
-        merged.pop(_CONTENT_KIND_KEY, None)
+        if key != ADDED_KEY:
+            merged.pop(_CONTENT_KIND_KEY, None)
         merged.pop(key, None)
         if value is not None:
             merged[key] = value

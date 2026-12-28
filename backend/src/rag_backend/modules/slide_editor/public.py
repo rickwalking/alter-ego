@@ -53,6 +53,7 @@ from rag_backend.modules.slide_editor.application.reword import (
 from rag_backend.modules.slide_editor.application.work import (
     accept,
     changed_slides,
+    look_with_added,
     newly_approved,
     placed_on,
 )
@@ -175,6 +176,7 @@ __all__ = [
     "hidden_texts",
     "hold_carousel",
     "keep_picture",
+    "look_with_added",
     "newest_by_slide",
     "newly_approved",
     "open_deck",

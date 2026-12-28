@@ -1,7 +1,13 @@
 import type { Move, SlideLook } from "@/schemas/slide-look";
-import { FARTHEST, LOOSE_PARTS, MOVE_STEP, WAYS } from "../move-constants";
+import {
+  ADDED_EDGE,
+  FARTHEST,
+  LOOSE_PARTS,
+  MOVE_STEP,
+  WAYS,
+} from "../move-constants";
 import type { Way } from "../types-move";
-import { EDIT_ATTRIBUTE } from "../constants";
+import { ADDED_LIST, EDIT_ATTRIBUTE } from "../constants";
 
 const SLIDE = ".ig-slide-inner, [data-etiqueta-slide]";
 const POINT = /^\w+\[(\d+)\]$/;
@@ -18,6 +24,11 @@ export function partOf(path: string): string {
 /** Whether a part is a whole point of a list. */
 export function isPoint(part: string): boolean {
   return POINT.test(part);
+}
+
+/** Whether a part is a text a person added, which has no place of its own. */
+export function isAdded(part: string): boolean {
+  return part.startsWith(`${ADDED_LIST}[`);
 }
 
 /** Whether a part is no text: the label or the drawing. */
@@ -71,6 +82,9 @@ export function elementsOf(page: Document, part: string): Drawn[] {
     return text?.parentElement ? [text.parentElement] : [];
   }
   const number = Number(at);
+  if (isAdded(part)) {
+    return [...page.querySelectorAll<Drawn>(`[data-added="${number}"]`)];
+  }
   return [
     page.querySelectorAll<Drawn>(POINTS)[number],
     page.querySelectorAll<Drawn>(".art > .label")[number],
@@ -87,8 +101,28 @@ export function looseAt(target: EventTarget | null): string | null {
   return pressed?.closest("[data-art]") ? LOOSE_PARTS.DRAWING : null;
 }
 
+/** Put an added text where it goes; its lines end at the edge of the slide. */
+function placeAdded(element: Drawn, { x, y }: Move): void {
+  element.setAttribute(PLACED, "");
+  for (const [side, by] of [
+    ["left", x],
+    ["top", y],
+  ] as const) {
+    element.style.setProperty(
+      side,
+      `calc(${ADDED_EDGE + by} * var(--px, 1px))`,
+      "important",
+    );
+  }
+}
+
 /** Put a part where `move` says, and let nothing around it cut it off. */
-export function place(page: Document, part: string, { x, y }: Move): void {
+export function place(page: Document, part: string, move: Move): void {
+  if (isAdded(part)) {
+    elementsOf(page, part).forEach((element) => placeAdded(element, move));
+    return;
+  }
+  const { x, y } = move;
   const across = `calc(${x} * var(--px, 1px))`;
   const down = `calc(${y} * var(--px, 1px))`;
   for (const element of elementsOf(page, part)) {
@@ -114,7 +148,7 @@ export function showMoves(page: Document, { moves }: SlideLook): void {
     .querySelectorAll<HTMLStyleElement>(DRAWN_MOVES)
     .forEach((drawn) => drawn.setAttribute("media", "not all"));
   page.querySelectorAll<Drawn>(`[${PLACED}]`).forEach((element) => {
-    ["transform", "translate", "overflow"].forEach((name) =>
+    ["transform", "translate", "overflow", "left", "top"].forEach((name) =>
       element.style.removeProperty(name),
     );
     element.removeAttribute(PLACED);

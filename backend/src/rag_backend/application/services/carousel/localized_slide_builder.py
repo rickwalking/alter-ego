@@ -37,6 +37,7 @@ from rag_backend.domain.constants.presentation_policy import (
     DEFAULT_PRESENTATION_POLICY_VERSION,
 )
 from rag_backend.domain.models.slide_look import with_styling
+from rag_backend.domain.slide_additions import ADDED_KEY
 from rag_backend.domain.slide_objects import with_visual
 
 PRESENTATION_PT_KEY = "presentation_pt"
@@ -47,6 +48,7 @@ STRUCTURED_EXTRA_KEYS: tuple[str, ...] = (
     "insight",
     "summary_points",
     "actions",
+    ADDED_KEY,
     "tldr_strip",
     "content_kind",
     "creator_name",

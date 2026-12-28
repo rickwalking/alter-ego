@@ -58,7 +58,11 @@ from rag_backend.domain.models.carousel_presentation import (
 from rag_backend.domain.models.carousel_presentation_adapters import (
     detect_translation_shape_mismatch,
 )
+from rag_backend.domain.slide_additions import ADDED_KEY
 from rag_backend.domain.slide_icons import EXTRA_ICONS
+
+_NO_BUDGET = ""
+"""An added text is as long as the slide has room for."""
 
 REPAIR_TIMEOUT_SECONDS_DEFAULT = 60
 REPAIR_MAX_ATTEMPTS_PER_LOCALE = 1
@@ -214,6 +218,7 @@ def _validate_structured_sections(
         ("features", "feature_title", "feature_body"),
         ("summary_points", "summary_point_title", "summary_point_body"),
         ("actions", "closing_action_title", "closing_action_body"),
+        (ADDED_KEY, _NO_BUDGET, _NO_BUDGET),
     ]
     for field, title_key, body_key in sections:
         ctx.violations.extend(

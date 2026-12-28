@@ -1,5 +1,6 @@
 import type { SlideWork } from "@/schemas/slide-editor";
 import type { Move } from "@/schemas/slide-look";
+import { ADDED_LIST } from "../constants";
 import type { Point } from "../types";
 
 type ByLanguage<Value> = Record<string, Record<string, Value>>;
@@ -83,6 +84,20 @@ function carriedMoves(
   return Object.fromEntries([...others, ...own]);
 }
 
+/** The lists with these points; without an added text there is no list of them. */
+function listsWith(
+  { lists }: SlideWork,
+  list: string,
+  points: Point[],
+): SlideWork["lists"] {
+  if (list === ADDED_LIST && points.length === 0) {
+    return Object.fromEntries(
+      Object.entries(lists).filter(([name]) => name !== ADDED_LIST),
+    );
+  }
+  return { ...lists, [list]: points.map(({ icon }) => icon) };
+}
+
 /** The slide with other points in a list: their words, sizes and styles go along. */
 export function withPoints(
   slide: SlideWork,
@@ -100,7 +115,7 @@ export function withPoints(
   );
   return {
     ...slide,
-    lists: { ...slide.lists, [list]: points.map(({ icon }) => icon) },
+    lists: listsWith(slide, list, points),
     texts: inEveryLanguage(carry(slide.texts), (each) =>
       Object.keys(each).length > 0 ? { ...empty, ...each } : each,
     ),

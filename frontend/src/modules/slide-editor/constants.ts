@@ -74,6 +74,9 @@ export const ASK_REFUSALS: ReadonlySet<string> = new Set([
 
 /** As many points as every template draws. */
 export const MOST_POINTS = 4;
+/** The texts a person puts on a slide beside those of its template. */
+export const ADDED_LIST = "added";
+export const MOST_ADDED = 6;
 /** The icon of the first point of an empty list. */
 export const NEW_POINT_ICON = "circle-check";
 

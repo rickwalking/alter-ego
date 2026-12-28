@@ -15,8 +15,11 @@ from rag_backend.application.services.carousel_template.moved_parts import (
 _EDGE = 0.02
 """How close to the side of the slide a text may be moved, as a share of its width."""
 
-_COVERED = 0.2
-"""How much of a line another one may reach into; line boxes are taller than words."""
+_COVERED = 0.1
+"""How much of the letters of a line another one may reach into."""
+
+_ABOVE, _BELOW = 0.17, 0.1
+"""The empty share of a line over and under its letters."""
 
 _SWITCH_SCRIPT = f"""
 ({{off}}) => {{
@@ -44,7 +47,11 @@ _MISPLACED_SCRIPT = f"""
   const linesOf = (text) => {{
     const range = document.createRange();
     range.selectNodeContents(text);
-    return [...range.getClientRects()].filter((box) => box.width && box.height);
+    return [...range.getClientRects()].filter((box) => box.width && box.height)
+      .map(({{ left, right, top, bottom, height }}) => ({{
+        left, right, top: top + height * {_ABOVE}, bottom: bottom - height * {_BELOW},
+        height: height * (1 - {_ABOVE} - {_BELOW}),
+      }}));
   }};
   const look = (off) => {{
     moves.forEach((each) => {{ each.disabled = off; }});

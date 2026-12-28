@@ -53,6 +53,7 @@ from rag_backend.domain.models.carousel_presentation import (
     SlideValidationViolation,
     ViolationSeverity,
 )
+from rag_backend.domain.slide_additions import ADDED_KEY
 
 _FIELD_HEADING = "heading"
 _FIELD_BODY = "body"
@@ -63,6 +64,7 @@ _KEY_SUMMARY_POINTS = "summary_points"
 _ITEM_TITLE = "title"
 _ITEM_BODY = "body"
 _ITEM_LIST_FIELDS = (_KEY_FEATURES, _KEY_SUMMARY_POINTS, _KEY_ACTIONS)
+_WRITTEN_LISTS = (*_ITEM_LIST_FIELDS, ADDED_KEY)
 _SLIDE_TYPE_KEYS = ("slide_type", "type")
 _LISTS_OF_CODE: dict[str, tuple[str, ...]] = {
     VIOLATION_SUMMARY_POINTS_MISSING: (_KEY_SUMMARY_POINTS,),
@@ -208,7 +210,7 @@ def visible_fields(payload: Mapping[str, object]) -> list[tuple[str, str]]:
         (_FIELD_HEADING, text_of(payload, _FIELD_HEADING)),
         (_FIELD_BODY, text_of(payload, _FIELD_BODY)),
     ]
-    for list_field in _ITEM_LIST_FIELDS:
+    for list_field in _WRITTEN_LISTS:
         for index, item in enumerate(_items(payload, list_field)):
             fields.extend(
                 (f"{list_field}[{index}].{key}", text_of(item, key))

@@ -14,6 +14,8 @@ needs ``MIN_WRONG_LANGUAGE_MARKERS`` other-language markers, and a repeated sent
 needs ``MIN_REPEATED_SENTENCE_WORDS`` words.
 """
 
+from rag_backend.domain.slide_additions import ADDED_KEY
+
 PRESENTATION_POLICY_LEGACY_NEON_V2 = "legacy_neon_v2"
 PRESENTATION_POLICY_HERO_LOWER_THIRD_V1 = "hero_lower_third_v1"
 
@@ -148,6 +150,7 @@ LEGACY_STRUCTURED_EXTRA_KEYS: tuple[str, ...] = (
     "insight",
     "summary_points",
     "tldr_strip",
+    ADDED_KEY,
 )
 
 LUCIDE_ICON_ALLOWLIST: frozenset[str] = frozenset({

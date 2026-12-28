@@ -8,6 +8,7 @@ export function IconPicker({
   id,
   icons,
   chosen,
+  canBeNone = false,
   onChoose,
 }: Readonly<IconPickerProps>): React.ReactElement {
   const t = useTranslations("slideEditor.icons");
@@ -18,6 +19,19 @@ export function IconPicker({
       aria-label={t("choose")}
       className="grid max-h-56 grid-cols-6 gap-1 overflow-y-auto pb-1 mb-2"
     >
+      {canBeNone ? (
+        <button
+          type="button"
+          aria-pressed={chosen === ""}
+          className={cn(
+            "col-span-6 min-h-11 rounded-md border text-sm hover:bg-neon-cyan-dim",
+            chosen === "" ? "border-neon-cyan" : "border-transparent",
+          )}
+          onClick={() => onChoose("")}
+        >
+          {t("none")}
+        </button>
+      ) : null}
       {icons.map(({ name, drawing }) => (
         <button
           key={name}

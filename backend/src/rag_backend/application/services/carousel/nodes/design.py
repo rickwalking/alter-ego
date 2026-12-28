@@ -81,6 +81,7 @@ def run_design(
             "insight": s.insight,
             "summary_points": s.summary_points,
             "tldr_strip": s.tldr_strip,
+            "added": s.added,
             "citation": s.citation,
             "visual": s.visual,
             "text_sizes": (s.text_sizes or {}).get(locale),

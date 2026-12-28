@@ -33,6 +33,7 @@ from rag_backend.domain.constants.carousel import LANGUAGE_PT
 from rag_backend.domain.constants.presentation_policy import (
     DEFAULT_PRESENTATION_POLICY_VERSION,
 )
+from rag_backend.domain.slide_additions import ADDED_KEY
 
 _STATE_OUTLINE = "outline"
 _STATE_SLIDE_DRAFTS = "slide_drafts"
@@ -42,7 +43,7 @@ _PRESENTATION_PT_KEY = "presentation_pt"
 _PRESENTATION_EN_KEY = "presentation_en"
 _DRAFT_TEXT_KEY = "draft_text"
 _SLIDE_TYPE_KEY = "slide_type"
-_STRUCTURED_LIST_FIELDS = ("features", "summary_points", "actions")
+_STRUCTURED_LIST_FIELDS = ("features", "summary_points", "actions", ADDED_KEY)
 _STRUCTURED_ITEM_TEXT_FIELDS = ("title", "body")
 _PRESENTATION_TEXT_FIELDS = (
     "heading",
@@ -52,6 +53,7 @@ _PRESENTATION_TEXT_FIELDS = (
     "creator_handle",
     "creator_website",
 )
+_NO_BUDGET = ""
 _BUDGET_KEY_SUMMARY_POINT_TITLE = "summary_point_title"
 _BUDGET_KEY_SUMMARY_POINT_BODY = "summary_point_body"
 _BUDGET_KEY_FEATURE_TITLE = "feature_title"
@@ -62,6 +64,7 @@ _STRUCTURED_BUDGET_KEYS: dict[str, tuple[str, str]] = {
     "summary_points": (_BUDGET_KEY_SUMMARY_POINT_TITLE, _BUDGET_KEY_SUMMARY_POINT_BODY),
     "features": (_BUDGET_KEY_FEATURE_TITLE, _BUDGET_KEY_FEATURE_BODY),
     "actions": (_BUDGET_KEY_CLOSING_ACTION_TITLE, _BUDGET_KEY_CLOSING_ACTION_BODY),
+    ADDED_KEY: (_NO_BUDGET, _NO_BUDGET),
 }
 
 
