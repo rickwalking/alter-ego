@@ -15,6 +15,7 @@ from rag_backend.application.services.carousel.theme_resolver import (
 )
 from rag_backend.application.services.carousel.types import SlideData, SlideDict
 from rag_backend.application.services.carousel_template import CarouselTemplateBuilder
+from rag_backend.application.services.carousel_template.identity import closing_line
 from rag_backend.application.services.carousel_template.strategies.registry import (
     SlideLayoutRegistry,
 )
@@ -22,7 +23,13 @@ from rag_backend.application.services.carousel_template.text_marks import (
     MarkUse,
     draw_marked,
 )
-from rag_backend.domain.constants import ENCODING_UTF8, LANGUAGE_EN, LANGUAGE_PT
+from rag_backend.domain.closing_line import CLOSING_LINE_KEY
+from rag_backend.domain.constants import (
+    ENCODING_UTF8,
+    LANGUAGE_EN,
+    LANGUAGE_PT,
+    SLIDE_TYPE_CTA,
+)
 from rag_backend.domain.constants.visual_templates import TEMPLATE_ETIQUETA
 from rag_backend.domain.models import CarouselProject
 from rag_backend.domain.models.slide_look import look_of
@@ -42,6 +49,15 @@ def _read_design_overrides(output_dir: str | None) -> str | None:
         return path.read_text(encoding=ENCODING_UTF8)
     except OSError:
         return None
+
+
+def _closing_line(
+    slide: SlideData, project: CarouselProject, language: str
+) -> str | None:
+    """The last slide's line, so that it can be marked like its other texts."""
+    if slide.slide_type != SLIDE_TYPE_CTA:
+        return None
+    return closing_line({CLOSING_LINE_KEY: slide.closing_line}, project, language)
 
 
 def run_design(
@@ -82,6 +98,7 @@ def run_design(
             "summary_points": s.summary_points,
             "tldr_strip": s.tldr_strip,
             "added": s.added,
+            "closing_line": _closing_line(s, project, language or project.language),
             "citation": s.citation,
             "visual": s.visual,
             "text_sizes": (s.text_sizes or {}).get(locale),

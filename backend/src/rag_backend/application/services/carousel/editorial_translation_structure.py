@@ -24,6 +24,7 @@ from rag_backend.application.services.carousel.localized_slide_builder import (
     STRUCTURED_EXTRA_KEYS,
 )
 from rag_backend.application.services.carousel.owner_autofix_paths import ITEM_LISTS
+from rag_backend.domain.closing_line import CLOSING_LINE_KEY
 
 TLDR_STRIP_KEY = "tldr_strip"
 _ITEM_TEXT_KEYS: tuple[str, ...] = ("title", "body")
@@ -94,7 +95,7 @@ def structured_translation(
     structured: dict[str, object] = {}
     for key in STRUCTURED_EXTRA_KEYS:
         pt_value = draft.get(key)
-        if pt_value is None:
+        if pt_value is None or key == CLOSING_LINE_KEY:
             continue
         value = _translated_value(key, pt_value, answer)
         if value is not None:

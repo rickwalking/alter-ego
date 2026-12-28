@@ -129,6 +129,7 @@ CODE_VOICE_TOO_LOW = "voice_score_too_low"
 CODE_NOTHING_TO_FINISH = "nothing_to_finish"
 CODE_UNKNOWN_TEXT = "unknown_text"
 CODE_POINT_EMPTY = "point_empty"
+CODE_LINE_EMPTY = "closing_line_empty"
 CODE_TOO_MANY_POINTS = "too_many_points"
 CODE_LABEL_TOO_LONG = "label_too_long"
 CODE_PHOTO_MISSING = "slide_photo_missing"
@@ -140,6 +141,7 @@ CODE_WRITER_UNAVAILABLE = "writer_unavailable"
 __all__ = [
     "CODE_DRAWS_ITS_OWN",
     "CODE_LABEL_TOO_LONG",
+    "CODE_LINE_EMPTY",
     "CODE_NOTHING_TO_FINISH",
     "CODE_NO_PICTURES_LEFT",
     "CODE_NO_SUGGESTION",

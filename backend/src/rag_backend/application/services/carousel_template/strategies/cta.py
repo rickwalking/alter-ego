@@ -5,8 +5,10 @@ from collections.abc import Mapping
 
 from typing_extensions import override
 
+from rag_backend.application.services.carousel_template.helpers import _render_inline
 from rag_backend.application.services.carousel_template.identity import (
     SlideIdentity,
+    closing_line,
     handle_with_at,
     slide_identity,
 )
@@ -47,9 +49,7 @@ class CtaCenteredStrategy:
         language: str = opts.get("language", "pt")  # type: ignore[assignment]
         identity = slide_identity(project)
         handle_html = html.escape(handle_with_at(identity.handle), quote=True)
-        cta_text = html.escape(
-            identity.cta_sentence(project.cta_goal, language), quote=True
-        )
+        cta_text = _render_inline(closing_line(slide, project, language))
         counter = format_slide_counter(str(slide.get("number", "")), total_slides)
         return f"""\
   <div class="slide-content slide-closing">

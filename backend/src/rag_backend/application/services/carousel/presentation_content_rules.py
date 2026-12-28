@@ -31,6 +31,7 @@ from rag_backend.application.services.carousel.owner_autofix_text import (
 from rag_backend.application.services.carousel.presentation_policy_types import (
     CarouselPresentationPolicy,
 )
+from rag_backend.domain.closing_line import CLOSING_LINE_KEY
 from rag_backend.domain.constants.carousel import (
     LANGUAGE_EN,
     SLIDE_TYPE_CLOSING,
@@ -216,6 +217,8 @@ def visible_fields(payload: Mapping[str, object]) -> list[tuple[str, str]]:
                 (f"{list_field}[{index}].{key}", text_of(item, key))
                 for key in (_ITEM_TITLE, _ITEM_BODY)
             )
+    if line := text_of(payload, CLOSING_LINE_KEY):
+        fields.append((CLOSING_LINE_KEY, line))
     return fields
 
 

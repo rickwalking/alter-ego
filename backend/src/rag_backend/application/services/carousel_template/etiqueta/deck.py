@@ -21,7 +21,10 @@ from rag_backend.application.services.carousel_template.etiqueta.styles import (
     SHARED_FILTERS,
     stylesheet,
 )
-from rag_backend.application.services.carousel_template.identity import slide_identity
+from rag_backend.application.services.carousel_template.identity import (
+    closing_line,
+    slide_identity,
+)
 from rag_backend.application.services.carousel_template.moved_parts import (
     drawn_look,
     moved_style,
@@ -207,7 +210,7 @@ def _inner(deck: _Deck, plan: _Plan) -> str:
         identity = slide_identity(deck.project)
         return compositions.cta_slide(
             compositions.SignOff(
-                sentence=identity.cta_sentence(deck.project.cta_goal, deck.language),
+                sentence=closing_line(plan.slide, deck.project, deck.language),
                 identity=identity,
                 labels=labels,
                 language=deck.language,
@@ -260,8 +263,7 @@ def _words(deck: _Deck, plan: _Plan) -> DrawnText:
     labels = _labels(deck, plan.slide, plan.composition)
     added = added_words(plan.slide.get(ADDED_KEY))
     if plan.composition == _CTA:
-        identity = slide_identity(deck.project)
-        sentence = identity.cta_sentence(deck.project.cta_goal, deck.language)
+        sentence = closing_line(plan.slide, deck.project, deck.language)
         return DrawnText((sentence, *labels, *added))
     copy = compositions.copy_of(plan.slide)
     points = (text for point in copy.points for text in point)

@@ -6,7 +6,7 @@ from rag_backend.application.services.carousel.types import SlideDict
 from rag_backend.application.services.carousel_template.helpers import (
     _render_inline,
 )
-from rag_backend.application.services.carousel_template.identity import slide_identity
+from rag_backend.application.services.carousel_template.identity import closing_line
 from rag_backend.application.services.carousel_template.slide_number import (
     format_slide_counter,
 )
@@ -130,10 +130,7 @@ def _render_cta_slide(
         else ""
     )
 
-    cta_text = html.escape(
-        slide_identity(project).cta_sentence(project.cta_goal, language),
-        quote=True,
-    )
+    cta_text = _render_inline(closing_line(slide, project, language))
 
     counter = format_slide_counter(str(slide["number"]), total_slides)
     return f"""\

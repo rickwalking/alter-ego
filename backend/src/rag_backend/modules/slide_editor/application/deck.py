@@ -42,6 +42,10 @@ from rag_backend.domain.constants.content_feedback import (
 )
 from rag_backend.domain.models import CarouselProject, CarouselStatus
 from rag_backend.domain.models.carousel import CarouselSlide
+from rag_backend.modules.slide_editor.application.closing import (
+    with_closing_lines,
+    write_closing_lines,
+)
 from rag_backend.modules.slide_editor.application.drafts import CurrentSlides
 from rag_backend.modules.slide_editor.application.work import (
     Record,
@@ -117,7 +121,8 @@ class EditorDeck:
     def current(self) -> CurrentSlides:
         """The slides an editor starts from; those of finished files are approved."""
         slides = work_from_records(self.records, approved=self.finished)
-        return CurrentSlides(slides, fingerprint(slides))
+        offered = with_closing_lines(slides, self.records, self.project)
+        return CurrentSlides(offered, fingerprint(slides))
 
     @cached_property
     def languages(self) -> tuple[str, ...]:
@@ -127,7 +132,8 @@ class EditorDeck:
 
     def records_of(self, slides: Sequence[SlideWork]) -> list[Record]:
         """The slide records with the work of ``slides``."""
-        return records_with_work(self.records, slides)
+        records = records_with_work(self.records, slides)
+        return write_closing_lines(records, slides, self.project)
 
     def slide_data(self, slides: Sequence[SlideWork]) -> list[SlideData]:
         """What the renderer receives for ``slides``, as it does for the final files."""

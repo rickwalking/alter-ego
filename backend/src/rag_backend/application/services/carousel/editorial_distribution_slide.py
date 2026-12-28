@@ -26,6 +26,7 @@ from rag_backend.application.services.carousel.types import (
     SlideData,
 )
 from rag_backend.domain.citations import CITATION_KEY, clean_citation
+from rag_backend.domain.closing_line import CLOSING_LINE_KEY, own_closing_line
 from rag_backend.domain.models.slide_look import LOOK_KEY, clean_look
 from rag_backend.domain.slide_additions import ADDED_KEY
 from rag_backend.domain.slide_objects import VISUAL_KEY, clean_visual
@@ -156,6 +157,7 @@ def _slide_data_from_draft(
         added=added
         if isinstance(added := structured_pt.get(ADDED_KEY), list)
         else None,
+        closing_line=own_closing_line(structured_pt.get(CLOSING_LINE_KEY)),
     )
 
 

@@ -7,9 +7,11 @@ profile.
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import dataclass
 
 from rag_backend.application.services.carousel_template.cta_copy import cta_copy
+from rag_backend.domain.closing_line import CLOSING_LINE_KEY, own_closing_line
 from rag_backend.domain.constants import SHARED_IMAGES_DIR_NAME
 from rag_backend.domain.models import CarouselProject
 from rag_backend.modules.business_profile import LocalizedCta, carousel_profile
@@ -50,6 +52,14 @@ def slide_identity(project: CarouselProject) -> SlideIdentity:
     )
 
 
+def closing_line(
+    slide: Mapping[str, object], project: CarouselProject, language: str
+) -> str:
+    """What the last slide says: the line written for it, or the studio's sentence."""
+    own = own_closing_line(slide.get(CLOSING_LINE_KEY))
+    return own or slide_identity(project).cta_sentence(project.cta_goal, language)
+
+
 def project_avatar_src(project: CarouselProject) -> str | None:
     """The project's own avatar; a staged managed asset wins over a legacy URL."""
     if project.creator_asset_id is not None and project.creator_asset_staged_path:
@@ -63,6 +73,7 @@ def _asset_src(asset: str | None) -> str | None:
 
 __all__ = [
     "SlideIdentity",
+    "closing_line",
     "handle_with_at",
     "project_avatar_src",
     "slide_identity",

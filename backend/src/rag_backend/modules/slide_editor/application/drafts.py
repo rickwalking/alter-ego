@@ -11,6 +11,7 @@ from dataclasses import dataclass, replace
 from datetime import datetime
 from typing import Protocol
 
+from rag_backend.domain.closing_line import CLOSING_LINE_KEY
 from rag_backend.modules.slide_editor.application.labels import (
     filled_labels,
 )
@@ -85,7 +86,8 @@ class CurrentSlides:
     def settled(self, slides: Sequence[SlideWork]) -> tuple[SlideWork, ...]:
         """``slides``, where one changed back is as approved as the carousel's own.
 
-        Work kept before slides had lists has the carousel's own points and labels.
+        Work kept before slides had lists has the carousel's own points and labels, and
+        work kept before the closing line could change has the studio's.
         """
         own = {slide.index: slide for slide in self.slides}
         settled = []
@@ -94,10 +96,23 @@ class CurrentSlides:
             if known and slide.lists is None:
                 texts = filled_labels(slide.texts, known.texts)
                 slide = replace(slide, texts=texts, lists=known.lists)
+            if known:
+                slide = _with_missing_line(slide, known)
             if known and known.approved and slide.same_content(known):
                 slide = replace(slide, approved=True)
             settled.append(slide)
         return tuple(settled)
+
+
+def _with_missing_line(slide: SlideWork, known: SlideWork) -> SlideWork:
+    """``slide`` with the closing line of ``known`` in a language that has none."""
+    texts = {
+        language: {CLOSING_LINE_KEY: line, **own}
+        if own and (line := known.texts.get(language, {}).get(CLOSING_LINE_KEY))
+        else own
+        for language, own in slide.texts.items()
+    }
+    return replace(slide, texts=texts)
 
 
 @dataclass(frozen=True)

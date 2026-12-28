@@ -45,6 +45,7 @@ from rag_backend.application.services.carousel.types import (
     english_body,
 )
 from rag_backend.domain.citations import with_citation
+from rag_backend.domain.closing_line import CLOSING_LINE_KEY
 from rag_backend.domain.models.carousel import CarouselSlide
 from rag_backend.domain.models.slide_look import STYLING_KEYS, with_styling
 from rag_backend.domain.slide_additions import ADDED_KEY
@@ -146,7 +147,7 @@ def _with_changes(
         value = after.get(key) or None
         if value == (before.get(key) or None):
             continue
-        if key != ADDED_KEY:
+        if key not in {ADDED_KEY, CLOSING_LINE_KEY}:
             merged.pop(_CONTENT_KIND_KEY, None)
         merged.pop(key, None)
         if value is not None:

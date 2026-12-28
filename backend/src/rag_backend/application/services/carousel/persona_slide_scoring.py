@@ -28,6 +28,7 @@ from rag_backend.application.services.carousel.persona_judge import (
     VoiceJudge,
     judge_voice,
 )
+from rag_backend.domain.closing_line import CLOSING_LINE_KEY
 from rag_backend.domain.constants.carousel_workflow import SLIDE_DRAFT_TEXT_KEY
 from rag_backend.domain.constants.persona import PERSON_TEXT_KEY
 from rag_backend.domain.constants.slide_fix import (
@@ -83,6 +84,7 @@ def voice_text(draft: Mapping[str, object]) -> str:
     heading = _text(source, _HEADING_KEY) or _text(draft, _TITLE_KEY)
     body = _text(source, _BODY_KEY) or _text(draft, SLIDE_DRAFT_TEXT_KEY)
     lines = [heading, body, *_item_lines(source), _text(source, _TLDR_KEY)]
+    lines.append(_text(source, CLOSING_LINE_KEY))
     return _LINE_SEPARATOR.join(line for line in lines if line)
 
 

@@ -31,6 +31,7 @@ from rag_backend.application.services.carousel.slide_parse_failures import (
     missing_canonical_keys,
 )
 from rag_backend.domain.citations import with_citation
+from rag_backend.domain.closing_line import CLOSING_LINE_KEY
 from rag_backend.domain.constants.carousel import LANGUAGE_EN, LANGUAGE_PT
 from rag_backend.domain.constants.news_quotes import INSIGHT_KEY
 from rag_backend.domain.constants.presentation_policy import (
@@ -49,6 +50,7 @@ STRUCTURED_EXTRA_KEYS: tuple[str, ...] = (
     "summary_points",
     "actions",
     ADDED_KEY,
+    CLOSING_LINE_KEY,
     "tldr_strip",
     "content_kind",
     "creator_name",
