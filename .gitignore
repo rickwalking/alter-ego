@@ -68,6 +68,7 @@ working-post-*.png
 mutmut-cache/
 backend/mutants/
 backend/mutation-parts/
+backend/mutation-setup*
 backend/coverage-part*
 
 .impeccable/
