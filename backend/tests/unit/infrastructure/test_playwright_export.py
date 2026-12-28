@@ -20,6 +20,12 @@ from rag_backend.infrastructure.external.playwright_geometry import (
 )
 
 
+@pytest.fixture(autouse=True)
+def _no_chosen_fonts(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The stand-in page has no texts, so there is no font to wait for."""
+    monkeypatch.setattr(playwright_export, "load_chosen_fonts", AsyncMock())
+
+
 class MockLocator:
     def __init__(self, elements):
         self._elements = elements

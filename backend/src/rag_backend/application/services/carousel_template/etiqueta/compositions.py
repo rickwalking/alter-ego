@@ -36,7 +36,10 @@ from rag_backend.application.services.carousel_template.identity import (
     SlideIdentity,
     handle_with_at,
 )
-from rag_backend.application.services.carousel_template.text_marks import mark_factor
+from rag_backend.application.services.carousel_template.text_marks import (
+    mark_factor,
+    mark_width,
+)
 from rag_backend.domain.constants.carousel import LANGUAGE_EN
 
 SLIDE_WIDTH, SLIDE_HEIGHT = 1080, 1350
@@ -106,9 +109,14 @@ def copy_of(slide: Mapping[str, object]) -> SlideCopy:
     )
 
 
+def _narrowed(box: Box, text: str) -> Box:
+    """``box`` as the template's own font would see it, for a wider or narrower one."""
+    return replace(box, width=box.width / mark_width(text))
+
+
 def _fit(text: str, style: TextStyle, box: Box) -> FittedText:
     """The template's size of ``text``, and the one a person asked for."""
-    plain = _plain_text_for_attribute(text)
+    plain, box = _plain_text_for_attribute(text), _narrowed(box, text)
     fitted = fit_text(plain, style, box)
     return stepped(plain, fitted, SizeRequest(style, box, mark_factor(text)))
 
@@ -196,9 +204,10 @@ def _point_fits(texts: tuple[str, str], styles: _PointStyles, box: Box) -> bool:
     height = float(_NOTE_GAP if texts[1] else 0)
     for text, style in zip(texts, styles, strict=True):
         plain, size = _plain_text_for_attribute(text), style.sizes[0]
-        if widest_word(plain, style.face, size) > box.width:
+        room = _narrowed(box, text)
+        if widest_word(plain, style.face, size) > room.width:
             return False
-        height += fit_text(plain, replace(style, sizes=(size,)), box).height
+        height += fit_text(plain, replace(style, sizes=(size,)), room).height
     return height <= box.height
 
 

@@ -10,6 +10,7 @@ from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
 from rag_backend.api.schemas.carousel import FilesState
 from rag_backend.domain.models.slide_look import SlideLook, clean_look
+from rag_backend.domain.slide_fonts import FAMILIES, font_address
 from rag_backend.domain.text_sizes import MAX_SIZE_STEP, MIN_SIZE_STEP
 from rag_backend.modules.slide_editor.public import (
     MAX_TEXTS_PER_LANGUAGE,
@@ -172,6 +173,30 @@ class SlidePicturesResponse(BaseModel):
     low_voice: list[LowVoiceSlide] = Field(default_factory=list)
 
 
+class FontResponse(BaseModel):
+    """A family to choose; ``address`` is the stylesheet that loads it."""
+
+    name: str
+    lightest: int
+    heaviest: int
+    italic: bool
+    address: str
+
+    @classmethod
+    def offered(cls) -> list[Self]:
+        """Every family, in the order it is shown."""
+        return [
+            cls(
+                name=name,
+                lightest=family.lightest,
+                heaviest=family.heaviest,
+                italic=family.italic,
+                address=font_address(name),
+            )
+            for name, family in FAMILIES.items()
+        ]
+
+
 class SlideEditorResponse(BaseModel):
     """The slides open in the editor and what can be done with them.
 
@@ -197,6 +222,7 @@ class SlideEditorResponse(BaseModel):
     files: FilesState | None
     texts_final: bool
     on_instagram: bool
+    fonts: list[FontResponse]
     slides: list[EditorSlideResponse]
     issues: list[SlideIssueResponse]
 
@@ -274,6 +300,7 @@ __all__ = [
     "DraftTokenBody",
     "EditorSlideResponse",
     "FinishSlidesResponse",
+    "FontResponse",
     "Language",
     "SaveSlidesRequest",
     "SlideDrawingResponse",

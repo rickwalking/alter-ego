@@ -1,5 +1,5 @@
 import { useCallback, useMemo } from "react";
-import type { SlideWork } from "@/schemas/slide-editor";
+import type { SlideFont, SlideWork } from "@/schemas/slide-editor";
 import {
   onTopOf,
   placeKey,
@@ -12,6 +12,7 @@ import {
   withText,
   workOf,
 } from "../lib/slides";
+import { withFontOnAll } from "../lib/fonts";
 import { withLookOnAll } from "../lib/look";
 import type { Restyle, SlideEditing, TextPlace } from "../types";
 import { useAutosave } from "./use-autosave";
@@ -22,7 +23,7 @@ type SlideActions = Pick<
   SlideEditing,
   "type" | "replace" | "resize" | "approve"
 >;
-type LookActions = Pick<SlideEditing, "restyle" | "restyleAll">;
+type LookActions = Pick<SlideEditing, "restyle" | "restyleAll" | "fontOnAll">;
 type DeckActions = Pick<
   SlideEditing,
   "approveAll" | "putBack" | "putPublishedBack" | "loadNewer"
@@ -100,7 +101,15 @@ function useLookActions(
     },
     [now, change, save, forgetRefused],
   );
-  return { restyle, restyleAll };
+  const fontOnAll = useCallback(
+    (slide: number, font: SlideFont | undefined): void => {
+      forgetRefused();
+      change({ slides: withFontOnAll(now(), font), slide });
+      void save();
+    },
+    [now, change, save, forgetRefused],
+  );
+  return { restyle, restyleAll, fontOnAll };
 }
 
 /** Changes of all slides at once; each can be undone. */

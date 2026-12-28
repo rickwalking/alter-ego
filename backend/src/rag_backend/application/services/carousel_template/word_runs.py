@@ -12,6 +12,7 @@ from dataclasses import dataclass
 from itertools import groupby
 
 from rag_backend.domain.models.slide_look import TextStyle, WordStyle
+from rag_backend.domain.slide_fonts import FAMILIES
 
 _BOLD, _PLAIN = 800, 400
 _SIGN = re.compile(r"\*\*|</?strong>|`", re.IGNORECASE)
@@ -37,12 +38,29 @@ def _joined(*rules: str) -> str:
     return ";".join(rule for rule in rules if rule)
 
 
+def _family(style: TextStyle) -> str:
+    """The family; a weight or slant it does not have is not imitated."""
+    if style.family is None:
+        return ""
+    return f"font-family:'{style.family}',sans-serif;font-synthesis:none"
+
+
+def _weight(style: TextStyle) -> int | None:
+    """The weight asked for, or the nearest one the family has."""
+    if style.weight is None or style.family is None:
+        return style.weight
+    family = FAMILIES[style.family]
+    return max(family.lightest, min(family.heaviest, style.weight))
+
+
 def text_css(style: TextStyle | None, *, weighed: bool) -> str:
     """The rules of one whole text; without ``weighed`` its weight stays."""
     if style is None:
         return ""
+    weight = _weight(style)
     return _joined(
-        f"font-weight:{style.weight}" if style.weight and weighed else "",
+        _family(style),
+        f"font-weight:{weight}" if weight and weighed else "",
         _slant(style),
         f"color:{style.color}" if style.color else "",
         f"text-align:{style.align}" if style.align else "",

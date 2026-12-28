@@ -1,7 +1,7 @@
 """Finds generic visual patterns on the drawn slides, from their computed styles.
 
 What the template draws on purpose is not a pattern: the paper grain, and SVG filters
-that only displace an edge.
+that only displace an edge. Nor is the color, font or size a person chose for a text.
 """
 
 from __future__ import annotations
@@ -33,10 +33,11 @@ from rag_backend.domain.constants.visual_templates import (
     ETIQUETA_HAND_FAMILY,
     ETIQUETA_TYPE_FAMILY,
 )
+from rag_backend.domain.slide_fonts import FAMILY_NAMES
 from rag_backend.infrastructure.external.playwright_geometry import GeometryViolation
 
 _PROBE = """
-({codes, colors, families, slides}) => {
+({codes, colors, families, offered, slides}) => {
   const seen = new Set();
   const found = [];
   const report = (code, slide) => {
@@ -68,6 +69,13 @@ _PROBE = """
   ]);
   const hasText = (node) => [...node.childNodes].some((child) =>
     child.nodeType === Node.TEXT_NODE && child.textContent.trim());
+  const picked = (node, rule) => {
+    const text = node.closest('slide-text');
+    for (let at = text && node; at; at = at === text ? null : at.parentElement) {
+      if (at.style[rule]) return true;
+    }
+    return false;
+  };
   const target = (value) => {
     const id = value.match(/url\\(["']?#([^"')]+)/);
     return id ? document.getElementById(id[1]) : null;
@@ -136,7 +144,9 @@ _PROBE = """
       checkPaint(style.stroke, slide);
     }
     if (!hasText(node)) return;
-    if (node instanceof HTMLElement) checkColor(style.color, slide);
+    if (node instanceof HTMLElement && !picked(node, 'color')) {
+      checkColor(style.color, slide);
+    }
     if (style.textDecorationLine !== 'none') {
       checkColor(style.textDecorationColor, slide);
     }
@@ -144,14 +154,17 @@ _PROBE = """
       checkColor(style.webkitTextStrokeColor, slide);
     }
     const family = style.fontFamily.split(',')[0].replace(/["']/g, '').trim();
-    if (!families.includes(family)) report(codes.font, slide);
+    const known = picked(node, 'fontFamily') ? offered : families;
+    if (!known.includes(family)) report(codes.font, slide);
   };
   const checkType = (root, slide) => {
     const headings = [...root.querySelectorAll('h1, h2, h3, h4, h5, h6')];
     if (headings.length !== 1) return report(codes.headings, slide);
     const size = (node) => parseFloat(getComputedStyle(node).fontSize);
     const body = [...root.querySelectorAll('[data-copy] p, [data-points] span')];
-    if (body.some((node) => size(headings[0]) < 2 * size(node))) {
+    const sized = (node) => node.querySelector('slide-text[data-sized]');
+    if (body.some((node) => size(headings[0]) < 2 * size(node)
+      && !sized(headings[0]) && !sized(node))) {
       report(codes.scale, slide);
     }
   };
@@ -224,6 +237,7 @@ async def find_visual_slop(
             "codes": _CODES,
             "colors": list(colors),
             "families": [ETIQUETA_TYPE_FAMILY, ETIQUETA_HAND_FAMILY],
+            "offered": FAMILY_NAMES,
             "slides": slides,
         },
     )

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { addFonts } from "../lib/drawing";
 import { findText, listen, redraw, showContent } from "../lib/live-texts";
 import type { DrawnDeck, LiveDrawing } from "../types";
 import type { FrameBox, SlideFrame } from "./types";
@@ -34,12 +35,19 @@ export function useSlideFrame(
   const [box, setBox] = useState<FrameBox | null>(null);
   const latest = useRef(live);
   const body = drawing.bodies[position] ?? "";
-  const { selector } = drawing;
+  const { selector, fonts } = drawing;
   const isLive = live !== undefined;
 
   useEffect(() => {
     latest.current = live;
   }, [live]);
+
+  useEffect(() => {
+    const page = ref.current?.contentDocument;
+    if (loads > 0 && page) {
+      addFonts(page, fonts);
+    }
+  }, [loads, fonts]);
 
   useEffect(() => {
     const page = ref.current?.contentDocument;

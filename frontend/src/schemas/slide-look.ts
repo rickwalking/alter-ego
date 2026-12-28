@@ -32,6 +32,7 @@ const labelSchema = z.object({
 });
 
 const textStyleSchema = z.object({
+  family: z.string().nullable().default(null),
   weight: z.number().nullable().default(null),
   italic: z.boolean().nullable().default(null),
   color: z.string().nullable().default(null),

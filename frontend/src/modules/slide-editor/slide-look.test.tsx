@@ -179,6 +179,7 @@ describe("the letters", () => {
       texts: {
         pt: {
           heading: {
+            family: null,
             weight: 300,
             italic: true,
             align: "center",

@@ -28,6 +28,19 @@ describe("buildContentSecurityPolicy (AE-0305)", () => {
     );
   });
 
+  // Scenario: The pages may load the fonts and nothing more
+  it("allows Google Fonts for stylesheets and fonts alone", () => {
+    const named = buildContentSecurityPolicy(true)
+      .replace(";;", ";")
+      .split(/; ?/)
+      .filter((one) => /fonts\.(googleapis|gstatic)/.test(one));
+
+    expect(named).toEqual([
+      "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+      "font-src 'self' https://fonts.gstatic.com",
+    ]);
+  });
+
   it("keeps every other directive identical across environments", () => {
     const shared = (csp: string): string[] =>
       csp.split("; ").filter((one) => !/^(img|script|connect)-src/.test(one));
