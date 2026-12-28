@@ -176,6 +176,17 @@ def test_a_stock_phrase_in_the_line_is_named() -> None:
     assert "Nos dias de hoje" in voice_text(deck.records_of(slides)[-1])
 
 
+# Scenario: An emoji in the closing line
+def test_an_emoji_in_the_line_is_named() -> None:
+    deck = _deck(strict=True)
+    slides = _with_line(deck, {"pt": "Siga a gente \U0001f600"})
+    found = {
+        (issue.code, issue.field, issue.blocking)
+        for issue in slide_issues(deck, slides)
+    }
+    assert ("visible_emoji_forbidden", LINE, True) in found
+
+
 # Scenario: Checked like the others
 def test_the_final_score_reads_the_line_on_the_slide() -> None:
     project = new_project(TEST_COMPANY)

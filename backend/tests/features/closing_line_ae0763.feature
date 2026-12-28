@@ -30,3 +30,8 @@ Feature: Change the closing line of a carousel
     Given a closing line with a phrase the studio does not allow
     When the slide is checked
     Then the phrase is named at that line and the voice check reads it
+
+  Scenario: An emoji in the closing line
+    Given a closing line with an emoji
+    When the slide is checked
+    Then it is named at that line, as in any other text

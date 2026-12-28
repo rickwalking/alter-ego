@@ -30,6 +30,11 @@ Feature: Add texts and bullets anywhere on a slide
     When the slide is checked
     Then the phrase is named at that text
 
+  Scenario: A box over another text
+    Given an added text beside another text
+    When it gets a box that hides a part of the other one
+    Then the slide is held, as if the texts themselves met
+
   Scenario: In the way
     Given an added text on top of another one
     When the slide is checked

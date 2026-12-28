@@ -25,6 +25,30 @@ function page(inner: string): Document {
 }
 
 describe("a move", () => {
+  // Scenario: A coloured point that was moved
+  it("leaves a point of the paper template at its own place when shown again", () => {
+    const slide = page(
+      `<ul class="points"><li style="left:600px;top:635px">One</li></ul>
+      <div class="added-item" data-added="0">Two</div>`,
+    );
+    const point = slide.querySelector("li")!;
+    const added = slide.querySelector<HTMLElement>(".added-item")!;
+    const moved = { x: 10, y: 20 };
+    const look = {
+      ...NO_LOOK,
+      moves: { "features[0]": moved, "added[0]": moved },
+    };
+    showMoves(slide, look);
+    showMoves(slide, look);
+    expect(point.style.left).toBe("600px");
+    expect(point.style.transform).toContain("20");
+    expect(added.style.left).toContain("100");
+    showMoves(slide, NO_LOOK);
+    expect(point.style.top).toBe("635px");
+    expect(point.style.transform).toBe("");
+    expect(added.style.left).toBe("");
+  });
+
   // Scenario: Drag a text
   it("is kept inside the slide, and not at all when it is back", () => {
     const far = withMove(NO_LOOK, "body", { x: 5000.4, y: -10.6 });

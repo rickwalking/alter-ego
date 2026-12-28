@@ -5,7 +5,8 @@ import { EDIT_ATTRIBUTE } from "../constants";
 
 const LIVE_FRAME = "iframe[data-live-slide]";
 const SLIDE = ".ig-slide-inner, [data-etiqueta-slide]";
-const DRAWING = "[data-art], .art > .label, .art .box";
+const DRAWING =
+  "[data-art], .art > .label, .art .box, .closing-card, .feature-item, .summary-item, .pov-check-item, .stat-card";
 /** A picture narrower than this share of the slide is no background. */
 const PORTRAIT_SHARE = 0.6;
 /** The room of about two lines of a new text, and of one where there is no more. */
@@ -55,7 +56,7 @@ function freeFrom(
   return undefined;
 }
 
-/** What is drawn on the slide: its objects and labels, and a picture of a person. */
+/** What is drawn on the slide: its objects, labels and cards, and a picture of a person. */
 function drawingsOn(area: Element, slide: DOMRect): Box[] {
   const portraits = [...area.querySelectorAll("img")].filter(
     (each) => each.getBoundingClientRect().width < slide.width * PORTRAIT_SHARE,

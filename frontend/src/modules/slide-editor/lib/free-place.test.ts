@@ -51,6 +51,15 @@ describe("the place of a new text", () => {
     expect(y).toBeGreaterThanOrEqual(1022);
   });
 
+  it("is not on the edge of a card", () => {
+    const page = slide([100, 300]);
+    const card = page.createElement("div");
+    card.className = "closing-card";
+    page.querySelector(".ig-slide-inner")!.append(card);
+    put(card, [80, 500]);
+    expect(freePlace(page, []).y).toBeGreaterThanOrEqual(434);
+  });
+
   it("is not on a photo of a person, but may be on the background", () => {
     const page = slide([90, 200]);
     const photo = page.createElement("img");

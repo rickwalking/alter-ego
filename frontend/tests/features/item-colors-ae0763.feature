@@ -6,6 +6,11 @@ Feature: A colour for one icon or one box
     Then only that point shows them at once, and they are saved
     And taking the colours away leaves nothing
 
+  Scenario: A coloured point that was moved
+    Given a point of the paper template that was moved and has a colour
+    When the slide is shown again before its new drawing is there
+    Then the point stays where the person put it
+
   Scenario: The colours go along
     Given a point with its own colour
     When it is moved to another place in the list or deleted

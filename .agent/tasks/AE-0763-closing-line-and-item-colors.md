@@ -60,3 +60,6 @@ A person can write another closing line for one carousel, and colour one icon or
 ## Progress Log
 
 - 2026-12-28: built and tried in a real browser in both studios.
+- 2026-12-28: the independent test found four faults, all fixed: the box of an added text could hide another text; a moved
+  point of the paper template jumped in the live preview; an emoji passed in the closing line; a new text could start on the
+  edge of a card.
