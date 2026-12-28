@@ -15,11 +15,12 @@ class PictureSource(StrEnum):
 
     THIS_CAROUSEL = "this_carousel"
     OTHER_CAROUSELS = "other_carousels"
+    COVERS = "covers"
     PHOTOS = "photos"
 
 
 class PictureRef(BaseModel):
-    """One picture: ``name`` within a carousel, or the id of a photo without one."""
+    """One picture: ``name`` within a carousel, or the id of a photo or cover."""
 
     model_config = ConfigDict(extra="forbid")
 
@@ -34,7 +35,7 @@ class PictureChoice(PictureRef):
 
 
 class PictureGroup(BaseModel):
-    """The pictures of one carousel, or the person's own photos without a title."""
+    """The pictures of one carousel; photos and generated covers have no title."""
 
     title: str | None
     pictures: list[PictureChoice]

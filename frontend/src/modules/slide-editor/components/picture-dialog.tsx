@@ -26,10 +26,10 @@ function PictureUpload({
   const t = useTranslations("slideEditor.pictureChoice");
   const hintId = useId();
   return (
-    <div className="flex flex-col gap-1.5 text-sm">
+    <div className="flex flex-col gap-1.5 text-sm lg:flex-row lg:items-center lg:gap-4">
       <label
         className={cn(
-          "relative inline-flex min-h-11 w-fit items-center rounded-md border border-neon-cyan px-4 font-semibold text-neon-cyan focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-neon-cyan lg:min-h-9",
+          "relative inline-flex min-h-11 w-fit shrink-0 items-center rounded-md border border-neon-cyan px-4 font-semibold text-neon-cyan focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-neon-cyan lg:min-h-9",
           busy ? "opacity-50" : "cursor-pointer hover:bg-neon-cyan-dim",
         )}
       >
@@ -69,14 +69,9 @@ export function PictureDialog({
     onKept,
   });
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-4 lg:h-full">
       <p className="text-sm text-text-muted">{t("hint")}</p>
       <PictureUpload busy={busy} onSend={send} />
-      {problem === null ? null : (
-        <p role="alert" className="text-sm text-neon-red">
-          {t(`problems.${problem}`)}
-        </p>
-      )}
       <Choice
         label={t("from")}
         hideLabel
@@ -87,18 +82,28 @@ export function PictureDialog({
         }))}
         onChoose={setSource}
       />
-      {source === PHOTO_LIBRARY ? (
-        <PhotoSearch projectId={projectId} busy={busy} onTake={take} />
-      ) : (
-        <PictureList
-          key={source}
-          projectId={projectId}
-          source={source}
-          chosen={chosen}
-          busy={busy}
-          onChoose={choose}
-        />
+      {problem === null ? null : (
+        <p role="alert" className="text-sm text-neon-red">
+          {t(`problems.${problem}`)}
+        </p>
       )}
+      <div
+        key={source}
+        aria-busy={busy}
+        className="lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:p-1"
+      >
+        {source === PHOTO_LIBRARY ? (
+          <PhotoSearch projectId={projectId} busy={busy} onTake={take} />
+        ) : (
+          <PictureList
+            projectId={projectId}
+            source={source}
+            chosen={chosen}
+            busy={busy}
+            onChoose={choose}
+          />
+        )}
+      </div>
     </div>
   );
 }

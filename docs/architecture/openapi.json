@@ -9972,7 +9972,7 @@
         "type": "object"
       },
       "PictureGroup": {
-        "description": "The pictures of one carousel, or the person's own photos without a title.",
+        "description": "The pictures of one carousel; photos and generated covers have no title.",
         "properties": {
           "pictures": {
             "items": {
@@ -10011,7 +10011,7 @@
       },
       "PictureRef": {
         "additionalProperties": false,
-        "description": "One picture: ``name`` within a carousel, or the id of a photo without one.",
+        "description": "One picture: ``name`` within a carousel, or the id of a photo or cover.",
         "properties": {
           "carousel_id": {
             "anyOf": [
@@ -10154,6 +10154,7 @@
         "enum": [
           "this_carousel",
           "other_carousels",
+          "covers",
           "photos"
         ],
         "title": "PictureSource",
@@ -20725,7 +20726,7 @@
     },
     "/api/carousels/{project_id}/editor/picture-choices": {
       "get": {
-        "description": "Small ones, all in this answer; other carousels come a few at a time.",
+        "description": "Small ones; other carousels and generated covers come a few at a time.",
         "operationId": "picture_choices_api_carousels__project_id__editor_picture_choices_get",
         "parameters": [
           {

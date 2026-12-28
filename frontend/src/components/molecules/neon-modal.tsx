@@ -6,6 +6,7 @@ import { NeonButton } from "@/components/atoms/neon-button";
 import { NeonCard } from "@/components/molecules/neon-card";
 import { useIsClient } from "@/lib/use-is-client";
 import { useFocusTrap } from "@/lib/use-focus-trap";
+import { cn } from "@/lib/utils";
 
 export interface NeonModalProps {
   open: boolean;
@@ -20,7 +21,14 @@ export interface NeonModalProps {
   closeLabel?: string;
   /** Id of the element that describes the dialog (`aria-describedby`). */
   describedBy?: string;
+  /** `wide` for a dialog to look through: large, with title and footer in place. */
+  size?: "md" | "wide";
 }
+
+const CARD_SIZE = {
+  md: "max-w-lg overflow-y-auto",
+  wide: "flex h-full flex-col overflow-hidden sm:h-[88dvh] lg:max-w-[1100px]",
+} as const;
 
 const DEFAULT_CLOSE_LABEL = "Close modal";
 
@@ -40,6 +48,7 @@ export function NeonModal({
   role = "dialog",
   closeLabel = DEFAULT_CLOSE_LABEL,
   describedBy,
+  size = "md",
 }: Readonly<NeonModalProps>): React.ReactElement | null {
   const isClient = useIsClient();
   const cardRef = useRef<HTMLDivElement>(null);
@@ -80,14 +89,21 @@ export function NeonModal({
       <NeonCard
         ref={cardRef}
         padding="lg"
-        className="relative z-10 max-h-[calc(100dvh-2rem)] w-full max-w-lg overflow-y-auto"
+        className={cn(
+          "relative z-10 max-h-[calc(100dvh-2rem)] w-full",
+          CARD_SIZE[size],
+        )}
       >
         {title && (
           <h2 id={titleId} className="text-lg font-bold mb-4">
             {title}
           </h2>
         )}
-        {children}
+        {size === "wide" ? (
+          <div className="min-h-0 flex-1 overflow-y-auto">{children}</div>
+        ) : (
+          children
+        )}
         {footer ?? (
           <div className="mt-6 flex justify-end gap-2">
             <NeonButton variant="ghost" onClick={onClose}>

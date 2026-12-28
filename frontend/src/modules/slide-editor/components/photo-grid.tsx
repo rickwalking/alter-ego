@@ -96,7 +96,7 @@ export function PhotoGrid({
   return (
     <>
       <RightsNote asks={asks} known={known} onKnown={setKnown} />
-      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-6">
         {photos.map((photo) => (
           <FoundPhotoItem
             key={photo.title}

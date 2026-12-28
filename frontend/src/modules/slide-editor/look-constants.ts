@@ -76,6 +76,7 @@ export const NEW_PLACE: Partial<Backdrop> = {
 export const PICTURE_SOURCES = [
   "this_carousel",
   "other_carousels",
+  "covers",
   "photos",
 ] as const;
 
@@ -85,6 +86,10 @@ export const PICTURE_PLACES = [...PICTURE_SOURCES, PHOTO_LIBRARY] as const;
 
 /** How long a name to look for can be. */
 export const PHOTO_NAME = { min: 2, max: 100 } as const;
+
+/** How pictures to choose from stand beside each other. */
+export const PICTURE_GRID =
+  "grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-6 lg:gap-3";
 
 /** The files that can be sent. */
 export const PICTURE_TYPES = "image/jpeg,image/png,image/webp";

@@ -3,26 +3,29 @@
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { NeonButton } from "@/components/atoms/neon-button";
-import { NeonSpinner } from "@/components/atoms/neon-spinner";
 import { cn } from "@/lib/utils";
 import { usePictureChoices } from "../hooks/use-pictures";
+import type { PictureGroup } from "@/schemas/slide-picture";
+import { PICTURE_GRID } from "../look-constants";
 import type { PictureGroupProps, PictureListProps } from "../types-picture";
+import { PictureSkeleton } from "./picture-skeleton";
 
-const SMALL = { width: 88, height: 110 };
+const SMALL = { width: 160, height: 200 };
 
 /** The pictures of one carousel, or the person's photos. */
 function Group({
   group: { title, pictures },
+  place,
   chosen,
   busy,
   onChoose,
 }: Readonly<PictureGroupProps>): React.ReactElement {
   const t = useTranslations("slideEditor.pictureChoice");
-  const name = title ?? t("sources.photos");
+  const name = title ?? place;
   return (
     <section aria-label={name} className="flex flex-col gap-2">
       <h3 className="truncate text-sm font-semibold">{name}</h3>
-      <ul className="grid grid-cols-4 gap-2 sm:grid-cols-5">
+      <ul className={PICTURE_GRID}>
         {pictures.map((picture, at) => {
           const isChosen =
             chosen !== null && picture.name.endsWith(`/${chosen}`);
@@ -57,6 +60,16 @@ function Group({
   );
 }
 
+/** Pictures that belong to no carousel stand together, however many answers they took. */
+function joined(groups: readonly PictureGroup[] = []): PictureGroup[] {
+  const loose = groups.filter(({ title }) => title === null);
+  const titled = groups.filter(({ title }) => title !== null);
+  const pictures = loose.flatMap((group) => group.pictures);
+  return pictures.length === 0
+    ? titled
+    : [...titled, { title: null, pictures }];
+}
+
 /** The pictures of one place, a few carousels at a time. */
 export function PictureList({
   projectId,
@@ -67,7 +80,7 @@ export function PictureList({
 }: Readonly<PictureListProps>): React.ReactElement {
   const t = useTranslations("slideEditor.pictureChoice");
   const choices = usePictureChoices(projectId, source);
-  const groups = choices.data?.pages.flatMap((page) => page.groups) ?? [];
+  const groups = joined(choices.data?.pages.flatMap((page) => page.groups));
   const isOver = choices.isSuccess && !choices.hasNextPage;
   return (
     <div className="flex flex-col gap-4">
@@ -86,12 +99,13 @@ export function PictureList({
         <Group
           key={group.pictures[0]?.carousel_id ?? source}
           group={group}
+          place={t(`sources.${source}`)}
           chosen={chosen}
           busy={busy}
           onChoose={onChoose}
         />
       ))}
-      {choices.isFetching ? <NeonSpinner /> : null}
+      {choices.isFetching ? <PictureSkeleton label={t("reading")} /> : null}
       {choices.hasNextPage ? (
         <NeonButton
           variant="outline"
@@ -99,7 +113,7 @@ export function PictureList({
           disabled={choices.isFetching}
           onClick={() => void choices.fetchNextPage()}
         >
-          {t("more")}
+          {t(source === "covers" ? "moreCovers" : "more")}
         </NeonButton>
       ) : null}
     </div>
