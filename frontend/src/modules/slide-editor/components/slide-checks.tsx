@@ -2,14 +2,17 @@
 
 import { useTranslations } from "next-intl";
 import type { SlideIssue } from "@/schemas/slide-editor";
-import { STAGE } from "../constants";
+import { POINTS_MISSING, STAGE } from "../constants";
 import { useIssueText } from "../hooks/use-issue-text";
 import { useReadability } from "../hooks/use-readability";
 import { useTextName } from "../hooks/use-text-name";
+import { openFinding } from "../lib/holds";
 import { issuesOf } from "../lib/issues";
 import type { EditorPartProps, EditorView, IssueRowProps } from "../types";
+import { MissingPoints } from "./missing-points";
 
 function IssueRow({
+  view,
   issue,
   onOpen,
 }: Readonly<IssueRowProps>): React.ReactElement {
@@ -37,6 +40,9 @@ function IssueRow({
           {t("open")}
         </button>
       ) : null}
+      {field && POINTS_MISSING.has(issue.code) ? (
+        <MissingPoints view={view} list={field} />
+      ) : null}
     </li>
   );
 }
@@ -59,14 +65,10 @@ export function SlideChecks({
     return null;
   }
   const issues = issuesOf(view.editing, slide.index, readability.issues);
-  const openerOf = ({ locale, field }: SlideIssue): (() => void) | null => {
-    if (!locale || !field || slide.texts[locale]?.[field] === undefined) {
-      return null;
-    }
-    return () => {
-      view.setLanguage(locale);
-      view.select(field);
-    };
+  const openerOf = (issue: SlideIssue): (() => void) | null => {
+    const { locale, field } = issue;
+    const known = locale && field && slide.texts[locale]?.[field] !== undefined;
+    return known ? () => openFinding(view, issue) : null;
   };
   return (
     <section aria-labelledby="slide-editor-checks">
@@ -82,6 +84,7 @@ export function SlideChecks({
           {issues.map((issue, at) => (
             <IssueRow
               key={[issue.code, issue.locale, issue.field, at].join(" ")}
+              view={view}
               issue={issue}
               onOpen={openerOf(issue)}
             />

@@ -2880,7 +2880,8 @@
       "approved": "Aprovado",
       "updating": "Atualizando este slide",
       "redrawing": "Desenhando a imagem de novo",
-      "pictureFailed": "A imagem deste slide não carregou. Recarregue a página para tentar de novo."
+      "pictureFailed": "A imagem deste slide não carregou. Recarregue a página para tentar de novo.",
+      "approveHeld": "Falta a imagem. As imagens esperam {count, plural, one {pela correção do slide {slides}} other {pela correção dos slides {slides}}}."
     },
     "text": {
       "title": "Textos",
@@ -3144,7 +3145,8 @@
       "none": "Nada a corrigir neste slide.",
       "open": "Ir para o texto",
       "checking": "Conferindo se os textos aparecem bem…",
-      "titleFinished": "Antes de salvar"
+      "titleFinished": "Antes de salvar",
+      "addPoint": "Adicionar ponto"
     },
     "issues": {
       "slop_cliche": "Esta frase é bloqueada. Diga o fato concreto.",
@@ -3174,7 +3176,9 @@
       "label_too_long": "A etiqueta tem letras demais. Encurte.",
       "too_many_points": "O slide mostra até quatro pontos. Apague os outros.",
       "text_in_the_way": "Um item que você moveu ou acrescentou sai do slide ou fica em cima de outro texto. Mova de novo.",
-      "closing_line_empty": "A frase final está vazia. Escreva nos dois idiomas."
+      "closing_line_empty": "A frase final está vazia. Escreva nos dois idiomas.",
+      "summary_points_missing": "Faltam pontos no resumo: são pelo menos três, cada um com título e texto.",
+      "closing_actions_missing": "Faltam passos no slide final: são pelo menos três, cada um com título e texto."
     },
     "versions": {
       "title": "Versões",
@@ -3258,8 +3262,11 @@
         "slides_held": "Há algo a corrigir nos slides marcados. Corrija e tente de novo.",
         "failed": "As imagens não começaram. Suas mudanças estão salvas. Tente de novo."
       },
-      "lowVoice": "Nota baixa: {slides}.",
-      "lowVoiceSlide": "slide {number} com {score}"
+      "lowVoice": "Nota baixa:",
+      "lowVoiceSlide": "slide {number} com {score}",
+      "fixFirst": "As imagens esperam. Corrija isto primeiro:",
+      "fixed": "Você mudou os slides. Agora crie as imagens.",
+      "heldSlide": "Slide {number}"
     },
     "points": {
       "point": "Ponto {number}",

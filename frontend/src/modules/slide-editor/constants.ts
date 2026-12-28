@@ -77,6 +77,13 @@ export const ASK_REFUSALS: ReadonlySet<string> = new Set([
 
 /** As many points as every template draws. */
 export const MOST_POINTS = 4;
+/** As few complete points as a summary or closing slide may have. */
+export const FEWEST_POINTS = 3;
+/** The checks that count the points of a list, the same ones in every language. */
+export const POINTS_MISSING: ReadonlySet<string> = new Set([
+  "closing_actions_missing",
+  "summary_points_missing",
+]);
 /** The texts a person puts on a slide beside those of its template. */
 export const ADDED_LIST = "added";
 
@@ -157,6 +164,7 @@ export const FINISH_REFUSALS: ReadonlySet<string> = new Set([
 
 /** The checks `slideEditor.issues` explains; the others have their own texts. */
 export const OWN_ISSUE_CODES: ReadonlySet<string> = new Set([
+  ...POINTS_MISSING,
   "slop_cliche",
   "slop_stock_phrase",
   "slop_contrast",

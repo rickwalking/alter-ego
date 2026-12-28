@@ -355,7 +355,7 @@ export interface TextRowProps extends TextPanelProps {
   shown: boolean;
 }
 
-export interface IssueRowProps {
+export interface IssueRowProps extends EditorPartProps {
   issue: SlideIssue;
   /** Go to the text it is about; null when that is not known. */
   onOpen: (() => void) | null;
@@ -394,11 +394,6 @@ export type PictureNoticeProps = Pick<
   EditorNoticesProps,
   "view" | "running" | "projectId" | "isStep"
 >;
-
-export interface StartNoticeProps {
-  pictures: SlidePictures;
-  start: StartControls;
-}
 
 /** Asking for the pictures, and why the last try was refused. */
 export interface StartControls {

@@ -1,6 +1,6 @@
 import type { SlideWork } from "@/schemas/slide-editor";
-import { ADDED_LIST } from "../constants";
-import type { Point } from "../types";
+import { ADDED_LIST, NEW_POINT_ICON } from "../constants";
+import type { Point, TextPlace } from "../types";
 
 type ByLanguage<Value> = Record<string, Record<string, Value>>;
 
@@ -35,6 +35,32 @@ export function hasLabels(slide: SlideWork, list: string): boolean {
 /** The points of a list as they are. */
 export function pointsOf(slide: SlideWork, list: string): Point[] {
   return (slide.lists[list] ?? []).map((icon, from) => ({ from, icon }));
+}
+
+/** The points with an empty one at the end. */
+export function oneMore(points: Point[]): Point[] {
+  const last = points.at(-1)?.icon;
+  return [...points, { from: null, icon: last ?? NEW_POINT_ICON }];
+}
+
+/** The first text of a list that nobody wrote yet; null when every one is written. */
+export function emptyPoint(
+  slide: SlideWork,
+  list: string,
+): Pick<TextPlace, "language" | "path"> | null {
+  const places = Object.keys(slide.texts).flatMap((language) =>
+    pointsOf(slide, list).flatMap((_point, at) =>
+      POINT_TEXTS.map((text) => ({
+        language,
+        path: pointPath(list, at, text),
+      })),
+    ),
+  );
+  return (
+    places.find(
+      ({ language, path }) => !slide.texts[language]?.[path]?.trim(),
+    ) ?? null
+  );
 }
 
 /** What is kept by path, where every point takes along what it had. */
