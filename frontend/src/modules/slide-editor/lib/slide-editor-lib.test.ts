@@ -5,7 +5,7 @@ import { listenForActivity } from "@/lib/user-activity";
 import type { SlideWork } from "@/schemas/slide-editor";
 import { SlideEditorApi } from "@/test/slide-editor-api";
 import { MAX_UNDO_STEPS, TYPING_PAUSE_MS } from "../constants";
-import { pageFonts, takeApart } from "./drawing";
+import { pageFonts, takeApart, withSmallPictures } from "./drawing";
 import { changed, newHistory, redone, undone } from "./history";
 import { excerptOf } from "./issues";
 import { listen, showContent } from "./live-texts";
@@ -179,6 +179,49 @@ describe("the drawing", () => {
     ] as unknown as StyleSheetList);
     const rule = `@font-face { src: url("${location.origin}/_next/inter.woff2") }`;
     expect(pageFonts()).toBe(`${rule}\n${rule}`);
+  });
+});
+
+describe("small pictures", () => {
+  // Scenario: The slide rail of the editor asks for small pictures
+  it("asks for the small copy of slide pictures and leaves the rest", () => {
+    const files = "/api/carousels/p1/editor/files";
+    const page = [
+      `<img src="${files}/images/slide_1.jpg?v=5-9">`,
+      `<img src="${files}/images/chosen/0af3.webp?v=6-9">`,
+      `<img src="${files}/images/avatar.png?v=7-9">`,
+      '<img src="data:image/gif;base64,AA">',
+    ].join("");
+    const deckDrawn = takeApart(
+      {
+        revision: 0,
+        page: `<body><div class="s">${page}</div></body>`,
+        slide_selector: ".s",
+        page_width: 1080,
+        page_height: 1350,
+        without_picture: [],
+        backgrounds: true,
+        palette: [],
+      },
+      "",
+    );
+
+    const small = withSmallPictures(deckDrawn);
+
+    const shown = new DOMParser().parseFromString(
+      small.bodies[0] ?? "",
+      "text/html",
+    );
+    const sources = [...shown.querySelectorAll("img")].map((each) =>
+      each.getAttribute("src"),
+    );
+    expect(sources).toEqual([
+      `${files}/images/slide_1.jpg?v=5-9&w=264`,
+      `${files}/images/chosen/0af3.webp?v=6-9&w=264`,
+      `${files}/images/avatar.png?v=7-9`,
+      "data:image/gif;base64,AA",
+    ]);
+    expect({ ...small, bodies: [] }).toEqual({ ...deckDrawn, bodies: [] });
   });
 });
 

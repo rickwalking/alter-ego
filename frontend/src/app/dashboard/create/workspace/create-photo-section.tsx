@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useTranslations } from "next-intl";
-import { API_ENDPOINTS } from "@/constants/api";
+import { libraryThumbnail } from "@/lib/carousel-media-url";
 import { CREATOR_PHOTO_ACCEPTED_TYPES } from "@/constants/create";
 import { BG_CARD, NEON_AMBER, NEON_CYAN, TEXT_MUTED } from "@/constants/neon";
 import { firstNonBlank } from "@/lib/utils";
@@ -88,7 +88,7 @@ export function CreatePhotoSection({
               }}
             >
               <Image
-                src={API_ENDPOINTS.CREATOR_ASSET_IMAGE(photo.id)}
+                src={libraryThumbnail(photo.id)}
                 alt={firstNonBlank([photo.pose_tag, t("photoLabel")])}
                 width={72}
                 height={90}

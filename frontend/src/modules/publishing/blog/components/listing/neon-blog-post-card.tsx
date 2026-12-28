@@ -4,6 +4,8 @@ import { NeonCard } from "@/components/molecules/neon-card";
 import { TEXT, TEXT_MUTED, TEXT_DIM } from "@/constants/neon";
 import { DEFAULT_LOCALE } from "@/i18n/config";
 import { formatPublicDate } from "@/lib/public-blog-text";
+import { PICTURE_WIDTHS } from "@/constants/pictures";
+import { smallPicture } from "@/lib/carousel-media-url";
 import { PublicCoverImage } from "@/modules/publishing/blog/components/public-post/public-cover-image";
 import type { NeonBlogPostCardComponentProps } from "./types";
 
@@ -22,7 +24,7 @@ export function NeonBlogPostCard({
     <Link href={href} className="block no-underline">
       <NeonCard hover padding={featured ? "lg" : "md"}>
         <PublicCoverImage
-          src={imageUrl ?? ""}
+          src={smallPicture(imageUrl ?? "", PICTURE_WIDTHS.CARD)}
           alt=""
           sizes="(max-width: 768px) 100vw, 400px"
           frameClassName="relative mb-3 rounded-md overflow-hidden"

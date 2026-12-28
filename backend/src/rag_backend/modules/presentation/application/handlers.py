@@ -45,6 +45,9 @@ from rag_backend.application.services.carousel.creator_asset_service import (
 from rag_backend.application.services.carousel.design_token_utils import (
     merge_design_tokens_with_disk,
 )
+from rag_backend.application.services.carousel.picture_files import (
+    with_picture_versions,
+)
 from rag_backend.application.services.carousel.strategy_handlers import (
     StrategyInfo,
     StrategyListResponse,
@@ -169,13 +172,13 @@ class PresentationHandlers:
     def merge_design_tokens(project: CarouselProject) -> dict[str, object]:
         """Merge the project's DB design tokens with the on-disk slide layout.
 
-        The presentation-owned read: byte-identical to
-        ``merge_design_tokens_with_disk(project)`` — response-only, nothing is
-        persisted. Centralized here so the ``design`` / ``preview/design`` /
+        The presentation-owned read: ``merge_design_tokens_with_disk(project)``
+        with the present version in each picture address — response-only, nothing
+        is persisted. Centralized here so the ``design`` / ``preview/design`` /
         ``crud`` project-GET routes reach the merge through the facade instead of
         importing the merge utility directly.
         """
-        return merge_design_tokens_with_disk(project)
+        return with_picture_versions(project, merge_design_tokens_with_disk(project))
 
     def list_strategies(self) -> StrategyListResponse:
         """List the registered slide-layout strategies (registry-driven).

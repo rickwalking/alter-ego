@@ -4,6 +4,8 @@ import { useRef, useState } from "react";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { API_ENDPOINTS } from "@/constants/api";
+import { PICTURE_WIDTHS } from "@/constants/pictures";
+import { smallPicture } from "@/lib/carousel-media-url";
 import { BG_CARD, NEON_CYAN, TEXT_DIM } from "@/constants/neon";
 import { useSavedCoverFocus } from "@/modules/publishing/distribution/hooks/use-saved-cover-focus";
 import { useSavedCoverHiding } from "@/modules/publishing/distribution/hooks/use-saved-cover-hiding";
@@ -58,7 +60,10 @@ function SavedCoverCard({
         }}
       >
         <Image
-          src={API_ENDPOINTS.SAVED_COVER_IMAGE(cover.asset_id)}
+          src={smallPicture(
+            API_ENDPOINTS.SAVED_COVER_IMAGE(cover.asset_id),
+            PICTURE_WIDTHS.THUMB,
+          )}
           alt=""
           width={THUMB_WIDTH}
           height={THUMB_HEIGHT}

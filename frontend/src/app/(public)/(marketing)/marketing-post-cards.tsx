@@ -7,6 +7,8 @@ import {
   TEXT_MUTED,
 } from "@/constants/neon";
 import { formatPublicDate } from "@/lib/public-blog-text";
+import { PICTURE_WIDTHS } from "@/constants/pictures";
+import { smallPicture } from "@/lib/carousel-media-url";
 import { PublicCoverImage } from "@/modules/publishing";
 import { cardLocale } from "@/app/(public)/(marketing)/marketing-helpers";
 import type { MarketingPostProps } from "@/app/(public)/(marketing)/types";
@@ -43,7 +45,7 @@ function FeaturedPostImage({
     >
       <span aria-hidden="true">▸ carousel_preview.jpg</span>
       <PublicCoverImage
-        src={imageUrl}
+        src={smallPicture(imageUrl, PICTURE_WIDTHS.CARD)}
         alt=""
         sizes="(max-width: 768px) 100vw, 50vw"
         frameClassName="absolute inset-0"

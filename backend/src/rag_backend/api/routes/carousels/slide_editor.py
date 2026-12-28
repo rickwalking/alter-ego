@@ -7,12 +7,14 @@ names the draft it started from and answers 409 when someone saved first.
 from __future__ import annotations
 
 import asyncio
+from pathlib import Path
 from typing import Annotated
 
 from fastapi import APIRouter, HTTPException, Query, status
 from fastapi.responses import FileResponse
 
 from rag_backend.api.constants import ERR_IMAGE_NOT_FOUND
+from rag_backend.api.picture_response import Picture, PictureResponse
 from rag_backend.api.routes.carousels.slide_editor_fit import (
     unfit_texts,
     unreadable_texts,
@@ -61,7 +63,6 @@ router = APIRouter(tags=["carousel-slide-editor"], responses=REFUSALS)
 
 PATH_EDITOR = "/{project_id}/editor"
 ERR_VERSION_NOT_FOUND = "slide_version_not_found"
-_FILE_CACHE_HEADERS = {"Cache-Control": "private, max-age=60"}
 _NO_STORE_HEADERS = {"Cache-Control": "no-store"}
 _FILES_URL = "/api/carousels/{project_id}/editor/files/"
 
@@ -192,7 +193,9 @@ async def get_drawing_file(name: str, carousel: OpenCarouselDep) -> FileResponse
             detail=ERR_IMAGE_NOT_FOUND,
             headers=_NO_STORE_HEADERS,
         )
-    return FileResponse(found, headers=_FILE_CACHE_HEADERS)
+    return PictureResponse(
+        Picture(file=found, kept_in=Path(carousel.output_dir or found.parent))
+    )
 
 
 @router.get(f"{PATH_EDITOR}/versions", summary="List the kept versions")

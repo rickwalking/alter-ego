@@ -29,7 +29,6 @@ ERR_OUTPUT_NOT_FOUND = "Output files not found"
 ERR_INSTAGRAM_PUBLIC_BASE_URL_NOT_CONFIGURED = (
     "instagram_public_base_url_not_configured"
 )
-CAROUSEL_CACHE_HEADERS = {"Cache-Control": "public, max-age=31536000"}
 CAROUSEL_PREVIEW_CACHE_HEADERS = {"Cache-Control": "private, no-store"}
 
 MEDIA_TYPE_JPEG = "image/jpeg"

@@ -38,6 +38,9 @@ from rag_backend.api.schemas import (
 from rag_backend.application.services.carousel.creator_asset_service import (
     CreatorAssetService,
 )
+from rag_backend.application.services.carousel.picture_files import (
+    studio_picture_versions,
+)
 from rag_backend.application.services.carousel.project_policy import (
     create_time_policy_version,
 )
@@ -77,7 +80,12 @@ from .create_saved_cover import saved_cover, with_saved_cover
 from .creator_assets import get_creator_asset_service
 from .deps import get_carousel_repo
 from .helpers import assert_carousel_artifacts_healthy
-from .public_feed import is_public_feed_view, public_feed_item, public_feed_status
+from .public_feed import (
+    is_public_feed_view,
+    public_feed_item,
+    public_feed_status,
+    with_cover_versions,
+)
 
 router = APIRouter()
 
@@ -166,9 +174,10 @@ async def create_carousel(
 
 def _list_item(project: CarouselProject, public_view: bool) -> CarouselProjectResponse:
     """The full project, or its public card projection on the public feed."""
+    named = with_cover_versions(project)
     if public_view:
-        return public_feed_item(project)
-    return CarouselProjectResponse.model_validate(project)
+        return public_feed_item(named)
+    return CarouselProjectResponse.model_validate(named)
 
 
 @router.get(
@@ -239,7 +248,9 @@ async def get_carousel(
         raise HTTPException(status_code=404, detail=ERR_CAROUSEL_NOT_FOUND)
     if project.output_dir:
         project.design_tokens = handlers.merge_design_tokens(project)
-    return CarouselProjectResponse.model_validate(project)
+    answer = CarouselProjectResponse.model_validate(project)
+    answer.picture_versions = studio_picture_versions(project)
+    return answer
 
 
 @router.post(

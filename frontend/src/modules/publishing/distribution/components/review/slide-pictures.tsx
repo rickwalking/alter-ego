@@ -3,6 +3,8 @@
 import Image from "next/image";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
+import { PICTURE_WIDTHS } from "@/constants/pictures";
+import { smallPicture } from "@/lib/carousel-media-url";
 import { cn } from "@/lib/utils";
 import type { SlidePictureProps, StageThumbsProps } from "./types";
 
@@ -71,7 +73,10 @@ export function StageThumbs({
           >
             <SlidePicture
               key={slide.url}
-              slide={slide}
+              slide={{
+                ...slide,
+                url: smallPicture(slide.url, PICTURE_WIDTHS.THUMB),
+              }}
               alt=""
               sizes={THUMB_SIZES}
             />

@@ -26,6 +26,9 @@ const LEGACY_DASHBOARD_PATHS = [
   "/analytics",
 ] as const;
 
+/** Not the built files and optimized images: Next.js says itself how long they stay. */
+const PAGES_AND_PUBLIC_FILES = "/((?!_next/static/|_next/image).*)";
+
 /**
  * Standalone output is opt-in via NEXT_STANDALONE (Docker image). The
  * Content-Security-Policy header comes from src/constants/csp.ts, its single
@@ -120,7 +123,7 @@ const nextConfig: NextConfig = {
         ],
       },
       {
-        source: "/(.*)",
+        source: PAGES_AND_PUBLIC_FILES,
         headers: [
           {
             key: "Cache-Control",

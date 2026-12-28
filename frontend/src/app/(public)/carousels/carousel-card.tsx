@@ -9,6 +9,8 @@ import {
   TEXT,
   TEXT_DIM,
 } from "@/constants/neon";
+import { PICTURE_WIDTHS } from "@/constants/pictures";
+import { smallPicture } from "@/lib/carousel-media-url";
 import { PublicCoverImage } from "@/modules/publishing";
 import { CarouselPlaceholderIcon } from "./carousel-placeholder-icon";
 import { formatPublicDate } from "@/lib/public-blog-text";
@@ -79,7 +81,7 @@ export function CarouselCard({
         <div className="relative">
           {card.coverUrl ? (
             <PublicCoverImage
-              src={card.coverUrl}
+              src={smallPicture(card.coverUrl, PICTURE_WIDTHS.CARD)}
               alt={labels.coverAlt}
               sizes={COVER_SIZES}
               frameClassName="relative aspect-[4/5] overflow-hidden"
