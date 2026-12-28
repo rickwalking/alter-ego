@@ -16,6 +16,7 @@ new review, keeping its time; when that time comes the due tick publishes it
 de novo" on a run the generation queue parked: the run resumes from its
 checkpoint. ``(expired, publishing)`` is "Publicar agora" on the site for a carousel
 the owner had approved there before the review window of its run ended.
+"Agendar" there takes such a run, and one whose post failed, to ``scheduled``.
 """
 
 from __future__ import annotations
@@ -61,6 +62,8 @@ ALLOWED_TRANSITIONS: frozenset[tuple[AutopilotRunState, AutopilotRunState]] = (
         (_S.REWORKING, _S.PUBLISHING),
         (_S.REWORKING, _S.EXPIRED),
         (_S.EXPIRED, _S.PUBLISHING),
+        (_S.EXPIRED, _S.SCHEDULED),
+        (_S.PUBLISH_FAILED, _S.SCHEDULED),
     })
 )
 

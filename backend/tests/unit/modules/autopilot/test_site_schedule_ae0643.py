@@ -32,6 +32,7 @@ from rag_backend.modules.autopilot.domain.schedule_ports import DueScheduleQuery
 from rag_backend.modules.autopilot.domain.site_schedule_ports import (
     SiteScheduleEntry,
 )
+from rag_backend.modules.autopilot.domain.state_machine import assert_allowed
 from rag_backend.modules.autopilot.recovery_constants import REASON_APPROVE_REFUSED
 from rag_backend.modules.autopilot.site_schedule_constants import (
     REASON_SITE_RESCHEDULED,
@@ -94,6 +95,11 @@ class _Runs:
 class _Approval:
     status: ResumeStatus = ResumeStatus.APPLIED
     calls: list[str] = field(default_factory=list)
+    approved: bool = True
+
+    async def is_approved(self, project_id: str) -> bool:
+        assert project_id == _PROJECT
+        return self.approved
 
     async def approve(self, run: AutopilotRun) -> ResumeStatus:
         self.calls.append(f"approve:{run.carousel_project_id}")
@@ -275,7 +281,8 @@ class TestScheduleWithRun:
     # Scenario: Refuse a run that is not waiting for the owner
     @pytest.mark.asyncio
     @pytest.mark.parametrize(
-        "state", [_S.GENERATING, _S.PUBLISHING, _S.PUBLISHED, _S.EXPIRED]
+        "state",
+        [_S.GENERATING, _S.REWORKING, _S.PUBLISHING, _S.PUBLISHED, _S.REJECTED],
     )
     async def test_other_states_are_refused(self, state: AutopilotRunState) -> None:
         runs = _Runs(run=_run(state))
@@ -284,6 +291,46 @@ class TestScheduleWithRun:
         assert result.status == STATUS_NOT_ALLOWED
         assert runs.commands == []
         assert world.approval.calls == []
+
+    # Scenario: Schedule an approved carousel whose run ended without a post
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("state", [_S.EXPIRED, _S.PUBLISH_FAILED])
+    async def test_an_ended_run_is_scheduled(self, state: AutopilotRunState) -> None:
+        runs = _Runs(run=_run(state))
+        world = _World(runs=runs)
+        result = await world.service().schedule(_command())
+        assert result.status == STATUS_SCHEDULED
+        assert result.scheduled_at == _TOMORROW_18
+        (command,) = runs.commands
+        assert_allowed(command.pair())
+        assert (command.expected, command.new) == (state, _S.SCHEDULED)
+        assert command.reason == REASON_SITE_SCHEDULED
+        assert world.approval.calls == []
+
+    # Scenario: A run that ended is not scheduled without the approval
+    @pytest.mark.asyncio
+    async def test_an_ended_run_needs_the_approval(self) -> None:
+        runs = _Runs(run=_run(_S.EXPIRED))
+        world = _World(runs=runs, approval=_Approval(approved=False))
+        result = await world.service().schedule(_command())
+        assert result.status == STATUS_NOT_ALLOWED
+        assert runs.commands == []
+
+    # Scenario: Schedule an approved carousel whose run ended without a post
+    @pytest.mark.asyncio
+    async def test_a_run_with_a_post_is_not_scheduled_again(self) -> None:
+        runs = _Runs(run=replace(_run(_S.PUBLISH_FAILED), ig_post_id="IG_1"))
+        result = await _World(runs=runs).service().schedule(_command())
+        assert result.status == STATUS_NOT_ALLOWED
+        assert runs.commands == []
+
+    # Scenario: Schedule an approved carousel whose run ended without a post
+    @pytest.mark.asyncio
+    async def test_an_ended_run_moved_meanwhile_is_refused(self) -> None:
+        stale = _run(_S.PUBLISH_FAILED)
+        runs = _Runs(run=replace(stale, state=_S.PUBLISHING), seen=stale)
+        result = await _World(runs=runs).service().schedule(_command())
+        assert result.status == STATUS_NOT_ALLOWED
 
     # Scenario: Refuse a run that is not waiting for the owner
     @pytest.mark.asyncio

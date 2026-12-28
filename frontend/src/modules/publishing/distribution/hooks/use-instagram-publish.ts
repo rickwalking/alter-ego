@@ -10,9 +10,8 @@ import { refusalCode } from "@/modules/publishing/distribution/lib/refusal-code"
 import type { InstagramPublishControls, InstagramPublishResult } from "./types";
 import { usePublishInstagram } from "./use-publish";
 
-/** The message that says why the server did not publish. */
-function failureKey(error: unknown): string {
-  const code = refusalCode(error) ?? "";
+/** The message for a reason the page knows, or that the publishing failed. */
+function failureKey(code: string): string {
   return PUBLISH_REFUSAL_MESSAGE_KEYS[code] ?? PUBLISH_FAILED_KEY;
 }
 
@@ -26,6 +25,13 @@ export function useInstagramPublish(
   const [result, setResult] = useState<InstagramPublishResult>({
     status: "idle",
   });
+  /** A post that failed at Instagram: in words, with its code to ask for help. */
+  const failedPost = (code: string | null | undefined): string => {
+    const key = failureKey(code ?? "");
+    return code && key === PUBLISH_FAILED_KEY
+      ? t("failedWithCode", { code })
+      : t(key);
+  };
   const publish = async (caption: string): Promise<void> => {
     setResult({ status: "idle" });
     try {
@@ -33,14 +39,17 @@ export function useInstagramPublish(
       if (answer.status === "failed") {
         setResult({
           status: "error",
-          message: answer.error_message ?? t(PUBLISH_FAILED_KEY),
+          message: failedPost(answer.error_message),
         });
         return;
       }
       setResult({ status: "success", message: t(answer.status) });
       void onPublished();
     } catch (error) {
-      setResult({ status: "error", message: t(failureKey(error)) });
+      setResult({
+        status: "error",
+        message: t(failureKey(refusalCode(error) ?? "")),
+      });
     }
   };
   return { result, isPublishing: isPending, publish };

@@ -107,12 +107,14 @@ describe("Instagram", () => {
     approved({
       answers: {
         [PUBLISH_ROUTE]: {
-          body: { status: "failed", error_message: "Token expired" },
+          body: { status: "failed", error_message: "100" },
         },
       },
     });
     fireEvent.click(screen.getByRole("button", { name: "Publish now" }));
-    expect(await screen.findByText("Token expired")).toBeVisible();
+    expect(
+      await screen.findByText(/^Publishing on Instagram failed\. .*: 100$/),
+    ).toBeVisible();
     expect(screen.getByRole("button", { name: "Try again" })).toBeEnabled();
   });
 
