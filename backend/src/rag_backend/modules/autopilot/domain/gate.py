@@ -49,7 +49,8 @@ class ResumeStatus(StrEnum):
     final-review approve without the avatar the last slide needs.
     ``PUBLICATION_REFUSED``: the business profile may not publish. None changes
     anything. ``REVIEW_HELD``: the approve ran and the carousel waits for its review
-    again, because its text did not reach a minimum score.
+    again, because its text did not reach a minimum score. ``EDITS_WAITING``: an
+    approve while the slide editor holds changes the approval would leave out.
     """
 
     APPLIED = "applied"
@@ -59,6 +60,7 @@ class ResumeStatus(StrEnum):
     IN_PROGRESS = "in_progress"
     NOT_PARKED = "not_parked"
     RENDER_PENDING = "render_pending"
+    EDITS_WAITING = "edits_waiting"
     CAROUSEL_REJECTED = "carousel_rejected"
     AVATAR_MISSING = "avatar_missing"
     PUBLICATION_REFUSED = "publication_refused"

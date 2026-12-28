@@ -158,6 +158,7 @@ export const OWN_ISSUE_CODES: ReadonlySet<string> = new Set([
   "fonts_unreachable",
   "point_empty",
   "label_too_long",
+  "too_many_points",
   "hook_word_limit",
   "first_person_missing",
   "citation_missing",

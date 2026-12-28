@@ -104,6 +104,7 @@ from rag_backend.modules.slide_editor.infrastructure.model_writer import (
     ModelWriter,
     WriterBrief,
 )
+from rag_backend.modules.slide_editor.infrastructure.open_edits import has_open_edits
 from rag_backend.modules.slide_editor.infrastructure.picture_designer import (
     ModelDesigner,
 )
@@ -168,6 +169,7 @@ __all__ = [
     "carousel_pictures",
     "changed_slides",
     "drawing_file",
+    "has_open_edits",
     "hold_carousel",
     "keep_picture",
     "newest_by_slide",

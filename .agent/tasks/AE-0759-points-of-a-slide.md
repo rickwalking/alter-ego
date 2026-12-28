@@ -47,7 +47,7 @@ A person changes the points of a slide's list in the editor: adds one, puts them
 - [x] WHEN texts are published THEN points SHALL not be added, moved or deleted.
 - [x] WHEN nobody changed the points THEN slides, drafts, versions and files SHALL stay as they were.
 - [x] WHEN a point with a handwritten label moves, goes or comes back THEN its label SHALL stay beside it in both languages, and a new point SHALL not get a number between words.
-- [ ] Seen on the live site.
+- [x] Seen on the live site.
 
 ## Gherkin Scenarios
 

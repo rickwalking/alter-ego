@@ -42,6 +42,7 @@ from rag_backend.modules.autopilot.constants import (
     GATE_RESEARCH,
     LOG_RUNNER,
     MAX_START_ATTEMPTS,
+    REASON_EDITS_WAITING,
     REASON_GENERATING,
     REASON_OWNER_UNCONFIGURED,
     REASON_PROJECT_MISSING,
@@ -295,6 +296,8 @@ class AutopilotRunner:
         )
         if result.status is ResumeStatus.REVISION_CAP:
             await self._escalate_at(step, REASON_REVISION_CAP)
+        if result.status is ResumeStatus.EDITS_WAITING:
+            await self._escalate_at(step, REASON_EDITS_WAITING)
         return 1
 
     async def _redrive(self, step: _Step) -> int:
