@@ -28,7 +28,7 @@ it("names the phrase and lets the slide be approved", async () => {
   await screen.findByRole("heading", { name: "Seguro de vida" });
   const checks = screen.getByRole("region", { name: "Before you approve" });
   expect(
-    within(checks).getByText(/approve it as it is: “jornada; game changer”/),
+    within(checks).getByText(/keep it as it is: “jornada; game changer”/),
   ).toBeVisible();
   await userEvent.click(screen.getByRole("button", { name: /^Approve slide/ }));
   await waitFor(() => expect(api.slides[0]?.approved).toBe(true));
