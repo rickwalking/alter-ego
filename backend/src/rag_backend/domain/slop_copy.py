@@ -143,13 +143,14 @@ def _folded(text: str) -> str:
     return "".join(each for each in split if not unicodedata.combining(each))
 
 
-def _phrases(text: str, phrases: Iterable[str]) -> list[str]:
+def phrases_in(text: str, phrases: Iterable[str]) -> list[str]:
     """The ``phrases`` found in ``text`` as whole words."""
     folded = _folded(text)
     return [
         phrase
         for phrase in phrases
-        if re.search(rf"(?<!\w){re.escape(_folded(phrase))}(?!\w)", folded)
+        if (wanted := _folded(phrase))
+        and re.search(rf"(?<!\w){re.escape(wanted)}(?!\w)", folded)
     ]
 
 
@@ -167,10 +168,10 @@ def slop_in_text(text: str, cliches: Sequence[str] = ()) -> list[SlopFinding]:
         )
     ]
     return [
-        *(SlopFinding(SLOP_CLICHE, each) for each in _phrases(text, cliches)),
+        *(SlopFinding(SLOP_CLICHE, each) for each in phrases_in(text, cliches)),
         *(
             SlopFinding(SLOP_STOCK_PHRASE, each)
-            for each in _phrases(text, _STOCK_PHRASES)
+            for each in phrases_in(text, _STOCK_PHRASES)
         ),
         *built,
     ]
@@ -201,6 +202,7 @@ __all__ = [
     "SlopFinding",
     "is_off_topic",
     "is_stock_heading",
+    "phrases_in",
     "slop_in_text",
     "subject_stems",
 ]

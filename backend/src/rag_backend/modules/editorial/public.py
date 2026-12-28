@@ -130,6 +130,7 @@ from rag_backend.modules.editorial.infrastructure.carousel_automation import (
     content_approve_blocker,
     is_provider_outage,
     slides_in_config,
+    slides_in_own_words,
 )
 from rag_backend.modules.editorial.infrastructure.carousel_automation_run import (
     AutomationClaim,
@@ -425,6 +426,7 @@ __all__ = [
     "settle_abandoned_carousel",
     "slide_cover_switch_service",
     "slides_in_config",
+    "slides_in_own_words",
     "store_cover_image",
     "switch_slide_cover",
     "use_least_used_cover",

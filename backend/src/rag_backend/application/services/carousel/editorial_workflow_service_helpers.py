@@ -106,8 +106,8 @@ class ResumeContext(TypedDict):
 def validate_content_approve_persona_score(prior: CarouselWorkflowState) -> None:
     """Reject content approval when persona voice match is below threshold.
 
-    Scores use the 0-100 scale. Unscored entries, and a text a person wrote on a
-    company's carousel, are skipped.
+    Scores use the 0-100 scale. Unscored entries, and a text a person wrote,
+    are skipped.
     """
     current_phase = str(prior.get("current_phase", ""))
     if current_phase != PHASE_CONTENT:

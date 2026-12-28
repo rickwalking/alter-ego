@@ -10,7 +10,7 @@ judge call, not a verdict: it reads as unscored (None), never as low.
 from __future__ import annotations
 
 import math
-from collections.abc import Mapping
+from collections.abc import Collection, Mapping
 
 from rag_backend.domain.constants.carousel_workflow import PERSONA_SCORE_OVERALL_KEY
 from rag_backend.domain.constants.persona import (
@@ -106,11 +106,18 @@ def stored_overall(entry: object) -> float | None:
     return on_hundred_scale(value)
 
 
-def lowest_overall(scores: object) -> float | None:
-    """The lowest scored overall of a ``persona_scores`` map; None if none."""
+def lowest_overall(
+    scores: object, own_words: Collection[str] = frozenset()
+) -> float | None:
+    """The lowest scored overall of a ``persona_scores`` map; None if none.
+
+    ``own_words`` are the keys of the slides a person wrote: they do not count.
+    """
     if not isinstance(scores, Mapping):
         return None
-    values = [stored_overall(entry) for entry in scores.values()]
+    values = [
+        stored_overall(entry) for key, entry in scores.items() if key not in own_words
+    ]
     scored = [value for value in values if value is not None]
     return min(scored) if scored else None
 

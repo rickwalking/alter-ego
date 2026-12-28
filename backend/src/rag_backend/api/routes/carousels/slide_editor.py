@@ -18,6 +18,7 @@ from rag_backend.api.routes.carousels.slide_editor_fit import (
     unreadable_texts,
     worked_on,
 )
+from rag_backend.api.routes.carousels.slide_editor_phrases import phrase_warnings
 from rag_backend.api.routes.carousels.slide_editor_pictures import (
     refuse_without_picture,
     slide_pictures,
@@ -99,7 +100,9 @@ async def save_slides(
 
 
 async def _answer(editor: OpenEditor, draft: OpenDraft) -> SlideEditorResponse:
-    return editor_response(editor, draft, await slide_pictures(editor))
+    answer = editor_response(editor, draft, await slide_pictures(editor))
+    answer.issues.extend(await phrase_warnings(editor, draft.slides))
+    return answer
 
 
 async def _refuse_unfit(

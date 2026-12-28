@@ -28,6 +28,7 @@ from rag_backend.modules.editorial.public import (
     RetryRow,
     content_approve_blocker,
     is_carousel_project_lock_held_session,
+    slides_in_own_words,
 )
 from rag_backend.modules.generation_queue.constants import STATUS_DEAD_LETTER
 from rag_backend.modules.generation_queue.domain.owner_retry import (
@@ -82,7 +83,9 @@ class OwnerRetryFacts:
             present=True,
             parked=await self._engine.is_parked_before_node(row.project_id),
             blocker=blocker,
-            persona_score=lowest_overall(snapshot.get(_PERSONA_SCORES_KEY)),
+            persona_score=lowest_overall(
+                snapshot.get(_PERSONA_SCORES_KEY), slides_in_own_words(snapshot)
+            ),
             revise_capped=_revise_capped(state),
         )
 

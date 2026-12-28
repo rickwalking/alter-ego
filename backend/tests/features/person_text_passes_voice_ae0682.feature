@@ -1,4 +1,4 @@
-Feature: A person's own text passes the voice check of a company
+Feature: A person's own text passes the voice check
 
   The automatic fix can leave a slide under the voice minimum and stop the whole
   carousel. A person who rewrites the slide answers for its words. The claim, wording
@@ -71,7 +71,8 @@ Feature: A person's own text passes the voice check of a company
     When the edit comes from the autopilot
     Then the voice check holds the slide
 
-  Scenario: A personal carousel is approved as before
+  Scenario: The owner rewrites a slide of a personal carousel
     Given a personal carousel with one slide under the voice minimum
     When the owner rewrites that slide and approves
-    Then the approval is refused for the voice score
+    Then the approval is accepted
+    And a slide the owner did not rewrite still needs its score

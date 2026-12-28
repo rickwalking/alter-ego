@@ -205,7 +205,9 @@ async def test_a_save_survives_the_step_to_the_pictures(
 
 
 # Scenario: The voice score held the texts
-async def test_edited_texts_are_judged_again(studio: Studio) -> None:
+async def test_held_texts_are_judged_again_when_another_is_edited(
+    studio: Studio,
+) -> None:
     page = await studio.page(None, phase=PHASE_CONTENT)
     state = studio.still.states[page.project_id]
     state["persona_scores"] = {"slide_3": {"overall": 41}}
@@ -213,12 +215,27 @@ async def test_edited_texts_are_judged_again(studio: Studio) -> None:
     assert refused.json()["detail"]["code"] == "voice_score_too_low"
     assert await _runs(page) == []
 
-    await page.put(titled(3))
+    await page.put(titled(2))
     asked = await _ask(page)
 
     assert asked.json() == {"outcome": "checking_voice"}
     (run,) = await _runs(page)
     assert run["action"] == "revise"
+    assert cast(Json, run["structured_feedback"])["edited_localized_slides"]
+
+
+# Scenario: A person rewrote the text the voice score held
+async def test_a_rewritten_text_starts_the_pictures(studio: Studio) -> None:
+    page = await studio.page(None, phase=PHASE_CONTENT)
+    state = studio.still.states[page.project_id]
+    state["persona_scores"] = {"slide_3": {"overall": 41}}
+
+    await page.put(titled(3))
+    asked = await _ask(page)
+
+    assert asked.json() == {"outcome": "started"}
+    (run,) = await _runs(page)
+    assert run["action"] == "approve"
     assert cast(Json, run["structured_feedback"])["edited_localized_slides"]
 
 

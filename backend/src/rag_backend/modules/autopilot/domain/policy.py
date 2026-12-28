@@ -172,12 +172,13 @@ def _content(snapshot: GateSnapshot) -> str | None:
     The engine enforces the voice floor only when persona scores exist; a
     Radar IA run with no persona has none, so the voice check is skipped.
     PR #106 review: a POV run is never approved unscored; it escalates with
-    ``persona_not_scored`` (a revise cannot add the missing persona).
+    ``persona_not_scored`` (a revise cannot add the missing persona),
+    unless a person wrote every slide.
     Forbidden phrases, blocking presentation rules and the engine's
     refusal still apply.
     """
     score = snapshot.persona_score
-    if score is None and snapshot.pov:
+    if score is None and snapshot.pov and not snapshot.all_own_words:
         return REASON_PERSONA_NOT_SCORED
     if score is not None and score < VOICE_MATCH_MIN_SCORE:
         return REASON_PERSONA_SCORE
