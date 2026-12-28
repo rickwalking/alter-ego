@@ -1,17 +1,23 @@
 #!/usr/bin/env python3
-"""Run mutmut with its two whole-suite passes spread over the CPUs.
+"""Run mutmut with its two whole-suite passes spread over CPUs and CI jobs.
 
-Usage, from ``backend/``: ``python -P ../scripts/ci/mutation_run.py run [NAME ...]``.
-The arguments are those of ``mutmut``.
+From ``backend/``, with ``python -P ../scripts/ci/mutation_run.py``:
 
-Before it tests a mutant, mutmut runs the whole suite twice in one process: once
-to learn which tests reach which function, once to see that the suite passes
-without a mutation. ``ParallelRunner`` makes the same two passes over the same
-tests with one process per test file, as many at a time as there are CPUs.
+``run [NAME ...]``
+    ``mutmut run``. Before it tests a mutant, mutmut runs the whole suite twice in
+    one process: once to learn which tests reach which function (statistics), once
+    to see that the suite passes without a mutation (clean). ``ParallelRunner``
+    makes the same passes with one process per test file, one file per CPU at a
+    time.
+``setup 2/4 FILE``
+    Make both passes for one of four shares of the test files and write the result
+    to ``FILE``. No mutant is tested.
+``run`` with ``MUTATION_SETUP=DIR``
+    Take the passes from the ``setup`` files in ``DIR`` instead of making them.
 
-Each process reports the tests it started. A pass fails when a test fails, when
-a process dies, or when the tests that started are not exactly the tests that
-pytest collects, so a lost file cannot go unseen.
+A pass counts only when every test that pytest collects here started exactly
+once in it and every process ended well. So a broken test, a process that dies
+and a share that is missing or doubled all fail the run.
 """
 
 from __future__ import annotations
@@ -20,11 +26,12 @@ import asyncio
 import gc
 import json
 import os
+import re
 import sys
 import tempfile
 from collections import Counter
 from collections.abc import Callable, Iterable
-from dataclasses import dataclass, field
+from dataclasses import asdict, dataclass, field
 from multiprocessing import get_context
 from multiprocessing.connection import wait
 from multiprocessing.context import ForkProcess
@@ -37,7 +44,26 @@ _FAILED = 1
 _PASSED = 0
 _NO_TESTS_LEFT = 5
 _FINE = frozenset({_PASSED, _NO_TESTS_LEFT})
+_EXIT_USAGE = 2
 _SLOW = "tests/integration/"
+_SETUP = "setup"
+_SETUP_FOLDER = "MUTATION_SETUP"
+_STATS = "stats"
+_CLEAN = "clean"
+_PHASE = "MUTANT_UNDER_TEST"
+_SHARE = re.compile(r"([1-9]\d*)/([1-9]\d*)")
+_BACKSLASHES = re.compile(r"\\+")
+
+Pass = Callable[[list[str]], int]
+
+
+def plain(node_id: str) -> str:
+    """The test's name as its first collection spells it.
+
+    pytest escapes a non-ASCII id again whenever the same process collects it
+    again, so the same test gets more backslashes each time.
+    """
+    return _BACKSLASHES.sub(r"\\", node_id)
 
 
 @dataclass(eq=False)
@@ -50,7 +76,23 @@ class Report:
 
     def pytest_runtest_logstart(self, nodeid: str) -> None:
         """Note a test as it starts; pytest calls this on its plugins."""
-        self.started.append(nodeid)
+        self.started.append(plain(nodeid))
+
+    def learn(self) -> None:
+        """Take over what mutmut's statistics hold in this process."""
+        self.durations = {
+            plain(test): seconds for test, seconds in mutmut.duration_by_test.items()
+        }
+        self.reached = {
+            function: sorted(map(plain, tests))
+            for function, tests in mutmut.tests_by_mangled_function_name.items()
+        }
+
+    def teach(self) -> None:
+        """Add this report to mutmut's statistics in this process."""
+        mutmut.duration_by_test.update(self.durations)
+        for function, tests in self.reached.items():
+            mutmut.tests_by_mangled_function_name[function] |= set(tests)
 
 
 @dataclass(frozen=True)
@@ -72,9 +114,14 @@ class Job:
         return self.folder / f"{self.number}.log"
 
 
-def files_slowest_first(node_ids: Iterable[str]) -> list[str]:
+def file_of(node_id: str) -> str:
+    """The test file a test is in."""
+    return node_id.split("::", 1)[0]
+
+
+def files_slowest_first(tests: Iterable[str]) -> list[str]:
     """The test files, likely slowest first, so that none is left for the end."""
-    counts = Counter(node_id.split("::", 1)[0] for node_id in node_ids)
+    counts = Counter(map(file_of, tests))
     return sorted(
         counts, key=lambda one: (not one.startswith(_SLOW), -counts[one], one)
     )
@@ -115,8 +162,10 @@ def run_jobs(jobs: list[Job], work: Callable[[Job], None]) -> bool:
 class ParallelRunner(mutmut_main.PytestRunner):
     """mutmut's pytest runner with parallel statistics and clean passes."""
 
-    def __init__(self) -> None:
+    def __init__(self, setup: Path | None = None) -> None:
         super().__init__()
+        folder = os.environ.get(_SETUP_FOLDER)
+        self._setup = setup or (Path(folder) if folder else None)
         self._report: Report | None = None
         self._expected: set[str] = set()
 
@@ -130,33 +179,33 @@ class ParallelRunner(mutmut_main.PytestRunner):
         """Learn which tests reach which function."""
         if tests:
             return int(super().run_stats(tests=tests))
-        run = super().run_stats
-        reports = self._spread(lambda files: int(run(tests=files)))
+        reports = self._reports(_STATS)
         for report in reports:
-            mutmut.duration_by_test.update(report.durations)
-            for function, names in report.reached.items():
-                mutmut.tests_by_mangled_function_name[function] |= set(names)
+            report.teach()
         return _PASSED if reports else _FAILED
 
     def run_tests(self, *, mutant_name: str | None, tests: Iterable[str]) -> int:
         """Run the tests of one mutant, or the whole suite without a mutation."""
-        run = super().run_tests
         if tests or mutant_name is not None:
-            return int(run(mutant_name=mutant_name, tests=tests))
-        reports = self._spread(lambda files: int(run(mutant_name=None, tests=files)))
-        return _PASSED if reports else _FAILED
+            return int(super().run_tests(mutant_name=mutant_name, tests=tests))
+        return _PASSED if self._reports(_CLEAN) else _FAILED
 
-    def _spread(self, one_pass: Callable[[list[str]], int]) -> list[Report]:
-        """The report of every test file, or nothing when the pass failed.
+    def keep_share(self, part: int, parts: int) -> None:
+        """Make the passes for one share of the test files only."""
+        expected = self._collected()
+        files = set(files_slowest_first(expected)[part - 1 :: parts])
+        self._expected = {test for test in expected if file_of(test) in files}
 
-        Collecting here first also imports the application once, so that no
-        process has to do it again. Freezing it keeps it out of the garbage
-        collections that end every pytest run, which cost more than most files.
-        """
-        self._expected = self._expected or self._collect()
-        if not self._expected:
-            return []
-        gc.freeze()
+    def spread(self, phase: str) -> list[Report]:
+        """Make one pass here: the report of every file, or nothing if it failed."""
+        one_pass: Pass = {
+            _STATS: lambda files: int(
+                super(ParallelRunner, self).run_stats(tests=files)
+            ),
+            _CLEAN: lambda files: int(
+                super(ParallelRunner, self).run_tests(mutant_name=None, tests=files)
+            ),
+        }[phase]
 
         def work(job: Job) -> None:
             _redirect_output(job.log)
@@ -165,28 +214,45 @@ class ParallelRunner(mutmut_main.PytestRunner):
             code = one_pass([job.name])
             if code not in _FINE:
                 sys.exit(code)
-            self._report.durations = dict(mutmut.duration_by_test)
-            self._report.reached = {
-                function: sorted(names)
-                for function, names in mutmut.tests_by_mangled_function_name.items()
-            }
-            job.report.write_text(json.dumps(vars(self._report)), encoding="utf-8")
+            if phase == _STATS:
+                self._report.learn()
+            job.report.write_text(json.dumps(asdict(self._report)), encoding="utf-8")
 
         with tempfile.TemporaryDirectory() as folder:
-            names = files_slowest_first(self._expected)
+            names = files_slowest_first(self._collected())
             jobs = [Job(name, Path(folder), n) for n, name in enumerate(names)]
-            if not run_jobs(jobs, work):
+            if not jobs or not run_jobs(jobs, work):
                 return []
             texts = [job.report.read_text(encoding="utf-8") for job in jobs]
         reports = [Report(**json.loads(text)) for text in texts]
         return reports if same_tests(reports, self._expected) else []
 
-    def _collect(self) -> set[str]:
+    def _reports(self, phase: str) -> list[Report]:
+        """One pass, from the set-up jobs when there are any, else made here."""
+        if self._setup is None:
+            return self.spread(phase)
+        expected = self._collected()
+        texts = [
+            file.read_text(encoding="utf-8") for file in self._setup.rglob("*.json")
+        ]
+        reports = [Report(**one) for text in texts for one in json.loads(text)[phase]]
+        return reports if expected and same_tests(reports, expected) else []
+
+    def _collected(self) -> set[str]:
+        """Every test of the run.
+
+        Collecting them in this process also imports the application once, so that
+        no later process has to. Freezing it keeps it out of the garbage collections
+        that end every pytest run, which cost more than most test files.
+        """
+        if self._expected:
+            return self._expected
         try:
-            return set(self.list_all_tests().ids)
+            self._expected = set(map(plain, self.list_all_tests().ids))
         except mutmut_main.CollectTestsFailedException:
             print("FAILED: pytest could not collect the tests")
-            return set()
+        gc.freeze()
+        return self._expected
 
 
 def _forget_the_event_loop() -> None:
@@ -208,6 +274,41 @@ def _redirect_output(log: Path) -> None:
     os.dup2(target, 2)
 
 
+def _generate_mutants() -> None:
+    """The first step of ``mutmut run``: the source with every mutant in it."""
+    os.environ[_PHASE] = "mutant_generation"
+    mutmut_main.ensure_config_loaded()
+    Path("mutants").mkdir(exist_ok=True)
+    mutmut_main.copy_src_dir()
+    mutmut_main.copy_also_copy_files()
+    mutmut_main.setup_source_paths()
+    mutmut_main.create_mutants(os.cpu_count() or 1)
+
+
+def set_up(share: str, target: Path) -> int:
+    """Make both passes for one share of the tests and write them to ``target``."""
+    match = _SHARE.fullmatch(share)
+    if match is None or int(match[1]) > int(match[2]):
+        print("usage: mutation_run.py setup <part>/<parts> <file>", file=sys.stderr)
+        return _EXIT_USAGE
+    _generate_mutants()
+    runner = ParallelRunner()
+    result: dict[str, list[dict[str, object]]] = {}
+    os.environ[_PHASE] = _STATS
+    runner.keep_share(int(match[1]), int(match[2]))
+    for phase, value in ((_STATS, _STATS), (_CLEAN, "")):
+        os.environ[_PHASE] = value
+        reports = runner.spread(phase)
+        if not reports:
+            return _FAILED
+        result[phase] = [asdict(report) for report in reports]
+    target.write_text(json.dumps(result), encoding="utf-8")
+    print(f"Share {share}: {len(runner._expected)} tests passed both passes.")
+    return _PASSED
+
+
 if __name__ == "__main__":
+    if sys.argv[1:2] == [_SETUP]:
+        sys.exit(set_up(sys.argv[2], Path(sys.argv[3])))
     mutmut_main.PytestRunner = ParallelRunner
     mutmut_main.cli()

@@ -481,11 +481,56 @@ jobs:
             "Backend" "Migrations (fresh DB)" \
             "alembic upgrade head or downgrade base failed on a fresh database. A migration revision is broken, out of order, or non-reversible."
 
+  mutation-setup:
+    name: backend / Mutation set-up (${{ matrix.part }}/4)
+    # Before it tests a mutant, mutmut runs the whole suite twice. These jobs do that
+    # once for all the mutation parts, each for a share of the test files. A failed
+    # share leaves the parts skipped, and the verdict below fails on a skipped part.
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86 # v5
+        with:
+          version: "0.13.5"
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: uv sync --locked
+
+      - name: Run this share of the suite twice
+        working-directory: .
+        run: bash scripts/ci/gates.sh backend:mutation
+        env:
+          GATES_REQUIRE_ALL: "1"
+          MUTATION_SETUP_PART: ${{ matrix.part }}/4
+          SECRET_KEY: test-secret-key-for-ci-tests!!
+          ANON_SECRET_KEY: test-anon-secret-for-ci-tests!
+
+      - name: Hand the result to the mutation parts
+        uses: actions/upload-artifact@v4
+        with:
+          name: mutation-setup-${{ matrix.part }}
+          path: backend/mutation-setup-${{ matrix.part }}.json
+          if-no-files-found: error
+          retention-days: 3
+
   mutation-part:
     name: backend / Mutation part (mutants ending in ${{ matrix.digits }})
     # Each part tests the mutants whose number ends in one of its two digits, so
     # the five parts cover every mutant. It does not wait for the test jobs: that
     # added the whole test time to every pull request.
+    needs: [mutation-setup]
     runs-on: ubuntu-latest
     timeout-minutes: 60
     strategy:
@@ -508,12 +553,19 @@ jobs:
       - name: Install dependencies
         run: uv sync --locked
 
+      - name: Collect the set-up
+        uses: actions/download-artifact@v4
+        with:
+          pattern: mutation-setup-*
+          path: backend/mutation-setup
+
       - name: Test this part's mutants
         working-directory: .
         run: bash scripts/ci/gates.sh backend:mutation
         env:
           GATES_REQUIRE_ALL: "1"
           MUTATION_DIGITS: ${{ matrix.digits }}
+          MUTATION_SETUP: mutation-setup
           SECRET_KEY: test-secret-key-for-ci-tests!!
           ANON_SECRET_KEY: test-anon-secret-for-ci-tests!
 

@@ -7,10 +7,16 @@ Feature: the mutation run uses every CPU before it tests a mutant
   Scenario: a test file whose process dies fails both passes
   Scenario: a test that did not run or ran twice fails the pass
   Scenario: tests that cannot be collected fail the pass
+  Scenario: the shares of the set-up jobs are as good as passes made here
+  Scenario: a share that is missing or doubled fails both passes
+  Scenario: a broken test fails its set-up share
+  Scenario: a share that does not exist is refused
+  Scenario: a test name with an accent is the same test each time
   Scenario: the gate runs mutmut through the parallel runner
+  Scenario: the mutation parts need every set-up share
 
-No mutant is made or tested here: only the two passes before that, on a small
-suite in a temporary folder.
+No mutant is tested here: only the two passes before that, on a small suite in a
+temporary folder.
 """
 
 from __future__ import annotations
@@ -22,8 +28,11 @@ import sys
 from pathlib import Path
 
 import pytest
+import yaml
 
-SCRIPTS = Path(__file__).resolve().parents[4] / "scripts" / "ci"
+REPO_ROOT = Path(__file__).resolve().parents[4]
+SCRIPTS = REPO_ROOT / "scripts" / "ci"
+WORKFLOW = REPO_ROOT / ".github" / "workflows" / "backend-quality-gates.yml"
 DRIVER = """
 import json, sys
 import mutmut
@@ -53,6 +62,7 @@ async def test_first():
 def test_then_asyncio_run():
     asyncio.run(asyncio.sleep(0))
 """
+EXIT_USAGE = 2
 FAILED = {"stats": 1, "clean": 1}
 
 
@@ -66,11 +76,11 @@ def _suite(tmp_path: Path, **files: str) -> Path:
     return tmp_path
 
 
-def _passes(folder: Path, *args: str) -> tuple[dict, str]:
+def _passes(folder: Path, *args: str, setup: str = "") -> tuple[dict, str]:
     result = subprocess.run(
         [sys.executable, "-c", DRIVER, *args],
         cwd=folder,
-        env={"PYTHONPATH": str(SCRIPTS), "PATH": ""},
+        env={"PYTHONPATH": str(SCRIPTS), "PATH": "", "MUTATION_SETUP": setup},
         capture_output=True,
         text=True,
         check=False,
@@ -141,6 +151,112 @@ def test_tests_that_cannot_be_collected_fail(tmp_path: Path) -> None:
 
     assert outcome.items() >= FAILED.items()
     assert "pytest could not collect the tests" in printed
+
+
+def _set_up(folder: Path, share: str) -> subprocess.CompletedProcess[str]:
+    """What one set-up job does, on the suite in ``folder``."""
+    target = folder / "shares" / f"{share[0]}.json"
+    target.parent.mkdir(exist_ok=True)
+    return subprocess.run(
+        [
+            *(sys.executable, "-P", str(SCRIPTS / "mutation_run.py")),
+            *("setup", share, str(target)),
+        ],
+        cwd=folder,
+        env={"PATH": ""},
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+
+
+def _project(tmp_path: Path, **files: str) -> Path:
+    """A suite that the set-up copies into ``mutants`` itself."""
+    shutil.move(_suite(tmp_path, **files) / "mutants" / "tests", tmp_path / "tests")
+    (tmp_path / "src").mkdir()
+    (tmp_path / "src" / "code.py").write_text("VALUE = 1\n", encoding="utf-8")
+    config = CONFIG.replace('["."]', '["src"]')
+    (tmp_path / "pyproject.toml").write_text(config, encoding="utf-8")
+    return tmp_path
+
+
+# Scenario: the shares of the set-up jobs are as good as passes made here
+def test_the_shares_are_as_good_as_passes_made_here(tmp_path: Path) -> None:
+    folder = _project(tmp_path)
+
+    shares = [_set_up(folder, share) for share in ("1/2", "2/2")]
+    outcome, printed = _passes(folder, setup="shares")
+
+    assert [share.returncode for share in shares] == [0, 0], shares
+    assert outcome == {
+        "stats": 0,
+        "clean": 0,
+        "durations": BOTH_TESTS,
+        "reached": {"f": BOTH_TESTS},
+    }, printed
+
+
+# Scenario: a share that is missing or doubled fails both passes
+@pytest.mark.parametrize("files", [[], ["1"], ["1", "2", "2"]])
+def test_an_incomplete_set_up_fails(tmp_path: Path, files: list[str]) -> None:
+    folder = _project(tmp_path)
+    for share in ("1/2", "2/2"):
+        assert _set_up(folder, share).returncode == 0
+    (folder / "given").mkdir()
+    for number, name in enumerate(files):
+        shutil.copy(folder / "shares" / f"{name}.json", folder / f"given/{number}.json")
+
+    outcome, printed = _passes(folder, setup="given")
+
+    assert outcome.items() >= FAILED.items()
+    assert "tests did not run exactly once" in printed
+
+
+# Scenario: a broken test fails its set-up share
+def test_a_broken_test_fails_its_share(tmp_path: Path) -> None:
+    broken = "def test_two():\n    assert 'seeded' == 'failure'\n"
+    folder = _project(tmp_path, two=broken)
+
+    results = {share: _set_up(folder, share).returncode for share in ("1/2", "2/2")}
+
+    assert results == {"1/2": 0, "2/2": 1}
+    assert not (folder / "shares" / "2.json").exists()
+
+
+# Scenario: a share that does not exist is refused
+@pytest.mark.parametrize("share", ["0/4", "5/4", "4"])
+def test_a_share_that_does_not_exist_is_refused(tmp_path: Path, share: str) -> None:
+    assert _set_up(_project(tmp_path), share).returncode == EXIT_USAGE
+
+
+# Scenario: a test name with an accent is the same test each time
+def test_a_name_with_an_accent_is_one_test(tmp_path: Path) -> None:
+    accent = (
+        "import pytest\n\n@pytest.mark.parametrize('word', ['a'], ids=['decis\u00f5es'])"
+        "\ndef test_two(word):\n    assert word\n"
+    )
+
+    outcome, printed = _passes(_suite(tmp_path, two=accent))
+
+    assert outcome.items() >= {"stats": 0, "clean": 0}.items(), printed
+
+
+# Scenario: the mutation parts need every set-up share
+def test_the_mutation_parts_need_every_share() -> None:
+    jobs = yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))["jobs"]
+    setup, part = jobs["mutation-setup"], jobs["mutation-part"]
+    numbers = setup["strategy"]["matrix"]["part"]
+    specs = [
+        step["env"]["MUTATION_SETUP_PART"]
+        for step in setup["steps"]
+        if "MUTATION_SETUP_PART" in step.get("env", {})
+    ]
+
+    assert numbers == list(range(1, len(numbers) + 1))
+    assert specs == [f"${{{{ matrix.part }}}}/{len(numbers)}"]
+    assert part["needs"] == ["mutation-setup"]
+    assert "if" not in part
+    assert "continue-on-error" not in setup
 
 
 # Scenario: the gate runs mutmut through the parallel runner
