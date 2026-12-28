@@ -137,7 +137,7 @@ async def ask_picture(
     db, project = editor.db, editor.deck.project
     pictures = slide_pictures(db, str(project.id))
     with named_refusals():
-        await asyncio.to_thread(refuse_without_pictures, project)
+        await asyncio.to_thread(refuse_without_pictures, editor.deck)
         slide = await _slide_of(editor, body.slide_index)
         await hold_carousel(db, str(project.id))
         known = await pictures.known()

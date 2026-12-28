@@ -21,7 +21,7 @@ export default function CreateWorkspacePage(): React.ReactElement {
     workspace;
   const project = projectQuery.data;
 
-  if (projectQuery.isLoading) {
+  if (projectQuery.isLoading || editorialWorkflow.settling) {
     return <WorkspaceLoading />;
   }
   if (projectQuery.isError || !project) {
@@ -57,7 +57,11 @@ export default function CreateWorkspacePage(): React.ReactElement {
           }
         />
 
-        <WorkspaceBody workspace={workspace} project={project} />
+        {hasActiveWorkflow && progressActiveStep !== activeStepId ? (
+          <WorkspaceLoading />
+        ) : (
+          <WorkspaceBody workspace={workspace} project={project} />
+        )}
       </div>
     </div>
   );

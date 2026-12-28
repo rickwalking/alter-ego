@@ -1,14 +1,27 @@
 """Carousel Pydantic schemas."""
 
 from datetime import datetime
+from typing import Annotated, Self
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    WithJsonSchema,
+    field_validator,
+    model_validator,
+)
 
 from rag_backend.api.schemas.carousel_business_profile import ServerOwnedProfile
 from rag_backend.api.schemas.carousel_content_mode import (
     ContentModeRequestFields,
     ContentModeResponseFields,
+)
+from rag_backend.domain.carousel_files import (
+    CarouselFiles,
+    carousel_files,
+    waits_at_last_step,
 )
 from rag_backend.domain.constants import (
     IMAGE_MODEL_DEFAULT,
@@ -23,6 +36,12 @@ _ERR_INVALID_IMAGE_STYLE = "image_style must be one of {}, got {!r}"
 _ERR_UNSUPPORTED_IMAGE_COMBO = (
     "image_model={!r} with image_style={!r} is not supported. Allowed: {}"
 )
+
+
+FilesState = Annotated[
+    CarouselFiles,
+    WithJsonSchema({"type": "string", "enum": [each.value for each in CarouselFiles]}),
+]
 
 
 class CarouselProjectCreate(ServerOwnedProfile, ContentModeRequestFields):
@@ -123,7 +142,8 @@ class CarouselProjectResponse(ContentModeResponseFields):
     request. custom_visual_details echoes the request-side scene guidance so it survives
     a reload. needs_republish_since is set while a post-completion edit still owes a PDF
     rebuild; the publish page shows a "rebuild pending" state until the watchdog or the
-    client republishes and clears it.
+    client republishes and clears it. files says whether a carousel at its last step has
+    the files of its present slides.
     """
 
     id: UUID
@@ -163,6 +183,7 @@ class CarouselProjectResponse(ContentModeResponseFields):
     current_phase: str | None = None
     phase_status: str | None = None
     needs_republish_since: datetime | None = None
+    files: FilesState | None = None
     business_profile_key: str | None = None
     slides: list[CarouselSlideResponse] = Field(default_factory=list)
     research_sources: list[ResearchSourceResponse] = Field(default_factory=list)
@@ -170,6 +191,13 @@ class CarouselProjectResponse(ContentModeResponseFields):
     updated_at: datetime
 
     model_config = ConfigDict(from_attributes=True)
+
+    @model_validator(mode="after")
+    def _tell_files(self) -> Self:
+        """The files matter once the carousel waits at its last step."""
+        if waits_at_last_step(self.current_phase, self.phase_status):
+            self.files = carousel_files(self.status, self.needs_republish_since)
+        return self
 
 
 class CarouselProjectListResponse(BaseModel):

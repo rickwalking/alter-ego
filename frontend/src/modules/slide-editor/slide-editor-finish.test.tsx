@@ -63,7 +63,7 @@ describe("finishing", () => {
 
     await typeTitle("Outro");
     expect(button("Slide 1: Changed")).toBeInTheDocument();
-    expect(await screen.findByText("Draft kept", {}, SAVED)).toBeVisible();
+    expect(await screen.findByText("Draft", {}, SAVED)).toBeVisible();
     await press(/^Save changes/);
     await screen.findByText("The new files are ready.");
     expect(api.finished).toBe(1);
@@ -271,8 +271,30 @@ describe("finishing", () => {
     await screen.findByText(/changed after this page was opened/);
     await screen.findByRole("button", { name: /Title\s*De outra pessoa/ });
     expect(screen.queryByText(/Someone else changed/)).toBeNull();
-    expect(screen.getByText("Draft kept")).toBeInTheDocument();
+    expect(screen.getByText("Draft")).toBeInTheDocument();
     expect(api.saves).toEqual([]);
+  });
+
+  // Scenario: The editor says what the files are at
+  it.each([
+    ["missing", "The files were not made yet. Save to make them.", 0],
+    ["owed", /files are from before the last change/, 1],
+  ] as const)("names files that are %s", async (files, words, asks) => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    api.stage = "finished";
+    api.approveAll();
+    api.filesPending = true;
+    api.files = files;
+    await open();
+    expect(await screen.findByText(words)).toBeVisible();
+    expect(saveButton()).toBeEnabled();
+    let asked = 0;
+    api.instead.open = () => {
+      asked += 1;
+      return HttpResponse.json(api.state());
+    };
+    await vi.advanceTimersByTimeAsync(RUNNING_POLL_MS);
+    expect(asked).toBe(asks);
   });
 
   // Scenario: The page is loaded again while the files are made
@@ -291,12 +313,14 @@ describe("finishing", () => {
     };
     await open();
     fireEvent.click(saveButton());
-    await screen.findByText(/new files are being made/);
+    await screen.findByText(/files are from before the last change/);
     expect(saveButton()).toBeEnabled();
     api.filesPending = false;
     await vi.advanceTimersByTimeAsync(RUNNING_POLL_MS);
     await screen.findByText("Nothing new to save");
-    expect(screen.queryByText(/new files are being made/)).toBeNull();
+    expect(
+      screen.queryByText(/files are from before the last change/),
+    ).toBeNull();
     expect(saveButton()).toBeDisabled();
     vi.useRealTimers();
   });

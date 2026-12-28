@@ -113,6 +113,10 @@ from rag_backend.modules.editorial.infrastructure.abandoned_carousel import (
     AbandonedCarouselSettle,
     settle_abandoned_carousel,
 )
+from rag_backend.modules.editorial.infrastructure.approval_facts import (
+    ApprovalFacts,
+    approval_facts,
+)
 from rag_backend.modules.editorial.infrastructure.carousel_automation import (
     AutomationResume,
     AutomationResumeInput,
@@ -304,6 +308,7 @@ __all__ = [
     "AclOptimisticLockingAdapter",
     "AclPublicReleaseAdapter",
     "AclReviewerAssignmentAdapter",
+    "ApprovalFacts",
     "ApprovalPort",
     "ApprovalReopen",
     "ApprovalState",
@@ -374,6 +379,7 @@ __all__ = [
     "StoredCoverImage",
     "WorkflowEngine",
     "WorkflowStateView",
+    "approval_facts",
     "as_uuid",
     "bind_saved_cover",
     "bootstrap_module",

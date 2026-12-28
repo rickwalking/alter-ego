@@ -17,7 +17,7 @@ from fastapi import FastAPI
 from langgraph.checkpoint.memory import MemorySaver
 from PIL import Image
 from sqlalchemy import select, update
-from sqlalchemy.ext.asyncio import AsyncEngine, create_async_engine
+from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, create_async_engine
 
 import rag_backend.infrastructure.database.config as db_config
 from rag_backend.application.services.carousel import (
@@ -42,7 +42,7 @@ from rag_backend.domain.constants.carousel_workflow import (
     PHASE_OUTLINE,
     PHASE_RESEARCH,
 )
-from rag_backend.domain.models import CarouselProject, CarouselSlide
+from rag_backend.domain.models import CarouselProject, CarouselSlide, CarouselStatus
 from rag_backend.infrastructure.database.carousel_repository import (
     PostgresCarouselRepository,
 )
@@ -249,8 +249,17 @@ async def autopilot_world(
     async def _no_beat(_project_id: str, _epoch: int) -> bool:
         return True
 
-    async def _no_files(_db: object, _project_id: str) -> None:
+    async def _no_files(
+        db: AsyncSession, project_id: str
+    ) -> editorial_finalize.CarouselFinalizeResult:
         writer.wrote.append("files")
+        await db.execute(
+            update(CarouselProjectModel)
+            .where(CarouselProjectModel.id == project_id)
+            .values(status=CarouselStatus.COMPLETED.value)
+        )
+        await db.commit()
+        return editorial_finalize.CarouselFinalizeResult(completed=True, errors=())
 
     monkeypatch.setattr(PhaseArtifactRunner, "ensure_for_phase", _write)
     monkeypatch.setattr(

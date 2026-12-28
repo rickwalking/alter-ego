@@ -3,6 +3,7 @@ import {
   EDITORIAL_PHASES,
   EDITORIAL_WORKFLOW_STATUS,
 } from "@/constants/editorial-workflow";
+import { WORKFLOW_PHASE_STATUS } from "@/constants/workflow";
 import type { EditorialWorkflowState } from "@/modules/publishing";
 import type { CarouselProjectResponse } from "@/schemas/carousel";
 
@@ -38,6 +39,34 @@ export function isApproved(workflow: EditorialWorkflowState | null): boolean {
   return (
     workflow?.workflow_status === EDITORIAL_WORKFLOW_STATUS.APPROVED_FOR_PUBLISH
   );
+}
+
+/** Files that are not those of the present slides. */
+export type WaitingFiles = "making" | "missing" | "owed";
+
+const LAST_STEP_AT_REST: ReadonlySet<string> = new Set([
+  WORKFLOW_PHASE_STATUS.AWAITING_HUMAN,
+  WORKFLOW_PHASE_STATUS.APPROVED,
+  WORKFLOW_PHASE_STATUS.FAILED,
+]);
+
+/**
+ * What the carousel waits for before it can be approved or published; null when its
+ * files are there. A carousel read before its last step does not know them yet.
+ */
+export function waitingFiles(
+  project: Pick<CarouselProjectResponse, "files">,
+  workflow: EditorialWorkflowState | null,
+): WaitingFiles | null {
+  if (
+    !workflow ||
+    !READY_PHASES.has(workflow.current_phase) ||
+    !LAST_STEP_AT_REST.has(workflow.phase_status) ||
+    project.files === "ready"
+  ) {
+    return null;
+  }
+  return project.files ?? "making";
 }
 
 /** The Radar IA layout templates only fit Radar IA projects. */

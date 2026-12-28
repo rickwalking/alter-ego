@@ -1200,7 +1200,13 @@
           "structured_payload_in_copy": "Remove the JSON or structure that showed up inside the text",
           "summary_points_missing": "The summary slide needs its summary points",
           "wrong_language": "The text is in the wrong language for this column",
-          "claim_law_unsourced": "It says what the law requires but shows no source. Remove the statement or ask for a revision with the source."
+          "claim_law_unsourced": "It says what the law requires but shows no source. Remove the statement or ask for a revision with the source.",
+          "citation_missing": "This slide states a rule and names no source.",
+          "first_person_missing": "Few slides speak in the first person. Tell your own experience on more slides.",
+          "hook_word_limit": "The cover title has too many words; use at most 10.",
+          "cta_website_count_invalid": "The website address must appear once on the last slide.",
+          "emphasis_markup_locale_mismatch": "The bold text differs between Portuguese and English.",
+          "slide_artwork_missing": "This slide has no picture yet."
         },
         "fields": {
           "heading": "heading",
@@ -2832,7 +2838,7 @@
       "finishAndContinue": "Finish and continue",
       "saveChanges": "Save changes",
       "save": "Save",
-      "draftKept": "Draft kept",
+      "draftKept": "Draft",
       "toSave": "Changes to save"
     },
     "rail": {
@@ -3132,13 +3138,18 @@
       "running": "The carousel is being made. You can change the slides when this part ends.",
       "refused": "Slide {number} was not approved. The list beside it says what to fix.",
       "finishing": "Making the files. This can take a few minutes; the earlier files stay until the new ones are ready.",
-      "filesPending": "The new files are being made; the earlier ones stay until they are ready. If this takes more than a few minutes, save again.",
+      "files": {
+        "making": "The files are being made.",
+        "missing": "The files were not made yet. Save to make them.",
+        "owed": "The files are from before the last change. If they do not change in a few minutes, save to make them again."
+      },
       "filesMade": "The new files are ready.",
       "textsFinal": "This carousel is already published, so its Portuguese texts can no longer change.",
       "approvalNeeded": "The new files are ready. The texts changed, so the carousel has to be approved again before it can be published.",
       "approveAgain": "Review and approve it",
       "seeFiles": "See and publish them",
       "pictureMissing": "The picture of slide {number} was not made. The carousel does not finish without it.",
+      "pictureGone": "Slide {number} has no picture. Choose or ask for one under Visual, or the files cannot be made.",
       "makePicture": "Make the picture again",
       "onInstagram": "This carousel is already on Instagram. What you save here changes the files, but not what was posted there.",
       "notSavedYet": "Slide {number} has something to fix before saving. The list beside it says what.",
@@ -3240,12 +3251,14 @@
       "approveHint": "Approving publishes nothing. Afterwards you choose here what to do with the carousel.",
       "scoresHold": "Change the slides in the editor or ask for it here, and approve again. The carousel gets new scores before the approval counts.",
       "blocked": "The approval opens once the points in red are solved. Change the slides in the editor or ask for it here.",
-      "textsWait": "Save or discard the edited text before approving or asking for changes."
+      "textsWait": "Save or discard the edited text before approving or asking for changes.",
+      "filesWait": "The approval opens when the files are ready."
     },
     "channels": {
       "title": "Publish and download",
       "choose": "Choose where to publish",
       "filesReady": "The files are ready",
+      "filesOld": "The files of before the change",
       "reason": "Approved below the minimum by a person: {reason}",
       "textsWait": "Save or discard the edited text before publishing.",
       "off": {
@@ -3344,6 +3357,25 @@
         "placeholder": "Write the LinkedIn post…",
         "empty": "There is no LinkedIn post in this language yet."
       }
+    },
+    "missingFiles": {
+      "making": {
+        "title": "The files are being made",
+        "body": "The pictures and PDFs are ready in a few minutes. The approval opens by itself."
+      },
+      "missing": {
+        "title": "The files were not made",
+        "body": "The pictures and PDFs of this carousel do not exist yet, so it cannot be approved or published."
+      },
+      "owed": {
+        "title": "The files are from before the last change",
+        "body": "The pictures and PDFs still show the old slides. The site tries to make them again by itself. If this notice stays, ask now and see what stops them."
+      },
+      "make": "Make the files",
+      "again": "Make them again now",
+      "working": "Working… this can take a few minutes.",
+      "running": "The files are being made already, or a step is running. Wait until it ends.",
+      "failed": "The files could not be made. Try again. If it keeps failing, open the slides in the editor and save: it shows the slide that stops them."
     }
   }
 }

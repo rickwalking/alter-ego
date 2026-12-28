@@ -29,6 +29,7 @@ from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession
 from rag_backend.application.services.carousel.editorial_finalize import (
     CarouselFinalizeResult,
     finalize_carousel_after_images_approval,
+    make_files_after_images,
 )
 from rag_backend.domain.constants.carousel_conflicts import (
     CONFLICT_CODE_BUILD_IN_PROGRESS,
@@ -94,8 +95,17 @@ async def republish_completed_carousel(
     return result
 
 
+async def make_missing_files(
+    db: AsyncSession, project_id: str
+) -> CarouselFinalizeResult:
+    """Make the files a carousel should have by now, under the build lock."""
+    async with republish_build_lock(engine_from_session(db), project_id):
+        return await make_files_after_images(db, project_id)
+
+
 __all__ = [
     "engine_from_session",
+    "make_missing_files",
     "republish_build_lock",
     "republish_completed_carousel",
 ]

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from datetime import UTC, datetime
 from uuid import UUID
 
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -286,8 +287,38 @@ async def finalize_carousel_after_images_approval(
     return await export_and_complete_carousel(db, refinement, project_id)
 
 
+async def make_files_after_images(
+    db: AsyncSession, project_id: str
+) -> CarouselFinalizeResult:
+    """Make the files at the image gate, with a sign while they are made.
+
+    A carousel that was finished before keeps its earlier files when this fails. The
+    sign then stays: the files are owed, and are made again later. One that never had
+    files is failed instead, also when the drawing itself broke off.
+    """
+    from rag_backend.modules.editorial.public import CarouselProjectWriteOwner
+
+    owner = CarouselProjectWriteOwner(db)
+    await owner.begin_files(project_id)
+    begun = datetime.now(UTC)
+    result = CarouselFinalizeResult(completed=False, errors=())
+    try:
+        result = await finalize_carousel_after_images_approval(db, project_id)
+    except (RuntimeError, OSError) as exc:
+        logger.exception("carousel_files_broke_off", project_id=project_id)
+        await db.rollback()
+        result = CarouselFinalizeResult(completed=False, errors=(str(exc),))
+    except Exception:
+        await db.rollback()
+        raise
+    finally:
+        await owner.end_files(project_id, begun, made=result.completed)
+    return result
+
+
 __all__ = [
     "CarouselFinalizeResult",
     "export_and_complete_carousel",
     "finalize_carousel_after_images_approval",
+    "make_files_after_images",
 ]

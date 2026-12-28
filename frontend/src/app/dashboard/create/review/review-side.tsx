@@ -5,6 +5,7 @@ import { WORKFLOW_PHASE_STATUS } from "@/constants/workflow";
 import { CreateRunProgressBanner } from "@/app/dashboard/create/workspace/create-run-progress-banner";
 import { WorkflowErrorAlert } from "@/app/dashboard/create/workspace/create-workflow-panel-parts";
 import type { CreateWorkflowApi } from "@/app/dashboard/create/workspace/create-workflow-panel-state";
+import { FilesNotice } from "./files-notice";
 import { isApproved } from "./readiness";
 import { ReviewChannels } from "./review-channels";
 import { ReviewDecisions } from "./review-decisions";
@@ -38,6 +39,28 @@ function Working({
   );
 }
 
+/** Files of the slides, even if a change came after them. */
+function hasFiles({ waitingFiles }: ReviewPageData): boolean {
+  return waitingFiles === null || waitingFiles === "owed";
+}
+
+/** What stands in for files that are not there. */
+function Files({
+  page,
+}: Readonly<Pick<ReviewSideProps, "page">>): React.JSX.Element | null {
+  if (page.waitingFiles === null) {
+    return null;
+  }
+  return (
+    <FilesNotice
+      files={page.waitingFiles}
+      projectId={page.project.id}
+      onRebuilt={page.onRebuilt}
+      onStale={() => void page.refreshAll()}
+    />
+  );
+}
+
 /** What the page asks for now: a decision, a channel, or patience. */
 function SideBody({
   page,
@@ -48,7 +71,12 @@ function SideBody({
   const { state } = workflow;
   const personal = usePersonalDeployment();
   if (!state || isApproved(state)) {
-    return <ReviewChannels page={page} />;
+    return (
+      <>
+        <Files page={page} />
+        {hasFiles(page) ? <ReviewChannels page={page} /> : null}
+      </>
+    );
   }
   if (state.phase_status === WORKFLOW_PHASE_STATUS.FAILED) {
     return <>{failedCard}</>;
@@ -59,11 +87,13 @@ function SideBody({
     <>
       <ReviewFindings points={points} onSeeSlide={onSeeSlide} />
       <ReviewScores state={state} />
+      <Files page={page} />
       {workflow.awaitingHumanReview ? (
         <ReviewDecisions
           state={state}
           workflow={workflow}
           textsWait={texts.waiting}
+          filesWait={page.waitingFiles !== null}
           scoresHold={scoresHold}
         />
       ) : null}

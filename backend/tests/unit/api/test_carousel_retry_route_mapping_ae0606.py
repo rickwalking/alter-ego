@@ -122,19 +122,25 @@ class TestApproveOnRejected:
     # Scenario: A website approve on a rejected carousel is refused
     async def test_an_approve_at_the_rejected_version_is_refused(self) -> None:
         with pytest.raises(CarouselConflictError) as exc:
-            await _check((None, "research", "rejected", 5))
+            await _check(("failed", None, "research", "rejected", 5))
         assert exc.value.conflict.code == "carousel_rejected"
 
     async def test_a_stale_approve_is_left_to_the_lock_cas(self) -> None:
-        await _check((None, "research", "rejected", 6))
+        await _check(("failed", None, "research", "rejected", 6))
 
     async def test_a_missing_carousel_passes(self) -> None:
         await _check(None)
 
     async def test_a_waiting_carousel_passes(self) -> None:
-        await _check((None, "research", "awaiting_human", 5))
+        await _check(("pending", None, "research", "awaiting_human", 5))
 
     async def test_a_pending_final_review_render_is_still_refused(self) -> None:
         with pytest.raises(CarouselConflictError) as exc:
-            await _check((datetime.now(UTC), "final_review", "awaiting_human", 5))
+            await _check((
+                "completed",
+                datetime.now(UTC),
+                "final_review",
+                "awaiting_human",
+                5,
+            ))
         assert exc.value.conflict.code == "build_in_progress"

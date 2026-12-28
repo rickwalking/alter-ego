@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { CAROUSEL_FILES } from "./carousel";
 import { NO_LOOK, slideLookSchema } from "./slide-look";
 
 const byLanguage = <Value extends z.ZodType>(
@@ -62,6 +63,7 @@ export const slideEditorSchema = z.object({
   pictures: slidePicturesSchema.nullable().default(null),
   changed: z.boolean(),
   files_pending: z.boolean(),
+  files: z.enum(CAROUSEL_FILES).nullable(),
   texts_final: z.boolean(),
   /** The files made next do not change the post that is there. */
   on_instagram: z.boolean(),

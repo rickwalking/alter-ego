@@ -30,6 +30,7 @@ from rag_backend.application.services.carousel.slide_copy_casing import (
     repair_slide_data_casing,
 )
 from rag_backend.application.services.carousel.types import SlideData, unpack_extras
+from rag_backend.domain.carousel_files import misses_files
 from rag_backend.domain.constants.carousel import LANGUAGE_EN, LANGUAGE_PT
 from rag_backend.domain.constants.carousel_workflow import (
     PHASE_CONTENT,
@@ -104,7 +105,7 @@ class EditorDeck:
 
     @property
     def finished(self) -> bool:
-        """Whether the final files exist."""
+        """Whether the slides are the carousel's own, with files or waiting for them."""
         return self.stage is EditorStage.FINISHED
 
     @cached_property
@@ -167,8 +168,13 @@ def _finished_records(rows: Sequence[CarouselSlide]) -> tuple[Record, ...]:
 
 
 def open_deck(source: CarouselSource) -> EditorDeck:
-    """The deck of a carousel whose slides are written."""
-    if source.project.status == CarouselStatus.COMPLETED and source.rows:
+    """The deck of a carousel whose slides are written.
+
+    One whose files could not be made opens too: a slide may be the reason.
+    """
+    project = source.project
+    written = project.status == CarouselStatus.COMPLETED or misses_files(project)
+    if written and source.rows:
         return EditorDeck(source, EditorStage.FINISHED, _finished_records(source.rows))
     stage = _STAGES.get(str(source.state.get(_CURRENT_PHASE) or ""))
     if stage is None:

@@ -60,6 +60,7 @@ export function SlideEditor({
   pictures,
   step,
   filesPending,
+  files,
   made,
   onBusy,
   onReload,
@@ -114,7 +115,7 @@ export function SlideEditor({
         view={view}
         projectId={projectId}
         running={running}
-        filesPending={filesPending}
+        files={files}
         made={made}
         finish={finish}
         start={start}

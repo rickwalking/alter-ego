@@ -48,7 +48,9 @@ const editorKey = (projectId: string): readonly string[] => [
 function isMoving(data: SlideEditorState | undefined): boolean {
   return (
     data !== undefined &&
-    (data.running || data.files_pending || areComing(data.pictures))
+    (data.running ||
+      (data.files_pending && data.files !== "missing") ||
+      areComing(data.pictures))
   );
 }
 

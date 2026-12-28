@@ -255,17 +255,20 @@ function useWorkflowCore(projectId: string): WorkflowCore {
 /**
  * A project that never started its workflow has no state
  * (GET answers 404); callers that know this skip the request.
+ * True until the first answer is there.
  */
 function useInitialRefresh(
   initialFetch: boolean,
   refreshState: () => Promise<unknown>,
-): void {
+): boolean {
+  const [asked, setAsked] = useState(false);
   useEffect(() => {
     if (!initialFetch) {
       return;
     }
-    void refreshState();
+    void refreshState().finally(() => setAsked(true));
   }, [initialFetch, refreshState]);
+  return initialFetch && !asked;
 }
 
 /**
@@ -285,7 +288,7 @@ export function useEditorialWorkflow(
     projectId,
     sseEnabled: Boolean(state?.current_phase),
   });
-  useInitialRefresh(options?.initialFetch ?? true, refreshState);
+  const asking = useInitialRefresh(options?.initialFetch ?? true, refreshState);
   useDrawnRefresh({ ...core, projectId, read: fetchWorkflowState });
   const { workflowStateRef } = sse;
   const { resume } = useEditorialWorkflowResume({
@@ -304,6 +307,8 @@ export function useEditorialWorkflow(
 
   return {
     state,
+    /** The step the carousel is at is still being asked for. */
+    settling: asking && state === null,
     phaseEvents: core.phaseEvents,
     loading: core.loading,
     error: core.error,

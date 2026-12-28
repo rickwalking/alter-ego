@@ -22,7 +22,6 @@ from rag_backend.domain.constants.workflow_state_fields import (
     STATE_FIELD_SLIDE_DRAFTS,
     STATE_FIELD_SLIDE_INDEX,
 )
-from rag_backend.domain.models import CarouselProject
 from rag_backend.domain.models.slide_look import CHOSEN_PICTURES_DIR
 from rag_backend.modules.slide_editor.application.deck import EditorDeck
 from rag_backend.modules.slide_editor.application.pictures import (
@@ -101,11 +100,15 @@ def shown_picture(
     return ShownPicture(drawn, scene, project.image_style)
 
 
-def refuse_without_pictures(project: CarouselProject) -> None:
-    """Refuse when the slides have no pictures yet, or never show one."""
+def refuse_without_pictures(deck: EditorDeck) -> None:
+    """Refuse when the slides have no pictures yet, or never show one.
+
+    Finished slides may ask for a picture also when every one of theirs is gone.
+    """
+    project = deck.project
     if artwork_slide_numbers(project) == frozenset():
         raise EditorRefusalError(CODE_DRAWS_ITS_OWN)
-    if not carousel_pictures(project, all_of_them=False):
+    if not deck.finished and not carousel_pictures(project, all_of_them=False):
         raise EditorRefusalError(CODE_WAITING_FOR_PICTURES)
 
 

@@ -1,17 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { HTTP_STATUS } from "@/constants/api";
-import { ApiError } from "@/lib/api-client";
 import { useRepairCarousel } from "@/modules/editorial";
+import { isConflict } from "@/modules/publishing/distribution/lib/is-conflict";
 import type { RefreshFiles, RefreshFilesDeps } from "./types";
 import { useRepublishCarousel } from "./use-republish-carousel";
 
 const REPAIR_QUEUED = "queued";
-
-function isBusy(error: unknown): boolean {
-  return error instanceof ApiError && error.status === HTTP_STATUS.CONFLICT;
-}
 
 /**
  * Makes the pictures and PDFs again from the saved texts, after the texts went
@@ -32,7 +27,7 @@ export function useRefreshFiles({
       const answer = await repair.mutateAsync({ projectId });
       return answer.status === REPAIR_QUEUED ? "queued" : null;
     } catch (error) {
-      return isBusy(error) ? "running" : null;
+      return isConflict(error) ? "running" : null;
     }
   };
 
@@ -49,7 +44,7 @@ export function useRefreshFiles({
       setOutcome("done");
       onRebuilt(made.artifact_version ?? null);
     } catch (error) {
-      setOutcome(isBusy(error) ? "running" : "failed");
+      setOutcome(isConflict(error) ? "running" : "failed");
     }
   };
 

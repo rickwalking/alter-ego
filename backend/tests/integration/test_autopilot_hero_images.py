@@ -202,10 +202,13 @@ async def world(
 
     finalized: list[str] = []
 
-    async def _finalize(db: AsyncSession, project_id: str) -> None:
+    async def _finalize(
+        db: AsyncSession, project_id: str
+    ) -> editorial_finalize.CarouselFinalizeResult:
         """Record the call: the slide render needs a headless browser."""
         del db
         finalized.append(project_id)
+        return editorial_finalize.CarouselFinalizeResult(completed=True, errors=())
 
     monkeypatch.setattr(PhaseArtifactRunner, "ensure_for_phase", _fake_artifacts)
     monkeypatch.setattr(resume_runner, "publish_run_finished", _finished)

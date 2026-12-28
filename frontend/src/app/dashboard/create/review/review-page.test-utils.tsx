@@ -155,6 +155,7 @@ export function reviewProject(
     linkedin_post_en: "Text in English",
     content_mode: "news_analysis",
     is_public: false,
+    files: "ready",
     updated_at: "2026-12-27T00:00:00Z",
     ...overrides,
   } as CarouselProjectResponse;

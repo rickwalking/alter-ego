@@ -187,6 +187,7 @@ export interface SlideEditorProps {
   step?: SlidesStep;
   /** Whether saved slides still wait to be made into files. */
   filesPending: boolean;
+  files: SlideEditorState["files"];
   /** What finishing did just before this editor opened again. */
   made: FilesMade | null;
   /** Ask whether a run is on. */
@@ -392,7 +393,7 @@ export type StateNoticesProps = Pick<EditorNoticesProps, "view" | "running">;
 export interface EditorNoticesProps extends EditorPartProps {
   projectId: string;
   running: boolean;
-  filesPending: boolean;
+  files: SlideEditorState["files"];
   made: FilesMade | null;
   finish: FinishControls;
   start: StartControls;
@@ -401,7 +402,7 @@ export interface EditorNoticesProps extends EditorPartProps {
 
 export type FinishNoticesProps = Pick<
   EditorNoticesProps,
-  "view" | "finish" | "filesPending"
+  "view" | "finish" | "files"
 >;
 
 export interface DrawingQuery {

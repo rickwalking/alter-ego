@@ -1200,7 +1200,13 @@
           "structured_payload_in_copy": "Remova o JSON ou a estrutura que apareceu dentro do texto",
           "summary_points_missing": "O slide de resumo precisa dos pontos de resumo",
           "wrong_language": "O texto está no idioma errado para esta coluna",
-          "claim_law_unsourced": "Diz o que a lei manda, mas não mostra a fonte. Tire a afirmação ou peça uma revisão com a fonte."
+          "claim_law_unsourced": "Diz o que a lei manda, mas não mostra a fonte. Tire a afirmação ou peça uma revisão com a fonte.",
+          "citation_missing": "Este slide afirma uma regra e não cita a fonte.",
+          "first_person_missing": "Poucos slides falam em primeira pessoa. Conte a sua experiência em mais slides.",
+          "hook_word_limit": "O título da capa tem palavras demais; use no máximo 10.",
+          "cta_website_count_invalid": "O endereço do site deve aparecer uma vez no último slide.",
+          "emphasis_markup_locale_mismatch": "O destaque em negrito difere entre o português e o inglês.",
+          "slide_artwork_missing": "Falta a imagem deste slide."
         },
         "fields": {
           "heading": "título",
@@ -2832,7 +2838,7 @@
       "finishAndContinue": "Finalizar e continuar",
       "saveChanges": "Salvar mudanças",
       "save": "Salvar",
-      "draftKept": "Rascunho guardado",
+      "draftKept": "Rascunho",
       "toSave": "Mudanças por salvar"
     },
     "rail": {
@@ -3132,13 +3138,18 @@
       "running": "O carrossel está sendo feito. Você pode mudar os slides quando esta parte terminar.",
       "refused": "O slide {number} não foi aprovado. A lista ao lado diz o que corrigir.",
       "finishing": "Gerando os arquivos. Pode levar alguns minutos; os anteriores ficam até os novos estarem prontos.",
-      "filesPending": "Os novos arquivos estão sendo gerados; os anteriores ficam até eles estarem prontos. Se passar de alguns minutos, salve de novo.",
+      "files": {
+        "making": "Os arquivos estão sendo feitos.",
+        "missing": "Os arquivos ainda não foram feitos. Salve para fazê-los.",
+        "owed": "Os arquivos são de antes da última mudança. Se não mudarem em alguns minutos, salve para refazê-los."
+      },
       "filesMade": "Os novos arquivos estão prontos.",
       "textsFinal": "Este carrossel já foi publicado, por isso os textos em português não podem mais mudar.",
       "approvalNeeded": "Os novos arquivos estão prontos. Os textos mudaram, então o carrossel precisa ser aprovado de novo antes de ser publicado.",
       "approveAgain": "Revisar e aprovar",
       "seeFiles": "Ver e publicar",
       "pictureMissing": "A imagem do slide {number} não foi feita. O carrossel não termina sem ela.",
+      "pictureGone": "A imagem do slide {number} não existe. Escolha ou peça uma em Visual, senão os arquivos não podem ser feitos.",
       "makePicture": "Fazer a imagem de novo",
       "onInstagram": "Este carrossel já está no Instagram. O que você salvar aqui muda os arquivos, mas não o que foi publicado lá.",
       "notSavedYet": "O slide {number} tem algo a corrigir antes de salvar. A lista ao lado diz o quê.",
@@ -3240,12 +3251,14 @@
       "approveHint": "Aprovar não publica nada. Depois você escolhe aqui o que fazer com o carrossel.",
       "scoresHold": "Mude os slides no editor ou peça a mudança aqui, e aprove de novo. O carrossel recebe novas notas antes de a aprovação valer.",
       "blocked": "A aprovação abre quando os pontos em vermelho forem resolvidos. Mude os slides no editor ou peça a mudança aqui.",
-      "textsWait": "Salve ou descarte a edição do texto antes de aprovar ou pedir mudanças."
+      "textsWait": "Salve ou descarte a edição do texto antes de aprovar ou pedir mudanças.",
+      "filesWait": "A aprovação abre quando os arquivos estiverem prontos."
     },
     "channels": {
       "title": "Publicar e baixar",
       "choose": "Escolha onde publicar",
       "filesReady": "Os arquivos estão prontos",
+      "filesOld": "Os arquivos de antes da mudança",
       "reason": "Aprovado abaixo do mínimo por uma pessoa: {reason}",
       "textsWait": "Salve ou descarte a edição do texto antes de publicar.",
       "off": {
@@ -3344,6 +3357,25 @@
         "placeholder": "Escreva o post do LinkedIn…",
         "empty": "Ainda não há post do LinkedIn neste idioma."
       }
+    },
+    "missingFiles": {
+      "making": {
+        "title": "Os arquivos estão sendo feitos",
+        "body": "As imagens e os PDFs ficam prontos em alguns minutos. A aprovação abre sozinha."
+      },
+      "missing": {
+        "title": "Os arquivos não foram feitos",
+        "body": "As imagens e os PDFs deste carrossel ainda não existem, por isso ele não pode ser aprovado nem publicado."
+      },
+      "owed": {
+        "title": "Os arquivos são de antes da última mudança",
+        "body": "As imagens e os PDFs ainda mostram os slides antigos. O site tenta refazê-los sozinho. Se este aviso não sumir, peça agora e veja o que impede."
+      },
+      "make": "Fazer os arquivos",
+      "again": "Refazer agora",
+      "working": "Fazendo… pode levar alguns minutos.",
+      "running": "Os arquivos já estão sendo feitos, ou uma etapa está em andamento. Espere terminar.",
+      "failed": "Não foi possível fazer os arquivos. Tente de novo. Se continuar, abra os slides no editor e salve: ele mostra o slide que impede."
     }
   }
 }

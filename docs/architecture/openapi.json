@@ -2564,6 +2564,17 @@
         "title": "CarouselDesignTypography",
         "type": "object"
       },
+      "CarouselFiles": {
+        "description": "``OWED``: there are files, of slides that changed since.",
+        "enum": [
+          "ready",
+          "making",
+          "missing",
+          "owed"
+        ],
+        "title": "CarouselFiles",
+        "type": "string"
+      },
       "CarouselGenerationLogResponse": {
         "description": "One event page and the runs needed to group it.",
         "properties": {
@@ -2848,7 +2859,7 @@
         "type": "object"
       },
       "CarouselProjectResponse": {
-        "description": "Carousel project as returned by the API.\n\nlanguage lets the public gallery label a card without an extra design or slides\nrequest. custom_visual_details echoes the request-side scene guidance so it survives\na reload. needs_republish_since is set while a post-completion edit still owes a PDF\nrebuild; the publish page shows a \"rebuild pending\" state until the watchdog or the\nclient republishes and clears it.",
+        "description": "Carousel project as returned by the API.\n\nlanguage lets the public gallery label a card without an extra design or slides\nrequest. custom_visual_details echoes the request-side scene guidance so it survives\na reload. needs_republish_since is set while a post-completion edit still owes a PDF\nrebuild; the publish page shows a \"rebuild pending\" state until the watchdog or the\nclient republishes and clears it. files says whether a carousel at its last step has\nthe files of its present slides.",
         "properties": {
           "accent_color": {
             "anyOf": [
@@ -3042,6 +3053,22 @@
               }
             ],
             "title": "Error Message"
+          },
+          "files": {
+            "anyOf": [
+              {
+                "enum": [
+                  "ready",
+                  "making",
+                  "missing",
+                  "owed"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "hook_asset_id": {
             "anyOf": [
@@ -12661,7 +12688,7 @@
         "type": "object"
       },
       "SlideEditorResponse": {
-        "description": "The slides open in the editor and what can be done with them.\n\n``changed`` tells whether they differ from the carousel's own slides, and\n``files_pending`` that saved slides still wait to be made into files. ``running``\ntells that the slides are being written and cannot be changed; ``pictures`` is empty\nonce the final files exist. ``texts_final`` tells that the carousel is public and\nits scored texts must stay, and ``on_instagram`` that new files do not change the\npost that is already there.",
+        "description": "The slides open in the editor and what can be done with them.\n\n``changed`` tells whether they differ from the carousel's own slides, and\n``files_pending`` that saved slides still wait to be made into files; ``files`` says\nwhat they are at once the slides are finished. ``running``\ntells that the slides are being written and cannot be changed; ``pictures`` is empty\nonce the final files exist. ``texts_final`` tells that the carousel is public and\nits scored texts must stay, and ``on_instagram`` that new files do not change the\npost that is already there.",
         "properties": {
           "based_on": {
             "title": "Based On",
@@ -12670,6 +12697,22 @@
           "changed": {
             "title": "Changed",
             "type": "boolean"
+          },
+          "files": {
+            "anyOf": [
+              {
+                "enum": [
+                  "ready",
+                  "making",
+                  "missing",
+                  "owed"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "files_pending": {
             "title": "Files Pending",
@@ -12752,6 +12795,7 @@
           "running",
           "changed",
           "files_pending",
+          "files",
           "texts_final",
           "on_instagram",
           "slides",
@@ -21785,7 +21829,7 @@
     },
     "/api/carousels/{project_id}/republish": {
       "post": {
-        "description": "Re-render from persisted slides and activate a fresh artifact version.\n\nA successful republish (client-triggered or watchdog-swept) clears the rebuild\nmarker so the publish page leaves the \"PDF rebuild pending\" state. The finalize\npipeline persists and refreshes the same session-identity project row, so its\nartifact_version and PDF pointers are already current and no ORM re-fetch (an\napi-to-infrastructure edge) is needed.",
+        "description": "Re-render from persisted slides and activate a fresh artifact version.\n\nA carousel that waits at its last step without files gets them here too.\n\nA successful republish (client-triggered or watchdog-swept) clears the rebuild\nmarker so the publish page leaves the \"PDF rebuild pending\" state. The finalize\npipeline persists and refreshes the same session-identity project row, so its\nartifact_version and PDF pointers are already current and no ORM re-fetch (an\napi-to-infrastructure edge) is needed.",
         "operationId": "republish_carousel_api_carousels__project_id__republish_post",
         "parameters": [
           {
