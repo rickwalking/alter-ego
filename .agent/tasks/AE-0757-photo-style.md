@@ -1,6 +1,6 @@
 # AE-0757 — Realistic photographs as a picture style
 
-Status: In Development
+Status: Review
 Tier: T2
 Priority: High
 Type: Feature
@@ -35,11 +35,11 @@ A carousel, or one slide of it, can have calm realistic photographs instead of d
 
 ## Acceptance Criteria
 
-- [ ] WHEN a person makes a carousel or asks for a picture THEN "Fotografia editorial" SHALL be offered wherever a style can be chosen, in every studio.
-- [ ] WHEN it is chosen THEN the picture SHALL be asked for as a realistic photograph in the colours of the palette, without text, logos or real people.
-- [ ] WHEN nobody described the pictures THEN neighbouring slides SHALL ask for different kinds of pictures, and each carousel SHALL start at another kind, the same on a rerun.
-- [ ] WHEN one of the older styles is used THEN its prompt SHALL stay as it was.
-- [ ] WHEN a person asks the designer for real photos THEN the designer SHALL name the style, and SHALL draw nothing when the style is all that is asked.
+- [x] WHEN a person makes a carousel or asks for a picture THEN "Fotografia editorial" SHALL be offered wherever a style can be chosen, in every studio.
+- [x] WHEN it is chosen THEN the picture SHALL be asked for as a realistic photograph in the colours of the palette, without text, logos or real people.
+- [x] WHEN nobody described the pictures THEN neighbouring slides SHALL ask for different kinds of pictures, and each carousel SHALL start at another kind, the same on a rerun.
+- [x] WHEN one of the older styles is used THEN its prompt SHALL stay as it was.
+- [x] WHEN a person asks the designer for real photos THEN the designer SHALL name the style, and SHALL draw nothing when the style is all that is asked.
 - [ ] Real pictures looked at through the usual service.
 - [ ] Seen on the live site.
 
