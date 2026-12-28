@@ -2948,7 +2948,7 @@
       "useOnAllHint": "Takes the background, the filter, the shade and the colors. Approved slides that change have to be approved again.",
       "colorsOnAllHint": "Takes the colors. Approved slides that change have to be approved again.",
       "colors": "Colors",
-      "colorsHint": "The color of a single text is on the text itself, under Texts.",
+      "colorsHint": "The color of a single text is set on that text, and that of a single icon or box on its point, in the Texts tab.",
       "parts": {
         "text": "Texts",
         "accent": "Icons, numbers and highlights",
@@ -3099,7 +3099,8 @@
       "numberText": "Number {number}, detail",
       "pointLabel": "Point {number}, label",
       "points": "Points",
-      "added": "Your text {number}"
+      "added": "Your text {number}",
+      "closing": "Closing line"
     },
     "checks": {
       "title": "Before you approve",
@@ -3135,7 +3136,8 @@
       "point_empty": "A point or a text of yours is empty. Write it in both languages or delete it.",
       "label_too_long": "The label has too many letters. Make it shorter.",
       "too_many_points": "The slide shows up to four points. Delete the others.",
-      "text_in_the_way": "Something you moved or added leaves the slide or covers another text. Move it again."
+      "text_in_the_way": "Something you moved or added leaves the slide or covers another text. Move it again.",
+      "closing_line_empty": "The closing line is empty. Write it in both languages."
     },
     "versions": {
       "title": "Versions",
@@ -3231,7 +3233,8 @@
       "remove": "Delete point {number}",
       "title": "Title",
       "body": "Text",
-      "label": "Label, handwritten (up to {most} letters)"
+      "label": "Label, handwritten (up to {most} letters)",
+      "color": "Change the colors of point {number}"
     },
     "added": {
       "title": "Your own texts",
@@ -3242,7 +3245,8 @@
       "hint": "It appears on the slide as you write. Then drag it anywhere.",
       "full": "A slide takes up to {most} texts of your own.",
       "icon": "Change the icon of your text {number}",
-      "remove": "Delete your text {number}"
+      "remove": "Delete your text {number}",
+      "color": "Change the colors of your text {number}"
     },
     "icons": {
       "choose": "Choose an icon",
@@ -3330,6 +3334,11 @@
         "label": "Label",
         "drawing": "Drawing"
       }
+    },
+    "itemColors": {
+      "title": "Colors of this item only",
+      "accent": "Icon or number",
+      "boxes": "Box or label"
     }
   },
   "reviewPage": {

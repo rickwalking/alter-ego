@@ -59,6 +59,7 @@ function recolors({
   colors,
   texts,
   words,
+  parts,
 }: SlideLook): boolean {
   const styles = [
     ...Object.values(texts).flatMap((byPath) => Object.values(byPath)),
@@ -66,6 +67,7 @@ function recolors({
   ];
   return (
     [backdrop, shade, label, colors].some((part) => part !== null) ||
+    Object.keys(parts).length > 0 ||
     styles.some((style) => style.color !== null)
   );
 }
@@ -75,14 +77,18 @@ export function needsLook(look: SlideLook): boolean {
   return recolors(look) || Object.keys(look.moves).length > 0;
 }
 
-/** Whether the background, shade, label or colours are others than the template's. */
+/** Whether the background, shade, label or a part's colours are others than the template's. */
 export function hasBackground({
   backdrop,
   shade,
   label,
   colors,
+  parts,
 }: SlideLook): boolean {
-  return [backdrop, shade, label, colors].some((part) => part !== null);
+  return (
+    [backdrop, shade, label, colors].some((part) => part !== null) ||
+    Object.keys(parts).length > 0
+  );
 }
 
 const isAlike = (one: unknown, other: unknown): boolean =>

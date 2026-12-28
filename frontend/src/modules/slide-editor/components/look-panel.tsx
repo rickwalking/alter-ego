@@ -10,7 +10,13 @@ import { LabelControls } from "./label-controls";
 import { PartColors } from "./part-colors";
 import { ShadeControls } from "./shade-controls";
 
-const TEMPLATE = { backdrop: null, shade: null, label: null, colors: null };
+const TEMPLATE = {
+  backdrop: null,
+  shade: null,
+  label: null,
+  colors: null,
+  parts: {},
+};
 
 /** The background, shade and label of the slide on the page. */
 export function LookPanel({

@@ -37,6 +37,7 @@ from rag_backend.application.services.carousel.presentation_validation_fields im
 from rag_backend.application.services.carousel.sentence_case import (
     opens_with_allowlisted,
 )
+from rag_backend.domain.closing_line import CLOSING_LINE_KEY
 from rag_backend.domain.constants.carousel import LANGUAGE_EN
 from rag_backend.domain.constants.carousel_presentation import (
     VALIDATION_STATUS_INVALID,
@@ -272,26 +273,18 @@ def validate_slide_payload(
             )
         )
 
-    violations.extend(
-        validate_visible_field(
-            ValidationFieldContext(
-                text=heading,
-                field="heading",
-                locale=command.locale,
-                slide_index=command.slide_index,
+    line = str(command.payload.get(CLOSING_LINE_KEY) or "")
+    for field, text in (("heading", heading), ("body", body), (CLOSING_LINE_KEY, line)):
+        violations.extend(
+            validate_visible_field(
+                ValidationFieldContext(
+                    text=text,
+                    field=field,
+                    locale=command.locale,
+                    slide_index=command.slide_index,
+                )
             )
         )
-    )
-    violations.extend(
-        validate_visible_field(
-            ValidationFieldContext(
-                text=body,
-                field="body",
-                locale=command.locale,
-                slide_index=command.slide_index,
-            )
-        )
-    )
     _validate_en_heading_case(heading, active_policy, ctx)
     _validate_heading_not_in_body(heading, body, ctx)
     _validate_copy_budgets(slide_type, (heading, body), ctx)

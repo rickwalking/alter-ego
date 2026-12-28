@@ -42,7 +42,7 @@ A person puts texts of their own on any slide, in every studio, and the files sh
 - [x] WHEN an added text is empty in one language THEN the slide SHALL not be approved and the text SHALL be named.
 - [x] WHEN an added text breaks a rule for wording or covers another text THEN the person SHALL be told.
 - [x] WHEN nobody added anything THEN pages and files SHALL stay as they were.
-- [ ] Seen on the live site.
+- [x] Seen on the live site.
 
 ## Gherkin Scenarios
 

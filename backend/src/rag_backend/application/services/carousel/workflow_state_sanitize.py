@@ -29,6 +29,7 @@ from rag_backend.application.services.carousel.presentation_validation_fields im
 from rag_backend.application.services.carousel.visible_copy_sanitize import (
     sanitize_visible_copy,
 )
+from rag_backend.domain.closing_line import CLOSING_LINE_KEY
 from rag_backend.domain.constants.carousel import LANGUAGE_PT
 from rag_backend.domain.constants.presentation_policy import (
     DEFAULT_PRESENTATION_POLICY_VERSION,
@@ -52,6 +53,7 @@ _PRESENTATION_TEXT_FIELDS = (
     "creator_name",
     "creator_handle",
     "creator_website",
+    CLOSING_LINE_KEY,
 )
 _NO_BUDGET = ""
 _BUDGET_KEY_SUMMARY_POINT_TITLE = "summary_point_title"

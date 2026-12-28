@@ -1,5 +1,4 @@
 import type { SlideWork } from "@/schemas/slide-editor";
-import type { Move } from "@/schemas/slide-look";
 import { ADDED_LIST } from "../constants";
 import type { Point } from "../types";
 
@@ -68,18 +67,18 @@ function inEveryLanguage<Value>(
   );
 }
 
-/** The moves of whole points, each with the point it belongs to. */
-function carriedMoves(
-  moves: Record<string, Move>,
+/** What is kept by whole point, each with the point it belongs to. */
+function carriedParts<Value>(
+  kept: Record<string, Value>,
   list: string,
   points: Point[],
-): Record<string, Move> {
-  const others = Object.entries(moves).filter(
+): Record<string, Value> {
+  const others = Object.entries(kept).filter(
     ([part]) => !part.startsWith(`${list}[`),
   );
-  const own = points.flatMap(({ from }, at): [string, Move][] => {
-    const move = moves[`${list}[${String(from)}]`];
-    return move ? [[`${list}[${at}]`, move]] : [];
+  const own = points.flatMap(({ from }, at): [string, Value][] => {
+    const own = kept[`${list}[${String(from)}]`];
+    return own ? [[`${list}[${at}]`, own]] : [];
   });
   return Object.fromEntries([...others, ...own]);
 }
@@ -124,7 +123,8 @@ export function withPoints(
       ...slide.look,
       texts: carry(slide.look.texts),
       words: carry(slide.look.words),
-      moves: carriedMoves(slide.look.moves, list, points),
+      moves: carriedParts(slide.look.moves, list, points),
+      parts: carriedParts(slide.look.parts, list, points),
     },
   };
 }

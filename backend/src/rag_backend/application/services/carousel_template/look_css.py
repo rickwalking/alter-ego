@@ -14,6 +14,7 @@ from collections.abc import Mapping, Sequence
 from rag_backend.application.services.carousel_template.css.export_canvas import (
     EXPORT_PAGE_WIDTH,
 )
+from rag_backend.application.services.carousel_template.item_colors import item_colors
 from rag_backend.application.services.carousel_template.moved_parts import (
     moved_style,
     picture_moves,
@@ -261,7 +262,8 @@ def _slide_rules(slide: int, look: SlideLook, theme: Mapping[str, str]) -> str:
         css += _label_rules(slide, look.label)
     if look.colors is not None:
         css += _color_rules(slide, look.colors)
-    return css
+    name = f'[{LOOK_ATTRIBUTE}="{slide}"]' * 3
+    return css + item_colors(name, look.parts, on_paper=False)
 
 
 def look_style(slide: int, look: SlideLook | None, theme: Mapping[str, str]) -> str:

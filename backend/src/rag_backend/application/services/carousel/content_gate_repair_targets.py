@@ -64,6 +64,7 @@ from rag_backend.application.services.carousel.structure_fill import (
     fill_missing_items,
     move_closing_features,
 )
+from rag_backend.domain.closing_line import CLOSING_LINE_KEY
 from rag_backend.domain.constants.carousel import LANGUAGE_EN, LANGUAGE_PT
 from rag_backend.domain.constants.content_gate_repair import (
     GATE_REPAIR_MAX_TARGETS,
@@ -158,7 +159,9 @@ def fill_missing_en_structure(
     keys = [
         key
         for key in STRUCTURED_EXTRA_KEYS
-        if pt.get(key) not in (None, "", []) and _missing(pt.get(key), en.get(key))
+        if key != CLOSING_LINE_KEY
+        and pt.get(key) not in (None, "", [])
+        and _missing(pt.get(key), en.get(key))
     ]
     for key in keys:
         filled[key] = copy.deepcopy(pt[key])

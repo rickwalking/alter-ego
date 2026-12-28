@@ -64,6 +64,29 @@ async def test_an_added_text_on_another_is_named(
     assert places == {free: False, on_title: True}
 
 
+# Scenario: A box over another text
+@pytest.mark.parametrize("company", [None, TEST_COMPANY])
+async def test_a_box_over_another_text_is_named(
+    studio: Studio, company: str | None
+) -> None:
+    page = await studio.page(company, finished=True)
+    start = None
+    for y in range(400, 1200, 10):
+        await page.put(_added(page.slide(3), y))
+        if IN_THE_WAY in await _found(page):
+            start = y
+            break
+    assert start is not None
+    above = _added(page.slide(3), start - 10)
+    await page.put(above)
+    assert IN_THE_WAY not in await _found(page)
+
+    boxed = {**cast(Json, above["look"]), "parts": {"added[0]": {"boxes": "#ffe082"}}}
+    await page.put({**above, "look": boxed})
+
+    assert IN_THE_WAY in await _found(page)
+
+
 # Scenario: Kept with the carousel
 # Scenario: Written in one language
 async def test_it_is_saved_held_and_finished(studio: Studio) -> None:

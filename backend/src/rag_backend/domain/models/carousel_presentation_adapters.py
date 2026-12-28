@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Callable, Mapping
 
+from rag_backend.domain.closing_line import CLOSING_LINE_KEY, own_closing_line
 from rag_backend.domain.constants.carousel_presentation import (
     CONTENT_KIND_FEATURES,
     CONTENT_KIND_INSIGHT,
@@ -83,6 +84,7 @@ _ADAPT_EXTRA_HANDLERS: dict[str, Callable[[object], object | None]] = {
     _INSIGHT_FIELD: lambda v: adapt_legacy_insight(v),
     ADDED_KEY: lambda v: adapt_legacy_structured_items(v),
     _TLDR_STRIP_FIELD: lambda v: v if isinstance(v, str) else None,
+    CLOSING_LINE_KEY: own_closing_line,
 }
 
 

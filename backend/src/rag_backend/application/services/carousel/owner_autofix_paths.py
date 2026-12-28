@@ -1,7 +1,7 @@
 """Read and write the visible texts of one locale payload by path.
 
 Paths match the presentation validator's ``field`` values: ``heading``,
-``body``, ``tldr_strip`` and ``<list>[<n>].title`` / ``<list>[<n>].body`` for
+``body``, ``tldr_strip``, ``closing_line`` and ``<list>[<n>].title`` / ``<list>[<n>].body`` for
 the structured items (features, summary points, closing actions, added texts).
 """
 
@@ -11,6 +11,7 @@ import copy
 import re
 from collections.abc import Callable, Mapping
 
+from rag_backend.domain.closing_line import CLOSING_LINE_KEY
 from rag_backend.domain.slide_additions import ADDED_KEY
 
 _HEADING = "heading"
@@ -42,7 +43,7 @@ def complete_items(payload: Mapping[str, object], list_field: str) -> int:
 
 def visible_paths(payload: Mapping[str, object]) -> list[str]:
     """Every path of a rendered text in the payload."""
-    paths = [_HEADING, _BODY, _TLDR]
+    paths = [_HEADING, _BODY, _TLDR, CLOSING_LINE_KEY]
     for list_field in ITEM_LISTS:
         raw = payload.get(list_field)
         if not isinstance(raw, list):

@@ -78,7 +78,7 @@ def paper_attributes(look: SlideLook | None) -> str:
     """The attributes of a coloured slide of the paper template; none for another."""
     names = paper_names(look.colors) if look and look.colors else {}
     if not names:
-        return ""
+        return " data-colored" if look and look.parts else ""
     style = ";".join(f"{name}:{value}" for name, value in names.items())
     return f' data-colored style="{style}"'
 

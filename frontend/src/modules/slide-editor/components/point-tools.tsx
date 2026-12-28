@@ -1,16 +1,19 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useId, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import { ArrowDown, ArrowUp, Trash2 } from "lucide-react";
 import { ADDED_LIST } from "../constants";
-import { movedPoint, pointsOf } from "../lib/points";
-import type { PointOrderProps, PointToolsProps } from "../types-points";
-import { IconImage } from "./icon-image";
-import { IconPicker } from "./icon-picker";
-
-const TOOL =
-  "flex size-11 items-center justify-center rounded-md hover:bg-neon-cyan-dim disabled:cursor-not-allowed disabled:opacity-40 lg:size-9";
+import { POINT_TOOL } from "../look-constants";
+import { itemColors } from "../lib/item-colors";
+import { partOf } from "../lib/moves";
+import { movedPoint, pointPath, pointsOf } from "../lib/points";
+import type {
+  PointLook,
+  PointOrderProps,
+  PointToolsProps,
+} from "../types-points";
+import { PointLooks, PointPanel } from "./point-looks";
 
 /** One place up or down in the list. */
 function PointOrder({
@@ -27,7 +30,7 @@ function PointOrder({
         aria-label={t("up", { number })}
         title={t("up", { number })}
         disabled={fixed || number === 1}
-        className={TOOL}
+        className={POINT_TOOL}
         onClick={() => onMove(-1)}
       >
         <ArrowUp className="size-4" aria-hidden="true" />
@@ -37,7 +40,7 @@ function PointOrder({
         aria-label={t("down", { number })}
         title={t("down", { number })}
         disabled={fixed || number === count}
-        className={TOOL}
+        className={POINT_TOOL}
         onClick={() => onMove(1)}
       >
         <ArrowDown className="size-4" aria-hidden="true" />
@@ -46,7 +49,7 @@ function PointOrder({
   );
 }
 
-/** What can be done with one point: another icon, another place, or away with it. */
+/** What can be done with one point: another icon, colour or place, or away with it. */
 export function PointTools({
   view,
   list,
@@ -55,27 +58,23 @@ export function PointTools({
 }: Readonly<PointToolsProps>): React.ReactElement {
   const isOwn = list === ADDED_LIST;
   const t = useTranslations(isOwn ? "slideEditor.added" : "slideEditor.points");
-  const pickerId = useId();
-  const [picking, setPicking] = useState(false);
-  const { editing, slide, readOnly } = view;
+  const panel = useId();
+  const [open, setOpen] = useState<PointLook | null>(null);
+  const { editing, slide, slides, drawing, readOnly } = view;
+  const item = partOf(pointPath(list, at));
+  const body = drawing?.bodies[slides.indexOf(slide)] ?? "";
+  const colors = useMemo(() => itemColors(body, item), [body, item]);
   const points = pointsOf(slide, list);
   const number = at + 1;
+  const point = { list, at, name: (tool: PointLook) => t(tool, { number }) };
+  const offered: PointLook[] = [
+    ...(hasIcons ? (["icon"] as const) : []),
+    ...(colors.length > 0 ? (["color"] as const) : []),
+  ];
   const fixed = readOnly || editing.server.texts_final;
-  const own = points[at]?.icon ?? "";
-  const icon = editing.server.icons.find((each) => each.name === own);
   const arrange = (next: typeof points): void => {
     view.select(null);
     editing.arrange({ slide: slide.index, list, points: next });
-  };
-  const choose = (name: string): void => {
-    setPicking(false);
-    editing.arrange({
-      slide: slide.index,
-      list,
-      points: points.map((each, other) =>
-        other === at ? { ...each, icon: name } : each,
-      ),
-    });
   };
   return (
     <>
@@ -83,20 +82,14 @@ export function PointTools({
         <h3 className="mr-auto text-sm font-medium">
           {t("point", { number })}
         </h3>
-        {hasIcons ? (
-          <button
-            type="button"
-            aria-label={t("icon", { number })}
-            title={t("icon", { number })}
-            aria-expanded={picking}
-            aria-controls={picking ? pickerId : undefined}
-            disabled={readOnly}
-            className={TOOL}
-            onClick={() => setPicking(!picking)}
-          >
-            {icon ? <IconImage drawing={icon.drawing} /> : "+"}
-          </button>
-        ) : null}
+        <PointLooks
+          view={view}
+          point={point}
+          offered={offered}
+          open={open}
+          panel={panel}
+          onOpen={setOpen}
+        />
         {isOwn ? null : (
           <PointOrder
             number={number}
@@ -110,19 +103,21 @@ export function PointTools({
           aria-label={t("remove", { number })}
           title={t("remove", { number })}
           disabled={fixed}
-          className={TOOL}
+          className={POINT_TOOL}
           onClick={() => arrange(points.filter((_each, other) => other !== at))}
         >
           <Trash2 className="size-4" aria-hidden="true" />
         </button>
       </div>
-      {picking ? (
-        <IconPicker
-          id={pickerId}
-          icons={editing.server.icons}
-          chosen={own}
-          canBeNone={isOwn}
-          onChoose={choose}
+      {open && !readOnly ? (
+        <PointPanel
+          view={view}
+          point={point}
+          item={item}
+          colors={colors}
+          open={open}
+          panel={panel}
+          onClose={() => setOpen(null)}
         />
       ) : null}
     </>

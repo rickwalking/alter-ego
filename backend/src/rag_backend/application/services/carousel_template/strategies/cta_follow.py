@@ -8,8 +8,10 @@ from collections.abc import Mapping
 
 from typing_extensions import override
 
+from rag_backend.application.services.carousel_template.helpers import _render_inline
 from rag_backend.application.services.carousel_template.identity import (
     SlideIdentity,
+    closing_line,
     slide_identity,
 )
 from rag_backend.application.services.carousel_template.pov_shell import handle_html
@@ -43,8 +45,7 @@ class CtaFollowStrategy:
         language = str(opts.get("language", LANGUAGE_PT))
         total_slides = int(str(opts.get("total_slides", 0)))
         identity = slide_identity(project)
-        sentence = identity.cta_sentence(project.cta_goal, language)
-        sentence_html = html.escape(sentence, quote=True)
+        sentence_html = _render_inline(closing_line(slide, project, language))
         counter = format_slide_counter(str(slide.get("number", "")), total_slides)
         return f"""\
   <div class="pov-solid"></div>

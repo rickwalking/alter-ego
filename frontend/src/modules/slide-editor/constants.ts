@@ -76,6 +76,9 @@ export const ASK_REFUSALS: ReadonlySet<string> = new Set([
 export const MOST_POINTS = 4;
 /** The texts a person puts on a slide beside those of its template. */
 export const ADDED_LIST = "added";
+
+/** The last sentence of the carousel, which its studio has words for. */
+export const CLOSING_LINE = "closing_line";
 export const MOST_ADDED = 6;
 /** The icon of the first point of an empty list. */
 export const NEW_POINT_ICON = "circle-check";
@@ -162,6 +165,7 @@ export const OWN_ISSUE_CODES: ReadonlySet<string> = new Set([
   "text_in_the_way",
   "fonts_unreachable",
   "point_empty",
+  "closing_line_empty",
   "label_too_long",
   "too_many_points",
   "hook_word_limit",

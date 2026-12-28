@@ -141,6 +141,10 @@ export class SlideEditorApi {
   drawsIcons = true;
   /** Whether it draws a handwritten label beside each point. */
   drawsLabels = false;
+  /** Whether each point lies in a box of its own. */
+  drawsBoxes = false;
+  /** What the checks find besides a long title. */
+  found: SlideIssue[] = [];
   palette = ["#0a0e17", "#f59e0b"];
   /** The slides that show a picture. */
   picturePlaces: number[] = [];
@@ -200,7 +204,7 @@ export class SlideEditorApi {
         published: this.published[one.index] ?? {},
         limits: { pt: LIMITS, en: LIMITS },
       })),
-      issues: tooLong(this.slides),
+      issues: [...tooLong(this.slides), ...this.found],
     };
   }
 
@@ -272,6 +276,9 @@ export class SlideEditorApi {
       .map(
         (path) =>
           `${icon}<slide-text data-edit="${path}">${texts[language]?.[path] ?? ""}</slide-text>`,
+      )
+      .map((point) =>
+        this.drawsBoxes ? `<div class="summary-item">${point}</div>` : point,
       )
       .join("");
   }

@@ -43,7 +43,7 @@ A person puts any part of a slide where they want it, in every studio, and the f
 - [x] WHEN a moved text leaves the slide, covers another text or cannot be read THEN the slide SHALL not be approved and the person SHALL be told.
 - [x] WHEN a part goes back THEN the slide SHALL be the template's again.
 - [x] WHEN nobody moved anything THEN pages and files SHALL stay as they were.
-- [ ] Seen on the live site.
+- [x] Seen on the live site.
 
 ## Gherkin Scenarios
 

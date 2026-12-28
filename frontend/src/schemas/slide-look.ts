@@ -58,6 +58,12 @@ const wordStyleSchema = z.object({
 /** How far a part is from where the template puts it, in pixels of the file. */
 const moveSchema = z.object({ x: z.number(), y: z.number() });
 
+/** The colours of one item, in the place of those of the whole slide. */
+const partColorsSchema = z.object({
+  accent: z.string().nullable().default(null),
+  boxes: z.string().nullable().default(null),
+});
+
 /** What a person changed about a slide's background and type; a null is the template's. */
 export const slideLookSchema = z.object({
   version: z.literal(1).default(1),
@@ -73,6 +79,8 @@ export const slideLookSchema = z.object({
     .default({}),
   /** By part: a text, a whole point, the label or the drawing. */
   moves: z.record(z.string(), moveSchema).default({}),
+  /** By item of a list: its icon and its box. */
+  parts: z.record(z.string(), partColorsSchema).default({}),
 });
 
 export type SlideLook = z.infer<typeof slideLookSchema>;
@@ -82,6 +90,7 @@ export type SlideLabel = z.infer<typeof labelSchema>;
 export type SlideColors = z.infer<typeof colorsSchema>;
 export type TextStyle = z.infer<typeof textStyleSchema>;
 export type WordStyle = z.infer<typeof wordStyleSchema>;
+export type PartColors = z.infer<typeof partColorsSchema>;
 export type Move = z.infer<typeof moveSchema>;
 
 /** The template's own look. */
@@ -94,4 +103,5 @@ export const NO_LOOK: SlideLook = {
   texts: {},
   words: {},
   moves: {},
+  parts: {},
 };

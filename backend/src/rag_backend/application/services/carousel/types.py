@@ -22,6 +22,7 @@ from rag_backend.application.services.carousel.presentation_copy_repair import (
     repair_text_sentence_case_en,
 )
 from rag_backend.domain.citations import CITATION_KEY, clean_citation
+from rag_backend.domain.closing_line import CLOSING_LINE_KEY, own_closing_line
 from rag_backend.domain.models import CarouselSlide
 from rag_backend.domain.models.slide_look import (
     LOOK_KEY,
@@ -43,6 +44,7 @@ COPY_EXTRAS_FIELDS: tuple[str, ...] = (
     *CARD_FIELDS,
     "tldr_strip",
     ADDED_KEY,
+    CLOSING_LINE_KEY,
 )
 
 EXTRAS_FIELDS: tuple[str, ...] = (
@@ -55,6 +57,7 @@ EXTRAS_FIELDS: tuple[str, ...] = (
     "tldr_strip",
     "long_form_notes",
     ADDED_KEY,
+    CLOSING_LINE_KEY,
     CITATION_KEY,
     VISUAL_KEY,
     *STYLING_KEYS,
@@ -85,6 +88,7 @@ class SlideDict(TypedDict, total=False):
     summary_points: list[dict[str, str]] | None
     tldr_strip: str | None
     added: list[dict[str, str]] | None
+    closing_line: str | None
     citation: dict[str, str] | None
     visual: dict[str, object] | None
     text_sizes: dict[str, int] | None
@@ -106,7 +110,8 @@ class SlideData:
     rule and ``visual`` the object it shows, the same in both languages. ``text_sizes``
     are the size steps a person gave to texts, by language, and ``look`` is what they
     changed about the slide's background and type. ``added`` are the texts they put on
-    the slide beside the template's.
+    the slide beside the template's, ``closing_line`` the one they wrote in the place of
+    the studio's last sentence.
     """
 
     slide_number: int
@@ -126,6 +131,7 @@ class SlideData:
     text_sizes: dict[str, dict[str, int]] | None = None
     look: dict[str, object] | None = None
     added: list[dict[str, str]] | None = None
+    closing_line: str | None = None
 
 
 def slide_count_from_config(slides_config: str) -> int:
@@ -231,6 +237,7 @@ def unpack_extras(slide: CarouselSlide) -> SlideData:
         text_sizes=clean_text_sizes(extras.get(TEXT_SIZES_KEY)),
         look=clean_look(extras.get(LOOK_KEY)),
         added=added if isinstance(added := extras.get(ADDED_KEY), list) else None,
+        closing_line=own_closing_line(extras.get(CLOSING_LINE_KEY)),
     )
 
 
@@ -303,6 +310,7 @@ def slides_data_for_language(
                 text_sizes=sd.text_sizes,
                 look=sd.look,
                 added=en_added if isinstance(en_added, list) else sd.added,
+                closing_line=own_closing_line(en.get(CLOSING_LINE_KEY)),
             )
         )
     return swapped

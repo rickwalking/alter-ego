@@ -25,6 +25,11 @@ const ITEM_KEYS: Readonly<Record<string, string>> = {
   "stats.detail": "numberText",
 };
 
+const NAMES: Readonly<Record<string, string>> = {
+  heading: "title",
+  closing_line: "closing",
+};
+
 /** `heading` is the title, `features[1].body` the detail of the second point. */
 export function textName(path: string): TextName {
   const item = ITEM.exec(path);
@@ -32,7 +37,7 @@ export function textName(path: string): TextName {
     if (LISTS.has(path)) {
       return { key: "points", number: 0 };
     }
-    return { key: path === "heading" ? "title" : "text", number: 0 };
+    return { key: NAMES[path] ?? "text", number: 0 };
   }
   const [, list = "", at = "", field = ""] = item;
   return {

@@ -12,8 +12,12 @@ import { ADDED_LIST, EDIT_ATTRIBUTE } from "../constants";
 const SLIDE = ".ig-slide-inner, [data-etiqueta-slide]";
 const POINT = /^\w+\[(\d+)\]$/;
 const POINTS = ".feature-item, .summary-item, .pov-check-item, .points > li";
-const DRAWN_MOVES = "style[data-moves]";
+const DRAWN_MOVES = 'style[data-moves=""]';
 const PLACED = "data-placed";
+const ADDED = "[data-added]";
+/** What a move sets. A point of the paper template keeps the place it was drawn at. */
+const PLACES = ["left", "top"];
+const SHIFTS = ["transform", "translate", "overflow"];
 const NOT_MOVED: Move = { x: 0, y: 0 };
 
 /** The part a text moves with: its whole point, or itself. */
@@ -148,9 +152,8 @@ export function showMoves(page: Document, { moves }: SlideLook): void {
     .querySelectorAll<HTMLStyleElement>(DRAWN_MOVES)
     .forEach((drawn) => drawn.setAttribute("media", "not all"));
   page.querySelectorAll<Drawn>(`[${PLACED}]`).forEach((element) => {
-    ["transform", "translate", "overflow", "left", "top"].forEach((name) =>
-      element.style.removeProperty(name),
-    );
+    const own = element.matches(ADDED) ? PLACES : SHIFTS;
+    own.forEach((name) => element.style.removeProperty(name));
     element.removeAttribute(PLACED);
   });
   Object.entries(moves).forEach(([part, move]) => place(page, part, move));

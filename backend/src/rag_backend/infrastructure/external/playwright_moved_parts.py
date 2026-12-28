@@ -21,6 +21,19 @@ _COVERED = 0.1
 _ABOVE, _BELOW = 0.17, 0.1
 """The empty share of a line over and under its letters."""
 
+_BOXES = ", ".join((
+    ".added-item",
+    ".feature-item",
+    ".summary-item",
+    ".pov-check-item",
+    ".stat-card",
+    ".look-label",
+))
+"""What can be moved with a box that hides what lies under it."""
+
+_SOLID = 0.5
+"""From this opacity on, a box hides a text."""
+
 _SWITCH_SCRIPT = f"""
 ({{off}}) => {{
   for (const each of document.querySelectorAll('style[{MOVES_ATTRIBUTE}]')) {{
@@ -62,8 +75,34 @@ _MISPLACED_SCRIPT = f"""
     const down = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
     return across > 2 && down > Math.min(a.height, b.height) * {_COVERED};
   }}));
+  const boxes = slides.map((slide) => [...slide.querySelectorAll('{_BOXES}')]);
+  const placed = () => boxes.map((each) =>
+    each.map((box) => box.getBoundingClientRect()));
+  const isSolid = (box) => {{
+    const parts = getComputedStyle(box).backgroundColor.match(/[\\d.]+/g) || [];
+    return parts.length === 3 || Number(parts[3]) >= {_SOLID};
+  }};
   const before = look(true);
+  const boxesBefore = placed();
   const after = look(false);
+  const boxesAfter = placed();
+  const hides = (index, was, is) => {{
+    const shifted = boxes[index].filter((_, at) => {{
+      const [old, now] = [boxesBefore[index][at], boxesAfter[index][at]];
+      return Math.abs(old.left - now.left) + Math.abs(old.top - now.top) > 1;
+    }});
+    return shifted.filter(isSolid).some((box) => {{
+      const at = boxes[index].indexOf(box);
+      const over = (lines, rects) => meet(lines, [rects[index][at]]);
+      return seen[index].some((text, n) => {{
+        const own = shifted.find((each) => each.contains(text));
+        const isAbove = own
+          && box.compareDocumentPosition(own) & Node.DOCUMENT_POSITION_FOLLOWING;
+        return own !== box && !isAbove
+          && over(is[n], boxesAfter) && !over(was[n], boxesBefore);
+      }});
+    }});
+  }};
   return slides.flatMap((slide, index) => {{
     const was = before[index];
     const is = after[index];
@@ -79,7 +118,7 @@ _MISPLACED_SCRIPT = f"""
         || line.bottom > area.bottom - edge)
       || is.some((others, other) => other !== at && meet(lines, others)
         && !meet(was[at], was[other]))));
-    return wrong ? [index + 1] : [];
+    return wrong || hides(index, was, is) ? [index + 1] : [];
   }});
 }}
 """
@@ -96,7 +135,8 @@ async def without_moves(page: Page) -> AsyncIterator[None]:
 
 
 async def misplaced_slides(page: Page, selector: str) -> frozenset[int]:
-    """The slides, from 1, where a moved text leaves the slide or covers another."""
+    """The slides, from 1, where a moved text leaves the slide, or it or its box
+    covers another."""
     found = await page.evaluate(_MISPLACED_SCRIPT, selector)
     return frozenset(cast(list[int], found))
 

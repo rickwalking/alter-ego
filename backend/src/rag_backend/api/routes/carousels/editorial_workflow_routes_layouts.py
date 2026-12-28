@@ -1,5 +1,6 @@
 """What the editor must know about how the project's template draws its slides."""
 
+from collections.abc import Mapping
 from typing import cast
 from uuid import UUID
 
@@ -19,7 +20,7 @@ from rag_backend.application.services.carousel.localized_slide_builder import (
 )
 from rag_backend.application.services.carousel.types import SlideDict
 from rag_backend.application.services.carousel_template.etiqueta import drawn_labels
-from rag_backend.application.services.carousel_template.identity import slide_identity
+from rag_backend.application.services.carousel_template.identity import closing_line
 from rag_backend.application.services.carousel_template.prompts import project_prompts
 from rag_backend.application.services.carousel_template.role_layouts import (
     checklist_slide_numbers,
@@ -94,30 +95,46 @@ def _labels(
     return drawn_labels(project, _slides_as_drawn(response, language), language)
 
 
+def _closing_lines(
+    response: EditorialWorkflowStateResponse, project: CarouselProject, language: str
+) -> dict[int, str]:
+    """What each slide of a deck would close it with, by slide number."""
+    english = language == LANGUAGE_EN
+    own: dict[int, Mapping[str, object]] = {
+        each.slide_index: (each.presentation_en if english else each.presentation_pt)
+        or {}
+        for each in response.localized_slides
+    }
+    return {
+        number: closing_line(own.get(number, {}), project, language)
+        for number, slide_type in _slide_types(response).items()
+        if slide_type == SLIDE_TYPE_CTA
+    }
+
+
 def _drawn(
     response: EditorialWorkflowStateResponse, project: CarouselProject
 ) -> list[DrawnSlide]:
     """The closing sentence, the labels and the sources a company's slides show."""
     if project_prompts(project).pack == PROMPT_PACK_LEGACY:
         return []
-    identity, goal = slide_identity(project), project.cta_goal
+    lines_pt = _closing_lines(response, project, LANGUAGE_PT)
+    lines_en = _closing_lines(response, project, LANGUAGE_EN)
     types = _slide_types(response)
     sources = _sources(response)
     labels_pt = _labels(response, project, LANGUAGE_PT)
     labels_en = _labels(response, project, LANGUAGE_EN)
-    drawn = []
-    for number, slide_type in sorted(types.items()):
-        closes = slide_type == SLIDE_TYPE_CTA
-        drawn.append(
-            DrawnSlide(
-                slide_index=number,
-                sentence_pt=identity.cta_sentence(goal, LANGUAGE_PT) if closes else "",
-                sentence_en=identity.cta_sentence(goal, LANGUAGE_EN) if closes else "",
-                source=sources.get(number, ""),
-                labels_pt=[each for each in labels_pt.get(number, ()) if each],
-                labels_en=[each for each in labels_en.get(number, ()) if each],
-            )
+    drawn = [
+        DrawnSlide(
+            slide_index=number,
+            sentence_pt=lines_pt.get(number, ""),
+            sentence_en=lines_en.get(number, ""),
+            source=sources.get(number, ""),
+            labels_pt=[each for each in labels_pt.get(number, ()) if each],
+            labels_en=[each for each in labels_en.get(number, ()) if each],
         )
+        for number in sorted(types)
+    ]
     return [each for each in drawn if each.sentence_pt or each.source or each.labels_pt]
 
 

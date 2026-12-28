@@ -28,6 +28,9 @@ from rag_backend.domain.models.carousel_presentation import (
 )
 from rag_backend.domain.slide_additions import ADDED_KEY
 from rag_backend.domain.slide_objects import LABEL_MAX_CHARS
+from rag_backend.modules.slide_editor.application.closing import (
+    empty_closing_lines,
+)
 from rag_backend.modules.slide_editor.application.deck import EditorDeck
 from rag_backend.modules.slide_editor.application.labels import (
     is_label,
@@ -42,6 +45,7 @@ from rag_backend.modules.slide_editor.application.lists import (
 from rag_backend.modules.slide_editor.application.work import record_index
 from rag_backend.modules.slide_editor.constants import (
     CODE_LABEL_TOO_LONG,
+    CODE_LINE_EMPTY,
     CODE_POINT_EMPTY,
     CODE_TOO_MANY_POINTS,
     DRAWN_POINTS,
@@ -55,6 +59,7 @@ from rag_backend.modules.slide_editor.domain.models import (
 
 _SLIDE_TYPE = "slide_type"
 _POINT_EMPTY = "This point has no text"
+_LINE_EMPTY = "The closing line has no text"
 _TOO_MANY_POINTS = f"A slide draws {DRAWN_POINTS} points of a list"
 _LABEL_TOO_LONG = f"A label has at most {LABEL_MAX_CHARS} characters"
 SlideLimits = dict[str, dict[str, FieldLimit]]
@@ -96,7 +101,7 @@ def slide_issues(
 def _in_points(
     slides: Sequence[SlideWork], languages: Sequence[str]
 ) -> tuple[SlideIssue, ...]:
-    """The points nobody wrote yet, in any language of the files, and long labels."""
+    """The points and closing lines without a text in a language, and long labels."""
     found = []
     for slide in slides:
         known = [path for own in slide.texts.values() for path in own]
@@ -104,6 +109,10 @@ def _in_points(
         found += [
             SlideIssue(CODE_POINT_EMPTY, _POINT_EMPTY, slide.index, language, path)
             for language, path in empty_points(slide, languages, labels)
+        ]
+        found += [
+            SlideIssue(CODE_LINE_EMPTY, _LINE_EMPTY, slide.index, *place)
+            for place in empty_closing_lines(slide, languages)
         ]
         found += [
             SlideIssue(CODE_LABEL_TOO_LONG, _LABEL_TOO_LONG, slide.index, *place)
