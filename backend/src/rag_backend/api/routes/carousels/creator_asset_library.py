@@ -32,6 +32,7 @@ from rag_backend.api.constants import (
 )
 from rag_backend.api.dependencies import require_authenticated_user
 from rag_backend.api.middleware.rate_limiting import limiter
+from rag_backend.api.picture_response import Picture, PictureResponse
 from rag_backend.api.schemas.carousel_creator_asset import (
     CreatorAssetInUseDetail,
     CreatorAssetInUseResponse,
@@ -51,6 +52,7 @@ from rag_backend.application.services.carousel.creator_asset_service import (
 from rag_backend.application.services.carousel.creator_asset_validation import (
     CreatorAssetValidationError,
 )
+from rag_backend.application.services.pictures.small import forget_small
 from rag_backend.domain.constants.cover_review_switch import (
     ERR_COVER_SWITCH_REQUIRES_REVIEW,
 )
@@ -218,7 +220,9 @@ async def creator_asset_image(
         path = await service.library_image_path(user, asset_id)
     except CreatorAssetValidationError as error:
         raise _library_error(error) from error
-    return FileResponse(path, media_type=CREATOR_ASSET_MEDIA_TYPE_WEBP)
+    return PictureResponse(
+        Picture(file=path, media_type=CREATOR_ASSET_MEDIA_TYPE_WEBP, never_changes=True)
+    )
 
 
 @router.delete(
@@ -252,6 +256,7 @@ async def delete_library_photo(
         return
     try:
         stale.unlink(missing_ok=True)
+        forget_small(stale, stale.parent)
     except OSError:
         logger.warning(LOG_STALE_PHOTO_UNLINK_FAILED, asset_id=str(asset_id))
 

@@ -8,10 +8,11 @@ import {
   mapBlogPostToDashboard,
 } from "@/modules/editorial-operations";
 import { useBlogPosts } from "@/modules/publishing";
-import { NeonSpinner } from "@/components/atoms/neon-spinner";
+import { RefreshArea } from "@/components/molecules/neon-loading";
 import { NEON_RED } from "@/constants/neon";
 import { BlogPostsFilters } from "@/app/dashboard/blog-posts/blog-posts-filters";
 import { BlogPostsList } from "@/app/dashboard/blog-posts/blog-posts-grid";
+import { BlogPostsSkeleton } from "@/app/dashboard/blog-posts/blog-posts-skeleton";
 import { DeleteConfirmModal } from "@/app/dashboard/blog-posts/blog-posts-actions";
 import { GenerateBlogPostAction } from "@/app/dashboard/blog-posts/generate-blog-post-modal";
 import { NewBlogPostAction } from "@/app/dashboard/blog-posts/new-blog-post-modal";
@@ -27,24 +28,15 @@ import {
 } from "@/app/dashboard/blog-posts/use-blog-posts-paging";
 
 interface BlogPostsStatusProps {
-  loading: boolean;
   loadError: string | null;
   notice: string | null;
 }
 
-/** The spinner while loading; otherwise the load error and the action notice. */
+/** The load error and the notice of an action that failed. */
 function BlogPostsStatus({
-  loading,
   loadError,
   notice,
-}: Readonly<BlogPostsStatusProps>): React.ReactElement | null {
-  if (loading) {
-    return (
-      <div className="flex justify-center py-12">
-        <NeonSpinner size="lg" />
-      </div>
-    );
-  }
+}: Readonly<BlogPostsStatusProps>): React.ReactElement {
   return (
     <>
       {loadError ? (
@@ -71,7 +63,7 @@ function BlogPostsStatus({
 
 /**
  * Lists one API page at a time; status and search filter on the server. The
- * status filter stays mounted while a new page loads.
+ * status filter and the old posts stay on screen while a new page loads.
  */
 export default function BlogPostsPage(): React.ReactElement {
   const t = useTranslations(BLOG_POSTS_I18N_NAMESPACE);
@@ -79,6 +71,7 @@ export default function BlogPostsPage(): React.ReactElement {
     posts,
     total,
     loading,
+    refreshing,
     error,
     setFilters,
     create,
@@ -86,12 +79,12 @@ export default function BlogPostsPage(): React.ReactElement {
     unpublish,
   } = useBlogPosts(blogPostsPageFilters(INITIAL_BLOG_POST_LIST_QUERY));
   const paging = useBlogPostsPaging(setFilters);
-  const { actions, deleteTarget, actionError, confirmDelete, cancelDelete } =
+  const { deleteTarget, deleting, confirmDelete, cancelDelete, ...cards } =
     useBlogPostActions({ deletePost, unpublish });
 
   const dashboardPosts = posts.map(mapBlogPostToDashboard);
   const isFiltered = paging.statusFilter !== "" || paging.searchInput !== "";
-  const notice = actionError;
+  const hasList = !loading && (!error || posts.length > 0);
 
   return (
     <div
@@ -116,36 +109,38 @@ export default function BlogPostsPage(): React.ReactElement {
       />
 
       <div className="p-7 flex flex-col gap-4">
-        {!error && (
+        {(loading || hasList) && (
           <BlogPostsFilters
             statusFilter={paging.statusFilter}
             onStatusFilterChange={paging.changeStatus}
             shownCount={dashboardPosts.length}
+            loading={loading}
             totalCount={Math.max(total, dashboardPosts.length)}
           />
         )}
         <BlogPostsStatus
-          loading={loading}
           loadError={error ? t("errors.loadFailed") : null}
-          notice={notice}
+          notice={cards.actionError}
         />
-        {!loading && !error && (
-          <>
+        {loading && <BlogPostsSkeleton />}
+        {hasList && (
+          <RefreshArea refreshing={refreshing} className="flex flex-col gap-4">
             <BlogPostsList
               posts={dashboardPosts}
               hasNoPosts={!isFiltered && total === 0}
-              actions={actions}
+              actions={cards.actions}
             />
             <BlogPostsPager
               page={paging.page}
               pageCount={blogPostsPageCount(total)}
               onPageChange={paging.goToPage}
             />
-          </>
+          </RefreshArea>
         )}
       </div>
       <DeleteConfirmModal
         post={deleteTarget}
+        deleting={deleting}
         onConfirm={() => void confirmDelete()}
         onCancel={cancelDelete}
       />

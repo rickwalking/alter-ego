@@ -49,7 +49,8 @@ function RetryControl({
     <>
       <NeonButton
         size="sm"
-        disabled={retrying || unsavedChanges}
+        loading={retrying}
+        disabled={unsavedChanges}
         onClick={onRetry}
       >
         {retrying ? t("retrying") : label}
@@ -59,7 +60,11 @@ function RetryControl({
           {t("saveBeforeRetry")}
         </p>
       ) : null}
-      {retryFailed ? <p className="mt-2">{t("retryFailed")}</p> : null}
+      {retryFailed ? (
+        <p role="alert" className="mt-2">
+          {t("retryFailed")}
+        </p>
+      ) : null}
     </>
   );
 }

@@ -1,6 +1,11 @@
 "use client";
 
+import { ImageOff } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { type CSSProperties, useEffect } from "react";
+import { NeonSkeleton } from "@/components/atoms/neon-skeleton";
+import { SKELETON_SHADE } from "@/constants/loading-signs";
+import { cn } from "@/lib/utils";
 import type { FrameBox } from "../hooks/types";
 import { useSlideFrame } from "../hooks/use-slide-frame";
 import { fitHandle } from "../lib/move-handle";
@@ -29,6 +34,29 @@ const PICTURE = { tabIndex: -1, "aria-hidden": true, inert: true } as const;
 /** How the slide a person works on is found. */
 const LIVE = { "data-live-slide": "" } as const;
 
+/** Said on the slide a person works on, and only marked on a small one. */
+function PictureFailed({
+  live,
+}: Readonly<Pick<SlideFrameProps, "live">>): React.ReactElement {
+  const t = useTranslations("slideEditor.stage");
+  return (
+    <div
+      className={cn(
+        "pointer-events-none absolute inset-x-0 flex justify-center p-2",
+        live ? "bottom-12" : "bottom-0",
+      )}
+    >
+      <p
+        role={live ? "alert" : undefined}
+        className="flex items-center gap-2 rounded-md bg-bg-deep/90 p-1.5 text-sm text-neon-amber"
+      >
+        <ImageOff aria-hidden="true" className="size-4 shrink-0" />
+        {live ? t("pictureFailed") : null}
+      </p>
+    </div>
+  );
+}
+
 /** One slide as the final files show it, as large as `room` allows. */
 export function SlideFrame({
   drawing,
@@ -36,8 +64,13 @@ export function SlideFrame({
   room,
   title,
   live,
+  children,
 }: Readonly<SlideFrameProps>): React.ReactElement {
-  const { ref, box, onLoad } = useSlideFrame(drawing, position, live);
+  const { ref, box, pictureFailed, onLoad } = useSlideFrame(
+    drawing,
+    position,
+    live,
+  );
   const { width: full, height: tall } = box ?? UNDRAWN;
   const width = Math.min(room.width, (room.height * full) / tall);
   useEffect(() => {
@@ -63,6 +96,13 @@ export function SlideFrame({
         style={frameStyle(box, width)}
         {...(live ? LIVE : PICTURE)}
       />
+      {box ? null : (
+        <NeonSkeleton
+          className={cn("absolute inset-0 h-full rounded-none", SKELETON_SHADE)}
+        />
+      )}
+      {pictureFailed ? <PictureFailed live={live} /> : null}
+      {children}
     </div>
   );
 }

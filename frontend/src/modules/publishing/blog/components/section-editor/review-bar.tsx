@@ -8,6 +8,7 @@ import { NeonInput } from "@/components/atoms/neon-input";
 import {
   BLOG_EDITOR_I18N_NAMESPACE,
   BLOG_REJECT_REASON_MAX_LENGTH,
+  BLOG_REVIEW_ACTIONS,
 } from "@/constants/blog-editor";
 import { EditorErrorNotice } from "../editor-error-notice";
 import { ScheduleControl } from "./schedule-control";
@@ -31,7 +32,7 @@ const STATUS = {
  */
 export function ReviewBar(props: Readonly<ReviewBarProps>): React.ReactElement {
   const t = useTranslations(BLOG_EDITOR_I18N_NAMESPACE);
-  const { status, disabled, error } = props;
+  const { status, disabled, running, error } = props;
   return (
     <div className="space-y-3 rounded border p-3" data-testid="review-bar">
       <div className="flex items-center gap-2">
@@ -43,12 +44,18 @@ export function ReviewBar(props: Readonly<ReviewBarProps>): React.ReactElement {
       {status === STATUS.UNDER_REVIEW && <UnderReviewControls {...props} />}
       {status === STATUS.APPROVED && (
         <div className="space-y-2">
-          <NeonButton size="sm" disabled={disabled} onClick={props.onPublish}>
+          <NeonButton
+            size="sm"
+            loading={running === BLOG_REVIEW_ACTIONS.PUBLISH}
+            disabled={disabled}
+            onClick={props.onPublish}
+          >
             {t("review.publish")}
           </NeonButton>
           <ScheduleControl
             scheduledPublishAt={props.scheduledPublishAt}
             disabled={disabled}
+            running={running}
             onSchedule={props.onSchedule}
             onCancelSchedule={props.onCancelSchedule}
           />
@@ -58,6 +65,7 @@ export function ReviewBar(props: Readonly<ReviewBarProps>): React.ReactElement {
         <NeonButton
           size="sm"
           variant="outline"
+          loading={running === BLOG_REVIEW_ACTIONS.UNPUBLISH}
           disabled={disabled}
           onClick={props.onUnpublish}
         >
@@ -71,11 +79,16 @@ export function ReviewBar(props: Readonly<ReviewBarProps>): React.ReactElement {
 function DraftControls(props: Readonly<ReviewBarProps>): React.ReactElement {
   const t = useTranslations(BLOG_EDITOR_I18N_NAMESPACE);
   const [reviewerId, setReviewerId] = useState("");
-  const { disabled } = props;
+  const { disabled, running } = props;
   const reviewer = reviewerId.trim();
   return (
     <div className="space-y-2">
-      <NeonButton size="sm" disabled={disabled} onClick={props.onPublishNow}>
+      <NeonButton
+        size="sm"
+        loading={running === BLOG_REVIEW_ACTIONS.PUBLISH_NOW}
+        disabled={disabled}
+        onClick={props.onPublishNow}
+      >
         {t("review.publishNow")}
       </NeonButton>
       <div>
@@ -99,6 +112,7 @@ function DraftControls(props: Readonly<ReviewBarProps>): React.ReactElement {
         <NeonButton
           size="sm"
           variant="secondary"
+          loading={running === BLOG_REVIEW_ACTIONS.SUBMIT}
           disabled={disabled}
           onClick={() => props.onSubmitReview(reviewer || null)}
         >
@@ -107,6 +121,7 @@ function DraftControls(props: Readonly<ReviewBarProps>): React.ReactElement {
         <NeonButton
           size="sm"
           variant="outline"
+          loading={running === BLOG_REVIEW_ACTIONS.PUBLISH}
           disabled={disabled}
           onClick={props.onPublish}
         >
@@ -122,10 +137,15 @@ function UnderReviewControls(
 ): React.ReactElement {
   const t = useTranslations(BLOG_EDITOR_I18N_NAMESPACE);
   const [reason, setReason] = useState("");
-  const { disabled } = props;
+  const { disabled, running } = props;
   return (
     <div className="space-y-2">
-      <NeonButton size="sm" disabled={disabled} onClick={props.onApprove}>
+      <NeonButton
+        size="sm"
+        loading={running === BLOG_REVIEW_ACTIONS.APPROVE}
+        disabled={disabled}
+        onClick={props.onApprove}
+      >
         {t("review.approve")}
       </NeonButton>
       <div>
@@ -146,6 +166,7 @@ function UnderReviewControls(
       <NeonButton
         size="sm"
         variant="outline"
+        loading={running === BLOG_REVIEW_ACTIONS.REJECT}
         disabled={disabled || !reason.trim()}
         onClick={() => props.onReject(reason.trim())}
       >

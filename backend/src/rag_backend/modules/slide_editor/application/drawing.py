@@ -40,6 +40,7 @@ from rag_backend.application.services.carousel_template.strategies.photo_errors 
 from rag_backend.application.services.carousel_template.strategies.registry import (
     SlideLayoutRegistry,
 )
+from rag_backend.application.services.pictures.version import with_version
 from rag_backend.domain.constants import (
     LANGUAGE_EN,
     LANGUAGE_PT,
@@ -117,9 +118,10 @@ class Painter:
         page, missing = self._without_missing(page, files_url)
         if self._is_etiqueta():
             for font in _ETIQUETA_FONTS:
-                page = page.replace(
-                    font_data_uri(font), f"{files_url}{FONTS_DIR}/{font}"
+                address = with_version(
+                    f"{files_url}{FONTS_DIR}/{font}", font_file(font)
                 )
+                page = page.replace(font_data_uri(font), address)
             return Drawing(
                 page, _ETIQUETA_SLIDE, backgrounds=False, palette=self._palette()
             )
@@ -145,8 +147,8 @@ class Painter:
     ) -> tuple[str, tuple[int, ...]]:
         """A picture that is not made leaves its place empty, not a broken sign.
 
-        One that is there is named with the time it was made, so that a page that is
-        open shows the new one after it is drawn again.
+        One that is there is named with its version, so that a page that is open shows
+        the new one after it is drawn again.
 
         Returns the page, and the slides left without their picture.
         """
@@ -159,8 +161,7 @@ class Painter:
                 return found[0]
             picture = _SLIDE_PICTURE.search(name)
             if file := drawing_file(self.deck.project, name):
-                made = f"?v={file.stat().st_mtime_ns}" if picture else ""
-                return f"{found[1]}{source}{made}{found[3]}"
+                return f"{found[1]}{with_version(source, file)}{found[3]}"
             if picture:
                 missing.add(int(picture[1]))
             return f"{found[1]}{NO_PICTURE}{found[3]}"

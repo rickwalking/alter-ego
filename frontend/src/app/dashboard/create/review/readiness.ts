@@ -69,6 +69,37 @@ export function waitingFiles(
   return project.files ?? "making";
 }
 
+/**
+ * Whether somebody is making the files now. Files that are only owed are not being made,
+ * as far as anyone knows, and a step that failed makes nothing.
+ */
+export function areFilesUnderWay(
+  project: Pick<CarouselProjectResponse, "files">,
+  workflow: EditorialWorkflowState | null,
+): boolean {
+  if (waitingFiles(project, workflow) === "making") {
+    return true;
+  }
+  return (
+    workflow?.phase_status === WORKFLOW_PHASE_STATUS.IN_PROGRESS &&
+    READY_PHASES.has(workflow.current_phase) &&
+    project.files !== "ready"
+  );
+}
+
+const COVER_SLIDE = 1;
+
+/** The slides to mark while they are made again: all of them, or the one with the cover. */
+export function slidesBeingMade(
+  numbers: readonly number[],
+  { all, cover }: { all: boolean; cover: boolean },
+): ReadonlySet<number> {
+  if (all) {
+    return new Set(numbers);
+  }
+  return new Set(cover ? [COVER_SLIDE] : []);
+}
+
 /** The Radar IA layout templates only fit Radar IA projects. */
 export function offersRadarTemplates(
   project: Pick<CarouselProjectResponse, "content_mode">,

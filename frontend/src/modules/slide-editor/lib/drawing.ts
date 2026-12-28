@@ -1,12 +1,16 @@
+import { PICTURE_QUERY, PICTURE_WIDTHS } from "@/constants/pictures";
 import type { SlideDrawing } from "@/schemas/slide-editor";
 import { DRAWING_FONT_FAMILIES, EDIT_ATTRIBUTE } from "../constants";
 import type { DrawnDeck } from "../types";
+import { PICTURE_STYLE } from "./frame-pictures";
 import { HANDLE_STYLE } from "./move-handle";
 
 const HTML_TYPE = "text/html";
 const POINT_ICONS = ".feature-icon:not(.numbered-step), .summary-icon";
 const POINT_LABELS = '[data-composition="tags"]';
 const FONT_URL = /url\("?([^")]+)"?\)/g;
+const SLIDE_PICTURE =
+  /(\/editor\/files\/images\/(?:slide_\d+\.jpg|chosen\/[0-9a-f]+\.(?:jpg|webp))\?v=[\d-]+)(?=")/g;
 const FONT_LINKS =
   'link[href^="https://fonts.googleapis.com/css2?"][href$="&display=block"]';
 const OUTSIDE_FILES = 'link, script, base, meta[http-equiv="refresh"]';
@@ -19,7 +23,8 @@ html, body { overflow: hidden !important; }
 [${EDIT_ATTRIBUTE}][data-selected] { outline: 4px solid #2f9e80; }
 .look-label, [data-art] { cursor: pointer; }
 .added-item { display: flex !important; }
-${HANDLE_STYLE}`;
+${HANDLE_STYLE}
+${PICTURE_STYLE}`;
 
 /** The part of `root` that holds `slide` directly under the parent of all slides. */
 function branchOf(slide: Element, parent: Element): Element {
@@ -95,6 +100,15 @@ export function takeApart(drawing: SlideDrawing, fonts: string): DrawnDeck {
     withoutPicture: drawing.without_picture,
     backgrounds: drawing.backgrounds,
     palette: drawing.palette,
+  };
+}
+
+/** The same drawing with small copies of the pictures, for where slides are small. */
+export function withSmallPictures(drawing: DrawnDeck): DrawnDeck {
+  const small = `$1&amp;${PICTURE_QUERY.WIDTH}=${PICTURE_WIDTHS.THUMB}`;
+  return {
+    ...drawing,
+    bodies: drawing.bodies.map((body) => body.replace(SLIDE_PICTURE, small)),
   };
 }
 

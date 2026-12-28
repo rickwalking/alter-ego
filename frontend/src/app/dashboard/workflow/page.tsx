@@ -1,7 +1,7 @@
 "use client";
 
 import { Suspense } from "react";
-import { NeonSpinner } from "@/components/atoms/neon-spinner";
+import { BoardPageSkeleton } from "./board-skeleton";
 import { DASHBOARD_PAGE_FONT_FAMILY } from "@/constants/dashboard-page";
 import { WorkflowBoardChrome } from "./workflow-board-chrome";
 
@@ -16,7 +16,7 @@ export default function WorkflowBoardPage(): React.ReactElement {
       className="flex-1 text-white relative"
       style={{ fontFamily: DASHBOARD_PAGE_FONT_FAMILY }}
     >
-      <Suspense fallback={<NeonSpinner size="lg" />}>
+      <Suspense fallback={<BoardPageSkeleton />}>
         <WorkflowBoardChrome />
       </Suspense>
     </div>

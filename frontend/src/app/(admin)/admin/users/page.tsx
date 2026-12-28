@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import {
   TOUCH_TARGET_CLASS,
@@ -9,10 +9,16 @@ import {
 } from "@/constants/admin-users";
 import { filterUsers } from "@/lib/filter-users";
 import { lastActiveAdminId } from "@/lib/last-active-admin";
+import { useLoadOnChange, useLoadState } from "@/lib/use-load-state";
 import { NeonButton } from "@/components/atoms/neon-button";
+import { NeonSkeleton } from "@/components/atoms/neon-skeleton";
+import { RefreshArea } from "@/components/molecules/neon-loading";
 import { CreateUserDialog } from "@/components/admin/create-user-dialog";
 import { UserFilterToolbar } from "@/components/admin/user-filter-toolbar";
 import { UserTable } from "@/components/admin/user-table";
+import { UsersSkeleton } from "@/components/admin/users-skeleton";
+
+const SUBTITLE_WIDTH = 160;
 
 interface UserItem {
   id: string;
@@ -27,15 +33,15 @@ interface UserItem {
 export default function UsersPage() {
   const t = useTranslations("admin");
   const [users, setUsers] = useState<UserItem[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const { loading, refreshing, begin, finish } = useLoadState();
   const [loadFailed, setLoadFailed] = useState(false);
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [roleFilter, setRoleFilter] = useState(USER_FILTER_ROLE_ALL);
   const [statusFilter, setStatusFilter] = useState(USER_FILTER_STATUS_ALL);
 
-  const fetchUsers = async () => {
-    setIsLoading(true);
+  const fetchUsers = useCallback(async (): Promise<void> => {
+    begin();
     setLoadFailed(false);
     try {
       const response = await fetch("/api/admin/users", {
@@ -43,6 +49,7 @@ export default function UsersPage() {
       });
       if (!response.ok) {
         setLoadFailed(true);
+        finish(false);
         return;
       }
       const data = (await response.json()) as {
@@ -50,16 +57,13 @@ export default function UsersPage() {
         total: number;
       };
       setUsers(data.items);
+      finish(true);
     } catch {
       setLoadFailed(true);
-    } finally {
-      setIsLoading(false);
+      finish(false);
     }
-  };
-
-  useEffect(() => {
-    void fetchUsers();
-  }, []);
+  }, [begin, finish]);
+  useLoadOnChange(fetchUsers);
 
   const handleUserCreated = () => {
     setIsCreateOpen(false);
@@ -90,9 +94,13 @@ export default function UsersPage() {
           <h1 className="text-2xl font-bold text-text-primary">
             {t("usersTitle")}
           </h1>
-          <p className="mt-1 text-sm text-text-muted">
-            {t("usersSubtitle", { count: users.length })}
-          </p>
+          <div className="mt-1 min-h-5 text-sm text-text-muted">
+            {loading ? (
+              <NeonSkeleton className="mt-0.5" width={SUBTITLE_WIDTH} />
+            ) : (
+              t("usersSubtitle", { count: users.length })
+            )}
+          </div>
         </div>
         <NeonButton
           onClick={() => setIsCreateOpen(true)}
@@ -111,18 +119,18 @@ export default function UsersPage() {
         </div>
       )}
 
-      {isLoading ? (
-        <div className="py-8 text-center text-text-muted">{t("loading")}</div>
+      <UserFilterToolbar
+        query={searchQuery}
+        role={roleFilter}
+        status={statusFilter}
+        onQueryChange={setSearchQuery}
+        onRoleChange={setRoleFilter}
+        onStatusChange={setStatusFilter}
+      />
+      {loading ? (
+        <UsersSkeleton />
       ) : (
-        <>
-          <UserFilterToolbar
-            query={searchQuery}
-            role={roleFilter}
-            status={statusFilter}
-            onQueryChange={setSearchQuery}
-            onRoleChange={setRoleFilter}
-            onStatusChange={setStatusFilter}
-          />
+        <RefreshArea refreshing={refreshing}>
           {filteredUsers.length === 0 && hasActiveFilters && !loadFailed ? (
             <div className="rounded-lg border border-[var(--color-neon-card-border)] bg-bg-card p-8 text-center">
               <p className="text-text-muted">{t("noUsersMatch")}</p>
@@ -136,7 +144,7 @@ export default function UsersPage() {
               }}
             />
           )}
-        </>
+        </RefreshArea>
       )}
 
       {isCreateOpen && (

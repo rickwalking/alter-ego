@@ -16,6 +16,8 @@
 - ``RATE_LIMIT_COVER_PROMPT_IDEAS`` caps the paid "Mais ideias" cover-photo prompt
   call, per user the same way.
 - ``RATE_LIMIT_SLIDE_PICTURE`` caps asking for another picture on a slide, per user.
+- ``RATE_LIMIT_PICTURES`` is the ceiling for picture files, per address: a review page
+  loads every slide small and the open one large, and an office shares one address.
 - ``RATE_LIMIT_SLIDE_REWORD`` caps asking the writer for other words on a slide, per
   user the same way.
 """
@@ -31,6 +33,7 @@ RATE_LIMIT_COVER_GENERATE = "5/minute"
 RATE_LIMIT_COVER_PROMPT_IDEAS = "10/minute"
 RATE_LIMIT_SLIDE_REWORD = "10/minute"
 RATE_LIMIT_SLIDE_PICTURE = "10/minute"
+RATE_LIMIT_PICTURES = "300/minute"
 RATE_LIMIT_PUBLIC_BLOG_READ = "120/minute"
 RATE_LIMIT_AUTOPILOT = "10/minute"
 RATE_LIMIT_AUTOPILOT_ASSETS = "30/minute"
@@ -49,6 +52,7 @@ __all__ = [
     "RATE_LIMIT_COVER_PROMPT_IDEAS",
     "RATE_LIMIT_PALETTE_GENERATE",
     "RATE_LIMIT_PALETTE_WRITE",
+    "RATE_LIMIT_PICTURES",
     "RATE_LIMIT_PUBLIC_BLOG_READ",
     "RATE_LIMIT_SLIDE_PICTURE",
     "RATE_LIMIT_SLIDE_REWORD",

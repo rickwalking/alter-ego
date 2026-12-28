@@ -100,6 +100,8 @@ export function usePovPhoto(
   return {
     section: {
       photos: items,
+      loading: photos.isLoading,
+      loadFailed: photos.isError && photos.data === undefined,
       selectedId,
       onSelect,
       onUpload,

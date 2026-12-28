@@ -33,6 +33,7 @@ function show(given: EditorialWorkflowState | null, disabled = false): Mock {
     <ApproveWithReason
       state={given}
       disabled={disabled}
+      sending={false}
       onApprove={onApprove}
     />,
   );

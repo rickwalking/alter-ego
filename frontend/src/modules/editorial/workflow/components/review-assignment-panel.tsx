@@ -60,7 +60,8 @@ export function ReviewAssignmentPanel({
       </div>
       <NeonButton
         onClick={() => void handleAssign()}
-        disabled={submitting || !reviewerId.trim()}
+        loading={submitting}
+        disabled={!reviewerId.trim()}
       >
         {submitting ? t("assigning") : t("assignNotify")}
       </NeonButton>

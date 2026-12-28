@@ -140,6 +140,13 @@ export interface MakeFiles {
   outcome: "idle" | "done" | "running" | "failed";
 }
 
+/** What this page is having made again right now. */
+export interface SlidesMadeAgain {
+  all: boolean;
+  /** The first slide, with another cover. */
+  cover: boolean;
+}
+
 /** Who is told once the files were made, or could not be. */
 export interface RefreshFilesDeps {
   projectId: string;
@@ -351,4 +358,9 @@ export interface InstagramScheduleControls {
   openPicker: () => void;
   schedule: (at: string) => Promise<boolean>;
   unschedule: () => Promise<void>;
+}
+
+/** What a request to make slides again says about itself. */
+export interface ForOneCarousel {
+  projectId: string;
 }

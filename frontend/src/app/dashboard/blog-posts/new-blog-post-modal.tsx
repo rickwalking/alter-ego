@@ -60,6 +60,7 @@ export function NewBlogPostAction({
               size="sm"
               type="submit"
               form={FORM_ID}
+              loading={form.creating}
               disabled={!form.canSubmit}
             >
               {t("actions.create")}

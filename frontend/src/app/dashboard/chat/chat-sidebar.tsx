@@ -19,6 +19,8 @@ import type { DashboardConversation } from "@/modules/editorial-operations";
 
 export interface ChatSidebarProps {
   conversations: DashboardConversation[];
+  /** Nothing has been loaded yet. */
+  loading?: boolean;
   activeConv: string;
   onSelectConversation: (id: string) => void;
   /** Drawer open state (mobile off-canvas). Omit for an always-static pane. */
@@ -33,14 +35,25 @@ export interface ChatSidebarProps {
   /** More conversations can be loaded. */
   hasMore?: boolean;
   onLoadMore?: () => void;
+  loadingMore?: boolean;
+  /** Set while the conversations, or their next page, could not be read. */
+  problem?: ChatSidebarRetry | null;
 }
 
 export { filterConversations } from "./chat-sidebar-filter";
 import {
   ChatSidebarMore,
   ChatSidebarNoMatches,
+  ChatSidebarProblem,
   ChatSidebarSearch,
+  ChatSidebarSkeleton,
+  type ChatSidebarRetry,
 } from "./chat-sidebar-parts";
+
+/** A search was typed, and nothing stands between it and its answer. */
+function isSearchDone(query: string, obstacles: readonly unknown[]): boolean {
+  return query.trim() !== "" && !obstacles.some(Boolean);
+}
 
 /**
  * Below md the list is an off-canvas drawer; at md+ it is a persistent 280px
@@ -50,6 +63,7 @@ import {
  */
 export function ChatSidebar({
   conversations,
+  loading,
   activeConv,
   onSelectConversation,
   open,
@@ -59,6 +73,8 @@ export function ChatSidebar({
   searching = false,
   hasMore = false,
   onLoadMore,
+  loadingMore,
+  problem,
 }: Readonly<ChatSidebarProps>): React.ReactElement {
   const t = useTranslations("chat.sidebar");
   const ref = useRef<HTMLDivElement>(null);
@@ -92,9 +108,13 @@ export function ChatSidebar({
       />
       <div style={{ flex: 1, overflowY: "auto", padding: "8px" }}>
         <ChatSidebarNoMatches
-          show={conversations.length === 0 && query.trim() !== "" && !searching}
+          show={
+            conversations.length === 0 &&
+            isSearchDone(query, [searching, loading, problem])
+          }
           label={t("noMatches")}
         />
+        {loading && <ChatSidebarSkeleton />}
         {conversations.map((conv) => (
           <div
             key={conv.id}
@@ -146,9 +166,11 @@ export function ChatSidebar({
             </div>
           </div>
         ))}
+        <ChatSidebarProblem problem={problem} />
         <ChatSidebarMore
           onLoadMore={hasMore ? onLoadMore : undefined}
           label={t("showMore")}
+          loading={loadingMore}
         />
       </div>
     </div>

@@ -56,7 +56,8 @@ function EditorHeader({
         </NeonButton>
         <NeonButton
           onClick={() => void editor.handleSave()}
-          disabled={editor.saving || !editor.dirty || saveBlocked}
+          loading={editor.saving}
+          disabled={!editor.dirty || saveBlocked}
         >
           {editor.saving ? t("saving") : t("save")}
         </NeonButton>

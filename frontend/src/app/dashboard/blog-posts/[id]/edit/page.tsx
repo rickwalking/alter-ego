@@ -4,9 +4,9 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { NeonButton } from "@/components/atoms/neon-button";
-import { NeonSpinner } from "@/components/atoms/neon-spinner";
 import { useBlogPostEditor } from "@/modules/publishing";
 import { ROUTE_PATHS } from "@/constants/api";
+import { BlogEditorSkeleton } from "@/app/dashboard/blog-posts/[id]/edit/blog-editor-skeleton";
 import { BlogPostEditorView } from "@/app/dashboard/blog-posts/[id]/edit/blog-post-editor-view";
 
 /** Blog post editor route: loading / not-found states, then the editor. */
@@ -16,11 +16,7 @@ export default function BlogPostEditPage() {
   const editor = useBlogPostEditor(params.id);
 
   if (editor.loading && !editor.post) {
-    return (
-      <div className="flex h-64 items-center justify-center">
-        <NeonSpinner className="h-8 w-8" />
-      </div>
-    );
+    return <BlogEditorSkeleton />;
   }
 
   if (!editor.post) {

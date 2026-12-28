@@ -16,6 +16,8 @@ const FIELD_ID = "approval-reason";
 interface ApproveWithReasonProps {
   readonly state: EditorialWorkflowState | null;
   readonly disabled: boolean;
+  /** The approval is on its way. */
+  readonly sending: boolean;
   readonly onApprove: (reason: string) => void;
 }
 
@@ -23,6 +25,7 @@ interface ApproveWithReasonProps {
 export function ApproveWithReason({
   state,
   disabled,
+  sending,
   onApprove,
 }: ApproveWithReasonProps): React.JSX.Element | null {
   const t = useTranslations("editorialWorkflow.review.finalReview.withReason");
@@ -56,6 +59,7 @@ export function ApproveWithReason({
       <NeonButton
         size="sm"
         variant="outline"
+        loading={sending}
         disabled={disabled || written.length < REASON_MIN}
         onClick={() => {
           onApprove(written);

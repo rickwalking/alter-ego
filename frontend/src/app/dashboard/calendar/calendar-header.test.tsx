@@ -8,7 +8,6 @@ describe("CalendarHeader on narrow screens", () => {
   it("wraps its actions and hides the breadcrumb below sm", () => {
     const { container } = render(
       <CalendarHeader
-        loading={false}
         onSchedule={() => undefined}
         sync={{ syncing: false, syncedAt: null, onSync: () => undefined }}
       />,

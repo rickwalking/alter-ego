@@ -51,4 +51,4 @@ async def test_a_finished_picture_is_drawn(studio: Studio) -> None:
         f"{page.url}/files/images/slide_3.jpg", headers=page.headers
     )
     assert found.status_code == 200
-    assert "max-age=60" in found.headers["cache-control"]
+    assert found.headers["cache-control"] == "private, no-cache"

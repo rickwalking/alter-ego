@@ -2,10 +2,14 @@
 
 import { useTranslations } from "next-intl";
 import { NeonButton } from "@/components/atoms/neon-button";
+import { usePressed } from "@/lib/use-pressed";
 import type { CreateWorkflowControlsProps } from "@/modules/editorial";
 import { WaitingEditsNotice } from "@/modules/slide-editor";
 import { FeedbackFields } from "./create-workflow-control-parts";
 import { slidesAreWritten } from "./slides-written";
+
+const APPROVE = "approve";
+const REVISE = "revise";
 
 /** The changes of the slide editor that this decision would leave out. */
 function EditorChanges({
@@ -29,11 +33,13 @@ function EditorChanges({
 function Decisions({
   showLiveControls,
   loading,
+  feedback,
   handleRevise,
   approve,
   presentationApproveBlocked,
 }: Readonly<CreateWorkflowControlsProps>): React.JSX.Element {
   const t = useTranslations("editorialWorkflow");
+  const { pressed, press } = usePressed(loading);
   const closed = loading || !showLiveControls;
   const approveClosed = closed || presentationApproveBlocked;
   return (
@@ -50,8 +56,10 @@ function Decisions({
       <div className="flex gap-2">
         <NeonButton
           size="sm"
+          loading={pressed === APPROVE}
           disabled={approveClosed}
           onClick={() => {
+            press(APPROVE);
             approve();
           }}
         >
@@ -60,8 +68,14 @@ function Decisions({
         <NeonButton
           size="sm"
           variant="outline"
+          loading={pressed === REVISE}
           disabled={closed}
-          onClick={handleRevise}
+          onClick={() => {
+            if (feedback.trim()) {
+              press(REVISE);
+            }
+            handleRevise();
+          }}
         >
           {t("actions.requestRevision")}
         </NeonButton>

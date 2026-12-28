@@ -3,21 +3,29 @@
 import Image from "next/image";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
+import { NeonSkeleton } from "@/components/atoms/neon-skeleton";
+import { SKELETON_SHADE } from "@/constants/loading-signs";
+import { PICTURE_WIDTHS } from "@/constants/pictures";
+import { smallPicture } from "@/lib/carousel-media-url";
 import { cn } from "@/lib/utils";
+import { SmallSlideWork } from "./slide-work";
 import type { SlidePictureProps, StageThumbsProps } from "./types";
 
 const THUMB_SIZES = "76px";
 
-/** A slide, or a word in its place while it is not drawn. */
+type PictureState = "coming" | "there" | "missing";
+
+/** A slide: its place while it downloads, or a word there when it is not drawn. */
 export function SlidePicture({
   slide,
   alt,
   sizes,
   first = false,
+  updating,
 }: Readonly<SlidePictureProps>): React.ReactElement {
   const t = useTranslations("reviewPage.stage");
-  const [missing, setMissing] = useState(false);
-  if (missing) {
+  const [picture, setPicture] = useState<PictureState>("coming");
+  if (picture === "missing" && !updating) {
     return (
       <span className="flex h-full w-full items-center justify-center bg-bg-card p-2 text-center text-xs text-text-muted">
         {t("notDrawn")}
@@ -25,16 +33,26 @@ export function SlidePicture({
     );
   }
   return (
-    <Image
-      src={slide.url}
-      alt={alt}
-      fill
-      sizes={sizes}
-      unoptimized
-      preload={first}
-      className="object-cover"
-      onError={() => setMissing(true)}
-    />
+    <>
+      {picture === "there" ? null : (
+        <NeonSkeleton
+          className={cn("absolute inset-0 h-full rounded-none", SKELETON_SHADE)}
+        />
+      )}
+      {picture === "missing" ? null : (
+        <Image
+          src={slide.url}
+          alt={alt}
+          fill
+          sizes={sizes}
+          unoptimized
+          preload={first}
+          className="object-cover"
+          onLoad={() => setPicture("there")}
+          onError={() => setPicture("missing")}
+        />
+      )}
+    </>
   );
 }
 
@@ -44,6 +62,7 @@ export function StageThumbs({
   selected,
   onSelect,
   marked,
+  updating,
 }: Readonly<StageThumbsProps>): React.ReactElement {
   const t = useTranslations("reviewPage.stage");
   return (
@@ -71,10 +90,15 @@ export function StageThumbs({
           >
             <SlidePicture
               key={slide.url}
-              slide={slide}
+              slide={{
+                ...slide,
+                url: smallPicture(slide.url, PICTURE_WIDTHS.THUMB),
+              }}
               alt=""
               sizes={THUMB_SIZES}
+              updating={updating.has(slide.number)}
             />
+            {updating.has(slide.number) ? <SmallSlideWork /> : null}
             {marked.has(slide.number) ? (
               <span
                 aria-hidden="true"

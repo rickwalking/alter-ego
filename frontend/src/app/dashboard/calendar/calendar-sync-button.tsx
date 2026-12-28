@@ -41,7 +41,9 @@ export function CalendarSyncButton({
         style={{ ...CALENDAR_BTN_GHOST, opacity: syncing ? 0.6 : 1 }}
       >
         <span
-          className={syncing ? "animate-spin" : undefined}
+          className={
+            syncing ? "animate-spin motion-reduce:animate-none" : undefined
+          }
           style={{ lineHeight: 0 }}
         >
           <CalendarSvgIcon name="sync" size={14} />

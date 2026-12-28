@@ -51,6 +51,8 @@ function DocumentListSection({
   onCreateNew,
   onUploadNew,
   onDeleteDocument,
+  deletingId,
+  deleteFailed,
   onRetryDocument,
   retryingIds,
   retryFailedIds,
@@ -76,6 +78,8 @@ function DocumentListSection({
       onCreateNew={onCreateNew}
       onUploadNew={onUploadNew}
       onDeleteDocument={onDeleteDocument}
+      deletingId={deletingId}
+      deleteFailed={deleteFailed}
       onRetryDocument={onRetryDocument}
       retryingIds={retryingIds}
       retryFailedIds={retryFailedIds}
@@ -96,9 +100,11 @@ export function KnowledgeBaseInterface() {
   const { changeScope, changingScopeIds, scopeChangeFailedIds } =
     useDocumentScopeChange();
 
+  const { reset: forgetCreate } = createDocument;
   const handleCreateNew = useCallback(() => {
+    forgetCreate();
     setViewMode("create");
-  }, []);
+  }, [forgetCreate]);
 
   const handleUploadNew = useCallback(() => {
     setViewMode("upload");
@@ -131,9 +137,11 @@ export function KnowledgeBaseInterface() {
     [deleteDocument],
   );
 
+  const deletingId = deleteDocument.isPending ? deleteDocument.variables : null;
+
   const renderView = (): React.ReactElement => {
     if (viewMode === "list" && !isClient) {
-      return <DocumentListSkeleton />;
+      return <DocumentListSkeleton withTabs />;
     }
     if (viewMode === "list") {
       return (
@@ -152,6 +160,8 @@ export function KnowledgeBaseInterface() {
                 onCreateNew={handleCreateNew}
                 onUploadNew={handleUploadNew}
                 onDeleteDocument={handleDelete}
+                deletingId={deletingId}
+                deleteFailed={deleteDocument.isError}
                 onRetryDocument={retry}
                 retryingIds={retryingIds}
                 retryFailedIds={retryFailedIds}
@@ -174,7 +184,12 @@ export function KnowledgeBaseInterface() {
             <NeonCardTitle>{t("form.createTitle")}</NeonCardTitle>
           </NeonCardHeader>
           <NeonCardContent>
-            <DocumentForm onSubmit={handleSubmit} onCancel={handleCancel} />
+            <DocumentForm
+              onSubmit={handleSubmit}
+              onCancel={handleCancel}
+              saving={createDocument.isPending}
+              saveFailed={createDocument.isError}
+            />
           </NeonCardContent>
         </NeonCard>
       );

@@ -1,4 +1,4 @@
-import type { FocusEvent, KeyboardEvent, RefObject } from "react";
+import type { FocusEvent, KeyboardEvent, ReactNode, RefObject } from "react";
 import type { WorkflowPostActionResult } from "@/modules/editorial";
 import type { KanbanCard } from "@/schemas/neon-kanban";
 
@@ -7,8 +7,11 @@ export interface CardArchiveActionProps {
   card: KanbanCard;
   /** The board lists archived carousels (restore) instead of active ones. */
   archived: boolean;
-  /** Called once the archive or restore went through. */
-  onChanged: () => void;
+  /**
+   * Called once the archive or restore went through; the item stays busy
+   * until the board it returns is read again.
+   */
+  onChanged: () => void | Promise<void>;
   /**
    * Whether the trigger holds the board's single roving-control tab stop;
    * standalone usage leaves it tabbable.
@@ -32,6 +35,14 @@ export interface BoardFeedbackProps {
 export interface WorkflowViewSwitchProps {
   /** Whether the archived board view is active. */
   archived: boolean;
+}
+
+/** One menu item that starts work, with its busy sign. */
+export interface BusyMenuItemProps {
+  className: string;
+  busy: boolean;
+  onClick: () => void;
+  children: ReactNode;
 }
 
 /** The menu items rendered inside a card's overflow menu. */

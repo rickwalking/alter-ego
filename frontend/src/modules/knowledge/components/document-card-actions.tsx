@@ -3,6 +3,7 @@
 import { RotateCcw } from "lucide-react";
 import { useTranslations } from "next-intl";
 
+import { NeonButton } from "@/components/atoms/neon-button";
 import { needsRetry } from "./document-state";
 import { otherScope, scopeChoiceOf } from "./document-scope";
 import { ScopeSwitch } from "./scope-parts";
@@ -28,15 +29,16 @@ function DocumentRetryButton({
           {t("retryFailed")}
         </p>
       )}
-      <button
-        type="button"
+      <NeonButton
+        size="sm"
+        variant="outline"
+        className="mb-3"
+        loading={retrying}
+        icon={<RotateCcw className="h-3.5 w-3.5" />}
         onClick={onRetry}
-        disabled={retrying}
-        className="mb-3 inline-flex items-center gap-1.5 rounded-md border border-[var(--color-border)] px-2.5 py-1 text-xs font-medium hover:bg-[var(--color-primary)]/10 disabled:opacity-50"
       >
-        <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
         {retrying ? t("retrying") : t("retry")}
-      </button>
+      </NeonButton>
     </>
   );
 }

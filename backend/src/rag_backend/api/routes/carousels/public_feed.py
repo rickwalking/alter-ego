@@ -2,9 +2,16 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
 from typing import Final
 
 from rag_backend.api.schemas import CarouselProjectResponse
+from rag_backend.application.services.carousel.design_token_utils import (
+    public_image_addresses,
+)
+from rag_backend.application.services.carousel.picture_files import (
+    with_picture_versions,
+)
 from rag_backend.domain.models import CarouselProject, CarouselStatus, User
 
 PUBLIC_FEED_STATUS: Final = CarouselStatus.COMPLETED
@@ -54,6 +61,17 @@ def public_feed_status(
     if public_view:
         return PUBLIC_FEED_STATUS
     return requested
+
+
+def with_cover_versions(project: CarouselProject) -> CarouselProject:
+    """A published carousel whose cover addresses are public and carry their version."""
+    tokens = project.design_tokens
+    if not project.is_public or not tokens:
+        return project
+    named = with_picture_versions(
+        project, public_image_addresses(tokens), covers_only=True
+    )
+    return replace(project, design_tokens=named)
 
 
 def public_feed_item(project: CarouselProject) -> CarouselProjectResponse:

@@ -2,10 +2,11 @@
 
 import { useTranslations } from "next-intl";
 import { NeonButton } from "@/components/atoms/neon-button";
-import { NeonSpinner } from "@/components/atoms/neon-spinner";
 import { NeonTopBar } from "@/components/organisms/neon-top-bar";
 import { useBusinessProfile } from "@/modules/business-profile";
 import { CompanyCreateForm } from "./company-create-form";
+import { COMPANY_CREATE_GRID_CLASS } from "./company-create-grid";
+import { CompanyCreateSkeleton } from "./company-create-skeleton";
 import { CompanyPreview } from "./company-preview";
 
 /** Why creation is off, a retry, and the create button still disabled. */
@@ -33,11 +34,10 @@ function ProfileUnavailable({
 }
 
 function CompanyCreateBody(): React.ReactElement {
-  const t = useTranslations("companyCreate");
   const { data: profile, isError, isFetching, refetch } = useBusinessProfile();
   if (profile) {
     return (
-      <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,400px)] xl:gap-16">
+      <div className={COMPANY_CREATE_GRID_CLASS}>
         <CompanyCreateForm profile={profile} />
         <CompanyPreview profileKey={profile.key} />
       </div>
@@ -51,12 +51,7 @@ function CompanyCreateBody(): React.ReactElement {
       />
     );
   }
-  return (
-    <p role="status" className="flex items-center gap-3 text-text-muted">
-      <NeonSpinner size="sm" />
-      {t("loading")}
-    </p>
-  );
+  return <CompanyCreateSkeleton />;
 }
 
 /** The create screen of a company deployment: its formats and nothing else. */

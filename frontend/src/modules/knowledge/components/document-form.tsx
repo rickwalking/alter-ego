@@ -18,6 +18,8 @@ import { type DocumentFormProps } from "./types";
 export function DocumentForm({
   onSubmit,
   onCancel,
+  saving = false,
+  saveFailed = false,
 }: Readonly<DocumentFormProps>) {
   const t = useTranslations("knowledge");
   const [title, setTitle] = useState("");
@@ -113,11 +115,24 @@ export function DocumentForm({
 
       <ScopeField value={scope} onChange={setScope} />
 
+      {saveFailed && (
+        <p role="alert" className="text-sm text-[var(--color-destructive)]">
+          {t("form.saveFailed")}
+        </p>
+      )}
+
       <div className="flex justify-end gap-4">
-        <NeonButton type="button" variant="outline" onClick={onCancel}>
+        <NeonButton
+          type="button"
+          variant="outline"
+          disabled={saving}
+          onClick={onCancel}
+        >
           {t("form.cancel")}
         </NeonButton>
-        <NeonButton type="submit">{t("form.submit")}</NeonButton>
+        <NeonButton type="submit" loading={saving}>
+          {t("form.submit")}
+        </NeonButton>
       </div>
     </form>
   );

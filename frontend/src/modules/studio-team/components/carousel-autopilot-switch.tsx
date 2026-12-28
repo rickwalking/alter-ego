@@ -10,6 +10,9 @@ import {
   useTurnCarouselAutopilot,
 } from "../hooks/use-autopilot";
 import type { CarouselAutopilotSwitchProps } from "../types";
+import { AutopilotSkeleton } from "./studio-team-skeleton";
+
+const SKELETON_LINES = 2;
 
 const NO_DETAIL = "none";
 const WITHOUT_SWITCH: ReadonlySet<AutopilotState> = new Set([
@@ -41,7 +44,7 @@ function StateText({
 export function CarouselAutopilotSwitch({
   carousel,
   name,
-}: Readonly<CarouselAutopilotSwitchProps>): React.ReactElement | null {
+}: Readonly<CarouselAutopilotSwitchProps>): React.ReactElement {
   const t = useTranslations("studioTeam.autopilot");
   const id = useId();
   const autopilot = useCarouselAutopilot(carousel);
@@ -55,7 +58,11 @@ export function CarouselAutopilotSwitch({
     );
   }
   if (!shown) {
-    return null;
+    return (
+      <div className="pb-3">
+        <AutopilotSkeleton lines={SKELETON_LINES} />
+      </div>
+    );
   }
   return (
     <div className="pb-3">
@@ -66,6 +73,7 @@ export function CarouselAutopilotSwitch({
             aria-label={`${name}: ${t("switchLabel")}`}
             aria-describedby={id}
             checked={shown.state !== "off"}
+            busy={turn.isPending}
             onChange={(isOn) => turn.mutate(isOn)}
           />
         )}

@@ -6,7 +6,7 @@ import {
 import { z } from "zod";
 import { apiCall } from "@/lib/api-client";
 import { API_ENDPOINTS, HTTP_METHODS } from "@/constants/api";
-import { carouselKeys } from "@/modules/carousel-presentation";
+import { CAROUSEL_WORK, carouselKeys } from "@/modules/carousel-presentation";
 
 /**
  * Run the bounded deterministic repair pipeline (scaffold strip,
@@ -56,6 +56,7 @@ export function useRepairCarousel(): UseMutationResult<
 > {
   const queryClient = useQueryClient();
   return useMutation({
+    mutationKey: [CAROUSEL_WORK.ALL_SLIDES],
     mutationFn: async ({ projectId }: { projectId: string }) => {
       return apiCall(
         API_ENDPOINTS.CAROUSEL_REPAIR(projectId),

@@ -7,6 +7,7 @@ import {
   BlogPostMutationError,
 } from "@/modules/publishing";
 import { BLOG_POSTS_I18N_NAMESPACE } from "@/modules/editorial-operations";
+import { useSingleFlight } from "@/lib/use-single-flight";
 import type { DashboardBlogPost } from "@/modules/editorial-operations";
 import type { BlogPostActionHandlers } from "@/app/dashboard/blog-posts/types";
 
@@ -18,9 +19,20 @@ interface UseBlogPostActionsInput {
 interface UseBlogPostActionsResult {
   actions: BlogPostActionHandlers;
   deleteTarget: DashboardBlogPost | null;
+  deleting: boolean;
   actionError: string | null;
   confirmDelete: () => Promise<void>;
   cancelDelete: () => void;
+}
+
+/** The text that tells why an action did not work. */
+function errorKey(err: unknown): string {
+  if (!(err instanceof BlogPostMutationError)) {
+    return "errors.actionFailed";
+  }
+  return err.code === BLOG_POST_ERR_CAROUSEL_DELETE_BLOCKED
+    ? "errors.carouselDeleteBlocked"
+    : "errors.versionConflict";
 }
 
 /**
@@ -36,24 +48,16 @@ export function useBlogPostActions({
   const [deleteTarget, setDeleteTarget] = useState<DashboardBlogPost | null>(
     null,
   );
+  const removal = useSingleFlight();
+  const hiding = useSingleFlight();
   const [actionError, setActionError] = useState<string | null>(null);
 
-  const mapError = (err: unknown): string => {
-    if (err instanceof BlogPostMutationError) {
-      return err.code === BLOG_POST_ERR_CAROUSEL_DELETE_BLOCKED
-        ? t("errors.carouselDeleteBlocked")
-        : t("errors.versionConflict");
-    }
-    return t("errors.actionFailed");
-  };
+  const mapError = (err: unknown): string => t(errorKey(err));
 
-  const confirmDelete = async (): Promise<void> => {
-    if (!deleteTarget) {
-      return;
-    }
+  const removePost = async (post: DashboardBlogPost): Promise<void> => {
     setActionError(null);
     try {
-      await deletePost(deleteTarget.id, deleteTarget.lockVersion);
+      await deletePost(post.id, post.lockVersion);
     } catch (err) {
       setActionError(mapError(err));
     } finally {
@@ -61,7 +65,13 @@ export function useBlogPostActions({
     }
   };
 
-  const handleHide = async (post: DashboardBlogPost): Promise<void> => {
+  const confirmDelete = async (): Promise<void> => {
+    if (deleteTarget) {
+      await removal.run(deleteTarget.id, () => removePost(deleteTarget));
+    }
+  };
+
+  const hidePost = async (post: DashboardBlogPost): Promise<void> => {
     setActionError(null);
     try {
       await unpublish(post.id, post.lockVersion);
@@ -73,9 +83,12 @@ export function useBlogPostActions({
   return {
     actions: {
       onDelete: (post: DashboardBlogPost) => setDeleteTarget(post),
-      onHide: (post: DashboardBlogPost) => void handleHide(post),
+      onHide: (post: DashboardBlogPost) =>
+        void hiding.run(post.id, () => hidePost(post)),
+      hidingId: hiding.pending,
     },
     deleteTarget,
+    deleting: removal.pending !== null,
     actionError,
     confirmDelete,
     cancelDelete: () => setDeleteTarget(null),

@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { NeonButton } from "@/components/atoms/neon-button";
 import { NeonTextarea } from "@/components/atoms/neon-textarea";
@@ -36,14 +37,21 @@ type Waits = Pick<
   "textsWait" | "filesWait" | "scoresHold"
 >;
 
+/** Which of the three buttons was pressed last. */
+type Decision = "wish" | "approve" | "reason";
+
 interface WishFormProps {
   form: WorkflowFeedback;
+  sending: boolean;
+  onSend: () => void;
   closed: boolean;
 }
 
 /** A wish in words, and the step that answers it. */
 function WishForm({
   form,
+  sending,
+  onSend,
   closed,
 }: Readonly<WishFormProps>): React.JSX.Element {
   const t = useTranslations("reviewPage.decisions");
@@ -52,6 +60,7 @@ function WishForm({
       className="space-y-2.5"
       onSubmit={(event) => {
         event.preventDefault();
+        onSend();
         form.handleRevise();
       }}
     >
@@ -93,7 +102,13 @@ function WishForm({
           ))}
         </select>
       </div>
-      <NeonButton type="submit" variant="outline" fullWidth disabled={closed}>
+      <NeonButton
+        type="submit"
+        variant="outline"
+        fullWidth
+        loading={sending}
+        disabled={closed}
+      >
         {t("send")}
       </NeonButton>
     </form>
@@ -125,12 +140,20 @@ export function ReviewDecisions({
 }: Readonly<ReviewDecisionsProps>): React.JSX.Element {
   const t = useTranslations("reviewPage.decisions");
   const form = useWorkflowFeedback(state, workflow.revise);
+  const [last, setLast] = useState<Decision>("approve");
+  const isOnItsWay = (each: Decision): boolean =>
+    workflow.loading && last === each;
   const blocked = approvalGates(state).presentationApproveBlocked;
   const closed = workflow.loading || waits.textsWait;
   const held = closed || blocked || waits.filesWait;
   return (
     <section aria-label={t("title")} className="space-y-3">
-      <WishForm form={form} closed={closed} />
+      <WishForm
+        form={form}
+        closed={closed}
+        sending={isOnItsWay("wish")}
+        onSend={() => setLast("wish")}
+      />
       <WaitingEditsNotice
         projectId={state.project_id}
         step={`${state.current_phase}:${String(state.lock_version ?? "")}`}
@@ -139,8 +162,11 @@ export function ReviewDecisions({
         size="lg"
         fullWidth
         disabled={held}
-        loading={workflow.loading}
-        onClick={() => void workflow.approve()}
+        loading={isOnItsWay("approve")}
+        onClick={() => {
+          setLast("approve");
+          void workflow.approve();
+        }}
       >
         {t("approve")}
       </NeonButton>
@@ -150,9 +176,11 @@ export function ReviewDecisions({
       <ApproveWithReason
         state={state}
         disabled={held}
-        onApprove={(approvalReason) =>
-          void workflow.approve({ approvalReason })
-        }
+        sending={isOnItsWay("reason")}
+        onApprove={(approvalReason) => {
+          setLast("reason");
+          void workflow.approve({ approvalReason });
+        }}
       />
     </section>
   );

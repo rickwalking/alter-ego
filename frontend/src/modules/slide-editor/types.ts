@@ -6,12 +6,12 @@ import type {
   SlideIssue,
   SlidePictures,
   SlideSuggestion,
-  SlideVersion,
   SlideVersionSlides,
   SlideWork,
 } from "@/schemas/slide-editor";
 import type { Move, SlideLook } from "@/schemas/slide-look";
 import type { SAVE_STATUS, WISHES } from "./constants";
+import type { SlidesWork } from "./types-work";
 
 export type SaveStatus = (typeof SAVE_STATUS)[keyof typeof SAVE_STATUS];
 
@@ -249,6 +249,8 @@ export interface EditorView {
   pictures: SlidePictures | null;
   /** The slides whose picture is being drawn right now. */
   beingDrawn: readonly number[];
+  /** The slides that are changed over their earlier look right now. */
+  work: SlidesWork;
   drawing: DrawnDeck | null;
   drawingFailed: boolean;
   retryDrawing: () => void;
@@ -295,24 +297,6 @@ export interface VersionsMenuProps {
   onVersion: (version: SlideVersionSlides) => void;
 }
 
-export interface VersionRowProps {
-  version: SlideVersion;
-  onSee: () => void;
-}
-
-export interface SlideThumbProps {
-  slide: SlideWork;
-  toFix: number;
-  drawing: DrawnDeck | null;
-  /** Where the picture is, when it is not on the slide. */
-  picture: PicturePlace | null;
-  /** The final files exist: a slide without approval was changed since. */
-  finished: boolean;
-  position: number;
-  current: boolean;
-  onShow: () => void;
-}
-
 export interface SlideFrameProps {
   drawing: DrawnDeck;
   position: number;
@@ -320,6 +304,8 @@ export interface SlideFrameProps {
   room: { width: number; height: number };
   title: string;
   live?: LiveDrawing;
+  /** Shown over the slide. */
+  children?: React.ReactNode;
 }
 
 export interface SlideStageProps extends EditorPartProps {

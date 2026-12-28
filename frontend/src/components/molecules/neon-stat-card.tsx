@@ -1,5 +1,6 @@
 import { type ReactNode } from "react";
 import { NeonCard } from "@/components/molecules/neon-card";
+import { SkeletonLine } from "@/components/molecules/neon-loading";
 import { NeonSkeleton } from "@/components/atoms/neon-skeleton";
 import {
   NEON_CYAN_DIM,
@@ -21,6 +22,27 @@ export interface NeonStatCardComponentProps {
   iconBg?: string;
 }
 
+/** The card before its number is known, as tall as the real one. */
+function StatCardSkeleton({
+  icon,
+  detail,
+}: Readonly<
+  Pick<NeonStatCardComponentProps, "icon" | "detail">
+>): React.ReactElement {
+  return (
+    <NeonCard padding="md">
+      <div className="flex items-start gap-4">
+        {icon && <NeonSkeleton className="h-10 w-10 shrink-0 rounded-lg" />}
+        <div className="min-w-0 flex-1">
+          <SkeletonLine height={20} width={96} />
+          <SkeletonLine height={42} width={56} className="mt-1" />
+          {detail && <SkeletonLine height={16} width={112} />}
+        </div>
+      </div>
+    </NeonCard>
+  );
+}
+
 export function NeonStatCard({
   label,
   value,
@@ -31,12 +53,7 @@ export function NeonStatCard({
   iconBg,
 }: Readonly<NeonStatCardComponentProps>): React.ReactElement {
   if (loading) {
-    return (
-      <NeonCard padding="md">
-        <NeonSkeleton variant="text" />
-        <NeonSkeleton variant="text" className="mt-2 w-1/2" />
-      </NeonCard>
-    );
+    return <StatCardSkeleton icon={icon} detail={detail} />;
   }
 
   const trendColor = change?.trend === "up" ? NEON_GREEN : NEON_RED;

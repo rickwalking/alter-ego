@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useTranslations } from "next-intl";
+import { NeonSkeleton } from "@/components/atoms/neon-skeleton";
 import { NeonBadge } from "@/components/atoms/neon-badge";
 import { useDeployment } from "@/components/providers";
 import { DASHBOARD_ROUTES } from "@/constants/dashboard-routes";
@@ -12,6 +13,9 @@ import type { QueueBoard } from "@/schemas/generation-queue";
 
 const SUMMARY_CLASS =
   "inline-flex max-w-full items-center gap-2 rounded-full border border-[color:var(--color-neon-cyan-border-30)] px-3 py-1 text-xs font-semibold transition-colors hover:border-neon-cyan/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-cyan focus-visible:ring-offset-2 focus-visible:ring-offset-bg-deep";
+/** The chip before its counts, in pixels. */
+const SUMMARY_HEIGHT = 30;
+const SUMMARY_WIDTH = 220;
 const SEGMENT_SEPARATOR = " · ";
 const SUMMARY_ARROW = "→";
 
@@ -104,7 +108,17 @@ export function QueueSummaryLink({
 }
 
 function LoadedQueueSummary(): React.ReactElement | null {
-  const { board } = useGenerationQueue();
+  const { board, error, forbidden } = useGenerationQueue();
+  if (board === null && error === null && !forbidden) {
+    return (
+      <NeonSkeleton
+        className="shrink-0 rounded-full"
+        height={SUMMARY_HEIGHT}
+        width={SUMMARY_WIDTH}
+        data-testid="queue-summary-skeleton"
+      />
+    );
+  }
   return <QueueSummaryLink board={board} />;
 }
 

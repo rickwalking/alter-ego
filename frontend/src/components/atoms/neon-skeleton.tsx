@@ -2,16 +2,20 @@ import { forwardRef, type HTMLAttributes } from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
-const neonSkeletonVariants = cva("animate-pulse rounded-md bg-bg-elevated", {
-  variants: {
-    variant: {
-      text: "h-4 w-full",
-      circular: "rounded-full",
-      rectangular: "w-full",
+/** Grey shapes pulse, and stand still for people who ask for less motion. */
+const neonSkeletonVariants = cva(
+  "animate-pulse rounded-md bg-text-muted/25 motion-reduce:animate-none",
+  {
+    variants: {
+      variant: {
+        text: "h-4 w-full",
+        circular: "rounded-full",
+        rectangular: "w-full",
+      },
     },
+    defaultVariants: { variant: "text" },
   },
-  defaultVariants: { variant: "text" },
-});
+);
 
 export interface NeonSkeletonProps
   extends

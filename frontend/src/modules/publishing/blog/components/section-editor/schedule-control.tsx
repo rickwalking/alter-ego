@@ -4,7 +4,10 @@ import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { NeonButton } from "@/components/atoms/neon-button";
 import { NeonInput } from "@/components/atoms/neon-input";
-import { BLOG_EDITOR_I18N_NAMESPACE } from "@/constants/blog-editor";
+import {
+  BLOG_EDITOR_I18N_NAMESPACE,
+  BLOG_REVIEW_ACTIONS,
+} from "@/constants/blog-editor";
 import type { ScheduleControlProps } from "./types";
 
 const SCHEDULE_INPUT_ID = "blog-schedule-at";
@@ -17,6 +20,7 @@ const SCHEDULE_INPUT_ID = "blog-schedule-at";
 export function ScheduleControl({
   scheduledPublishAt,
   disabled,
+  running,
   onSchedule,
   onCancelSchedule,
 }: Readonly<ScheduleControlProps>): React.ReactElement {
@@ -33,6 +37,7 @@ export function ScheduleControl({
         <NeonButton
           size="sm"
           variant="outline"
+          loading={running === BLOG_REVIEW_ACTIONS.CANCEL_SCHEDULE}
           disabled={disabled}
           onClick={onCancelSchedule}
         >
@@ -61,6 +66,7 @@ export function ScheduleControl({
       <NeonButton
         size="sm"
         variant="outline"
+        loading={running === BLOG_REVIEW_ACTIONS.SCHEDULE}
         disabled={disabled || !when}
         onClick={() => onSchedule(new Date(when).toISOString())}
       >

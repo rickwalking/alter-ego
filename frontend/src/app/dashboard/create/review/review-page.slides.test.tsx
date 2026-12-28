@@ -41,6 +41,17 @@ describe("the slides of the review page", () => {
     expect(screen.getByText("Slide 2 of 3")).toBeVisible();
   });
 
+  // Scenario: Thumbnails are small and the large slide is whole
+  it("asks for small copies in the thumbnails only", () => {
+    showPage();
+    const thumb = screen
+      .getByRole("button", { name: "Show slide 1" })
+      .querySelector("img");
+    expect(thumb?.src).toContain("slide_1.jpg?lang=pt");
+    expect(thumb?.src).toMatch(/&w=264$/);
+    expect(large().src).not.toContain("w=");
+  });
+
   // Scenario: The language switch changes the slides and the LinkedIn post
   it("changes the slides, the PDF and the post with the language", () => {
     showPage({ state: approvedState() });

@@ -4,18 +4,28 @@ import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { NeonBadge } from "@/components/atoms/neon-badge";
 import { NeonButton } from "@/components/atoms/neon-button";
+import { NeonSkeleton } from "@/components/atoms/neon-skeleton";
 import {
   NeonCard,
   NeonCardContent,
   NeonCardHeader,
   NeonCardTitle,
 } from "@/components/molecules/neon-card";
+import { LoadProblem } from "@/components/molecules/load-problem";
+import {
+  LoadingRegion,
+  SkeletonRepeat,
+} from "@/components/molecules/neon-loading";
+import { useSingleFlight } from "@/lib/use-single-flight";
 import { tryParseBlogContent } from "../lib/parse-blog-content";
 import { EditorErrorNotice } from "./editor-error-notice";
 import type { BlogPostVersion, VersionHistorySidebarProps } from "./types";
 import type { BlogEditorError } from "../types";
 
+const SKELETON_ROWS = 3;
+const ROW_HEIGHT = 30;
 const PREVIEW_CHARS = 400;
+const RESTORE = "restore";
 const PARAGRAPH_BREAK = "\n\n";
 
 /** The text of a `blog.v2` snapshot (sections joined), for the diff preview. */
@@ -46,6 +56,8 @@ function clip(text: string): string {
 export function VersionHistorySidebar({
   versions,
   loading,
+  loadFailed,
+  onRetryLoad,
   currentText,
   disabled,
   onRestore,
@@ -55,6 +67,7 @@ export function VersionHistorySidebar({
   const [restoreError, setRestoreError] = useState<BlogEditorError | null>(
     null,
   );
+  const { pending, run } = useSingleFlight();
   const newestFirst = [...versions].sort(
     (a, b) => b.version_number - a.version_number,
   );
@@ -72,9 +85,14 @@ export function VersionHistorySidebar({
       </NeonCardHeader>
       <NeonCardContent className="space-y-3">
         {loading && (
-          <p className="text-muted-foreground text-sm">{t("loading")}</p>
+          <LoadingRegion what="versions" className="flex flex-col gap-2">
+            <SkeletonRepeat count={SKELETON_ROWS}>
+              <NeonSkeleton height={ROW_HEIGHT} />
+            </SkeletonRepeat>
+          </LoadingRegion>
         )}
-        {!loading && versions.length === 0 && (
+        {loadFailed && <LoadProblem what="versions" onRetry={onRetryLoad} />}
+        {!loading && !loadFailed && versions.length === 0 && (
           <p className="text-muted-foreground text-sm">{t("empty")}</p>
         )}
         <ul className="max-h-48 space-y-2 overflow-auto">
@@ -107,8 +125,11 @@ export function VersionHistorySidebar({
             <NeonButton
               size="sm"
               variant="outline"
+              loading={pending !== null}
               disabled={disabled}
-              onClick={() => void restore(selected.version_number)}
+              onClick={() =>
+                void run(RESTORE, () => restore(selected.version_number))
+              }
             >
               {t("restore")}
             </NeonButton>

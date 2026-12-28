@@ -326,9 +326,9 @@ describe("QueuePanel", () => {
     expect(screen.getByText(labels.empty)).toBeInTheDocument();
   });
 
-  /** Scenario: The panel is hidden from editors */
-  it("renders nothing without a board or an error", () => {
-    const { container } = render(
+  // Scenario: The first load shows the shape of the content
+  it("shows the shape of the queue before the first answer", () => {
+    render(
       <QueuePanel
         board={null}
         error={null}
@@ -341,7 +341,8 @@ describe("QueuePanel", () => {
       />,
       { wrapper },
     );
-    expect(container).toBeEmptyDOMElement();
+    expect(screen.getByTestId("loading-queue")).toBeInTheDocument();
+    expect(screen.queryByText(labels.empty)).not.toBeInTheDocument();
   });
 
   /** Scenario: A failed refresh keeps the last panel */

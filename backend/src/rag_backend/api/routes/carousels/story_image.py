@@ -14,7 +14,6 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import FileResponse
 
 from rag_backend.api.constants import (
-    CAROUSEL_CACHE_HEADERS,
     ERR_CAROUSEL_NOT_FOUND,
     ERR_IMAGE_NOT_FOUND,
     ERR_NOT_FOUND,
@@ -22,6 +21,7 @@ from rag_backend.api.constants import (
 )
 from rag_backend.api.dependencies.presentation import get_presentation_handlers
 from rag_backend.api.middleware.rate_limiting import limiter
+from rag_backend.api.picture_response import Picture, PictureResponse
 from rag_backend.domain.constants.rate_limits import RATE_LIMIT_CAROUSEL_PUBLISH
 from rag_backend.modules.presentation import PresentationHandlers
 from rag_backend.modules.publishing import story_image_file
@@ -49,8 +49,4 @@ async def get_carousel_story_image(
     story = story_image_file(project.output_dir, project.artifact_version)
     if story is None:
         raise HTTPException(status_code=404, detail=ERR_IMAGE_NOT_FOUND)
-    return FileResponse(
-        path=str(story),
-        media_type=MEDIA_TYPE_JPEG,
-        headers=CAROUSEL_CACHE_HEADERS,
-    )
+    return PictureResponse(Picture(file=story, media_type=MEDIA_TYPE_JPEG, public=True))

@@ -2,8 +2,9 @@
 
 import type { ReactNode } from "react";
 import { NeonCard } from "@/components/molecules/neon-card";
-import { NeonSpinner } from "@/components/atoms/neon-spinner";
+import { LoadingRegion } from "@/components/molecules/neon-loading";
 import { NEON_RED, TEXT, TEXT_MUTED } from "@/constants/neon";
+import { InsightsSkeleton } from "./dashboard-skeletons";
 
 /**
  * The shared chrome of the Instagram insights surfaces (the dashboard card
@@ -16,6 +17,7 @@ export function InsightsCardShell({
   loadFailed,
   isLoading,
   isError,
+  tiles,
   children,
 }: Readonly<{
   title: string;
@@ -23,6 +25,8 @@ export function InsightsCardShell({
   loadFailed: string;
   isLoading: boolean;
   isError: boolean;
+  /** How many totals the card shows, for the shapes of its first load. */
+  tiles: number;
   children: ReactNode;
 }>): React.ReactElement {
   return (
@@ -37,12 +41,12 @@ export function InsightsCardShell({
         {subtitle}
       </p>
       {isLoading && (
-        <div className="flex justify-center py-6">
-          <NeonSpinner size="md" />
-        </div>
+        <LoadingRegion what="insights">
+          <InsightsSkeleton tiles={tiles} />
+        </LoadingRegion>
       )}
       {isError && (
-        <p className="text-sm" style={{ color: NEON_RED }}>
+        <p role="alert" className="text-sm" style={{ color: NEON_RED }}>
           {loadFailed}
         </p>
       )}

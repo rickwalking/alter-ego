@@ -56,7 +56,8 @@
       "label": "Empresa",
       "loading": "Carregando...",
       "error": "Não foi possível carregar as empresas.",
-      "retry": "Tentar de novo"
+      "retry": "Tentar de novo",
+      "unavailable": "Não carregada"
     }
   },
   "home": {
@@ -282,7 +283,8 @@
         "vector_store_unavailable": "O índice de busca estava indisponível.",
         "empty_content": "O documento não tem texto para indexar.",
         "processing_error": "O processamento falhou."
-      }
+      },
+      "deleteFailed": "Não foi possível excluir o documento. Tente de novo."
     },
     "upload": {
       "title": "Enviar Documento",
@@ -321,7 +323,8 @@
       "addTag": "Adicionar",
       "tagPlaceholder": "Adicionar uma tag",
       "submit": "Criar Documento",
-      "cancel": "Cancelar"
+      "cancel": "Cancelar",
+      "saveFailed": "Não foi possível criar o documento. Tente de novo."
     },
     "scope": {
       "label": "Escopo",
@@ -347,7 +350,6 @@
       "empty": "Nenhuma fonte de carrossel ainda.",
       "emptyHint": "As fontes que você adiciona a um carrossel aparecem aqui.",
       "error": "Não foi possível carregar as fontes dos carrosséis.",
-      "loading": "Carregando fontes…",
       "openCarousel": "Abrir carrossel: {title}",
       "range": "{from}–{to} de {total}",
       "previous": "Anterior",
@@ -359,7 +361,8 @@
         "interview": "Entrevista",
         "data": "Dados"
       }
-    }
+    },
+    "tryAgain": "Tentar de novo"
   },
   "blog": {
     "title": "Blog",
@@ -503,7 +506,6 @@
     "generationLog": {
       "title": "Registro de geração",
       "empty": "Nenhum evento de geração ainda.",
-      "loading": "Carregando histórico de geração…",
       "loadError": "Não foi possível atualizar o registro. Exibindo os eventos já carregados.",
       "initialError": "Não foi possível carregar o registro de geração.",
       "loadMore": "Carregar mais",
@@ -669,7 +671,8 @@
         "topic": "Tópico do autopilot: {title}",
         "pendingTopic": "capa aguardando um tópico",
         "failed": "Não foi possível excluir a foto. Tente de novo."
-      }
+      },
+      "loadFailed": "Não foi possível carregar suas fotos. Recarregue a página."
     },
     "phases": {
       "brief": "Brief",
@@ -2065,7 +2068,6 @@
       "saving": "Salvando…",
       "versions": {
         "title": "Histórico de versões",
-        "loading": "Carregando versões…",
         "empty": "Nenhuma versão salva ainda.",
         "versionLabel": "Versão {number}",
         "diffTitle": "Prévia da diferença",
@@ -2291,7 +2293,6 @@
     "usersTitle": "Usuários",
     "usersSubtitle": "{count} usuário(s)",
     "createUser": "Criar usuário",
-    "loading": "Carregando...",
     "noUsers": "Nenhum usuário encontrado.",
     "nameColumn": "Nome",
     "emailColumn": "E-mail",
@@ -2568,7 +2569,6 @@
   },
   "companyCreate": {
     "title": "Novo carrossel",
-    "loading": "Carregando o perfil da empresa...",
     "topicLabel": "Tema",
     "topicHint": "Uma pergunta que alguém faria. Ex.: quem recebe o seguro quando ninguém atualizou o nome?",
     "audienceLabel": "Para quem",
@@ -2862,7 +2862,8 @@
       "noPicture": "Sem imagem",
       "drawing_now": "Desenhando",
       "queued": "Na fila",
-      "changed": "Mudado"
+      "changed": "Mudado",
+      "updating": "Atualizando"
     },
     "stage": {
       "label": "Slide",
@@ -2876,7 +2877,10 @@
       "pictureComes": "A imagem deste slide aparece aqui",
       "pictureQueued": "A imagem deste slide está na fila",
       "approveLater": "Dá para aprovar quando a imagem estiver no slide",
-      "approved": "Aprovado"
+      "approved": "Aprovado",
+      "updating": "Atualizando este slide",
+      "redrawing": "Desenhando a imagem de novo",
+      "pictureFailed": "A imagem deste slide não carregou. Recarregue a página para tentar de novo."
     },
     "text": {
       "title": "Textos",
@@ -3061,7 +3065,8 @@
         "waiting_for_pictures": "As primeiras imagens deste carrossel ainda não foram feitas.",
         "tooOften": "Muitos pedidos em pouco tempo. Espere um minuto e tente de novo.",
         "failed": "O pedido não foi enviado. Tente de novo."
-      }
+      },
+      "loading": "Lendo os pedidos de imagem"
     },
     "style": {
       "title": "Estilo do texto",
@@ -3183,7 +3188,8 @@
       "seeOf": "Ver a versão de {when}",
       "seeing": "Você está vendo a versão de {when}.",
       "putBack": "Voltar para esta versão",
-      "closeVersion": "Voltar aos meus slides"
+      "closeVersion": "Voltar aos meus slides",
+      "loading": "Lendo as versões"
     },
     "notices": {
       "conflict": "Outra pessoa mudou estes slides. Suas últimas mudanças não foram salvas.",
@@ -3384,7 +3390,8 @@
       "showMarked": "Ver slide {number}, tem um ponto para olhar",
       "previous": "Slide anterior",
       "next": "Próximo slide",
-      "alt": "{title}, slide {number}"
+      "alt": "{title}, slide {number}",
+      "updating": "Atualizando este slide"
     },
     "cover": {
       "change": "Trocar capa",
@@ -3552,6 +3559,42 @@
       "working": "Fazendo… pode levar alguns minutos.",
       "running": "Os arquivos já estão sendo feitos, ou uma etapa está em andamento. Espere terminar.",
       "failed": "Não foi possível fazer os arquivos. Tente de novo. Se continuar, abra os slides no editor e salve: ele mostra o slide que impede."
-    }
+    },
+    "loading": "Abrindo a revisão"
+  },
+  "studioLoading": {
+    "updating": "Atualizando…",
+    "dashboard": "Carregando o resumo…",
+    "insights": "Carregando os números do Instagram…",
+    "board": "Carregando o quadro…",
+    "calendar": "Carregando o calendário…",
+    "schedulePosts": "Carregando os posts para agendar…",
+    "queue": "Carregando a fila…",
+    "posts": "Carregando os posts…",
+    "post": "Abrindo o post…",
+    "versions": "Carregando as versões…",
+    "personas": "Carregando as personas…",
+    "palettes": "Carregando as paletas…",
+    "rubrics": "Carregando as rubricas…",
+    "analytics": "Carregando as análises…",
+    "users": "Carregando os usuários…",
+    "createForm": "Preparando o formulário…",
+    "photos": "Carregando suas fotos…",
+    "workspace": "Abrindo o carrossel…",
+    "sources": "Carregando as fontes…",
+    "log": "Carregando o histórico…",
+    "team": "Carregando a equipe…",
+    "autopilot": "Carregando o piloto automático…",
+    "documents": "Carregando os documentos…",
+    "conversations": "Carregando as conversas…",
+    "opening": "Abrindo…"
+  },
+  "loadProblem": {
+    "retry": "Tentar de novo",
+    "workspace": "Não foi possível carregar o carrossel.",
+    "conversations": "Não foi possível carregar as conversas.",
+    "personas": "Não foi possível carregar as personas. Você pode começar sem escolher uma.",
+    "rubrics": "Não foi possível carregar as rubricas. Você pode começar com a rubrica padrão.",
+    "versions": "Não foi possível carregar as versões."
   }
 }

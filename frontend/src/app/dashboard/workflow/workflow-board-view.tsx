@@ -2,7 +2,6 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import { NeonButton } from "@/components/atoms/neon-button";
-import { NeonSpinner } from "@/components/atoms/neon-spinner";
 import { NEON_RED } from "@/constants/neon";
 import {
   NeonKanbanBoard,
@@ -17,6 +16,7 @@ import {
 } from "@/app/dashboard/workflow/board-filters";
 import { useBoardFilters } from "@/app/dashboard/workflow/use-board-filters";
 import { WorkflowToolbar } from "@/app/dashboard/workflow/workflow-toolbar";
+import { BoardSkeleton } from "./board-skeleton";
 import { CardArchiveAction } from "./card-archive-action";
 import { QueueSummarySection } from "./queue-summary-link";
 import type { BoardFeedbackProps, WorkflowBoardViewProps } from "./types";
@@ -33,7 +33,7 @@ const BOARD_PHASES: ReadonlySet<string> = new Set([
   "published",
 ]);
 
-/** The first-load spinner, and a failed load with retry. */
+/** The first-load shapes, and a failed load with retry. */
 function BoardFeedback({
   loading,
   error,
@@ -41,15 +41,11 @@ function BoardFeedback({
 }: Readonly<BoardFeedbackProps>): React.ReactElement | null {
   const t = useTranslations("workflow");
   if (loading) {
-    return (
-      <div className="flex justify-center py-12">
-        <NeonSpinner size="lg" />
-      </div>
-    );
+    return <BoardSkeleton />;
   }
   if (!error) return null;
   return (
-    <div className="text-center py-8">
+    <div role="alert" className="text-center py-8">
       <p style={{ color: NEON_RED }}>{error}</p>
       <NeonButton variant="secondary" onClick={onRetry} className="mt-4">
         {t("kanban.retry")}
@@ -74,7 +70,6 @@ export function WorkflowBoardView({
   const locale = useLocale();
   const { filters, setFilters } = useBoardFilters();
   const { board, loading, error, refetch } = useWorkflowKanban(archived);
-  const refresh = (): void => void refetch();
   const showEmpty = archived && board !== null && isEmptyBoard(board);
   const localizedColumns =
     board === null
@@ -99,11 +94,15 @@ export function WorkflowBoardView({
       <div className="shrink-0">
         <WorkflowToolbar
           filters={filters}
-          counts={counts}
+          counts={board === null ? null : counts}
           onChange={setFilters}
         />
       </div>
-      <BoardFeedback loading={loading} error={error} onRetry={refresh} />
+      <BoardFeedback
+        loading={loading}
+        error={error}
+        onRetry={() => void refetch()}
+      />
       {showEmpty && (
         <p className="py-8 text-center text-sm">{t("archive.emptyArchived")}</p>
       )}
@@ -125,7 +124,7 @@ export function WorkflowBoardView({
               <CardArchiveAction
                 card={card}
                 archived={archived}
-                onChanged={refresh}
+                onChanged={refetch}
                 tabbable={tabbable}
               />
             )}

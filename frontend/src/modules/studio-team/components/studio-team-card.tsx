@@ -1,13 +1,13 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { NeonSpinner } from "@/components/atoms";
 import { BG_CARD, NEON_CARD_BORDER, TEXT_DIM } from "@/constants/neon";
 import { useStudioTeam } from "../hooks/use-studio-team";
 import { AUTOPILOT_ROLE } from "../constants";
 import type { StudioTeamCardProps } from "../types";
 import { CarouselAutopilotSwitch } from "./carousel-autopilot-switch";
 import { StudioAgentRow } from "./studio-agent-row";
+import { StudioTeamSkeleton } from "./studio-team-skeleton";
 
 /** Who does each step of the studio's carousels, and the autopilot of `carousel`. */
 export function StudioTeamCard({
@@ -25,7 +25,7 @@ export function StudioTeamCard({
       <p className="mt-1 text-xs" style={{ color: TEXT_DIM }}>
         {t("intro")}
       </p>
-      {team.isPending && <NeonSpinner size="sm" />}
+      {team.isPending && <StudioTeamSkeleton />}
       {team.isError && (
         <p role="alert" className="mt-3 text-xs">
           {t("loadFailed")}

@@ -50,20 +50,47 @@ function askFor(
   );
 }
 
+const requestsKey = (projectId: string): readonly string[] => [
+  REQUESTS_KEY,
+  projectId,
+];
+
+function readRequests(projectId: string): Promise<PictureRequests> {
+  return apiCall<PictureRequests>(
+    API_ENDPOINTS.SLIDE_EDITOR_PICTURE_REQUESTS(projectId),
+    pictureRequestsSchema,
+  );
+}
+
+const anyUnderWay = (asked: PictureRequests | undefined): boolean =>
+  asked?.requests.some(isUnderWay) ?? false;
+
+/**
+ * The slides a picture is being made for, once the panel knows of one. It is looked at
+ * until it is over, also when the panel closes.
+ */
+export function useWishedPictures(projectId: string): readonly number[] {
+  const { data } = useQuery({
+    queryKey: requestsKey(projectId),
+    queryFn: () => readRequests(projectId),
+    enabled: ({ state }) => anyUnderWay(state.data),
+    refetchInterval: LOOK_AGAIN_MS,
+  });
+  return (data?.requests ?? [])
+    .filter(isUnderWay)
+    .map(({ slide_index }) => slide_index);
+}
+
 /** The pictures asked for on the slides, looked at again while one is being made. */
 export function useAskedPictures(projectId: string): AskedPictures {
-  const queryKey = [REQUESTS_KEY, projectId];
+  const queryKey = requestsKey(projectId);
   const queries = useQueryClient();
   const { data, isError, refetch } = useQuery({
     queryKey,
-    queryFn: () =>
-      apiCall<PictureRequests>(
-        API_ENDPOINTS.SLIDE_EDITOR_PICTURE_REQUESTS(projectId),
-        pictureRequestsSchema,
-      ),
+    queryFn: () => readRequests(projectId),
     refetchOnMount: "always",
     refetchInterval: ({ state }) =>
-      state.data?.requests.some(isUnderWay) ? LOOK_AGAIN_MS : false,
+      anyUnderWay(state.data) ? LOOK_AGAIN_MS : false,
   });
   const { mutateAsync, isPending, error } = useMutation({
     mutationFn: (wish: PictureWish) => askFor(projectId, wish),

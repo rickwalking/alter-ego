@@ -43,8 +43,6 @@ BLOG_IMAGE_FILENAME_PATTERN: Final = (
     r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(jpg|png|webp)$"
 )
 BLOG_IMAGE_MODEL: Final = "gpt-image-2"
-BLOG_IMAGE_CACHE_PUBLIC: Final = "public, max-age=3600, must-revalidate"
-BLOG_IMAGE_CACHE_PRIVATE: Final = "private, no-store"
 BLOG_IMAGE_CACHE_NOT_FOUND: Final = "no-store"
 BLOG_IMAGE_GENERATIONS_KEY: Final = "blog_image_generations"
 

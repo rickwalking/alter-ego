@@ -56,7 +56,8 @@
       "label": "Company",
       "loading": "Loading...",
       "error": "The companies could not be loaded.",
-      "retry": "Try again"
+      "retry": "Try again",
+      "unavailable": "Not loaded"
     }
   },
   "home": {
@@ -282,7 +283,8 @@
         "vector_store_unavailable": "The search index was unavailable.",
         "empty_content": "The document has no text to index.",
         "processing_error": "Processing failed."
-      }
+      },
+      "deleteFailed": "The document could not be deleted. Try again."
     },
     "upload": {
       "title": "Upload Document",
@@ -321,7 +323,8 @@
       "addTag": "Add",
       "tagPlaceholder": "Add a tag",
       "submit": "Create Document",
-      "cancel": "Cancel"
+      "cancel": "Cancel",
+      "saveFailed": "The document could not be created. Try again."
     },
     "scope": {
       "label": "Scope",
@@ -347,7 +350,6 @@
       "empty": "No carousel sources yet.",
       "emptyHint": "Sources you add to a carousel show up here.",
       "error": "Could not load the carousel sources.",
-      "loading": "Loading sources…",
       "openCarousel": "Open carousel: {title}",
       "range": "{from}–{to} of {total}",
       "previous": "Previous",
@@ -359,7 +361,8 @@
         "interview": "Interview",
         "data": "Data"
       }
-    }
+    },
+    "tryAgain": "Try again"
   },
   "blog": {
     "title": "Blog",
@@ -503,7 +506,6 @@
     "generationLog": {
       "title": "Generation log",
       "empty": "No generation events yet.",
-      "loading": "Loading generation history…",
       "loadError": "Could not refresh the generation log. Showing the latest loaded events.",
       "initialError": "Could not load the generation log.",
       "loadMore": "Load more",
@@ -669,7 +671,8 @@
         "topic": "Autopilot topic: {title}",
         "pendingTopic": "cover waiting for a topic",
         "failed": "Could not delete the photo. Try again."
-      }
+      },
+      "loadFailed": "Your photos could not be loaded. Reload the page."
     },
     "phases": {
       "brief": "Brief",
@@ -2065,7 +2068,6 @@
       "saving": "Saving…",
       "versions": {
         "title": "Version history",
-        "loading": "Loading versions…",
         "empty": "No saved versions yet.",
         "versionLabel": "Version {number}",
         "diffTitle": "Preview diff",
@@ -2291,7 +2293,6 @@
     "usersTitle": "Users",
     "usersSubtitle": "{count} user(s)",
     "createUser": "Create user",
-    "loading": "Loading...",
     "noUsers": "No users found.",
     "nameColumn": "Name",
     "emailColumn": "Email",
@@ -2536,7 +2537,6 @@
   },
   "companyCreate": {
     "title": "New carousel",
-    "loading": "Loading the company's profile...",
     "topicLabel": "Topic",
     "topicHint": "A question someone would ask. E.g. who gets the insurance when nobody updated the name?",
     "audienceLabel": "Who it is for",
@@ -2862,7 +2862,8 @@
       "noPicture": "No picture",
       "drawing_now": "Drawing",
       "queued": "In line",
-      "changed": "Changed"
+      "changed": "Changed",
+      "updating": "Updating"
     },
     "stage": {
       "label": "Slide",
@@ -2876,7 +2877,10 @@
       "pictureComes": "The picture of this slide appears here",
       "pictureQueued": "The picture of this slide is in line",
       "approveLater": "You can approve once the picture is on the slide",
-      "approved": "Approved"
+      "approved": "Approved",
+      "updating": "Updating this slide",
+      "redrawing": "Drawing the picture again",
+      "pictureFailed": "The picture of this slide did not load. Reload the page to try again."
     },
     "text": {
       "title": "Texts",
@@ -3061,7 +3065,8 @@
         "waiting_for_pictures": "The first pictures of this carousel have not been made yet.",
         "tooOften": "Too many requests in a short time. Wait a minute and try again.",
         "failed": "The request was not sent. Try again."
-      }
+      },
+      "loading": "Reading the picture requests"
     },
     "style": {
       "title": "Text style",
@@ -3183,7 +3188,8 @@
       "seeOf": "See the version of {when}",
       "seeing": "You are looking at the version of {when}.",
       "putBack": "Put it back",
-      "closeVersion": "Back to my slides"
+      "closeVersion": "Back to my slides",
+      "loading": "Reading the versions"
     },
     "notices": {
       "conflict": "Someone else changed these slides. Your last changes are not saved.",
@@ -3384,7 +3390,8 @@
       "showMarked": "Show slide {number}, it has a point to look at",
       "previous": "Previous slide",
       "next": "Next slide",
-      "alt": "{title}, slide {number}"
+      "alt": "{title}, slide {number}",
+      "updating": "Updating this slide"
     },
     "cover": {
       "change": "Change cover",
@@ -3552,6 +3559,42 @@
       "working": "Working… this can take a few minutes.",
       "running": "The files are being made already, or a step is running. Wait until it ends.",
       "failed": "The files could not be made. Try again. If it keeps failing, open the slides in the editor and save: it shows the slide that stops them."
-    }
+    },
+    "loading": "Opening the review"
+  },
+  "studioLoading": {
+    "updating": "Updating…",
+    "dashboard": "Loading the overview…",
+    "insights": "Loading the Instagram numbers…",
+    "board": "Loading the board…",
+    "calendar": "Loading the calendar…",
+    "schedulePosts": "Loading the posts to schedule…",
+    "queue": "Loading the queue…",
+    "posts": "Loading the posts…",
+    "post": "Opening the post…",
+    "versions": "Loading the versions…",
+    "personas": "Loading the personas…",
+    "palettes": "Loading the palettes…",
+    "rubrics": "Loading the rubrics…",
+    "analytics": "Loading the analytics…",
+    "users": "Loading the users…",
+    "createForm": "Preparing the form…",
+    "photos": "Loading your photos…",
+    "workspace": "Opening the carousel…",
+    "sources": "Loading the sources…",
+    "log": "Loading the history…",
+    "team": "Loading the team…",
+    "autopilot": "Loading the autopilot…",
+    "documents": "Loading the documents…",
+    "conversations": "Loading the conversations…",
+    "opening": "Opening…"
+  },
+  "loadProblem": {
+    "retry": "Try again",
+    "workspace": "The carousel could not be loaded.",
+    "conversations": "The conversations could not be loaded.",
+    "personas": "The personas could not be loaded. You can start without choosing one.",
+    "rubrics": "The rubrics could not be loaded. You can start with the default rubric.",
+    "versions": "The versions could not be loaded."
   }
 }

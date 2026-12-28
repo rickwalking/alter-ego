@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
+import { NeonSkeleton } from "@/components/atoms/neon-skeleton";
+import { SKELETON_SHADE } from "@/constants/loading-signs";
 import { API_ENDPOINTS, DEFAULT_BLOG_LANGUAGE } from "@/constants/api";
 import { authenticatedFetch } from "@/lib/authenticated-fetch";
 import { OpenBlogEditorButton } from "@/modules/publishing";
@@ -57,6 +59,8 @@ interface BlogPreviewPanelProps {
   readonly placeholderText: string;
 }
 
+const PREVIEW_LINES = 6;
+
 function blogPreviewContent({
   loading,
   error,
@@ -66,7 +70,12 @@ function blogPreviewContent({
 }: BlogPreviewPanelProps): React.JSX.Element {
   const muted = "text-[var(--color-text-muted)]";
   if (loading) {
-    return <p className={muted}>{loadingText}</p>;
+    return (
+      <div role="status">
+        <span className="sr-only">{loadingText}</span>
+        <NeonSkeleton count={PREVIEW_LINES} className={SKELETON_SHADE} />
+      </div>
+    );
   }
   if (error) {
     return <p className={muted}>{error}</p>;

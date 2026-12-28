@@ -90,7 +90,7 @@ export function QueueRowAction({
             size="sm"
             variant="danger"
             aria-label={accessibleName}
-            disabled={pending}
+            loading={pending}
             onClick={commitAction}
           >
             {label}

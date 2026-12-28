@@ -1,22 +1,46 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { NeonSpinner } from "@/components/atoms/neon-spinner";
 import { ARCHIVE_REFUSAL, WORKFLOW_API } from "@/constants/workflow";
 import { NEON_RED, TEXT, TEXT_DIM } from "@/constants/neon";
-import type { CardArchiveMenuItemsProps } from "./types";
+import { cn } from "@/lib/utils";
+import type { BusyMenuItemProps, CardArchiveMenuItemsProps } from "./types";
 
 const MENU_ITEM_CLASS =
   "block w-full rounded px-3 py-2 text-left text-sm transition-colors hover:bg-neon-cyan-dim focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neon-cyan disabled:cursor-not-allowed disabled:opacity-60";
 
 const MENU_ITEM_DISABLED_CLASS = `${MENU_ITEM_CLASS} text-xs`;
 
-const MENU_ITEM_DANGER_CLASS = `${MENU_ITEM_CLASS} font-semibold`;
+const MENU_ITEM_DANGER_CLASS = `${MENU_ITEM_CLASS} font-semibold text-neon-red`;
 const MENU_ITEM_SECONDARY_CLASS = `${MENU_ITEM_CLASS} text-white/80`;
 
 const REFUSAL_REASON = {
   [ARCHIVE_REFUSAL.IN_PROGRESS]: "inProgress",
   [ARCHIVE_REFUSAL.AUTOPILOT]: "autopilot",
 } as const;
+
+/** A menu item that shows its work and cannot be pressed meanwhile. */
+function BusyMenuItem({
+  className,
+  busy,
+  onClick,
+  children,
+}: Readonly<BusyMenuItemProps>): React.ReactElement {
+  return (
+    <button
+      type="button"
+      role="menuitem"
+      className={cn(className, "flex items-center gap-2")}
+      disabled={busy}
+      aria-busy={busy}
+      onClick={onClick}
+    >
+      {busy && <NeonSpinner size="sm" aria-hidden="true" />}
+      {children}
+    </button>
+  );
+}
 
 /**
  * The content of a card's overflow menu: "Restaurar" on the archived board,
@@ -36,17 +60,15 @@ export function CardArchiveMenuItems({
   if (archived) {
     return (
       <div>
-        <button
-          type="button"
-          role="menuitem"
+        <BusyMenuItem
           className={MENU_ITEM_CLASS}
-          disabled={restore.submitting}
+          busy={restore.submitting}
           onClick={() =>
             void restore.post(WORKFLOW_API.CAROUSEL_RESTORE(card.id), {})
           }
         >
           {t("restore")}
-        </button>
+        </BusyMenuItem>
         {restore.message && (
           <p
             role="alert"
@@ -92,18 +114,15 @@ export function CardArchiveMenuItems({
       <p className="px-2 text-xs" style={{ color: TEXT }}>
         {t("confirm")}
       </p>
-      <button
-        type="button"
-        role="menuitem"
+      <BusyMenuItem
         className={MENU_ITEM_DANGER_CLASS}
-        style={{ color: NEON_RED }}
-        disabled={archive.submitting}
+        busy={archive.submitting}
         onClick={() =>
           void archive.post(WORKFLOW_API.CAROUSEL_ARCHIVE(card.id), {})
         }
       >
         {t("confirmYes")}
-      </button>
+      </BusyMenuItem>
       <button
         type="button"
         role="menuitem"

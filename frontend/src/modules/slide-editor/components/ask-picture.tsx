@@ -3,6 +3,9 @@
 import { useId, useState } from "react";
 import { useTranslations } from "next-intl";
 import { NeonButton } from "@/components/atoms/neon-button";
+import { NeonSkeleton } from "@/components/atoms/neon-skeleton";
+import { SKELETON_SHADE } from "@/constants/loading-signs";
+import { cn } from "@/lib/utils";
 import { AgentFace, useAgentName } from "@/modules/studio-team";
 import { useAskedPictures, useSlideRequest } from "../hooks/use-asked-pictures";
 import { takesPictures } from "../lib/pictures";
@@ -102,9 +105,15 @@ function AskedPicture(
       </div>
     );
   }
-  return asking.asked === undefined ? null : (
-    <Asking {...props} asked={asking.asked} asking={asking} />
-  );
+  if (asking.asked === undefined) {
+    return (
+      <div role="status">
+        <span className="sr-only">{t("loading")}</span>
+        <NeonSkeleton className={cn("h-11 lg:h-9", SKELETON_SHADE)} />
+      </div>
+    );
+  }
+  return <Asking {...props} asked={asking.asked} asking={asking} />;
 }
 
 /** A new picture for this slide, where its template has a place for one. */

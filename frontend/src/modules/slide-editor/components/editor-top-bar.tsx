@@ -10,10 +10,16 @@ import type {
   FinishControls,
   SaveStatus,
 } from "../types";
+import type { SaveSignProps } from "../types-parts";
+import { useSteadyStatus } from "../hooks/use-steady-status";
 import { BackLink } from "./back-link";
+import { SaveSign } from "./save-sign";
+import { SteadyWords } from "./steady-words";
 import { VersionsMenu } from "./versions-menu";
 
 const PROGRESS_ID = "slide-editor-progress";
+/** The spinner takes the room of the padding, so the button keeps its width. */
+const AT_WORK = "px-1 [&_svg]:text-bg-deep!";
 const BAR_BUTTON = "h-11 px-2 max-lg:order-1 lg:h-10 lg:px-3";
 
 function UndoButtons({ view }: Readonly<EditorPartProps>): React.ReactElement {
@@ -81,7 +87,7 @@ function LanguageChoice({
 function barTexts(
   { finished, unchanged }: FinishControls,
   status: SaveStatus,
-): Record<"button" | "short" | "status" | "progress", string> {
+): Record<"button" | "short" | "progress", string> & SaveSignProps {
   if (!finished) {
     const progress = "approved";
     return { button: "finishAndContinue", short: "finish", status, progress };
@@ -106,7 +112,7 @@ export function EditorTopBar({
   const { editing } = view;
   const { server, slides, status } = editing;
   const approved = slides.filter((slide) => slide.approved).length;
-  const texts = barTexts(finish, status);
+  const texts = barTexts(finish, useSteadyStatus(status));
   return (
     <header className="flex flex-wrap items-center gap-x-2 border-b lg:flex-nowrap border-[var(--color-neon-card-border)] bg-bg-card px-2 py-1 lg:gap-x-3 lg:px-5 lg:py-2">
       <div
@@ -123,12 +129,7 @@ export function EditorTopBar({
         </h1>
       </div>
       <UndoButtons view={view} />
-      <p
-        role="status"
-        className="min-w-0 text-xs text-text-muted max-lg:order-1 max-lg:flex-1 lg:truncate lg:text-sm"
-      >
-        {t(texts.status)}
-      </p>
+      <SaveSign status={texts.status} />
       <div className="ml-auto items-center gap-2 max-lg:contents lg:flex lg:shrink-0">
         <VersionsMenu projectId={projectId} onVersion={view.seeVersion} />
         <LanguageChoice view={view} />
@@ -136,10 +137,17 @@ export function EditorTopBar({
           id={PROGRESS_ID}
           className="whitespace-nowrap text-sm text-text-muted max-lg:sr-only"
         >
-          {t(texts.progress, { approved, count: slides.length })}
+          <SteadyWords
+            all={finish.finished ? [t("unchanged"), t("toSave")] : []}
+          >
+            {t(texts.progress, { approved, count: slides.length })}
+          </SteadyWords>
         </span>
         <NeonButton
-          className="h-11 max-lg:order-1 lg:h-10"
+          className={cn(
+            "h-11 max-lg:order-1 max-lg:ml-auto lg:h-10",
+            finish.finishing && AT_WORK,
+          )}
           aria-describedby={PROGRESS_ID}
           disabled={!finish.ready || view.version !== null}
           loading={finish.finishing}

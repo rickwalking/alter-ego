@@ -2,7 +2,6 @@
 
 import { useTranslations } from "next-intl";
 import { NeonButton } from "@/components/atoms/neon-button";
-import { NeonSpinner } from "@/components/atoms/neon-spinner";
 import {
   FAILED_CARD_STYLE,
   FAILED_CARD_HEADER_STYLE,
@@ -104,17 +103,11 @@ function StartOver({
     <NeonButton
       size="sm"
       variant={isPrimary ? "primary" : "secondary"}
-      disabled={isRunning || disabled}
+      loading={isRunning}
+      disabled={disabled}
       onClick={onStart}
     >
-      {isRunning ? (
-        <span className="inline-flex items-center gap-1.5">
-          <NeonSpinner />
-          {t("retrying")}
-        </span>
-      ) : (
-        (label ?? t("retryButton"))
-      )}
+      {isRunning ? t("retrying") : (label ?? t("retryButton"))}
     </NeonButton>
   );
 }

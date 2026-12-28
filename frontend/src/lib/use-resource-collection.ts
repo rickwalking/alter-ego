@@ -3,11 +3,12 @@
  * (personas and rubrics carried two copies of it). Error messages keep the
  * per-resource wording ("Failed to create persona").
  */
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import type { Dispatch, SetStateAction } from "react";
 import { authenticatedFetch } from "@/lib/authenticated-fetch";
 import { API_BASE } from "@/constants/api";
 import { responseErrorDetail } from "@/lib/response-error";
+import { useLoadOnChange, useLoadState } from "@/lib/use-load-state";
 
 const FALLBACK_ERROR = "An error occurred";
 
@@ -38,7 +39,9 @@ export interface ResourceCollectionConfig {
 
 export interface ResourceCollection<T, C, U> {
   items: T[];
+  /** The first load only: a refresh keeps the items on the screen. */
   loading: boolean;
+  refreshing: boolean;
   error: string | null;
   refetch: () => Promise<void>;
   create: (data: C) => Promise<T>;
@@ -116,40 +119,36 @@ function mutations<T extends { id: string }, C, U>(
   };
 }
 
-/** Run the (stable) loader once the consumer mounts. */
-function useLoadOnMount(load: () => Promise<void>): void {
-  useEffect(() => {
-    void load();
-  }, [load]);
+function messageOf(err: unknown): string {
+  return err instanceof Error ? err.message : FALLBACK_ERROR;
 }
 
 export function useResourceCollection<T extends { id: string }, C, U>(
   config: ResourceCollectionConfig,
 ): ResourceCollection<T, C, U> {
   const [items, setItems] = useState<T[]>([]);
-  const [loading, setLoading] = useState(false);
+  const { begin, finish, loading, refreshing } = useLoadState();
   const [error, setError] = useState<string | null>(null);
 
   const { path } = config;
   const refetch = useCallback(async (): Promise<void> => {
+    begin();
+    setError(null);
     try {
-      setLoading(true);
-      setError(null);
       setItems(await fetchItems<T>(path));
+      finish(true);
     } catch (err) {
-      setError(err instanceof Error ? err.message : FALLBACK_ERROR);
-    } finally {
-      setLoading(false);
+      setError(messageOf(err));
+      finish(false);
     }
-  }, [path]);
+  }, [path, begin, finish]);
 
-  useLoadOnMount(refetch);
+  useLoadOnChange(refetch);
 
+  const reading = { loading, refreshing, error, refetch };
   return {
     items,
-    loading,
-    error,
-    refetch,
+    ...reading,
     ...mutations<T, C, U>(config, setItems),
   };
 }

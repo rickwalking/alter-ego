@@ -6,6 +6,28 @@ import { snapshotText, VersionHistorySidebar } from "./version-history-sidebar";
 /** Gherkin: tests/features/blog_editor_ae0424.feature (version snapshots, restore) and tests/features/blog_editor_errors_ae0438.feature (a failed restore shows its error). */
 
 describe("VersionHistorySidebar", () => {
+  // Scenario: The versions cannot be read (loading-signs-studio-ae0771)
+  it("does not call a failed load an empty list", () => {
+    const onRetryLoad = vi.fn();
+    render(
+      <VersionHistorySidebar
+        versions={[]}
+        loading={false}
+        loadFailed
+        onRetryLoad={onRetryLoad}
+        currentText=""
+        disabled={false}
+        onRestore={vi.fn()}
+      />,
+    );
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "The versions could not be loaded.",
+    );
+    expect(screen.queryByText("No saved versions yet.")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+    expect(onRetryLoad).toHaveBeenCalledOnce();
+  });
+
   it("lists versions, previews the snapshot and restores", () => {
     const onRestore = vi.fn();
     render(
@@ -15,6 +37,8 @@ describe("VersionHistorySidebar", () => {
           { version_number: 2 },
         ]}
         loading={false}
+        loadFailed={false}
+        onRetryLoad={vi.fn()}
         currentText="Agora"
         disabled={false}
         onRestore={onRestore}
@@ -43,6 +67,8 @@ describe("VersionHistorySidebar", () => {
       <VersionHistorySidebar
         versions={[{ version_number: 1, snapshot: v2Document() }]}
         loading={false}
+        loadFailed={false}
+        onRetryLoad={vi.fn()}
         currentText="Agora"
         disabled={false}
         onRestore={onRestore}
@@ -64,16 +90,20 @@ describe("VersionHistorySidebar", () => {
       <VersionHistorySidebar
         versions={[]}
         loading
+        loadFailed={false}
+        onRetryLoad={vi.fn()}
         currentText=""
         disabled
         onRestore={vi.fn()}
       />,
     );
-    expect(screen.getByText("Loading versions…")).toBeInTheDocument();
+    expect(screen.getByText("Loading the versions…")).toBeInTheDocument();
     rerender(
       <VersionHistorySidebar
         versions={[]}
         loading={false}
+        loadFailed={false}
+        onRetryLoad={vi.fn()}
         currentText=""
         disabled
         onRestore={vi.fn()}
@@ -92,6 +122,8 @@ describe("VersionHistorySidebar", () => {
       <VersionHistorySidebar
         versions={[{ version_number: 3, snapshot: v2Document() }]}
         loading={false}
+        loadFailed={false}
+        onRetryLoad={vi.fn()}
         currentText={"y".repeat(500)}
         disabled={false}
         onRestore={vi.fn()}

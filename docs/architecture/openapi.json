@@ -2869,7 +2869,7 @@
         "type": "object"
       },
       "CarouselProjectResponse": {
-        "description": "Carousel project as returned by the API.\n\nlanguage lets the public gallery label a card without an extra design or slides\nrequest. custom_visual_details echoes the request-side scene guidance so it survives\na reload. needs_republish_since is set while a post-completion edit still owes a PDF\nrebuild; the publish page shows a \"rebuild pending\" state until the watchdog or the\nclient republishes and clears it. files says whether a carousel at its last step has\nthe files of its present slides.",
+        "description": "Carousel project as returned by the API.\n\nlanguage lets the public gallery label a card without an extra design or slides\nrequest. custom_visual_details echoes the request-side scene guidance so it survives\na reload. needs_republish_since is set while a post-completion edit still owes a PDF\nrebuild; the publish page shows a \"rebuild pending\" state until the watchdog or the\nclient republishes and clears it. files says whether a carousel at its last step has\nthe files of its present slides. picture_versions names what the studio's picture of\neach slide is now, by language and file name; only a single carousel has it.",
         "properties": {
           "accent_color": {
             "anyOf": [
@@ -3219,6 +3219,16 @@
               }
             ],
             "title": "Phase Status"
+          },
+          "picture_versions": {
+            "additionalProperties": {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "type": "object"
+            },
+            "title": "Picture Versions",
+            "type": "object"
           },
           "pov_format": {
             "anyOf": [

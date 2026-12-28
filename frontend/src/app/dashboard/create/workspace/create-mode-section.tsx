@@ -19,13 +19,16 @@ import {
   isPovMode,
   type CreateCarouselFormState,
 } from "@/app/dashboard/create/types";
-import { LabeledSelect } from "./labeled-select";
+import { LabeledSelect, type ChoicesLoad } from "./labeled-select";
 import { sectionCardStyle, sectionHeaderStyle } from "./section-styles";
 
 export interface PersonaOption {
   id: string;
   name: string;
 }
+
+const PERSONAS = "personas";
+const RUBRICS = "rubrics";
 
 /** A quality rubric the wizard offers (applicable to carousels). */
 export interface RubricOption {
@@ -39,6 +42,8 @@ export interface CreateModeSectionProps {
   onChange: (patch: Partial<CreateCarouselFormState>) => void;
   personas: readonly PersonaOption[];
   rubrics: readonly RubricOption[];
+  personasLoad?: ChoicesLoad;
+  rubricsLoad?: ChoicesLoad;
 }
 
 /** POV decks switch to the "Foto + Editorial" preset, Radar IA back. */
@@ -64,6 +69,8 @@ export function CreateModeSection({
   onChange,
   personas,
   rubrics,
+  personasLoad,
+  rubricsLoad,
 }: Readonly<CreateModeSectionProps>): React.ReactElement {
   const t = useTranslations("create.mode");
   const personaOptions = [
@@ -127,12 +134,14 @@ export function CreateModeSection({
         label={t("personaLabel")}
         value={form.personaId}
         options={personaOptions}
+        source={personasLoad && { what: PERSONAS, load: personasLoad }}
         onChange={(personaId) => onChange({ personaId })}
       />
       <LabeledSelect
         label={t("rubricLabel")}
         value={form.rubricId}
         options={rubricOptions}
+        source={rubricsLoad && { what: RUBRICS, load: rubricsLoad }}
         onChange={(rubricId) => onChange({ rubricId })}
       />
     </div>

@@ -5,6 +5,7 @@ import { NextIntlClientProvider } from "next-intl";
 import type { ReactNode } from "react";
 
 import { WORKFLOW_API } from "@/constants/workflow";
+import { deferred } from "@/test/deferred";
 import en from "@/i18n/locales/en.json";
 import pt from "@/i18n/locales/pt.json";
 import type { KanbanCard } from "@/schemas/neon-kanban";
@@ -290,5 +291,30 @@ describe("CardArchiveAction", () => {
       labels.restoreFailed,
     );
     expect(onChanged).not.toHaveBeenCalled();
+  });
+
+  // Scenario: Pressing twice sends one request
+  // Scenario: An error brings the button back
+  it.each([
+    [true, labels.restore],
+    [false, labels.confirmYes],
+  ])("shows its work once pressed (archived: %s)", async (archived, name) => {
+    const pending = deferred<Response>();
+    mockFetch.mockReset();
+    mockFetch.mockReturnValue(pending.promise);
+    renderAction({}, archived);
+    openMenu();
+    if (!archived) {
+      fireEvent.click(screen.getByRole("menuitem", { name: labels.archive }));
+    }
+    const item = screen.getByRole("menuitem", { name });
+    fireEvent.click(item);
+    fireEvent.click(item);
+    expect(item).toHaveAttribute("aria-busy", "true");
+    expect(item).toBeDisabled();
+    expect(mockFetch).toHaveBeenCalledTimes(1);
+    pending.resolve(new Response("{}", { status: 500 }));
+    expect(await screen.findByRole("alert")).toBeVisible();
+    expect(screen.getByRole("menuitem", { name })).toBeEnabled();
   });
 });

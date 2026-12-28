@@ -8,6 +8,7 @@ import {
 import { mapConversationToDashboard } from "@/modules/editorial-operations";
 import type { DashboardConversation } from "@/modules/editorial-operations";
 import type { Conversation } from "@/schemas/chat";
+import type { ChatSidebarRetry } from "./chat-sidebar-parts";
 import { filterConversations } from "./chat-sidebar-filter";
 
 /** How long typing pauses before the server is asked to search. */
@@ -20,11 +21,16 @@ export interface SidebarConversations {
   /** What the sidebar lists, and how it searches and pages. */
   sidebar: {
     conversations: DashboardConversation[];
+    /** Nothing has been loaded yet. */
+    loading: boolean;
     query: string;
     onQueryChange: (query: string) => void;
     searching: boolean;
     hasMore: boolean;
     onLoadMore: () => void;
+    loadingMore: boolean;
+    /** The conversations, or the next page of them, could not be read. */
+    problem: ChatSidebarRetry | null;
   };
 }
 
@@ -77,16 +83,23 @@ export function useSidebarConversations(
   }, [loaded, query, search.data, locale, untitled]);
   const searching =
     query.trim() !== "" && (term !== query.trim() || search.isFetching);
+  const readAgain = (): void =>
+    void (pages.isFetchNextPageError ? pages.fetchNextPage() : pages.refetch());
   return {
     loaded,
     refetch: pages.refetch,
     sidebar: {
       conversations,
+      loading: pages.isLoading,
       query,
       onQueryChange: setQuery,
       searching,
-      hasMore: pages.hasNextPage && !query.trim(),
+      hasMore: pages.hasNextPage && !pages.isError && !query.trim(),
       onLoadMore: () => void pages.fetchNextPage(),
+      loadingMore: pages.isFetchingNextPage,
+      problem: pages.isError
+        ? { onRetry: readAgain, retrying: pages.isFetching }
+        : null,
     },
   };
 }

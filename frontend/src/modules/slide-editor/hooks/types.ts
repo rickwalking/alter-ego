@@ -7,6 +7,7 @@ import type {
   SlideWork,
 } from "@/schemas/slide-editor";
 import type { StoredWords } from "../lib/selection";
+import type { CarouselWork } from "../types-work";
 import type {
   Change,
   EditorView,
@@ -75,6 +76,7 @@ export interface EditorViewInput {
   readOnly: boolean;
   pictures: SlidePictures | null;
   beingDrawn: readonly number[];
+  work: CarouselWork;
 }
 
 export interface FinishInput {
@@ -113,6 +115,8 @@ export interface SlideFrame {
   ref: RefObject<HTMLIFrameElement | null>;
   /** Where the slide is in the frame; null until it is drawn. */
   box: FrameBox | null;
+  /** A picture of the slide could not be loaded. */
+  pictureFailed: boolean;
   onLoad: () => void;
 }
 

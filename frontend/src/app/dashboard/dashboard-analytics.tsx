@@ -1,8 +1,8 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { NeonSpinner } from "@/components/atoms/neon-spinner";
 import { NeonCard } from "@/components/molecules/neon-card";
+import { LoadingRegion } from "@/components/molecules/neon-loading";
 import {
   NeonStatsGrid,
   type NeonStatsGridProps,
@@ -15,6 +15,7 @@ import {
   type EditorialAnalyticsState,
   type EditorialAnalyticsSummary,
 } from "@/modules/editorial-operations";
+import { ActivitySkeleton, StatCardsSkeleton } from "./dashboard-skeletons";
 
 const DOT_TO_BADGE: Record<string, NeonBadgeVariant> = {
   "rgb(var(--rgb-green))": "green",
@@ -40,9 +41,9 @@ export function DashboardAnalyticsStats({
 
   if (state.loading) {
     return (
-      <div className="flex justify-center py-10">
-        <NeonSpinner size="lg" />
-      </div>
+      <LoadingRegion what="dashboard">
+        <StatCardsSkeleton icon={<StatIcon>{null}</StatIcon>} />
+      </LoadingRegion>
     );
   }
   if (state.disabled) {
@@ -59,7 +60,7 @@ export function DashboardAnalyticsStats({
   }
   if (state.error || !state.data) {
     return (
-      <p className="text-center py-8" style={{ color: NEON_RED }}>
+      <p role="alert" className="text-center py-8" style={{ color: NEON_RED }}>
         {tAnalytics("loadFailed")}
       </p>
     );
@@ -82,6 +83,9 @@ export function DashboardAnalyticsActivity({
 }: Readonly<DashboardAnalyticsProps>): React.ReactElement | null {
   const t = useTranslations("dashboard.overview");
   const tStatus = useTranslations("dashboard.blogPosts.status");
+  if (state.loading) {
+    return <ActivitySkeleton />;
+  }
   if (!state.data) {
     return null;
   }

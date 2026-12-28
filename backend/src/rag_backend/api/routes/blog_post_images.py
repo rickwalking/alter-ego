@@ -53,6 +53,7 @@ from rag_backend.api.dependencies.resource_access import (
     get_blog_post_for_user,
 )
 from rag_backend.api.middleware.rate_limiting import limiter
+from rag_backend.api.picture_response import Picture, PictureResponse
 from rag_backend.api.routes.blog_post_ai import blog_event_service
 from rag_backend.api.schemas.blog_post import BlogPostResponse
 from rag_backend.api.schemas.blog_post_editor import (
@@ -73,8 +74,6 @@ from rag_backend.application.services.blog.blog_image_service import (
 from rag_backend.domain.constants.ai_disclosure import AI_ACTION_GENERATE_IMAGE
 from rag_backend.domain.constants.blog_editor import (
     BLOG_IMAGE_CACHE_NOT_FOUND,
-    BLOG_IMAGE_CACHE_PRIVATE,
-    BLOG_IMAGE_CACHE_PUBLIC,
     BLOG_IMAGE_FILENAME_PATTERN,
     BLOG_IMAGE_MEDIA_TYPES,
     ERR_BLOG_IMAGE_NOT_FOUND,
@@ -328,15 +327,15 @@ def _not_found() -> HTTPException:
     )
 
 
-async def _cache_policy(post: LockedBlogPostRow, target: ImageFileTarget) -> str:
+async def _is_public(post: LockedBlogPostRow, target: ImageFileTarget) -> bool:
     """Public for published posts; author/admin only otherwise (else 404)."""
     published = post.status == BlogPostStatus.PUBLISHED.value
     if published and await post_may_publish(target.db, post):
-        return BLOG_IMAGE_CACHE_PUBLIC
+        return True
     user = target.user
     author_id = getattr(post, "author_id", None)
     if user is not None and (user.is_admin() or str(user.id) == str(author_id)):
-        return BLOG_IMAGE_CACHE_PRIVATE
+        return False
     raise _not_found()
 
 
@@ -353,12 +352,15 @@ async def get_blog_image(
         post = await get_blog_post_by_id(target.db, target.post_id)
     except HTTPException as exc:
         raise _not_found() from exc
-    cache = await _cache_policy(post, target)
+    public = await _is_public(post, target)
     path = blog_images_store().file_for(str(target.post_id), target.filename)
     if path is None:
         raise _not_found()
-    return FileResponse(
-        path=str(path),
-        media_type=BLOG_IMAGE_MEDIA_TYPES[match.group(1)],
-        headers={CACHE_CONTROL_HEADER: cache},
+    return PictureResponse(
+        Picture(
+            file=path,
+            media_type=BLOG_IMAGE_MEDIA_TYPES[match.group(1)],
+            public=public,
+            never_changes=True,
+        )
     )

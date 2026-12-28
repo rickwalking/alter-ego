@@ -169,7 +169,7 @@ def image_asset_preview_urls(project_id: str, assets: object) -> list[str]:
     return urls
 
 
-def _apply_public_image_urls(tokens: dict[str, object]) -> dict[str, object]:
+def public_image_addresses(tokens: dict[str, object]) -> dict[str, object]:
     """A public carousel never exposes preview image URLs.
 
     Draft-time merges persist owner-only ``/preview/images/`` URLs into the
@@ -194,7 +194,7 @@ def _apply_draft_preview_urls(
 ) -> dict[str, object]:
     """Use owner-scoped preview routes until the carousel is published publicly."""
     if project.is_public:
-        return _apply_public_image_urls(tokens)
+        return public_image_addresses(tokens)
     if not project.output_dir:
         return tokens
     raw_numbers = _slide_image_numbers_for_project(project, "images")
