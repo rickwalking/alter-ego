@@ -277,7 +277,7 @@ jobs:
   test-part:
     name: backend / Tests (${{ matrix.part }}/4)
     # Pinned: ubuntu-latest is now 26.04, which Playwright has no browsers for.
-    runs-on: ubuntu-24.04
+    runs-on: ${{ !github.event.pull_request.head.repo.fork && vars.CI_FAST_RUNNER || 'ubuntu-24.04' }}
     # A hung pytest teardown once ran this job for 3 hours. A part takes about 8
     # min in one process and about 5 with one per CPU (scripts/ci/test_workers.py).
     timeout-minutes: 30
@@ -523,7 +523,7 @@ jobs:
     # the five parts cover every mutant. It does not wait for the test jobs: that
     # added the whole test time to every pull request.
     needs: [mutation-setup]
-    runs-on: ubuntu-latest
+    runs-on: ${{ !github.event.pull_request.head.repo.fork && vars.CI_FAST_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 60
     strategy:
       fail-fast: false

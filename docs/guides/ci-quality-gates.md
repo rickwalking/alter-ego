@@ -99,6 +99,14 @@ cd frontend && npm run lint && npm run lint:changed && npm run typecheck
 
 `main` requires one check: `ci-gate`. It fails when a blocking job of a called workflow, or the job that detects the changed sides, failed or was cancelled. A side that the change does not touch is skipped and counts as passed. Frontend mutation, dead files and test duplication are advisory.
 
+## Optional faster runner
+
+The backend test and mutation parts run on the label in the repository variable `CI_FAST_RUNNER` (AE-0772). The variable is **not set**, so they run on GitHub's machines like every other job. Delete the variable to go back.
+
+- **A wrong label, or a service that is down:** GitHub leaves the job `queued` ("Waiting for a runner to pick up this job") for up to 24 hours, then cancels it. `timeout-minutes` does not count that time. `ci-gate` stays pending, so nothing is merged by mistake. A test or mutation part that is queued for more than 10 minutes while other jobs start is the sign: delete the variable, cancel the run and push again.
+- **Pull requests from forks** use GitHub's machines. A fork can change the workflow in its own pull request, so this is no protection against abuse: keep the approval of outside contributors on, and read `.github/` before approving a run.
+- **Check names** do not change.
+
 ## What CI catches vs manual QA
 
 | PR #4-style issue | Enforced by |
