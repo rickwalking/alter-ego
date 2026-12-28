@@ -16,6 +16,7 @@ pytest collects, so a lost file cannot go unseen.
 
 from __future__ import annotations
 
+import asyncio
 import gc
 import json
 import os
@@ -159,6 +160,7 @@ class ParallelRunner(mutmut_main.PytestRunner):
 
         def work(job: Job) -> None:
             _redirect_output(job.log)
+            _forget_the_event_loop()
             self._report = Report()
             code = one_pass([job.name])
             if code not in _FINE:
@@ -185,6 +187,16 @@ class ParallelRunner(mutmut_main.PytestRunner):
         except mutmut_main.CollectTestsFailedException:
             print("FAILED: pytest could not collect the tests")
             return set()
+
+
+def _forget_the_event_loop() -> None:
+    """Start like a process whose earlier tests used ``asyncio.run``.
+
+    A fork resets asyncio, and then the first look for the current loop makes one
+    that nobody closes. The whole suite has long passed that point when it ends; a
+    process with one short file has not, and pytest fails it for the open loop.
+    """
+    asyncio.set_event_loop(None)
 
 
 def _redirect_output(log: Path) -> None:

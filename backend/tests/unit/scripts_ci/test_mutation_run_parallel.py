@@ -2,6 +2,7 @@
 
 Feature: the mutation run uses every CPU before it tests a mutant
   Scenario: the parallel passes run every test and learn what each one reaches
+  Scenario: asyncio.run after an async test does not fail a short file
   Scenario: a broken test fails both passes
   Scenario: a test file whose process dies fails both passes
   Scenario: a test that did not run or ran twice fails the pass
@@ -43,6 +44,15 @@ print(json.dumps({
 CONFIG = '[tool.mutmut]\npaths_to_mutate = ["."]\ntests_dir = ["tests"]\n'
 REACHES = "import mutmut\n\ndef test_{name}():\n    mutmut._stats.add('f')\n"
 BOTH_TESTS = ["tests/test_one.py::test_one", "tests/test_two.py::test_two"]
+ASYNC_THEN_RUN = """
+import asyncio
+
+async def test_first():
+    assert asyncio.get_running_loop()
+
+def test_then_asyncio_run():
+    asyncio.run(asyncio.sleep(0))
+"""
 FAILED = {"stats": 1, "clean": 1}
 
 
@@ -79,6 +89,16 @@ def test_both_passes_run_every_test(tmp_path: Path) -> None:
         "durations": BOTH_TESTS,
         "reached": {"f": BOTH_TESTS},
     }
+
+
+# Scenario: asyncio.run after an async test does not fail a short file
+def test_asyncio_run_after_an_async_test_passes(tmp_path: Path) -> None:
+    folder = _suite(tmp_path, two=ASYNC_THEN_RUN)
+    shutil.copy(SCRIPTS.parents[1] / "backend" / "pytest.ini", folder / "mutants")
+
+    outcome, printed = _passes(folder)
+
+    assert outcome.items() >= {"stats": 0, "clean": 0}.items(), printed
 
 
 # Scenario: a broken test fails both passes

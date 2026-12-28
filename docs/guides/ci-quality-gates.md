@@ -22,7 +22,7 @@ Each gate runs **once** per pull request (AE-0719). Before, both quality workflo
 | Backend mutation | 5 | Each part tests the mutants whose number ends in its digits. `backend / Mutation (blocking ≥75%)` adds the results up with [`mutation_score.py`](../../scripts/ci/mutation_score.py) and fails when a mutant has no result |
 | Frontend tests | 2 | `vitest --shard` |
 
-Mutation does not wait for the tests. A new test file needs no registration: the parts are worked out from the files on disk.
+Mutation does not wait for the tests. Before it tests a mutant, each part runs the whole suite twice, with [`mutation_run.py`](../../scripts/ci/mutation_run.py) on every CPU (AE-0772). A new test file needs no registration: the parts are worked out from the files on disk.
 
 ## Backend jobs
 

@@ -12,11 +12,6 @@ They also stop ``monitoring_langfuse.init_langfuse`` leaking a test's fake keys 
 ``os.environ`` through ``setdefault``, which used to give every later app startup a
 real client exporting to Langfuse Cloud. ``LANGFUSE_TRACING_ENABLED`` covers a test
 that builds a client with explicit keys. See tests/unit/test_hermetic_tracing_ae0608.py.
-
-The process starts without a current event loop. Otherwise Python makes one the first time
-pytest-asyncio asks for it, ``asyncio.run`` in a later test drops it unclosed, and the
-warning fails whichever test runs next. CI runs the files in many short processes, where
-that test may be the last one. See tests/unit/test_no_implicit_event_loop.py.
 """
 
 import os
@@ -45,8 +40,6 @@ from rag_backend.infrastructure.database.config import Base
 from rag_backend.infrastructure.database.document_repository import (
     PostgresDocumentRepository,
 )
-
-asyncio.set_event_loop(None)
 
 TEST_DATABASE_URL = "sqlite+aiosqlite:///:memory:"
 
