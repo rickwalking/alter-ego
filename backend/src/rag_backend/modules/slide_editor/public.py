@@ -71,6 +71,7 @@ from rag_backend.modules.slide_editor.application.work import (
 from rag_backend.modules.slide_editor.bootstrap import (
     hidden_texts,
     overflowing,
+    photo_library,
     picture_log,
     slide_drafts,
     slide_pictures,
@@ -116,9 +117,6 @@ from rag_backend.modules.slide_editor.domain.models import (
 )
 from rag_backend.modules.slide_editor.domain.picture_request import PictureRequest
 from rag_backend.modules.slide_editor.domain.selection import Selection
-from rag_backend.modules.slide_editor.infrastructure.commons_photos import (
-    CommonsPhotos,
-)
 from rag_backend.modules.slide_editor.infrastructure.draft_rows import hold_carousel
 from rag_backend.modules.slide_editor.infrastructure.model_writer import (
     ModelWriter,
@@ -155,7 +153,6 @@ __all__ = [
     "PICTURE_WISH_MIN_CHARS",
     "TEXT_MAX_CHARS",
     "CarouselSource",
-    "CommonsPhotos",
     "DraftChangedError",
     "DraftToken",
     "DraftVersion",
@@ -210,6 +207,7 @@ __all__ = [
     "newly_approved",
     "open_deck",
     "overflowing",
+    "photo_library",
     "picture_being_changed",
     "picture_file",
     "picture_log",

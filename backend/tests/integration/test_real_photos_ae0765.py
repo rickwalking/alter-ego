@@ -12,8 +12,8 @@ import pytest
 from httpx import Response
 from PIL import Image
 
-from rag_backend.api.dependencies import slide_photos
 from rag_backend.domain.models.slide_look import PhotoCredit
+from rag_backend.modules.slide_editor import bootstrap
 from rag_backend.modules.slide_editor.application.photos import FoundPhotos
 from rag_backend.modules.slide_editor.constants import CODE_PHOTOS_UNREACHABLE
 from rag_backend.modules.slide_editor.domain.models import EditorRefusalError
@@ -72,7 +72,7 @@ class StillLibrary:
 @pytest.fixture
 def library(monkeypatch: pytest.MonkeyPatch) -> StillLibrary:
     still = StillLibrary()
-    monkeypatch.setattr(slide_photos, "CommonsPhotos", lambda contact: still)
+    monkeypatch.setattr(bootstrap, "CommonsPhotos", lambda contact: still)
     return still
 
 

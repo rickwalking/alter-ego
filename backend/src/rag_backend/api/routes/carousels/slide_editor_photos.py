@@ -7,11 +7,11 @@ its author, who is then named on the slide.
 from __future__ import annotations
 
 import asyncio
+from dataclasses import dataclass
 from typing import Annotated
 
-from fastapi import APIRouter, HTTPException, Query, Request, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 
-from rag_backend.api.dependencies.slide_photos import PhotoLibraryDep
 from rag_backend.api.middleware.rate_limiting import limiter
 from rag_backend.api.routes.carousels.slide_editor_support import (
     REFUSALS,
@@ -37,8 +37,10 @@ from rag_backend.modules.slide_editor.public import (
     PICTURE_ENOUGH,
     EditorRefusalError,
     NewPicture,
+    PhotoLibrary,
     fetch_photo,
     keep_picture,
+    photo_library,
 )
 
 router = APIRouter(tags=["carousel-slide-editor"], responses=REFUSALS)
@@ -48,26 +50,47 @@ _NAME_MAX_CHARS = 100
 _LAST_OFFSET = 9_000
 
 
+@dataclass(frozen=True)
+class _Desk:
+    """The open carousel and the library its photos come from."""
+
+    carousel: OpenCarouselDep
+    library: Annotated[PhotoLibrary, Depends(photo_library)]
+
+    @property
+    def asks_for_rights(self) -> bool:
+        """Whether a person first says that they know about the rights."""
+        return is_tenant_carousel(self.carousel)
+
+
+@dataclass(frozen=True)
+class _Search:
+    """Who or what to look for, and how many photos were seen already."""
+
+    name: Annotated[str, Query(min_length=2, max_length=_NAME_MAX_CHARS)]
+    offset: Annotated[int, Query(ge=0, le=_LAST_OFFSET)] = 0
+
+
+DeskDep = Annotated[_Desk, Depends()]
+SearchDep = Annotated[_Search, Depends()]
+
+
 @router.get(_PATH, summary="Find photos of a real person or place")
 @limiter.limit(RATE_LIMIT_CAROUSEL_PUBLISH)
 async def find_photos(
-    request: Request,
-    carousel: OpenCarouselDep,
-    library: PhotoLibraryDep,
-    name: Annotated[str, Query(min_length=2, max_length=_NAME_MAX_CHARS)],
-    offset: Annotated[int, Query(ge=0, le=_LAST_OFFSET)] = 0,
+    request: Request, wanted: SearchDep, desk: DeskDep
 ) -> FoundPhotosResponse:
     """Photos of Wikimedia Commons that may be changed and used by a company."""
     del request
     with named_refusals():
-        found = await library.search(name, offset)
+        found = await desk.library.search(wanted.name, wanted.offset)
     return FoundPhotosResponse(
         photos=[
             PhotoChoice(title=each.title, small=each.small, credit=each.credit)
             for each in found.photos
         ],
         next_offset=found.next_offset,
-        asks_for_rights=is_tenant_carousel(carousel),
+        asks_for_rights=desk.asks_for_rights,
     )
 
 
@@ -78,10 +101,7 @@ async def find_photos(
 )
 @limiter.limit(RATE_LIMIT_CAROUSEL_PUBLISH)
 async def keep_photo(
-    request: Request,
-    body: PhotoRef,
-    carousel: OpenCarouselDep,
-    library: PhotoLibraryDep,
+    request: Request, body: PhotoRef, desk: DeskDep
 ) -> KeptPictureResponse:
     """Copy it to the carousel with its credit, as its licence is now.
 
@@ -90,16 +110,16 @@ async def keep_photo(
     """
     del request
     with named_refusals():
-        if is_tenant_carousel(carousel) and not body.rights_known:
+        if desk.asks_for_rights and not body.rights_known:
             raise EditorRefusalError(CODE_RIGHTS_NOT_CONFIRMED)
-        photo, content = await fetch_photo(library, body.title)
+        photo, content = await fetch_photo(desk.library, body.title)
         sent = CreatorAssetUpload(content, photo.file.mime, enough=PICTURE_ENOUGH)
         try:
             clean = await asyncio.to_thread(validate_and_normalize_creator_asset, sent)
         except CreatorAssetValidationError as exc:
             raise HTTPException(status.HTTP_400_BAD_REQUEST, detail=exc.code) from exc
         new = NewPicture(clean.webp_bytes, CREATOR_ASSET_FILENAME_SUFFIX, photo.credit)
-        picture = await asyncio.to_thread(keep_picture, carousel, new)
+        picture = await asyncio.to_thread(keep_picture, desk.carousel, new)
     return KeptPictureResponse(picture=picture, credit=photo.credit)
 
 

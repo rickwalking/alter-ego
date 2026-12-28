@@ -16,6 +16,7 @@ from rag_backend.modules.business_profile import carousel_profile
 from rag_backend.modules.slide_editor.application.deck import EditorDeck
 from rag_backend.modules.slide_editor.application.drafts import SlideDrafts
 from rag_backend.modules.slide_editor.application.drawing import drawing_file
+from rag_backend.modules.slide_editor.application.photos import PhotoLibrary
 from rag_backend.modules.slide_editor.application.picture_requests import (
     PictureLog,
     PictureRun,
@@ -24,6 +25,9 @@ from rag_backend.modules.slide_editor.application.picture_requests import (
 from rag_backend.modules.slide_editor.constants import (
     CODE_TEXT_IN_THE_WAY,
     CODE_TEXT_UNREADABLE,
+)
+from rag_backend.modules.slide_editor.infrastructure.commons_photos import (
+    CommonsPhotos,
 )
 from rag_backend.modules.slide_editor.infrastructure.draft_rows import SqlDraftRows
 from rag_backend.modules.slide_editor.infrastructure.picture_rows import (
@@ -57,6 +61,13 @@ def picture_log() -> PictureLog:
     from rag_backend.infrastructure.database.config import get_session_maker
 
     return SqlPictureLog(get_session_maker(), _now)
+
+
+def photo_library() -> PhotoLibrary:
+    """Wikimedia Commons, which asks who calls: the address of this installation."""
+    from rag_backend.infrastructure.config.settings import get_settings
+
+    return CommonsPhotos(get_settings().carousel_public_base_url)
 
 
 def _ended(task: asyncio.Task[None]) -> None:
@@ -127,6 +138,7 @@ async def overflowing(deck: EditorDeck, page: str) -> frozenset[int]:
 __all__ = [
     "hidden_texts",
     "overflowing",
+    "photo_library",
     "picture_log",
     "slide_drafts",
     "slide_pictures",
