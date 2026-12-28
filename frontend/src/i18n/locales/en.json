@@ -3097,7 +3097,8 @@
       "number": "Number {number}",
       "numberLabel": "Number {number}, label",
       "numberText": "Number {number}, detail",
-      "pointLabel": "Point {number}, label"
+      "pointLabel": "Point {number}, label",
+      "points": "Points"
     },
     "checks": {
       "title": "Before you approve",
@@ -3132,7 +3133,8 @@
       "claim_forbidden_phrase": "This phrase is not allowed.",
       "point_empty": "A point has no text. Write it in both languages or delete the point.",
       "label_too_long": "The label has too many letters. Make it shorter.",
-      "too_many_points": "The slide shows up to four points. Delete the others."
+      "too_many_points": "The slide shows up to four points. Delete the others.",
+      "text_in_the_way": "Something you moved leaves the slide or covers another text. Move it again or put it back."
     },
     "versions": {
       "title": "Versions",
@@ -3192,7 +3194,8 @@
       "rubric_score_too_low": "A quality score is below its minimum. Rewrite the slides the carousel page points to.",
       "presentation_validation_blocked": "Something still has to be fixed on the slides before you finish.",
       "not_assigned_reviewer": "Only the reviewer of this carousel can finish it.",
-      "failed": "The files could not be made. The earlier ones are unchanged. Try again."
+      "failed": "The files could not be made. The earlier ones are unchanged. Try again.",
+      "text_in_the_way": "Something you moved leaves its slide or covers another text, so the files were not made. Move it again or put it back."
     },
     "pictures": {
       "asked": "The texts are ready. The pictures are made from them, and you can keep editing meanwhile.",
@@ -3296,6 +3299,23 @@
         "wallet": "Wallet",
         "wrench": "Wrench",
         "zap": "Lightning"
+      }
+    },
+    "move": {
+      "handle": "Drag to move, or use the arrow keys",
+      "title": "Position",
+      "titlePoint": "Position of the whole point",
+      "hint": "Or drag the green button on the slide. The position is the same in both languages.",
+      "back": "Back to its original place",
+      "ways": {
+        "ArrowLeft": "Move left",
+        "ArrowUp": "Move up",
+        "ArrowDown": "Move down",
+        "ArrowRight": "Move right"
+      },
+      "parts": {
+        "label": "Label",
+        "drawing": "Drawing"
       }
     }
   },

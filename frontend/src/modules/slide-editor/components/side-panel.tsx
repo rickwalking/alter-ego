@@ -4,10 +4,12 @@ import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { SIDE_TABS } from "../constants";
 import { PALETTE_ID } from "../look-constants";
+import { isLoose } from "../lib/moves";
 import { paletteOf } from "../lib/palette";
 import type { SidePanelProps } from "../types";
 import { Choice } from "./choice";
 import { LookPanel } from "./look-panel";
+import { MoveControls } from "./move-controls";
 import { SlideChecks } from "./slide-checks";
 import { TextList } from "./text-list";
 
@@ -17,8 +19,10 @@ export function SidePanel({
   pixels,
 }: Readonly<SidePanelProps>): React.ReactElement {
   const t = useTranslations("slideEditor.side");
+  const names = useTranslations("slideEditor.move.parts");
+  const { selected } = view;
   const [tab, setTab] = useState<string>(SIDE_TABS.TEXTS);
-  const showsLook = tab === SIDE_TABS.LOOK && view.selected === null;
+  const showsLook = tab === SIDE_TABS.LOOK && selected === null;
   const choose = (next: string): void => {
     setTab(next);
     view.select(null);
@@ -40,6 +44,14 @@ export function SidePanel({
           <option key={color} value={color} />
         ))}
       </datalist>
+      {isLoose(selected) ? (
+        <section aria-labelledby="slide-editor-part">
+          <h2 id="slide-editor-part" className="mb-3 text-base font-semibold">
+            {names(selected)}
+          </h2>
+          <MoveControls view={view} part={selected} />
+        </section>
+      ) : null}
       {showsLook ? (
         <LookPanel key={view.slide.index} view={view} />
       ) : (

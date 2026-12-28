@@ -4,6 +4,11 @@ export interface TextName {
   number: number;
 }
 
+const LISTS: ReadonlySet<string> = new Set([
+  "summary_points",
+  "features",
+  "actions",
+]);
 const ITEM = /^(\w+)\[(\d+)\]\.(\w+)$/;
 const ITEM_KEYS: Readonly<Record<string, string>> = {
   "summary_points.title": "point",
@@ -23,6 +28,9 @@ const ITEM_KEYS: Readonly<Record<string, string>> = {
 export function textName(path: string): TextName {
   const item = ITEM.exec(path);
   if (!item) {
+    if (LISTS.has(path)) {
+      return { key: "points", number: 0 };
+    }
     return { key: path === "heading" ? "title" : "text", number: 0 };
   }
   const [, list = "", at = "", field = ""] = item;

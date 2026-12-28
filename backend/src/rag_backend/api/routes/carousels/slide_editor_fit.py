@@ -8,17 +8,21 @@ from collections.abc import Collection, Sequence
 from rag_backend.api.routes.carousels.slide_editor_support import OpenEditor
 from rag_backend.domain.models.slide_look import look_of
 from rag_backend.modules.slide_editor.public import (
+    CODE_TEXT_IN_THE_WAY,
     CODE_TEXT_TOO_LARGE,
     CODE_TEXT_UNREADABLE,
     SlideIssue,
     SlideWork,
     changed_slides,
+    hidden_texts,
     overflowing,
-    unreadable,
 )
 
 _MSG_TOO_LARGE = "The text does not fit its place on the slide."
-_MSG_UNREADABLE = "A text is too close to the colour behind it."
+_HIDDEN = {
+    CODE_TEXT_UNREADABLE: "A text is too close to the colour behind it.",
+    CODE_TEXT_IN_THE_WAY: "A moved text leaves the slide or covers another text.",
+}
 
 
 async def unfit_texts(
@@ -48,22 +52,24 @@ async def unreadable_texts(
 ) -> list[SlideIssue]:
     """The slides of ``where``, a language and numbers, whose look hides a text.
 
-    A slide whose colours nobody changed is as the template made it: not looked at.
+    A slide whose colours and places nobody changed is as the template made it: not looked at.
     """
     language, among = where
-    styled = frozenset(
-        slide.index
+    styled = {
+        slide.index: look
         for slide in slides
         if slide.index in among
         and (look := look_of(slide.look)) is not None
-        and look.recolors
-    )
+        and (look.recolors or look.moves)
+    }
     if not styled:
         return []
     page = await asyncio.to_thread(editor.painter.final_page, slides, language)
+    found = await hidden_texts(editor.deck, page, styled)
     return [
-        SlideIssue(CODE_TEXT_UNREADABLE, _MSG_UNREADABLE, index, language)
-        for index in sorted(await unreadable(editor.deck, page, styled))
+        SlideIssue(code, _HIDDEN[code], index, language)
+        for code, slides_found in found.items()
+        for index in sorted(slides_found)
     ]
 
 

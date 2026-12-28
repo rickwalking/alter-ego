@@ -16,6 +16,10 @@ from dataclasses import dataclass
 from typing import cast
 
 from rag_backend.application.services.carousel.types import SlideDict
+from rag_backend.application.services.carousel_template.moved_parts import (
+    moved_mark,
+    part_of,
+)
 from rag_backend.application.services.carousel_template.word_runs import (
     WordMarks,
     mark_words,
@@ -25,6 +29,7 @@ from rag_backend.domain.constants import LANGUAGE_PT
 from rag_backend.domain.constants.carousel import SLIDE_TYPE_CLOSING
 from rag_backend.domain.models.slide_look import (
     LOOK_KEY,
+    Move,
     SlideLook,
     TextStyle,
     WordStyle,
@@ -69,6 +74,7 @@ _ALIGNED = re.compile(r"text-align:(\w+)")
 _PLAIN_FIELDS = ("heading", "body", "tldr_strip")
 _ITEM_FIELDS = ("features", "summary_points", "stats")
 _FEATURES, _ACTIONS = "features", "actions"
+_ITEM_TEXTS = ("title", "body", "label", "value", "detail")
 
 
 @dataclass(frozen=True)
@@ -101,10 +107,18 @@ class _Plan:
     steps: Mapping[str, int]
     styles: Mapping[str, TextStyle]
     words: Mapping[str, Sequence[WordStyle]]
+    moves: Mapping[str, Move]
 
     def names(self, path: str) -> bool:
         """Whether the text has to be found again in the page."""
-        return path in self.steps or path in self.styles or path in self.words
+        styled = path in self.steps or path in self.styles or path in self.words
+        return styled or part_of(path) in self.moves
+
+    def css(self, path: str, *, weighed: bool) -> str:
+        """The rules of the text itself, and the sign that its part was moved."""
+        rules = text_css(self.styles.get(path), weighed=weighed)
+        moved = moved_mark(part_of(path)) if part_of(path) in self.moves else ""
+        return ";".join(each for each in (rules, moved) if each)
 
 
 def _plan(slide: SlideDict, language: str) -> _Plan | None:
@@ -114,8 +128,10 @@ def _plan(slide: SlideDict, language: str) -> _Plan | None:
         slide.get(TEXT_SIZES_KEY) or {},
         look.styles_of(language),
         look.words_of(language),
+        look.moves,
     )
-    return plan if plan.steps or plan.styles or plan.words else None
+    marked = plan.steps or plan.styles or plan.words or plan.moves
+    return plan if marked else None
 
 
 def has_marks(slides: Sequence[SlideDict], language: str = LANGUAGE_PT) -> bool:
@@ -160,8 +176,8 @@ class _Marker:
         number = chr(_FIRST_PATH + self.paths.index(path))
         step = chr(_FIRST_STEP + plan.steps.get(path, 0) - MIN_SIZE_STEP)
         weighed = self.use.scaling
-        asked = plan.styles.get(path)
-        style = self._style(text_css(asked, weighed=weighed)) + self._family(asked)
+        style = self._style(plan.css(path, weighed=weighed))
+        style += self._family(plan.styles.get(path))
         marks = WordMarks(_WORD_OPEN, _WORD_CLOSE, self._style, weighed)
         words = mark_words(words, plan.words.get(path, ()), marks)
         return f"{_OPEN}{number}{step}{style}{words}{_CLOSE}"
@@ -183,6 +199,8 @@ class _Marker:
                 marked[field] = [
                     {
                         key: self.mark(value, f"{name}[{index}].{key}", plan)
+                        if key in _ITEM_TEXTS
+                        else value
                         for key, value in item.items()
                     }
                     for index, item in enumerate(items)

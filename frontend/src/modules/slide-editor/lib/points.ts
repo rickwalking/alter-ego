@@ -1,4 +1,5 @@
 import type { SlideWork } from "@/schemas/slide-editor";
+import type { Move } from "@/schemas/slide-look";
 import type { Point } from "../types";
 
 type ByLanguage<Value> = Record<string, Record<string, Value>>;
@@ -66,6 +67,22 @@ function inEveryLanguage<Value>(
   );
 }
 
+/** The moves of whole points, each with the point it belongs to. */
+function carriedMoves(
+  moves: Record<string, Move>,
+  list: string,
+  points: Point[],
+): Record<string, Move> {
+  const others = Object.entries(moves).filter(
+    ([part]) => !part.startsWith(`${list}[`),
+  );
+  const own = points.flatMap(({ from }, at): [string, Move][] => {
+    const move = moves[`${list}[${String(from)}]`];
+    return move ? [[`${list}[${at}]`, move]] : [];
+  });
+  return Object.fromEntries([...others, ...own]);
+}
+
 /** The slide with other points in a list: their words, sizes and styles go along. */
 export function withPoints(
   slide: SlideWork,
@@ -92,6 +109,7 @@ export function withPoints(
       ...slide.look,
       texts: carry(slide.look.texts),
       words: carry(slide.look.words),
+      moves: carriedMoves(slide.look.moves, list, points),
     },
   };
 }

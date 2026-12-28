@@ -117,6 +117,7 @@ CODE_TOO_MANY_PICTURES = "too_many_pictures_waiting"
 CODE_NO_PICTURES_LEFT = "no_pictures_left"
 CODE_TEXT_TOO_LARGE = "text_too_large_for_slide"
 CODE_TEXT_UNREADABLE = "text_unreadable"
+CODE_TEXT_IN_THE_WAY = "text_in_the_way"
 CODE_SLIDE_LOCKED = "slide_locked"
 CODE_SLIDES_HELD = "slides_held"
 CODE_SLIDES_NOT_APPROVED = "slides_not_approved"
@@ -152,6 +153,7 @@ __all__ = [
     "CODE_SLIDES_NOT_APPROVED",
     "CODE_SLIDES_NOT_READY",
     "CODE_SLIDE_LOCKED",
+    "CODE_TEXT_IN_THE_WAY",
     "CODE_TEXT_TOO_LARGE",
     "CODE_TEXT_UNREADABLE",
     "CODE_TOO_MANY_PICTURES",

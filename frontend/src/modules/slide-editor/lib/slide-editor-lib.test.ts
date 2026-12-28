@@ -182,6 +182,18 @@ describe("the drawing", () => {
 });
 
 describe("the texts in the drawing", () => {
+  const CONTENT = {
+    texts: { heading: "Um título" },
+    names: () => "Título",
+    selected: "heading",
+    look: NO_LOOK,
+    language: "pt",
+    fonts: [],
+    locked: false,
+    fixed: false,
+    moveName: "Mover",
+  };
+
   function drawing(): {
     page: Document;
     actions: Parameters<typeof listen>[1];
@@ -195,21 +207,14 @@ describe("the texts in the drawing", () => {
       type: vi.fn(),
       undo: vi.fn(),
       redo: vi.fn(),
+      move: vi.fn(),
     };
-    return { page, actions: () => made };
+    return { page, actions: () => ({ ...CONTENT, ...made }) };
   }
 
   it("leaves a text alone that only its line breaks differ in", () => {
     const { page } = drawing();
-    const content = {
-      texts: { heading: "Um título" },
-      names: () => "Título",
-      selected: "heading",
-      look: NO_LOOK,
-      language: "pt",
-      fonts: [],
-      locked: false,
-    };
+    const content = CONTENT;
     showContent(page, content);
     const heading = page.querySelector("b");
     expect(heading?.innerHTML).toBe("Um <br>título");

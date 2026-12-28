@@ -3,12 +3,14 @@
 from __future__ import annotations
 
 import asyncio
+from collections.abc import Mapping
 from datetime import UTC, datetime
 from functools import partial
 
 import structlog
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from rag_backend.domain.models.slide_look import SlideLook
 from rag_backend.domain.protocols import ExportConfig
 from rag_backend.modules.business_profile import carousel_profile
 from rag_backend.modules.slide_editor.application.deck import EditorDeck
@@ -18,6 +20,10 @@ from rag_backend.modules.slide_editor.application.picture_requests import (
     PictureLog,
     PictureRun,
     SlidePictures,
+)
+from rag_backend.modules.slide_editor.constants import (
+    CODE_TEXT_IN_THE_WAY,
+    CODE_TEXT_UNREADABLE,
 )
 from rag_backend.modules.slide_editor.infrastructure.draft_rows import SqlDraftRows
 from rag_backend.modules.slide_editor.infrastructure.picture_rows import (
@@ -79,19 +85,32 @@ def _export_config(deck: EditorDeck) -> ExportConfig:
     )
 
 
-async def unreadable(
-    deck: EditorDeck, page: str, slides: frozenset[int]
-) -> frozenset[int]:
-    """The ones of ``slides`` with a text too close to what lies behind it."""
+async def hidden_texts(
+    deck: EditorDeck, page: str, looks: Mapping[int, SlideLook]
+) -> dict[str, frozenset[int]]:
+    """What is wrong with the slides that have ``looks``, by code.
+
+    A text can be too close to what lies behind it, or moved off the slide or onto
+    another text.
+    """
     from rag_backend.infrastructure.external.playwright_unreadable_text import (
         StyledPage,
-        unreadable_slides,
+        styled_slides,
     )
 
-    return await unreadable_slides(
-        StyledPage(page, slides, _export_config(deck)),
+    found = await styled_slides(
+        StyledPage(
+            page,
+            recolored=[index for index, look in looks.items() if look.recolors],
+            moved=[index for index, look in looks.items() if look.moves],
+            config=_export_config(deck),
+        ),
         partial(drawing_file, deck.project),
     )
+    return {
+        CODE_TEXT_UNREADABLE: found.unreadable,
+        CODE_TEXT_IN_THE_WAY: found.misplaced,
+    }
 
 
 async def overflowing(deck: EditorDeck, page: str) -> frozenset[int]:
@@ -106,10 +125,10 @@ async def overflowing(deck: EditorDeck, page: str) -> frozenset[int]:
 
 
 __all__ = [
+    "hidden_texts",
     "overflowing",
     "picture_log",
     "slide_drafts",
     "slide_pictures",
     "start_picture",
-    "unreadable",
 ]

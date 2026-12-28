@@ -4,7 +4,8 @@ A template keeps its own texts readable. A person can choose another background,
 or colour, so those slides are looked at as they are drawn: each text is hidden, and its
 colour is compared with every point the page shows in its place. Where the background
 cannot be a picture, only texts a person coloured are looked at, or all of a slide whose
-colours they changed; what is written on a drawing takes black or white by itself.
+colours they changed or that they moved; what is written on a drawing takes black or
+white by itself. A text they moved must also lie on the slide and beside the others.
 """
 
 from __future__ import annotations
@@ -37,6 +38,7 @@ from rag_backend.infrastructure.external.playwright_export import (
     lay_out,
     open_page,
 )
+from rag_backend.infrastructure.external.playwright_moved_parts import misplaced_slides
 
 _NEON_SLIDE_SELECTOR = ".ig-slide-inner"
 _SMALL_TEXT, _LARGE_TEXT = 4.5, 3.0
@@ -51,7 +53,8 @@ _SAMPLE = (48, 16)
 _NUMBER = re.compile(r"[\d.]+")
 
 _LINES_SCRIPT = """
-([selector, everyText]) => [...document.querySelectorAll(selector)].map((slide) => {
+([selector, readWhole]) => [...document.querySelectorAll(selector)].map((slide, at) => {
+  const everyText = readWhole.includes(at + 1);
   const walker = document.createTreeWalker(slide, NodeFilter.SHOW_TEXT);
   const origin = slide.getBoundingClientRect();
   const recoloured = slide.matches('[data-colored]');
@@ -59,7 +62,7 @@ _LINES_SCRIPT = """
   const coloured = (node) => {
     const whole = node.closest('slide-text');
     for (let at = whole && node; at; at = at === whole ? null : at.parentElement) {
-      if (at.style.color) return true;
+      if (at.style.color || at.style.getPropertyValue('--moved')) return true;
     }
     return false;
   };
@@ -99,11 +102,28 @@ class _Line(TypedDict):
 
 @dataclass(frozen=True)
 class StyledPage:
-    """A page to look at and the slides of it a person styled."""
+    """A page to look at, and the slides of it with other colours or moved parts.
+
+    Of a slide with only moved parts, only those are read.
+    """
 
     html: str
-    slides: Collection[int]
+    recolored: Collection[int]
+    moved: Collection[int]
     config: ExportConfig
+
+    @property
+    def slides(self) -> frozenset[int]:
+        """Every slide to look at."""
+        return frozenset(self.recolored) | frozenset(self.moved)
+
+
+@dataclass(frozen=True)
+class Findings:
+    """What is wrong with the slides a person styled."""
+
+    unreadable: frozenset[int] = frozenset()
+    misplaced: frozenset[int] = frozenset()
 
 
 def _needed(line: _Line) -> float:
@@ -149,13 +169,13 @@ def _is_unreadable(lines: Sequence[_Line], shot: bytes) -> bool:
     return any(_hard_to_read(line, picture) for line in lines)
 
 
-async def _judged(page: Page, slides: Collection[int], selector: str) -> frozenset[int]:
-    every_text = selector != ETIQUETA_SLIDE_SELECTOR
-    found_lines = await page.evaluate(_LINES_SCRIPT, [selector, every_text])
+async def _judged(page: Page, styled: StyledPage, selector: str) -> frozenset[int]:
+    whole = [] if selector == ETIQUETA_SLIDE_SELECTOR else sorted(styled.recolored)
+    found_lines = await page.evaluate(_LINES_SCRIPT, [selector, whole])
     lines = cast(list[list[_Line]], found_lines)
     await page.add_style_tag(content=_WITHOUT_TEXT)
     found = set()
-    for number in sorted(slides):
+    for number in sorted(styled.slides):
         if number > len(lines):
             continue
         shot = await page.locator(selector).nth(number - 1).screenshot()
@@ -164,10 +184,10 @@ async def _judged(page: Page, slides: Collection[int], selector: str) -> frozens
     return frozenset(found)
 
 
-async def unreadable_slides(styled: StyledPage, find_file: FindFile) -> frozenset[int]:
-    """The slides among the styled ones with a text that cannot be read."""
+async def styled_slides(styled: StyledPage, find_file: FindFile) -> Findings:
+    """The styled slides with a text that cannot be read or lies in the way."""
     if not styled.slides:
-        return frozenset()
+        return Findings()
     etiqueta = styled.config.template == TEMPLATE_ETIQUETA
     selector = ETIQUETA_SLIDE_SELECTOR if etiqueta else _NEON_SLIDE_SELECTOR
     async with export_slot(), async_playwright() as playwright:
@@ -176,9 +196,13 @@ async def unreadable_slides(styled: StyledPage, find_file: FindFile) -> frozense
             page = await open_page(browser, styled.config)
             await open_with_files(page, styled.html, find_file)
             await lay_out(page, styled.config)
-            return await _judged(page, styled.slides, selector)
+            misplaced = await misplaced_slides(page, selector)
+            return Findings(
+                unreadable=await _judged(page, styled, selector),
+                misplaced=misplaced & styled.slides,
+            )
         finally:
             await browser.close()
 
 
-__all__ = ["StyledPage", "unreadable_slides"]
+__all__ = ["Findings", "StyledPage", "styled_slides"]

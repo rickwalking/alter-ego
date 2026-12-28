@@ -65,6 +65,7 @@ from rag_backend.infrastructure.external.playwright_geometry import (
     PlaywrightExportPreflightError,
     run_export_preflight,
 )
+from rag_backend.infrastructure.external.playwright_moved_parts import without_moves
 from rag_backend.infrastructure.logging import get_logger
 
 logger = get_logger()
@@ -317,7 +318,8 @@ async def overflowing_slides(
             refused = await lay_out(page, cfg)
             if cfg.template == TEMPLATE_ETIQUETA:
                 return refused
-            return refused | await clipped_slides(page, _NEON_SLIDE_SELECTOR)
+            async with without_moves(page):
+                return refused | await clipped_slides(page, _NEON_SLIDE_SELECTOR)
         finally:
             await browser.close()
 
@@ -344,7 +346,8 @@ async def _prepare_page(page: Page, cfg: ExportConfig) -> None:
     """
     await load_chosen_fonts(page)
     if cfg.template == TEMPLATE_ETIQUETA:
-        await run_etiqueta_preflight(page, hd=cfg.hd, slop_colors=cfg.slop_colors)
+        async with without_moves(page):
+            await run_etiqueta_preflight(page, hd=cfg.hd, slop_colors=cfg.slop_colors)
         return
     await page.evaluate(_CSS_INJECTION_HD if cfg.hd else _CSS_INJECTION_BASE)
     await page.evaluate(pov_export_injection(hd=cfg.hd))
@@ -356,7 +359,8 @@ async def _prepare_page(page: Page, cfg: ExportConfig) -> None:
             "document.head.appendChild(s);"
         )
         await page.evaluate(override_js)
-    await run_export_preflight(page, export_policy(cfg), hd=cfg.hd)
+    async with without_moves(page):
+        await run_export_preflight(page, export_policy(cfg), hd=cfg.hd)
 
 
 def _fallback_selector(cfg: ExportConfig) -> str:

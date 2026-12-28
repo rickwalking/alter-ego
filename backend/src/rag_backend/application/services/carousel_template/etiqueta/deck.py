@@ -21,6 +21,10 @@ from rag_backend.application.services.carousel_template.etiqueta.styles import (
     stylesheet,
 )
 from rag_backend.application.services.carousel_template.identity import slide_identity
+from rag_backend.application.services.carousel_template.moved_parts import (
+    moved_style,
+    paper_moves,
+)
 from rag_backend.application.services.carousel_template.slide_colors import (
     PAPER_RULES,
     paper_attributes,
@@ -214,12 +218,16 @@ def _inner(deck: _Deck, plan: _Plan) -> str:
 
 def _slide_html(deck: _Deck, plan: _Plan) -> str:
     source = html.escape(_source_line(deck, plan))
-    colored = paper_attributes(plan.slide.get(LOOK_KEY))
+    look = plan.slide.get(LOOK_KEY)
+    moves = paper_moves(
+        f'[data-etiqueta-slide="{plan.number}"]', look.moves if look else {}
+    )
     counter = _COUNTER[deck.language == LANGUAGE_EN].format(plan.number, deck.total)
     return (
         f'<section class="slide on-{plan.ground}" data-etiqueta-slide="{plan.number}" '
-        f'data-composition="{plan.composition}" data-object="{plan.item.key}"{colored}>'
-        f"{_inner(deck, plan)}"
+        f'data-composition="{plan.composition}" data-object="{plan.item.key}"'
+        f"{paper_attributes(look)}>"
+        f"{moved_style(moves)}{_inner(deck, plan)}"
         f'<div class="foot" data-foot><span>{source}</span>'
         f"<span>{counter}</span></div>{GRAIN}</section>"
     )

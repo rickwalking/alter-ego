@@ -1,6 +1,7 @@
 import type { SlideDrawing } from "@/schemas/slide-editor";
 import { DRAWING_FONT_FAMILIES, EDIT_ATTRIBUTE } from "../constants";
 import type { DrawnDeck } from "../types";
+import { HANDLE_STYLE } from "./move-handle";
 
 const HTML_TYPE = "text/html";
 const POINT_ICONS = ".feature-icon:not(.numbered-step), .summary-icon";
@@ -16,7 +17,8 @@ html, body { overflow: hidden !important; }
 [${EDIT_ATTRIBUTE}][tabindex] { cursor: text; outline: 2px solid transparent; outline-offset: 6px; border-radius: 2px; min-width: 1ch; }
 [${EDIT_ATTRIBUTE}][tabindex]:hover { outline-color: rgb(128 160 150 / 0.7); }
 [${EDIT_ATTRIBUTE}][data-selected] { outline: 4px solid #2f9e80; }
-`;
+.look-label, [data-art] { cursor: pointer; }
+${HANDLE_STYLE}`;
 
 /** The part of `root` that holds `slide` directly under the parent of all slides. */
 function branchOf(slide: Element, parent: Element): Element {

@@ -3097,7 +3097,8 @@
       "number": "Número {number}",
       "numberLabel": "Número {number}, legenda",
       "numberText": "Número {number}, detalhe",
-      "pointLabel": "Ponto {number}, etiqueta"
+      "pointLabel": "Ponto {number}, etiqueta",
+      "points": "Pontos"
     },
     "checks": {
       "title": "Antes de aprovar",
@@ -3132,7 +3133,8 @@
       "claim_forbidden_phrase": "Esta frase não é permitida.",
       "point_empty": "Um ponto está sem texto. Escreva nos dois idiomas ou apague o ponto.",
       "label_too_long": "A etiqueta tem letras demais. Encurte.",
-      "too_many_points": "O slide mostra até quatro pontos. Apague os outros."
+      "too_many_points": "O slide mostra até quatro pontos. Apague os outros.",
+      "text_in_the_way": "Um item que você moveu sai do slide ou fica em cima de outro texto. Mova de novo ou volte ao lugar original."
     },
     "versions": {
       "title": "Versões",
@@ -3192,7 +3194,8 @@
       "rubric_score_too_low": "Há nota de qualidade abaixo do mínimo. Reescreva os slides que a página do carrossel aponta.",
       "presentation_validation_blocked": "Ainda há algo a corrigir nos slides antes de finalizar.",
       "not_assigned_reviewer": "Só o revisor deste carrossel pode finalizar.",
-      "failed": "Não foi possível gerar os arquivos. Os anteriores não mudaram. Tente de novo."
+      "failed": "Não foi possível gerar os arquivos. Os anteriores não mudaram. Tente de novo.",
+      "text_in_the_way": "Um item que você moveu sai do slide ou fica em cima de outro texto, por isso os arquivos não foram gerados. Mova de novo ou volte ao lugar original."
     },
     "pictures": {
       "asked": "Os textos estão prontos. As imagens são feitas a partir deles, e você continua editando enquanto isso.",
@@ -3296,6 +3299,23 @@
         "wallet": "Carteira",
         "wrench": "Ferramenta",
         "zap": "Raio"
+      }
+    },
+    "move": {
+      "handle": "Arraste para mover, ou use as setas do teclado",
+      "title": "Posição",
+      "titlePoint": "Posição do ponto inteiro",
+      "hint": "Ou arraste pelo botão verde no slide. A posição vale para os dois idiomas.",
+      "back": "Voltar ao lugar original",
+      "ways": {
+        "ArrowLeft": "Mover para a esquerda",
+        "ArrowUp": "Mover para cima",
+        "ArrowDown": "Mover para baixo",
+        "ArrowRight": "Mover para a direita"
+      },
+      "parts": {
+        "label": "Etiqueta",
+        "drawing": "Desenho"
       }
     }
   },

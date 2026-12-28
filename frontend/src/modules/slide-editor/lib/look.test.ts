@@ -12,7 +12,7 @@ import {
   hasLook,
   isBold,
   lookKey,
-  recolors,
+  needsLook,
   styledWords,
   withParts,
   withWordStyle,
@@ -47,8 +47,8 @@ describe("looks", () => {
       shade: NEW_SHADE,
     });
     expect(look).toEqual({ ...NO_LOOK, shade: NEW_SHADE });
-    expect(recolors(look)).toBe(true);
-    expect(recolors(NO_LOOK)).toBe(false);
+    expect(needsLook(look)).toBe(true);
+    expect(needsLook(NO_LOOK)).toBe(false);
   });
 
   it("know their filter and shade until something moves", () => {

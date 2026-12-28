@@ -14,6 +14,10 @@ from collections.abc import Mapping, Sequence
 from rag_backend.application.services.carousel_template.css.export_canvas import (
     EXPORT_PAGE_WIDTH,
 )
+from rag_backend.application.services.carousel_template.moved_parts import (
+    moved_style,
+    picture_moves,
+)
 from rag_backend.application.services.carousel_template.readable_color import (
     DARK_INK,
     READABLE,
@@ -269,7 +273,11 @@ def look_style(slide: int, look: SlideLook | None, theme: Mapping[str, str]) -> 
     if look is None:
         return ""
     scale = _SCALE.format(page=EXPORT_PAGE_WIDTH, hd=EXPORT_PAGE_WIDTH * 2)
-    return f"<style>{scale}{_slide_rules(slide, look, theme)}</style>"
+    name = f'[{LOOK_ATTRIBUTE}="{slide}"]' * 3
+    return (
+        f"<style>{scale}{_slide_rules(slide, look, theme)}</style>"
+        f"{moved_style(picture_moves(name, look.moves))}"
+    )
 
 
 def styled_markup(inner: str, look: SlideLook | None, language: str) -> str:
