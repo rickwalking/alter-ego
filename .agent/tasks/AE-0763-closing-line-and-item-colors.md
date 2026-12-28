@@ -1,6 +1,6 @@
 # AE-0763 — Change the closing line, and colour one icon or box
 
-Status: In Development
+Status: Review
 Tier: T2
 Priority: High
 Type: Feature
