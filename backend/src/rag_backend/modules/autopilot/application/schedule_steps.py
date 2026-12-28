@@ -33,6 +33,7 @@ from rag_backend.modules.autopilot.schedule_constants import (
 from rag_backend.modules.autopilot.webhook_constants import (
     TEXT_APPROVE_AVATAR_MISSING,
     TEXT_APPROVE_CAROUSEL_REJECTED,
+    TEXT_APPROVE_EDITS_WAITING,
     TEXT_APPROVE_PUBLICATION_REFUSED,
     TEXT_APPROVE_REFUSED,
     TEXT_APPROVE_RENDER_PENDING,
@@ -94,17 +95,18 @@ class ApproveRefusal:
         return refusal_text(self.status)
 
 
+_REFUSAL_TEXTS = {
+    ResumeStatus.RENDER_PENDING: TEXT_APPROVE_RENDER_PENDING,
+    ResumeStatus.EDITS_WAITING: TEXT_APPROVE_EDITS_WAITING,
+    ResumeStatus.CAROUSEL_REJECTED: TEXT_APPROVE_CAROUSEL_REJECTED,
+    ResumeStatus.AVATAR_MISSING: TEXT_APPROVE_AVATAR_MISSING,
+    ResumeStatus.PUBLICATION_REFUSED: TEXT_APPROVE_PUBLICATION_REFUSED,
+}
+
+
 def refusal_text(status: ResumeStatus) -> str:
     """The owner's message for a refused approve."""
-    if status is ResumeStatus.RENDER_PENDING:
-        return TEXT_APPROVE_RENDER_PENDING
-    if status is ResumeStatus.CAROUSEL_REJECTED:
-        return TEXT_APPROVE_CAROUSEL_REJECTED
-    if status is ResumeStatus.AVATAR_MISSING:
-        return TEXT_APPROVE_AVATAR_MISSING
-    if status is ResumeStatus.PUBLICATION_REFUSED:
-        return TEXT_APPROVE_PUBLICATION_REFUSED
-    return TEXT_APPROVE_REFUSED
+    return _REFUSAL_TEXTS.get(status, TEXT_APPROVE_REFUSED)
 
 
 def is_schedule_reply(pending: PendingRework) -> bool:

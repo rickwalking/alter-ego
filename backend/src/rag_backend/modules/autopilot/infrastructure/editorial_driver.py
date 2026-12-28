@@ -51,6 +51,7 @@ from rag_backend.modules.autopilot.constants import (
     FIELD_IMAGE_ASSETS,
     FIELD_PHASE_STATUS,
     GATE_FINAL_REVIEW,
+    GATE_IMAGES,
     LANGUAGE_PT_BR,
     PHASE_STATUS_FAILED,
     PHASE_STATUS_IN_PROGRESS,
@@ -107,8 +108,11 @@ from rag_backend.modules.editorial.public import (
     run_automation_phase,
 )
 from rag_backend.modules.generation_queue.public import projects_with_active_runs
+from rag_backend.modules.slide_editor.public import EditorStage, has_open_edits
 
 EngineFactory = Callable[[], EditorialWorkflowEngine]
+_EDITABLE = frozenset({GATE_IMAGES, GATE_FINAL_REVIEW})
+_EDITABLE_STAGES = frozenset({EditorStage.PICTURES, EditorStage.FINISHED})
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -239,6 +243,8 @@ class InProcessEditorialDriver:
         A final approval that ran may leave the carousel at its review, held by its
         scores: that is not an approval, and nothing may be published on it.
         """
+        if await self._leaves_edits_out(command):
+            return ResumeResult(status=ResumeStatus.EDITS_WAITING)
         result = await self._run(
             run_automation_phase,
             AutomationRun(
@@ -264,6 +270,16 @@ class InProcessEditorialDriver:
             PHASE_STATUS_AWAITING_HUMAN,
         )
         return ResumeResult(status=ResumeStatus.REVIEW_HELD) if waits else result
+
+    async def _leaves_edits_out(self, command: ResumeCommand) -> bool:
+        """Whether an approve would pass over changes saved in the slide editor."""
+        if command.action != REVIEW_ACTION_APPROVE or command.phase not in _EDITABLE:
+            return False
+        return await has_open_edits(
+            self._config.session,
+            self._config.engine_factory(),
+            (command.project_id, _EDITABLE_STAGES),
+        )
 
     async def redrive(self, command: RedriveCommand) -> ResumeResult:
         """Re-run a parked pending node once. No review is sent."""

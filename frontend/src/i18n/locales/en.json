@@ -3131,7 +3131,8 @@
       "claim_law_unsourced": "It says what the law requires but shows no source. Remove the statement or ask for a revision with the source.",
       "claim_forbidden_phrase": "This phrase is not allowed.",
       "point_empty": "A point has no text. Write it in both languages or delete the point.",
-      "label_too_long": "The label has too many letters. Make it shorter."
+      "label_too_long": "The label has too many letters. Make it shorter.",
+      "too_many_points": "The slide shows up to four points. Delete the others."
     },
     "versions": {
       "title": "Versions",

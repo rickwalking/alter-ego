@@ -66,6 +66,7 @@ from rag_backend.modules.autopilot.schedule_constants import (
 )
 from rag_backend.modules.autopilot.webhook_constants import (
     TEXT_ALREADY,
+    TEXT_APPROVE_EDITS_WAITING,
     TEXT_APPROVE_RENDER_PENDING,
 )
 from tests.unit.modules.autopilot.project_inputs_fake import FakeProjectInputs
@@ -281,6 +282,17 @@ class TestKeptSlot:
         assert kept.store.run.state is _S.AWAITING_OWNER
         assert kept.store.run.scheduled_at == _KEPT
         assert kept.messenger.edits == [TEXT_APPROVE_RENDER_PENDING]
+
+    # Scenario: An approval on Telegram meets changes
+    @pytest.mark.asyncio
+    async def test_changes_in_the_editor_are_named_in_the_answer(self) -> None:
+        kept = _kept(_KEPT, ResumeStatus.EDITS_WAITING)
+
+        await kept.tap(kept.store.run)
+
+        assert kept.store.run is not None
+        assert kept.store.run.state is _S.AWAITING_OWNER
+        assert kept.messenger.edits == [TEXT_APPROVE_EDITS_WAITING]
 
     # Scenario: Approving the new review keeps the scheduled time
     @pytest.mark.asyncio

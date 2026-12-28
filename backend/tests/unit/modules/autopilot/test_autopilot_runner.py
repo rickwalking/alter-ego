@@ -28,6 +28,7 @@ from rag_backend.modules.autopilot.constants import (
     GATE_OUTLINE,
     GATE_RESEARCH,
     PHASE_STATUS_AWAITING,
+    REASON_EDITS_WAITING,
     REASON_OWNER_UNCONFIGURED,
     REASON_PERSONA_SCORE,
     REASON_PROJECT_MISSING,
@@ -445,6 +446,21 @@ async def test_revision_cap_escalates_after_one_resume() -> None:
     assert len(editorial.resumes) == 1
     assert runs.run.state is AutopilotRunState.ESCALATED
     assert runs.run.state_reason == REASON_REVISION_CAP
+
+
+# Scenario: The autopilot meets changes at the pictures
+@pytest.mark.asyncio
+async def test_changes_in_the_editor_stop_the_run_once() -> None:
+    run = _run(AutopilotRunState.GENERATING, _PROJECT)
+    runs = _Runs(run=run, topic=_topic(run.topic_candidate_id))
+    editorial = _Editorial(resume_status=ResumeStatus.EDITS_WAITING)
+    runner = _runner(runs, editorial, _Notices())
+    await runner.tick()
+    await runner.tick()
+    assert editorial.resumes is not None
+    assert len(editorial.resumes) == 1
+    assert runs.run.state is AutopilotRunState.ESCALATED
+    assert runs.run.state_reason == REASON_EDITS_WAITING
 
 
 @pytest.mark.asyncio

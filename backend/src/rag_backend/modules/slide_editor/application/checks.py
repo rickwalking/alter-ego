@@ -42,6 +42,8 @@ from rag_backend.modules.slide_editor.application.work import record_index
 from rag_backend.modules.slide_editor.constants import (
     CODE_LABEL_TOO_LONG,
     CODE_POINT_EMPTY,
+    CODE_TOO_MANY_POINTS,
+    DRAWN_POINTS,
     MAX_LIST_POINTS,
 )
 from rag_backend.modules.slide_editor.domain.models import (
@@ -52,6 +54,7 @@ from rag_backend.modules.slide_editor.domain.models import (
 
 _SLIDE_TYPE = "slide_type"
 _POINT_EMPTY = "This point has no text"
+_TOO_MANY_POINTS = f"A slide draws {DRAWN_POINTS} points of a list"
 _LABEL_TOO_LONG = f"A label has at most {LABEL_MAX_CHARS} characters"
 SlideLimits = dict[str, dict[str, FieldLimit]]
 
@@ -86,7 +89,7 @@ def slide_issues(
         for each in (*report.violations, *judged)
         if LANGUAGE_EN in deck.languages or not _about_english(each)
     )
-    return (*found, *_in_points(slides, deck.languages))
+    return (*found, *_in_points(slides, deck.languages), *_not_drawn(deck, slides))
 
 
 def _in_points(
@@ -106,6 +109,17 @@ def _in_points(
             for place in too_long(slide, languages)
         ]
     return tuple(found)
+
+
+def _not_drawn(deck: EditorDeck, slides: Sequence[SlideWork]) -> list[SlideIssue]:
+    """The lists that got more points than a slide draws; the others stay as made."""
+    own = {slide.index: slide.lists or {} for slide in deck.current.slides}
+    return [
+        SlideIssue(CODE_TOO_MANY_POINTS, _TOO_MANY_POINTS, slide.index, None, name)
+        for slide in slides
+        for name, icons in (slide.lists or {}).items()
+        if len(icons) > max(DRAWN_POINTS, len(own.get(slide.index, {}).get(name, ())))
+    ]
 
 
 def _about_english(issue: SlideValidationViolation) -> bool:

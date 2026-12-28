@@ -364,3 +364,22 @@ def test_a_deleted_list_does_not_come_back_from_the_translation() -> None:
         if each["slide_index"] == slide.index
     ]
     assert POINTS not in now["presentation_en"]
+
+
+# Scenario: More points than the slide draws
+def test_a_point_the_slide_does_not_draw_holds_it() -> None:
+    deck = _deck()
+    slide = _summary(deck)
+    sent = _arranged(slide, [0, 1, 2, -1, -1], ["eye"] * 5)
+    slides = _saved(deck, sent)
+    held = [each for each in slide_issues(deck, slides) if each.blocking]
+    assert [each.code for each in held if each.field == POINTS] == ["too_many_points"]
+    rows = _rows()
+    row = next(each for each in rows if (each.extras or {}).get(POINTS))
+    extras = deepcopy(row.extras or {})
+    extras[POINTS] = (extras[POINTS] * 2)[:5]
+    extras["translation_en"][POINTS] = (extras["translation_en"][POINTS] * 2)[:5]
+    row.extras = extras
+    older = _deck(rows=rows)
+    codes = {each.code for each in slide_issues(older, older.current.slides)}
+    assert "too_many_points" not in codes

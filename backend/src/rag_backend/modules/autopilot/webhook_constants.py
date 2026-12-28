@@ -63,6 +63,10 @@ TEXT_APPROVE_AVATAR_MISSING = (
 TEXT_APPROVE_PUBLICATION_REFUSED = (
     "Este perfil não pode publicar. Nada foi aprovado nem publicado."
 )
+TEXT_APPROVE_EDITS_WAITING = (
+    "Há mudanças no editor de slides que os arquivos ainda não têm. Nada foi aprovado "
+    "nem publicado. Abra o editor, salve ou desfaça as mudanças e aprove de novo."
+)
 TEXT_APPROVE_RENDER_PENDING = (
     "Os slides ainda estão sendo renderizados. A revisão continua aberta; "
     "tente aprovar de novo em alguns minutos."

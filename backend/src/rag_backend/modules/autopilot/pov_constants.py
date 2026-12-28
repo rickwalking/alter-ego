@@ -26,7 +26,10 @@ from rag_backend.modules.autopilot.autofix_constants import (
     REASON_PERSONA_JUDGE_UNAVAILABLE,
     TEXT_PERSONA_JUDGE_UNAVAILABLE,
 )
-from rag_backend.modules.autopilot.constants import REASON_OFF_TOPIC
+from rag_backend.modules.autopilot.constants import (
+    REASON_EDITS_WAITING,
+    REASON_OFF_TOPIC,
+)
 from rag_backend.modules.autopilot.cover_constants import (
     REASON_COVER_RENDER_FAILED,
     REASON_COVER_REQUIRES_REVIEW,
@@ -112,7 +115,13 @@ TEXT_OFF_TOPIC = (
     "a pesquisa não achou nada sobre o tema. Abra o carrossel no estúdio e peça outra "
     "busca, ou mude o tema."
 )
+TEXT_EDITS_WAITING = (
+    "✏️ Há mudanças suas no editor de slides que ainda não foram aplicadas, então o "
+    "carrossel parou antes de gerar os arquivos. Abra o editor e finalize, ou desfaça "
+    "as mudanças e aprove as imagens no dashboard."
+)
 POV_TEXT_BY_REASON: dict[str, str] = {
+    REASON_EDITS_WAITING: TEXT_EDITS_WAITING,
     REASON_OFF_TOPIC: TEXT_OFF_TOPIC,
     REASON_PERSONA_NOT_SCORED: TEXT_PERSONA_NOT_SCORED,
     REASON_HOOK_PHOTO_MISSING: TEXT_HOOK_PHOTO_MISSING,

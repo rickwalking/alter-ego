@@ -1,6 +1,6 @@
 # AE-0761 — An approval never leaves out changes made in the editor
 
-Status: Ready
+Status: In Development
 Tier: T2
 Priority: High
 Type: Bug
@@ -23,22 +23,27 @@ Changes a person saved in the slide editor are never left out of the files witho
 
 ## Scope
 
-- The daily autopilot waits at the pictures step while saved changes are not applied, and the owner is told once.
+- The daily autopilot stops at the pictures step while saved changes are not applied, and the owner is told once. It goes on by itself when the carousel is back at its final review.
 - An approval on Telegram at the final review is refused while the editor holds changes the files do not have, with a message that says so and where to go.
 - A changed list with more points than the template draws holds the slide. A stored list that already has more stays as it is.
 
 ## Non-Goals
 
 - Applying the changes by itself.
+- A carousel that was approved before the change: its scheduled publication goes on.
 - Steps before the pictures: a change made there is kept and goes along with the approval of the pictures.
 
 ## Acceptance Criteria
 
-- [ ] WHEN the daily autopilot reaches the pictures step and the editor holds saved changes THEN it SHALL wait and tell the owner once.
-- [ ] WHEN the changes are applied or undone THEN it SHALL go on.
-- [ ] WHEN a person approves on Telegram and the editor holds changes the files do not have THEN nothing SHALL be approved or published, and the answer SHALL say why.
-- [ ] WHEN a person changes a list to more points than the slide draws THEN the slide SHALL be held.
-- [ ] WHEN nobody edited THEN every approval SHALL work as before.
+- [x] WHEN the daily autopilot reaches the pictures step and the editor holds saved changes THEN it SHALL approve nothing, stop and tell the owner once.
+- [x] WHEN the pictures are approved in the editor or on the dashboard after that THEN the run SHALL go on at the final review.
+- [x] WHEN a person approves on Telegram and the editor holds changes the files do not have THEN nothing SHALL be approved or published, and the answer SHALL say why.
+- [x] WHEN a person changes a list to more points than the slide draws THEN the slide SHALL be held.
+- [x] WHEN nobody edited THEN every approval SHALL work as before.
+
+## Gherkin Scenarios
+
+- `backend/tests/features/approvals_keep_edits_ae0761.feature`
 
 ## Implementation Plan
 

@@ -3131,7 +3131,8 @@
       "claim_law_unsourced": "Diz o que a lei manda, mas não mostra a fonte. Tire a afirmação ou peça uma revisão com a fonte.",
       "claim_forbidden_phrase": "Esta frase não é permitida.",
       "point_empty": "Um ponto está sem texto. Escreva nos dois idiomas ou apague o ponto.",
-      "label_too_long": "A etiqueta tem letras demais. Encurte."
+      "label_too_long": "A etiqueta tem letras demais. Encurte.",
+      "too_many_points": "O slide mostra até quatro pontos. Apague os outros."
     },
     "versions": {
       "title": "Versões",
