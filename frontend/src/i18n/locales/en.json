@@ -56,7 +56,8 @@
       "label": "Company",
       "loading": "Loading...",
       "error": "The companies could not be loaded.",
-      "retry": "Try again"
+      "retry": "Try again",
+      "unavailable": "Not loaded"
     }
   },
   "home": {
@@ -360,7 +361,8 @@
         "interview": "Interview",
         "data": "Data"
       }
-    }
+    },
+    "tryAgain": "Try again"
   },
   "blog": {
     "title": "Blog",
@@ -3586,5 +3588,13 @@
     "documents": "Loading the documents…",
     "conversations": "Loading the conversations…",
     "opening": "Opening…"
+  },
+  "loadProblem": {
+    "retry": "Try again",
+    "workspace": "The carousel could not be loaded.",
+    "conversations": "The conversations could not be loaded.",
+    "personas": "The personas could not be loaded. You can start without choosing one.",
+    "rubrics": "The rubrics could not be loaded. You can start with the default rubric.",
+    "versions": "The versions could not be loaded."
   }
 }

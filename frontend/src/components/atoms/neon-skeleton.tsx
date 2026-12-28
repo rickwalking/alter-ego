@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 
 /** Grey shapes pulse, and stand still for people who ask for less motion. */
 const neonSkeletonVariants = cva(
-  "animate-pulse rounded-md bg-bg-elevated motion-reduce:animate-none",
+  "animate-pulse rounded-md bg-text-muted/25 motion-reduce:animate-none",
   {
     variants: {
       variant: {

@@ -39,6 +39,8 @@ export function useBlogEditorData(
   return {
     versions: versions.data ?? [],
     versionsLoading: versions.isPending,
+    versionsFailed: versions.isError,
+    retryVersions: () => void versions.refetch(),
     personas: list,
     personaId: chosen ?? list[0]?.id ?? null,
     setPersonaId: setChosen,

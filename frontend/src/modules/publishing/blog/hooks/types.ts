@@ -119,6 +119,8 @@ export interface BlogReviewActions {
 export interface BlogEditorData {
   versions: BlogPostVersion[];
   versionsLoading: boolean;
+  versionsFailed: boolean;
+  retryVersions: () => void;
   personas: BlogVoicePersona[];
   /** The chosen voice persona (default: the first one), `null` when none. */
   personaId: string | null;

@@ -10,7 +10,7 @@ import {
   completedStepsBefore,
 } from "@/app/dashboard/create/step-ids";
 import { useCreateWorkspace } from "./use-create-workspace";
-import { WorkspaceNotFound } from "./create-workspace-parts";
+import { WorkspaceUnavailable, isMissing } from "./create-workspace-parts";
 import {
   WorkspaceBodySkeleton,
   WorkspacePageSkeleton,
@@ -28,8 +28,13 @@ export default function CreateWorkspacePage(): React.ReactElement {
   if (projectQuery.isLoading || editorialWorkflow.settling) {
     return <WorkspacePageSkeleton />;
   }
-  if (projectQuery.isError || !project) {
-    return <WorkspaceNotFound />;
+  if (!project || isMissing(projectQuery.error)) {
+    return (
+      <WorkspaceUnavailable
+        error={projectQuery.error}
+        onRetry={projectQuery.refetch}
+      />
+    );
   }
 
   const { hasActiveWorkflow } = editorialWorkflow;

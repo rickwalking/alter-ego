@@ -33,6 +33,8 @@ export interface EditorErrorNoticeProps {
 export interface VersionHistorySidebarProps {
   versions: BlogPostVersion[];
   loading: boolean;
+  loadFailed: boolean;
+  onRetryLoad: () => void;
   /** The editor's current text, shown next to the selected snapshot. */
   currentText: string;
   /** Pending edits block a restore (it would replace them). */

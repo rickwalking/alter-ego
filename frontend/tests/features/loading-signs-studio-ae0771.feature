@@ -68,3 +68,37 @@ Feature: Loading signs on the studio screens
   Scenario: An unknown carousel or post still answers 404
     Given a page whose address is checked on the server
     Then no loading page wraps that check
+
+  Scenario: Only a missing carousel is called missing
+    Given a carousel page whose request fails
+    When the server answers that the carousel does not exist
+    Then I read that it was not found
+    But after any other failure I read that it could not be loaded
+    And I can try again
+
+  Scenario: A failed refresh keeps the content
+    Given an open carousel
+    When reading it again fails without saying that it is gone
+    Then the carousel stays on the screen
+
+  Scenario: The conversations cannot be read
+    Given the chat, or its next page of conversations, cannot be read
+    When the answer arrives
+    Then the side column says so and offers to try again
+    And the conversations it already has stay
+
+  Scenario: The choices of the form cannot be read
+    Given the personas or the rubrics cannot be read
+    When I open the create form
+    Then the form says so next to the select and offers to try again
+    And I can still start a carousel
+
+  Scenario: The versions cannot be read
+    Given a post whose versions cannot be read
+    When I open its editor
+    Then the version list says so and offers to try again
+    And it does not say that there are no versions
+
+  Scenario: Every error page has its words
+    Given the error pages of the studio
+    Then each has a title, a text and a button in both languages

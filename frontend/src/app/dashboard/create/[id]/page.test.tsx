@@ -12,6 +12,7 @@ import {
   within,
 } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { ApiError } from "@/lib/api-client";
 import { WORKFLOW_PHASE_STATUS } from "@/constants/workflow";
 import { EDITORIAL_PHASES } from "@/constants/editorial-workflow";
 import { CREATE_STEP_IDS } from "@/app/dashboard/create/step-ids";
@@ -318,10 +319,37 @@ describe("CreateWorkspacePage", () => {
     expect(screen.queryByText("start-with")).toBeNull();
   });
 
-  it("shows not-found when the project fails to load", () => {
-    hooks.project.mockReturnValue({ isLoading: false, isError: true });
+  // Scenario: Only a missing carousel is called missing
+  it("says that the project does not exist after a 404", () => {
+    hooks.project.mockReturnValue({ error: new ApiError(404, "gone") });
     render(<CreateWorkspacePage />);
     expect(screen.getByText("errors.projectNotFound")).toBeInTheDocument();
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
+  });
+
+  // Scenario: Only a missing carousel is called missing
+  it.each([new ApiError(500, "down"), new Error("offline")])(
+    "offers to try again after %s",
+    (error) => {
+      const refetch = vi.fn();
+      hooks.project.mockReturnValue({ error, refetch });
+      render(<CreateWorkspacePage />);
+      expect(screen.getByRole("alert")).toHaveTextContent("workspace");
+      expect(screen.queryByText("errors.projectNotFound")).toBeNull();
+      fireEvent.click(screen.getByRole("button", { name: "retry" }));
+      expect(refetch).toHaveBeenCalledOnce();
+    },
+  );
+
+  // Scenario: A failed refresh keeps the content
+  it("keeps the workspace when reading it again fails", () => {
+    hooks.project.mockReturnValue({
+      data: project,
+      error: new ApiError(500, "down"),
+    });
+    render(<CreateWorkspacePage />);
+    expect(screen.queryByText("workspace")).toBeNull();
+    expect(screen.queryByText("errors.projectNotFound")).toBeNull();
   });
 
   it("does not fetch workflow state for a project that never started", () => {

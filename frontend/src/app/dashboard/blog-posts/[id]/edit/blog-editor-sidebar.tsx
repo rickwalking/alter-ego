@@ -71,6 +71,8 @@ export function BlogEditorSidebar({
       <VersionHistorySidebar
         versions={data.versions}
         loading={data.versionsLoading}
+        loadFailed={data.versionsFailed}
+        onRetryLoad={data.retryVersions}
         currentText={snapshotText(draft.document)}
         disabled={busy}
         onRestore={(versionNumber) => editor.handleRestore(versionNumber)}

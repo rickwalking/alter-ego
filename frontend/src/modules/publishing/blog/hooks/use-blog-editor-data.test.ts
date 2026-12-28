@@ -60,6 +60,23 @@ describe("useBlogEditorData", () => {
     expect(result.current.personaId).toBe("b");
   });
 
+  // Scenario: The versions cannot be read (loading-signs-studio-ae0771)
+  it("tells that the versions could not be read, and reads them again", async () => {
+    mockFetch.mockImplementation(() =>
+      Promise.resolve(new Response(null, { status: 500 })),
+    );
+    const { result } = renderHook(() => useBlogEditorData("p-1", 2), {
+      wrapper,
+    });
+    await waitFor(() => expect(result.current.versionsFailed).toBe(true));
+    mockFetch.mockResolvedValue(
+      jsonResponse([{ version_number: 1, snapshot: {} }]),
+    );
+    act(() => result.current.retryVersions());
+    await waitFor(() => expect(result.current.versions).toHaveLength(1));
+    expect(result.current.versionsFailed).toBe(false);
+  });
+
   it("has no persona when none exist", async () => {
     mockFetch.mockImplementation(() =>
       Promise.resolve(jsonResponse({ items: [] })),

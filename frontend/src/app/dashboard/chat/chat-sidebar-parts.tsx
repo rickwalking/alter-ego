@@ -1,4 +1,5 @@
 import { NeonSpinner } from "@/components/atoms/neon-spinner";
+import { LoadProblem } from "@/components/molecules/load-problem";
 import {
   LoadingRegion,
   SkeletonLine,
@@ -85,6 +86,24 @@ export function ChatSidebarNoMatches({
     >
       {label}
     </p>
+  );
+}
+
+/** How to read again what could not be read. */
+export interface ChatSidebarRetry {
+  onRetry: () => void;
+  retrying: boolean;
+}
+
+/** Says that the conversations could not be read, below the ones it has. */
+export function ChatSidebarProblem({
+  problem,
+}: Readonly<{
+  problem?: ChatSidebarRetry | null;
+}>): React.ReactElement | null {
+  if (!problem) return null;
+  return (
+    <LoadProblem what="conversations" className="px-3 py-2.5" {...problem} />
   );
 }
 

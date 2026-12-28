@@ -74,13 +74,15 @@ export function PersonalCreate(): React.ReactElement {
     },
     [clearError],
   );
-  const { personas, loading: personasLoading } = usePersonas();
+  const personasLoad = usePersonas();
+  const { personas } = personasLoad;
   const selectPersona = useCallback(
     (personaId: string) => handleChange({ personaId }),
     [handleChange],
   );
   useDefaultPersona(personas, selectPersona);
-  const { rubrics: allRubrics, loading: rubricsLoading } = useRubrics();
+  const rubricsLoad = useRubrics();
+  const { rubrics: allRubrics } = rubricsLoad;
   const rubrics = useMemo(() => carouselRubrics(allRubrics), [allRubrics]);
   const selectRubric = useCallback(
     (rubricId: string) => handleChange({ rubricId }),
@@ -117,7 +119,7 @@ export function PersonalCreate(): React.ReactElement {
 
       <div className="p-7">
         <CreateFormStatus
-          lists={[personasLoading, rubricsLoading, themesLoading]}
+          lists={[personasLoad.loading, rubricsLoad.loading, themesLoading]}
         />
         <CreateProgressSteps
           activeStepId={CREATE_STEP_IDS.BRIEF}
@@ -135,8 +137,8 @@ export function PersonalCreate(): React.ReactElement {
               onChange={handleChange}
               personas={personas}
               rubrics={rubrics}
-              personasLoading={personasLoading}
-              rubricsLoading={rubricsLoading}
+              personasLoad={personasLoad}
+              rubricsLoad={rubricsLoad}
             />
             <CreateTopicSection form={form} onChange={handleChange} />
             {isPovForm(form) && (

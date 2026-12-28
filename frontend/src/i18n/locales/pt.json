@@ -56,7 +56,8 @@
       "label": "Empresa",
       "loading": "Carregando...",
       "error": "Não foi possível carregar as empresas.",
-      "retry": "Tentar de novo"
+      "retry": "Tentar de novo",
+      "unavailable": "Não carregada"
     }
   },
   "home": {
@@ -360,7 +361,8 @@
         "interview": "Entrevista",
         "data": "Dados"
       }
-    }
+    },
+    "tryAgain": "Tentar de novo"
   },
   "blog": {
     "title": "Blog",
@@ -3586,5 +3588,13 @@
     "documents": "Carregando os documentos…",
     "conversations": "Carregando as conversas…",
     "opening": "Abrindo…"
+  },
+  "loadProblem": {
+    "retry": "Tentar de novo",
+    "workspace": "Não foi possível carregar o carrossel.",
+    "conversations": "Não foi possível carregar as conversas.",
+    "personas": "Não foi possível carregar as personas. Você pode começar sem escolher uma.",
+    "rubrics": "Não foi possível carregar as rubricas. Você pode começar com a rubrica padrão.",
+    "versions": "Não foi possível carregar as versões."
   }
 }
