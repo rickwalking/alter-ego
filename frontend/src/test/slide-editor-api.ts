@@ -185,7 +185,7 @@ export class SlideEditorApi {
       revision: this.revision,
       based_on: this.basedOn,
       saved_at: null,
-      title: "Seguro de vida",
+      title: "Seguro **de vida**",
       stage: this.stage,
       languages: this.languages,
       running: this.running,

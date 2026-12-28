@@ -66,6 +66,14 @@ beforeEach(() => {
   api = new SlideEditorApi();
 });
 
+// Scenario: A title with marks
+it("shows the title of the carousel without its marks", async () => {
+  await open();
+  expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
+    /^Seguro de vida$/,
+  );
+});
+
 describe("typing", () => {
   // Scenario: Typing on the slide
   it("shows the text beside the slide and saves it", async () => {
