@@ -32,6 +32,7 @@ from .slide_edit import router as slide_edit_router
 from .slide_editor import router as slide_editor_router
 from .slide_editor_finish import router as slide_editor_finish_router
 from .slide_editor_library import router as slide_editor_library_router
+from .slide_editor_photos import router as slide_editor_photos_router
 from .slide_editor_picture_requests import (
     router as slide_editor_picture_requests_router,
 )
@@ -69,6 +70,7 @@ router.include_router(slide_edit_router, prefix=PREFIX)
 router.include_router(slide_editor_router, prefix=PREFIX)
 router.include_router(slide_editor_finish_router, prefix=PREFIX)
 router.include_router(slide_editor_library_router, prefix=PREFIX)
+router.include_router(slide_editor_photos_router, prefix=PREFIX)
 router.include_router(slide_editor_picture_requests_router, prefix=PREFIX)
 router.include_router(slide_editor_pictures_router, prefix=PREFIX)
 router.include_router(slide_editor_reword_router, prefix=PREFIX)

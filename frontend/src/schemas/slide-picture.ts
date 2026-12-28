@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { photoCreditSchema } from "./slide-look";
 
 const pictureChoiceSchema = z.object({
   /** The carousel it belongs to; null for a photo of the person. */
@@ -19,8 +20,25 @@ export const pictureChoicesSchema = z.object({
   next_offset: z.number().nullable(),
 });
 
-/** `POST /api/carousels/{id}/editor/picture-choices` and its `/upload`. */
-export const keptPictureSchema = z.object({ picture: z.string() });
+/** `POST /api/carousels/{id}/editor/picture-choices`, its `/upload`, and `/photos`. */
+export const keptPictureSchema = z.object({
+  picture: z.string(),
+  credit: photoCreditSchema.nullable().default(null),
+});
+
+const foundPhotoSchema = z.object({
+  title: z.string(),
+  small: z.string(),
+  credit: photoCreditSchema,
+});
+
+/** `GET /api/carousels/{id}/editor/photos`. */
+export const foundPhotosSchema = z.object({
+  photos: z.array(foundPhotoSchema),
+  next_offset: z.number().nullable(),
+  /** A person first says that they know about the rights of whoever is on it. */
+  asks_for_rights: z.boolean(),
+});
 
 const pictureRequestSchema = z.object({
   id: z.string(),
@@ -51,4 +69,6 @@ export type PictureRequests = z.infer<typeof pictureRequestsSchema>;
 export type PictureChoice = z.infer<typeof pictureChoiceSchema>;
 export type PictureGroup = z.infer<typeof pictureGroupSchema>;
 export type PictureChoices = z.infer<typeof pictureChoicesSchema>;
+export type FoundPhoto = z.infer<typeof foundPhotoSchema>;
+export type FoundPhotos = z.infer<typeof foundPhotosSchema>;
 export type KeptPicture = z.infer<typeof keptPictureSchema>;

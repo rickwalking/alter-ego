@@ -4,13 +4,18 @@ import { useId, useState } from "react";
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import { useKeepPicture } from "../hooks/use-pictures";
-import { PICTURE_SOURCES, PICTURE_TYPES } from "../look-constants";
+import {
+  PHOTO_LIBRARY,
+  PICTURE_PLACES,
+  PICTURE_TYPES,
+} from "../look-constants";
 import type {
   PictureDialogProps,
-  PictureSource,
+  PicturePlaceName,
   PictureUploadProps,
 } from "../types-picture";
 import { Choice } from "./choice";
+import { PhotoSearch } from "./photo-search";
 import { PictureList } from "./picture-list";
 
 /** Send a picture from the computer or the phone. */
@@ -58,8 +63,11 @@ export function PictureDialog({
   onKept,
 }: Readonly<PictureDialogProps>): React.ReactElement {
   const t = useTranslations("slideEditor.pictureChoice");
-  const [source, setSource] = useState<PictureSource>(PICTURE_SOURCES[0]);
-  const { busy, problem, choose, send } = useKeepPicture({ projectId, onKept });
+  const [source, setSource] = useState<PicturePlaceName>(PICTURE_PLACES[0]);
+  const { busy, problem, choose, send, take } = useKeepPicture({
+    projectId,
+    onKept,
+  });
   return (
     <div className="flex flex-col gap-4">
       <p className="text-sm text-text-muted">{t("hint")}</p>
@@ -73,20 +81,24 @@ export function PictureDialog({
         label={t("from")}
         hideLabel
         value={source}
-        options={PICTURE_SOURCES.map((value) => ({
+        options={PICTURE_PLACES.map((value) => ({
           value,
           label: t(`sources.${value}`),
         }))}
         onChoose={setSource}
       />
-      <PictureList
-        key={source}
-        projectId={projectId}
-        source={source}
-        chosen={chosen}
-        busy={busy}
-        onChoose={choose}
-      />
+      {source === PHOTO_LIBRARY ? (
+        <PhotoSearch projectId={projectId} busy={busy} onTake={take} />
+      ) : (
+        <PictureList
+          key={source}
+          projectId={projectId}
+          source={source}
+          chosen={chosen}
+          busy={busy}
+          onChoose={choose}
+        />
+      )}
     </div>
   );
 }

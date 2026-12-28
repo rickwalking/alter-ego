@@ -1,9 +1,17 @@
 import { z } from "zod";
 
+/** Who took a photo of others, how it may be used, and the page that says so. */
+export const photoCreditSchema = z.object({
+  author: z.string(),
+  licence: z.string(),
+  page: z.string(),
+});
+
 const backdropSchema = z.object({
   source: z.enum(["picture", "gradient", "flat"]),
   /** One a person chose in the place of the slide's own. */
   picture: z.string().nullable().default(null),
+  credit: photoCreditSchema.nullable().default(null),
   color: z.string(),
   color_to: z.string(),
   angle: z.number(),

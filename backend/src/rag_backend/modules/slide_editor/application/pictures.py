@@ -12,7 +12,7 @@ import hashlib
 import re
 import tempfile
 from collections.abc import Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from functools import lru_cache
 from io import BytesIO
 from pathlib import Path
@@ -22,7 +22,10 @@ from rag_backend.domain.models import CarouselProject
 from rag_backend.domain.models.slide_look import (
     CHOSEN_PICTURES_DIR,
     EARLIER_PICTURES_DIR,
+    PhotoCredit,
     chosen_file,
+    clean_look,
+    look_of,
     picture_of,
 )
 from rag_backend.modules.slide_editor.constants import (
@@ -39,11 +42,21 @@ _NAME = re.compile(
 )
 _FOLDERS = (CHOSEN_PICTURES_DIR, "", EARLIER_PICTURES_DIR)
 _NAME_LENGTH = 32
+_CREDIT_SUFFIX = ".json"
 _SMALL = (176, 220)
 _SMALL_QUALITY = 70
 _SMALL_URL = "data:image/webp;base64,"
 _KEPT_SMALL = 512
 """How many small pictures stay in memory, at a few kilobytes each."""
+
+
+@dataclass(frozen=True)
+class NewPicture:
+    """A picture to keep; ``credit`` when it is a photo of others."""
+
+    content: bytes
+    suffix: str
+    credit: PhotoCredit | None = None
 
 
 @dataclass(frozen=True)
@@ -119,24 +132,68 @@ def drawn_picture(project: CarouselProject, picture: str) -> str | None:
     return None
 
 
-def keep_picture(project: CarouselProject, content: bytes, suffix: str) -> str:
+def keep_picture(project: CarouselProject, new: NewPicture) -> str:
     """Keep a picture for the slides of the carousel; returns its name for a look.
 
-    It is written outside the folder first: the files of a carousel are made from a
-    copy of the whole folder, which may be taken at any moment.
+    Its credit is written first, so a photo of others is never there without one.
     """
     folder = _folder(project)
     if folder is None or not folder.is_dir():
         raise EditorRefusalError(CODE_WAITING_FOR_PICTURES)
-    picture = f"{hashlib.sha256(content).hexdigest()[:_NAME_LENGTH]}{suffix}"
+    name = hashlib.sha256(new.content).hexdigest()[:_NAME_LENGTH]
+    picture = f"{name}{new.suffix}"
     place = folder.parent / chosen_file(picture)
-    if not place.is_file():
-        place.parent.mkdir(exist_ok=True)
-        with tempfile.TemporaryDirectory(dir=folder.parent) as writing:
-            written = Path(writing) / picture
-            written.write_bytes(content)
-            written.replace(place)
+    if new.credit is not None:
+        credit = new.credit.model_dump_json().encode()
+        _write_once(place.with_suffix(_CREDIT_SUFFIX), credit, folder.parent)
+    _write_once(place, new.content, folder.parent)
     return picture
+
+
+def _write_once(place: Path, content: bytes, beside: Path) -> None:
+    """Write a file that is not there yet, outside its folder first.
+
+    The files of a carousel are made from a copy of the whole folder, which may be
+    taken at any moment.
+    """
+    if place.is_file():
+        return
+    place.parent.mkdir(exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=beside) as writing:
+        written = Path(writing) / place.name
+        written.write_bytes(content)
+        written.replace(place)
+
+
+def credit_of(project: CarouselProject, name: str) -> PhotoCredit | None:
+    """The credit kept with the picture ``name``; None when it is no photo of others."""
+    file = picture_file(project, name)
+    if file is None or file.parent.name != CHOSEN_PICTURES_DIR:
+        return None
+    credit = file.with_suffix(_CREDIT_SUFFIX)
+    if not credit.is_file():
+        return None
+    return PhotoCredit.model_validate_json(credit.read_bytes())
+
+
+def with_credits(
+    project: CarouselProject, slides: Sequence[SlideWork]
+) -> tuple[SlideWork, ...]:
+    """The slides with the credit kept for each picture, whatever a page sent."""
+    return tuple(_credited(project, slide) for slide in slides)
+
+
+def _credited(project: CarouselProject, slide: SlideWork) -> SlideWork:
+    look = look_of(slide.look)
+    if look is None or look.backdrop is None:
+        return slide
+    picture = look.backdrop.picture
+    kept = credit_of(project, f"{CHOSEN_PICTURES_DIR}/{picture}") if picture else None
+    if kept == look.backdrop.credit:
+        return slide
+    backdrop = look.backdrop.model_copy(update={"credit": kept})
+    credited = look.model_copy(update={"backdrop": backdrop})
+    return replace(slide, look=clean_look(credited.model_dump()))
 
 
 def refuse_gone_pictures(
@@ -178,10 +235,13 @@ def _small(file: Path, made: int) -> str:
 
 __all__ = [
     "KeptPicture",
+    "NewPicture",
     "carousel_pictures",
+    "credit_of",
     "drawn_picture",
     "keep_picture",
     "picture_file",
     "refuse_gone_pictures",
     "small_picture",
+    "with_credits",
 ]

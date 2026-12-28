@@ -49,22 +49,48 @@ Words = Annotated[
 ]
 Language = Literal["pt", "en"]
 PictureName = Annotated[str, StringConstraints(pattern=r"^[0-9a-f]{32}\.(?:jpg|webp)$")]
+AUTHOR_MAX_CHARS = 60
+"""As much as fits beside the picture with the words around it."""
+Author = Annotated[
+    str,
+    StringConstraints(strip_whitespace=True, min_length=1, max_length=AUTHOR_MAX_CHARS),
+]
+Licence = Annotated[
+    str,
+    StringConstraints(pattern=r"^(?:CC BY \d\.\d(?: [a-z-]{2,8})?|CC0|Public domain)$"),
+]
+PhotoPage = Annotated[
+    str,
+    StringConstraints(
+        pattern=r"^https://commons\.wikimedia\.org/wiki/\S+$", max_length=1000
+    ),
+]
 
 
 class _Part(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
 
 
+class PhotoCredit(_Part):
+    """Who took a photo of others, how it may be used, and the page that says so."""
+
+    author: Author
+    licence: Licence
+    page: PhotoPage
+
+
 class Backdrop(_Part):
     """What lies behind the texts.
 
-    ``picture`` is one a person chose in the place of the slide's own.
+    ``picture`` is one a person chose in the place of the slide's own; ``credit`` is
+    its author when it is a photo of others.
     ``focus_x`` and ``focus_y`` say which point of the picture stays in view; without
     them it is the template's own.
     """
 
     source: Literal["picture", "gradient", "flat"] = "picture"
     picture: PictureName | None = None
+    credit: PhotoCredit | None = None
     color: Color = "#101418"
     color_to: Color = "#2b3440"
     angle: Angle = 180
@@ -208,6 +234,13 @@ class SlideLook(_Part):
             return None
         return chosen_file(self.backdrop.picture)
 
+    @property
+    def shown_credit(self) -> PhotoCredit | None:
+        """The credit of the picture the slide shows; None when it needs none."""
+        if self.picture_file is None or self.backdrop is None:
+            return None
+        return self.backdrop.credit
+
     def styles_of(self, language: str) -> Mapping[str, TextStyle]:
         """The styled texts of one language, by path."""
         return next((v for name, v in self.texts.items() if name == language), {})
@@ -271,6 +304,7 @@ def with_styling(
 
 
 __all__ = [
+    "AUTHOR_MAX_CHARS",
     "CHOSEN_PICTURES_DIR",
     "EARLIER_PICTURES_DIR",
     "LABEL_MAX_CHARS",
@@ -282,6 +316,7 @@ __all__ = [
     "Label",
     "Move",
     "PartColors",
+    "PhotoCredit",
     "Shade",
     "SlideLook",
     "TextStyle",

@@ -13,6 +13,7 @@ import type {
 export const NEW_BACKDROP: Backdrop = {
   source: "picture",
   picture: null,
+  credit: null,
   color: "#101418",
   color_to: "#2b3440",
   angle: 180,
@@ -65,6 +66,7 @@ export const PLAIN_TEXT: TextStyle = {
 /** Another picture is seen whole again, where the template looks at it. */
 export const NEW_PLACE: Partial<Backdrop> = {
   source: "picture",
+  credit: null,
   focus_x: null,
   focus_y: null,
   zoom: NEW_BACKDROP.zoom,
@@ -76,6 +78,13 @@ export const PICTURE_SOURCES = [
   "other_carousels",
   "photos",
 ] as const;
+
+/** The library of photos of real people and places, beside the places above. */
+export const PHOTO_LIBRARY = "library";
+export const PICTURE_PLACES = [...PICTURE_SOURCES, PHOTO_LIBRARY] as const;
+
+/** How long a name to look for can be. */
+export const PHOTO_NAME = { min: 2, max: 100 } as const;
 
 /** The files that can be sent. */
 export const PICTURE_TYPES = "image/jpeg,image/png,image/webp";
@@ -98,6 +107,8 @@ export const PICTURE_PROBLEMS = {
     "creator_asset_truncated",
   ],
   gone: [HTTP_STATUS.NOT_FOUND],
+  notFree: ["photo_not_free"],
+  unreachable: ["photos_unreachable"],
   tooOften: [HTTP_STATUS.TOO_MANY_REQUESTS],
   failed: [],
 } as const;

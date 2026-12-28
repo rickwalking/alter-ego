@@ -2970,7 +2970,8 @@
       "sources": {
         "this_carousel": "Deste carrossel",
         "other_carousels": "De outros carrosséis",
-        "photos": "Minhas fotos"
+        "photos": "Minhas fotos",
+        "library": "Pessoas e lugares reais"
       },
       "picture": "Usar a imagem {number}",
       "more": "Mostrar mais carrosséis",
@@ -2986,7 +2987,23 @@
         "notAPicture": "Este arquivo não é uma imagem que dá para usar. Envie um JPEG, PNG ou WebP sem animação.",
         "gone": "Esta imagem não está mais lá. Escolha outra.",
         "tooOften": "Muitos pedidos em pouco tempo. Espere um minuto e tente de novo.",
-        "failed": "Não foi possível usar esta imagem. O slide continua como estava."
+        "failed": "Não foi possível usar esta imagem. O slide continua como estava.",
+        "notFree": "Esta foto não pode mais ser usada. Escolha outra.",
+        "unreachable": "O Wikimedia Commons não respondeu. Tente de novo em instantes."
+      },
+      "library": {
+        "label": "Quem ou o quê?",
+        "hint": "Fotos do Wikimedia Commons que podem ser editadas e usadas por empresas. O autor aparece na lateral do slide.",
+        "search": "Buscar",
+        "none": "Nenhuma foto livre encontrada para “{name}”. Tente outro nome ou envie uma foto que você pode publicar.",
+        "results": "Fotos de “{name}”",
+        "use": "Usar a foto {title}, de {author}",
+        "details": "Ver no Commons (abre em outra aba)",
+        "more": "Mostrar mais fotos",
+        "publicDomain": "domínio público",
+        "person": "A licença cobre a foto, não a pessoa. Não use a foto para dar a entender que ela apoia algo.",
+        "rights": "A licença libera a foto, mas não a imagem da pessoa. Para divulgar uma empresa no Brasil, pode ser preciso a autorização de quem aparece.",
+        "confirm": "Eu entendi e respondo pelo uso da imagem"
       }
     },
     "askPicture": {

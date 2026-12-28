@@ -23,6 +23,11 @@ from rag_backend.modules.slide_editor.application.drawing import (
 from rag_backend.modules.slide_editor.application.own_phrases import (
     banned_in_own_words,
 )
+from rag_backend.modules.slide_editor.application.photos import (
+    FoundPhotos,
+    PhotoLibrary,
+    fetch_photo,
+)
 from rag_backend.modules.slide_editor.application.picture_requests import (
     PictureRun,
     SlideDesigner,
@@ -38,11 +43,14 @@ from rag_backend.modules.slide_editor.application.picture_source import (
 )
 from rag_backend.modules.slide_editor.application.pictures import (
     KeptPicture,
+    NewPicture,
     carousel_pictures,
+    credit_of,
     keep_picture,
     picture_file,
     refuse_gone_pictures,
     small_picture,
+    with_credits,
 )
 from rag_backend.modules.slide_editor.application.reword import (
     Rewording,
@@ -63,6 +71,7 @@ from rag_backend.modules.slide_editor.application.work import (
 from rag_backend.modules.slide_editor.bootstrap import (
     hidden_texts,
     overflowing,
+    photo_library,
     picture_log,
     slide_drafts,
     slide_pictures,
@@ -70,8 +79,11 @@ from rag_backend.modules.slide_editor.bootstrap import (
 )
 from rag_backend.modules.slide_editor.constants import (
     CODE_NOTHING_TO_FINISH,
+    CODE_PHOTO_NOT_FREE,
+    CODE_PHOTOS_UNREACHABLE,
     CODE_PICTURE_GONE,
     CODE_PICTURES_STARTED,
+    CODE_RIGHTS_NOT_CONFIRMED,
     CODE_SLIDES_NOT_APPROVED,
     CODE_TEXT_IN_THE_WAY,
     CODE_TEXT_TOO_LARGE,
@@ -83,6 +95,7 @@ from rag_backend.modules.slide_editor.constants import (
     FEEDBACK_MAX_CHARS,
     MAX_LIST_POINTS,
     MAX_TEXTS_PER_LANGUAGE,
+    PICTURE_ENOUGH,
     PICTURE_WISH_MAX_CHARS,
     PICTURE_WISH_MIN_CHARS,
     TEXT_MAX_CHARS,
@@ -119,8 +132,11 @@ from rag_backend.modules.slide_editor.infrastructure.picture_rows import (
 
 __all__ = [
     "CODE_NOTHING_TO_FINISH",
+    "CODE_PHOTOS_UNREACHABLE",
+    "CODE_PHOTO_NOT_FREE",
     "CODE_PICTURES_STARTED",
     "CODE_PICTURE_GONE",
+    "CODE_RIGHTS_NOT_CONFIRMED",
     "CODE_SLIDES_NOT_APPROVED",
     "CODE_TEXT_IN_THE_WAY",
     "CODE_TEXT_TOO_LARGE",
@@ -132,6 +148,7 @@ __all__ = [
     "FEEDBACK_MAX_CHARS",
     "MAX_LIST_POINTS",
     "MAX_TEXTS_PER_LANGUAGE",
+    "PICTURE_ENOUGH",
     "PICTURE_WISH_MAX_CHARS",
     "PICTURE_WISH_MIN_CHARS",
     "TEXT_MAX_CHARS",
@@ -143,11 +160,14 @@ __all__ = [
     "EditorDeck",
     "EditorRefusalError",
     "EditorStage",
+    "FoundPhotos",
     "KeptPicture",
     "ModelDesigner",
     "ModelWriter",
+    "NewPicture",
     "OpenDraft",
     "Painter",
+    "PhotoLibrary",
     "PictureMode",
     "PictureRequest",
     "PictureRun",
@@ -175,7 +195,9 @@ __all__ = [
     "banned_in_own_words",
     "carousel_pictures",
     "changed_slides",
+    "credit_of",
     "drawing_file",
+    "fetch_photo",
     "has_open_edits",
     "hidden_texts",
     "hold_carousel",
@@ -185,6 +207,7 @@ __all__ = [
     "newly_approved",
     "open_deck",
     "overflowing",
+    "photo_library",
     "picture_being_changed",
     "picture_file",
     "picture_log",
@@ -203,4 +226,5 @@ __all__ = [
     "start_picture",
     "start_rewording",
     "text_limits",
+    "with_credits",
 ]

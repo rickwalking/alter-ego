@@ -60,6 +60,7 @@ from rag_backend.domain.constants.creator_asset import (
 )
 from rag_backend.domain.constants.rate_limits import RATE_LIMIT_CAROUSEL_PUBLISH
 from rag_backend.domain.models import CarouselProject
+from rag_backend.domain.models.slide_look import PhotoCredit
 from rag_backend.domain.protocols import CarouselRepository
 from rag_backend.modules.business_profile import (
     carousel_company_key,
@@ -67,7 +68,10 @@ from rag_backend.modules.business_profile import (
     works_as_member,
 )
 from rag_backend.modules.slide_editor.public import (
+    PICTURE_ENOUGH,
+    NewPicture,
     carousel_pictures,
+    credit_of,
     keep_picture,
     picture_file,
     small_picture,
@@ -80,8 +84,6 @@ _CAROUSELS_AT_ONCE = 4
 _ROWS_AT_ONCE = 40
 """Carousels read to find some with pictures; many have none yet."""
 _LAST_OFFSET = 100_000
-_ENOUGH = (2160, 2700)
-"""A slide in the size of the large files; a bigger picture shows nothing more."""
 
 
 @dataclass(frozen=True)
@@ -119,16 +121,18 @@ class _Desk:
             }
         )
 
-    async def file_of(self, ref: PictureRef) -> Path | None:
-        """The file of a picture this person may use here."""
+    async def picture_of(
+        self, ref: PictureRef
+    ) -> tuple[Path | None, PhotoCredit | None]:
+        """A picture this person may use here, with the credit kept beside it."""
         if ref.carousel_id is None:
-            return (await self.photo_files()).get(ref.name)
+            return (await self.photo_files()).get(ref.name), None
         source: CarouselProject | None = self.carousel
         if ref.carousel_id != self.carousel.id:
             source = await self.carousels.get_project_by_id(ref.carousel_id)
         if source is None or not self.shares(source):
-            return None
-        return picture_file(source, ref.name)
+            return None, None
+        return picture_file(source, ref.name), credit_of(source, ref.name)
 
 
 DeskDep = Annotated[_Desk, Depends()]
@@ -185,12 +189,10 @@ async def picture_choices(
     return PictureChoicesResponse(groups=[group] if group.pictures else [])
 
 
-async def _kept(
-    carousel: CarouselProject, content: bytes, suffix: str
-) -> KeptPictureResponse:
+async def _kept(carousel: CarouselProject, new: NewPicture) -> KeptPictureResponse:
     with named_refusals():
-        picture = await asyncio.to_thread(keep_picture, carousel, content, suffix)
-    return KeptPictureResponse(picture=picture)
+        picture = await asyncio.to_thread(keep_picture, carousel, new)
+    return KeptPictureResponse(picture=picture, credit=new.credit)
 
 
 @router.post(
@@ -204,11 +206,11 @@ async def choose_picture(
 ) -> KeptPictureResponse:
     """Copy it to this carousel, so it stays when the other one changes or goes."""
     del request
-    file = await desk.file_of(body)
+    file, credit = await desk.picture_of(body)
     if file is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail=ERR_IMAGE_NOT_FOUND)
     content = await asyncio.to_thread(file.read_bytes)
-    return await _kept(desk.carousel, content, file.suffix)
+    return await _kept(desk.carousel, NewPicture(content, file.suffix, credit))
 
 
 @router.post(
@@ -224,12 +226,14 @@ async def upload_picture(
     del request
     content = await file.read(CREATOR_ASSET_MAX_BYTES + 1)
     mime = normalize_upload_mime(file.content_type)
-    sent = CreatorAssetUpload(content, mime, enough=_ENOUGH)
+    sent = CreatorAssetUpload(content, mime, enough=PICTURE_ENOUGH)
     try:
         clean = await asyncio.to_thread(validate_and_normalize_creator_asset, sent)
     except CreatorAssetValidationError as exc:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, detail=exc.code) from exc
-    return await _kept(carousel, clean.webp_bytes, CREATOR_ASSET_FILENAME_SUFFIX)
+    return await _kept(
+        carousel, NewPicture(clean.webp_bytes, CREATOR_ASSET_FILENAME_SUFFIX)
+    )
 
 
 __all__ = ["router"]
