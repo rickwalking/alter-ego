@@ -6,6 +6,7 @@ import { NEON_RED, TEXT_MUTED } from "@/constants/neon";
 import type { QueueBoard } from "@/schemas/generation-queue";
 import { QueueBacklogRow } from "./queue-backlog-row";
 import { QueueActiveRow, QueueDeadRow } from "./queue-panel-rows";
+import { QueueSkeleton } from "./queue-skeleton";
 import type { QueuePanelProps } from "./types";
 
 const MINUTES_DIGITS = 0;
@@ -17,6 +18,17 @@ function isEmpty(board: QueueBoard): boolean {
     board.dead.length === 0 &&
     board.backlog.length === 0
   );
+}
+
+/** What went wrong, above the board that stays. */
+function Problem({
+  text,
+}: Readonly<{ text: string | null }>): React.ReactElement | null {
+  return text ? (
+    <p role="alert" className="text-xs" style={{ color: NEON_RED }}>
+      {text}
+    </p>
+  ) : null;
 }
 
 /**
@@ -33,14 +45,16 @@ export function QueuePanel({
   processError,
   onAction,
   onProcess,
-}: Readonly<QueuePanelProps>): React.ReactElement | null {
+}: Readonly<QueuePanelProps>): React.ReactElement {
   const t = useTranslations("workflow.queue");
   if (!board) {
     return error ? (
       <p role="alert" className="text-sm" style={{ color: NEON_RED }}>
         {error}
       </p>
-    ) : null;
+    ) : (
+      <QueueSkeleton />
+    );
   }
   return (
     <section aria-labelledby="queue-panel-title" className="mb-6 space-y-3">
@@ -65,16 +79,9 @@ export function QueuePanel({
           {processPending ? t("processing") : t("processNow")}
         </NeonButton>
       </div>
-      {processError && (
-        <p role="alert" className="text-xs" style={{ color: NEON_RED }}>
-          {processError}
-        </p>
-      )}
-      {actionError && (
-        <p role="alert" className="text-xs" style={{ color: NEON_RED }}>
-          {actionError}
-        </p>
-      )}
+      <Problem text={error} />
+      <Problem text={processError} />
+      <Problem text={actionError} />
       {isEmpty(board) && (
         <p className="text-sm" style={{ color: TEXT_MUTED }}>
           {t("empty")}

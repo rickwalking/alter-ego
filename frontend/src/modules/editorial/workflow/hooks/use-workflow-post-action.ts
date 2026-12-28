@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { authenticatedFetch } from "@/lib/authenticated-fetch";
 import type {
   WorkflowPostActionMessages,
@@ -7,12 +7,15 @@ import type {
 
 export function useWorkflowPostAction(
   messages: WorkflowPostActionMessages,
-  onDone?: () => void,
+  onDone?: () => void | Promise<void>,
 ): WorkflowPostActionResult {
   const [submitting, setSubmitting] = useState(false);
+  const running = useRef(false);
   const [message, setMessage] = useState<string | null>(null);
 
   const post = async (url: string, body: object) => {
+    if (running.current) return;
+    running.current = true;
     setSubmitting(true);
     setMessage(null);
     try {
@@ -25,10 +28,11 @@ export function useWorkflowPostAction(
         throw new Error(messages.failed);
       }
       setMessage(messages.success);
-      onDone?.();
+      await onDone?.();
     } catch (err) {
       setMessage(err instanceof Error ? err.message : messages.failed);
     } finally {
+      running.current = false;
       setSubmitting(false);
     }
   };

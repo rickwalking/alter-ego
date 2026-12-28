@@ -32,6 +32,7 @@ export function InstagramInsightsSection(): React.ReactElement {
       loadFailed={t("loadFailed")}
       isLoading={isLoading}
       isError={isError}
+      tiles={INSTAGRAM_KPI_KEYS.length}
     >
       {data && <InsightsContent data={data} />}
     </InsightsCardShell>

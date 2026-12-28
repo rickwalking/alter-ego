@@ -4,8 +4,9 @@
  * Custom hook for managing blog posts with search/filter (UI-028).
  */
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import type { Dispatch, SetStateAction } from "react";
+import { useLoadOnChange, useLoadState } from "@/lib/use-load-state";
 import type {
   BlogPost,
   BlogPostCreatePayload,
@@ -26,40 +27,47 @@ import {
 } from "../blog-post-list-requests";
 import type { BlogPostFilters, BlogPostList } from "./types";
 
-/** The paged, filtered list: loads on mount and whenever the filters change. */
+/**
+ * The paged, filtered list: loads on mount and whenever the filters change.
+ * Only the newest answer is kept, since the old list stays on the screen.
+ */
 function useBlogPostList(initialFilters: BlogPostFilters): BlogPostList {
   const [posts, setPosts] = useState<BlogPost[]>([]);
   const [total, setTotal] = useState(0);
-  const [loading, setLoading] = useState(false);
+  const { loading, refreshing, begin, finish } = useLoadState();
+  const newest = useRef(0);
   const [error, setError] = useState<string | null>(null);
   const [filters, setFilters] = useState<BlogPostFilters>(initialFilters);
 
   const fetchPosts = useCallback(
     async (activeFilters: BlogPostFilters = filters) => {
+      newest.current += 1;
+      const request = newest.current;
       try {
-        setLoading(true);
+        begin();
         setError(null);
         const page = await fetchBlogPostPage(activeFilters);
+        if (request !== newest.current) return;
         setPosts(page.items);
         setTotal(page.total);
+        finish(true);
       } catch (err) {
+        if (request !== newest.current) return;
         setError(err instanceof Error ? err.message : "An error occurred");
-      } finally {
-        setLoading(false);
+        finish(false);
       }
     },
-    [filters],
+    [filters, begin, finish],
   );
 
-  useEffect(() => {
-    void fetchPosts(filters);
-  }, [fetchPosts, filters]);
+  useLoadOnChange(fetchPosts);
 
   return {
     posts,
     setPosts,
     total,
     loading,
+    refreshing,
     error,
     filters,
     setFilters,
@@ -151,12 +159,13 @@ function blogPostMutations(list: BlogPostList) {
 
 export function useBlogPosts(initialFilters: BlogPostFilters = {}) {
   const list = useBlogPostList(initialFilters);
-  const { posts, total, loading, error, filters, setFilters, fetchPosts } =
-    list;
+  const { posts, total, loading, refreshing, error } = list;
+  const { filters, setFilters, fetchPosts } = list;
   return {
     posts,
     total,
     loading,
+    refreshing,
     error,
     filters,
     setFilters,

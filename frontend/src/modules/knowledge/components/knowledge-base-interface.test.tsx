@@ -36,6 +36,7 @@ vi.mock("../hooks/use-documents", () => ({
   }),
   useCreateDocument: () => ({
     mutate: knowledgeMocks.createDocument,
+    reset: vi.fn(),
   }),
   useDeleteDocument: () => ({
     mutate: knowledgeMocks.deleteDocument,

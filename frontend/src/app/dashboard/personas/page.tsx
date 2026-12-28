@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { NeonSpinner } from "@/components/atoms/neon-spinner";
 import { NeonEntityWorkspace } from "@/components/molecules/neon-entity-workspace";
 import { NeonSearchBar } from "@/components/molecules/neon-search-bar";
 import { NeonTopBar } from "@/components/organisms/neon-top-bar";
@@ -16,6 +15,8 @@ import {
 import { CreatePersonaCard } from "@/app/dashboard/personas/create-persona-card";
 import { PersonaForm } from "@/app/dashboard/personas/persona-form";
 import { PersonaTile } from "@/app/dashboard/personas/persona-tile";
+import { PERSONA_GRID_CLASS } from "@/app/dashboard/personas/constants";
+import { PersonasSkeleton } from "@/app/dashboard/personas/personas-skeleton";
 import { PersonasEmptyState } from "@/app/dashboard/personas/personas-empty-state";
 
 const PAGE_FONT_FAMILY = "Inter, system-ui, sans-serif";
@@ -41,11 +42,7 @@ function PersonaList(props: Readonly<PersonaListProps>): React.ReactElement {
   const t = useTranslations("personas.page");
   const { personas, searchQuery, onCreate, onEdit, onDelete } = props;
   if (props.loading) {
-    return (
-      <div className="flex justify-center py-12">
-        <NeonSpinner size="lg" />
-      </div>
-    );
+    return <PersonasSkeleton />;
   }
   if (props.failed) {
     return (
@@ -60,7 +57,7 @@ function PersonaList(props: Readonly<PersonaListProps>): React.ReactElement {
     return <PersonasEmptyState searchQuery={searchQuery} onCreate={onCreate} />;
   }
   return (
-    <div className="grid grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-4">
+    <div className={PERSONA_GRID_CLASS}>
       {filtered.map((persona) => (
         <PersonaTile
           key={persona.id}

@@ -35,7 +35,7 @@ async function requestBoard(
 export function useWorkflowKanban(archived = false) {
   const t = useTranslations("workflow.errors");
   const [board, setBoard] = useState<WorkflowKanban | null>(null);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const hasBoardRef = useRef(false);
   const latestRequestRef = useRef(0);

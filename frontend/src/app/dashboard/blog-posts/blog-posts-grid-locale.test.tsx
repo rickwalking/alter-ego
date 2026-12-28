@@ -18,6 +18,7 @@ vi.mock("next-intl", () => ({
 const NOOP_ACTIONS: BlogPostActionHandlers = {
   onDelete: () => undefined,
   onHide: () => undefined,
+  hidingId: null,
 };
 
 const POST: DashboardBlogPost = {

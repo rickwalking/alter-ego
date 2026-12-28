@@ -16,7 +16,9 @@ import {
   KNOWN_SOURCE_TYPES,
 } from "@/constants/knowledge-sources";
 import { formatDate } from "@/lib/utils";
+import { RefreshArea } from "@/components/molecules/neon-loading";
 import { carouselSourcesOptions } from "../queries";
+import { CarouselSourcesSkeleton } from "./document-list-skeleton";
 import type {
   CarouselFilterProps,
   CarouselSourceRowProps,
@@ -103,6 +105,7 @@ function SourcesPager({
   offset,
   shown,
   total,
+  waiting,
   onOffsetChange,
 }: Readonly<SourcesPagerProps>): React.ReactElement {
   const t = useTranslations("knowledge.carouselSources");
@@ -114,7 +117,7 @@ function SourcesPager({
       <div className="flex gap-2">
         <NeonButton
           variant="outline"
-          disabled={offset === 0}
+          disabled={waiting || offset === 0}
           onClick={() =>
             onOffsetChange(Math.max(0, offset - CAROUSEL_SOURCES_PAGE_SIZE))
           }
@@ -123,7 +126,7 @@ function SourcesPager({
         </NeonButton>
         <NeonButton
           variant="outline"
-          disabled={offset + shown >= total}
+          disabled={waiting || offset + shown >= total}
           onClick={() => onOffsetChange(offset + CAROUSEL_SOURCES_PAGE_SIZE)}
         >
           {t("next")}
@@ -138,7 +141,7 @@ export function CarouselSourcesPanel(): React.ReactElement {
   const t = useTranslations("knowledge.carouselSources");
   const [offset, setOffset] = useState(0);
   const [projectId, setProjectId] = useState(ALL_CAROUSELS);
-  const { data, isError } = useQuery({
+  const { data, isError, isPlaceholderData } = useQuery({
     ...carouselSourcesOptions(offset, projectId),
     placeholderData: keepPreviousData,
   });
@@ -147,7 +150,7 @@ export function CarouselSourcesPanel(): React.ReactElement {
     setOffset(0);
   };
 
-  if (isError) {
+  if (isError && !data) {
     return (
       <p
         role="alert"
@@ -158,14 +161,7 @@ export function CarouselSourcesPanel(): React.ReactElement {
     );
   }
   if (!data) {
-    return (
-      <p
-        role="status"
-        className="py-12 text-center text-[var(--color-muted-foreground)]"
-      >
-        {t("loading")}
-      </p>
-    );
+    return <CarouselSourcesSkeleton />;
   }
   if (data.total === 0 && projectId === ALL_CAROUSELS) {
     return (
@@ -182,16 +178,19 @@ export function CarouselSourcesPanel(): React.ReactElement {
         value={projectId}
         onChange={choose}
       />
-      <ul className="space-y-3">
-        {data.items.map((source) => (
-          <CarouselSourceRow key={source.id} source={source} />
-        ))}
-      </ul>
+      <RefreshArea refreshing={isPlaceholderData}>
+        <ul className="space-y-3">
+          {data.items.map((source) => (
+            <CarouselSourceRow key={source.id} source={source} />
+          ))}
+        </ul>
+      </RefreshArea>
       {data.total > 0 && (
         <SourcesPager
           offset={data.offset}
           shown={data.items.length}
           total={data.total}
+          waiting={isPlaceholderData}
           onOffsetChange={setOffset}
         />
       )}

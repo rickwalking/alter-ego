@@ -10,7 +10,11 @@ import {
   completedStepsBefore,
 } from "@/app/dashboard/create/step-ids";
 import { useCreateWorkspace } from "./use-create-workspace";
-import { WorkspaceLoading, WorkspaceNotFound } from "./create-workspace-parts";
+import { WorkspaceNotFound } from "./create-workspace-parts";
+import {
+  WorkspaceBodySkeleton,
+  WorkspacePageSkeleton,
+} from "./workspace-skeleton";
 import { WorkspaceBody } from "./workspace-body";
 import { BoardSequenceNavigation } from "./board-sequence-navigation";
 
@@ -22,7 +26,7 @@ export default function CreateWorkspacePage(): React.ReactElement {
   const project = projectQuery.data;
 
   if (projectQuery.isLoading || editorialWorkflow.settling) {
-    return <WorkspaceLoading />;
+    return <WorkspacePageSkeleton />;
   }
   if (projectQuery.isError || !project) {
     return <WorkspaceNotFound />;
@@ -58,7 +62,7 @@ export default function CreateWorkspacePage(): React.ReactElement {
         />
 
         {hasActiveWorkflow && progressActiveStep !== activeStepId ? (
-          <WorkspaceLoading />
+          <WorkspaceBodySkeleton />
         ) : (
           <WorkspaceBody workspace={workspace} project={project} />
         )}

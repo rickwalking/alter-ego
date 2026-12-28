@@ -55,7 +55,8 @@ export function VoiceMatchScorer({
         rows={4}
       />
       <NeonButton
-        disabled={loading || !text.trim()}
+        loading={loading}
+        disabled={!text.trim()}
         onClick={() => void scoreText()}
       >
         {t("actions.scoreVoice")}

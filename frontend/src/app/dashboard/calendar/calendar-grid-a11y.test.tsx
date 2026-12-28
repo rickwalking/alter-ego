@@ -71,7 +71,6 @@ describe("calendar grid accessibility", () => {
   it("makes the header title the page heading", () => {
     render(
       <CalendarHeader
-        loading={false}
         onSchedule={() => undefined}
         sync={{ syncing: false, syncedAt: null, onSync: () => undefined }}
       />,

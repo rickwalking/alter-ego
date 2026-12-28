@@ -40,7 +40,8 @@ export function ScheduledPublishPicker({
       </div>
       <NeonButton
         onClick={() => void handleSchedule()}
-        disabled={submitting || !datetime}
+        loading={submitting}
+        disabled={!datetime}
       >
         {submitting ? t("scheduling") : t("schedule")}
       </NeonButton>

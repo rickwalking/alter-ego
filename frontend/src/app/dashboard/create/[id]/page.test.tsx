@@ -294,10 +294,11 @@ beforeEach(() => {
 });
 
 describe("CreateWorkspacePage", () => {
-  it("shows a spinner while the project loads", () => {
+  // Scenario: The first load shows the shape of the content
+  it("shows the shape of the workspace while the project loads", () => {
     hooks.project.mockReturnValue({ isLoading: true, isError: false });
     render(<CreateWorkspacePage />);
-    expect(screen.getByText("spinner")).toBeInTheDocument();
+    expect(screen.getByTestId("loading-workspace")).toBeInTheDocument();
   });
 
   /** Gherkin: review-without-files-ae0751.feature */
@@ -305,7 +306,7 @@ describe("CreateWorkspacePage", () => {
   it("shows a loading sign until the step is known", () => {
     hooks.workflow.mockReturnValue({ state: null, settling: true });
     render(<CreateWorkspacePage />);
-    expect(screen.getByText("spinner")).toBeInTheDocument();
+    expect(screen.getByTestId("loading-workspace")).toBeInTheDocument();
     expect(screen.queryByText("start-with")).toBeNull();
   });
 
@@ -313,7 +314,7 @@ describe("CreateWorkspacePage", () => {
   it("shows no brief while it moves to the present step", () => {
     setWorkflow(workflowState());
     render(<CreateWorkspacePage />);
-    expect(screen.getByText("spinner")).toBeInTheDocument();
+    expect(screen.getByTestId("loading-workspace")).toBeInTheDocument();
     expect(screen.queryByText("start-with")).toBeNull();
   });
 

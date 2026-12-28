@@ -261,10 +261,11 @@ describe("BlogPostEditPage (AE-0424)", () => {
     slotsPending.mockReturnValue(false);
   });
 
-  it("shows a spinner while loading", () => {
+  // Scenario: The first load shows the shape of the content
+  it("shows the shape of the editor while loading", () => {
     editorState.mockReturnValue(state({ post: undefined, loading: true }));
-    const { container } = render(<BlogPostEditPage />);
-    expect(container.querySelector(".h-64")).not.toBeNull();
+    render(<BlogPostEditPage />);
+    expect(screen.getByTestId("loading-post")).toBeInTheDocument();
   });
 
   it("is read-only while the generation is in progress", () => {

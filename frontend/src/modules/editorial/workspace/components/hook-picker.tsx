@@ -63,7 +63,8 @@ export function HookPicker({
       </p>
       <NeonButton
         size="sm"
-        disabled={invalid || save.isPending}
+        loading={save.isPending}
+        disabled={invalid}
         onClick={() => save.mutate({ projectId, hookText: hook.trim() })}
       >
         {save.isPending ? t("saving") : t("save")}

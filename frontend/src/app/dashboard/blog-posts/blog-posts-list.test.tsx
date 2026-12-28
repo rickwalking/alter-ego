@@ -11,6 +11,7 @@ import type { BlogPostActionHandlers } from "@/app/dashboard/blog-posts/types";
 const NOOP_ACTIONS: BlogPostActionHandlers = {
   onDelete: () => undefined,
   onHide: () => undefined,
+  hidingId: null,
 };
 
 function makePost(overrides: Partial<DashboardBlogPost>): DashboardBlogPost {
@@ -108,6 +109,7 @@ describe("BlogPostsFilters counter (AE-0411)", () => {
   it("shows the real count", () => {
     render(
       <BlogPostsFilters
+        loading={false}
         statusFilter=""
         onStatusFilterChange={noop}
         shownCount={2}
@@ -121,6 +123,7 @@ describe("BlogPostsFilters counter (AE-0411)", () => {
   it("uses the singular for one post", () => {
     render(
       <BlogPostsFilters
+        loading={false}
         statusFilter=""
         onStatusFilterChange={noop}
         shownCount={1}
@@ -133,6 +136,7 @@ describe("BlogPostsFilters counter (AE-0411)", () => {
   it("shows shown-of-total when filters hide posts", () => {
     render(
       <BlogPostsFilters
+        loading={false}
         statusFilter="draft"
         onStatusFilterChange={noop}
         shownCount={1}

@@ -2,7 +2,6 @@
 
 import { useTranslations } from "next-intl";
 import { NeonTopBar } from "@/components/organisms/neon-top-bar";
-import { NeonSpinner } from "@/components/atoms/neon-spinner";
 import { WORKFLOW_PHASE_STATUS } from "@/constants/workflow";
 import { CREATE_STEP_IDS } from "@/app/dashboard/create/step-ids";
 import { WorkflowFailedCard } from "@/modules/editorial";
@@ -11,17 +10,6 @@ import { slidesWithoutPicture } from "@/app/dashboard/create/workspace/live-pict
 import { WorkflowStepContent } from "@/app/dashboard/create/workspace/workflow-step-content";
 import type { WorkspaceRecovery } from "./types";
 import type { CreateWorkspace } from "./use-create-workspace";
-
-export function WorkspaceLoading(): React.ReactElement {
-  return (
-    <div
-      className="flex flex-1 items-center justify-center text-white"
-      style={{ minHeight: "40vh" }}
-    >
-      <NeonSpinner />
-    </div>
-  );
-}
 
 export function WorkspaceNotFound(): React.ReactElement {
   const t = useTranslations("create");

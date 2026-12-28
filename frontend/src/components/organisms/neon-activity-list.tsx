@@ -1,5 +1,11 @@
+import type { ReactNode } from "react";
 import { NeonBadge } from "@/components/atoms/neon-badge";
+import { NeonSkeleton } from "@/components/atoms/neon-skeleton";
 import { NeonCard } from "@/components/molecules/neon-card";
+import {
+  SkeletonLine,
+  SkeletonRepeat,
+} from "@/components/molecules/neon-loading";
 import { TEXT, TEXT_MUTED } from "@/constants/neon";
 import type { NeonBadgeVariant } from "@/schemas/neon-badge";
 
@@ -17,10 +23,11 @@ export interface NeonActivityListProps {
   activities: ActivityItem[];
 }
 
-export function NeonActivityList({
+/** The card with its title, around its rows. */
+function ActivityFrame({
   title,
-  activities,
-}: Readonly<NeonActivityListProps>): React.ReactElement {
+  children,
+}: Readonly<{ title: string; children: ReactNode }>): React.ReactElement {
   return (
     <NeonCard padding="md" className="overflow-hidden">
       <h2
@@ -29,6 +36,38 @@ export function NeonActivityList({
       >
         {title}
       </h2>
+      {children}
+    </NeonCard>
+  );
+}
+
+/** The list before its rows are known, with its real title. */
+export function NeonActivityListSkeleton({
+  title,
+  rows,
+}: Readonly<{ title: string; rows: number }>): React.ReactElement {
+  return (
+    <ActivityFrame title={title}>
+      <SkeletonRepeat count={rows}>
+        <div className="flex items-start gap-3 py-3">
+          <NeonSkeleton className="mt-1 h-3 w-3 shrink-0 rounded-full" />
+          <div className="min-w-0 flex-1">
+            <SkeletonLine height={20} width="45%" />
+            <SkeletonLine height={16} width="30%" className="mt-0.5" />
+          </div>
+          <SkeletonLine height={15} width={40} />
+        </div>
+      </SkeletonRepeat>
+    </ActivityFrame>
+  );
+}
+
+export function NeonActivityList({
+  title,
+  activities,
+}: Readonly<NeonActivityListProps>): React.ReactElement {
+  return (
+    <ActivityFrame title={title}>
       <div className="space-y-0">
         {activities.map((activity, index) => (
           <div
@@ -66,6 +105,6 @@ export function NeonActivityList({
           </div>
         ))}
       </div>
-    </NeonCard>
+    </ActivityFrame>
   );
 }

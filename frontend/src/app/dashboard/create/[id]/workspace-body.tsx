@@ -17,6 +17,7 @@ import {
 } from "./create-workspace-parts";
 import { useWorkspaceRecovery } from "./create-workspace-recovery";
 import { drawingFont } from "./drawing-font";
+import { LAYOUT_GRID_CLASS } from "./layout-grid";
 import type { WorkspaceRecovery } from "./types";
 import type { CreateWorkspace } from "./use-create-workspace";
 
@@ -25,9 +26,6 @@ interface BodyProps {
   project: LoadedProject;
   recovery: WorkspaceRecovery;
 }
-
-const LAYOUT_GRID_CLASS =
-  "grid grid-cols-1 gap-6 md:grid-cols-[minmax(0,1fr)_360px]";
 
 /** The editor over the full width, with the rest of the page below it. */
 function SlidesBody({

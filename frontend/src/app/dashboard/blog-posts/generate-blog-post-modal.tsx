@@ -31,6 +31,7 @@ export function GenerateBlogPostAction(): React.ReactElement {
             </NeonButton>
             <NeonButton
               size="sm"
+              loading={generate.pending}
               disabled={!generate.canSubmit}
               onClick={() => void generate.submit()}
             >

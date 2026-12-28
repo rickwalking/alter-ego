@@ -37,6 +37,7 @@ function handlers(): MockHandlers {
   return {
     onDelete: vi.fn<(post: DashboardBlogPost) => void>(),
     onHide: vi.fn<(post: DashboardBlogPost) => void>(),
+    hidingId: null,
   };
 }
 
@@ -158,6 +159,36 @@ describe("useBlogPostActions delete confirmation (AE-0296)", () => {
     });
     expect(result.current.actionError).toContain("changed in another session");
   });
+
+  // Scenario: An error brings the button back (loading-signs-studio-ae0771)
+  it.each([
+    ["carousel_origin_delete_blocked", "comes from a carousel"],
+    [null, "The action failed"],
+  ] as const)("tells why hiding failed: %s", async (code, words) => {
+    const { BlogPostMutationError } = await import("@/modules/publishing");
+    const failure = code ? new BlogPostMutationError(code) : new Error("down");
+    const unpublish = vi.fn().mockRejectedValue(failure);
+    const { result } = renderHook(() =>
+      useBlogPostActions({ deletePost: vi.fn(), unpublish }),
+    );
+    await act(async () => {
+      result.current.actions.onHide(makePost({}));
+      await Promise.resolve();
+    });
+    expect(result.current.actionError).toContain(words);
+    expect(result.current.actions.hidingId).toBeNull();
+  });
+
+  it("deletes nothing without a chosen post", async () => {
+    const deletePost = vi.fn();
+    const { result } = renderHook(() =>
+      useBlogPostActions({ deletePost, unpublish: vi.fn() }),
+    );
+    await act(async () => {
+      await result.current.confirmDelete();
+    });
+    expect(deletePost).not.toHaveBeenCalled();
+  });
 });
 
 describe("DeleteConfirmModal (AE-0296)", () => {
@@ -165,6 +196,7 @@ describe("DeleteConfirmModal (AE-0296)", () => {
     const { container } = render(
       <DeleteConfirmModal
         post={null}
+        deleting={false}
         onConfirm={() => undefined}
         onCancel={() => undefined}
       />,
@@ -178,6 +210,7 @@ describe("DeleteConfirmModal (AE-0296)", () => {
     render(
       <DeleteConfirmModal
         post={makePost({})}
+        deleting={false}
         onConfirm={onConfirm}
         onCancel={onCancel}
       />,

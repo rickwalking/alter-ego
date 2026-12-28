@@ -90,7 +90,7 @@ export const NeonButton = forwardRef<HTMLButtonElement, NeonButtonProps>(
         aria-busy={loading}
         {...props}
       >
-        {loading ? <NeonSpinner size="sm" /> : null}
+        {loading ? <NeonSpinner size="sm" aria-hidden="true" /> : null}
         {iconPosition === "left" ? iconNode : null}
         {children}
         {iconPosition === "right" ? iconNode : null}

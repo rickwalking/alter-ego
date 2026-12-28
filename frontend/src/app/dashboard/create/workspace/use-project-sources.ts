@@ -1,10 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import { CONTENT_SOURCE_TYPES } from "@/constants/blog-ai";
 import { API_ENDPOINTS, HTTP_METHODS } from "@/constants/api";
 import type { ContentSource } from "@/modules/publishing";
 import { authenticatedFetch } from "@/lib/authenticated-fetch";
+import { useLoadOnChange, useLoadState } from "@/lib/use-load-state";
+import { useSingleFlight } from "@/lib/use-single-flight";
 
 const ERR_LOAD_SOURCES = "Failed to load sources";
 const ERR_ADD_SOURCE = "Failed to add source";
@@ -17,11 +19,14 @@ function errorMessage(err: unknown, fallback: string): string {
 export interface ProjectSources {
   sources: ContentSource[];
   loading: boolean;
+  refreshing: boolean;
   error: string | null;
   setError: (error: string | null) => void;
   loadSources: () => Promise<void>;
   updateSources: (next: ContentSource[]) => void;
   extractKeyPoints: (sourceId: string) => Promise<void>;
+  /** The source whose key points are being read; null while none is. */
+  extracting: string | null;
 }
 
 /** The extracted source, or the error message to show. */
@@ -57,22 +62,23 @@ export function useProjectSources(
   onSourcesChange?: (sources: ContentSource[]) => void,
 ): ProjectSources {
   const [sources, updateSources] = useSourceList(onSourcesChange);
-  const [loading, setLoading] = useState(false);
+  const { loading, refreshing, begin, finish } = useLoadState();
+  const { pending: extracting, run } = useSingleFlight();
   const [error, setError] = useState<string | null>(null);
 
   const loadSources = useCallback(async (): Promise<void> => {
-    setLoading(true);
+    begin();
     setError(null);
     try {
       updateSources(await fetchSources(projectId));
+      finish(true);
     } catch (err) {
       setError(errorMessage(err, ERR_LOAD_SOURCES));
-    } finally {
-      setLoading(false);
+      finish(false);
     }
-  }, [projectId, updateSources]);
+  }, [projectId, updateSources, begin, finish]);
 
-  const extractKeyPoints = async (sourceId: string): Promise<void> => {
+  const extract = async (sourceId: string): Promise<void> => {
     setError(null);
     const outcome = await tryExtract(projectId, sourceId);
     if ("error" in outcome) {
@@ -86,18 +92,18 @@ export function useProjectSources(
     );
   };
 
-  useEffect(() => {
-    void loadSources();
-  }, [loadSources]);
+  useLoadOnChange(loadSources);
 
   return {
     sources,
     loading,
+    refreshing,
+    extracting,
     error,
     setError,
     loadSources,
     updateSources,
-    extractKeyPoints,
+    extractKeyPoints: (sourceId) => run(sourceId, () => extract(sourceId)),
   };
 }
 

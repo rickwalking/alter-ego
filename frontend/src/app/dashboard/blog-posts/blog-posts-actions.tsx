@@ -39,6 +39,8 @@ export function BlogPostCardActions({
         <NeonButton
           size="sm"
           variant="ghost"
+          loading={actions.hidingId === post.id}
+          disabled={actions.hidingId !== null}
           onClick={() => actions.onHide(post)}
         >
           {t("actions.hide")}
@@ -60,6 +62,7 @@ export function BlogPostCardActions({
 
 export function DeleteConfirmModal({
   post,
+  deleting,
   onConfirm,
   onCancel,
 }: Readonly<DeleteConfirmModalProps>): React.ReactElement | null {
@@ -77,7 +80,12 @@ export function DeleteConfirmModal({
           <NeonButton variant="outline" size="sm" onClick={onCancel}>
             {t("actions.cancel")}
           </NeonButton>
-          <NeonButton variant="danger" size="sm" onClick={onConfirm}>
+          <NeonButton
+            variant="danger"
+            size="sm"
+            loading={deleting}
+            onClick={onConfirm}
+          >
             {t("actions.delete")}
           </NeonButton>
         </>

@@ -19,6 +19,8 @@ import type { DashboardConversation } from "@/modules/editorial-operations";
 
 export interface ChatSidebarProps {
   conversations: DashboardConversation[];
+  /** Nothing has been loaded yet. */
+  loading?: boolean;
   activeConv: string;
   onSelectConversation: (id: string) => void;
   /** Drawer open state (mobile off-canvas). Omit for an always-static pane. */
@@ -33,6 +35,7 @@ export interface ChatSidebarProps {
   /** More conversations can be loaded. */
   hasMore?: boolean;
   onLoadMore?: () => void;
+  loadingMore?: boolean;
 }
 
 export { filterConversations } from "./chat-sidebar-filter";
@@ -40,7 +43,13 @@ import {
   ChatSidebarMore,
   ChatSidebarNoMatches,
   ChatSidebarSearch,
+  ChatSidebarSkeleton,
 } from "./chat-sidebar-parts";
+
+/** A search was typed and its answer is there. */
+function isSearchDone(query: string, waiting: boolean | undefined): boolean {
+  return query.trim() !== "" && !waiting;
+}
 
 /**
  * Below md the list is an off-canvas drawer; at md+ it is a persistent 280px
@@ -50,6 +59,7 @@ import {
  */
 export function ChatSidebar({
   conversations,
+  loading,
   activeConv,
   onSelectConversation,
   open,
@@ -59,6 +69,7 @@ export function ChatSidebar({
   searching = false,
   hasMore = false,
   onLoadMore,
+  loadingMore,
 }: Readonly<ChatSidebarProps>): React.ReactElement {
   const t = useTranslations("chat.sidebar");
   const ref = useRef<HTMLDivElement>(null);
@@ -92,9 +103,13 @@ export function ChatSidebar({
       />
       <div style={{ flex: 1, overflowY: "auto", padding: "8px" }}>
         <ChatSidebarNoMatches
-          show={conversations.length === 0 && query.trim() !== "" && !searching}
+          show={
+            conversations.length === 0 &&
+            isSearchDone(query, searching || loading)
+          }
           label={t("noMatches")}
         />
+        {loading && <ChatSidebarSkeleton />}
         {conversations.map((conv) => (
           <div
             key={conv.id}
@@ -149,6 +164,7 @@ export function ChatSidebar({
         <ChatSidebarMore
           onLoadMore={hasMore ? onLoadMore : undefined}
           label={t("showMore")}
+          loading={loadingMore}
         />
       </div>
     </div>

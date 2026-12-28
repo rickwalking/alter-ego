@@ -1,37 +1,22 @@
+"use client";
+
+import { useTranslations } from "next-intl";
 import { Container } from "@/components/layout";
-import { NeonSkeleton } from "@/components/atoms/neon-skeleton";
+import { NeonTopBar } from "@/components/organisms/neon-top-bar";
+import { DocumentListSkeleton } from "@/modules/knowledge";
 
-export default function KnowledgeLoading() {
+/** The knowledge page: its real title and words over the shape of the list. */
+export default function KnowledgeLoading(): React.ReactElement {
+  const t = useTranslations("knowledge");
   return (
-    <Container className="py-8">
-      <div className="mb-8 space-y-2">
-        <NeonSkeleton className="h-10 w-64" />
-        <NeonSkeleton className="h-5 w-96" />
-      </div>
-
-      <div className="flex items-center gap-4 mb-6">
-        <NeonSkeleton className="h-10 flex-1" />
-        <NeonSkeleton className="h-10 w-36" />
-      </div>
-
-      <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {Array.from({ length: 6 }).map((_, i) => (
-          <div key={i} className="border rounded-lg p-6 space-y-4">
-            <div className="flex items-start gap-3">
-              <NeonSkeleton className="h-10 w-10 rounded-lg" />
-              <div className="flex-1 space-y-2">
-                <NeonSkeleton className="h-6 w-3/4" />
-                <NeonSkeleton className="h-4 w-1/2" />
-              </div>
-            </div>
-            <NeonSkeleton className="h-16 w-full" />
-            <div className="flex gap-2">
-              <NeonSkeleton className="h-6 w-16" />
-              <NeonSkeleton className="h-6 w-16" />
-            </div>
-          </div>
-        ))}
-      </div>
-    </Container>
+    <div className="flex min-h-full flex-col">
+      <NeonTopBar title={t("title")} />
+      <Container className="py-8">
+        <p className="mb-8 text-[var(--color-muted-foreground)]">
+          {t("description")}
+        </p>
+        <DocumentListSkeleton withTabs />
+      </Container>
+    </div>
   );
 }

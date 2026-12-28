@@ -10,6 +10,8 @@ import type { DashboardBlogPost } from "@/modules/editorial-operations";
 export interface BlogPostsFiltersProps {
   statusFilter: string;
   onStatusFilterChange: (value: string) => void;
+  /** The count is not known yet, so none is shown. */
+  loading: boolean;
   /** Posts shown after search/status filtering. */
   shownCount: number;
   /** Posts the API reports for the caller (all pages). */
@@ -20,6 +22,8 @@ export interface BlogPostsFiltersProps {
 export interface BlogPostActionHandlers {
   onDelete: (post: DashboardBlogPost) => void;
   onHide: (post: DashboardBlogPost) => void;
+  /** The post being hidden; null while none is. */
+  hidingId: string | null;
 }
 
 export interface FeaturedBlogPostProps {
@@ -55,6 +59,7 @@ export interface RegularBlogPostsProps {
 
 export interface DeleteConfirmModalProps {
   post: DashboardBlogPost | null;
+  deleting: boolean;
   onConfirm: () => void;
   onCancel: () => void;
 }

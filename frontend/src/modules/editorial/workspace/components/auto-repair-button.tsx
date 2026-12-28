@@ -101,7 +101,7 @@ export function AutoRepairButton({
 
   return (
     <div className="space-y-2" data-testid="auto-repair">
-      <NeonButton size="sm" onClick={handleClick} disabled={repair.isPending}>
+      <NeonButton size="sm" onClick={handleClick} loading={repair.isPending}>
         {repair.isPending ? t("pending") : t("button")}
       </NeonButton>
       {inProgress && (

@@ -3,6 +3,11 @@
 import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { NeonButton } from "@/components/atoms/neon-button";
+import { NeonSkeleton } from "@/components/atoms/neon-skeleton";
+import {
+  LoadingRegion,
+  SkeletonRepeat,
+} from "@/components/molecules/neon-loading";
 import { formatLocaleDateTime } from "@/lib/locale-format";
 import type { GenerationLogView } from "@/modules/editorial";
 import type { GenerationLogRun } from "@/schemas/carousel-generation-log";
@@ -22,6 +27,10 @@ const RUN_STATUSES = new Set([
   "dead_letter",
   "cancelled",
 ]);
+
+/** A closed run is as tall as this, in pixels. */
+const RUN_HEIGHT = 34;
+const RUN_COUNT = 2;
 
 interface GenerationLogProps {
   query?: GenerationLogView;
@@ -85,7 +94,13 @@ function GenerationLogNotice({
     );
   }
   if (query.isLoading && groupCount === 0) {
-    return <p>{t("loading")}</p>;
+    return (
+      <LoadingRegion what="log" className="flex flex-col gap-3">
+        <SkeletonRepeat count={RUN_COUNT}>
+          <NeonSkeleton className="rounded-md" height={RUN_HEIGHT} />
+        </SkeletonRepeat>
+      </LoadingRegion>
+    );
   }
   if (groupCount === 0) {
     return <p className="text-text-dim">{t("empty")}</p>;

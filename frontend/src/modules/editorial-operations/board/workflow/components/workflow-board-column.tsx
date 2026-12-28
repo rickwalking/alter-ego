@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useLocale } from "next-intl";
 import { NeonBadge } from "@/components/atoms/neon-badge";
+import { LinkPending } from "@/components/molecules/link-pending";
 import { NeonCard } from "@/components/molecules/neon-card";
 import { DASHBOARD_ROUTES } from "@/constants/dashboard-routes";
 import { TEXT, TEXT_DIM, TEXT_MUTED } from "@/constants/neon";
@@ -27,10 +28,7 @@ function countAwaitingOwner(cards: readonly KanbanCard[]): number {
   ).length;
 }
 
-/**
- * The published column's badge would only repeat the column header, so the
- * card shows the relative updated time instead.
- */
+/** The status; a published card shows when it changed, as its column says the rest. */
 function CardStatus({
   card,
   locale,
@@ -83,9 +81,8 @@ function CardPerson({
 }
 
 /** What a screen reader says for the card. */
-function cardLabel({ title, phaseStatus, worker }: KanbanCard): string {
-  return [title, phaseStatus, worker?.name].filter(Boolean).join(", ");
-}
+const cardLabel = ({ title, phaseStatus, worker }: KanbanCard): string =>
+  [title, phaseStatus, worker?.name].filter(Boolean).join(", ");
 
 /** One expanded workflow column or its compact vertical rail. */
 export function WorkflowBoardColumn({
@@ -183,8 +180,9 @@ export function WorkflowBoardColumn({
               data-board-card-id={card.id}
               tabIndex={card.id === tabbableCardId ? 0 : -1}
               ref={(element) => registerCard(card.id, element)}
-              className={`block no-underline rounded-md ${FOCUS_OUTLINE_CLASS}`}
+              className={`relative block no-underline rounded-md ${FOCUS_OUTLINE_CLASS}`}
             >
+              <LinkPending className="absolute right-2 bottom-2 z-10" />
               <NeonCard padding="sm" hover>
                 <p
                   className="mb-1 text-sm font-semibold"

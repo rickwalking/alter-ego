@@ -22,6 +22,7 @@ import { CreateProgressSteps } from "@/app/dashboard/create/create-progress-step
 import { CREATE_STEP_IDS } from "@/app/dashboard/create/step-ids";
 import { CoverRefusedNotice } from "@/app/dashboard/create/cover-refused-notice";
 import { useCreateWithCover } from "@/app/dashboard/create/use-create-with-cover";
+import { CreateFormStatus } from "@/app/dashboard/create/workspace/select-skeleton";
 import { CreateCoverSection } from "@/app/dashboard/create/workspace/create-cover-section";
 import {
   INITIAL_CREATE_FORM_STATE,
@@ -52,7 +53,7 @@ export function PersonalCreate(): React.ReactElement {
   const t = useTranslations("create");
   const creation = useCreateWithCover();
   const { clearError } = creation;
-  const { data: catalog } = usePaletteCatalog();
+  const { data: catalog, isLoading: themesLoading } = usePaletteCatalog();
   const themeOptions = useMemo(
     () => buildThemeOptions(catalog, locale, t("themes.auto")),
     [catalog, locale, t],
@@ -73,13 +74,13 @@ export function PersonalCreate(): React.ReactElement {
     },
     [clearError],
   );
-  const { personas } = usePersonas();
+  const { personas, loading: personasLoading } = usePersonas();
   const selectPersona = useCallback(
     (personaId: string) => handleChange({ personaId }),
     [handleChange],
   );
   useDefaultPersona(personas, selectPersona);
-  const { rubrics: allRubrics } = useRubrics();
+  const { rubrics: allRubrics, loading: rubricsLoading } = useRubrics();
   const rubrics = useMemo(() => carouselRubrics(allRubrics), [allRubrics]);
   const selectRubric = useCallback(
     (rubricId: string) => handleChange({ rubricId }),
@@ -115,6 +116,9 @@ export function PersonalCreate(): React.ReactElement {
       />
 
       <div className="p-7">
+        <CreateFormStatus
+          lists={[personasLoading, rubricsLoading, themesLoading]}
+        />
         <CreateProgressSteps
           activeStepId={CREATE_STEP_IDS.BRIEF}
           onStepChange={() => undefined}
@@ -131,6 +135,8 @@ export function PersonalCreate(): React.ReactElement {
               onChange={handleChange}
               personas={personas}
               rubrics={rubrics}
+              personasLoading={personasLoading}
+              rubricsLoading={rubricsLoading}
             />
             <CreateTopicSection form={form} onChange={handleChange} />
             {isPovForm(form) && (
@@ -156,6 +162,7 @@ export function PersonalCreate(): React.ReactElement {
               form={form}
               onChange={handleChange}
               themeOptions={themeOptions}
+              themesLoading={themesLoading}
             />
           </div>
           <CreateSidebar

@@ -10,16 +10,26 @@ import {
   useTurnAutopilotDefault,
 } from "../hooks/use-autopilot";
 import { useAgentName } from "../hooks/use-studio-team";
+import { AutopilotSkeleton } from "./studio-team-skeleton";
+
+const SKELETON_LINES = 4;
 
 /** Whether the studio's new carousels start with the autopilot on. */
-export function AutopilotDefaultSwitch(): React.ReactElement | null {
+export function AutopilotDefaultSwitch(): React.ReactElement {
   const t = useTranslations("studioTeam.autopilot");
   const id = useId();
   const name = useAgentName()(AUTOPILOT_ROLE);
   const stored = useAutopilotDefault();
   const turn = useTurnAutopilotDefault();
+  if (stored.isPending) {
+    return <AutopilotSkeleton lines={SKELETON_LINES} />;
+  }
   if (!stored.data) {
-    return null;
+    return (
+      <p role="alert" className="text-xs">
+        {t("loadFailed")}
+      </p>
+    );
   }
   const isOn = stored.data.is_on;
   return (
@@ -42,6 +52,7 @@ export function AutopilotDefaultSwitch(): React.ReactElement | null {
           aria-label={t("defaultLabel")}
           aria-describedby={id}
           checked={isOn}
+          busy={turn.isPending}
           onChange={(next) => turn.mutate(next)}
         />
       </div>

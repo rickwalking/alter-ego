@@ -15,6 +15,7 @@ import type { BlogPostActionHandlers } from "@/app/dashboard/blog-posts/types";
 const NOOP_ACTIONS: BlogPostActionHandlers = {
   onDelete: () => undefined,
   onHide: () => undefined,
+  hidingId: null,
 };
 
 function makeDashboardPost(

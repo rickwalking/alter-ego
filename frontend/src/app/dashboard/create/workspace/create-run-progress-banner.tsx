@@ -17,6 +17,7 @@ import {
   EDITORIAL_RUN_USUAL_MAX_MS,
   EDITORIAL_RUN_USUAL_MS,
 } from "@/constants/editorial-workflow";
+import { useSingleFlight } from "@/lib/use-single-flight";
 import type { EditorialWorkflowState } from "@/modules/publishing";
 import { AgentLine } from "./agent-line";
 import { phaseBeingMade, runStatus, type RunText } from "./run-status";
@@ -24,12 +25,14 @@ import { phaseBeingMade, runStatus, type RunText } from "./run-status";
 const CLOCK_TICK_MS = 10_000;
 const MINUTE_MS = 60_000;
 const TICK_SECONDS = 10;
+const CHECK = "check";
 
 export interface CreateRunProgressBannerProps {
   state: EditorialWorkflowState;
   /** The decision taken on this page that started the run; null after a reload. */
   runningAction?: string | null;
-  onCheckAgain: () => void;
+  /** A returned promise keeps the button busy until it settles. */
+  onCheckAgain: () => unknown;
   checkAgainDisabled?: boolean;
   /** Without its box, above a slide. */
   plain?: boolean;
@@ -74,7 +77,7 @@ function useRunClock(
 }
 
 /** Read the state again while the box shows: no event tells the place in line. */
-function useRefreshing(refresh: () => void): void {
+function useRefreshing(refresh: () => unknown): void {
   const latest = useRef(refresh);
   useEffect(() => {
     latest.current = refresh;
@@ -125,6 +128,7 @@ export function CreateRunProgressBanner({
   plain,
 }: Readonly<CreateRunProgressBannerProps>): React.JSX.Element {
   useRefreshing(onCheckAgain);
+  const checking = useSingleFlight();
   const t = useTranslations("editorialWorkflow.runProgress");
   const say = useSay();
   const timeFact = useTimeFact();
@@ -151,7 +155,10 @@ export function CreateRunProgressBanner({
             type="button"
             variant="outline"
             size="sm"
-            onClick={onCheckAgain}
+            onClick={() => {
+              void checking.run(CHECK, () => Promise.resolve(onCheckAgain()));
+            }}
+            loading={checking.pending !== null}
             disabled={checkAgainDisabled}
           >
             {t("checkAgain")}

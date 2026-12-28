@@ -161,7 +161,7 @@ export function UserDialogActions({
         type={destructive ? "button" : "submit"}
         variant={destructive ? "danger" : "primary"}
         onClick={onConfirm}
-        disabled={isLoading}
+        loading={isLoading}
         className={DIALOG_BUTTON_CLASS}
       >
         {isLoading ? loadingLabel : label}

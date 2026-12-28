@@ -55,9 +55,7 @@ export function WorkflowRunNotices({
         <CreateRunProgressBanner
           state={state}
           runningAction={workflow.runningAction}
-          onCheckAgain={() => {
-            void refreshState();
-          }}
+          onCheckAgain={refreshState}
           checkAgainDisabled={loading}
         />
       ) : null}

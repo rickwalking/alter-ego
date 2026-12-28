@@ -3,11 +3,11 @@
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { NeonButton } from "@/components/atoms/neon-button";
-import { NeonSpinner } from "@/components/atoms/neon-spinner";
 import { NeonAlert } from "@/components/molecules/neon-alert";
 import { NeonModal } from "@/components/molecules/neon-modal";
 import { ROUTE_PATHS } from "@/constants/api";
 import { ScheduleForm } from "./schedule-form";
+import { ScheduleSkeleton } from "./schedule-skeleton";
 import { useScheduleDialog } from "./use-schedule-dialog";
 import type { ScheduleDialogBodyProps, ScheduleDialogProps } from "./types";
 
@@ -16,7 +16,7 @@ function ScheduleDialogBody({
 }: Readonly<ScheduleDialogBodyProps>): React.ReactElement {
   const t = useTranslations("workflow.calendar.schedule");
   if (state.loading) {
-    return <NeonSpinner size="md" />;
+    return <ScheduleSkeleton />;
   }
   if (state.loadError) {
     return <NeonAlert variant="destructive">{t("loadFailed")}</NeonAlert>;

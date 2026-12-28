@@ -1,7 +1,7 @@
 "use client";
 
 import { Suspense } from "react";
-import { NeonSpinner } from "@/components/atoms/neon-spinner";
+import { RefreshArea } from "@/components/molecules/neon-loading";
 import {
   CALENDAR_COLORS,
   CALENDAR_RESPONSIVE_STYLE,
@@ -10,6 +10,10 @@ import { NEON_RED } from "@/constants/neon";
 import { useCalendarDays } from "@/app/dashboard/calendar/use-calendar-days";
 import { useCalendarView } from "@/app/dashboard/calendar/use-calendar-view";
 import { useClientToday } from "@/app/dashboard/calendar/use-client-today";
+import {
+  CalendarPageSkeleton,
+  CalendarSkeleton,
+} from "@/app/dashboard/calendar/calendar-skeleton";
 import { CalendarHeader } from "@/app/dashboard/calendar/calendar-header";
 import { CalendarToolbar } from "@/app/dashboard/calendar/calendar-toolbar";
 import { CalendarViewBody } from "@/app/dashboard/calendar/calendar-view-body";
@@ -22,7 +26,11 @@ function CalendarScreen(): React.ReactElement {
   const calendarView = useCalendarView(today);
   const { view, focus, title, goPrev, goNext, goToday, setView, openDay } =
     calendarView;
-  const { days, loading, error, refetch } = useCalendarDays(view, focus, today);
+  const { days, loading, refreshing, error, refetch } = useCalendarDays(
+    view,
+    focus,
+    today,
+  );
   const schedule = useScheduleFlow(refetch);
   const { syncing, syncedAt, sync } = useCalendarSync(refetch);
 
@@ -36,17 +44,15 @@ function CalendarScreen(): React.ReactElement {
       }}
     >
       {error && (
-        <p className="text-center py-4" style={{ color: NEON_RED }}>
+        <p
+          role="alert"
+          className="text-center py-4"
+          style={{ color: NEON_RED }}
+        >
           {error}
         </p>
       )}
-      {(loading || !focus) && (
-        <div className="flex justify-center py-12">
-          <NeonSpinner size="lg" />
-        </div>
-      )}
       <CalendarHeader
-        loading={loading}
         onSchedule={schedule.openDialog}
         sync={{
           syncing,
@@ -78,14 +84,18 @@ function CalendarScreen(): React.ReactElement {
           onToday={goToday}
           onViewChange={setView}
         />
-        {focus ? (
-          <CalendarViewBody
-            view={view}
-            title={title}
-            days={days}
-            onOpenDay={openDay}
-          />
-        ) : null}
+        {loading || !focus ? (
+          <CalendarSkeleton view={view} />
+        ) : (
+          <RefreshArea refreshing={refreshing && !syncing}>
+            <CalendarViewBody
+              view={view}
+              title={title}
+              days={days}
+              onOpenDay={openDay}
+            />
+          </RefreshArea>
+        )}
       </div>
 
       <style>{CALENDAR_RESPONSIVE_STYLE}</style>
@@ -99,7 +109,7 @@ function CalendarScreen(): React.ReactElement {
  */
 export default function CalendarPage(): React.ReactElement {
   return (
-    <Suspense fallback={<NeonSpinner size="lg" />}>
+    <Suspense fallback={<CalendarPageSkeleton />}>
       <CalendarScreen />
     </Suspense>
   );

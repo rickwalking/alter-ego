@@ -1,6 +1,6 @@
 /** Gherkin: tests/features/agent-status-ae0739.feature */
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { DeploymentProvider } from "@/components/providers";
@@ -55,7 +55,7 @@ function running(
 interface Shown {
   locale?: Locale;
   runningAction?: string;
-  onCheckAgain?: () => void;
+  onCheckAgain?: () => unknown;
 }
 
 function show(
@@ -407,4 +407,33 @@ it("reads the state again while it shows, and stops when it goes away", () => {
   unmount();
   vi.advanceTimersByTime(EDITORIAL_RUN_REFRESH_MS * 2);
   expect(refresh).toHaveBeenCalledTimes(3);
+});
+
+// Scenario: Pressing twice sends one request
+it("shows that it is checking, and takes one press at a time", async () => {
+  let answer: () => void = () => undefined;
+  const check = vi.fn(
+    () =>
+      new Promise<void>((resolve) => {
+        answer = resolve;
+      }),
+  );
+  show(
+    running({
+      run_phase: null,
+      run_started_at: startedAgo(EDITORIAL_RUN_USUAL_MAX_MS + 5_000),
+    }),
+    { onCheckAgain: check },
+  );
+  check.mockClear();
+  const button = screen.getByRole("button", { name: "Verificar novamente" });
+  fireEvent.click(button);
+  expect(button).toHaveAttribute("aria-busy", "true");
+  fireEvent.click(button);
+  expect(check).toHaveBeenCalledTimes(1);
+  await act(async () => {
+    answer();
+    await Promise.resolve();
+  });
+  expect(button).toBeEnabled();
 });
