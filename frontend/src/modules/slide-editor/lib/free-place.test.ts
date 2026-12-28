@@ -46,6 +46,33 @@ describe("the place of a new text", () => {
     expect(freePlace(slide([1000, 1300], undefined, [0, 990]), []).y).toBe(0);
   });
 
+  it("takes the room of one line before it lies on the drawing", () => {
+    const { y } = freePlace(slide([900, 1100], undefined, [90, 890]), []);
+    expect(y).toBeGreaterThanOrEqual(1022);
+  });
+
+  it("is not on a photo of a person, but may be on the background", () => {
+    const page = slide([90, 200]);
+    const photo = page.createElement("img");
+    page.querySelector(".ig-slide-inner")!.append(photo);
+    photo.getBoundingClientRect = () => new DOMRect(400, 220, 200, 300);
+    expect(freePlace(page, []).y).toBeGreaterThanOrEqual(454);
+    photo.getBoundingClientRect = () => new DOMRect(0, 0, 1080, 1350);
+    expect(freePlace(page, []).y).toBe(134);
+  });
+
+  it("is a little below the last one on a full slide", () => {
+    const full = slide([90, 700], [710, 1300]);
+    const places = [0, 1, 2].map(
+      (count) =>
+        freePlace(
+          full,
+          Array.from({ length: count }, () => ({ x: 0, y: 0 })),
+        ).y,
+    );
+    expect(places).toEqual([0, 70, 140]);
+  });
+
   it("is at the start of a slide full of words or not drawn", () => {
     expect(freePlace(slide([90, 700], [710, 1300]), []).y).toBe(0);
     expect(freePlace(null, [])).toEqual({ x: 0, y: 0 });

@@ -25,7 +25,9 @@ from rag_backend.application.services.carousel_template.identity import (
     closing_line,
     slide_identity,
 )
+from rag_backend.application.services.carousel_template.item_colors import item_colors
 from rag_backend.application.services.carousel_template.moved_parts import (
+    colored_style,
     drawn_look,
     moved_style,
     paper_moves,
@@ -224,14 +226,15 @@ def _inner(deck: _Deck, plan: _Plan) -> str:
 def _slide_html(deck: _Deck, plan: _Plan) -> str:
     source = html.escape(_source_line(deck, plan))
     look = drawn_look(plan.slide)
-    moves = paper_moves(
-        f'[data-etiqueta-slide="{plan.number}"]', look.moves if look else {}
-    )
+    name = f'[data-etiqueta-slide="{plan.number}"]'
+    moves = paper_moves(name, look.moves if look else {})
+    colored = item_colors(name, look.parts, on_paper=True) if look else ""
     counter = _COUNTER[deck.language == LANGUAGE_EN].format(plan.number, deck.total)
     return (
         f'<section class="slide on-{plan.ground}" data-etiqueta-slide="{plan.number}" '
         f'data-composition="{plan.composition}" data-object="{plan.item.key}"'
         f"{paper_attributes(look)}>"
+        f"{colored_style(colored)}"
         f"{moved_style(moves)}{_inner(deck, plan)}"
         f"{added_markup(plan.slide, sized=True)}"
         f'<div class="foot" data-foot><span>{source}</span>'

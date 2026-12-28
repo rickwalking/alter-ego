@@ -1,4 +1,5 @@
 import type { SlideIcon } from "@/schemas/slide-editor";
+import type { ItemColor } from "./types-look";
 import type { EditorPartProps, SidePanelProps, TextRowProps } from "./types";
 
 /** One text, and every text the slide shows. */
@@ -33,6 +34,36 @@ export interface PointToolsProps extends EditorPartProps {
   at: number;
   /** Whether the slide shows an icon beside its points. */
   hasIcons: boolean;
+}
+
+/** What of a point's look can be opened, as keys of its translations. */
+export type PointLook = "icon" | "color";
+
+/** One point: its place, and what each of its tools is called. */
+export interface PointPlace {
+  list: string;
+  at: number;
+  name: (tool: PointLook) => string;
+}
+
+interface OpenLook extends EditorPartProps {
+  point: PointPlace;
+  /** The id of what is opened. */
+  panel: string;
+}
+
+export interface PointLooksProps extends OpenLook {
+  offered: PointLook[];
+  open: PointLook | null;
+  onOpen: (tool: PointLook | null) => void;
+}
+
+export interface PointPanelProps extends OpenLook {
+  /** The point, as the look names it. */
+  item: string;
+  colors: ItemColor[];
+  open: PointLook;
+  onClose: () => void;
 }
 
 export interface PointOrderProps {

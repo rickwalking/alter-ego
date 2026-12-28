@@ -2948,7 +2948,7 @@
       "useOnAllHint": "Leva o fundo, o filtro, a sombra e as cores. Slides aprovados que mudarem precisam ser aprovados de novo.",
       "colorsOnAllHint": "Leva as cores. Slides aprovados que mudarem precisam ser aprovados de novo.",
       "colors": "Cores",
-      "colorsHint": "A cor de um só texto fica no próprio texto, na aba Textos.",
+      "colorsHint": "A cor de um só texto fica no próprio texto, e a de um só ícone ou caixa fica no ponto, na aba Textos.",
       "parts": {
         "text": "Textos",
         "accent": "Ícones, números e destaques",
@@ -3099,7 +3099,8 @@
       "numberText": "Número {number}, detalhe",
       "pointLabel": "Ponto {number}, etiqueta",
       "points": "Pontos",
-      "added": "Texto seu {number}"
+      "added": "Texto seu {number}",
+      "closing": "Frase final"
     },
     "checks": {
       "title": "Antes de aprovar",
@@ -3135,7 +3136,8 @@
       "point_empty": "Um ponto ou texto seu está vazio. Escreva nos dois idiomas ou apague.",
       "label_too_long": "A etiqueta tem letras demais. Encurte.",
       "too_many_points": "O slide mostra até quatro pontos. Apague os outros.",
-      "text_in_the_way": "Um item que você moveu ou acrescentou sai do slide ou fica em cima de outro texto. Mova de novo."
+      "text_in_the_way": "Um item que você moveu ou acrescentou sai do slide ou fica em cima de outro texto. Mova de novo.",
+      "closing_line_empty": "A frase final está vazia. Escreva nos dois idiomas."
     },
     "versions": {
       "title": "Versões",
@@ -3231,7 +3233,8 @@
       "remove": "Apagar o ponto {number}",
       "title": "Título",
       "body": "Texto",
-      "label": "Etiqueta, escrita à mão (até {most} letras)"
+      "label": "Etiqueta, escrita à mão (até {most} letras)",
+      "color": "Mudar as cores do ponto {number}"
     },
     "added": {
       "title": "Textos seus",
@@ -3242,7 +3245,8 @@
       "hint": "Aparece no slide quando você escreve. Depois arraste para onde quiser.",
       "full": "O slide aceita até {most} textos seus.",
       "icon": "Trocar o ícone do texto seu {number}",
-      "remove": "Apagar o texto seu {number}"
+      "remove": "Apagar o texto seu {number}",
+      "color": "Mudar as cores do texto seu {number}"
     },
     "icons": {
       "choose": "Escolher um ícone",
@@ -3330,6 +3334,11 @@
         "label": "Etiqueta",
         "drawing": "Desenho"
       }
+    },
+    "itemColors": {
+      "title": "Cores só deste item",
+      "accent": "Ícone ou número",
+      "boxes": "Caixa ou etiqueta"
     }
   },
   "reviewPage": {

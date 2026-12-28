@@ -12,7 +12,7 @@ import { ADDED_LIST, EDIT_ATTRIBUTE } from "../constants";
 const SLIDE = ".ig-slide-inner, [data-etiqueta-slide]";
 const POINT = /^\w+\[(\d+)\]$/;
 const POINTS = ".feature-item, .summary-item, .pov-check-item, .points > li";
-const DRAWN_MOVES = "style[data-moves]";
+const DRAWN_MOVES = 'style[data-moves=""]';
 const PLACED = "data-placed";
 const NOT_MOVED: Move = { x: 0, y: 0 };
 

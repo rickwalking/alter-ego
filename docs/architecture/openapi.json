@@ -9279,6 +9279,38 @@
         "title": "PaletteUpdateRequest",
         "type": "object"
       },
+      "PartColors": {
+        "additionalProperties": false,
+        "description": "The colours of one item of a list, in the place of those of the whole slide.",
+        "properties": {
+          "accent": {
+            "anyOf": [
+              {
+                "pattern": "^#[0-9a-f]{6}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Accent"
+          },
+          "boxes": {
+            "anyOf": [
+              {
+                "pattern": "^#[0-9a-f]{6}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Boxes"
+          }
+        },
+        "title": "PartColors",
+        "type": "object"
+      },
       "PersonaProfileCreate": {
         "description": "Schema for creating a persona profile.",
         "properties": {
@@ -13284,6 +13316,19 @@
               "maxLength": 44
             },
             "title": "Moves",
+            "type": "object"
+          },
+          "parts": {
+            "maxProperties": 60,
+            "patternProperties": {
+              "^\\w{1,40}(?:\\[\\d{1,2}\\])?$": {
+                "$ref": "#/components/schemas/PartColors"
+              }
+            },
+            "propertyNames": {
+              "maxLength": 44
+            },
+            "title": "Parts",
             "type": "object"
           },
           "shade": {

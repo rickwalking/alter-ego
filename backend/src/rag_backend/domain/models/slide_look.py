@@ -134,6 +134,13 @@ class Colors(_Part):
     ground: Color | None = None
 
 
+class PartColors(_Part):
+    """The colours of one item of a list, in the place of those of the whole slide."""
+
+    accent: Color | None = None
+    boxes: Color | None = None
+
+
 TextStyles = Annotated[dict[Path, TextStyle], Field(max_length=MAX_STYLED_TEXTS)]
 WordStyles = Annotated[
     dict[Path, Annotated[list[WordStyle], Field(max_length=MAX_STYLED_WORDS)]],
@@ -149,6 +156,7 @@ class Move(_Part):
 
 
 Moves = Annotated[dict[Part, Move], Field(max_length=MAX_STYLED_TEXTS)]
+PartsColors = Annotated[dict[Part, PartColors], Field(max_length=MAX_STYLED_TEXTS)]
 
 
 class SlideLook(_Part):
@@ -163,6 +171,9 @@ class SlideLook(_Part):
     words: dict[Language, WordStyles] = Field(default_factory=dict)
     moves: Moves = Field(default_factory=dict)
     """The parts away from where the template puts them, in every language."""
+
+    parts: PartsColors = Field(default_factory=dict)
+    """The items with an icon or a box of their own colour."""
 
     @property
     def recolors(self) -> bool:
@@ -181,6 +192,7 @@ class SlideLook(_Part):
             or self.shade is not None
             or self.label is not None
             or self.colors is not None
+            or bool(self.parts)
             or any(style.color for style in styled)
         )
 
@@ -221,6 +233,7 @@ def _without_empty(look: SlideLook) -> dict[str, object]:
     stored["moves"] = {
         part: move for part, move in stored["moves"].items() if any(move.values())
     }
+    stored["parts"] = {part: own for part, own in stored["parts"].items() if own}
     return {key: value for key, value in stored.items() if value != {}}
 
 
@@ -268,6 +281,7 @@ __all__ = [
     "Colors",
     "Label",
     "Move",
+    "PartColors",
     "Shade",
     "SlideLook",
     "TextStyle",

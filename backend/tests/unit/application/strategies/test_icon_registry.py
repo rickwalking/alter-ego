@@ -4,6 +4,8 @@ Gherkin: tests/features/carousel_slide_layout_strategies.feature
 Scenario: Structured icons are rendered as controlled Lucide SVG
 """
 
+import re
+
 import pytest
 
 from rag_backend.application.services.carousel_template.icon_registry import (
@@ -12,6 +14,7 @@ from rag_backend.application.services.carousel_template.icon_registry import (
     render_structured_item_icon,
 )
 from rag_backend.domain.constants.carousel_presentation import LUCIDE_ICON_ALLOWLIST
+from rag_backend.domain.slide_icons import ICON_NAMES
 
 
 @pytest.mark.unit
@@ -25,6 +28,11 @@ class TestIconRegistry:
         assert 'stroke="currentColor"' in result
         assert 'aria-hidden="true"' in result
         assert result.endswith("</svg>")
+
+    @pytest.mark.parametrize("icon_name", sorted(ICON_NAMES))
+    def test_no_two_numbers_of_an_icon_run_together(self, icon_name: str) -> None:
+        """Lucide has three decimals at most; a longer one is two numbers in one."""
+        assert not re.findall(r"\.\d{4,}", render_lucide_icon(icon_name))
 
     def test_rejects_unknown_icon_name(self) -> None:
         with pytest.raises(UnknownLucideIconError, match="Lucide allowlist"):

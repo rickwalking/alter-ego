@@ -24,6 +24,7 @@ Feature: Add texts and bullets anywhere on a slide
     Given a slide with texts and a drawing
     When a person adds a text
     Then it starts below the texts, or else above them, in line with the title
+    And it is on no drawing or photo while there is room, nor exactly on another new text
 
   Scenario: No more room or no changes
     Given a slide with six added texts, or a carousel that is published

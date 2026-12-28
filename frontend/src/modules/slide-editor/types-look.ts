@@ -5,10 +5,11 @@ import type {
   TextStyle,
   WordStyle,
 } from "@/schemas/slide-look";
-import type { FILTERS, SHADES } from "./look-constants";
+import type { FILTERS, ITEM_COLORS, SHADES } from "./look-constants";
 import type { EditorPartProps, EditorView, TextPart } from "./types";
 
 export type FilterName = keyof typeof FILTERS;
+export type ItemColor = (typeof ITEM_COLORS)[number];
 export type ShadeName = keyof typeof SHADES;
 
 /** Styled words of a text: which ones, and what they change. */
@@ -91,6 +92,13 @@ export interface BackdropControlsProps extends LookPartProps {
 export interface PartColorsProps extends LookPartProps {
   /** Without one the slide has a ground to colour. */
   hasPicture: boolean;
+}
+
+export interface ItemColorsProps extends EditorPartProps {
+  /** The item, as the look names it. */
+  item: string;
+  /** What of it is drawn in a colour. */
+  offered: ItemColor[];
 }
 
 export interface LabelControlsProps extends LookPartProps {

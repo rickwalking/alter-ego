@@ -63,6 +63,15 @@ def moved_style(rules: str) -> str:
     return f"<style {MOVES_ATTRIBUTE}>\n{rules}</style>" if rules else ""
 
 
+def colored_style(rules: str) -> str:
+    """The stylesheet of the items with colours of their own.
+
+    A template's checks look at a slide without it too: a colour a person chose for an
+    item is judged by whether the text on it can be read.
+    """
+    return f'<style {MOVES_ATTRIBUTE}="colors">\n{rules}</style>' if rules else ""
+
+
 def _text(part: str) -> str:
     return f'slide-text[style*="{moved_mark(part)}"]'
 
@@ -71,7 +80,7 @@ def _rule(name: str, targets: Sequence[str], body: str) -> str:
     return f"{', '.join(f'{name} {each}' for each in targets)} {{ {body} }}\n"
 
 
-def _picture_part(part: str) -> tuple[str, str]:
+def picture_part(part: str) -> tuple[str, str]:
     """The element of a part, and the ones around it that would cut it off."""
     item = _ITEM.match(part)
     if part == LABEL_PART:
@@ -90,7 +99,7 @@ def _added_place(name: str, at: int, move: Move) -> str:
     """
     left, top = ADDED_EDGE + move.x, ADDED_EDGE + move.y
     return (
-        f'{name} .added-item[data-added="{at}"] {{ display: flex; '
+        f"{name} {added_item(at)} {{ display: flex; "
         f"left: calc({left} * var(--px, 1px)); top: calc({top} * var(--px, 1px)); }}\n"
     )
 
@@ -111,11 +120,30 @@ def picture_moves(name: str, moves: Mapping[str, Move]) -> str:
     """The rules for slide ``name`` of the picture template."""
     css, own = _parted(name, moves)
     for part, move in own.items():
-        element, around = _picture_part(part)
+        element, around = picture_part(part)
         place = f"calc({move.x} * var(--px)) calc({move.y} * var(--px))"
         css += _rule(name, (element,), f"translate: {place} !important;")
         css += _rule(name, (around,), "overflow: visible !important;")
     return css
+
+
+def paper_item(at: int) -> tuple[str, str]:
+    """The label and the box to tick of a point of the paper template."""
+    return (
+        f".art > .label:nth-child({at + 1})",
+        f".art .box:nth-of-type({at + 1 + _LINES_BEFORE_BOXES})",
+    )
+
+
+def added_item(at: int) -> str:
+    """The element of an added text."""
+    return f'.added-item[data-added="{at}"]'
+
+
+def item_of(part: str) -> tuple[str, int] | None:
+    """The list and the place of a part that is an item; None for any other."""
+    item = _ITEM.match(part)
+    return (item[1], int(item[2])) if item else None
 
 
 def _paper_part(part: str, place: str) -> list[tuple[tuple[str, ...], str]]:
@@ -131,8 +159,7 @@ def _paper_part(part: str, place: str) -> list[tuple[tuple[str, ...], str]]:
     if item is None:
         return [((f".copy > :has(> {_text(part)})",), shift)]
     at = int(item[2]) + 1
-    label = f".art > .label:nth-child({at})"
-    box = f".art .box:nth-of-type({at + _LINES_BEFORE_BOXES})"
+    label, box = paper_item(int(item[2]))
     across = place.replace(" ", ", ")
     return [
         ((f".points > li:nth-child({at})",), f"transform: translate({across});"),
@@ -155,10 +182,15 @@ __all__ = [
     "DRAWING_PART",
     "LABEL_PART",
     "MOVES_ATTRIBUTE",
+    "added_item",
+    "colored_style",
     "drawn_look",
+    "item_of",
     "moved_mark",
     "moved_style",
+    "paper_item",
     "paper_moves",
     "part_of",
     "picture_moves",
+    "picture_part",
 ]

@@ -3,7 +3,7 @@
 import { useMemo } from "react";
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
-import { ADDED_LIST, STAGE } from "../constants";
+import { ADDED_LIST, CLOSING_LINE, STAGE } from "../constants";
 import { useTextName } from "../hooks/use-text-name";
 import { drawnPaths } from "../lib/drawing";
 import { toTyped } from "../lib/inline-text";
@@ -57,7 +57,7 @@ function isShown(
   { path, drawn }: DrawnText,
 ): boolean {
   const list = listOf(slide, path);
-  if (list === ADDED_LIST) {
+  if (list === ADDED_LIST || path === CLOSING_LINE) {
     return true;
   }
   const isEmpty = !slide.texts[language]?.[path];

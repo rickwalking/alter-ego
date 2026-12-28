@@ -2,6 +2,7 @@ import { HTTP_STATUS } from "@/constants/api";
 import { IMAGE_STYLES } from "@/constants/create";
 import type {
   Backdrop,
+  PartColors,
   Shade,
   SlideColors,
   SlideLabel,
@@ -38,6 +39,14 @@ export const NO_COLORS: SlideColors = {
   boxes: null,
   ground: null,
 };
+
+/** A button beside the name of a point. */
+export const POINT_TOOL =
+  "flex size-11 items-center justify-center rounded-md hover:bg-neon-cyan-dim disabled:cursor-not-allowed disabled:opacity-40 lg:size-9";
+
+/** What can have a colour of its own in one item, as keys of `slideEditor.itemColors`. */
+export const ITEM_COLORS = ["accent", "boxes"] as const;
+export const PLAIN_ITEM: PartColors = { accent: null, boxes: null };
 
 /** The parts of a slide that take a colour, as keys of `slideEditor.look.colors`. */
 export const COLORED_PARTS = {
