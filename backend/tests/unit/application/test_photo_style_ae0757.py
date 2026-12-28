@@ -27,7 +27,7 @@ _PHOTO = "photo_editorial"
 _TITLE = "Contratos & prazos mudam o custo"
 _DARK = {"background": "#0a0e17", "accent": "#2dd4a7", "primary": "#7c5cff"}
 _LIGHT = {"background": "#f6f1e6", "accent": "#c8452b", "primary": "#222222"}
-_LOCALE = Path(__file__).parents[4] / "frontend/src/i18n/locales/pt.json"
+_LOCALE = "frontend/src/i18n/locales/pt.json"
 _SLIDES = range(2, 10)
 _CAROUSEL = UUID(int=8)
 
@@ -106,7 +106,9 @@ def test_older_styles_keep_their_scene(style: str) -> None:
 
 # Scenario: The one who draws knows the styles
 def test_every_style_has_the_name_of_the_page() -> None:
-    texts = json.loads(_LOCALE.read_text(encoding="utf-8"))["slideEditor"]
+    above = Path(__file__).parents
+    page = next(each / _LOCALE for each in above if (each / _LOCALE).is_file())
+    texts = json.loads(page.read_text(encoding="utf-8"))["slideEditor"]
     names = texts["askPicture"]["styles"]
     assert set(STYLE_NAMES) == VALID_IMAGE_STYLES
     assert names == STYLE_NAMES
