@@ -1,6 +1,6 @@
 # AE-0762 — Add texts and bullets anywhere on a slide
 
-Status: In Development
+Status: Review
 Tier: T2
 Priority: High
 Type: Feature
