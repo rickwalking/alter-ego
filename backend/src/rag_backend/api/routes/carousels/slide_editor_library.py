@@ -1,7 +1,7 @@
 """``/carousels/{id}/editor/picture-choices``: another picture for a slide.
 
 A person chooses among the pictures of this carousel, of other carousels of the same
-company and their own photos, or sends one. The carousel keeps a copy, and the look of a
+company, the covers generated for them and their own photos, or sends one. The carousel keeps a copy, and the look of a
 slide names it: nothing changes on a slide until that look is saved.
 """
 
@@ -23,8 +23,10 @@ from fastapi import (
     UploadFile,
     status,
 )
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from rag_backend.api.constants import ERR_IMAGE_NOT_FOUND
+from rag_backend.api.dependencies.database import get_db
 from rag_backend.api.dependencies.resource_access import may_open_carousel
 from rag_backend.api.dependencies.roles import EditorUser
 from rag_backend.api.middleware.rate_limiting import limiter
@@ -67,6 +69,7 @@ from rag_backend.modules.business_profile import (
     is_tenant_carousel,
     works_as_member,
 )
+from rag_backend.modules.editorial.public import SavedCovers, carousel_shelf
 from rag_backend.modules.slide_editor.public import (
     PICTURE_ENOUGH,
     NewPicture,
@@ -83,7 +86,15 @@ _PATH = "/{project_id}/editor/picture-choices"
 _CAROUSELS_AT_ONCE = 4
 _ROWS_AT_ONCE = 40
 """Carousels read to find some with pictures; many have none yet."""
+_COVERS_AT_ONCE = 24
 _LAST_OFFSET = 100_000
+
+
+def get_generated_covers(
+    session: Annotated[AsyncSession, Depends(get_db)],
+) -> SavedCovers:
+    """The covers generated for earlier carousels."""
+    return SavedCovers(session)
 
 
 @dataclass(frozen=True)
@@ -94,6 +105,7 @@ class _Desk:
     user: EditorUser
     carousels: Annotated[CarouselRepository, Depends(get_carousel_repo)]
     photos: Annotated[CreatorAssetService, Depends(get_creator_asset_service)]
+    covers: Annotated[SavedCovers, Depends(get_generated_covers)]
 
     async def photo_files(self) -> dict[str, Path]:
         """The person's own photos by id; none for the carousel of another company."""
@@ -102,6 +114,18 @@ class _Desk:
         assets = await self.photos.list_library(self.user.to_entity(), None)
         found = {str(asset.id): self.photos.stored_file(asset) for asset in assets}
         return {name: file for name, file in found.items() if file is not None}
+
+    async def stored_picture(self, name: str) -> Path | None:
+        """One of the person's photos, or a generated cover this carousel may use."""
+        photo = (await self.photo_files()).get(name)
+        if photo is not None:
+            return photo
+        try:
+            asset_id = UUID(name)
+        except ValueError:
+            return None
+        cover = await self.covers.find(carousel_shelf(self.carousel), asset_id)
+        return None if cover is None else self.photos.stored_file(cover)
 
     def shares(self, other: CarouselProject) -> bool:
         """Whether the pictures of ``other`` may be used here."""
@@ -126,7 +150,7 @@ class _Desk:
     ) -> tuple[Path | None, PhotoCredit | None]:
         """A picture this person may use here, with the credit kept beside it."""
         if ref.carousel_id is None:
-            return (await self.photo_files()).get(ref.name), None
+            return await self.stored_picture(ref.name), None
         source: CarouselProject | None = self.carousel
         if ref.carousel_id != self.carousel.id:
             source = await self.carousels.get_project_by_id(ref.carousel_id)
@@ -171,15 +195,27 @@ async def _of_others(desk: _Desk, offset: int) -> PictureChoicesResponse:
     return PictureChoicesResponse(groups=groups, next_offset=more)
 
 
+async def _covers(desk: _Desk, offset: int) -> PictureChoicesResponse:
+    """The generated covers, newest first; hidden ones and other companies' stay out."""
+    end = offset + _COVERS_AT_ONCE
+    page = await desk.covers.newest(carousel_shelf(desk.carousel), range(offset, end))
+    files = [(str(asset_id), file) for asset_id, file in page.files]
+    pictures = await asyncio.to_thread(_choices, files, None)
+    groups = [PictureGroup(title=None, pictures=pictures)] if pictures else []
+    return PictureChoicesResponse(groups=groups, next_offset=end if page.more else None)
+
+
 @router.get(_PATH, summary="Pictures to choose from for a slide")
 async def picture_choices(
     source: PictureSource,
     desk: DeskDep,
     offset: Annotated[int, Query(ge=0, le=_LAST_OFFSET)] = 0,
 ) -> PictureChoicesResponse:
-    """Small ones, all in this answer; other carousels come a few at a time."""
+    """Small ones; other carousels and generated covers come a few at a time."""
     if source is PictureSource.OTHER_CAROUSELS:
         return await _of_others(desk, offset)
+    if source is PictureSource.COVERS:
+        return await _covers(desk, offset)
     if source is PictureSource.PHOTOS:
         files = (await desk.photo_files()).items()
         photos = await asyncio.to_thread(_choices, files, None)

@@ -71,6 +71,14 @@ def request_shelf(user: User) -> CoverShelf:
     )
 
 
+@dataclass(frozen=True)
+class CoverPage:
+    """Some covers and their files; ``more`` when the shelf goes on after them."""
+
+    files: tuple[tuple[UUID, Path], ...]
+    more: bool
+
+
 class SavedCovers:
     """The library over the creator-asset rows and files of one session."""
 
@@ -90,6 +98,20 @@ class SavedCovers:
             for asset in assets
             if (path := self._files.stored_file(asset)) is not None
         )
+
+    async def newest(self, shelf: CoverShelf, rows: range) -> CoverPage:
+        """The covers that may be offered, newest first, a few at a time."""
+        found = await self._session.scalars(
+            _on_shelf(shelf, hidden=False).slice(rows.start, rows.stop + 1)
+        )
+        assets = [row.to_entity() for row in found]
+        wanted = len(rows)
+        files = tuple(
+            (asset.id, path)
+            for asset in assets[:wanted]
+            if (path := self._files.stored_file(asset)) is not None
+        )
+        return CoverPage(files=files, more=len(assets) > wanted)
 
     async def for_carousel(
         self, project: CarouselProject
@@ -186,7 +208,7 @@ def _on_shelf(
             generated,
             assets_of(shelf.company),
         )
-        .order_by(Asset.created_at.desc())
+        .order_by(Asset.created_at.desc(), Asset.id)
     )
     if not hidden:
         covers = covers.where(Asset.hidden_at.is_(None))
@@ -221,6 +243,7 @@ async def bind_saved_cover(
 
 
 __all__ = [
+    "CoverPage",
     "SavedCoverChoice",
     "SavedCovers",
     "bind_saved_cover",

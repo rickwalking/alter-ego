@@ -2979,16 +2979,20 @@
       "sources": {
         "this_carousel": "This carousel",
         "other_carousels": "Other carousels",
+        "covers": "Generated covers",
         "photos": "My photos",
         "library": "Real people and places"
       },
       "picture": "Use picture {number}",
       "more": "Show more carousels",
+      "moreCovers": "Show more covers",
+      "reading": "Reading the pictures…",
       "notRead": "The pictures could not be read.",
       "retry": "Try again",
       "none": {
         "this_carousel": "This carousel has no pictures yet.",
         "other_carousels": "No other carousel has pictures yet.",
+        "covers": "No cover was generated yet. The covers of your next carousels are kept here.",
         "photos": "No photo is kept here. Send a picture above."
       },
       "problems": {
@@ -3009,6 +3013,7 @@
         "use": "Use the photo {title}, by {author}",
         "details": "See it on Commons (opens in a new tab)",
         "more": "Show more photos",
+        "searching": "Looking for photos of “{name}”…",
         "publicDomain": "public domain",
         "person": "The licence covers the photo, not the person. Do not use it to suggest that they support something.",
         "rights": "The licence covers the photo, not the person's image. To promote a company in Brazil, you may need permission from whoever is on it.",

@@ -3,11 +3,11 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { NeonButton } from "@/components/atoms/neon-button";
-import { NeonSpinner } from "@/components/atoms/neon-spinner";
 import { problemOf, useFoundPhotos } from "../hooks/use-pictures";
 import type { FoundPhotosProps, PhotoSearchProps } from "../types-picture";
 import { PhotoForm } from "./photo-form";
 import { PhotoGrid } from "./photo-grid";
+import { PictureSkeleton } from "./picture-skeleton";
 
 /** The photos found for a name, more of them on request. */
 function FoundPhotos({
@@ -39,7 +39,9 @@ function FoundPhotos({
         </p>
       ) : null}
       <PhotoGrid pages={pages} busy={busy} onTake={onTake} />
-      {found.isFetching ? <NeonSpinner /> : null}
+      {found.isFetching ? (
+        <PictureSkeleton label={t("library.searching", { name })} />
+      ) : null}
       {found.hasNextPage ? (
         <NeonButton
           variant="outline"

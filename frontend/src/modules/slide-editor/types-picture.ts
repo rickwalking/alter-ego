@@ -47,6 +47,13 @@ export interface PictureGroupProps extends Pick<
   "chosen" | "busy" | "onChoose"
 > {
   group: PictureGroup;
+  /** The name of the place, for pictures that belong to no carousel. */
+  place: string;
+}
+
+export interface PictureSkeletonProps {
+  /** What is being read, for a person who does not see the page. */
+  label: string;
 }
 
 export interface PictureUploadProps {

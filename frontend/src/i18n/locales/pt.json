@@ -2979,16 +2979,20 @@
       "sources": {
         "this_carousel": "Deste carrossel",
         "other_carousels": "De outros carrosséis",
+        "covers": "Capas geradas",
         "photos": "Minhas fotos",
         "library": "Pessoas e lugares reais"
       },
       "picture": "Usar a imagem {number}",
       "more": "Mostrar mais carrosséis",
+      "moreCovers": "Mostrar mais capas",
+      "reading": "Lendo as imagens…",
       "notRead": "Não foi possível ler as imagens.",
       "retry": "Tentar de novo",
       "none": {
         "this_carousel": "Este carrossel ainda não tem imagens.",
         "other_carousels": "Nenhum outro carrossel tem imagens ainda.",
+        "covers": "Nenhuma capa gerada ainda. As capas dos próximos carrosséis ficam guardadas aqui.",
         "photos": "Nenhuma foto guardada aqui. Envie uma imagem acima."
       },
       "problems": {
@@ -3009,6 +3013,7 @@
         "use": "Usar a foto {title}, de {author}",
         "details": "Ver no Commons (abre em outra aba)",
         "more": "Mostrar mais fotos",
+        "searching": "Procurando fotos de “{name}”…",
         "publicDomain": "domínio público",
         "person": "A licença cobre a foto, não a pessoa. Não use a foto para dar a entender que ela apoia algo.",
         "rights": "A licença libera a foto, mas não a imagem da pessoa. Para divulgar uma empresa no Brasil, pode ser preciso a autorização de quem aparece.",

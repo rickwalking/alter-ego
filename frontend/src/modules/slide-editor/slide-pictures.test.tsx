@@ -1,4 +1,4 @@
-/** Gherkin: tests/features/slide-pictures-ae0752.feature */
+/** Gherkin: tests/features/slide-pictures-ae0752.feature, picture-dialog-ae0768.feature */
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
@@ -37,7 +37,7 @@ const savedPicture = (picture: string | null, index = 1): Promise<void> =>
     PATIENT,
   );
 
-function group(title: string | null, id: string, names: string[]) {
+function group(title: string | null, id: string | null, names: string[]) {
   return {
     title,
     pictures: names.map((name) => ({ carousel_id: id, name, small: SMALL })),
@@ -48,6 +48,11 @@ function answers(url: string): PictureChoices {
   const { searchParams } = new URL(url);
   if (searchParams.get("source") === "photos") {
     return { groups: [], next_offset: null };
+  }
+  if (searchParams.get("source") === "covers") {
+    return searchParams.get("offset") === "0"
+      ? { groups: [group(null, null, ["c1", "c2"])], next_offset: 24 }
+      : { groups: [group(null, null, ["c3"])], next_offset: null };
   }
   if (searchParams.get("source") === "this_carousel") {
     const names = [`chosen/${KEPT}`, "slide_1.jpg", "slide_2.jpg"];
@@ -147,6 +152,57 @@ it("says that no photo is kept", async () => {
   await openDialog();
   await press("My photos");
   expect(await screen.findByText(/No photo is kept here/)).toBeInTheDocument();
+});
+
+// Scenario: The generated covers
+it("shows the generated covers together and puts one on the slide", async () => {
+  const dialog = await openDialog();
+  await press("Generated covers");
+  await press("Show more covers");
+  const last = await within(dialog).findByRole("button", {
+    name: "Use picture 3",
+  });
+  const place = within(dialog).getByRole("region", {
+    name: "Generated covers",
+  });
+  expect(within(place).getAllByRole("button")).toHaveLength(3);
+  await userEvent.click(last);
+  await savedPicture(KEPT);
+  expect(asked).toEqual([{ carousel_id: null, name: "c3" }]);
+  expect(lookOf(2)?.backdrop ?? NEW_BACKDROP).toMatchObject({ picture: null });
+});
+
+// Scenario: No cover was generated yet
+it("says that no cover was generated yet", async () => {
+  await openDialog();
+  server.use(
+    http.get(CHOICES, () =>
+      HttpResponse.json({ groups: [], next_offset: null }),
+    ),
+  );
+  await press("Generated covers");
+  expect(await screen.findByText(/No cover was generated/)).toBeVisible();
+});
+
+// Scenario: The pictures are on their way
+it("holds the places of pictures that are on their way", async () => {
+  await openDialog();
+  let answer = (): void => undefined;
+  const waiting = new Promise<void>((resolve) => {
+    answer = resolve;
+  });
+  server.use(
+    http.get(CHOICES, async ({ request }) => {
+      await waiting;
+      return HttpResponse.json(answers(request.url));
+    }),
+  );
+  await press("Generated covers");
+  expect(await screen.findByText("Reading the pictures…")).toBeInTheDocument();
+  answer();
+  await waitFor(() =>
+    expect(screen.queryByText("Reading the pictures…")).toBeNull(),
+  );
 });
 
 // Scenario: A picture from the computer

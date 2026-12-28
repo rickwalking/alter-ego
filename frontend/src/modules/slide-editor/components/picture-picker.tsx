@@ -42,6 +42,7 @@ export function PicturePicker({
       )}
       <NeonModal
         open={open}
+        size="wide"
         onClose={close}
         title={t("title", { number: view.slide.index })}
         closeLabel={t("close")}
