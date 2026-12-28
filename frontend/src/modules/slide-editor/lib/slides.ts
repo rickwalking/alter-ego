@@ -4,6 +4,7 @@ import type { LookChange, TextPlace } from "../types";
 import type { Rearranged } from "../types";
 import { sameLook } from "./look";
 import { withMovedWords } from "./moved-words";
+import { withMove } from "./moves";
 import { samePoints, withPoints } from "./points";
 
 type ByLanguage<Value> = Record<string, Record<string, Value>>;
@@ -203,9 +204,15 @@ export function withLook(
 /** Other points in a list of a slide. */
 export function withArranged(
   slides: SlideWork[],
-  { slide, list, points }: Rearranged,
+  { slide, list, points, move }: Rearranged,
 ): SlideWork[] {
-  return withContent(slides, slide, (each) => withPoints(each, list, points));
+  const part = `${list}[${points.length - 1}]`;
+  return withContent(slides, slide, (each) => {
+    const arranged = withPoints(each, list, points);
+    return move
+      ? { ...arranged, look: withMove(arranged.look, part, move) }
+      : arranged;
+  });
 }
 
 export function withApproval(

@@ -11,6 +11,7 @@ from rag_backend.application.services.carousel.presentation_policy_types import 
 )
 from rag_backend.application.services.carousel.project_policy import project_policy
 from rag_backend.application.services.carousel.types import SlideDict
+from rag_backend.application.services.carousel_template.added_parts import added_markup
 from rag_backend.application.services.carousel_template.etiqueta import (
     compositions,
     library,
@@ -22,6 +23,7 @@ from rag_backend.application.services.carousel_template.etiqueta.styles import (
 )
 from rag_backend.application.services.carousel_template.identity import slide_identity
 from rag_backend.application.services.carousel_template.moved_parts import (
+    drawn_look,
     moved_style,
     paper_moves,
 )
@@ -38,7 +40,7 @@ from rag_backend.domain.constants.carousel import LANGUAGE_EN
 from rag_backend.domain.constants.carousel_cta import CTA_GOAL_SEND, DEFAULT_CTA_GOAL
 from rag_backend.domain.constants.presentation_roles import ROLE_SAVE
 from rag_backend.domain.models import CarouselProject
-from rag_backend.domain.models.slide_look import LOOK_KEY
+from rag_backend.domain.slide_additions import ADDED_KEY, added_words
 from rag_backend.domain.slide_objects import LABELLED_POINTS, VISUAL_KEY
 from rag_backend.modules.business_profile import BusinessProfile, carousel_profile
 
@@ -218,7 +220,7 @@ def _inner(deck: _Deck, plan: _Plan) -> str:
 
 def _slide_html(deck: _Deck, plan: _Plan) -> str:
     source = html.escape(_source_line(deck, plan))
-    look = plan.slide.get(LOOK_KEY)
+    look = drawn_look(plan.slide)
     moves = paper_moves(
         f'[data-etiqueta-slide="{plan.number}"]', look.moves if look else {}
     )
@@ -228,6 +230,7 @@ def _slide_html(deck: _Deck, plan: _Plan) -> str:
         f'data-composition="{plan.composition}" data-object="{plan.item.key}"'
         f"{paper_attributes(look)}>"
         f"{moved_style(moves)}{_inner(deck, plan)}"
+        f"{added_markup(plan.slide, sized=True)}"
         f'<div class="foot" data-foot><span>{source}</span>'
         f"<span>{counter}</span></div>{GRAIN}</section>"
     )
@@ -255,13 +258,14 @@ class DrawnText:
 def _words(deck: _Deck, plan: _Plan) -> DrawnText:
     """The copy and labels of one slide; the last one draws its own sentence."""
     labels = _labels(deck, plan.slide, plan.composition)
+    added = added_words(plan.slide.get(ADDED_KEY))
     if plan.composition == _CTA:
         identity = slide_identity(deck.project)
         sentence = identity.cta_sentence(deck.project.cta_goal, deck.language)
-        return DrawnText((sentence, *labels))
+        return DrawnText((sentence, *labels, *added))
     copy = compositions.copy_of(plan.slide)
     points = (text for point in copy.points for text in point)
-    texts = (copy.heading, copy.body, *points, *labels)
+    texts = (copy.heading, copy.body, *points, *labels, *added)
     return DrawnText(tuple(text for text in texts if text), len(copy.points))
 
 

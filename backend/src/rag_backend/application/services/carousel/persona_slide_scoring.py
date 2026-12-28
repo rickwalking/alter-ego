@@ -36,13 +36,14 @@ from rag_backend.domain.constants.slide_fix import (
 )
 from rag_backend.domain.persona_score import on_hundred_scale_entry, stored_overall
 from rag_backend.domain.run_work import WORK_VOICE, WorkCount
+from rag_backend.domain.slide_additions import ADDED_KEY
 
 VOICE_TEXT_FINGERPRINT_KEY = "text_sha256"
 _PRESENTATION_PT_KEY = "presentation_pt"
 _HEADING_KEY = "heading"
 _BODY_KEY = "body"
 _TITLE_KEY = "title"
-_ITEM_LIST_KEYS = ("features", "summary_points", "actions")
+_ITEM_LIST_KEYS = ("features", "summary_points", "actions", ADDED_KEY)
 _TLDR_KEY = "tldr_strip"
 _ITEM_SEPARATOR = ": "
 _LINE_SEPARATOR = "\n"

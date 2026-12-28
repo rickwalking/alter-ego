@@ -71,6 +71,13 @@ async def test_a_part_in_the_way_is_named(studio: Studio, company: str | None) -
     assert IN_THE_WAY in await _found(page, _moved(heading={"x": 0, "y": 90}))
 
 
+# Scenario: Close is not in the way
+async def test_a_title_may_come_close_to_the_number_above_it(studio: Studio) -> None:
+    page = await studio.page(None, finished=True)
+    assert IN_THE_WAY not in await _found(page, _moved(heading={"x": 0, "y": -30}))
+    assert IN_THE_WAY in await _found(page, _moved(heading={"x": 0, "y": -60}))
+
+
 # Scenario: A part in the way
 # Scenario: The template is judged without the moves
 async def test_only_a_part_in_the_way_holds_the_slide(studio: Studio) -> None:

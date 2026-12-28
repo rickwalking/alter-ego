@@ -1,7 +1,8 @@
 """The points of a slide: how many each list has and the icon of each.
 
 A list is told by the icons of its points, in order; its texts are the slide's texts
-at ``<list>[<n>].title`` and ``.body``. Both languages have the same points, so a list
+at ``<list>[<n>].title`` and ``.body``. The texts a person added to the slide are one
+more list, which any slide may have. Both languages have the same points, so a list
 is as long as in its longest language and a point missing in one is an empty text there.
 """
 
@@ -27,6 +28,7 @@ from rag_backend.domain.constants.carousel import (
 from rag_backend.domain.models.carousel_presentation_adapters import (
     resolve_structured_item_icon_name,
 )
+from rag_backend.domain.slide_additions import ADDED_KEY
 from rag_backend.domain.slide_icons import ICON_NAMES
 from rag_backend.modules.slide_editor.constants import (
     CODE_UNKNOWN_TEXT,
@@ -86,17 +88,29 @@ def lists_of(record: Mapping[str, object]) -> dict[str, tuple[str, ...]]:
 
 
 def accepted_lists(saved: SlideWork, sent: Lists | None) -> Lists:
-    """The lists to keep: those of ``saved``, in the shape ``sent`` gives them."""
+    """The lists to keep: those of ``saved``, in the shape ``sent`` gives them.
+
+    A list of the template that is not sent stays; without added texts there are none.
+    """
     own = saved.lists or {}
     if sent is None:
         return own
-    known = sent.keys() <= own.keys() and all(
+    known = sent.keys() <= {*own, ADDED_KEY} and all(
         len(icons) <= MAX_LIST_POINTS and ICON_NAMES.issuperset(filter(None, icons))
         for icons in sent.values()
     )
     if not known:
         raise EditorRefusalError(CODE_UNKNOWN_TEXT, saved.index)
-    return {name: tuple(sent.get(name, icons)) for name, icons in own.items()}
+    return with_added(
+        {name: tuple(sent.get(name, icons)) for name, icons in own.items()},
+        sent.get(ADDED_KEY, ()),
+    )
+
+
+def with_added(lists: Lists, added: Sequence[str]) -> Lists:
+    """``lists`` with these added texts; a slide without one has no list of them."""
+    others = {name: icons for name, icons in lists.items() if name != ADDED_KEY}
+    return {**others, ADDED_KEY: tuple(added)} if added else others
 
 
 def _point(texts: Mapping[str, str], place: str, icon: str) -> dict[str, str]:
@@ -127,8 +141,8 @@ def with_lists(
     """
     own, new = lists
     updated = dict(payload)
-    for name, icons in new.items():
-        if icons == own.get(name) and not _has_new_text(
+    for name, icons in ({ADDED_KEY: ()} | dict(new)).items():
+        if icons == own.get(name, ()) and not _has_new_text(
             payload, texts, (name, len(icons))
         ):
             continue
@@ -174,5 +188,6 @@ __all__ = [
     "list_of",
     "list_paths",
     "lists_of",
+    "with_added",
     "with_lists",
 ]

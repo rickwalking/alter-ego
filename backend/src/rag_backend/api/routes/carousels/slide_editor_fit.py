@@ -6,7 +6,6 @@ import asyncio
 from collections.abc import Collection, Sequence
 
 from rag_backend.api.routes.carousels.slide_editor_support import OpenEditor
-from rag_backend.domain.models.slide_look import look_of
 from rag_backend.modules.slide_editor.public import (
     CODE_TEXT_IN_THE_WAY,
     CODE_TEXT_TOO_LARGE,
@@ -15,6 +14,7 @@ from rag_backend.modules.slide_editor.public import (
     SlideWork,
     changed_slides,
     hidden_texts,
+    look_with_added,
     overflowing,
 )
 
@@ -59,7 +59,7 @@ async def unreadable_texts(
         slide.index: look
         for slide in slides
         if slide.index in among
-        and (look := look_of(slide.look)) is not None
+        and (look := look_with_added(slide)) is not None
         and (look.recolors or look.moves)
     }
     if not styled:
@@ -75,7 +75,7 @@ async def unreadable_texts(
 
 def worked_on(editor: OpenEditor, slides: Sequence[SlideWork]) -> frozenset[int]:
     """The slides with a changed text, size or look: the others are as made."""
-    sized = {slide.index for slide in slides if slide.sizes or slide.look}
+    sized = {s.index for s in slides if s.sizes or look_with_added(s) is not None}
     return changed_slides(editor.deck.current.slides, slides) | sized
 
 

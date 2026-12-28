@@ -14,6 +14,8 @@ EN re-translation is the only LLM call of the fix and is bounded.
 
 from __future__ import annotations
 
+from rag_backend.domain.slide_additions import ADDED_KEY
+
 AUTOFIX_STATUS_FIXED = "fixed"
 AUTOFIX_STATUS_NOTHING_TO_FIX = "nothing_to_fix"
 AUTOFIX_STATUS_CONFLICT = "conflict"
@@ -39,6 +41,7 @@ ITEM_LABELS: dict[str, str] = {
     "features": "feature",
     "summary_points": "summary point",
     "actions": "action",
+    ADDED_KEY: "added text",
 }
 
 KNOWN_PROPER_NOUNS: tuple[str, ...] = (

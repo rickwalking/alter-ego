@@ -3098,7 +3098,8 @@
       "numberLabel": "Number {number}, label",
       "numberText": "Number {number}, detail",
       "pointLabel": "Point {number}, label",
-      "points": "Points"
+      "points": "Points",
+      "added": "Your text {number}"
     },
     "checks": {
       "title": "Before you approve",
@@ -3131,10 +3132,10 @@
       "claim_article_not_in_source": "This article of law is not in the source.",
       "claim_law_unsourced": "It says what the law requires but shows no source. Remove the statement or ask for a revision with the source.",
       "claim_forbidden_phrase": "This phrase is not allowed.",
-      "point_empty": "A point has no text. Write it in both languages or delete the point.",
+      "point_empty": "A point or a text of yours is empty. Write it in both languages or delete it.",
       "label_too_long": "The label has too many letters. Make it shorter.",
       "too_many_points": "The slide shows up to four points. Delete the others.",
-      "text_in_the_way": "Something you moved leaves the slide or covers another text. Move it again or put it back."
+      "text_in_the_way": "Something you moved or added leaves the slide or covers another text. Move it again."
     },
     "versions": {
       "title": "Versions",
@@ -3195,7 +3196,7 @@
       "presentation_validation_blocked": "Something still has to be fixed on the slides before you finish.",
       "not_assigned_reviewer": "Only the reviewer of this carousel can finish it.",
       "failed": "The files could not be made. The earlier ones are unchanged. Try again.",
-      "text_in_the_way": "Something you moved leaves its slide or covers another text, so the files were not made. Move it again or put it back."
+      "text_in_the_way": "Something you moved or added leaves its slide or covers another text, so the files were not made. Move it again."
     },
     "pictures": {
       "asked": "The texts are ready. The pictures are made from them, and you can keep editing meanwhile.",
@@ -3232,8 +3233,20 @@
       "body": "Text",
       "label": "Label, handwritten (up to {most} letters)"
     },
+    "added": {
+      "title": "Your own texts",
+      "point": "Your text {number}",
+      "text": "Text",
+      "add": "Add a text",
+      "addWithIcon": "Add a bullet with an icon",
+      "hint": "It appears on the slide as you write. Then drag it anywhere.",
+      "full": "A slide takes up to {most} texts of your own.",
+      "icon": "Change the icon of your text {number}",
+      "remove": "Delete your text {number}"
+    },
     "icons": {
       "choose": "Choose an icon",
+      "none": "No icon",
       "names": {
         "arrow-right": "Arrow",
         "award": "Award",

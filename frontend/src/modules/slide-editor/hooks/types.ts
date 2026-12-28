@@ -164,3 +164,10 @@ export interface DrawingRequest {
   /** Whether pictures are still on the way. */
   coming: boolean;
 }
+
+/** Where a list is, and how the next text it gets is opened to be typed. */
+export interface FocusOnNew {
+  place: RefObject<HTMLDivElement | null>;
+  /** The next change of `count` opens a new text, to be typed at once. */
+  focusNext: () => void;
+}

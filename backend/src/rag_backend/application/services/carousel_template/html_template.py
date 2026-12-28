@@ -7,6 +7,7 @@ from rag_backend.application.services.carousel.image_artwork import (
     takes_full_pictures,
 )
 from rag_backend.application.services.carousel.types import SlideDict
+from rag_backend.application.services.carousel_template.added_parts import added_markup
 from rag_backend.application.services.carousel_template.css.full_picture import (
     FULL_PICTURE_CLASS,
     full_picture_css,
@@ -26,6 +27,7 @@ from rag_backend.application.services.carousel_template.look_css import (
     look_style,
     styled_markup,
 )
+from rag_backend.application.services.carousel_template.moved_parts import drawn_look
 from rag_backend.application.services.carousel_template.role_layouts import (
     deck_artwork_slides,
     pov_slide_strategies,
@@ -266,16 +268,17 @@ def build_carousel_html(
                 slide, theme, total_slides, watermark_html=watermark_html
             )
 
+        look = drawn_look(slide)
         slides_html += _wrap_slide(
             SlideWrapContext(
-                inner_html=styled_markup(inner, slide.get("look"), lang),
+                inner_html=styled_markup(inner, look, lang) + added_markup(slide),
                 slide_num=int(slide["number"]),
                 total_slides=total_slides,
                 watermark_html=watermark_html,
                 include_action_bar=is_first_or_last,
                 caption_html=caption_html if is_first_or_last else "",
                 include_watermark=False,
-                look_style=look_style(int(slide["number"]), slide.get("look"), theme),
+                look_style=look_style(int(slide["number"]), look, theme),
             ),
         )
 

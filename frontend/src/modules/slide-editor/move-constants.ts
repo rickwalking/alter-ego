@@ -23,3 +23,6 @@ export const DRAG_START = 3;
 
 /** The space between a part and its handle. */
 export const HANDLE_GAP = 8;
+
+/** Where an added text starts, from the left and the top of the slide. */
+export const ADDED_EDGE = 90;

@@ -18,6 +18,7 @@ html, body { overflow: hidden !important; }
 [${EDIT_ATTRIBUTE}][tabindex]:hover { outline-color: rgb(128 160 150 / 0.7); }
 [${EDIT_ATTRIBUTE}][data-selected] { outline: 4px solid #2f9e80; }
 .look-label, [data-art] { cursor: pointer; }
+.added-item { display: flex !important; }
 ${HANDLE_STYLE}`;
 
 /** The part of `root` that holds `slide` directly under the parent of all slides. */

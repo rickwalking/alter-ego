@@ -21,8 +21,10 @@ from rag_backend.application.services.carousel.owner_autofix_paths import (
     visible_paths,
     with_text,
 )
+from rag_backend.application.services.carousel_template.moved_parts import drawn_look
 from rag_backend.domain.copy_sanitize import sanitize_edited_copy
-from rag_backend.domain.models.slide_look import LOOK_KEY, clean_look
+from rag_backend.domain.models.slide_look import LOOK_KEY, SlideLook, clean_look
+from rag_backend.domain.slide_additions import ADDED_KEY
 from rag_backend.domain.slide_objects import VISUAL_KEY, written_label
 from rag_backend.domain.text_sizes import TEXT_SIZES_KEY, clean_text_sizes
 from rag_backend.modules.slide_editor.application.labels import (
@@ -39,6 +41,7 @@ from rag_backend.modules.slide_editor.application.lists import (
     list_of,
     list_paths,
     lists_of,
+    with_added,
     with_lists,
 )
 from rag_backend.modules.slide_editor.constants import (
@@ -159,6 +162,14 @@ def _written(record: Record, slide: SlideWork) -> Record:
     return updated
 
 
+def look_with_added(slide: SlideWork) -> SlideLook | None:
+    """The look of a slide, with a place for each text a person added to it."""
+    added = [
+        {"title": icon or ADDED_KEY} for icon in (slide.lists or {}).get(ADDED_KEY, ())
+    ]
+    return drawn_look({LOOK_KEY: slide.look, ADDED_KEY: added})
+
+
 def changed_slides(
     before: Sequence[SlideWork], after: Sequence[SlideWork]
 ) -> frozenset[int]:
@@ -236,7 +247,8 @@ def _places(
 
     ``other`` may have labels where every labelled point is gone from ``own``.
     """
-    kept = {path: text for path, text in own.items() if list_of(path) not in lists}
+    gone = {*lists, ADDED_KEY}
+    kept = {path: text for path, text in own.items() if list_of(path) not in gone}
     points = [*list_paths(lists), *label_paths(lists, (*own, *other))]
     return kept | {path: own.get(path, "") for path in points}
 
@@ -276,7 +288,8 @@ def _clean(saved: str, sent: str) -> str:
 def _older_lists(slide: SlideWork, old: SlideWork) -> Lists:
     """The lists of ``slide``, with the points they had in ``old``."""
     known = old.lists or {}
-    return {name: known.get(name, own) for name, own in (slide.lists or {}).items()}
+    lists = {name: known.get(name, own) for name, own in (slide.lists or {}).items()}
+    return with_added(lists, known.get(ADDED_KEY, ()))
 
 
 def _older_texts(
@@ -324,6 +337,7 @@ __all__ = [
     "changed_slides",
     "editable_paths",
     "fingerprint",
+    "look_with_added",
     "newly_approved",
     "placed_on",
     "record_index",

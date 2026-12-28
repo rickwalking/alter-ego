@@ -19,6 +19,7 @@ const ITEM_KEYS: Readonly<Record<string, string>> = {
   "features.label": "pointLabel",
   "actions.title": "action",
   "actions.body": "actionText",
+  "added.title": "added",
   "stats.value": "number",
   "stats.label": "numberLabel",
   "stats.detail": "numberText",

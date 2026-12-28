@@ -3098,7 +3098,8 @@
       "numberLabel": "Número {number}, legenda",
       "numberText": "Número {number}, detalhe",
       "pointLabel": "Ponto {number}, etiqueta",
-      "points": "Pontos"
+      "points": "Pontos",
+      "added": "Texto seu {number}"
     },
     "checks": {
       "title": "Antes de aprovar",
@@ -3131,10 +3132,10 @@
       "claim_article_not_in_source": "Este artigo de lei não está na fonte.",
       "claim_law_unsourced": "Diz o que a lei manda, mas não mostra a fonte. Tire a afirmação ou peça uma revisão com a fonte.",
       "claim_forbidden_phrase": "Esta frase não é permitida.",
-      "point_empty": "Um ponto está sem texto. Escreva nos dois idiomas ou apague o ponto.",
+      "point_empty": "Um ponto ou texto seu está vazio. Escreva nos dois idiomas ou apague.",
       "label_too_long": "A etiqueta tem letras demais. Encurte.",
       "too_many_points": "O slide mostra até quatro pontos. Apague os outros.",
-      "text_in_the_way": "Um item que você moveu sai do slide ou fica em cima de outro texto. Mova de novo ou volte ao lugar original."
+      "text_in_the_way": "Um item que você moveu ou acrescentou sai do slide ou fica em cima de outro texto. Mova de novo."
     },
     "versions": {
       "title": "Versões",
@@ -3195,7 +3196,7 @@
       "presentation_validation_blocked": "Ainda há algo a corrigir nos slides antes de finalizar.",
       "not_assigned_reviewer": "Só o revisor deste carrossel pode finalizar.",
       "failed": "Não foi possível gerar os arquivos. Os anteriores não mudaram. Tente de novo.",
-      "text_in_the_way": "Um item que você moveu sai do slide ou fica em cima de outro texto, por isso os arquivos não foram gerados. Mova de novo ou volte ao lugar original."
+      "text_in_the_way": "Um item que você moveu ou acrescentou sai do slide ou fica em cima de outro texto, por isso os arquivos não foram gerados. Mova de novo."
     },
     "pictures": {
       "asked": "Os textos estão prontos. As imagens são feitas a partir deles, e você continua editando enquanto isso.",
@@ -3232,8 +3233,20 @@
       "body": "Texto",
       "label": "Etiqueta, escrita à mão (até {most} letras)"
     },
+    "added": {
+      "title": "Textos seus",
+      "point": "Texto seu {number}",
+      "text": "Texto",
+      "add": "Adicionar texto",
+      "addWithIcon": "Adicionar tópico com ícone",
+      "hint": "Aparece no slide quando você escreve. Depois arraste para onde quiser.",
+      "full": "O slide aceita até {most} textos seus.",
+      "icon": "Trocar o ícone do texto seu {number}",
+      "remove": "Apagar o texto seu {number}"
+    },
     "icons": {
       "choose": "Escolher um ícone",
+      "none": "Sem ícone",
       "names": {
         "arrow-right": "Seta",
         "award": "Medalha",

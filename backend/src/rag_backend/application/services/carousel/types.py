@@ -29,6 +29,7 @@ from rag_backend.domain.models.slide_look import (
     SlideLook,
     clean_look,
 )
+from rag_backend.domain.slide_additions import ADDED_KEY
 from rag_backend.domain.slide_objects import VISUAL_KEY, clean_visual
 from rag_backend.domain.text_sizes import TEXT_SIZES_KEY, clean_text_sizes
 
@@ -38,7 +39,11 @@ MAX_SLIDES = 10
 LEGACY_SLIDE_COUNT = 7
 
 CARD_FIELDS: tuple[str, ...] = ("features", "stats", "insight", "summary_points")
-COPY_EXTRAS_FIELDS: tuple[str, ...] = (*CARD_FIELDS, "tldr_strip")
+COPY_EXTRAS_FIELDS: tuple[str, ...] = (
+    *CARD_FIELDS,
+    "tldr_strip",
+    ADDED_KEY,
+)
 
 EXTRAS_FIELDS: tuple[str, ...] = (
     "features",
@@ -49,6 +54,7 @@ EXTRAS_FIELDS: tuple[str, ...] = (
     "summary_points",
     "tldr_strip",
     "long_form_notes",
+    ADDED_KEY,
     CITATION_KEY,
     VISUAL_KEY,
     *STYLING_KEYS,
@@ -78,6 +84,7 @@ class SlideDict(TypedDict, total=False):
     image_prompt: str | None
     summary_points: list[dict[str, str]] | None
     tldr_strip: str | None
+    added: list[dict[str, str]] | None
     citation: dict[str, str] | None
     visual: dict[str, object] | None
     text_sizes: dict[str, int] | None
@@ -98,7 +105,8 @@ class SlideData:
     separate from the constrained slide copy. ``citation`` is the source of the slide's
     rule and ``visual`` the object it shows, the same in both languages. ``text_sizes``
     are the size steps a person gave to texts, by language, and ``look`` is what they
-    changed about the slide's background and type.
+    changed about the slide's background and type. ``added`` are the texts they put on
+    the slide beside the template's.
     """
 
     slide_number: int
@@ -117,6 +125,7 @@ class SlideData:
     visual: dict[str, object] | None = None
     text_sizes: dict[str, dict[str, int]] | None = None
     look: dict[str, object] | None = None
+    added: list[dict[str, str]] | None = None
 
 
 def slide_count_from_config(slides_config: str) -> int:
@@ -221,6 +230,7 @@ def unpack_extras(slide: CarouselSlide) -> SlideData:
         visual=clean_visual(extras.get(VISUAL_KEY)),
         text_sizes=clean_text_sizes(extras.get(TEXT_SIZES_KEY)),
         look=clean_look(extras.get(LOOK_KEY)),
+        added=added if isinstance(added := extras.get(ADDED_KEY), list) else None,
     )
 
 
@@ -267,6 +277,7 @@ def slides_data_for_language(
         en_stats = en.get("stats") if isinstance(en, dict) else None
         en_insight = en.get("insight") if isinstance(en, dict) else None
         en_summary_points = en.get("summary_points") if isinstance(en, dict) else None
+        en_added = en.get(ADDED_KEY) if isinstance(en, dict) else None
         en_tldr_strip = en.get("tldr_strip") if isinstance(en, dict) else None
         en_heading = repair_text_sentence_case_en(
             str(en.get("heading") or sd.heading), allowlist
@@ -291,6 +302,7 @@ def slides_data_for_language(
                 visual=sd.visual,
                 text_sizes=sd.text_sizes,
                 look=sd.look,
+                added=en_added if isinstance(en_added, list) else sd.added,
             )
         )
     return swapped

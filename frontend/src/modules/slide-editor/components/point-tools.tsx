@@ -3,13 +3,48 @@
 import { useId, useState } from "react";
 import { useTranslations } from "next-intl";
 import { ArrowDown, ArrowUp, Trash2 } from "lucide-react";
+import { ADDED_LIST } from "../constants";
 import { movedPoint, pointsOf } from "../lib/points";
-import type { PointToolsProps } from "../types-points";
+import type { PointOrderProps, PointToolsProps } from "../types-points";
 import { IconImage } from "./icon-image";
 import { IconPicker } from "./icon-picker";
 
 const TOOL =
   "flex size-11 items-center justify-center rounded-md hover:bg-neon-cyan-dim disabled:cursor-not-allowed disabled:opacity-40 lg:size-9";
+
+/** One place up or down in the list. */
+function PointOrder({
+  number,
+  count,
+  fixed,
+  onMove,
+}: Readonly<PointOrderProps>): React.ReactElement {
+  const t = useTranslations("slideEditor.points");
+  return (
+    <>
+      <button
+        type="button"
+        aria-label={t("up", { number })}
+        title={t("up", { number })}
+        disabled={fixed || number === 1}
+        className={TOOL}
+        onClick={() => onMove(-1)}
+      >
+        <ArrowUp className="size-4" aria-hidden="true" />
+      </button>
+      <button
+        type="button"
+        aria-label={t("down", { number })}
+        title={t("down", { number })}
+        disabled={fixed || number === count}
+        className={TOOL}
+        onClick={() => onMove(1)}
+      >
+        <ArrowDown className="size-4" aria-hidden="true" />
+      </button>
+    </>
+  );
+}
 
 /** What can be done with one point: another icon, another place, or away with it. */
 export function PointTools({
@@ -18,7 +53,8 @@ export function PointTools({
   at,
   hasIcons,
 }: Readonly<PointToolsProps>): React.ReactElement {
-  const t = useTranslations("slideEditor.points");
+  const isOwn = list === ADDED_LIST;
+  const t = useTranslations(isOwn ? "slideEditor.added" : "slideEditor.points");
   const pickerId = useId();
   const [picking, setPicking] = useState(false);
   const { editing, slide, readOnly } = view;
@@ -61,26 +97,14 @@ export function PointTools({
             {icon ? <IconImage drawing={icon.drawing} /> : "+"}
           </button>
         ) : null}
-        <button
-          type="button"
-          aria-label={t("up", { number })}
-          title={t("up", { number })}
-          disabled={fixed || at === 0}
-          className={TOOL}
-          onClick={() => arrange(movedPoint(points, at, -1))}
-        >
-          <ArrowUp className="size-4" aria-hidden="true" />
-        </button>
-        <button
-          type="button"
-          aria-label={t("down", { number })}
-          title={t("down", { number })}
-          disabled={fixed || number === points.length}
-          className={TOOL}
-          onClick={() => arrange(movedPoint(points, at, 1))}
-        >
-          <ArrowDown className="size-4" aria-hidden="true" />
-        </button>
+        {isOwn ? null : (
+          <PointOrder
+            number={number}
+            count={points.length}
+            fixed={fixed}
+            onMove={(step) => arrange(movedPoint(points, at, step))}
+          />
+        )}
         <button
           type="button"
           aria-label={t("remove", { number })}
@@ -97,6 +121,7 @@ export function PointTools({
           id={pickerId}
           icons={editing.server.icons}
           chosen={own}
+          canBeNone={isOwn}
           onChoose={choose}
         />
       ) : null}

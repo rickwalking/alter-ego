@@ -12,6 +12,7 @@ from rag_backend.domain.constants.carousel_presentation import (
     VIOLATION_TRANSLATION_SHAPE_MISMATCH,
 )
 from rag_backend.domain.models.carousel_presentation import SlideValidationViolation
+from rag_backend.domain.slide_additions import ADDED_KEY
 
 _LEGACY_ICON_FIELD = "icon"
 _ICON_NAME_FIELD = "icon_name"
@@ -80,6 +81,7 @@ _ADAPT_EXTRA_HANDLERS: dict[str, Callable[[object], object | None]] = {
     _SUMMARY_POINTS_FIELD: lambda v: adapt_legacy_structured_items(v),
     _STATS_FIELD: lambda v: adapt_legacy_structured_items(v),
     _INSIGHT_FIELD: lambda v: adapt_legacy_insight(v),
+    ADDED_KEY: lambda v: adapt_legacy_structured_items(v),
     _TLDR_STRIP_FIELD: lambda v: v if isinstance(v, str) else None,
 }
 

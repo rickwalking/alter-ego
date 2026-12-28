@@ -2,7 +2,7 @@
 
 Paths match the presentation validator's ``field`` values: ``heading``,
 ``body``, ``tldr_strip`` and ``<list>[<n>].title`` / ``<list>[<n>].body`` for
-the structured items (features, summary points, closing actions).
+the structured items (features, summary points, closing actions, added texts).
 """
 
 from __future__ import annotations
@@ -11,11 +11,13 @@ import copy
 import re
 from collections.abc import Callable, Mapping
 
+from rag_backend.domain.slide_additions import ADDED_KEY
+
 _HEADING = "heading"
 _BODY = "body"
 _TLDR = "tldr_strip"
 _ITEM_KEYS = ("title", "body")
-ITEM_LISTS: tuple[str, ...] = ("features", "summary_points", "actions")
+ITEM_LISTS: tuple[str, ...] = ("features", "summary_points", "actions", ADDED_KEY)
 _ITEM_PATH = re.compile(r"^(\w+)\[(\d+)\]\.(\w+)$")
 
 
