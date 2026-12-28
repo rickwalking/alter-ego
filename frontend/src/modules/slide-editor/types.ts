@@ -10,7 +10,7 @@ import type {
   SlideVersionSlides,
   SlideWork,
 } from "@/schemas/slide-editor";
-import type { SlideLook } from "@/schemas/slide-look";
+import type { Move, SlideLook } from "@/schemas/slide-look";
 import type { SAVE_STATUS, WISHES } from "./constants";
 
 export type SaveStatus = (typeof SAVE_STATUS)[keyof typeof SAVE_STATUS];
@@ -107,6 +107,8 @@ export interface DrawingActions {
   type: (path: string, text: string) => void;
   undo: () => void;
   redo: () => void;
+  /** Put a part of the slide somewhere else. */
+  move: (part: string, move: Move) => void;
 }
 
 /** What the drawing shows of the work: its texts and whether they can change. */
@@ -119,6 +121,10 @@ export interface DrawingContent {
   /** Every family there is to choose. */
   fonts: SlideFont[];
   locked: boolean;
+  /** No part can be moved. */
+  fixed: boolean;
+  /** What the handle does, said aloud. */
+  moveName: string;
 }
 
 /** The slide shown large, with how to edit it. */

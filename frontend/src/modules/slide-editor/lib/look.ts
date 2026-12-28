@@ -52,7 +52,7 @@ export function hasLook(look: SlideLook): boolean {
 }
 
 /** Whether a text may now lie on, or have, a colour the template did not pick. */
-export function recolors({
+function recolors({
   backdrop,
   shade,
   label,
@@ -68,6 +68,11 @@ export function recolors({
     [backdrop, shade, label, colors].some((part) => part !== null) ||
     styles.some((style) => style.color !== null)
   );
+}
+
+/** Whether the drawn slide has to be looked at: a text may be hidden or in the way. */
+export function needsLook(look: SlideLook): boolean {
+  return recolors(look) || Object.keys(look.moves).length > 0;
 }
 
 /** Whether the background, shade, label or colours are others than the template's. */

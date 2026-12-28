@@ -6,10 +6,12 @@ import { NeonTextarea } from "@/components/atoms/neon-textarea";
 import { useFieldSelection } from "../hooks/use-field-selection";
 import { toStored, toTyped } from "../lib/inline-text";
 import { lengthOf } from "../lib/length";
+import { partOf } from "../lib/moves";
 import { placeKey, slideAt } from "../lib/slides";
 import type { TextInPlaceProps, TextPanelProps } from "../types";
 import { AskWriter } from "./ask-writer";
 import { LengthMeter } from "./length-meter";
+import { MoveControls } from "./move-controls";
 import { SizeControl } from "./size-control";
 import { StyleControls } from "./style-controls";
 
@@ -65,6 +67,7 @@ export function TextPanel({
       />
       <RoomLeft view={view} place={place} />
       <StyleControls view={view} place={place} />
+      <MoveControls view={view} part={partOf(path)} />
       {textsLocked || lengthOf(text) === 0 ? null : (
         <AskWriter key={placeKey(place)} view={view} place={place} />
       )}

@@ -8790,6 +8790,28 @@
         "title": "MessageSource",
         "type": "object"
       },
+      "Move": {
+        "additionalProperties": false,
+        "description": "How far a person moved a part, in pixels of the 1080x1350 file.",
+        "properties": {
+          "x": {
+            "default": 0,
+            "maximum": 1080.0,
+            "minimum": -1080.0,
+            "title": "X",
+            "type": "integer"
+          },
+          "y": {
+            "default": 0,
+            "maximum": 1350.0,
+            "minimum": -1350.0,
+            "title": "Y",
+            "type": "integer"
+          }
+        },
+        "title": "Move",
+        "type": "object"
+      },
       "NotificationListResponse": {
         "description": "Paginated notification list.",
         "properties": {
@@ -13250,6 +13272,19 @@
                 "type": "null"
               }
             ]
+          },
+          "moves": {
+            "maxProperties": 60,
+            "patternProperties": {
+              "^\\w{1,40}(?:\\[\\d{1,2}\\])?$": {
+                "$ref": "#/components/schemas/Move"
+              }
+            },
+            "propertyNames": {
+              "maxLength": 44
+            },
+            "title": "Moves",
+            "type": "object"
           },
           "shade": {
             "anyOf": [

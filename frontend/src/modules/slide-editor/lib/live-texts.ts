@@ -4,6 +4,8 @@ import type { DrawingActions, DrawingContent, TextRange } from "../types";
 import { drawInline, toTyped } from "./inline-text";
 import { showColors, showStyle } from "./live-colors";
 import { showPicture } from "./live-look";
+import { isHandle, listenToMoves, onPage, showHandle } from "./move-handle";
+import { looseAt, showMoves } from "./moves";
 
 const TEXTS = `[${EDIT_ATTRIBUTE}]`;
 const EDITABLE = "plaintext-only";
@@ -188,6 +190,8 @@ export function showContent(page: Document, content: DrawingContent): void {
     }
     element.dataset.shown = typed;
   }
+  showMoves(page, content.look);
+  showHandle(page, content);
 }
 
 /** The characters selected in `element`; null for a caret or a wider selection. */
@@ -259,52 +263,51 @@ export function undoOnKey(
  */
 export function listen(
   page: Document,
-  actions: () => DrawingActions | undefined,
+  actions: () => (DrawingActions & DrawingContent) | undefined,
 ): () => void {
-  const stops: (() => void)[] = [];
-  const on = <Name extends keyof DocumentEventMap>(
-    name: Name,
-    handle: (event: DocumentEventMap[Name]) => void,
-  ): void => {
-    page.addEventListener(name, handle);
-    stops.push(() => page.removeEventListener(name, handle));
-  };
-
   let typedIn: HTMLElement | null = null;
-  on("focusin", (event) => {
-    const element = textOf(event.target);
-    typedIn = element;
-    if (element) {
-      showTyped(element);
-      actions()?.select(pathOf(element));
-    }
+  const stop = onPage(page, {
+    focusin: (event) => {
+      const element = textOf(event.target);
+      typedIn = element;
+      if (element) {
+        showTyped(element);
+        actions()?.select(pathOf(element));
+      }
+    },
+    selectionchange: () => {
+      if (typedIn?.isConnected) {
+        actions()?.choose(pathOf(typedIn), selectedIn(page, typedIn));
+      }
+    },
+    focusout: ({ target }) => {
+      const element = textOf(target);
+      typedIn = null;
+      if (element) {
+        drawText(element, element.textContent);
+      }
+    },
+    input: (event) => {
+      const element = textOf(event.target);
+      if (element) {
+        actions()?.type(pathOf(element), element.textContent);
+      }
+    },
+    click: ({ target }) => {
+      reportFrameActivity();
+      if (!isHandle(target)) {
+        const element = textOf(target);
+        actions()?.select(element ? pathOf(element) : looseAt(target));
+      }
+    },
+    keydown: (event) => {
+      reportFrameActivity();
+      onKey(event, actions());
+    },
   });
-  on("selectionchange", () => {
-    if (typedIn?.isConnected) {
-      actions()?.choose(pathOf(typedIn), selectedIn(page, typedIn));
-    }
-  });
-  on("focusout", ({ target }) => {
-    const element = textOf(target);
-    typedIn = null;
-    if (element) {
-      drawText(element, element.textContent);
-    }
-  });
-  on("input", (event) => {
-    const element = textOf(event.target);
-    if (element) {
-      actions()?.type(pathOf(element), element.textContent);
-    }
-  });
-  on("click", ({ target }) => {
-    reportFrameActivity();
-    const element = textOf(target);
-    actions()?.select(element && pathOf(element));
-  });
-  on("keydown", (event) => {
-    reportFrameActivity();
-    onKey(event, actions());
-  });
-  return () => stops.forEach((stop) => stop());
+  const stopMoves = listenToMoves(page, actions);
+  return () => {
+    stop();
+    stopMoves();
+  };
 }

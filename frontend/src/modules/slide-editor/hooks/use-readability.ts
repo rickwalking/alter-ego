@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { READABILITY_DELAY_MS } from "../look-constants";
-import { lookKey, recolors } from "../lib/look";
+import { lookKey, needsLook } from "../lib/look";
 import { sameContent, slideAt } from "../lib/slides";
 import type { EditorView } from "../types";
 import type { Readability } from "./types";
@@ -25,7 +25,7 @@ export function useReadability(view: EditorView): Readability {
   const enabled =
     version === null &&
     drawing !== null &&
-    recolors(slide.look) &&
+    needsLook(slide.look) &&
     saved !== undefined &&
     sameContent(saved, slide);
   const place = { slide: slide.index, language };

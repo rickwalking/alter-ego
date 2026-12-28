@@ -57,18 +57,19 @@ from rag_backend.modules.slide_editor.application.work import (
     placed_on,
 )
 from rag_backend.modules.slide_editor.bootstrap import (
+    hidden_texts,
     overflowing,
     picture_log,
     slide_drafts,
     slide_pictures,
     start_picture,
-    unreadable,
 )
 from rag_backend.modules.slide_editor.constants import (
     CODE_NOTHING_TO_FINISH,
     CODE_PICTURE_GONE,
     CODE_PICTURES_STARTED,
     CODE_SLIDES_NOT_APPROVED,
+    CODE_TEXT_IN_THE_WAY,
     CODE_TEXT_TOO_LARGE,
     CODE_TEXT_UNREADABLE,
     CODE_UNKNOWN_TEXT,
@@ -117,6 +118,7 @@ __all__ = [
     "CODE_PICTURES_STARTED",
     "CODE_PICTURE_GONE",
     "CODE_SLIDES_NOT_APPROVED",
+    "CODE_TEXT_IN_THE_WAY",
     "CODE_TEXT_TOO_LARGE",
     "CODE_TEXT_UNREADABLE",
     "CODE_UNKNOWN_TEXT",
@@ -170,6 +172,7 @@ __all__ = [
     "changed_slides",
     "drawing_file",
     "has_open_edits",
+    "hidden_texts",
     "hold_carousel",
     "keep_picture",
     "newest_by_slide",
@@ -194,5 +197,4 @@ __all__ = [
     "start_picture",
     "start_rewording",
     "text_limits",
-    "unreadable",
 ]

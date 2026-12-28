@@ -1,8 +1,9 @@
 "use client";
 
-import type { CSSProperties } from "react";
+import { type CSSProperties, useEffect } from "react";
 import type { FrameBox } from "../hooks/types";
 import { useSlideFrame } from "../hooks/use-slide-frame";
+import { fitHandle } from "../lib/move-handle";
 import type { SlideFrameProps } from "../types";
 
 /** The drawing may be read and changed from this page, and runs no script of its own. */
@@ -36,6 +37,12 @@ export function SlideFrame({
   const { ref, box, onLoad } = useSlideFrame(drawing, position, live);
   const { width: full, height: tall } = box ?? UNDRAWN;
   const width = Math.min(room.width, (room.height * full) / tall);
+  useEffect(() => {
+    const page = ref.current?.contentDocument;
+    if (page) {
+      fitHandle(page);
+    }
+  }, [ref, width]);
   return (
     <div
       className="relative shrink-0 overflow-hidden"

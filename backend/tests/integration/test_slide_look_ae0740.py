@@ -44,6 +44,7 @@ NO_LOOK: Json = {
     "colors": None,
     "texts": {},
     "words": {},
+    "moves": {},
 }
 WHITE_TITLE: Json = {"pt": {"heading": {"color": "#ffffff"}}}
 
@@ -147,8 +148,8 @@ async def test_an_unreadable_slide_is_not_approved(
     monkeypatch.setattr(
         slide_editor_fit, "overflowing", AsyncMock(return_value=frozenset())
     )
-    looked = AsyncMock(return_value=frozenset({3}))
-    monkeypatch.setattr(slide_editor_fit, "unreadable", looked)
+    looked = AsyncMock(return_value={"text_unreadable": frozenset({3})})
+    monkeypatch.setattr(slide_editor_fit, "hidden_texts", looked)
 
     refused = await page.put(_with(LOOK, approved=True))
 

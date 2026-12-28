@@ -36,6 +36,11 @@ Weight = Literal[100, 200, 300, 400, 500, 600, 700, 800, 900]
 Path = Annotated[
     str, StringConstraints(pattern=r"^\w{1,40}(?:\[\d{1,2}\]\.\w{1,40})?$")
 ]
+Part = Annotated[
+    str, StringConstraints(pattern=r"^\w{1,40}(?:\[\d{1,2}\])?$", max_length=44)
+]
+"""A text, a whole item of a list, the label or the drawing."""
+
 LabelText = Annotated[
     str, StringConstraints(strip_whitespace=True, max_length=LABEL_MAX_CHARS)
 ]
@@ -136,6 +141,16 @@ WordStyles = Annotated[
 ]
 
 
+class Move(_Part):
+    """How far a person moved a part, in pixels of the 1080x1350 file."""
+
+    x: Annotated[int, Field(ge=-1080, le=1080)] = 0
+    y: Annotated[int, Field(ge=-1350, le=1350)] = 0
+
+
+Moves = Annotated[dict[Part, Move], Field(max_length=MAX_STYLED_TEXTS)]
+
+
 class SlideLook(_Part):
     """The look of one slide; a part that is None is the template's own."""
 
@@ -146,6 +161,8 @@ class SlideLook(_Part):
     colors: Colors | None = None
     texts: dict[Language, TextStyles] = Field(default_factory=dict)
     words: dict[Language, WordStyles] = Field(default_factory=dict)
+    moves: Moves = Field(default_factory=dict)
+    """The parts away from where the template puts them, in every language."""
 
     @property
     def recolors(self) -> bool:
@@ -201,6 +218,9 @@ def _without_empty(look: SlideLook) -> dict[str, object]:
             for language, by_path in stored[field].items()
             if (kept := {path: style for path, style in by_path.items() if style})
         }
+    stored["moves"] = {
+        part: move for part, move in stored["moves"].items() if any(move.values())
+    }
     return {key: value for key, value in stored.items() if value != {}}
 
 
@@ -247,6 +267,7 @@ __all__ = [
     "Backdrop",
     "Colors",
     "Label",
+    "Move",
     "Shade",
     "SlideLook",
     "TextStyle",
