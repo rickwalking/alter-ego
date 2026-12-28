@@ -62,6 +62,7 @@
     "pdf_path_en": "/fixture/carousel-output/en/carousel.pdf",
     "persona_id": null,
     "phase_status": "awaiting_human",
+    "picture_versions": {},
     "pov_format": null,
     "pov_personal_proof": null,
     "pov_thesis": null,

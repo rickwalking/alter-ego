@@ -13,19 +13,19 @@
     "images": {
       "hero": "",
       "rendered_slides_en": [
-        "/api/carousels/<uuid>/slide-images/en/slide_1.jpg",
-        "/api/carousels/<uuid>/slide-images/en/slide_2.jpg",
-        "/api/carousels/<uuid>/slide-images/en/slide_3.jpg"
+        "/api/carousels/<uuid>/slide-images/en/slide_1.jpg?v=<version>",
+        "/api/carousels/<uuid>/slide-images/en/slide_2.jpg?v=<version>",
+        "/api/carousels/<uuid>/slide-images/en/slide_3.jpg?v=<version>"
       ],
       "rendered_slides_pt": [
-        "/api/carousels/<uuid>/slide-images/pt/slide_1.jpg",
-        "/api/carousels/<uuid>/slide-images/pt/slide_2.jpg",
-        "/api/carousels/<uuid>/slide-images/pt/slide_3.jpg"
+        "/api/carousels/<uuid>/slide-images/pt/slide_1.jpg?v=<version>",
+        "/api/carousels/<uuid>/slide-images/pt/slide_2.jpg?v=<version>",
+        "/api/carousels/<uuid>/slide-images/pt/slide_3.jpg?v=<version>"
       ],
       "slides": [
-        "/api/carousels/<uuid>/slide-images/pt/slide_1.jpg",
-        "/api/carousels/<uuid>/slide-images/pt/slide_2.jpg",
-        "/api/carousels/<uuid>/slide-images/pt/slide_3.jpg"
+        "/api/carousels/<uuid>/slide-images/pt/slide_1.jpg?v=<version>",
+        "/api/carousels/<uuid>/slide-images/pt/slide_2.jpg?v=<version>",
+        "/api/carousels/<uuid>/slide-images/pt/slide_3.jpg?v=<version>"
       ]
     },
     "layout": {

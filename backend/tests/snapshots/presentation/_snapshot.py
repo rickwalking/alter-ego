@@ -36,7 +36,8 @@ WebP re-encode are libwebp/Pillow-version sensitive, so they collapse to a place
 (present and well-formed, not the exact digest). The design/blog responses also embed
 the project UUID INSIDE URL paths, which the field-name normalizer never reaches; any
 embedded UUID substring collapses to the placeholder so the URL SHAPE is asserted
-byte-for-byte.
+byte-for-byte. The version of a picture address (``?v=``) is the write time and size of
+its file, so it collapses as well while its presence stays asserted.
 """
 
 from __future__ import annotations
@@ -89,6 +90,9 @@ _EMBEDDED_UUID_RE: Final = re.compile(
     r"[0-9a-fA-F]{4}-[0-9a-fA-F]{12}"
 )
 
+PLACEHOLDER_PICTURE_VERSION: Final = "?v=<version>"
+_PICTURE_VERSION_RE: Final = re.compile(r"\?v=\d+-\d+$")
+
 
 def _normalize_presentation_volatile(value: JsonValue) -> JsonValue:
     """Collapse presentation-specific volatile fields to stable placeholders."""
@@ -100,7 +104,8 @@ def _normalize_presentation_volatile(value: JsonValue) -> JsonValue:
     if isinstance(value, list):
         return [_normalize_presentation_volatile(item) for item in value]
     if isinstance(value, str):
-        return _EMBEDDED_UUID_RE.sub(PLACEHOLDER_UUID, value)
+        known = _EMBEDDED_UUID_RE.sub(PLACEHOLDER_UUID, value)
+        return _PICTURE_VERSION_RE.sub(PLACEHOLDER_PICTURE_VERSION, known)
     return value
 
 
