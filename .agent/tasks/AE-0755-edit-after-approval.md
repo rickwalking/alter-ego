@@ -39,7 +39,7 @@ An approved carousel can be changed at any time, and saving is all it takes.
 - [x] WHEN an approved slide is changed before the final approval THEN it SHALL wait for its approval again.
 - [x] WHEN the carousel is on Instagram THEN the editor SHALL say that the post does not change.
 - [x] WHEN a public company carousel is opened THEN its Portuguese texts SHALL be closed, and a change left from before SHALL be named and can be put back.
-- [ ] Seen on the live site.
+- [x] Seen on the live site.
 
 ## Gherkin Scenarios
 
