@@ -9,6 +9,7 @@ import type {
 } from "@/modules/editorial";
 import { INITIAL_CREATE_FORM_STATE } from "@/app/dashboard/create/types";
 import { CreateGenerationLog } from "./create-generation-log";
+import type { ChoicesLoad } from "./labeled-select";
 import { CreateModeSection } from "./create-mode-section";
 import {
   CreatePhotoSection,
@@ -25,6 +26,10 @@ const authenticatedFetch = vi.hoisted(() =>
 vi.mock("@/lib/authenticated-fetch", () => ({ authenticatedFetch }));
 
 const LOADING = en.studioLoading;
+
+function load(patch: Partial<ChoicesLoad> = {}): ChoicesLoad {
+  return { loading: false, error: null, refetch: vi.fn(), ...patch };
+}
 const T = en.editorialWorkflow;
 
 function controls(
@@ -204,13 +209,42 @@ describe("the choices of the create form", () => {
       rubrics: [],
     };
     const { rerender } = render(
-      <CreateModeSection {...props} personasLoading rubricsLoading />,
+      <CreateModeSection
+        {...props}
+        personasLoad={load({ loading: true })}
+        rubricsLoad={load({ loading: true })}
+      />,
     );
     expect(screen.queryByRole("combobox")).not.toBeInTheDocument();
     expect(screen.getByText(en.create.mode.personaLabel)).toBeVisible();
     rerender(<CreateModeSection {...props} />);
     expect(screen.getAllByRole("combobox")).toHaveLength(2);
   });
+
+  // Scenario: The choices of the form cannot be read
+  it.each(["personas", "rubrics"] as const)(
+    "says that the %s could not be read, and keeps the selects",
+    (what) => {
+      const refetch = vi.fn();
+      const failed = load({ error: "down", refetch });
+      render(
+        <CreateModeSection
+          form={INITIAL_CREATE_FORM_STATE}
+          onChange={vi.fn()}
+          personas={[]}
+          rubrics={[]}
+          personasLoad={what === "personas" ? failed : load()}
+          rubricsLoad={what === "rubrics" ? failed : load()}
+        />,
+      );
+      expect(screen.getAllByRole("combobox")).toHaveLength(2);
+      expect(screen.getByRole("alert")).toHaveTextContent(en.loadProblem[what]);
+      fireEvent.click(
+        screen.getByRole("button", { name: en.loadProblem.retry }),
+      );
+      expect(refetch).toHaveBeenCalledOnce();
+    },
+  );
 
   it("holds the place of the theme", () => {
     render(

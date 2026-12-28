@@ -68,6 +68,35 @@ describe("useSidebarConversations", () => {
     expect(result.current.sidebar.hasMore).toBe(false);
   });
 
+  /** Scenario: The conversations cannot be read (loading-signs-studio-ae0771) */
+  it("tells a failed first load, and reads it again", async () => {
+    mockApiCall.mockRejectedValueOnce(new Error("down"));
+    const { result } = renderHook(
+      () => useSidebarConversations("en", "New conversation"),
+      { wrapper },
+    );
+    await waitFor(() => expect(result.current.sidebar.problem).not.toBeNull());
+    act(() => result.current.sidebar.problem?.onRetry());
+    await waitFor(() => expect(result.current.loaded).toHaveLength(20));
+    expect(result.current.sidebar.problem).toBeNull();
+  });
+
+  /** Scenario: The conversations cannot be read (loading-signs-studio-ae0771) */
+  it("keeps the first page when the next one fails, and asks for it again", async () => {
+    const { result } = renderHook(
+      () => useSidebarConversations("en", "New conversation"),
+      { wrapper },
+    );
+    await waitFor(() => expect(result.current.loaded).toHaveLength(20));
+    mockApiCall.mockRejectedValueOnce(new Error("down"));
+    act(() => result.current.sidebar.onLoadMore());
+    await waitFor(() => expect(result.current.sidebar.problem).not.toBeNull());
+    expect(result.current.loaded).toHaveLength(20);
+    act(() => result.current.sidebar.problem?.onRetry());
+    await waitFor(() => expect(result.current.loaded).toHaveLength(21));
+    expect(requested().at(-1)).toContain("offset=20");
+  });
+
   /** Scenario: Searching conversations finds older ones too */
   it("asks the server for older matches once typing pauses", async () => {
     const { result } = renderHook(

@@ -36,19 +36,23 @@ export interface ChatSidebarProps {
   hasMore?: boolean;
   onLoadMore?: () => void;
   loadingMore?: boolean;
+  /** Set while the conversations, or their next page, could not be read. */
+  problem?: ChatSidebarRetry | null;
 }
 
 export { filterConversations } from "./chat-sidebar-filter";
 import {
   ChatSidebarMore,
   ChatSidebarNoMatches,
+  ChatSidebarProblem,
   ChatSidebarSearch,
   ChatSidebarSkeleton,
+  type ChatSidebarRetry,
 } from "./chat-sidebar-parts";
 
-/** A search was typed and its answer is there. */
-function isSearchDone(query: string, waiting: boolean | undefined): boolean {
-  return query.trim() !== "" && !waiting;
+/** A search was typed, and nothing stands between it and its answer. */
+function isSearchDone(query: string, obstacles: readonly unknown[]): boolean {
+  return query.trim() !== "" && !obstacles.some(Boolean);
 }
 
 /**
@@ -70,6 +74,7 @@ export function ChatSidebar({
   hasMore = false,
   onLoadMore,
   loadingMore,
+  problem,
 }: Readonly<ChatSidebarProps>): React.ReactElement {
   const t = useTranslations("chat.sidebar");
   const ref = useRef<HTMLDivElement>(null);
@@ -105,7 +110,7 @@ export function ChatSidebar({
         <ChatSidebarNoMatches
           show={
             conversations.length === 0 &&
-            isSearchDone(query, searching || loading)
+            isSearchDone(query, [searching, loading, problem])
           }
           label={t("noMatches")}
         />
@@ -161,6 +166,7 @@ export function ChatSidebar({
             </div>
           </div>
         ))}
+        <ChatSidebarProblem problem={problem} />
         <ChatSidebarMore
           onLoadMore={hasMore ? onLoadMore : undefined}
           label={t("showMore")}

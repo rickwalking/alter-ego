@@ -134,7 +134,9 @@ function CompanySwitcherControl(): React.ReactElement {
             {t("label")}
           </span>
           <span className="block truncate font-semibold">
-            {current?.display_name ?? company ?? t("loading")}
+            {current?.display_name ??
+              company ??
+              t(isError ? "unavailable" : "loading")}
           </span>
         </span>
         <NeonIcon path={ICON_CHEVRONS} size={14} />

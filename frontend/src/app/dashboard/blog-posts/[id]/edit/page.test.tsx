@@ -29,6 +29,8 @@ vi.mock("@/modules/publishing", async (importOriginal) => ({
   useBlogEditorData: () => ({
     versions: [],
     versionsLoading: false,
+    versionsFailed: false,
+    retryVersions: vi.fn(),
     personas: [],
     personaId: null,
     setPersonaId: vi.fn(),

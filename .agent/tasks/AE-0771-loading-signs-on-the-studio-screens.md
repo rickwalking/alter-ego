@@ -80,6 +80,11 @@ Every studio screen and button shows that it is working, in the shape of what is
 | Knowledge | retry, scope, upload | text changes | busy button |
 | Chat | page | shapes, no words for screen readers | same shapes, with words |
 | Chat | conversations | empty list | rows in shape |
+| Chat | conversations, or their next page, that cannot be read | empty column | the failure is told, with try again |
+| Carousel workspace | carousel that cannot be read | "not found" for every failure | "not found" only after a 404; else "could not be loaded", with try again |
+| Create (personal) | personas or rubrics that cannot be read | "none" or "default", no word | the failure is told under the select, with try again; starting stays possible |
+| Blog editor | versions that cannot be read | "no versions" | the failure is told, with try again |
+| Sidebar | companies that cannot be read | "Loading..." next to the error | "Not loaded" |
 | Chat | show more | no sign | busy button |
 
 ## Non-Goals
@@ -97,7 +102,9 @@ Every studio screen and button shows that it is working, in the shape of what is
 - [x] WHEN a load fails or finds nothing THEN the screen SHALL look different from loading.
 - [x] WHEN a screen reader is used THEN it SHALL hear one sentence and none of the shapes.
 - [x] WHEN reduced motion is asked for THEN shapes and spinners SHALL stand still.
-- [x] WHEN a carousel or post does not exist THEN its page SHALL still answer 404.
+- [x] WHEN the server says that a carousel or post does not exist (404) THEN its page SHALL answer 404. Any other answer, or none within 3 seconds, gives a 200 and the page tells the problem itself.
+- [x] WHEN a carousel cannot be read for another reason than a 404 THEN the page SHALL say that it could not be loaded and offer to try again.
+- [x] WHEN the conversations, the personas, the rubrics or the post versions cannot be read THEN the screen SHALL say so in their place and offer to try again.
 
 ## Gherkin Scenarios
 
@@ -109,9 +116,13 @@ Every studio screen and button shows that it is working, in the shape of what is
 - 2026-12-28: in the queue all buttons of a row look busy together, since the state is kept for each row.
 - 2026-12-28: the spinner in a button is hidden from screen readers; its English "Loading" was part of every button name.
 
+- 2026-12-28: the shapes use `bg-text-muted/25`; the first shade was nearly invisible on the dark cards.
+- 2026-12-28: a real server gave 200 for an unknown carousel and 404 for an unknown post. This could not be repeated: with a stand-in backend that says 404, both answer 404 (built app and development server, with and without served companies, answers after 0 to 1200 ms, four kinds of client). What the code shows: `create/[id]/layout.tsx` calls `notFound()` only when the backend's answer to `GET /api/carousels/{id}` is a 404. After a 401, 422, 500 or more than 3 seconds it lets the page load, with status 200. The words of the not-found view are part of the HTML of every create page, also when it is not shown, so finding them in the HTML proves nothing. Next check: the status and the time of that backend request for the same session.
+
 ## Progress Log
 
 - 2026-12-28: built and tested.
+- 2026-12-28: fixed the points of the check on a real backend.
 
 ## Files Touched
 

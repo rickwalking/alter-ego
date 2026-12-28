@@ -160,6 +160,10 @@ describe("the company switcher", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "Não foi possível carregar as empresas.",
     );
+    expect(screen.queryByText("Carregando...")).toBeNull();
+    expect(
+      screen.getByRole("button", { name: "Empresa Não carregada" }),
+    ).toBeVisible();
     await userEvent.click(
       screen.getByRole("button", { name: "Tentar de novo" }),
     );

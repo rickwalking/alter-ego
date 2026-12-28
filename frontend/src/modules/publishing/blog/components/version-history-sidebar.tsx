@@ -11,6 +11,7 @@ import {
   NeonCardHeader,
   NeonCardTitle,
 } from "@/components/molecules/neon-card";
+import { LoadProblem } from "@/components/molecules/load-problem";
 import {
   LoadingRegion,
   SkeletonRepeat,
@@ -55,6 +56,8 @@ function clip(text: string): string {
 export function VersionHistorySidebar({
   versions,
   loading,
+  loadFailed,
+  onRetryLoad,
   currentText,
   disabled,
   onRestore,
@@ -88,7 +91,8 @@ export function VersionHistorySidebar({
             </SkeletonRepeat>
           </LoadingRegion>
         )}
-        {!loading && versions.length === 0 && (
+        {loadFailed && <LoadProblem what="versions" onRetry={onRetryLoad} />}
+        {!loading && !loadFailed && versions.length === 0 && (
           <p className="text-muted-foreground text-sm">{t("empty")}</p>
         )}
         <ul className="max-h-48 space-y-2 overflow-auto">

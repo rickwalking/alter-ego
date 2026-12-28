@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { render, screen } from "@/test/utils";
+import { fireEvent, render, screen } from "@/test/utils";
 import en from "@/i18n/locales/en.json";
 import { ChatSidebar } from "./chat-sidebar";
 
@@ -18,6 +18,23 @@ describe("the conversations of the chat", () => {
       en.studioLoading.conversations,
     );
     expect(screen.queryByText(T.noMatches)).not.toBeInTheDocument();
+  });
+
+  // Scenario: The conversations cannot be read
+  it("says that they could not be read, and tries again", () => {
+    const onRetry = vi.fn();
+    const problem = { onRetry, retrying: false };
+    const failed = { problem, query: "plan" };
+    const { rerender } = render(<ChatSidebar {...BASE} {...failed} />);
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      en.loadProblem.conversations,
+    );
+    expect(screen.queryByText(T.noMatches)).not.toBeInTheDocument();
+    const retry = screen.getByRole("button", { name: en.loadProblem.retry });
+    fireEvent.click(retry);
+    expect(onRetry).toHaveBeenCalledOnce();
+    rerender(<ChatSidebar {...BASE} problem={{ onRetry, retrying: true }} />);
+    expect(retry).toBeDisabled();
   });
 
   // Scenario: A button shows its work at once
