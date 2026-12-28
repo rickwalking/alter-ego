@@ -27,7 +27,8 @@ A text that a person wrote by hand is not held for its voice score, in the perso
 ## Non-Goals
 
 - Lowering the minimum voice score, or skipping it for a text the models wrote.
-- The claim, wording and format rules: they hold as before.
+- The claim, wording and format rules: they hold as before. A personal carousel has no claim or wording rules: the banned
+  phrases of its persona only reach the models and the voice judge. So a banned phrase in the owner's own text passes.
 
 ## Acceptance Criteria
 
