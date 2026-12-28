@@ -16,6 +16,7 @@ pytest collects, so a lost file cannot go unseen.
 
 from __future__ import annotations
 
+import gc
 import json
 import os
 import sys
@@ -148,11 +149,13 @@ class ParallelRunner(mutmut_main.PytestRunner):
         """The report of every test file, or nothing when the pass failed.
 
         Collecting here first also imports the application once, so that no
-        process has to do it again.
+        process has to do it again. Freezing it keeps it out of the garbage
+        collections that end every pytest run, which cost more than most files.
         """
         self._expected = self._expected or self._collect()
         if not self._expected:
             return []
+        gc.freeze()
 
         def work(job: Job) -> None:
             _redirect_output(job.log)
