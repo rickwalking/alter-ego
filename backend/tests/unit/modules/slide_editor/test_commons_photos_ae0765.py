@@ -153,9 +153,12 @@ async def test_without_an_address_only_the_program_is_named(
     assert agent == "CarouselStudioBot/1.0"
 
 
-async def test_signs_alone_are_not_searched(commons: respx.MockRouter) -> None:
+@pytest.mark.parametrize("name", [':"|', "%%%", "- ."])
+async def test_signs_alone_are_not_searched(
+    commons: respx.MockRouter, name: str
+) -> None:
     asked = commons.get(COMMONS_API)
-    assert (await CommonsPhotos(SITE).search('":|', 0)).photos == ()
+    assert (await CommonsPhotos(SITE).search(name, 0)).photos == ()
     assert not asked.called
 
 

@@ -1,6 +1,6 @@
 # AE-0765 — Photos of real people and places in the slide editor
 
-Status: In Development
+Status: Review
 Tier: T2
 Priority: High
 Type: Feature
@@ -70,6 +70,7 @@ A person puts a photo of a real person or place on a slide without leaving the e
 ## Progress Log
 
 - 2026-12-28: built, and tried with real photos on a local copy.
+- 2026-12-28: tested by a second session on its own copy; a name of signs alone now finds nothing.
 
 ## Files Touched
 

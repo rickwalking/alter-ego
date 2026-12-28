@@ -41,6 +41,7 @@ _HOSTS = frozenset({"upload.wikimedia.org", "thumb.wikimedia.org"})
 _AGENT = "CarouselStudioBot/1.0"
 _ONLY_FREE = "filetype:bitmap haslicense:attribution|unrestricted"
 _OPERATORS = re.compile(r'[:"|!~*?\\/<>{}\[\]()#]')
+_LETTER = re.compile(r"\w")
 _PER_PAGE = 24
 _SMALL_WIDTH = 330
 _SMALL_MAX_BYTES = 300_000
@@ -151,7 +152,7 @@ class CommonsPhotos:
     async def search(self, name: str, offset: int) -> FoundPhotos:
         """The photos found for ``name``, each with a small one to look at."""
         words = " ".join(_OPERATORS.sub(" ", name).split())
-        if not words:
+        if _LETTER.search(words) is None:
             return FoundPhotos((), None)
         asked = {
             **_IMAGE_INFO,
