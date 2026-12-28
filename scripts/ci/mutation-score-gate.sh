@@ -41,7 +41,9 @@ else
   [[ -n "${MUTATION_DIGITS:-}" ]] && ONLY=("*__mutmut_*[${MUTATION_DIGITS}]")
   echo "Running mutation tests (mutmut)… ${ONLY[*]:-every mutant}"
   # mutmut exits non-zero when mutants survive; the score below decides pass/fail.
-  uv run mutmut run ${ONLY[@]+"${ONLY[@]}"} || true
+  # mutation_run.py is mutmut with its whole-suite passes spread over the CPUs; -P
+  # keeps this directory off the import path, as with the mutmut command.
+  uv run python -P "$ROOT/scripts/ci/mutation_run.py" run ${ONLY[@]+"${ONLY[@]}"} || true
 
   echo "Exporting mutation stats…"
   uv run mutmut export-cicd-stats
