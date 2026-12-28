@@ -3,13 +3,17 @@
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import { NeonButton } from "@/components/atoms/neon-button";
+import { NeonSkeleton } from "@/components/atoms/neon-skeleton";
+import { SKELETON_SHADE } from "@/constants/loading-signs";
 import { NeonSpinner } from "@/components/atoms/neon-spinner";
 import { STAGE } from "../constants";
 import { useLiveDrawing } from "../hooks/use-live-drawing";
 import { useRoom } from "../hooks/use-room";
 import { pictureOf } from "../lib/pictures";
+import { workOn } from "../lib/slide-work";
 import type { EditorPartProps, SlideStageProps } from "../types";
 import { SlideFrame } from "./slide-frame";
+import { StageWorkSign } from "./work-sign";
 
 /** Where the picture will be, while it is on the way. */
 function PictureSign({
@@ -126,10 +130,19 @@ export function SlideStage({
             room={room}
             title={t("drawing", { number: slide.index })}
             live={live}
-          />
+          >
+            <StageWorkSign kind={workOn(view, slide.index)} />
+          </SlideFrame>
         ) : null}
         {drawing ? <PictureSign view={view} /> : null}
-        {!drawing && !view.drawingFailed ? <NeonSpinner /> : null}
+        {!drawing && !view.drawingFailed ? (
+          <NeonSkeleton
+            className={cn(
+              "aspect-[4/5] h-full w-auto max-w-full rounded-none",
+              SKELETON_SHADE,
+            )}
+          />
+        ) : null}
         {!drawing && view.drawingFailed ? (
           <div role="alert" className="text-center text-sm">
             <p>{t("failed")}</p>

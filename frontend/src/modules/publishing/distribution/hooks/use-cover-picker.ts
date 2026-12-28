@@ -8,7 +8,7 @@ import {
 import { z } from "zod";
 import { apiCall } from "@/lib/api-client";
 import { API_ENDPOINTS, HTTP_METHODS } from "@/constants/api";
-import { carouselKeys } from "@/modules/carousel-presentation";
+import { CAROUSEL_WORK, carouselKeys } from "@/modules/carousel-presentation";
 import type { CoverPickInput } from "./types";
 import { savedCoverKeys } from "./use-saved-covers";
 
@@ -72,6 +72,7 @@ export function usePickCover(): UseMutationResult<
 > {
   const queryClient = useQueryClient();
   return useMutation({
+    mutationKey: [CAROUSEL_WORK.COVER],
     mutationFn: async ({ projectId, assetId }: CoverPickInput) => {
       const { lock_version: expectedVersion } = await apiCall(
         API_ENDPOINTS.CAROUSEL_WORKFLOW_STATE(projectId),

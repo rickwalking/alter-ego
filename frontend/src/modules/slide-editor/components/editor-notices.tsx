@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { NeonButton } from "@/components/atoms/neon-button";
 import { DASHBOARD_ROUTES } from "@/constants/dashboard-routes";
@@ -19,31 +20,49 @@ import type {
   StateNoticesProps,
 } from "../types";
 
+/** Someone else saved first: their slides, or the own changes on top of them. */
+function ConflictNotice({
+  view,
+}: Readonly<EditorPartProps>): React.ReactElement {
+  const t = useTranslations("slideEditor.notices");
+  const [asked, setAsked] = useState<"newer" | "mine" | null>(null);
+  const load = async (wanted: "newer" | "mine"): Promise<void> => {
+    setAsked(wanted);
+    await view.editing.loadNewer(wanted === "mine");
+    setAsked(null);
+  };
+  return (
+    <Notice urgent>
+      <p>{t("conflict")}</p>
+      <NeonButton
+        className={NOTICE_BUTTON}
+        loading={asked === "newer"}
+        disabled={asked !== null}
+        onClick={() => void load("newer")}
+      >
+        {t("loadNewer")}
+      </NeonButton>
+      <NeonButton
+        variant="outline"
+        className={NOTICE_BUTTON}
+        loading={asked === "mine"}
+        disabled={asked !== null}
+        onClick={() => void load("mine")}
+      >
+        {t("keepMine")}
+      </NeonButton>
+    </Notice>
+  );
+}
+
 /** A save that did not work, with what to do about it. */
 function SaveNotice({
   view,
 }: Readonly<EditorPartProps>): React.ReactElement | null {
   const t = useTranslations("slideEditor.notices");
-  const { status, save, loadNewer } = view.editing;
+  const { status, save } = view.editing;
   if (status === SAVE_STATUS.CONFLICT) {
-    return (
-      <Notice urgent>
-        <p>{t("conflict")}</p>
-        <NeonButton
-          className={NOTICE_BUTTON}
-          onClick={() => void loadNewer(false)}
-        >
-          {t("loadNewer")}
-        </NeonButton>
-        <NeonButton
-          variant="outline"
-          className={NOTICE_BUTTON}
-          onClick={() => void loadNewer(true)}
-        >
-          {t("keepMine")}
-        </NeonButton>
-      </Notice>
-    );
+    return <ConflictNotice view={view} />;
   }
   const withoutFont = status === SAVE_STATUS.WITHOUT_FONT;
   if (status !== SAVE_STATUS.FAILED && !withoutFont) {

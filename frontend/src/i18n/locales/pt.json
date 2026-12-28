@@ -2862,7 +2862,8 @@
       "noPicture": "Sem imagem",
       "drawing_now": "Desenhando",
       "queued": "Na fila",
-      "changed": "Mudado"
+      "changed": "Mudado",
+      "updating": "Atualizando"
     },
     "stage": {
       "label": "Slide",
@@ -2876,7 +2877,10 @@
       "pictureComes": "A imagem deste slide aparece aqui",
       "pictureQueued": "A imagem deste slide está na fila",
       "approveLater": "Dá para aprovar quando a imagem estiver no slide",
-      "approved": "Aprovado"
+      "approved": "Aprovado",
+      "updating": "Atualizando este slide",
+      "redrawing": "Desenhando a imagem de novo",
+      "pictureFailed": "A imagem deste slide não carregou. Recarregue a página para tentar de novo."
     },
     "text": {
       "title": "Textos",
@@ -3061,7 +3065,8 @@
         "waiting_for_pictures": "As primeiras imagens deste carrossel ainda não foram feitas.",
         "tooOften": "Muitos pedidos em pouco tempo. Espere um minuto e tente de novo.",
         "failed": "O pedido não foi enviado. Tente de novo."
-      }
+      },
+      "loading": "Lendo os pedidos de imagem"
     },
     "style": {
       "title": "Estilo do texto",
@@ -3183,7 +3188,8 @@
       "seeOf": "Ver a versão de {when}",
       "seeing": "Você está vendo a versão de {when}.",
       "putBack": "Voltar para esta versão",
-      "closeVersion": "Voltar aos meus slides"
+      "closeVersion": "Voltar aos meus slides",
+      "loading": "Lendo as versões"
     },
     "notices": {
       "conflict": "Outra pessoa mudou estes slides. Suas últimas mudanças não foram salvas.",
@@ -3384,7 +3390,8 @@
       "showMarked": "Ver slide {number}, tem um ponto para olhar",
       "previous": "Slide anterior",
       "next": "Próximo slide",
-      "alt": "{title}, slide {number}"
+      "alt": "{title}, slide {number}",
+      "updating": "Atualizando este slide"
     },
     "cover": {
       "change": "Trocar capa",
@@ -3552,6 +3559,7 @@
       "working": "Fazendo… pode levar alguns minutos.",
       "running": "Os arquivos já estão sendo feitos, ou uma etapa está em andamento. Espere terminar.",
       "failed": "Não foi possível fazer os arquivos. Tente de novo. Se continuar, abra os slides no editor e salve: ele mostra o slide que impede."
-    }
+    },
+    "loading": "Abrindo a revisão"
   }
 }

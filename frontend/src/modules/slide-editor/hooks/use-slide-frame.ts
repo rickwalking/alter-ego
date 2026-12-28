@@ -1,5 +1,12 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type RefObject,
+} from "react";
 import { addFonts } from "../lib/drawing";
+import { watchPictures } from "../lib/frame-pictures";
 import { findText, listen, redraw, showContent } from "../lib/live-texts";
 import type { DrawnDeck, LiveDrawing } from "../types";
 import type { FrameBox, SlideFrame } from "./types";
@@ -24,6 +31,56 @@ function pixelsOf(page: Document, path: string | null): number | null {
   );
 }
 
+/** Loads the fonts a person chose in the frame, once it is there. */
+function useChosenFonts(
+  ref: SlideFrame["ref"],
+  loads: number,
+  fonts: string[],
+): void {
+  useEffect(() => {
+    const page = ref.current?.contentDocument;
+    if (loads > 0 && page) {
+      addFonts(page, fonts);
+    }
+  }, [ref, loads, fonts]);
+}
+
+/** What was given last, for listeners that must not be set again. */
+function useLatest<Value>(value: Value): RefObject<Value> {
+  const latest = useRef(value);
+  useEffect(() => {
+    latest.current = value;
+  }, [value]);
+  return latest;
+}
+
+/** Lets a person edit the texts of a drawn slide, when it is `live`. */
+function useLiveTexts(
+  ref: SlideFrame["ref"],
+  loads: number,
+  { body, live }: { body: string; live: LiveDrawing | undefined },
+): void {
+  const latest = useLatest(live);
+  const isLive = live !== undefined;
+
+  useEffect(() => {
+    const page = ref.current?.contentDocument;
+    if (loads === 0 || !page || !isLive) {
+      return;
+    }
+    return listen(page, () => latest.current);
+  }, [ref, latest, loads, isLive]);
+
+  useEffect(() => {
+    const page = ref.current?.contentDocument;
+    if (loads === 0 || !page || !live) {
+      return;
+    }
+    showContent(page, live);
+    live.onMeasured(pixelsOf(page, live.selected));
+  }, [ref, loads, body, live]);
+}
+
 /** Draws one slide of a deck in a frame without scripts; with `live`, to be edited. */
 export function useSlideFrame(
   drawing: DrawnDeck,
@@ -33,21 +90,12 @@ export function useSlideFrame(
   const ref = useRef<HTMLIFrameElement>(null);
   const [loads, setLoads] = useState(0);
   const [box, setBox] = useState<FrameBox | null>(null);
-  const latest = useRef(live);
+  const [failedIn, setFailedIn] = useState<string | null>(null);
+  const latest = useLatest(live);
   const body = drawing.bodies[position] ?? "";
   const { selector, fonts } = drawing;
-  const isLive = live !== undefined;
 
-  useEffect(() => {
-    latest.current = live;
-  }, [live]);
-
-  useEffect(() => {
-    const page = ref.current?.contentDocument;
-    if (loads > 0 && page) {
-      addFonts(page, fonts);
-    }
-  }, [loads, fonts]);
+  useChosenFonts(ref, loads, fonts);
 
   useEffect(() => {
     const page = ref.current?.contentDocument;
@@ -55,26 +103,20 @@ export function useSlideFrame(
       return;
     }
     redraw(page, body, latest.current);
+    const stopWatching = watchPictures(page, () => setFailedIn(body));
     const drawn = requestAnimationFrame(() => setBox(boxOf(page, selector)));
-    return () => cancelAnimationFrame(drawn);
-  }, [loads, body, selector]);
+    return () => {
+      cancelAnimationFrame(drawn);
+      stopWatching();
+    };
+  }, [latest, loads, body, selector]);
 
-  useEffect(() => {
-    const page = ref.current?.contentDocument;
-    if (loads === 0 || !page || !isLive) {
-      return;
-    }
-    return listen(page, () => latest.current);
-  }, [loads, isLive]);
+  useLiveTexts(ref, loads, { body, live });
 
-  useEffect(() => {
-    const page = ref.current?.contentDocument;
-    if (loads === 0 || !page || !live) {
-      return;
-    }
-    showContent(page, live);
-    live.onMeasured(pixelsOf(page, live.selected));
-  }, [loads, body, live]);
-
-  return { ref, box, onLoad: useCallback(() => setLoads((n) => n + 1), []) };
+  return {
+    ref,
+    box,
+    pictureFailed: failedIn === body,
+    onLoad: useCallback(() => setLoads((n) => n + 1), []),
+  };
 }

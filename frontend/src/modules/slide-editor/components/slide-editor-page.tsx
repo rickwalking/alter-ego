@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useCallback, useState } from "react";
 import { useTranslations } from "next-intl";
 import { NeonButton } from "@/components/atoms/neon-button";
-import { NeonSpinner } from "@/components/atoms/neon-spinner";
 import { DASHBOARD_ROUTES } from "@/constants/dashboard-routes";
 import { cn } from "@/lib/utils";
 import { REFUSAL_CODES } from "../constants";
@@ -16,6 +15,7 @@ import type {
   OpenedEditor,
   SlideEditorPageProps,
 } from "../types";
+import { EditorSkeleton } from "./editor-skeleton";
 import { SlideEditor } from "./slide-editor";
 
 function EditorUnavailable({
@@ -48,7 +48,6 @@ export function SlideEditorPage({
   fontClassName,
   step,
 }: Readonly<SlideEditorPageProps>): React.ReactElement {
-  const t = useTranslations("slideEditor.open");
   const { data, error, refetch } = useSlideEditorQuery(projectId);
   const [opened, setOpened] = useState<OpenedEditor>({
     times: 0,
@@ -95,10 +94,7 @@ export function SlideEditorPage({
           />
         ) : null}
         {!data && !error ? (
-          <div role="status" className="m-auto">
-            <NeonSpinner />
-            <span className="sr-only">{t("loading")}</span>
-          </div>
+          <EditorSkeleton isStep={step !== undefined} />
         ) : null}
       </div>
     </div>

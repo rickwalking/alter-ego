@@ -26,6 +26,8 @@ export interface SlideStageProps {
   onSelect: (number: number) => void;
   /** Slides somebody has to look at. */
   marked: ReadonlySet<number>;
+  /** Slides that are being made again. */
+  updating: ReadonlySet<number>;
   /** Null while there is no editor for these slides. */
   editorHref: string | null;
   /** Shown under the large slide. */
@@ -38,11 +40,17 @@ export interface SlidePictureProps {
   sizes: string;
   /** Whether it is the first picture to load. */
   first?: boolean;
+  /** It is being made: a picture that is not there yet is no failure. */
+  updating: boolean;
+}
+
+export interface SlideWorkProps {
+  updating: boolean;
 }
 
 export type StageThumbsProps = Pick<
   SlideStageProps,
-  "slides" | "selected" | "onSelect" | "marked"
+  "slides" | "selected" | "onSelect" | "marked" | "updating"
 >;
 
 export type StageBarProps = Pick<
@@ -83,6 +91,8 @@ export interface ChannelLinkProps {
 export interface TextButtonProps {
   onClick: () => void;
   disabled?: boolean;
+  /** Its work is on the way: it shows so and cannot be pressed again. */
+  pending?: boolean;
   children: ReactNode;
 }
 

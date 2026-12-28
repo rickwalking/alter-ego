@@ -2,10 +2,11 @@
 
 import { useRef, useState } from "react";
 import { useTranslations } from "next-intl";
-import { NeonSpinner } from "@/components/atoms/neon-spinner";
 import { usePersonalDeployment } from "@/components/providers";
 import { DASHBOARD_ROUTES } from "@/constants/dashboard-routes";
 import { EDITORIAL_WORKFLOW_TRANSPORT_MODE } from "@/constants/editorial-workflow";
+import { STILL_WHEN_ASKED } from "@/constants/loading-signs";
+import { cn } from "@/lib/utils";
 import {
   ReviewTexts,
   SlideStage,
@@ -19,6 +20,7 @@ import { ReviewCoverPicker } from "./cover-picker";
 import { offersCoverPicker } from "./readiness";
 import { markedSlides } from "./review-points";
 import { ReviewSide } from "./review-side";
+import { ReviewSkeleton } from "./review-skeleton";
 import {
   useReviewPage,
   type ReviewPageData,
@@ -63,6 +65,7 @@ function Stage({ page }: Readonly<PageProps>): React.JSX.Element {
       selected={page.selected}
       onSelect={page.setSelected}
       marked={markedSlides(points)}
+      updating={page.updating}
       editorHref={
         workflow.state ? DASHBOARD_ROUTES.CREATE_EDITOR(project.id) : null
       }
@@ -104,14 +107,10 @@ export function ReviewPage({
   const stage = useRef<HTMLDivElement>(null);
   const { workflow, texts, setSelected } = page;
   if (!page.known) {
-    return (
-      <div className="flex min-h-[40vh] items-center justify-center">
-        <NeonSpinner />
-      </div>
-    );
+    return <ReviewSkeleton />;
   }
   return (
-    <div className="mx-auto max-w-[1360px] space-y-9">
+    <div className={cn("mx-auto max-w-[1360px] space-y-9", STILL_WHEN_ASKED)}>
       {workflow.transportMode ===
       EDITORIAL_WORKFLOW_TRANSPORT_MODE.DISCONNECTED ? (
         <WorkflowLiveUpdatesDisconnected

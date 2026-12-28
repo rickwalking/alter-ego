@@ -2862,7 +2862,8 @@
       "noPicture": "No picture",
       "drawing_now": "Drawing",
       "queued": "In line",
-      "changed": "Changed"
+      "changed": "Changed",
+      "updating": "Updating"
     },
     "stage": {
       "label": "Slide",
@@ -2876,7 +2877,10 @@
       "pictureComes": "The picture of this slide appears here",
       "pictureQueued": "The picture of this slide is in line",
       "approveLater": "You can approve once the picture is on the slide",
-      "approved": "Approved"
+      "approved": "Approved",
+      "updating": "Updating this slide",
+      "redrawing": "Drawing the picture again",
+      "pictureFailed": "The picture of this slide did not load. Reload the page to try again."
     },
     "text": {
       "title": "Texts",
@@ -3061,7 +3065,8 @@
         "waiting_for_pictures": "The first pictures of this carousel have not been made yet.",
         "tooOften": "Too many requests in a short time. Wait a minute and try again.",
         "failed": "The request was not sent. Try again."
-      }
+      },
+      "loading": "Reading the picture requests"
     },
     "style": {
       "title": "Text style",
@@ -3183,7 +3188,8 @@
       "seeOf": "See the version of {when}",
       "seeing": "You are looking at the version of {when}.",
       "putBack": "Put it back",
-      "closeVersion": "Back to my slides"
+      "closeVersion": "Back to my slides",
+      "loading": "Reading the versions"
     },
     "notices": {
       "conflict": "Someone else changed these slides. Your last changes are not saved.",
@@ -3384,7 +3390,8 @@
       "showMarked": "Show slide {number}, it has a point to look at",
       "previous": "Previous slide",
       "next": "Next slide",
-      "alt": "{title}, slide {number}"
+      "alt": "{title}, slide {number}",
+      "updating": "Updating this slide"
     },
     "cover": {
       "change": "Change cover",
@@ -3552,6 +3559,7 @@
       "working": "Working… this can take a few minutes.",
       "running": "The files are being made already, or a step is running. Wait until it ends.",
       "failed": "The files could not be made. Try again. If it keeps failing, open the slides in the editor and save: it shows the slide that stops them."
-    }
+    },
+    "loading": "Opening the review"
   }
 }

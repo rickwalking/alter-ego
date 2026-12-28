@@ -1,6 +1,7 @@
 import type { SlideDrawing } from "@/schemas/slide-editor";
 import { DRAWING_FONT_FAMILIES, EDIT_ATTRIBUTE } from "../constants";
 import type { DrawnDeck } from "../types";
+import { PICTURE_STYLE } from "./frame-pictures";
 import { HANDLE_STYLE } from "./move-handle";
 
 const HTML_TYPE = "text/html";
@@ -19,7 +20,8 @@ html, body { overflow: hidden !important; }
 [${EDIT_ATTRIBUTE}][data-selected] { outline: 4px solid #2f9e80; }
 .look-label, [data-art] { cursor: pointer; }
 .added-item { display: flex !important; }
-${HANDLE_STYLE}`;
+${HANDLE_STYLE}
+${PICTURE_STYLE}`;
 
 /** The part of `root` that holds `slide` directly under the parent of all slides. */
 function branchOf(slide: Element, parent: Element): Element {

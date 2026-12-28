@@ -9,6 +9,7 @@ import { wholeWords } from "../lib/selection";
 import { slideAt } from "../lib/slides";
 import type { EditorView, SlideEditing, TextPart, TextRange } from "../types";
 import { useDrawing } from "./use-slide-queries";
+import { useSlidesWork } from "./use-slides-work";
 import type { EditorViewInput } from "./types";
 
 const NO_SLIDE: SlideWork = {
@@ -123,6 +124,7 @@ export function useEditorView(input: EditorViewInput): EditorView {
     version: version?.number ?? null,
     coming: areComing(pictures),
   });
+  const work = useSlidesWork(input, drawn.drawing);
   const slides = version?.slides ?? editing.slides;
   const slide = useMemo(
     () => slideAt(slides, current) ?? slides[0] ?? NO_SLIDE,
@@ -141,6 +143,7 @@ export function useEditorView(input: EditorViewInput): EditorView {
       locked || (editing.server.texts_final && place.language === LANGUAGE_PT),
     pictures,
     beingDrawn,
+    work,
     drawing: drawn.drawing,
     drawingFailed: drawn.failed,
     retryDrawing: drawn.retry,

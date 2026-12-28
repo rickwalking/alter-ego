@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { STILL_WHEN_ASKED } from "@/constants/loading-signs";
 import { cn } from "@/lib/utils";
 import { SAVE_STATUS } from "../constants";
 import { useEditorView } from "../hooks/use-editor-view";
@@ -74,6 +75,7 @@ export function SlideEditor({
     readOnly: running || locked,
     pictures,
     beingDrawn: step?.drawing ?? NONE_DRAWN,
+    work: { running, finishing: locked, files },
   });
   const finish = useFinish({
     projectId,
@@ -103,6 +105,7 @@ export function SlideEditor({
       className={cn(
         "flex flex-col bg-bg-deep text-text-primary",
         isStep ? "min-h-0 flex-1" : "h-[100dvh]",
+        STILL_WHEN_ASKED,
       )}
     >
       <EditorTopBar

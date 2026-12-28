@@ -6,7 +6,8 @@ import {
 import { z } from "zod";
 import { apiCall } from "@/lib/api-client";
 import { API_ENDPOINTS, HTTP_METHODS } from "@/constants/api";
-import { carouselKeys } from "@/modules/carousel-presentation";
+import { CAROUSEL_WORK, carouselKeys } from "@/modules/carousel-presentation";
+import type { ForOneCarousel } from "./types";
 
 /**
  * Rebuild + re-activate a completed carousel's PDF/slide artifacts
@@ -26,11 +27,12 @@ export type RepublishCarouselResponse = z.infer<typeof republishResponseSchema>;
 export function useRepublishCarousel(): UseMutationResult<
   RepublishCarouselResponse,
   Error,
-  { projectId: string }
+  ForOneCarousel
 > {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async ({ projectId }: { projectId: string }) => {
+    mutationKey: [CAROUSEL_WORK.ALL_SLIDES],
+    mutationFn: async ({ projectId }: ForOneCarousel) => {
       return apiCall(
         API_ENDPOINTS.CAROUSEL_REPUBLISH(projectId),
         republishResponseSchema,

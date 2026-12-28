@@ -7,6 +7,7 @@ import { neonButtonVariants } from "@/components/atoms/neon-button";
 import { cn } from "@/lib/utils";
 import type { ViewerLanguage } from "@/modules/publishing/distribution/types";
 import { SlidePicture, StageThumbs } from "./slide-pictures";
+import { LargeSlideWork } from "./slide-work";
 import type { SlideStageProps, StageBarProps, StageStepProps } from "./types";
 
 const LANGUAGES: readonly ViewerLanguage[] = ["pt", "en"];
@@ -98,6 +99,7 @@ export function SlideStage({
   selected,
   onSelect,
   marked,
+  updating,
   editorHref,
   children,
 }: Readonly<SlideStageProps>): React.ReactElement | null {
@@ -120,6 +122,7 @@ export function SlideStage({
         selected={slide.number}
         onSelect={onSelect}
         marked={marked}
+        updating={updating}
       />
       <div className="mx-auto w-full max-w-[600px]">
         <StageBar
@@ -136,7 +139,9 @@ export function SlideStage({
             alt={t("alt", { title, number: slide.number })}
             sizes={BIG_SIZES}
             first
+            updating={updating.has(slide.number)}
           />
+          <LargeSlideWork updating={updating.has(slide.number)} />
           <StageStep
             direction="previous"
             target={slides[index - 1]}

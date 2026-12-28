@@ -5,13 +5,19 @@ import { usePersonalDeployment } from "@/components/providers";
 import { resolveLocalizedSlides } from "@/modules/editorial";
 import {
   carouselFiles,
+  useSlidesMadeAgain,
   type CarouselFiles,
   type EditorialWorkflowState,
   type ViewerLanguage,
 } from "@/modules/publishing";
 import type { CarouselProjectResponse } from "@/schemas/carousel";
 import type { CreateWorkflowApi } from "@/app/dashboard/create/workspace/create-workflow-panel-state";
-import { waitingFiles, type WaitingFiles } from "./readiness";
+import {
+  areFilesUnderWay,
+  slidesBeingMade,
+  waitingFiles,
+  type WaitingFiles,
+} from "./readiness";
 import { reviewPoints, type ReviewPoint } from "./review-points";
 import { useReviewTexts, type ReviewTextsState } from "./use-review-texts";
 
@@ -38,6 +44,8 @@ export interface ReviewPageData {
   selected: number;
   setSelected: (number: number) => void;
   points: readonly ReviewPoint[];
+  /** The slides that are being made again right now. */
+  updating: ReadonlySet<number>;
   texts: ReviewTextsState;
   refreshAll: () => Promise<unknown>;
   /** The files were made again as this version. */
@@ -105,17 +113,23 @@ export function useReviewPage({
   useFilesUnderWay(waiting === "making" || waiting === "owed", refetchProject);
   const texts = useReviewTexts(project, state, refreshAll);
   const slides = state ? resolveLocalizedSlides(state) : [];
+  const again = useSlidesMadeAgain(project.id);
+  const files = carouselFiles({
+    project,
+    language,
+    slideNumbers: slides.map((slide) => slide.slide_index),
+    version,
+  });
   return {
     project,
     workflow,
     known,
     waitingFiles: waiting,
-    files: carouselFiles({
-      project,
-      language,
-      slideNumbers: slides.map((slide) => slide.slide_index),
-      version,
-    }),
+    files,
+    updating: slidesBeingMade(
+      files.slides.map((slide) => slide.number),
+      { ...again, all: again.all || areFilesUnderWay(project, state) },
+    ),
     language,
     setLanguage,
     selected,

@@ -5,6 +5,9 @@ export const MAX_SIZE_STEP = 8;
 /** How long the page waits after the last change before it saves. */
 export const AUTOSAVE_DELAY_MS = 700;
 
+/** "Saving…" shows at least this long, however short the save was. */
+export const SAVING_SHOWS_MS = 600;
+
 /** Typing in one text without such a pause is undone at once. */
 export const TYPING_PAUSE_MS = 1500;
 

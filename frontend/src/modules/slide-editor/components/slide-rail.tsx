@@ -1,23 +1,24 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { NeonSkeleton } from "@/components/atoms/neon-skeleton";
+import { SKELETON_SHADE } from "@/constants/loading-signs";
 import { NeonSpinner } from "@/components/atoms/neon-spinner";
 import { cn } from "@/lib/utils";
 import { STAGE } from "../constants";
 import { toFix } from "../lib/issues";
 import { pictureOf } from "../lib/pictures";
+import { workOn } from "../lib/slide-work";
 import { slideAt } from "../lib/slides";
-import type {
-  EditorPartProps,
-  EditorView,
-  PicturePlace,
-  SlideThumbProps,
-} from "../types";
+import type { EditorPartProps, EditorView, PicturePlace } from "../types";
+import type { SlideThumbProps } from "../types-parts";
+import type { SlideWorkKind } from "../types-work";
 import { SlideFrame } from "./slide-frame";
+import { ThumbWorkSign } from "./work-sign";
 
 type SlideState = Pick<
   SlideThumbProps,
-  "slide" | "toFix" | "picture" | "finished"
+  "slide" | "toFix" | "picture" | "finished" | "work"
 >;
 
 /** What the slide says instead of its own state, and in which colour. */
@@ -29,14 +30,31 @@ const WITHOUT_PICTURE: Partial<
   missing: { state: "noPicture", color: "text-neon-amber" },
 };
 
+const AT_WORK: Record<SlideWorkKind, { state: string; color: string }> = {
+  redrawing: { state: "drawing_now", color: "text-neon-purple" },
+  updating: { state: "updating", color: "text-neon-cyan" },
+};
+
+/** What is said before the slide's own state. */
+function insteadOf({
+  picture,
+  work,
+}: Readonly<Pick<SlideState, "picture" | "work">>):
+  | { state: string; color: string }
+  | null
+  | undefined {
+  return work ? AT_WORK[work] : picture && WITHOUT_PICTURE[picture];
+}
+
 const THUMB_ROOM = { width: 96, height: 120 };
 
 function stateColor({
   slide: { approved },
   toFix: open,
   picture,
+  work,
 }: Readonly<SlideState>): string {
-  const instead = picture && WITHOUT_PICTURE[picture];
+  const instead = insteadOf({ picture, work });
   if (instead) {
     return instead.color;
   }
@@ -50,9 +68,10 @@ function stateOf({
   slide: { approved },
   toFix: open,
   picture,
+  work,
   finished,
 }: Readonly<SlideState>): string {
-  const instead = picture && WITHOUT_PICTURE[picture];
+  const instead = insteadOf({ picture, work });
   if (instead) {
     return instead.state;
   }
@@ -78,14 +97,16 @@ function SlideThumb({
   slide,
   toFix: open,
   drawing,
+  reading,
   picture,
+  work,
   finished,
   position,
   current,
   onShow,
 }: Readonly<SlideThumbProps>): React.ReactElement {
   const t = useTranslations("slideEditor.rail");
-  const known = { slide, toFix: open, picture, finished };
+  const known = { slide, toFix: open, picture, work, finished };
   const state = t(stateOf(known), { count: open });
   return (
     <button
@@ -118,6 +139,12 @@ function SlideThumb({
               />
             </span>
           ) : null}
+          {reading ? (
+            <NeonSkeleton
+              className={cn("h-full rounded-none", SKELETON_SHADE)}
+            />
+          ) : null}
+          {work ? <ThumbWorkSign /> : null}
           {picture === "drawing" ? <DrawingSign /> : null}
         </span>
         <span
@@ -166,7 +193,9 @@ export function SlideRail({
           }
           toFix={view.version ? 0 : toFix(view.editing, slide.index)}
           drawing={view.drawing}
+          reading={view.drawing === null && !view.drawingFailed}
           picture={pictureOf(view, slide.index)}
+          work={workOn(view, slide.index)}
           finished={view.editing.server.stage === STAGE.FINISHED}
           position={position}
           current={slide.index === view.current}

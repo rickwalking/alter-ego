@@ -147,6 +147,7 @@ export type {
 } from "./distribution/hooks/types";
 export { COPY_FIELDS } from "./distribution/lib/copy-editor-state";
 export { useMakeFiles } from "./distribution/hooks/use-make-files";
+export { useSlidesMadeAgain } from "./distribution/hooks/use-slides-made-again";
 export type { RefreshFilesDeps } from "./distribution/hooks/types";
 export { useCopySave } from "./distribution/hooks/use-copy-save";
 export { useCopyHistory } from "./distribution/hooks/use-copy-history";

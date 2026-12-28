@@ -1,7 +1,8 @@
 import type { Backdrop, SlideLook } from "@/schemas/slide-look";
 import { PLAIN_FOCUS } from "../look-constants";
 
-const PICTURES = [
+/** The pictures of a slide a person can change. */
+export const PICTURE_PLACES = [
   ".slide-artwork img",
   ".pov-hook-photo img",
   ".slide-1-bg-img img",
@@ -33,13 +34,13 @@ function stylesOf(backdrop: Backdrop): Record<string, string> {
 /** Whether a drawn slide has a place for a picture. */
 export function hasPicturePlace(body: string): boolean {
   const page = new DOMParser().parseFromString(body, "text/html");
-  return page.querySelector(PICTURES) !== null;
+  return page.querySelector(PICTURE_PLACES) !== null;
 }
 
 /** Move and filter the picture at once; the drawing that follows shows the same. */
 export function showPicture(page: Document, { backdrop }: SlideLook): void {
   const styles = backdrop?.source === "picture" ? stylesOf(backdrop) : {};
-  page.querySelectorAll<HTMLElement>(PICTURES).forEach((picture) => {
+  page.querySelectorAll<HTMLElement>(PICTURE_PLACES).forEach((picture) => {
     PREVIEWED.forEach((name) => picture.style.removeProperty(name));
     Object.entries(styles).forEach(([name, value]) => {
       picture.style.setProperty(name, value, "important");

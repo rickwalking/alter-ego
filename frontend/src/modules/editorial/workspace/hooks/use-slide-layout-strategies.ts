@@ -9,7 +9,7 @@ import { z } from "zod";
 import { apiCall } from "@/lib/api-client";
 import { API_ENDPOINTS, HTTP_METHODS } from "@/constants/api";
 import { MS_PER_MINUTE } from "@/constants/time";
-import { carouselKeys } from "@/modules/carousel-presentation";
+import { CAROUSEL_WORK, carouselKeys } from "@/modules/carousel-presentation";
 
 const STRATEGIES_QUERY_KEY = ["available-strategies"] as const;
 
@@ -57,6 +57,7 @@ export function useRegenerateSlides(): UseMutationResult<
 > {
   const queryClient = useQueryClient();
   return useMutation({
+    mutationKey: [CAROUSEL_WORK.ALL_SLIDES],
     mutationFn: async ({
       projectId,
       strategy,

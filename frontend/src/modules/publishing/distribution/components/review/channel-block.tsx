@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { NeonSpinner } from "@/components/atoms/neon-spinner";
 import { cn } from "@/lib/utils";
 import type {
   ChannelBlockProps,
@@ -74,15 +75,20 @@ export function ChannelLink({
 export function TextButton({
   onClick,
   disabled,
+  pending = false,
   children,
 }: Readonly<TextButtonProps>): React.ReactElement {
   return (
     <button
       type="button"
       onClick={onClick}
-      disabled={disabled}
-      className={TEXT_ACTION}
+      disabled={disabled === true || pending}
+      aria-busy={pending}
+      className={cn(TEXT_ACTION, "inline-flex items-center gap-2")}
     >
+      {pending ? (
+        <NeonSpinner size="sm" role="presentation" aria-hidden="true" />
+      ) : null}
       {children}
     </button>
   );

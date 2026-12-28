@@ -15,3 +15,4 @@ export {
   carouselListOptions,
   carouselProjectOptions,
 } from "./queries";
+export { CAROUSEL_WORK } from "./carousel-work";

@@ -67,7 +67,8 @@ function BlogAction({
     <div className="space-y-1.5">
       <NeonButton
         variant="outline"
-        disabled={pending || unsaved}
+        disabled={unsaved}
+        loading={pending}
         onClick={() => void create()}
       >
         {t(pending ? "blog.creating" : "blog.create")}

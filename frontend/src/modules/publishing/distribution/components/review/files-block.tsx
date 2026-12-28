@@ -64,12 +64,12 @@ export function FilesBlock({
         </a>
       </div>
       <div className="flex flex-wrap gap-4">
-        <TextButton onClick={() => void download()} disabled={downloading}>
+        <TextButton onClick={() => void download()} pending={downloading}>
           {t(downloading ? "downloading" : "download")}
         </TextButton>
         <TextButton
           onClick={() => void files.refresh()}
-          disabled={files.pending}
+          pending={files.pending}
         >
           {t(files.pending ? "refreshing" : "refresh")}
         </TextButton>
