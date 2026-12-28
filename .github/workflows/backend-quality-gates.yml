@@ -286,8 +286,8 @@ jobs:
     name: backend / Tests (${{ matrix.part }}/4)
     # Pinned: ubuntu-latest is now 26.04, which Playwright has no browsers for.
     runs-on: ubuntu-24.04
-    # A hung pytest teardown once ran this job for 3 hours. A part takes about 5
-    # min: it runs one pytest per CPU (scripts/ci/test_workers.py).
+    # A hung pytest teardown once ran this job for 3 hours. A part takes about 8
+    # min in one process and about 5 with one per CPU (scripts/ci/test_workers.py).
     timeout-minutes: 30
     strategy:
       fail-fast: false
