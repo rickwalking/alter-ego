@@ -83,6 +83,12 @@ export const FIELD_ERROR_MESSAGE_CODES: ReadonlySet<string> = new Set([
   "summary_points_missing",
   "wrong_language",
   "claim_law_unsourced",
+  "citation_missing",
+  "first_person_missing",
+  "hook_word_limit",
+  "cta_website_count_invalid",
+  "emphasis_markup_locale_mismatch",
+  "slide_artwork_missing",
 ]);
 
 /** Codes whose message needs the ``{limit}`` read from the backend. */

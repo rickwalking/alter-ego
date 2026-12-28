@@ -472,10 +472,10 @@ class EditorialWorkflowService:
             and params.action == REVIEW_ACTION_APPROVE
         ):
             from rag_backend.application.services.carousel.editorial_finalize import (
-                finalize_carousel_after_images_approval,
+                make_files_after_images,
             )
 
-            await finalize_carousel_after_images_approval(params.db, params.project_id)
+            await make_files_after_images(params.db, params.project_id)
         await emit_review_event(
             ReviewEventEmitRequest(
                 db=params.db,

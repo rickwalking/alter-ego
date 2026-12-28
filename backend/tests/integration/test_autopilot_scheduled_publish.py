@@ -156,8 +156,11 @@ async def world(
         del project_id, epoch
         return True
 
-    async def _finalize(db: AsyncSession, project_id: str) -> None:
+    async def _finalize(
+        db: AsyncSession, project_id: str
+    ) -> editorial_finalize.CarouselFinalizeResult:
         del db, project_id
+        return editorial_finalize.CarouselFinalizeResult(completed=True, errors=())
 
     monkeypatch.setattr(PhaseArtifactRunner, "ensure_for_phase", _fake_artifacts)
     monkeypatch.setattr(resume_runner, "publish_run_finished", _finished)

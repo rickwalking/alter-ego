@@ -35,7 +35,7 @@ beforeEach(() => {
 describe("a slide without its picture", () => {
   // Scenario: A slide says that its picture is missing
   it("says so and offers a new try", async () => {
-    api.stage = "finished";
+    api.stage = "pictures";
     await openSecond();
     expect(await screen.findByText(new RegExp(MISSING))).toBeInTheDocument();
     expect(
@@ -45,6 +45,18 @@ describe("a slide without its picture", () => {
       DASHBOARD_ROUTES.CREATE_WORKSPACE(EDITED_PROJECT),
     );
     expect(screen.getAllByText("No picture")).toHaveLength(1);
+  });
+
+  // Scenario: A finished slide lost its picture
+  it("asks for another one here once the slides are finished", async () => {
+    api.stage = "finished";
+    await openSecond();
+    expect(
+      await screen.findByText(/Choose or ask for one under Visual/),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Make the picture again" })).toBe(
+      null,
+    );
   });
 
   // Scenario: Before the pictures are made, nothing is wrong

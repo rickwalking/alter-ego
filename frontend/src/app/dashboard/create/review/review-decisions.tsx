@@ -25,9 +25,16 @@ interface ReviewDecisionsProps {
   workflow: CreateWorkflowApi;
   /** A text of the page is not saved yet, or is being saved. */
   textsWait: boolean;
+  /** The files are not those of the present slides. */
+  filesWait: boolean;
   /** A score holds the approval of a company's carousel. */
   scoresHold: boolean;
 }
+
+type Waits = Pick<
+  ReviewDecisionsProps,
+  "textsWait" | "filesWait" | "scoresHold"
+>;
 
 interface WishFormProps {
   form: WorkflowFeedback;
@@ -95,12 +102,14 @@ function WishForm({
 
 /** Why the approval is closed, or what it does. */
 function approvalHint(
-  textsWait: boolean,
+  { textsWait, filesWait, scoresHold }: Waits,
   blocked: boolean,
-  scoresHold: boolean,
-): "textsWait" | "blocked" | "scoresHold" | "approveHint" {
+): "textsWait" | "filesWait" | "blocked" | "scoresHold" | "approveHint" {
   if (textsWait) {
     return "textsWait";
+  }
+  if (filesWait) {
+    return "filesWait";
   }
   if (blocked) {
     return "blocked";
@@ -112,13 +121,13 @@ function approvalHint(
 export function ReviewDecisions({
   state,
   workflow,
-  textsWait,
-  scoresHold,
+  ...waits
 }: Readonly<ReviewDecisionsProps>): React.JSX.Element {
   const t = useTranslations("reviewPage.decisions");
   const form = useWorkflowFeedback(state, workflow.revise);
   const blocked = approvalGates(state).presentationApproveBlocked;
-  const closed = workflow.loading || textsWait;
+  const closed = workflow.loading || waits.textsWait;
+  const held = closed || blocked || waits.filesWait;
   return (
     <section aria-label={t("title")} className="space-y-3">
       <WishForm form={form} closed={closed} />
@@ -129,18 +138,18 @@ export function ReviewDecisions({
       <NeonButton
         size="lg"
         fullWidth
-        disabled={closed || blocked}
+        disabled={held}
         loading={workflow.loading}
         onClick={() => void workflow.approve()}
       >
         {t("approve")}
       </NeonButton>
       <p className="text-sm text-text-muted">
-        {t(approvalHint(textsWait, blocked, scoresHold))}
+        {t(approvalHint(waits, blocked))}
       </p>
       <ApproveWithReason
         state={state}
-        disabled={closed || blocked}
+        disabled={held}
         onApprove={(approvalReason) =>
           void workflow.approve({ approvalReason })
         }

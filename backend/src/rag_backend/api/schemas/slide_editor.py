@@ -8,6 +8,7 @@ from typing import Annotated, Literal, Self
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
+from rag_backend.api.schemas.carousel import FilesState
 from rag_backend.domain.models.slide_look import SlideLook, clean_look
 from rag_backend.domain.text_sizes import MAX_SIZE_STEP, MIN_SIZE_STEP
 from rag_backend.modules.slide_editor.public import (
@@ -175,7 +176,8 @@ class SlideEditorResponse(BaseModel):
     """The slides open in the editor and what can be done with them.
 
     ``changed`` tells whether they differ from the carousel's own slides, and
-    ``files_pending`` that saved slides still wait to be made into files. ``running``
+    ``files_pending`` that saved slides still wait to be made into files; ``files`` says
+    what they are at once the slides are finished. ``running``
     tells that the slides are being written and cannot be changed; ``pictures`` is empty
     once the final files exist. ``texts_final`` tells that the carousel is public and
     its scored texts must stay, and ``on_instagram`` that new files do not change the
@@ -192,6 +194,7 @@ class SlideEditorResponse(BaseModel):
     pictures: SlidePicturesResponse | None = None
     changed: bool
     files_pending: bool
+    files: FilesState | None
     texts_final: bool
     on_instagram: bool
     slides: list[EditorSlideResponse]

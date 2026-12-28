@@ -49,6 +49,7 @@ function buildWorkflow(
     awaitingHumanReview:
       state.phase_status === WORKFLOW_PHASE_STATUS.AWAITING_HUMAN,
     hasActiveWorkflow: true,
+    settling: false,
     runningAction: null,
     ...overrides,
   };

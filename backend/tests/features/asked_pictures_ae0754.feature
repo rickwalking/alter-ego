@@ -56,6 +56,11 @@ Feature: Ask for a new picture for one slide, inside the editor
     When a picture is asked for before the pictures were made, or for a template that draws its own
     Then it is refused
 
+  Scenario: Finished slides whose pictures are gone
+    Given a finished carousel without any of its pictures
+    When a picture is asked for one of its slides
+    Then it is drawn and offered
+
   Scenario: The carousel of another company
     When somebody of another company asks for a picture or reads the answers
     Then it is refused

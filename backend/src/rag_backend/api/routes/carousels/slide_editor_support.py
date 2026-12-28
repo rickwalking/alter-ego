@@ -39,6 +39,11 @@ from rag_backend.application.services.carousel.cover_switch_guard import (
     ReopenRefusedError,
 )
 from rag_backend.application.services.carousel.final_review_scores import is_scored
+from rag_backend.domain.carousel_files import (
+    CarouselFiles,
+    carousel_files,
+    misses_files,
+)
 from rag_backend.domain.constants.blog_generation import LANGUAGE_PT
 from rag_backend.domain.constants.carousel_conflicts import (
     CONFLICT_CODE_RUN_IN_PROGRESS,
@@ -95,6 +100,7 @@ class CarouselMark:
     phase_status: str
     lock_version: int
     files_pending: bool
+    files: CarouselFiles
     texts_final: bool
     on_instagram: bool
     runs: StepRuns
@@ -262,7 +268,8 @@ async def open_editor(
     mark = CarouselMark(
         phase_status=str(row.phase_status or ""),
         lock_version=int(row.lock_version or 1),
-        files_pending=row.needs_republish_since is not None,
+        files_pending=row.needs_republish_since is not None or misses_files(row),
+        files=carousel_files(row.status, row.needs_republish_since),
         texts_final=texts_final,
         on_instagram=await _is_posted(db, str(project_id)),
         runs=await step_runs(db, str(project_id)),
@@ -321,6 +328,7 @@ def editor_response(
         pictures=pictures,
         changed=bool(changed),
         files_pending=editor.mark.files_pending,
+        files=editor.mark.files if deck.finished else None,
         texts_final=editor.mark.texts_final,
         on_instagram=editor.mark.on_instagram,
         slides=[

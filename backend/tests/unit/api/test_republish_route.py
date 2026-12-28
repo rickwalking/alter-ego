@@ -57,6 +57,8 @@ def _project_model(
     model = MagicMock()
     model.status = status
     model.phase_status = phase_status
+    model.current_phase = "images"
+    model.needs_republish_since = None
     model.artifact_version = "sha256-" + "a" * 64
     model.pdf_path = "/out/pt/carousel.pdf"
     model.pdf_path_en = "/out/en/carousel.pdf"

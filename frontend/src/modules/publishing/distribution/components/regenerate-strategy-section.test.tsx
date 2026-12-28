@@ -6,22 +6,6 @@ import { createElement, type ReactNode } from "react";
 import { RegenerateStrategySection } from "./regenerate-strategy-section";
 import type { CarouselProjectResponse } from "@/schemas/carousel";
 
-vi.mock("next-intl", () => ({
-  useTranslations: vi.fn(() => {
-    const entries: Record<string, string> = {
-      title: "Slide Layout",
-      selectTemplate: "Select a template style for your slides:",
-      loading: "Loading layout options…",
-      regenerate: "Regenerate slides",
-      regenerating: "Regenerating…",
-      success: "Slides regenerated with new layout.",
-      fetchError: "Could not load layout options.",
-      retry: "Retry",
-    };
-    return (key: string) => entries[key] ?? key;
-  }),
-}));
-
 vi.mock("@/modules/editorial", () => ({
   useAvailableStrategies: vi.fn(),
   useRegenerateSlides: vi.fn(),

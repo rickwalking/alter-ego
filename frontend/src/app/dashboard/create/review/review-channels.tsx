@@ -91,12 +91,13 @@ export function ReviewChannels({
   const t = useTranslations("reviewPage.channels");
   const allowed = usePublicationAllowed();
   const { state } = page.workflow;
+  const files = page.waitingFiles === "owed" ? "filesOld" : "filesReady";
   const reason = state ? approvalReason(resolveRubricScores(state)) : "";
   return (
     <section aria-label={t("title")} className="space-y-5">
       <SideHeading
         title={state ? "approved" : "ready"}
-        line={t(allowed ? "choose" : "filesReady")}
+        line={t(allowed ? "choose" : files)}
       />
       {reason ? <p className="text-sm">{t("reason", { reason })}</p> : null}
       {page.texts.waiting ? (

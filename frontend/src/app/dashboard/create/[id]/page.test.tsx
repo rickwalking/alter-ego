@@ -300,6 +300,23 @@ describe("CreateWorkspacePage", () => {
     expect(screen.getByText("spinner")).toBeInTheDocument();
   });
 
+  /** Gherkin: review-without-files-ae0751.feature */
+  // Scenario: The first step does not flash
+  it("shows a loading sign until the step is known", () => {
+    hooks.workflow.mockReturnValue({ state: null, settling: true });
+    render(<CreateWorkspacePage />);
+    expect(screen.getByText("spinner")).toBeInTheDocument();
+    expect(screen.queryByText("start-with")).toBeNull();
+  });
+
+  // Scenario: The first step does not flash
+  it("shows no brief while it moves to the present step", () => {
+    setWorkflow(workflowState());
+    render(<CreateWorkspacePage />);
+    expect(screen.getByText("spinner")).toBeInTheDocument();
+    expect(screen.queryByText("start-with")).toBeNull();
+  });
+
   it("shows not-found when the project fails to load", () => {
     hooks.project.mockReturnValue({ isLoading: false, isError: true });
     render(<CreateWorkspacePage />);
@@ -578,6 +595,7 @@ describe("CreateWorkspacePage", () => {
   // Scenario: The notice offers a new try first
   it("renders Reprocessar inside the failed card", () => {
     setWorkflow(workflowState({ phase_status: WORKFLOW_PHASE_STATUS.FAILED }));
+    nav.step = "slides";
     setReprocess({ stuckKind: "dead_letter" });
     render(<CreateWorkspacePage />);
     const card = screen.getByTestId("failed-card");
@@ -588,6 +606,7 @@ describe("CreateWorkspacePage", () => {
   // Scenario: Starting over waits until the page knows of another way
   it.each([true, false])("tells the card that it looks: %s", (checking) => {
     setWorkflow(workflowState({ phase_status: WORKFLOW_PHASE_STATUS.FAILED }));
+    nav.step = "slides";
     setReprocess({ checking });
     render(<CreateWorkspacePage />);
     expect(screen.getByTestId("failed-card")).toHaveAttribute(
@@ -599,6 +618,7 @@ describe("CreateWorkspacePage", () => {
   // Scenario: The Retry button shows on a failed card
   it("renders Retry inside the failed card", () => {
     setWorkflow(workflowState({ phase_status: WORKFLOW_PHASE_STATUS.FAILED }));
+    nav.step = "slides";
     setRetry({ visible: true });
     render(<CreateWorkspacePage />);
     const card = screen.getByTestId("failed-card");
@@ -661,6 +681,7 @@ describe("CreateWorkspacePage", () => {
   // Scenario: A 202 shows the accepted toast
   it("sends the click to the retry action", () => {
     setWorkflow(workflowState({ phase_status: WORKFLOW_PHASE_STATUS.FAILED }));
+    nav.step = "slides";
     setRetry({ visible: true });
     render(<CreateWorkspacePage />);
     fireEvent.click(screen.getByText("retry-control"));
@@ -684,6 +705,7 @@ describe("CreateWorkspacePage", () => {
   // Scenario: The pending button stays while the request runs
   it("disables Start over while the Retry request runs", () => {
     setWorkflow(workflowState({ phase_status: WORKFLOW_PHASE_STATUS.FAILED }));
+    nav.step = "slides";
     setRetry({ visible: true, pending: true });
     render(<CreateWorkspacePage />);
     expect(screen.getByRole("button", { name: "startOver" })).toBeDisabled();
@@ -709,6 +731,7 @@ describe("CreateWorkspacePage", () => {
     const start = setWorkflow(
       workflowState({ phase_status: WORKFLOW_PHASE_STATUS.FAILED }),
     );
+    nav.step = "slides";
     render(<CreateWorkspacePage />);
     fireEvent.click(screen.getByRole("button", { name: "startOver" }));
     await waitFor(() => expect(start).toHaveBeenCalledOnce());

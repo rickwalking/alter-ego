@@ -133,6 +133,13 @@ export interface RefreshFiles {
   outcome: "idle" | "done" | "running" | "queued" | "failed";
 }
 
+/** Makes files that are not there. */
+export interface MakeFiles {
+  make: () => Promise<void>;
+  pending: boolean;
+  outcome: "idle" | "done" | "running" | "failed";
+}
+
 /** Who is told once the files were made, or could not be. */
 export interface RefreshFilesDeps {
   projectId: string;

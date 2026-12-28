@@ -120,6 +120,7 @@ export {
 
 export {
   ChannelBlock,
+  ChannelStatus,
   TextButton,
 } from "./distribution/components/review/channel-block";
 export { FilesBlock } from "./distribution/components/review/files-block";
@@ -145,6 +146,8 @@ export type {
   CopyHistory,
 } from "./distribution/hooks/types";
 export { COPY_FIELDS } from "./distribution/lib/copy-editor-state";
+export { useMakeFiles } from "./distribution/hooks/use-make-files";
+export type { RefreshFilesDeps } from "./distribution/hooks/types";
 export { useCopySave } from "./distribution/hooks/use-copy-save";
 export { useCopyHistory } from "./distribution/hooks/use-copy-history";
 export { useCopyEditor } from "./distribution/hooks/use-copy-editor";

@@ -11,8 +11,11 @@ import {
 } from "@/modules/publishing";
 import type { CarouselProjectResponse } from "@/schemas/carousel";
 import type { CreateWorkflowApi } from "@/app/dashboard/create/workspace/create-workflow-panel-state";
+import { waitingFiles, type WaitingFiles } from "./readiness";
 import { reviewPoints, type ReviewPoint } from "./review-points";
 import { useReviewTexts, type ReviewTextsState } from "./use-review-texts";
+
+const FILES_ASKED_MS = 5000;
 
 /** What the page is made from. */
 export interface ReviewPageInput {
@@ -27,6 +30,8 @@ export interface ReviewPageData {
   workflow: CreateWorkflowApi;
   /** Whether it is known by now if the carousel has a workflow. */
   known: boolean;
+  /** What stands in for files that are not there; null when they are. */
+  waitingFiles: WaitingFiles | null;
   files: CarouselFiles;
   language: ViewerLanguage;
   setLanguage: (language: ViewerLanguage) => void;
@@ -66,6 +71,20 @@ function useNewCaption(
   }, [waits, refetchProject]);
 }
 
+/** Files under way are asked for until they are there. */
+function useFilesUnderWay(
+  waits: boolean,
+  refetchProject: () => Promise<unknown>,
+): void {
+  useEffect(() => {
+    if (!waits) {
+      return undefined;
+    }
+    const asking = setInterval(() => void refetchProject(), FILES_ASKED_MS);
+    return () => clearInterval(asking);
+  }, [waits, refetchProject]);
+}
+
 export function useReviewPage({
   project,
   workflow,
@@ -82,12 +101,15 @@ export function useReviewPage({
     [refreshState, refetchProject],
   );
   useNewCaption(Boolean(state?.caption && !project.caption), refetchProject);
+  const waiting = waitingFiles(project, state);
+  useFilesUnderWay(waiting === "making" || waiting === "owed", refetchProject);
   const texts = useReviewTexts(project, state, refreshAll);
   const slides = state ? resolveLocalizedSlides(state) : [];
   return {
     project,
     workflow,
     known,
+    waitingFiles: waiting,
     files: carouselFiles({
       project,
       language,

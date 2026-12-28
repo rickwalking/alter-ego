@@ -5,12 +5,14 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from fastapi import HTTPException, status
-from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from rag_backend.agents.input_sanitizer import sanitize_llm_input
 from rag_backend.api.routes.carousels.editorial_workflow_routes_sanitize import (
     sanitize_structured_feedback,
+)
+from rag_backend.api.routes.carousels.files_before_approve import (
+    ensure_rendered_before_approve,
 )
 from rag_backend.api.schemas.carousel_workflow import EditorialWorkflowResumeRequest
 from rag_backend.application.services.carousel.claims_approval import deck_to_approve
@@ -43,8 +45,6 @@ from rag_backend.application.services.carousel.workflow_state import (
 from rag_backend.application.services.notification_service import NotificationService
 from rag_backend.domain.constants.access_control import ERR_INVALID_REQUEST
 from rag_backend.domain.constants.carousel_conflicts import (
-    CONFLICT_CODE_BUILD_IN_PROGRESS,
-    CONFLICT_CODE_CAROUSEL_REJECTED,
     CONFLICT_CODE_MUTATION_IN_PROGRESS,
     CONFLICT_CODE_REVISION_CAP_EXCEEDED,
     CONFLICT_CODE_RUN_IN_PROGRESS,
@@ -69,7 +69,6 @@ from rag_backend.domain.constants.carousel_workflow import (
     PHASE_IMAGES,
     PHASE_RESEARCH,
     PHASE_STATUS_IN_PROGRESS,
-    PHASE_STATUS_REJECTED,
     RESUME_ROUTE_SUPPORTED_ACTIONS,
     REVIEW_ACTION_APPROVE,
     REVIEW_ACTION_REVISE,
@@ -192,38 +191,6 @@ def ensure_resume_not_in_progress(
     )
 
 
-async def ensure_rendered_before_approve(
-    db: AsyncSession, project_id: str, expected_version: int
-) -> None:
-    """Refuse an approve on a rejected carousel, or one owing a re-render.
-
-    Only Retry brings a rejected carousel back (Pedro's decision, 2026-11-03):
-    an approve at its version is ``carousel_rejected``; a stale one is left to
-    the lock CAS. A pending final-review re-render is ``build_in_progress``.
-    """
-    found = (
-        await db.execute(
-            select(
-                CarouselProjectModel.needs_republish_since,
-                CarouselProjectModel.current_phase,
-                CarouselProjectModel.phase_status,
-                CarouselProjectModel.lock_version,
-            ).where(CarouselProjectModel.id == project_id)
-        )
-    ).one_or_none()
-    if found is None:
-        return
-    if found[2] == PHASE_STATUS_REJECTED and found[3] == expected_version:
-        raise CarouselConflictError(
-            CarouselConflict.for_code(CONFLICT_CODE_CAROUSEL_REJECTED)
-        )
-    if found[0] is None or found[1] != PHASE_FINAL_REVIEW:
-        return
-    raise CarouselConflictError(
-        CarouselConflict.for_code(CONFLICT_CODE_BUILD_IN_PROGRESS)
-    )
-
-
 async def ensure_no_artifact_mutation_in_progress(
     db: AsyncSession,
     project_id: str,
@@ -260,8 +227,8 @@ async def validate_resume_workflow_gates(
 
     The revision-cap conflict names the charged phase (the target on a
     send-back), which the typed 409 client copy reads. An approve is refused on a
-    rejected carousel, or at final review while the slides wait for a re-render
-    (the needs-republish marker of a cover switch or a slide edit).
+    rejected carousel, or at final review while the files are missing or wait for a
+    re-render.
     """
     if body.action == REVIEW_ACTION_APPROVE:
         await ensure_rendered_before_approve(

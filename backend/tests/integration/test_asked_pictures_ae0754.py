@@ -481,3 +481,15 @@ async def test_an_endless_offset_is_refused(studio: Studio) -> None:
         headers=page.headers,
     )
     assert answer.status_code == 422
+
+
+# Scenario: Finished slides whose pictures are gone
+async def test_a_finished_slide_gets_a_picture_when_all_are_gone(
+    studio: Studio, designer: Designer
+) -> None:
+    page = await studio.page(None, finished=True)
+    (studio.folder / "images").mkdir()
+    asked = await _ask(page)
+    assert asked.status_code == 202, asked.text
+    ended, _ = await _ended(page)
+    assert ended["state"] == "ready"

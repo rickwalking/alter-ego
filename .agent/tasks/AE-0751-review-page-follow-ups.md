@@ -1,12 +1,12 @@
 # AE-0751 — A carousel without files does not look ready
 
-Status: Intake
+Status: Review
 Tier: T2
 Priority: Medium
 Type: Bug
-Area: Frontend
+Area: Full stack
 Owner: Unassigned
-Branch: none yet
+Branch: feat/ae-0751-files-missing
 Created: 2026-12-27
 Updated: 2026-12-27
 
@@ -31,12 +31,17 @@ The review and publish page never offers to approve or publish a carousel whose 
 
 ## Acceptance Criteria
 
-- [ ] WHEN the files of a carousel were not made THEN the page SHALL say so, offer to make them, and keep the approval and the channels closed.
-- [ ] WHEN the files are made THEN the approval SHALL open without a reload.
-- [ ] WHEN a carousel in review is opened THEN the first step SHALL not show, not even for a moment.
-- [ ] WHEN the page is in Portuguese THEN the layout names and the points of the reviewer SHALL be in Portuguese.
+- [x] WHEN the files of a carousel were not made THEN the page SHALL say so, offer to make them, and keep the approval and the channels closed.
+- [x] WHEN the files are made THEN the approval SHALL open without a reload.
+- [x] WHEN a carousel in review is opened THEN the first step SHALL not show, not even for a moment.
+- [x] WHEN the page is in Portuguese THEN the layout names and the points of the reviewer SHALL be in Portuguese.
+- [x] WHEN making the files breaks off THEN the page SHALL say so at once and SHALL offer it again.
+- [x] WHEN a slide stops the files THEN the editor SHALL open, name the slide and make the files with the next save.
+- [x] WHEN new files of a finished carousel could not be made THEN the approval SHALL wait for them.
 - [ ] WHEN three people open a review page at once from one address THEN every picture SHALL load.
+- [ ] Seen on the live site.
 
 ## Gherkin Scenarios
 
-- To be written with the change.
+- `backend/tests/features/review_without_files_ae0751.feature`
+- `frontend/tests/features/review-without-files-ae0751.feature`

@@ -45,6 +45,7 @@
       }
     },
     "error_message": null,
+    "files": "ready",
     "hook_asset_id": null,
     "hook_text": null,
     "id": "<uuid>",

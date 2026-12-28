@@ -5,9 +5,10 @@ import { useTranslations } from "next-intl";
 import { NeonButton } from "@/components/atoms/neon-button";
 import { DASHBOARD_ROUTES } from "@/constants/dashboard-routes";
 import { FINISH_OUTCOMES, SAVE_STATUS } from "../constants";
-import { areWaiting, pictureOf } from "../lib/pictures";
+import { areWaiting } from "../lib/pictures";
 import { withoutPublished } from "../lib/slides";
 import { Notice, NOTICE_BUTTON } from "./notice";
+import { PictureNotice } from "./picture-notice";
 import { StartNotice } from "./start-notice";
 import { VersionNotice } from "./version-notice";
 import type {
@@ -15,7 +16,6 @@ import type {
   EditorPartProps,
   FilesNoticeProps,
   FinishNoticesProps,
-  PictureNoticeProps,
   StateNoticesProps,
 } from "../types";
 
@@ -125,37 +125,11 @@ function StateNotices({
   );
 }
 
-/** The picture of the slide on the page was not made, though it should be there. */
-function PictureNotice({
-  view,
-  running,
-  projectId,
-  isStep,
-}: Readonly<PictureNoticeProps>): React.ReactElement | null {
-  const t = useTranslations("slideEditor.notices");
-  if (running || pictureOf(view, view.current) !== "missing") {
-    return null;
-  }
-  return (
-    <Notice urgent>
-      <p>{t("pictureMissing", { number: view.current })}</p>
-      {isStep ? null : (
-        <Link
-          href={DASHBOARD_ROUTES.CREATE_WORKSPACE(projectId)}
-          className="inline-flex min-h-11 items-center text-neon-cyan underline underline-offset-4 lg:min-h-6"
-        >
-          {t("makePicture")}
-        </Link>
-      )}
-    </Notice>
-  );
-}
-
 /** What a save or a finish refused, and what the finish still does. */
 function FinishNotices({
   view,
   finish,
-  filesPending,
+  files,
 }: Readonly<FinishNoticesProps>): React.ReactElement {
   const t = useTranslations("slideEditor.notices");
   const tFinish = useTranslations("slideEditor.finish");
@@ -173,8 +147,8 @@ function FinishNotices({
         <Notice urgent>{tFinish(finish.refused)}</Notice>
       ) : null}
       {finish.finishing ? <Notice>{t("finishing")}</Notice> : null}
-      {filesPending && !finish.finishing ? (
-        <Notice>{t("filesPending")}</Notice>
+      {files && files !== "ready" && !finish.finishing ? (
+        <Notice>{t(`files.${files}`)}</Notice>
       ) : null}
     </>
   );
@@ -185,7 +159,7 @@ export function EditorNotices({
   view,
   projectId,
   running,
-  filesPending,
+  files,
   made,
   finish,
   start,
@@ -206,7 +180,7 @@ export function EditorNotices({
         projectId={projectId}
         isStep={isStep}
       />
-      <FinishNotices view={view} finish={finish} filesPending={filesPending} />
+      <FinishNotices view={view} finish={finish} files={files} />
       {made && !view.editing.server.changed ? (
         <FilesNotice made={made} projectId={projectId} />
       ) : null}

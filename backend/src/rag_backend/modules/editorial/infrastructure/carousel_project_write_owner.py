@@ -49,8 +49,10 @@ from rag_backend.application.services.optimistic_lock_service import (
 from rag_backend.domain.constants.carousel_workflow import (
     CAROUSEL_EDITORIAL_WORKFLOW_STATUS_DRAFT,
     PHASE_FINAL_REVIEW,
+    PHASE_STATUS_APPROVED,
     PHASE_STATUS_AWAITING_HUMAN,
     PHASE_STATUS_FAILED,
+    WORKFLOW_STATUS_APPROVED_FOR_PUBLISH,
 )
 from rag_backend.domain.models import CarouselStatus
 from rag_backend.infrastructure.database.models.carousel import CarouselProjectModel
@@ -170,6 +172,46 @@ class CarouselProjectWriteOwner:
             return
         project.needs_republish_since = datetime.now(UTC)
         await self._session.flush()
+
+    async def begin_files(self, project_id: str) -> bool:
+        """Say that the files are made now; commit. True when it had files before."""
+        project = await self._session.get(
+            CarouselProjectModel, project_id, with_for_update=True
+        )
+        if project is None:
+            return False
+        had_files = project.status == CarouselStatus.COMPLETED.value
+        project.needs_republish_since = datetime.now(UTC)
+        if not had_files:
+            project.status = CarouselStatus.PENDING.value
+        await self._session.commit()
+        return had_files
+
+    async def end_files(self, project_id: str, begun: datetime, *, made: bool) -> None:
+        """Say how making the files ended; commit.
+
+        Without new files, earlier ones stay owed and a carousel that never had any is
+        failed. With them, a last step that had failed waits for its decision again.
+        """
+        project = await self._session.get(
+            CarouselProjectModel,
+            project_id,
+            with_for_update=True,
+            populate_existing=True,
+        )
+        if project is None:
+            return
+        finished = project.status == CarouselStatus.COMPLETED.value
+        if not made and not finished:
+            project.status = CarouselStatus.FAILED.value
+        if made and project.phase_status == PHASE_STATUS_FAILED:
+            approved = project.workflow_status == WORKFLOW_STATUS_APPROVED_FOR_PUBLISH
+            project.phase_status = (
+                PHASE_STATUS_APPROVED if approved else PHASE_STATUS_AWAITING_HUMAN
+            )
+        if (made or not finished) and _stamped_by(project.needs_republish_since, begun):
+            project.needs_republish_since = None
+        await self._session.commit()
 
     async def reopen_final_review(self, project_id: str) -> None:
         """Drop the approval: a draft waiting in final review (flush only).

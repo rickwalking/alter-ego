@@ -27,6 +27,7 @@ function StrategyTemplateCard({
   active,
   onSelect,
 }: Readonly<StrategyTemplateCardProps>): React.ReactElement {
+  const t = useTranslations("create.templates");
   return (
     <div
       role="button"
@@ -49,9 +50,6 @@ function StrategyTemplateCard({
         textAlign: "center",
       }}
     >
-      <div style={{ fontSize: "20px", marginBottom: "4px" }}>
-        {template.icon}
-      </div>
       <h4
         style={{
           fontSize: "12px",
@@ -60,7 +58,7 @@ function StrategyTemplateCard({
           margin: 0,
         }}
       >
-        {template.name}
+        {t(`${template.strategy}.name`)}
       </h4>
       <p
         style={{
@@ -69,7 +67,7 @@ function StrategyTemplateCard({
           margin: "4px 0 0",
         }}
       >
-        {template.desc}
+        {t(`${template.strategy}.desc`)}
       </p>
     </div>
   );

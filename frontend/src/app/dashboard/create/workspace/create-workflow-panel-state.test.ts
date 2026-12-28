@@ -47,6 +47,7 @@ function buildWorkflow(
     revise: vi.fn(() => Promise.resolve(baseState)),
     awaitingHumanReview: true,
     hasActiveWorkflow: false,
+    settling: false,
     runningAction: null,
     ...overrides,
   };

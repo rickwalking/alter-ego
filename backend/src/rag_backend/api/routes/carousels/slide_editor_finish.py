@@ -9,11 +9,14 @@ from __future__ import annotations
 
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Request, status
+from fastapi import APIRouter, Depends, HTTPException, Request, status
 
 from rag_backend.api.middleware.rate_limiting import limiter
 from rag_backend.api.routes.carousels.deps import get_carousel_slide_edit_service
-from rag_backend.api.routes.carousels.republish import republish_carousel_files
+from rag_backend.api.routes.carousels.republish import (
+    make_files_that_miss,
+    republish_carousel_files,
+)
 from rag_backend.api.routes.carousels.slide_editor_decision import (
     Deciding,
     EditedSlides,
@@ -35,6 +38,7 @@ from rag_backend.api.schemas.slide_editor import (
 from rag_backend.application.services.carousel.carousel_slide_edit_service import (
     SlideEditCommand,
 )
+from rag_backend.domain.carousel_files import misses_files
 from rag_backend.domain.constants.carousel_workflow import (
     REVIEW_ACTION_APPROVE,
 )
@@ -125,16 +129,18 @@ async def _make_files(
         )
         withdrawn = result.approval_withdrawn
         await announce_withdrawal(project_id, withdrawn=withdrawn)
+    missing = misses_files(editor.deck.project)
+    make = make_files_that_miss if missing else republish_carousel_files
     try:
-        await republish_carousel_files(editor.db, project_id)
-    except RuntimeError as exc:
+        await make(editor.db, project_id)
+    except HTTPException as exc:
         await _name_unfit(editor, opened, exc)
         raise
     return withdrawn
 
 
 async def _name_unfit(
-    editor: OpenEditor, opened: OpenDraft, cause: RuntimeError
+    editor: OpenEditor, opened: OpenDraft, cause: HTTPException
 ) -> None:
     """Name the slide whose text stopped the export, when that is what did."""
     every = [slide.index for slide in opened.slides]

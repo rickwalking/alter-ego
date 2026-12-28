@@ -46,6 +46,8 @@ export const carouselDesignResponseSchema = z.object({
   theme_name: z.string(),
 });
 
+export const CAROUSEL_FILES = ["ready", "making", "missing", "owed"] as const;
+
 export const carouselProjectResponseSchema = z.object({
   id: z.string(),
   topic: z.string(),
@@ -68,6 +70,7 @@ export const carouselProjectResponseSchema = z.object({
   current_phase: z.string().nullable().optional(),
   phase_status: z.string().nullable().optional(),
   needs_republish_since: z.string().nullable().optional(),
+  files: z.enum(CAROUSEL_FILES).nullable().optional(),
   error_message: z.string().nullable().optional(),
   output_dir: z.string().nullable().optional(),
   research_sources: z.array(z.unknown()).optional(),

@@ -1,8 +1,8 @@
 """Carousel artifact republish route.
 
 Thin HTTP adapter: authenticate (owner or assigned reviewer), gate on
-``completed`` status + a non-active workflow run, then run the full finalize
-pipeline under the shared per-project build lock. A failed republish never
+``completed`` status (or files that are missing at the last step) + a non-active
+workflow run, then run the full finalize pipeline under the shared per-project build lock. A failed republish never
 corrupts the completed project — it stays on its prior artifact version and the
 error is returned to the caller (the finalize pipeline preserves completed
 projects).
@@ -11,9 +11,10 @@ projects).
 from __future__ import annotations
 
 from datetime import UTC, datetime
-from typing import Annotated
+from typing import Annotated, NoReturn
 from uuid import UUID
 
+import structlog
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -28,8 +29,10 @@ from rag_backend.application.services.carousel.artifact_health import (
     format_artifact_health_errors,
 )
 from rag_backend.application.services.carousel.carousel_republish import (
+    make_missing_files,
     republish_completed_carousel,
 )
+from rag_backend.domain.carousel_files import misses_files
 from rag_backend.domain.constants.artifact_build import ERR_ARTIFACT_BUILD_CONFLICT
 from rag_backend.domain.constants.carousel_conflicts import (
     CONFLICT_CODE_BUILD_IN_PROGRESS,
@@ -47,6 +50,8 @@ from rag_backend.domain.models.carousel_conflict import (
 )
 from rag_backend.modules.editorial.public import CarouselProjectWriteOwner
 
+logger = structlog.get_logger(__name__)
+
 router = APIRouter(tags=["carousels-republish"])
 
 
@@ -62,7 +67,7 @@ def _reject_if_run_active(phase_status: str) -> None:
         )
 
 
-def raise_republish_failure(errors: tuple[str, ...]) -> None:
+def raise_republish_failure(errors: tuple[str, ...]) -> NoReturn:
     """Map a preserved-project finalize failure onto the right HTTP status."""
     if ERR_ARTIFACT_BUILD_CONFLICT in errors:
         raise CarouselConflictError(
@@ -80,11 +85,23 @@ async def republish_carousel_files(db: AsyncSession, project_id: str) -> None:
     A success clears the rebuild marker of a slide edit.
     """
     rendered_from = datetime.now(UTC)
-    result = await republish_completed_carousel(db, project_id)
+    try:
+        result = await republish_completed_carousel(db, project_id)
+    except RuntimeError as exc:
+        logger.exception("carousel_republish_broke_off", project_id=project_id)
+        await db.rollback()
+        raise_republish_failure((str(exc),))
     if not result.completed:
         raise_republish_failure(result.errors)
     await CarouselProjectWriteOwner(db).clear_needs_republish(project_id, rendered_from)
     await db.commit()
+
+
+async def make_files_that_miss(db: AsyncSession, project_id: str) -> None:
+    """Make the first files of a carousel at its last step, or raise."""
+    result = await make_missing_files(db, project_id)
+    if not result.completed:
+        raise_republish_failure(result.errors)
 
 
 @router.post(
@@ -108,6 +125,8 @@ async def republish_carousel(
 ) -> CarouselRepublishResponse:
     """Re-render from persisted slides and activate a fresh artifact version.
 
+    A carousel that waits at its last step without files gets them here too.
+
     A successful republish (client-triggered or watchdog-swept) clears the rebuild
     marker so the publish page leaves the "PDF rebuild pending" state. The finalize
     pipeline persists and refreshes the same session-identity project row, so its
@@ -115,14 +134,18 @@ async def republish_carousel(
     api-to-infrastructure edge) is needed.
     """
     project = await get_carousel_project_for_workflow_user(db, project_id, current_user)
-    if project.status != CarouselStatus.COMPLETED:
+    finished = project.status == CarouselStatus.COMPLETED
+    if not finished and not misses_files(project):
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail=ERR_REPUBLISH_NOT_COMPLETED,
         )
     _reject_if_run_active(project.phase_status)
 
-    await republish_carousel_files(db, str(project_id))
+    if finished:
+        await republish_carousel_files(db, str(project_id))
+    else:
+        await make_files_that_miss(db, str(project_id))
     return CarouselRepublishResponse(
         project_id=str(project_id),
         status=REPUBLISH_STATUS_REPUBLISHED,
@@ -132,4 +155,9 @@ async def republish_carousel(
     )
 
 
-__all__ = ["raise_republish_failure", "republish_carousel_files", "router"]
+__all__ = [
+    "make_files_that_miss",
+    "raise_republish_failure",
+    "republish_carousel_files",
+    "router",
+]

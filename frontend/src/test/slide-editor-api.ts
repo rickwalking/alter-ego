@@ -90,6 +90,7 @@ export class SlideEditorApi {
   picturesAsked = 0;
   changed = false;
   filesPending = false;
+  files: SlideEditorState["files"] = null;
   textsFinal = false;
   onInstagram = false;
   /** The published Portuguese texts, by slide. */
@@ -125,6 +126,13 @@ export class SlideEditorApi {
     this.slides = this.slides.map((one) => ({ ...one, approved: true }));
   }
 
+  private filesOfStage(): SlideEditorState["files"] {
+    if (this.stage !== "finished") {
+      return null;
+    }
+    return this.filesPending ? "owed" : "ready";
+  }
+
   state(): SlideEditorState {
     return {
       revision: this.revision,
@@ -137,6 +145,7 @@ export class SlideEditorApi {
       pictures: this.stage === "finished" ? null : this.pictures,
       changed: this.changed,
       files_pending: this.filesPending,
+      files: this.files ?? this.filesOfStage(),
       texts_final: this.textsFinal,
       on_instagram: this.onInstagram,
       slides: this.slides.map((one) => ({

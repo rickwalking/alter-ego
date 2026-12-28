@@ -1446,6 +1446,22 @@ describe("useEditorialWorkflow", () => {
     expect(countStateFetches()).toBe(0);
   });
 
+  /** Gherkin: review-without-files-ae0751.feature */
+  // Scenario: The first step does not flash
+  it.each([true, false])(
+    "settles once the first answer is there, state: %s",
+    async (found) => {
+      mockAuthenticatedFetch.mockResolvedValue({
+        ok: found,
+        status: found ? HTTP_STATUS.OK : HTTP_STATUS.NOT_FOUND,
+        json: () => Promise.resolve({ current_phase: "content" }),
+      } as Response);
+      const { result } = renderHook(() => useEditorialWorkflow("project-1"));
+      expect(result.current.settling).toBe(true);
+      await waitFor(() => expect(result.current.settling).toBe(false));
+    },
+  );
+
   // Scenario: The banner names the phase that is running
   it("reports which review action started the running phase", async () => {
     mockAuthenticatedFetch.mockImplementation((url, init) => {
