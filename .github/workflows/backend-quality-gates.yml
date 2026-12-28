@@ -9,6 +9,7 @@ on:
       - 'scripts/gherkin_refs_baseline.json'
       - 'scripts/lib/**'
       - 'scripts/ci/**'
+      - '.github/actions/**'
       - '.github/workflows/backend-quality-gates.yml'
       - '.github/workflows/ci-gate.yml'
       - 'scripts/metrics/**'
@@ -32,108 +33,193 @@ defaults:
     working-directory: backend
 
 jobs:
-  lint-and-format:
-    name: backend / Lint & Format
+  checks:
+    name: backend / Checks
+    # The short gates, one step each under the name their own job had. A job of its
+    # own costs each of them a runner and an install for a few seconds of work, and
+    # the account runs a limited number of jobs at a time. Every step runs even when
+    # another one failed, so one run shows every problem.
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
+      # Before the install: it needs nothing but git. Blocks net-new suppressions,
+      # skipped tests, loosened thresholds, raised baselines and prohibited imports.
+      - name: Integrity (anti-gaming)
+        id: integrity
+        working-directory: .
+        run: bash scripts/ci/gates.sh backend:integrity
+
       - name: Install uv
+        if: ${{ !cancelled() }}
         uses: astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86 # v5
         with:
           version: "0.13.5"
 
       - name: Set up Python
+        if: ${{ !cancelled() }}
         uses: actions/setup-python@v5
         with:
           python-version: '3.12'
 
       - name: Install dependencies
+        if: ${{ !cancelled() }}
+        id: deps
         run: uv sync --locked
 
       # Gate definitions live in scripts/ci/gates.sh (single source of truth);
       # the /qa-agent skill runs the SAME script, so local QA and CI cannot drift.
-      - name: Check formatting with Ruff
+      - name: Format
+        id: format
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
         working-directory: .
         run: bash scripts/ci/gates.sh backend:format
 
-      - name: Lint with Ruff
+      - name: Lint
+        id: lint
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
         working-directory: .
         run: bash scripts/ci/gates.sh backend:lint
 
-      - name: Comment policy (docstrings and tool directives only)
-        working-directory: .
-        run: bash scripts/ci/gates.sh backend:comments
-
-      - name: OpenAPI artifact is up to date (export_openapi.py --check)
-        working-directory: .
-        env:
-          SECRET_KEY: test-secret-key-for-ci-tests!!
-          ANON_SECRET_KEY: test-anon-secret-for-ci-tests!
-        run: bash scripts/ci/gates.sh backend:openapi-fresh
-
-      - name: Ruff diff check (changed files only)
+      - name: Lint - ruff diff on the changed files
+        id: lint-diff
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
         working-directory: .
         run: bash scripts/ci/gates.sh backend:lint-diff
 
-      - name: Ruff review comments (PR)
+      - name: Lint - no blanket ignores
+        id: blanket-ignore
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        working-directory: .
+        run: bash scripts/ci/gates.sh backend:blanket-ignore
+
+      - name: Comment policy (docstrings and tool directives only)
+        id: comments
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        working-directory: .
+        run: bash scripts/ci/gates.sh backend:comments
+
+      - name: OpenAPI artifact is up to date
+        id: openapi-fresh
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        working-directory: .
+        run: bash scripts/ci/gates.sh backend:openapi-fresh
+        env:
+          SECRET_KEY: test-secret-key-for-ci-tests!!
+          ANON_SECRET_KEY: test-anon-secret-for-ci-tests!
+
+      - name: Strict Diff (args & complexity)
+        id: strict-diff
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        working-directory: .
+        run: bash scripts/ci/gates.sh backend:strict-diff
+
+      - name: Architecture - import rules
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        working-directory: .
+        run: bash scripts/ci/gates.sh backend:imports
+
+      - name: Architecture report (AE-0085, per-category vs baseline)
+        # Non-blocking REPORT: surfaces all six AE-0078 categories (current
+        # vs committed baseline) in the GitHub Step Summary and as an
+        # artifact so reviewers see architecture health every run. Reuses the
+        # AE-0082 single-source-of-truth baseline. The ENFORCING step is the
+        # ratchet below; this `--summary` mirrors its verdict but never gates.
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        working-directory: .
+        run: |
+          python3 scripts/metrics/import_baseline.py --summary | tee architecture-report.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload architecture report artifact
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: architecture-report
+          path: architecture-report.md
+          if-no-files-found: warn
+
+      - name: Architecture - ratchet of the other boundaries
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        working-directory: .
+        run: bash scripts/ci/gates.sh backend:arch-ratchet
+
+      - name: Docstrings (≥80%)
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        working-directory: .
+        run: bash scripts/ci/gates.sh backend:docstrings
+
+      - name: Dead Code
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        working-directory: .
+        run: bash scripts/ci/gates.sh backend:dead-code
+
+      - name: Run Bandit security scan
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        run: uv run bandit -r src/ -f json -o bandit-report.json || true
+
+      - name: Upload Bandit report
+        uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        with:
+          name: bandit-report
+          path: backend/bandit-report.json
+
+      - name: Security - audit the dependencies
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        working-directory: .
+        run: bash scripts/ci/gates.sh backend:pip-audit
+        env:
+          PIPAPI_PYTHON_LOCATION: ${{ env.pythonLocation }}/bin/python
+
+      - name: Policy - prompts live in the registry
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        working-directory: .
+        run: bash scripts/ci/gates.sh backend:inline-prompts
+
+      - name: Policy - every Gherkin scenario has a test
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        working-directory: .
+        run: bash scripts/ci/gates.sh backend:gherkin-refs
+
+      - name: Policy - the removed v1 blog stays removed
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        working-directory: .
+        run: bash scripts/ci/gates.sh backend:blog-v1-dead-code
+
+      - name: Policy - Redis clients come from the factory
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        working-directory: .
+        run: bash scripts/ci/gates.sh backend:redis-factory
+
+      - name: Policy - autopilot settings match between deploy and compose
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        working-directory: .
+        run: bash scripts/ci/gates.sh backend:autopilot-env
+
+      - name: Policy - health checks use the loopback address
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        working-directory: .
+        run: bash scripts/ci/gates.sh backend:healthcheck-loopback
+
+      - name: Policy - Bandit (advisory)
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        working-directory: .
+        run: bash scripts/ci/gates.sh backend:bandit
+
+      - name: Setup reviewdog
         if: github.event_name == 'pull_request' && failure()
         uses: reviewdog/action-setup@d8a7baabd7f3e8544ee4dbde3ee41d0011c3a93f # v1
 
       - name: Post ruff inline review comments
-        if: github.event_name == 'pull_request' && failure()
+        if: ${{ !cancelled() && github.event_name == 'pull_request' && (steps.format.outcome == 'failure' || steps.lint.outcome == 'failure' || steps.lint-diff.outcome == 'failure') }}
         env:
           REVIEWDOG_GITHUB_API_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: bash ../scripts/ci/ruff-reviewdog.sh check src/
 
-      - name: Check for blanket ignores
-        working-directory: .
-        run: bash scripts/ci/gates.sh backend:blanket-ignore
-
-      - name: Post PR summary on failure
-        if: failure() && github.event_name == 'pull_request'
-        working-directory: .
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GITHUB_EVENT_PULL_REQUEST_NUMBER: ${{ github.event.pull_request.number }}
-        run: |
-          bash scripts/ci/post-pr-quality-comment.sh \
-            "Backend" "Lint & Format" \
-            "Ruff format or lint failed. See inline review comments when available."
-
-  strict-diff:
-    name: backend / Strict Diff (args & complexity)
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-
-      - name: Install uv
-        uses: astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86 # v5
-        with:
-          version: "0.13.5"
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-
-      - name: Install dependencies
-        run: uv sync --locked
-
-      - name: Strict ruff on changed files
-        working-directory: .
-        run: bash scripts/ci/gates.sh backend:strict-diff
-
-      - name: Strict ruff review comments (PR)
-        if: github.event_name == 'pull_request' && failure()
-        uses: reviewdog/action-setup@d8a7baabd7f3e8544ee4dbde3ee41d0011c3a93f # v1
-
       - name: Post strict ruff inline review comments
-        if: github.event_name == 'pull_request' && failure()
+        if: ${{ !cancelled() && github.event_name == 'pull_request' && steps.strict-diff.outcome == 'failure' }}
         working-directory: .
         env:
           REVIEWDOG_GITHUB_API_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -150,9 +236,19 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_EVENT_PULL_REQUEST_NUMBER: ${{ github.event.pull_request.number }}
+          INTEGRITY: ${{ steps.integrity.outcome }}
+          LINT: ${{ steps.format.outcome }} ${{ steps.lint.outcome }} ${{ steps.lint-diff.outcome }} ${{ steps.blanket-ignore.outcome }} ${{ steps.comments.outcome }} ${{ steps.openapi-fresh.outcome }}
+          STRICT_DIFF: ${{ steps.strict-diff.outcome }}
         run: |
-          bash scripts/ci/post-pr-quality-comment.sh \
-            "Backend" "Strict Diff" \
+          note() {
+            [[ "$1" == *failure* ]] || return 0
+            bash scripts/ci/post-pr-quality-comment.sh "Backend" "$2" "$3"
+          }
+          note "$INTEGRITY" "Integrity (anti-gaming)" \
+            "New suppressions, skipped tests, loosened thresholds, or prohibited imports were introduced. Fix the underlying issue instead of bypassing the gate."
+          note "$LINT" "Lint & Format" \
+            "Ruff format or lint failed. See inline review comments when available."
+          note "$STRICT_DIFF" "Strict Diff" \
             "Changed lines exceed a strict threshold: max-args=3, max-complexity=10, max-branches=8, max-returns=5, max-locals=12, or max-nested-blocks=4."
 
   type-check:
@@ -177,110 +273,6 @@ jobs:
       - name: Type check with mypy
         working-directory: .
         run: bash scripts/ci/gates.sh backend:type
-
-  architecture:
-    name: backend / Architecture
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Install uv
-        uses: astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86 # v5
-        with:
-          version: "0.13.5"
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-
-      - name: Install dependencies
-        run: uv sync --locked
-
-      - name: Check import architecture
-        working-directory: .
-        run: bash scripts/ci/gates.sh backend:imports
-
-      - name: Architecture report (AE-0085, per-category vs baseline)
-        # Non-blocking REPORT: surfaces all six AE-0078 categories (current
-        # vs committed baseline) in the GitHub Step Summary and as an
-        # artifact so reviewers see architecture health every run. Reuses the
-        # AE-0082 single-source-of-truth baseline. The ENFORCING step is the
-        # ratchet below; this `--summary` mirrors its verdict but never gates.
-        if: always()
-        working-directory: .
-        run: |
-          python3 scripts/metrics/import_baseline.py --summary | tee architecture-report.md >> "$GITHUB_STEP_SUMMARY"
-
-      - name: Upload architecture report artifact
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: architecture-report
-          path: architecture-report.md
-          if-no-files-found: warn
-
-      - name: Ratchet non-import boundaries (get_container, .commit)
-        working-directory: .
-        run: bash scripts/ci/gates.sh backend:arch-ratchet
-
-  docstrings:
-    name: backend / Docstrings
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Install uv
-        uses: astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86 # v5
-        with:
-          version: "0.13.5"
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-
-      - name: Install dependencies
-        run: uv sync --locked
-
-      - name: Check docstring coverage (≥80%)
-        working-directory: .
-        run: bash scripts/ci/gates.sh backend:docstrings
-
-  security:
-    name: backend / Security
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Install uv
-        uses: astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86 # v5
-        with:
-          version: "0.13.5"
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-
-      - name: Install dependencies
-        run: uv sync --locked
-
-      - name: Run Bandit security scan
-        run: uv run bandit -r src/ -f json -o bandit-report.json || true
-
-      - name: Upload Bandit report
-        uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: bandit-report
-          path: backend/bandit-report.json
-
-      - name: Audit dependencies with pip-audit
-        working-directory: .
-        run: bash scripts/ci/gates.sh backend:pip-audit
-        env:
-          PIPAPI_PYTHON_LOCATION: ${{ env.pythonLocation }}/bin/python
 
   test-part:
     name: backend / Tests (${{ matrix.part }}/4)
@@ -627,86 +619,6 @@ jobs:
             "Backend" "Mutation (blocking ≥75%)" \
             "Mutation score dropped below the 75% threshold. Review \`mutmut results\` and strengthen the failing tests."
 
-  policy:
-    name: backend / Policy
-    # The repository's own checkers. They used to run only inside ci-gate.yml's
-    # second pass over every gate.
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-
-      - name: Install uv
-        uses: astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86 # v5
-        with:
-          version: "0.13.5"
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-
-      - name: Install dependencies
-        run: uv sync --locked
-
-      - name: Prompts live in the registry
-        working-directory: .
-        run: bash scripts/ci/gates.sh backend:inline-prompts
-
-      - name: Every Gherkin scenario has a test
-        if: always()
-        working-directory: .
-        run: bash scripts/ci/gates.sh backend:gherkin-refs
-
-      - name: The removed v1 blog stays removed
-        if: always()
-        working-directory: .
-        run: bash scripts/ci/gates.sh backend:blog-v1-dead-code
-
-      - name: Redis clients come from the factory
-        if: always()
-        working-directory: .
-        run: bash scripts/ci/gates.sh backend:redis-factory
-
-      - name: Autopilot settings match between deploy and compose
-        if: always()
-        working-directory: .
-        run: bash scripts/ci/gates.sh backend:autopilot-env
-
-      - name: Health checks use the loopback address
-        if: always()
-        working-directory: .
-        run: bash scripts/ci/gates.sh backend:healthcheck-loopback
-
-      - name: Bandit (advisory)
-        if: always()
-        working-directory: .
-        run: bash scripts/ci/gates.sh backend:bandit
-
-  dead-code:
-    name: backend / Dead Code
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Install uv
-        uses: astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86 # v5
-        with:
-          version: "0.13.5"
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-
-      - name: Install dependencies
-        run: uv sync --locked
-
-      - name: Check for dead code
-        working-directory: .
-        run: bash scripts/ci/gates.sh backend:dead-code
-
   duplication:
     name: backend / Duplication
     # Source-scoped copy-paste detection (jscpd) over backend/src. Config and the
@@ -718,16 +630,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-          cache: npm
-          cache-dependency-path: frontend/package-lock.json
-
-      - name: Install jscpd (frontend devDependencies)
-        working-directory: frontend
-        run: npm ci
+      - name: Install frontend dependencies
+        uses: ./.github/actions/frontend-deps
 
       - name: Detect source duplication (jscpd)
         working-directory: .
@@ -743,31 +647,3 @@ jobs:
           bash scripts/ci/post-pr-quality-comment.sh \
             "Backend" "Duplication" \
             "New source copy-paste duplication exceeds the jscpd threshold (backend/.jscpd.json). Extract the shared logic instead of duplicating; the threshold may only ratchet DOWN."
-
-  integrity:
-    name: backend / Integrity (anti-gaming)
-    # Diff-scoped ratchet: blocks NET-NEW gate-gaming introduced in the PR —
-    # suppressions (# noqa / # type: ignore / # nosec / # pragma: no cover),
-    # skipped/weakened tests, threshold loosening, raised architecture
-    # baselines, and prohibited DDD imports. Pre-existing debt is never gated.
-    # Definition lives in scripts/ci/check-integrity.sh (also run by /qa-agent).
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-
-      - name: Run integrity scan (net-new gaming → fail)
-        working-directory: .
-        run: bash scripts/ci/gates.sh backend:integrity
-
-      - name: Post PR summary on failure
-        if: failure() && github.event_name == 'pull_request'
-        working-directory: .
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GITHUB_EVENT_PULL_REQUEST_NUMBER: ${{ github.event.pull_request.number }}
-        run: |
-          bash scripts/ci/post-pr-quality-comment.sh \
-            "Backend" "Integrity (anti-gaming)" \
-            "New suppressions, skipped tests, loosened thresholds, or prohibited imports were introduced. Fix the underlying issue instead of bypassing the gate."

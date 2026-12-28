@@ -64,6 +64,6 @@ def test_ci_jobs_running_the_gate_install_jscpd() -> None:
 
     assert steps
     for job_steps in steps:
-        assert "Install jscpd (frontend devDependencies)" in [
-            step.get("name") for step in job_steps
+        assert "./.github/actions/frontend-deps" in [
+            step.get("uses") for step in job_steps
         ]

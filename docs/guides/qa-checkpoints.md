@@ -580,26 +580,26 @@ and prove it mechanically, not in prose:
 
 | Job | Tool | Enforcement |
 |-----|------|-------------|
-| backend / Lint & Format | ruff check + format | CI failure + reviewdog inline (PR) |
-| backend / Lint & Format | ruff diff check (changed files only) | **CI failure (blocking — AE-0049)** — fails if changed `.py` files contain ruff violations |
-| backend / Lint & Format | Blanket ignore guard (`grep` on `pyproject.toml`) | CI failure — blocks `"src/rag_backend/**"` in per-file-ignores |
-| backend / Strict Diff | ruff `--select PLR0913,C901,PLR0912,PLR0911,PLR0914,PLR1702` on changed lines | **CI failure (blocking)** — thresholds below |
+| backend / Checks: Lint & Format | ruff check + format | CI failure + reviewdog inline (PR) |
+| backend / Checks: Lint & Format | ruff diff check (changed files only) | **CI failure (blocking — AE-0049)** — fails if changed `.py` files contain ruff violations |
+| backend / Checks: Lint & Format | Blanket ignore guard (`grep` on `pyproject.toml`) | CI failure — blocks `"src/rag_backend/**"` in per-file-ignores |
+| backend / Checks: Strict Diff | ruff `--select PLR0913,C901,PLR0912,PLR0911,PLR0914,PLR1702` on changed lines | **CI failure (blocking)** — thresholds below |
 | backend / Type Check | mypy | CI failure |
-| backend / Architecture | import-linter | CI failure |
-| backend / Architecture | `import_baseline.py --check` (AE-0082 ratchet) | **CI failure (blocking)** if any of the six categories rises above the committed baseline |
-| backend / Architecture | `import_baseline.py --summary` (AE-0085 report) | Non-blocking — writes the per-category report to the GitHub Step Summary and uploads it as the `architecture-report` artifact |
-| backend / Docstrings | interrogate ≥80% | CI failure |
-| backend / Security | bandit + pip-audit | CI failure |
+| backend / Checks: Architecture | import-linter | CI failure |
+| backend / Checks: Architecture | `import_baseline.py --check` (AE-0082 ratchet) | **CI failure (blocking)** if any of the six categories rises above the committed baseline |
+| backend / Checks: Architecture | `import_baseline.py --summary` (AE-0085 report) | Non-blocking — writes the per-category report to the GitHub Step Summary and uploads it as the `architecture-report` artifact |
+| backend / Checks: Docstrings | interrogate ≥80% | CI failure |
+| backend / Checks: Security | bandit + pip-audit | CI failure |
 | backend / Test & Coverage | pytest in four parts + joined coverage + diff-cover ≥75% (AE-0719) | CI failure (blocking) |
 | backend / Migrations (fresh DB) | `alembic upgrade head` + `downgrade base` round-trip on a fresh Postgres | **CI failure (blocking — AE-0084)** — fails on any migration error, non-reversible revision, or 5-min timeout |
-| backend / Dead Code | vulture | CI failure |
+| backend / Checks: Dead Code | vulture | CI failure |
 | backend / Duplication | `gates.sh backend:duplication` (jscpd, `backend/.jscpd.json`) | CI failure — Python source copy-paste above the config threshold; tests and the ADR-0009 facade files (`modules/*/__init__.py`, `modules/*/public.py`) excluded; threshold may only ratchet DOWN (raising it flagged by `check-integrity.sh`) |
 | backend / Mutation (blocking ≥75%) | mutmut + `scripts/ci/mutation-score-gate.sh`, split over five jobs and added up (AE-0719) | **CI failure (blocking — AE-0049)** if mutation score < 75% |
-| backend / Integrity (anti-gaming) | `scripts/ci/check-integrity.sh backend` | **CI failure (blocking)** on net-new suppressions, skipped/weakened tests, loosened thresholds, raised baselines, or prohibited DDD imports (diff-scoped; pre-existing debt never gated) |
+| backend / Checks: Integrity (anti-gaming) | `scripts/ci/check-integrity.sh backend` | **CI failure (blocking)** on net-new suppressions, skipped/weakened tests, loosened thresholds, raised baselines, or prohibited DDD imports (diff-scoped; pre-existing debt never gated) |
 
 ### Architecture ratchet and baseline-down procedure
 
-The `backend / Architecture` job enforces the modularization import boundaries
+The Architecture steps of the `backend / Checks` job enforce the modularization import boundaries
 through a **single source of truth**: the committed baseline at
 `.agent/reports/import-violations-baseline.md` (AE-0078), mirrored as the
 `BASELINE_*` constants in `scripts/metrics/import_baseline.py`. Three pieces
@@ -662,20 +662,20 @@ can never return, ratchet the baseline down:
 | Job | Tool | Enforcement |
 |-----|------|-------------|
 | frontend / Lint | eslint `--quiet` (repo-wide errors) + boundaries + url:check + circular + component-types | CI failure |
-| frontend / Lint (changed) | eslint `--max-warnings=0` on diff | CI failure |
-| frontend / Component types (AE-0144) | `gates.sh frontend:component-types` (`npm run lint:component-types`) | CI failure — no NEW inline `interface`/`type {...}` in `modules/**` components/hooks; down-only baseline ratchet ([convention](../../frontend/src/modules/README.md#component-type-location-convention-ae-0144)) |
-| frontend / Duplication (AE-0149) | `gates.sh frontend:duplication` (`npm run lint:dup`, jscpd) | CI failure — NEW source copy-paste duplication above the `frontend/.jscpd.json` threshold; test/spec/story files excluded; threshold may only ratchet DOWN (raising it flagged by `check-integrity.sh`) |
-| frontend / Dead code (AE-0152) | `gates.sh frontend:dead-code` (`npm run lint:dead-code`, knip) | CI failure — NEW unused export in a **changed** file (dead code). Identity-keyed baseline (`type\|file\|symbol`) in `frontend/scripts/dead-code-baseline.json`; pre-existing/unchanged-file findings are advisory until the full-tree flip; baseline `count` is down-only (raising it flagged by `check-integrity.sh`) |
-| frontend / Type Check | tsc --noEmit | CI failure |
+| frontend / Checks: Lint (changed) | eslint `--max-warnings=0` on diff | CI failure |
+| frontend / Checks: Component types (AE-0144) | `gates.sh frontend:component-types` (`npm run lint:component-types`) | CI failure — no NEW inline `interface`/`type {...}` in `modules/**` components/hooks; down-only baseline ratchet ([convention](../../frontend/src/modules/README.md#component-type-location-convention-ae-0144)) |
+| frontend / Checks: Duplication (AE-0149) | `gates.sh frontend:duplication` (`npm run lint:dup`, jscpd) | CI failure — NEW source copy-paste duplication above the `frontend/.jscpd.json` threshold; test/spec/story files excluded; threshold may only ratchet DOWN (raising it flagged by `check-integrity.sh`) |
+| frontend / Checks: Dead code (AE-0152) | `gates.sh frontend:dead-code` (`npm run lint:dead-code`, knip) | CI failure — NEW unused export in a **changed** file (dead code). Identity-keyed baseline (`type\|file\|symbol`) in `frontend/scripts/dead-code-baseline.json`; pre-existing/unchanged-file findings are advisory until the full-tree flip; baseline `count` is down-only (raising it flagged by `check-integrity.sh`) |
+| frontend / Checks: Type Check | tsc --noEmit | CI failure |
 | frontend / Build (AE-0167) | `gates.sh frontend:build` (`next build`) | CI failure — catches build-only breakage that tsc/lint/test miss (e.g. a client-only hook without `"use client"`). Slow; skipped by `--changed-only`. CI jobs are grouped by area via the `frontend-quality-gates.yml` / `backend-quality-gates.yml` workflows + `<area> / <gate>` job names; `gates.sh` stays the single source of truth. |
 | frontend / Test | vitest | CI failure |
-| frontend / Format | prettier --check | CI failure |
-| frontend / Security | npm audit --audit-level=high | CI failure |
+| frontend / Checks: Format | prettier --check | CI failure |
+| frontend / Checks: Security | npm audit --audit-level=high | CI failure |
 | frontend / Mutation (advisory) | Stryker | Non-blocking; PR summary comment |
-| frontend / Duplication (tests, advisory) (AE-0151) | `gates.sh frontend:duplication-tests` (`npm run lint:dup:tests`, jscpd over `*.test.*`/`*.spec.*`) | Non-blocking (`continue-on-error`); PR summary comment. Surfaces test-boilerplate duplication without forcing harmful test-DRYing |
-| frontend / Legacy guard | `npm run check:legacy` | CI failure — no v1 imports in `src/app/dashboard` |
-| frontend / Legacy inventory | `npm run check:legacy-inventory` | Advisory until Phase 1 complete ([plan](../plans/frontend-legacy-removal.md)) |
-| frontend / Integrity (anti-gaming) | `scripts/ci/check-integrity.sh frontend` | **CI failure (blocking)** on net-new `eslint-disable`/`@ts-ignore` suppressions, skipped/focused tests, or loosened thresholds (diff-scoped) |
+| frontend / Checks: Duplication (tests, advisory) (AE-0151) | `gates.sh frontend:duplication-tests` (`npm run lint:dup:tests`, jscpd over `*.test.*`/`*.spec.*`) | Non-blocking (`continue-on-error`); PR summary comment. Surfaces test-boilerplate duplication without forcing harmful test-DRYing |
+| frontend / Checks: Legacy guard | `npm run check:legacy` | CI failure — no v1 imports in `src/app/dashboard` |
+| frontend / Checks: Legacy inventory | `npm run check:legacy-inventory` | Advisory until Phase 1 complete ([plan](../plans/frontend-legacy-removal.md)) |
+| frontend / Checks: Integrity (anti-gaming) | `scripts/ci/check-integrity.sh frontend` | **CI failure (blocking)** on net-new `eslint-disable`/`@ts-ignore` suppressions, skipped/focused tests, or loosened thresholds (diff-scoped) |
 
 ### Frontend legacy removal (neon shell)
 

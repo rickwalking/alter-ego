@@ -6,6 +6,8 @@ Feature: the backend gate finishes in time without losing a check
   Scenario: the parts of the tests together are the whole suite
   Scenario: the parts of the mutation run together are every mutant
   Scenario: a failed part turns the documented check red
+  Scenario: a failed short gate turns the shared job red
+  Scenario: every job installs the frontend packages the same way
   Scenario: a gate left out of a run is reported as skipped
   Scenario: an unknown gate name is refused
 """
@@ -26,11 +28,10 @@ GATES = REPO_ROOT / "scripts" / "ci" / "gates.sh"
 WORKFLOWS = REPO_ROOT / ".github" / "workflows"
 BASH = shutil.which("bash") or "bash"
 SCOPES = ("backend", "frontend")
-ADVISORY = {
-    "duplication-tests-advisory",
-    "dead-files-advisory",
-    "mutation-advisory",
-}
+ADVISORY = {"mutation-advisory"}
+ADVISORY_GATES = {"frontend:duplication-tests", "frontend:dead-files"}
+FRONTEND_DEPS = "./.github/actions/frontend-deps"
+AFTER_INSTALL = "${{ !cancelled() && steps.deps.outcome == 'success' }}"
 EXIT_USAGE = 2
 
 
@@ -124,6 +125,46 @@ def test_a_failed_part_turns_the_documented_check_red(job: str, part: str) -> No
     assert verdict["steps"][0]["run"] == (
         f'test "${{{{ needs.{part}.result }}}}" = success'
     )
+
+
+# Scenario: a failed short gate turns the shared job red
+@pytest.mark.parametrize("scope", SCOPES)
+def test_a_failed_short_gate_turns_the_shared_job_red(scope: str) -> None:
+    job = _quality(scope)["checks"]
+    gates = [s for s in job["steps"] if "gates.sh" in s.get("run", "")]
+
+    names = [step["run"].removeprefix("bash scripts/ci/gates.sh ") for step in gates]
+    lenient = {
+        name
+        for name, step in zip(names, gates, strict=True)
+        if step.get("continue-on-error")
+    }
+    conditions = {step.get("if") for step in gates}
+
+    assert "continue-on-error" not in job
+    assert lenient == {gate for gate in ADVISORY_GATES if gate.startswith(scope)}
+    assert all(re.fullmatch(rf"{scope}:[a-z0-9-]+", name) for name in names)
+    assert names[0] == f"{scope}:integrity"
+    assert conditions == {None, AFTER_INSTALL}
+    assert "if" not in gates[0]
+
+
+# Scenario: every job installs the frontend packages the same way
+def test_every_job_installs_the_frontend_packages_the_same_way() -> None:
+    jobs = [job for scope in SCOPES for job in _quality(scope).values()]
+    steps = [step for job in jobs for step in job["steps"]]
+    action = yaml.safe_load(
+        (REPO_ROOT / FRONTEND_DEPS / "action.yml").read_text(encoding="utf-8")
+    )
+    restore = next(s for s in action["runs"]["steps"] if s.get("id") == "modules")
+
+    assert not [step for step in steps if "npm ci" in step.get("run", "")]
+    assert sum(step.get("uses") == FRONTEND_DEPS for step in steps) == len([
+        *_quality("frontend"),
+        "backend duplication",
+    ])
+    assert "frontend/package-lock.json" in restore["with"]["key"]
+    assert "restore-keys" not in restore["with"]
 
 
 # Scenario: a gate left out of a run is reported as skipped
