@@ -26,7 +26,13 @@ from rag_backend.domain.constants.workflow_state_fields import STATE_FIELD_CLAIM
 from rag_backend.domain.models.carousel_presentation import (
     SlideValidationViolation,
 )
+from rag_backend.domain.slide_objects import LABEL_MAX_CHARS
 from rag_backend.modules.slide_editor.application.deck import EditorDeck
+from rag_backend.modules.slide_editor.application.labels import (
+    is_label,
+    label_paths,
+    too_long,
+)
 from rag_backend.modules.slide_editor.application.lists import (
     PAYLOAD_KEYS,
     empty_points,
@@ -34,6 +40,7 @@ from rag_backend.modules.slide_editor.application.lists import (
 )
 from rag_backend.modules.slide_editor.application.work import record_index
 from rag_backend.modules.slide_editor.constants import (
+    CODE_LABEL_TOO_LONG,
     CODE_POINT_EMPTY,
     MAX_LIST_POINTS,
 )
@@ -45,6 +52,7 @@ from rag_backend.modules.slide_editor.domain.models import (
 
 _SLIDE_TYPE = "slide_type"
 _POINT_EMPTY = "This point has no text"
+_LABEL_TOO_LONG = f"A label has at most {LABEL_MAX_CHARS} characters"
 SlideLimits = dict[str, dict[str, FieldLimit]]
 
 
@@ -78,18 +86,26 @@ def slide_issues(
         for each in (*report.violations, *judged)
         if LANGUAGE_EN in deck.languages or not _about_english(each)
     )
-    return (*found, *_empty(slides, deck.languages))
+    return (*found, *_in_points(slides, deck.languages))
 
 
-def _empty(
+def _in_points(
     slides: Sequence[SlideWork], languages: Sequence[str]
 ) -> tuple[SlideIssue, ...]:
-    """The points nobody wrote yet, in any language the files are made in."""
-    return tuple(
-        SlideIssue(CODE_POINT_EMPTY, _POINT_EMPTY, slide.index, language, path)
-        for slide in slides
-        for language, path in empty_points(slide, languages)
-    )
+    """The points nobody wrote yet, in any language of the files, and long labels."""
+    found = []
+    for slide in slides:
+        known = [path for own in slide.texts.values() for path in own]
+        labels = label_paths(slide.lists or {}, known)
+        found += [
+            SlideIssue(CODE_POINT_EMPTY, _POINT_EMPTY, slide.index, language, path)
+            for language, path in empty_points(slide, languages, labels)
+        ]
+        found += [
+            SlideIssue(CODE_LABEL_TOO_LONG, _LABEL_TOO_LONG, slide.index, *place)
+            for place in too_long(slide, languages)
+        ]
+    return tuple(found)
 
 
 def _about_english(issue: SlideValidationViolation) -> bool:
@@ -150,6 +166,11 @@ def text_limits(deck: EditorDeck) -> dict[int, SlideLimits]:
             limits = {
                 path: field_limit(typed, path, (scope, deck.policy))
                 for path in dict.fromkeys((*texts, *list_paths(room)))
+                if not is_label(path)
+            }
+            limits |= {
+                path: FieldLimit(path, LABEL_MAX_CHARS)
+                for path in label_paths(room, texts)
             }
             found[index][language] = {
                 path: limit for path, limit in limits.items() if limit is not None

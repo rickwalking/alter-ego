@@ -44,7 +44,9 @@ from rag_backend.domain.constants.workflow_state_fields import (
     STATE_FIELD_CONTENT_GATE_VALIDATION,
 )
 from rag_backend.domain.models.slide_look import STYLING_KEYS
+from rag_backend.domain.slide_objects import VISUAL_KEY
 
+_DRAWN_KEYS = (VISUAL_KEY, *STYLING_KEYS)
 _LOCALE_BY_PAYLOAD_KEY: dict[str, str] = {
     PRESENTATION_PT_KEY: LANGUAGE_PT,
     PRESENTATION_EN_KEY: LANGUAGE_EN,
@@ -80,7 +82,7 @@ def merge_localized_slide_edits(
                 updated[locale_key] = dict(payload)
                 drop_parse_failure_marker(updated, _LOCALE_BY_PAYLOAD_KEY[locale_key])
                 drop_casing_repair_markers(updated, _LOCALE_BY_PAYLOAD_KEY[locale_key])
-        updated.update({key: edit[key] for key in STYLING_KEYS if key in edit})
+        updated.update({key: edit[key] for key in _DRAWN_KEYS if key in edit})
         merged.append(updated)
     return merged
 
@@ -135,7 +137,7 @@ def _merge_one_draft(
     en_payload = as_dict(localized.get(PRESENTATION_EN_KEY))
     if en_payload is not None:
         updated[PRESENTATION_EN_KEY] = dict(en_payload)
-    updated.update({key: localized[key] for key in STYLING_KEYS if key in localized})
+    updated.update({key: localized[key] for key in _DRAWN_KEYS if key in localized})
     return updated
 
 

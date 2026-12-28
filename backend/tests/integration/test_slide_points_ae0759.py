@@ -9,6 +9,7 @@ from typing import cast
 
 import pytest
 
+from tests.support.served_companies import TEST_COMPANY
 from tests.support.slide_editor_pages import (
     STUDIOS,
     Json,
@@ -82,6 +83,41 @@ async def test_other_points_are_kept_and_drawn(
     assert (await page.put(back)).status_code == 200
     assert page.seen["changed"] is False
     assert _summary(page)["approved"] is finished
+
+
+LABELS = [("com nome", "named"), ("sem nome", "unnamed"), ("outro nome", "new name")]
+
+
+# Scenario: A label belongs to its point
+async def test_a_label_moves_with_its_point_and_can_be_written(studio: Studio) -> None:
+    page = await studio.page(TEST_COMPANY)
+    index = cast(int, _summary(page)["index"])
+    (state,) = studio.still.states.values()
+    slides = cast(list[Json], state["localized_slides"])
+    stored = next(each for each in slides if each["slide_index"] == index)
+    labels = [{"pt": pt, "en": en} for pt, en in LABELS]
+    stored["visual"] = {"object": "tags", "labels": labels}
+    await page.load()
+    before = _summary(page)
+    sent = _last_replaced(before)
+    texts = cast(dict[str, dict[str, str]], sent["texts"])
+    own = cast(dict[str, dict[str, str]], before["texts"])
+    for language, word in (("pt", "e agora?"), ("en", "what now?")):
+        texts[language][f"{POINTS}[0].label"] = word
+        for at in (1, 2):
+            texts[language][f"{POINTS}[{at}].label"] = own[language][
+                f"{POINTS}[{at - 1}].label"
+            ]
+    assert (await page.put(sent)).status_code == 200
+    drawn = await _drawn(page, "en")
+    assert [drawn.count(f">{word}<") for word in ("what now?", "unnamed")] == [1, 1]
+    assert ">new name<" not in drawn
+    limits = cast(dict[str, Json], _summary(page)["limits"])
+    limit = cast(Json, limits["pt"][f"{POINTS}[3].label"])
+    assert limit["max_characters"] == 18
+    back = {key: before[key] for key in ("index", "texts", "lists")}
+    assert (await page.put(back)).status_code == 200
+    assert page.seen["changed"] is False
 
 
 # Scenario: An earlier version with other points

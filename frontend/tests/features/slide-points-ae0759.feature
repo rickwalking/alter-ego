@@ -41,3 +41,9 @@ Feature: The points of a slide in the editor
     Given a slide whose points were changed here and there
     When a person keeps their own changes
     Then the slide is the one made here
+
+  Scenario: A handwritten label
+    Given a slide that shows a handwritten label beside each point
+    When its points are moved, deleted and added
+    Then every label stays with its point, and a new one starts without
+    And a person can write it, and sees when it is too long

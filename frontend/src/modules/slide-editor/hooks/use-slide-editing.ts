@@ -16,7 +16,7 @@ import {
 import { withFontOnAll } from "../lib/fonts";
 import { withLookOnAll } from "../lib/look";
 import type { Restyle, SlideEditing, TextPlace } from "../types";
-import type { Rearranged } from "../types-points";
+import type { Rearranged } from "../types";
 import { useAutosave } from "./use-autosave";
 import { useSlideHistory } from "./use-slide-history";
 import type { Autosave, SlideEditingInput, SlideHistory } from "./types";

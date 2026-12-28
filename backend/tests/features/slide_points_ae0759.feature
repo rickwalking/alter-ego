@@ -46,3 +46,24 @@ Feature: The points of a slide
     Given a slide whose points were changed
     When a person opens the version before that
     Then it has the points it had then
+
+  Scenario: A label belongs to its point
+    Given a slide whose points have a handwritten label each
+    When a person moves or takes out a point, or opens an earlier version
+    Then every label is still beside the point it names, in both languages
+
+  Scenario: The label of a new point
+    Given a slide whose points have a handwritten label each
+    When a person adds a point and writes no label
+    Then its label is empty, not a number between words
+    And a person can write one in both languages
+
+  Scenario: What a label can say
+    Given a slide whose points have a handwritten label each
+    When a label is too long, in one language only or breaks a claim rule
+    Then the slide is held
+
+  Scenario: Labels nobody changed
+    Given a slide whose points have a handwritten label each
+    When a person changes something else, or nothing
+    Then the labels are stored and drawn as they were

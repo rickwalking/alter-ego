@@ -19,6 +19,9 @@ from rag_backend.modules.slide_editor.application.checks import (
     text_limits,
 )
 from rag_backend.modules.slide_editor.application.deck import EditorDeck
+from rag_backend.modules.slide_editor.application.labels import (
+    is_label,
+)
 from rag_backend.modules.slide_editor.application.work import accept
 from rag_backend.modules.slide_editor.constants import (
     CODE_NO_SUGGESTION,
@@ -219,7 +222,7 @@ def start_rewording(
     if slide is None:
         raise EditorRefusalError(CODE_UNKNOWN_TEXT, index)
     text = slide.texts.get(request.language, {}).get(request.path)
-    if text is None:
+    if text is None or is_label(request.path):
         raise EditorRefusalError(CODE_UNKNOWN_TEXT, index)
     if slide.approved:
         raise EditorRefusalError(CODE_SLIDE_LOCKED, index)

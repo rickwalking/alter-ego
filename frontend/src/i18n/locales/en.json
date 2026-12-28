@@ -3096,7 +3096,8 @@
       "actionText": "Step {number}, text",
       "number": "Number {number}",
       "numberLabel": "Number {number}, label",
-      "numberText": "Number {number}, detail"
+      "numberText": "Number {number}, detail",
+      "pointLabel": "Point {number}, label"
     },
     "checks": {
       "title": "Before you approve",
@@ -3129,7 +3130,8 @@
       "claim_article_not_in_source": "This article of law is not in the source.",
       "claim_law_unsourced": "It says what the law requires but shows no source. Remove the statement or ask for a revision with the source.",
       "claim_forbidden_phrase": "This phrase is not allowed.",
-      "point_empty": "A point has no text. Write it in both languages or delete the point."
+      "point_empty": "A point has no text. Write it in both languages or delete the point.",
+      "label_too_long": "The label has too many letters. Make it shorter."
     },
     "versions": {
       "title": "Versions",
@@ -3223,7 +3225,8 @@
       "down": "Move point {number} down",
       "remove": "Delete point {number}",
       "title": "Title",
-      "body": "Text"
+      "body": "Text",
+      "label": "Label, handwritten (up to {most} letters)"
     },
     "icons": {
       "choose": "Choose an icon",

@@ -142,14 +142,16 @@ def with_lists(
     return updated
 
 
-def empty_points(slide: SlideWork, languages: Sequence[str]) -> list[tuple[str, str]]:
+def empty_points(
+    slide: SlideWork, languages: Sequence[str], labels: Sequence[str] = ()
+) -> list[tuple[str, str]]:
     """The (language, path) of every text a point still needs.
 
     A point may be only a title or only a note, but then in every language, and never
-    nothing at all.
+    nothing at all. A label may be left out, in every language.
     """
     found: list[tuple[str, str]] = []
-    for path in list_paths(slide.lists or {}):
+    for path in (*list_paths(slide.lists or {}), *labels):
         point = path.rpartition(".")[0]
         filled = {
             each: slide.texts.get(each, {}).get(path, "").strip() for each in languages
@@ -166,6 +168,7 @@ def empty_points(slide: SlideWork, languages: Sequence[str]) -> list[tuple[str, 
 
 __all__ = [
     "PAYLOAD_KEYS",
+    "POINT_TEXTS",
     "accepted_lists",
     "empty_points",
     "list_of",

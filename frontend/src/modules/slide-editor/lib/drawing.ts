@@ -4,6 +4,7 @@ import type { DrawnDeck } from "../types";
 
 const HTML_TYPE = "text/html";
 const POINT_ICONS = ".feature-icon:not(.numbered-step), .summary-icon";
+const POINT_LABELS = '[data-composition="tags"]';
 const FONT_URL = /url\("?([^")]+)"?\)/g;
 const FONT_LINKS =
   'link[href^="https://fonts.googleapis.com/css2?"][href$="&display=block"]';
@@ -105,6 +106,12 @@ export function drawnPaths(body: string): Set<string> {
 export function drawsIcons(body: string): boolean {
   const page = new DOMParser().parseFromString(body, HTML_TYPE);
   return page.querySelector(POINT_ICONS) !== null;
+}
+
+/** Whether one slide of a drawing has a handwritten label beside each point. */
+export function drawsLabels(body: string): boolean {
+  const page = new DOMParser().parseFromString(body, HTML_TYPE);
+  return page.querySelector(POINT_LABELS) !== null;
 }
 
 function familyOf(rule: CSSFontFaceRule): string | undefined {

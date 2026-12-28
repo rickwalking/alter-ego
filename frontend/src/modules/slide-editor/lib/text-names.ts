@@ -8,8 +8,10 @@ const ITEM = /^(\w+)\[(\d+)\]\.(\w+)$/;
 const ITEM_KEYS: Readonly<Record<string, string>> = {
   "summary_points.title": "point",
   "summary_points.body": "pointText",
+  "summary_points.label": "pointLabel",
   "features.title": "point",
   "features.body": "pointText",
+  "features.label": "pointLabel",
   "actions.title": "action",
   "actions.body": "actionText",
   "stats.value": "number",

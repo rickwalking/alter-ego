@@ -13,6 +13,10 @@ from dataclasses import dataclass
 VISUAL_KEY = "visual"
 VISUAL_OBJECT = "object"
 VISUAL_LABELS = "labels"
+VISUAL_BY_POINT = "by_point"
+"""Set by the editor: each label is that of the point at its place, even if empty."""
+LABELLED_POINTS = "tags"
+"""The choice of a slide whose points have a label each."""
 LABEL_MAX_CHARS = 18
 LABELS_MAX = 3
 _LANGUAGES = ("pt", "en")
@@ -111,6 +115,17 @@ def _written(text: object) -> str:
     return " ".join(str(text or "").translate(_STRAIGHT_QUOTES).split())
 
 
+def written_label(text: object) -> str:
+    """``text`` as the handwriting can write it: without an emoji and the like."""
+    return _written("".join(_WRITABLE.findall(_written(text))))
+
+
+def _label_of_point(raw: object) -> dict[str, str]:
+    """Both languages of a point's own label; each may be empty."""
+    given = raw if isinstance(raw, Mapping) else {}
+    return {language: written_label(given.get(language)) for language in _LANGUAGES}
+
+
 def _label(raw: object, limit: int) -> dict[str, str] | None:
     """Both languages of one label, or None when either is missing or unusable.
 
@@ -138,6 +153,15 @@ def clean_visual(raw: object) -> dict[str, object] | None:
     if not isinstance(key, str) or not key.strip():
         return None
     given = raw.get(VISUAL_LABELS)
+    if raw.get(VISUAL_BY_POINT) is True and key.strip() == LABELLED_POINTS:
+        return {
+            VISUAL_OBJECT: LABELLED_POINTS,
+            VISUAL_LABELS: [
+                _label_of_point(item)
+                for item in (given if isinstance(given, list) else [])
+            ],
+            VISUAL_BY_POINT: True,
+        }
     limit = _LIMITS.get(key.strip(), LABEL_MAX_CHARS)
     labels: list[dict[str, str]] = []
     for item in given[:LABELS_MAX] if isinstance(given, list) else []:
@@ -157,7 +181,10 @@ def with_visual(
 
 
 def label_texts(visual: object, language: str) -> tuple[str, ...]:
-    """The handwritten texts of an object choice, in English or in Portuguese."""
+    """The handwritten texts of an object choice, in English or in Portuguese.
+
+    The label of a point that has none is empty.
+    """
     labels = (clean_visual(visual) or {}).get(VISUAL_LABELS)
     locale = _LANGUAGES[language == _LANGUAGES[1]]
     return (
@@ -168,10 +195,12 @@ def label_texts(visual: object, language: str) -> tuple[str, ...]:
 
 
 __all__ = [
+    "LABELLED_POINTS",
     "LABELS_MAX",
     "LABEL_MAX_CHARS",
     "OBJECT_KEYS",
     "SLIDE_OBJECTS",
+    "VISUAL_BY_POINT",
     "VISUAL_KEY",
     "VISUAL_LABELS",
     "VISUAL_OBJECT",
@@ -180,4 +209,5 @@ __all__ = [
     "label_texts",
     "object_choices",
     "with_visual",
+    "written_label",
 ]

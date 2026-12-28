@@ -1,16 +1,18 @@
 import type { SlideWork } from "@/schemas/slide-editor";
-import type { Point } from "../types-points";
+import type { Point } from "../types";
 
 type ByLanguage<Value> = Record<string, Record<string, Value>>;
 
 /** The texts of a point, in the order a reader meets them. */
 export const POINT_TEXTS = ["title", "body"] as const;
 
+const LABEL = "label" as const;
+
 /** Where one text of a point is. */
 export function pointPath(
   list: string,
   at: number,
-  text: (typeof POINT_TEXTS)[number] = "title",
+  text: (typeof POINT_TEXTS)[number] | typeof LABEL = "title",
 ): string {
   return `${list}[${at}].${text}`;
 }
@@ -18,6 +20,15 @@ export function pointPath(
 /** The list a text belongs to, if it is a point's. */
 export function listOf(slide: SlideWork, path: string): string | undefined {
   return Object.keys(slide.lists).find((list) => path.startsWith(`${list}[`));
+}
+
+/** Whether the points of a list have a label of their own beside them. */
+export function hasLabels(slide: SlideWork, list: string): boolean {
+  return Object.values(slide.texts).some((own) =>
+    Object.keys(own).some(
+      (path) => path.startsWith(`${list}[`) && path.endsWith(`.${LABEL}`),
+    ),
+  );
 }
 
 /** The points of a list as they are. */
@@ -63,9 +74,11 @@ export function withPoints(
 ): SlideWork {
   const carry = <Value>(own: ByLanguage<Value>): ByLanguage<Value> =>
     inEveryLanguage(own, (each) => carried(each, list, points));
+  const labels = hasLabels(slide, list) ? [LABEL] : [];
+  const texts = [...POINT_TEXTS, ...labels];
   const empty = Object.fromEntries(
     points.flatMap((_point, at) =>
-      POINT_TEXTS.map((text) => [pointPath(list, at, text), ""]),
+      texts.map((text) => [pointPath(list, at, text), ""]),
     ),
   );
   return {

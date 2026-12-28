@@ -23,7 +23,16 @@ from rag_backend.application.services.carousel.owner_autofix_paths import (
 )
 from rag_backend.domain.copy_sanitize import sanitize_edited_copy
 from rag_backend.domain.models.slide_look import LOOK_KEY, clean_look
+from rag_backend.domain.slide_objects import VISUAL_KEY, written_label
 from rag_backend.domain.text_sizes import TEXT_SIZES_KEY, clean_text_sizes
+from rag_backend.modules.slide_editor.application.labels import (
+    is_label,
+    label_paths,
+    labels_on,
+    labels_then,
+    with_labels,
+    without_labels,
+)
 from rag_backend.modules.slide_editor.application.lists import (
     PAYLOAD_KEYS,
     accepted_lists,
@@ -89,9 +98,11 @@ def work_from_records(
         }
         sizes = clean_text_sizes(record.get(TEXT_SIZES_KEY)) or {}
         look, lists = clean_look(record.get(LOOK_KEY)), lists_of(record)
+        labels = labels_on(record)
         for language, own in texts.items():
             if payloads[language]:
                 own.update({p: "" for p in list_paths(lists) if p not in own})
+                own.update(labels[language])
         found.append(
             SlideWork(record_index(record), texts, sizes, approved, look, lists)
         )
@@ -99,8 +110,16 @@ def work_from_records(
 
 
 def fingerprint(slides: Sequence[SlideWork]) -> str:
-    """A name for exactly these texts, sizes and looks."""
-    content = [replace(slide, approved=False, lists=None).as_json() for slide in slides]
+    """A name for exactly these texts, sizes and looks.
+
+    Icons and labels are left out: drafts kept before they could change stay open.
+    """
+    content = [
+        replace(
+            slide, texts=without_labels(slide.texts), approved=False, lists=None
+        ).as_json()
+        for slide in slides
+    ]
     text = json.dumps(content, sort_keys=True, separators=(",", ":"))
     return hashlib.sha256(text.encode("utf-8")).hexdigest()[:_HASH_LENGTH]
 
@@ -125,10 +144,12 @@ def _written(record: Record, slide: SlideWork) -> Record:
         texts = slide.texts.get(language, {})
         payload = with_lists(stored, texts, lists) if stored else stored
         for path, text in texts.items():
-            if text != text_at(payload, path):
+            if not is_label(path) and text != text_at(payload, path):
                 payload = with_text(payload, path, text)
         if payload != stored:
             updated[key] = payload
+    if (visual := with_labels(record, slide)) is not None:
+        updated[VISUAL_KEY] = visual
     if (clean_text_sizes(record.get(TEXT_SIZES_KEY)) or {}) != slide.sizes:
         updated[TEXT_SIZES_KEY] = {
             language: dict(steps) for language, steps in slide.sizes.items()
@@ -180,7 +201,9 @@ def accept(
 def _accepted(saved: SlideWork, sent: SlideWork) -> SlideWork:
     lists = accepted_lists(saved, sent.lists)
     places = {
-        language: _places(own, lists) for language, own in saved.texts.items() if own
+        language: _places(own, lists, sent.texts.get(language, {}))
+        for language, own in saved.texts.items()
+        if own
     }
     for language, given in sent.texts.items():
         if not given.keys() <= places.get(language, {}).keys():
@@ -192,7 +215,7 @@ def _accepted(saved: SlideWork, sent: SlideWork) -> SlideWork:
     sizes = {
         language: known
         for language, steps in (clean_text_sizes(sent.sizes) or {}).items()
-        if (known := {p: s for p, s in steps.items() if p in texts.get(language, {})})
+        if (known := _sized(steps, texts.get(language, {})))
     }
     look = saved.look if sent.look is None else clean_look(sent.look)
     result = SlideWork(saved.index, texts, sizes, sent.approved, look, lists)
@@ -201,19 +224,34 @@ def _accepted(saved: SlideWork, sent: SlideWork) -> SlideWork:
     return result
 
 
-def _places(own: Mapping[str, str], lists: Lists) -> dict[str, str]:
-    """The texts there are to write: those outside the lists and those of each point."""
+def _sized(steps: Mapping[str, int], texts: Mapping[str, str]) -> dict[str, int]:
+    """The steps of the texts there are; handwriting always fills its label."""
+    return {p: step for p, step in steps.items() if p in texts and not is_label(p)}
+
+
+def _places(
+    own: Mapping[str, str], lists: Lists, other: Mapping[str, str]
+) -> dict[str, str]:
+    """The texts there are to write: those outside the lists and those of each point.
+
+    ``other`` may have labels where every labelled point is gone from ``own``.
+    """
     kept = {path: text for path, text in own.items() if list_of(path) not in lists}
-    return kept | {path: own.get(path, "") for path in list_paths(lists)}
+    points = [*list_paths(lists), *label_paths(lists, (*own, *other))]
+    return kept | {path: own.get(path, "") for path in points}
 
 
 def _typed(saved: Mapping[str, str], sent: Mapping[str, str]) -> dict[str, str]:
     """``saved`` with what was typed; a text that only moved is kept to the letter."""
     known = set(saved.values())
-    return {
-        path: given if (given := sent.get(path, text)) in known else _clean(text, given)
-        for path, text in saved.items()
-    }
+    typed = {}
+    for path, text in saved.items():
+        given = sent.get(path, text)
+        if is_label(path):
+            typed[path] = written_label(given)
+        else:
+            typed[path] = given if given in known else _clean(text, given)
+    return typed
 
 
 def _shared(one: str, other: str) -> int:
@@ -241,6 +279,23 @@ def _older_lists(slide: SlideWork, old: SlideWork) -> Lists:
     return {name: known.get(name, own) for name, own in (slide.lists or {}).items()}
 
 
+def _older_texts(
+    own: Mapping[str, str],
+    older: tuple[Mapping[str, str], Lists],
+    moved: Mapping[str, str],
+) -> dict[str, str]:
+    """The older texts on the places of ``own``; ``moved`` tells whose label it was."""
+    then, lists = older
+    return {
+        path: then[path]
+        if path in then
+        else own.get(moved.get(path, ""), "")
+        if is_label(path)
+        else text
+        for path, text in _places(own, lists, then).items()
+    }
+
+
 def placed_on(
     current: Sequence[SlideWork], older: Sequence[SlideWork]
 ) -> tuple[SlideWork, ...]:
@@ -253,11 +308,9 @@ def placed_on(
             placed.append(slide)
             continue
         lists = _older_lists(slide, old)
+        moved = labels_then(slide.texts, old.texts, lists)
         texts = {
-            language: {
-                path: old.texts.get(language, {}).get(path, text)
-                for path, text in _places(own, lists).items()
-            }
+            language: _older_texts(own, (old.texts.get(language, {}), lists), moved)
             for language, own in slide.texts.items()
         }
         placed.append(replace(old, texts=texts, lists=lists))

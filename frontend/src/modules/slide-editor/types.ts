@@ -11,7 +11,6 @@ import type {
   SlideWork,
 } from "@/schemas/slide-editor";
 import type { SlideLook } from "@/schemas/slide-look";
-import type { Rearranged } from "./types-points";
 import type { SAVE_STATUS, WISHES } from "./constants";
 
 export type SaveStatus = (typeof SAVE_STATUS)[keyof typeof SAVE_STATUS];
@@ -36,6 +35,19 @@ export interface TextPlace {
   slide: number;
   language: string;
   path: string;
+}
+
+/** A point of a list: where it was, or null for a new one, and its icon. */
+export interface Point {
+  from: number | null;
+  icon: string;
+}
+
+/** Other points for one list of a slide. */
+export interface Rearranged {
+  slide: number;
+  list: string;
+  points: Point[];
 }
 
 /** A stretch of a text as it is typed, by its characters. */

@@ -1,7 +1,7 @@
 import type { SlideEditorState, SlideWork } from "@/schemas/slide-editor";
 import { LANGUAGE_PT } from "../constants";
 import type { LookChange, TextPlace } from "../types";
-import type { Rearranged } from "../types-points";
+import type { Rearranged } from "../types";
 import { sameLook } from "./look";
 import { withMovedWords } from "./moved-words";
 import { samePoints, withPoints } from "./points";

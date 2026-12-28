@@ -1,12 +1,13 @@
 "use client";
 
-import { useMemo } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { useTranslations } from "next-intl";
 import { Plus } from "lucide-react";
 import { MOST_POINTS, NEW_POINT_ICON } from "../constants";
-import { drawsIcons } from "../lib/drawing";
-import { POINT_TEXTS, pointPath, pointsOf } from "../lib/points";
+import { drawsIcons, drawsLabels } from "../lib/drawing";
+import { hasLabels, POINT_TEXTS, pointPath, pointsOf } from "../lib/points";
 import type { PointListProps } from "../types-points";
+import { PointLabel } from "./point-label";
 import { PointTools } from "./point-tools";
 
 /** The points of one list: their texts, and what can be done with each. */
@@ -19,7 +20,19 @@ export function PointList({
   const { editing, slide, slides, drawing, readOnly } = view;
   const body = drawing?.bodies[slides.indexOf(slide)];
   const hasIcons = useMemo(() => Boolean(body && drawsIcons(body)), [body]);
+  const isLabelled = useMemo(
+    () => Boolean(body && drawsLabels(body)) && hasLabels(slide, list),
+    [body, slide, list],
+  );
   const points = pointsOf(slide, list);
+  const place = useRef<HTMLDivElement>(null);
+  const isNew = useRef(false);
+  useEffect(() => {
+    if (isNew.current) {
+      isNew.current = false;
+      place.current?.querySelector("textarea")?.focus();
+    }
+  }, [points.length]);
   const fixed = readOnly || editing.server.texts_final;
   const add = (): void => {
     const last = points.at(-1)?.icon;
@@ -28,10 +41,11 @@ export function PointList({
       list,
       points: [...points, { from: null, icon: last ?? NEW_POINT_ICON }],
     });
+    isNew.current = true;
     view.select(pointPath(list, points.length));
   };
   return (
-    <div className="mt-5 flex flex-col gap-4">
+    <div ref={place} className="mt-5 flex flex-col gap-4">
       {points.map((_point, at) => (
         <section
           key={pointPath(list, at)}
@@ -41,6 +55,9 @@ export function PointList({
           <ul className="flex flex-col gap-2">
             {POINT_TEXTS.map((text) => row(pointPath(list, at, text), t(text)))}
           </ul>
+          {isLabelled ? (
+            <PointLabel view={view} path={pointPath(list, at, "label")} />
+          ) : null}
         </section>
       ))}
       {fixed ? null : (

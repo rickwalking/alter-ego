@@ -21,6 +21,15 @@ const LIMIT = {
   max_words: null,
   min_words: null,
 };
+const LONGEST_LABEL = 18;
+/** A text with a limit on every slide: the title, and the label of each point. */
+const LIMITS = Object.fromEntries([
+  ["heading", LIMIT],
+  ...[0, 1, 2, 3].map((at) => [
+    `summary_points[${at}].label`,
+    { ...LIMIT, max_characters: LONGEST_LABEL },
+  ]),
+]) as Record<string, typeof LIMIT>;
 /** Who writes in the studio of the tests. */
 const WRITER = {
   role: "writing",
@@ -130,6 +139,8 @@ export class SlideEditorApi {
   backgrounds = true;
   /** Whether the template draws an icon beside each point. */
   drawsIcons = true;
+  /** Whether it draws a handwritten label beside each point. */
+  drawsLabels = false;
   palette = ["#0a0e17", "#f59e0b"];
   /** The slides that show a picture. */
   picturePlaces: number[] = [];
@@ -187,7 +198,7 @@ export class SlideEditorApi {
         slide_type: "content",
         changed: this.ownChanged.includes(one.index),
         published: this.published[one.index] ?? {},
-        limits: { pt: { heading: LIMIT }, en: { heading: LIMIT } },
+        limits: { pt: LIMITS, en: LIMITS },
       })),
       issues: tooLong(this.slides),
     };
@@ -251,10 +262,12 @@ export class SlideEditorApi {
   }
 
   private pointsOf({ lists, texts }: SlideWork, language: string): string {
-    const icon = this.drawsIcons ? '<i class="summary-icon"></i>' : "";
+    const icons = this.drawsIcons ? '<i class="summary-icon"></i>' : "";
+    const label = '<i data-composition="tags"></i>';
+    const icon = this.drawsLabels ? label : icons;
     return Object.entries(lists)
-      .flatMap(([list, icons]) =>
-        icons.map((_icon, at) => `${list}[${at}].title`),
+      .flatMap(([list, points]) =>
+        points.map((_icon, at) => `${list}[${at}].title`),
       )
       .map(
         (path) =>

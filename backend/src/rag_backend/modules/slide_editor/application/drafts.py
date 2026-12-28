@@ -11,6 +11,9 @@ from dataclasses import dataclass, replace
 from datetime import datetime
 from typing import Protocol
 
+from rag_backend.modules.slide_editor.application.labels import (
+    filled_labels,
+)
 from rag_backend.modules.slide_editor.constants import (
     MAX_VERSIONS,
     SAME_VERSION_WINDOW,
@@ -82,14 +85,15 @@ class CurrentSlides:
     def settled(self, slides: Sequence[SlideWork]) -> tuple[SlideWork, ...]:
         """``slides``, where one changed back is as approved as the carousel's own.
 
-        Work kept before slides had lists has the points of the carousel's own.
+        Work kept before slides had lists has the carousel's own points and labels.
         """
         own = {slide.index: slide for slide in self.slides}
         settled = []
         for slide in slides:
             known = own.get(slide.index)
             if known and slide.lists is None:
-                slide = replace(slide, lists=known.lists)
+                texts = filled_labels(slide.texts, known.texts)
+                slide = replace(slide, texts=texts, lists=known.lists)
             if known and known.approved and slide.same_content(known):
                 slide = replace(slide, approved=True)
             settled.append(slide)

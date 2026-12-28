@@ -3096,7 +3096,8 @@
       "actionText": "Passo {number}, texto",
       "number": "Número {number}",
       "numberLabel": "Número {number}, legenda",
-      "numberText": "Número {number}, detalhe"
+      "numberText": "Número {number}, detalhe",
+      "pointLabel": "Ponto {number}, etiqueta"
     },
     "checks": {
       "title": "Antes de aprovar",
@@ -3129,7 +3130,8 @@
       "claim_article_not_in_source": "Este artigo de lei não está na fonte.",
       "claim_law_unsourced": "Diz o que a lei manda, mas não mostra a fonte. Tire a afirmação ou peça uma revisão com a fonte.",
       "claim_forbidden_phrase": "Esta frase não é permitida.",
-      "point_empty": "Um ponto está sem texto. Escreva nos dois idiomas ou apague o ponto."
+      "point_empty": "Um ponto está sem texto. Escreva nos dois idiomas ou apague o ponto.",
+      "label_too_long": "A etiqueta tem letras demais. Encurte."
     },
     "versions": {
       "title": "Versões",
@@ -3223,7 +3225,8 @@
       "down": "Descer o ponto {number}",
       "remove": "Apagar o ponto {number}",
       "title": "Título",
-      "body": "Texto"
+      "body": "Texto",
+      "label": "Etiqueta, escrita à mão (até {most} letras)"
     },
     "icons": {
       "choose": "Escolher um ícone",

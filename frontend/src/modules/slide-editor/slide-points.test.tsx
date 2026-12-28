@@ -40,6 +40,26 @@ function pointed(titles: string[]): SlideWork {
   };
 }
 
+/** The same slide, limits included, where every point has a label. */
+function labelled(names: string[]): SlideWork {
+  const slide = pointed(names);
+  const texts = Object.fromEntries(
+    Object.entries({ pt: "", en: " EN" }).map(([language, suffix]) => [
+      language,
+      {
+        ...slide.texts[language],
+        ...Object.fromEntries(
+          names.map((name, at) => [
+            `${LIST}[${at}].label`,
+            `label ${name}${suffix}`,
+          ]),
+        ),
+      },
+    ]),
+  );
+  return { ...slide, texts };
+}
+
 const titles = (language = "pt"): (string | undefined)[] => {
   const slide = api.slides[0];
   return (slide?.lists[LIST] ?? []).map(
@@ -50,7 +70,7 @@ const saved = (expected: string[], language = "pt"): Promise<void> =>
   waitFor(() => expect(titles(language)).toEqual(expected), PATIENT);
 
 async function open(...points: string[]): Promise<void> {
-  const first = pointed(points);
+  const first = api.drawsLabels ? labelled(points) : pointed(points);
   api.slides = [first, ...api.slides.slice(1)];
   api.serve();
   renderWithProviders(
@@ -73,6 +93,7 @@ describe("the points of a slide", () => {
     expect(titles("en")).toEqual(["A EN", "B EN", "C EN", ""]);
     expect(api.slides[0]?.lists[LIST]).toEqual(["eye", "eye", "eye", "eye"]);
     const box = await screen.findByRole("textbox", { name: "Text" });
+    expect(box).toHaveFocus();
     await userEvent.type(box, "D");
     await saved(["A", "B", "C", "D"]);
     expect(screen.getByRole("button", { name: "Add a point" })).toBeDisabled();
@@ -136,6 +157,44 @@ describe("the points of a slide", () => {
     );
     expect(screen.queryByRole("group", { name: "Choose an icon" })).toBeNull();
     expect(titles()).toEqual(["A", "B"]);
+  });
+
+  // Scenario: A handwritten label
+  it("take their label along, and a new one starts without", async () => {
+    api.drawsLabels = true;
+    await open("A", "B", "C");
+    const label = (number: number): HTMLElement =>
+      within(screen.getByRole("region", { name: `Point ${number}` })).getByRole(
+        "textbox",
+        { name: /^Label/ },
+      );
+    await waitFor(() => expect(label(1)).toHaveValue("label A"));
+    await press("Move point 3 up");
+    expect(label(2)).toHaveValue("label C");
+    await press("Delete point 1");
+    await press("Add a point");
+    expect(label(3)).toHaveValue("");
+    await userEvent.type(label(3), "a very long label indeed");
+    expect(screen.getByText("24 of 18")).toBeVisible();
+    await waitFor(
+      () =>
+        expect(api.slides[0]?.texts.pt?.[`${LIST}[2].label`]).toBe(
+          "a very long label indeed",
+        ),
+      PATIENT,
+    );
+    expect(api.slides[0]?.texts.en).toMatchObject({
+      [`${LIST}[0].label`]: "label C EN",
+      [`${LIST}[2].label`]: "",
+    });
+  });
+
+  // Scenario: A handwritten label
+  it("offer no label where the slide draws none", async () => {
+    api.drawsLabels = false;
+    await open("A", "B");
+    await screen.findByRole("button", { name: "Delete point 1" });
+    expect(screen.queryByRole("textbox", { name: /^Label/ })).toBeNull();
   });
 
   // Scenario: A template without icons

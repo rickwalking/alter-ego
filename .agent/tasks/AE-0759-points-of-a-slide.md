@@ -25,6 +25,7 @@ A person changes the points of a slide's list in the editor: adds one, puts them
 - Add a point, up to as many as the slide shows; move it up or down; delete it. Both languages keep the same points.
 - The words, sizes and styles of a point go along when it moves.
 - An icon for each point, from the ten the writers know and 54 more, where the slide shows icons.
+- A handwritten label, where the template draws one beside each point, belongs to its point: it goes along, can be written, and a new point has none.
 - A point without a text, or written in one language only, holds the slide and is named.
 - Undo, versions, autosave and "someone else saved first" work with points too.
 
@@ -45,6 +46,7 @@ A person changes the points of a slide's list in the editor: adds one, puts them
 - [x] WHEN a summary has too few points THEN a person SHALL be able to add them.
 - [x] WHEN texts are published THEN points SHALL not be added, moved or deleted.
 - [x] WHEN nobody changed the points THEN slides, drafts, versions and files SHALL stay as they were.
+- [x] WHEN a point with a handwritten label moves, goes or comes back THEN its label SHALL stay beside it in both languages, and a new point SHALL not get a number between words.
 - [ ] Seen on the live site.
 
 ## Gherkin Scenarios
@@ -55,3 +57,4 @@ A person changes the points of a slide's list in the editor: adds one, puts them
 ## Progress Log
 
 - 2026-12-28: built and looked at in a real browser in both studios.
+- 2026-12-28: a test found the handwritten labels of a company stayed at their place when the points moved; a label is now a text of its point.
