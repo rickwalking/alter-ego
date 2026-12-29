@@ -7,6 +7,8 @@ import { EDITORIAL_PHASES } from "@/constants/editorial-workflow";
 import { asString } from "../create-phase-review-helpers";
 import type { EditorialWorkflowState } from "@/modules/publishing";
 import { RoundAnswerLine } from "../round-answer-line";
+import { FindingReference } from "./finding-reference";
+import { UnreadLink } from "./unread-link";
 
 /** A company's source is a whole law: past this many points the list is folded. */
 const OPEN_POINTS = 5;
@@ -43,12 +45,15 @@ export interface ResearchPhaseReviewProps {
   state: EditorialWorkflowState;
   /** Take out the source at this place, counted from 1. */
   onRemoveSource?: (position: number) => void;
+  /** Send the text of the link at this place, which the app could not read. */
+  onPasteText?: (position: number, text: string) => void;
 }
 
 interface FindingProps {
   finding: Record<string, unknown>;
   position: number;
   onRemove?: (position: number) => void;
+  onPaste?: (position: number, text: string) => void;
 }
 
 /** One source with its points; the studio's own sources cannot be taken out. */
@@ -56,6 +61,7 @@ function Finding({
   finding,
   position,
   onRemove,
+  onPaste,
 }: Readonly<FindingProps>): React.JSX.Element {
   const t = useTranslations("editorialWorkflow.review");
   const source =
@@ -82,6 +88,19 @@ function Finding({
           </NeonButton>
         ) : null}
       </div>
+      <FindingReference finding={finding} />
+      {finding.unread === true ? (
+        <UnreadLink
+          source={source}
+          onPaste={
+            onPaste
+              ? (text) => {
+                  onPaste(position, text);
+                }
+              : undefined
+          }
+        />
+      ) : null}
       <FindingPoints points={points} />
     </li>
   );
@@ -90,6 +109,7 @@ function Finding({
 export function ResearchPhaseReview({
   state,
   onRemoveSource,
+  onPasteText,
 }: Readonly<ResearchPhaseReviewProps>): React.JSX.Element {
   const t = useTranslations("editorialWorkflow.review");
   return (
@@ -105,6 +125,7 @@ export function ResearchPhaseReview({
                 finding={finding}
                 position={index + 1}
                 onRemove={onRemoveSource}
+                onPaste={onPasteText}
               />
             ))}
           </ul>

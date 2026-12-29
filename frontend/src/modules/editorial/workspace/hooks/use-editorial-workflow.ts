@@ -35,7 +35,7 @@ export type { EditorialReviseOptions };
 
 /**
  * An edits-only revise carries what the reviewer changed by hand (slide
- * edits, sources taken out) and no feedback. Its callers fire and
+ * edits, sources taken out, pasted texts) and no feedback. Its callers fire and
  * forget it, so a rejection would surface as an uncaught page error; the
  * failure is already shown through the hook's translated ``error``.
  */
@@ -44,7 +44,10 @@ function isEditsOnlyRevise(
   options?: EditorialReviseOptions,
 ): boolean {
   const changes =
-    options?.editedLocalizedSlides ?? options?.removedSources ?? [];
+    options?.editedLocalizedSlides ??
+    options?.removedSources ??
+    options?.pastedTexts ??
+    [];
   return !feedback.trim() && changes.length > 0;
 }
 

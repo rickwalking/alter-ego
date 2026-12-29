@@ -41,6 +41,7 @@ class StopReason(StrEnum):
 
     RESEARCH = "research"
     OFF_TOPIC = "off_topic"
+    UNREAD_LINK = "unread_link"
     OUTLINE = "outline"
     VOICE_SCORE = "voice_score"
     VOICE_NOT_SCORED = "voice_not_scored"

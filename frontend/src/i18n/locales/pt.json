@@ -1122,6 +1122,12 @@
     "review": {
       "researchTitle": "Achados de pesquisa",
       "findingFallback": "Achado {index}",
+      "unreadLink": {
+        "tell": "Não consegui ler este link.",
+        "tellAndAsk": "Não consegui ler este link. Abra a página, copie o texto e cole aqui. Se preferir, siga sem ele.",
+        "label": "Texto de {source}",
+        "send": "Usar este texto"
+      },
       "removeSource": "Tirar",
       "removeSourceLabel": "Tirar a fonte {source}",
       "findingPoints": "Ver os {count} trechos",
@@ -1178,7 +1184,8 @@
           "emphasis_markup_invalid": "A ênfase deve usar tags {tag} balanceadas",
           "translation_shape_mismatch": "A versão EN precisa ter a mesma estrutura da versão PT",
           "translation_not_english": "O texto EN está igual ao PT (não foi traduzido)",
-          "translation_missing": "Falta a tradução EN",
+          "translation_missing": "Este texto existe em só um dos dois idiomas",
+          "translation_differs": "PT e EN não dizem o mesmo aqui (números, uma pergunta ou parte do texto). Compare os dois",
           "proper_noun_casing": "Escreva o nome próprio com a grafia correta",
           "visible_emoji_forbidden": "Remova os emojis do texto",
           "drafting_scaffold_present": "Remova os rótulos de rascunho (ex.: TITLE:, BODY:)",
@@ -1249,6 +1256,7 @@
       "versionConflict": "Este carrossel foi alterado em outra sessão. Atualize a página e tente novamente.",
       "resumeCodes": {
         "edited_localized_slides_phase_not_allowed": "As correções manuais não podem ser enviadas nesta etapa agora. Suas edições continuam aqui; atualize a página e tente de novo.",
+        "pasted_texts_research_only": "A revisão da pesquisa já terminou. Atualize a página.",
         "picture_slides_images_only": "O carrossel já saiu da revisão das imagens. Atualize a página.",
         "structured_feedback_final_review_only": "Este tipo de ajuste só pode ser enviado na revisão final.",
         "send_back_target_phase_not_allowed": "Não é possível devolver o fluxo para essa etapa a partir daqui.",
@@ -2797,6 +2805,7 @@
       "reasons": {
         "research": "A pesquisa encontrou poucas fontes. Veja a pesquisa e aprove ou peça mais.",
         "off_topic": "A pesquisa não encontrou nada sobre o tema. Peça outra busca ou mude o tema.",
+        "unread_link": "Não consegui ler um link que você deu. Na pesquisa, cole o texto dele, tire o link ou aprove sem ele.",
         "outline": "O roteiro não tem o número certo de slides. Peça outro ou aprove.",
         "voice_score": "O texto parece pouco com a sua voz: {detail} de 100. Use a correção automática ou reescreva você, depois aprove.",
         "voice_not_scored": "A voz do texto não foi medida. Leia o texto e aprove você.",
@@ -2880,7 +2889,8 @@
       "approved": "Aprovado",
       "updating": "Atualizando este slide",
       "redrawing": "Desenhando a imagem de novo",
-      "pictureFailed": "A imagem deste slide não carregou. Recarregue a página para tentar de novo."
+      "pictureFailed": "A imagem deste slide não carregou. Recarregue a página para tentar de novo.",
+      "approveHeld": "Falta a imagem. As imagens esperam {count, plural, one {pela correção do slide {slides}} other {pela correção dos slides {slides}}}."
     },
     "text": {
       "title": "Textos",
@@ -3149,7 +3159,8 @@
       "none": "Nada a corrigir neste slide.",
       "open": "Ir para o texto",
       "checking": "Conferindo se os textos aparecem bem…",
-      "titleFinished": "Antes de salvar"
+      "titleFinished": "Antes de salvar",
+      "addPoint": "Adicionar ponto"
     },
     "issues": {
       "slop_cliche": "Esta frase é bloqueada. Diga o fato concreto.",
@@ -3179,7 +3190,9 @@
       "label_too_long": "A etiqueta tem letras demais. Encurte.",
       "too_many_points": "O slide mostra até quatro pontos. Apague os outros.",
       "text_in_the_way": "Um item que você moveu ou acrescentou sai do slide ou fica em cima de outro texto. Mova de novo.",
-      "closing_line_empty": "A frase final está vazia. Escreva nos dois idiomas."
+      "closing_line_empty": "A frase final está vazia. Escreva nos dois idiomas.",
+      "summary_points_missing": "Faltam pontos no resumo: são pelo menos três, cada um com título e texto.",
+      "closing_actions_missing": "Faltam passos no slide final: são pelo menos três, cada um com título e texto."
     },
     "versions": {
       "title": "Versões",
@@ -3263,8 +3276,11 @@
         "slides_held": "Há algo a corrigir nos slides marcados. Corrija e tente de novo.",
         "failed": "As imagens não começaram. Suas mudanças estão salvas. Tente de novo."
       },
-      "lowVoice": "Nota baixa: {slides}.",
-      "lowVoiceSlide": "slide {number} com {score}"
+      "lowVoice": "Nota baixa:",
+      "lowVoiceSlide": "slide {number} com {score}",
+      "fixFirst": "As imagens esperam. Corrija isto primeiro:",
+      "fixed": "Você mudou os slides. Agora crie as imagens.",
+      "heldSlide": "Slide {number}"
     },
     "points": {
       "point": "Ponto {number}",

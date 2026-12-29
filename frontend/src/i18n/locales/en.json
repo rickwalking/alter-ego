@@ -1122,6 +1122,12 @@
     "review": {
       "researchTitle": "Research findings",
       "findingFallback": "Finding {index}",
+      "unreadLink": {
+        "tell": "I could not read this link.",
+        "tellAndAsk": "I could not read this link. Open the page, copy its text and paste it here. You can also go on without it.",
+        "label": "Text of {source}",
+        "send": "Use this text"
+      },
       "removeSource": "Remove",
       "removeSourceLabel": "Remove the source {source}",
       "findingPoints": "Show the {count} passages",
@@ -1178,7 +1184,8 @@
           "emphasis_markup_invalid": "Emphasis must use balanced {tag} tags",
           "translation_shape_mismatch": "The EN version must have the same structure as the PT version",
           "translation_not_english": "The EN copy is the same as the PT copy (not translated)",
-          "translation_missing": "The EN translation is missing",
+          "translation_missing": "This text exists in only one of the two languages",
+          "translation_differs": "PT and EN do not say the same here (figures, a question or part of the text). Compare the two",
           "proper_noun_casing": "Write the proper noun with its correct casing",
           "visible_emoji_forbidden": "Remove the emoji from the text",
           "drafting_scaffold_present": "Remove the drafting labels (e.g. TITLE:, BODY:)",
@@ -1249,6 +1256,7 @@
       "versionConflict": "This carousel changed in another session. Refresh the page and try again.",
       "resumeCodes": {
         "edited_localized_slides_phase_not_allowed": "Manual fixes cannot be submitted at this step right now. Your edits are still here; refresh the page and try again.",
+        "pasted_texts_research_only": "The review of the research is over. Refresh the page.",
         "picture_slides_images_only": "The review of the pictures is over. Refresh the page.",
         "structured_feedback_final_review_only": "This kind of change can only be submitted at the final review.",
         "send_back_target_phase_not_allowed": "The workflow cannot be sent back to that step from here.",
@@ -2797,6 +2805,7 @@
       "reasons": {
         "research": "The research found too few sources. Look at the research, then approve it or ask for more.",
         "off_topic": "The research found nothing about the topic. Ask for another search or change the topic.",
+        "unread_link": "I could not read a link you gave. At the research, paste its text, remove the link or approve without it.",
         "outline": "The outline does not have the right number of slides. Ask for a new one or approve it.",
         "voice_score": "The text sounds too little like your voice: {detail} of 100. Use the automatic fix or rewrite it yourself, then approve.",
         "voice_not_scored": "The voice of the text was not measured. Read the text, then approve it yourself.",
@@ -2880,7 +2889,8 @@
       "approved": "Approved",
       "updating": "Updating this slide",
       "redrawing": "Drawing the picture again",
-      "pictureFailed": "The picture of this slide did not load. Reload the page to try again."
+      "pictureFailed": "The picture of this slide did not load. Reload the page to try again.",
+      "approveHeld": "The picture is missing. The pictures wait until {count, plural, one {slide {slides} is} other {slides {slides} are}} fixed."
     },
     "text": {
       "title": "Texts",
@@ -3149,7 +3159,8 @@
       "none": "Nothing to fix on this slide.",
       "open": "Go to the text",
       "checking": "Checking that the texts stand out…",
-      "titleFinished": "Before saving"
+      "titleFinished": "Before saving",
+      "addPoint": "Add a point"
     },
     "issues": {
       "slop_cliche": "This phrase is blocked. Say the concrete fact instead.",
@@ -3179,7 +3190,9 @@
       "label_too_long": "The label has too many letters. Make it shorter.",
       "too_many_points": "The slide shows up to four points. Delete the others.",
       "text_in_the_way": "Something you moved or added leaves the slide or covers another text. Move it again.",
-      "closing_line_empty": "The closing line is empty. Write it in both languages."
+      "closing_line_empty": "The closing line is empty. Write it in both languages.",
+      "summary_points_missing": "The summary needs more points: at least three, each with a title and a text.",
+      "closing_actions_missing": "The last slide needs more steps: at least three, each with a title and a text."
     },
     "versions": {
       "title": "Versions",
@@ -3263,8 +3276,11 @@
         "slides_held": "Something on the marked slides has to be fixed. Fix it and try again.",
         "failed": "The pictures did not start. Your changes are saved. Try again."
       },
-      "lowVoice": "Low score: {slides}.",
-      "lowVoiceSlide": "slide {number} with {score}"
+      "lowVoice": "Low score:",
+      "lowVoiceSlide": "slide {number} with {score}",
+      "fixFirst": "The pictures wait. Fix this first:",
+      "fixed": "You changed the slides. Create the pictures now.",
+      "heldSlide": "Slide {number}"
     },
     "points": {
       "point": "Point {number}",

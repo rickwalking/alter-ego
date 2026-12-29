@@ -2,10 +2,16 @@
 
 import { useMemo } from "react";
 import { useTranslations } from "next-intl";
-import { MOST_POINTS, NEW_POINT_ICON } from "../constants";
+import { MOST_POINTS } from "../constants";
 import { useFocusOnNew } from "../hooks/use-focus-on-new";
 import { drawsIcons, drawsLabels } from "../lib/drawing";
-import { hasLabels, POINT_TEXTS, pointPath, pointsOf } from "../lib/points";
+import {
+  hasLabels,
+  oneMore,
+  POINT_TEXTS,
+  pointPath,
+  pointsOf,
+} from "../lib/points";
 import type { PointListProps } from "../types-points";
 import { AddButton } from "./add-button";
 import { PointLabel } from "./point-label";
@@ -29,12 +35,7 @@ export function PointList({
   const { place, focusNext } = useFocusOnNew(points.length);
   const fixed = readOnly || editing.server.texts_final;
   const add = (): void => {
-    const last = points.at(-1)?.icon;
-    editing.arrange({
-      slide: slide.index,
-      list,
-      points: [...points, { from: null, icon: last ?? NEW_POINT_ICON }],
-    });
+    editing.arrange({ slide: slide.index, list, points: oneMore(points) });
     focusNext();
     view.select(pointPath(list, points.length));
   };

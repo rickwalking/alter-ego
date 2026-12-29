@@ -161,6 +161,7 @@ class GateSnapshot:
     review waits until slide changes are rendered, so its review shows them;
     ``render_overdue``: the render never landed in time, the run is escalated.
     ``off_topic``: the researcher found nothing about the topic, so a person decides.
+    ``unread_link``: a link given as material could not be read.
     ``all_own_words``: a person wrote every slide, so there is no voice to score.
     """
 
@@ -186,6 +187,7 @@ class GateSnapshot:
     render_pending: bool = False
     render_overdue: bool = False
     off_topic: bool = False
+    unread_link: bool = False
     all_own_words: bool = False
 
 

@@ -12,6 +12,7 @@ interface EditorialPhaseReviewProps {
   state: EditorialWorkflowState;
   /** Take out a source of the research, counted from 1. */
   onRemoveSource?: (position: number) => void;
+  onPasteText?: (position: number, text: string) => void;
 }
 
 /** What is reviewed at a step; the slides have the editor, the end its own page. */
@@ -19,11 +20,16 @@ export function CreatePhaseReview({
   projectId,
   state,
   onRemoveSource,
+  onPasteText,
 }: Readonly<EditorialPhaseReviewProps>): React.JSX.Element | null {
   switch (state.current_phase) {
     case EDITORIAL_PHASES.RESEARCH:
       return (
-        <ResearchPhaseReview state={state} onRemoveSource={onRemoveSource} />
+        <ResearchPhaseReview
+          state={state}
+          onRemoveSource={onRemoveSource}
+          onPasteText={onPasteText}
+        />
       );
     case EDITORIAL_PHASES.OUTLINE:
       return (

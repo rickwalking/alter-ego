@@ -44,7 +44,7 @@ Feature: Web research enrichment in the initial editorial workflow
   Scenario: Scrape volume is capped
     Given more url sources than the scrape cap
     When the editorial workflow is started
-    Then only the first 5 url sources are navigated
+    Then only the first 10 url sources are navigated
     And the remaining url sources pass through unchanged
 
   Scenario: Enrichment disabled restores legacy behavior

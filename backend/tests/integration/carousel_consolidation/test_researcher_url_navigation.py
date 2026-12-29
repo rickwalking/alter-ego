@@ -80,7 +80,7 @@ def _patch_playwright(monkeypatch: pytest.MonkeyPatch) -> None:
         FetchedDocument,
     )
 
-    async def _fetch(url: str) -> FetchedDocument:
+    async def _fetch(url: str, _agent: str) -> FetchedDocument:
         return FetchedDocument(final_url=url, html=f"<body>{_PAGE_TEXT}</body>")
 
     monkeypatch.setattr(pw, "async_playwright", lambda: _FakePlaywright())

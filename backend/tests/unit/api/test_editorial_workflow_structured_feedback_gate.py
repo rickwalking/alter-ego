@@ -23,6 +23,7 @@ from rag_backend.api.schemas.carousel_workflow import (
 )
 from rag_backend.domain.constants.carousel_workflow import (
     ERR_EDITED_SLIDES_PHASE_NOT_ALLOWED,
+    ERR_PASTED_TEXTS_RESEARCH_ONLY,
     ERR_PICTURE_SLIDES_IMAGES_ONLY,
     ERR_REMOVED_SOURCES_RESEARCH_ONLY,
     ERR_SEND_BACK_TARGET_NOT_ALLOWED,
@@ -105,6 +106,21 @@ class TestStructuredFeedbackGate:
                 _service(phase), "project-1", request
             )
         assert exc.value.detail == ERR_REMOVED_SOURCES_RESEARCH_ONLY
+
+    # Scenario: Text is pasted only at the research review
+    async def test_text_is_pasted_at_the_research_review_only(self) -> None:
+        request = _request(
+            EditorialStructuredFeedback(pasted_texts=[{"position": 1, "text": "a"}])
+        )
+        await ensure_structured_feedback_allowed(
+            _service(PHASE_RESEARCH), "project-1", request
+        )
+
+        with pytest.raises(HTTPException) as exc:
+            await ensure_structured_feedback_allowed(
+                _service(PHASE_OUTLINE), "project-1", request
+            )
+        assert exc.value.detail == ERR_PASTED_TEXTS_RESEARCH_ONLY
 
     # Scenario: Pictures can only be picked while they are reviewed
     async def test_pictures_are_picked_at_their_review_only(self) -> None:

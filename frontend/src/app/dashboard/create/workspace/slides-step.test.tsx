@@ -197,12 +197,14 @@ describe("the pictures that wait for a person", () => {
 
   // Scenario: The pictures wait for a person
   it("says why and starts them", async () => {
-    api.pictures = pictures("held", "voice_score", "62");
+    api.pictures = pictures("held", "voice_not_scored");
     await open(workflowOf(content));
-    expect(screen.getByRole("alert")).toHaveTextContent(/62 out of 100/);
+    expect(screen.getByRole("alert")).toHaveTextContent(/was not measured/);
     await userEvent.click(button("Create the pictures like this"));
     await waitFor(() => expect(api.picturesAsked).toBe(1));
-    await waitFor(() => expect(screen.queryByText(/out of 100/)).toBeNull());
+    await waitFor(() =>
+      expect(screen.queryByText(/was not measured/)).toBeNull(),
+    );
   });
 
   // Scenario: The slides with a low voice score are named
@@ -216,7 +218,7 @@ describe("the pictures that wait for a person", () => {
     };
     await open(workflowOf(content));
     expect(screen.getByRole("alert")).toHaveTextContent(
-      "Low score: slide 2 with 61 and slide 8 with 68.",
+      /Low score: ?slide 2 with 61 ?slide 8 with 68/,
     );
   });
 

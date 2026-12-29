@@ -124,12 +124,12 @@ class TestSourceSynthesisHardening:
         self, agent: SourceSynthesisAgent, mock_llm: AsyncMock
     ) -> None:
         """Scenario: Poisoned cache entry from a previous deploy is evicted."""
-        from rag_backend.domain.constants.ai_agents import PROMPT_SOURCE_SYNTHESIS
+        from rag_backend.agents.source_synthesis_agent import synthesis_prompt
         from rag_backend.infrastructure.cache.ai_response_cache import (
             get_ai_response_cache,
         )
 
-        prompt = PROMPT_SOURCE_SYNTHESIS.format(
+        prompt = synthesis_prompt(
             title="title", source_type="document", content="content body"
         )
         get_ai_response_cache().set(prompt, agent.model_id, "poisoned-not-json")
@@ -229,14 +229,14 @@ class TestSourceSynthesisObservability:
         """Scenario: Poisoned cache entry from a previous deploy is evicted."""
         from structlog.testing import capture_logs
 
-        from rag_backend.domain.constants.ai_agents import PROMPT_SOURCE_SYNTHESIS
+        from rag_backend.agents.source_synthesis_agent import synthesis_prompt
         from rag_backend.infrastructure.cache.ai_response_cache import (
             get_ai_response_cache,
         )
 
         mock_llm = AsyncMock()
         agent = SourceSynthesisAgent(llm=mock_llm)
-        prompt = PROMPT_SOURCE_SYNTHESIS.format(
+        prompt = synthesis_prompt(
             title="title", source_type="document", content="content body"
         )
         get_ai_response_cache().set(prompt, agent.model_id, "poisoned")

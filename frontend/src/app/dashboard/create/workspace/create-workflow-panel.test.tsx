@@ -258,6 +258,21 @@ describe("CreateWorkflowPanel taking a source out", () => {
     expect(workflow.revise).toHaveBeenCalledWith("", { removedSources: [1] });
   });
 
+  // Scenario: The pasted text is sent
+  it("sends the text of an unread link", async () => {
+    const workflow = buildWorkflow(
+      gateState({ research_findings: [{ source: "Page", unread: true }] }),
+    );
+    render(panel(workflow));
+    await userEvent.type(screen.getByLabelText(/text of page/i), "Text");
+    await userEvent.click(
+      screen.getByRole("button", { name: /use this text/i }),
+    );
+    expect(workflow.revise).toHaveBeenCalledWith("", {
+      pastedTexts: [{ position: 1, text: "Text" }],
+    });
+  });
+
   // Scenario: Nothing can be taken out while a run is going
   it("offers nothing while a decision is being sent", () => {
     render(panel(buildWorkflow(research, { loading: true })));

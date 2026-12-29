@@ -32,6 +32,8 @@ from rag_backend.application.services.carousel.research_sources import (
 from rag_backend.domain.constants.carousel_workflow import (
     PHASE_RESEARCH,
     REVIEW_ACTION_REVISE,
+    SOURCE_TYPE_DOCUMENT,
+    STRUCTURED_FEEDBACK_PASTED_TEXTS_KEY,
     STRUCTURED_FEEDBACK_REMOVED_SOURCES_KEY,
 )
 from rag_backend.domain.models.research_judgement import (
@@ -40,10 +42,23 @@ from rag_backend.domain.models.research_judgement import (
 )
 from rag_backend.domain.protocols import ResearchTool
 from rag_backend.domain.round_answer import RoundAnswer, RoundOutcome, with_answer
+from rag_backend.domain.source_reference import is_unread
 from rag_backend.modules.business_profile import SEED_SOURCE_TYPE
 
 _FINDINGS, _BRIEF, _SOURCES = "research_findings", "brief", "sources"
 _REMOVED = "removed_sources"
+
+
+def _texts_by_position(raw: object) -> dict[int, str]:
+    """The pasted texts by the place of their link, counted from 1."""
+    given = raw if isinstance(raw, list) else []
+    return {
+        each["position"]: each["text"]
+        for each in given
+        if isinstance(each, dict)
+        and isinstance(each.get("position"), int)
+        and isinstance(each.get("text"), str)
+    }
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -51,13 +66,14 @@ class MoreResearch:
     """A review decision, and what is needed to research again.
 
     The route cleaned the feedback before it was queued. ``removed`` are the 1-based
-    sources a person took out with a click.
+    sources a person took out with a click, ``pasted`` the texts of links nobody read.
     """
 
     project_id: str
     action: str
     feedback: str | None = None
     removed: frozenset[int] = frozenset()
+    pasted: Mapping[int, str] = field(default_factory=dict)
     db: AsyncSession | None = None
     research_tool: ResearchTool | None = None
 
@@ -73,6 +89,9 @@ class MoreResearch:
             action=params.action,
             feedback=params.feedback,
             removed=frozenset(raw) if isinstance(raw, list) else frozenset(),
+            pasted=_texts_by_position(
+                structured.get(STRUCTURED_FEEDBACK_PASTED_TEXTS_KEY)
+            ),
             db=params.db,
             research_tool=tool,
         )
@@ -209,6 +228,37 @@ async def _wish(
     )
 
 
+async def _with_pasted(
+    researcher: Researcher, prior: Mapping[str, object], request: MoreResearch
+) -> dict[str, object]:
+    """The research with pasted texts in the place of the links nobody could read."""
+    known = _Known.of(prior)
+    sources, findings = list(known.sources), list(known.findings)
+    places = [
+        at
+        for at, source in enumerate(sources)
+        if at + 1 in request.pasted and is_unread(source)
+    ]
+    if not places or len(findings) != len(sources):
+        unchanged = RoundAnswer(outcome=RoundOutcome.UNCHANGED)
+        return with_answer(prior, PHASE_RESEARCH, unchanged)
+    for at in places:
+        text = {"content": request.pasted[at + 1], "source_type": SOURCE_TYPE_DOCUMENT}
+        sources[at] = {**sources[at], **text}
+    mode = await load_content_mode_brief(request.db, request.project_id)
+    fresh = await researcher.synthesize_research(
+        [sources[at] for at in places], prompts_of(mode).notes.research
+    )
+    for at, finding in zip(places, fresh, strict=True):
+        findings[at] = finding
+    changed = RoundAnswer(outcome=RoundOutcome.CHANGED)
+    return {
+        **with_answer(prior, PHASE_RESEARCH, changed),
+        _BRIEF: {**known.brief, _SOURCES: sources},
+        _FINDINGS: findings,
+    }
+
+
 async def research_again(
     researcher: Researcher,
     prior: Mapping[str, object] | None,
@@ -216,6 +266,10 @@ async def research_again(
 ) -> None:
     """Do what the person asked of the research, and tell them what came of it."""
     if prior is None or not request.asked_at(prior):
+        return
+    if request.pasted:
+        pasted = await _with_pasted(researcher, prior, request)
+        await researcher.update_state(request.project_id, pasted)
         return
     seen = _Known.of(prior)
     wish = await _wish(researcher, request, seen)

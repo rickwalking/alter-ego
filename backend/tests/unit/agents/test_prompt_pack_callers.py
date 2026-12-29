@@ -140,7 +140,7 @@ async def test_only_the_personal_pack_gets_linkedin_posts(
     monkeypatch.setattr(
         phase_artifact_runner, "build_editorial_distribution_updates", build
     )
-    config = MagicMock(db=MagicMock())
+    config = MagicMock(db=MagicMock(), workflow_input=None)
     runner = phase_artifact_runner.PhaseArtifactRunner(config)
     slides: list[object] = [{"slide_index": 1}]
 

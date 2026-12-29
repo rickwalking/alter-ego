@@ -146,7 +146,7 @@ async def test_a_skipped_document_keeps_the_original_research_content(
 async def test_plain_text_is_returned_without_chromium(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    async def plain(url: str) -> FetchedDocument:
+    async def plain(url: str, _agent: str) -> FetchedDocument:
         return FetchedDocument(
             final_url=url, html="a < b plain notes", media_type=MEDIA_TYPE_TEXT_PLAIN
         )
@@ -155,7 +155,7 @@ async def test_plain_text_is_returned_without_chromium(
     _patch_browser(monkeypatch, fake)
     monkeypatch.setattr(research_tool, "fetch_public_document", plain)
 
-    text = await research_tool.PlaywrightResearchTool.scrape_url(f"{_BASE}/notes.txt")
+    text = await research_tool.PlaywrightResearchTool().scrape_url(f"{_BASE}/notes.txt")
 
     assert text == "a < b plain notes"
     assert fake.launched is False
@@ -232,7 +232,7 @@ async def test_chromium_runs_without_dns_prefetch_on_stripped_html(
 ) -> None:
     html = '<link rel="dns-prefetch" href="//evil.example"><body>article</body>'
 
-    async def fetch(url: str) -> FetchedDocument:
+    async def fetch(url: str, _agent: str) -> FetchedDocument:
         return FetchedDocument(final_url=url, html=html)
 
     page = _Page()
@@ -240,7 +240,7 @@ async def test_chromium_runs_without_dns_prefetch_on_stripped_html(
     _patch_browser(monkeypatch, fake)
     monkeypatch.setattr(research_tool, "fetch_public_document", fetch)
 
-    await research_tool.PlaywrightResearchTool.scrape_url(f"{_BASE}/story")
+    await research_tool.PlaywrightResearchTool().scrape_url(f"{_BASE}/story")
 
     assert CHROMIUM_DISABLE_DNS_PREFETCH in fake.args
     assert page.content is not None

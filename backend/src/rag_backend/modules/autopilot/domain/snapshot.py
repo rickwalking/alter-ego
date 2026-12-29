@@ -9,6 +9,7 @@ from __future__ import annotations
 from collections.abc import Mapping
 
 from rag_backend.domain.constants.slide_fix import PERSONA_SCORE_SLIDE_KEY
+from rag_backend.domain.constants.source_reference import FINDING_UNREAD
 from rag_backend.domain.persona_score import lowest_overall, pending_rescores
 from rag_backend.domain.round_answer import RoundOutcome, outcome_at
 from rag_backend.modules.autopilot.constants import (
@@ -74,6 +75,7 @@ def assemble_snapshot(parts: SnapshotParts) -> GateSnapshot:
         render_pending=parts.render_pending,
         render_overdue=parts.render_overdue,
         off_topic=outcome_at(state, GATE_RESEARCH) is RoundOutcome.OFF_TOPIC,
+        unread_link=_has_unread_link(state.get(FIELD_RESEARCH)),
         all_own_words=0 < parts.slides_total <= len(parts.own_words),
     )
 
@@ -82,6 +84,13 @@ def _sources(raw: object) -> tuple[ResearchSourceFact, ...]:
     if not isinstance(raw, list):
         return ()
     return tuple(_source(item) for item in raw if isinstance(item, dict))
+
+
+def _has_unread_link(raw: object) -> bool:
+    findings = raw if isinstance(raw, list) else []
+    return any(
+        isinstance(item, dict) and item.get(FINDING_UNREAD) is True for item in findings
+    )
 
 
 def _source(item: Mapping[str, object]) -> ResearchSourceFact:

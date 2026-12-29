@@ -20,6 +20,7 @@ from rag_backend.domain.constants.url_safety import (
     ROUTE_ALL_REQUESTS,
 )
 from rag_backend.domain.models import ResearchSourceType
+from rag_backend.domain.page_details import PageDetails, ReadPage, read_page_details
 from rag_backend.domain.protocols import ResearchTool
 
 
@@ -63,11 +64,20 @@ def _first_answer(query: str) -> list[dict[str, str]]:
 
 
 class PlaywrightResearchTool(ResearchTool):
-    """Playwright-based web research implementation."""
+    """Playwright-based web research implementation.
 
-    @staticmethod
-    async def scrape_url(url: str) -> str:
-        """Scrape and extract content from a URL.
+    ``wikimedia_agent`` is the name and contact given to Wikipedia and its sister sites.
+    """
+
+    def __init__(self, wikimedia_agent: str = "") -> None:
+        self._wikimedia_agent = wikimedia_agent
+
+    async def scrape_url(self, url: str) -> str:
+        """The text of the page at ``url``; see ``read_page``."""
+        return (await self.read_page(url)).text
+
+    async def read_page(self, url: str) -> ReadPage:
+        """The text of a page and what it says about itself, from one request.
 
         The document is fetched with redirects off and every hop checked
         before it is requested (QA r2 R2). Chromium only renders that HTML,
@@ -81,9 +91,9 @@ class PlaywrightResearchTool(ResearchTool):
         """
         from playwright.async_api import async_playwright
 
-        document = await fetch_public_document(url)
+        document = await fetch_public_document(url, self._wikimedia_agent)
         if document.media_type == MEDIA_TYPE_TEXT_PLAIN:
-            return document.html[:RESEARCH_TEXT_MAX_CHARS]
+            return ReadPage(text=document.html[:RESEARCH_TEXT_MAX_CHARS])
         async with async_playwright() as p:
             browser = await p.chromium.launch(
                 headless=True, args=[CHROMIUM_DISABLE_DNS_PREFETCH]
@@ -97,9 +107,20 @@ class PlaywrightResearchTool(ResearchTool):
                     timeout=15000,
                 )
                 content = await page.inner_text("body")
-                return content[:RESEARCH_TEXT_MAX_CHARS]
+                return ReadPage(
+                    text=content[:RESEARCH_TEXT_MAX_CHARS],
+                    details=read_page_details(document.html),
+                )
             finally:
                 await browser.close()
+
+    async def page_details(self, url: str) -> PageDetails:
+        """Who published ``url``, who wrote it and when, as the page states.
+
+        The same checked fetch as ``scrape_url``; nothing is rendered.
+        """
+        document = await fetch_public_document(url, self._wikimedia_agent)
+        return read_page_details(document.html)
 
     @staticmethod
     async def search_web(

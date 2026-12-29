@@ -1,5 +1,6 @@
 "use client";
 
+import type { ComponentProps } from "react";
 import { CreateWorkflowArtifacts } from "@/app/dashboard/create/workspace/create-workflow-artifacts";
 import { CreatePhaseReview } from "@/app/dashboard/create/workspace/create-phase-review";
 import { CreateWorkflowProgress } from "@/app/dashboard/create/workspace/create-workflow-progress";
@@ -32,6 +33,23 @@ interface CreateWorkflowPanelProps {
   workflow: CreateWorkflowApi;
   viewStepId: CreateStepId;
   workflowStepId: CreateStepId;
+}
+
+/** What a person changes in the sources at the research review, sent at once. */
+function sourceChanges(
+  revise: CreateWorkflowApi["revise"],
+): Pick<
+  ComponentProps<typeof CreatePhaseReview>,
+  "onRemoveSource" | "onPasteText"
+> {
+  return {
+    onRemoveSource: (position) => {
+      void revise("", { removedSources: [position] });
+    },
+    onPasteText: (position, text) => {
+      void revise("", { pastedTexts: [{ position, text }] });
+    },
+  };
 }
 
 export function CreateWorkflowPanel({
@@ -85,13 +103,9 @@ export function CreateWorkflowPanel({
         <CreatePhaseReview
           projectId={projectId}
           state={state}
-          onRemoveSource={
-            view.showLiveControls && !loading
-              ? (position) => {
-                  void revise("", { removedSources: [position] });
-                }
-              : undefined
-          }
+          {...(view.showLiveControls && !loading
+            ? sourceChanges(revise)
+            : undefined)}
         />
       )}
 

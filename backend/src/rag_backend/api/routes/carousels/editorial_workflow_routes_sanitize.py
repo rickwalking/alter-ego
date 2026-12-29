@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from rag_backend.agents.input_sanitizer import sanitize_llm_input
+from rag_backend.agents.input_sanitizer import sanitize_llm_input, sanitize_web_content
 from rag_backend.api.schemas.carousel_workflow import (
     EditorialStructuredFeedback,
     LocalizedSlideReview,
@@ -10,6 +10,7 @@ from rag_backend.api.schemas.carousel_workflow import (
 from rag_backend.domain.constants.carousel_workflow import (
     FINAL_REVIEW_SEND_BACK_PHASES,
     STRUCTURED_FEEDBACK_EDITED_SLIDES_KEY,
+    STRUCTURED_FEEDBACK_PASTED_TEXTS_KEY,
     STRUCTURED_FEEDBACK_PICTURE_SLIDES_KEY,
     STRUCTURED_FEEDBACK_REMOVED_SOURCES_KEY,
     STRUCTURED_FEEDBACK_TARGET_PHASE_KEY,
@@ -95,6 +96,13 @@ def sanitize_structured_feedback(
         )
     if feedback.removed_sources:
         sanitized[STRUCTURED_FEEDBACK_REMOVED_SOURCES_KEY] = feedback.removed_sources
+    pasted = [
+        {"position": each.position, "text": text}
+        for each in feedback.pasted_texts or []
+        if (text := sanitize_web_content(each.text).strip())
+    ]
+    if pasted:
+        sanitized[STRUCTURED_FEEDBACK_PASTED_TEXTS_KEY] = pasted
     if feedback.picture_slides:
         sanitized[STRUCTURED_FEEDBACK_PICTURE_SLIDES_KEY] = feedback.picture_slides
     return sanitized or None

@@ -362,6 +362,16 @@ async def test_what_the_switch_shows(
         ),
         (replace(_GOOD, phase=PHASE_RESEARCH, sources=()), HeldBy.RESEARCH, ""),
         (replace(_GOOD, phase=PHASE_RESEARCH, off_topic=True), HeldBy.OFF_TOPIC, ""),
+        (
+            replace(_GOOD, phase=PHASE_RESEARCH, unread_link=True),
+            HeldBy.UNREAD_LINK,
+            "",
+        ),
+        (
+            replace(_GOOD, phase=PHASE_RESEARCH, unread_link=True, sources=()),
+            HeldBy.UNREAD_LINK,
+            "",
+        ),
         (replace(_GOOD, phase=PHASE_OUTLINE, outline_count=1), HeldBy.OUTLINE, ""),
         (
             replace(_GOOD, phase=PHASE_DESIGN, presentation_blockers=("x",)),

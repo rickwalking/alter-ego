@@ -57,6 +57,7 @@ export const FIELD_ERROR_MESSAGE_CODES: ReadonlySet<string> = new Set([
   "translation_shape_mismatch",
   "translation_not_english",
   "translation_missing",
+  "translation_differs",
   "proper_noun_casing",
   "visible_emoji_forbidden",
   "drafting_scaffold_present",

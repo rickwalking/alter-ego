@@ -1,7 +1,8 @@
 """What holds a slide in the editor, and what the export says of its size.
 
 Gherkin: tests/features/slide_editor_ae0710.feature and
-tests/features/law_warning_stays_ae0720.feature
+tests/features/law_warning_stays_ae0720.feature and
+tests/features/equal_languages_ae0781.feature
 """
 
 from __future__ import annotations
@@ -115,6 +116,20 @@ def test_a_deck_without_a_problem_has_none(company: str | None) -> None:
     assert text_limits(deck)[3]["pt"]["heading"].max_characters > 0
 
 
+def test_a_text_missing_in_english_is_named() -> None:
+    deck = _finished(TEST_COMPANY)
+    sent = SlideWork(2, {"en": {"body": ""}})
+    own = [replace(each, approved=False) for each in deck.current.slides]
+    (issue,) = [
+        each
+        for each in slide_issues(deck, accept(own, [sent]))
+        if each.code == "translation_missing"
+    ]
+    assert (issue.slide_index, issue.locale, issue.field) == (2, "en", "body")
+    assert issue.blocking
+
+
+# Scenario: A carousel only in Portuguese needs no English
 def test_a_deck_only_in_portuguese_needs_no_english() -> None:
     deck = _finished(TEST_COMPANY, _portuguese_rows())
     assert deck.languages == ("pt",)

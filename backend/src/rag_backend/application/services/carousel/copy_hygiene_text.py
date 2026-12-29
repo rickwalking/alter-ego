@@ -41,6 +41,7 @@ from rag_backend.domain.constants.carousel_presentation import (
     MIN_REPEATED_SENTENCE_WORDS,
     MIN_WRONG_LANGUAGE_MARKERS,
 )
+from rag_backend.domain.text_language import without_shared_terms
 
 BOLD_MARK = "**"
 EMPTY_BOLD = "****"
@@ -289,8 +290,10 @@ def wrong_language_detail(text: str, *, portuguese: bool) -> str:
     (``looks_portuguese``: one marker plus an accented letter in 3+ words).
     The validator used to need 4+ words and 2+ markers, so short Portuguese
     EN headings ("Agentes de código mudam o review") passed unflagged while
-    the autofix treated them as untranslated.
+    the autofix treated them as untranslated. A term both languages use ("human in
+    the loop") says nothing.
     """
+    text = without_shared_terms(text)
     if not portuguese and looks_portuguese(text):
         return "reads as Portuguese"
     words = _LETTER_WORD_PATTERN.findall(plain_text(text).casefold())

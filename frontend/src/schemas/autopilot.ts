@@ -14,6 +14,7 @@ export const AUTOPILOT_STATES = [
 export const AUTOPILOT_STOP_REASONS = [
   "research",
   "off_topic",
+  "unread_link",
   "outline",
   "voice_score",
   "voice_not_scored",

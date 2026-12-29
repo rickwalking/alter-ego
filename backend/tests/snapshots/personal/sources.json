@@ -4,7 +4,6 @@
     "ai_agents.PROMPT_EDITORIAL_CAPTION_FALLBACK": "Write an Instagram caption (max 2200 chars) for this carousel.\n\nTitle: {title}\nSlide headings:\n{headings}\n\nReturn plain text only (no JSON). Include 5-10 relevant hashtags at the end.\n",
     "ai_agents.PROMPT_EDITORIAL_SLIDE_TRANSLATIONS": "Translate carousel slide copy to English.\n\nInput slides (PT):\n{slides_json}\n\nReturn JSON only: {{\"slides_en\": [{{\"slide_index\": 1, \"heading\": \"...\", \"body\": \"...\", \"long_form_notes\": \"...\"}}]}}\nUse the same slide_index values. Translate heading, body and long_form_notes\n(when present; keep its paragraph breaks). Add nothing else.\n",
     "ai_agents.PROMPT_OUTLINE_GENERATION": "Create a slide-by-slide outline for an Instagram carousel.\n\nTOPIC: {topic}\nAUDIENCE: {audience}\nBRIEF: {brief}\nSOURCES:\n{sources}\n\nYou MUST return exactly 7 slides (no more, no fewer) in this order:\n1. intro — hook; optional \"tldr_strip\" (max 20 words) summarizing the whole topic\n2. summary — 3 narrative beats as key_points (story in three sentences)\n3-5. content — deep dives (stats, quotes, or checklist-friendly points)\n6. closing — actionable takeaways as key_points\n7. cta — save/share invitation\n\nRespond with a JSON array only:\n[{{\"slide_index\": 1, \"title\": \"...\", \"key_points\": [\"...\"], \"slide_type\": \"intro\", \"tldr_strip\": \"...\"}}]\n",
-    "ai_agents.PROMPT_SOURCE_SYNTHESIS": "Extract key points from the following source material.\n\nTITLE: {title}\nTYPE: {source_type}\n\nCONTENT:\n{content}\n\nRespond with JSON: {{\"key_points\": [\"point 1\", \"point 2\"], \"summary\": \"one paragraph\"}}.\n",
     "alter_ego_prompt.ALTER_EGO_PROMPT_NAME": "alter_ego",
     "alter_ego_prompt.ALTER_EGO_PROMPT_VERSION": "v6",
     "blog_ai.PROMPT_AI_IMPROVE": "Rewrite the selected blog text.\n\nACTION: {action}\nCONTEXT: {context}\n\nTEXT:\n{text}\n\nReturn only the rewritten text.\n",
@@ -172,6 +171,7 @@
     "carousel_rubric/v6/evaluate.yaml": "6ea4bc251ee6b8a4b65b248854ff6e172860947fcae91aff6da27839989a4195",
     "carousel_rubric/v7/evaluate.yaml": "dc9e16fa038760c33e05907223a3ca37510649626067eaf381b1769b175fca39",
     "carousel_rubric/v8/evaluate.yaml": "85a24abe0f5da4d6cef1241fe140242e02b2c294a97c11831beb7b795661dc21",
+    "carousel_sources/v1/known_sources.yaml": "a468c55fe68d5e32656b20a489fb3051a791ee8e66e110767808886979959fb1",
     "cover_generation/v1/edit.yaml": "1fe693e5697c2dca3f84616fe8bc6218f0256b76e3a5399cac41cc5d8d0e379f",
     "cover_generation/v1/generate.yaml": "98c30f2c9288ea7f1eee2e110de7a058ddf6d18e849a7832f62be7ed2faef61a",
     "cover_generation/v2/edit.yaml": "c1563da8c2dd960d3f3c106a34eb6d2ddc74af4b1e24e6191aa8bd467b56bf6c",
@@ -212,6 +212,7 @@
     "research_judge/v1/wish.yaml": "477455fd3c9a6aae7abd7c6f3d171e9a1b0998266d66eb9f81c938af2556d830",
     "slide_reword/v1/reword.yaml": "ad8a40ee92ea46b4b089b79625c344c340abbe334a57fbe5c281c1d90d9e72d7",
     "slide_reword/v2/reword.yaml": "4180d3416539b1a041d74b2481a81a23cbf9b2037d7689e145aaa202fdf8fc21",
+    "source_synthesis/v1/key_points.yaml": "79d335431256db29a4784259548d921919e1683667c64f961e0327fabdd763f1",
     "studio_team/v1/way_of_working.yaml": "8e04be3a188b84b82588d0c45c3751c8fa1e3ba52d4006707e2095108aed3500"
   },
   "skills": {

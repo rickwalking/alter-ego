@@ -7,11 +7,16 @@ they said, so the deck stays blocked instead of saying two different things.
 
 from __future__ import annotations
 
+import json
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
+from rag_backend.application.services.carousel.bilingual_parity import (
+    doubtful_gaps,
+)
 from rag_backend.application.services.carousel.content_gate_repair_targets import (
     FieldRepairTarget,
+    target_id,
 )
 from rag_backend.application.services.carousel.localized_slide_builder import (
     PRESENTATION_EN_KEY,
@@ -30,7 +35,10 @@ from rag_backend.domain.constants.slop_rules import SLOP_PREFIX
 from rag_backend.domain.constants.workflow_state_fields import (
     STATE_FIELD_SLIDE_INDEX,
 )
-from rag_backend.domain.models.carousel_presentation import SlideValidationViolation
+from rag_backend.domain.models.carousel_presentation import (
+    SlideValidationReport,
+    SlideValidationViolation,
+)
 
 _CODE = "translation_outdated"
 _MESSAGE = "The Portuguese source changed. Translate it again."
@@ -58,6 +66,30 @@ def outdated_violations(
         )
         for each in outdated
     ]
+
+
+@dataclass(frozen=True)
+class Comparison:
+    """The slides whose two languages are compared, and the texts asked for already.
+
+    A text that differs is asked for once; a person decides about what is left.
+    """
+
+    slides: frozenset[int] = frozenset()
+    asked: frozenset[str] = frozenset()
+
+    def to_ask(self, report: SlideValidationReport) -> list[SlideValidationViolation]:
+        """The gaps that do not block and were not asked for yet."""
+        return [
+            each
+            for each in doubtful_gaps(report.violations, self.slides)
+            if target_id(each.slide_index or 0, each.locale or "", each.field or "")
+            not in self.asked
+        ]
+
+    def after(self, ids: Sequence[str]) -> Comparison:
+        """The comparison once ``ids`` were asked for."""
+        return replace(self, asked=self.asked | set(ids))
 
 
 def _text(slide: Mapping[str, object], key: str, path: str) -> str:
@@ -118,8 +150,31 @@ def restore_outdated(
     return restored
 
 
+def _visible(slide: Mapping[str, object]) -> str:
+    return json.dumps(
+        [slide.get(PRESENTATION_PT_KEY), slide.get(PRESENTATION_EN_KEY)],
+        sort_keys=True,
+        ensure_ascii=False,
+    )
+
+
+def changed_slides(
+    before: Sequence[Mapping[str, object]], after: Sequence[Mapping[str, object]]
+) -> frozenset[int]:
+    """The numbers of the slides whose texts are not what they were."""
+    original = {slide.get(STATE_FIELD_SLIDE_INDEX): _visible(slide) for slide in before}
+    return frozenset(
+        index
+        for slide in after
+        if isinstance(index := slide.get(STATE_FIELD_SLIDE_INDEX), int)
+        and original.get(index) != _visible(slide)
+    )
+
+
 __all__ = [
+    "Comparison",
     "OutdatedField",
+    "changed_slides",
     "outdated_violations",
     "restore_outdated",
     "still_outdated",

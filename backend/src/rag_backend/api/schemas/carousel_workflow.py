@@ -10,12 +10,14 @@ from pydantic import BaseModel, Field
 from rag_backend.domain.constants.carousel_presentation import SEVERITY_BLOCKER
 from rag_backend.domain.constants.carousel_workflow import SOURCE_TYPE_DOCUMENT
 from rag_backend.domain.constants.final_review_rounds import APPROVAL_REASON_MAX_CHARS
+from rag_backend.domain.constants.url_safety import RESEARCH_TEXT_MAX_CHARS
 from rag_backend.domain.models.slide_look import SlideLook
 from rag_backend.domain.round_answer import RoundOutcome
 
 ReviewAction = Literal["approve", "reject", "revise", "edit"]
 REMOVED_SOURCES_MAX = 50
 PICTURE_SLIDES_MAX = 50
+PASTED_TEXTS_MAX = 10
 
 
 class EditorialSourceInput(BaseModel):
@@ -66,13 +68,21 @@ class DrawnSlide(BaseModel):
     labels_en: list[str] = Field(default_factory=list)
 
 
+class PastedText(BaseModel):
+    """The text of a link the app could not read; ``position`` counts from 1."""
+
+    position: int = Field(..., ge=1)
+    text: str = Field(..., min_length=1, max_length=RESEARCH_TEXT_MAX_CHARS)
+
+
 class EditorialStructuredFeedback(BaseModel):
     """Phase-specific structured feedback for workflow resume (CP-019).
 
     ``approval_reason`` is why a person approves a company's carousel below a minimum
     score; it counts at the final review only, after two failed rounds.
     ``removed_sources`` are the sources to take out at the research review,
-    counted from 1. ``picture_slides`` are the slides whose picture is drawn again at
+    counted from 1. ``pasted_texts`` are the texts of links that were not read, at the
+    same review. ``picture_slides`` are the slides whose picture is drawn again at
     the review of the pictures; the others keep theirs.
     """
 
@@ -84,6 +94,9 @@ class EditorialStructuredFeedback(BaseModel):
     )
     removed_sources: list[Annotated[int, Field(ge=1)]] | None = Field(
         default=None, max_length=REMOVED_SOURCES_MAX
+    )
+    pasted_texts: list[PastedText] | None = Field(
+        default=None, max_length=PASTED_TEXTS_MAX
     )
     picture_slides: list[Annotated[int, Field(ge=1)]] | None = Field(
         default=None, max_length=PICTURE_SLIDES_MAX
