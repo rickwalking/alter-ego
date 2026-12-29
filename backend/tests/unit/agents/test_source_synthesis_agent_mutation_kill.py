@@ -10,10 +10,12 @@ import pytest
 from langchain_core.messages import AIMessage, HumanMessage
 from structlog.testing import capture_logs
 
-from rag_backend.agents.source_synthesis_agent import SourceSynthesisAgent
+from rag_backend.agents.source_synthesis_agent import (
+    SourceSynthesisAgent,
+    synthesis_prompt,
+)
 from rag_backend.domain.constants.ai_agents import (
     ERR_INVALID_JSON,
-    PROMPT_SOURCE_SYNTHESIS,
 )
 from rag_backend.infrastructure.cache.ai_response_cache import get_ai_response_cache
 from rag_backend.infrastructure.llm.json_utils import JSON_REPAIR_PROMPT
@@ -46,9 +48,7 @@ def agent(mock_llm: AsyncMock) -> SourceSynthesisAgent:
 
 def _prompt(source_type: str) -> str:
     """The synthesis prompt for the default title and content."""
-    return PROMPT_SOURCE_SYNTHESIS.format(
-        title="T", source_type=source_type, content="C"
-    )
+    return synthesis_prompt(title="T", source_type=source_type, content="C")
 
 
 # Scenario: The source type defaults to document

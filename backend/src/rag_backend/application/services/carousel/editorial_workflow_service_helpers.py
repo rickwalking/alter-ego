@@ -51,6 +51,7 @@ from rag_backend.domain.constants.carousel_workflow import (
     SLIDE_DRAFT_TEXT_KEY,
     STRUCTURED_FEEDBACK_EDITED_SLIDES_KEY,
     STRUCTURED_FEEDBACK_EDITED_TEXT_KEY,
+    STRUCTURED_FEEDBACK_PASTED_TEXTS_KEY,
     STRUCTURED_FEEDBACK_REMOVED_SOURCES_KEY,
     STRUCTURED_FEEDBACK_TARGET_PHASE_KEY,
 )
@@ -133,7 +134,7 @@ def validate_content_approve_presentation(prior: CarouselWorkflowState) -> None:
 
 
 def _is_work_of_a_person(structured_feedback: dict[str, object] | None) -> bool:
-    """True when a person sent edited slides or took sources out."""
+    """True when a person sent edited slides, took sources out or pasted a text."""
     if not isinstance(structured_feedback, dict):
         return False
     return any(
@@ -141,6 +142,7 @@ def _is_work_of_a_person(structured_feedback: dict[str, object] | None) -> bool:
         for key in (
             STRUCTURED_FEEDBACK_EDITED_SLIDES_KEY,
             STRUCTURED_FEEDBACK_REMOVED_SOURCES_KEY,
+            STRUCTURED_FEEDBACK_PASTED_TEXTS_KEY,
         )
     )
 

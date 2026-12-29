@@ -20,9 +20,10 @@ from __future__ import annotations
 
 import asyncio
 import re
+from dataclasses import replace
 
 from rag_backend.agents.input_sanitizer import sanitize_web_content
-from rag_backend.agents.research_page_details import with_page_details
+from rag_backend.agents.research_page_details import described, with_page_details
 from rag_backend.agents.research_relevance import (
     ResearchHit,
     hit_rejection,
@@ -45,7 +46,12 @@ from rag_backend.domain.constants.research_enrichment import (
     MAX_WEB_SEARCH_RESULTS,
     SOURCE_TYPE_WEB_SEARCH,
 )
-from rag_backend.domain.protocols import ResearchEnrichmentParams, ResearchTool
+from rag_backend.domain.page_details import ReadPage
+from rag_backend.domain.protocols import (
+    PageReadingTool,
+    ResearchEnrichmentParams,
+    ResearchTool,
+)
 from rag_backend.domain.run_work import (
     WORK_READING,
     WORK_SEARCHING,
@@ -67,10 +73,13 @@ async def enrich_sources(
     """Navigate URL sources and append topic search hits, deterministically."""
     if params.research_tool is None:
         return sources
-    enriched = await _scrape_url_sources(sources, params.research_tool)
+    tool = params.research_tool
+    given = await _scrape_url_sources(sources, tool)
     await tell_work(RunWork(WORK_SEARCHING))
-    enriched.extend(await _search_topic_sources(params.research_tool, params.topic))
-    return await with_page_details(enriched, params.research_tool)
+    found = await _search_topic_sources(tool, params.topic)
+    if isinstance(tool, PageReadingTool):
+        return [*given, *await with_page_details(found, tool)]
+    return await with_page_details([*given, *found], tool)
 
 
 def _is_scrapeable(source: dict[str, str]) -> bool:
@@ -113,7 +122,8 @@ async def _scrape_url_sources(
 ) -> list[dict[str, str]]:
     """Replace navigable sources' content with scraped page text, bounded.
 
-    The address that was the content is kept beside the text.
+    The address that was the content is kept beside the text. A page that could not be
+    read keeps the address as its content too, which marks it as unread for later steps.
     """
     out = [dict(source) for source in sources]
     semaphore = asyncio.Semaphore(MAX_CONCURRENT_SCRAPES)
@@ -121,10 +131,11 @@ async def _scrape_url_sources(
     results = await asyncio.gather(
         *(_scrape_one(out[i]["content"], research_tool, semaphore) for i in jobs)
     )
-    for index, scraped in zip(jobs, results, strict=True):
-        out[index][SOURCE_KEY_URL] = out[index]["content"]
-        if scraped is not None:
-            out[index]["content"] = scraped
+    for index, page in zip(jobs, results, strict=True):
+        source = {**out[index], SOURCE_KEY_URL: out[index]["content"]}
+        if page is not None:
+            source = described({**source, "content": page.text}, page.details)
+        out[index] = source
     return out
 
 
@@ -134,24 +145,36 @@ def _is_block_page(text: str) -> bool:
     return any(marker in head for marker in BLOCK_PAGE_MARKERS)
 
 
+async def _page(url: str, tool: ResearchTool) -> ReadPage:
+    """Text and facts from one request when the tool can, else the text alone."""
+    if isinstance(tool, PageReadingTool):
+        return await tool.read_page(url)
+    return ReadPage(text=await tool.scrape_url(url))
+
+
 async def _scrape_one(
     url: str,
     research_tool: ResearchTool,
     semaphore: asyncio.Semaphore,
-) -> str | None:
-    """Scrape one URL; ``None`` keeps the original content (graceful path)."""
+) -> ReadPage | None:
+    """Read one page; ``None`` keeps the original content (graceful path)."""
     try:
         async with semaphore:
             await tell_work(RunWork(WORK_READING, site=site_of(url)))
-            scraped = await research_tool.scrape_url(url)
+            page = await _page(url, research_tool)
     except Exception as exc:
-        logger.warning("research_url_scrape_failed", url=url, error=str(exc))
+        logger.warning(
+            "research_url_scrape_failed", url=url, error=str(exc) or type(exc).__name__
+        )
         return None
-    sanitized = sanitize_web_content(scraped)
+    sanitized = sanitize_web_content(page.text)
+    if not sanitized.strip():
+        logger.warning("research_url_no_text", url=url)
+        return None
     if _is_block_page(sanitized):
         logger.warning("research_url_block_page", url=url)
         return None
-    return sanitized
+    return replace(page, text=sanitized)
 
 
 async def _search_topic_sources(

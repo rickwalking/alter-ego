@@ -10,17 +10,28 @@ from langchain_core.language_models import BaseChatModel
 from langchain_core.messages import AIMessage, BaseMessage, HumanMessage
 
 from rag_backend.agents.input_sanitizer import sanitize_llm_input
+from rag_backend.agents.prompts.registry import render_prompt
 from rag_backend.agents.prompts.team_notes import with_note
-from rag_backend.domain.constants.ai_agents import (
-    ERR_INVALID_JSON,
-    PROMPT_SOURCE_SYNTHESIS,
-)
+from rag_backend.domain.constants.ai_agents import ERR_INVALID_JSON
 from rag_backend.infrastructure.cache.ai_response_cache import get_ai_response_cache
 from rag_backend.infrastructure.llm.json_utils import JSON_REPAIR_PROMPT, extract_json
 from rag_backend.infrastructure.logging import get_logger
 from rag_backend.infrastructure.monitoring_langfuse import get_langfuse_runnable_config
 
 logger = get_logger()
+
+_DOMAIN, _PROMPT, _VERSION = "source_synthesis", "key_points", "v1"
+
+
+def synthesis_prompt(title: str, content: str, source_type: str) -> str:
+    """The request to sum up one source."""
+    prompt, _model = render_prompt(
+        _DOMAIN,
+        _PROMPT,
+        {"title": title, "content": content, "source_type": source_type},
+        version=_VERSION,
+    )
+    return prompt
 
 
 class SourceSynthesisAgent:
@@ -57,11 +68,7 @@ class SourceSynthesisAgent:
 
         prompt = with_note(
             self._note,
-            PROMPT_SOURCE_SYNTHESIS.format(
-                title=title,
-                source_type=source_type,
-                content=content,
-            ),
+            synthesis_prompt(title, content, source_type),
         )
         cached = self._parse_cached(prompt)
         if cached is not None:
@@ -152,4 +159,4 @@ class SourceSynthesisAgent:
         }
 
 
-__all__ = ["SourceSynthesisAgent"]
+__all__ = ["SourceSynthesisAgent", "synthesis_prompt"]

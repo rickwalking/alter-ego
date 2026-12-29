@@ -27,6 +27,8 @@ _DATE_NAMES = (
     "parsely-pub-date",
     "dc.date",
 )
+_GENERATOR = "generator"
+_WIKI = "mediawiki"
 _LD_PUBLISHER = "publisher"
 _LD_AUTHOR = "author"
 _LD_DATE = "datePublished"
@@ -43,6 +45,14 @@ class PageDetails:
     publisher: str = ""
     author: str = ""
     published: str = ""
+
+
+@dataclass(frozen=True, kw_only=True)
+class ReadPage:
+    """The text of a page and the facts it gives about itself."""
+
+    text: str
+    details: PageDetails = PageDetails()
 
 
 class _Head(HTMLParser):
@@ -113,11 +123,17 @@ def _article(blocks: list[str]) -> PageDetails:
 
 
 def read_page_details(html: str) -> PageDetails:
-    """The publisher, author and day ``html`` states."""
+    """The publisher, author and day ``html`` states.
+
+    A wiki page is written by many people and never done: its data has the day the page
+    was created and "contributors", which say nothing about the text. It has neither.
+    """
     head = _Head()
     head.feed(html)
-    article = _article(head.data)
     names = [clean_fact(head.meta.get(name)) for name in _PUBLISHER_NAMES]
+    if head.meta.get(_GENERATOR, "").lower().startswith(_WIKI):
+        return PageDetails(publisher=next(filter(None, names), ""))
+    article = _article(head.data)
     authors = [clean_fact(head.meta.get(name)) for name in _AUTHOR_NAMES]
     days = [iso_day(head.meta.get(name)) for name in _DATE_NAMES]
     return PageDetails(
@@ -127,4 +143,4 @@ def read_page_details(html: str) -> PageDetails:
     )
 
 
-__all__ = ["PageDetails", "read_page_details"]
+__all__ = ["PageDetails", "ReadPage", "read_page_details"]

@@ -55,6 +55,7 @@ from rag_backend.domain.constants.carousel_workflow import (
     DESIGN_SEND_BACK_PHASES,
     EDITED_SLIDES_ALLOWED_PHASES,
     ERR_EDITED_SLIDES_PHASE_NOT_ALLOWED,
+    ERR_PASTED_TEXTS_RESEARCH_ONLY,
     ERR_PERSONA_SCORE_TOO_LOW,
     ERR_PICTURE_SLIDES_IMAGES_ONLY,
     ERR_PRESENTATION_VALIDATION_BLOCKED,
@@ -117,10 +118,12 @@ async def load_persona(
 
 
 def _says_enough(body: EditorialWorkflowResumeRequest) -> bool:
-    """True when the request carries edited slides or sources to take out."""
+    """True when the request carries edited slides, sources to take out or texts."""
     feedback = body.structured_feedback
     return feedback is not None and bool(
-        feedback.edited_localized_slides or feedback.removed_sources
+        feedback.edited_localized_slides
+        or feedback.removed_sources
+        or feedback.pasted_texts
     )
 
 
@@ -369,7 +372,8 @@ async def ensure_structured_feedback_allowed(
 
     ``edited_localized_slides`` is accepted at every review after the outline;
     ``target_phase`` at design (content only) and final_review; ``edited_text``
-    at final_review only; ``removed_sources`` at the research review only;
+    at final_review only; ``removed_sources`` and
+    ``pasted_texts`` at the research review only;
     ``picture_slides`` at the review of the pictures only.
     """
     feedback = body.structured_feedback
@@ -378,6 +382,8 @@ async def ensure_structured_feedback_allowed(
     checkpoint_phase = await service.read_checkpoint_phase(project_id)
     if feedback.removed_sources and checkpoint_phase != PHASE_RESEARCH:
         raise _refused(ERR_REMOVED_SOURCES_RESEARCH_ONLY)
+    if feedback.pasted_texts and checkpoint_phase != PHASE_RESEARCH:
+        raise _refused(ERR_PASTED_TEXTS_RESEARCH_ONLY)
     if feedback.picture_slides and checkpoint_phase != PHASE_IMAGES:
         raise _refused(ERR_PICTURE_SLIDES_IMAGES_ONLY)
     if feedback.edited_text and checkpoint_phase != PHASE_FINAL_REVIEW:

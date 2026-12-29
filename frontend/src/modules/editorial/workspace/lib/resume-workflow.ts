@@ -28,6 +28,7 @@ import {
 } from "../hooks/use-editorial-workflow-utils";
 import type {
   EditorialReviseOptions,
+  PastedText,
   EditorialWorkflowResumeAcceptedResponse,
   UseEditorialWorkflowResumeParams,
 } from "../hooks/types";
@@ -48,6 +49,7 @@ interface ResumePayload {
     edited_localized_slides?: LocalizedSlideReview[];
     approval_reason?: string;
     removed_sources?: number[];
+    pasted_texts?: PastedText[];
   };
 }
 
@@ -129,6 +131,7 @@ function structuredFeedback(
       : undefined,
     approval_reason: nonEmpty(options?.approvalReason),
     removed_sources: options?.removedSources,
+    pasted_texts: options?.pastedTexts,
   };
   const present = Object.entries(fields).filter(
     ([, value]) => value !== undefined,

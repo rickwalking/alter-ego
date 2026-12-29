@@ -9,7 +9,7 @@ from rag_backend.domain.constants.visual_templates import TEMPLATE_NEON_SHELL
 from rag_backend.domain.models import CarouselProject, ResearchSourceType
 from rag_backend.domain.models.cover_generation import CoverEditJob
 from rag_backend.domain.models.picture_edit import PictureEdit
-from rag_backend.domain.page_details import PageDetails
+from rag_backend.domain.page_details import PageDetails, ReadPage
 
 
 class StrategyNotFoundError(LookupError):
@@ -123,6 +123,13 @@ class PageDetailsTool(Protocol):
     """A research tool that can also tell who published a page, and when."""
 
     async def page_details(self, url: str) -> PageDetails: ...
+
+
+@runtime_checkable
+class PageReadingTool(Protocol):
+    """A research tool that reads a page's text and facts with one request."""
+
+    async def read_page(self, url: str) -> ReadPage: ...
 
 
 @dataclass(frozen=True)

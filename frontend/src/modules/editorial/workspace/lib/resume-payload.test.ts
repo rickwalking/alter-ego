@@ -32,4 +32,15 @@ describe("buildResumePayload", () => {
     });
     expect(payload.structured_feedback).toEqual({ removed_sources: [2] });
   });
+
+  /** Scenario: The pasted text is sent */
+  it("sends the text of a link with its place", async () => {
+    const pastedTexts = [{ position: 1, text: "O texto." }];
+    const payload = await buildResumePayload(ctx, {
+      action: "revise",
+      feedback: "",
+      options: { pastedTexts },
+    });
+    expect(payload.structured_feedback).toEqual({ pasted_texts: pastedTexts });
+  });
 });

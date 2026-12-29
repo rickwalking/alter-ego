@@ -27,6 +27,11 @@ export interface GenerationLogView {
   fetchNextPage: () => Promise<unknown>;
 }
 
+export interface PastedText {
+  position: number;
+  text: string;
+}
+
 export interface EditorialReviseOptions {
   targetPhase?: string;
   editedText?: string;
@@ -35,6 +40,8 @@ export interface EditorialReviseOptions {
   approvalReason?: string;
   /** Sources to take out at the research review, counted from 1. */
   removedSources?: number[];
+  /** Texts of links the app could not read, by their place counted from 1. */
+  pastedTexts?: PastedText[];
 }
 
 export interface UseEditorialWorkflowResumeParams {

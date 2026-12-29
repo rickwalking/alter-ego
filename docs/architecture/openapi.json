@@ -6079,7 +6079,7 @@
         "type": "object"
       },
       "EditorialStructuredFeedback": {
-        "description": "Phase-specific structured feedback for workflow resume (CP-019).\n\n``approval_reason`` is why a person approves a company's carousel below a minimum\nscore; it counts at the final review only, after two failed rounds.\n``removed_sources`` are the sources to take out at the research review,\ncounted from 1. ``picture_slides`` are the slides whose picture is drawn again at\nthe review of the pictures; the others keep theirs.",
+        "description": "Phase-specific structured feedback for workflow resume (CP-019).\n\n``approval_reason`` is why a person approves a company's carousel below a minimum\nscore; it counts at the final review only, after two failed rounds.\n``removed_sources`` are the sources to take out at the research review,\ncounted from 1. ``pasted_texts`` are the texts of links that were not read, at the\nsame review. ``picture_slides`` are the slides whose picture is drawn again at\nthe review of the pictures; the others keep theirs.",
         "properties": {
           "approval_reason": {
             "anyOf": [
@@ -6117,6 +6117,21 @@
               }
             ],
             "title": "Edited Text"
+          },
+          "pasted_texts": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/PastedText"
+                },
+                "maxItems": 10,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pasted Texts"
           },
           "picture_slides": {
             "anyOf": [
@@ -9372,6 +9387,28 @@
           }
         },
         "title": "PartColors",
+        "type": "object"
+      },
+      "PastedText": {
+        "description": "The text of a link the app could not read; ``position`` counts from 1.",
+        "properties": {
+          "position": {
+            "minimum": 1.0,
+            "title": "Position",
+            "type": "integer"
+          },
+          "text": {
+            "maxLength": 10000,
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "position",
+          "text"
+        ],
+        "title": "PastedText",
         "type": "object"
       },
       "PersonaProfileCreate": {

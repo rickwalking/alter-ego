@@ -1,6 +1,6 @@
 """Constants for editorial workflow web-research enrichment.
 
-Hard bounds keep the synchronous workflow-start latency predictable: at most 5
+Hard bounds keep the synchronous workflow-start latency predictable: at most 10
 provided URLs are navigated, never more than 2 Chromium pages at a time, and at
 most 3 DuckDuckGo hits are appended as supplementary sources.
 
@@ -24,7 +24,7 @@ Mojeek does not answer there, and asked together with Yandex it uses up the time
 share.
 """
 
-MAX_URL_SOURCES_SCRAPED = 5
+MAX_URL_SOURCES_SCRAPED = 10
 MAX_CONCURRENT_SCRAPES = 2
 MAX_WEB_SEARCH_RESULTS = 3
 WEB_SEARCH_ENGINES = (

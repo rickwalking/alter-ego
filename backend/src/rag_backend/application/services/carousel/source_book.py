@@ -18,7 +18,11 @@ from rag_backend.application.services.carousel.editorial_workflow_support import
 from rag_backend.domain.constants.prompt_packs import PROMPT_PACK_LEGACY
 from rag_backend.domain.constants.source_reference import SOURCE_KEY_CONTENT
 from rag_backend.domain.source_lines import SourceBook
-from rag_backend.domain.source_reference import SourceReference, references_of
+from rag_backend.domain.source_reference import (
+    SourceReference,
+    is_unread,
+    references_of,
+)
 
 
 def source_book(
@@ -32,9 +36,10 @@ def source_book(
     """
     if prompts_of(mode).pack != PROMPT_PACK_LEGACY:
         return None
+    read = [source for source in given.sources if not is_unread(source)]
     quotes = mode.quotes if mode else ()
     pages = [
-        *references_of(given.sources),
+        *references_of(read),
         *references_of([{"url": url} for url in (mode.news_sources if mode else ())]),
         *(
             SourceReference(address=quote.url, author=quote.name)
@@ -42,7 +47,7 @@ def source_book(
             if quote.url
         ),
     ]
-    texts = [source.get(SOURCE_KEY_CONTENT, "") for source in given.sources]
+    texts = [source.get(SOURCE_KEY_CONTENT, "") for source in read]
     return SourceBook(
         references=tuple({page.address: page for page in reversed(pages)}.values()),
         given="\n".join([given.brief, *notes, *texts]),

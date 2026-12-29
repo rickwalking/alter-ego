@@ -56,6 +56,10 @@ ERR_UNSAFE_REDIRECT = "research_url_redirected_to_unsafe_target"
 ERR_TOO_MANY_REDIRECTS = "research_url_too_many_redirects"
 
 RESEARCH_FETCH_DEADLINE_SECONDS = 15.0
+RESEARCH_BUSY_STATUSES = frozenset({429, 503})
+RESEARCH_BUSY_PAUSES_SECONDS = (2.0, 4.0)
+RESEARCH_BUSY_LONGEST_PAUSE_SECONDS = 10.0
+HEADER_RETRY_AFTER = "retry-after"
 HEADER_USER_AGENT = "user-agent"
 HEADER_ACCEPT = "accept"
 HEADER_ACCEPT_LANGUAGE = "accept-language"

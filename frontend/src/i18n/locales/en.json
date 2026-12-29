@@ -1122,6 +1122,12 @@
     "review": {
       "researchTitle": "Research findings",
       "findingFallback": "Finding {index}",
+      "unreadLink": {
+        "tell": "I could not read this link.",
+        "tellAndAsk": "I could not read this link. Open the page, copy its text and paste it here. You can also go on without it.",
+        "label": "Text of {source}",
+        "send": "Use this text"
+      },
       "removeSource": "Remove",
       "removeSourceLabel": "Remove the source {source}",
       "findingPoints": "Show the {count} passages",
@@ -1250,6 +1256,7 @@
       "versionConflict": "This carousel changed in another session. Refresh the page and try again.",
       "resumeCodes": {
         "edited_localized_slides_phase_not_allowed": "Manual fixes cannot be submitted at this step right now. Your edits are still here; refresh the page and try again.",
+        "pasted_texts_research_only": "The review of the research is over. Refresh the page.",
         "picture_slides_images_only": "The review of the pictures is over. Refresh the page.",
         "structured_feedback_final_review_only": "This kind of change can only be submitted at the final review.",
         "send_back_target_phase_not_allowed": "The workflow cannot be sent back to that step from here.",

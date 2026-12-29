@@ -110,3 +110,16 @@ class TestSanitizeEditedSlidesMarkdownAndXss:
         assert "<" not in heading and ">" not in heading
         assert "Keep" in heading
         assert "(" not in body and ")" not in body
+
+
+def test_pasted_texts_are_cleaned() -> None:
+    """Scenario: Pasted text takes the place of the link."""
+    feedback = EditorialStructuredFeedback(
+        pasted_texts=[
+            {"position": 1, "text": " <b>Texto</b> "},
+            {"position": 2, "text": "  "},
+        ]
+    )
+    assert sanitize_structured_feedback(feedback) == {
+        "pasted_texts": [{"position": 1, "text": "Texto"}]
+    }

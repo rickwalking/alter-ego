@@ -4,6 +4,7 @@ from __future__ import annotations
 
 SOURCE_KEY_TITLE = "title"
 SOURCE_KEY_CONTENT = "content"
+SOURCE_KEY_TYPE = "source_type"
 SOURCE_KEY_ADDRESS = "url"
 SOURCE_KEY_PUBLISHER = "publisher"
 SOURCE_KEY_AUTHOR = "author"
@@ -62,5 +63,6 @@ __all__ = [
     "SOURCE_KEY_PUBLISHED",
     "SOURCE_KEY_PUBLISHER",
     "SOURCE_KEY_TITLE",
+    "SOURCE_KEY_TYPE",
     "SOURCE_WORDS",
 ]

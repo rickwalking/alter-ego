@@ -1122,6 +1122,12 @@
     "review": {
       "researchTitle": "Achados de pesquisa",
       "findingFallback": "Achado {index}",
+      "unreadLink": {
+        "tell": "Não consegui ler este link.",
+        "tellAndAsk": "Não consegui ler este link. Abra a página, copie o texto e cole aqui. Se preferir, siga sem ele.",
+        "label": "Texto de {source}",
+        "send": "Usar este texto"
+      },
       "removeSource": "Tirar",
       "removeSourceLabel": "Tirar a fonte {source}",
       "findingPoints": "Ver os {count} trechos",
@@ -1250,6 +1256,7 @@
       "versionConflict": "Este carrossel foi alterado em outra sessão. Atualize a página e tente novamente.",
       "resumeCodes": {
         "edited_localized_slides_phase_not_allowed": "As correções manuais não podem ser enviadas nesta etapa agora. Suas edições continuam aqui; atualize a página e tente de novo.",
+        "pasted_texts_research_only": "A revisão da pesquisa já terminou. Atualize a página.",
         "picture_slides_images_only": "O carrossel já saiu da revisão das imagens. Atualize a página.",
         "structured_feedback_final_review_only": "Este tipo de ajuste só pode ser enviado na revisão final.",
         "send_back_target_phase_not_allowed": "Não é possível devolver o fluxo para essa etapa a partir daqui.",

@@ -39,7 +39,8 @@ async def _read(
     return details if isinstance(details, PageDetails) else PageDetails()
 
 
-def _described(source: dict[str, str], details: PageDetails) -> dict[str, str]:
+def described(source: dict[str, str], details: PageDetails) -> dict[str, str]:
+    """The source with the facts its page states."""
     published = details.published or day_in_address(source[SOURCE_KEY_ADDRESS])
     facts = {
         SOURCE_KEY_PUBLISHER: sanitize_web_content(details.publisher),
@@ -60,10 +61,10 @@ async def with_page_details(
     found = await asyncio.gather(
         *(_read(sources[at][SOURCE_KEY_ADDRESS], tool, slots) for at in pages)
     )
-    described = list(sources)
+    told = list(sources)
     for at, details in zip(pages, found, strict=True):
-        described[at] = _described(sources[at], details)
-    return described
+        told[at] = described(sources[at], details)
+    return told
 
 
-__all__ = ["with_page_details"]
+__all__ = ["described", "with_page_details"]

@@ -18,12 +18,13 @@ from rag_backend.domain.constants.source_reference import (
     SOURCE_KEY_PUBLISHER,
 )
 from rag_backend.domain.run_work import WORK_SUMMING_UP, RunWork, site_of, tell_work
-from rag_backend.domain.source_reference import reference_of
+from rag_backend.domain.source_reference import is_unread, reference_of
 from rag_backend.modules.business_profile import SEED_SOURCE_TYPE
 
 _SOURCE_TYPE = "source_type"
 _CONTENT = "content"
 _ARTICLE = "Art. "
+FINDING_UNREAD = "unread"
 
 
 class SourceReader(Protocol):
@@ -41,6 +42,22 @@ def own_source_findings(source: Mapping[str, str]) -> dict[str, object] | None:
     lines = source.get(_CONTENT, "").splitlines()
     articles = [line.strip() for line in lines if line.startswith(_ARTICLE)]
     return {"key_points": articles, "summary": "", "from_studio": True}
+
+
+def unread_finding(source: Mapping[str, str]) -> dict[str, object] | None:
+    """What is shown for a link nobody could read; None for a source with text.
+
+    No model sees it: from an address alone it would write what it remembers.
+    """
+    if not is_unread(source):
+        return None
+    address = source.get(_CONTENT, "").strip()
+    return {
+        SOURCE_KEY_ADDRESS: address,
+        "key_points": [],
+        "summary": "",
+        FINDING_UNREAD: True,
+    }
 
 
 def _known_facts(source: Mapping[str, str]) -> dict[str, object]:
@@ -72,12 +89,14 @@ async def synthesize_research(
                 site=site_of(source.get("url", "")),
             )
         )
-        extracted = own_source_findings(
-            source
-        ) or await source_agent.extract_key_points(
-            title=source.get("title", ""),
-            content=source.get("content", ""),
-            source_type=source.get("source_type", SOURCE_TYPE_DOCUMENT),
+        extracted = (
+            own_source_findings(source)
+            or unread_finding(source)
+            or await source_agent.extract_key_points(
+                title=source.get("title", ""),
+                content=source.get("content", ""),
+                source_type=source.get("source_type", SOURCE_TYPE_DOCUMENT),
+            )
         )
         research_findings.append({
             "source": source.get("title", ""),
@@ -87,4 +106,4 @@ async def synthesize_research(
     return research_findings
 
 
-__all__ = ["own_source_findings", "synthesize_research"]
+__all__ = ["own_source_findings", "synthesize_research", "unread_finding"]

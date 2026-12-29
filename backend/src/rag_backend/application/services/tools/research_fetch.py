@@ -15,6 +15,8 @@ Parity with the old Chromium navigation (QA r3 Q5):
   ``UnsupportedResearchContentError``; every caller already treats a failed
   scrape as "skip this source", as it did when Chromium failed on a download.
 * An answer other than 2xx raises it too: the text of an error page is not a source.
+* A busy page (429, 503) is asked again after a pause, inside the same deadline. One
+  that asks for a longer pause is given up at once.
 * Requests carry a realistic browser User-Agent, Accept and Accept-Language.
 * The charset is the header's, else the page's ``<meta charset>`` /
   ``http-equiv``, else UTF-8 with undecodable bytes replaced.
@@ -48,6 +50,7 @@ from rag_backend.domain.constants.url_safety import (
     ERR_UNSUPPORTED_CONTENT,
     HEADER_CONTENT_TYPE,
     HEADER_LOCATION,
+    HEADER_RETRY_AFTER,
     HTTP_METHOD_GET,
     LOG_URL_BLOCKED,
     LOG_URL_HTTP_STATUS,
@@ -58,6 +61,9 @@ from rag_backend.domain.constants.url_safety import (
     META_CHARSET_SCAN_BYTES,
     META_SCAN_ENCODING,
     REDIRECT_STATUSES,
+    RESEARCH_BUSY_LONGEST_PAUSE_SECONDS,
+    RESEARCH_BUSY_PAUSES_SECONDS,
+    RESEARCH_BUSY_STATUSES,
     RESEARCH_FETCH_DEADLINE_SECONDS,
     RESEARCH_FETCH_MAX_BYTES,
     RESEARCH_FETCH_TIMEOUT_SECONDS,
@@ -76,6 +82,14 @@ _RESOURCE_HINT = re.compile(RESOURCE_HINT_PATTERN, re.IGNORECASE)
 
 class UnsupportedResearchContentError(Exception):
     """Not text (PDF, image, binary) or an error page: skip this source."""
+
+
+class BusyPageError(UnsupportedResearchContentError):
+    """The site asks to come back later; ``wait`` is after how many seconds."""
+
+    def __init__(self, wait: float) -> None:
+        super().__init__(ERR_HTTP_STATUS)
+        self.wait = wait
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -116,7 +130,7 @@ class GuardedDocumentFetcher:
         current = url
         for _hop in range(RESEARCH_MAX_REDIRECTS + 1):
             await self._require_allowed(current)
-            hop = await self._get(current)
+            hop = await self._get_patiently(current)
             if hop.location is None:
                 return FetchedDocument(
                     final_url=current, html=hop.body, media_type=hop.media_type
@@ -131,6 +145,16 @@ class GuardedDocumentFetcher:
         logger.warning(LOG_URL_BLOCKED, url=url)
         raise UnsafeResearchTargetError(ERR_UNSAFE_REDIRECT)
 
+    async def _get_patiently(self, url: str) -> _Hop:
+        for pause in RESEARCH_BUSY_PAUSES_SECONDS:
+            try:
+                return await self._get(url)
+            except BusyPageError as busy:
+                if busy.wait > RESEARCH_BUSY_LONGEST_PAUSE_SECONDS:
+                    raise
+                await asyncio.sleep(max(pause, busy.wait))
+        return await self._get(url)
+
     async def _get(self, url: str) -> _Hop:
         async with self._client.stream(HTTP_METHOD_GET, url) as response:
             location = response.headers.get(HEADER_LOCATION)
@@ -142,10 +166,18 @@ class GuardedDocumentFetcher:
         return _Hop(location=None, body=body, media_type=media_type)
 
 
+def _asked_wait(response: httpx.Response) -> float:
+    """The seconds the site asks for; 0 when it gives none or a date."""
+    raw = response.headers.get(HEADER_RETRY_AFTER, "").strip()
+    return float(raw) if raw.isascii() and raw.isdigit() else 0.0
+
+
 def _require_success(url: str, response: httpx.Response) -> None:
     if response.is_success:
         return
     logger.warning(LOG_URL_HTTP_STATUS, url=url, status=response.status_code)
+    if response.status_code in RESEARCH_BUSY_STATUSES:
+        raise BusyPageError(_asked_wait(response))
     raise UnsupportedResearchContentError(ERR_HTTP_STATUS)
 
 
@@ -216,6 +248,7 @@ async def fetch_public_document(url: str) -> FetchedDocument:
 
 
 __all__ = [
+    "BusyPageError",
     "FetchedDocument",
     "GuardedDocumentFetcher",
     "UnsupportedResearchContentError",
