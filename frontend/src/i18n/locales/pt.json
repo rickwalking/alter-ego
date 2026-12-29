@@ -2847,7 +2847,7 @@
       "waiting": "Há mudanças no editor de slides que ainda não foram aplicadas. Se você aprovar agora, elas ficam de fora.",
       "waitingLink": "Finalizar ou desfazer as mudanças",
       "loading": "Abrindo os slides",
-      "notReady": "Os slides ainda não foram escritos. Volte quando os textos estiverem prontos.",
+      "notReady": "Ainda não dá para editar os slides. Esta página os abre sozinha quando estiverem prontos.",
       "failed": "Não foi possível abrir os slides.",
       "retry": "Tentar de novo",
       "back": "Voltar ao carrossel"

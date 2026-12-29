@@ -7,7 +7,7 @@ import { NeonButton } from "@/components/atoms/neon-button";
 import { DASHBOARD_ROUTES } from "@/constants/dashboard-routes";
 import { cn } from "@/lib/utils";
 import { REFUSAL_CODES } from "../constants";
-import { useSlideEditorQuery } from "../hooks/use-slide-queries";
+import { useCurrentSlides } from "../hooks/use-slide-queries";
 import { refusalOf } from "../lib/refusal";
 import type {
   EditorUnavailableProps,
@@ -48,7 +48,7 @@ export function SlideEditorPage({
   fontClassName,
   step,
 }: Readonly<SlideEditorPageProps>): React.ReactElement {
-  const { data, error, refetch } = useSlideEditorQuery(projectId);
+  const { data, error, refetch } = useCurrentSlides(projectId);
   const [opened, setOpened] = useState<OpenedEditor>({
     times: 0,
     made: null,
