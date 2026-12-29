@@ -89,7 +89,7 @@ export function NeonSidebar({
         }}
       >
         <LanguageSwitcher currentLocale={locale} variant="neon" />
-        {personal ? null : (
+        {deployment.personal ? null : (
           <div className="mt-2">
             <AppearanceSwitch />
           </div>
