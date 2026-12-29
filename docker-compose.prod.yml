@@ -345,6 +345,8 @@ services:
     volumes:
       - ./nginx/nginx.conf.ssl:/etc/nginx/nginx.conf:ro
       - ./nginx/ssl:/etc/nginx/ssl:ro
+      - ./nginx/.htpasswd-arvore:/etc/nginx/.htpasswd-arvore:ro
+      - ./nginx/private:/usr/share/nginx/private:ro
       - certbot_data:/etc/letsencrypt
       - certbot_www:/var/www/certbot
     # Fixed address: the backend trusts X-Forwarded-For from this peer only.

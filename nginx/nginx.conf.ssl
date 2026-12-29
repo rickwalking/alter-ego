@@ -158,6 +158,18 @@ http {
             proxy_set_header X-Forwarded-Proto $real_scheme;
         }
 
+        # Árvore genealógica da família — página estática, fora da aplicação.
+        # Protegida por senha (HTTP Basic) e marcada no-store, para que nem o
+        # Cloudflare nem o navegador guardem cópia. Traz dados de pessoas vivas.
+        location = /arvore {
+            auth_basic "Arvore da familia";
+            auth_basic_user_file /etc/nginx/.htpasswd-arvore;
+            alias /usr/share/nginx/private/arvore.html;
+            default_type text/html;
+            add_header Cache-Control "private, no-store, must-revalidate" always;
+            add_header X-Robots-Tag "noindex, nofollow, noarchive" always;
+        }
+
         # No-JavaScript sign-in (POST /auth/login on Next.js): rate-limited per client
         # IP here, because the backend's login limit only sees the frontend container.
         location = /auth/login {
