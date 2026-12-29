@@ -1,6 +1,6 @@
 # AE-0778 — No text tells an experience the author never told
 
-Status: In Development
+Status: Review
 Tier: T2
 Priority: High
 Type: Bug
@@ -38,7 +38,7 @@ forbids it, so asking alone is not enough.
 - [x] WHEN a text tells nothing made up THEN it SHALL stay letter for letter.
 - [x] WHEN a person picked the opening or asked for a sentence THEN it SHALL count as told.
 - [x] WHEN the check fails THEN the texts SHALL go on as written and the failure SHALL be logged.
-- [ ] Tried with the real model.
+- [x] Tried with the real model.
 - [ ] Seen on the live site.
 
 ## Gherkin Scenarios
@@ -56,7 +56,7 @@ forbids it, so asking alone is not enough.
 
 ## Progress Log
 
-- 2026-12-28: built with tests.
+- 2026-12-28: built with tests, then tried with a real model by a second session.
 
 ## Files Touched
 
