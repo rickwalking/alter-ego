@@ -31,6 +31,7 @@ from rag_backend.application.services.carousel.owner_autofix_fill import (
     CLOSING_BUDGET,
     FEATURE_BUDGET,
     SUMMARY_BUDGET,
+    UNCUT_BUDGET,
     FillSource,
     ItemBudget,
     build_items,
@@ -59,6 +60,7 @@ from rag_backend.domain.constants.workflow_state_fields import (
 _FEATURES = "features"
 _SUMMARY_POINTS = "summary_points"
 _ACTIONS = "actions"
+FILLED_LISTS = (_FEATURES, _SUMMARY_POINTS, _ACTIONS)
 _BODY = "body"
 _TITLE = "title"
 _KEY_POINTS = "key_points"
@@ -77,11 +79,19 @@ class SlideOutline:
 
 @dataclass(frozen=True)
 class StructureFillContext:
-    """The contract's allowed icons and the outline, by slide index."""
+    """The contract's allowed icons and the outline, by slide index.
+
+    ``keeps_whole`` leaves a long text uncut, for a caller that has it shortened.
+    """
 
     icons: tuple[str, ...] = ()
     outline: Mapping[int, SlideOutline] = field(default_factory=dict)
     summary_budget: ItemBudget = SUMMARY_BUDGET
+    keeps_whole: bool = False
+
+    def item_budget(self, budget: ItemBudget) -> ItemBudget:
+        """Where the items are cut."""
+        return UNCUT_BUDGET if self.keeps_whole else budget
 
 
 def summary_budget_of(copy_budgets: Mapping[str, TextBudget]) -> ItemBudget:
@@ -176,7 +186,7 @@ def _feature_items(
         FillSource(
             pairs=key_point_pairs(points, FEATURE_BUDGET.title),
             icons=context.icons,
-            budget=FEATURE_BUDGET,
+            budget=context.item_budget(FEATURE_BUDGET),
         )
     )
 
@@ -188,7 +198,7 @@ def _summary_items(
         FillSource(
             pairs=_summary_pairs(payload, slide.index, context),
             icons=context.icons,
-            budget=context.summary_budget,
+            budget=context.item_budget(context.summary_budget),
         )
     )
 
@@ -199,7 +209,11 @@ def _action_items(
     points = context.outline.get(slide.index, SlideOutline()).key_points
     pairs = key_point_pairs(points, CLOSING_BUDGET.title)[:MIN_CLOSING_ACTIONS]
     return build_items(
-        FillSource(pairs=pairs, icons=context.icons, budget=CLOSING_BUDGET)
+        FillSource(
+            pairs=pairs,
+            icons=context.icons,
+            budget=context.item_budget(CLOSING_BUDGET),
+        )
     )
 
 
@@ -268,6 +282,7 @@ def mirror_missing_items(
 
 
 __all__ = [
+    "FILLED_LISTS",
     "SlideOutline",
     "SlideRef",
     "StructureFillContext",
