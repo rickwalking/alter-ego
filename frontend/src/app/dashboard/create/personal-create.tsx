@@ -53,7 +53,8 @@ export function PersonalCreate(): React.ReactElement {
   const t = useTranslations("create");
   const creation = useCreateWithCover();
   const { clearError } = creation;
-  const { data: catalog, isLoading: themesLoading } = usePaletteCatalog();
+  const palettes = usePaletteCatalog();
+  const { data: catalog, isLoading: themesLoading } = palettes;
   const themeOptions = useMemo(
     () => buildThemeOptions(catalog, locale, t("themes.auto")),
     [catalog, locale, t],
@@ -165,6 +166,7 @@ export function PersonalCreate(): React.ReactElement {
               onChange={handleChange}
               themeOptions={themeOptions}
               themesLoading={themesLoading}
+              onThemesRetry={palettes.isError ? palettes.refetch : undefined}
             />
           </div>
           <CreateSidebar

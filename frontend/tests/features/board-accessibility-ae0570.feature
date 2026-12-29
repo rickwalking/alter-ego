@@ -28,7 +28,7 @@ Feature: The workflow board is keyboard and screen reader accessible
     When I choose "Arquivados"
     Then the URL carries archived=1 and the top bar title reads "Arquivados"
     When I choose "Ativos"
-    Then the URL drops archived and the title reads "Quadro de Workflow"
+    Then the URL drops archived and the title reads "Quadro de produção"
 
   Scenario: The archive action lives behind a per-card overflow menu
     Given a card I may archive

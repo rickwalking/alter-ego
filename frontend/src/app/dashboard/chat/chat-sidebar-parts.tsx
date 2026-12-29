@@ -91,6 +91,8 @@ export function ChatSidebarNoMatches({
 
 /** How to read again what could not be read. */
 export interface ChatSidebarRetry {
+  /** What failed: a key of the `loadProblem` texts. */
+  what: string;
   onRetry: () => void;
   retrying: boolean;
 }
@@ -102,9 +104,7 @@ export function ChatSidebarProblem({
   problem?: ChatSidebarRetry | null;
 }>): React.ReactElement | null {
   if (!problem) return null;
-  return (
-    <LoadProblem what="conversations" className="px-3 py-2.5" {...problem} />
-  );
+  return <LoadProblem className="px-3 py-2.5" {...problem} />;
 }
 
 /** Loads the next page of conversations; hidden when there is none. */

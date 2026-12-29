@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@/test/utils";
+import en from "@/i18n/locales/en.json";
 import { INITIAL_CREATE_FORM_STATE } from "@/app/dashboard/create/types";
 import { LIGHT_THEME_IMAGE_PRESET } from "@/constants/create";
 import type { ThemeOption } from "@/app/dashboard/create/theme-options";
@@ -91,5 +92,23 @@ describe("CreateThemeSection", () => {
       />,
     );
     expect(screen.getByRole("note")).toHaveTextContent(/Flat Editorial/);
+  });
+
+  // Scenario: The themes cannot be read (small-studio-fixes-ae0785)
+  it("says that the themes could not be read, and reads them again", () => {
+    const onThemesRetry = vi.fn();
+    render(
+      <CreateThemeSection
+        form={INITIAL_CREATE_FORM_STATE}
+        onChange={vi.fn()}
+        themeOptions={THEME_OPTIONS}
+        onThemesRetry={onThemesRetry}
+      />,
+    );
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      en.loadProblem.palettes,
+    );
+    fireEvent.click(screen.getByRole("button", { name: en.loadProblem.retry }));
+    expect(onThemesRetry).toHaveBeenCalledTimes(1);
   });
 });

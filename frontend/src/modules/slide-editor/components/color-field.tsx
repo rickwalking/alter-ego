@@ -38,7 +38,7 @@ export function ColorField({
         <button
           type="button"
           aria-label={t("clearColorOf", { label })}
-          className="min-h-11 text-neon-cyan underline underline-offset-4 disabled:opacity-50 lg:min-h-8"
+          className="min-h-11 min-w-11 text-neon-cyan underline underline-offset-4 disabled:opacity-50 lg:min-h-8"
           onClick={onClear}
         >
           {t("clearColor")}

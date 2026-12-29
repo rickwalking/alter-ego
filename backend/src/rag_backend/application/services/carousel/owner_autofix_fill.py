@@ -6,11 +6,14 @@ A content slide without a body gets 3-4 features from those key points; a
 summary slide without enough points gets them from its key points, or else
 from the titles and first key points of the content slides. Each item takes
 the contract's allowed icon for its position. Titles and bodies respect the
-contract copy budgets, cut at a word boundary.
+contract copy budgets, cut at the end of a sentence, else at a word boundary; with
+``UNCUT_BUDGET`` they stay whole, for a caller that shortens them with a model.
 """
 
 from __future__ import annotations
 
+import re
+import sys
 from dataclasses import dataclass
 
 from rag_backend.application.services.carousel.copy_hygiene_text import (
@@ -49,6 +52,7 @@ SUMMARY_BUDGET = ItemBudget(title=SUMMARY_TITLE_MAX_CHARS, body=SUMMARY_BODY_MAX
 CLOSING_BUDGET = ItemBudget(
     title=CLOSING_ACTION_TITLE_MAX_CHARS, body=CLOSING_ACTION_BODY_MAX_CHARS
 )
+UNCUT_BUDGET = ItemBudget(title=sys.maxsize, body=sys.maxsize)
 
 
 @dataclass(frozen=True)
@@ -61,6 +65,8 @@ class FillSource:
 
 
 _COMMA = ", "
+_SENTENCE_END = re.compile(r"[.!?](?=\s)")
+_SENTENCES_MIN_SHARE = 3
 
 
 def _drop_dangling(words: list[str]) -> list[str]:
@@ -71,11 +77,26 @@ def _drop_dangling(words: list[str]) -> list[str]:
     return kept
 
 
-def _cut(text: str, limit: int) -> str:
-    """At most ``limit`` characters, cut at a word boundary, never on a connector."""
+def _whole_sentences(text: str, limit: int) -> str:
+    """The sentences that fit in ``limit`` characters, or "" when none does.
+
+    What fills less than a third of it says too little ("1.", "Dr.").
+    """
+    ends = [match.end() for match in _SENTENCE_END.finditer(text)]
+    fitting = [end for end in ends if limit // _SENTENCES_MIN_SHARE <= end <= limit]
+    return text[: fitting[-1]] if fitting else ""
+
+
+def cut_text(text: str, limit: int) -> str:
+    """At most ``limit`` characters: whole sentences, else whole words.
+
+    A cut between words never ends on a connector.
+    """
     clean = " ".join(text.split())
     if len(clean) <= limit:
         return clean
+    if sentences := _whole_sentences(clean, limit):
+        return sentences
     head = clean[: limit + 1].rsplit(" ", 1)[0].rstrip(" ,;:.-\u2013\u2014")
     return " ".join(_drop_dangling(head.split())) or head
 
@@ -135,8 +156,8 @@ def _item(pair: tuple[str, str], icon: str, budget: ItemBudget) -> dict[str, obj
     title, body = pair
     return {
         _ICON_NAME: icon,
-        _TITLE: capitalize_first_letter(_cut(title, budget.title)),
-        _BODY: capitalize_first_letter(_cut(body, budget.body)),
+        _TITLE: capitalize_first_letter(cut_text(title, budget.title)),
+        _BODY: capitalize_first_letter(cut_text(body, budget.body)),
     }
 
 
@@ -156,9 +177,11 @@ __all__ = [
     "CLOSING_BUDGET",
     "FEATURE_BUDGET",
     "SUMMARY_BUDGET",
+    "UNCUT_BUDGET",
     "FillSource",
     "ItemBudget",
     "build_items",
+    "cut_text",
     "key_point_pairs",
     "split_key_point",
 ]

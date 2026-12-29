@@ -11,6 +11,12 @@ import type { Conversation } from "@/schemas/chat";
 import type { ChatSidebarRetry } from "./chat-sidebar-parts";
 import { filterConversations } from "./chat-sidebar-filter";
 
+/** What the sidebar could not read: keys of the `loadProblem` texts. */
+const PROBLEMS = {
+  LIST: "conversations",
+  SEARCH: "conversationSearch",
+} as const;
+
 /** How long typing pauses before the server is asked to search. */
 export const SIDEBAR_SEARCH_DEBOUNCE_MS = 300;
 
@@ -29,7 +35,7 @@ export interface SidebarConversations {
     hasMore: boolean;
     onLoadMore: () => void;
     loadingMore: boolean;
-    /** The conversations, or the next page of them, could not be read. */
+    /** The conversations, the next page or the search could not be read. */
     problem: ChatSidebarRetry | null;
   };
 }
@@ -46,6 +52,21 @@ function useSettled(query: string): string {
     };
   }, [query]);
   return settled;
+}
+
+/** What to say when the typed search could not be answered. */
+function searchProblem(
+  query: string,
+  search: ReturnType<typeof useConversationSearch>,
+): ChatSidebarRetry | null {
+  if (!query.trim() || !search.isError) {
+    return null;
+  }
+  return {
+    what: PROBLEMS.SEARCH,
+    onRetry: () => void search.refetch(),
+    retrying: search.isFetching,
+  };
 }
 
 /** The loaded matches first, then server matches from older pages, no repeats. */
@@ -98,8 +119,12 @@ export function useSidebarConversations(
       onLoadMore: () => void pages.fetchNextPage(),
       loadingMore: pages.isFetchingNextPage,
       problem: pages.isError
-        ? { onRetry: readAgain, retrying: pages.isFetching }
-        : null,
+        ? {
+            what: PROBLEMS.LIST,
+            onRetry: readAgain,
+            retrying: pages.isFetching,
+          }
+        : searchProblem(query, search),
     },
   };
 }

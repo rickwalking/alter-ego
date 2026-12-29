@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { LIGHT_THEME_IMAGE_PRESET, IMAGE_PRESETS } from "@/constants/create";
 import { NEON_CYAN, TEXT_MUTED } from "@/constants/neon";
+import { LoadProblem } from "@/components/molecules/load-problem";
 import type { CreateCarouselFormState } from "@/app/dashboard/create/types";
 import {
   findThemeMode,
@@ -27,6 +28,8 @@ export interface CreateThemeSectionProps {
   /** Theme options from the dynamic catalog (roots + active custom + auto). */
   themeOptions: readonly ThemeOption[];
   themesLoading?: boolean;
+  /** Reads the themes again; there when they could not be read. */
+  onThemesRetry?: () => unknown;
 }
 
 /**
@@ -38,6 +41,7 @@ export function CreateThemeSection({
   onChange,
   themeOptions,
   themesLoading = false,
+  onThemesRetry,
 }: Readonly<CreateThemeSectionProps>): React.ReactElement {
   const t = useTranslations("create");
   const selectedIsLight =
@@ -89,6 +93,13 @@ export function CreateThemeSection({
                 </option>
               ))}
             </select>
+          )}
+          {onThemesRetry && (
+            <LoadProblem
+              what="palettes"
+              onRetry={onThemesRetry}
+              className="mt-2"
+            />
           )}
           {selectedIsLight && (
             <p

@@ -20,9 +20,9 @@
       "rubrics": "Rubricas",
       "palettes": "Paletas",
       "blogPosts": "Posts do Blog",
-      "workflow": "Workflow",
+      "workflow": "Produção",
       "calendar": "Calendário",
-      "analytics": "Analytics",
+      "analytics": "Métricas",
       "admin": "Admin",
       "openMenu": "Abrir menu",
       "closeMenu": "Fechar menu"
@@ -31,11 +31,11 @@
       "sectionMain": "Principal",
       "sectionContent": "Conteúdo",
       "sectionManagement": "Gestão",
-      "dashboard": "Dashboard",
+      "dashboard": "Painel",
       "chat": "Chat",
       "createCarousel": "Criar Carrossel",
       "blogPosts": "Posts do Blog",
-      "workflowBoard": "Workflow",
+      "workflowBoard": "Produção",
       "calendar": "Calendário",
       "rubrics": "Rubricas",
       "personas": "Personas",
@@ -43,7 +43,7 @@
       "ariaLabel": "Navegação lateral",
       "palettes": "Paletas",
       "knowledge": "Base de Conhecimento",
-      "analytics": "Analytics",
+      "analytics": "Métricas",
       "sectionAdmin": "Administração",
       "adminUsers": "Usuários",
       "queue": "Fila"
@@ -422,9 +422,9 @@
       "imageGuidanceLabel": "Direção de Imagem (opcional)",
       "imageGuidancePlaceholder": "ex.: porto enevoado ao entardecer, oficina retrofuturista, rua neon chuvosa",
       "imageGuidanceHint": "máx. 500 caracteres — orienta o cenário/fundo das imagens de cada slide; o estilo e a paleta da marca permanecem fixos",
-      "sectionTopic": "Tópico e brief",
+      "sectionTopic": "Tópico e briefing",
       "maxChars": "máx. {max} caracteres",
-      "briefLabel": "Brief / Nicho",
+      "briefLabel": "Briefing / Nicho",
       "briefHint": "opcional, máx. {max} caracteres — se vazio, usa o tópico",
       "briefPlaceholder": "O que este carrossel deve cobrir?",
       "sectionTemplate": "Estilo de template",
@@ -479,11 +479,11 @@
       "nextSlide": "Próximo slide"
     },
     "futureStep": "Esta etapa ainda não foi alcançada. O fluxo está atualmente em {phase}.",
-    "startWorkflowHint": "Inicie o fluxo na aba Brief para executar esta fase.",
+    "startWorkflowHint": "Inicie o fluxo na aba Briefing para executar esta fase.",
     "stepHistory": {
       "historicalHint": "Fase concluída: {phase}. Visualização somente leitura.",
       "researchTitle": "{count} fontes de pesquisa",
-      "outlineTitle": "{count} slides no outline",
+      "outlineTitle": "{count} slides no roteiro",
       "empty": "Ainda não há artefatos salvos para esta etapa.",
       "untitledSlide": "Slide sem título"
     },
@@ -557,7 +557,7 @@
         "phase_succeeded": "Fase concluída",
         "phase_failed": "Fase falhou",
         "phase_artifacts": "Artefatos da fase atualizados",
-        "persona_scored": "Scores de persona atualizados",
+        "persona_scored": "Notas de persona atualizadas",
         "content_gate": "Gate de conteúdo verificado",
         "image_job_started": "Job de imagem iniciado",
         "image_job_reused": "Job de imagem reutilizado",
@@ -574,7 +574,7 @@
       },
       "details": {
         "violations": "{count} violações",
-        "personaScore": "Menor score de persona: {score}",
+        "personaScore": "Menor nota de persona: {score}",
         "imageJob": "Job de imagem: {id}",
         "retryDelay": "Nova tentativa em {seconds}s",
         "pages": "{count} páginas do PDF"
@@ -675,9 +675,9 @@
       "loadFailed": "Não foi possível carregar suas fotos. Recarregue a página."
     },
     "phases": {
-      "brief": "Brief",
+      "brief": "Briefing",
       "research": "Pesquisa",
-      "outline": "Outline",
+      "outline": "Roteiro",
       "content": "Conteúdo",
       "design": "Design",
       "images": "Imagens",
@@ -727,7 +727,7 @@
       "topic": "Tópico",
       "status": "Status",
       "audience": "Público",
-      "brief": "Brief",
+      "brief": "Briefing",
       "phase": "Fase"
     },
     "errors": {
@@ -742,7 +742,7 @@
       "fields": {
         "topic": "Tópico",
         "audience": "Público-alvo",
-        "niche": "Brief / Nicho",
+        "niche": "Briefing / Nicho",
         "custom_visual_details": "Direção de imagem",
         "pov_thesis": "Tese",
         "pov_personal_proof": "Prova pessoal",
@@ -1018,7 +1018,7 @@
       "title": "Prévia SEO",
       "analyze": "Analisar SEO",
       "analyzing": "Analisando...",
-      "score": "Score: {score}",
+      "score": "Nota: {score}",
       "platform": {
         "google": "Google",
         "twitter": "Twitter/X",
@@ -1029,7 +1029,7 @@
       "title": "Verificação de Acessibilidade",
       "runCheck": "Executar Verificação",
       "checking": "Verificando...",
-      "score": "Score: {score}",
+      "score": "Nota: {score}",
       "noIssues": "Nenhum problema de acessibilidade encontrado",
       "hint": "Execute a verificação para validar alt text e estrutura de headings"
     },
@@ -1085,7 +1085,7 @@
     "sendBack": {
       "phases": {
         "research": "Pesquisa",
-        "outline": "Outline",
+        "outline": "Roteiro",
         "content": "Conteúdo",
         "design": "Design",
         "images": "Imagens"
@@ -1103,7 +1103,7 @@
     },
     "progress": {
       "research": "Sintetizando achados de pesquisa…",
-      "outline": "Gerando outline do carrossel…",
+      "outline": "Gerando o roteiro do carrossel…",
       "content": "Redigindo textos dos slides…",
       "design": "Aplicando tokens de design…",
       "images": "Gerando imagens dos slides…",
@@ -1112,7 +1112,7 @@
     },
     "artifacts": {
       "title": "Artefatos gerados",
-      "outlineSlides": "{count, plural, one {# slide no outline} other {# slides no outline}}",
+      "outlineSlides": "{count, plural, one {# slide no roteiro} other {# slides no roteiro}}",
       "contentDrafts": "{count, plural, one {# rascunho de conteúdo} other {# rascunhos de conteúdo}}",
       "imagePromptsReady": "{count} prompts de imagem prontos",
       "designApplied": "Sistema de design aplicado",
@@ -1125,7 +1125,7 @@
       "removeSource": "Tirar",
       "removeSourceLabel": "Tirar a fonte {source}",
       "findingPoints": "Ver os {count} trechos",
-      "outlineTitle": "Outline para revisão",
+      "outlineTitle": "Roteiro para revisão",
       "autoRepair": {
         "button": "Corrigir problemas automaticamente",
         "pending": "Corrigindo…",
@@ -1136,7 +1136,7 @@
         "fixedSlide": "Slide {index} · {locale}: corrigido {codes}",
         "remaining": "{count, plural, one {Não foi possível corrigir # problema automaticamente.} other {Não foi possível corrigir # problemas automaticamente.}} Edite os campos destacados ou solicite uma revisão."
       },
-      "outlineSlides": "{count, plural, one {# slide no outline} other {# slides no outline}}",
+      "outlineSlides": "{count, plural, one {# slide no roteiro} other {# slides no roteiro}}",
       "imagePromptsTitle": "Prompts de imagem dos slides",
       "imagePromptsCount": "{count} prompts",
       "imagePromptForSlide": "Prompt de imagem do slide {index}",
@@ -1694,7 +1694,7 @@
   "workflow": {
     "board": {
       "expandColumn": "Expandir coluna {name} ({count})",
-      "title": "Quadro de Workflow",
+      "title": "Quadro de produção",
       "subtitle": "Acompanhe projetos de carrossel nas fases editoriais.",
       "noProjects": "Nenhum projeto",
       "retry": "Tentar novamente",
@@ -1841,7 +1841,7 @@
       "currentDraft": "Rascunho atual"
     },
     "errors": {
-      "loadBoardFailed": "Falha ao carregar o quadro de workflow",
+      "loadBoardFailed": "Falha ao carregar o quadro de produção",
       "loadCalendarFailed": "Falha ao carregar o calendário",
       "loadNotificationsFailed": "Falha ao carregar notificações",
       "markReadFailed": "Falha ao marcar notificação como lida",
@@ -1987,7 +1987,7 @@
   },
   "dashboard": {
     "overview": {
-      "title": "Dashboard",
+      "title": "Painel",
       "subtitle": "Visão geral do seu pipeline de conteúdo e atividade recente",
       "quickActions": {
         "title": "Ações Rápidas",
@@ -2239,12 +2239,12 @@
       }
     },
     "analytics": {
-      "title": "Analytics Editorial",
+      "title": "Métricas editoriais",
       "subtitle": "Velocidade de conteúdo e métricas de qualidade",
       "totalPosts": "Total de Posts",
       "publishedWeek": "Publicados Esta Semana",
       "pendingReview": "Aguardando Revisão",
-      "qualityScore": "Score Médio de Qualidade",
+      "qualityScore": "Nota média de qualidade",
       "qualityScoreEmpty": "Sem dados",
       "qualityScoreCount": "{count, plural, one {# avaliação} other {# avaliações}}",
       "velocityTitle": "Velocidade de Publicação (8 semanas)",
@@ -2253,9 +2253,9 @@
       "channelCarousels": "Carrosséis",
       "channelPickerLabel": "Canal da velocidade",
       "publishedByChannel": "Publicados — Blog: {blog}, Carrosséis: {carousels}",
-      "loadFailed": "Falha ao carregar analytics",
-      "disabledTitle": "Analytics editorial desativado",
-      "disabledBody": "O recurso de analytics editorial está desligado neste ambiente ou para o seu perfil. O resto do dashboard continua funcionando.",
+      "loadFailed": "Falha ao carregar as métricas",
+      "disabledTitle": "Métricas editoriais desativadas",
+      "disabledBody": "As métricas editoriais estão desligadas neste ambiente ou para o seu perfil. O resto do painel continua funcionando.",
       "breadcrumb": "análises"
     },
     "instagram": {
@@ -2420,9 +2420,9 @@
     "palettes": "Paletas",
     "personas": "Personas",
     "knowledge": "Base de Conhecimento",
-    "workflow": "Quadro de Workflow",
+    "workflow": "Quadro de produção",
     "blogPosts": "Posts do Blog",
-    "analytics": "Analytics",
+    "analytics": "Métricas",
     "createCarousel": "Criar carrossel",
     "adminUsers": "Usuários",
     "queue": "Fila",
@@ -3595,6 +3595,8 @@
     "conversations": "Não foi possível carregar as conversas.",
     "personas": "Não foi possível carregar as personas. Você pode começar sem escolher uma.",
     "rubrics": "Não foi possível carregar as rubricas. Você pode começar com a rubrica padrão.",
-    "versions": "Não foi possível carregar as versões."
+    "versions": "Não foi possível carregar as versões.",
+    "palettes": "Não foi possível carregar os temas. Você pode começar com o tema automático.",
+    "conversationSearch": "A busca nas conversas falhou. A lista pode estar incompleta."
   }
 }

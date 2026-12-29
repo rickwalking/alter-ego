@@ -137,6 +137,33 @@ describe("useWorkflowFeedback", () => {
     expect(revise).toHaveBeenCalledWith("shorter", undefined);
   });
 
+  // Scenario: What is typed while a request is sent stays
+  it("keeps what was typed while the request was being sent", async () => {
+    const sending = Promise.withResolvers<EditorialWorkflowState>();
+    const revise = vi.fn(() => sending.promise);
+    const { result } = renderHook(() => useWorkflowFeedback(baseState, revise));
+    act(() => result.current.setFeedback("shorter"));
+    act(() => result.current.handleRevise());
+    act(() => result.current.setFeedback("and a new title"));
+    await act(() => {
+      sending.resolve(baseState);
+      return Promise.resolve();
+    });
+    expect(result.current.feedback).toBe("and a new title");
+  });
+
+  // Scenario: A request that failed can be sent again
+  it("keeps the request when it could not be sent", async () => {
+    const revise = vi.fn(() => Promise.reject(new Error("down")));
+    const { result } = renderHook(() => useWorkflowFeedback(baseState, revise));
+    act(() => result.current.setFeedback("shorter"));
+    await act(() => {
+      result.current.handleRevise();
+      return Promise.resolve();
+    });
+    expect(result.current.feedback).toBe("shorter");
+  });
+
   // Scenario: Another version of the texts while the design check holds the pictures
   it("goes back to the texts from the design step", () => {
     const revise = vi.fn(() => Promise.resolve(baseState));

@@ -240,4 +240,10 @@ describe("the cover of a new Ponto de Vista carousel", () => {
     expect(m.push).not.toHaveBeenCalled();
     expect(submitButton()).toBeEnabled();
   });
+
+  // Scenario: The themes cannot be read (small-studio-fixes-ae0785)
+  it("says that the themes could not be read", async () => {
+    await renderPov();
+    expect(await screen.findByText(en.loadProblem.palettes)).toBeVisible();
+  });
 });

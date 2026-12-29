@@ -120,6 +120,31 @@ describe("useSidebarConversations", () => {
     expect(searchUrl).toContain("limit=100");
   });
 
+  /** Scenario: The search in the conversations fails (small-studio-fixes-ae0785) */
+  it("tells a failed search, and searches again", async () => {
+    let fails = true;
+    mockApiCall.mockImplementation((url) =>
+      fails && url.includes("search=")
+        ? Promise.reject(new Error("down"))
+        : Promise.resolve(respond(url)),
+    );
+    const { result } = renderHook(
+      () => useSidebarConversations("en", "New conversation"),
+      { wrapper },
+    );
+    await waitFor(() => expect(result.current.loaded).toHaveLength(20));
+    act(() => result.current.sidebar.onQueryChange("microsservicos"));
+    await waitFor(() =>
+      expect(result.current.sidebar.problem?.what).toBe("conversationSearch"),
+    );
+    fails = false;
+    act(() => result.current.sidebar.problem?.onRetry());
+    await waitFor(() =>
+      expect(result.current.sidebar.conversations).toHaveLength(1),
+    );
+    expect(result.current.sidebar.problem).toBeNull();
+  });
+
   /** Scenario: Searching conversations finds older ones too */
   it("lists loaded matches first and never repeats one", async () => {
     mockApiCall.mockImplementation((url) => {
