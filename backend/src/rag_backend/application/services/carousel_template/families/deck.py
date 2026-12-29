@@ -34,6 +34,9 @@ from rag_backend.domain.models import CarouselProject
 from rag_backend.domain.models.slide_look import SlideLook
 from rag_backend.domain.slide_fonts import FamilyName, font_address
 
+UNFIT_ATTRIBUTE = "data-unfit"
+"""On a slide with a text that is too long even at its smallest size."""
+
 _SHARED_CSS = f"""
 *{{box-sizing:border-box;margin:0;padding:0}}
 body{{width:{SLIDE_WIDTH}px;font-synthesis:none}}
@@ -49,6 +52,7 @@ body{{width:{SLIDE_WIDTH}px;font-synthesis:none}}
   display:block}}
 .slide-artwork .slide-presentation{{position:absolute;inset:0;z-index:0}}
 [data-whole] .slide-artwork img{{object-fit:contain}}
+.ig-slide-inner .look-credit{{display:var(--credit-show,block)}}
 .ig-slide-inner .look-credit,.cover-card-credit{{position:absolute;z-index:3;right:auto;
   left:var(--credit-left,0);top:var(--credit-top,0);max-width:var(--credit-width,620px);
   padding:5px 14px;background:rgba(0,0,0,.72);color:#fff;
@@ -77,6 +81,7 @@ def _slide_html(slide: SlideDict, drawn: DrawnSlide, language: str) -> str:
     """One slide with what a person changed about it."""
     number, look = int(slide["number"]), drawn_look(slide)
     marked = f' {LOOK_ATTRIBUTE}="{number}"' if look else ""
+    marked += "" if drawn.fits else f" {UNFIT_ATTRIBUTE}"
     inner = styled_markup(drawn.markup, look, language)
     inner += added_markup(slide, sized=True)
     return (
@@ -120,4 +125,4 @@ def render_family_deck(family: SlideFamily, deck: FamilyDeck) -> str:
     )
 
 
-__all__ = ["FamilyDeck", "render_family_deck"]
+__all__ = ["UNFIT_ATTRIBUTE", "FamilyDeck", "render_family_deck"]

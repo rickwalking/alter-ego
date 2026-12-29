@@ -7,7 +7,7 @@ to measure here; ``scripts/measure_font_widths.py`` writes down how wide each le
 from __future__ import annotations
 
 import json
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from functools import cache
 from pathlib import Path
@@ -53,12 +53,16 @@ class Face:
 
 @dataclass(frozen=True)
 class Type:
-    """How a text is set: its face, line height and the sizes it may have."""
+    """How a text is set: its face, line height and the sizes it may have.
+
+    One that does not ``wrap`` stays on one line, as a number with its unit does.
+    """
 
     face: Face
     leading: float
     largest: int
     smallest: int
+    wrap: bool = True
 
 
 @dataclass(frozen=True)
@@ -105,15 +109,16 @@ def _lines(words: list[float], space: float, width: float) -> int:
 def _set(text: str, size: int, place: tuple[Type, Room]) -> SetText:
     """``text``, with its marks, at ``size``.
 
-    A size at which a line is just as wide as its room does not fit: whether it breaks
-    would be up to the browser.
+    A line just as wide as its room may break or not, as the browser likes. The height
+    counts the break, and only the smallest size is taken like that.
     """
     style, room = place
     face = style.face
     wider = _widened(text, face)
+    plain = _plain_text_for_attribute(text)
     words = [
         face.width(word) * size * wider
-        for word in _plain_text_for_attribute(text).split()
+        for word in (plain.split() if style.wrap else filter(None, [plain]))
     ]
     width = room.width * _MARGIN
     lines = _lines(words, face.width(" ") * size * wider, width) if words else 0
@@ -121,7 +126,8 @@ def _set(text: str, size: int, place: tuple[Type, Room]) -> SetText:
     is_sure = not words or lines == _lines(
         words, face.width(" ") * size * wider, room.width
     )
-    fits = is_sure and max(words, default=0) <= width and height <= room.height
+    may_be = is_sure or size <= style.smallest
+    fits = may_be and max(words, default=0) <= width and height <= room.height
     return SetText(size, lines, height, fits)
 
 
@@ -144,4 +150,22 @@ def fit(text: str, style: Type, room: Room) -> SetText:
     return _set(text, asked, (style, room))
 
 
-__all__ = ["WIDTHS_DIR", "Face", "Room", "SetText", "Type", "fit", "line_width"]
+def fit_in_one_of(text: str, style: Type, rooms: Sequence[Room]) -> SetText:
+    """``text`` in the first of ``rooms`` that holds it, or in the last one."""
+    for room in rooms:
+        laid = fit(text, style, room)
+        if laid.fits:
+            break
+    return laid
+
+
+__all__ = [
+    "WIDTHS_DIR",
+    "Face",
+    "Room",
+    "SetText",
+    "Type",
+    "fit",
+    "fit_in_one_of",
+    "line_width",
+]

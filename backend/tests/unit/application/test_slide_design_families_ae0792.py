@@ -9,15 +9,20 @@ import re
 from collections.abc import Mapping
 from dataclasses import replace
 from itertools import pairwise
+from types import SimpleNamespace
 
 import pytest
 
+from rag_backend.api.routes.carousels.slide_editor_fit import worked_on
 from rag_backend.application.services.carousel.image_artwork import takes_full_pictures
 from rag_backend.application.services.carousel.nodes.design import run_design
 from rag_backend.application.services.carousel_template import CarouselTemplateBuilder
 from rag_backend.application.services.carousel_template.families.contract import (
     FamilySlide,
     SlideKind,
+)
+from rag_backend.application.services.carousel_template.families.reading import (
+    family_slides,
 )
 from rag_backend.application.services.carousel_template.families.registry import (
     FAMILIES,
@@ -36,6 +41,7 @@ from rag_backend.domain.constants.visual_templates import (
 )
 from rag_backend.domain.models.slide_cover import SlideCover
 from rag_backend.domain.slide_fonts import font_address
+from rag_backend.modules.slide_editor.public import SlideWork
 from tests.support.family_deck import (
     CHOSEN,
     CHOSEN_NAME,
@@ -50,6 +56,11 @@ _COMPOSITION = re.compile(r'data-composition="([\w-]+)"')
 _EDITED = re.compile(r'data-edit="([^"]+)"')
 _SIZE = re.compile(r'<h2 class="brush title"[^>]*font-size:(\d+)px')
 _FACE = Type(Face("Knewave", 400, "knewave-400.json"), 0.95, 170, 60)
+
+_ANY_SIZE = re.compile(r"font-size:(\d+)px")
+_SMALLEST, _SMALLEST_SOURCE = 34, 24
+_REAL = DeckCase(real=True)
+_SOURCE = "Associação Brasileira das Indústrias de Biscoitos e Massas AB"
 
 every_family = pytest.mark.parametrize("family", sorted(FAMILIES))
 
@@ -206,12 +217,56 @@ def test_a_text_takes_the_largest_size_that_fits() -> None:
     none = fit("Bolo de fubá " * 90, _FACE, Room(900, 400))
     assert (none.size, none.fits) == (60, False)
     assert fit("", _FACE, Room(900, 400)).height == 0
+    whole = fit("R$ 1.000", replace(_FACE, wrap=False), Room(300, 400))
+    assert (whole.lines, whole.fits) == (1, True)
 
 
 # Scenario: The longest texts fit
 def test_a_letter_nobody_measured_counts_as_the_widest() -> None:
     face = _FACE.face
     assert face.width("\N{CJK UNIFIED IDEOGRAPH-4E00}") == face.width("W")
+
+
+# Scenario: No text is too small for a phone
+@every_family
+@pytest.mark.parametrize("case", [DeckCase(longest=True, list_body=True), _REAL])
+def test_no_text_to_read_is_too_small(family: str, case: DeckCase) -> None:
+    slides = _slides(draw_family(family, replace(case, source=_SOURCE)))
+    for slide in slides[:-1]:
+        texts, _, _ = slide.partition(_SOURCE)
+        sizes = [int(each) for each in _ANY_SIZE.findall(texts)]
+        *read, source = sizes
+        assert min(read) >= _SMALLEST
+        assert source >= _SMALLEST_SOURCE
+
+
+# Scenario: The source of a slide has a place
+@every_family
+@pytest.mark.parametrize(("language", "lead"), [("pt", "Fonte:"), ("en", "Source:")])
+def test_every_slide_shows_its_source(family: str, language: str, lead: str) -> None:
+    slides = _slides(draw_family(family, DeckCase(language, source=_SOURCE)))
+    assert [f"{lead} {_SOURCE}<" in slide for slide in slides] == [True] * 8 + [False]
+    assert lead not in draw_family(family, DeckCase(language))
+
+
+# Scenario: The source of a slide has a place
+def test_the_source_is_read_from_the_slide() -> None:
+    stored = {"number": "2", "type": "content", "heading": "a", "source_line": _SOURCE}
+    project = family_project("cartaz_de_feira")
+    assert family_slides(project, [stored], "pt")[0].source == _SOURCE
+
+
+# Scenario: A text the pipeline wrote too long is named when its slide is approved
+@pytest.mark.parametrize(
+    ("family", "looked_at"), [(None, set()), ("cartaz_de_feira", {1, 2})]
+)
+def test_an_approval_looks_at_what_the_family_drew(
+    family: str | None, looked_at: set[int]
+) -> None:
+    slides = tuple(SlideWork(index, texts={}, sizes={}) for index in (1, 2))
+    project = replace(family_project("cartaz_de_feira"), visual_template=family)
+    deck = SimpleNamespace(project=project, current=SimpleNamespace(slides=slides))
+    assert worked_on(SimpleNamespace(deck=deck), slides) == looked_at
 
 
 # Scenario: The last slide is signed by who signs the carousel

@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass, replace
+
 from rag_backend.application.services.carousel_template.families.blocks import (
-    SLIDE_HEIGHT,
+    NO_CREDIT,
     SLIDE_WIDTH,
     Place,
     credit_place,
@@ -14,93 +16,164 @@ from rag_backend.application.services.carousel_template.families.blocks import (
 from rag_backend.application.services.carousel_template.families.contract import (
     DrawnSlide,
     FamilySlide,
+    first_that_fits,
 )
 from rag_backend.application.services.carousel_template.families.type_fit import (
     Room,
     SetText,
     fit,
+    fit_in_one_of,
 )
 
 from .lettering import (
     HIGH_TAG,
-    LOW_CREDIT,
     MARGIN,
+    SMALLEST_BOLD,
+    SMALLEST_BRUSH,
     TAG_RISE,
     bold,
     brush,
+    floor_of,
     head_room,
+    imprint,
+    low_credit,
     title,
     words,
 )
-from .points import Scale, lay_points, list_markup
+from .points import LaidPoints, Scale, lay_points, least_height, list_markup
 from .shapes import torn, torn_until
 
 _WIDTH = SLIDE_WIDTH - 2 * MARGIN
-_TABLE = Scale((96, 44), (58, 30), _WIDTH, (16, 74))
-_BARE_TABLE = Scale((118, 44), (62, 30), _WIDTH, (16, 130))
+_TABLE = Scale((96, 44), (58, SMALLEST_BOLD), _WIDTH, (16, 74))
+_BARE_TABLE = Scale((118, 44), (62, SMALLEST_BOLD), _WIDTH, (16, 130))
 _STEP_COLUMN = 150
-_STEPS = Scale((92, 42), (54, 30), _WIDTH - _STEP_COLUMN, (16, 54))
+_STEPS = Scale((92, 42), (54, SMALLEST_BOLD), _WIDTH - _STEP_COLUMN, (16, 54))
 _LEAST_PHOTO, _FOOT, _HEAD_GAP = 240, 130, 50
 _SIDE_PHOTO = 440
 _STEPS_FOOT = 62
+_FOOT_PAD, _LEAST_STRIP, _SHEET_END = 116, 190, 58
+_TITLE_ROOMS = (270, 200, 150)
+"""A long text under the table makes its title smaller."""
+
+_HIGH_TITLE = 84
 
 
-def _heading(text: str, most: int) -> tuple[SetText, float]:
-    """The title of a list and where its box starts."""
-    laid = fit(text, brush(most), Room(_WIDTH, 270))
-    return laid, 40 + head_room(laid.size, _WIDTH)
+@dataclass(frozen=True)
+class _Foot:
+    """What lies under the table: a text, a photo, or a text with a photo by it."""
+
+    text: SetText
+    width: float
+    strip: float = 0
+    beside: bool = False
+
+    @property
+    def height(self) -> float:
+        """What it takes, down to the end of the poster."""
+        said = self.text.height + _FOOT_PAD if self.text.lines else 0
+        if self.beside:
+            return max(_LEAST_PHOTO, said)
+        return max(said + self.strip, _FOOT)
+
+    def drawn(self, slide: FamilySlide, edge: float) -> str:
+        """The foot under a sheet that ends at ``edge``."""
+        end = floor_of(slide)
+        top = max(edge + 48, (edge + end - self.strip - self.text.height) / 2 + 8)
+        said = words(slide.body, self.text, Place(MARGIN, top, self.width))
+        if self.beside:
+            left = SLIDE_WIDTH - _SIDE_PHOTO + 24
+            photo = Place(left, edge + 44, _SIDE_PHOTO + 60, end - edge + 40, -3)
+        elif self.strip:
+            start = end - self.strip
+            photo = Place(-60, start + 20, SLIDE_WIDTH + 120, self.strip + 60, -2)
+        else:
+            return said
+        return said + picture_block(slide.picture, photo)
+
+    def credit(self, slide: FamilySlide) -> dict[str, str]:
+        """Where the author of the photo is named."""
+        if not self.beside and not self.strip:
+            return NO_CREDIT
+        left = SLIDE_WIDTH - _SIDE_PHOTO + 40 if self.beside else 0
+        width = _SIDE_PHOTO - 40 if self.beside else 620
+        return credit_place(left, low_credit(slide), width)
 
 
-def _foot_text(slide: FamilySlide) -> tuple[SetText, float]:
-    """The text at the foot, beside a photo or alone."""
-    beside = slide.picture is not None
-    width = _WIDTH - _SIDE_PHOTO if beside else _WIDTH
-    return fit(slide.body, bold(56, 32), Room(width, 330 if beside else 230)), width
+def _feet(slide: FamilySlide, most: float) -> list[_Foot]:
+    """The ways to lay the foot, from the one with the largest photo to none at all.
+
+    ``most`` is what a list at its smallest leaves for it.
+    """
+    sizes = bold(56)
+    beside = fit(slide.body, sizes, Room(_WIDTH - _SIDE_PHOTO, 330))
+    ways = [_Foot(beside, _WIDTH - _SIDE_PHOTO, beside=True)] if slide.picture else []
+    strips = (_LEAST_STRIP, 0) if slide.picture else (0,)
+    for strip in strips:
+        rooms = [Room(_WIDTH, height) for height in (230, most - strip - _FOOT_PAD)]
+        ways.append(_Foot(fit_in_one_of(slide.body, sizes, rooms), _WIDTH, strip))
+    small = bold(SMALLEST_BOLD)
+    ways.append(_Foot(fit(slide.body, small, Room(_WIDTH, most)), _WIDTH))
+    return ways
 
 
-def _foot(slide: FamilySlide, edge: float) -> str:
-    """What lies on the sheet at the foot: a photo, a text or both."""
-    laid, width = _foot_text(slide)
-    top = (edge + SLIDE_HEIGHT - laid.height) / 2 + 8
-    text = words(slide.body, laid, Place(MARGIN, top, width))
-    if not slide.body:
-        return picture_block(
-            slide.picture, Place(0, edge - 30, SLIDE_WIDTH, SLIDE_HEIGHT - edge + 30)
-        )
-    left = SLIDE_WIDTH - _SIDE_PHOTO + 24
-    photo = Place(left, edge + 44, _SIDE_PHOTO + 60, SLIDE_HEIGHT - edge + 40, -3)
-    return text + picture_block(slide.picture, photo)
+def _table_with(slide: FamilySlide, laid: SetText, foot: _Foot) -> DrawnSlide:
+    top = 40 + head_room(laid.size, _WIDTH)
+    start = top + laid.height + _HEAD_GAP
+    room = floor_of(slide) - start - foot.height - _SHEET_END
+    points = lay_points(slide.points, _TABLE if slide.picture else _BARE_TABLE, room)
+    edge = start + points.height + _SHEET_END
+    if slide.picture is None:
+        edge = max(edge, floor_of(slide) - max(foot.height, 260))
+    markup = (
+        drawing(torn_until(edge, "yellow"))
+        + foot.drawn(slide, edge)
+        + title(slide.heading, laid, Place(MARGIN, top, _WIDTH))
+        + list_markup(points, Place(MARGIN, start, _WIDTH).css())
+        + label_slot(MARGIN, edge - TAG_RISE)
+        + imprint(slide)
+    )
+    fits = laid.fits and points.fits and foot.text.fits
+    return DrawnSlide(markup, "tabela", foot.credit(slide), fits)
 
 
-def _foot_height(slide: FamilySlide) -> float:
-    text = _foot_text(slide)[0].height
-    if text:
-        least = _LEAST_PHOTO if slide.picture else 0
-        return max(least, text + 104)
-    return _LEAST_PHOTO if slide.picture else _FOOT
+def _said_table(slide: FamilySlide) -> DrawnSlide:
+    """The table over a text: the title and the photo give way to a long one."""
+    for height in _TITLE_ROOMS:
+        laid = fit(slide.heading, brush(158), Room(_WIDTH, height))
+        above = 40 + head_room(laid.size, _WIDTH) + laid.height + _HEAD_GAP
+        least = least_height(slide.points, _TABLE) + _SHEET_END
+        for foot in _feet(slide, floor_of(slide) - above - least):
+            drawn = _table_with(slide, laid, foot)
+            if drawn.fits:
+                return drawn
+    return drawn
 
 
 def _table(slide: FamilySlide) -> DrawnSlide:
     """Names and prices on yellow, joined by a dotted line where they are short."""
-    laid, top = _heading(slide.heading, 158)
+    if slide.body:
+        return _said_table(slide)
+    laid = fit(slide.heading, brush(158), Room(_WIDTH, _TITLE_ROOMS[0]))
+    top = 40 + head_room(laid.size, _WIDTH)
     start = top + laid.height + _HEAD_GAP
-    room = SLIDE_HEIGHT - start - _foot_height(slide) - 36
-    points = lay_points(slide.points, _TABLE if slide.picture else _BARE_TABLE, room)
-    edge = start + points.height + 58
+    end = floor_of(slide)
+    foot = _LEAST_PHOTO if slide.picture else _FOOT
+    scale = _TABLE if slide.picture else _BARE_TABLE
+    points = lay_points(slide.points, scale, end - start - foot - 36)
+    edge = start + points.height + _SHEET_END
     if slide.picture is None:
-        edge = max(edge, SLIDE_HEIGHT - max(_foot_height(slide), 260))
-    sheet = torn_until(edge, "yellow")
+        edge = max(edge, end - 260)
+    photo = Place(0, edge - 30, SLIDE_WIDTH, end - edge + 30)
     markup = (
-        ("" if slide.body else _foot(slide, edge))
-        + drawing(sheet)
-        + (_foot(slide, edge) if slide.body else "")
+        picture_block(slide.picture, photo)
+        + drawing(torn_until(edge, "yellow"))
         + title(slide.heading, laid, Place(MARGIN, top, _WIDTH))
         + list_markup(points, Place(MARGIN, start, _WIDTH).css())
         + label_slot(MARGIN, edge - TAG_RISE)
+        + imprint(slide)
     )
-    left = SLIDE_WIDTH - _SIDE_PHOTO + 40 if slide.body else 0
-    width = _SIDE_PHOTO - 40 if slide.body else 620
-    return DrawnSlide(markup, "tabela", credit_place(left, LOW_CREDIT, width))
+    credit = credit_place(0, low_credit(slide), 620)
+    return DrawnSlide(markup, "tabela", credit, laid.fits and points.fits)
 
 
 def _step(at: int, size: int) -> str:
@@ -108,60 +181,90 @@ def _step(at: int, size: int) -> str:
     return f'<b class="brush step" style="font-size:{size * 1.7:.0f}px">{at + 1}</b>'
 
 
-def _steps_head(slide: FamilySlide, start: float) -> tuple[str, float]:
-    """The title and the text over steps that begin at ``start``, and where they do.
+@dataclass(frozen=True)
+class _Steps:
+    """The steps with the text over them, both at their sizes.
 
-    Without a photo they get all of the room above, in the middle of a red sheet.
+    ``title`` is what a small title takes.
     """
-    text = fit(slide.body, bold(46, 32), Room(_WIDTH, 180))
-    below = text.height + 30 if text.lines else 0
-    room = 260 if slide.picture else start - below - 210
-    laid = fit(slide.heading, brush(150 if slide.picture else 230), Room(_WIDTH, room))
-    top = start - _HEAD_GAP - below - laid.height
-    head = head_room(laid.size, _WIDTH)
-    if slide.picture is None:
-        top = max(head + 84, (top + head) / 2)
-    markup = title(slide.heading, laid, Place(MARGIN, top, _WIDTH)) + words(
-        slide.body, text, Place(MARGIN, top + laid.height + 30, _WIDTH)
-    )
-    return markup, top - head
+
+    text: SetText
+    points: LaidPoints
+    start: float
+    title: float
+
+    @property
+    def below_title(self) -> float:
+        """What the text takes under the title."""
+        return self.text.height + 30 if self.text.lines else 0
 
 
-def _steps_room(slide: FamilySlide) -> float:
-    """What the steps may take: all that a small title, a text and a photo leave."""
-    laid = fit(slide.heading, brush(96), Room(_WIDTH, 260))
-    text = fit(slide.body, bold(46, 32), Room(_WIDTH, 180))
-    said = laid.height + head_room(laid.size, _WIDTH) + text.height + _HEAD_GAP + 30
+def _laid_steps(slide: FamilySlide) -> _Steps:
+    """The text at a good size where the steps leave it, and the steps under it."""
+    title_type = brush(96 if slide.picture else SMALLEST_BRUSH)
+    laid = fit(slide.heading, title_type, Room(_WIDTH, 260))
     least = _LEAST_PHOTO if slide.picture else 110
-    return SLIDE_HEIGHT - said - least - _STEPS_FOOT
+    said = laid.height + head_room(laid.size, _WIDTH) + _HEAD_GAP + 30
+    room = floor_of(slide) - said - least - _STEPS_FOOT
+    most = room - least_height(slide.points, _STEPS)
+    rooms = [Room(_WIDTH, height) for height in (180, most)]
+    text = fit_in_one_of(slide.body, bold(46), rooms)
+    points = lay_points(slide.points, _STEPS, room - text.height)
+    return _Steps(
+        text, points, floor_of(slide) - _STEPS_FOOT - points.height, laid.height
+    )
+
+
+def _steps_title(slide: FamilySlide, steps: _Steps) -> tuple[SetText, float]:
+    """The title and where its box starts.
+
+    Without a photo it gets all of the room above, in the middle of a red sheet.
+    """
+    above = max(steps.title, steps.start - steps.below_title - 210)
+    room = 260 if slide.picture else above
+    laid = fit(slide.heading, brush(150 if slide.picture else 230), Room(_WIDTH, room))
+    top = steps.start - _HEAD_GAP - steps.below_title - laid.height
+    if slide.picture is None:
+        head = head_room(laid.size, _WIDTH)
+        top = max(head + _HIGH_TITLE, (top + head) / 2)
+    return laid, top
 
 
 def _steps(slide: FamilySlide) -> DrawnSlide:
     """Numbered steps on green, under a photo from side to side."""
-    points = lay_points(slide.points, _STEPS, _steps_room(slide))
-    start = SLIDE_HEIGHT - _STEPS_FOOT - points.height
-    said, edge = _steps_head(slide, start)
+    steps = _laid_steps(slide)
+    laid, top = _steps_title(slide, steps)
+    edge = top - head_room(laid.size, _WIDTH)
     if slide.picture:
         sheet = torn(edge - 10, "green")
     else:
-        sheet = torn_until(start - _HEAD_GAP, "red")
-    place = Place(MARGIN + _STEP_COLUMN, start, _WIDTH - _STEP_COLUMN).css()
+        sheet = torn_until(steps.start - _HEAD_GAP, "red")
+    place = Place(MARGIN + _STEP_COLUMN, steps.start, _WIDTH - _STEP_COLUMN).css()
     markup = (
         picture_block(slide.picture, Place(0, 0, SLIDE_WIDTH, edge + 40))
         + drawing(sheet)
-        + said
-        + list_markup(points, place, _step)
+        + title(slide.heading, laid, Place(MARGIN, top, _WIDTH))
+        + words(slide.body, steps.text, Place(MARGIN, top + laid.height + 30, _WIDTH))
+        + list_markup(steps.points, place, _step)
         + label_slot(MARGIN, HIGH_TAG if slide.picture else 14)
+        + imprint(slide)
     )
-    return DrawnSlide(markup, "passos")
+    credit = {} if slide.picture else NO_CREDIT
+    fits = laid.fits and steps.text.fits and steps.points.fits
+    return DrawnSlide(markup, "passos", credit, fits)
 
 
-_TURNS = (_table, _steps)
+def _bare_steps(slide: FamilySlide) -> DrawnSlide:
+    """The steps without their photo, where the texts need its place."""
+    return _steps(replace(slide, picture=None))
+
+
+_TURNS = ((_table,), (_steps, _bare_steps))
 
 
 def draw_points(slide: FamilySlide) -> DrawnSlide:
     """A slide with a list of three or four items."""
-    return _TURNS[slide.turn % len(_TURNS)](slide)
+    return first_that_fits(slide, _TURNS[slide.turn % len(_TURNS)])
 
 
 __all__ = ["draw_points"]

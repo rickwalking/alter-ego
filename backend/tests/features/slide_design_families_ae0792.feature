@@ -30,9 +30,27 @@ Feature: Draw a carousel with a design family
     Then no text leaves the slide, meets another or is larger than its room
     And every text can be read over what lies behind it
 
+  Scenario: A long text as the pipeline wrote it
+    Given a list of four points under a text of more than five hundred letters
+    Then the title and the picture give way, and every text stays on its own panel
+
+  Scenario: No text is too small for a phone
+    Given the longest texts
+    Then no text to read is smaller than 34 pixels of the slide
+
   Scenario: A text that does not fit stops the files
     Given a text far longer than allowed
     Then the export refuses the slide and names it
+
+  Scenario: A text the pipeline wrote too long is named when its slide is approved
+    Given a slide nobody changed, with a text that does not fit
+    When a person approves it
+    Then the approval looks at its texts, which it does not for the studio design
+
+  Scenario: The source of a slide has a place
+    Given a slide that names its source
+    Then every composition shows it at the foot, over no other text
+    And a slide without one keeps the place for its own texts
 
   Scenario: The family's letters do not come
     When the letters cannot be loaded

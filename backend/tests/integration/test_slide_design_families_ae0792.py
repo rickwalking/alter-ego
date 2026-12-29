@@ -30,7 +30,14 @@ from rag_backend.infrastructure.external.playwright_family import run_family_pre
 from rag_backend.infrastructure.external.playwright_geometry import (
     PlaywrightExportPreflightError,
 )
-from tests.support.family_deck import CHOSEN_NAME, KINDS, DeckCase, draw_family
+from tests.support.family_deck import (
+    CHOSEN_NAME,
+    KINDS,
+    DeckCase,
+    draw_family,
+    draw_slides,
+    family_deck,
+)
 from tests.support.family_pages import family_page, put_pictures
 
 pytestmark = pytest.mark.integration
@@ -42,12 +49,24 @@ _CASES = [
         ("pt", "en"), (False, True), (3, 4), (False, True), (False, True)
     )
 ]
+_SOURCE = "Associação Brasileira das Indústrias de Biscoitos e Massas AB"
+_REAL = [
+    DeckCase(language, pictures=pictures, real=True, source=source)
+    for language, pictures, source in product(
+        ("pt", "en"), (False, True), ("", _SOURCE)
+    )
+]
+_SOURCED = [
+    DeckCase(language, longest=True, pictures=pictures, list_body=True, source=_SOURCE)
+    for language, pictures in product(("pt", "en"), (False, True))
+]
 
 
 def _name(case: DeckCase) -> str:
     size = "longest" if case.longest else "short"
     shown = "pictures" if case.pictures else "bare"
     body = "-body" if case.list_body else ""
+    body += ("-real" if case.real else "") + ("-source" if case.source else "")
     return f"{case.language}-{size}-{case.points}-{shown}{body}"
 
 
@@ -56,8 +75,10 @@ async def _unreadable(page: object, styled: reading.StyledPage) -> frozenset[int
 
 
 # Scenario: The longest texts fit
+# Scenario: A long text as the pipeline wrote it
+# Scenario: The source of a slide has a place
 @pytest.mark.parametrize("family", FAMILIES)
-@pytest.mark.parametrize("case", _CASES, ids=_name)
+@pytest.mark.parametrize("case", [*_CASES, *_REAL, *_SOURCED], ids=_name)
 async def test_every_text_fits_and_can_be_read(
     family: str, case: DeckCase, tmp_path: Path
 ) -> None:
@@ -101,13 +122,31 @@ async def test_a_text_without_room_is_refused(family: str, tmp_path: Path) -> No
     put_pictures(tmp_path)
     html = draw_family(family, DeckCase())
     grown = html.replace("Medir no olho", "Medir no olho " * 60)
-    async with family_page(grown, tmp_path, ExportConfig()) as page:
+    assert await _refused(grown, tmp_path) == {3}
+
+
+# Scenario: A text that does not fit stops the files
+@pytest.mark.parametrize("family", FAMILIES)
+async def test_a_text_too_long_for_the_family_is_named(
+    family: str, tmp_path: Path
+) -> None:
+    put_pictures(tmp_path)
+    slides = family_deck(DeckCase(real=True))
+    slides[1] = replace(slides[1], body=slides[1].body * 3)
+    slides[5] = replace(slides[5], body=slides[5].body * 3)
+    html = draw_slides(family, slides)
+    assert await _refused(html, tmp_path) == {2, 6}
+
+
+async def _refused(html: str, folder: Path) -> set[int | None]:
+    """The slides the export names for a text without room."""
+    async with family_page(html, folder, ExportConfig()) as page:
         with pytest.raises(PlaywrightExportPreflightError) as refused:
             await run_family_preflight(page)
     assert refused.value.report is not None
     found = refused.value.report.blocking_violations
-    assert {item.slide_number for item in found} == {3}
     assert {item.code for item in found} == {"layout_copy_overflow"}
+    return {item.slide_number for item in found}
 
 
 # Scenario: A text that does not fit stops the files

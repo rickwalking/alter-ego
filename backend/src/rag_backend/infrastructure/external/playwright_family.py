@@ -3,7 +3,8 @@
 A family sets its own type and is drawn at the size of the file, so none of the Neon
 Shell overrides apply to it. A text says in ``data-room`` how tall it may be. Blocks are
 compared as if nothing were tilted, since a tilt makes the box around a text larger than
-the text; whether a line leaves the slide is judged with its tilt.
+the text; whether a line leaves the slide is judged with its tilt. ``data-unfit`` is on
+a slide whose family found a text too long at its smallest size.
 """
 
 from __future__ import annotations
@@ -67,7 +68,7 @@ async (selector) => {
       && rects[at].height / unit > Number(block.dataset.room) + 6);
     const tooWide = blocks.some((block) => [block, ...block.querySelectorAll('*')]
       .some((node) => node.clientWidth && node.scrollWidth > node.clientWidth + 2));
-    if (tooTall || tooWide) {
+    if (root.hasAttribute('data-unfit') || tooTall || tooWide) {
       report('layout_copy_overflow', number, 'A text is larger than its room');
     }
     const crossed = rects.some((a, at) => rects.slice(at + 1).some((b) =>

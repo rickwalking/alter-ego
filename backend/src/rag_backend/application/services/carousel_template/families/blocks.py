@@ -12,6 +12,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 
 from rag_backend.application.services.carousel_template.families.contract import (
+    FamilySlide,
     Picture,
     Point,
 )
@@ -19,8 +20,10 @@ from rag_backend.application.services.carousel_template.helpers import (
     _plain_text_for_attribute,
     _render_inline,
 )
+from rag_backend.domain.constants import LANGUAGE_EN
 
 SLIDE_WIDTH, SLIDE_HEIGHT = 1080, 1350
+_SOURCE, _SOURCE_EN = "Fonte:", "Source:"
 
 
 @dataclass(frozen=True)
@@ -64,6 +67,17 @@ def text_block(text: str, look: Look, place: Place) -> str:
     return (
         f'<{look.tag} class="{look.name}" data-block{room} '
         f'style="{own};font-size:{look.size}px">{_render_inline(text)}</{look.tag}>'
+    )
+
+
+def source_block(slide: FamilySlide, look: Look, place: Place) -> str:
+    """The name of the slide's source, after the word for it in its language."""
+    if not slide.source:
+        return ""
+    lead = _SOURCE_EN if slide.language == LANGUAGE_EN else _SOURCE
+    return (
+        f'<{look.tag} class="{look.name}" data-block style="{place.css()};'
+        f'font-size:{look.size}px">{lead} {_render_inline(slide.source)}</{look.tag}>'
     )
 
 
@@ -119,6 +133,10 @@ def credit_place(left: float, top: float, width: float) -> dict[str, str]:
     }
 
 
+NO_CREDIT = {"--credit-show": "none"}
+"""For a slide whose photo gave way to its texts: its author is not named either."""
+
+
 def drawing(inner: str) -> str:
     """Shapes on the whole slide, which a reader does not need described."""
     return (
@@ -146,6 +164,7 @@ def listed(point: Point, sizes: ItemSizes, extra: Mapping[str, str]) -> str:
 
 
 __all__ = [
+    "NO_CREDIT",
     "SLIDE_HEIGHT",
     "SLIDE_WIDTH",
     "ItemSizes",
@@ -157,5 +176,6 @@ __all__ = [
     "line",
     "listed",
     "picture_block",
+    "source_block",
     "text_block",
 ]

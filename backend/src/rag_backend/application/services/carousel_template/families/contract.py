@@ -6,12 +6,15 @@ person changed in the editor and the checks of the export are the same for all o
 
 from __future__ import annotations
 
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from enum import StrEnum
 
 from rag_backend.application.services.carousel_template.identity import SlideIdentity
 from rag_backend.domain.slide_fonts import FamilyName
+
+SOURCE_KEY = "source_line"
+"""The name of a slide's source among its texts, in the language that is drawn."""
 
 
 class SlideKind(StrEnum):
@@ -57,8 +60,9 @@ class FamilySlide:
     """One slide to draw: its words, its picture and its place in the deck.
 
     ``turn`` counts the slides of the same kind before it, so that a family can change
-    the composition. ``order`` numbers the slides that argue one after another; None is
-    one that is no part of that row.
+    the composition. ``source`` is the name of the source a slide gives, which every
+    composition has a place for. ``order`` numbers the slides that argue one after
+    another; None is one that is no part of that row.
     """
 
     kind: SlideKind
@@ -70,17 +74,36 @@ class FamilySlide:
     picture: Picture | None = None
     identity: SlideIdentity | None = None
     language: str = ""
+    source: str = ""
     turn: int = 0
     order: int | None = None
 
 
 @dataclass(frozen=True)
 class DrawnSlide:
-    """The inside of a slide, the name of its composition and its own CSS variables."""
+    """The inside of a slide, the name of its composition and its own CSS variables.
+
+    ``fits`` is False where a text is too long even at its smallest size: the export
+    then refuses the slide and names it.
+    """
 
     markup: str
     composition: str
     variables: Mapping[str, str] = field(default_factory=dict)
+    fits: bool = True
+
+
+Draw = Callable[[FamilySlide], DrawnSlide]
+
+
+def first_that_fits(slide: FamilySlide, ways: Sequence[Draw]) -> DrawnSlide:
+    """``slide`` in the first of ``ways`` in which its texts fit, or in the last."""
+    drawn = ways[0](slide)
+    for way in ways[1:]:
+        if drawn.fits:
+            break
+        drawn = way(slide)
+    return drawn
 
 
 @dataclass(frozen=True)
@@ -91,10 +114,12 @@ class SlideFamily:
     fonts: tuple[FamilyName, ...]
     palette: tuple[str, ...]
     css: str
-    draw: Callable[[FamilySlide], DrawnSlide]
+    draw: Draw
 
 
 __all__ = [
+    "SOURCE_KEY",
+    "Draw",
     "DrawnSlide",
     "FamilySlide",
     "Picture",
@@ -102,4 +127,5 @@ __all__ = [
     "Quote",
     "SlideFamily",
     "SlideKind",
+    "first_that_fits",
 ]

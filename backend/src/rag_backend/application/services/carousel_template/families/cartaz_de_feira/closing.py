@@ -92,7 +92,7 @@ def draw_closing(slide: FamilySlide) -> DrawnSlide:
         + _signature(identity)
         + label_slot(MARGIN, HIGH_TAG)
     )
-    return DrawnSlide(markup, "fecho")
+    return DrawnSlide(markup, "fecho", fits=laid.fits)
 
 
 __all__ = ["draw_closing"]

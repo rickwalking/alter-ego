@@ -74,7 +74,13 @@ async def unreadable_texts(
 
 
 def worked_on(editor: OpenEditor, slides: Sequence[SlideWork]) -> frozenset[int]:
-    """The slides with a changed text, size or look: the others are as made."""
+    """The slides with a changed text, size or look: the others are as made.
+
+    A design family sets every text at the size that fits, so there a text as the
+    pipeline wrote it can be too long as well: all of its slides are looked at.
+    """
+    if editor.deck.project.visual_template is not None:
+        return frozenset(slide.index for slide in slides)
     sized = {s.index for s in slides if s.sizes or look_with_added(s) is not None}
     return changed_slides(editor.deck.current.slides, slides) | sized
 

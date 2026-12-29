@@ -5,7 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from rag_backend.application.services.carousel_template.families.blocks import (
-    SLIDE_HEIGHT,
+    NO_CREDIT,
     SLIDE_WIDTH,
     Place,
     credit_place,
@@ -16,22 +16,26 @@ from rag_backend.application.services.carousel_template.families.blocks import (
 from rag_backend.application.services.carousel_template.families.contract import (
     DrawnSlide,
     FamilySlide,
+    first_that_fits,
 )
 from rag_backend.application.services.carousel_template.families.type_fit import (
     Room,
     SetText,
     fit,
+    fit_in_one_of,
 )
 
 from .lettering import (
     BRUSH,
     HIGH_TAG,
-    LOW_CREDIT,
     MARGIN,
     TAG_RISE,
     bold,
     brush,
+    floor_of,
     head_room,
+    imprint,
+    low_credit,
     title,
     words,
 )
@@ -48,7 +52,7 @@ _NO_ORDER = "!"
 """What stands for the number on a slide that is no part of the count."""
 
 _FIELD = 830
-_PLAIN_FOOT = 1130
+_SHEET, _LEAST_PHOTO = 220, 330
 _BODY_WIDTHS = (390, 480, 560)
 _LARGE = 46
 _NUMERAL_WIDTH, _NUMERAL_SIZE = 370, 790
@@ -71,7 +75,7 @@ def _giant(sign: str) -> str:
 
 def _beside(slide: FamilySlide) -> tuple[SetText, int]:
     """The body in the narrowest column that keeps it large, or in the widest one."""
-    height = SLIDE_HEIGHT - _FIELD - 100
+    height = floor_of(slide) - _FIELD - 100
     for width in _BODY_WIDTHS:
         laid = fit(slide.body, bold(60), Room(width, height))
         if laid.fits and laid.size >= _LARGE:
@@ -79,23 +83,26 @@ def _beside(slide: FamilySlide) -> tuple[SetText, int]:
     return laid, width
 
 
-def _numbered_field(slide: FamilySlide) -> tuple[str, float]:
+def _numbered_field(slide: FamilySlide) -> tuple[str, float, bool]:
     """The red field: a photo tilted into its corner, and the body beside it.
 
-    Also says where the body starts, which is as far as the photo may be written on.
+    Also says where the body starts, which is as far as the photo may be written on, and
+    whether it fits.
     """
+    end = floor_of(slide)
     if slide.picture is None:
-        laid = fit(slide.body, bold(76), Room(_WIDTH, SLIDE_HEIGHT - _FIELD - 130))
-        top = (_FIELD + SLIDE_HEIGHT - laid.height) / 2 + 8
-        return words(slide.body, laid, Place(MARGIN, top, _WIDTH)), SLIDE_WIDTH
+        laid = fit(slide.body, bold(76), Room(_WIDTH, end - _FIELD - 130))
+        top = max(_FIELD + 56, (_FIELD + end - laid.height) / 2 + 8)
+        text = words(slide.body, laid, Place(MARGIN, top, _WIDTH))
+        return text, SLIDE_WIDTH, laid.fits
     if not slide.body:
         photo = Place(-60, _FIELD + 52, SLIDE_WIDTH + 120, 640, -2)
-        return picture_block(slide.picture, photo), SLIDE_WIDTH
+        return picture_block(slide.picture, photo), SLIDE_WIDTH, True
     laid, width = _beside(slide)
     left = SLIDE_WIDTH - MARGIN + 14 - width
     photo = Place(-90, _FIELD + 52, left + 48, 620, -3)
     text = words(slide.body, laid, Place(left, _FIELD + 66, width))
-    return picture_block(slide.picture, photo) + text, left
+    return picture_block(slide.picture, photo) + text, left, laid.fits
 
 
 def _numbered(slide: FamilySlide) -> DrawnSlide:
@@ -104,52 +111,59 @@ def _numbered(slide: FamilySlide) -> DrawnSlide:
     width = SLIDE_WIDTH - left - 40
     laid = fit(slide.heading, brush(172), Room(width, _FIELD - 190))
     top = max(150.0, (_FIELD - laid.height) / 2 + 20)
-    field, free = _numbered_field(slide)
+    field, free, fits = _numbered_field(slide)
     markup = (
         drawing(torn(0, "red", 2) + torn_until(_FIELD, "yellow") + _giant(_sign(slide)))
         + field
         + title(slide.heading, laid, Place(left, top, width))
         + label_slot(MARGIN, _FIELD - TAG_RISE)
+        + imprint(slide)
     )
-    credit = credit_place(0, LOW_CREDIT, min(620, free - 10))
-    return DrawnSlide(markup, "numero", credit)
+    credit = credit_place(0, low_credit(slide), min(620, free - 10))
+    return DrawnSlide(markup, "numero", credit, fits and laid.fits)
 
 
 def _banner(slide: FamilySlide) -> DrawnSlide:
     """Everything said at the top, on red, over a photo from side to side."""
     laid = fit(slide.heading, brush(196), Room(_WIDTH, 400))
-    text = fit(slide.body, bold(58), Room(_WIDTH, 270))
     top = 44 + head_room(laid.size, _WIDTH)
-    under = top + laid.height + 34
+    under, end = top + laid.height + 34, floor_of(slide)
+    rooms = [Room(_WIDTH, height) for height in (270, end - under - 62 - _LEAST_PHOTO)]
+    text = fit_in_one_of(slide.body, bold(58), rooms)
     edge = under + text.height + 62
-    seal = Burst(SLIDE_WIDTH - 170, SLIDE_HEIGHT - 170, 150, 150)
+    seal = Burst(SLIDE_WIDTH - 170, end - 170, 150, 150)
     shapes = torn_until(edge, "red") + burst(seal, "yellow")
-    photo = Place(0, edge - 30, SLIDE_WIDTH, SLIDE_HEIGHT - edge + 30)
+    photo = Place(0, edge - 30, SLIDE_WIDTH, end - edge + 30)
     markup = (
         picture_block(slide.picture, photo)
         + drawing(shapes + numeral(_sign(slide), seal, "red"))
         + title(slide.heading, laid, Place(MARGIN, top, _WIDTH))
         + words(slide.body, text, Place(MARGIN, under, _WIDTH))
     )
-    markup += label_slot(MARGIN, edge - TAG_RISE)
-    return DrawnSlide(markup, "faixa", credit_place(0, LOW_CREDIT, 620))
+    markup += label_slot(MARGIN, edge - TAG_RISE) + imprint(slide)
+    credit = credit_place(0, low_credit(slide), 620)
+    return DrawnSlide(markup, "faixa", credit, laid.fits and text.fits)
 
 
 def _plain_banner(slide: FamilySlide) -> DrawnSlide:
     """The same without a photo: larger, over a yellow sheet at the foot."""
+    foot = floor_of(slide) - _SHEET
     laid = fit(slide.heading, brush(196), Room(_WIDTH, 560))
-    text = fit(slide.body, bold(88), Room(_WIDTH, 330))
     head = head_room(laid.size, _WIDTH)
-    free = _PLAIN_FOOT - 84 - head - laid.height - text.height
-    top = 44 + head + free / 2
-    seal = Burst(SLIDE_WIDTH - 170, SLIDE_HEIGHT - 150, 138, 138)
-    shapes = torn(_PLAIN_FOOT, "yellow") + burst(seal, "green")
+    most = foot - 100 - head - laid.height
+    rooms = [Room(_WIDTH, height) for height in (330, most)]
+    text = fit_in_one_of(slide.body, bold(88), rooms)
+    free = foot - 84 - head - laid.height - text.height
+    top = 44 + head + max(0, free / 2)
+    seal = Burst(SLIDE_WIDTH - 170, foot + 70, 138, 138)
+    shapes = torn(foot, "yellow") + burst(seal, "green")
     markup = (
         drawing(shapes + numeral(_sign(slide), seal, "yellow"))
         + title(slide.heading, laid, Place(MARGIN, top, _WIDTH))
         + words(slide.body, text, Place(MARGIN, top + laid.height + 34, _WIDTH))
     )
-    return DrawnSlide(markup + label_slot(MARGIN, _PLAIN_FOOT - TAG_RISE), "faixa")
+    markup += label_slot(MARGIN, foot - TAG_RISE) + imprint(slide)
+    return DrawnSlide(markup, "faixa", NO_CREDIT, laid.fits and text.fits)
 
 
 @dataclass(frozen=True)
@@ -164,13 +178,13 @@ class _Board:
         """The board itself."""
         return self.title.height + head_room(self.title.size, 900) + 70
 
-    def top(self, *, has_photo: bool) -> float:
+    def top(self, end: float, *, has_photo: bool) -> float:
         """At the foot under a photo, in the middle of a slide without one."""
         taken = self.tall + self.text.height
         if has_photo:
             foot = 76 if self.text.lines else 0
-            return SLIDE_HEIGHT - foot - taken - 40
-        return max(170.0, (SLIDE_HEIGHT - taken - 60) / 2 + 40)
+            return end - foot - taken - 40
+        return max(170.0, (end - taken - 60) / 2 + 40)
 
     def shape(self, top: float) -> str:
         """The board, nailed a little crooked."""
@@ -191,7 +205,7 @@ def _sign_board(slide: FamilySlide) -> DrawnSlide:
             Room(_WIDTH, 300 if has_photo else 420),
         ),
     )
-    top = board.top(has_photo=has_photo)
+    top = board.top(floor_of(slide), has_photo=has_photo)
     seal = Burst(SLIDE_WIDTH - 158, top - 66, 138, 138)
     shapes = board.shape(top) + burst(seal, "red")
     hung = Place(MARGIN, top + head_room(board.title.size, 900) + 22, 900)
@@ -202,8 +216,10 @@ def _sign_board(slide: FamilySlide) -> DrawnSlide:
         + title(slide.heading, board.title, hung)
         + words(slide.body, board.text, under)
         + label_slot(MARGIN, HIGH_TAG)
+        + imprint(slide)
     )
-    return DrawnSlide(markup, "placa")
+    fits = board.title.fits and board.text.fits
+    return DrawnSlide(markup, "placa", fits=fits)
 
 
 _TURNS = (_numbered, _banner, _sign_board)
@@ -213,7 +229,8 @@ _WITHOUT_PHOTO = (_numbered, _plain_banner, _sign_board)
 def draw_text(slide: FamilySlide) -> DrawnSlide:
     """A slide with a title and a text."""
     turns = _TURNS if slide.picture else _WITHOUT_PHOTO
-    return turns[slide.turn % len(turns)](slide)
+    others = (_banner, _plain_banner) if slide.picture else (_plain_banner,)
+    return first_that_fits(slide, (turns[slide.turn % len(turns)], *others))
 
 
 __all__ = ["draw_text"]

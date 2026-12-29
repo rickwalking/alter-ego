@@ -40,6 +40,8 @@ The tests take the families from the registry, so a new one is tested as soon as
 `tests/integration/test_slide_design_families_ae0792.py` draws nine kinds of slide with short and longest texts, in both
 languages, with three and four points, with and without pictures.
 
+They also draw a carousel as the pipeline wrote it, with more than 500 letters over a list.
+
 No database change is needed.
 
 ## Rules
@@ -52,6 +54,12 @@ No database change is needed.
   the family's colour as fallback, so that an item can be coloured.
 - **Sizes come from `fit`.** A list uses one size for all items. Never cut a text; the export refuses a slide whose text does
   not fit.
+- **Say when it does not fit.** `DrawnSlide.fits` is False when a text is too long even at its smallest size. Offer other
+  compositions first with `first_that_fits`: a smaller title, then no picture. Texts follow each other down the slide, so one
+  that is too long leaves at the foot and never lies on another panel.
+- **No text to read is smaller than 34 pixels**, which is 12 on a phone. Only the source, the credit and a very long address in
+  the signature may be smaller.
+- **Every slide but the last shows `slide.source`**, with `source_block`.
 - **Shapes use an explicit `fill`**, not `currentColor`: the contrast check makes all text transparent to see what is behind.
 - **The closing slide** is signed from `slide.identity`. Name, handle, site and photo can each be missing.
 - **Vary the composition.** `slide.turn` counts the slides of the same kind before this one.

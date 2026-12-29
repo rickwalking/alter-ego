@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections import Counter
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, replace
+from typing import cast
 
 from rag_backend.application.services.carousel.image_artwork import (
     artwork_slide_numbers,
@@ -18,6 +19,7 @@ from rag_backend.application.services.carousel.types import (
     SlideDict,
 )
 from rag_backend.application.services.carousel_template.families.contract import (
+    SOURCE_KEY,
     FamilySlide,
     Picture,
     Point,
@@ -155,6 +157,7 @@ def _slide(deck: _Deck, slide: SlideDict) -> FamilySlide:
         body=_text(slide.get("body")),
         picture=_picture(deck, slide),
         language=deck.language,
+        source=_text(cast(Mapping[str, object], slide).get(SOURCE_KEY)),
     )
     if slide["type"] == SLIDE_TYPE_INTRO:
         extra = _text(slide.get("tldr_strip"))

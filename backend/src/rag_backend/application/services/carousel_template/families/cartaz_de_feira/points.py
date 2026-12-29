@@ -68,6 +68,7 @@ class LaidPoints:
     items: tuple[LaidPoint, ...]
     gap: float
     in_a_row: bool = False
+    fits: bool = True
 
     @property
     def height(self) -> float:
@@ -129,8 +130,17 @@ def lay_points(points: tuple[Point, ...], scale: Scale, height: float) -> LaidPo
     found = _try(points, scale, height)
     if found is not None:
         return found
-    sizes = scale.at(_STEPS)
-    return LaidPoints(tuple(_at(each, sizes, scale) for each in points), scale.gaps[0])
+    items = _smallest(points, scale)
+    return LaidPoints(items, scale.gaps[0], fits=False)
+
+
+def _smallest(points: tuple[Point, ...], scale: Scale) -> tuple[LaidPoint, ...]:
+    return tuple(_at(each, scale.at(_STEPS), scale) for each in points)
+
+
+def least_height(points: tuple[Point, ...], scale: Scale) -> float:
+    """What the list takes at its smallest, one item under the other."""
+    return _total(_smallest(points, scale), scale.gaps[0])
 
 
 def _item(at: int, laid: LaidPoint, drawn: tuple[bool, Frame]) -> str:
@@ -159,4 +169,11 @@ def list_markup(laid: LaidPoints, place: str, frame: Frame = no_frame) -> str:
     )
 
 
-__all__ = ["LaidPoints", "Scale", "lay_points", "list_markup", "no_frame"]
+__all__ = [
+    "LaidPoints",
+    "Scale",
+    "lay_points",
+    "least_height",
+    "list_markup",
+    "no_frame",
+]

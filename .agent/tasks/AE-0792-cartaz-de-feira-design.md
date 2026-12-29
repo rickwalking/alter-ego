@@ -39,6 +39,9 @@ The template belongs to the profile of the studio, so every carousel looks the s
 - [x] WHEN a person edits a text, moves a part, colours an item or styles the picture THEN preview and files SHALL agree.
 - [x] WHEN the last slide is drawn THEN it SHALL be signed by the identity of the carousel, with missing parts left out.
 - [x] WHEN the create form is open THEN the design SHALL be offered with a picture of its slides.
+- [x] WHEN a list has a text of more than 500 letters THEN every text SHALL stay on its panel, and one that cannot fit SHALL be named.
+- [x] WHEN a slide names its source THEN every composition SHALL have a place for it.
+- [ ] WHEN #501 is on main too THEN the source SHALL be seen on every slide that has one (join note in ADR-0040).
 - [ ] Seen on the live site.
 
 ## Gherkin Scenarios
@@ -59,6 +62,11 @@ The template belongs to the profile of the studio, so every carousel looks the s
 ## Progress Log
 
 - 2026-12-29: built; slides rendered and compared in both languages.
+
+- 2026-12-29: tried in the browser with a real carousel; long texts over a list ran out of their panel. Fixed, with that
+  carousel among the test cases.
+- 2026-12-29: join note for #501: a family draws the source itself. `nodes/design.py` keeps `source_line` empty only when
+  `drawn_template(project) == TEMPLATE_ETIQUETA`.
 
 ## Files Touched
 
