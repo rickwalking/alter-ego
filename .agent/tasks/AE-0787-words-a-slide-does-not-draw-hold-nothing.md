@@ -1,6 +1,6 @@
 # AE-0787 — Words a slide does not draw hold nothing
 
-Status: In Development
+Status: Review
 Tier: T2
 Priority: High
 Type: Bug
@@ -52,7 +52,7 @@ carousels were held for them (scores 40 and 59), and a person could not see whic
 
 ## Progress Log
 
-- 2026-12-28: built with tests.
+- 2026-12-28: built with tests, then tried with a real model by a second session.
 
 ## Files Touched
 
