@@ -113,7 +113,7 @@ def _studio_identity(project: CarouselProject) -> SlideIdentity:
     declared = profile.identity
     return SlideIdentity(
         name=project.creator_name or declared.creator_name,
-        handle=project.creator_handle or declared.handle,
+        handle=project.creator_handle or declared.handle or "",
         website=declared.website,
         avatar_src=project_avatar_src(project) or _asset_src(declared.avatar_asset),
         cta=profile.editorial.cta,

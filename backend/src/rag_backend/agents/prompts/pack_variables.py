@@ -25,6 +25,7 @@ class PromptVariables(BaseModel):
 
     profile_name: str = ""
     forbidden_phrases: tuple[str, ...] = ()
+    speaks_as_person: bool = False
 
 
 class HookVariables(PromptVariables):

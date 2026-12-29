@@ -21,6 +21,7 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 from pydantic import BaseModel, EmailStr, Field, StringConstraints
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from rag_backend.api.constants import (
     ERR_CODE_COMPANY_ADMIN,
@@ -33,16 +34,14 @@ from rag_backend.api.constants import (
     ERR_LAST_ADMIN_DEMOTE,
 )
 from rag_backend.api.dependencies import require_admin
+from rag_backend.api.dependencies.auth import get_request_session
 from rag_backend.api.dependencies.identity import get_identity_service
 from rag_backend.api.middleware.coded_error_handler import CodedHTTPException
 from rag_backend.api.middleware.rate_limiting import limiter
 from rag_backend.api.schemas.coded_error import CodedErrorResponse
 from rag_backend.domain.constants import MIN_PASSWORD_LENGTH
 from rag_backend.domain.constants.auth import FULL_NAME_MAX_LENGTH, VALID_ROLES
-from rag_backend.modules.business_profile import (
-    CompanyNotServedError,
-    checked_member_company,
-)
+from rag_backend.modules.business_profile import CompanyNotServedError
 from rag_backend.modules.identity import (
     CompanyAdminError,
     CreateUserInput,
@@ -59,6 +58,7 @@ from rag_backend.modules.identity import (
     UserNotFoundError,
     UserView,
 )
+from rag_backend.modules.studio_companies import room_for_person
 
 router = APIRouter(prefix="/admin/users", tags=["admin"])
 
@@ -146,18 +146,22 @@ def _company_admin(exc: CompanyAdminError) -> CodedHTTPException:
     )
 
 
-def _served_company(key: str | None) -> str | None:
-    """The company to create the user in, or 422 when it is not served here."""
+async def _company_with_room(session: AsyncSession, key: str | None) -> str | None:
+    """The company to create the user in; 422 when it is not served here.
+
+    A company with all the people it may have is refused with 409.
+    """
     if key is None:
         return None
     try:
-        return checked_member_company(key)
+        await room_for_person(session, key)
     except CompanyNotServedError as exc:
         raise CodedHTTPException(
             status.HTTP_422_UNPROCESSABLE_CONTENT,
             ERR_COMPANY_UNKNOWN,
             ERR_CODE_COMPANY_UNKNOWN,
         ) from exc
+    return key
 
 
 def _not_found(user_id: UUID) -> HTTPException:
@@ -216,7 +220,8 @@ async def list_users(
             "model": CodedErrorResponse,
             "description": (
                 "User already exists (code user_email_exists), or a company's user"
-                " as an administrator (code company_admin)"
+                " as an administrator (code company_admin), or a company with all the"
+                " people it may have (code company_people_limit_reached)"
             ),
         },
     },
@@ -227,6 +232,7 @@ async def create_user(
     body: CreateUserRequest,
     admin: Annotated[User, Depends(require_admin)],
     service: Annotated[IdentityServices, Depends(get_identity_service)],
+    session: Annotated[AsyncSession, Depends(get_request_session)],
 ) -> CreateUserResponse:
     """Create a new user. Admin only.
 
@@ -240,7 +246,7 @@ async def create_user(
                 full_name=body.full_name,
                 role=body.role,
                 password=body.password,
-                company_key=_served_company(body.company),
+                company_key=await _company_with_room(session, body.company),
             )
         )
     except CompanyAdminError as exc:

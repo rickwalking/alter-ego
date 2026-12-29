@@ -21,6 +21,13 @@ class AutopilotSwitch(BaseModel):
     is_on: bool
 
 
+class StudioAutopilotResponse(BaseModel):
+    """The default of a studio; ``is_allowed`` is false where the owner said no."""
+
+    is_on: bool
+    is_allowed: bool
+
+
 class CarouselAutopilotResponse(BaseModel):
     """What the autopilot of a carousel does now.
 
@@ -48,4 +55,8 @@ class CarouselAutopilotResponse(BaseModel):
         )
 
 
-__all__ = ["AutopilotSwitch", "CarouselAutopilotResponse"]
+__all__ = [
+    "AutopilotSwitch",
+    "CarouselAutopilotResponse",
+    "StudioAutopilotResponse",
+]

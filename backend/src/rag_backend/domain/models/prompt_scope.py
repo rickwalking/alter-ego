@@ -34,11 +34,17 @@ class VoiceStyle:
 
 @dataclass(frozen=True, kw_only=True)
 class PackVoice:
-    """Who signs the carousel, how and what they never say, for a pack's prompts."""
+    """Who signs the carousel, how and what they never say, for a pack's prompts.
+
+    ``profile_name`` is the persona's; ``signer`` is the name to write when the persona
+    has one that only the server uses.
+    """
 
     profile_name: str
     forbidden_phrases: tuple[str, ...] = ()
     style: VoiceStyle | None = None
+    signer: str = ""
+    speaks_as_person: bool = False
 
 
 @dataclass(frozen=True, kw_only=True)

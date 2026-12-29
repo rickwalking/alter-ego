@@ -98,8 +98,9 @@ def _voice(scope: PromptScope) -> dict[str, object]:
     if voice is None:
         return {}
     return {
-        "profile_name": voice.profile_name,
+        "profile_name": voice.signer or voice.profile_name,
         "forbidden_phrases": voice.forbidden_phrases,
+        "speaks_as_person": voice.speaks_as_person,
     }
 
 

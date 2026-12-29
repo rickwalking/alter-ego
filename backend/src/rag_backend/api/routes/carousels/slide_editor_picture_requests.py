@@ -57,6 +57,7 @@ from rag_backend.modules.slide_editor.public import (
     small_picture,
     start_picture,
 )
+from rag_backend.modules.studio_companies import take_picture_request
 
 router = APIRouter(tags=["carousel-slide-editor"], responses=REFUSALS)
 
@@ -145,6 +146,7 @@ async def ask_picture(
             shown_picture, editor.deck, (slide.index, body.picture), known
         )
         asked = _request(editor, body, shown)
+        await take_picture_request(db)
         await pictures.ask(asked)
     order = DesignerOrder(project, str(editor.user.id), shown.style)
     designer = await slide_designer(db, order)
