@@ -2443,7 +2443,8 @@
     "changePassword": "Alterar senha",
     "privacy": "Política de Privacidade",
     "book": "Agendar uma conversa",
-    "partners": "Engenharia de IA para agências"
+    "partners": "Engenharia de IA para agências",
+    "meetTheTeam": "Conheça a equipe"
   },
   "personas": {
     "page": {
@@ -3665,6 +3666,82 @@
     "conversations": "Não foi possível carregar as conversas.",
     "personas": "Não foi possível carregar as personas. Você pode começar sem escolher uma.",
     "rubrics": "Não foi possível carregar as rubricas. Você pode começar com a rubrica padrão.",
-    "versions": "Não foi possível carregar as versões."
+    "versions": "Não foi possível carregar as versões.",
+    "team": "Não foi possível carregar os nomes da equipe."
+  },
+  "meetTheTeam": {
+    "title": "Conheça a equipe",
+    "link": "Primeira vez aqui? Conheça a equipe que faz os carrosséis",
+    "lead": "Seis agentes de IA fazem os carrosséis com você. Cada um cuida de uma parte, e você decide o que segue.",
+    "how": "Aqui eles se apresentam na ordem do trabalho. São uns dois minutos de leitura, com um carrossel sobre café como exemplo.",
+    "yourTurn": "Sua vez",
+    "brief": {
+      "text": "Escreva o tema e para quem é o carrossel. A equipe parte daí."
+    },
+    "agents": {
+      "research": {
+        "role": "Agente de pesquisa",
+        "text": "Procuro páginas sobre o seu tema, leio e resumo cada uma. O que foge do assunto fica de fora.",
+        "you": "Veja as fontes. Você pode tirar uma, aprovar a pesquisa ou escrever o que falta, e eu procuro de novo."
+      },
+      "story": {
+        "role": "Agente de história",
+        "text": "Com a pesquisa aprovada, decido o que abre o carrossel, o que vem em cada slide e como ele termina.",
+        "you": "Leia o roteiro antes de existir qualquer slide. Aprove ou diga o que mudar, e eu refaço."
+      },
+      "writing": {
+        "role": "Agente de texto",
+        "text": "Escrevo os slides a partir do roteiro. No fim, escrevo também a legenda do post.",
+        "you": "Mude os textos no próprio slide. Se preferir, selecione um trecho e me peça outra versão."
+      },
+      "design": {
+        "role": "Agente de design",
+        "text": "Cuido do visual e das imagens. Se os textos passam nas verificações, começo sem você pedir. Se algo precisa de correção, espero por você.",
+        "you": "Se eu estiver esperando, corrija o que a página mostra e aperte “Criar as imagens”. No slide, você muda as cores e, onde há imagem, troca ou me pede uma nova. Depois, aprove os slides um a um e finalize."
+      },
+      "review": {
+        "role": "Agente de revisão",
+        "text": "Leio o carrossel pronto como quem nunca viu o tema. Dou notas e mostro em que slide há algo para olhar.",
+        "you": "Aprove, ou peça mudanças e escolha a etapa para onde o carrossel volta. Aprovar não publica nada: depois você escolhe onde publicar ou baixa os arquivos.",
+        "youFiles": "Aprove, ou peça mudanças e escolha a etapa para onde o carrossel volta. Depois de aprovar, você baixa as imagens e o PDF."
+      },
+      "autopilot": {
+        "role": "Piloto automático",
+        "text": "Quando você me liga, aprovo as etapas no seu lugar enquanto as verificações passam. Se alguma não passa, eu paro e digo por quê. Na revisão final eu sempre paro: nada é publicado sem o seu sim.",
+        "you": "Ligue ou desligue na página de cada carrossel. Na tela de criar, você escolhe se os próximos já começam comigo."
+      }
+    },
+    "autopilotTitle": "Não quer aprovar cada etapa?",
+    "example": {
+      "topicLabel": "Tema",
+      "topic": "Por que o café perde o cheiro depois de aberto?",
+      "audienceLabel": "Para quem",
+      "audience": "Quem faz café em casa",
+      "sourcesTitle": "A pesquisa",
+      "kept": "fica",
+      "dropped": "fora do assunto",
+      "source1": "Como o ar muda o café torrado",
+      "source2": "Guia para guardar café em casa",
+      "source3": "A história das cafeterias",
+      "storyTitle": "O roteiro",
+      "slide1": "Seu café já não cheira como antes?",
+      "slide2": "O ar leva o aroma embora",
+      "slide3": "Luz e calor também atrapalham",
+      "slide4": "Guarde em pote bem fechado",
+      "slide5": "Como está o seu pote hoje?",
+      "slidesTitle": "O mesmo slide, só com o texto e depois com o visual",
+      "slideBody": "Longe da luz e do fogão.",
+      "reviewTitle": "A revisão",
+      "point": "Slide 3: o título fala de calor, mas o texto só explica a luz.",
+      "trackTitle": "Com o piloto automático ligado",
+      "approves": "aprova se as verificações passam",
+      "waits": "espera por você"
+    },
+    "end": {
+      "title": "Agora é com você",
+      "create": "Criar um carrossel",
+      "rename": "Mudar os nomes da equipe",
+      "renameHint": "Os nomes valem só para este estúdio. Dá para mudar quando quiser."
+    }
   }
 }
