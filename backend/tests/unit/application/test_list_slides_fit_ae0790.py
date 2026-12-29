@@ -12,6 +12,7 @@ from unittest.mock import AsyncMock, MagicMock
 import pytest
 
 from rag_backend.agents.content_draft_agent import ContentDraftAgent
+from rag_backend.agents.written_points import points_request
 from rag_backend.application.services.carousel.content_gate_repair import (
     GateRepairCommand,
     run_gate_repair,
@@ -52,7 +53,12 @@ from rag_backend.domain.constants.carousel_presentation import (
     LIST_BODY_MAX_CHARACTERS,
 )
 from rag_backend.domain.models import CarouselProject
-from rag_backend.domain.models.pov_prompts import SlidePolicyContext
+from rag_backend.domain.models.pov_prompts import (
+    PovSlideContext,
+    PovThesis,
+    SlidePolicyContext,
+)
+from rag_backend.domain.models.prompt_scope import LEGACY_SCOPE, PromptScope
 from rag_backend.infrastructure.cache.ai_response_cache import get_ai_response_cache
 from tests.unit.application.content_gate_repair_fixtures_ae0430 import (
     POLICY_V4,
@@ -240,10 +246,28 @@ async def test_the_writer_returns_the_points(role: str, name: str) -> None:
     )
     draft = await ContentDraftAgent(llm).draft_slide(2, "t", ["p"], policy=policy)
     assert draft[name] == points[:4]
-    prompt = str(llm.ainvoke.call_args.args[0])
-    assert "Points (required on this slide)" in prompt
+    prompt = str(llm.ainvoke.call_args.args[0][0].content)
+    asked = points_request(LEGACY_SCOPE, policy)
+    assert "Points (required on this slide)" in asked
+    assert ("The steps of" in asked) is (role == "verdict")
+    assert ("The facts of" in asked) is (role == "news")
+    assert prompt.endswith(f"\n\n{asked}")
     assert "This slide shows a list. Its body is a short lead-in" in prompt
     assert f"body: at most {LIST_BODY_MAX_CHARACTERS} characters" in prompt
+
+
+def test_nothing_is_added_to_the_other_prompts() -> None:
+    """Scenario: Only the prompt without a place for points is added to"""
+    news, impact = (
+        SlidePolicyContext(policy_version="hero_lower_third_v5", slide_count=7, role=r)
+        for r in ("news", "impact")
+    )
+    save = PovSlideContext(pov=PovThesis(thesis="t"), role="save", slide_count=9)
+    pov = SlidePolicyContext(policy_version="pov_v1", slide_count=9, pov=save)
+    assert points_request(LEGACY_SCOPE, None) == ""
+    assert points_request(LEGACY_SCOPE, impact) == ""
+    assert points_request(LEGACY_SCOPE, pov) == ""
+    assert points_request(PromptScope(pack="business/v4"), news) == ""
 
 
 class TestKeyPoints:

@@ -407,24 +407,28 @@ Past successful corrections:
 -Copy limits of this slide (intro). Code checks every limit after
 +Target slide 2 (summary, role news). Image required: False. copy_start_ratio=0.54.
 +Copy limits of this slide (summary). Code checks every limit after
-@@ -85,2 +85,3 @@
+@@ -85,2 +85,4 @@
 -- heading: at most 72 characters, at most 3 lines
 -- body: at most 180 characters, at most 4 lines
 +- heading: at most 64 characters, at most 3 lines
++- body: at most 180 characters, at most 3 lines
 +- summary_points[].title: at most 36 characters
 +- summary_points[].body: at most 90 characters
-@@ -108 +109 @@
+@@ -90,0 +93,2 @@
++This slide shows a list. Its body is a short lead-in of one or two sentences:
++it never names, lists or repeats the points, and has no titles of its own.
+@@ -108 +112 @@
 -- Slide 2: A fila mudou de lugar — Antes faltava código. Agora falta **atenção**.
 +- Slide 1: Quem revisa cem agentes? — O código chega antes da leitura.
-@@ -260,3 +261 @@
+@@ -260,3 +264 @@
 -The content LLM must return `closing` slides as structured items (`actions: [{icon_name, title, body}]`, exactly 3 complete items in PT and in EN), not as one paragraph and not under `features` (the gate blocks a closing slide without 3 complete actions: `closing_actions_missing`).
 -
 -## Structured extras (one pe
-+The content LLM must return `closing` slides as structured items (`actions: [{icon_name, title, body}]`, exactly 3 complete items in PT and in EN), not as one paragraph and not under `features` (the gate blocks a closing slide without 3 complete actions: `closing_actions
-@@ -272 +271 @@
++The content LLM must return `closing` slides as structured items (`act
+@@ -272 +274 @@
 -Draft carousel slide copy for slide 1 using the structured
 +Draft carousel slide copy for slide 2 using the structured
-@@ -275,4 +274,4 @@
+@@ -275,4 +277,4 @@
 -Slide index: 1
 -Slide role: hook
 -Slide title: Quem revisa cem agentes?
@@ -433,9 +437,22 @@ Past successful corrections:
 +Slide role: news
 +Slide title: A fila mudou de lugar
 +Key points: Antes faltava código. Agora falta **atenção**.
-@@ -284 +283 @@
+@@ -284 +286 @@
 -The heading is the hook, EXACTLY: "Quem revisa cem agentes?" (do not rewrite it).
 +This is the ONLY slide about what happened: the facts in short points.
+@@ -399,0 +402,12 @@
++
++Points (required on this slide). The slide shows a list, so the JSON object
++above has one more key, "points": 3 or 4 objects {title, body}, in the slide
++locale. The facts of this slide go there and never inside draft_text.
++- When the slide title says how many there are ("Quatro erros..."), return
++  exactly that many.
++- The title is a few words that mean something on their own ("Meça o fermento"),
++  never the first half of a sentence that goes on in the body.
++- The body is one full sentence of its own: the why or the how of the title.
++- Each title and each body stays inside the item limits of this slide.
++- draft_text only introduces the points, in one or two short sentences. It does
++  not name, list or repeat them, and has no titles, lists or "|" in it.
 
 <<<<<< next call >>>>>>
 
@@ -446,22 +463,26 @@ Past successful corrections:
 -Copy limits of this slide (summary). Code checks every limit after
 +Target slide 3 (content, role impact). Image required: True. copy_start_ratio=0.54.
 +Copy limits of this slide (content). Code checks every limit after
-@@ -86,2 +86,3 @@
+@@ -86,3 +86,3 @@
+-- body: at most 180 characters, at most 3 lines
 -- summary_points[].title: at most 36 characters
 -- summary_points[].body: at most 90 characters
 +- body: at most 220 characters, at most 6 lines, at least 8 words
 +- features[].title: at most 32 characters
 +- features[].body: at most 100 characters
-@@ -110 +111 @@
+@@ -93,2 +92,0 @@
+-This slide shows a list. Its body is a short lead-in of one or two sentences:
+-it never names, lists or repeats the points, and has no titles of its own.
+@@ -113 +111 @@
 -- Slide 3: Revisar é o trabalho — Eu prefiro dois agentes lidos a vinte ignorados.
 +- Slide 2: A fila mudou de lugar — Antes faltava código. Agora falta **atenção**.
-@@ -261 +262 @@
--The content LLM must return `closing` slides as structured items (`actions: [{icon_name, title, body}]`, exactly 3 complete items in PT and in EN), not as one paragraph and not under `features` (the gate blocks a closing slide without 3 complete actions: `closing_actions
+@@ -264 +262 @@
+-The content LLM must return `closing` slides as structured items (`act
 +The content LLM must return `closing` slides as structured items (`actions: [{icon_name, title, body}]`, exactly 3 complete items in PT and in EN), not as one paragraph and not under `features` (the gate blocks a clo
-@@ -271 +272 @@
+@@ -274 +272 @@
 -Draft carousel slide copy for slide 2 using the structured
 +Draft carousel slide copy for slide 3 using the structured
-@@ -274,4 +275,4 @@
+@@ -277,4 +275,4 @@
 -Slide index: 2
 -Slide role: news
 -Slide title: A fila mudou de lugar
@@ -470,9 +491,22 @@ Past successful corrections:
 +Slide role: impact
 +Slide title: Revisar é o trabalho
 +Key points: Eu prefiro dois agentes lidos a vinte ignorados.
-@@ -283 +284 @@
+@@ -286 +284 @@
 -This is the ONLY slide about what happened: the facts in short points.
 +One concrete thing this changes for the reader in practice.
+@@ -402,12 +399,0 @@
+-
+-Points (required on this slide). The slide shows a list, so the JSON object
+-above has one more key, "points": 3 or 4 objects {title, body}, in the slide
+-locale. The facts of this slide go there and never inside draft_text.
+-- When the slide title says how many there are ("Quatro erros..."), return
+-  exactly that many.
+-- The title is a few words that mean something on their own ("Meça o fermento"),
+-  never the first half of a sentence that goes on in the body.
+-- The body is one full sentence of its own: the why or the how of the title.
+-- Each title and each body stays inside the item limits of this slide.
+-- draft_text only introduces the points, in one or two short sentences. It does
+-  not name, list or repeat them, and has no titles, lists or "|" in it.
 
 <<<<<< next call >>>>>>
 
@@ -533,22 +567,26 @@ Past successful corrections:
 -Copy limits of this slide (content). Code checks every limit after
 +Target slide 6 (closing, role verdict). Image required: False. copy_start_ratio=0.52.
 +Copy limits of this slide (closing). Code checks every limit after
-@@ -86,3 +86,2 @@
+@@ -86,3 +86,3 @@
 -- body: at most 220 characters, at most 6 lines, at least 8 words
 -- features[].title: at most 32 characters
 -- features[].body: at most 100 characters
++- body: at most 180 characters, at most 3 lines
 +- actions[].title: at most 30 characters
 +- actions[].body: at most 90 characters
-@@ -114 +113 @@
+@@ -92,0 +93,2 @@
++This slide shows a list. Its body is a short lead-in of one or two sentences:
++it never names, lists or repeats the points, and has no titles of its own.
+@@ -114 +116 @@
 -- Slide 6: Teste antes de ler — A máquina recusa primeiro o que está quebrado.
 +- Slide 5: Peça mudanças pequenas — Um diff de `200` linhas ainda é lido.
-@@ -262 +261 @@
+@@ -262 +264 @@
 -The content LLM must return `closing` slides as structured items (`actions: [{icon_name, title, body}]`, exactly 3 complete items in PT and in EN), not as one paragraph and not under `features` (the gate blo
-+The content LLM must return `closing` slides as structured items (`actions: [{icon_name, title, body}]`, exactly 3 complete items in PT and in EN), not as one paragraph and not under `features` (the gate blocks a closing slide without 3 complete actions: `closing_actions_missing
-@@ -272 +271 @@
++The content LLM must return `closing` slides as structured items (`actions: [{
+@@ -272 +274 @@
 -Draft carousel slide copy for slide 5 using the structured
 +Draft carousel slide copy for slide 6 using the structured
-@@ -275,4 +274,4 @@
+@@ -275,4 +277,4 @@
 -Slide index: 5
 -Slide role: impact
 -Slide title: Peça mudanças pequenas
@@ -557,10 +595,23 @@ Past successful corrections:
 +Slide role: verdict
 +Slide title: Teste antes de ler
 +Key points: A máquina recusa primeiro o que está quebrado.
-@@ -284 +283,2 @@
+@@ -284 +286,2 @@
 -One concrete thing this changes for the reader in practice.
 +A practical verdict for the reader (what to do now), backed by the sources.
 +Do not attribute an opinion or a personal experience to the author.
+@@ -399,0 +403,12 @@
++
++Points (required on this slide). The slide shows a list, so the JSON object
++above has one more key, "points": 3 or 4 objects {title, body}, in the slide
++locale. The steps of this slide go there and never inside draft_text.
++- When the slide title says how many there are ("Quatro erros..."), return
++  exactly that many.
++- The title is a few words that mean something on their own ("Meça o fermento"),
++  never the first half of a sentence that goes on in the body.
++- The body is one full sentence of its own: the why or the how of the title.
++- Each title and each body stays inside the item limits of this slide.
++- draft_text only introduces the points, in one or two short sentences. It does
++  not name, list or repeat them, and has no titles, lists or "|" in it.
 
 <<<<<< next call >>>>>>
 
@@ -571,23 +622,27 @@ Past successful corrections:
 -Copy limits of this slide (closing). Code checks every limit after
 +Target slide 7 (cta, role cta). Image required: False. cta layout (no lower-third ratio).
 +Copy limits of this slide (cta). Code checks every limit after
-@@ -86,2 +85,0 @@
+@@ -86,3 +85,0 @@
+-- body: at most 180 characters, at most 3 lines
 -- actions[].title: at most 30 characters
 -- actions[].body: at most 90 characters
-@@ -114 +112 @@
+@@ -93,2 +89,0 @@
+-This slide shows a list. Its body is a short lead-in of one or two sentences:
+-it never names, lists or repeats the points, and has no titles of its own.
+@@ -117 +112 @@
 -- Slide 7: Mais rápido também erra — Velocidade sem leitura só adianta o conserto.
 +- Slide 6: Teste antes de ler — A máquina recusa primeiro o que está quebrado.
-@@ -261 +259,5 @@
--The content LLM must return `closing` slides as structured items (`actions: [{icon_name, title, body}]`, exactly 3 complete items in PT and in EN), not as one paragraph and not under `features` (the gate blocks a closing slide without 3 complete actions: `closing_actions_missing
+@@ -264 +259,5 @@
+-The content LLM must return `closing` slides as structured items (`actions: [{
 +The content LLM must return `closing` slides as structured items (`actions: [{icon_name, title, body}]`, exactly 3 complete items in PT and in EN), not as one paragraph and not under `features` (the gate blocks a closing slide without 3 complete actions: `closing_actions_missing`).
 +
 +## Structured extras (one per slide)
 +
 +Each content slide's `body` can be followe
-@@ -271 +273 @@
+@@ -274 +273 @@
 -Draft carousel slide copy for slide 6 using the structured
 +Draft carousel slide copy for slide 7 using the structured
-@@ -274,4 +276,4 @@
+@@ -277,4 +276,4 @@
 -Slide index: 6
 -Slide role: verdict
 -Slide title: Teste antes de ler
@@ -596,7 +651,20 @@ Past successful corrections:
 +Slide role: cta
 +Slide title: Mais rápido também erra
 +Key points: Velocidade sem leitura só adianta o conserto.
-@@ -283,2 +285 @@
+@@ -286,2 +285 @@
 -A practical verdict for the reader (what to do now), backed by the sources.
 -Do not attribute an opinion or a personal experience to the author.
 +
+@@ -403,12 +400,0 @@
+-
+-Points (required on this slide). The slide shows a list, so the JSON object
+-above has one more key, "points": 3 or 4 objects {title, body}, in the slide
+-locale. The steps of this slide go there and never inside draft_text.
+-- When the slide title says how many there are ("Quatro erros..."), return
+-  exactly that many.
+-- The title is a few words that mean something on their own ("Meça o fermento"),
+-  never the first half of a sentence that goes on in the body.
+-- The body is one full sentence of its own: the why or the how of the title.
+-- Each title and each body stays inside the item limits of this slide.
+-- draft_text only introduces the points, in one or two short sentences. It does
+-  not name, list or repeat them, and has no titles, lists or "|" in it.

@@ -26,6 +26,7 @@ from rag_backend.agents.prompts.registry import render_prompt, render_scoped_pro
 from rag_backend.agents.written_points import (
     PointList,
     point_list_for,
+    points_request,
     written_points,
 )
 from rag_backend.application.services.carousel.instruction_context_loader import (
@@ -269,7 +270,10 @@ class ContentDraftAgent:
             ),
         }
         prompt = _render_content_prompt(variables, slide_policy, prompts)
-        full_prompt = self._full_prompt(instruction.instruction, prompt.text)
+        asked = "\n\n".join(
+            text for text in (prompt.text, points_request(scope, slide_policy)) if text
+        )
+        full_prompt = self._full_prompt(instruction.instruction, asked)
         cached = self._cached_raw(full_prompt)
         parse: Callable[[str], dict[str, object]] = self._parse_draft
         wanted = point_list_for(scope, slide_policy)

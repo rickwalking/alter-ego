@@ -37,6 +37,11 @@ Feature: A list slide fits its page and its points are whole sentences
     When the writer answers with points
     Then the slide has them, in the list of its kind
 
+  Scenario: Only the prompt without a place for points is added to
+    Given a slide without a list, or a prompt that already asks for points
+    When the prompt of the slide is written
+    Then nothing about points is added
+
   Scenario: Points written into the main text become the list
     Given a main text with a lead-in and points as paragraphs or as "title | text" lines
     When the slide is taken from the writer
