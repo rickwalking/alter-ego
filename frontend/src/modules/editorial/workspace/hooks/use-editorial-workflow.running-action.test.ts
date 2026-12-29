@@ -214,3 +214,27 @@ describe("useEditorialWorkflow start", () => {
     expect(result.current.error).toBe("no sources");
   });
 });
+
+describe("useEditorialWorkflow start", () => {
+  // Scenario: A mode that cites sources is started without any
+  it("asks for a source in words, not with the code of the API", async () => {
+    mockFetch.mockImplementation((_url, init) =>
+      Promise.resolve(
+        init?.method === "POST"
+          ? jsonResponse(
+              { detail: "outline_sources_required" },
+              { ok: false, status: HTTP_STATUS.BAD_REQUEST },
+            )
+          : jsonResponse(researchState, { ok: true, status: HTTP_STATUS.OK }),
+      ),
+    );
+    const { result } = renderHook(() => useEditorialWorkflow(PROJECT_ID));
+    await waitFor(() => expect(result.current.state).not.toBeNull());
+    await act(async () => {
+      await result.current
+        .start({ topic: "t", audience: "a", brief: "b", sources: [] })
+        .catch(() => undefined);
+    });
+    expect(result.current.error).toMatch(/^This mode names the source/);
+  });
+});

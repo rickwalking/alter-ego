@@ -15,24 +15,39 @@ from rag_backend.application.services.carousel.presentation_policy_range import 
 from rag_backend.application.services.carousel.presentation_policy_types import (
     CarouselPresentationPolicy,
 )
-from rag_backend.domain.constants.content_mode import CONTENT_MODE_EDUCATIONAL
+from rag_backend.domain.constants.content_mode import (
+    CONTENT_MODE_CURIOSITIES,
+    CONTENT_MODE_EDUCATIONAL,
+    CONTENT_MODE_POV,
+    CONTENT_MODE_POV_NEWS,
+    CONTENT_MODE_STORY,
+    DEFAULT_CONTENT_MODE,
+)
 from rag_backend.domain.constants.presentation_policy import (
+    CREATE_TIME_CURIOSITIES_PRESENTATION_POLICY_VERSION,
     CREATE_TIME_EDUCATIONAL_PRESENTATION_POLICY_VERSION,
     CREATE_TIME_NEWS_PRESENTATION_POLICY_VERSION,
     CREATE_TIME_POV_PRESENTATION_POLICY_VERSION,
+    CREATE_TIME_STORY_PRESENTATION_POLICY_VERSION,
     DEFAULT_PRESENTATION_POLICY_VERSION,
 )
-from rag_backend.domain.content_mode import is_pov_family
 from rag_backend.domain.models import CarouselProject
+
+_VERSIONS: dict[str, str] = {
+    CONTENT_MODE_POV: CREATE_TIME_POV_PRESENTATION_POLICY_VERSION,
+    CONTENT_MODE_POV_NEWS: CREATE_TIME_POV_PRESENTATION_POLICY_VERSION,
+    CONTENT_MODE_EDUCATIONAL: CREATE_TIME_EDUCATIONAL_PRESENTATION_POLICY_VERSION,
+    CONTENT_MODE_STORY: CREATE_TIME_STORY_PRESENTATION_POLICY_VERSION,
+    CONTENT_MODE_CURIOSITIES: CREATE_TIME_CURIOSITIES_PRESENTATION_POLICY_VERSION,
+}
 
 
 def create_time_policy_version(content_mode: str | None) -> str:
-    """The contract a new carousel is stamped with: POV family, educational, else Radar IA."""
-    if is_pov_family(content_mode):
-        return CREATE_TIME_POV_PRESENTATION_POLICY_VERSION
-    if content_mode == CONTENT_MODE_EDUCATIONAL:
-        return CREATE_TIME_EDUCATIONAL_PRESENTATION_POLICY_VERSION
-    return CREATE_TIME_NEWS_PRESENTATION_POLICY_VERSION
+    """The contract a new carousel is stamped with; Radar IA's for any other mode."""
+    return _VERSIONS.get(
+        content_mode or DEFAULT_CONTENT_MODE,
+        CREATE_TIME_NEWS_PRESENTATION_POLICY_VERSION,
+    )
 
 
 def project_slide_count(

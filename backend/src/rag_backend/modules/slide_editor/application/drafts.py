@@ -11,6 +11,7 @@ from dataclasses import dataclass, replace
 from datetime import datetime
 from typing import Protocol
 
+from rag_backend.domain.citations import SOURCE_LINE_KEY
 from rag_backend.domain.closing_line import CLOSING_LINE_KEY
 from rag_backend.modules.slide_editor.application.labels import (
     filled_labels,
@@ -27,6 +28,8 @@ from rag_backend.modules.slide_editor.domain.models import (
     SlideWork,
     StoredDraft,
 )
+
+_OFFERED_LINES = (CLOSING_LINE_KEY, SOURCE_LINE_KEY)
 
 
 @dataclass(frozen=True)
@@ -87,7 +90,7 @@ class CurrentSlides:
         """``slides``, where one changed back is as approved as the carousel's own.
 
         Work kept before slides had lists has the carousel's own points and labels, and
-        work kept before the closing line could change has the studio's.
+        work kept before the closing line or the source could change has the carousel's.
         """
         own = {slide.index: slide for slide in self.slides}
         settled = []
@@ -97,19 +100,24 @@ class CurrentSlides:
                 texts = filled_labels(slide.texts, known.texts)
                 slide = replace(slide, texts=texts, lists=known.lists)
             if known:
-                slide = _with_missing_line(slide, known)
+                slide = _with_missing_lines(slide, known)
             if known and known.approved and slide.same_content(known):
                 slide = replace(slide, approved=True)
             settled.append(slide)
         return tuple(settled)
 
 
-def _with_missing_line(slide: SlideWork, known: SlideWork) -> SlideWork:
-    """``slide`` with the closing line of ``known`` in a language that has none."""
+def _with_missing_lines(slide: SlideWork, known: SlideWork) -> SlideWork:
+    """``slide`` with the closing line and the source of ``known`` where it has none."""
     texts = {
-        language: {CLOSING_LINE_KEY: line, **own}
-        if own and (line := known.texts.get(language, {}).get(CLOSING_LINE_KEY))
-        else own
+        language: {
+            **{
+                key: line
+                for key in _OFFERED_LINES
+                if own and (line := known.texts.get(language, {}).get(key))
+            },
+            **own,
+        }
         for language, own in slide.texts.items()
     }
     return replace(slide, texts=texts)

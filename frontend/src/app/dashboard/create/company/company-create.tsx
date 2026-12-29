@@ -3,6 +3,8 @@
 import { useTranslations } from "next-intl";
 import { NeonButton } from "@/components/atoms/neon-button";
 import { NeonTopBar } from "@/components/organisms/neon-top-bar";
+import { MeetTheTeamLink } from "@/app/dashboard/meet-the-team/meet-the-team-link";
+import { useDeployment } from "@/components/providers";
 import { useBusinessProfile } from "@/modules/business-profile";
 import { CompanyCreateForm } from "./company-create-form";
 import { COMPANY_CREATE_GRID_CLASS } from "./company-create-grid";
@@ -54,13 +56,22 @@ function CompanyCreateBody(): React.ReactElement {
   return <CompanyCreateSkeleton />;
 }
 
-/** The create screen of a company deployment: its formats and nothing else. */
+/**
+ * The create screen of a company: its formats and nothing else. A company the personal
+ * installation serves has no main page, so the way to the agents starts here.
+ */
 export function CompanyCreate(): React.ReactElement {
   const t = useTranslations("companyCreate");
+  const hasMainPage = useDeployment().company === null;
   return (
     <div className="flex-1 text-text-primary">
       <NeonTopBar title={t("title")} />
       <div className="mx-auto max-w-[1160px] px-4 py-8 md:px-8 md:py-10">
+        {hasMainPage ? null : (
+          <div className="mb-6">
+            <MeetTheTeamLink />
+          </div>
+        )}
         <CompanyCreateBody />
       </div>
     </div>

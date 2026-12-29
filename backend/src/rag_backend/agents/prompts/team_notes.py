@@ -26,6 +26,7 @@ _WRITING = frozenset({
     PromptCapability.CONTENT_FIXED,
     PromptCapability.CAPTION,
     PromptCapability.SLIDE_FIX,
+    PromptCapability.VOICE_REWRITE,
 })
 
 

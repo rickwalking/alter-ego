@@ -43,6 +43,9 @@ from rag_backend.api.routes.carousels.editorial_workflow_routes_layouts import (
     apply_checklist_slides,
     with_checklist_slides,
 )
+from rag_backend.api.routes.carousels.editorial_workflow_routes_review import (
+    with_final_review,
+)
 from rag_backend.api.routes.carousels.editorial_workflow_routes_support import (
     build_editorial_workflow_service,
     build_editorial_workflow_state_response,
@@ -160,7 +163,10 @@ async def get_editorial_workflow_state(
         phase_progress=view.phase_progress,
         lock_version=view.lock_version,
     )
-    response = apply_checklist_slides(response, project.to_entity())
+    entity = project.to_entity()
+    response = await with_final_review(
+        db, apply_checklist_slides(response, entity), (entity, view.state)
+    )
     turn = await run_turn(db, str(project_id))
     return apply_run_metadata(
         response,

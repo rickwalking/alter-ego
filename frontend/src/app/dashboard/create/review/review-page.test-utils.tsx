@@ -86,7 +86,7 @@ function slide(index: number): Record<string, unknown> {
   };
 }
 
-/** A carousel of three slides that waits at the final review. */
+/** A carousel of three slides that waits at the final review, without faults. */
 export function reviewState(
   overrides: Partial<EditorialWorkflowState> = {},
 ): EditorialWorkflowState {
@@ -100,6 +100,7 @@ export function reviewState(
     status: "draft",
     localized_slides: [slide(1), slide(2), slide(3)],
     lock_version: 4,
+    final_review: { points: [], not_checked: [] },
     ...overrides,
   } as EditorialWorkflowState;
 }

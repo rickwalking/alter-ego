@@ -6,7 +6,7 @@ import type { CarouselCreateRequest } from "@/schemas/carousel";
 const AUTO_THEME = "auto";
 
 /** The formats this form can create: the others need inputs it does not ask for. */
-const FORM_MODES = ["educational", "news_analysis"] as const;
+const FORM_MODES = ["educational", "news_analysis", "curiosities"] as const;
 
 export type CompanyMode = (typeof FORM_MODES)[number];
 

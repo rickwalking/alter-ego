@@ -12,8 +12,10 @@ from dataclasses import dataclass
 from hashlib import sha256
 
 from rag_backend.application.services.carousel.copy_budget_limits import (
+    FieldLimit,
     LimitScope,
     limits_payload,
+    slide_field_limits,
 )
 from rag_backend.application.services.carousel.phase_subagents import (
     PHASE_SUBAGENT_REGISTRY,
@@ -298,6 +300,17 @@ def _slide_block(
     )
 
 
+def slide_limits(request: SlideLimitsRequest) -> tuple[FieldLimit, ...]:
+    """The limit of each field of this slide; none when the contract lacks it."""
+    policy = _sized_policy(
+        load_presentation_policy(request.policy_version), request.slide_count
+    )
+    slide = _policy_slide(request.slide_number, policy)
+    if slide is None:
+        return ()
+    return slide_field_limits(LimitScope(slide.slide_type, slide.role), policy)
+
+
 def slide_limits_text(request: SlideLimitsRequest) -> str:
     """This slide's "Copy limits of this slide" block, as the instruction carries it.
 
@@ -327,5 +340,6 @@ __all__ = [
     "InstructionContextRequest",
     "InstructionContextResult",
     "SlideLimitsRequest",
+    "slide_limits",
     "slide_limits_text",
 ]
