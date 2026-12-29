@@ -27,7 +27,7 @@ from rag_backend.bootstrap.startup_validation import (
     StartupValidationError,
     validate_shipped_prompt_packs,
 )
-from rag_backend.domain.constants.prompt_packs import PromptCapability
+from rag_backend.domain.constants.prompt_packs import PROMPT_PACK_AUTHOR, PromptCapability
 from rag_backend.domain.models import CarouselProject
 from rag_backend.domain.models.pov_prompts import RadarHookRequest
 from rag_backend.domain.models.prompt_scope import PromptScope
@@ -301,7 +301,9 @@ def test_the_hash_changes_with_a_prompt_file(prompts_dir: Path) -> None:
 
 # Scenario: Profiles can only name shipped packs
 def test_a_profile_may_name_every_shipped_pack() -> None:
-    assert frozenset(pack_manifest.pack_names()) == AVAILABLE_PROMPT_PACKS
+    shipped = frozenset(pack_manifest.pack_names())
+    assert shipped == AVAILABLE_PROMPT_PACKS | {PROMPT_PACK_AUTHOR}
+    assert PROMPT_PACK_AUTHOR not in AVAILABLE_PROMPT_PACKS
     assert registry.PROMPTS_DIR in pack_manifest.PACKS_DIR.parents
 
 
