@@ -42,6 +42,7 @@ written by the text repair.
 - [x] WHEN a check holds a slide THEN the notice SHALL name it, link to it, and offer no button.
 - [x] WHEN the voice score holds the texts and nothing changed THEN no button SHALL be offered.
 - [x] WHEN the pictures are held THEN a disabled approval SHALL name the slides to correct.
+- [x] WHEN a summary or closing slide has points THEN the slide SHALL draw them, also beside a main text.
 - [ ] Seen on the live site.
 
 ## Gherkin Scenarios
@@ -58,10 +59,13 @@ written by the text repair.
 
 - 2026-12-28: the minimum voice score stays; whether to change it is the owner's decision.
 - 2026-12-28: carousels already held are not repaired by themselves; a person adds the points or asks for another version.
+- 2026-12-28: a layout of heading and text no longer hides the points a summary or closing slide must have. Finished
+  owner carousels are not affected: none of them uses such a layout.
 
 ## Progress Log
 
 - 2026-12-28: built; full checks green; pull request opened.
+- 2026-12-28: review found points that were asked for and never drawn; fixed, checks run again.
 
 ## Files Touched
 

@@ -22,3 +22,13 @@ Feature: Points a summary or closing slide still needs
     Given a summary slide with three points
     When the texts are repaired
     Then no new point is asked for
+
+  Scenario: The points of a summary or closing slide are drawn beside its main text
+    Given a carousel with a layout of heading and text
+    When its closing slide has a main text and three steps
+    Then the slide shows the steps, in Portuguese and in English
+
+  Scenario: Numbers chosen for a summary slide stay
+    Given a carousel with the layout of numbers
+    When its summary slide has numbers and points
+    Then the slide shows the numbers
