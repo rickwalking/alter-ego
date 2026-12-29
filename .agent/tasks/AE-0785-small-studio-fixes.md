@@ -67,6 +67,15 @@ Each report was checked in the code, the logs and the stored data before any cha
 - [ ] Edge cases tested
 - [ ] Orphan/unfinished code checked
 
+## Test Evidence
+
+Details and gate lines: `.agent/reports/AE-0785.dev-summary.md`.
+
+- Passed locally on `83748b653`: the fast backend and frontend gates and the affected backend tests.
+- Failed locally: `frontend:test`, one test of 4,386, which read temporary files of another test. It passes alone.
+- Only in CI, all green: the backend suite with coverage, migrations and schema drift, the frontend build and mutation.
+- In Development until those gates pass locally.
+
 ## Decision Log
 
 - "Chat" stays: it is the name of the screen in Portuguese too.
