@@ -1,0 +1,214 @@
+"""What a persona and a source may decide in the added modes.
+
+Gherkin: tests/features/studio_modes_ae0784.feature
+"""
+
+from __future__ import annotations
+
+import re
+
+import pytest
+
+from rag_backend.agents.content_draft_agent import ContentDraftAgent
+from rag_backend.agents.persona_agent import PersonaAgent
+from rag_backend.agents.prompts.registry import render_scoped_prompt
+from rag_backend.application.services.carousel.content_mode_brief import (
+    ContentModeBrief,
+    brief_for_project,
+)
+from rag_backend.application.services.carousel.editorial_workflow_support import (
+    EditorialWorkflowStartInput,
+)
+from rag_backend.application.services.carousel.outline_by_mode import (
+    ModeOutlineRequest,
+)
+from rag_backend.application.services.carousel.project_policy import (
+    create_time_policy_version,
+)
+from rag_backend.domain.constants.prompt_packs import PromptCapability
+from rag_backend.domain.models import CarouselProject
+from rag_backend.domain.models.persona import PersonaProfile
+from rag_backend.domain.models.pov_prompts import SlidePolicyContext
+from rag_backend.domain.models.prompt_scope import PromptScope
+from rag_backend.infrastructure.cache.ai_response_cache import get_ai_response_cache
+from tests.unit.llm_fakes_ae0391 import FakeChat
+
+pytestmark = pytest.mark.unit
+
+ADDED = ("educational", "story", "curiosities")
+HABIT = "Pares Mito versus Fato em todo slide."
+TITLE, POINT = "O aqueduto levava água", "A água vinha do rio Carioca"
+KEEPS = "Mantenha todos os fatos, nomes, datas, números, condições e a ordem deles"
+REFUSES = "pares de mito e fato"
+LEGACY_ORDER = "with strong opinions, personal anecdotes"
+MUSEUM = {
+    "title": "O aqueduto",
+    "url": "https://www.museu.example/aqueduto",
+    "content": "A obra acabou em 1750.",
+}
+GIVEN = {"title": "Artigo de referência", "content": "Texto lido."}
+
+
+def _persona(**fields: object) -> PersonaProfile:
+    values: dict[str, object] = {
+        "id": "p",
+        "name": "Lia",
+        "sentence_structure_preferences": HABIT,
+        "forbidden_phrases": ["arrasta pro lado"],
+        **fields,
+    }
+    return PersonaProfile(**values)
+
+
+class _Model:
+    def __init__(self) -> None:
+        self.prompts: list[str] = []
+
+    def reply(self, prompt: str) -> str:
+        self.prompts.append(prompt)
+        if "long_form_notes" in prompt:
+            return '{"draft_text": "A água descia.", "long_form_notes": "n"}'
+        return '{"overall": 80}'
+
+
+def _brief(mode: str) -> ContentModeBrief:
+    return brief_for_project(
+        CarouselProject(
+            topic="t",
+            audience="a",
+            niche="n",
+            content_mode=mode,
+            presentation_policy_version=create_time_policy_version(mode),
+        )
+    )
+
+
+def _flat(text: str) -> str:
+    return re.sub(r"\s+", " ", text)
+
+
+# Scenario: The mode decides the structure and the persona the voice
+@pytest.mark.parametrize("mode", ADDED)
+async def test_the_guide_leaves_the_structure_alone(mode: str) -> None:
+    model = _Model()
+    agent = PersonaAgent(
+        _persona(), FakeChat(reply=model.reply), PromptScope(mode=mode)
+    )
+    guide = _flat(agent.style_guide())
+    assert KEEPS in guide
+    assert REFUSES in guide
+    assert "arrasta pro lado" in guide
+    assert LEGACY_ORDER not in guide
+    assert guide.index(HABIT) < guide.index(REFUSES)
+    await agent.evaluate_match("A água descia.")
+    asked = _flat(model.prompts[-1])
+    assert "não baixa nenhuma nota" in asked
+    assert "A água descia." in asked
+
+
+# Scenario: The mode decides the structure and the persona the voice
+async def test_a_persona_without_preferences_and_a_blank_text() -> None:
+    model = _Model()
+    blank = _persona(
+        sentence_structure_preferences="", paragraph_style=" ", opinion_expression=""
+    )
+    agent = PersonaAgent(blank, FakeChat(reply=model.reply), PromptScope(mode="story"))
+    assert "Sem preferência." in agent.style_guide()
+    assert await agent.enforce(" ") == " "
+    assert model.prompts == []
+
+
+async def _rewrite_request(mode: str, role: str) -> str:
+    get_ai_response_cache().clear()
+    model, brief = _Model(), _brief(mode)
+    await ContentDraftAgent(FakeChat(reply=model.reply)).draft_slide(
+        2,
+        TITLE,
+        [POINT],
+        persona=_persona(),
+        policy=SlidePolicyContext(
+            policy_version=brief.policy.version,
+            slide_count=brief.policy.slide_count,
+            role=role,
+            prompts=brief.prompts,
+        ),
+    )
+    return model.prompts[-1]
+
+
+# Scenario: The mode decides the structure and the persona the voice
+async def test_the_rewriter_knows_what_the_slide_is_about() -> None:
+    asked = await _rewrite_request("story", "event")
+    assert f"CONTEXT: {TITLE}\n{POINT}\n" in asked
+    assert KEEPS in _flat(asked)
+
+
+# Scenario: The personas of the older modes keep their guide
+async def test_a_news_carousel_is_rewritten_as_before() -> None:
+    asked = await _rewrite_request("news_analysis", "impact")
+    assert "CONTEXT: \n" in asked
+    assert LEGACY_ORDER in _flat(asked)
+
+
+# Scenario: The outline can weigh its sources
+@pytest.mark.parametrize(
+    ("mode", "first"),
+    [
+        ("educational", "[S1] Origem: O aqueduto | museu.example\nA obra"),
+        ("curiosities", "[S1] Origem: O aqueduto | museu.example\nA obra"),
+        ("story", "Origem: O aqueduto | museu.example\nA obra"),
+        ("news_analysis", "A obra"),
+    ],
+)
+def test_each_source_says_where_it_was_read(mode: str, first: str) -> None:
+    given = EditorialWorkflowStartInput(
+        topic="t", audience="a", brief="b", sources=[dict(MUSEUM), dict(GIVEN)]
+    )
+    request = ModeOutlineRequest(workflow_input=given, brief=_brief(mode))
+    texts = request.source_texts()
+    assert texts[0].startswith(first)
+    assert "Origem" not in texts[1]
+
+
+# Scenario: The outline can weigh its sources
+@pytest.mark.parametrize("mode", ADDED)
+def test_the_outline_never_takes_both_versions(mode: str) -> None:
+    roles = tuple(slide.role or "" for slide in _brief(mode).policy.slides)
+    values: dict[str, object] = {
+        "topic": "t",
+        "audience": "a",
+        "sources": "s",
+        "roles": roles,
+        "slide_count": len(roles),
+        "locale": "pt",
+        "phase": "outline",
+        "presentation_policy_context": "limites",
+    }
+    scope = PromptScope(mode=mode)
+    text = _flat(render_scoped_prompt(scope, PromptCapability.OUTLINE, values).text)
+    assert "vale a mais confiável" in text
+    assert "Nunca afirme as duas versões" in text
+    assert "O title só promete o que os key_points" in text
+    assert ("Uma sequência de datas não é uma história" in text) == (mode == "story")
+
+
+# Scenario: The mode decides the structure and the persona the voice
+def test_the_cover_line_says_something() -> None:
+    values: dict[str, object] = {
+        "slide_number": 1,
+        "title": TITLE,
+        "key_points": POINT,
+        "role": "hook",
+        "hook_text": "De onde vinha a água?",
+        "locale": "pt",
+        "phase": "content",
+        "presentation_policy_context": "limites",
+        "persona_context": "Frases curtas.",
+        "quality_rubric": "rubrica",
+        "slide_limits": "heading: 64",
+    }
+    scope = PromptScope(mode="curiosities")
+    text = _flat(render_scoped_prompt(scope, PromptCapability.CONTENT, values).text)
+    assert "faz passar para o próximo slide" not in text
+    assert "Nenhum suspense vazio" in text
+    assert "Título e body falam da mesma coisa" in text

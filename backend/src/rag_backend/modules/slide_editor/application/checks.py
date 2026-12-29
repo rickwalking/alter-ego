@@ -18,6 +18,7 @@ from rag_backend.application.services.carousel.localized_slide_builder import as
 from rag_backend.application.services.carousel.presentation_review import (
     validate_localized_slides,
 )
+from rag_backend.domain.citations import CITATION_LABEL_MAX_CHARS, SOURCE_LINE_KEY
 from rag_backend.domain.constants.carousel import LANGUAGE_EN
 from rag_backend.domain.constants.carousel_presentation import (
     VIOLATION_TRANSLATION_SHAPE_MISMATCH,
@@ -42,11 +43,17 @@ from rag_backend.modules.slide_editor.application.lists import (
     empty_points,
     list_paths,
 )
+from rag_backend.modules.slide_editor.application.source_lines import (
+    empty_source_lines,
+    long_source_lines,
+)
 from rag_backend.modules.slide_editor.application.work import record_index
 from rag_backend.modules.slide_editor.constants import (
     CODE_LABEL_TOO_LONG,
     CODE_LINE_EMPTY,
     CODE_POINT_EMPTY,
+    CODE_SOURCE_EMPTY,
+    CODE_SOURCE_TOO_LONG,
     CODE_TOO_MANY_POINTS,
     DRAWN_POINTS,
     MAX_LIST_POINTS,
@@ -60,6 +67,8 @@ from rag_backend.modules.slide_editor.domain.models import (
 _SLIDE_TYPE = "slide_type"
 _POINT_EMPTY = "This point has no text"
 _LINE_EMPTY = "The closing line has no text"
+_SOURCE_EMPTY = "The source has no name"
+_SOURCE_TOO_LONG = f"A source has at most {CITATION_LABEL_MAX_CHARS} characters"
 _TOO_MANY_POINTS = f"A slide draws {DRAWN_POINTS} points of a list"
 _LABEL_TOO_LONG = f"A label has at most {LABEL_MAX_CHARS} characters"
 SlideLimits = dict[str, dict[str, FieldLimit]]
@@ -101,7 +110,7 @@ def slide_issues(
 def _in_points(
     slides: Sequence[SlideWork], languages: Sequence[str]
 ) -> tuple[SlideIssue, ...]:
-    """The points and closing lines without a text in a language, and long labels."""
+    """The points and lines without a text in a language, and what is too long."""
     found = []
     for slide in slides:
         known = [path for own in slide.texts.values() for path in own]
@@ -113,6 +122,14 @@ def _in_points(
         found += [
             SlideIssue(CODE_LINE_EMPTY, _LINE_EMPTY, slide.index, *place)
             for place in empty_closing_lines(slide, languages)
+        ]
+        found += [
+            SlideIssue(CODE_SOURCE_EMPTY, _SOURCE_EMPTY, slide.index, *place)
+            for place in empty_source_lines(slide, languages)
+        ]
+        found += [
+            SlideIssue(CODE_SOURCE_TOO_LONG, _SOURCE_TOO_LONG, slide.index, *place)
+            for place in long_source_lines(slide, languages)
         ]
         found += [
             SlideIssue(CODE_LABEL_TOO_LONG, _LABEL_TOO_LONG, slide.index, *place)
@@ -197,6 +214,10 @@ def text_limits(deck: EditorDeck) -> dict[int, SlideLimits]:
                 path: FieldLimit(path, LABEL_MAX_CHARS)
                 for path in label_paths(room, texts)
             }
+            if SOURCE_LINE_KEY in texts:
+                limits[SOURCE_LINE_KEY] = FieldLimit(
+                    SOURCE_LINE_KEY, CITATION_LABEL_MAX_CHARS
+                )
             found[index][language] = {
                 path: limit for path, limit in limits.items() if limit is not None
             }

@@ -34,7 +34,8 @@ template: |
   {% endfor %}
 
   O que cada papel faz:
-  - hook: a abertura, em até 10 palavras.
+  - hook: a abertura, em até 10 palavras. Os key_points dele dizem do que o carrossel trata, com
+    um nome, um número ou um objeto que quem lê vai encontrar nos slides.
   {% if 'overview' in roles %}
   - overview: a resposta curta, em três pontos que os próximos slides explicam.
   - rule: UMA ideia ou UM passo por slide, como a fonte explica, e o que muda para quem lê.
@@ -46,10 +47,17 @@ template: |
   - save: três ações para fazer, na ordem certa.
   {% endif %}
   {% if 'scene' in roles %}
-  - scene: onde e quando a história começa, quem está nela e o que essa pessoa queria.
-  - event: UM acontecimento por slide, na ordem. Cada um muda a situação do slide anterior.
-  - turn: o momento em que a história vira, e o que aconteceu ali.
+  - scene: o começo. Onde está a pessoa, o que ela queria ou tinha de resolver.
+  - event: UM passo por slide, na ordem. O primeiro mostra a dificuldade: o que faltava, o que deu
+    errado ou o que ninguém sabia, como as fontes ou o briefing contam. Cada passo é consequência
+    do slide anterior, e os key_points dizem qual é a ligação ("por isso", "mas", "então").
+  - turn: a virada, o que mudou tudo o que veio antes, e o que aconteceu ali.
   - meaning: o que ficou da história, em uma ideia. Não é uma lista de conselhos.
+  Uma sequência de datas não é uma história. Escolha os poucos acontecimentos que levam da
+  dificuldade à virada e deixe os outros fora: cargos, prêmios e datas que não mudam nada. Uma
+  data entra quando ajuda a entender, e nenhum title começa por uma data.
+  Conte o que aconteceu. Nunca monte mito e fato, nem diga que alguém acreditava em algo, a não
+  ser que uma fonte ou o briefing conte isso.
   {% endif %}
   {% if 'fact' in roles %}
   - fact: UM fato que surpreende, dito como está na fonte, e por que ele surpreende. Se ele
@@ -61,6 +69,9 @@ template: |
   Títulos:
   - Cada title é uma afirmação com verbo: quem lê só ele já entende algo. Nunca um rótulo
     ("Contexto", "Resumo", "Curiosidade 1", "O começo") nem o nome do papel.
+  - O title só promete o que os key_points do mesmo slide entregam. Se ele diz "três componentes",
+    os key_points dizem o nome dos três; se a fonte não diz quais são, escolha outro title.
+  - O primeiro key_point explica ou prova o que o title afirma. Todos falam do mesmo assunto.
   - Dois titles não começam com as mesmas duas palavras.
 
   key_points: 2 ou 3 frases por slide{% if 'overview' in roles %} (3 em overview e save){% elif 'recap' in roles %} (3 em recap){% endif %}, diferentes dos outros slides. Quem escreve o
@@ -68,12 +79,18 @@ template: |
   {% if 'scene' not in roles %}
 
   citation (obrigatório em {% if 'fact' in roles %}fact{% else %}rule e twist{% endif %}): {"source_id": "S1", "label": "..."}. source_id é o
-  identificador entre colchetes no começo da fonte. label é o nome curto da fonte, em até 60
-  caracteres. Se nenhuma fonte sustenta o slide, escolha outro conteúdo que uma fonte sustente.
+  identificador entre colchetes no começo da fonte. label diz quem publicou, em até 60
+  caracteres: a instituição, o jornal, o site ou o autor, como o leitor o conhece ("Museu
+  Nacional", "TudoGostoso"). Está na linha "Origem" ou no texto da fonte. Nunca o título da página nem o endereço. Se nenhuma fonte sustenta o slide, escolha outro conteúdo que uma fonte sustente.
   Nunca cite uma fonte que não está na lista.
   {% endif %}
 
   Regras (todas obrigatórias):
+  - Compare as datas, os números e os nomes entre as fontes antes de escolher os fatos. Se duas
+    fontes discordam, vale a mais confiável: órgão público, museu, universidade, enciclopédia ou
+    imprensa antes de blog, loja ou rede social. Se as duas valem o mesmo, diga em UM slide que
+    as fontes discordam, ou deixe o dado fora. Nunca afirme as duas versões, nem em slides
+    diferentes, e confira o último resumo contra os slides anteriores.
   {% if 'scene' in roles %}
   - Só o que o tema, o briefing ou as fontes contam. O briefing vem primeiro: se ele conta a
     história de quem escreve, as fontes não acrescentam pessoas, empresas ou acontecimentos a ela.

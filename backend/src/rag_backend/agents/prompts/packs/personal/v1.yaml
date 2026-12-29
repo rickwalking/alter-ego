@@ -9,3 +9,5 @@ prompts:
   - {capability: content, mode: "*", domain: carousel_personal, name: content, version: v1}
   - {capability: caption, mode: "*", domain: carousel_personal, name: caption, version: v1}
   - {capability: translation, mode: "*", domain: business, name: translation, version: v1}
+  - {capability: persona_enforce, mode: "*", domain: carousel_personal, name: persona_enforce, version: v1}
+  - {capability: persona_evaluate, mode: "*", domain: carousel_personal, name: persona_evaluate, version: v1}

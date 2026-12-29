@@ -48,6 +48,7 @@ from rag_backend.domain.constants.presentation_policy import (
 from rag_backend.domain.constants.presentation_roles import ROLES_WITH_POINTS
 from rag_backend.domain.constants.prompt_packs import (
     PROMPT_PACK_LEGACY,
+    PROMPT_PACK_PERSONAL_V1,
     PromptCapability,
 )
 from rag_backend.domain.models.carousel_rubric import CarouselRubric
@@ -108,6 +109,16 @@ def _voice_context(
     if prompts.pack == PROMPT_PACK_LEGACY:
         return learned or "Default professional voice."
     return PersonaAgent.company_style_guide(prompts, persona)
+
+
+def _slide_context(scope: PromptScope, title: str, points: list[str]) -> str:
+    """What the slide is about, for whoever puts its text in the persona's voice.
+
+    The prompts of the other packs were written without it.
+    """
+    if scope.mode_pack != PROMPT_PACK_PERSONAL_V1:
+        return ""
+    return "\n".join((title, *points))
 
 
 def _render_content_prompt(
@@ -294,7 +305,10 @@ class ContentDraftAgent:
         draft["prompt_version"] = instruction.prompt_version
         if persona is not None:
             persona_agent = PersonaAgent(persona, self.llm, scope)
-            enforced = await persona_agent.enforce(str(draft.get("draft_text", "")))
+            enforced = await persona_agent.enforce(
+                str(draft.get("draft_text", "")),
+                _slide_context(scope, title, safe_points),
+            )
             draft["draft_text"] = enforced
         return draft
 

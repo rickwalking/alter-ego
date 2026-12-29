@@ -51,3 +51,38 @@ Feature: Every studio offers the modes that make sense for it (AE-0784)
     Given a personal carousel in news or point of view mode
     When its prompts are chosen
     Then they come from the pack it always had
+
+  Scenario: The slide shows its source
+    Given a personal carousel whose slide names a source
+    When the slide is drawn in Portuguese and in English
+    Then the name of the source is on it, in each layout
+    And a slide without a source is drawn as before
+
+  Scenario: The source is edited like the other texts
+    Given a finished personal carousel in the editor
+    When a person writes the name of a source another way
+    Then the slide shows the new name and still names the same source
+    And an empty or a too long name is held and never stored
+
+  Scenario: A company's checked source stays as it was checked
+    Given a company's carousel in the editor
+    When its slides are opened
+    Then the source is not offered as a text
+
+  Scenario: The mode decides the structure and the persona the voice
+    Given a persona who likes pairs of myth and fact
+    When a slide of an added mode is rewritten or scored
+    Then the guide keeps the order and the facts and refuses that habit
+    And the rewriter is told the title and the facts of the slide
+
+  Scenario: The personas of the older modes keep their guide
+    Given a news or point of view carousel
+    When its text is rewritten in the persona's voice
+    Then the guide and the request are the ones it always had
+
+  Scenario: The outline can weigh its sources
+    Given two sources that disagree about a date
+    When the outline of an added mode is requested
+    Then each source says where it was read
+    And the prompt asks for the more reliable one, never for both
+    And an older mode gets its sources as before

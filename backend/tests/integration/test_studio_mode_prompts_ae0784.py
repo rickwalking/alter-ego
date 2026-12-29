@@ -50,6 +50,8 @@ _DRAFT = "long_form_notes é OBRIGATÓRIO"
 _HOOK = "Escreva EXATAMENTE 5 candidatos"
 _OUTLINE = "Planeje um carrossel do Instagram"
 _CAPTION = "Escreva a legenda do Instagram deste carrossel"
+_REWRITE = "CONTENT TO REWRITE"
+_SCORE = "Avalie quanto o texto abaixo soa como a persona"
 _WRITERS = (_DRAFT, _HOOK, _OUTLINE, _CAPTION)
 _TECH = re.compile(r"\bIA\b|programador|Copilot|Claude|GitHub|Radar IA", re.IGNORECASE)
 
@@ -63,7 +65,7 @@ class _Model:
 
     def reply(self, prompt: str) -> str:
         self.prompts.append(prompt)
-        if "Score how well the content" in prompt:
+        if _SCORE in prompt:
             return json.dumps({"overall": 82})
         if "slides_en" in prompt:
             return json.dumps({"slides_en": []})
@@ -150,7 +152,8 @@ async def test_the_mode_and_the_persona_reach_the_prompts(
         assert model.of(step), step
         assert {found for p in model.of(step) for found in _TECH.findall(p)} == set()
     assert any(_BRIEF in prompt for prompt in model.of(_OUTLINE))
-    assert any(_SAMPLE in prompt for prompt in model.prompts)
+    assert any(_SAMPLE in prompt for prompt in model.of(_REWRITE))
+    assert model.of(_SCORE)
 
 
 # Scenario: A curiosity names its source

@@ -47,13 +47,15 @@ _EVALUATE_PROMPT_FALLBACK = (
 
 
 _MAX_SAMPLES = 5
+_UNSAID = "Sem preferência."
 
 
 class PersonaAgent:
     """Enforces the persona's writing voice on all AI-generated content.
 
     ``prompts`` is the carousel's pack. The legacy pack keeps the personal guide and
-    its fallbacks; another pack brings its own and a missing prompt raises.
+    its fallbacks; another pack brings its own and a missing prompt raises. So do the
+    modes the personal studio gained later, whose guide leaves the structure alone.
     """
 
     def __init__(
@@ -69,9 +71,9 @@ class PersonaAgent:
     async def enforce(self, content: str, context: str = "") -> str:
         """Rewrite content to match the persona's voice.
 
-        A blank text of a company's slide stays blank: its points say everything.
+        A blank text of a slide with points stays blank: its points say everything.
         """
-        if self.prompts.pack != PROMPT_PACK_LEGACY and not content.strip():
+        if self.prompts.mode_pack != PROMPT_PACK_LEGACY and not content.strip():
             return content
         content = sanitize_llm_input(content)
         context = sanitize_llm_input(context)
@@ -110,7 +112,7 @@ class PersonaAgent:
             "style_guide": self._build_style_guide(),
             "content": content,
         }
-        if self.prompts.pack != PROMPT_PACK_LEGACY:
+        if self.prompts.mode_pack != PROMPT_PACK_LEGACY:
             return render_scoped_prompt(
                 self.prompts, PromptCapability.PERSONA_EVALUATE, variables
             ).text
@@ -163,6 +165,8 @@ class PersonaAgent:
         """
         if self.prompts.pack != PROMPT_PACK_LEGACY:
             return self.company_style_guide(self.prompts, self.persona)
+        if self.prompts.mode_pack != PROMPT_PACK_LEGACY:
+            return self._way_of_speaking()
         forbidden = "\n".join(
             f"- {phrase}" for phrase in self.persona.forbidden_phrases
         )
@@ -191,6 +195,27 @@ class PersonaAgent:
             return render_prompt("persona", "enforce", variables)[0]
         except Exception:
             return _ENFORCE_PROMPT_FALLBACK
+
+    def _way_of_speaking(self) -> str:
+        """How the persona sounds, for a mode that decides the structure itself."""
+        persona, tone = self.persona, self.persona.tone_attributes
+        variables: dict[str, object] = {
+            "profile_name": persona.name,
+            "forbidden_phrases": tuple(persona.forbidden_phrases),
+            "tone_formal": tone.get("formal", 0.5),
+            "tone_conversational": tone.get("conversational", 0.5),
+            "tone_humorous": tone.get("humorous", 0.5),
+            "sentence_structure": persona.sentence_structure_preferences.strip()
+            or _UNSAID,
+            "paragraph_style": persona.paragraph_style.strip() or _UNSAID,
+            "opinion_expression": persona.opinion_expression.strip() or _UNSAID,
+            "expertise_areas": tuple(persona.expertise_areas),
+            "preferred_phrases": tuple(persona.preferred_phrases),
+            "writing_samples": tuple(persona.writing_samples[:_MAX_SAMPLES]),
+        }
+        return render_scoped_prompt(
+            self.prompts, PromptCapability.PERSONA_ENFORCE, variables
+        ).text
 
     @staticmethod
     def company_style_guide(

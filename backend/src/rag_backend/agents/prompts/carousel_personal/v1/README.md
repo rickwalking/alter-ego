@@ -7,4 +7,7 @@ the `personal/v1` pack, which `PromptScope.mode_pack` picks for those modes.
 - `outline`, `content` and `caption` serve the three modes; the roles of the contract pick the instructions. Each mode has
   its own `hook`.
 - A story only tells what the topic, the brief or the sources say. Educational and curiosities slides name their source.
+- `persona_enforce` and `persona_evaluate` keep the persona to its way of speaking: the mode decides the structure, so a
+  persona that likes pairs of myth and fact does not bring them into a story.
+- The outline sees where each source comes from, so it can tell a museum from a blog when two of them disagree.
 - Text from outside always goes through the `data` filter; startup refuses a template that prints it bare.

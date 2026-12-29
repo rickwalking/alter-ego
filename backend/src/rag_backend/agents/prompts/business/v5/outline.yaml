@@ -43,6 +43,8 @@ template: |
   {% if 'fact' in roles %}
   - fact: UM fato que surpreende, dito como está na fonte, e por que ele surpreende. Se ele
     desmente uma crença comum, o slide diz o que é verdade. Fatos diferentes em cada slide.
+    Se duas fontes discordam em uma data ou um número, vale a mais confiável, ou o slide diz que
+    elas discordam. Nunca afirme as duas versões, nem em slides diferentes.
   {% endif %}
   {% if 'news' in roles %}
   - news: o ÚNICO slide sobre o que aconteceu.

@@ -3155,7 +3155,8 @@
       "pointLabel": "Ponto {number}, etiqueta",
       "points": "Pontos",
       "added": "Texto seu {number}",
-      "closing": "Frase final"
+      "closing": "Frase final",
+      "source": "Fonte"
     },
     "checks": {
       "title": "Antes de aprovar",
@@ -3193,6 +3194,8 @@
       "label_too_long": "A etiqueta tem letras demais. Encurte.",
       "too_many_points": "O slide mostra até quatro pontos. Apague os outros.",
       "text_in_the_way": "Um item que você moveu ou acrescentou sai do slide ou fica em cima de outro texto. Mova de novo.",
+      "source_line_empty": "A fonte está sem nome. Escreva nos dois idiomas.",
+      "source_line_too_long": "O nome da fonte tem letras demais. Use até 60.",
       "closing_line_empty": "A frase final está vazia. Escreva nos dois idiomas."
     },
     "versions": {

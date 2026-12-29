@@ -20,7 +20,9 @@ template: |
   {% if role == "hook" -%}
   O heading é o gancho, EXATAMENTE o texto abaixo. Não reescreva.
   {{ hook_text | data('gancho') }}
-  O body é uma linha curta que faz passar para o próximo slide.
+  O body é uma linha que diz algo concreto: o que quem lê vai descobrir, com um nome, um número
+  ou um objeto dos pontos-chave. Nenhum suspense vazio ("o detalhe vem a seguir", "observe",
+  "você sabia?", "descubra", "arraste"): se a linha serve para qualquer carrossel, troque.
   {%- elif role == "overview" -%}
   A resposta curta. Preencha summary_points com EXATAMENTE 3 itens {icon_name, title, body}.
   Cada title é uma frase completa, com verbo, que se entende sozinha. O body acrescenta uma
@@ -38,7 +40,7 @@ template: |
   dos pontos-chave.
   {%- elif role == "event" -%}
   UM acontecimento, contado como quem estava lá, só com o que os pontos-chave dizem. Comece
-  pelo que aconteceu, não por uma reflexão.
+  pelo que aconteceu, não por uma reflexão, e deixe claro o que o liga ao que veio antes.
   {%- elif role == "turn" -%}
   O momento em que a história vira. Diga o que aconteceu; não explique a lição.
   {%- elif role == "meaning" -%}
@@ -54,15 +56,24 @@ template: |
   Uma única ação, sem lista de pedidos.
   {%- endif %}
 
+  Título e body falam da mesma coisa:
+  - O body explica, prova ou completa o que o título afirma, com os pontos-chave. Outro assunto,
+    mesmo interessante, fica fora.
+  - Se o título diz um número de coisas, o body ou os itens dizem o nome de cada uma.
+
   Voz:
   - Siga o guia de voz no fim. Ele diz COMO falar, nunca o que aconteceu: não tire dele um
     fato, uma lembrança ou um assunto.
+  - O papel do slide decide a estrutura. Se a voz tem o hábito de montar mito e fato, pergunta e
+    resposta ou de chamar para o próximo slide, deixe esse hábito fora.
+  - Nunca diga que alguém acredita em algo, nem chame algo de mito, se os pontos-chave não dizem.
   {% if role in ("scene", "event", "turn", "meaning") %}
   - Se os pontos-chave contam a história em primeira pessoa, mantenha a primeira pessoa. Se
     falam de outra pessoa, conte em terceira pessoa.
   - Nunca acrescente uma lembrança, um sentimento, uma fala, uma reação, uma data ou um número.
   {% endif %}
   - Nenhum caso, número, resultado ou experiência que não esteja nos pontos-chave.
+  - Se os pontos-chave dizem que as fontes discordam, diga isso. Não escolha uma versão.
   - Frases curtas. Um termo técnico vem com a explicação na mesma frase, ou fica fora.
   - Nenhuma comparação com software, programação ou tecnologia se os pontos-chave não falam disso.
   - Cada frase traz um fato ou uma ação. Se ela só comenta a frase anterior, corte.
@@ -83,7 +94,8 @@ template: |
   {draft_text, confidence_score, sources_used, icon_name?, long_form_notes{% if role in ("overview", "save", "recap") %}, summary_points{% endif %}}
 
   draft_text é o texto que aparece embaixo do título planejado, que já está no slide. Nunca
-  repita o título nem o reescreva com outras palavras: comece pelo que ele ainda não disse.
+  repita o título nem o reescreva com outras palavras. Comece pelo que explica o título: o como, o
+  porquê, quem ou quanto.
 
   long_form_notes é OBRIGATÓRIO: 2 a 4 parágrafos (150 a 350 palavras) para o blog, na mesma
   voz, que contam o ponto do slide com contexto, só com fatos dos pontos-chave. Parágrafos

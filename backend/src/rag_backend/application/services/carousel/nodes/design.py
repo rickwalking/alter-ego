@@ -23,6 +23,7 @@ from rag_backend.application.services.carousel_template.text_marks import (
     MarkUse,
     draw_marked,
 )
+from rag_backend.domain.citations import source_line
 from rag_backend.domain.closing_line import CLOSING_LINE_KEY
 from rag_backend.domain.constants import (
     ENCODING_UTF8,
@@ -86,6 +87,7 @@ def run_design(
     project.design_tokens = CarouselTemplateBuilder.generate_design_tokens(project)
 
     locale = LANGUAGE_EN if language == LANGUAGE_EN else LANGUAGE_PT
+    sized_by_layout = carousel_profile(project).visual.template == TEMPLATE_ETIQUETA
     slide_dicts: list[SlideDict] = [
         {
             "number": str(s.slide_number),
@@ -100,6 +102,7 @@ def run_design(
             "added": s.added,
             "closing_line": _closing_line(s, project, language or project.language),
             "citation": s.citation,
+            "source_line": None if sized_by_layout else source_line(s.citation, locale),
             "visual": s.visual,
             "text_sizes": (s.text_sizes or {}).get(locale),
             "look": look_of(s.look),
@@ -120,6 +123,5 @@ def run_design(
             strategy_name=strategy_name,
         )
 
-    sized_by_layout = carousel_profile(project).visual.template == TEMPLATE_ETIQUETA
     use = MarkUse(editing=editing, scaling=not sized_by_layout, language=locale)
     return draw_marked(slide_dicts, draw, use)

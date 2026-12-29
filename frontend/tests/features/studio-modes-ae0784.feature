@@ -22,3 +22,13 @@ Feature: Each studio offers the modes that make sense for it (AE-0784)
     Given a carousel whose mode names the source of each claim
     When it is started without a source
     Then the page asks for a source in the reader's language
+
+  Scenario: The source in the list of texts
+    Given a slide that names its source
+    When a person writes the name another way
+    Then it is saved like the other texts
+
+  Scenario: A source without a name
+    Given a source whose name was removed
+    When the slide is checked
+    Then the page says so in its own words

@@ -3155,7 +3155,8 @@
       "pointLabel": "Point {number}, label",
       "points": "Points",
       "added": "Your text {number}",
-      "closing": "Closing line"
+      "closing": "Closing line",
+      "source": "Source"
     },
     "checks": {
       "title": "Before you approve",
@@ -3193,6 +3194,8 @@
       "label_too_long": "The label has too many letters. Make it shorter.",
       "too_many_points": "The slide shows up to four points. Delete the others.",
       "text_in_the_way": "Something you moved or added leaves the slide or covers another text. Move it again.",
+      "source_line_empty": "The source has no name. Write it in both languages.",
+      "source_line_too_long": "The name of the source is too long. Use up to 60 letters.",
       "closing_line_empty": "The closing line is empty. Write it in both languages."
     },
     "versions": {
