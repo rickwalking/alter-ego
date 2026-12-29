@@ -1,0 +1,9 @@
+# `carousel_story_check/` prompt domain
+
+Reads written texts next to everything the author told and the research found, and rewrites only the sentences that tell
+an experience or a fact nobody gave. The code keeps every other text as it was. It names no sector, so every prompt pack
+shares it.
+
+## v1
+
+- `check.yaml`: the texts, what the author told, what was asked and the facts, each as delimited data.

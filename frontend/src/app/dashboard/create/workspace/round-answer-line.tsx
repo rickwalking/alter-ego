@@ -8,6 +8,7 @@ import { AgentLine } from "./agent-line";
 const ROLE_OF_PHASE = {
   [EDITORIAL_PHASES.RESEARCH]: "research",
   [EDITORIAL_PHASES.OUTLINE]: "story",
+  [EDITORIAL_PHASES.CONTENT]: "writing",
   [EDITORIAL_PHASES.IMAGES]: "design",
 } as const;
 

@@ -1,5 +1,11 @@
 {
   "common": {
+    "appearance": {
+      "label": "Appearance",
+      "light": "Light",
+      "dark": "Dark",
+      "system": "Automatic"
+    },
     "appName": "Pedro Marins",
     "tagline": "Chat with my Personal Knowledge Base to get to know me better",
     "manageKnowledge": "Manage Knowledge",
@@ -958,8 +964,8 @@
     },
     "roundAnswer": {
       "research": {
-        "changed": "I did what you asked for in the research.",
-        "partly": "I did part of it. I found no new pages about what you asked.",
+        "changed": "I updated the research. Check that it is what you asked for.",
+        "partly": "I did part of what you asked. Check what is still missing in the research.",
         "unchanged": "I found nothing new about what you asked. The research stays as it was.",
         "question": "Tell me what the research is missing: a fact, a date, a case?",
         "off_topic": "I found nothing about the topic. Write what I should look for, or change the topic."
@@ -970,6 +976,13 @@
         "unchanged": "The plan stays as it was.",
         "question": "Tell me what to change and on which slide.",
         "off_topic": "The request is not about this topic. The plan stays as it was."
+      },
+      "content": {
+        "changed": "I changed what you asked for. The other texts stay as they were.",
+        "partly": "I did part of what you asked for. The other texts stay as they were.",
+        "unchanged": "The texts stay as they were.",
+        "question": "Tell me what to change and on which slide. I changed nothing.",
+        "off_topic": "The request is not about these texts. They stay as they were."
       },
       "images": {
         "changed": "I redid the pictures you asked for. Check and approve them.",
@@ -986,9 +999,9 @@
       "picturesReady": "{count, plural, =0 {The pictures are ready. Check each slide and approve it.} one {The picture is ready. Check the slide and approve it.} other {The # pictures are ready. Check each slide and approve it.}}",
       "again": {
         "texts": {
-          "label": "Ask for another version of the texts",
-          "hint": "Every slide is written again from what you say. What you changed by hand is replaced. To change only a part, select it on the slide.",
-          "send": "Ask for another version"
+          "label": "Ask for a change to the texts",
+          "hint": "Say what to change and on which slide. Only what you ask for changes, in both languages, and what you wrote by hand stays. To start over, ask for another version of all texts.",
+          "send": "Ask for the change"
         }
       },
       "otherPicture": "Want another picture? Open the slide, go to Look, and change the picture or ask {name} for a new one.",
@@ -1279,6 +1292,7 @@
         "writing": "I am writing the slides.",
         "voice": "I am rereading the slides to see if they have your voice.",
         "rewriting": "{count, plural, =0 {One passage is not good enough yet. I am rewriting it.} one {Slide {slides} is not good enough yet. I am rewriting it.} other {Slides {slides} are not good enough yet. I am rewriting them.}}",
+        "changing": "{count, plural, =0 {I am changing only what you asked for.} one {I am changing only what you asked for on slide {slides}.} other {I am changing only what you asked for on slides {slides}.}}",
         "tellingApart": "{count, plural, =0 {One slide is too close to another. I am rewriting it.} one {Slide {slides} is too close to another. I am rewriting it.} other {Slides {slides} are too close to each other. I am rewriting them.}}",
         "checking": "I am reading everything as if I had never seen the topic.",
         "translating": "I am putting the slides into English.",
