@@ -76,6 +76,32 @@ export function reviewPoints(
   ];
 }
 
+/** One line of the list: what was found, and every slide it was found on. */
+export interface ReviewFinding {
+  text: string;
+  holds: boolean;
+  slides: readonly number[];
+}
+
+/** Points that say the same become one finding, in the order they came. */
+export function findingsOf(
+  points: readonly ReviewPoint[],
+  textOf: (point: ReviewPoint) => string,
+): ReviewFinding[] {
+  const findings = new Map<string, ReviewFinding>();
+  for (const point of points) {
+    const text = textOf(point);
+    const known = findings.get(text);
+    const slides = new Set([...(known?.slides ?? []), ...point.slides]);
+    findings.set(text, {
+      text,
+      holds: point.holds || known?.holds === true,
+      slides: [...slides].sort((one, other) => one - other),
+    });
+  }
+  return [...findings.values()];
+}
+
 /** The slides that have a point. */
 export function markedSlides(
   points: readonly ReviewPoint[],

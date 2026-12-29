@@ -60,8 +60,8 @@ Feature: Educational carousels
     Then no citation is asked for
     And its stored slides keep the fingerprint they had
 
-  Scenario: Only the insurance profile offers the mode
-    Given each deployment
+  Scenario: The insurance profile offers the mode
+    Given the insurance deployment
     When an educational carousel is created
-    Then the insurance deployment stores it with eight slides
-    And the personal deployment refuses it
+    Then it is stored with eight slides
+    And a point of view field on it is refused

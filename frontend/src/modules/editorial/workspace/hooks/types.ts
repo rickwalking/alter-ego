@@ -274,3 +274,9 @@ export interface DrawnRefreshDeps extends Pick<
   projectId: string;
   read: (projectId: string) => Promise<EditorialWorkflowState | null>;
 }
+
+/** What the page says when a start fails: no source to cite, or anything else. */
+export interface StartFailures {
+  noSources: string;
+  other: string;
+}

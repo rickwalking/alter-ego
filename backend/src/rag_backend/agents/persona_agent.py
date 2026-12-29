@@ -28,6 +28,7 @@ from rag_backend.domain.constants.prompt_packs import (
 )
 from rag_backend.domain.models.persona import PersonaProfile
 from rag_backend.domain.models.prompt_scope import LEGACY_SCOPE, PromptScope
+from rag_backend.domain.models.spoken_slide import SpokenSlide
 from rag_backend.domain.persona_score import on_hundred_scale
 from rag_backend.infrastructure.monitoring_langfuse import get_langfuse_runnable_config
 
@@ -47,13 +48,15 @@ _EVALUATE_PROMPT_FALLBACK = (
 
 
 _MAX_SAMPLES = 5
+_UNSAID = "Sem preferência."
 
 
 class PersonaAgent:
     """Enforces the persona's writing voice on all AI-generated content.
 
     ``prompts`` is the carousel's pack. The legacy pack keeps the personal guide and
-    its fallbacks; another pack brings its own and a missing prompt raises.
+    its fallbacks; another pack brings its own and a missing prompt raises. So do the
+    modes the personal studio gained later, whose guide leaves the structure alone.
     """
 
     def __init__(
@@ -69,9 +72,9 @@ class PersonaAgent:
     async def enforce(self, content: str, context: str = "") -> str:
         """Rewrite content to match the persona's voice.
 
-        A blank text of a company's slide stays blank: its points say everything.
+        A blank text of a slide with points stays blank: its points say everything.
         """
-        if self.prompts.pack != PROMPT_PACK_LEGACY and not content.strip():
+        if self.prompts.mode_pack != PROMPT_PACK_LEGACY and not content.strip():
             return content
         content = sanitize_llm_input(content)
         context = sanitize_llm_input(context)
@@ -110,7 +113,7 @@ class PersonaAgent:
             "style_guide": self._build_style_guide(),
             "content": content,
         }
-        if self.prompts.pack != PROMPT_PACK_LEGACY:
+        if self.prompts.mode_pack != PROMPT_PACK_LEGACY:
             return render_scoped_prompt(
                 self.prompts, PromptCapability.PERSONA_EVALUATE, variables
             ).text
@@ -145,6 +148,27 @@ class PersonaAgent:
         """The persona style guide (the slide prompt embeds it)."""
         return self._build_style_guide()
 
+    async def say_again(self, slide: SpokenSlide) -> str:
+        """The model's answer to one more try at the texts of ``slide``."""
+        variables: dict[str, object] = {
+            "style_guide": self._build_style_guide(),
+            "title": slide.title,
+            "facts": slide.facts,
+            "slide_json": slide.texts_json,
+            "slide_limits": slide.limits,
+            "notes": slide.notes,
+            "tried": slide.tried,
+            "lost": slide.changes.lost,
+            "added": slide.changes.added,
+            "excess": slide.excess,
+        }
+        prompt = render_scoped_prompt(
+            self.prompts, PromptCapability.VOICE_REWRITE, variables
+        )
+        messages: list[BaseMessage] = [HumanMessage(content=prompt.text)]
+        response = await self.llm.ainvoke(messages, get_langfuse_runnable_config())
+        return cast(str, response.content)
+
     @staticmethod
     def rewriting_guide(prompts: PromptScope, style_guide: str) -> str:
         """``style_guide`` for whoever rewrites a text, after the writer's note.
@@ -163,6 +187,8 @@ class PersonaAgent:
         """
         if self.prompts.pack != PROMPT_PACK_LEGACY:
             return self.company_style_guide(self.prompts, self.persona)
+        if self.prompts.mode_pack != PROMPT_PACK_LEGACY:
+            return self.way_of_speaking(self.prompts, self.persona)
         forbidden = "\n".join(
             f"- {phrase}" for phrase in self.persona.forbidden_phrases
         )
@@ -191,6 +217,28 @@ class PersonaAgent:
             return render_prompt("persona", "enforce", variables)[0]
         except Exception:
             return _ENFORCE_PROMPT_FALLBACK
+
+    @staticmethod
+    def way_of_speaking(prompts: PromptScope, persona: PersonaProfile) -> str:
+        """How the persona sounds, for a mode that decides the structure itself."""
+        tone = persona.tone_attributes
+        variables: dict[str, object] = {
+            "profile_name": persona.name,
+            "forbidden_phrases": tuple(persona.forbidden_phrases),
+            "tone_formal": tone.get("formal", 0.5),
+            "tone_conversational": tone.get("conversational", 0.5),
+            "tone_humorous": tone.get("humorous", 0.5),
+            "sentence_structure": persona.sentence_structure_preferences.strip()
+            or _UNSAID,
+            "paragraph_style": persona.paragraph_style.strip() or _UNSAID,
+            "opinion_expression": persona.opinion_expression.strip() or _UNSAID,
+            "expertise_areas": tuple(persona.expertise_areas),
+            "preferred_phrases": tuple(persona.preferred_phrases),
+            "writing_samples": tuple(persona.writing_samples[:_MAX_SAMPLES]),
+        }
+        return render_scoped_prompt(
+            prompts, PromptCapability.PERSONA_ENFORCE, variables
+        ).text
 
     @staticmethod
     def company_style_guide(

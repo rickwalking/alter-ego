@@ -240,6 +240,25 @@ def test_a_company_has_no_book() -> None:
     assert with_written(None, []) is None
 
 
+# Scenario: A mode that draws its source from the citation gets no second one
+@pytest.mark.parametrize("mode", ["educational", "story", "curiosities"])
+def test_an_added_mode_has_no_book(mode: str) -> None:
+    brief = _brief(content_mode=mode, scope=PromptScope(mode=mode))
+    assert source_book(_given(_SOURCE), brief) is None
+
+    request = ModeOutlineRequest(_given(_SOURCE, _TYPED), brief)
+    page, typed = request.source_texts()
+    assert page.startswith("Origem: ")
+    assert "[Source:" not in page
+    assert typed == _TYPED["content"]
+
+
+# Scenario: A mode that draws its source from the citation gets no second one
+def test_an_older_mode_keeps_its_book() -> None:
+    brief = _brief(content_mode="pov", scope=PromptScope(mode="pov"))
+    assert source_book(_given(_SOURCE), brief) is not None
+
+
 def test_the_pages_of_a_news_topic_may_be_named() -> None:
     quote = NewsQuote(
         quote_id="q1",

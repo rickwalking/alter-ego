@@ -45,7 +45,7 @@ def point_list_for(
     name = POINT_LIST_OF_ROLE.get(role)
     if name is None:
         return None
-    own = scope.pack == PROMPT_PACK_LEGACY
+    own = scope.mode_pack == PROMPT_PACK_LEGACY
     return PointList(name, _OWN_POINTS if own else MIN_SUMMARY_POINTS)
 
 
@@ -58,9 +58,9 @@ def points_request(
     ``style_guide`` is how the persona speaks: the later rewrite in that voice reaches
     the main text only, and the voice is judged on the points too.
     """
-    if policy is None or policy.pov is not None or scope.pack != PROMPT_PACK_LEGACY:
+    if policy is None or policy.pov is not None:
         return ""
-    if point_list_for(scope, policy) is None:
+    if scope.mode_pack != PROMPT_PACK_LEGACY or point_list_for(scope, policy) is None:
         return ""
     text, _ = render_prompt(
         POINTS_PROMPT_DOMAIN,

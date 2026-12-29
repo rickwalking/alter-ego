@@ -76,7 +76,7 @@ describe("the create screen of a company", () => {
     await renderForm();
     expect(m.apiCall).toHaveBeenCalledWith(API_ENDPOINTS.BUSINESS_PROFILE);
     const formats = screen.getAllByRole("radio");
-    expect(formats).toHaveLength(2);
+    expect(formats).toHaveLength(3);
     expect(screen.getByRole("radio", { name: /^Educativo/ })).toBeChecked();
     expect(
       screen.getByRole("radio", { name: /^Notícia do setor/ }),
@@ -108,6 +108,26 @@ describe("the create screen of a company", () => {
     expect(screen.getByText(COPY.facts.anySource)).toBeVisible();
     expect(screen.getByText("other")).toBeVisible();
     expect(screen.queryByText(COPY.publicationOff)).not.toBeInTheDocument();
+  });
+
+  // Scenario: A company's voice and look are fixed, and the form says so
+  it("says that the persona and the style are the profile's", async () => {
+    await renderForm();
+    expect(screen.getByText(COPY.facts.fixedLabel)).toBeVisible();
+    expect(screen.getByText(COPY.facts.fixed)).toBeVisible();
+  });
+
+  // Scenario: A company offers curiosities
+  it("creates a curiosities carousel", async () => {
+    const topic = await renderForm();
+    await userEvent.type(topic, "Seguro no mundo");
+    await userEvent.click(screen.getByRole("radio", { name: /^Curiosidades/ }));
+    await userEvent.click(submitButton());
+    await waitFor(() =>
+      expect(m.create).toHaveBeenCalledWith(
+        expect.objectContaining({ content_mode: "curiosities" }),
+      ),
+    );
   });
 
   // Scenario: The company's request names no persona

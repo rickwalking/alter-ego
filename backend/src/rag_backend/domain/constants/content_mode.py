@@ -6,6 +6,8 @@ the model may sharpen it, never invent it. ``pov_news`` (ADR-0023) is a
 POV-family mode: the same contract, thesis step and validators, told as news
 analysis through the owner's point of view, with scout-verified quotes.
 ``educational`` explains a rule with no news and no thesis; every rule cites a source.
+``story`` tells one true story from the brief and the sources, never an invented one.
+``curiosities`` shows one surprising fact per slide, and every fact cites a source.
 
 The POV family modes take every "is this a POV deck?" branch (thesis step, slide-1
 photo, the POV contract, role layouts, voice gate); voice-specific branches (prompt
@@ -21,12 +23,16 @@ CONTENT_MODE_NEWS_ANALYSIS = "news_analysis"
 CONTENT_MODE_POV = "pov"
 CONTENT_MODE_POV_NEWS = "pov_news"
 CONTENT_MODE_EDUCATIONAL = "educational"
+CONTENT_MODE_STORY = "story"
+CONTENT_MODE_CURIOSITIES = "curiosities"
 DEFAULT_CONTENT_MODE = CONTENT_MODE_NEWS_ANALYSIS
 CONTENT_MODES: frozenset[str] = frozenset({
     CONTENT_MODE_NEWS_ANALYSIS,
     CONTENT_MODE_POV,
     CONTENT_MODE_POV_NEWS,
     CONTENT_MODE_EDUCATIONAL,
+    CONTENT_MODE_STORY,
+    CONTENT_MODE_CURIOSITIES,
 })
 POV_FAMILY_MODES: frozenset[str] = frozenset({CONTENT_MODE_POV, CONTENT_MODE_POV_NEWS})
 
@@ -59,6 +65,12 @@ NEWS_SLIDE_COUNT_MAX = 8
 EDUCATIONAL_SLIDE_COUNT_MIN = 7
 EDUCATIONAL_SLIDE_COUNT_MAX = 8
 EDUCATIONAL_SLIDE_COUNT_DEFAULT = 8
+STORY_SLIDE_COUNT_MIN = 7
+STORY_SLIDE_COUNT_MAX = 8
+STORY_SLIDE_COUNT_DEFAULT = 8
+CURIOSITIES_SLIDE_COUNT_MIN = 7
+CURIOSITIES_SLIDE_COUNT_MAX = 8
+CURIOSITIES_SLIDE_COUNT_DEFAULT = 8
 
 ERR_POV_THESIS_REQUIRED = (
     "pov_thesis is required when content_mode is 'pov' or 'pov_news'"
@@ -80,12 +92,17 @@ ERR_HOOK_PHOTO_UNREADABLE = "hook_photo_unreadable"
 
 __all__ = [
     "CONTENT_MODES",
+    "CONTENT_MODE_CURIOSITIES",
     "CONTENT_MODE_EDUCATIONAL",
     "CONTENT_MODE_MAX_CHARS",
     "CONTENT_MODE_NEWS_ANALYSIS",
     "CONTENT_MODE_POV",
     "CONTENT_MODE_POV_NEWS",
+    "CONTENT_MODE_STORY",
     "CTA_GOAL_MAX_CHARS",
+    "CURIOSITIES_SLIDE_COUNT_DEFAULT",
+    "CURIOSITIES_SLIDE_COUNT_MAX",
+    "CURIOSITIES_SLIDE_COUNT_MIN",
     "DEFAULT_CONTENT_MODE",
     "DEFAULT_POV_FORMAT",
     "EDUCATIONAL_SLIDE_COUNT_DEFAULT",
@@ -120,4 +137,7 @@ __all__ = [
     "POV_SLIDE_COUNT_MAX",
     "POV_SLIDE_COUNT_MIN",
     "POV_THESIS_MAX_CHARS",
+    "STORY_SLIDE_COUNT_DEFAULT",
+    "STORY_SLIDE_COUNT_MAX",
+    "STORY_SLIDE_COUNT_MIN",
 ]

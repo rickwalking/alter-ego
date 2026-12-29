@@ -115,7 +115,7 @@ async def _author(session: AsyncSession) -> PersonaProfile:
 
 # Scenario: No prompt of a company run holds another author's words
 # Scenario: Every slide is drafted with the company voice guide
-@pytest.mark.parametrize("mode", ["educational", "news_analysis"])
+@pytest.mark.parametrize("mode", ["educational", "news_analysis", "curiosities"])
 @pytest.mark.parametrize("with_persona", [True, False])
 async def test_no_prompt_of_a_company_run_is_personal(
     db_session: AsyncSession,

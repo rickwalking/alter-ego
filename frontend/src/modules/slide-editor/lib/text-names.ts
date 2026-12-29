@@ -28,6 +28,7 @@ const ITEM_KEYS: Readonly<Record<string, string>> = {
 const NAMES: Readonly<Record<string, string>> = {
   heading: "title",
   closing_line: "closing",
+  source_line: "source",
 };
 
 /** `heading` is the title, `features[1].body` the detail of the second point. */
