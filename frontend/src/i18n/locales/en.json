@@ -3217,6 +3217,7 @@
       "claim_law_unsourced": "It says what the law requires but shows no source. Remove the statement or ask for a revision with the source.",
       "claim_forbidden_phrase": "This phrase is not allowed.",
       "own_banned_phrase": "This is on your list of banned phrases. Change it, or keep it as it is:",
+      "phrase_not_translated": "Your own words stayed in Portuguese in the English text. Say them in English, or keep them:",
       "point_empty": "A point or a text of yours is empty. Write it in both languages or delete it.",
       "label_too_long": "The label has too many letters. Make it shorter.",
       "too_many_points": "The slide shows up to four points. Delete the others.",

@@ -37,6 +37,11 @@ GAP_SIZE = (
     "One language says much more than the other. Translate the whole Portuguese "
     "source again, adding nothing"
 )
+GAP_PHRASE_LEFT = (
+    "Portuguese words of the author were left in the English text: {phrases}. Say them "
+    "the way an English speaker would talk to the reader, even when the author's voice "
+    "lists them; change nothing else"
+)
 GAP_NONE = "none"
 GAP_QUOTE_CHARS = 300
 
@@ -108,6 +113,7 @@ __all__ = [
     "GAP_MISSING_EN",
     "GAP_MISSING_PT",
     "GAP_NONE",
+    "GAP_PHRASE_LEFT",
     "GAP_QUESTION",
     "GAP_QUOTE_CHARS",
     "GAP_READS_ENGLISH",
