@@ -25,6 +25,7 @@ import {
 import { useEditorialWorkflowSse } from "./use-editorial-workflow-sse";
 import type {
   RecordedResume,
+  StartFailures,
   StartWorkflowDeps,
   WorkflowCore,
   StartWorkflowInput,
@@ -122,11 +123,6 @@ function withoutStart(
 
 /** The API's answer when the mode must cite sources and none was given. */
 const SOURCES_REQUIRED_DETAIL = "outline_sources_required";
-
-interface StartFailures {
-  noSources: string;
-  other: string;
-}
 
 async function postWorkflowStart(
   projectId: string,
