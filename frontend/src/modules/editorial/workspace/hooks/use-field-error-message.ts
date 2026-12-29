@@ -5,7 +5,11 @@ import {
   FIELD_ERROR_LIMIT_CODES,
   FIELD_ERROR_MESSAGE_CODES,
 } from "@/modules/editorial/workspace/constants";
-import { violationLimit } from "@/modules/editorial/workspace/lib/presentation-review-utils";
+import {
+  fieldPlace,
+  violationLimit,
+  type FieldPlace,
+} from "@/modules/editorial/workspace/lib/presentation-review-utils";
 import type { SlideValidationViolation } from "@/modules/editorial/workspace/types-ai";
 
 const FIELD_LABEL_KEYS: Readonly<Record<string, string>> = {
@@ -18,28 +22,6 @@ const FIELD_LABEL_KEYS: Readonly<Record<string, string>> = {
   summary_points: "fields.points",
   actions: "fields.points",
 };
-
-const ADDED_TEXTS = "added";
-/** An item inside a list of the slide: ``summary_points[1].title``. */
-const ITEM_PATH = /^(\w+)\[(\d+)\]\.(\w+)$/;
-
-interface FieldPlace {
-  field: string;
-  /** Its place in a list, counted from 0; null outside of one. */
-  item: number | null;
-  added: boolean;
-}
-
-function fieldPlace(violation: SlideValidationViolation): FieldPlace {
-  const { item_field: itemField, item_index: itemIndex } = violation;
-  const path = violation.field ?? "";
-  const inList = ITEM_PATH.exec(path);
-  if (inList) {
-    const [, list, index, field = path] = inList;
-    return { field, item: Number(index), added: list === ADDED_TEXTS };
-  }
-  return { field: itemField ?? path, item: itemIndex ?? null, added: false };
-}
 
 const LOCALE_LABEL_KEYS: Readonly<Record<string, string>> = {
   pt: "locales.pt",

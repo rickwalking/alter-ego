@@ -95,3 +95,27 @@ export function violationLimit(
   const match = LIMIT_PATTERN.exec(violation.message);
   return match ? Number(match[1]) : null;
 }
+
+const ADDED_TEXTS = "added";
+/** An item inside a list of the slide: ``summary_points[1].title``. */
+const ITEM_PATH = /^(\w+)\[(\d+)\]\.(\w+)$/;
+
+/** Which text of a slide a violation is about. */
+export interface FieldPlace {
+  field: string;
+  /** Its place in a list, counted from 0; null outside of one. */
+  item: number | null;
+  added: boolean;
+}
+
+/** Reads the place from the path, or from the item the violation names. */
+export function fieldPlace(violation: SlideValidationViolation): FieldPlace {
+  const { item_field: itemField, item_index: itemIndex } = violation;
+  const path = violation.field ?? "";
+  const inList = ITEM_PATH.exec(path);
+  if (inList) {
+    const [, list, index, field = path] = inList;
+    return { field, item: Number(index), added: list === ADDED_TEXTS };
+  }
+  return { field: itemField ?? path, item: itemIndex ?? null, added: false };
+}

@@ -83,6 +83,21 @@ describe("what the reviewer found on the finished carousel", () => {
     expect(screen.getByText("Slide 3 of 3")).toBeVisible();
   });
 
+  // Scenario: The faults are named with the way to their slide
+  it.each([
+    ["summary_points", "PT points: "],
+    ["closing_line", "PT closing line: "],
+    ["added[0].title", "PT added text 1: "],
+    ["unheard_of", "PT unheard_of: "],
+  ])("names the text %s in words", (field, label) => {
+    showPage({
+      state: reviewed([point("some_new_rule", 2, { locale: "pt", field })]),
+    });
+    expect(
+      within(found()).getByText(`${label}raw backend words`),
+    ).toBeVisible();
+  });
+
   // Scenario: A fault two checks found is listed once
   it("lists a fault of two checks once", () => {
     const same = point("wrong_language", 2, { locale: "pt", field: "heading" });
