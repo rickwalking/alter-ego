@@ -58,6 +58,7 @@ def test_the_prompt_holds_what_was_told() -> None:
     assert '"max": 90' in prompt
     assert "<contado>\nBolos\n\nFui professora\n</contado>" in prompt
     assert "- Um fato." in prompt
+    assert "Leia o texto corrigido sozinho" in prompt
     assert "<autor>\nDireta.\n</autor>" in prompt
     assert "<autor>" not in story_check_prompt(replace(_STORY, voice=""))
 

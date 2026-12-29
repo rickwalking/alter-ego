@@ -24,7 +24,9 @@ template: |
   Procure frases que contam como acontecido algo que não está acima:
   - uma lembrança, uma cena, uma conversa, um cliente, um projeto, um erro ou um resultado do autor;
   - um sentimento, um medo ou uma dificuldade que o autor teria tido;
-  - um tempo ou um hábito dele ("durante anos", "já vi", "toda semana eu"), ou a reação de outra pessoa a ele;
+  - um tempo ou um hábito dele, também no presente ("durante anos", "já vi", "toda semana eu", "eu faço esse teste", "isso
+    me ajuda bastante"), ou a reação de outra pessoa a ele. Se a voz do autor fala de um lugar ("na minha cozinha"), o
+    lugar vale, mas não o que ele teria visto, feito ou sentido ali;
   - um número, uma data, um preço, uma lei, um estudo ou uma fala de alguém.
   Um detalhe acrescentado a uma história verdadeira também conta: se ele contou que perdeu um cliente, "a sala aplaudiu" é
   invenção.
@@ -39,8 +41,12 @@ template: |
   Para cada frase inventada, reescreva só essa frase, sem o que foi inventado: diga a mesma ideia como raciocínio, conselho
   ou pergunta. Se nada sobra, tire a frase. Não ponha outro caso no lugar. As outras frases do texto ficam letra por letra,
   com as mesmas quebras de linha e os mesmos negritos. O texto continua completo, com sentido, na mesma voz e dentro do
-  limite; nunca fica vazio. Se o texto existe em dois idiomas e os dois contam a invenção, corrija os dois; se só um conta,
-  corrija esse e responda "one_language": true.
+  limite; nunca fica vazio.
+  Leia o texto corrigido sozinho, como quem vê só este slide: cada "ele", "ela", "isso" e "esse" aponta para algo que
+  ainda está escrito nele. Se a frase tirada dizia de que se falava, ponha a mesma ideia em uma frase inteira, com o nome
+  da coisa: "As bolhinhas de ar fazem o bolo crescer", nunca "São elas que fazem o bolo crescer".
+  Se o texto existe em dois idiomas e os dois contam a invenção, corrija os dois; se só um conta, corrija esse e responda
+  "one_language": true.
 
   Responda SOMENTE com este objeto JSON. "changes" tem só os textos corrigidos, cada um inteiro e no campo em que estava;
   é uma lista vazia quando nada foi inventado:
