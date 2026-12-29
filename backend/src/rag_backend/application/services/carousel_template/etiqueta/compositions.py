@@ -280,10 +280,8 @@ def _point(texts: tuple[str, str], weight: int | None, sizes: tuple[int, int]) -
     """A titled point at its sizes."""
     title, body = texts
     note = f'<span style="font-size:{sizes[1]}px">{_render_inline(body)}</span>'
-    name = (
-        f'<b style="font-size:{sizes[0]}px;font-weight:{weight}">'
-        f"{_render_inline(title)}</b>"
-    )
+    face = f"font-size:{sizes[0]}px;font-weight:{weight}"
+    name = f'<b style="{face}">{_render_inline(title)}</b>'
     return f"{name if title else ''}{note if body else ''}"
 
 
