@@ -14,6 +14,10 @@ import pytest
 from rag_backend.agents.content_draft_agent import ContentDraftAgent
 from rag_backend.agents.research_enrichment import enrich_sources
 from rag_backend.application.services.blog.blog_brief import research_material
+from rag_backend.application.services.blog.blog_generated_document import (
+    GeneratedLanguages,
+    build_generated_document,
+)
 from rag_backend.application.services.carousel.content_mode_brief import (
     ContentModeBrief,
 )
@@ -35,6 +39,7 @@ from rag_backend.application.services.carousel.research_synthesis import (
 )
 from rag_backend.application.services.carousel.source_book import source_book
 from rag_backend.application.services.carousel.source_settling import (
+    planned_without_unknown,
     settle_sources,
     with_written,
 )
@@ -44,6 +49,7 @@ from rag_backend.application.services.tools.research_route_guard import (
     UnsafeResearchTargetError,
 )
 from rag_backend.domain.models import ResearchSourceType
+from rag_backend.domain.models.blog_generation import DraftSection, GatedLanguage
 from rag_backend.domain.models.news_quote import NewsQuote
 from rag_backend.domain.models.prompt_scope import PromptScope
 from rag_backend.domain.page_details import PageDetails
@@ -268,3 +274,60 @@ def test_the_translation_keeps_a_name_the_slide_kept() -> None:
     book = with_written(source_book(_given(), None), [{"body": "Fonte: Folha"}])
 
     assert settle_sources({"body": "Source: Folha"}, book) == {"body": "Source: Folha"}
+
+
+# Scenario: Nothing is said about a date or an author nobody knows
+def test_a_slide_and_a_caption_leave_the_remark_out() -> None:
+    book = source_book(_given(_SOURCE), None)
+
+    assert book is not None
+    assert settle_sources({"body": "Droga Raia, sem data no material"}, book) == {
+        "body": "Droga Raia"
+    }
+    assert book.settle("Droga Raia, no date in material", full=True) == "Droga Raia"
+
+
+def test_the_plan_leaves_the_remark_out() -> None:
+    planned = planned_without_unknown({
+        "outline": [{"key_points": ["Droga Raia, sem data no material"], "n": 1}],
+        "phase": "x, sem data",
+    })
+
+    assert planned == {
+        "outline": [{"key_points": ["Droga Raia"], "n": 1}],
+        "phase": "x, sem data",
+    }
+    assert planned_without_unknown({"phase": "x"}) == {"phase": "x"}
+
+
+def test_the_blog_leaves_the_remark_out() -> None:
+    def gated(*sections: DraftSection) -> GatedLanguage:
+        voice = MagicMock(overall=80.0, breakdown={})
+        findings = MagicMock(repeated_sentences=[], banned_phrases=[])
+        return cast(
+            "GatedLanguage",
+            MagicMock(
+                sections=sections, voice=voice, findings=findings, rewrite_passes=0
+            ),
+        )
+
+    document = build_generated_document(
+        GeneratedLanguages(
+            pt=gated(DraftSection(heading=None, body_md="Jornal, sem data.")),
+            en=gated(DraftSection(heading="Paper, undated", body_md="Oi")),
+            title="T",
+            en_title="T",
+        ),
+        "2026-01-01T00:00:00Z",
+    )
+
+    assert document.sections[0].body_md == "Jornal."
+    assert document.translations["en"].sections[0].heading == "Paper"
+
+
+def test_a_page_without_a_publisher_does_not_hide_the_site_name() -> None:
+    other = {**_SOURCE, "url": f"{_PAGE}-2", "publisher": ""}
+    book = source_book(_given(_SOURCE, other), None)
+
+    assert book is not None
+    assert "Jornal" in book.settle("Fonte: Jornal")

@@ -24,6 +24,7 @@ from rag_backend.domain.constants.source_reference import (
     SOURCE_WORDS,
 )
 from rag_backend.domain.source_reference import SourceReference
+from rag_backend.domain.unknown_facts import without_unknown_facts
 
 _LINE = re.compile(
     r"(?P<before>^|[\n\r]|\\n|\"|(?<=[.!?…])[ \t]+|[ \t]*[(\[]|(?<=>))"
@@ -86,6 +87,11 @@ def _agreed(values: Sequence[str]) -> str:
     return values[0] if len(set(values)) == 1 else ""
 
 
+def _site_publisher(pages: Sequence[SourceReference]) -> str:
+    """The one publisher a site's pages state; a page may leave it out."""
+    return _agreed([each.publisher for each in pages if each.publisher])
+
+
 def _one_per_site(found: Sequence[SourceReference]) -> list[SourceReference]:
     """Pages of one site the text did not tell apart, with the facts they share."""
     sites: dict[str, list[SourceReference]] = {}
@@ -94,7 +100,7 @@ def _one_per_site(found: Sequence[SourceReference]) -> list[SourceReference]:
     return [
         SourceReference(
             address=_agreed([each.address for each in pages]) or f"https://{site}",
-            publisher=_agreed([each.publisher for each in pages]),
+            publisher=_site_publisher(pages),
             author=_agreed([each.author for each in pages]),
             published=_agreed([each.published for each in pages]),
         )
@@ -150,7 +156,8 @@ class SourceBook:
         def rewrite(match: re.Match[str]) -> str:
             return self._rewritten(match, full=full)
 
-        return _without_own_text(_LINE.sub(rewrite, text))
+        settled = _without_own_text(_LINE.sub(rewrite, text))
+        return without_unknown_facts(settled)
 
     def _rewritten(self, match: re.Match[str], *, full: bool) -> str:
         rest, following = _cut(_ESCAPED.sub(_letter, match["rest"]))

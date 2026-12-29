@@ -13,7 +13,8 @@ template: |
   - write "Fonte: publisher or author, date, site" in Portuguese and
     "Source: ..." in English, with the facts exactly as listed;
   - leave out a fact the list does not give. Never use today's date, the
-    topic's date or a guess in its place;
+    topic's date or a guess in its place, and never say that it is missing
+    ("sem data", "author unknown");
   - text the author wrote is not a source: never write "conteúdo fornecido",
     "análise interna", "provided content" or the like, and write no source line
     for it.

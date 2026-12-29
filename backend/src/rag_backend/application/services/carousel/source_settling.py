@@ -3,13 +3,15 @@
 from __future__ import annotations
 
 import json
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import replace
 from functools import partial
 from typing import Protocol, Self, TypeVar
 
 from rag_backend.domain.constants.carousel import LANGUAGE_PT
+from rag_backend.domain.constants.workflow_state_fields import STATE_FIELD_OUTLINE
 from rag_backend.domain.source_lines import SourceBook
+from rag_backend.domain.unknown_facts import without_unknown_facts
 
 
 class SourcesAgent(Protocol):
@@ -41,14 +43,28 @@ def with_written(
     return replace(book, given=f"{book.given}\n{written}")
 
 
-def _settled(value: object, book: SourceBook) -> object:
+def _rewritten(value: object, rewrite: Callable[[str], str]) -> object:
+    """``value`` with ``rewrite`` applied to every text in it."""
     if isinstance(value, str):
-        return book.settle(value)
+        return rewrite(value)
     if isinstance(value, list):
-        return [_settled(each, book) for each in value]
+        return [_rewritten(each, rewrite) for each in value]
     if isinstance(value, Mapping):
-        return {key: _settled(each, book) for key, each in value.items()}
+        return {key: _rewritten(each, rewrite) for key, each in value.items()}
     return value
+
+
+def planned_without_unknown(updates: Mapping[str, object]) -> dict[str, object]:
+    """The planned slides without a word about dates or authors nobody knows.
+
+    The points of a slide are drawn from the plan, so a remark there reaches the slide.
+    """
+    planned = dict(updates)
+    if STATE_FIELD_OUTLINE in planned:
+        planned[STATE_FIELD_OUTLINE] = _rewritten(
+            planned[STATE_FIELD_OUTLINE], without_unknown_facts
+        )
+    return planned
 
 
 def settle_sources(
@@ -57,8 +73,14 @@ def settle_sources(
     """A slide's texts, or its translation, with true source lines."""
     if book is None:
         return dict(texts)
-    settle = partial(_settled, book=book)
+    settle = partial(_rewritten, rewrite=book.settle)
     return {key: settle(value) for key, value in texts.items()}
 
 
-__all__ = ["SourcesAgent", "agent_for_sources", "settle_sources", "with_written"]
+__all__ = [
+    "SourcesAgent",
+    "agent_for_sources",
+    "planned_without_unknown",
+    "settle_sources",
+    "with_written",
+]

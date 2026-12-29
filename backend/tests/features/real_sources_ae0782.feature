@@ -58,6 +58,16 @@ Feature: A source a carousel shows is a real one
     When the caption and the blog are written
     Then their source has the whole address
 
+  Scenario: Nothing is said about a date or an author nobody knows
+    Given a text that says "sem data no material" or "author unknown" after a source
+    When a slide, its caption or the blog is written
+    Then the source stays and the remark is gone
+
+  Scenario: A sentence about a missing date is kept
+    Given a text whose subject is a contract without a date
+    When it is written
+    Then it is not touched
+
   Scenario: A company's citations are left to its own contract
     Given a carousel of a company
     When its slides are written

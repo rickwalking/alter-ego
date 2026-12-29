@@ -45,6 +45,7 @@ known. Text the owner typed is not a source. An unknown fact is left out.
 - [x] WHEN a page cannot be read THEN the research SHALL go on.
 - [x] WHEN a slide names a known page THEN the line SHALL have what is known of it.
 - [x] WHEN a line names typed text, or a date nobody gave THEN that part SHALL be taken out.
+- [x] WHEN a date, author or source is unknown THEN slides, caption and blog SHALL not say so; prose about it SHALL stay.
 - [ ] Seen on the live site.
 
 ## Gherkin Scenarios
@@ -60,7 +61,7 @@ known. Text the owner typed is not a source. An unknown fact is left out.
 
 ## Files Touched
 
-- `backend/src/rag_backend/domain/source_reference.py`, `page_details.py`, `source_lines.py`
+- `backend/src/rag_backend/domain/source_reference.py`, `page_details.py`, `source_lines.py`, `unknown_facts.py`
 - `backend/src/rag_backend/agents/`, `backend/src/rag_backend/application/services/`
 - `frontend/src/app/dashboard/create/workspace/phase-review/`
 - `docs/backend/slide-copy-validators.md`

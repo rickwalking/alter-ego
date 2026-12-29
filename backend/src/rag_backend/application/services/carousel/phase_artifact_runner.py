@@ -63,6 +63,9 @@ from rag_backend.application.services.carousel.revision_scope import (
     scoped_draft_updates,
 )
 from rag_backend.application.services.carousel.source_book import source_book
+from rag_backend.application.services.carousel.source_settling import (
+    planned_without_unknown,
+)
 from rag_backend.application.services.carousel.types import SlideData
 from rag_backend.application.services.carousel.workflow_state import (
     CarouselWorkflowState,
@@ -380,7 +383,7 @@ class PhaseArtifactRunner:
             db=self._db,
             recent_hooks=self._recent_hooks,
         )
-        return await plan_outline(step, state)
+        return planned_without_unknown(await plan_outline(step, state))
 
     async def ensure_for_phase(self, state: CarouselWorkflowState) -> dict[str, object]:
         """Build missing artifacts for the active workflow phase."""
