@@ -14,11 +14,16 @@ from httpx import AsyncClient
 from PIL import Image
 from sqlalchemy import func, select
 
+from rag_backend.application.services.carousel.editorial_distribution_persist import (
+    LocalizedCopyProjection,
+    project_localized_copy_to_database,
+)
 from rag_backend.infrastructure.database.config import get_session_maker
 from rag_backend.infrastructure.database.models import PersonaProfileModel
 from rag_backend.infrastructure.database.models.carousel import CarouselProjectModel
 from tests.support.company_users import admin_headers
 from tests.support.identity_scan import find_identity
+from tests.support.slide_editor import review_state
 from tests.support.slide_editor_pages import (
     Json,
     Page,
@@ -156,6 +161,31 @@ async def test_one_carousel_is_signed_otherwise(studio: Studio) -> None:
         assert "Ana Prado" not in drawn
     texts = cast(dict[str, Json], page.slide(cast(int, last))["texts"])
     assert "@bia" in cast(str, texts["pt"]["closing_line"])
+
+
+# Scenario: The texts follow a signature changed in the editor
+async def test_the_caption_follows_the_last_slide(studio: Studio) -> None:
+    ana = await _persona(studio.client, "Ana", ANA)
+    page = await _page_of(studio, ana, finished=True)
+    records = cast(list[Json], review_state(None)["localized_slides"])
+    look = {"signature": {"name": "Bia", "website": ""}}
+    async with get_session_maker()() as session:
+        stored = await session.get(CarouselProjectModel, page.project_id)
+        assert stored is not None
+        stored.caption = "Uma legenda.\n\nPor Ana Prado · @anaprado · anaprado.com"
+        await session.commit()
+        await project_localized_copy_to_database(
+            LocalizedCopyProjection(
+                db=session,
+                project_id=page.project_id,
+                localized_slides=[{**records[-1], "look": look}],
+            )
+        )
+        await session.commit()
+    async with get_session_maker()() as session:
+        after = await session.get(CarouselProjectModel, page.project_id)
+        assert after is not None
+        assert after.caption == "Uma legenda.\n\nPor Bia · @anaprado"
 
 
 # Scenario: A photo that is no picture is refused

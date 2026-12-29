@@ -46,6 +46,12 @@ Feature: A carousel is signed by the persona it is written as
     Then its texts end with the name, handle and site of the persona
     And the post is not written after the owner's own posts
 
+  Scenario: The texts follow a signature changed in the editor
+    Given a caption, posts and an article signed by the persona
+    When a person changes the signature on the last slide
+    Then their signature line changes with it
+    And a line that a person rewrote or took out stays that way
+
   Scenario: The persona page stores how it signs
     When a person sends a name, a handle and a photo
     Then they are kept, with the photo made small and square

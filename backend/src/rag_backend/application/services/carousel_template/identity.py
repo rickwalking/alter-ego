@@ -10,18 +10,20 @@ wins over all of them.
 from __future__ import annotations
 
 import html
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, replace
 
 from rag_backend.application.services.carousel_template.cta_copy import cta_copy
 from rag_backend.domain.closing_line import CLOSING_LINE_KEY, own_closing_line
 from rag_backend.domain.constants import SHARED_IMAGES_DIR_NAME
+from rag_backend.domain.constants.carousel import LANGUAGE_EN, LANGUAGE_PT
 from rag_backend.domain.models import CarouselProject
 from rag_backend.domain.models.author_identity import (
     author_identity,
     closing_sentence,
     with_byline,
     with_handle,
+    with_other_byline,
 )
 from rag_backend.domain.models.slide_look import LOOK_KEY, Signature, SlideLook, look_of
 from rag_backend.modules.business_profile import LocalizedCta, carousel_profile
@@ -118,14 +120,52 @@ def _studio_identity(project: CarouselProject) -> SlideIdentity:
     )
 
 
+_Texts = Callable[[str, str], str]
+
+
+def _byline_of(project: CarouselProject, signature: Signature | None) -> list[str]:
+    own = slide_identity(project, signature or Signature())
+    return [own.name, handle_with_at(own.handle), own.website or ""]
+
+
+def signs_its_texts(project: CarouselProject) -> bool:
+    """Whether a persona that is not the studio's own signs the caption and posts."""
+    persona = author_identity(project.author_identity)
+    return persona is not None and not persona.owns_studio
+
+
+def with_texts(project: CarouselProject, change: _Texts) -> None:
+    """Pass every written text of ``project``, with its language, through ``change``."""
+    blog = project.blog_translations or {}
+    project.blog_translations = {
+        language: change(text, language) for language, text in blog.items()
+    }
+    project.blog_markdown = change(project.blog_markdown or "", LANGUAGE_PT)
+    project.caption = change(project.caption or "", LANGUAGE_PT)
+    if project.linkedin_post_pt:
+        project.linkedin_post_pt = change(project.linkedin_post_pt, LANGUAGE_PT)
+    if project.linkedin_post_en:
+        project.linkedin_post_en = change(project.linkedin_post_en, LANGUAGE_EN)
+
+
+def signed_otherwise(
+    project: CarouselProject, before: Signature | None, after: Signature | None
+) -> bool:
+    """Sign the texts the way the last slide is signed now; True when that differs."""
+    if not signs_its_texts(project):
+        return False
+    lines = _byline_of(project, before), _byline_of(project, after)
+    if lines[0] == lines[1]:
+        return False
+    with_texts(project, lambda text, language: with_other_byline(text, lines, language))
+    return True
+
+
 def signed_copy(project: CarouselProject, text: str, language: str) -> str:
     """A caption, post or article signed by the persona that is not the studio's own."""
-    persona = author_identity(project.author_identity)
-    if persona is None or persona.owns_studio:
+    if not signs_its_texts(project):
         return text
-    own = _own_identity(project)
-    parts = (own.name, handle_with_at(own.handle), own.website or "")
-    return with_byline(text, parts, language)
+    return with_byline(text, _byline_of(project, project.signature), language)
 
 
 def signature_in(looks: Sequence[SlideLook | None]) -> Signature | None:
@@ -167,5 +207,8 @@ __all__ = [
     "signature_in",
     "signed_copy",
     "signed_names",
+    "signed_otherwise",
+    "signs_its_texts",
     "slide_identity",
+    "with_texts",
 ]

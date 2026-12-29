@@ -22,6 +22,7 @@ from rag_backend.application.services.carousel.final_review_avatar import has_av
 from rag_backend.application.services.carousel_template.identity import (
     closing_line,
     signed_copy,
+    signed_otherwise,
     slide_identity,
 )
 from rag_backend.application.services.carousel_template.strategies.registry import (
@@ -275,7 +276,7 @@ def test_the_texts_are_signed_once_each() -> None:
     project.blog_translations = {"pt": "# Texto", "en": "# Text"}
     project.linkedin_post_pt = "Um post."
     project.linkedin_post_en = "A post."
-    _sign(project)
+    _sign(project, [])
     line = "Ana Prado · @anaprado · anaprado.com"
     assert project.caption == f"Uma legenda.\n\nPor {line}\n\n#IA #seguros"
     assert project.blog_markdown == f"# Texto\n\nPor {line}"
@@ -284,10 +285,36 @@ def test_the_texts_are_signed_once_each() -> None:
     assert project.linkedin_post_en == f"A post.\n\nBy {line}"
 
 
+# Scenario: The texts follow a signature changed in the editor
+def test_the_texts_follow_the_signature_of_the_last_slide() -> None:
+    project = new_project(None, author_identity=ANA)
+    project.caption = "Uma legenda.\n\n#IA"
+    project.linkedin_post_en = "A post."
+    look = {"signature": {"name": "Ana P.", "website": ""}}
+    _sign(project, [{"look": None}, {"look": look}])
+    assert project.caption == "Uma legenda.\n\nPor Ana P. · @anaprado\n\n#IA"
+
+    first, other = Signature(name="Ana P.", website=""), Signature(handle="ana")
+    project.linkedin_post_pt = "Um post que eu assinei."
+    assert signed_otherwise(project, first, other) is True
+    line = "Ana Prado · @ana · anaprado.com"
+    assert project.caption == f"Uma legenda.\n\nPor {line}\n\n#IA"
+    assert project.linkedin_post_en == f"A post.\n\nBy {line}"
+    assert project.linkedin_post_pt == "Um post que eu assinei."
+    assert signed_otherwise(project, other, Signature(handle="@ana")) is False
+
+    nobody = Signature(name="", handle="", website="")
+    assert signed_otherwise(project, other, nobody) is True
+    assert project.caption == "Uma legenda.\n\n#IA"
+    assert signed_otherwise(project, nobody, None) is True
+    assert "Por Ana Prado · @anaprado" in str(project.caption)
+
+
 @pytest.mark.parametrize("identity", [None, {**ANA, "owns_studio": True}])
 def test_the_studios_own_texts_stay(identity: dict[str, object] | None) -> None:
     project = new_project(None, author_identity=identity)
     assert signed_copy(project, "Uma legenda.", "pt") == "Uma legenda."
+    assert signed_otherwise(project, None, Signature(name="Outra")) is False
 
 
 # Scenario: The caption, the post and the article are signed by the persona

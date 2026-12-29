@@ -99,14 +99,36 @@ def author_identity(raw: object) -> AuthorIdentity | None:
         return AuthorIdentity()
 
 
+def _byline(parts: Sequence[str], language: str) -> str:
+    signed = " · ".join(part for part in parts if part)
+    return f"{'By' if language == LANGUAGE_EN else 'Por'} {signed}" if signed else ""
+
+
 def with_byline(text: str, parts: Sequence[str], language: str) -> str:
     """``text`` signed in a line of its own, before the hashtags that end it."""
-    signed = " · ".join(part for part in parts if part)
-    if not signed or not text.strip():
+    byline = _byline(parts, language)
+    if not byline or not text.strip():
         return text
-    byline = f"{'By' if language == LANGUAGE_EN else 'Por'} {signed}"
     body, tags = _without_tags(text.rstrip())
     return "\n\n".join(part for part in (body, byline, tags) if part)
+
+
+def with_other_byline(
+    text: str, change: tuple[Sequence[str], Sequence[str]], language: str
+) -> str:
+    """``text`` signed otherwise: ``change`` is what the line said and says now.
+
+    A line that a person changed or took out stays that way.
+    """
+    before, after = change
+    old, new = _byline(before, language), _byline(after, language)
+    if not old:
+        return with_byline(text, after, language)
+    blocks = text.split("\n\n")
+    if old == new or old not in blocks:
+        return text
+    kept = [new if block == old else block for block in blocks]
+    return "\n\n".join(block for block in kept if block)
 
 
 def _without_tags(text: str) -> tuple[str, str]:
@@ -154,4 +176,5 @@ __all__ = [
     "closing_sentence",
     "with_byline",
     "with_handle",
+    "with_other_byline",
 ]
