@@ -964,8 +964,8 @@
     },
     "roundAnswer": {
       "research": {
-        "changed": "Fiz na pesquisa o que você pediu.",
-        "partly": "Fiz uma parte. Não achei páginas novas sobre o que você pediu.",
+        "changed": "Atualizei a pesquisa. Confira se é o que você pediu.",
+        "partly": "Fiz uma parte do que você pediu. Confira o que falta na pesquisa.",
         "unchanged": "Não achei nada novo sobre o que você pediu. A pesquisa ficou como estava.",
         "question": "Diga o que falta na pesquisa: um fato, uma data, um caso?",
         "off_topic": "Não achei nada sobre o tema. Escreva o que devo buscar, ou mude o tema."

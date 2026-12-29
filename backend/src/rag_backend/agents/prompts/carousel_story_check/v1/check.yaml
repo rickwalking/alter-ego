@@ -28,6 +28,13 @@ template: |
     me ajuda bastante"), ou a reação de outra pessoa a ele. Se a voz do autor fala de um lugar ("na minha cozinha"), o
     lugar vale, mas não o que ele teria visto, feito ou sentido ali;
   - um número, uma data, um preço, uma lei, um estudo ou uma fala de alguém.
+  Se houver uma lista de correções acima, ela vence o tema e os outros fatos. Leia cada texto ao lado de cada correção:
+  - a frase que diz o contrário se reescreve, para dizer o que a correção diz;
+  - "não diga", "não escreva" e "nunca" são proibições. A frase que faz o proibido se reescreve sem isso, também quando o
+    diz com outras palavras, mais de leve ("costuma", "pode ser") ou só na primeira metade, antes de um "mas". Se está
+    proibido dizer que um sintoma vem de outra causa, "costuma ter origem muscular, mas não descarta emergência" vira
+    "não descarta emergência";
+  - se uma correção diz que opinião o carrossel defende, o texto que conclui o oposto se reescreve para defendê-la.
   Um detalhe acrescentado a uma história verdadeira também conta: se ele contou que perdeu um cliente, "a sala aplaudiu" é
   invenção.
 

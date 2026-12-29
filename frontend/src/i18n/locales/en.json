@@ -964,8 +964,8 @@
     },
     "roundAnswer": {
       "research": {
-        "changed": "I did what you asked for in the research.",
-        "partly": "I did part of it. I found no new pages about what you asked.",
+        "changed": "I updated the research. Check that it is what you asked for.",
+        "partly": "I did part of what you asked. Check what is still missing in the research.",
         "unchanged": "I found nothing new about what you asked. The research stays as it was.",
         "question": "Tell me what the research is missing: a fact, a date, a case?",
         "off_topic": "I found nothing about the topic. Write what I should look for, or change the topic."
