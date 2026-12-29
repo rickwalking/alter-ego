@@ -9,6 +9,9 @@ from rag_backend.modules.slide_editor.application.checks import (
     slide_issues,
     text_limits,
 )
+from rag_backend.modules.slide_editor.application.closing import (
+    following_signature,
+)
 from rag_backend.modules.slide_editor.application.deck import (
     CarouselSource,
     EditorDeck,
@@ -198,6 +201,7 @@ __all__ = [
     "credit_of",
     "drawing_file",
     "fetch_photo",
+    "following_signature",
     "has_open_edits",
     "hidden_texts",
     "hold_carousel",

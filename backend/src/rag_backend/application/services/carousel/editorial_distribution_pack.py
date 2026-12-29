@@ -42,6 +42,7 @@ from rag_backend.application.services.carousel.presentation_review import (
     WORKFLOW_STATE_TRANSLATIONS_EN_KEY,
     serialize_translations_en,
 )
+from rag_backend.application.services.carousel_template.identity import signed_copy
 from rag_backend.application.services.carousel_template.prompts import project_prompts
 from rag_backend.application.services.linkedin_post_generator import (
     LinkedInPostGenerator,
@@ -204,6 +205,7 @@ async def build_editorial_distribution_updates(
             project.linkedin_post_pt = post_pt.text
         if post_en is not None:
             project.linkedin_post_en = post_en.text
+    _sign(project)
 
     await repo.update_project(project)
 
@@ -215,6 +217,22 @@ async def build_editorial_distribution_updates(
         WORKFLOW_STATE_TRANSLATIONS_EN_KEY: serialize_translations_en(translations_en),
         "translations_en": translations_en,
     }
+
+
+def _sign(project: CarouselProject) -> None:
+    """Name the persona that wrote the carousel in its texts, never the studio."""
+    pt, en = BLOG_LANG_PORTUGUESE, BLOG_LANG_ENGLISH
+    blog = project.blog_translations or {}
+    project.blog_translations = {
+        language: signed_copy(project, text, language)
+        for language, text in blog.items()
+    }
+    project.blog_markdown = signed_copy(project, project.blog_markdown or "", pt)
+    project.caption = signed_copy(project, project.caption or "", pt)
+    if project.linkedin_post_pt:
+        project.linkedin_post_pt = signed_copy(project, project.linkedin_post_pt, pt)
+    if project.linkedin_post_en:
+        project.linkedin_post_en = signed_copy(project, project.linkedin_post_en, en)
 
 
 def _with_news_cards(

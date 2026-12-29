@@ -15,7 +15,10 @@ from rag_backend.application.services.carousel.theme_resolver import (
 )
 from rag_backend.application.services.carousel.types import SlideData, SlideDict
 from rag_backend.application.services.carousel_template import CarouselTemplateBuilder
-from rag_backend.application.services.carousel_template.identity import closing_line
+from rag_backend.application.services.carousel_template.identity import (
+    closing_line,
+    signature_in,
+)
 from rag_backend.application.services.carousel_template.strategies.registry import (
     SlideLayoutRegistry,
 )
@@ -85,6 +88,8 @@ def run_design(
 
     project.design_tokens = CarouselTemplateBuilder.generate_design_tokens(project)
 
+    looks = {s.slide_number: look_of(s.look) for s in slides}
+    project.signature = signature_in(list(looks.values()))
     locale = LANGUAGE_EN if language == LANGUAGE_EN else LANGUAGE_PT
     slide_dicts: list[SlideDict] = [
         {
@@ -102,7 +107,7 @@ def run_design(
             "citation": s.citation,
             "visual": s.visual,
             "text_sizes": (s.text_sizes or {}).get(locale),
-            "look": look_of(s.look),
+            "look": looks[s.slide_number],
         }
         for s in slides
     ]

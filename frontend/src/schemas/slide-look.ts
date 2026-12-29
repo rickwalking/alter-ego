@@ -72,6 +72,15 @@ const partColorsSchema = z.object({
   boxes: z.string().nullable().default(null),
 });
 
+/** Who signs the last slide: null is the author's own, an empty text is left out. */
+const signatureSchema = z.object({
+  name: z.string().nullable().default(null),
+  handle: z.string().nullable().default(null),
+  website: z.string().nullable().default(null),
+  /** A chosen picture, or "none" for no photo. */
+  photo: z.string().nullable().default(null),
+});
+
 /** What a person changed about a slide's background and type; a null is the template's. */
 export const slideLookSchema = z.object({
   version: z.literal(1).default(1),
@@ -89,6 +98,7 @@ export const slideLookSchema = z.object({
   moves: z.record(z.string(), moveSchema).default({}),
   /** By item of a list: its icon and its box. */
   parts: z.record(z.string(), partColorsSchema).default({}),
+  signature: signatureSchema.nullable().default(null),
 });
 
 export type SlideLook = z.infer<typeof slideLookSchema>;
@@ -99,6 +109,7 @@ export type SlideColors = z.infer<typeof colorsSchema>;
 export type TextStyle = z.infer<typeof textStyleSchema>;
 export type WordStyle = z.infer<typeof wordStyleSchema>;
 export type PartColors = z.infer<typeof partColorsSchema>;
+export type SlideSignature = z.infer<typeof signatureSchema>;
 export type Move = z.infer<typeof moveSchema>;
 
 /** The template's own look. */
@@ -112,4 +123,5 @@ export const NO_LOOK: SlideLook = {
   words: {},
   moves: {},
   parts: {},
+  signature: null,
 };

@@ -377,11 +377,13 @@ def cta_slide(sign: SignOff) -> str:
         if sign.identity.avatar_src
         else ""
     )
+    handle = esc(handle_with_at(sign.identity.handle))
+    small = f"<small>{handle}</small>" if handle else ""
     return (
         f'{_art(label)}<div class="copy low" data-copy style="gap:48px">'
         f'{_heading(sign.sentence, min(size, 92))}<div class="signature">{mark}'
         f"<span>{esc(sign.identity.name)}"
-        f"<small>{esc(handle_with_at(sign.identity.handle))}</small></span></div></div>"
+        f"{small}</span></div></div>"
     )
 
 

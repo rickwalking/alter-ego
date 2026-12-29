@@ -31,8 +31,18 @@ export interface PictureDialogProps {
   projectId: string;
   /** The picture the slide has now, by the name its look gives it. */
   chosen: string | null;
+  /** What to say above the pictures; without it, that they go behind the texts. */
+  hint?: string;
+  /** Without the photos of others, which need their credit on the slide. */
+  ownPicturesOnly?: boolean;
   /** A picture is kept for the carousel: put it on the slide. */
   onKept: (kept: KeptPicture) => void;
+}
+
+export interface PictureModalProps extends PictureDialogProps {
+  title: string;
+  open: boolean;
+  onClose: () => void;
 }
 
 export interface PictureListProps extends Pick<

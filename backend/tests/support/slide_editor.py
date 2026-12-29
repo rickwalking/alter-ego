@@ -108,10 +108,15 @@ def draw_pictures(folder: Path, count: int = 10) -> None:
 
 
 async def stored_deck(
-    company: str | None, folder: Path, *, finished: bool, phase: str = PHASE_IMAGES
+    company: str | None,
+    folder: Path,
+    *,
+    finished: bool,
+    phase: str = PHASE_IMAGES,
+    persona_id: str | None = None,
 ) -> str:
     """Store a carousel with its slides; its files are under ``folder`` once made."""
-    project = new_project(company, output_dir=str(folder))
+    project = new_project(company, output_dir=str(folder), persona_id=persona_id)
     project.status = (
         CarouselStatus.COMPLETED if finished else CarouselStatus.GENERATING_IMAGES
     )
