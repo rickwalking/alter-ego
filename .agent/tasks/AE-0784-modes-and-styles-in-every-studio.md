@@ -1,6 +1,6 @@
 # AE-0784 — Modes and styles in every studio
 
-Status: In Development
+Status: Dev Complete
 Tier: T2
 Priority: High
 Type: Feature
@@ -65,6 +65,14 @@ Every studio offers the content modes, personas and styles that make sense for i
 - [ ] Acceptance criteria validated
 - [ ] Edge cases tested
 - [ ] Orphan/unfinished code checked
+
+## Test Evidence
+
+Details, commits and gate lines: `.agent/reports/AE-0784.dev-summary.md`.
+
+- Every backend and frontend gate except mutation passed locally, run one by one over three commits, not in one full capture.
+- Mutation ran only in CI, on `98c79bb14`, where all 30 checks passed.
+- No real model wrote a carousel with the new prompts.
 
 ## Decision Log
 
