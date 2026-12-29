@@ -1,6 +1,6 @@
 # AE-0776 — A persona signs its own carousels
 
-Status: In Development
+Status: Review
 Tier: T2
 Priority: High
 Type: Bug
@@ -59,6 +59,7 @@ whichever persona was chosen.
 ## Progress Log
 
 - 2026-12-28: built and tried in the browser with a personal and a company carousel.
+- 2026-12-28: full run; four older tests of the slide look got the new empty field.
 
 ## Files Touched
 
