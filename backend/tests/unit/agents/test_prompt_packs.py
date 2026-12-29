@@ -27,7 +27,10 @@ from rag_backend.bootstrap.startup_validation import (
     StartupValidationError,
     validate_shipped_prompt_packs,
 )
-from rag_backend.domain.constants.prompt_packs import PROMPT_PACK_AUTHOR, PromptCapability
+from rag_backend.domain.constants.prompt_packs import (
+    PROMPT_PACK_AUTHOR,
+    PromptCapability,
+)
 from rag_backend.domain.models import CarouselProject
 from rag_backend.domain.models.pov_prompts import RadarHookRequest
 from rag_backend.domain.models.prompt_scope import PromptScope
