@@ -28,6 +28,7 @@ vi.mock("@/i18n/request-locale", () => ({
 const chosen = vi.hoisted(() => ({ cookie: undefined as string | undefined }));
 vi.mock("next/headers", async (importOriginal) => ({
   ...(await importOriginal<typeof import("next/headers")>()),
+  headers: () => Promise.resolve(new Headers()),
   cookies: () =>
     Promise.resolve({
       get: (name: string) =>

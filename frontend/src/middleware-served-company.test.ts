@@ -109,12 +109,13 @@ describe("a chosen company in the middleware", () => {
 
   // Scenario: No companies listed
   it.each(["", " , "])(
-    "ignores the cookie when %j is listed",
+    "opens the owner's page and forgets a company that is not served: %j",
     async (listed) => {
       vi.stubEnv("BUSINESS_PROFILE_TENANTS", listed);
       const response = await visit("/dashboard/queue", "admin");
-      const plain = await visit("/dashboard/queue", "admin", null);
-      expect([...response.headers]).toEqual([...plain.headers]);
+      expect(response.headers.get("location")).toBeNull();
+      expect(response.headers.get(FORWARDED)).toBeNull();
+      expect(removesChoice(response)).toBe(true);
     },
   );
 

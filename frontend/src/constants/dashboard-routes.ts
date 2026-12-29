@@ -17,5 +17,7 @@ export const DASHBOARD_ROUTES = {
   PALETTES: "/dashboard/palettes",
   KNOWLEDGE: "/dashboard/knowledge",
   ANALYTICS: "/dashboard/analytics",
+  /** What a company was set up with; only its own studio has the page. */
+  STUDIO: "/dashboard/studio",
   ACCOUNT_PASSWORD: "/dashboard/account/password",
 } as const;

@@ -19,8 +19,7 @@ import { LanguageSwitcher } from "@/components/language-switcher";
 import {
   SidebarBrand,
   SidebarNav,
-  servedCompanySections,
-  visibleSidebarSections,
+  sidebarSectionsFor,
 } from "@/components/organisms/neon-sidebar-parts";
 import { SidebarUserFooter } from "@/components/organisms/neon-sidebar-user-footer";
 
@@ -49,8 +48,7 @@ export function NeonSidebar({
 }: Readonly<NeonSidebarProps>): React.ReactElement {
   const t = useTranslations("common.sidebar");
   const locale = useLocale();
-  const { personal, company } = useDeployment();
-  const offered = company ? servedCompanySections(sections) : sections;
+  const deployment = useDeployment();
   const { user, logout, isLoading, isAdmin } = useAuth();
   const asideRef = useRef<HTMLElement>(null);
   const isOpen = open === true;
@@ -80,7 +78,7 @@ export function NeonSidebar({
       <CompanySwitcher isAdmin={isAdmin} />
 
       <SidebarNav
-        sections={visibleSidebarSections(offered, isAdmin, personal)}
+        sections={sidebarSectionsFor(deployment, sections, isAdmin)}
       />
 
       <div

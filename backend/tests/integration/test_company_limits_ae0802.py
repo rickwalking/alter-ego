@@ -196,7 +196,7 @@ async def test_the_autopilot_waits_for_the_owner(client: AsyncClient) -> None:
 
     for path in (switch, _DEFAULT):
         on = await client.put(path, json={"is_on": True}, headers=company.headers)
-        assert on.status_code == 403, on.text
+        assert on.status_code == 409, on.text
         assert on.json()["code"] == "company_autopilot_not_allowed"
         off = await client.put(path, json={"is_on": False}, headers=company.headers)
         assert off.status_code == 200, off.text

@@ -19,8 +19,19 @@ interface ValidationIssue {
   ctx?: { max_length?: unknown; min_length?: unknown } | null;
 }
 
-/** The backend's answer when the company has no carousel left today. */
-const COMPANY_DAILY_LIMIT = "company_daily_limit_reached";
+/** The texts of what the owner of the studio limits, by the API's code. */
+const COMPANY_LIMITS: Readonly<Record<string, string>> = {
+  company_daily_limit_reached: "errors.companyDailyLimit",
+  company_monthly_limit_reached: "errors.companyMonthlyLimit",
+  companies_limit_reached: "errors.companiesLimit",
+};
+
+/** Which limit of the company was reached, or null. */
+function describeCompanyLimit(error: ApiError, t: Translate): string | null {
+  const key =
+    typeof error.detail === "string" ? COMPANY_LIMITS[error.detail] : undefined;
+  return key === undefined ? null : t(key, { limit: error.limit ?? 0 });
+}
 
 const ISSUE_TOO_LONG = "string_too_long";
 const ISSUE_TOO_SHORT = "string_too_short";
@@ -82,8 +93,9 @@ export function createErrorMessage(error: unknown, t: Translate): string {
   if (error.status === HTTP_STATUS.UNPROCESSABLE_ENTITY) {
     return describeValidation(error.detail, t) ?? t("errors.validation");
   }
-  if (error.detail === COMPANY_DAILY_LIMIT) {
-    return t("errors.companyDailyLimit");
+  const limited = describeCompanyLimit(error, t);
+  if (limited !== null) {
+    return limited;
   }
   if (typeof error.detail === "string" && error.detail.trim()) {
     return t("errors.createFailedDetail", { detail: error.detail });

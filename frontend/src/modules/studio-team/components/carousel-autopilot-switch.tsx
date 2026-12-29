@@ -4,6 +4,7 @@ import { useId } from "react";
 import { useTranslations } from "next-intl";
 import { NeonSwitch } from "@/components/atoms";
 import { NEON_AMBER, NEON_RED, TEXT_DIM } from "@/constants/neon";
+import { ApiError } from "@/lib/api-client";
 import type { AutopilotState, CarouselAutopilot } from "@/schemas/autopilot";
 import {
   useCarouselAutopilot,
@@ -19,6 +20,13 @@ const WITHOUT_SWITCH: ReadonlySet<AutopilotState> = new Set([
   "finished",
   "owner",
 ]);
+
+const NOT_ALLOWED = "company_autopilot_not_allowed";
+
+/** Whether the owner of the studio did not allow the company the autopilot. */
+function isNotAllowed(error: Error): boolean {
+  return error instanceof ApiError && error.code === NOT_ALLOWED;
+}
 
 /** The state in words, with why it stopped. */
 function StateText({
@@ -80,7 +88,7 @@ export function CarouselAutopilotSwitch({
       </div>
       {turn.isError && (
         <p role="alert" className="mt-1 text-xs" style={{ color: NEON_RED }}>
-          {t("saveFailed")}
+          {t(isNotAllowed(turn.error) ? "notAllowed" : "saveFailed")}
         </p>
       )}
     </div>

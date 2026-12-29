@@ -10,9 +10,29 @@ export function isPersonalDeployment(): boolean {
   return !key || key === PERSONAL_PROFILE_KEY;
 }
 
+/** The form of the key of a company created in the studio; only the server makes one. */
+const CREATED_COMPANY = /^c-[a-z0-9]{12}$/;
+
+/** Whether a company was set up in the studio, not listed in the settings. */
+export function isCreatedCompany(key: string | null): boolean {
+  return key !== null && CREATED_COMPANY.test(key);
+}
+
 /**
- * The companies the personal installation serves besides its own, an empty list
- * by default. The backend reads the same variable and checks every choice.
+ * Whether pages can be a company's here. It decides what is shown and nothing else:
+ * the backend checks on every request that the company exists.
+ */
+export function servesCompany(key: string): boolean {
+  return (
+    isPersonalDeployment() &&
+    (isCreatedCompany(key) || servedCompanies().includes(key))
+  );
+}
+
+/**
+ * The companies listed in the settings that the personal installation serves besides
+ * its own, an empty list by default. The backend reads the same variable and checks
+ * every choice.
  */
 export function servedCompanies(): readonly string[] {
   if (!isPersonalDeployment()) {

@@ -5,7 +5,6 @@ from fastapi.responses import JSONResponse
 
 from rag_backend.api.middleware.coded_error_handler import CODE_FIELD, DETAIL_FIELD
 from rag_backend.modules.studio_companies import (
-    AutopilotNotAllowedError,
     CompanyUnknownError,
     InvitationNotValidError,
     LimitReachedError,
@@ -15,7 +14,6 @@ from rag_backend.modules.studio_companies import (
 LIMIT_FIELD = "limit"
 _STATUSES: tuple[tuple[type[StudioCompanyError], int], ...] = (
     (LimitReachedError, status.HTTP_429_TOO_MANY_REQUESTS),
-    (AutopilotNotAllowedError, status.HTTP_403_FORBIDDEN),
     (InvitationNotValidError, status.HTTP_404_NOT_FOUND),
     (CompanyUnknownError, status.HTTP_404_NOT_FOUND),
 )
