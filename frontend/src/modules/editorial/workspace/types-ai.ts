@@ -70,6 +70,13 @@ export interface SlideValidationReport {
   violations: SlideValidationViolation[];
 }
 
+/** What the reviewer found on the finished carousel. */
+export interface FinalReview {
+  points: SlideValidationViolation[];
+  /** The checks that could not run: without any, no points means no faults. */
+  not_checked: string[];
+}
+
 export interface LocalizedSlideReview {
   slide_index: number;
   slide_type: string;
@@ -176,6 +183,11 @@ export interface EditorialWorkflowState {
    * validate -> repair -> retry chain still ended blocking.
    */
   content_gate_validation?: SlideValidationReport | null;
+  /**
+   * Only while the finished carousel waits for its approval, and only in the
+   * whole state: the live events do not carry it.
+   */
+  final_review?: FinalReview | null;
   /**
    * Recovery-hint code set while the design step holds a blocking
    * validation report — direct edits or a content send-back resolve the

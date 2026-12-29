@@ -88,7 +88,7 @@ export type {
 
 export {
   useFieldErrorMessage,
-  useViolationFieldLabel,
+  useViolationSentence,
 } from "./workspace/hooks/use-field-error-message";
 
 export {

@@ -7,7 +7,9 @@ import json
 from collections.abc import AsyncIterator, Awaitable, Callable
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from unittest.mock import patch
+from uuid import uuid4
 
 import jwt
 from httpx import AsyncClient
@@ -24,6 +26,8 @@ from rag_backend.domain.models import (
 from tests.integration.generation_queue_support import run_queued_generation
 
 TEST_SECRET = "test-secret-for-carousel-consolidation-tests!!"
+OUTPUT_ROOT = TemporaryDirectory(prefix="test-carousel-output-")
+"""Holds every carousel folder of this run; removed when the run ends."""
 
 
 def parse_sse_events(text: str) -> list[dict[str, object]]:
@@ -168,6 +172,15 @@ def auth_header(user: User) -> dict[str, str]:
     return {"Authorization": f"Bearer {token}"}
 
 
+def new_output_dir() -> str:
+    """A folder for one carousel only.
+
+    Test files run beside each other in several processes, so two carousels on one
+    folder would check files that the other is still writing.
+    """
+    return str(Path(OUTPUT_ROOT.name) / uuid4().hex)
+
+
 async def create_carousel(
     owner: User,
     *,
@@ -190,7 +203,7 @@ async def create_carousel(
             owner_id=str(owner.id),
             is_public=is_public,
             blog_markdown=blog_markdown,
-            output_dir="/tmp/test-carousel-output",
+            output_dir=new_output_dir(),
         )
         created = await repo.create_project(project)
         await session.commit()
@@ -210,8 +223,6 @@ async def seed_carousel_blog_row(
     row is ``published``. Tests that exercise the public read seed the row
     explicitly instead of relying on the removed auto-create.
     """
-    from uuid import uuid4
-
     from rag_backend.infrastructure.database.config import get_session_maker
     from rag_backend.infrastructure.database.models import BlogPostModel
 
@@ -233,10 +244,13 @@ async def seed_carousel_blog_row(
 
 async def create_minimal_carousel_artifacts(
     project_id: str,
-    output_dir: str = "/tmp/test-carousel-output",
+    output_dir: str | None = None,
     slide_count: int = 7,
 ) -> str:
-    """Create minimal on-disk artifacts and DB slides for artifact health checks."""
+    """Create minimal on-disk artifacts and DB slides for artifact health checks.
+
+    The files go to the carousel's own folder unless another one is named.
+    """
     from uuid import UUID
 
     from rag_backend.domain.models import CarouselSlide
@@ -245,6 +259,15 @@ async def create_minimal_carousel_artifacts(
     )
     from rag_backend.infrastructure.database.config import get_session_maker
 
+    session_maker = get_session_maker()
+    if output_dir is None:
+        async with session_maker() as session:
+            project = await PostgresCarouselRepository(session).get_project_by_id(
+                UUID(project_id)
+            )
+        assert project is not None
+        assert project.output_dir is not None
+        output_dir = project.output_dir
     out_path = Path(output_dir)
     for lang in ("pt", "en"):
         lang_dir = out_path / lang
@@ -282,7 +305,6 @@ async def create_minimal_carousel_artifacts(
             writer.add_blank_page(612, 792)
         writer.write(str(pdf_path))
 
-    session_maker = get_session_maker()
     async with session_maker() as session:
         repo = PostgresCarouselRepository(session)
         for i in range(1, slide_count + 1):
