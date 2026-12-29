@@ -66,12 +66,10 @@ describe("what the reviewer found on the finished carousel", () => {
         }),
       ]),
     });
-    expect(
-      within(found()).getByText("The picture of this slide is empty."),
-    ).toBeVisible();
+    expect(within(found()).getByText("The picture is empty.")).toBeVisible();
     expect(
       within(found()).getByText(
-        "PT item 2 · title: The copy looks cut off; finish the sentence",
+        "Title of item 2 in Portuguese: The text looks cut off; finish the sentence",
       ),
     ).toBeVisible();
     expect(
@@ -85,10 +83,11 @@ describe("what the reviewer found on the finished carousel", () => {
 
   // Scenario: The faults are named with the way to their slide
   it.each([
-    ["summary_points", "PT points: "],
-    ["closing_line", "PT closing line: "],
-    ["added[0].title", "PT added text 1: "],
-    ["unheard_of", "PT unheard_of: "],
+    ["summary_points", "List of items in Portuguese: "],
+    ["closing_line", "Closing text in Portuguese: "],
+    ["added[0].title", "Added text 1 in Portuguese: "],
+    ["features[0].body", "Text of item 1 in Portuguese: "],
+    ["unheard_of", "Text in Portuguese: "],
   ])("names the text %s in words", (field, label) => {
     showPage({
       state: reviewed([point("some_new_rule", 2, { locale: "pt", field })]),
@@ -96,6 +95,39 @@ describe("what the reviewer found on the finished carousel", () => {
     expect(
       within(found()).getByText(`${label}raw backend words`),
     ).toBeVisible();
+  });
+
+  // Scenario: The same fault on several slides is one line
+  it("lists the same fault of several slides once, with each slide", () => {
+    showPage({
+      state: reviewed([
+        point("picture_blank", 3),
+        point("picture_blank", 1),
+        point("copy_truncated", 2, { locale: "pt", field: "body" }),
+        point("picture_blank", 2),
+      ]),
+    });
+    expect(screen.getByText("2 points for you to look at")).toBeVisible();
+    const lines = within(found()).getAllByRole("listitem");
+    expect(lines).toHaveLength(2);
+    const pictures = within(found()).getByText(
+      "The picture is empty.",
+    ).parentElement!;
+    expect(within(pictures).getAllByRole("button")).toHaveLength(3);
+    fireEvent.click(
+      within(pictures).getByRole("button", { name: "Show slide 3" }),
+    );
+    expect(screen.getByText("Slide 3 of 3")).toBeVisible();
+  });
+
+  // Scenario: A missing text is told in plain words
+  it.each([
+    ["translation_missing", "body", "The main text in English is missing"],
+    ["portuguese_missing", "heading", "The title in Portuguese is missing"],
+    ["translation_missing", null, "The text in English is missing"],
+  ])("tells %s of %s in plain words", (code, field, sentence) => {
+    showPage({ state: reviewed([point(code, 2, { field })]) });
+    expect(within(found()).getByText(sentence)).toBeVisible();
   });
 
   // Scenario: A fault two checks found is listed once

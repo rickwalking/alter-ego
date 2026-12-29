@@ -11,6 +11,15 @@ Feature: The reviewer says what is wrong with the finished carousel
     Then the side column lists both, each with the button of its slide
     And the button of slide 3 shows slide 3 large
 
+  Scenario: The same fault on several slides is one line
+    Given the pictures of slides 1, 2 and 3 are empty and the text of slide 2 is cut
+    Then the reviewer counts two points
+    And the empty pictures are one line with a link to each of the three slides
+
+  Scenario: A missing text is told in plain words
+    Given slide 2 has no main text in English
+    Then the side column says "Falta o texto principal em inglês"
+
   Scenario: A fault two checks found is listed once
     Given the stored report and the review name the same text of slide 2
     Then the side column lists it once
