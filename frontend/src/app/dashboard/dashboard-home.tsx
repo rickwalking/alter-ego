@@ -14,6 +14,7 @@ import {
   DashboardAnalyticsStats,
 } from "./dashboard-analytics";
 import { InstagramInsightsCard } from "./instagram-insights-card";
+import { MeetTheTeamLink } from "./meet-the-team/meet-the-team-link";
 
 const PAGE_FONT_FAMILY = "Inter, system-ui, sans-serif";
 
@@ -37,6 +38,9 @@ export function DashboardHome(): React.ReactElement {
       />
 
       <div className="p-4 md:p-7">
+        <div className="mb-5">
+          <MeetTheTeamLink />
+        </div>
         <div className="mb-7">
           <DashboardAnalyticsStats state={analytics} />
         </div>

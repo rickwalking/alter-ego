@@ -11,6 +11,7 @@ const SIZES = {
   small: "h-6 w-6 border text-[11px]",
   medium: "h-12 w-12 border-2 text-base",
   large: "h-14 w-14 border-2 text-base",
+  portrait: "h-20 w-20 border-2 text-3xl",
 } as const;
 
 /** The portrait of a member's role, or the first letter of the name without it. */
