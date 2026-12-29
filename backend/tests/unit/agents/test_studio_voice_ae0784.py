@@ -335,7 +335,7 @@ def test_another_author_uses_the_files_of_the_mode(mode: str) -> None:
     )
     assert project_prompts(project).other_author
     prompt = caption_prompt(
-        project, CaptionSource([(1, "O bolo")], texts=("Misture.",))
+        project, CaptionSource(headings=[(1, "O bolo")], texts=("Misture.",))
     )
     assert prompt.trace["prompt_pack"] == PROMPT_PACK_PERSONAL_V1
     assert "Misture." in prompt.text
