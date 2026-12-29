@@ -5,8 +5,8 @@ and the layout; the ``slide_type`` it maps to keeps every validator, casing
 rule and translator working unchanged. ``ROLE_NEWS`` and the following roles
 belong to Radar IA (``hero_lower_third_v4``), ``ROLE_OVERVIEW`` and ``ROLE_RULE`` to
 the educational contract, ``ROLE_SCENE`` to ``ROLE_MEANING`` to the story contract and
-``ROLE_FACT`` and ``ROLE_RECAP`` to the curiosities contract. ``CITED_ROLES`` must name a
-source.
+``ROLE_FACT`` and ``ROLE_RECAP`` to the curiosities contract. Slides of
+``CITED_ROLES`` name a source.
 
 The deck-level role rules fire only when the contract declares their
 severity, so Radar IA v4 is unchanged.
