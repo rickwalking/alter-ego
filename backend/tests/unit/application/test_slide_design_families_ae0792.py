@@ -256,6 +256,29 @@ def test_the_source_is_read_from_the_slide() -> None:
     assert family_slides(project, [stored], "pt")[0].source == _SOURCE
 
 
+# Scenario: The source of a slide has a place
+@every_family
+@pytest.mark.parametrize(("language", "label"), [("pt", "Museu"), ("en", "Museum")])
+def test_a_cited_source_is_drawn_and_edited(
+    family: str, language: str, label: str
+) -> None:
+    citation = {"source_id": "S2", "label": "Museu", "label_en": "Museum"}
+    first, second, *rest = family_deck(DeckCase(language))
+    offered = {language: {"source_line": 0}}
+    cited = replace(second, citation=citation, text_sizes=offered)
+    page = run_design(
+        replace(family_project(family), language=language),
+        [first, cited, *rest],
+        template=CarouselTemplateBuilder(),
+        language=language,
+        editing=True,
+    )
+    assert [f">{label}<" in slide for slide in _slides(page)] == [
+        slide == 2 for slide in range(1, KINDS + 1)
+    ]
+    assert page.count('data-edit="source_line"') == 1
+
+
 # Scenario: A text the pipeline wrote too long is named when its slide is approved
 @pytest.mark.parametrize(
     ("family", "looked_at"), [(None, set()), ("cartaz_de_feira", {1, 2})]
