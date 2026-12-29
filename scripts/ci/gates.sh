@@ -187,7 +187,8 @@ gate_backend_duplication() {
 }
 
 # CI splits the suite over parallel jobs. BACKEND_TEST_PART=2/4 runs one part
-# (scripts/ci/test_shard.py) and leaves its coverage in backend/coverage-part-2;
+# (scripts/ci/test_workers.py: one pytest per CPU, each with its own database) and
+# leaves its coverage in backend/coverage-part-2-<worker>;
 # BACKEND_COVERAGE_PARTS=dir runs no test and joins those files into the same
 # coverage.xml and report that an unsplit run writes. Neither set: the whole suite.
 # The sysmon core (Python 3.12+, else coverage falls back) needs half the CPU and
@@ -203,11 +204,7 @@ gate_backend_test() {
   fi
   postgres_available || { echo "DATABASE_URL not set — Postgres-dependent gate cannot run locally."; return "$EXIT_SKIP"; }
   if [[ -n "${BACKEND_TEST_PART:-}" ]]; then
-    local listed files
-    listed="$(python3 "$SCRIPT_DIR/test_shard.py" "$BACKEND_TEST_PART")" || return "$EXIT_FAIL"
-    mapfile -t files <<< "$listed"
-    COVERAGE_FILE="coverage-part-${BACKEND_TEST_PART%%/*}" \
-      uv run pytest --durations=15 --cov=rag_backend --cov-report= "${files[@]}"
+    uv run python -P "$SCRIPT_DIR/test_workers.py" "$BACKEND_TEST_PART"
     return $?
   fi
   uv run pytest --cov=rag_backend --cov-report=xml --cov-report=term

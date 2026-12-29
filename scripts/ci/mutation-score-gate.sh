@@ -13,6 +13,10 @@
 #   THRESHOLD  Minimum acceptable score as a percentage (default: 75).
 #
 # CI splits the run over parallel jobs (each still generates every mutant):
+#   MUTATION_SETUP_PART=2/4  Make mutmut's two whole-suite passes for one share of
+#                        the tests, write backend/mutation-setup-2.json, and stop.
+#   MUTATION_SETUP=dir   Take those passes from the files in dir. mutation_run.py
+#                        fails when a test is missing from them or in them twice.
 #   MUTATION_DIGITS=18   Test only the mutants whose number ends in 1 or 8, and
 #                        leave the score to the job that has every part.
 #   MUTATION_PARTS=dir   Run nothing: score the parts' stats files under dir.
@@ -32,6 +36,14 @@ STATS_FILE="$ROOT/backend/mutants/mutmut-cicd-stats.json"
 
 cd "$ROOT/backend"
 
+# mutation_run.py is mutmut with those passes spread over the CPUs; -P keeps this
+# directory off the import path, as with the mutmut command.
+MUTMUT=(uv run python -P "$ROOT/scripts/ci/mutation_run.py")
+
+if [[ -n "${MUTATION_SETUP_PART:-}" ]]; then
+  exec "${MUTMUT[@]}" setup "$MUTATION_SETUP_PART" "mutation-setup-${MUTATION_SETUP_PART%%/*}.json"
+fi
+
 if [[ -n "${MUTATION_PARTS:-}" ]]; then
   mapfile -t STATS < <(find "$MUTATION_PARTS" -name '*.json' | sort)
   ((${#STATS[@]})) || { echo "ERROR: no mutation stats under $MUTATION_PARTS" >&2; exit 1; }
@@ -41,7 +53,7 @@ else
   [[ -n "${MUTATION_DIGITS:-}" ]] && ONLY=("*__mutmut_*[${MUTATION_DIGITS}]")
   echo "Running mutation tests (mutmut)… ${ONLY[*]:-every mutant}"
   # mutmut exits non-zero when mutants survive; the score below decides pass/fail.
-  uv run mutmut run ${ONLY[@]+"${ONLY[@]}"} || true
+  "${MUTMUT[@]}" run ${ONLY[@]+"${ONLY[@]}"} || true
 
   echo "Exporting mutation stats…"
   uv run mutmut export-cicd-stats

@@ -1,0 +1,36 @@
+name: Frontend dependencies
+description: >-
+  Node.js and frontend/node_modules. Unpacking the installed folder takes a few
+  seconds, `npm ci` about a minute. The key names everything that decides what
+  `npm ci` installs, and there is no fallback key, so a changed lockfile always
+  installs from scratch.
+
+runs:
+  using: composite
+  steps:
+    - name: Setup Node.js
+      id: node
+      uses: actions/setup-node@v4
+      with:
+        node-version: '22'
+
+    - name: Restore node_modules
+      id: modules
+      uses: actions/cache/restore@v4
+      with:
+        path: frontend/node_modules
+        key: frontend-modules-${{ runner.os }}-${{ runner.arch }}-node-${{ steps.node.outputs.node-version }}-${{ hashFiles('frontend/package.json', 'frontend/package-lock.json') }}
+
+    - name: Install dependencies
+      if: steps.modules.outputs.cache-hit != 'true'
+      shell: bash
+      working-directory: frontend
+      run: npm ci
+
+    # Right after the install, so that nothing a gate writes there is kept.
+    - name: Save node_modules
+      if: steps.modules.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v4
+      with:
+        path: frontend/node_modules
+        key: ${{ steps.modules.outputs.cache-primary-key }}

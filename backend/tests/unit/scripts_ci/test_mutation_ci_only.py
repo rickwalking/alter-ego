@@ -142,7 +142,7 @@ def test_ci_runs_backend_mutation(tmp_path: Path) -> None:
     env = _env(tmp_path, GITHUB_ACTIONS="true")
     result = _run([str(GATES), "backend:mutation"], env)
 
-    assert "uv run mutmut run" in _invoked(tmp_path)
+    assert "scripts/ci/mutation_run.py run" in _invoked(tmp_path)
     assert _MESSAGE not in result.stderr
     assert ">>> backend:mutation: SKIP" not in result.stdout
 
@@ -161,5 +161,5 @@ def test_allow_local_mutation_opt_in_runs_mutmut(tmp_path: Path) -> None:
     env = _env(tmp_path, ALLOW_LOCAL_MUTATION="1")
     result = _run([str(GATES), "backend:mutation"], env)
 
-    assert "uv run mutmut run" in _invoked(tmp_path)
+    assert "scripts/ci/mutation_run.py run" in _invoked(tmp_path)
     assert _MESSAGE not in result.stderr
