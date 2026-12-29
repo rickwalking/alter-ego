@@ -1,6 +1,6 @@
 # AE-0777 — A change asked of the writer leaves the other texts alone
 
-Status: In Development
+Status: Review
 Tier: T2
 Priority: High
 Type: Bug
@@ -42,7 +42,7 @@ A person who asks for one change of the written slides gets that change, in both
 - [x] WHEN one language alone changes without being asked THEN the writer SHALL be asked for the other.
 - [x] WHEN changes made by hand are saved THEN the round SHALL start from them.
 - [x] WHEN a person wants all texts written again THEN the slides SHALL be drafted again.
-- [ ] Tried with the real model.
+- [x] Tried with the real model.
 - [ ] Seen on the live site.
 
 ## Gherkin Scenarios
@@ -64,6 +64,7 @@ A person who asks for one change of the written slides gets that change, in both
 ## Progress Log
 
 - 2026-12-28: built with tests.
+- 2026-12-28: tried with a real model by a second session, seven cases as expected.
 
 ## Files Touched
 
