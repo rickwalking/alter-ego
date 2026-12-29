@@ -1,6 +1,6 @@
 # AE-0773 — Titles without marks in the slide editor
 
-Status: In Development
+Status: Review
 Tier: T1
 Priority: Low
 Type: Bug
@@ -48,4 +48,4 @@ The editor shows the title of a carousel without the marks of its bold words.
 
 ## Test Evidence
 
-Unit tests of the editor.
+See `.agent/reports/AE-0773.dev-summary.md`.
