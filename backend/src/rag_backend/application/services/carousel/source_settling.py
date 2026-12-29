@@ -77,10 +77,21 @@ def settle_sources(
     return {key: settle(value) for key, value in texts.items()}
 
 
+def with_true_sources(
+    drafts: Sequence[object], book: SourceBook | None
+) -> list[object]:
+    """Drafts that were changed after they were written, with true source lines."""
+    return [
+        settle_sources(each, book) if isinstance(each, Mapping) else each
+        for each in drafts
+    ]
+
+
 __all__ = [
     "SourcesAgent",
     "agent_for_sources",
     "planned_without_unknown",
     "settle_sources",
+    "with_true_sources",
     "with_written",
 ]

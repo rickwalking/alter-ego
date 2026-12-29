@@ -1,4 +1,5 @@
-/** Gherkin: tests/features/slide-pictures-ae0752.feature, picture-dialog-ae0768.feature */
+/** Gherkin: tests/features/slide-pictures-ae0752.feature, picture-dialog-ae0768.feature,
+ * photo-for-drawing-ae0774.feature */
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
@@ -307,4 +308,46 @@ it("leaves each slide its own picture when a look goes on all", async () => {
   await press("Use on all slides");
   await waitFor(() => expect(lookOf(2)?.backdrop?.saturation).toBe(0), PATIENT);
   expect(lookOf(2)?.backdrop?.picture).toBe(own);
+});
+
+function drawObjects(): void {
+  api.backgrounds = false;
+  api.picturePlaces = [];
+  api.drawings = [1];
+}
+
+// Scenario: A photo in the place of a drawing
+// Scenario: Back to the drawing
+it("puts a photo in the place of a drawing, and takes the drawing back", async () => {
+  drawObjects();
+  await open();
+  await userEvent.click(
+    await screen.findByRole("button", { name: "Use a photo" }),
+  );
+  expect(screen.queryByRole("slider", { name: "Zoom" })).toBeNull();
+  const dialog = screen.getByRole("dialog", { name: "Picture of slide 1" });
+  await userEvent.click(
+    await within(dialog).findByRole("button", { name: "Use picture 2" }),
+  );
+  await savedPicture(KEPT);
+  expect(lookOf(2)?.backdrop ?? NEW_BACKDROP).toMatchObject({ picture: null });
+  expect(button("Change the photo")).toBeEnabled();
+  expect(screen.queryByRole("button", { name: "Gradient" })).toBeNull();
+  fireEvent.change(screen.getByRole("slider", { name: "Zoom" }), {
+    target: { value: "150" },
+  });
+  await waitFor(() => expect(lookOf(1)?.backdrop?.zoom).toBe(150), PATIENT);
+  await press("Back to the drawing");
+  await savedPicture(null);
+  expect(lookOf(1)?.backdrop).toBeNull();
+  expect(button("Use a photo")).toBeEnabled();
+});
+
+// Scenario: A slide without a drawing
+it("offers no photo where the template draws no object", async () => {
+  drawObjects();
+  api.drawings = [2];
+  await open();
+  await screen.findByLabelText("Slide background");
+  expect(screen.queryByRole("button", { name: "Use a photo" })).toBeNull();
 });

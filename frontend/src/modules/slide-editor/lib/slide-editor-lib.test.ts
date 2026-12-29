@@ -73,6 +73,24 @@ describe("saving", () => {
     const typedOn = withText(sent, TITLE, "Outro texto");
     expect(adopted(typedOn, sent, api.state())).toEqual(typedOn);
   });
+
+  // Scenario: A text the studio corrects arrives while the person goes on
+  it("takes a corrected text and keeps what was typed meanwhile", () => {
+    const body = { ...TITLE, path: "body" };
+    const api = new SlideEditorApi();
+    const sent = withText(deck(), TITLE, "Siga @velho");
+    api.slides = withText(sent, TITLE, "Siga @novo");
+    const typedOn = withText(sent, body, "Mais ");
+    expect(adopted(typedOn, sent, api.state())[0]?.texts.pt).toMatchObject({
+      heading: "Siga @novo",
+      body: "Mais ",
+    });
+    const added = typedOn.map((one) => ({
+      ...one,
+      lists: { features: ["0", "1", "2", "3"] },
+    }));
+    expect(adopted(added, sent, api.state())).toEqual(added);
+  });
 });
 
 describe("putting slides together", () => {

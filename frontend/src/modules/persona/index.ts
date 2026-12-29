@@ -13,6 +13,7 @@
 
 export type {
   ToneAttributes,
+  PersonaIdentity,
   PersonaProfile,
   PersonaCreatePayload,
   PersonaUpdatePayload,

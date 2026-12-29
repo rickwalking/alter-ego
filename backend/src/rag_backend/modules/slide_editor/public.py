@@ -9,6 +9,9 @@ from rag_backend.modules.slide_editor.application.checks import (
     slide_issues,
     text_limits,
 )
+from rag_backend.modules.slide_editor.application.closing import (
+    following_signature,
+)
 from rag_backend.modules.slide_editor.application.deck import (
     CarouselSource,
     EditorDeck,
@@ -122,7 +125,11 @@ from rag_backend.modules.slide_editor.infrastructure.model_writer import (
     ModelWriter,
     WriterBrief,
 )
-from rag_backend.modules.slide_editor.infrastructure.open_edits import has_open_edits
+from rag_backend.modules.slide_editor.infrastructure.open_edits import (
+    StateReader,
+    has_open_edits,
+    open_edits,
+)
 from rag_backend.modules.slide_editor.infrastructure.picture_designer import (
     ModelDesigner,
 )
@@ -184,6 +191,7 @@ __all__ = [
     "SlidePictures",
     "SlideWork",
     "SlidesHeldError",
+    "StateReader",
     "Suggestion",
     "VersionKind",
     "Wish",
@@ -198,6 +206,7 @@ __all__ = [
     "credit_of",
     "drawing_file",
     "fetch_photo",
+    "following_signature",
     "has_open_edits",
     "hidden_texts",
     "hold_carousel",
@@ -206,6 +215,7 @@ __all__ = [
     "newest_by_slide",
     "newly_approved",
     "open_deck",
+    "open_edits",
     "overflowing",
     "photo_library",
     "picture_being_changed",

@@ -28,6 +28,7 @@ from rag_backend.api.schemas.slide_editor import (
     EditorSlideResponse,
     FontResponse,
     IconResponse,
+    SignatureResponse,
     SlideEditorRefusal,
     SlideEditorRefusalResponse,
     SlideEditorResponse,
@@ -41,6 +42,7 @@ from rag_backend.application.services.carousel.cover_switch_guard import (
     ReopenRefusedError,
 )
 from rag_backend.application.services.carousel.final_review_scores import is_scored
+from rag_backend.application.services.carousel_template.identity import slide_identity
 from rag_backend.domain.carousel_files import (
     CarouselFiles,
     carousel_files,
@@ -55,11 +57,13 @@ from rag_backend.domain.constants.carousel_workflow import (
     PHASE_STATUS_IN_PROGRESS,
     WORKFLOW_STATUS_APPROVED_FOR_PUBLISH,
 )
+from rag_backend.domain.constants.visual_templates import TEMPLATE_ETIQUETA
 from rag_backend.domain.models import CarouselProject
 from rag_backend.domain.models.carousel_conflict import (
     CarouselConflict,
     CarouselConflictError,
 )
+from rag_backend.domain.models.slide_look import Signature
 from rag_backend.domain.slide_fonts import (
     CODE_FONTS_UNREACHABLE,
     FontsUnreachableError,
@@ -68,6 +72,7 @@ from rag_backend.modules.autopilot.public import (
     AutopilotBootstrapDeps,
     bootstrap_module,
 )
+from rag_backend.modules.business_profile import carousel_profile
 from rag_backend.modules.generation_queue.public import StepRuns, step_runs
 from rag_backend.modules.slide_editor.public import (
     CarouselSource,
@@ -312,6 +317,17 @@ def _limits(
     }
 
 
+def _signature(project: CarouselProject) -> SignatureResponse:
+    own = slide_identity(project, Signature())
+    drawn = carousel_profile(project).visual.template != TEMPLATE_ETIQUETA
+    return SignatureResponse(
+        name=own.name,
+        handle=own.handle,
+        website=(own.website or "") if drawn else None,
+        photo=own.avatar_src is not None,
+    )
+
+
 def editor_response(
     editor: OpenEditor, draft: OpenDraft, pictures: SlidePicturesResponse | None
 ) -> SlideEditorResponse:
@@ -341,6 +357,7 @@ def editor_response(
         on_instagram=editor.mark.on_instagram,
         fonts=FontResponse.offered(),
         icons=IconResponse.offered(),
+        signature=_signature(deck.project),
         slides=[
             EditorSlideResponse.model_validate({
                 **SlideWorkResponse.values(slide),

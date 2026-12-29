@@ -45,6 +45,12 @@ def handle_html(project: CarouselProject) -> str:
     return html.escape(handle_with_at(slide_identity(project).handle), quote=True)
 
 
+def _handle_mark(project: CarouselProject) -> str:
+    """The handle at the foot of the slide; nothing when its author has none."""
+    handle = handle_html(project)
+    return f'<span class="pov-handle">{handle}</span>' if handle else "<span></span>"
+
+
 def _background(config: PovShellConfig) -> str:
     if not config.show_picture:
         return config.background_html
@@ -74,7 +80,7 @@ def render_pov_shell(config: PovShellConfig, project: CarouselProject) -> str:
         f"      {config.copy_inner_html}\n"
         f"    </div>\n"
         f'    <div class="slide-footer pov-footer">'
-        f'<span class="pov-handle">{handle_html(project)}</span>'
+        f"{_handle_mark(project)}"
         f"{config.footer_extra_html}</div>\n"
         f"  </section>"
     )

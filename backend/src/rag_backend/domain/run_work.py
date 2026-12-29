@@ -32,6 +32,7 @@ WORK_PLANNING = "planning"
 WORK_WRITING = "writing"
 WORK_VOICE = "voice"
 WORK_REWRITING = "rewriting"
+WORK_CHANGING = "changing"
 WORK_TELLING_APART = "telling_apart"
 WORK_CHECKING = "checking"
 WORK_TRANSLATING = "translating"
@@ -127,6 +128,7 @@ class WorkCount:
 
 
 __all__ = [
+    "WORK_CHANGING",
     "WORK_CHECKING",
     "WORK_PLANNING",
     "WORK_POSTS",
