@@ -5,11 +5,23 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 
 from rag_backend.domain.constants.content_mode import (
+    CONTENT_MODE_CURIOSITIES,
+    CONTENT_MODE_EDUCATIONAL,
     CONTENT_MODE_POV,
+    CONTENT_MODE_STORY,
     DEFAULT_CONTENT_MODE,
 )
-from rag_backend.domain.constants.prompt_packs import PROMPT_PACK_LEGACY
+from rag_backend.domain.constants.prompt_packs import (
+    PROMPT_PACK_LEGACY,
+    PROMPT_PACK_PERSONAL_V1,
+)
 from rag_backend.domain.models.team_notes import NO_NOTES, TeamNotes
+
+_ADDED_PERSONAL_MODES = frozenset({
+    CONTENT_MODE_EDUCATIONAL,
+    CONTENT_MODE_STORY,
+    CONTENT_MODE_CURIOSITIES,
+})
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -52,6 +64,18 @@ class PromptScope:
     voice: PackVoice | None = None
     draws_objects: bool = False
     notes: TeamNotes = NO_NOTES
+
+    @property
+    def mode_pack(self) -> str:
+        """The pack that holds the mode's texts.
+
+        A released pack never changes, so the modes the personal studio gained later
+        have a pack of their own. ``pack`` stays the personal one: who signs, whose
+        voice it is and what else the carousel gets are the same.
+        """
+        if self.pack == PROMPT_PACK_LEGACY and self.mode in _ADDED_PERSONAL_MODES:
+            return PROMPT_PACK_PERSONAL_V1
+        return self.pack
 
     def speaks_as(self, persona_name: str) -> bool:
         """Whether that persona's texts and corrections belong in these prompts.

@@ -38,8 +38,8 @@ from tests.unit.modules.business_profile.profile_support import (
 pytestmark = pytest.mark.unit
 
 _ALL_PARTS = AvailableParts(
-    modes=frozenset({"educational", "news_analysis"}),
-    prompt_packs=frozenset({"business/v4"}),
+    modes=frozenset({"educational", "news_analysis", "curiosities"}),
+    prompt_packs=frozenset({"business/v5"}),
     templates=frozenset({"etiqueta"}),
     slop_gates=frozenset({"blocking"}),
     compliance_gates=frozenset({"life_insurance/v1"}),

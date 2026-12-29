@@ -609,6 +609,18 @@
         "name": "Ponto de Vista: Notícia",
         "desc": "A notícia pela sua leitura: fatos, por que importa para devs e sua opinião, com sua foto no slide 1"
       },
+      "educational": {
+        "name": "Educativo",
+        "desc": "Ensina uma coisa, passo a passo. Cada regra leva a fonte: junte ao menos uma fonte antes de começar"
+      },
+      "story": {
+        "name": "História",
+        "desc": "Uma história verdadeira, do começo à virada. Conte os fatos no brief ou nas fontes: nada é inventado"
+      },
+      "curiosities": {
+        "name": "Curiosidades",
+        "desc": "Fatos que surpreendem, um por slide. Cada fato leva a fonte: junte ao menos uma fonte antes de começar"
+      },
       "personaLabel": "Persona (voz)",
       "personaNone": "Sem persona",
       "rubricLabel": "Rubrica de qualidade",
@@ -1259,7 +1271,8 @@
         "unsupported_review_action": "Esta ação de revisão não é suportada.",
         "not_assigned_reviewer": "Você não é o revisor deste carrossel.",
         "persona_not_found": "A persona deste carrossel não foi encontrada."
-      }
+      },
+      "sourcesRequired": "Este modo cita a fonte de cada afirmação. Adicione ao menos uma fonte com texto e comece de novo."
     },
     "transport": {
       "pollingFallback": "Fallback de polling ativo",
@@ -2583,6 +2596,10 @@
       "news_analysis": {
         "name": "Notícia do setor",
         "description": "Parte de um fato recente, com fonte."
+      },
+      "curiosities": {
+        "name": "Curiosidades",
+        "description": "Fatos que surpreendem, um por slide, cada um com a fonte."
       }
     },
     "facts": {
@@ -2600,7 +2617,9 @@
       "slop": "Clichês e frases prontas.",
       "noBlocks": "Nenhum além das regras gerais.",
       "visualLabel": "Visual",
-      "etiqueta": "Etiqueta: papel recortado. Fontes {fonts}."
+      "etiqueta": "Etiqueta: papel recortado. Fontes {fonts}.",
+      "fixedLabel": "Persona e estilo",
+      "fixed": "São os do perfil, iguais em todos os carrosséis da empresa. Para mudar, fale com quem configurou o estúdio."
     },
     "submit": "Criar carrossel",
     "publicationOff": "Publicação desligada neste perfil. O carrossel termina na revisão e pode ser baixado.",

@@ -1,0 +1,11 @@
+# The modes the personal studio gained later. The released `legacy` pack never changes, so
+# their prompts live here; the translation is the neutral one of the business packs.
+strict: true
+prompts:
+  - {capability: hook, mode: educational, domain: carousel_personal, name: hook_educational, version: v1}
+  - {capability: hook, mode: story, domain: carousel_personal, name: hook_story, version: v1}
+  - {capability: hook, mode: curiosities, domain: carousel_personal, name: hook_curiosities, version: v1}
+  - {capability: outline, mode: "*", domain: carousel_personal, name: outline, version: v1}
+  - {capability: content, mode: "*", domain: carousel_personal, name: content, version: v1}
+  - {capability: caption, mode: "*", domain: carousel_personal, name: caption, version: v1}
+  - {capability: translation, mode: "*", domain: business, name: translation, version: v1}

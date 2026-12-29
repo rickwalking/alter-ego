@@ -83,3 +83,6 @@ Chosen: **Option 3**.
   (GrokBot autopilot).
 - Extended by [ADR-0023](0023-content-mode-pov-news.md): `pov_news`, a POV-family mode with a
   news-analysis voice and scout-verified quotes (AE-0406).
+- The same pattern carries the `educational`, `story` and `curiosities` modes (AE-0651, AE-0784): one contract with
+  roles per mode, on the slide types that already exist. The personal studio's prompts for them live in the
+  `personal/v1` pack, because a released pack never changes; `PromptScope.mode_pack` picks it.

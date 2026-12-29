@@ -1,0 +1,10 @@
+# carousel_personal/v1
+
+Prompts of the modes the personal studio gained after its first pack: `educational`, `story` and `curiosities`. Used by
+the `personal/v1` pack, which `PromptScope.mode_pack` picks for those modes.
+
+- They name no sector and no author. The voice comes from the persona chosen for the carousel.
+- `outline`, `content` and `caption` serve the three modes; the roles of the contract pick the instructions. Each mode has
+  its own `hook`.
+- A story only tells what the topic, the brief or the sources say. Educational and curiosities slides name their source.
+- Text from outside always goes through the `data` filter; startup refuses a template that prints it bare.

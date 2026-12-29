@@ -92,11 +92,11 @@ def _with_points(
 
 
 def _asks_for_points(scope: PromptScope, policy: SlidePolicyContext | None) -> bool:
-    """Whether the slide's prompt asks for points; the personal pack's never does.
+    """Whether the slide's prompt asks for points; the first personal pack never does.
 
-    The personal slides build their points from the outline.
+    Those slides build their points from the outline.
     """
-    if scope.pack == PROMPT_PACK_LEGACY or policy is None:
+    if scope.mode_pack == PROMPT_PACK_LEGACY or policy is None:
         return False
     return policy.role in ROLES_WITH_POINTS
 
@@ -233,7 +233,7 @@ class ContentDraftAgent:
                 if policy
                 else (DEFAULT_PRESENTATION_POLICY_VERSION),
                 slide_count=policy.slide_count if policy else None,
-                pack=scope.pack,
+                pack=scope.mode_pack,
             )
         )
         rubric_version = (

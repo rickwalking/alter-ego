@@ -9,6 +9,8 @@ PROMPT_PACK_BUSINESS_V1 = "business/v1"
 PROMPT_PACK_BUSINESS_V2 = "business/v2"
 PROMPT_PACK_BUSINESS_V3 = "business/v3"
 PROMPT_PACK_BUSINESS_V4 = "business/v4"
+PROMPT_PACK_BUSINESS_V5 = "business/v5"
+PROMPT_PACK_PERSONAL_V1 = "personal/v1"
 ANY_MODE = "*"
 
 
@@ -38,6 +40,8 @@ __all__ = [
     "PROMPT_PACK_BUSINESS_V2",
     "PROMPT_PACK_BUSINESS_V3",
     "PROMPT_PACK_BUSINESS_V4",
+    "PROMPT_PACK_BUSINESS_V5",
     "PROMPT_PACK_LEGACY",
+    "PROMPT_PACK_PERSONAL_V1",
     "PromptCapability",
 ]

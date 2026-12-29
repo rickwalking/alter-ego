@@ -43,7 +43,7 @@ from rag_backend.domain.constants import (
 )
 from rag_backend.domain.constants.carousel import LANGUAGE_EN
 from rag_backend.domain.constants.carousel_cta import CTA_GOAL_SEND, DEFAULT_CTA_GOAL
-from rag_backend.domain.constants.presentation_roles import ROLE_SAVE
+from rag_backend.domain.constants.presentation_roles import CHECKLIST_ROLES
 from rag_backend.domain.models import CarouselProject
 from rag_backend.domain.slide_additions import ADDED_KEY, added_words
 from rag_backend.domain.slide_objects import LABELLED_POINTS, VISUAL_KEY
@@ -105,7 +105,7 @@ def _composition(slide: SlideDict, role: str, previous: Sequence[_Plan]) -> str:
     if slide_type == SLIDE_TYPE_CTA:
         return _CTA
     has_points = bool(compositions.copy_of(slide).points)
-    if has_points and (role == ROLE_SAVE or slide_type == SLIDE_TYPE_CLOSING):
+    if has_points and (role in CHECKLIST_ROLES or slide_type == SLIDE_TYPE_CLOSING):
         return _CHECKLIST
     recent = [plan.composition for plan in previous[-_SAME_IN_A_ROW:]]
     if has_points:

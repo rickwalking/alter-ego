@@ -99,8 +99,8 @@ def caption_prompt(project: CarouselProject, source: CaptionSource) -> RenderedP
     """The caption prompt of the project's pack and mode.
 
     A "Ponto de Vista" project gives the slide-1 hook and the owner's thesis; the
-    source footer of a ``pov_news`` project is appended by code afterwards. Only a
-    company's caption reads the slide texts; the personal prompts take the titles.
+    source footer of a ``pov_news`` project is appended by code afterwards. The first
+    personal prompts take the titles only; every other caption reads the slide texts.
     """
     from rag_backend.agents.prompts.registry import (  # integrity-ok: baselined pair
         render_scoped_prompt,
@@ -124,7 +124,7 @@ def caption_prompt(project: CarouselProject, source: CaptionSource) -> RenderedP
             "cta_goal": cta_goal,
         }
     scope = replace(project_prompts(project), notes=source.notes)
-    if scope.pack != PROMPT_PACK_LEGACY:
+    if scope.mode_pack != PROMPT_PACK_LEGACY:
         variables["slide_texts"] = source.texts
     return render_scoped_prompt(scope, PromptCapability.CAPTION, variables)
 
