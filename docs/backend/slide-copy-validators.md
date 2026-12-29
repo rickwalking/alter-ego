@@ -23,7 +23,7 @@ live in `domain/constants/carousel_presentation.py`.
 | `body_too_short` | a content-slide body under 8 words (unless 3+ complete features carry the copy) | model fix |
 | `wrong_language` | PT copy that reads as English, EN copy as Portuguese (4+ words, 2+ other-language stopwords outnumbering its own; EN copy also when the autofix's `looks_portuguese` matches: 1 PT stopword + an accented letter in 3+ words, AE-0413). Contracts without this rule (v3) report Portuguese EN copy as `translation_not_english` | model fix |
 | `repeated_text` | the same sentence twice in one slide, a doubled word ("o o", "the the"; "had had" is fine) | doubled word collapsed |
-| `structured_item_split` | an item title ending on "ou", "e", "de", "com", "or", "and", "of", "with" | model fix; the outline fill no longer cuts a key point there |
+| `structured_item_split` | an item title ending on "ou", "e", "de", "com", "or", "and", "of", "with"; a number after it counts as a word ("Inaugurada em 1750" is whole) | model fix; the outline fill no longer cuts a key point there |
 | `emphasis_markup_locale_mismatch` (AE-0436) | PT copy with `<strong>`, EN copy with `**` (the AE-0403/AE-0414 convention is PT `**…**`, EN `<strong>…</strong>`) | balanced pairs rewritten into the locale's convention at write time (`normalize_emphasis`) |
 
 The two languages of a slide are also compared (`bilingual_parity`, AE-0781), in every contract that declares

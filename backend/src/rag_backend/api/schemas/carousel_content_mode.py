@@ -16,13 +16,18 @@ from pydantic import BaseModel, Field, field_validator
 
 from rag_backend.domain.constants.carousel_cta import CTA_GOALS, DEFAULT_CTA_GOAL
 from rag_backend.domain.constants.content_mode import (
+    CONTENT_MODE_CURIOSITIES,
     CONTENT_MODE_EDUCATIONAL,
     CONTENT_MODE_MAX_CHARS,
     CONTENT_MODE_NEWS_ANALYSIS,
     CONTENT_MODE_POV,
     CONTENT_MODE_POV_NEWS,
+    CONTENT_MODE_STORY,
     CONTENT_MODES,
     CTA_GOAL_MAX_CHARS,
+    CURIOSITIES_SLIDE_COUNT_DEFAULT,
+    CURIOSITIES_SLIDE_COUNT_MAX,
+    CURIOSITIES_SLIDE_COUNT_MIN,
     DEFAULT_CONTENT_MODE,
     DEFAULT_POV_FORMAT,
     EDUCATIONAL_SLIDE_COUNT_DEFAULT,
@@ -48,6 +53,9 @@ from rag_backend.domain.constants.content_mode import (
     POV_SLIDE_COUNT_MAX,
     POV_SLIDE_COUNT_MIN,
     POV_THESIS_MAX_CHARS,
+    STORY_SLIDE_COUNT_DEFAULT,
+    STORY_SLIDE_COUNT_MAX,
+    STORY_SLIDE_COUNT_MIN,
 )
 from rag_backend.domain.content_mode import is_pov_family, is_pov_news
 
@@ -66,6 +74,19 @@ _SLIDE_RANGES: dict[str, tuple[int, int]] = {
         EDUCATIONAL_SLIDE_COUNT_MIN,
         EDUCATIONAL_SLIDE_COUNT_MAX,
     ),
+    CONTENT_MODE_STORY: (STORY_SLIDE_COUNT_MIN, STORY_SLIDE_COUNT_MAX),
+    CONTENT_MODE_CURIOSITIES: (
+        CURIOSITIES_SLIDE_COUNT_MIN,
+        CURIOSITIES_SLIDE_COUNT_MAX,
+    ),
+}
+_SLIDE_DEFAULTS: dict[str, int] = {
+    CONTENT_MODE_POV: POV_SLIDE_COUNT_DEFAULT,
+    CONTENT_MODE_POV_NEWS: POV_SLIDE_COUNT_DEFAULT,
+    CONTENT_MODE_NEWS_ANALYSIS: NEWS_SLIDE_COUNT_MIN,
+    CONTENT_MODE_EDUCATIONAL: EDUCATIONAL_SLIDE_COUNT_DEFAULT,
+    CONTENT_MODE_STORY: STORY_SLIDE_COUNT_DEFAULT,
+    CONTENT_MODE_CURIOSITIES: CURIOSITIES_SLIDE_COUNT_DEFAULT,
 }
 
 
@@ -141,7 +162,7 @@ class ContentModeRequestFields(BaseModel):
         return self.pov_format or DEFAULT_POV_FORMAT
 
     def resolved_slide_count(self) -> int | None:
-        """The default count: POV 9, educational 8, Radar IA 7 (the v4 contract).
+        """The default count: POV 9, Radar IA 7, the other modes 8.
 
         Radar IA kept ``None`` unless asked for, so the
         wizard (which sends no count for news) stored ``NULL`` and the blog
@@ -150,11 +171,7 @@ class ContentModeRequestFields(BaseModel):
         """
         if self.slide_count is not None:
             return self.slide_count
-        if is_pov_family(self.resolved_mode):
-            return POV_SLIDE_COUNT_DEFAULT
-        if self.resolved_mode == CONTENT_MODE_EDUCATIONAL:
-            return EDUCATIONAL_SLIDE_COUNT_DEFAULT
-        return NEWS_SLIDE_COUNT_MIN
+        return _SLIDE_DEFAULTS[self.resolved_mode]
 
     def resolved_cta_goal(self) -> str:
         """The CTA goal; follow when omitted."""

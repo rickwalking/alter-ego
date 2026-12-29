@@ -47,6 +47,10 @@ from rag_backend.modules.slide_editor.application.closing import (
     write_closing_lines,
 )
 from rag_backend.modules.slide_editor.application.drafts import CurrentSlides
+from rag_backend.modules.slide_editor.application.source_lines import (
+    with_source_lines,
+    write_source_lines,
+)
 from rag_backend.modules.slide_editor.application.work import (
     Record,
     fingerprint,
@@ -122,6 +126,7 @@ class EditorDeck:
         """The slides an editor starts from; those of finished files are approved."""
         slides = work_from_records(self.records, approved=self.finished)
         offered = with_closing_lines(slides, self.records, self.project)
+        offered = with_source_lines(offered, self.records, self.project)
         return CurrentSlides(offered, fingerprint(slides))
 
     @cached_property
@@ -133,7 +138,8 @@ class EditorDeck:
     def records_of(self, slides: Sequence[SlideWork]) -> list[Record]:
         """The slide records with the work of ``slides``."""
         records = records_with_work(self.records, slides)
-        return write_closing_lines(records, slides, self.project)
+        records = write_closing_lines(records, slides, self.project)
+        return write_source_lines(records, slides, self.project)
 
     def slide_data(self, slides: Sequence[SlideWork]) -> list[SlideData]:
         """What the renderer receives for ``slides``, as it does for the final files."""

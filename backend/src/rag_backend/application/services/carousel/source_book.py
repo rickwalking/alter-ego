@@ -1,7 +1,8 @@
 """The sources a carousel may name, and the true form of its source lines.
 
-A company's slides cite by id and are checked by their own contract, so only the personal
-pack is settled here.
+A company's slides cite by id and are checked by their own contract, and the added personal
+modes draw the source of a slide from its citation. So only the older personal modes are
+settled here.
 """
 
 from __future__ import annotations
@@ -26,11 +27,11 @@ def source_book(
     mode: ContentModeBrief | None,
     notes: Sequence[str] = (),
 ) -> SourceBook | None:
-    """What is known about the carousel's sources; None for a company's carousel.
+    """What is known about the carousel's sources; None when no text writes one.
 
     ``notes`` are what a person asked for, so a source they name is kept.
     """
-    if prompts_of(mode).pack != PROMPT_PACK_LEGACY:
+    if prompts_of(mode).mode_pack != PROMPT_PACK_LEGACY:
         return None
     quotes = mode.quotes if mode else ()
     pages = [

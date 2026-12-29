@@ -615,6 +615,18 @@
         "name": "Ponto de Vista: Notícia",
         "desc": "A notícia pela sua leitura: fatos, por que importa para devs e sua opinião, com sua foto no slide 1"
       },
+      "educational": {
+        "name": "Educativo",
+        "desc": "Ensina uma coisa, passo a passo. Cada regra leva a fonte: junte ao menos uma fonte antes de começar"
+      },
+      "story": {
+        "name": "História",
+        "desc": "Uma história verdadeira, do começo à virada. Conte os fatos no briefing ou nas fontes: nada é inventado"
+      },
+      "curiosities": {
+        "name": "Curiosidades",
+        "desc": "Fatos que surpreendem, um por slide. Cada fato leva a fonte: junte ao menos uma fonte antes de começar"
+      },
       "personaLabel": "Persona (voz)",
       "personaNone": "Sem persona",
       "rubricLabel": "Rubrica de qualidade",
@@ -1284,7 +1296,8 @@
         "unsupported_review_action": "Esta ação de revisão não é suportada.",
         "not_assigned_reviewer": "Você não é o revisor deste carrossel.",
         "persona_not_found": "A persona deste carrossel não foi encontrada."
-      }
+      },
+      "sourcesRequired": "Este modo cita a fonte de cada afirmação. Adicione ao menos uma fonte com texto e comece de novo."
     },
     "transport": {
       "pollingFallback": "Fallback de polling ativo",
@@ -2635,6 +2648,10 @@
       "news_analysis": {
         "name": "Notícia do setor",
         "description": "Parte de um fato recente, com fonte."
+      },
+      "curiosities": {
+        "name": "Curiosidades",
+        "description": "Fatos que surpreendem, um por slide, cada um com a fonte."
       }
     },
     "facts": {
@@ -2652,7 +2669,9 @@
       "slop": "Clichês e frases prontas.",
       "noBlocks": "Nenhum além das regras gerais.",
       "visualLabel": "Visual",
-      "etiqueta": "Etiqueta: papel recortado. Fontes {fonts}."
+      "etiqueta": "Etiqueta: papel recortado. Fontes {fonts}.",
+      "fixedLabel": "Persona e estilo",
+      "fixed": "São os do perfil, iguais em todos os carrosséis da empresa. Para mudar, fale com quem configurou o estúdio."
     },
     "submit": "Criar carrossel",
     "publicationOff": "Publicação desligada neste perfil. O carrossel termina na revisão e pode ser baixado.",
@@ -3194,7 +3213,8 @@
       "pointLabel": "Ponto {number}, etiqueta",
       "points": "Pontos",
       "added": "Texto seu {number}",
-      "closing": "Frase final"
+      "closing": "Frase final",
+      "source": "Fonte"
     },
     "checks": {
       "title": "Antes de aprovar",
@@ -3233,6 +3253,8 @@
       "label_too_long": "A etiqueta tem letras demais. Encurte.",
       "too_many_points": "O slide mostra até quatro pontos. Apague os outros.",
       "text_in_the_way": "Um item que você moveu ou acrescentou sai do slide ou fica em cima de outro texto. Mova de novo.",
+      "source_line_empty": "A fonte está sem nome. Escreva nos dois idiomas.",
+      "source_line_too_long": "O nome da fonte tem letras demais. Use até 60.",
       "closing_line_empty": "A frase final está vazia. Escreva nos dois idiomas.",
       "summary_points_missing": "Faltam pontos no resumo: são pelo menos três, cada um com título e texto.",
       "closing_actions_missing": "Faltam passos no slide final: são pelo menos três, cada um com título e texto.",

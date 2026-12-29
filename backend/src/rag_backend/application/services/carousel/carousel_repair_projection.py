@@ -44,7 +44,7 @@ from rag_backend.application.services.carousel.types import (
     SlideData,
     english_body,
 )
-from rag_backend.domain.citations import with_citation
+from rag_backend.domain.citations import CITATION_KEY, with_citation
 from rag_backend.domain.closing_line import CLOSING_LINE_KEY
 from rag_backend.domain.models.carousel import CarouselSlide
 from rag_backend.domain.models.slide_look import STYLING_KEYS, with_styling
@@ -176,6 +176,8 @@ def _apply_record_to_slide(slide: CarouselSlide, record: dict[str, object]) -> b
         if key in record:
             copy.pop(key, None)
             copy = with_styling(copy, {key: record[key]})
+    if CITATION_KEY in record and record[CITATION_KEY] != current.get(CITATION_KEY):
+        copy = with_citation(copy, record)
     if VISUAL_KEY in record and record[VISUAL_KEY] != current.get(VISUAL_KEY):
         copy = with_visual(copy, record)
     if copy == stored:

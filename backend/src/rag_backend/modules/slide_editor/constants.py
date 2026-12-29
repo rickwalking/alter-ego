@@ -138,6 +138,8 @@ CODE_UNKNOWN_TEXT = "unknown_text"
 CODE_POINT_EMPTY = "point_empty"
 CODE_BANNED_PHRASE = "own_banned_phrase"
 CODE_LINE_EMPTY = "closing_line_empty"
+CODE_SOURCE_EMPTY = "source_line_empty"
+CODE_SOURCE_TOO_LONG = "source_line_too_long"
 CODE_TOO_MANY_POINTS = "too_many_points"
 CODE_LABEL_TOO_LONG = "label_too_long"
 CODE_PHOTO_MISSING = "slide_photo_missing"
@@ -171,6 +173,8 @@ __all__ = [
     "CODE_SLIDES_NOT_APPROVED",
     "CODE_SLIDES_NOT_READY",
     "CODE_SLIDE_LOCKED",
+    "CODE_SOURCE_EMPTY",
+    "CODE_SOURCE_TOO_LONG",
     "CODE_TEXT_IN_THE_WAY",
     "CODE_TEXT_TOO_LARGE",
     "CODE_TEXT_UNREADABLE",

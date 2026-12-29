@@ -73,6 +73,12 @@ Feature: A source a carousel shows is a real one
     When its slides are written
     Then its source lines are not touched
 
+  Scenario: A mode that draws its source from the citation gets no second one
+    Given an educational, story or curiosities carousel with a page as its source
+    When it is planned and its slides are written
+    Then the plan reads each text under its origin
+    And the writer is not asked for a source line, which older modes still are
+
   Scenario: A text a person asks to change keeps true sources
     Given a carousel made from typed text only
     When a person asks for a change and the writer adds "Fonte: conteúdo fornecido, 28/12/2026"

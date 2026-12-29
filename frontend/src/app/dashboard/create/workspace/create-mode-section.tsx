@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import {
+  CONTENT_MODE_KEYS,
   CONTENT_MODES,
   DEFAULT_IMAGE_PRESET,
   POV_EDITORIAL_PRESET,
@@ -46,7 +47,7 @@ export interface CreateModeSectionProps {
   rubricsLoad?: ChoicesLoad;
 }
 
-/** POV decks switch to the "Foto + Editorial" preset, Radar IA back. */
+/** POV decks switch to the "Foto + Editorial" preset, the other modes back. */
 function modePatch(mode: ContentMode): Partial<CreateCarouselFormState> {
   const imagePreset = isPovMode(mode)
     ? POV_EDITORIAL_PRESET
@@ -54,15 +55,9 @@ function modePatch(mode: ContentMode): Partial<CreateCarouselFormState> {
   return { contentMode: mode, selectedTemplate: 0, imagePreset };
 }
 
-const MODE_KEYS: Record<ContentMode, string> = {
-  [CONTENT_MODES.NEWS_ANALYSIS]: "radar",
-  [CONTENT_MODES.POV]: "pov",
-  [CONTENT_MODES.POV_NEWS]: "povNews",
-};
-
 /**
- * Modo (Radar IA / Ponto de Vista) drives the rest of the wizard;
- * the persona and the quality rubric apply to both modes.
+ * The mode drives the rest of the wizard; the persona and the quality rubric
+ * apply to every mode.
  */
 export function CreateModeSection({
   form,
@@ -114,7 +109,7 @@ export function CreateModeSection({
               }}
             >
               <span style={{ fontSize: "13px", fontWeight: 600, color: TEXT }}>
-                {t(`${MODE_KEYS[mode]}.name`)}
+                {t(`${CONTENT_MODE_KEYS[mode]}.name`)}
               </span>
               <span
                 style={{
@@ -124,7 +119,7 @@ export function CreateModeSection({
                   marginTop: "4px",
                 }}
               >
-                {t(`${MODE_KEYS[mode]}.desc`)}
+                {t(`${CONTENT_MODE_KEYS[mode]}.desc`)}
               </span>
             </button>
           );

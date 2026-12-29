@@ -615,6 +615,18 @@
         "name": "POV: News",
         "desc": "The news through your read: facts, why it matters to developers, then your take, with your photo on slide 1"
       },
+      "educational": {
+        "name": "Educational",
+        "desc": "Teaches one thing, step by step. Every rule names its source: add at least one source before you start"
+      },
+      "story": {
+        "name": "Story",
+        "desc": "One true story, from its beginning to its turn. Put the facts in the brief or the sources: nothing is invented"
+      },
+      "curiosities": {
+        "name": "Curiosities",
+        "desc": "Surprising facts, one per slide. Every fact names its source: add at least one source before you start"
+      },
       "personaLabel": "Persona (voice)",
       "personaNone": "No persona",
       "rubricLabel": "Quality rubric",
@@ -1284,7 +1296,8 @@
         "unsupported_review_action": "This review action is not supported.",
         "not_assigned_reviewer": "You are not the reviewer of this carousel.",
         "persona_not_found": "The persona of this carousel was not found."
-      }
+      },
+      "sourcesRequired": "This mode names the source of each claim. Add at least one source with text and start again."
     },
     "transport": {
       "pollingFallback": "Polling fallback active",
@@ -2603,6 +2616,10 @@
       "news_analysis": {
         "name": "Industry news",
         "description": "Starts from a recent fact, with its source."
+      },
+      "curiosities": {
+        "name": "Curiosities",
+        "description": "Surprising facts, one per slide, each with its source."
       }
     },
     "facts": {
@@ -2620,7 +2637,9 @@
       "slop": "Clichés and stock phrases.",
       "noBlocks": "Nothing beyond the general rules.",
       "visualLabel": "Look",
-      "etiqueta": "Etiqueta: cut paper. Set in {fonts}."
+      "etiqueta": "Etiqueta: cut paper. Set in {fonts}.",
+      "fixedLabel": "Persona and style",
+      "fixed": "Those of the profile, the same in every carousel of the company. To change them, talk to whoever set up the studio."
     },
     "submit": "Create carousel",
     "publicationOff": "Publishing is off for this profile. The carousel ends at review and can be downloaded.",
@@ -3194,7 +3213,8 @@
       "pointLabel": "Point {number}, label",
       "points": "Points",
       "added": "Your text {number}",
-      "closing": "Closing line"
+      "closing": "Closing line",
+      "source": "Source"
     },
     "checks": {
       "title": "Before you approve",
@@ -3233,6 +3253,8 @@
       "label_too_long": "The label has too many letters. Make it shorter.",
       "too_many_points": "The slide shows up to four points. Delete the others.",
       "text_in_the_way": "Something you moved or added leaves the slide or covers another text. Move it again.",
+      "source_line_empty": "The source has no name. Write it in both languages.",
+      "source_line_too_long": "The name of the source is too long. Use up to 60 letters.",
       "closing_line_empty": "The closing line is empty. Write it in both languages.",
       "summary_points_missing": "The summary needs more points: at least three, each with a title and a text.",
       "closing_actions_missing": "The last slide needs more steps: at least three, each with a title and a text.",

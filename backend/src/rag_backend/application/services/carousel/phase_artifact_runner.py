@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass, replace
 from functools import partial
 from typing import Protocol, TypedDict, runtime_checkable
@@ -53,6 +53,10 @@ from rag_backend.application.services.carousel.editorial_visual_pipeline import 
     apply_design_tokens,
     ensure_slides_from_outline,
     generate_carousel_images,
+)
+from rag_backend.application.services.carousel.low_voices import (
+    LowVoices,
+    raise_low_voices,
 )
 from rag_backend.application.services.carousel.persona_slide_scoring import (
     SlideVoiceScoring,
@@ -548,6 +552,15 @@ class PhaseArtifactRunner:
             resolved, slide_drafts, state.get(STATE_FIELD_PERSONA_SCORES)
         )
         updates.update(persona_updates)
+        if regenerated:
+            updates.update(
+                await self._raise_low_voices(
+                    resolved,
+                    (outline, regen, self._story_step(state, resolved, regen.mode)),
+                    updates,
+                )
+            )
+            slide_drafts = updates.get("slide_drafts") or slide_drafts
         updates.update(
             await self._rubric.score(
                 RubricScoreInput(
@@ -839,6 +852,31 @@ class PhaseArtifactRunner:
                 previous,
             )
         }
+
+    async def _raise_low_voices(
+        self,
+        resolved: EditorialWorkflowStartInput,
+        plan: tuple[object, ContentRegenInputs, StoryStep],
+        updates: Mapping[str, object],
+    ) -> dict[str, object]:
+        """More tries at the slides under the voice limit, before a person reads."""
+        outline, regen, story = plan
+        if resolved.persona is None:
+            return {}
+        return await raise_low_voices(
+            LowVoices(
+                agent=PersonaAgent(resolved.persona, self._llm, resolved.prompts),
+                prompts=resolved.prompts,
+                outline=outline,
+                updates=updates,
+                scorer=partial(self._score_content_drafts, resolved),
+                scope=regen.scope,
+                concurrency=self._draft_concurrency,
+                policy_version=regen.mode.policy.version if regen.mode else "",
+                project_id=story.project_id,
+                checker=partial(told_drafts, story),
+            )
+        )
 
     async def _score_slides(
         self,
