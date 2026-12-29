@@ -26,13 +26,23 @@ from rag_backend.application.services.carousel.outline_by_mode import (
 from rag_backend.application.services.carousel.project_policy import (
     create_time_policy_version,
 )
-from rag_backend.domain.constants.prompt_packs import PromptCapability
+from rag_backend.application.services.carousel_template.prompts import (
+    CaptionSource,
+    caption_prompt,
+    project_prompts,
+)
+from rag_backend.domain.constants.prompt_packs import (
+    PROMPT_PACK_AUTHOR,
+    PROMPT_PACK_PERSONAL_V1,
+    PromptCapability,
+)
 from rag_backend.domain.kept_facts import FactChanges
 from rag_backend.domain.models import CarouselProject
 from rag_backend.domain.models.persona import PersonaProfile
 from rag_backend.domain.models.pov_prompts import SlidePolicyContext
 from rag_backend.domain.models.prompt_scope import PromptScope
 from rag_backend.domain.models.spoken_slide import SpokenSlide
+from rag_backend.domain.research_corrections import corrections_text
 from rag_backend.infrastructure.cache.ai_response_cache import get_ai_response_cache
 from tests.unit.llm_fakes_ae0391 import FakeChat
 
@@ -281,6 +291,7 @@ def test_the_outline_never_takes_both_versions(mode: str) -> None:
     scope = PromptScope(mode=mode)
     text = _flat(render_scoped_prompt(scope, PromptCapability.OUTLINE, values).text)
     assert "vale a mais confiável" in text
+    assert "Se o briefing começa por CORREÇÕES" in text
     assert "são o último recurso" in text or mode == "story"
     assert 'nunca "você vê"' in text
     assert "Nunca afirme as duas versões" in text
@@ -309,3 +320,40 @@ def test_the_cover_line_says_something() -> None:
     assert "faz passar para o próximo slide" not in text
     assert "Nenhum suspense vazio" in text
     assert "Título e body falam da mesma coisa" in text
+
+
+# Scenario: Every persona shares the added modes
+@pytest.mark.parametrize("mode", ADDED)
+def test_another_author_uses_the_files_of_the_mode(mode: str) -> None:
+    project = CarouselProject(
+        topic="Bolo de fubá",
+        audience="a",
+        niche="n",
+        title="Bolo",
+        content_mode=mode,
+        author_identity={"name": "Lia", "handle": "@lia"},
+    )
+    assert project_prompts(project).other_author
+    prompt = caption_prompt(
+        project, CaptionSource([(1, "O bolo")], texts=("Misture.",))
+    )
+    assert prompt.trace["prompt_pack"] == PROMPT_PACK_PERSONAL_V1
+    assert "Misture." in prompt.text
+    older = PromptScope(other_author=True)
+    assert older.prompt_files == PROMPT_PACK_AUTHOR
+
+
+# Scenario: A correction of the research stands above the sources
+@pytest.mark.parametrize("mode", ADDED)
+def test_the_opening_lines_respect_the_corrections(mode: str) -> None:
+    told = corrections_text({"corrections": ["O ano é 1750"]})
+    values: dict[str, object] = {
+        "topic": "t",
+        "audience": "a",
+        "brief": told,
+        "sources": "s",
+    }
+    scope = PromptScope(mode=mode)
+    text = _flat(render_scoped_prompt(scope, PromptCapability.HOOK, values).text)
+    assert "O ano é 1750" in text
+    assert "Se o briefing começa por CORREÇÕES" in text

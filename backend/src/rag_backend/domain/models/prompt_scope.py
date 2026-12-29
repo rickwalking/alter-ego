@@ -12,6 +12,7 @@ from rag_backend.domain.constants.content_mode import (
     DEFAULT_CONTENT_MODE,
 )
 from rag_backend.domain.constants.prompt_packs import (
+    PROMPT_PACK_AUTHOR,
     PROMPT_PACK_LEGACY,
     PROMPT_PACK_PERSONAL_V1,
 )
@@ -56,7 +57,8 @@ class PromptScope:
 
     The legacy pack has no ``voice``: its prompts name their author themselves.
     ``draws_objects`` is true when the slide template draws from the object library.
-    ``notes`` is how the studio asked its team to work.
+    ``notes`` is how the studio asked its team to work. ``other_author`` is true when a
+    persona that is not the studio's own signs the carousel.
     """
 
     pack: str = PROMPT_PACK_LEGACY
@@ -64,6 +66,20 @@ class PromptScope:
     voice: PackVoice | None = None
     draws_objects: bool = False
     notes: TeamNotes = NO_NOTES
+    other_author: bool = False
+
+    @property
+    def prompt_files(self) -> str:
+        """The pack whose files are read.
+
+        The personal files name their author's trade, so another author has its own.
+        The files of the modes added later name no trade: every author shares them.
+        """
+        if self.mode_pack != self.pack:
+            return self.mode_pack
+        if self.other_author and self.pack == PROMPT_PACK_LEGACY:
+            return PROMPT_PACK_AUTHOR
+        return self.pack
 
     @property
     def mode_pack(self) -> str:

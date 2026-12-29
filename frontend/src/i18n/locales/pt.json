@@ -1,5 +1,11 @@
 {
   "common": {
+    "appearance": {
+      "label": "Aparência",
+      "light": "Claro",
+      "dark": "Escuro",
+      "system": "Automático"
+    },
     "appName": "Pedro Marins",
     "tagline": "Converse com minha Base de Conhecimento Pessoal para me conhecer melhor",
     "manageKnowledge": "Gerenciar Conhecimento",
@@ -970,8 +976,8 @@
     },
     "roundAnswer": {
       "research": {
-        "changed": "Fiz na pesquisa o que você pediu.",
-        "partly": "Fiz uma parte. Não achei páginas novas sobre o que você pediu.",
+        "changed": "Atualizei a pesquisa. Confira se é o que você pediu.",
+        "partly": "Fiz uma parte do que você pediu. Confira o que falta na pesquisa.",
         "unchanged": "Não achei nada novo sobre o que você pediu. A pesquisa ficou como estava.",
         "question": "Diga o que falta na pesquisa: um fato, uma data, um caso?",
         "off_topic": "Não achei nada sobre o tema. Escreva o que devo buscar, ou mude o tema."
@@ -982,6 +988,13 @@
         "unchanged": "O roteiro ficou como estava.",
         "question": "Diga o que mudar e em qual slide.",
         "off_topic": "O pedido não é sobre este tema. O roteiro ficou como estava."
+      },
+      "content": {
+        "changed": "Mudei o que você pediu. O resto dos textos ficou como estava.",
+        "partly": "Fiz uma parte do que você pediu. O resto dos textos ficou como estava.",
+        "unchanged": "Os textos ficaram como estavam.",
+        "question": "Diga o que mudar e em qual slide. Não mexi em nada.",
+        "off_topic": "O pedido não é sobre estes textos. Eles ficaram como estavam."
       },
       "images": {
         "changed": "Refiz as imagens que você pediu. Confira e aprove.",
@@ -998,9 +1011,9 @@
       "picturesReady": "{count, plural, =0 {As imagens estão prontas. Confira cada slide e aprove.} one {A imagem está pronta. Confira o slide e aprove.} other {As # imagens estão prontas. Confira cada slide e aprove.}}",
       "again": {
         "texts": {
-          "label": "Pedir outra versão dos textos",
-          "hint": "Todos os slides são escritos de novo a partir do que você disser. O que você mudou à mão é substituído. Para mudar só um trecho, selecione-o no slide.",
-          "send": "Pedir outra versão"
+          "label": "Pedir uma mudança nos textos",
+          "hint": "Diga o que mudar e em qual slide. Só muda o que você pedir, nos dois idiomas, e o que você escreveu à mão fica. Para ter tudo de novo, peça outra versão de todos os textos.",
+          "send": "Pedir a mudança"
         }
       },
       "otherPicture": "Quer outra imagem? Abra o slide, vá em Visual e troque a imagem ou peça uma nova a {name}.",
@@ -1292,6 +1305,7 @@
         "writing": "Estou escrevendo os slides.",
         "voice": "Estou relendo os slides para ver se têm a sua voz.",
         "rewriting": "{count, plural, =0 {Um trecho ainda não está bom. Estou reescrevendo.} one {O slide {slides} ainda não está bom. Estou reescrevendo.} other {Os slides {slides} ainda não estão bons. Estou reescrevendo.}}",
+        "changing": "{count, plural, =0 {Estou mudando só o que você pediu.} one {Estou mudando só o que você pediu no slide {slides}.} other {Estou mudando só o que você pediu nos slides {slides}.}}",
         "tellingApart": "{count, plural, =0 {Um slide está parecido com outro. Estou reescrevendo.} one {O slide {slides} está parecido com outro. Estou reescrevendo.} other {Os slides {slides} estão parecidos entre si. Estou reescrevendo.}}",
         "checking": "Estou lendo tudo como se nunca tivesse visto o tema.",
         "translating": "Estou passando os slides para o inglês.",

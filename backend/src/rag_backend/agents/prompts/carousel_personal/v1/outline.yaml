@@ -95,6 +95,8 @@ template: |
   {% endif %}
 
   Regras (todas obrigatórias):
+  - Se o briefing começa por CORREÇÕES, elas valem acima do tema, do resto do
+    briefing e das fontes: nada do que você escreve diz o contrário, nem de leve.
   - Compare as datas, os números e os nomes entre as fontes antes de escolher os fatos. Se duas
     fontes discordam, vale a mais confiável: órgão público, museu, universidade, enciclopédia ou
     imprensa antes de blog, loja ou rede social. Se as duas valem o mesmo, diga em UM slide que

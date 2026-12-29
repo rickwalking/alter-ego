@@ -2,7 +2,10 @@
 
 from dataclasses import dataclass, replace
 
-from rag_backend.application.services.carousel_template.identity import slide_identity
+from rag_backend.application.services.carousel_template.identity import (
+    signs_its_texts,
+    slide_identity,
+)
 from rag_backend.domain.constants.carousel import LANGUAGE_PT
 from rag_backend.domain.constants.content_mode import DEFAULT_CONTENT_MODE
 from rag_backend.domain.constants.image_style_prompts import (
@@ -10,10 +13,12 @@ from rag_backend.domain.constants.image_style_prompts import (
     IMAGE_STYLE_PROMPT_VERSION,
 )
 from rag_backend.domain.constants.prompt_packs import (
+    PROMPT_PACK_AUTHOR,
     PROMPT_PACK_LEGACY,
     PromptCapability,
 )
 from rag_backend.domain.constants.visual_templates import TEMPLATE_ETIQUETA
+from rag_backend.domain.copy_sanitize import sanitize_model_copy
 from rag_backend.domain.models import CarouselProject
 from rag_backend.domain.models.prompt_scope import (
     LEGACY_SCOPE,
@@ -124,6 +129,9 @@ def caption_prompt(project: CarouselProject, source: CaptionSource) -> RenderedP
             "cta_goal": cta_goal,
         }
     scope = replace(project_prompts(project), notes=source.notes)
+    if scope.prompt_files == PROMPT_PACK_AUTHOR:
+        variables["topic"] = sanitize_model_copy(project.topic)
+        variables["audience"] = sanitize_model_copy(project.audience)
     if scope.mode_pack != PROMPT_PACK_LEGACY:
         variables["slide_texts"] = source.texts
     return render_scoped_prompt(scope, PromptCapability.CAPTION, variables)
@@ -150,6 +158,7 @@ def project_prompts(project: CarouselProject) -> PromptScope:
         pack=profile.editorial.prompt_pack,
         mode=project.content_mode or DEFAULT_CONTENT_MODE,
         draws_objects=profile.visual.template == TEMPLATE_ETIQUETA,
+        other_author=signs_its_texts(project),
     )
     if scope.pack == PROMPT_PACK_LEGACY:
         return scope

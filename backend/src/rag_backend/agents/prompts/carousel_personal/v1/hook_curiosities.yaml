@@ -26,6 +26,8 @@ template: |
   - objeto: uma coisa do dia a dia que tem uma origem ou um uso inesperado.
 
   Regras (todas obrigatórias):
+  - Se o briefing começa por CORREÇÕES, elas valem acima do tema, do resto do
+    briefing e das fontes: nada do que você escreve diz o contrário, nem de leve.
   - No máximo 10 palavras e 60 caracteres por candidato.
   - Só fatos, nomes e números das fontes. O briefing e o tema podem trazer um engano: se as
     fontes não confirmam uma afirmação deles, não a use.

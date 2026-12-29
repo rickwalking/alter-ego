@@ -63,8 +63,22 @@ from rag_backend.application.services.carousel.persona_slide_scoring import (
     score_slide_voices,
 )
 from rag_backend.application.services.carousel.revision_scope import (
+    keep_unscoped_slides,
     revision_scope,
     scoped_draft_updates,
+)
+from rag_backend.application.services.carousel.story_check import (
+    StoryChecker,
+    StoryStep,
+    story_step,
+    told_drafts,
+)
+from rag_backend.application.services.carousel.text_wish import (
+    TextReviser,
+    TextWishStep,
+    changed_by,
+    texts_as_asked,
+    without_answer,
 )
 from rag_backend.application.services.carousel.types import SlideData
 from rag_backend.application.services.carousel.workflow_state import (
@@ -156,8 +170,10 @@ class PhaseArtifactRunnerConfig:
     carousel's quality rubric (no judge: no scores). ``budget_fitter`` shortens the
     fields over their copy budget right before the content review is built; when
     unset, ``budget_fit_tracing`` turns on the fast-model fitter built from ``llm``.
-    ``translation_answers`` asks the EN slide translation with JSON retries and the
-    fallback model; unset, it is one plain call on ``llm``.
+    ``text_reviser`` changes only what a person's note is about (unset: such a note
+    drafts the slides again). ``story_checker`` corrects texts that tell an experience
+    the author never told (unset: nobody checks). ``translation_answers`` asks the EN
+    slide translation with JSON retries and the fallback model; unset, it is one plain call on ``llm``.
     """
 
     outline_agent: OutlineAgent
@@ -175,6 +191,8 @@ class PhaseArtifactRunnerConfig:
     budget_fitter: CopyBudgetFitter | None = None
     budget_fit_tracing: Callable[[], RunnableConfig] | None = None
     translation_answers: JsonAnswers | None = None
+    text_reviser: TextReviser | None = None
+    story_checker: StoryChecker | None = None
 
 
 def _state_policy_version(state: CarouselWorkflowState) -> str | None:
@@ -258,6 +276,8 @@ class PhaseArtifactRunner:
         self._rubric = CarouselRubricStep(db=config.db, judge=config.rubric_judge)
         self._budget_fit_tracing = config.budget_fit_tracing
         self._translation_answers = config.translation_answers
+        self._text_reviser = config.text_reviser
+        self._story_checker = config.story_checker
         self._budget_fitter = config.budget_fitter or llm_budget_fitter(
             config.llm, config.budget_fit_tracing
         )
@@ -283,6 +303,8 @@ class PhaseArtifactRunner:
                 draft_concurrency=self._draft_concurrency,
                 gate_repairer=self._gate_repairer,
                 translation_answers=self._translation_answers,
+                text_reviser=self._text_reviser,
+                story_checker=self._story_checker,
                 gate_repair_tracing=self._gate_repair_tracing,
                 rubric_judge=self._rubric_judge,
                 budget_fitter=self._budget_fitter,
@@ -483,6 +505,9 @@ class PhaseArtifactRunner:
         updates: dict[str, object] = {}
         outline, outline_updates = await self._resolve_outline(pending, state)
         updates.update(outline_updates)
+        if await self._change_as_asked(state, updates, resolved):
+            return updates
+        updates.update(without_answer(state))
         if is_fix_revision(state):
             return await self._fix_content_gate(state, updates, resolved)
         regen = await self._regen_inputs(state)
@@ -494,6 +519,11 @@ class PhaseArtifactRunner:
             )
             if draft_updates.get("phase_status") == PHASE_STATUS_FAILED:
                 return draft_updates
+            draft_updates["slide_drafts"] = await told_drafts(
+                self._story_step(state, resolved, regen.mode),
+                draft_updates["slide_drafts"],
+                regen.scope,
+            )
             updates.update(scoped_draft_updates(state, draft_updates, regen.scope))
         slide_drafts = updates.get("slide_drafts") or state.get("slide_drafts") or []
         persona_updates = await self._score_content_drafts(
@@ -504,7 +534,7 @@ class PhaseArtifactRunner:
             updates.update(
                 await self._raise_low_voices(
                     resolved,
-                    (outline, regen, str(state.get("project_id", ""))),
+                    (outline, regen, self._story_step(state, resolved, regen.mode)),
                     updates,
                 )
             )
@@ -599,6 +629,51 @@ class PhaseArtifactRunner:
         """
         logger.info(LOG_CONTENT_FIX_REVISION, project_id=str(state.get("project_id")))
         await self._repair_content_gate(state, updates, resolved)
+        await self._settle_rewrite(state, updates, resolved)
+        return updates
+
+    async def _change_as_asked(
+        self,
+        state: CarouselWorkflowState,
+        updates: dict[str, object],
+        resolved: EditorialWorkflowStartInput,
+    ) -> bool:
+        """Change what a person's note is about (in place); False for a new draft."""
+        brief = await self._mode_brief(state)
+        step = TextWishStep(
+            reviser=self._text_reviser,
+            topic=resolved.topic,
+            voice=self._style_guide(resolved),
+            brief=brief,
+            story=self._story_step(state, resolved, brief),
+        )
+        asked = await texts_as_asked(step, state)
+        if asked is None:
+            return False
+        updates.update(asked)
+        if scope := changed_by(asked):
+            await self._repair_content_gate(state, updates, resolved)
+            updates.update(keep_unscoped_slides({**state, **asked}, updates, scope))
+        await self._settle_rewrite(state, updates, resolved)
+        return True
+
+    def _story_step(
+        self,
+        state: CarouselWorkflowState,
+        resolved: EditorialWorkflowStartInput,
+        brief: ContentModeBrief | None,
+    ) -> StoryStep:
+        """The check that no text tells what the author never told."""
+        given = (resolved, brief, self._style_guide(resolved))
+        return story_step(self._story_checker, state, given)
+
+    async def _settle_rewrite(
+        self,
+        state: CarouselWorkflowState,
+        updates: dict[str, object],
+        resolved: EditorialWorkflowStartInput,
+    ) -> None:
+        """Score the rewritten slides, check their claims and close the notes."""
         drafts = updates.get(STATE_FIELD_SLIDE_DRAFTS) or state.get(
             STATE_FIELD_SLIDE_DRAFTS
         )
@@ -609,7 +684,6 @@ class PhaseArtifactRunner:
         )
         add_claims(state, updates)
         updates.update(_settle_used_notes(state, updates))
-        return updates
 
     def _style_guide(self, resolved: EditorialWorkflowStartInput) -> str:
         """The style guide for the field rewrites, after what the writer was told.
@@ -749,11 +823,11 @@ class PhaseArtifactRunner:
     async def _raise_low_voices(
         self,
         resolved: EditorialWorkflowStartInput,
-        plan: tuple[object, ContentRegenInputs, str],
+        plan: tuple[object, ContentRegenInputs, StoryStep],
         updates: Mapping[str, object],
     ) -> dict[str, object]:
         """More tries at the slides under the voice limit, before a person reads."""
-        outline, regen, project_id = plan
+        outline, regen, story = plan
         if resolved.persona is None:
             return {}
         return await raise_low_voices(
@@ -766,7 +840,8 @@ class PhaseArtifactRunner:
                 scope=regen.scope,
                 concurrency=self._draft_concurrency,
                 policy_version=regen.mode.policy.version if regen.mode else "",
-                project_id=project_id,
+                project_id=story.project_id,
+                checker=partial(told_drafts, story),
             )
         )
 

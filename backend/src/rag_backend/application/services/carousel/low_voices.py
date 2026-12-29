@@ -11,7 +11,6 @@ the tries.
 
 from __future__ import annotations
 
-import json
 from collections.abc import Awaitable, Callable, Mapping
 from dataclasses import dataclass, replace
 from functools import partial
@@ -31,6 +30,16 @@ from rag_backend.application.services.carousel.localized_slide_builder import (
 )
 from rag_backend.application.services.carousel.persona_slide_scoring import voice_text
 from rag_backend.application.services.carousel.slide_plan import plan_of
+from rag_backend.application.services.carousel.spoken_texts import (
+    BODY,
+    POINTS,
+    SUMMARY_POINTS,
+    TITLE,
+    Draft,
+    clean_text,
+    said_points,
+    texts_json,
+)
 from rag_backend.application.services.carousel.voice_room import (
     VoiceRoom,
     voice_room,
@@ -47,7 +56,6 @@ from rag_backend.domain.constants.workflow_state_fields import (
     STATE_FIELD_PERSONA_SCORES,
     STATE_FIELD_SLIDE_DRAFTS,
 )
-from rag_backend.domain.copy_sanitize import sanitize_model_copy
 from rag_backend.domain.kept_facts import (
     NO_CHANGES,
     FactChanges,
@@ -67,12 +75,8 @@ _COVER = 1
 _KEPT, _NOT_HIGHER = "kept", "not_higher"
 _CHANGED_FACTS, _UNUSABLE = "changed_facts", "unusable"
 _TOO_LONG = "too_long"
-_BODY, _POINTS, _TITLE = "body", "points", "title"
-_SUMMARY_POINTS = "summary_points"
-_POINT_TEXTS = (_TITLE, _BODY)
-_TITLE_END = ".;:, "
-Draft = dict[str, object]
 Scorer = Callable[[object, object], Awaitable[dict[str, object]]]
+Checker = Callable[[list[object], frozenset[int]], Awaitable[list[object]]]
 
 
 class Speaker(Protocol):
@@ -88,6 +92,7 @@ class LowVoices:
     """The drafts and scores of a run, its plan, and who speaks and who judges.
 
     ``scope`` is the slides a revision may change; None is every slide.
+    ``checker`` corrects a text that tells what nobody told, in the slides it is given.
     ``policy_version`` is the contract that says how long a text may be.
     """
 
@@ -100,6 +105,7 @@ class LowVoices:
     concurrency: int
     policy_version: str = ""
     project_id: str = ""
+    checker: Checker | None = None
 
 
 @dataclass(frozen=True)
@@ -158,22 +164,6 @@ def _needs_try(command: LowVoices, deck: _Deck, position: int) -> bool:
     return low or bool(_room(command, position, draft).excess(draft))
 
 
-def _points(draft: Mapping[str, object]) -> list[Draft]:
-    raw = draft.get(_SUMMARY_POINTS)
-    given = raw if isinstance(raw, list) else []
-    return [dict(each) for each in given if isinstance(each, Mapping)]
-
-
-def _texts(draft: Mapping[str, object]) -> str:
-    """The texts of the draft as the JSON the model answers with."""
-    points = [
-        {name: str(point.get(name) or "") for name in _POINT_TEXTS}
-        for point in _points(draft)
-    ]
-    body = str(draft.get(SLIDE_DRAFT_TEXT_KEY) or "")
-    return json.dumps({_BODY: body, _POINTS: points}, ensure_ascii=False)
-
-
 def _notes(entry: object) -> tuple[str, ...]:
     raw = entry.get(KEY_VOICE_SUGGESTIONS) if isinstance(entry, Mapping) else None
     return tuple(str(each) for each in raw) if isinstance(raw, list) else ()
@@ -199,9 +189,9 @@ def _spoken(command: LowVoices, deck: _Deck, position: int) -> SpokenSlide:
     plan = plan_of(command.outline, index)
     room = _room(command, position, draft)
     return SpokenSlide(
-        title=str(draft.get(_TITLE) or "") or next(iter(plan), ""),
+        title=str(draft.get(TITLE) or "") or next(iter(plan), ""),
         facts=plan,
-        texts_json=_texts(draft),
+        texts_json=texts_json(draft),
         limits=room.text,
         notes=_notes(deck.scores.get(_key(position))),
         excess=room.excess(draft),
@@ -213,40 +203,17 @@ def _draft(deck: _Deck, position: int) -> Draft:
     return dict(draft) if isinstance(draft, Mapping) else {}
 
 
-def _clean(value: object) -> str:
-    return sanitize_model_copy(value).strip() if isinstance(value, str) else ""
-
-
-def _said_points(draft: Draft, answered: object) -> list[Draft] | None:
-    """The points with their new texts; None when they are not the same ones."""
-    points = _points(draft)
-    given = answered if isinstance(answered, list) else []
-    if len(points) != len(given):
-        return None
-    said = [_said_point(*pair) for pair in zip(points, given, strict=True)]
-    whole = [each for each in said if each is not None]
-    return whole if len(whole) == len(points) else None
-
-
-def _said_point(point: Draft, new: object) -> Draft | None:
-    """The point with its new title and body; None when one of them is missing."""
-    given = new if isinstance(new, dict) else {}
-    texts = {name: _clean(given.get(name)) for name in _POINT_TEXTS}
-    texts[_TITLE] = texts[_TITLE].rstrip(_TITLE_END)
-    return {**point, **texts} if all(texts.values()) else None
-
-
 def _with_answer(draft: Draft, answer: str, facts: _Facts) -> _Try:
     """The draft with the answer, or why it cannot be used."""
     parsed = parse_object_text(answer) or {}
-    body = _clean(parsed.get(_BODY))
-    points = _said_points(draft, parsed.get(_POINTS))
+    body = clean_text(parsed.get(BODY))
+    points = said_points(draft, parsed.get(POINTS))
     had_body = bool(str(draft.get(SLIDE_DRAFT_TEXT_KEY) or "").strip())
     if points is None or bool(body) != had_body:
         return _Try()
     said = {**draft, SLIDE_DRAFT_TEXT_KEY: body}
     if points:
-        said[_SUMMARY_POINTS] = points
+        said[SUMMARY_POINTS] = points
     return _checked(draft, said, facts)
 
 
@@ -254,11 +221,11 @@ def _checked(draft: Draft, said: Draft, facts: _Facts) -> _Try:
     """``said`` when it fits and keeps the facts; a text too long may drop some."""
     excess = facts.room.excess(said)
     if excess:
-        return _Try(None, _TOO_LONG, _texts(said), excess=excess)
+        return _Try(None, _TOO_LONG, texts_json(said), excess=excess)
     changes = changed_facts(voice_text(draft), voice_text(said), facts.known)
     if changes.added or (changes.lost and not facts.room.excess(draft)):
-        return _Try(None, _CHANGED_FACTS, _texts(said), changes)
-    return _Try(said, _NOT_HIGHER, _texts(said))
+        return _Try(None, _CHANGED_FACTS, texts_json(said), changes)
+    return _Try(said, _NOT_HIGHER, texts_json(said))
 
 
 async def _said_again(command: LowVoices, deck: _Deck, slide: _Asked) -> _Try:
@@ -297,10 +264,30 @@ async def raise_low_voices(command: LowVoices) -> dict[str, object]:
         deck, tries = await _one_round(command, deck, tries)
     if deck is first:
         return {}
+    deck = await _only_told(command, first, deck)
     return {
         STATE_FIELD_SLIDE_DRAFTS: deck.drafts,
         STATE_FIELD_PERSONA_SCORES: dict(deck.scores),
     }
+
+
+async def _only_told(command: LowVoices, first: _Deck, deck: _Deck) -> _Deck:
+    """The deck with nothing made up in the new texts, scored as they are then.
+
+    The drafts were read for that before the tries, which wrote some of them again.
+    """
+    changed = frozenset(
+        resolve_slide_index(_draft(deck, at), at + 1)
+        for at, each in enumerate(deck.drafts)
+        if each is not first.drafts[at]
+    )
+    if command.checker is None:
+        return deck
+    drafts = await command.checker(deck.drafts, changed)
+    if drafts is deck.drafts:
+        return deck
+    scores = (await command.scorer(drafts, deck.scores)).get(STATE_FIELD_PERSONA_SCORES)
+    return _Deck(drafts, scores if isinstance(scores, Mapping) else deck.scores)
 
 
 async def _one_round(

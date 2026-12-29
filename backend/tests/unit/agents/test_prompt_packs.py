@@ -28,6 +28,7 @@ from rag_backend.bootstrap.startup_validation import (
     validate_shipped_prompt_packs,
 )
 from rag_backend.domain.constants.prompt_packs import (
+    PROMPT_PACK_AUTHOR,
     PROMPT_PACK_PERSONAL_V1,
     PromptCapability,
 )
@@ -304,8 +305,10 @@ def test_the_hash_changes_with_a_prompt_file(prompts_dir: Path) -> None:
 
 # Scenario: Profiles can only name shipped packs
 def test_a_profile_may_name_every_shipped_pack() -> None:
-    by_mode_only = {PROMPT_PACK_PERSONAL_V1}
-    assert set(pack_manifest.pack_names()) - by_mode_only == AVAILABLE_PROMPT_PACKS
+    shipped = frozenset(pack_manifest.pack_names())
+    unnamed = {PROMPT_PACK_AUTHOR, PROMPT_PACK_PERSONAL_V1}
+    assert shipped == AVAILABLE_PROMPT_PACKS | unnamed
+    assert not unnamed & AVAILABLE_PROMPT_PACKS
     assert registry.PROMPTS_DIR in pack_manifest.PACKS_DIR.parents
 
 

@@ -1,19 +1,29 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
-export type ThemeName = "neon" | "neutral";
+export type ThemeName = "neon" | "neutral" | "neutral-dark";
 export type Rgba = [number, number, number, number];
 
 const CSS = readFileSync(join(process.cwd(), "src/app/globals.css"), "utf8");
 const NEUTRAL_SELECTOR = 'html[data-theme="neutral"]';
 const NEON_CSS = CSS.slice(0, CSS.indexOf(NEUTRAL_SELECTOR));
 const NEUTRAL_CSS = CSS.slice(CSS.indexOf(NEUTRAL_SELECTOR));
+const DARK_CSS = CSS.slice(
+  CSS.indexOf(`${NEUTRAL_SELECTOR}[data-appearance="dark"]`),
+);
+/** Where each theme looks for a token, before the personal one. */
+const OWN_CSS: Readonly<Record<ThemeName, readonly string[]>> = {
+  neon: [],
+  neutral: [NEUTRAL_CSS],
+  "neutral-dark": [DARK_CSS, NEUTRAL_CSS],
+};
 const HEX_LENGTH = 7;
 
 function variable(name: string, theme: ThemeName): string {
   const pattern = new RegExp(`${name}:\\s*([^;]+);`);
-  const own = theme === "neutral" ? pattern.exec(NEUTRAL_CSS) : null;
-  const value = (own ?? pattern.exec(NEON_CSS))?.[1];
+  const value = [...OWN_CSS[theme], NEON_CSS]
+    .map((css) => pattern.exec(css)?.[1])
+    .find((each) => each !== undefined);
   if (value === undefined) {
     throw new Error(`${name} is not defined in globals.css`);
   }

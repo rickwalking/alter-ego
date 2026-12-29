@@ -26,6 +26,8 @@ template: |
   - numero: um número que está nas fontes. Se não houver, use outra situacao.
 
   Regras (todas obrigatórias):
+  - Se o briefing começa por CORREÇÕES, elas valem acima do tema, do resto do
+    briefing e das fontes: nada do que você escreve diz o contrário, nem de leve.
   - No máximo 10 palavras e 60 caracteres por candidato.
   - Só fatos, nomes e números das fontes ou do briefing. Nunca invente um caso ou um resultado.
   - A promessa do gancho é cumprida nos slides seguintes. Sem clickbait.

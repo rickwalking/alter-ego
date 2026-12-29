@@ -243,9 +243,9 @@ async def test_content_phase_drafts_in_parallel_on_the_fast_model() -> None:
     drafts = updates["slide_drafts"]
     assert isinstance(drafts, list)
     assert [d["slide_index"] for d in drafts] == list(range(1, SLIDE_COUNT + 1))
-    assert set(log.models) == {"fast-model"}
+    assert set(log.models[:SLIDE_COUNT]) == {"fast-model"}
     assert 2 <= log.max_in_flight <= 4
-    assert all("role:fast" in tags for tags in log.tags)
+    assert all("role:fast" in tags for tags in log.tags[:SLIDE_COUNT])
 
 
 async def test_one_failing_slide_is_retried_then_falls_back_alone() -> None:

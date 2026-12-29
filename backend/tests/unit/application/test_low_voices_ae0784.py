@@ -100,6 +100,7 @@ def _command(speaker: _Speaker, **changes: object) -> LowVoices:
         concurrency=2,
         policy_version=str(changes.get("policy_version", "")),
         project_id="project-1",
+        checker=changes.get("checker"),
     )
 
 
@@ -240,6 +241,23 @@ def test_the_points_have_a_limit_too() -> None:
     assert room.excess({"summary_points": [long]}) == ("summary_points[].body: 91/90",)
     nowhere = SlideLimitsRequest(policy_version=version, slide_number=99, slide_count=8)
     assert voice_room(nowhere).excess({"draft_text": LONG}) == ()
+
+
+# Scenario: A new text is read for made-up experiences too
+@pytest.mark.parametrize("corrected", [True, False])
+async def test_a_new_text_is_checked_and_scored_again(corrected: bool) -> None:
+    asked: list[frozenset[int]] = []
+    told = "Em 1912, Chagas foi com Belisário Pena."
+
+    async def checker(drafts: list[object], slides: frozenset[int]) -> list[object]:
+        asked.append(slides)
+        return [drafts[0], {**drafts[1], "draft_text": told}] if corrected else drafts
+
+    updates = await raise_low_voices(_command(_Speaker(_answer()), checker=checker))
+    assert asked == [frozenset({2})]
+    last = updates["slide_drafts"][1]["draft_text"]
+    assert last == (told if corrected else SAID)
+    assert updates["persona_scores"]["slide_2"]["overall"] == 83.0
 
 
 # Scenario: A slide without the voice is said again

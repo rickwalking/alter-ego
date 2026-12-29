@@ -26,6 +26,8 @@ template: |
   - decisao: a escolha que alguém teve de fazer.
 
   Regras (todas obrigatórias):
+  - Se o briefing começa por CORREÇÕES, elas valem acima do tema, do resto do
+    briefing e das fontes: nada do que você escreve diz o contrário, nem de leve.
   - No máximo 10 palavras e 60 caracteres por candidato.
   - Só o que o briefing ou as fontes contam. Nunca invente uma lembrança, um sentimento, uma
     fala, uma data, um número ou uma pessoa.

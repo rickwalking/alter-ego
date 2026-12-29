@@ -40,10 +40,15 @@ function WhoWorks({
       />
     );
   }
-  if (
-    state?.current_phase !== EDITORIAL_PHASES.IMAGES ||
-    state.phase_status !== WORKFLOW_PHASE_STATUS.AWAITING_HUMAN
-  ) {
+  if (state?.phase_status !== WORKFLOW_PHASE_STATUS.AWAITING_HUMAN) {
+    return null;
+  }
+  if (state.current_phase === EDITORIAL_PHASES.CONTENT) {
+    return (
+      <RoundAnswerLine state={state} phase={EDITORIAL_PHASES.CONTENT} plain />
+    );
+  }
+  if (state.current_phase !== EDITORIAL_PHASES.IMAGES) {
     return null;
   }
   if (state.round_answers?.[EDITORIAL_PHASES.IMAGES]) {

@@ -109,6 +109,22 @@ Feature: Every studio offers the modes that make sense for it (AE-0784)
     And one that fits takes its place, unless only the old one passed
     And each try is logged with its carousel
 
+  Scenario: A new text is read for made-up experiences too
+    Given a slide that was said again in the voice of its persona
+    When its new text tells what nobody told
+    Then that is corrected and the slide is scored as it is then
+
+  Scenario: Every persona shares the added modes
+    Given a persona that is not the studio's own
+    When it writes an educational, story or curiosities carousel
+    Then the prompts are the ones of the mode, which name no trade
+    And in the older modes they are the ones of the author
+
+  Scenario: A correction of the research stands above the sources
+    Given a brief that begins with the corrections of the research
+    When the outline or the opening lines of an added mode are requested
+    Then the prompt puts them above the topic and the sources
+
   Scenario: A story slide tells something that happened
     Given sources that say little
     When a story is planned and written
