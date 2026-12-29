@@ -75,7 +75,8 @@ _COUNT = re.compile(
 )
 _ABOUT_BEFORE = re.compile(
     r"(?:\b(?:mais|menos|cerca|perto|além) de|\b(?:dos|das|até|quase|em|sem|ou|a|e)"
-    r"|\b(?:more|less|fewer) than|\b(?:of the|out of|about|nearly|over|up to|in|without|or|and|to)"
+    r"|\b(?:more|less|fewer) than|\b(?:of the|out of|about|nearly|over|up to)"
+    r"|\b(?:in|without|or|and|to)"
     r"|\d%?)(?:\*\*|</?strong>|\s)*$",
     re.IGNORECASE,
 )
@@ -103,7 +104,7 @@ def promised_counts(text: str) -> tuple[PromisedCount, ...]:
         if _OF_A_NAME_AFTER.match(text[match.end() :]):
             continue
         number = match["number"].casefold()
-        value = _VALUES.get(number) or int(number) if number else 0
+        value = _VALUES.get(number) or int(number)
         found.append(
             PromisedCount(value, match["noun"].casefold(), match.span("number"))
         )
