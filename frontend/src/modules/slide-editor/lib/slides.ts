@@ -1,5 +1,5 @@
 import type { SlideEditorState, SlideWork } from "@/schemas/slide-editor";
-import { LANGUAGE_PT } from "../constants";
+import { ADDED_LIST, LANGUAGE_PT } from "../constants";
 import type { LookChange, TextPlace } from "../types";
 import type { Rearranged } from "../types";
 import { sameLook } from "./look";
@@ -201,13 +201,16 @@ export function withLook(
   }));
 }
 
-/** Other points in a list of a slide. */
+/** Other points in a list of a slide; one it does not have is no list of its. */
 export function withArranged(
   slides: SlideWork[],
   { slide, list, points, move }: Rearranged,
 ): SlideWork[] {
   const part = `${list}[${points.length - 1}]`;
   return withContent(slides, slide, (each) => {
+    if (list !== ADDED_LIST && !(list in each.lists)) {
+      return each;
+    }
     const arranged = withPoints(each, list, points);
     return move
       ? { ...arranged, look: withMove(arranged.look, part, move) }

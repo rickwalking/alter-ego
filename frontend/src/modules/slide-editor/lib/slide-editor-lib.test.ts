@@ -9,7 +9,14 @@ import { pageFonts, takeApart, withSmallPictures } from "./drawing";
 import { changed, newHistory, redone, undone } from "./history";
 import { excerptOf } from "./issues";
 import { listen, showContent } from "./live-texts";
-import { adopted, nextSave, onTopOf, putBack, withText } from "./slides";
+import {
+  adopted,
+  nextSave,
+  onTopOf,
+  putBack,
+  withArranged,
+  withText,
+} from "./slides";
 import { textName } from "./text-names";
 
 const TITLE = { slide: 1, language: "pt", path: "heading" };
@@ -89,6 +96,18 @@ describe("putting slides together", () => {
     const back = putBack(now, withText(deck(), TITLE, "Antes"));
     expect(back.map((one) => one.approved)).toEqual([false, true]);
     expect(putBack(now, [])).toEqual(now);
+  });
+});
+
+describe("points", () => {
+  // Scenario: A point that is half written leads to its empty text
+  it("are never put in a list the slide does not have", () => {
+    const slides = deck();
+    const points = [{ from: null, icon: "eye" }];
+    const list = "summary_points[1].body";
+    expect(withArranged(slides, { slide: 1, list, points })).toEqual(slides);
+    const added = withArranged(slides, { slide: 1, list: "added", points });
+    expect(added[0]?.lists).toEqual({ added: ["eye"] });
   });
 });
 

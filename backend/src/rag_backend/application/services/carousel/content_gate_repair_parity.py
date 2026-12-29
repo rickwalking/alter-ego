@@ -7,6 +7,7 @@ they said, so the deck stays blocked instead of saying two different things.
 
 from __future__ import annotations
 
+import json
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 
@@ -118,8 +119,30 @@ def restore_outdated(
     return restored
 
 
+def _visible(slide: Mapping[str, object]) -> str:
+    return json.dumps(
+        [slide.get(PRESENTATION_PT_KEY), slide.get(PRESENTATION_EN_KEY)],
+        sort_keys=True,
+        ensure_ascii=False,
+    )
+
+
+def changed_slides(
+    before: Sequence[Mapping[str, object]], after: Sequence[Mapping[str, object]]
+) -> frozenset[int]:
+    """The numbers of the slides whose texts are not what they were."""
+    original = {slide.get(STATE_FIELD_SLIDE_INDEX): _visible(slide) for slide in before}
+    return frozenset(
+        index
+        for slide in after
+        if isinstance(index := slide.get(STATE_FIELD_SLIDE_INDEX), int)
+        and original.get(index) != _visible(slide)
+    )
+
+
 __all__ = [
     "OutdatedField",
+    "changed_slides",
     "outdated_violations",
     "restore_outdated",
     "still_outdated",
