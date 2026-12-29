@@ -2899,7 +2899,8 @@
       "approved": "Approved",
       "updating": "Updating this slide",
       "redrawing": "Drawing the picture again",
-      "pictureFailed": "The picture of this slide did not load. Reload the page to try again."
+      "pictureFailed": "The picture of this slide did not load. Reload the page to try again.",
+      "approveHeld": "The picture is missing. The pictures wait until {count, plural, one {slide {slides} is} other {slides {slides} are}} fixed."
     },
     "text": {
       "title": "Texts",
@@ -2978,7 +2979,7 @@
       "templateColor": "From the template",
       "useOnAll": "Use on all slides",
       "useOnAllHint": "Takes the background, the filter, the shade and the colors. Approved slides that change have to be approved again.",
-      "colorsOnAllHint": "Takes the colors. Approved slides that change have to be approved again.",
+      "colorsOnAllHint": "Takes the colors and the filter of the photo. Approved slides that change have to be approved again.",
       "colors": "Colors",
       "colorsHint": "The color of a single text is set on that text, and that of a single icon or box on its point, in the Texts tab.",
       "parts": {
@@ -2990,6 +2991,11 @@
       "reset": "Back to the original"
     },
     "pictureChoice": {
+      "photoTitle": "Photo",
+      "photo": "Use a photo",
+      "otherPhoto": "Change the photo",
+      "drawing": "Back to the drawing",
+      "photoHint": "The photo takes the place of the drawing, as a printed photo.",
       "open": "Change the picture",
       "own": "Back to the original picture",
       "title": "Picture of slide {number}",
@@ -3029,7 +3035,7 @@
       },
       "library": {
         "label": "Who or what?",
-        "hint": "Photos from Wikimedia Commons that may be edited and used by companies. The author is named along the side of the slide.",
+        "hint": "Photos from Wikimedia Commons that may be edited and used by companies. The author is named on the slide.",
         "search": "Search",
         "none": "No free photo was found for “{name}”. Try another name, or send a photo you may publish.",
         "results": "Photos of “{name}”",
@@ -3164,7 +3170,8 @@
       "none": "Nothing to fix on this slide.",
       "open": "Go to the text",
       "checking": "Checking that the texts stand out…",
-      "titleFinished": "Before saving"
+      "titleFinished": "Before saving",
+      "addPoint": "Add a point"
     },
     "issues": {
       "slop_cliche": "This phrase is blocked. Say the concrete fact instead.",
@@ -3196,7 +3203,9 @@
       "text_in_the_way": "Something you moved or added leaves the slide or covers another text. Move it again.",
       "source_line_empty": "The source has no name. Write it in both languages.",
       "source_line_too_long": "The name of the source is too long. Use up to 60 letters.",
-      "closing_line_empty": "The closing line is empty. Write it in both languages."
+      "closing_line_empty": "The closing line is empty. Write it in both languages.",
+      "summary_points_missing": "The summary needs more points: at least three, each with a title and a text.",
+      "closing_actions_missing": "The last slide needs more steps: at least three, each with a title and a text."
     },
     "versions": {
       "title": "Versions",
@@ -3280,8 +3289,11 @@
         "slides_held": "Something on the marked slides has to be fixed. Fix it and try again.",
         "failed": "The pictures did not start. Your changes are saved. Try again."
       },
-      "lowVoice": "Low score: {slides}.",
-      "lowVoiceSlide": "slide {number} with {score}"
+      "lowVoice": "Low score:",
+      "lowVoiceSlide": "slide {number} with {score}",
+      "fixFirst": "The pictures wait. Fix this first:",
+      "fixed": "You changed the slides. Create the pictures now.",
+      "heldSlide": "Slide {number}"
     },
     "points": {
       "point": "Point {number}",

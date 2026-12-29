@@ -5,6 +5,10 @@ Registered at container bootstrap. Strategies are lazy-loaded singletons.
 
 from collections.abc import Mapping
 
+from rag_backend.domain.constants.carousel import (
+    SLIDE_TYPE_CLOSING,
+    SLIDE_TYPE_SUMMARY,
+)
 from rag_backend.domain.protocols import (
     SlideLayoutStrategy,
     StrategyNotFoundError,
@@ -15,6 +19,20 @@ _INSIGHT_QUOTE_STRATEGY = "insight_quote"
 _SUMMARY_GRID_STRATEGY = "summary_grid"
 _STAT_CARD_GRID_STRATEGY = "stat_card_grid"
 _FEATURE_GRID_STRATEGY = "feature_grid"
+_TEXT_LAYOUTS = frozenset({_FALLBACK_STRATEGY, _INSIGHT_QUOTE_STRATEGY})
+_LIST_SLIDES = frozenset({SLIDE_TYPE_SUMMARY, SLIDE_TYPE_CLOSING})
+
+
+def _hides_points(
+    preferred: str | None, slide_type: str, slide: Mapping[str, object]
+) -> bool:
+    """Whether the preferred layout leaves out points the slide is there for."""
+    if slide_type in _LIST_SLIDES:
+        numbers = _has_structured_items(slide.get("stats"))
+        return preferred in _TEXT_LAYOUTS or (
+            preferred == _STAT_CARD_GRID_STRATEGY and not numbers
+        )
+    return preferred == _FALLBACK_STRATEGY and _no_body(slide)
 
 
 class SlideLayoutRegistry:
@@ -51,15 +69,17 @@ class SlideLayoutRegistry:
         preferred: str | None = None,
         slide: Mapping[str, object] | None = None,
     ) -> SlideLayoutStrategy:
-        """The layout for one slide: the preferred one, unless it would draw no text.
+        """The layout for one slide: the preferred one, unless it would hide a text.
 
         ``hero_content`` draws the heading and the body. A slide that has only points
-        gets the layout that draws them.
+        gets the layout that draws them. So does a summary or closing slide with points,
+        whose contract asks for them: nobody writes points that no slide shows.
         """
         content = slide or {}
         structured = self._find_by_structured_content(slide_type, content)
-        only_points = structured is not None and _no_body(content)
-        if preferred and not (only_points and preferred == _FALLBACK_STRATEGY):
+        if structured is not None and _hides_points(preferred, slide_type, content):
+            return structured
+        if preferred:
             strategy = self._strategies.get(preferred)
             if strategy and slide_type in strategy.supported_slide_types:
                 return strategy

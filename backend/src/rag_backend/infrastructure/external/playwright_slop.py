@@ -192,7 +192,7 @@ _PROBE = """
       rgb(root.style.getPropertyValue(name).trim()))));
     const grain = root.querySelector(':scope > svg.grain');
     const nodes = [root, ...root.querySelectorAll('*')].filter((node) =>
-      !node.closest('defs, clipPath, mask, filter')
+      !node.closest('defs, clipPath, mask, filter, .print-photo')
       && !(grain && grain.childElementCount === 1 && grain.contains(node)));
     for (const node of nodes) checkNode(node, slide);
     checkType(root, slide);

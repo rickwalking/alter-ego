@@ -192,7 +192,7 @@ export function EditorNotices({
       <VersionNotice view={view} />
       <StateNotices view={view} running={running} />
       {pictures && areWaiting(pictures) && !running ? (
-        <StartNotice pictures={pictures} start={start} />
+        <StartNotice view={view} pictures={pictures} start={start} />
       ) : null}
       <PictureNotice
         view={view}

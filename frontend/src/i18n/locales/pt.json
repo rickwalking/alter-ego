@@ -2899,7 +2899,8 @@
       "approved": "Aprovado",
       "updating": "Atualizando este slide",
       "redrawing": "Desenhando a imagem de novo",
-      "pictureFailed": "A imagem deste slide não carregou. Recarregue a página para tentar de novo."
+      "pictureFailed": "A imagem deste slide não carregou. Recarregue a página para tentar de novo.",
+      "approveHeld": "Falta a imagem. As imagens esperam {count, plural, one {pela correção do slide {slides}} other {pela correção dos slides {slides}}}."
     },
     "text": {
       "title": "Textos",
@@ -2978,7 +2979,7 @@
       "templateColor": "Do modelo",
       "useOnAll": "Usar em todos os slides",
       "useOnAllHint": "Leva o fundo, o filtro, a sombra e as cores. Slides aprovados que mudarem precisam ser aprovados de novo.",
-      "colorsOnAllHint": "Leva as cores. Slides aprovados que mudarem precisam ser aprovados de novo.",
+      "colorsOnAllHint": "Leva as cores e o filtro da foto. Slides aprovados que mudarem precisam ser aprovados de novo.",
       "colors": "Cores",
       "colorsHint": "A cor de um só texto fica no próprio texto, e a de um só ícone ou caixa fica no ponto, na aba Textos.",
       "parts": {
@@ -2990,6 +2991,11 @@
       "reset": "Voltar ao original"
     },
     "pictureChoice": {
+      "photoTitle": "Foto",
+      "photo": "Usar uma foto",
+      "otherPhoto": "Trocar a foto",
+      "drawing": "Voltar ao desenho",
+      "photoHint": "A foto entra no lugar do desenho, como uma foto impressa.",
       "open": "Trocar imagem",
       "own": "Voltar à imagem original",
       "title": "Imagem do slide {number}",
@@ -3029,7 +3035,7 @@
       },
       "library": {
         "label": "Quem ou o quê?",
-        "hint": "Fotos do Wikimedia Commons que podem ser editadas e usadas por empresas. O autor aparece na lateral do slide.",
+        "hint": "Fotos do Wikimedia Commons que podem ser editadas e usadas por empresas. O autor aparece no slide.",
         "search": "Buscar",
         "none": "Nenhuma foto livre encontrada para “{name}”. Tente outro nome ou envie uma foto que você pode publicar.",
         "results": "Fotos de “{name}”",
@@ -3164,7 +3170,8 @@
       "none": "Nada a corrigir neste slide.",
       "open": "Ir para o texto",
       "checking": "Conferindo se os textos aparecem bem…",
-      "titleFinished": "Antes de salvar"
+      "titleFinished": "Antes de salvar",
+      "addPoint": "Adicionar ponto"
     },
     "issues": {
       "slop_cliche": "Esta frase é bloqueada. Diga o fato concreto.",
@@ -3196,7 +3203,9 @@
       "text_in_the_way": "Um item que você moveu ou acrescentou sai do slide ou fica em cima de outro texto. Mova de novo.",
       "source_line_empty": "A fonte está sem nome. Escreva nos dois idiomas.",
       "source_line_too_long": "O nome da fonte tem letras demais. Use até 60.",
-      "closing_line_empty": "A frase final está vazia. Escreva nos dois idiomas."
+      "closing_line_empty": "A frase final está vazia. Escreva nos dois idiomas.",
+      "summary_points_missing": "Faltam pontos no resumo: são pelo menos três, cada um com título e texto.",
+      "closing_actions_missing": "Faltam passos no slide final: são pelo menos três, cada um com título e texto."
     },
     "versions": {
       "title": "Versões",
@@ -3280,8 +3289,11 @@
         "slides_held": "Há algo a corrigir nos slides marcados. Corrija e tente de novo.",
         "failed": "As imagens não começaram. Suas mudanças estão salvas. Tente de novo."
       },
-      "lowVoice": "Nota baixa: {slides}.",
-      "lowVoiceSlide": "slide {number} com {score}"
+      "lowVoice": "Nota baixa:",
+      "lowVoiceSlide": "slide {number} com {score}",
+      "fixFirst": "As imagens esperam. Corrija isto primeiro:",
+      "fixed": "Você mudou os slides. Agora crie as imagens.",
+      "heldSlide": "Slide {number}"
     },
     "points": {
       "point": "Ponto {number}",

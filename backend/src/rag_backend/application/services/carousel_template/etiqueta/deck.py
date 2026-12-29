@@ -15,6 +15,7 @@ from rag_backend.application.services.carousel_template.added_parts import added
 from rag_backend.application.services.carousel_template.etiqueta import (
     compositions,
     library,
+    photo,
 )
 from rag_backend.application.services.carousel_template.etiqueta.styles import (
     GRAIN,
@@ -191,7 +192,8 @@ def _labels(deck: _Deck, slide: SlideDict, composition: str) -> tuple[str, ...]:
     if composition == _CHECKLIST:
         return ()
     if composition in {_OBJECT, _OBJECT_BELOW}:
-        return library.object_labels(visual, deck.language)
+        hidden = photo.shows_photo(slide)
+        return () if hidden else library.object_labels(visual, deck.language)
     labels = library.label_texts(visual, deck.language)
     if composition == _CTA:
         return labels[: compositions.SIGN_OFF_LINES] or _default_labels(deck)
@@ -218,9 +220,11 @@ def _inner(deck: _Deck, plan: _Plan) -> str:
                 language=deck.language,
             )
         )
-    return compositions.object_slide(
-        copy, plan.item, (deck.language, plan.composition == _OBJECT_BELOW)
-    )
+    on_top = plan.composition == _OBJECT_BELOW
+    chosen = photo.slide_photo(plan.slide, plan.number, deck.language)
+    if chosen is not None:
+        return compositions.photo_slide(copy, chosen, on_top=on_top)
+    return compositions.object_slide(copy, plan.item, (deck.language, on_top))
 
 
 def _slide_html(deck: _Deck, plan: _Plan) -> str:
@@ -234,7 +238,7 @@ def _slide_html(deck: _Deck, plan: _Plan) -> str:
         f'<section class="slide on-{plan.ground}" data-etiqueta-slide="{plan.number}" '
         f'data-composition="{plan.composition}" data-object="{plan.item.key}"'
         f"{paper_attributes(look)}>"
-        f"{colored_style(colored)}"
+        f"{colored_style(colored)}{photo.photo_style(name, look)}"
         f"{moved_style(moves)}{_inner(deck, plan)}"
         f"{added_markup(plan.slide, sized=True)}"
         f'<div class="foot" data-foot><span>{source}</span>'
@@ -291,6 +295,7 @@ def render_etiqueta_deck(
     sections = "\n".join(_slide_html(deck, plan) for plan in _plan(deck, slides))
     colors = {**profile.visual.palette, **profile.visual.shades}
     extra = PAPER_RULES if "data-colored" in sections else ""
+    extra += photo.PHOTO_RULES if 'class="print"' in sections else ""
     return (
         f'<!DOCTYPE html>\n<html lang="{html.escape(language)}">\n<head>\n'
         '<meta charset="UTF-8">\n'

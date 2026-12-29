@@ -9,7 +9,7 @@ Feature: The slides and the review show what is really there
     Then its points are drawn
 
   Scenario: A slide with a main text keeps its layout
-    Given a slide with points and a main text
+    Given a content slide with points and a main text
     When it is drawn with the heading and text layout
     Then the heading and the main text are drawn as before
 
