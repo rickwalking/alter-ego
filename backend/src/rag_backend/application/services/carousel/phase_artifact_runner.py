@@ -62,6 +62,7 @@ from rag_backend.application.services.carousel.revision_scope import (
     revision_scope,
     scoped_draft_updates,
 )
+from rag_backend.application.services.carousel.source_book import source_book
 from rag_backend.application.services.carousel.types import SlideData
 from rag_backend.application.services.carousel.workflow_state import (
     CarouselWorkflowState,
@@ -99,6 +100,7 @@ from rag_backend.domain.constants.workflow_state_fields import (
 )
 from rag_backend.domain.protocols.carousel_rubric import RubricJudge
 from rag_backend.domain.protocols.recent_hooks import RecentHookReader
+from rag_backend.domain.source_lines import SourceBook
 from rag_backend.infrastructure.external.openai_embeddings import (  # type: ignore[attr-defined]
     OpenAIEmbeddings,
 )
@@ -336,13 +338,24 @@ class PhaseArtifactRunner:
         ]
         notes = self._content_revision_notes(state)
         violations = gate_violation_note(state) if notes else None
+        mode = with_cited_sources(await self._mode_brief(state), state)
         return ContentRegenInputs(
             revision_notes=[*notes, violations] if violations else notes,
             previous_drafts=prior_drafts,
-            mode=with_cited_sources(await self._mode_brief(state), state),
+            mode=mode,
+            book=self._book(state, mode),
             scope=revision_scope(state, notes) if notes else None,
             rubric=await self._rubric.project_rubric(str(state.get("project_id", ""))),
         )
+
+    def _book(
+        self, state: CarouselWorkflowState, mode: ContentModeBrief | None
+    ) -> SourceBook | None:
+        """What is known about the carousel's sources, and what a person asked for."""
+        if self._workflow_input is None:
+            return None
+        given = resolve_workflow_input(state, self._workflow_input)
+        return source_book(given, mode, self._content_revision_notes(state))
 
     async def _mode_brief(
         self, state: CarouselWorkflowState
@@ -436,7 +449,8 @@ class PhaseArtifactRunner:
         slide_drafts, updates = config
         if self._db is None:
             return {}
-        prompts = prompts_of(await self._mode_brief(state))
+        mode = await self._mode_brief(state)
+        prompts = prompts_of(mode)
         personal = prompts.pack == PROMPT_PACK_LEGACY
         if not self._should_build_distribution(
             DistributionCheckParams(
@@ -464,6 +478,7 @@ class PhaseArtifactRunner:
                     state.get(STATE_FIELD_RESEARCH_FINDINGS)
                 ),
                 translation_answers=self._translation_answers,
+                book=self._book(state, mode),
             ),
             linkedin_generator=(
                 container.linkedin_post_generator() if personal else None
@@ -662,6 +677,7 @@ class PhaseArtifactRunner:
                 revision_notes=(regen.revision_notes or None) if regen else None,
                 mode=regen.mode if regen else None,
                 rubric=regen.rubric if regen else None,
+                book=regen.book if regen else None,
             ),
         )
 
@@ -685,6 +701,7 @@ class PhaseArtifactRunner:
                     concurrency=self._draft_concurrency,
                     only_slides=regen.scope,
                     rubric=regen.rubric,
+                    book=regen.book,
                 ),
             )
         except ValueError as exc:

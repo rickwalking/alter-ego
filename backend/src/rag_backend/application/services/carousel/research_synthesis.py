@@ -11,7 +11,14 @@ from collections.abc import Mapping
 from typing import Protocol
 
 from rag_backend.domain.constants.carousel_workflow import SOURCE_TYPE_DOCUMENT
+from rag_backend.domain.constants.source_reference import (
+    SOURCE_KEY_ADDRESS,
+    SOURCE_KEY_AUTHOR,
+    SOURCE_KEY_PUBLISHED,
+    SOURCE_KEY_PUBLISHER,
+)
 from rag_backend.domain.run_work import WORK_SUMMING_UP, RunWork, site_of, tell_work
+from rag_backend.domain.source_reference import reference_of
 from rag_backend.modules.business_profile import SEED_SOURCE_TYPE
 
 _SOURCE_TYPE = "source_type"
@@ -34,6 +41,20 @@ def own_source_findings(source: Mapping[str, str]) -> dict[str, object] | None:
     lines = source.get(_CONTENT, "").splitlines()
     articles = [line.strip() for line in lines if line.startswith(_ARTICLE)]
     return {"key_points": articles, "summary": "", "from_studio": True}
+
+
+def _known_facts(source: Mapping[str, str]) -> dict[str, object]:
+    """Publisher, author, day and address, as far as they are known."""
+    reference = reference_of(source)
+    if reference is None:
+        return {}
+    facts = {
+        SOURCE_KEY_ADDRESS: reference.address,
+        SOURCE_KEY_PUBLISHER: reference.publisher,
+        SOURCE_KEY_AUTHOR: reference.author,
+        SOURCE_KEY_PUBLISHED: reference.published,
+    }
+    return {key: value for key, value in facts.items() if value}
 
 
 async def synthesize_research(
@@ -60,6 +81,7 @@ async def synthesize_research(
         )
         research_findings.append({
             "source": source.get("title", ""),
+            **_known_facts(source),
             **extracted,
         })
     return research_findings

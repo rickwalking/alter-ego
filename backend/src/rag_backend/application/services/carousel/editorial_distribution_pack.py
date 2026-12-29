@@ -42,6 +42,10 @@ from rag_backend.application.services.carousel.presentation_review import (
     WORKFLOW_STATE_TRANSLATIONS_EN_KEY,
     serialize_translations_en,
 )
+from rag_backend.application.services.carousel.source_settling import (
+    settle_sources,
+    with_written,
+)
 from rag_backend.application.services.carousel_template.prompts import project_prompts
 from rag_backend.application.services.linkedin_post_generator import (
     LinkedInPostGenerator,
@@ -55,6 +59,7 @@ from rag_backend.domain.models import CarouselProject, CarouselSlide
 from rag_backend.domain.news_quote_cards import with_en_quote_cards
 from rag_backend.domain.run_work import WORK_POSTS, RunWork, tell_work
 from rag_backend.domain.source_footer import with_source_footer
+from rag_backend.domain.source_lines import SourceBook
 from rag_backend.infrastructure.database.carousel_repository import (
     PostgresCarouselRepository,
 )
@@ -74,6 +79,7 @@ class DistributionBuildContext:
     slide_drafts: list[dict[str, object]]
     research_summary: str = ""
     translation_answers: JsonAnswers | None = None
+    book: SourceBook | None = None
 
 
 def _ensure_blog_titles(
@@ -143,15 +149,7 @@ async def build_editorial_distribution_updates(
     if project is None or not context.slide_drafts:
         return {}
 
-    translations_en = _with_news_cards(
-        project,
-        await _generate_en_translations(
-            context.llm,
-            context.slide_drafts,
-            TranslationOptions(context.translation_answers, project_prompts(project)),
-        ),
-        context.slide_drafts,
-    )
+    translations_en = await _english(context, project)
     await apply_slide_drafts_to_database(
         SlideDraftsContext(
             db=context.db,
@@ -196,7 +194,7 @@ async def build_editorial_distribution_updates(
     caption = await _generate_caption(
         context.llm, project, CaptionDrafts(context.slide_drafts, notes)
     )
-    project.caption = _with_news_footer(project, caption)
+    project.caption = _with_news_footer(project, _with_sources(context, caption))
 
     if linkedin_generator is not None and blog_pt.strip():
         post_pt, post_en = await linkedin_generator.generate_both(project)
@@ -215,6 +213,26 @@ async def build_editorial_distribution_updates(
         WORKFLOW_STATE_TRANSLATIONS_EN_KEY: serialize_translations_en(translations_en),
         "translations_en": translations_en,
     }
+
+
+async def _english(
+    context: DistributionBuildContext, project: CarouselProject
+) -> dict[int, dict[str, object]]:
+    """The English slides, with true source lines and the quote cards."""
+    translated = await _generate_en_translations(
+        context.llm,
+        context.slide_drafts,
+        TranslationOptions(context.translation_answers, project_prompts(project)),
+    )
+    book = with_written(context.book, context.slide_drafts)
+    settled = {index: settle_sources(each, book) for index, each in translated.items()}
+    return _with_news_cards(project, settled, context.slide_drafts)
+
+
+def _with_sources(context: DistributionBuildContext, caption: str) -> str:
+    """The caption with whole addresses in its source lines."""
+    book = with_written(context.book, context.slide_drafts)
+    return caption if book is None else book.settle(caption, full=True)
 
 
 def _with_news_cards(

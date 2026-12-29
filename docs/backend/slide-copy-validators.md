@@ -38,6 +38,10 @@ The two languages of a slide are also compared (`bilingual_parity`, AE-0781), in
 After drafting, the gate repair asks for each warning once; what stays is shown to the owner. The closing line is the
 editor's.
 
+Source lines ("Fonte: ...", "Source: ...") are settled by code, not reported (`domain/source_lines.py`, AE-0782): after
+the draft, the translation and the caption, each line keeps only a page of the research with its known publisher,
+date and address, or a name the given texts mention. Company carousels cite by id and are left alone.
+
 Legit copy is never flagged: `**bold**` (PT) and balanced `<strong>` (EN) emphasis, proper
 nouns, numbers, first-person Portuguese. The existing `heading_repeated_in_body` also blocks a
 POV hook whose body repeats its heading (prod slide 1).
