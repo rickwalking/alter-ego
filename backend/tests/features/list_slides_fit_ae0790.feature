@@ -131,3 +131,24 @@ Feature: A list slide fits its page and its points are whole sentences
     Given a slide with more facts than points
     When the writer is asked for the points
     Then it is told to join facts that belong together
+
+  Scenario: A closing slide is stored with one list in each language
+    Given a closing slide whose translation has its steps, and whose steps were corrected afterwards
+    When the slide is written to its row
+    Then the row has one list in Portuguese and one in English, under the same name
+    And the English one is the corrected one
+
+  Scenario: A row that already has two English lists reads as it is drawn
+    Given a finished carousel whose closing slide has an older list beside the drawn one
+    When it is opened in the editor
+    Then it has one list of steps, the drawn one, and no finding about an empty or repeated text
+
+  Scenario: Saving such a row leaves one list
+    Given a finished carousel whose closing slide has an older list beside the drawn one
+    When a text of the slide is changed and stored
+    Then the row has one list in each language, and an unchanged row is not touched
+
+  Scenario: A really empty point still holds the slide
+    Given a closing slide with a step that has no text in one language
+    When it is checked
+    Then the empty point is named in that language

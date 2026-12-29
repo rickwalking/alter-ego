@@ -12,6 +12,7 @@ from uuid import UUID
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from rag_backend.application.services.carousel.closing_actions import stored_closing
 from rag_backend.application.services.carousel.editorial_distribution_constants import (
     SLIDE_INDEX_KEY,
 )
@@ -248,7 +249,9 @@ def _merged_extras(
     translation = fresh.get(_TRANSLATION_EN_KEY)
     if isinstance(translation, dict):
         previous = extras.get(_TRANSLATION_EN_KEY)
-        base = dict(previous) if isinstance(previous, dict) else {}
+        base = stored_closing(
+            previous if isinstance(previous, dict) else {}, slide_data.slide_type
+        )
         extras[_TRANSLATION_EN_KEY] = _symmetric_translation(
             {**base, **translation}, translation, extras
         )

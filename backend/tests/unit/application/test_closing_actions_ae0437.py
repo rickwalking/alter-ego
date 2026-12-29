@@ -7,7 +7,6 @@ fixture are real; the field repair model is a fake.
 
 from __future__ import annotations
 
-import copy
 from pathlib import Path
 from typing import cast
 from uuid import uuid4
@@ -170,8 +169,10 @@ class TestClosingKey:
             "actions": _items(3, "Ação"),
             "features": _items(3, "Destaque"),
         }
-        before = copy.deepcopy(payload)
-        assert restore_closing_actions(payload) == before
+        assert restore_closing_actions(payload) == {
+            "slide_type": "closing",
+            "actions": _items(3, "Ação"),
+        }
         content: dict[str, object] = {"features": _items(3, "x")}
         assert restore_closing_actions(content, "content") == {
             "features": _items(3, "x")

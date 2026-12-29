@@ -56,6 +56,8 @@ found before the files are made.
       held by its voice score THEN the correction SHALL be asked for the points too, with the same numbers.
 - [x] WHEN a list slide's heading or main text says how many points there are THEN it SHALL be the number the slide shows,
       in both languages, and a number about the subject SHALL stay as it is.
+- [x] WHEN a closing slide is stored THEN it SHALL have one list of points, under one name, in both languages, and a row
+      that already has two English lists SHALL be read, checked and saved as the one that is drawn.
 - [x] Seen with the real writer.
 
 ## Gherkin Scenarios
@@ -78,6 +80,9 @@ found before the files are made.
 - 2026-12-29: a title said "estas cinco escolhas" over four actions. The title comes with the outline, before anybody
   knows the number of points, so the number is settled by code in the fresh draft, before the translation, and again in
   the repairs. The check holds what is left. The writer is told to join facts, so a fifth one is not left out.
+- 2026-12-29: finished carousels showed empty points that were not empty. The writer now returns a closing slide's points
+  as `actions`, so its translation has them too, and the row kept them beside the `features` it draws. The row keeps the
+  drawn list only. No check was changed. Rows with both lists are read right as they are; no data change is needed.
 
 ## Test Evidence
 
