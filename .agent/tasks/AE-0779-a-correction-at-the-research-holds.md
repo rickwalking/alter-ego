@@ -1,6 +1,6 @@
 # AE-0779 — A correction made at the research holds for every text
 
-Status: In Development
+Status: Review
 Tier: T2
 Priority: High
 Type: Bug
@@ -38,7 +38,9 @@ every text after it.
 - [x] WHEN the topic claims something false THEN the researcher SHALL say so and the correction SHALL be kept.
 - [x] WHEN there is nothing to correct THEN the carousel SHALL start as before.
 - [x] WHEN the last reading fails THEN the round SHALL end as it did without it.
-- [ ] Tried with a real model.
+- [x] Tried with a real model.
+- [x] WHEN a person forbids something THEN it SHALL win over an earlier correction, also in milder words.
+- [x] WHEN the topic is an opinion THEN the carousel SHALL argue it and SHALL NOT conclude the opposite.
 - [ ] Seen on the live site.
 
 ## Gherkin Scenarios
@@ -57,7 +59,9 @@ every text after it.
 
 ## Progress Log
 
-- 2026-12-28: built with tests; not yet tried with a real model.
+- 2026-12-28: built with tests; then tried with a real model by a second session.
+- 2026-12-29: the trial found two corrections that contradicted each other and an opinion argued the wrong way round. Both
+  fixed and tried again.
 
 ## Files Touched
 

@@ -1,6 +1,6 @@
 # AE-0780 — The researcher says only what is done
 
-Status: In Development
+Status: Review
 Tier: T2
 Priority: Medium
 Type: Bug
@@ -34,7 +34,7 @@ were asked for were not there.
 - [x] WHEN only a part of a wish is in the research THEN the answer SHALL say which part is missing.
 - [x] WHEN nothing changed THEN the answer SHALL say why, when the researcher knows.
 - [x] WHEN there is no own answer THEN the sentence SHALL claim only that the research was updated.
-- [ ] Tried with a real model.
+- [x] Tried with a real model.
 - [ ] Seen on the live site.
 
 ## Gherkin Scenarios
@@ -51,7 +51,7 @@ were asked for were not there.
 
 ## Progress Log
 
-- 2026-12-28: built with tests; not yet tried with a real model.
+- 2026-12-28: built with tests; then tried with a real model by a second session.
 
 ## Files Touched
 
