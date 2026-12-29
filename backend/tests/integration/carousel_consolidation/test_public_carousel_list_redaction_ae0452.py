@@ -13,6 +13,7 @@ from httpx import AsyncClient
 from rag_backend.domain.models import CarouselSlide, CarouselStatus
 from rag_backend.domain.models.user import UserRole
 from tests.integration.carousel_consolidation.helpers import (
+    OUTPUT_ROOT,
     auth_header,
     create_carousel,
     create_user,
@@ -44,7 +45,7 @@ SEEDED_PRIVATE = {
     "persona_id": "11111111-1111-4111-8111-111111111111",
     "hook_asset_id": "22222222-2222-4222-8222-222222222222",
 }
-SLIDE_IMAGE_PATH = "/tmp/test-carousel-output/slide_1.jpg"
+SLIDE_IMAGE_PATH = f"{OUTPUT_ROOT.name}/slide_1.jpg"
 
 
 async def _seed_private_fields(project_id: str) -> None:
@@ -128,7 +129,7 @@ class TestPublicFeedRedaction:
         assert item["research_sources"] == []
         assert item["slides"] == []
         assert "Hidden draft" not in response.text
-        assert "/tmp/test-carousel-output" not in response.text
+        assert OUTPUT_ROOT.name not in response.text
         for value in SEEDED_PRIVATE.values():
             assert value not in response.text
 
@@ -158,7 +159,7 @@ class TestPublicFeedRedaction:
         assert response.status_code == 200
         item = _item(response.json(), project_id)
         assert item["blog_markdown"] == DRAFT
-        assert item["output_dir"] == "/tmp/test-carousel-output"
+        assert item["output_dir"].startswith(OUTPUT_ROOT.name)
 
     async def test_admin_public_feed_keeps_full_project(
         self, client: AsyncClient
