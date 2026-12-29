@@ -32,20 +32,29 @@ template: |
   Ela trouxe nomes ou números que não estão no plano:
   {{ added | join('\n') | data('sobrou') }}
   {% endif %}
+  {% if excess %}
+  O texto passa do limite, em caracteres:
+  {{ excess | join('\n') | data('excesso') }}
+  Escreva uma frase completa mais curta, com um só fato, em vez de cortar palavras.
+  {% endif %}
 
   Regras:
   - O plano e o texto de hoje são anotações, não o texto. Não copie as frases, não as encurte e não troque só
     uma palavra: entenda o que elas dizem e conte com frases novas, como quem explica a alguém.
-  - O texto tem um ponto. A primeira frase diz o que os fatos deste slide mostram: a causa, o
-    contraste, a consequência ou o limite. As outras trazem os fatos que provam isso. Use só a
-    ligação que o plano e o texto de hoje dizem; nunca invente um motivo ou uma consequência.
+  - O título já disse a ideia. O texto começa pelo detalhe concreto: quem, onde, com o quê, o que
+    fez. Nunca diga a ideia do título com outras palavras, nem o mesmo fato duas vezes.
+  - O texto tem um ponto: a causa, o contraste, a consequência ou o limite que liga os fatos
+    ("saiu para pescar e voltou com um mapa"). Use só a ligação que o plano e o texto de hoje dizem; nunca invente
+    um motivo ou uma consequência.
+  - Frase que só anuncia sai: "o rumo se definiu", "tomou forma", "foi um marco". Verbo de ação, na
+    voz ativa, com quem agiu. Menos frases, se há poucos fatos.
   - Isso vale também para uma pessoa formal: ela explica com sobriedade, não lista dados.
   - Palavra antiga ou de documento ("outorgar", "arcaria") vira a palavra comum, ou ganha a
     explicação na mesma frase. Nome próprio, data e número ficam como estão.
   - Cada frase diz de quem ou do que fala. Nunca "a de 1800" ou "resolveram" sem dizer o que é
     ou quem foi.
   - Confira cada frase com o plano. Todo nome, data e número do texto de hoje continua no texto, e
-    nenhum outro aparece.
+    nenhum outro aparece. Só um texto que passa do limite pode deixar um fato fora.
   - Quem fez o quê, com quem e para quem fica como no plano. De uma pessoa se diz que foi "com" ou
     "ao lado de" outra; "com a companhia de" parece uma empresa.
   - O texto fala do que o título diz e não o repete.

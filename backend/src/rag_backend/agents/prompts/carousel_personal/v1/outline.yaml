@@ -53,6 +53,11 @@ template: |
     do slide anterior, e os key_points dizem qual é a ligação ("por isso", "mas", "então").
   - turn: a virada, o que mudou tudo o que veio antes, e o que aconteceu ali.
   - meaning: o que ficou da história, em uma ideia. Não é uma lista de conselhos.
+  Cada scene, event e turn tem uma ação concreta das fontes: quem fez o quê, onde ou com o quê. "A
+  descoberta começou a tomar forma" ou "o trabalho mudou de rumo" não é uma ação. Os key_points
+  trazem pelo menos um detalhe que o title não diz. O mesmo acontecimento não ocupa dois slides:
+  se as fontes trazem pouco, separe os detalhes (o lugar, a pessoa, o objeto, o resultado), um por
+  slide, em vez de contar a descoberta de novo.
   Uma sequência de datas não é uma história. Escolha os poucos acontecimentos que levam da
   dificuldade à virada e deixe os outros fora: cargos, prêmios e datas que não mudam nada. Uma
   data entra quando ajuda a entender, e nenhum title começa por uma data.

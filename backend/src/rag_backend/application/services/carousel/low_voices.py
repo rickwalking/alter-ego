@@ -2,9 +2,11 @@
 
 The persona limit holds the review of a carousel, so a person would open one that is
 held from the start. Each slide under the limit is said again before anybody reads it,
-up to two times, with what the judge noted. The second try sees the first one and why it
-did not do. New texts stay only when they score higher and keep the names and the
-numbers. Only the modes whose pack has the prompt get the tries.
+up to three times, with what the judge noted. A try sees the last one and why it did not
+do. New texts stay only when they fit their slide, score higher and keep the names and
+the numbers. A text that is too long is said again too, whatever its score: the step that
+shortens it later does not know the persona. Only the modes whose pack has the prompt get
+the tries.
 """
 
 from __future__ import annotations
@@ -23,13 +25,16 @@ from rag_backend.application.services.carousel.draft_blob_text import (
 )
 from rag_backend.application.services.carousel.instruction_context_loader import (
     SlideLimitsRequest,
-    slide_limits_text,
 )
 from rag_backend.application.services.carousel.localized_slide_builder import (
     resolve_slide_index,
 )
 from rag_backend.application.services.carousel.persona_slide_scoring import voice_text
 from rag_backend.application.services.carousel.slide_plan import plan_of
+from rag_backend.application.services.carousel.voice_room import (
+    VoiceRoom,
+    voice_room,
+)
 from rag_backend.domain.constants.carousel_workflow import SLIDE_DRAFT_TEXT_KEY
 from rag_backend.domain.constants.persona import (
     KEY_VOICE_SUGGESTIONS,
@@ -57,10 +62,11 @@ logger = structlog.get_logger(__name__)
 
 LOG_VOICE_TRIED = "carousel_low_voice_tried"
 LOG_VOICE_FAILED = "carousel_low_voice_try_failed"
-VOICE_TRIES = 2
+VOICE_TRIES = 3
 _COVER = 1
 _KEPT, _NOT_HIGHER = "kept", "not_higher"
 _CHANGED_FACTS, _UNUSABLE = "changed_facts", "unusable"
+_TOO_LONG = "too_long"
 _BODY, _POINTS, _TITLE = "body", "points", "title"
 _SUMMARY_POINTS = "summary_points"
 _POINT_TEXTS = (_TITLE, _BODY)
@@ -93,6 +99,7 @@ class LowVoices:
     scope: frozenset[int] | None
     concurrency: int
     policy_version: str = ""
+    project_id: str = ""
 
 
 @dataclass(frozen=True)
@@ -111,6 +118,7 @@ class _Try:
     outcome: str = _UNUSABLE
     text: str = ""
     changes: FactChanges = NO_CHANGES
+    excess: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -121,11 +129,19 @@ class _Asked:
     last: _Try
 
 
+@dataclass(frozen=True)
+class _Facts:
+    """What a new text of a slide may say, and how long it may be."""
+
+    known: KnownFacts
+    room: VoiceRoom
+
+
 def _key(position: int) -> str:
     return PERSONA_SCORE_SLIDE_KEY.format(index=position + 1)
 
 
-def _is_low(command: LowVoices, deck: _Deck, position: int) -> bool:
+def _needs_try(command: LowVoices, deck: _Deck, position: int) -> bool:
     draft = deck.drafts[position]
     if not isinstance(draft, Mapping):
         return False
@@ -136,7 +152,10 @@ def _is_low(command: LowVoices, deck: _Deck, position: int) -> bool:
     if isinstance(entry, Mapping) and entry.get(PERSON_TEXT_KEY):
         return False
     score = stored_overall(entry)
-    return score is not None and score < VOICE_MATCH_MIN_SCORE
+    if score is None:
+        return False
+    low = score < VOICE_MATCH_MIN_SCORE
+    return low or bool(_room(command, position, draft).excess(draft))
 
 
 def _points(draft: Mapping[str, object]) -> list[Draft]:
@@ -160,15 +179,16 @@ def _notes(entry: object) -> tuple[str, ...]:
     return tuple(str(each) for each in raw) if isinstance(raw, list) else ()
 
 
-def _limits(command: LowVoices, index: int) -> str:
-    """How long the texts of the slide may be: a longer one is shortened later."""
-    if not command.policy_version or not isinstance(command.outline, list):
-        return ""
-    return slide_limits_text(
+def _room(command: LowVoices, position: int, draft: object) -> VoiceRoom:
+    index = position + 1
+    if isinstance(draft, Mapping):
+        index = resolve_slide_index(draft, index)
+    outline = command.outline
+    return voice_room(
         SlideLimitsRequest(
             policy_version=command.policy_version,
             slide_number=index,
-            slide_count=len(command.outline),
+            slide_count=len(outline) if isinstance(outline, list) else None,
         )
     )
 
@@ -177,12 +197,14 @@ def _spoken(command: LowVoices, deck: _Deck, position: int) -> SpokenSlide:
     draft = _draft(deck, position)
     index = resolve_slide_index(draft, position + 1)
     plan = plan_of(command.outline, index)
+    room = _room(command, position, draft)
     return SpokenSlide(
         title=str(draft.get(_TITLE) or "") or next(iter(plan), ""),
         facts=plan,
         texts_json=_texts(draft),
-        limits=_limits(command, index),
+        limits=room.text,
         notes=_notes(deck.scores.get(_key(position))),
+        excess=room.excess(draft),
     )
 
 
@@ -214,7 +236,7 @@ def _said_point(point: Draft, new: object) -> Draft | None:
     return {**point, **texts} if all(texts.values()) else None
 
 
-def _with_answer(draft: Draft, answer: str, known: KnownFacts) -> _Try:
+def _with_answer(draft: Draft, answer: str, facts: _Facts) -> _Try:
     """The draft with the answer, or why it cannot be used."""
     parsed = parse_object_text(answer) or {}
     body = _clean(parsed.get(_BODY))
@@ -225,8 +247,16 @@ def _with_answer(draft: Draft, answer: str, known: KnownFacts) -> _Try:
     said = {**draft, SLIDE_DRAFT_TEXT_KEY: body}
     if points:
         said[_SUMMARY_POINTS] = points
-    changes = changed_facts(voice_text(draft), voice_text(said), known)
-    if changes:
+    return _checked(draft, said, facts)
+
+
+def _checked(draft: Draft, said: Draft, facts: _Facts) -> _Try:
+    """``said`` when it fits and keeps the facts; a text too long may drop some."""
+    excess = facts.room.excess(said)
+    if excess:
+        return _Try(None, _TOO_LONG, _texts(said), excess=excess)
+    changes = changed_facts(voice_text(draft), voice_text(said), facts.known)
+    if changes.added or (changes.lost and not facts.room.excess(draft)):
         return _Try(None, _CHANGED_FACTS, _texts(said), changes)
     return _Try(said, _NOT_HIGHER, _texts(said))
 
@@ -234,15 +264,23 @@ def _with_answer(draft: Draft, answer: str, known: KnownFacts) -> _Try:
 async def _said_again(command: LowVoices, deck: _Deck, slide: _Asked) -> _Try:
     """One try; a failure keeps the slide as it is."""
     spoken = _spoken(command, deck, slide.position)
-    asked = replace(spoken, tried=slide.last.text, changes=slide.last.changes)
+    last = slide.last
+    asked = replace(
+        spoken,
+        tried=last.text,
+        changes=last.changes,
+        excess=last.excess or spoken.excess,
+    )
     try:
         answer = await command.agent.say_again(asked)
     except Exception as exc:
         error = type(exc).__name__
         logger.warning(LOG_VOICE_FAILED, slide=slide.position + 1, error=error)
         return _Try()
+    draft = _draft(deck, slide.position)
     known = KnownFacts(asked.facts, plan_of(command.outline, _COVER))
-    return _with_answer(_draft(deck, slide.position), answer, known)
+    facts = _Facts(known, _room(command, slide.position, draft))
+    return _with_answer(draft, answer, facts)
 
 
 async def raise_low_voices(command: LowVoices) -> dict[str, object]:
@@ -269,7 +307,7 @@ async def _one_round(
     command: LowVoices, deck: _Deck, last: Mapping[int, _Try]
 ) -> tuple[_Deck, dict[int, _Try]]:
     """The deck after one try at each low slide, and the tries that did not do."""
-    low = [at for at in range(len(deck.drafts)) if _is_low(command, deck, at)]
+    low = [at for at in range(len(deck.drafts)) if _needs_try(command, deck, at)]
     asked = [_Asked(at, last.get(at, _Try())) for at in low]
     answers = await gather_bounded(
         [partial(_said_again, command, deck, each) for each in asked],
@@ -277,9 +315,12 @@ async def _one_round(
     )
     tries = dict(zip(low, answers, strict=True))
     new = await _scores_of(command, deck, tries)
-    kept = {at for at in low if tries[at].draft and _rose(deck.scores, new, at)}
+    kept = {
+        at for at in low if tries[at].draft and _is_better(command, (deck, new), at)
+    }
     for at in low:
-        _tell(at, _KEPT if at in kept else tries[at].outcome, (deck.scores, new))
+        outcome = _KEPT if at in kept else tries[at].outcome
+        _tell(command, (at, outcome), (deck.scores, new))
     failed = {at: each for at, each in tries.items() if at not in kept}
     if not kept:
         return deck, failed
@@ -291,14 +332,20 @@ async def _one_round(
 
 
 def _tell(
-    position: int,
-    outcome: str,
+    command: LowVoices,
+    told: tuple[int, str],
     scores: tuple[Mapping[str, object], Mapping[str, object]],
 ) -> None:
     """Log what a try gave, so a held slide can be explained later."""
+    position, outcome = told
     old, new = (stored_overall(each.get(_key(position))) for each in scores)
     logger.info(
-        LOG_VOICE_TRIED, slide=position + 1, outcome=outcome, before=old, after=new
+        LOG_VOICE_TRIED,
+        project_id=command.project_id,
+        slide=position + 1,
+        outcome=outcome,
+        before=old,
+        after=new,
     )
 
 
@@ -315,9 +362,22 @@ async def _scores_of(
     return new if isinstance(new, Mapping) else {}
 
 
-def _rose(old: Mapping[str, object], new: Mapping[str, object], position: int) -> bool:
-    before, after = (stored_overall(each.get(_key(position))) for each in (old, new))
-    return (after or 0.0) > (before or 0.0)
+def _is_better(
+    command: LowVoices, judged: tuple[_Deck, Mapping[str, object]], position: int
+) -> bool:
+    """Whether the new text beats the old one.
+
+    An old text that is too long will be shortened, so its score does not stay. A new
+    one that fits replaces it, unless only the old one passed.
+    """
+    deck, new = judged
+    key = _key(position)
+    before = stored_overall(deck.scores.get(key)) or 0.0
+    after = stored_overall(new.get(key)) or 0.0
+    draft = _draft(deck, position)
+    if after and _room(command, position, draft).excess(draft):
+        return before < VOICE_MATCH_MIN_SCORE or after >= VOICE_MATCH_MIN_SCORE
+    return after > before
 
 
 __all__ = ["VOICE_TRIES", "LowVoices", "raise_low_voices"]

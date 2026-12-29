@@ -80,7 +80,7 @@ Details, commits and gate lines: `.agent/reports/AE-0784.dev-summary.md`.
 - `PromptScope.pack` stays `legacy` for the personal studio, because it also decides the voice and the LinkedIn posts. `mode_pack` picks the texts of the added modes.
 - `recap` is a role of its own: `save` asks for actions, and a curiosities deck ends with facts.
 - In the added modes the persona gives the words and the mode the structure, so they have a voice guide of their own.
-- In the added modes a slide under the voice limit is rewritten up to two times before a person sees it. A new text stays only if it scores higher and keeps the names and numbers.
+- In the added modes a slide under the voice limit is rewritten up to three times before a person sees it. A new text stays only if it scores higher and keeps the names and numbers.
 - A person may change how a source is called in the personal template. The checked source of a company is not offered as a text.
 
 ## Blockers

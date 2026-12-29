@@ -96,11 +96,24 @@ Feature: Every studio offers the modes that make sense for it (AE-0784)
   Scenario: A slide without the voice is said again
     Given a slide of an added mode scored under the persona limit
     When the slides are prepared for a person
-    Then the slide is said again, at most twice, with what the judge noted
-    And the second try sees the first one and the names or numbers it lost or added
+    Then the slide is said again, at most three times, with what the judge noted
+    And each try sees the last one and the names or numbers it lost or added
     And each try knows how long the text may be
     And the new text stays only when it scores higher
     And a text that a person wrote is never touched
+
+  Scenario: A text is judged at the length it will have
+    Given a slide of an added mode whose text is longer than its limit
+    When it is said again in the voice of its persona
+    Then a new text that is too long is not kept and the next try knows by how much
+    And one that fits takes its place, unless only the old one passed
+    And each try is logged with its carousel
+
+  Scenario: A story slide tells something that happened
+    Given sources that say little
+    When a story is planned and written
+    Then each step has an action and a detail that its title does not say
+    And no event is told on two slides
 
   Scenario: A rewrite keeps the names and the numbers
     Given a slide put in the persona's voice

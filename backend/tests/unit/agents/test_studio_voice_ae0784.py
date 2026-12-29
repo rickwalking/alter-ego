@@ -165,6 +165,13 @@ async def test_the_writer_hears_the_persona(mode: str) -> None:
     assert "são anotações, não o texto" in _flat(asked)
 
 
+# Scenario: A story slide tells something that happened
+async def test_the_writer_does_not_say_the_title_again() -> None:
+    asked = _flat((await _requests("story", _persona()))[0])
+    assert "O texto começa pelo detalhe concreto" in asked
+    assert "nem o mesmo fato duas vezes" in asked
+
+
 # Scenario: A slide without the voice is said again
 async def test_the_second_try_is_told_what_was_wrong() -> None:
     model = _Model()
@@ -173,10 +180,11 @@ async def test_the_second_try_is_told_what_was_wrong() -> None:
     slide = SpokenSlide(title=TITLE, facts=(POINT,), texts_json='{"body": "Oi"}')
     await agent.say_again(slide)
     changes = FactChanges(("Carioca",), ("Tijuca",))
-    await agent.say_again(replace(slide, tried="a primeira", changes=changes))
+    again = replace(slide, tried="a primeira", changes=changes, excess=("body: 9/4",))
+    await agent.say_again(again)
     first, second = model.prompts
     assert "não serviu" not in first
-    for told in ("a primeira", "Carioca", "Tijuca", POINT):
+    for told in ("a primeira", "Carioca", "Tijuca", POINT, "body: 9/4"):
         assert told in second
 
 
@@ -278,6 +286,7 @@ def test_the_outline_never_takes_both_versions(mode: str) -> None:
     assert "Nunca afirme as duas versões" in text
     assert "O title só promete o que os key_points" in text
     assert ("Uma sequência de datas não é uma história" in text) == (mode == "story")
+    assert ("O mesmo acontecimento não ocupa dois slides" in text) == (mode == "story")
 
 
 # Scenario: The mode decides the structure and the persona the voice

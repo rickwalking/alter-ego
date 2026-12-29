@@ -9,7 +9,11 @@ import json
 from dataclasses import replace
 
 import pytest
+from structlog.testing import capture_logs
 
+from rag_backend.application.services.carousel.instruction_context_loader import (
+    SlideLimitsRequest,
+)
 from rag_backend.application.services.carousel.low_voices import (
     LowVoices,
     raise_low_voices,
@@ -20,6 +24,7 @@ from rag_backend.application.services.carousel.project_policy import (
 from rag_backend.application.services.carousel.slide_fix_service import _with_source
 from rag_backend.application.services.carousel.slide_fix_types import SlideTarget
 from rag_backend.application.services.carousel.slide_plan import planned_facts
+from rag_backend.application.services.carousel.voice_room import voice_room
 from rag_backend.application.services.carousel_template.prompts import (
     build_slide_fix_prompt,
 )
@@ -94,6 +99,7 @@ def _command(speaker: _Speaker, **changes: object) -> LowVoices:
         scope=changes.get("scope"),
         concurrency=2,
         policy_version=str(changes.get("policy_version", "")),
+        project_id="project-1",
     )
 
 
@@ -160,7 +166,7 @@ async def test_the_second_try_knows_what_the_first_one_lost() -> None:
     lost = "Repare: em 1912, Chagas viajou a Manaus."
     speaker = _Speaker(_answer(lost), _answer())
     updates = await raise_low_voices(_command(speaker))
-    first, second = speaker.asked
+    first, second, *_rest = speaker.asked
     assert (first.tried, bool(first.changes)) == ("", False)
     assert lost in second.tried
     assert second.changes == FactChanges(("Belisário", "Pena"), ("Manaus",))
@@ -175,6 +181,7 @@ async def test_a_better_text_under_the_limit_is_tried_again() -> None:
     assert [slide.notes for slide in speaker.asked] == [
         ("Fale com quem lê",),
         ("Explique mais",),
+        ("Explique mais",),
     ]
     assert SAID in speaker.asked[1].texts_json
     assert updates["persona_scores"]["slide_2"] == new
@@ -186,6 +193,53 @@ async def test_the_try_knows_how_long_the_text_may_be() -> None:
     version = create_time_policy_version("story")
     await raise_low_voices(_command(speaker, policy_version=version))
     assert "body" in speaker.asked[0].limits
+
+
+LONG = FLAT + " " + "Eles foram de trem por muitas cidades do interior." * 4
+
+
+# Scenario: A text is judged at the length it will have
+async def test_a_text_that_does_not_fit_is_not_judged() -> None:
+    speaker = _Speaker(_answer(SAID + LONG[len(FLAT) :]), _answer())
+    version = create_time_policy_version("story")
+    with capture_logs() as logs:
+        updates = await raise_low_voices(_command(speaker, policy_version=version))
+    assert speaker.asked[1].excess[0].startswith("body: ")
+    assert [(each["outcome"], each["project_id"], each["after"]) for each in logs] == [
+        ("too_long", "project-1", None),
+        ("kept", "project-1", 83.0),
+    ]
+    assert updates["slide_drafts"][1]["draft_text"] == SAID
+
+
+# Scenario: A text is judged at the length it will have
+@pytest.mark.parametrize(
+    ("before", "after", "replaced"),
+    [(60.0, 55.0, True), (72.0, 71.0, True), (72.0, 65.0, False)],
+)
+async def test_a_text_too_long_gives_way_to_one_that_fits(
+    before: float, after: float, replaced: bool
+) -> None:
+    command = _command(
+        _Speaker(_answer("Repare: Chagas foi com Belisário Pena.")),
+        policy_version=create_time_policy_version("story"),
+        draft={"draft_text": LONG},
+        entry={"overall": before},
+        new={"overall": after},
+    )
+    assert bool(await raise_low_voices(command)) is replaced
+
+
+# Scenario: A text is judged at the length it will have
+def test_the_points_have_a_limit_too() -> None:
+    version = create_time_policy_version("curiosities")
+    room = voice_room(
+        SlideLimitsRequest(policy_version=version, slide_number=7, slide_count=8)
+    )
+    long = {"title": "Curto", "body": "a" * 91}
+    assert room.excess({"summary_points": [long]}) == ("summary_points[].body: 91/90",)
+    nowhere = SlideLimitsRequest(policy_version=version, slide_number=99, slide_count=8)
+    assert voice_room(nowhere).excess({"draft_text": LONG}) == ()
 
 
 # Scenario: A slide without the voice is said again

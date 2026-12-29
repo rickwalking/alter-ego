@@ -12,7 +12,8 @@ class SpokenSlide:
     """Its title and plan, which stay, its texts, and what the voice judge noted.
 
     ``limits`` is how long its texts may be. ``tried`` is a version that did not do, and
-    ``changes`` the names and numbers that version lost or added.
+    ``changes`` the names and numbers that version lost or added. ``excess`` is each
+    text that is longer than its limit.
     """
 
     title: str
@@ -22,6 +23,7 @@ class SpokenSlide:
     notes: tuple[str, ...] = ()
     tried: str = ""
     changes: FactChanges = NO_CHANGES
+    excess: tuple[str, ...] = ()
 
 
 __all__ = ["SpokenSlide"]

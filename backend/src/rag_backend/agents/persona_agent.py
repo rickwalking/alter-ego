@@ -160,6 +160,7 @@ class PersonaAgent:
             "tried": slide.tried,
             "lost": slide.changes.lost,
             "added": slide.changes.added,
+            "excess": slide.excess,
         }
         prompt = render_scoped_prompt(
             self.prompts, PromptCapability.VOICE_REWRITE, variables

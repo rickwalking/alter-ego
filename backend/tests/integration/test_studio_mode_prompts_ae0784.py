@@ -53,7 +53,7 @@ _CAPTION = "Escreva a legenda do Instagram deste carrossel"
 _REWRITE = "CONTENT TO REWRITE"
 _SCORE = "Avalie quanto o texto abaixo soa como a persona"
 _AGAIN = "não soa como a pessoa que assina"
-_SAID = "Repara, no Egito antigo já tinha relógio de água marcando as horas."
+_SAID = "Repara, o Egito já media as horas."
 _WRITERS = (_DRAFT, _HOOK, _OUTLINE, _CAPTION)
 _TECH = re.compile(r"\bIA\b|programador|Copilot|Claude|GitHub|Radar IA", re.IGNORECASE)
 

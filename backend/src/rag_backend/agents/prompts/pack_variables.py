@@ -132,6 +132,7 @@ class VoiceRewriteVariables(PromptVariables):
     tried: str = ""
     lost: tuple[str, ...] = ()
     added: tuple[str, ...] = ()
+    excess: tuple[str, ...] = ()
 
 
 VARIABLES: Mapping[PromptCapability, type[PromptVariables]] = {

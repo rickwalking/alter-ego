@@ -502,7 +502,11 @@ class PhaseArtifactRunner:
         updates.update(persona_updates)
         if regenerated:
             updates.update(
-                await self._raise_low_voices(resolved, (outline, regen), updates)
+                await self._raise_low_voices(
+                    resolved,
+                    (outline, regen, str(state.get("project_id", ""))),
+                    updates,
+                )
             )
             slide_drafts = updates.get("slide_drafts") or slide_drafts
         updates.update(
@@ -745,11 +749,11 @@ class PhaseArtifactRunner:
     async def _raise_low_voices(
         self,
         resolved: EditorialWorkflowStartInput,
-        plan: tuple[object, ContentRegenInputs],
+        plan: tuple[object, ContentRegenInputs, str],
         updates: Mapping[str, object],
     ) -> dict[str, object]:
         """More tries at the slides under the voice limit, before a person reads."""
-        outline, regen = plan
+        outline, regen, project_id = plan
         if resolved.persona is None:
             return {}
         return await raise_low_voices(
@@ -762,6 +766,7 @@ class PhaseArtifactRunner:
                 scope=regen.scope,
                 concurrency=self._draft_concurrency,
                 policy_version=regen.mode.policy.version if regen.mode else "",
+                project_id=project_id,
             )
         )
 

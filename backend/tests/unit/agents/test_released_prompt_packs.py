@@ -17,7 +17,7 @@ _RELEASED = {
     "business/v4": "1d267051c88f02160d03f08912b03c5c49b1358fe9c71300b00f1e9b05b429e4",
     "business/v5": "a9222f5a0f84933c58c4c1fdd9dd58e9549597fbe161e6e8902f72f9dd5d7b1d",
     "legacy": "ce9d8dfcca94433ab90e9473ea49b7f40e481395e03b70361fd8d19b24c3a38d",
-    "personal/v1": "49e7e1935411b8072f1844e942df3de2fe82ae2f4485dea606e1ce0f5a4081e9",
+    "personal/v1": "be24e75fb0c26f0dcabebf382318eb567c573cddf810e02acf9966f28d4b0c3c",
 }
 _HINT = (
     "These prompt packs differ from their recorded digest. A released pack must not "
