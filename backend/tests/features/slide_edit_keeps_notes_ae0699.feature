@@ -42,9 +42,9 @@ Feature: Saving slide text changes only the text that was given
     And the carousel is reported as having different shapes in the two languages
 
   Scenario: An empty English body beside cards stays empty
-    Given a slide with English cards and an intentionally empty English body
+    Given a slide with English cards and an empty English body
     When the owner saves a new heading for another slide
-    Then the report has no blocker
+    Then the report names the missing English body and nothing else
     And the workflow state holds the empty English body
     And the English slide shows no Portuguese text
 

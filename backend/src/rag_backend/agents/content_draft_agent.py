@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import copy
 import json
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from functools import partial
 
 from langchain_core.language_models import BaseChatModel, LanguageModelInput
@@ -22,7 +22,12 @@ from rag_backend.agents.input_sanitizer import (
 from rag_backend.agents.llm_json_retry import JsonRetryPolicy, ainvoke_json
 from rag_backend.agents.persona_agent import PersonaAgent
 from rag_backend.agents.pov_quote_context import quote_prompt_rows
-from rag_backend.agents.prompts.registry import render_scoped_prompt
+from rag_backend.agents.prompts.registry import render_prompt, render_scoped_prompt
+from rag_backend.agents.slide_voice import (
+    slide_context,
+    voice_context,
+    with_facts_kept,
+)
 from rag_backend.agents.written_points import SUMMARY_POINTS_KEY, written_points
 from rag_backend.application.services.carousel.instruction_context_loader import (
     CarouselInstructionContextLoader,
@@ -92,22 +97,13 @@ def _with_points(
 
 
 def _asks_for_points(scope: PromptScope, policy: SlidePolicyContext | None) -> bool:
-    """Whether the slide's prompt asks for points; the personal pack's never does.
+    """Whether the slide's prompt asks for points; the first personal pack never does.
 
-    The personal slides build their points from the outline.
+    Those slides build their points from the outline.
     """
-    if scope.pack == PROMPT_PACK_LEGACY or policy is None:
+    if scope.mode_pack == PROMPT_PACK_LEGACY or policy is None:
         return False
     return policy.role in ROLES_WITH_POINTS
-
-
-def _voice_context(
-    prompts: PromptScope, persona: PersonaProfile | None, learned: str
-) -> str:
-    """The voice block of the draft; the instructions already carry ``learned``."""
-    if prompts.pack == PROMPT_PACK_LEGACY:
-        return learned or "Default professional voice."
-    return PersonaAgent.company_style_guide(prompts, persona)
 
 
 def _render_content_prompt(
@@ -157,6 +153,7 @@ class ContentDraftAgent:
         self._instruction_loader = CarouselInstructionContextLoader()
         self._prompt_version = CAROUSEL_PROMPT_VERSION_V6
         self._rubric_block = ""
+        self._sources_block = ""
 
     def with_rubric(self, rubric: CarouselRubric | None) -> ContentDraftAgent:
         """This agent with the carousel's quality ``rubric`` appended to every prompt
@@ -169,13 +166,21 @@ class ContentDraftAgent:
         scoped._rubric_block = render_rubric_criteria(rubric)
         return scoped
 
-    def _full_prompt(self, instruction: str, prompt_text: str) -> str:
-        """The instruction, the rubric block (when set) and the content prompt.
+    def with_sources(self, lines: Sequence[str]) -> ContentDraftAgent:
+        """A copy that may name the pages in ``lines``, and no other source."""
+        scoped = copy.copy(self)
+        scoped._sources_block, _ = render_prompt(
+            "carousel_sources", "known_sources", {"sources": list(lines)}
+        )
+        return scoped
 
-        The rubric is reference data, so it sits before the content prompt and
+    def _full_prompt(self, instruction: str, prompt_text: str) -> str:
+        """The instruction, the rubric and sources blocks (when set), the content prompt.
+
+        The blocks are reference data, so they sit before the content prompt and
         its final output instructions, never after them.
         """
-        parts = [instruction, self._rubric_block, prompt_text]
+        parts = [instruction, self._rubric_block, self._sources_block, prompt_text]
         return "\n\n".join(part for part in parts if part)
 
     async def draft_slide(
@@ -233,7 +238,7 @@ class ContentDraftAgent:
                 if policy
                 else (DEFAULT_PRESENTATION_POLICY_VERSION),
                 slide_count=policy.slide_count if policy else None,
-                pack=scope.pack,
+                pack=scope.mode_pack,
             )
         )
         rubric_version = (
@@ -252,7 +257,7 @@ class ContentDraftAgent:
                 if slide_policy and slide_policy.policy_context
                 else render_presentation_policy_context(policy)
             ),
-            "persona_context": _voice_context(scope, persona, persona_context),
+            "persona_context": voice_context(scope, persona, persona_context),
             "quality_rubric": render_pack_rubric(
                 load_presentation_policy(rubric_version),
                 RUBRIC_AUDIENCE_CONTENT,
@@ -294,8 +299,13 @@ class ContentDraftAgent:
         draft["prompt_version"] = instruction.prompt_version
         if persona is not None:
             persona_agent = PersonaAgent(persona, self.llm, scope)
-            enforced = await persona_agent.enforce(str(draft.get("draft_text", "")))
-            draft["draft_text"] = enforced
+            enforced = await persona_agent.enforce(
+                str(draft.get("draft_text", "")),
+                slide_context(scope, title, safe_points),
+            )
+            draft["draft_text"] = with_facts_kept(
+                scope, draft, (enforced, *safe_points)
+            )
         return draft
 
     def _cached_raw(self, prompt: str) -> str | None:

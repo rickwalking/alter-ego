@@ -162,13 +162,14 @@ async def test_a_finished_carousel_asks_its_writer(
     script("Outra coisa")
     assert page.slide(3)["approved"] is True
 
-    answer = await _ask(page, _text(page))
+    answer = await _ask(page, _text(page).split()[0])
 
     assert answer.status_code == 200, answer.text
     changed = answer.json()["text"]
     saved = await page.put({"index": 3, "texts": {"pt": {"heading": changed}}})
     assert saved.status_code == 200, saved.text
-    assert (_text(page), page.slide(3)["approved"]) == ("Outra coisa", False)
+    assert (_text(page), page.slide(3)["approved"]) == (changed, False)
+    assert changed.startswith("Outra coisa ")
 
 
 # Scenario: No model answers

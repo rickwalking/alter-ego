@@ -1,6 +1,7 @@
 /**
  * Gherkin: tests/features/item-colors-ae0763.feature
  * Gherkin: tests/features/closing-line-ae0763.feature
+ * Gherkin: tests/features/studio-modes-ae0784.feature
  */
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -116,6 +117,49 @@ describe("the colours of one point", () => {
     await press("Look");
     await press("Back to the original");
     await savedParts({});
+  });
+});
+
+describe("the source of a slide", () => {
+  const sourced = (name: string): void => {
+    const slide = api.slides[0]!;
+    slide.texts = {
+      pt: { ...slide.texts.pt, source_line: name },
+      en: { ...slide.texts.en, source_line: "National Museum" },
+    };
+  };
+
+  // Scenario: The source in the list of texts
+  it("is changed like the other texts", async () => {
+    sourced("Museu");
+    await open();
+    await press(/^Source/);
+    const field = screen.getByRole("textbox", { name: "Text" });
+    await userEvent.type(field, " Nacional");
+    await waitFor(
+      () => expect(api.slides[0]?.texts.pt?.source_line).toBe("Museu Nacional"),
+      PATIENT,
+    );
+  });
+
+  // Scenario: A source without a name
+  it("is named by the page when it is empty", async () => {
+    sourced("");
+    api.found = [
+      {
+        code: "source_line_empty",
+        message: "The source has no name",
+        slide_index: 1,
+        locale: "pt",
+        field: "source_line",
+        blocking: true,
+      },
+    ];
+    await open();
+    const checks = screen.getByRole("region", { name: "Before you approve" });
+    expect(
+      within(checks).getByText(/The source has no name/),
+    ).toBeInTheDocument();
   });
 });
 

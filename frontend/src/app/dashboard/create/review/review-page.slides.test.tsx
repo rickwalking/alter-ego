@@ -117,7 +117,9 @@ describe("what the reviewer found", () => {
     expect(screen.getByText("1 point for you to look at")).toBeVisible();
     const found = screen.getByRole("region", { name: "What the review found" });
     expect(
-      within(found).getByText("PT body: Two ideas on one slide"),
+      within(found).getByText(
+        "Main text in Portuguese: Two ideas on one slide",
+      ),
     ).toBeVisible();
     expect(
       screen.getByRole("button", {

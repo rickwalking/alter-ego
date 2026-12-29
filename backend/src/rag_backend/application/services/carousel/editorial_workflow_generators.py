@@ -1,13 +1,12 @@
 """Phase artifact generation helpers for the editorial workflow service.
 
 DISTINCTNESS_REDRAFT_NOTE is fed to a re-draft when a body is a near-duplicate;
-PARSE_FAILURE_REDRAFT_NOTE is fed to the single bounded re-draft when a slide's copy
-could not be parsed into localized presentation payloads.
+PARSE_FAILURE_REDRAFT_NOTE to the one re-draft of a slide whose copy did not parse.
 """
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from functools import partial
 
 import structlog
@@ -39,6 +38,10 @@ from rag_backend.application.services.carousel.research_synthesis import (
 from rag_backend.application.services.carousel.slide_policy_context import (
     slide_policy_context,
 )
+from rag_backend.application.services.carousel.source_settling import (
+    agent_for_sources,
+    settle_sources,
+)
 from rag_backend.application.services.carousel.workflow_state import (
     CarouselWorkflowState,
 )
@@ -59,6 +62,7 @@ from rag_backend.domain.run_work import (
     WorkCount,
     tell_work,
 )
+from rag_backend.domain.source_lines import SourceBook
 
 from .editorial_workflow_support import EditorialWorkflowStartInput
 
@@ -89,7 +93,8 @@ class SlideDraftGenerationParams:
     the model its rejected copy to diff against (which also busts the cache). mode is
     the project's content mode (role contract, POV thesis). concurrency is how many
     slides are drafted at once. only_slides limits a scoped revision to these slide
-    indexes (None: all); every slide still sees the whole outline as context.
+    indexes (None: all); every slide still sees the whole outline as context. book is
+    what is known about the sources (None: the source lines are not touched).
     """
 
     outline: list[dict[str, object]]
@@ -101,14 +106,15 @@ class SlideDraftGenerationParams:
     concurrency: int = DEFAULT_CONTENT_DRAFT_CONCURRENCY
     only_slides: frozenset[int] | None = None
     rubric: CarouselRubric | None = None
+    book: SourceBook | None = None
 
 
 @dataclass(frozen=True)
 class ContentRegenInputs:
     """Revision notes + prior drafts bundled for one content regeneration.
 
-    mode is the project's content mode and rubric its quality rubric; scope is the
-    slides a scoped revision may change (None: the whole deck).
+    mode is the project's content mode, rubric its quality rubric, book its sources;
+    scope is the slides a scoped revision may change (None: the whole deck).
     """
 
     revision_notes: list[str]
@@ -116,6 +122,7 @@ class ContentRegenInputs:
     mode: ContentModeBrief | None = None
     scope: frozenset[int] | None = None
     rubric: CarouselRubric | None = None
+    book: SourceBook | None = None
 
 
 async def generate_outline(
@@ -186,6 +193,7 @@ class _SlideDraftRunner:
     revision_notes: str
     previous_drafts: list[dict[str, object]] = field(default_factory=list)
     mode: ContentModeBrief | None = None
+    book: SourceBook | None = None
 
     def _policy_at(self, index: int) -> SlidePolicyContext | None:
         """The slide's contract (and POV inputs) for role contracts."""
@@ -226,11 +234,29 @@ class _SlideDraftRunner:
             policy=self._policy_at(index),
             prompts=prompts_of(self.mode),
         )
-        return normalize_slide_draft({**slide, **draft})
+        return settle_sources(normalize_slide_draft({**slide, **draft}), self.book)
 
     @staticmethod
     def _key_points(slide: dict[str, object]) -> list[str]:
         return [str(p) for p in slide.get(_KEY_POINTS_KEY, []) if isinstance(p, str)]
+
+
+def _runner(
+    agent: ContentDraftAgent, params: SlideDraftGenerationParams
+) -> _SlideDraftRunner:
+    """The drafter of one carousel, knowing its rubric and the pages it may name."""
+    return _SlideDraftRunner(
+        content_agent=agent_for_sources(
+            agent_for_rubric(agent, params.rubric), params.book
+        ),
+        outline=params.outline,
+        persona=params.persona,
+        persona_context=_learned_persona_context(params),
+        revision_notes=_joined_revision_notes(params.revision_notes),
+        previous_drafts=params.previous_drafts or [],
+        mode=params.mode,
+        book=params.book,
+    )
 
 
 def _others(bodies: list[str], index: int) -> list[str]:
@@ -281,15 +307,7 @@ async def generate_slide_drafts(
     order). Each draft only sees its siblings' OUTLINE context, never a
     sibling's fresh draft; near-duplicates are caught and re-drafted after.
     """
-    runner = _SlideDraftRunner(
-        content_agent=agent_for_rubric(content_agent, params.rubric),
-        outline=params.outline,
-        persona=params.persona,
-        persona_context=_learned_persona_context(params),
-        revision_notes=_joined_revision_notes(params.revision_notes),
-        previous_drafts=params.previous_drafts or [],
-        mode=params.mode,
-    )
+    runner = _runner(content_agent, params)
     positions = _positions(params)
     count = WorkCount(WORK_WRITING, len(positions))
     await count.begin()
@@ -320,18 +338,8 @@ def build_slide_draft_retry(
     ``slide_index``) with an explicit parse-failure note, returning the fresh
     normalized draft or ``None`` when the index is unknown.
     """
-    runner = _SlideDraftRunner(
-        content_agent=agent_for_rubric(content_agent, params.rubric),
-        outline=params.outline,
-        persona=params.persona,
-        persona_context=_learned_persona_context(params),
-        revision_notes=_joined_revision_notes([
-            PARSE_FAILURE_REDRAFT_NOTE,
-            *(params.revision_notes or []),
-        ]),
-        previous_drafts=params.previous_drafts or [],
-        mode=params.mode,
-    )
+    notes = [PARSE_FAILURE_REDRAFT_NOTE, *(params.revision_notes or [])]
+    runner = _runner(content_agent, replace(params, revision_notes=notes))
     positions = {
         int(slide.get(_SLIDE_INDEX_KEY, position + 1) or position + 1): position
         for position, slide in enumerate(params.outline)

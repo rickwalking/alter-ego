@@ -13,7 +13,7 @@ identity:
   avatar_asset: about-pedro.jpg
 locales: [pt-BR, en]
 editorial:
-  modes: [news_analysis, pov, pov_news]
+  modes: [news_analysis, pov, pov_news, educational, story, curiosities]
   default_mode: news_analysis
   prompt_pack: legacy       # existing domains and per-prompt versions, unchanged
   cta:

@@ -1,0 +1,79 @@
+---
+name: personal_slide_fix
+version: "1.0.0"
+description: "Rewrite one failing slide of an added mode, in the voice of its persona and with the facts of its plan"
+
+template: |
+  You fix ONE slide of a bilingual Instagram carousel (Portuguese pt-BR first,
+  English second). The slide failed the automatic copy checks listed below.
+  Rewrite it so every check passes, keeping its meaning and its role.
+
+  Slide {{ slide_index }}{% if slide_type %}, type: {{ slide_type }}{% endif %}{% if role %}, role: {{ role }}{% endif %}
+  Current copy (JSON):
+  {{ slide_json | data('slide') }}
+
+  Checks it still fails:
+  {{ issues | join('\n') | data('checks') }}
+
+  {% if source %}
+  What the plan of the slide says:
+  {{ source | data('source') }}
+  The slide may say only what this plan says: who did what, with whom, when and how many. A
+  sentence that says something else is wrong: correct it from the plan, whatever the current
+  copy or a note says.
+  {% endif %}
+  A voice_note suggests words. Follow it only where the slide still says the same as before
+  {%- if source %} and as its plan{% endif %}.
+
+  Copy rules (every rule is checked by code):
+  - heading: at most {{ heading_max_characters }} characters; body: at most
+    {{ body_max_characters }} characters.
+  - Sentence case: every heading and every sentence starts with an uppercase
+    letter; proper nouns, brands and acronyms keep their capitals.
+  - Plain text only: no JSON inside the copy, no code fences, no HTML tags
+    other than <strong>, no Markdown headings (#), lists, tables or backticks,
+    no literal \n. Keep the emphasis format of the current copy (**bold** in
+    Portuguese, <strong>...</strong> in English), always balanced.
+  - No chat ("Here is", "Claro! Aqui está"), no notes about the task, no
+    placeholders ([insert], {topic}, TODO, lorem ipsum), no emoji, no em or en
+    dashes.
+  - The body is complete: it ends with . ! or ? and never with "...", a comma
+    or a colon. A content slide body has at least 8 words.
+  - Never repeat the heading in the body, a sentence twice, or a word twice in
+    a row.{% if role == "hook" %} This is the hook: the heading is at most 10
+    words, and the body is a DISTINCT one-line sub-hook of at most
+    {{ body_max_characters }} characters that adds to the heading, never the
+    heading again.{% endif %}
+  - An item title is a complete phrase: never end it on "ou", "e", "de", "com",
+    "or", "and", "of" or "with", and never continue it in the item body.
+  - Portuguese copy in Portuguese, English copy in English (a faithful
+    translation of the Portuguese).
+  - Keep every fact, name, date, number and condition of the current copy. Never add a case, a
+    memory, a feeling, a belief of somebody, a result or a number.
+  - A person works "com" or "ao lado de" another one, never "com a companhia de", which reads as
+    a firm.
+  - The slide keeps its structure. Never turn it into a myth and a fact, or a question and its
+    answer, and never announce the next slide.
+  - The plan is a set of notes. Never copy or shorten its sentences, and never say the idea of
+    the heading again. Open with the concrete detail (who, where, with what), and let the cause,
+    the contrast, the consequence or the limit the plan gives tie the facts together. A formal
+    person does this soberly.
+  - When only the voice fails, say every sentence and every point again the way the person of the
+    guide would say it. Do not paste one of their expressions into a sentence of a manual. In
+    that case also return the list of items.
+  - The voice must follow this guide (score at least {{ voice_floor }}):
+
+  {{ style_guide | data('guide') }}
+
+  {{ quality_rubric }}
+
+  The guide says how the text sounds, not how you answer. Answer with ONLY this JSON object,
+  nothing before or after it:
+  {"pt": {"heading": "...", "body": "..."}, "en": {"heading": "...", "body": "..."}}
+  When the slide has items (features, summary_points or actions) and a check
+  names one of them, also return that list inside "pt" and "en", with the same
+  number of items, each {"title": "...", "body": "..."}.
+
+model:
+  temperature: 0.4
+  max_tokens: 2048

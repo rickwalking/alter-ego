@@ -13,6 +13,7 @@ from rag_backend.domain.constants.image_style_prompts import (
     IMAGE_STYLE_PROMPT_VERSION,
 )
 from rag_backend.domain.constants.prompt_packs import (
+    PROMPT_PACK_AUTHOR,
     PROMPT_PACK_LEGACY,
     PromptCapability,
 )
@@ -103,8 +104,8 @@ def caption_prompt(project: CarouselProject, source: CaptionSource) -> RenderedP
     """The caption prompt of the project's pack and mode.
 
     A "Ponto de Vista" project gives the slide-1 hook and the owner's thesis; the
-    source footer of a ``pov_news`` project is appended by code afterwards. Only a
-    company's caption reads the slide texts; the personal prompts take the titles.
+    source footer of a ``pov_news`` project is appended by code afterwards. The first
+    personal prompts take the titles only; every other caption reads the slide texts.
     """
     from rag_backend.agents.prompts.registry import (  # integrity-ok: baselined pair
         render_scoped_prompt,
@@ -128,10 +129,10 @@ def caption_prompt(project: CarouselProject, source: CaptionSource) -> RenderedP
             "cta_goal": cta_goal,
         }
     scope = replace(project_prompts(project), notes=source.notes)
-    if scope.other_author and scope.pack == PROMPT_PACK_LEGACY:
+    if scope.prompt_files == PROMPT_PACK_AUTHOR:
         variables["topic"] = sanitize_model_copy(project.topic)
         variables["audience"] = sanitize_model_copy(project.audience)
-    if scope.pack != PROMPT_PACK_LEGACY:
+    if scope.mode_pack != PROMPT_PACK_LEGACY:
         variables["slide_texts"] = source.texts
     return render_scoped_prompt(scope, PromptCapability.CAPTION, variables)
 
@@ -229,7 +230,7 @@ def build_slide_fix_prompt(
         SLIDE_FIX_PROMPT_VERSION,
     )
 
-    if prompts.pack != PROMPT_PACK_LEGACY:
+    if prompts.mode_pack != PROMPT_PACK_LEGACY:
         return render_scoped_prompt(prompts, PromptCapability.SLIDE_FIX, variables).text
     prompt_text, _ = render_prompt(
         SLIDE_FIX_PROMPT_DOMAIN,

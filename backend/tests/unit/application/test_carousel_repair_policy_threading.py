@@ -188,6 +188,12 @@ class TestFullChainEndToEnd:
             project_id=pid,
             slide_drafts=_lowercase_proper_noun_drafts(),
             policy_version=threaded,
+            translations_en={
+                2: {
+                    "heading": "How Claude changes everything",
+                    "body": "A short clean body sample about Claude.",
+                }
+            },
         )
         updates = await build_fail_closed_review_updates(command)
         report = updates["presentation_validation"]

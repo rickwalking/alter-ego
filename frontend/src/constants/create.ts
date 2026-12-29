@@ -180,9 +180,25 @@ export const CONTENT_MODES = {
   POV: "pov",
   /** News analysis through the owner's point of view. */
   POV_NEWS: "pov_news",
+  /** Teaches one thing; every rule names its source. */
+  EDUCATIONAL: "educational",
+  /** One true story, from the brief or the sources. */
+  STORY: "story",
+  /** Surprising facts; each one names its source. */
+  CURIOSITIES: "curiosities",
 } as const;
 
 export type ContentMode = (typeof CONTENT_MODES)[keyof typeof CONTENT_MODES];
+
+/** Where the name and description of each mode live, under `create.mode`. */
+export const CONTENT_MODE_KEYS: Record<ContentMode, string> = {
+  [CONTENT_MODES.NEWS_ANALYSIS]: "radar",
+  [CONTENT_MODES.POV]: "pov",
+  [CONTENT_MODES.POV_NEWS]: "povNews",
+  [CONTENT_MODES.EDUCATIONAL]: "educational",
+  [CONTENT_MODES.STORY]: "story",
+  [CONTENT_MODES.CURIOSITIES]: "curiosities",
+};
 
 /** "Ponto de Vista" input limits (growth plan 16.3 A). */
 export const POV_THESIS_MAX_LENGTH = 280;

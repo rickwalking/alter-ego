@@ -8,6 +8,7 @@
     "design_applied": true,
     "design_recovery_hint": null,
     "error_message": null,
+    "final_review": null,
     "image_assets": [
       "/api/carousels/<uuid>/preview/images/slide-1.png",
       "/api/carousels/<uuid>/preview/images/slide-2.png"
