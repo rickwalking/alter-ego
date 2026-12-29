@@ -11,6 +11,7 @@ import { HttpResponse } from "msw";
 import { beforeEach, expect, it, vi } from "vitest";
 import { EDITED_PROJECT, SlideEditorApi } from "@/test/slide-editor-api";
 import { renderWithProviders } from "@/test/utils";
+import { RUNNING_POLL_MS } from "./constants";
 import { SlideEditorPage } from "./index";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
@@ -282,4 +283,33 @@ it("asks about the slides there are now, not those read earlier", async () => {
   await suggestion();
   expect(api.asked).toHaveLength(1);
   expect(api.asked[0]).toMatchObject({ based_on: "finished" });
+});
+
+// Scenario: The files are still being made
+it("opens by itself once the slides can be edited again", async () => {
+  api.serve();
+  const page = (
+    <SlideEditorPage projectId={EDITED_PROJECT} fontClassName="font" />
+  );
+  const { rerender } = renderWithProviders(page);
+  await screen.findByRole("heading", { name: "Seguro de vida" });
+  rerender(<p>elsewhere</p>);
+
+  api.instead.open = () =>
+    HttpResponse.json(
+      {
+        detail: { code: "slides_not_ready", slide_index: null, issues: [] },
+      },
+      { status: 422 },
+    );
+  rerender(page);
+  await screen.findByRole("alert");
+  expect(screen.queryByRole("heading", { name: "Seguro de vida" })).toBeNull();
+
+  delete api.instead.open;
+  await screen.findByRole(
+    "heading",
+    { name: "Seguro de vida" },
+    { timeout: RUNNING_POLL_MS * 2 },
+  );
 });

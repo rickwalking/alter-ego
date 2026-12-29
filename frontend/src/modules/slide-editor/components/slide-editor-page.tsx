@@ -7,7 +7,7 @@ import { NeonButton } from "@/components/atoms/neon-button";
 import { DASHBOARD_ROUTES } from "@/constants/dashboard-routes";
 import { cn } from "@/lib/utils";
 import { REFUSAL_CODES } from "../constants";
-import { useSlideEditorQuery } from "../hooks/use-slide-queries";
+import { useCurrentSlides } from "../hooks/use-slide-queries";
 import { refusalOf } from "../lib/refusal";
 import type {
   EditorUnavailableProps,
@@ -42,18 +42,13 @@ function EditorUnavailable({
   );
 }
 
-/**
- * Opens the slides of a carousel to edit them as they look. It waits for the slides there
- * are now: those read earlier may have moved on, and the API refuses work on them.
- */
+/** Opens the slides of a carousel to edit them as they look. */
 export function SlideEditorPage({
   projectId,
   fontClassName,
   step,
 }: Readonly<SlideEditorPageProps>): React.ReactElement {
-  const query = useSlideEditorQuery(projectId);
-  const { error, refetch, isFetchedAfterMount } = query;
-  const data = isFetchedAfterMount ? query.data : undefined;
+  const { data, error, refetch } = useCurrentSlides(projectId);
   const [opened, setOpened] = useState<OpenedEditor>({
     times: 0,
     made: null,

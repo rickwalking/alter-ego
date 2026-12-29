@@ -26,7 +26,7 @@ Seen on the live site: four requests in a row were refused and the page only sai
 ## Scope
 
 - A suggestion can be asked for a slide of a finished carousel. Accepting it is an ordinary edit, which opens the slide.
-- The editor opens with the slides there are now.
+- The editor opens with the slides there are now, or says that they cannot be edited yet and waits.
 
 ## Non-Goals
 
@@ -37,13 +37,14 @@ Seen on the live site: four requests in a row were refused and the page only sai
 - [x] WHEN a suggestion is asked on a finished carousel THEN it SHALL come back like on any other slide.
 - [x] WHEN it is accepted THEN the slide SHALL no longer count as approved.
 - [x] WHEN the carousel moved on since the page read it THEN the editor SHALL open with what there is now.
+- [x] WHEN the slides cannot be edited yet, as while the files are made, THEN the page SHALL say so and open them by itself.
 - [x] WHEN a slide is approved before the final review THEN asking SHALL still be refused.
 - [ ] Seen on the live site.
 
 ## Gherkin Scenarios
 
 - `backend/tests/features/slide_reword_ae0709.feature`: "A finished carousel asks its writer too"
-- `frontend/tests/features/slide-reword-ae0709.feature`: "The carousel moved on since the page last read it"
+- `frontend/tests/features/slide-reword-ae0709.feature`: "The carousel moved on since the page last read it", "The files are still being made"
 
 ## Repro Steps
 

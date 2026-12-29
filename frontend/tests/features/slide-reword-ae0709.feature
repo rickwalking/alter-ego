@@ -55,3 +55,8 @@ Feature: Ask the writer for other words
     Given slides read before the carousel was finished
     When the editor is opened again and other words are asked
     Then they are asked about the slides there are now
+
+  Scenario: The files are still being made
+    Given slides read before the last step began
+    When the editor is opened while they cannot be edited
+    Then the page says so and opens them by itself once they can

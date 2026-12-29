@@ -2822,7 +2822,7 @@
       "waiting": "There are changes in the slide editor that are not applied yet. If you approve now, they are left out.",
       "waitingLink": "Finish or undo the changes",
       "loading": "Opening the slides",
-      "notReady": "The slides are not written yet. Come back when the texts are ready.",
+      "notReady": "The slides cannot be edited yet. This page opens them by itself when they are ready.",
       "failed": "The slides could not be opened.",
       "retry": "Try again",
       "back": "Back to the carousel"
