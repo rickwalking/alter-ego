@@ -43,15 +43,12 @@ Chosen: **option 3**. A profile (option 1) also carries identity, voice and rule
 - A slide whose text does not fit at the smallest size is marked by the family. The export refuses it and names it, and so does
   the approval of that slide in the editor, also when nobody changed the text.
 
-### Join note: the source of a slide
+### The source of a slide
 
-#501 draws the source with `with_source_line` in `html_template.py`. A family is drawn before that call, so it shows the
-source itself: `reading.py` takes the slide's `source_line`, and every composition has a place for it. When both are on main:
-
-- `nodes/design.py` leaves `source_line` empty only for the insurance template
-  (`drawn_template(project) == TEMPLATE_ETIQUETA`), not for a family.
-- `SOURCE_KEY` in `families/contract.py` becomes `SOURCE_LINE_KEY` of `domain/citations.py`.
-- `source_line` is among the marked texts of `text_marks.py`, so that it can be edited on the slide.
+The other templates get the source from `with_source_line` in `html_template.py`. A family is drawn before that call, so it
+shows the source itself: `reading.py` takes the slide's `source_line`, and every composition has a place for it.
+`nodes/design.py` leaves `source_line` empty only for the insurance template, not for a family. It is one of the marked texts
+of `text_marks.py`, so it can be edited on the slide.
 
 ### Consequences
 
