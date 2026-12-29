@@ -47,6 +47,21 @@ Feature: Draw a carousel with a design family
     When a person approves it
     Then the approval looks at its texts, which it does not for the studio design
 
+  Scenario: Every slide of a real carousel is approved and its files are made
+    Given a carousel of seven slides as the pipeline wrote it, in two languages
+    And a number drawn so large that the box of its line is taller than the slide
+    When a person approves each slide
+    Then no text is said to be too large, and each language gets its seven files
+
+  Scenario: A drawn number that is really cut is still refused
+    Given a drawn number whose letters pass the edge of the slide
+    Then its slide is named
+
+  Scenario: The refusal says which text is too long
+    Given a text three times as long as the slide can show
+    When a person approves the slide
+    Then the refusal names the slide, the language and the text
+
   Scenario: The source of a slide has a place
     Given a slide that names its source
     Then every composition shows it at the foot, over no other text

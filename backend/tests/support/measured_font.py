@@ -2,21 +2,31 @@
 
 The families load their fonts from Google Fonts, which a test must not need. Where a
 text breaks depends only on how wide each letter is, so a box of that width stands in for
-the letter.
+the letter. Its lines are as high as the real font's, which decides what seems to stand
+out of a slide.
 """
 
 from __future__ import annotations
 
 import json
 import struct
+from dataclasses import dataclass
 
 from rag_backend.application.services.carousel_template.families.type_fit import (
     WIDTHS_DIR,
 )
 
 _UNITS = 1000
-_ASCENT, _DESCENT = 900, -300
 _BOX = 500
+
+
+@dataclass(frozen=True)
+class Measured:
+    """The widths of a font, and how high its lines are over and under their foot."""
+
+    widths: str
+    ascent: int
+    descent: int
 
 
 def _box(width: int) -> bytes:
@@ -60,16 +70,18 @@ def _name() -> bytes:
     return struct.pack(">HHH", 0, 4, 6 + len(records)) + records + text
 
 
-def _os2(codes: list[int]) -> bytes:
+def _os2(codes: list[int], font: Measured) -> bytes:
     start = struct.pack(">hHHHH", 500, 400, 5, 0, 0) + struct.pack(">10h", *[0] * 10)
     middle = struct.pack(">h10s4I4s", 0, b"\0" * 10, 0, 0, 0, 0, b"TEST")
     first, last = min(codes), min(max(codes), 0xFFFF)
     end = struct.pack(">HHH", 0x40, first, last)
-    lines = struct.pack(">hhhHH", _ASCENT, _DESCENT, 0, _ASCENT, -_DESCENT)
+    lines = struct.pack(
+        ">hhhHH", font.ascent, -font.descent, 0, font.ascent, font.descent
+    )
     return struct.pack(">H", 0) + start + middle + end + lines
 
 
-def _tables(widths: dict[str, int]) -> dict[bytes, bytes]:
+def _tables(widths: dict[str, int], font: Measured) -> dict[bytes, bytes]:
     codes = sorted(ord(letter) for letter in widths)
     advances = [_UNITS, *(widths[chr(code)] for code in codes)]
     spaces = {ord(" "), 0xA0}
@@ -81,17 +93,17 @@ def _tables(widths: dict[str, int]) -> dict[bytes, bytes]:
         offsets.append(offsets[-1] + len(glyph))
     count = len(glyphs)
     return {
-        b"OS/2": _os2(codes),
+        b"OS/2": _os2(codes, font),
         b"cmap": _cmap(codes),
         b"glyf": b"".join(glyphs),
         b"head": struct.pack(
             ">IIIIHHQQhhhhHHhhh",
             *(0x10000, 0x10000, 0, 0x5F0F3CF5, 0, _UNITS, 0, 0),
-            *(0, 0, max(advances), _ASCENT, 0, 8, 2, 1, 0),
+            *(0, 0, max(advances), font.ascent, 0, 8, 2, 1, 0),
         ),
         b"hhea": struct.pack(
             ">IhhhH11hH",
-            *(0x10000, _ASCENT, _DESCENT, 0, max(advances)),
+            *(0x10000, font.ascent, -font.descent, 0, max(advances)),
             *(0, 0, max(advances), 1, 0, 0, 0, 0, 0, 0, 0, count),
         ),
         b"hmtx": b"".join(struct.pack(">Hh", each, 20) for each in advances),
@@ -107,10 +119,10 @@ def _sum(data: bytes) -> int:
     return sum(struct.unpack(f">{len(padded) // 4}I", padded)) & 0xFFFFFFFF
 
 
-def measured_font(filename: str) -> bytes:
-    """The font for the widths written down in ``filename``."""
-    widths = json.loads((WIDTHS_DIR / filename).read_text(encoding="utf-8"))
-    tables = _tables(widths)
+def measured_font(font: Measured) -> bytes:
+    """The font for the widths written down in ``font``."""
+    widths = json.loads((WIDTHS_DIR / font.widths).read_text(encoding="utf-8"))
+    tables = _tables(widths, font)
     count = len(tables)
     power = 1 << (count.bit_length() - 1)
     head = struct.pack(
@@ -126,4 +138,4 @@ def measured_font(filename: str) -> bytes:
     return head + directory + body
 
 
-__all__ = ["measured_font"]
+__all__ = ["Measured", "measured_font"]

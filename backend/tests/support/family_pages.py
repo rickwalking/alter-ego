@@ -18,13 +18,13 @@ from rag_backend.infrastructure.external.playwright_export import (
     open_page,
 )
 from tests.support.family_deck import CHOSEN, FACE, KINDS, PICTURE
-from tests.support.measured_font import measured_font
+from tests.support.measured_font import Measured, measured_font
 
 FONT_FILES = {
-    "Knewave": "knewave-400.json",
-    "Baloo 2": "baloo-2-700.json",
+    "Knewave": Measured("knewave-400.json", 1169, 385),
+    "Baloo 2": Measured("baloo-2-700.json", 1078, 524),
 }
-"""The fonts of the families and the widths that stand in for them."""
+"""The fonts of the families and the measures that stand in for them."""
 
 _OUTSIDE = re.compile(r"^https?://")
 

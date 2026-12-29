@@ -54,6 +54,9 @@ No database change is needed.
   the family's colour as fallback, so that an item can be coloured.
 - **Sizes come from `fit`.** A list uses one size for all items. Never cut a text; the export refuses a slide whose text does
   not fit.
+- **Large drawn letters are measured by their ink.** A number drawn as svg text is refused when its letters pass the edge,
+  not when the taller box of its line does. The test fonts have the line heights of the real ones: give yours in
+  `tests/support/family_pages.py`.
 - **Say when it does not fit.** `DrawnSlide.fits` is False when a text is too long even at its smallest size. Offer other
   compositions first with `first_that_fits`: a smaller title, then no picture. Texts follow each other down the slide, so one
   that is too long leaves at the foot and never lies on another panel.

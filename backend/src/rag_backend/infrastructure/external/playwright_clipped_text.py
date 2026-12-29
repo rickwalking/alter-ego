@@ -2,6 +2,10 @@
 
 The export's layout checks cover the slides with a layout contract. A larger text can
 also run out of a card of any other slide, where the picture would show half a line.
+
+The box of a line is taller than its letters, by more than a quarter of the size in some
+fonts. A drawing sets its letters by their foot and not by that box, so a very large
+number would seem to leave a slide it is well inside of: there the letters are measured.
 """
 
 from __future__ import annotations
@@ -20,14 +24,30 @@ _ORIGIN = "http://slides.invalid/"
 
 _CLIPPED_SLIDES_SCRIPT = """
 (selector) => {
+  const brush = document.createElement('canvas').getContext('2d');
+  const drawnLetters = (text, own, box) => {
+    const drawing = text.parentElement;
+    if (!(drawing instanceof SVGTextContentElement)) return box;
+    brush.font = `${own.fontStyle} ${own.fontWeight} ${own.fontSize} ${own.fontFamily}`;
+    const letters = brush.measureText(text.data.trim());
+    const matrix = drawing.getScreenCTM();
+    const foot = drawing.getStartPositionOfChar(0).matrixTransform(matrix).y;
+    const scale = Math.hypot(matrix.c, matrix.d);
+    return {
+      left: box.left, right: box.right, width: box.width,
+      top: foot - letters.actualBoundingBoxAscent * scale,
+      bottom: foot + letters.actualBoundingBoxDescent * scale,
+    };
+  };
   const clippedBy = (text, slide) => {
     const own = getComputedStyle(text.parentElement);
     if (own.visibility === 'hidden') return false;
     const range = document.createRange();
     range.selectNodeContents(text);
-    const drawn = range.getBoundingClientRect();
+    const drawn = drawnLetters(text, own, range.getBoundingClientRect());
     if (!drawn.width) return false;
-    const leading = parseFloat(own.fontSize) / 4;
+    const isDrawing = text.parentElement instanceof SVGTextContentElement;
+    const leading = isDrawing ? 2 : parseFloat(own.fontSize) / 4;
     const outside = (box) =>
       drawn.top < box.top - leading || drawn.bottom > box.bottom + leading
       || drawn.left < box.left - leading || drawn.right > box.right + leading;
