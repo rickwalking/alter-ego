@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { useTranslations } from "next-intl";
+import { AppearanceSwitch } from "@/components/appearance-switch";
 import { NEON_CYAN, TEXT, TEXT_DIM, TEXT_MUTED } from "@/constants/neon";
 
 export function LoginHeader() {
@@ -65,13 +66,14 @@ export function CompanyLoginHeader(): React.ReactElement {
   const t = useTranslations("common");
   return (
     <header
-      className="px-6 py-5 text-lg font-bold"
+      className="flex flex-wrap items-center justify-between gap-3 px-6 py-5"
       style={{
         color: TEXT,
         borderBottom: "1px solid rgb(var(--rgb-fg) / 0.1)",
       }}
     >
-      {t("appName")}
+      <span className="text-lg font-bold">{t("appName")}</span>
+      <AppearanceSwitch />
     </header>
   );
 }
