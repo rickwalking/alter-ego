@@ -166,12 +166,10 @@ def content_approve_blocker(state: Mapping[str, object]) -> str | None:
 
 
 def slides_in_own_words(state: Mapping[str, object]) -> frozenset[str]:
-    """The voice score keys of the slides that still say what a person wrote."""
-    from rag_backend.application.services.carousel.claims_approval import (
-        written_by_person,
-    )
+    """The voice score keys of the slides that say what a person wrote, or nothing."""
+    from rag_backend.application.services.carousel.claims_approval import not_judged
 
-    return written_by_person(state)
+    return not_judged(state)
 
 
 def slides_in_config(slides_config: str) -> int:

@@ -1,7 +1,8 @@
 """What an approval approves, and which voice scores hold it.
 
 A person who rewrites a slide answers for its words in every studio, so its voice
-score does not hold the approval. The slide's score entry keeps the fingerprint of
+score does not hold the approval. Neither does the score of a last slide that draws no
+word of its own. The slide's score entry keeps the fingerprint of
 those words: once the slide says something else, its score holds again. The claim,
 wording and format rules are not touched.
 """
@@ -12,6 +13,7 @@ from collections.abc import Mapping
 from typing import cast
 
 from rag_backend.application.services.carousel.persona_slide_scoring import (
+    has_no_voice,
     person_mark,
     says_person_text,
     spoken_words,
@@ -84,9 +86,26 @@ def written_by_person(state: Mapping[str, object]) -> frozenset[str]:
     )
 
 
+def without_words(state: Mapping[str, object]) -> frozenset[str]:
+    """The score keys of the last slides that draw no word written for them."""
+    slides = resolve_presentation_review_from_state(state).get(
+        WORKFLOW_STATE_LOCALIZED_SLIDES_KEY
+    )
+    return frozenset(
+        PERSONA_SCORE_SLIDE_KEY.format(index=slide.get(STATE_FIELD_SLIDE_INDEX))
+        for slide in (slides if isinstance(slides, list) else [])
+        if isinstance(slide, Mapping) and has_no_voice(slide)
+    )
+
+
+def not_judged(state: Mapping[str, object]) -> frozenset[str]:
+    """The score keys that hold nothing: a person's text, or no text at all."""
+    return written_by_person(state) | without_words(state)
+
+
 def held_scores(state: Mapping[str, object]) -> dict[str, object]:
-    """The scores that can hold the approval: all but those of a person's text."""
-    ours = written_by_person(state)
+    """The scores that can hold the approval: all but those not judged."""
+    ours = not_judged(state)
     return {key: entry for key, entry in _scores(state).items() if key not in ours}
 
 
@@ -105,12 +124,13 @@ def slides_under_minimum(state: Mapping[str, object]) -> dict[int, int]:
 
 def page_scores(state: Mapping[str, object]) -> dict[str, object]:
     """The scores as the page reads them: a mark means the gate lets the slide by."""
-    ours = written_by_person(state)
+    ours, silent = written_by_person(state), without_words(state)
     return {
         key: {name: value for name, value in entry.items() if name != PERSON_TEXT_KEY}
         if isinstance(entry, Mapping) and key not in ours
         else entry
         for key, entry in _scores(state).items()
+        if key not in silent
     }
 
 
@@ -165,8 +185,10 @@ def deck_to_approve(
 __all__ = [
     "deck_to_approve",
     "held_scores",
+    "not_judged",
     "page_scores",
     "person_marks",
     "slides_under_minimum",
+    "without_words",
     "written_by_person",
 ]

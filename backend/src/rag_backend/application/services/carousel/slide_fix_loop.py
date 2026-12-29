@@ -144,7 +144,10 @@ async def _rescore(
         return state.target.score, True
     if not _copy_changed(state.target.record, candidate):
         return state.target.score, state.target.unscored_ticks == 0
-    score = await scorer.score(voice_text(candidate))
+    text = voice_text(candidate)
+    if not text:
+        return state.target.score, True
+    score = await scorer.score(text)
     return (state.target.score, False) if score is None else (score, True)
 
 

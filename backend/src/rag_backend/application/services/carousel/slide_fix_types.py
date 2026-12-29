@@ -121,8 +121,8 @@ class SlideTarget:
     ``unscored_ticks`` > 0 means the stored score is stale (the
     judge gave no score for the current copy on that many ticks): the copy
     is re-scored before any rewrite. ``source`` is what the slide cites, on a deck
-    that must cite. ``by_person``: a person wrote its Portuguese words, so its voice
-    score is no issue until they change.
+    that must cite. ``by_person``: a person wrote its Portuguese words, or it draws
+    none, so its voice score is no issue until they change.
     """
 
     slide_index: int
