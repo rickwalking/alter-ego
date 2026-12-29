@@ -21,6 +21,8 @@ in-flight and completed projects keep their frozen semantics.
 | `pov_hook_v1` | AE-0374 (ADR-0021): "Ponto de Vista". 8-10 slides (hook, rehook, pov, 2-4 points, twist, save, cta); only the point slides need artwork; POV copy budgets. Stamped on new POV carousels. |
 | `hero_lower_third_v5`, `pov_hook_v2`, `educational_v2` | The three contracts above with `image_required` on every slide but the CTA (slide 1 of `pov_hook_v2` keeps the owner's photo) and `look: full_picture`: tall 1024x1536 pictures that fill the slide, no text under 24 px, a shade only behind the copy, a subject badge only when it is short, no audience line. Stamped on new carousels. A template that draws its own objects takes neither. |
 | `educational_v1` | AE-0651: explains a rule without news. 7-8 slides (hook, overview, three `rule`, optional `twist`, save, cta). No generated artwork. A `rule` or `twist` slide without a citation is a blocker (`citation_missing`). Stamped on new educational carousels. |
+| `story_v1` | AE-0784: one true story in scenes. 7-8 slides (hook, scene, two or three `event`, turn, meaning, cta), none of them a list. Stamped on new story carousels. |
+| `curiosities_v1` | AE-0784: one surprising fact per slide. 7-8 slides (hook, four or five `fact`, recap, cta). A `fact` slide without a citation is a blocker (`citation_missing`). Stamped on new curiosities carousels. |
 
 ## Look (`look`)
 

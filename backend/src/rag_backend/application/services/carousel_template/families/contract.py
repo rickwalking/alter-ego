@@ -13,9 +13,6 @@ from enum import StrEnum
 from rag_backend.application.services.carousel_template.identity import SlideIdentity
 from rag_backend.domain.slide_fonts import FamilyName
 
-SOURCE_KEY = "source_line"
-"""The name of a slide's source among its texts, in the language that is drawn."""
-
 
 class SlideKind(StrEnum):
     """What a slide has to show; a family draws every kind."""
@@ -121,7 +118,6 @@ class SlideFamily:
 
 
 __all__ = [
-    "SOURCE_KEY",
     "Draw",
     "DrawnSlide",
     "FamilySlide",

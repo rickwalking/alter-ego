@@ -90,6 +90,7 @@ class SlideDict(TypedDict, total=False):
     added: list[dict[str, str]] | None
     closing_line: str | None
     citation: dict[str, str] | None
+    source_line: str | None
     visual: dict[str, object] | None
     text_sizes: dict[str, int] | None
     look: SlideLook | None

@@ -35,9 +35,9 @@ persona:
     - without red tape
     - no red tape
 editorial:
-  modes: [educational, news_analysis]
+  modes: [educational, news_analysis, curiosities]
   default_mode: educational
-  prompt_pack: business/v4
+  prompt_pack: business/v5
   audience: "Adultos que já têm ou estão pensando em um seguro de vida, inclusive o da empresa"
   topics: [quem recebe, o que a apólice cobre, carência, declaração de saúde, prazos da seguradora, seguro da empresa]
   cta:

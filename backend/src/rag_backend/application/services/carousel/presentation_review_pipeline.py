@@ -12,6 +12,9 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from datetime import UTC, datetime
 
+from rag_backend.application.services.carousel.bilingual_parity import (
+    parity_violations,
+)
 from rag_backend.application.services.carousel.editorial_distribution_constants import (
     SLIDE_INDEX_KEY,
 )
@@ -122,13 +125,11 @@ def _validate_single_slide(
         )
         if parity is not None:
             violations.append(parity)
-        violations.extend(
-            translation_violations(
-                TranslationCheckCommand(
-                    presentation_pt, presentation_en, policy, slide_index
-                )
-            )
+        languages = TranslationCheckCommand(
+            presentation_pt, presentation_en, policy, slide_index
         )
+        violations.extend(translation_violations(languages))
+        violations.extend(parity_violations(languages, violations))
     return violations
 
 

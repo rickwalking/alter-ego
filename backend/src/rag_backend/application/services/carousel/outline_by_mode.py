@@ -11,6 +11,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Protocol
 
@@ -42,6 +43,8 @@ from rag_backend.domain.citations import (
     keep_known_citations,
     numbered_sources,
 )
+from rag_backend.domain.constants.carousel import LANGUAGE_PT
+from rag_backend.domain.constants.content_mode import CONTENT_MODE_CURIOSITIES
 from rag_backend.domain.constants.pov_prompts import (
     OUTLINE_CHECK_THESIS_EARLY,
     OUTLINE_FIELD_HOOK_CANDIDATES,
@@ -50,6 +53,7 @@ from rag_backend.domain.constants.pov_prompts import (
 from rag_backend.domain.constants.presentation_roles import (
     VIOLATION_CITATION_MISSING,
 )
+from rag_backend.domain.constants.prompt_packs import PROMPT_PACK_PERSONAL_V1
 from rag_backend.domain.constants.workflow_state_fields import STATE_FIELD_OUTLINE
 from rag_backend.domain.models.outline_revision import (
     OutlineRevision,
@@ -63,12 +67,17 @@ from rag_backend.domain.models.pov_prompts import (
     SizedOutlineRequest,
     SlidePolicyContext,
 )
-from rag_backend.domain.run_work import WORK_PLANNING, RunWork, tell_work
+from rag_backend.domain.models.prompt_scope import PromptScope
+from rag_backend.domain.post_sites import shares_posts
+from rag_backend.domain.run_work import WORK_PLANNING, RunWork, site_of, tell_work
+from rag_backend.domain.source_reference import labelled_texts
 
 logger = structlog.get_logger(__name__)
 
 LOG_HOOK_CANDIDATES_FAILED = "pov_hook_candidates_failed"
 _EARLY_SLIDES = 2
+_ORIGIN = "Origem: {} | {}\n{}"
+_LAST_RESORT = "(vídeo ou rede social: último recurso)"
 
 
 class OutlineAgent(Protocol):
@@ -116,9 +125,36 @@ class ModeOutlineRequest:
         )
 
     def source_texts(self) -> list[str]:
-        """The source documents' text, under their ids when slides must cite them."""
-        texts = [s.get("content", "") for s in self.workflow_input.sources]
-        return numbered_sources(texts) if self.cites_sources else texts
+        """The source documents' text, under their ids when slides must cite them.
+
+        Otherwise each text says which page it is from, or that it is the author's. A
+        mode that weighs its sources reads the origin of each one in its own form.
+        """
+        sources = self.workflow_input.sources
+        named = self.brief is not None and _names_origins(self.brief.prompts)
+        texts = [with_origin(s) if named else s.get("content", "") for s in sources]
+        if self.cites_sources:
+            return numbered_sources(texts)
+        return texts if named else labelled_texts(sources, LANGUAGE_PT)
+
+
+def _names_origins(scope: PromptScope) -> bool:
+    """Whether the mode's prompt weighs one source against another.
+
+    The prompts written before that keep the sources as they always got them.
+    """
+    return scope.mode_pack == PROMPT_PACK_PERSONAL_V1 or (
+        scope.mode == CONTENT_MODE_CURIOSITIES
+    )
+
+
+def with_origin(source: Mapping[str, str]) -> str:
+    """The text of a source after the page and the site it was read on."""
+    text, site = source.get("content", ""), site_of(source.get("url", ""))
+    if not text or site is None:
+        return text
+    where = f"{site} {_LAST_RESORT}" if shares_posts(site) else site
+    return _ORIGIN.format(source.get("title", "").strip() or site, where, text)
 
 
 def known_sources(request: ModeOutlineRequest) -> tuple[str, ...]:
@@ -325,4 +361,5 @@ __all__ = [
     "ensure_citable_sources",
     "generate_outline_for_mode",
     "picked_hook_updates",
+    "with_origin",
 ]

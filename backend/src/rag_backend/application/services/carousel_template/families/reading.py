@@ -19,7 +19,6 @@ from rag_backend.application.services.carousel.types import (
     SlideDict,
 )
 from rag_backend.application.services.carousel_template.families.contract import (
-    SOURCE_KEY,
     FamilySlide,
     Picture,
     Point,
@@ -37,6 +36,7 @@ from rag_backend.application.services.carousel_template.strategies.hook_face imp
 from rag_backend.application.services.carousel_template.strategies.photo_errors import (
     slide_cover_src,
 )
+from rag_backend.domain.citations import SOURCE_LINE_KEY
 from rag_backend.domain.constants import (
     SHARED_IMAGES_DIR_NAME,
     SLIDE_TYPE_CTA,
@@ -157,7 +157,7 @@ def _slide(deck: _Deck, slide: SlideDict) -> FamilySlide:
         body=_text(slide.get("body")),
         picture=_picture(deck, slide),
         language=deck.language,
-        source=_text(cast(Mapping[str, object], slide).get(SOURCE_KEY)),
+        source=_text(cast(Mapping[str, object], slide).get(SOURCE_LINE_KEY)),
     )
     if slide["type"] == SLIDE_TYPE_INTRO:
         extra = _text(slide.get("tldr_strip"))

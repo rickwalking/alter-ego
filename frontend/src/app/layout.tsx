@@ -9,6 +9,7 @@ import { VercelInsights } from "@/components/vercel-insights";
 import { SITE_URL } from "@/constants/api";
 import { NEUTRAL_THEME } from "@/constants/theme";
 import { servedCompanies } from "@/lib/deployment";
+import { getRequestAppearance } from "@/lib/request-appearance";
 import { siteDescription } from "@/lib/page-metadata";
 import { getStudioCompany, isPersonalPage } from "@/lib/studio-company";
 import {
@@ -64,7 +65,7 @@ export async function generateMetadata(): Promise<Metadata> {
  * Root layout. The personal app is dark-mode only: Tailwind's ``dark:`` variant resolves
  * against the ``.dark`` class on ``<html>``, so setting it once here keeps every
  * dark-styled rule active without a toggle or provider. A company's studio
- * is light and takes the neutral theme of `globals.css` instead.
+ * takes the neutral theme of `globals.css` instead, light or dark as the person chose.
  */
 export default async function RootLayout({
   children,
@@ -75,12 +76,14 @@ export default async function RootLayout({
   const locale = await getRequestLocale();
   const personal = await isPersonalPage();
   const company = await getStudioCompany();
+  const appearance = await getRequestAppearance();
 
   return (
     <html
       lang={locale}
       className={personal ? "dark" : undefined}
       data-theme={personal ? undefined : NEUTRAL_THEME}
+      data-appearance={personal ? undefined : appearance}
       suppressHydrationWarning
     >
       <body
@@ -92,6 +95,7 @@ export default async function RootLayout({
             personal={personal}
             company={company}
             switchable={servedCompanies().length > 0}
+            appearance={appearance}
           >
             <QueryProvider>{children}</QueryProvider>
           </DeploymentProvider>

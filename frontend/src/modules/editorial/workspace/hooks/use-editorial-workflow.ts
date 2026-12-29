@@ -25,6 +25,7 @@ import {
 import { useEditorialWorkflowSse } from "./use-editorial-workflow-sse";
 import type {
   RecordedResume,
+  StartFailures,
   StartWorkflowDeps,
   WorkflowCore,
   StartWorkflowInput,
@@ -120,10 +121,13 @@ function withoutStart(
   return state?.current_phase === EDITORIAL_PHASE_BRIEF ? null : state;
 }
 
+/** The API's answer when the mode must cite sources and none was given. */
+const SOURCES_REQUIRED_DETAIL = "outline_sources_required";
+
 async function postWorkflowStart(
   projectId: string,
   input: StartWorkflowInput,
-  failure: string,
+  failures: StartFailures,
 ): Promise<EditorialWorkflowState> {
   const response = await authenticatedFetch(
     API_ENDPOINTS.CAROUSEL_WORKFLOW_START(projectId),
@@ -139,7 +143,10 @@ async function postWorkflowStart(
     },
   );
   if (!response.ok) {
-    throw new Error(await readApiError(response, failure));
+    const detail = await readApiError(response, failures.other);
+    throw new Error(
+      detail === SOURCES_REQUIRED_DETAIL ? failures.noSources : detail,
+    );
   }
   return (await response.json()) as EditorialWorkflowState;
 }
@@ -156,11 +163,10 @@ function useStartWorkflow(
       setError(null);
       setState((known) => known ?? startingState(projectId));
       try {
-        const workflowState = await postWorkflowStart(
-          projectId,
-          input,
-          t("startFailed"),
-        );
+        const workflowState = await postWorkflowStart(projectId, input, {
+          noSources: t("sourcesRequired"),
+          other: t("startFailed"),
+        });
         adoptState(workflowState, { setState, setPhaseEvents });
         workflowStateRef.current = workflowState;
         return workflowState;

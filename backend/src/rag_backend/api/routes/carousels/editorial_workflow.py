@@ -43,6 +43,9 @@ from rag_backend.api.routes.carousels.editorial_workflow_routes_layouts import (
     apply_checklist_slides,
     with_checklist_slides,
 )
+from rag_backend.api.routes.carousels.editorial_workflow_routes_review import (
+    with_final_review,
+)
 from rag_backend.api.routes.carousels.editorial_workflow_routes_support import (
     build_editorial_workflow_service,
     build_editorial_workflow_state_response,
@@ -63,6 +66,7 @@ from rag_backend.api.routes.carousels.editorial_workflow_run_metadata import (
     RunMetadataInput,
     apply_run_metadata,
 )
+from rag_backend.api.routes.carousels.revise_with_edits import edits_taken_along
 from rag_backend.api.schemas.carousel_conflict import CarouselConflictResponse
 from rag_backend.api.schemas.carousel_workflow import (
     EditorialWorkflowResumeAcceptedResponse,
@@ -159,7 +163,10 @@ async def get_editorial_workflow_state(
         phase_progress=view.phase_progress,
         lock_version=view.lock_version,
     )
-    response = apply_checklist_slides(response, project.to_entity())
+    entity = project.to_entity()
+    response = await with_final_review(
+        db, apply_checklist_slides(response, entity), (entity, view.state)
+    )
     turn = await run_turn(db, str(project_id))
     return apply_run_metadata(
         response,
@@ -368,6 +375,10 @@ async def accept_resume(
         ),
     )
     await ensure_structured_feedback_allowed(engine, str(project_id), body)
+    structured = call.clean_feedback or sanitize_structured_feedback(
+        body.structured_feedback
+    )
+    edits = await edits_taken_along(db, engine, (str(project_id), body))
     new_lock_version = await bump_resume_lock_version(
         db,
         str(project_id),
@@ -381,8 +392,7 @@ async def accept_resume(
             reviewer_id=str(call.user.id),
             feedback=safe_feedback or None,
             project_title=project.topic,
-            structured_feedback=call.clean_feedback
-            or sanitize_structured_feedback(body.structured_feedback),
+            structured_feedback={**(structured or {}), **edits} or None,
         ),
         new_lock_version,
     )

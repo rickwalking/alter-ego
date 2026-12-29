@@ -24,7 +24,7 @@ import asyncio
 import copy
 import json
 from collections.abc import Callable, Mapping
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Protocol, TypeAlias
 
 import structlog
@@ -33,6 +33,7 @@ from langchain_core.messages import HumanMessage
 from langchain_core.runnables import RunnableConfig
 
 from rag_backend.application.services.carousel.content_gate_repair_parity import (
+    Comparison,
     OutdatedField,
     changed_slides,
     outdated_violations,
@@ -208,7 +209,8 @@ class LlmGateFieldRepairer:
 class GateRepairCommand:
     """The localized slides to repair and how.
 
-    ``profile_check`` adds the rules of the carousel's own profile to the shared ones.
+    ``profile_check`` adds the rules of the carousel's own profile to the shared ones;
+    ``comparison`` also asks for texts whose languages differ without blocking.
     """
 
     slides: list[dict[str, object]]
@@ -219,6 +221,7 @@ class GateRepairCommand:
     max_rounds: int = GATE_REPAIR_MAX_ROUNDS
     outline: Mapping[int, SlideOutline] = field(default_factory=dict)
     profile_check: ProfileCheck | None = None
+    comparison: Comparison = field(default_factory=Comparison)
 
 
 @dataclass(frozen=True)
@@ -312,10 +315,11 @@ async def _round(
     slides, filled = _fill_structure(slides, command)
     slides = [with_empty_points(slide, policy) for slide in slides]
     report = _validate(slides, command)
-    if not report.blocking and not outdated:
+    differing = command.comparison.to_ask(report)
+    if not report.blocking and not outdated and not differing:
         return None
     blockers = [violation for violation in report.violations if violation.is_blocker]
-    blockers.extend(outdated_violations(outdated))
+    blockers.extend([*differing, *outdated_violations(outdated)])
     blockers.extend(missing_point_requests(slides, policy))
     targets = plan_targets(TargetPlan(slides, blockers, policy, filled))
     if not targets:
@@ -347,7 +351,10 @@ def _without_untranslated(
 
 
 async def run_gate_repair(command: GateRepairCommand) -> GateRepairOutcome:
-    """Repair the blocked fields, at most ``max_rounds`` model calls."""
+    """Repair the blocked fields, at most ``max_rounds`` model calls.
+
+    Slides that nothing held stay as they were when their new texts would be held.
+    """
     original = copy.deepcopy(command.slides)
     slides = copy.deepcopy(command.slides)
     requested: list[tuple[str, ...]] = []
@@ -358,11 +365,14 @@ async def run_gate_repair(command: GateRepairCommand) -> GateRepairOutcome:
             break
         slides, ids, outdated = result
         requested.append(ids)
+        command = replace(command, comparison=command.comparison.after(ids))
     slides = without_empty_points(slides, original)
     slides = restore_outdated(slides, original, outdated)
     slides, _ = _fill_structure(slides, command)
     slides = _without_untranslated(slides, original)
     report = _validate(slides, command)
+    if report.blocking and not (before := _validate(original, command)).blocking:
+        slides, report = original, before
     changed = changed_slides(original, slides)
     logger.info(
         LOG_GATE_REPAIR_DONE,
