@@ -148,6 +148,7 @@
     "carousel_outline_revision/v1/revise.yaml": "bf8fa0ffcde2f9bd77b840026bd450b0ab735b0dd81a2d0cf73c7c58da9124e4",
     "carousel_points/v1/request.yaml": "2efd83c3229a7f381fbfcf98086d6547324eefede8d434b30bb7a947625e6629",
     "carousel_points/v2/request.yaml": "750236dbd22d46ac870b92d7c5f9322f984e0d4b37cc8e3b44e6158616971912",
+    "carousel_points/v3/request.yaml": "9c3af2df298c6714725d8e0d982c697c72de57664aa04456b6e9521062f11c87",
     "carousel_pov/v1/caption.yaml": "ff14dbd2bd081f00ae11fefcca71f282f84d673a6d29e7e3a3559d3a330e71d3",
     "carousel_pov/v1/content.yaml": "477eb0c5f2c84f940744fff74555ae4a1e2ff006daabb27ef6fc1b7c6eebef04",
     "carousel_pov/v1/hook.yaml": "21d9b9c8aa6b8af47c021fe8c15e2081f823ab5900baf6a43b390eb0ea4f2ba2",

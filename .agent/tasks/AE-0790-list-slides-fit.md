@@ -54,6 +54,8 @@ found before the files are made.
       language.
 - [x] WHEN a persona writes a list slide THEN its points SHALL be asked for in that persona's voice, and WHEN the slide is
       held by its voice score THEN the correction SHALL be asked for the points too, with the same numbers.
+- [x] WHEN a list slide's heading or main text says how many points there are THEN it SHALL be the number the slide shows,
+      in both languages, and a number about the subject SHALL stay as it is.
 - [x] Seen with the real writer.
 
 ## Gherkin Scenarios
@@ -73,6 +75,9 @@ found before the files are made.
 - 2026-12-29: with short lead-ins and whole points, slide 2 of two carousels scored 34 and 35 for its voice. The judge
   reads the points too, but only the main text was rewritten in the persona's voice. The request for points now carries
   the persona's style guide (`carousel_points/v2`), so no extra model call is made.
+- 2026-12-29: a title said "estas cinco escolhas" over four actions. The title comes with the outline, before anybody
+  knows the number of points, so the number is settled by code in the fresh draft, before the translation, and again in
+  the repairs. The check holds what is left. The writer is told to join facts, so a fifth one is not left out.
 
 ## Test Evidence
 

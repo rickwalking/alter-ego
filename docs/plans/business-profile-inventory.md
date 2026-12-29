@@ -28,7 +28,7 @@ added freely; changing or removing a committed one fails the test.
 | `agents/research_judge.py` | `research_judge` fit, wish | a constant (v1) | core, shared by every pack | none |
 | `agents/pov_outline_mixin.py` | `carousel_pov` and `carousel_pov_news` outline, hook; `carousel` hook | the pack of the carousel's profile | legacy | AE-0652 |
 | `agents/content_draft_agent.py` | `carousel` content; `carousel_pov` and `carousel_pov_news` content | the pack of the carousel's profile | legacy | AE-0652 |
-| `agents/written_points.py` | `carousel_points` request, added after the news content prompt on a slide that shows a list | `POINTS_PROMPT_VERSION` (v2) | legacy pack only: the other prompts ask for their points | none |
+| `agents/written_points.py` | `carousel_points` request, added after the news content prompt on a slide that shows a list | `POINTS_PROMPT_VERSION` (v3) | legacy pack only: the other prompts ask for their points | none |
 | `application/services/carousel_template/prompts.py` | `carousel` caption, slide_translations; POV captions | the pack of the carousel's profile | legacy | AE-0652 |
 | `agents/prompts/team_notes.py` | `studio_team/v1/way_of_working.yaml`, before the prompt of a step the studio gave instructions for | v1 | core (the text is the studio's own data) | none |
 | `modules/slide_editor/infrastructure/model_writer.py` | `slide_reword/v1/reword.yaml`, other words for a selection in the slide editor | v1 | core (the voice is the carousel's own) | none |

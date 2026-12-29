@@ -18,7 +18,7 @@ from rag_backend.infrastructure.llm.json_utils import extract_json
 
 POINTS_PROMPT_DOMAIN = "carousel_points"
 POINTS_PROMPT_NAME = "request"
-POINTS_PROMPT_VERSION = "v2"
+POINTS_PROMPT_VERSION = "v3"
 _POINTS_KEYS = ("summary_points", "points")
 _OWN_POINTS = 4
 _ICON = "icon_name"

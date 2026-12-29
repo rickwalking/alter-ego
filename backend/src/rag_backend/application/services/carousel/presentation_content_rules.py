@@ -9,6 +9,8 @@ v1 project keeps its legacy semantics:
   or their items. The CTA is exempt through the policy's casing exemptions.
 - ``closing_actions_missing``: a closing slide has fewer than 3 complete actions.
 - ``summary_points_missing``: a summary slide has fewer than 3 complete points.
+- ``points_count_false``: a heading or main text says how many points there are, and
+  the slide shows another number of them. It counts where points are required.
 - ``emphasis_markup_invalid``: visible copy uses an HTML tag other than
   ``<strong>``, unbalanced/nested ``<strong>`` tags, or the bare ``strong ...
   /strong`` residue a tag-stripping sanitizer leaves behind.
@@ -31,6 +33,9 @@ from rag_backend.application.services.carousel.owner_autofix_text import (
 from rag_backend.application.services.carousel.presentation_policy_types import (
     CarouselPresentationPolicy,
 )
+from rag_backend.application.services.carousel.promised_points import (
+    false_promises,
+)
 from rag_backend.domain.closing_line import CLOSING_LINE_KEY
 from rag_backend.domain.constants.carousel import (
     LANGUAGE_EN,
@@ -46,6 +51,7 @@ from rag_backend.domain.constants.carousel_presentation import (
     VIOLATION_BODY_EMPTY,
     VIOLATION_CLOSING_ACTIONS_MISSING,
     VIOLATION_EMPHASIS_MARKUP_INVALID,
+    VIOLATION_POINTS_COUNT_FALSE,
     VIOLATION_SUMMARY_POINTS_MISSING,
     VIOLATION_TRANSLATION_NOT_ENGLISH,
     VIOLATION_WRONG_LANGUAGE,
@@ -86,6 +92,9 @@ _MESSAGES: dict[str, str] = {
     VIOLATION_SUMMARY_POINTS_MISSING: (
         f"Summary slide needs at least {MIN_SUMMARY_POINTS} points with a "
         "title and a body"
+    ),
+    VIOLATION_POINTS_COUNT_FALSE: (
+        "Text counts other points than the slide shows: write the true number"
     ),
     VIOLATION_EMPHASIS_MARKUP_INVALID: (
         "Emphasis must use balanced <strong>...</strong> tags only"
@@ -262,6 +271,16 @@ def _structure_field(payload: Mapping[str, object], code: str) -> str:
     return _first_incomplete_item(payload, list_fields)
 
 
+def _count_violations(command: ContentRuleCommand) -> list[SlideValidationViolation]:
+    """One for each number that is not how many points the slide shows."""
+    found: list[SlideValidationViolation] = []
+    for each in false_promises(command.payload):
+        base = _violation(command, VIOLATION_POINTS_COUNT_FALSE, each.field)
+        said = f"{base.message} ({each.shown}, not {each.promised.value})"
+        found.append(base.model_copy(update={"message": said}))
+    return found
+
+
 def content_rule_violations(
     command: ContentRuleCommand,
 ) -> list[SlideValidationViolation]:
@@ -276,6 +295,8 @@ def content_rule_violations(
         for code in _structure_codes(command.payload, slide_type)
         if rule_active(command.policy, code, slide_type)
     ]
+    if rule_active(command.policy, VIOLATION_SUMMARY_POINTS_MISSING, slide_type):
+        violations.extend(_count_violations(command))
     if rule_active(command.policy, VIOLATION_EMPHASIS_MARKUP_INVALID, slide_type):
         violations.extend(
             _violation(command, VIOLATION_EMPHASIS_MARKUP_INVALID, field)

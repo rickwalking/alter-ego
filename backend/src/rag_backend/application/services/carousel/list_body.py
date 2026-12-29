@@ -26,6 +26,9 @@ from rag_backend.application.services.carousel.malformed_draft_normalizer import
 from rag_backend.application.services.carousel.owner_autofix_paths import (
     complete_items,
 )
+from rag_backend.application.services.carousel.promised_points import (
+    with_true_counts,
+)
 from rag_backend.domain.constants.carousel import (
     SLIDE_TYPE_CLOSING,
     SLIDE_TYPE_SUMMARY,
@@ -163,8 +166,11 @@ def with_points_of_body(draft: Mapping[str, object]) -> dict[str, object]:
 
 
 def fresh_draft(written: dict[str, object]) -> dict[str, object]:
-    """What the writer answered for a slide, as the draft of that slide."""
-    return with_points_of_body(normalize_slide_draft(written))
+    """What the writer answered for a slide, as the draft of that slide.
+
+    Its title was written before its points, so the number in it is settled here.
+    """
+    return with_true_counts(with_points_of_body(normalize_slide_draft(written)))
 
 
 __all__ = ["ListBody", "fresh_draft", "read_list_body", "with_points_of_body"]

@@ -82,6 +82,7 @@ export const FIELD_ERROR_MESSAGE_CODES: ReadonlySet<string> = new Set([
   "structured_item_split",
   "structured_payload_in_copy",
   "summary_points_missing",
+  "points_count_false",
   "wrong_language",
   "claim_law_unsourced",
   "citation_missing",

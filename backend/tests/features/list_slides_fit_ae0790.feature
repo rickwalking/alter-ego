@@ -105,3 +105,29 @@ Feature: A list slide fits its page and its points are whole sentences
     Given a slide held by its voice whose point has a number
     When the new point has another number in one of the languages
     Then that point stays as it was in both languages and the others are new
+
+  Scenario: The number in a title is the number of points
+    Given a closing slide called "Antes do próximo pudim, faça estas cinco escolhas"
+    When the writer returns four actions
+    Then the title says "quatro" before it is translated
+    And a number written as a digit or in English is settled the same way
+
+  Scenario: A number about the subject stays
+    Given a title with a year, an amount, a range, a number tied to a name, or a cover that announces the carousel
+    When the slide is checked and repaired
+    Then the number is as written and nothing holds it
+
+  Scenario: A false number holds the slide in each language
+    Given a slide with four points whose heading says another number, in Portuguese or in English
+    When the slide is checked
+    Then the check names the heading and says the true number
+
+  Scenario: The repair writes the true number in both languages
+    Given a slide with four points whose two headings say five
+    When the slide is repaired
+    Then both headings say four, and no point changed
+
+  Scenario: No fact is left out for lack of room
+    Given a slide with more facts than points
+    When the writer is asked for the points
+    Then it is told to join facts that belong together

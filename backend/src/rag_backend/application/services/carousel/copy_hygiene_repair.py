@@ -13,6 +13,7 @@ the rule (so older contracts are untouched):
   around what is left of a phrase;
 - control characters are removed and cp1252 mojibake is decoded back;
 - a doubled word ("o o", "the the") is collapsed;
+- a heading or main text that counts the slide's points gets their true number;
 - in EN, a word capitalized right after a mid-sentence colon is lowercased
   (proper nouns, "I" and acronyms kept).
 
@@ -59,6 +60,9 @@ from rag_backend.application.services.carousel.presentation_content_rules import
 from rag_backend.application.services.carousel.presentation_policy_types import (
     CarouselPresentationPolicy,
 )
+from rag_backend.application.services.carousel.promised_points import (
+    with_true_counts,
+)
 from rag_backend.domain.constants.carousel import LANGUAGE_EN
 from rag_backend.domain.constants.carousel_autofix import KNOWN_PROPER_NOUNS
 from rag_backend.domain.constants.carousel_presentation import (
@@ -67,6 +71,7 @@ from rag_backend.domain.constants.carousel_presentation import (
     VIOLATION_MARKUP_LEAK,
     VIOLATION_REPEATED_TEXT,
     VIOLATION_STRUCTURED_PAYLOAD_IN_COPY,
+    VIOLATION_SUMMARY_POINTS_MISSING,
 )
 
 _HEADING = "heading"
@@ -294,6 +299,8 @@ def repair_copy_hygiene(
     if locale == LANGUAGE_EN and rule_active(policy, VIOLATION_MARKUP_LEAK, slide_type):
         nouns = policy.proper_nouns
         repaired = map_texts(repaired, lambda text: repair_colon_case_en(text, nouns))
+    if rule_active(policy, VIOLATION_SUMMARY_POINTS_MISSING, slide_type):
+        repaired = with_true_counts(repaired)
     return repaired
 
 

@@ -440,13 +440,17 @@ Past successful corrections:
 @@ -284 +286 @@
 -The heading is the hook, EXACTLY: "Quem revisa cem agentes?" (do not rewrite it).
 +This is the ONLY slide about what happened: the facts in short points.
-@@ -399,0 +402,12 @@
+@@ -399,0 +402,16 @@
 +
 +Points (required on this slide). The slide shows a list, so the JSON object
 +above has one more key, "points": 3 or 4 objects {title, body}, in the slide
 +locale. The facts of this slide go there and never inside draft_text.
-+- When the slide title says how many there are ("Quatro erros..."), return
-+  exactly that many.
++- The slide has room for 4 points and no more. When it has more facts than
++  points, join the two that belong together into one point, so that no fact is
++  left out.
++- When the slide title says there are 3 or 4 ("Quatro erros..."), return exactly
++  that many. When it says more, return 4. Never write in draft_text how many
++  points there are.
 +- The title is a few words that mean something on their own ("Meça o fermento"),
 +  never the first half of a sentence that goes on in the body.
 +- The body is one full sentence of its own: the why or the how of the title.
@@ -494,13 +498,17 @@ Past successful corrections:
 @@ -286 +284 @@
 -This is the ONLY slide about what happened: the facts in short points.
 +One concrete thing this changes for the reader in practice.
-@@ -402,12 +399,0 @@
+@@ -402,16 +399,0 @@
 -
 -Points (required on this slide). The slide shows a list, so the JSON object
 -above has one more key, "points": 3 or 4 objects {title, body}, in the slide
 -locale. The facts of this slide go there and never inside draft_text.
--- When the slide title says how many there are ("Quatro erros..."), return
--  exactly that many.
+-- The slide has room for 4 points and no more. When it has more facts than
+-  points, join the two that belong together into one point, so that no fact is
+-  left out.
+-- When the slide title says there are 3 or 4 ("Quatro erros..."), return exactly
+-  that many. When it says more, return 4. Never write in draft_text how many
+-  points there are.
 -- The title is a few words that mean something on their own ("Meça o fermento"),
 -  never the first half of a sentence that goes on in the body.
 -- The body is one full sentence of its own: the why or the how of the title.
@@ -599,13 +607,17 @@ Past successful corrections:
 -One concrete thing this changes for the reader in practice.
 +A practical verdict for the reader (what to do now), backed by the sources.
 +Do not attribute an opinion or a personal experience to the author.
-@@ -399,0 +403,12 @@
+@@ -399,0 +403,16 @@
 +
 +Points (required on this slide). The slide shows a list, so the JSON object
 +above has one more key, "points": 3 or 4 objects {title, body}, in the slide
 +locale. The steps of this slide go there and never inside draft_text.
-+- When the slide title says how many there are ("Quatro erros..."), return
-+  exactly that many.
++- The slide has room for 4 points and no more. When it has more facts than
++  points, join the two that belong together into one point, so that no fact is
++  left out.
++- When the slide title says there are 3 or 4 ("Quatro erros..."), return exactly
++  that many. When it says more, return 4. Never write in draft_text how many
++  points there are.
 +- The title is a few words that mean something on their own ("Meça o fermento"),
 +  never the first half of a sentence that goes on in the body.
 +- The body is one full sentence of its own: the why or the how of the title.
@@ -655,13 +667,17 @@ Past successful corrections:
 -A practical verdict for the reader (what to do now), backed by the sources.
 -Do not attribute an opinion or a personal experience to the author.
 +
-@@ -403,12 +400,0 @@
+@@ -403,16 +400,0 @@
 -
 -Points (required on this slide). The slide shows a list, so the JSON object
 -above has one more key, "points": 3 or 4 objects {title, body}, in the slide
 -locale. The steps of this slide go there and never inside draft_text.
--- When the slide title says how many there are ("Quatro erros..."), return
--  exactly that many.
+-- The slide has room for 4 points and no more. When it has more facts than
+-  points, join the two that belong together into one point, so that no fact is
+-  left out.
+-- When the slide title says there are 3 or 4 ("Quatro erros..."), return exactly
+-  that many. When it says more, return 4. Never write in draft_text how many
+-  points there are.
 -- The title is a few words that mean something on their own ("Meça o fermento"),
 -  never the first half of a sentence that goes on in the body.
 -- The body is one full sentence of its own: the why or the how of the title.
