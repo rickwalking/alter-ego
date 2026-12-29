@@ -138,9 +138,12 @@ def _closing(carousel: FinishedCarousel) -> list[SlideValidationViolation]:
 
     A company signs its own carousels. A persona that names the person on the slide, in
     its name or its description, is that person. A persona that is gone tells nothing.
+    A persona that signs its own carousels is the one on the slide.
     """
     project, persona = carousel.project, carousel.persona
     if not project.persona_id or project_prompts(project).pack != PROMPT_PACK_LEGACY:
+        return []
+    if project.author_identity is not None:
         return []
     if persona is None:
         raise LookupError(_NO_PERSONA)

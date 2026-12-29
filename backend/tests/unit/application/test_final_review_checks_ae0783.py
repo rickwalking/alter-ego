@@ -218,6 +218,16 @@ def test_the_persona_may_be_the_person_shown(finished: Finished) -> None:
     assert finished.found() == set()
 
 
+def test_a_persona_that_signs_is_the_person_shown(finished: Finished) -> None:
+    """Scenario: A persona that signs its own carousel is not another person"""
+    finished.project.author_identity = {"name": "Lia Prado", "handle": "@lia"}
+    finished.persona = SOMEONE_ELSE
+    assert finished.found() == set()
+
+    finished.persona = None
+    assert finished.review().not_checked == ()
+
+
 def test_a_carousel_without_a_persona_has_no_other_person(finished: Finished) -> None:
     """Scenario: The person on the last slide is the persona"""
     finished.project.persona_id = None

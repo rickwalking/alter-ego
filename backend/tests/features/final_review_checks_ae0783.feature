@@ -78,6 +78,12 @@ Feature: The reviewer looks at the finished carousel
     Given the name of the persona contains the name on the last slide
     Then the review does not name the last slide
 
+  Scenario: A persona that signs its own carousel is not another person
+    Given the carousel is signed by the persona of its texts
+    When that persona is described with other words, or is gone
+    Then the review does not name the last slide
+    And it does not say that the last slide was not checked
+
   Scenario: A check that cannot run is named
     Given the folder with the pictures cannot be found
     Then the review says that the pictures were not checked
