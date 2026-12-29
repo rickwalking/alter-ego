@@ -7,6 +7,8 @@ question only once or drops half of itself is told apart by its characters.
 from __future__ import annotations
 
 import re
+from decimal import Decimal
+from itertools import pairwise
 
 from rag_backend.domain.constants.language_parity import (
     FIGURE_WORDS,
@@ -14,13 +16,22 @@ from rag_backend.domain.constants.language_parity import (
     GAP_NONE,
     GAP_QUESTION,
     GAP_SIZE,
+    HALF_WORDS,
     MIN_SIZE_CHARS,
     MIN_SIZE_SHARE,
     NAME_PARTICLES,
+    SCALE_LETTERS,
+    SCALE_WORDS,
 )
 
 _MARKS = re.compile(r"</?strong>|\*\*", re.IGNORECASE)
-_FIGURE = re.compile(r"(?<![^\W_])\d+(?:[.,]\d+)*")
+_FIGURE = re.compile(
+    r"(?<![^\W_])(?P<figure>\d+(?:[.,]\d+)*)"
+    r"(?:(?P<letter>[kKMBT])(?!\w)|[ \t\u00a0-]?(?P<scale>"
+    + "|".join(sorted(SCALE_WORDS, key=len, reverse=True))
+    + r")(?!\w))?",
+    re.IGNORECASE,
+)
 _THOUSANDS = re.compile(r"\d{1,3}(?:[.,]\d{3})+")
 _WORD = re.compile(r"[^\W\d_]+")
 _SPACE = re.compile(r"\s+")
@@ -48,14 +59,39 @@ def _value(figure: str) -> str:
     return f"{number}.{kept}" if kept else number
 
 
+def _scaled(value: str, scale: int) -> str:
+    """``value`` times ``scale``, written like any other figure."""
+    return f"{(Decimal(value) * scale).normalize():f}"
+
+
+def _figure(found: re.Match[str]) -> str:
+    """The value of a figure with its scale: "8 mil" is 8000, "1.5M" is 1500000."""
+    word, letter = found["scale"], found["letter"]
+    scale = SCALE_WORDS[word.casefold()] if word else SCALE_LETTERS.get(letter or "", 1)
+    return _scaled(_value(found["figure"]), scale)
+
+
 def _figures(text: str) -> frozenset[str]:
-    return frozenset(_value(found) for found in _FIGURE.findall(text))
+    return frozenset(_figure(found) for found in _FIGURE.finditer(text))
+
+
+def _counted(word: str) -> frozenset[str]:
+    """The figures a word counts before a scale: "a" million, "meio" milhão."""
+    if word in HALF_WORDS:
+        return frozenset({"0.5"})
+    return _VALUES_OF_WORD.get(word, frozenset())
 
 
 def _said_in_words(text: str) -> frozenset[str]:
     words = _WORD.findall(text.casefold())
     values = [_VALUES_OF_WORD.get(word, frozenset()) for word in words]
-    return frozenset().union(*values)
+    scaled = [
+        {_scaled(value, SCALE_WORDS[scale]) for value in _counted(word)}
+        for word, scale in pairwise(word for word in words if word != "a")
+        if scale in SCALE_WORDS
+    ]
+    ones = {str(SCALE_WORDS[word]) for word in words if word in SCALE_WORDS}
+    return frozenset().union(*values, *scaled, ones)
 
 
 def _only_in(text: str, other: str) -> list[str]:

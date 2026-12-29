@@ -42,6 +42,7 @@ says the same. A gap is repaired once; what is left is named.
 - [x] WHEN a point is the Portuguese text copied THEN it SHALL be named; a name SHALL not.
 - [x] WHEN a text is in the wrong language THEN it SHALL be held and repaired; names and shared terms SHALL not.
 - [x] WHEN texts differ in figures, questions or size THEN each SHALL be asked for once, and named if it stays.
+- [x] WHEN a figure has a scale (mil, milhão, thousand, k, M, bi) THEN it SHALL be compared by its value.
 - [x] WHEN a repair would hold a slide that nothing held THEN the slide SHALL stay as it was.
 - [x] WHEN a carousel is only in Portuguese THEN no translation SHALL be missed.
 - [ ] Seen on the live site.

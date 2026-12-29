@@ -45,6 +45,21 @@ NAME_PARTICLES: frozenset[str] = frozenset({
     "von",
 })  # fmt: skip
 
+SCALE_WORDS: dict[str, int] = {
+    "mil": 10**3, "thousand": 10**3,
+    "milhão": 10**6, "milhões": 10**6, "mi": 10**6, "million": 10**6, "millions": 10**6,
+    "mm": 10**6, "bilhão": 10**9, "bilhões": 10**9, "bi": 10**9, "billion": 10**9,
+    "billions": 10**9, "bn": 10**9,
+    "trilhão": 10**12, "trilhões": 10**12, "tri": 10**12, "trillion": 10**12,
+    "trillions": 10**12, "tn": 10**12,
+}  # fmt: skip
+SCALE_LETTERS: dict[str, int] = {
+    "k": 10**3, "K": 10**3, "M": 10**6, "B": 10**9, "T": 10**12,
+}  # fmt: skip
+"""Read only when they touch the figure: "8k", "1.5M"; "5 M" may be metres."""
+
+HALF_WORDS = frozenset({"half", "meio"})
+
 FIGURE_WORDS: dict[str, tuple[str, ...]] = {
     "0": ("zero",),
     "1": ("um", "uma", "one", "primeiro", "primeira", "first", "janeiro", "january",
@@ -99,7 +114,10 @@ __all__ = [
     "GAP_READS_PORTUGUESE",
     "GAP_SAME",
     "GAP_SIZE",
+    "HALF_WORDS",
     "MIN_SIZE_CHARS",
     "MIN_SIZE_SHARE",
     "NAME_PARTICLES",
+    "SCALE_LETTERS",
+    "SCALE_WORDS",
 ]

@@ -31,6 +31,12 @@ Feature: The Portuguese and the English of a carousel say the same
     When the two texts are compared
     Then they say the same
 
+  Scenario: A figure written with its scale is the same figure
+    Given a Portuguese text with "8 mil" and an English text with "8,000"
+    When the two are compared
+    Then they say the same
+    And "80,000" in the English text would be pointed out
+
   Scenario: A Portuguese title written in English holds the slide
     Given a Portuguese title "I mistook a polished presentation for trust"
     When the slides are checked
