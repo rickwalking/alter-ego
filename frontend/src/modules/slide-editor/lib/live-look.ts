@@ -7,7 +7,10 @@ export const PICTURE_PLACES = [
   ".pov-hook-photo img",
   ".slide-1-bg-img img",
   ".slide-hero-bg-img img",
+  ".print-photo img",
 ].join(", ");
+/** What a company's slide draws where a photo can go. */
+const DRAWN_OBJECT = "[data-art]";
 const PREVIEWED = [
   "object-position",
   "transform-origin",
@@ -34,7 +37,7 @@ function stylesOf(backdrop: Backdrop): Record<string, string> {
 /** Whether a drawn slide has a place for a picture. */
 export function hasPicturePlace(body: string): boolean {
   const page = new DOMParser().parseFromString(body, "text/html");
-  return page.querySelector(PICTURE_PLACES) !== null;
+  return page.querySelector(`${PICTURE_PLACES}, ${DRAWN_OBJECT}`) !== null;
 }
 
 /** Move and filter the picture at once; the drawing that follows shows the same. */

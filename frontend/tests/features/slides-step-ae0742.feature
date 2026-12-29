@@ -45,12 +45,6 @@ Feature: Texts and pictures are one step, done in the editor
     When the person finishes
     Then the page moves on by itself, without leaving the carousel
 
-  Scenario: Another version of all texts
-    Given the texts wait for a person
-    When the person says what should change
-    Then the texts are written again
-    And the page said that changes made by hand are replaced
-
   Scenario: Another version of the texts while the design check holds the pictures
     Given a carousel that waits at the design check
     When the person says what should change

@@ -6,12 +6,12 @@ import { NeonButton } from "@/components/atoms/neon-button";
 import { NeonSkeleton } from "@/components/atoms/neon-skeleton";
 import { SKELETON_SHADE } from "@/constants/loading-signs";
 import { NeonSpinner } from "@/components/atoms/neon-spinner";
-import { STAGE } from "../constants";
 import { useLiveDrawing } from "../hooks/use-live-drawing";
 import { useRoom } from "../hooks/use-room";
 import { pictureOf } from "../lib/pictures";
 import { workOn } from "../lib/slide-work";
 import type { EditorPartProps, SlideStageProps } from "../types";
+import { ApproveButton } from "./approve-button";
 import { SlideFrame } from "./slide-frame";
 import { StageWorkSign } from "./work-sign";
 
@@ -34,35 +34,6 @@ function PictureSign({
   );
 }
 
-/** Approve the slide on the page; a finished carousel is only saved. */
-function ApproveButton({
-  view,
-}: Readonly<EditorPartProps>): React.ReactElement | null {
-  const t = useTranslations("slideEditor.stage");
-  const { slide, editing } = view;
-  if (view.readOnly || editing.server.stage === STAGE.FINISHED) {
-    return null;
-  }
-  if (slide.approved) {
-    return (
-      <p className="px-3 text-sm font-semibold text-neon-green">
-        {t("approved")}
-      </p>
-    );
-  }
-  const noPicture = pictureOf(view, slide.index) !== null;
-  return (
-    <NeonButton
-      className="h-11 lg:h-10"
-      disabled={noPicture}
-      title={noPicture ? t("approveLater") : undefined}
-      onClick={() => editing.approve(slide.index)}
-    >
-      {t("approve")}
-    </NeonButton>
-  );
-}
-
 function StageControls({
   view,
 }: Readonly<EditorPartProps>): React.ReactElement {
@@ -71,7 +42,7 @@ function StageControls({
   const position = slides.indexOf(slide);
   const goTo = (at: number): void => view.show(slides[at]?.index ?? 1);
   return (
-    <div className="flex items-center justify-center gap-2 lg:gap-4">
+    <div className="flex flex-wrap items-center justify-center gap-2 lg:gap-x-4">
       <NeonButton
         variant="ghost"
         size="icon"

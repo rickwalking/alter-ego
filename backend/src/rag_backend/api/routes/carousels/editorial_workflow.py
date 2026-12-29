@@ -66,6 +66,7 @@ from rag_backend.api.routes.carousels.editorial_workflow_run_metadata import (
     RunMetadataInput,
     apply_run_metadata,
 )
+from rag_backend.api.routes.carousels.revise_with_edits import edits_taken_along
 from rag_backend.api.schemas.carousel_conflict import CarouselConflictResponse
 from rag_backend.api.schemas.carousel_workflow import (
     EditorialWorkflowResumeAcceptedResponse,
@@ -374,6 +375,10 @@ async def accept_resume(
         ),
     )
     await ensure_structured_feedback_allowed(engine, str(project_id), body)
+    structured = call.clean_feedback or sanitize_structured_feedback(
+        body.structured_feedback
+    )
+    edits = await edits_taken_along(db, engine, (str(project_id), body))
     new_lock_version = await bump_resume_lock_version(
         db,
         str(project_id),
@@ -387,8 +392,7 @@ async def accept_resume(
             reviewer_id=str(call.user.id),
             feedback=safe_feedback or None,
             project_title=project.topic,
-            structured_feedback=call.clean_feedback
-            or sanitize_structured_feedback(body.structured_feedback),
+            structured_feedback={**(structured or {}), **edits} or None,
         ),
         new_lock_version,
     )

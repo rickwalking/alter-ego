@@ -1,5 +1,11 @@
 {
   "common": {
+    "appearance": {
+      "label": "Aparência",
+      "light": "Claro",
+      "dark": "Escuro",
+      "system": "Automático"
+    },
     "appName": "Pedro Marins",
     "tagline": "Converse com minha Base de Conhecimento Pessoal para me conhecer melhor",
     "manageKnowledge": "Gerenciar Conhecimento",
@@ -958,8 +964,8 @@
     },
     "roundAnswer": {
       "research": {
-        "changed": "Fiz na pesquisa o que você pediu.",
-        "partly": "Fiz uma parte. Não achei páginas novas sobre o que você pediu.",
+        "changed": "Atualizei a pesquisa. Confira se é o que você pediu.",
+        "partly": "Fiz uma parte do que você pediu. Confira o que falta na pesquisa.",
         "unchanged": "Não achei nada novo sobre o que você pediu. A pesquisa ficou como estava.",
         "question": "Diga o que falta na pesquisa: um fato, uma data, um caso?",
         "off_topic": "Não achei nada sobre o tema. Escreva o que devo buscar, ou mude o tema."
@@ -970,6 +976,13 @@
         "unchanged": "O roteiro ficou como estava.",
         "question": "Diga o que mudar e em qual slide.",
         "off_topic": "O pedido não é sobre este tema. O roteiro ficou como estava."
+      },
+      "content": {
+        "changed": "Mudei o que você pediu. O resto dos textos ficou como estava.",
+        "partly": "Fiz uma parte do que você pediu. O resto dos textos ficou como estava.",
+        "unchanged": "Os textos ficaram como estavam.",
+        "question": "Diga o que mudar e em qual slide. Não mexi em nada.",
+        "off_topic": "O pedido não é sobre estes textos. Eles ficaram como estavam."
       },
       "images": {
         "changed": "Refiz as imagens que você pediu. Confira e aprove.",
@@ -986,9 +999,9 @@
       "picturesReady": "{count, plural, =0 {As imagens estão prontas. Confira cada slide e aprove.} one {A imagem está pronta. Confira o slide e aprove.} other {As # imagens estão prontas. Confira cada slide e aprove.}}",
       "again": {
         "texts": {
-          "label": "Pedir outra versão dos textos",
-          "hint": "Todos os slides são escritos de novo a partir do que você disser. O que você mudou à mão é substituído. Para mudar só um trecho, selecione-o no slide.",
-          "send": "Pedir outra versão"
+          "label": "Pedir uma mudança nos textos",
+          "hint": "Diga o que mudar e em qual slide. Só muda o que você pedir, nos dois idiomas, e o que você escreveu à mão fica. Para ter tudo de novo, peça outra versão de todos os textos.",
+          "send": "Pedir a mudança"
         }
       },
       "otherPicture": "Quer outra imagem? Abra o slide, vá em Visual e troque a imagem ou peça uma nova a {name}.",
@@ -1290,6 +1303,7 @@
         "writing": "Estou escrevendo os slides.",
         "voice": "Estou relendo os slides para ver se têm a sua voz.",
         "rewriting": "{count, plural, =0 {Um trecho ainda não está bom. Estou reescrevendo.} one {O slide {slides} ainda não está bom. Estou reescrevendo.} other {Os slides {slides} ainda não estão bons. Estou reescrevendo.}}",
+        "changing": "{count, plural, =0 {Estou mudando só o que você pediu.} one {Estou mudando só o que você pediu no slide {slides}.} other {Estou mudando só o que você pediu nos slides {slides}.}}",
         "tellingApart": "{count, plural, =0 {Um slide está parecido com outro. Estou reescrevendo.} one {O slide {slides} está parecido com outro. Estou reescrevendo.} other {Os slides {slides} estão parecidos entre si. Estou reescrevendo.}}",
         "checking": "Estou lendo tudo como se nunca tivesse visto o tema.",
         "translating": "Estou passando os slides para o inglês.",
@@ -2505,7 +2519,32 @@
         "sample": "Escreva a amostra ou remova-a.",
         "tone": "Cada valor de tom deve ficar entre 0 e 1.",
         "invalid": "Este valor não é válido.",
-        "save": "Não foi possível salvar a persona. Confira os campos e tente de novo."
+        "save": "Não foi possível salvar a persona. Confira os campos e tente de novo.",
+        "identity": "Confira a assinatura: o @ aceita letras, números, ponto, hífen e sublinhado, e o site não tem espaços.",
+        "photo": "Não foi possível ler esta foto. Escolha outra em JPG, PNG ou WebP."
+      },
+      "identity": {
+        "title": "Quem assina os carrosséis",
+        "hint": "Aparece no último slide e no fim dos textos. O que ficar vazio não aparece, e nada é preenchido com os dados do dono do estúdio. Vale para carrosséis novos.",
+        "name": "Nome público",
+        "handle": "@ do perfil",
+        "website": "Site (opcional)",
+        "photo": "Foto",
+        "photoHint": "JPG, PNG ou WebP. Fica quadrada.",
+        "choosePhoto": "Escolher foto",
+        "removePhoto": "Tirar a foto",
+        "photoAlt": "Foto da persona",
+        "closing": "Frase final",
+        "closingHint": "Escreva '{'handle'}' onde deve aparecer o @. Sem frase, o carrossel usa uma neutra.",
+        "goals": {
+          "follow": "Para seguir",
+          "send": "Para enviar a alguém",
+          "comment": "Para comentar"
+        },
+        "languages": {
+          "pt": "em português",
+          "en": "em inglês"
+        }
       }
     },
     "tone": {
@@ -2833,7 +2872,7 @@
       "waiting": "Há mudanças no editor de slides que ainda não foram aplicadas. Se você aprovar agora, elas ficam de fora.",
       "waitingLink": "Finalizar ou desfazer as mudanças",
       "loading": "Abrindo os slides",
-      "notReady": "Os slides ainda não foram escritos. Volte quando os textos estiverem prontos.",
+      "notReady": "Ainda não dá para editar os slides. Esta página os abre sozinha quando estiverem prontos.",
       "failed": "Não foi possível abrir os slides.",
       "retry": "Tentar de novo",
       "back": "Voltar ao carrossel"
@@ -2891,7 +2930,8 @@
       "approved": "Aprovado",
       "updating": "Atualizando este slide",
       "redrawing": "Desenhando a imagem de novo",
-      "pictureFailed": "A imagem deste slide não carregou. Recarregue a página para tentar de novo."
+      "pictureFailed": "A imagem deste slide não carregou. Recarregue a página para tentar de novo.",
+      "approveHeld": "Falta a imagem. As imagens esperam {count, plural, one {pela correção do slide {slides}} other {pela correção dos slides {slides}}}."
     },
     "text": {
       "title": "Textos",
@@ -2970,7 +3010,7 @@
       "templateColor": "Do modelo",
       "useOnAll": "Usar em todos os slides",
       "useOnAllHint": "Leva o fundo, o filtro, a sombra e as cores. Slides aprovados que mudarem precisam ser aprovados de novo.",
-      "colorsOnAllHint": "Leva as cores. Slides aprovados que mudarem precisam ser aprovados de novo.",
+      "colorsOnAllHint": "Leva as cores e o filtro da foto. Slides aprovados que mudarem precisam ser aprovados de novo.",
       "colors": "Cores",
       "colorsHint": "A cor de um só texto fica no próprio texto, e a de um só ícone ou caixa fica no ponto, na aba Textos.",
       "parts": {
@@ -2982,6 +3022,11 @@
       "reset": "Voltar ao original"
     },
     "pictureChoice": {
+      "photoTitle": "Foto",
+      "photo": "Usar uma foto",
+      "otherPhoto": "Trocar a foto",
+      "drawing": "Voltar ao desenho",
+      "photoHint": "A foto entra no lugar do desenho, como uma foto impressa.",
       "open": "Trocar imagem",
       "own": "Voltar à imagem original",
       "title": "Imagem do slide {number}",
@@ -3021,7 +3066,7 @@
       },
       "library": {
         "label": "Quem ou o quê?",
-        "hint": "Fotos do Wikimedia Commons que podem ser editadas e usadas por empresas. O autor aparece na lateral do slide.",
+        "hint": "Fotos do Wikimedia Commons que podem ser editadas e usadas por empresas. O autor aparece no slide.",
         "search": "Buscar",
         "none": "Nenhuma foto livre encontrada para “{name}”. Tente outro nome ou envie uma foto que você pode publicar.",
         "results": "Fotos de “{name}”",
@@ -3155,7 +3200,8 @@
       "none": "Nada a corrigir neste slide.",
       "open": "Ir para o texto",
       "checking": "Conferindo se os textos aparecem bem…",
-      "titleFinished": "Antes de salvar"
+      "titleFinished": "Antes de salvar",
+      "addPoint": "Adicionar ponto"
     },
     "issues": {
       "slop_cliche": "Esta frase é bloqueada. Diga o fato concreto.",
@@ -3185,7 +3231,11 @@
       "label_too_long": "A etiqueta tem letras demais. Encurte.",
       "too_many_points": "O slide mostra até quatro pontos. Apague os outros.",
       "text_in_the_way": "Um item que você moveu ou acrescentou sai do slide ou fica em cima de outro texto. Mova de novo.",
-      "closing_line_empty": "A frase final está vazia. Escreva nos dois idiomas."
+      "closing_line_empty": "A frase final está vazia. Escreva nos dois idiomas.",
+      "summary_points_missing": "Faltam pontos no resumo: são pelo menos três, cada um com título e texto.",
+      "closing_actions_missing": "Faltam passos no slide final: são pelo menos três, cada um com título e texto.",
+      "signature_name_missing": "A persona não tem nome público, então o slide sai sem nome. Escreva em Assinatura ou preencha na persona.",
+      "signature_handle_missing": "A persona não tem @ do perfil, então o slide sai sem ele. Escreva em Assinatura ou preencha na persona."
     },
     "versions": {
       "title": "Versões",
@@ -3269,8 +3319,11 @@
         "slides_held": "Há algo a corrigir nos slides marcados. Corrija e tente de novo.",
         "failed": "As imagens não começaram. Suas mudanças estão salvas. Tente de novo."
       },
-      "lowVoice": "Nota baixa: {slides}.",
-      "lowVoiceSlide": "slide {number} com {score}"
+      "lowVoice": "Nota baixa:",
+      "lowVoiceSlide": "slide {number} com {score}",
+      "fixFirst": "As imagens esperam. Corrija isto primeiro:",
+      "fixed": "Você mudou os slides. Agora crie as imagens.",
+      "heldSlide": "Slide {number}"
     },
     "points": {
       "point": "Ponto {number}",
@@ -3388,6 +3441,23 @@
       "title": "Cores só deste item",
       "accent": "Ícone ou número",
       "boxes": "Caixa ou etiqueta"
+    },
+    "signature": {
+      "title": "Assinatura",
+      "hint": "Quem assina o último slide. O que você mudar aqui vale só para este carrossel, nos dois idiomas.",
+      "name": "Nome",
+      "handle": "@ do perfil",
+      "website": "Site",
+      "leftOut": "Não aparece no slide",
+      "photoOwn": "O slide mostra a foto de quem assina.",
+      "photoMissing": "Quem assina não tem foto. O slide sai sem ela.",
+      "photoNone": "O slide sai sem foto.",
+      "photoChosen": "O slide mostra a foto que você escolheu.",
+      "choosePhoto": "Escolher foto",
+      "noPhoto": "Tirar a foto",
+      "photoTitle": "Foto da assinatura",
+      "photoHint": "Envie uma foto sua ou use uma imagem deste carrossel. Ela aparece pequena, ao lado do nome.",
+      "reset": "Voltar à assinatura da persona"
     }
   },
   "reviewPage": {

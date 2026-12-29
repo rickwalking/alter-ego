@@ -6,8 +6,8 @@ type DiffLineType = "same" | "removed" | "added";
 
 /** Row highlight per diff line type. */
 const DIFF_LINE_CLASS: Readonly<Record<DiffLineType, string>> = {
-  removed: "bg-red-500/10 text-red-700 dark:text-red-300",
-  added: "bg-green-500/10 text-green-700 dark:text-green-300",
+  removed: "bg-red-500/10 text-neon-red dark:text-red-300",
+  added: "bg-green-500/10 text-neon-green dark:text-green-300",
   same: "",
 };
 

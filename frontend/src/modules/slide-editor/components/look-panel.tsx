@@ -8,6 +8,7 @@ import type { EditorPartProps } from "../types";
 import { BackdropControls } from "./backdrop-controls";
 import { LabelControls } from "./label-controls";
 import { PartColors } from "./part-colors";
+import { PhotoPlace } from "./photo-place";
 import { ShadeControls } from "./shade-controls";
 
 const TEMPLATE = {
@@ -48,7 +49,9 @@ export function LookPanel({
             <ShadeControls look={look} onChange={change} />
             <LabelControls look={look} language={language} onChange={change} />
           </>
-        ) : null}
+        ) : (
+          <PhotoPlace view={view} look={look} onChange={change} />
+        )}
         <PartColors look={look} hasPicture={hasPicture} onChange={change} />
         <div className="flex flex-col gap-2 border-t border-[var(--color-neon-card-border)] pt-4">
           <NeonButton

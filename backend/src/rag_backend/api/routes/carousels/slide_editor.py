@@ -52,6 +52,7 @@ from rag_backend.modules.slide_editor.public import (
     SlideWork,
     accept,
     drawing_file,
+    following_signature,
     newly_approved,
     placed_on,
     refuse_gone_pictures,
@@ -93,6 +94,7 @@ async def save_slides(
         if opened.token != seen:
             raise DraftChangedError
         slides = accept(opened.slides, [slide.to_work() for slide in body.slides])
+        slides = following_signature(opened.slides, slides, editor.deck.project)
         refuse_gone_pictures(editor.deck.project, opened.slides, slides)
         slides = with_credits(editor.deck.project, slides)
         await _refuse_unfit(editor, slides, newly_approved(opened.slides, slides))

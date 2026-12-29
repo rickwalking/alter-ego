@@ -20,6 +20,7 @@ from rag_backend.domain.models import (
 )
 from rag_backend.domain.protocols import CarouselRepository
 from rag_backend.domain.protocols.repositories import _ProjectQuery
+from rag_backend.infrastructure.database.carousel_author import stamp_author
 from rag_backend.infrastructure.database.distribution_home import (
     read_distribution,
     write_distribution,
@@ -78,7 +79,8 @@ class PostgresCarouselRepository(CarouselRepository):
         self._session = session
 
     async def create_project(self, project: CarouselProject) -> CarouselProject:
-        """Create a new carousel project."""
+        """Create a new carousel project, signed as its persona."""
+        await stamp_author(self._session, project)
         model = CarouselProjectModel.from_entity(project)
         self._session.add(model)
         await self._session.flush()

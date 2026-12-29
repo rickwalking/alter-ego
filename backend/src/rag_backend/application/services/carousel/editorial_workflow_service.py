@@ -69,6 +69,9 @@ from rag_backend.application.services.carousel.research_again import (
     MoreResearch,
     research_again,
 )
+from rag_backend.application.services.carousel.research_corrections import (
+    opening_state,
+)
 from rag_backend.application.services.carousel.research_sources import (
     FirstResearch,
     first_research,
@@ -203,17 +206,10 @@ class EditorialWorkflowService:
                 enriched_sources,
                 prompts_of(brief).notes.research,
             )
+            initial_brief, overrides = await opening_state(
+                self._orchestrator, workflow_input, (research, research_findings)
+            )
 
-        initial_brief = {
-            "topic": workflow_input.topic,
-            "audience": workflow_input.audience,
-            "brief": workflow_input.brief,
-            "sources": enriched_sources,
-        }
-        overrides: dict[str, object] = {
-            "research_findings": research_findings,
-            **research.state_fields,
-        }
         policy_version = await self._resolve_presentation_policy_version(db, project_id)
         if policy_version:
             overrides["presentation_policy_version"] = policy_version

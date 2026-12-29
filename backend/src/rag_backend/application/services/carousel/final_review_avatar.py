@@ -67,7 +67,12 @@ async def ensure_avatar_to_publish(db: AsyncSession, project_id: str) -> None:
 
 
 def has_avatar(project: CarouselProject) -> bool:
-    """The project's own avatar, or a profile avatar whose file exists."""
+    """The project's own avatar, or a profile avatar whose file exists.
+
+    A persona without a photo signs without one: the editor says so, and it is not held.
+    """
+    if project.author_identity is not None:
+        return True
     if project_avatar_src(project) is not None:
         return True
     asset = carousel_profile(project).identity.avatar_asset

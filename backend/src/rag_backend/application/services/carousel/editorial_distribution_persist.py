@@ -44,10 +44,19 @@ from rag_backend.application.services.carousel.types import (
     SlideData,
     pack_extras,
 )
+from rag_backend.application.services.carousel_template.identity import (
+    signature_in,
+    signed_otherwise,
+)
 from rag_backend.domain.citations import CITATION_KEY
 from rag_backend.domain.constants.carousel import CAROUSEL_SLIDES_CONFIG_FORMAT
 from rag_backend.domain.models import CarouselProject, CarouselSlide
-from rag_backend.domain.models.slide_look import STYLING_KEYS
+from rag_backend.domain.models.slide_look import (
+    LOOK_KEY,
+    STYLING_KEYS,
+    Signature,
+    look_of,
+)
 from rag_backend.domain.slide_objects import VISUAL_KEY
 from rag_backend.infrastructure.database.carousel_repository import (
     PostgresCarouselRepository,
@@ -278,6 +287,11 @@ class LocalizedCopyProjection:
     localized_slides: list[dict[str, object]]
 
 
+def _signature(slides: list[CarouselSlide]) -> Signature | None:
+    """What a person signed the carousel with, on one of its slides."""
+    return signature_in([look_of((each.extras or {}).get(LOOK_KEY)) for each in slides])
+
+
 async def project_localized_copy_to_database(
     projection: LocalizedCopyProjection,
 ) -> tuple[int, ...]:
@@ -285,7 +299,8 @@ async def project_localized_copy_to_database(
 
     Only the visible copy changes: heading, body, the structured items and
     ``translation_en`` heading/body/items. The image path, image prompt,
-    metadata and long-form notes are preserved, so no image is regenerated.
+    metadata and long-form notes are preserved, so no image is regenerated. When the
+    signature on the last slide changes, the caption, posts and article follow it.
     """
     repo = PostgresCarouselRepository(session=projection.db)
     project = await repo.get_project_by_id(UUID(projection.project_id))
@@ -298,7 +313,9 @@ async def project_localized_copy_to_database(
         if as_dict(record.get(PRESENTATION_PT_KEY)) is not None
     }
     updated: list[int] = []
-    for slide in await repo.get_slides_by_project(project.id):
+    slides = await repo.get_slides_by_project(project.id)
+    signed = _signature(slides)
+    for slide in slides:
         record = records.get(slide.slide_number)
         if record is None:
             continue
@@ -318,6 +335,8 @@ async def project_localized_copy_to_database(
         slide.extras = _merged_extras(slide.extras, slide_data)
         await repo.update_slide(slide)
         updated.append(slide.slide_number)
+    if signed_otherwise(project, signed, _signature(slides)):
+        await repo.update_project(project)
     return tuple(updated)
 
 

@@ -22,14 +22,16 @@ OUT="${1:-mutmut-survivors.txt}"
 : > "$OUT"
 
 survivors="$(uv run mutmut results 2>/dev/null | sed -n 's/^[[:space:]]*\(.*\): survived$/\1/p')"
-count=0
-while IFS= read -r name; do
-  [[ -z "$name" ]] && continue
-  count=$((count + 1))
-  {
-    echo "=== $name"
-    uv run mutmut show "$name"
-    echo
-  } | tee -a "$OUT"
-done <<< "$survivors"
+count="$(grep -c . <<< "$survivors" || true)"
+
+# `mutmut show` takes over a second per mutant, nearly all of it start-up, so the
+# diffs are made side by side, each in its own file, and joined in order.
+if ((count)); then
+  parts="$(mktemp -d)"
+  trap 'rm -rf "$parts"' EXIT
+  # shellcheck disable=SC2016 # $1..$3 belong to the inner shell.
+  nl -ba -w6 -nrz <<< "$survivors" | xargs -P "$(nproc)" -L 1 bash -ec '
+    { echo "=== $3"; uv run mutmut show "$3"; echo; } > "$1/$2"' _ "$parts"
+  cat "$parts"/* | tee -a "$OUT"
+fi
 echo "Surviving mutants: $count (diffs in $OUT)"

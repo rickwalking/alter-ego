@@ -9,6 +9,8 @@ PROMPT_PACK_BUSINESS_V1 = "business/v1"
 PROMPT_PACK_BUSINESS_V2 = "business/v2"
 PROMPT_PACK_BUSINESS_V3 = "business/v3"
 PROMPT_PACK_BUSINESS_V4 = "business/v4"
+PROMPT_PACK_AUTHOR = "author/v1"
+"""The personal prompts without the owner's trade; no profile names this pack."""
 ANY_MODE = "*"
 
 
@@ -34,6 +36,7 @@ class PromptCapability(StrEnum):
 
 __all__ = [
     "ANY_MODE",
+    "PROMPT_PACK_AUTHOR",
     "PROMPT_PACK_BUSINESS_V1",
     "PROMPT_PACK_BUSINESS_V2",
     "PROMPT_PACK_BUSINESS_V3",

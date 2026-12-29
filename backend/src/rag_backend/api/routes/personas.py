@@ -12,6 +12,7 @@ from rag_backend.agents.persona_agent import PersonaAgent
 from rag_backend.api.dependencies.database import get_db
 from rag_backend.api.dependencies.roles import EditorUser
 from rag_backend.api.middleware.rate_limiting import limiter
+from rag_backend.api.routes.persona_identity import stored_identity
 from rag_backend.api.schemas.persona_rubric import (
     PersonaProfileCreate,
     PersonaProfileListResponse,
@@ -64,6 +65,7 @@ async def create_persona(
         paragraph_style=data.paragraph_style,
         opinion_expression=data.opinion_expression,
         expertise_areas=data.expertise_areas or [],
+        public_identity=await stored_identity(data.public_identity, None),
     )
     db.add(persona)
     await db.commit()
@@ -126,6 +128,10 @@ async def update_persona(
         )
 
     update_data = data.model_dump(exclude_unset=True)
+    if "public_identity" in update_data:
+        update_data["public_identity"] = await stored_identity(
+            data.public_identity, persona.public_identity
+        )
     for key, value in update_data.items():
         setattr(persona, key, value)
 

@@ -10,6 +10,7 @@ on:
       - 'scripts/gherkin_refs_baseline.json'
       - 'scripts/lib/**'
       - 'scripts/ci/**'
+      - '.github/actions/**'
       - '.github/workflows/frontend-quality-gates.yml'
       - '.github/workflows/ci-gate.yml'
       - 'docs/architecture/openapi.json'
@@ -38,15 +39,8 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-          cache: npm
-          cache-dependency-path: frontend/package-lock.json
-
-      - name: Install dependencies
-        run: npm ci
+      - name: Install frontend dependencies
+        uses: ./.github/actions/frontend-deps
 
       # Gate definitions live in scripts/ci/gates.sh (single source of truth);
       # the /qa-agent skill runs the SAME script, so local QA and CI cannot drift.
@@ -76,29 +70,107 @@ jobs:
         run: |
           bash scripts/ci/post-pr-quality-comment.sh \
             "Frontend" "Lint" \
-            "ESLint reported errors. Changed-file strict rules run in the \`frontend / Lint (changed)\` job."
+            "ESLint reported errors. Changed-file strict rules run in the \`Lint (changed)\` step of \`frontend / Checks\`."
 
-  lint-changed:
-    name: frontend / Lint (changed)
+  checks:
+    name: frontend / Checks
+    # The short gates, one step each under the name their own job had. A job of its
+    # own costs each of them a runner and an install for a few seconds of work, and
+    # the account runs a limited number of jobs at a time. Every step runs even when
+    # another one failed, so one run shows every problem.
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-          cache: npm
-          cache-dependency-path: frontend/package-lock.json
+      # Before the install: it needs nothing but git.
+      - name: Integrity (anti-gaming)
+        id: integrity
+        working-directory: .
+        run: bash scripts/ci/gates.sh frontend:integrity
 
-      - name: Install dependencies
-        run: npm ci
+      - name: Install frontend dependencies
+        id: deps
+        if: ${{ !cancelled() }}
+        uses: ./.github/actions/frontend-deps
 
-      - name: Strict ESLint on changed files
+      - name: Type Check
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        working-directory: .
+        run: bash scripts/ci/gates.sh frontend:typecheck
+
+      - name: Lint (changed)
+        id: lint-changed
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
         working-directory: .
         run: bash scripts/ci/gates.sh frontend:lint-changed
+
+      - name: Format
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        working-directory: .
+        run: bash scripts/ci/gates.sh frontend:format
+
+      - name: Schema drift
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        working-directory: .
+        run: bash scripts/ci/gates.sh frontend:schema-drift
+
+      - name: Duplication
+        id: duplication
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        working-directory: .
+        run: bash scripts/ci/gates.sh frontend:duplication
+
+      - name: Dead code
+        id: dead-code
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        working-directory: .
+        run: bash scripts/ci/gates.sh frontend:dead-code
+
+      - name: Policy - component types live in types.ts
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        working-directory: .
+        run: bash scripts/ci/gates.sh frontend:component-types
+
+      - name: Policy - every Gherkin scenario has a test
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        working-directory: .
+        run: bash scripts/ci/gates.sh frontend:gherkin-refs
+
+      - name: Policy - the removed v1 blog stays removed
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        working-directory: .
+        run: bash scripts/ci/gates.sh frontend:blog-v1-dead-code
+
+      - name: Legacy guard
+        id: legacy-guard
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        working-directory: .
+        run: bash scripts/ci/gates.sh frontend:legacy-guard
+
+      - name: Legacy inventory
+        id: legacy-inventory
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        working-directory: .
+        run: bash scripts/ci/gates.sh frontend:legacy-inventory
+
+      - name: Security
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        working-directory: .
+        run: bash scripts/ci/gates.sh frontend:security
+
+      - name: Duplication (tests, advisory)
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        continue-on-error: true
+        working-directory: .
+        run: bash scripts/ci/gates.sh frontend:duplication-tests
+
+      - name: Dead files (advisory)
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        continue-on-error: true
+        working-directory: .
+        run: bash scripts/ci/gates.sh frontend:dead-files
 
       - name: Post PR summary on failure
         if: failure() && github.event_name == 'pull_request'
@@ -106,30 +178,51 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_EVENT_PULL_REQUEST_NUMBER: ${{ github.event.pull_request.number }}
+          INTEGRITY: ${{ steps.integrity.outcome }}
+          LINT_CHANGED: ${{ steps.lint-changed.outcome }}
+          DUPLICATION: ${{ steps.duplication.outcome }}
+          DEAD_CODE: ${{ steps.dead-code.outcome }}
+          LEGACY_GUARD: ${{ steps.legacy-guard.outcome }}
+          LEGACY_INVENTORY: ${{ steps.legacy-inventory.outcome }}
+        run: |
+          note() {
+            [ "$1" = failure ] || return 0
+            bash scripts/ci/post-pr-quality-comment.sh "Frontend" "$2" "$3"
+          }
+          note "$INTEGRITY" "Integrity (anti-gaming)" \
+            "New eslint-disable/@ts-ignore suppressions, skipped/focused tests, or loosened thresholds were introduced. Fix the underlying issue instead of bypassing the gate."
+          note "$LINT_CHANGED" "Lint (changed)" \
+            "Changed files violate strict ESLint rules (including page size/complexity warnings promoted to errors)."
+          note "$DUPLICATION" "Duplication" \
+            "New source copy-paste duplication exceeds the jscpd threshold (frontend/.jscpd.json). Extract the shared logic instead of duplicating; the threshold may only ratchet DOWN."
+          note "$DEAD_CODE" "Dead code" \
+            "A changed file introduces an exported symbol nothing imports (dead code). Delete it or wire it up — do not grandfather it into the baseline (it is down-only)."
+          note "$LEGACY_GUARD" "Legacy guard" \
+            "Dashboard code imports forbidden v1 symbols or routes. See docs/plans/frontend-legacy-removal.md."
+          note "$LEGACY_INVENTORY" "Legacy inventory" \
+            "Phase 1 deletion inventory incomplete. See docs/plans/frontend-legacy-removal.md."
+
+      - name: Post PR duplication (tests) summary
+        if: always() && github.event_name == 'pull_request'
+        working-directory: .
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_EVENT_PULL_REQUEST_NUMBER: ${{ github.event.pull_request.number }}
         run: |
           bash scripts/ci/post-pr-quality-comment.sh \
-            "Frontend" "Lint (changed)" \
-            "Changed files violate strict ESLint rules (including page size/complexity warnings promoted to errors)."
+            "Frontend" "Duplication (tests, advisory)" \
+            "jscpd scanned test-file duplication (non-blocking). Acceptable test boilerplate is not gated; review the jscpd report in workflow logs for egregious cases worth extracting into shared fixtures."
 
-  type-check:
-    name: frontend / Type Check
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-          cache: npm
-          cache-dependency-path: frontend/package-lock.json
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Run TypeScript type check
+      - name: Post PR dead-files summary
+        if: always() && github.event_name == 'pull_request'
         working-directory: .
-        run: bash scripts/ci/gates.sh frontend:typecheck
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_EVENT_PULL_REQUEST_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          bash scripts/ci/post-pr-quality-comment.sh \
+            "Frontend" "Dead files (advisory)" \
+            "knip scanned for unused FILES (non-blocking). Complements the blocking export-scoped dead-code gate; barrel-reachable / framework files are noisy, so review the knip report in workflow logs for genuinely orphaned files worth removing."
 
   build:
     name: frontend / Build
@@ -140,15 +233,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-          cache: npm
-          cache-dependency-path: frontend/package-lock.json
-
-      - name: Install dependencies
-        run: npm ci
+      - name: Install frontend dependencies
+        uses: ./.github/actions/frontend-deps
 
       - name: Production build (next build)
         working-directory: .
@@ -165,176 +251,6 @@ jobs:
             "Frontend" "Build" \
             "\`next build\` failed — a build-only error (e.g. a client-only hook without \"use client\") that tsc/lint/test do not catch. Run \`cd frontend && npm run build\` locally."
 
-  duplication:
-    name: frontend / Duplication
-    # AE-0149: source-scoped copy-paste detection (jscpd). Blocks NEW source
-    # duplication above the ratchet-down threshold in frontend/.jscpd.json.
-    # Test/spec/story files are excluded by design (advisory only — see the
-    # frontend / Duplication (tests, advisory) job). Definition lives in
-    # scripts/ci/gates.sh (also run by /qa-agent), so CI and local QA cannot drift.
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-          cache: npm
-          cache-dependency-path: frontend/package-lock.json
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Detect source duplication (jscpd)
-        working-directory: .
-        run: bash scripts/ci/gates.sh frontend:duplication
-
-      - name: Post PR summary on failure
-        if: failure() && github.event_name == 'pull_request'
-        working-directory: .
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GITHUB_EVENT_PULL_REQUEST_NUMBER: ${{ github.event.pull_request.number }}
-        run: |
-          bash scripts/ci/post-pr-quality-comment.sh \
-            "Frontend" "Duplication" \
-            "New source copy-paste duplication exceeds the jscpd threshold (frontend/.jscpd.json). Extract the shared logic instead of duplicating; the threshold may only ratchet DOWN."
-
-  dead-code:
-    name: frontend / Dead code
-    # AE-0152: knip-based dead-export gate with an identity-keyed, down-only
-    # baseline. Blocks NET-NEW unused exports in PR-changed files (day-one
-    # changed-file blocking); pre-existing/unchanged-file findings are advisory
-    # until the full-tree flip. Definition in scripts/ci/gates.sh. fetch-depth: 0
-    # is required so the changed-file diff (vs the base ref) resolves.
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-          cache: npm
-          cache-dependency-path: frontend/package-lock.json
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Detect new dead exports (knip)
-        working-directory: .
-        run: bash scripts/ci/gates.sh frontend:dead-code
-
-      - name: Post PR summary on failure
-        if: failure() && github.event_name == 'pull_request'
-        working-directory: .
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GITHUB_EVENT_PULL_REQUEST_NUMBER: ${{ github.event.pull_request.number }}
-        run: |
-          bash scripts/ci/post-pr-quality-comment.sh \
-            "Frontend" "Dead code" \
-            "A changed file introduces an exported symbol nothing imports (dead code). Delete it or wire it up — do not grandfather it into the baseline (it is down-only)."
-
-  policy:
-    name: frontend / Policy
-    # The repository's own checkers. They used to run only inside ci-gate.yml's
-    # second pass over every gate.
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-          cache: npm
-          cache-dependency-path: frontend/package-lock.json
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Component types live in types.ts
-        working-directory: .
-        run: bash scripts/ci/gates.sh frontend:component-types
-
-      - name: Every Gherkin scenario has a test
-        if: always()
-        working-directory: .
-        run: bash scripts/ci/gates.sh frontend:gherkin-refs
-
-      - name: The removed v1 blog stays removed
-        if: always()
-        working-directory: .
-        run: bash scripts/ci/gates.sh frontend:blog-v1-dead-code
-
-  legacy-guard:
-    name: frontend / Legacy guard
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-          cache: npm
-          cache-dependency-path: frontend/package-lock.json
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Forbid legacy v1 imports in dashboard app
-        working-directory: .
-        run: bash scripts/ci/gates.sh frontend:legacy-guard
-
-      - name: Post PR summary on failure
-        if: failure() && github.event_name == 'pull_request'
-        working-directory: .
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GITHUB_EVENT_PULL_REQUEST_NUMBER: ${{ github.event.pull_request.number }}
-        run: |
-          bash scripts/ci/post-pr-quality-comment.sh \
-            "Frontend" "Legacy guard" \
-            "Dashboard code imports forbidden v1 symbols or routes. See docs/plans/frontend-legacy-removal.md."
-
-  legacy-inventory:
-    name: frontend / Legacy inventory
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-          cache: npm
-          cache-dependency-path: frontend/package-lock.json
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Verify Phase 1 scheduled deletions are complete
-        working-directory: .
-        run: bash scripts/ci/gates.sh frontend:legacy-inventory
-
-      - name: Post PR summary on failure
-        if: failure() && github.event_name == 'pull_request'
-        working-directory: .
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GITHUB_EVENT_PULL_REQUEST_NUMBER: ${{ github.event.pull_request.number }}
-        run: |
-          bash scripts/ci/post-pr-quality-comment.sh \
-            "Frontend" "Legacy inventory" \
-            "Phase 1 deletion inventory incomplete. See docs/plans/frontend-legacy-removal.md."
-
   test:
     name: frontend / Test (${{ matrix.part }}/2)
     runs-on: ubuntu-latest
@@ -345,15 +261,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-          cache: npm
-          cache-dependency-path: frontend/package-lock.json
-
-      - name: Install dependencies
-        run: npm ci
+      - name: Install frontend dependencies
+        uses: ./.github/actions/frontend-deps
 
       - name: Run tests
         working-directory: .
@@ -387,15 +296,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-          cache: npm
-          cache-dependency-path: frontend/package-lock.json
-
-      - name: Install dependencies
-        run: npm ci
+      - name: Install frontend dependencies
+        uses: ./.github/actions/frontend-deps
 
       - name: Install Playwright Chromium
         run: npx playwright install --with-deps chromium
@@ -422,143 +324,6 @@ jobs:
             "Frontend" "E2E auth baseline" \
             "The auth baseline safety net (AE-0165) failed: current frontend auth behavior changed. If intentional, update tests/e2e/auth-baseline.spec.ts."
 
-  security:
-    name: frontend / Security
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-          cache: npm
-          cache-dependency-path: frontend/package-lock.json
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Audit dependencies (high severity)
-        working-directory: .
-        run: bash scripts/ci/gates.sh frontend:security
-
-  format-check:
-    name: frontend / Format
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-          cache: npm
-          cache-dependency-path: frontend/package-lock.json
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Check Prettier formatting
-        working-directory: .
-        run: bash scripts/ci/gates.sh frontend:format
-
-  schema-drift:
-    name: frontend / Schema drift
-    # AE-0141: checks OpenAPI<->Zod drift against docs/architecture/openapi.json
-    # (committed by backend/scripts/export_openapi.py). BLOCKING (AE-0157): drift
-    # was reconciled to 0 and the npm script runs with --strict, so any new
-    # OpenAPI<->Zod divergence fails the job.
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-          cache: npm
-          cache-dependency-path: frontend/package-lock.json
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Check OpenAPI <-> Zod schema drift
-        working-directory: .
-        run: bash scripts/ci/gates.sh frontend:schema-drift
-
-  duplication-tests-advisory:
-    name: frontend / Duplication (tests, advisory)
-    # AE-0151: surfaces test-file copy-paste duplication (jscpd over *.test.* /
-    # *.spec.*). Non-blocking by design — test boilerplate is acceptable and is
-    # excluded from the blocking frontend / Duplication gate (AE-0149); this job
-    # only reports the signal without forcing harmful test-DRYing.
-    runs-on: ubuntu-latest
-    continue-on-error: true
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-          cache: npm
-          cache-dependency-path: frontend/package-lock.json
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Report test-file duplication (jscpd)
-        working-directory: .
-        run: bash scripts/ci/gates.sh frontend:duplication-tests
-
-      - name: Post PR duplication (tests) summary
-        if: always() && github.event_name == 'pull_request'
-        working-directory: .
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GITHUB_EVENT_PULL_REQUEST_NUMBER: ${{ github.event.pull_request.number }}
-        run: |
-          bash scripts/ci/post-pr-quality-comment.sh \
-            "Frontend" "Duplication (tests, advisory)" \
-            "jscpd scanned test-file duplication (non-blocking). Acceptable test boilerplate is not gated; review the jscpd report in workflow logs for egregious cases worth extracting into shared fixtures."
-
-  dead-files-advisory:
-    name: frontend / Dead files (advisory)
-    # AE-0178: surfaces unused FILES (knip --include files) — the class the
-    # blocking export-scoped dead-code gate (AE-0152) does NOT cover. Non-blocking
-    # by design — knip's file scope reports barrel-reachable / framework files too
-    # noisy to block on; this job only reports the signal (mirrors the
-    # duplication-tests advisory). Do not delete reported files reflexively.
-    runs-on: ubuntu-latest
-    continue-on-error: true
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-          cache: npm
-          cache-dependency-path: frontend/package-lock.json
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Report dead files (knip, file scope)
-        working-directory: .
-        run: bash scripts/ci/gates.sh frontend:dead-files
-
-      - name: Post PR dead-files summary
-        if: always() && github.event_name == 'pull_request'
-        working-directory: .
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GITHUB_EVENT_PULL_REQUEST_NUMBER: ${{ github.event.pull_request.number }}
-        run: |
-          bash scripts/ci/post-pr-quality-comment.sh \
-            "Frontend" "Dead files (advisory)" \
-            "knip scanned for unused FILES (non-blocking). Complements the blocking export-scoped dead-code gate; barrel-reachable / framework files are noisy, so review the knip report in workflow logs for genuinely orphaned files worth removing."
-
   mutation-advisory:
     name: frontend / Mutation (advisory)
     runs-on: ubuntu-latest
@@ -566,15 +331,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-          cache: npm
-          cache-dependency-path: frontend/package-lock.json
-
-      - name: Install dependencies
-        run: npm ci
+      - name: Install frontend dependencies
+        uses: ./.github/actions/frontend-deps
 
       - name: Run mutation tests (Stryker)
         working-directory: .
@@ -590,31 +348,3 @@ jobs:
           bash scripts/ci/post-pr-quality-comment.sh \
             "Frontend" "Mutation (advisory)" \
             "Stryker mutation testing completed (non-blocking). Review the Stryker report in workflow logs."
-
-  integrity:
-    name: frontend / Integrity (anti-gaming)
-    # Diff-scoped ratchet for the frontend tree: blocks NET-NEW suppressions
-    # (eslint-disable / @ts-ignore / @ts-expect-error / @ts-nocheck /
-    # prettier-ignore), skipped or focused tests (.skip / .only / xit), and
-    # threshold loosening. Pre-existing debt is never gated. Definition lives in
-    # scripts/ci/check-integrity.sh (also run by /qa-agent).
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-
-      - name: Run integrity scan (net-new gaming → fail)
-        working-directory: .
-        run: bash scripts/ci/gates.sh frontend:integrity
-
-      - name: Post PR summary on failure
-        if: failure() && github.event_name == 'pull_request'
-        working-directory: .
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GITHUB_EVENT_PULL_REQUEST_NUMBER: ${{ github.event.pull_request.number }}
-        run: |
-          bash scripts/ci/post-pr-quality-comment.sh \
-            "Frontend" "Integrity (anti-gaming)" \
-            "New eslint-disable/@ts-ignore suppressions, skipped/focused tests, or loosened thresholds were introduced. Fix the underlying issue instead of bypassing the gate."
