@@ -8,6 +8,7 @@ tests/features/companies_from_the_studio_ae0801.feature
 from __future__ import annotations
 
 import re
+from dataclasses import replace
 
 import pytest
 
@@ -162,6 +163,34 @@ def test_every_pack_a_profile_may_name_has_its_instructions(
     assert (
         "## Phase skill" in CarouselInstructionContextLoader.load(request).instruction
     )
+
+
+# Scenario: A low slide of a company made in the studio is said again
+@pytest.mark.parametrize("person", [True, False])
+def test_the_studio_says_a_low_slide_again_in_its_voice(*, person: bool) -> None:
+    voice = replace(_RETAIL, speaks_as_person=person)
+    text = render_scoped_prompt(
+        PromptScope(pack=_STUDIO, mode="educational", voice=voice),
+        PromptCapability.VOICE_REWRITE,
+        {
+            "style_guide": "Frases curtas.",
+            "title": "A troca pede a nota",
+            "facts": ("A nota prova a compra.",),
+            "slide_json": "{}",
+        },
+    ).text
+    assert ("um conselho não vira um hábito" in " ".join(text.split())) is person
+    assert ('A empresa pode dizer "nós"' in text) is not person
+    assert _FORBIDDEN.findall(text) == []
+
+
+# Scenario: Advice does not become a habit of who signs
+def test_a_person_of_the_studio_speaks_to_the_reader() -> None:
+    voice = replace(_RETAIL, speaks_as_person=True)
+    scope = PromptScope(pack=_STUDIO, mode="educational", voice=voice)
+    values = _values(PromptCapability.CONTENT, "rule")
+    text = render_scoped_prompt(scope, PromptCapability.CONTENT, values).text
+    assert 'nunca "eu evito o sol direto"' in text
 
 
 # Scenario: A company made in the studio offers curiosities

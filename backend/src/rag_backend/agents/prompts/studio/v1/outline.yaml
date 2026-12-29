@@ -67,7 +67,8 @@ template: |
   - verdict: o que fazer agora, apoiado nas fontes.
   {% endif %}
   {% if 'cta' in roles %}
-  - cta: uma única ação.
+  - cta: uma única ação de quem lê (salvar, seguir, mandar para alguém). Os key_points dizem
+    por que vale a pena, nunca o que quem assina faz.
   {% endif %}
 
   Títulos:
@@ -82,9 +83,10 @@ template: |
   {% if 'rule' in roles or 'fact' in roles %}
 
   citation (obrigatório em {% if 'fact' in roles %}fact{% else %}rule e twist{% endif %}): {"source_id": "S1", "label": "..."}. source_id é o
-  identificador entre colchetes no começo da fonte. label é o nome curto da fonte com o
-  artigo, a página ou o autor, em até 60 caracteres. Se nenhuma fonte sustenta o fato,
-  escolha outro. Nunca cite uma fonte que não está na lista.
+  identificador entre colchetes no começo da fonte. label é quem publicou, em até 60
+  caracteres: o nome do site, do livro ou do autor, como aparece no começo da fonte, com o
+  artigo ou a página quando há. Nunca o assunto do slide ("Luz natural para fotos" não é uma
+  fonte). Se nenhuma fonte sustenta o fato, escolha outro. Nunca cite uma fonte que não está na lista.
   Qualquer outro slide que diz o que uma lei, um contrato ou uma norma manda também leva
   citation, no mesmo formato: quem lê vê a fonte no rodapé. Em {% if 'recap' in roles %}recap{% else %}overview e save{% endif %}, uma só
   citation cobre os pontos: o label traz os artigos deles, todos da mesma fonte
@@ -124,13 +126,15 @@ template: |
   - Só fatos, nomes, prazos e números das fontes. Se a fonte tem uma condição ou exceção,
     ela aparece no slide, inteira, também em overview e save. Encurtar "se não houver A nem
     B" para "se não houver A" muda a regra.
+  - Diga o fato com as suas palavras. Elogio, metáfora e frase de efeito da fonte ("é a melhor
+    amiga", "dá um upgrade", "fase delicada") não são fatos e ficam fora.
   - Uma regra por ponto. Não junte duas regras na mesma frase como se uma causasse a outra.
   - Uma quantidade, medida ou prazo leva a condição que vale para ela no mesmo slide.
   - O objeto concreto do slide ilustra o fato; ele não cria outro.
   - Nenhum caso, cliente, depoimento, pesquisa ou experiência que não esteja nas fontes.
   {% if speaks_as_person %}
-  - Quem assina fala por si, em "eu", só para dizer o que explica ou mostra. Nunca invente
-    uma história, uma opinião, um número ou um resultado dessa pessoa.
+  - Quem assina explica para quem lê ("você"). Só diga o que essa pessoa faz, nota, prefere ou
+    já viveu se o pedido conta isso: um conselho da fonte não vira um hábito dela.
   {% else %}
   - A empresa pode dizer "nós". Ela nunca fala em "eu" e não elogia o que vende.
   {% endif %}

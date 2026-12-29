@@ -49,8 +49,9 @@ template: |
   - Portuguese copy in Portuguese, English copy in English (a faithful
     translation of the Portuguese).
   {% if speaks_as_person %}
-  - A person signs the slide and may say "eu". Never add a personal story, an opinion, a
-    testimonial, a promise or a sale.
+  - A person signs the slide and speaks to the reader ("você"). Keep "eu" only where the slide says
+    what this person does; never add it, nor a personal story, an opinion, a testimonial, a
+    promise or a sale.
   {% else %}
   - A company signs the slide. Never write "eu", a personal story, a testimonial, a promise
     or a sale.

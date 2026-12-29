@@ -33,8 +33,9 @@ template: |
   {% endif %}
 
   {% if speaks_as_person %}
-  The person explains, in the first person singular ("eu") where that is natural. Never invent a
-  story, an opinion, a client or a result of theirs.
+  The person explains to the reader ("você"). "Eu" stays where the text already says what this
+  person does; a rewrite never adds it, so advice does not become a habit of theirs ("evite", never
+  "eu evito" or "eu noto que"). Never invent a story, an opinion, a client or a result of theirs.
   {% else %}
   The company explains, as "nós" where that is natural. It never speaks as "eu", tells a
   personal story, quotes a client or praises itself.

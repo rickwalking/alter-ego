@@ -38,7 +38,7 @@ A company needed files in the code, an entry in the settings and a deploy.
 - [x] WHEN any two colors are chosen THEN every slide text SHALL be readable.
 - [x] WHEN the answers change THEN new carousels SHALL use them and older ones SHALL stay.
 - [x] WHEN a listed company or the personal studio is used THEN nothing SHALL change.
-- [ ] Tried with a real model for a company with another subject.
+- [x] Tried with a real model for a company with another subject.
 - [ ] Seen on the live site.
 
 ## Gherkin Scenarios
@@ -60,6 +60,13 @@ A company needed files in the code, an entry in the settings and a deploy.
   carousel of a company made in the studio would have stopped at the outline. No test ran the pipeline for such a
   company. The files are there now, each pack a profile may name is checked for them, and a carousel of each mode is
   written from the outline to the caption in a test. Such a company also offers curiosities, like the others.
+- 2026-12-29: one carousel with the real models, on a local copy, for an invented family photographer. The first texts
+  were held: three slides scored 52, 62 and 68 for the voice, some said "eu noto" and "eu ajusto" though nobody told
+  that, and the sources were named after the subject. Now a low slide is said again as in the personal studio (the
+  same three slides got 84, 72 and 80), advice speaks to the reader, and the outline reads who published each source.
+  A new plan from the same sources named the three publishers and asked the reader to save the guide. The carousel went
+  to the final review and its eight slides can be read. The drawings are office objects, which say little about
+  photography: the slide designs of AE-0792 are the answer to that. An older fault was seen on the way: AE-0804.
 
 ## Files Touched
 

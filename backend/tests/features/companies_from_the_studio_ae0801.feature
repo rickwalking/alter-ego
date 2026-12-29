@@ -60,3 +60,18 @@ Feature: Companies created from the studio (AE-0801)
     Given a company created in the studio
     When a curiosities carousel is planned and written
     Then each fact names its source and the last slides have the facts to keep
+
+  Scenario: A low slide of a company made in the studio is said again
+    Given a slide of such a company that scored under the voice limit
+    When its carousel is written
+    Then the slide is said again before a person sees it, as a person or as a company
+
+  Scenario: Advice does not become a habit of who signs
+    Given a studio that speaks as a person
+    When a slide gives advice that comes from a source
+    Then the slide speaks to the reader and never says that the person does it
+
+  Scenario: A slide names who published its source
+    Given a company created in the studio and sources read on the web
+    When its outline is planned
+    Then each source says its title and its site next to its text

@@ -50,7 +50,6 @@ from rag_backend.domain.constants.persona import (
     PERSON_TEXT_KEY,
     VOICE_MATCH_MIN_SCORE,
 )
-from rag_backend.domain.constants.prompt_packs import PROMPT_PACK_PERSONAL_V1
 from rag_backend.domain.constants.slide_fix import PERSONA_SCORE_SLIDE_KEY
 from rag_backend.domain.constants.workflow_state_fields import (
     STATE_FIELD_PERSONA_SCORES,
@@ -254,7 +253,7 @@ async def raise_low_voices(command: LowVoices) -> dict[str, object]:
     """The drafts and scores after the tries; empty when nothing got better."""
     raw = command.updates.get(STATE_FIELD_SLIDE_DRAFTS)
     scores = command.updates.get(STATE_FIELD_PERSONA_SCORES)
-    if command.prompts.mode_pack != PROMPT_PACK_PERSONAL_V1:
+    if not command.prompts.says_low_slides_again:
         return {}
     if not isinstance(raw, list) or not isinstance(scores, Mapping):
         return {}

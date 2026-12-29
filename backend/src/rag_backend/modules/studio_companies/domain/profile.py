@@ -45,7 +45,7 @@ _TONES = {
 }
 _STANCES = {
     Speaker.COMPANY: "Explica o assunto como quem trabalha com ele. Não se elogia.",
-    Speaker.PERSON: "Explica o que sabe em primeira pessoa. Não inventa histórias.",
+    Speaker.PERSON: "Explica a quem lê, como a um amigo. Não inventa histórias.",
 }
 _VOICES = {
     Speaker.COMPANY: VoiceMode.INSTITUTIONAL,

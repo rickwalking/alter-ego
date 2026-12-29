@@ -28,4 +28,7 @@ template: |
 
   Respond with JSON only: numeric tone_match, sentence_structure_match, opinion_strength, originality,
   human_authenticity and overall (each 0-100), and suggestions (a list of short strings).
+  {% if speaks_as_person %}
+  A text without "eu" that speaks to the reader is right and loses nothing for it; never suggest "eu".
+  {% endif %}
   A suggestion changes words the slide has; it never asks for a new sentence, fact, advice or preferred word.

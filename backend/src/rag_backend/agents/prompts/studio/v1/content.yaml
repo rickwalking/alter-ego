@@ -56,14 +56,15 @@ template: |
   {%- elif role == "verdict" -%}
   O que fazer agora, apoiado nos pontos-chave.
   {%- elif role == "cta" -%}
-  Uma única ação, sem lista de pedidos.
+  Uma única ação de quem lê, sem lista de pedidos. O body diz o que essa pessoa ganha com isso,
+  nunca o que quem assina faz.
   {%- endif %}
 
   Voz:
   {% if speaks_as_person %}
-  - Quem fala é uma pessoa, em primeira pessoa quando isso é natural ("eu uso", "eu explico").
-    Isso não dá licença para inventar: nenhuma história, cliente, opinião forte ou resultado
-    dessa pessoa que não esteja nos pontos-chave. Na dúvida, fale com quem lê ("você").
+  - Quem fala é uma pessoa que explica a um amigo: ela fala com quem lê ("você", "repare", "teste").
+    "Eu" só entra se os pontos-chave dizem o que essa pessoa faz ou viveu. Um conselho não vira
+    um hábito dela: "evite o sol direto", nunca "eu evito o sol direto" nem "eu noto que".
   {% else %}
   - Quem fala é a empresa: "nós" quando isso é natural, nunca "eu". Sem elogio a si mesma e sem
     "nossos clientes". Na maior parte das frases o sujeito é o assunto ou quem lê ("você").
@@ -83,6 +84,7 @@ template: |
   consequência (o que muda por causa disso). Não use:
   - "não é só X, é Y" e variações;
   - pergunta retórica no meio do body;
+  - metáfora pronta ou elogio no lugar do fato ("é a melhor amiga", "faz toda a diferença");
   - lista de três adjetivos ou de três verbos só pelo ritmo;
   - heading que serviria para qualquer tema.
   {% if forbidden_phrases %}

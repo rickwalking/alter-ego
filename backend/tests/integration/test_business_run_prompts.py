@@ -67,6 +67,11 @@ _HOOK = "Quem recebe o seguro?"
 _INSURANCE = re.compile(
     r".{0,40}(?:segur(?:o|os|ad[oa])\b|susep|corretor).{0,20}", re.I
 )
+_SOURCE = {
+    "content": "O beneficiário recebe o capital.",
+    "title": "Guia do pão",
+    "url": "https://www.example.org/guia",
+}
 _DRAFT = "long_form_notes é OBRIGATÓRIO"
 _REPAIR = "You repair individual fields"
 _STEPS = (
@@ -139,7 +144,7 @@ async def _run(
                 topic=project.topic,
                 audience=project.audience,
                 brief="Explicar quem recebe",
-                sources=[{"content": "O beneficiário recebe o capital."}],
+                sources=[_SOURCE],
                 persona=persona,
             ),
             gate_repair_tracing=dict,
@@ -190,6 +195,7 @@ async def test_no_prompt_of_a_company_run_is_personal(
 
 
 # Scenario: A company made in the studio gets its whole carousel written
+# Scenario: A slide names who published its source
 @pytest.mark.parametrize("mode", ["educational", "news_analysis", "curiosities"])
 @pytest.mark.parametrize("speaker", ["company", "person"])
 async def test_a_company_of_the_studio_gets_its_carousel_written(
@@ -220,3 +226,5 @@ async def test_a_company_of_the_studio_gets_its_carousel_written(
     assert {found for text in asked for found in _INSURANCE.findall(text)} == set()
     for step in (_DRAFT, "Responda SOMENTE", "Escreva a legenda do Instagram"):
         assert any(step in prompt for prompt in model.prompts), step
+    planned = [text for text in model.prompts if "source_id" in text]
+    assert all("Origem: Guia do pão | example.org" in text for text in planned)

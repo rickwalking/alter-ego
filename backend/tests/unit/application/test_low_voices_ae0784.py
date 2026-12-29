@@ -118,6 +118,14 @@ async def test_only_the_low_slide_is_said_again() -> None:
     assert updates["persona_scores"]["slide_2"] == {"overall": 83.0}
 
 
+# Scenario: A low slide of a company made in the studio is said again
+async def test_a_company_of_the_studio_gets_the_tries_too() -> None:
+    speaker = _Speaker(_answer())
+    scope = PromptScope(pack="studio/v1", mode="educational")
+    updates = await raise_low_voices(_command(speaker, prompts=scope))
+    assert updates["persona_scores"]["slide_2"] == {"overall": 83.0}
+
+
 # Scenario: A slide without the voice is said again
 async def test_the_points_are_said_again_too() -> None:
     speaker = _Speaker(_answer(points=[NEW_POINT]))
