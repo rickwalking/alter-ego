@@ -115,9 +115,17 @@ export function buildCarouselCreateRequest(
     strategy: templateStrategy(form),
     custom_visual_details: form.customVisualDetails.trim() || null,
     persona_id: form.personaId || null,
+    ...designField(form),
     ...rubricField(form.rubricId),
     ...contentModeFields(form),
   };
+}
+
+/** The design family, only when one was chosen. */
+function designField(
+  form: CreateCarouselFormState,
+): Pick<CarouselCreateRequest, "visual_template"> {
+  return form.visualTemplate ? { visual_template: form.visualTemplate } : {};
 }
 
 /**

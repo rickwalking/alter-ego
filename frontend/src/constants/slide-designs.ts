@@ -1,0 +1,34 @@
+/** The design families a personal carousel can be created with. */
+export const DESIGN_FAMILY_VALUES = ["cartaz_de_feira"] as const;
+
+export type DesignFamily = (typeof DESIGN_FAMILY_VALUES)[number];
+
+/** The studio's own design: the request names no family. */
+export const STUDIO_DESIGN = "";
+
+export type SlideDesign = DesignFamily | typeof STUDIO_DESIGN;
+
+export interface SlideDesignOption {
+  value: SlideDesign;
+  /** Under `create.design.options`. */
+  labelKey: string;
+  /** Three slides side by side, 720 x 300. */
+  preview: string;
+}
+
+/** The size of every preview file. */
+export const SLIDE_DESIGN_PREVIEW = { WIDTH: 720, HEIGHT: 300 } as const;
+
+/** One line per design: the studio's own first, then the families. */
+export const SLIDE_DESIGNS: readonly SlideDesignOption[] = [
+  {
+    value: STUDIO_DESIGN,
+    labelKey: "studio",
+    preview: "/slide-designs/studio.webp",
+  },
+  {
+    value: "cartaz_de_feira",
+    labelKey: "cartaz_de_feira",
+    preview: "/slide-designs/cartaz-de-feira.webp",
+  },
+];

@@ -33,6 +33,9 @@ from rag_backend.application.services.carousel_template.etiqueta.type_fit import
     font_data_uri,
     font_file,
 )
+from rag_backend.application.services.carousel_template.families.registry import (
+    family_of,
+)
 from rag_backend.application.services.carousel_template.look_css import NO_PICTURE
 from rag_backend.application.services.carousel_template.strategies.photo_errors import (
     HookPhotoError,
@@ -116,6 +119,10 @@ class Painter:
             self._page(marked, language, editing=True), files_url
         )
         page, missing = self._without_missing(page, files_url)
+        if family_of(self.deck.project) is not None:
+            return Drawing(
+                page, _NEON_SLIDE, without_picture=missing, palette=self._palette()
+            )
         if self._is_etiqueta():
             for font in _ETIQUETA_FONTS:
                 address = with_version(
@@ -135,6 +142,9 @@ class Painter:
 
     def _palette(self) -> tuple[str, ...]:
         """The template's own colours, each once."""
+        family = family_of(self.deck.project)
+        if family is not None:
+            return family.palette
         if self._is_etiqueta():
             colors = carousel_profile(self.deck.project).visual.palette
         else:

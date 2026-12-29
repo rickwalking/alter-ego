@@ -17,6 +17,9 @@ export const IMAGE_STYLES = {
   PHOTO_EDITORIAL: "photo_editorial",
 } as const;
 
+/** Realistic photographs: the preset a design family switches to. */
+export const PHOTO_EDITORIAL_PRESET = "openai__photo_editorial";
+
 /**
  * The compound (model, style) presets exposed in the UI. Only combos
  * the backend registers are selectable here — the API rejects anything

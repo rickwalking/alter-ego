@@ -3,8 +3,6 @@
 import { useTranslations } from "next-intl";
 import {
   CONTENT_MODES,
-  DEFAULT_IMAGE_PRESET,
-  POV_EDITORIAL_PRESET,
   RUBRIC_POLICY_ONLY,
   type ContentMode,
 } from "@/constants/create";
@@ -16,7 +14,7 @@ import {
   TEXT_DIM,
 } from "@/constants/neon";
 import {
-  isPovMode,
+  usualImagePreset,
   type CreateCarouselFormState,
 } from "@/app/dashboard/create/types";
 import { LabeledSelect, type ChoicesLoad } from "./labeled-select";
@@ -46,11 +44,15 @@ export interface CreateModeSectionProps {
   rubricsLoad?: ChoicesLoad;
 }
 
-/** POV decks switch to the "Foto + Editorial" preset, Radar IA back. */
-function modePatch(mode: ContentMode): Partial<CreateCarouselFormState> {
-  const imagePreset = isPovMode(mode)
-    ? POV_EDITORIAL_PRESET
-    : DEFAULT_IMAGE_PRESET;
+/**
+ * POV decks switch to the "Foto + Editorial" preset, Radar IA back; a design
+ * family keeps its photographs in every mode.
+ */
+function modePatch(
+  mode: ContentMode,
+  form: CreateCarouselFormState,
+): Partial<CreateCarouselFormState> {
+  const imagePreset = usualImagePreset(mode, form.visualTemplate);
   return { contentMode: mode, selectedTemplate: 0, imagePreset };
 }
 
@@ -101,7 +103,7 @@ export function CreateModeSection({
               type="button"
               role="radio"
               aria-checked={selected}
-              onClick={() => onChange(modePatch(mode))}
+              onClick={() => onChange(modePatch(mode, form))}
               style={{
                 background: selected ? NEON_CYAN_DIM : BG_CARD,
                 border: selected

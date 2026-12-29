@@ -2630,7 +2630,7 @@
         "type": "object"
       },
       "CarouselProjectCreate": {
-        "description": "Request body that creates a carousel project.\n\ntheme is a root key, \"auto\" or a custom-palette UUID (36 chars), stored as a string\nreference in a varchar(64) column. rubric_id is the quality rubric (left out: the\ndefault carousel rubric; null: none).",
+        "description": "Request body that creates a carousel project.\n\ntheme is a root key, \"auto\" or a custom-palette UUID (36 chars), stored as a string\nreference in a varchar(64) column. rubric_id is the quality rubric (left out: the\ndefault carousel rubric; null: none). visual_template is the design family that\ndraws it; left out or null, the studio's own template does.",
         "properties": {
           "audience": {
             "maxLength": 500,
@@ -2827,6 +2827,18 @@
             "minLength": 1,
             "title": "Topic",
             "type": "string"
+          },
+          "visual_template": {
+            "anyOf": [
+              {
+                "const": "cartaz_de_feira",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Visual Template"
           }
         },
         "required": [
@@ -3392,6 +3404,17 @@
             "format": "date-time",
             "title": "Updated At",
             "type": "string"
+          },
+          "visual_template": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Visual Template"
           }
         },
         "required": [
@@ -14549,7 +14572,9 @@
                   "Playfair Display",
                   "Lora",
                   "JetBrains Mono",
-                  "Caveat"
+                  "Caveat",
+                  "Knewave",
+                  "Baloo 2"
                 ],
                 "type": "string"
               },

@@ -1,7 +1,16 @@
-"""The slide templates a business profile can select."""
+"""The slide templates: those of a business profile, and the design families."""
+
+from typing import Literal, get_args
 
 TEMPLATE_NEON_SHELL = "neon_shell"
 TEMPLATE_ETIQUETA = "etiqueta"
+TEMPLATE_CARTAZ_DE_FEIRA = "cartaz_de_feira"
+
+DesignFamily = Literal["cartaz_de_feira"]
+FAMILY_TEMPLATES: frozenset[str] = frozenset(get_args(DesignFamily))
+"""The design families a person picks for one carousel of the personal studio."""
+
+VISUAL_TEMPLATE_CHARS = 40
 
 ETIQUETA_PALETTE: frozenset[str] = frozenset({
     "goiaba",
@@ -26,6 +35,10 @@ __all__ = [
     "ETIQUETA_PALETTE",
     "ETIQUETA_SHADES",
     "ETIQUETA_TYPE_FAMILY",
+    "FAMILY_TEMPLATES",
+    "TEMPLATE_CARTAZ_DE_FEIRA",
     "TEMPLATE_ETIQUETA",
     "TEMPLATE_NEON_SHELL",
+    "VISUAL_TEMPLATE_CHARS",
+    "DesignFamily",
 ]

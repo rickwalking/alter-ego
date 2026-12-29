@@ -30,6 +30,7 @@ from rag_backend.domain.constants import (
     VALID_IMAGE_MODELS,
     VALID_IMAGE_STYLES,
 )
+from rag_backend.domain.constants.visual_templates import DesignFamily
 
 _ERR_INVALID_IMAGE_MODEL = "image_model must be one of {}, got {!r}"
 _ERR_INVALID_IMAGE_STYLE = "image_style must be one of {}, got {!r}"
@@ -49,7 +50,8 @@ class CarouselProjectCreate(ServerOwnedProfile, ContentModeRequestFields):
 
     theme is a root key, "auto" or a custom-palette UUID (36 chars), stored as a string
     reference in a varchar(64) column. rubric_id is the quality rubric (left out: the
-    default carousel rubric; null: none).
+    default carousel rubric; null: none). visual_template is the design family that
+    draws it; left out or null, the studio's own template does.
     """
 
     topic: str = Field(..., min_length=1, max_length=500)
@@ -66,6 +68,7 @@ class CarouselProjectCreate(ServerOwnedProfile, ContentModeRequestFields):
     custom_visual_details: str | None = Field(None, max_length=500)
     strategy: str | None = Field(None, max_length=50)
     rubric_id: UUID | None = None
+    visual_template: DesignFamily | None = None
 
     @field_validator("theme")
     @classmethod
@@ -179,6 +182,7 @@ class CarouselProjectResponse(ContentModeResponseFields):
     creator_avatar_url: str | None = None
     template_version: str | None = None
     slide_layout_strategy: str | None = None
+    visual_template: str | None = None
     rubric_id: str | None = None
     is_public: bool = False
     current_phase: str | None = None

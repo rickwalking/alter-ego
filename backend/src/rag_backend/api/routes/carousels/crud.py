@@ -73,6 +73,7 @@ from rag_backend.modules.publishing import (
 )
 
 from .content_mode_fields import content_mode_fields
+from .create_design import refuse_design_family
 from .create_hook_photo import bind_hook_photo, check_hook_photo, refuse_library_photo
 from .create_persona import create_persona_id
 from .create_rubric import create_rubric_id
@@ -152,12 +153,14 @@ async def create_carousel(
         custom_visual_details=request.custom_visual_details,
         presentation_policy_version=create_time_policy_version(request.resolved_mode),
         slide_layout_strategy=request.strategy,
+        visual_template=request.visual_template,
         persona_id=await create_persona_id(session, request),
         rubric_id=await create_rubric_id(session, request),
         **content_mode_fields(request),
     )
     stamp_chosen_profile(project)
     refuse_library_photo(project)
+    refuse_design_family(project)
     await take_daily_carousel(session)
     created = await repo.create_project(project)
     model = await session.get(CarouselProjectModel, str(created.id))
