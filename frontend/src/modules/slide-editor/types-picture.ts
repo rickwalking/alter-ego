@@ -22,6 +22,8 @@ export type PictureProblem = keyof typeof PICTURE_PROBLEMS;
 
 export interface PicturePickerProps extends EditorPartProps {
   backdrop: Backdrop;
+  /** The slide shows a drawing until a photo is chosen. */
+  inPlaceOfDrawing?: boolean;
   onChange: (change: Partial<Backdrop>) => void;
 }
 

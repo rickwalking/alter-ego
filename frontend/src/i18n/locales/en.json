@@ -2961,7 +2961,7 @@
       "templateColor": "From the template",
       "useOnAll": "Use on all slides",
       "useOnAllHint": "Takes the background, the filter, the shade and the colors. Approved slides that change have to be approved again.",
-      "colorsOnAllHint": "Takes the colors. Approved slides that change have to be approved again.",
+      "colorsOnAllHint": "Takes the colors and the filter of the photo. Approved slides that change have to be approved again.",
       "colors": "Colors",
       "colorsHint": "The color of a single text is set on that text, and that of a single icon or box on its point, in the Texts tab.",
       "parts": {
@@ -2973,6 +2973,11 @@
       "reset": "Back to the original"
     },
     "pictureChoice": {
+      "photoTitle": "Photo",
+      "photo": "Use a photo",
+      "otherPhoto": "Change the photo",
+      "drawing": "Back to the drawing",
+      "photoHint": "The photo takes the place of the drawing, as a printed photo.",
       "open": "Change the picture",
       "own": "Back to the original picture",
       "title": "Picture of slide {number}",
@@ -3012,7 +3017,7 @@
       },
       "library": {
         "label": "Who or what?",
-        "hint": "Photos from Wikimedia Commons that may be edited and used by companies. The author is named along the side of the slide.",
+        "hint": "Photos from Wikimedia Commons that may be edited and used by companies. The author is named on the slide.",
         "search": "Search",
         "none": "No free photo was found for “{name}”. Try another name, or send a photo you may publish.",
         "results": "Photos of “{name}”",
