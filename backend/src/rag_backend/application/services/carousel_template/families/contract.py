@@ -10,6 +10,7 @@ from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from enum import StrEnum
 
+from rag_backend.application.services.carousel_template.families.brand import Tones
 from rag_backend.application.services.carousel_template.identity import SlideIdentity
 from rag_backend.domain.slide_fonts import FamilyName
 
@@ -60,7 +61,9 @@ class FamilySlide:
     slides of the same kind before it, so that a family can change
     the composition. ``source`` is the name of the source a slide gives, which every
     composition has a place for. ``order`` numbers the slides that argue one after
-    another; None is one that is no part of that row.
+    another; None is one that is no part of that row. ``notice`` is what a company
+    has to say on the last slide, and ``is_logo`` tells that its picture is no face.
+    ``photo_only`` is a slide nobody makes a picture for: only a photo can go there.
     """
 
     kind: SlideKind
@@ -77,6 +80,9 @@ class FamilySlide:
     total: int = 1
     turn: int = 0
     order: int | None = None
+    notice: str = ""
+    is_logo: bool = False
+    photo_only: bool = False
 
 
 @dataclass(frozen=True)
@@ -108,13 +114,17 @@ def first_that_fits(slide: FamilySlide, ways: Sequence[Draw]) -> DrawnSlide:
 
 @dataclass(frozen=True)
 class SlideFamily:
-    """A design family: its name, fonts, colours, stylesheet and how it draws."""
+    """A design family: its name, fonts, colours, stylesheet and how it draws.
+
+    ``tones`` gives the variables of ``css`` in the colours of a company.
+    """
 
     name: str
     fonts: tuple[FamilyName, ...]
     palette: tuple[str, ...]
     css: str
     draw: Draw
+    tones: Tones
 
 
 __all__ = [

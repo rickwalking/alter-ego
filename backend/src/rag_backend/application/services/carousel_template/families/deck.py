@@ -16,6 +16,10 @@ from rag_backend.application.services.carousel_template.families.blocks import (
     SLIDE_HEIGHT,
     SLIDE_WIDTH,
 )
+from rag_backend.application.services.carousel_template.families.brand import (
+    brand_css,
+    brand_of,
+)
 from rag_backend.application.services.carousel_template.families.contract import (
     DrawnSlide,
     FamilySlide,
@@ -32,10 +36,14 @@ from rag_backend.application.services.carousel_template.look_css import (
 from rag_backend.application.services.carousel_template.moved_parts import drawn_look
 from rag_backend.domain.models import CarouselProject
 from rag_backend.domain.models.slide_look import SlideLook
+from rag_backend.domain.slide_additions import ADDED_KEY, added_words
 from rag_backend.domain.slide_fonts import FamilyName, font_address
 
 UNFIT_ATTRIBUTE = "data-unfit"
 """On a slide with a text that is too long even at its smallest size."""
+
+PHOTO_ATTRIBUTE = "data-art"
+"""On a slide without a picture of its own, where the editor offers a photo."""
 
 _SHARED_CSS = f"""
 *{{box-sizing:border-box;margin:0;padding:0}}
@@ -72,17 +80,31 @@ class FamilyDeck:
     language: str
 
 
+def _own_css(family: SlideFamily, project: CarouselProject) -> str:
+    """The family's rules, and after them its colours where a company has others."""
+    brand = brand_of(project)
+    return family.css if brand is None else family.css + brand_css(family.tones(brand))
+
+
+def _added_css(family: SlideFamily, slides: Sequence[SlideDict]) -> str:
+    """The reading font of the family, for the texts a person added."""
+    if not any(added_words(slide.get(ADDED_KEY)) for slide in slides):
+        return ""
+    return f'\n.added-item{{font-family:"{family.fonts[-1]}",sans-serif}}'
+
+
 def _variables(drawn: DrawnSlide) -> str:
     rules = ";".join(f"{name}:{value}" for name, value in drawn.variables.items())
     return f' style="{html.escape(rules, quote=True)}"' if rules else ""
 
 
-def _slide_html(slide: SlideDict, drawn: DrawnSlide, language: str) -> str:
+def _slide_html(slide: SlideDict, drawn: DrawnSlide, read: FamilySlide) -> str:
     """One slide with what a person changed about it."""
     number, look = int(slide["number"]), drawn_look(slide)
     marked = f' {LOOK_ATTRIBUTE}="{number}"' if look else ""
     marked += "" if drawn.fits else f" {UNFIT_ATTRIBUTE}"
-    inner = styled_markup(drawn.markup, look, language)
+    marked += f" {PHOTO_ATTRIBUTE}" if read.photo_only else ""
+    inner = styled_markup(drawn.markup, look, read.language)
     inner += added_markup(slide, sized=True)
     return (
         f'<div class="ig-post">{look_style(number, look, None)}<div class="ig-slide">'
@@ -109,20 +131,20 @@ def render_family_deck(family: SlideFamily, deck: FamilyDeck) -> str:
     """The page of ``deck`` as ``family`` draws it."""
     read = family_slides(deck.project, deck.slides, deck.language)
     slides = "\n".join(
-        _slide_html(
-            slide, family.draw(_without_credit(each, drawn_look(slide))), deck.language
-        )
+        _slide_html(slide, family.draw(_without_credit(each, drawn_look(slide))), each)
         for slide, each in zip(deck.slides, read, strict=True)
     )
     title = html.escape(deck.project.title or deck.project.topic)
+    rules = _SHARED_CSS + _own_css(family, deck.project)
+    rules += _added_css(family, deck.slides)
     fonts = "\n".join(_font_link(name) for name in family.fonts)
     return (
         f'<!DOCTYPE html>\n<html lang="{html.escape(deck.language)}" '
         f'data-family="{family.name}">\n<head>\n<meta charset="UTF-8">\n'
         f"<title>{title}</title>\n{fonts}\n"
-        f"<style>{_SHARED_CSS}{family.css}</style>\n</head>\n<body>\n"
+        f"<style>{rules}</style>\n</head>\n<body>\n"
         f"{slides}\n</body>\n</html>"
     )
 
 
-__all__ = ["UNFIT_ATTRIBUTE", "FamilyDeck", "render_family_deck"]
+__all__ = ["PHOTO_ATTRIBUTE", "UNFIT_ATTRIBUTE", "FamilyDeck", "render_family_deck"]

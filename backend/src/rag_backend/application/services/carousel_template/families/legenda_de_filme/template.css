@@ -13,8 +13,8 @@
 .spoken,.frames .item-title,.frames .item-body{line-height:1.32;padding:.06em .3em;background:var(--black);
   -webkit-box-decoration-break:clone;box-decoration-break:clone}
 .spoken{color:var(--accent)}
-.night::after{content:"";position:absolute;inset:0;background:rgba(13,12,11,.68)}
-[data-composition="cartaz"] .night::after{background:rgba(13,12,11,.56)}
+.night::after{content:"";position:absolute;inset:0;background:rgba(13,12,11,var(--shade,.68))}
+[data-composition="cartaz"] .night::after{background:rgba(13,12,11,var(--shade,.56))}
 
 .close .slide-artwork img{scale:2.1}
 .take-1 .slide-artwork img{object-position:50% 18%}

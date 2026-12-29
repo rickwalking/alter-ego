@@ -11,6 +11,7 @@ from rag_backend.application.services.carousel_template.families.kit import (
     Type,
     floor_of,
     label_slot,
+    notice_strip,
     source_strip,
     text_block,
 )
@@ -42,6 +43,11 @@ def display(largest: int, smallest: int = SMALLEST_DISPLAY) -> Type:
 def plain(largest: int, smallest: int = SMALLEST_PLAIN) -> Type:
     """The text face, at the largest size that fits between these."""
     return Type(PLAIN, _PLAIN_LEADING, largest, smallest)
+
+
+def notice(slide: FamilySlide) -> str:
+    """The strip with what a company has to say on the last slide."""
+    return notice_strip(slide, plain(SMALLEST_PLAIN), MARGIN)
 
 
 def title(text: str, laid: SetText, place: Place) -> str:

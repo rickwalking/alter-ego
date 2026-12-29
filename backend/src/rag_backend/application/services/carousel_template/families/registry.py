@@ -6,6 +6,9 @@ A new family is one folder beside this file and one line here; see
 
 from __future__ import annotations
 
+from rag_backend.application.services.carousel_template.families.brand import (
+    brand_of,
+)
 from rag_backend.application.services.carousel_template.families.contract import (
     SlideFamily,
 )
@@ -34,4 +37,13 @@ def drawn_template(project: CarouselProject) -> str:
     return project.visual_template or carousel_profile(project).visual.template
 
 
-__all__ = ["FAMILIES", "drawn_template", "family_of"]
+def drawn_colors(family: SlideFamily, project: CarouselProject) -> tuple[str, ...]:
+    """The colours on the slides: the company's where it has any, else the family's."""
+    brand = brand_of(project)
+    if brand is None:
+        return family.palette
+    found = family.tones(brand).values()
+    return tuple(dict.fromkeys(each for each in found if each.startswith("#")))
+
+
+__all__ = ["FAMILIES", "drawn_colors", "drawn_template", "family_of"]

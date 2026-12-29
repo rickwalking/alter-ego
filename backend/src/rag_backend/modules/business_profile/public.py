@@ -71,6 +71,7 @@ from rag_backend.modules.business_profile.domain.models import (
     LocalizedCta,
     ProfilePersona,
     ProfileStatus,
+    VoiceMode,
 )
 from rag_backend.modules.business_profile.infrastructure.company_rows import (
     carousels_of,
@@ -124,6 +125,7 @@ __all__ = [
     "PublicationRefusal",
     "PublicationRefusedError",
     "UnusableSnapshotError",
+    "VoiceMode",
     "approval_state",
     "asset_company_key",
     "asset_fits_carousel",

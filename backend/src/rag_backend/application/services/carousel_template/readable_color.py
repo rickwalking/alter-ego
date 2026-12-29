@@ -23,7 +23,7 @@ _FLARE = 0.05
 _STEPS = 20
 
 
-def _mix(color: str, other: str, share: float) -> str:
+def mixed(color: str, other: str, share: float) -> str:
     """``color`` with ``share`` of ``other`` in it."""
     first, second = bytes.fromhex(color.lstrip("#")), bytes.fromhex(other.lstrip("#"))
     mixed = (
@@ -63,11 +63,11 @@ class ShadedPicture:
     def readable(self, color: str, contrast: float) -> str:
         """``color``, or the nearest one that reaches ``contrast`` on any picture."""
         behind = [
-            _mix(self.background, picture, 1 - self.shade)
+            mixed(self.background, picture, 1 - self.shade)
             for picture in (_WHITE, _BLACK)
         ]
         for step in range(_STEPS):
-            seen = _mix(color, self.ink, step / _STEPS)
+            seen = mixed(color, self.ink, step / _STEPS)
             if all(contrast_of(seen, each) >= contrast for each in behind):
                 return seen
         return self.ink
@@ -82,4 +82,5 @@ __all__ = [
     "best_ink",
     "contrast_of",
     "faded",
+    "mixed",
 ]

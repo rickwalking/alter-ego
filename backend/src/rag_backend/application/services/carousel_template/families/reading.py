@@ -18,6 +18,9 @@ from rag_backend.application.services.carousel.types import (
     MAX_FEATURE_ITEMS,
     SlideDict,
 )
+from rag_backend.application.services.carousel_template.families.brand import (
+    brand_of,
+)
 from rag_backend.application.services.carousel_template.families.contract import (
     FamilySlide,
     Picture,
@@ -36,8 +39,9 @@ from rag_backend.application.services.carousel_template.strategies.hook_face imp
 from rag_backend.application.services.carousel_template.strategies.photo_errors import (
     slide_cover_src,
 )
-from rag_backend.domain.citations import SOURCE_LINE_KEY
+from rag_backend.domain.citations import CITATION_KEY, SOURCE_LINE_KEY, source_line
 from rag_backend.domain.constants import (
+    LANGUAGE_EN,
     SHARED_IMAGES_DIR_NAME,
     SLIDE_TYPE_CTA,
     SLIDE_TYPE_INTRO,
@@ -51,8 +55,10 @@ from rag_backend.domain.constants.news_quotes import (
 from rag_backend.domain.constants.presentation_roles import ROLE_IMPACT, ROLE_POINT
 from rag_backend.domain.content_mode import is_pov_family
 from rag_backend.domain.models import CarouselProject
+from rag_backend.modules.business_profile import VoiceMode, carousel_profile
 
 _LISTS = ("summary_points", "features")
+_BETWEEN = " · "
 _ARGUED = frozenset({ROLE_IMPACT, ROLE_POINT, None})
 """The roles of the slides that are numbered; None is a contract without roles."""
 
@@ -112,11 +118,14 @@ def _roles(project: CarouselProject, total: int) -> dict[int, str | None]:
 
 
 def _cover_picture(project: CarouselProject, alt: str) -> Picture | None:
-    """The chosen cover, or the owner's photo where slide 1 starts with one."""
+    """The chosen cover, or the owner's photo where slide 1 starts with one.
+
+    A company never gets the owner's photo.
+    """
     cover = project.slide_cover
     if cover is not None and (src := slide_cover_src(project)):
         return Picture(src, alt, cover.is_screenshot, cover.credit or "")
-    if is_pov_family(project.content_mode):
+    if is_pov_family(project.content_mode) and brand_of(project) is None:
         return Picture(hook_photo_src(project), alt)
     return None
 
@@ -132,10 +141,29 @@ def _picture(deck: _Deck, slide: SlideDict) -> Picture | None:
     if slide["type"] == SLIDE_TYPE_INTRO and (own := _cover_picture(deck.project, alt)):
         return own
     look = drawn_look(slide)
-    has_own = look is not None and look.backdrop is not None
+    has_own = look is not None and bool(look.hides_picture or look.picture_file)
     if not has_own and deck.pictured is not None and number not in deck.pictured:
         return None
     return Picture(f"{SHARED_IMAGES_DIR_NAME}/slide_{number}.jpg", alt)
+
+
+def _notice(deck: _Deck, slide: SlideDict) -> str:
+    """What a company's usual design says at the foot of its last slide."""
+    if brand_of(deck.project) is None:
+        return ""
+    disclaimer = carousel_profile(deck.project).gates.footer_disclaimer
+    own = ""
+    if disclaimer is not None:
+        own = disclaimer.en if deck.language == LANGUAGE_EN else disclaimer.pt
+    said = (_text(source_line(slide.get(CITATION_KEY), deck.language)), _text(own))
+    return _BETWEEN.join(each for each in said if each)
+
+
+def _is_logo(project: CarouselProject) -> bool:
+    """Whether what signs is the mark of a company, not the face of a person."""
+    profile = carousel_profile(project)
+    speaks_for_itself = profile.identity.voice_mode is VoiceMode.INSTITUTIONAL
+    return speaks_for_itself and brand_of(project) is not None
 
 
 def _closing(deck: _Deck, slide: SlideDict) -> FamilySlide:
@@ -144,6 +172,8 @@ def _closing(deck: _Deck, slide: SlideDict) -> FamilySlide:
         heading=_text(closing_line(slide, deck.project, deck.language)),
         identity=slide_identity(deck.project),
         language=deck.language,
+        notice=_notice(deck, slide),
+        is_logo=_is_logo(deck.project),
     )
 
 
@@ -157,6 +187,7 @@ def _slide(deck: _Deck, slide: SlideDict) -> FamilySlide:
         body=_text(slide.get("body")),
         picture=_picture(deck, slide),
         language=deck.language,
+        photo_only=deck.pictured == frozenset(),
         source=_text(cast(Mapping[str, object], slide).get(SOURCE_LINE_KEY)),
     )
     if slide["type"] == SLIDE_TYPE_INTRO:
