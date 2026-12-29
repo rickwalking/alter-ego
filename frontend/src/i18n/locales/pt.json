@@ -1,5 +1,11 @@
 {
   "common": {
+    "appearance": {
+      "label": "Aparência",
+      "light": "Claro",
+      "dark": "Escuro",
+      "system": "Automático"
+    },
     "appName": "Pedro Marins",
     "tagline": "Converse com minha Base de Conhecimento Pessoal para me conhecer melhor",
     "manageKnowledge": "Gerenciar Conhecimento",
