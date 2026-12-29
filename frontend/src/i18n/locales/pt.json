@@ -1009,6 +1009,10 @@
         "parede_de_numeros": {
           "name": "Parede de números",
           "desc": "O gráfico ocupa o slide inteiro e o número é o título. Para finanças e comparações."
+        },
+        "legenda_de_filme": {
+          "name": "Legenda de filme",
+          "desc": "Fotos de ponta a ponta com legendas de cinema e créditos no final. Para histórias."
         }
       }
     }

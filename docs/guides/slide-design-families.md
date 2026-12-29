@@ -22,6 +22,7 @@ Everything is under `backend/src/rag_backend/application/services/carousel_templ
 | `registry.py` | The families by name |
 | `cartaz_de_feira/` | The street-market poster, the first family |
 | `parede_de_numeros/` | The wall of numbers: a chart as large as the slide, with the photo seen through it |
+| `legenda_de_filme/` | The film with subtitles: photos from edge to edge, and credits at the end |
 
 ## Add a family
 

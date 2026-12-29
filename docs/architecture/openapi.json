@@ -2833,7 +2833,8 @@
               {
                 "enum": [
                   "cartaz_de_feira",
-                  "parede_de_numeros"
+                  "parede_de_numeros",
+                  "legenda_de_filme"
                 ],
                 "type": "string"
               },
@@ -14579,7 +14580,9 @@
                   "Knewave",
                   "Baloo 2",
                   "Big Shoulders Display",
-                  "Familjen Grotesk"
+                  "Familjen Grotesk",
+                  "League Gothic",
+                  "Cabin"
                 ],
                 "type": "string"
               },

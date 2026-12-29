@@ -25,6 +25,8 @@ FONT_FILES = {
     "Baloo 2": Measured("baloo-2-700.json", 1078, 524),
     "Big Shoulders Display": Measured("big-shoulders-display-900.json", 984, 213),
     "Familjen Grotesk": Measured("familjen-grotesk-600.json", 1025, 225),
+    "League Gothic": Measured("league-gothic-400.json", 968, 233),
+    "Cabin": Measured("cabin-600.json", 965, 250),
 }
 """The fonts of the families and the measures that stand in for them."""
 
