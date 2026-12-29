@@ -5,7 +5,11 @@ import {
   FIELD_ERROR_LIMIT_CODES,
   FIELD_ERROR_MESSAGE_CODES,
 } from "@/modules/editorial/workspace/constants";
-import { violationLimit } from "@/modules/editorial/workspace/lib/presentation-review-utils";
+import {
+  fieldPlace,
+  violationLimit,
+  type FieldPlace,
+} from "@/modules/editorial/workspace/lib/presentation-review-utils";
 import type { SlideValidationViolation } from "@/modules/editorial/workspace/types-ai";
 
 const FIELD_LABEL_KEYS: Readonly<Record<string, string>> = {
@@ -13,11 +17,23 @@ const FIELD_LABEL_KEYS: Readonly<Record<string, string>> = {
   body: "fields.body",
   title: "fields.title",
   icon_name: "fields.icon",
+  closing_line: "fields.closingLine",
+  features: "fields.points",
+  summary_points: "fields.points",
+  actions: "fields.points",
 };
 
-const LOCALE_LABEL_KEYS: Readonly<Record<string, string>> = {
-  pt: "locales.pt",
-  en: "locales.en",
+const ITEM_BODY = "body";
+
+const PLACE_KEYS: Readonly<Record<string, string>> = {
+  pt: "places.pt",
+  en: "places.en",
+};
+
+/** A text that only one language has, by the language it is missing in. */
+const MISSING_IN: Readonly<Record<string, string>> = {
+  translation_missing: "en",
+  portuguese_missing: "pt",
 };
 
 /**
@@ -47,24 +63,61 @@ export function useFieldErrorMessage(): (
   );
 }
 
-/** "EN corpo" / "PT item 2 · título" for a per-slide summary line. */
-export function useViolationFieldLabel(): (
+type Translate = ReturnType<typeof useTranslations>;
+
+/** "título do item 2": a name the reader knows; the path itself is never shown. */
+function fieldName(
+  t: Translate,
+  { field, item, added }: Readonly<FieldPlace>,
+): string {
+  if (item === null) {
+    return t(FIELD_LABEL_KEYS[field] ?? "fields.text");
+  }
+  if (added) {
+    return t("fields.added", { index: item + 1 });
+  }
+  const key = field === ITEM_BODY ? undefined : FIELD_LABEL_KEYS[field];
+  return t("fields.item", {
+    index: item + 1,
+    field: t(key ?? "fields.text"),
+  });
+}
+
+/** "texto principal em inglês"; empty when it is not about one text. */
+function placeName(
+  t: Translate,
+  violation: SlideValidationViolation,
+  language: string,
+): string {
+  const place = fieldPlace(violation);
+  const inLanguage = PLACE_KEYS[language];
+  if (!inLanguage) {
+    return place.field ? fieldName(t, place) : "";
+  }
+  return t(inLanguage, { place: fieldName(t, place) });
+}
+
+function capitalized(text: string): string {
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+/** A whole sentence for a list: which text it is about and what is wrong with it. */
+export function useViolationSentence(): (
   violation: SlideValidationViolation,
 ) => string {
   const t = useTranslations("editorialWorkflow.review.fieldErrors");
+  const message = useFieldErrorMessage();
   return useCallback(
     (violation: SlideValidationViolation): string => {
-      const localeKey = LOCALE_LABEL_KEYS[violation.locale ?? ""];
-      const locale = localeKey ? t(localeKey) : "";
-      const fieldKey =
-        FIELD_LABEL_KEYS[violation.item_field ?? violation.field ?? ""];
-      const field = fieldKey ? t(fieldKey) : (violation.field ?? "");
-      const label =
-        typeof violation.item_index === "number"
-          ? t("fields.item", { index: violation.item_index + 1, field })
-          : field;
-      return [locale, label].filter(Boolean).join(" ");
+      const missingIn = MISSING_IN[violation.code];
+      if (missingIn) {
+        return t("missing", { place: placeName(t, violation, missingIn) });
+      }
+      const place = placeName(t, violation, violation.locale ?? "");
+      return [capitalized(place), message(violation)]
+        .filter(Boolean)
+        .join(": ");
     },
-    [t],
+    [t, message],
   );
 }

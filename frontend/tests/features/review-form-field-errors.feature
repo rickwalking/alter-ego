@@ -13,7 +13,7 @@ Feature: Per-field validation errors and manual fixes on the review forms (AE-04
 
   Scenario: A length violation names its limit
     Given the backend says "body exceeds max 220 characters (got 300)" for "body_too_long"
-    Then the field message reads "Body too long (max 220 characters)"
+    Then the field message reads "Main text too long (max 220 characters)"
 
   Scenario: Every field-error message exists in pt and en
     Then each field-error i18n key exists in both locale files
