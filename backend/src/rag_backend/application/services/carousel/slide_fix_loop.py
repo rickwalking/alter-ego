@@ -46,6 +46,10 @@ from rag_backend.application.services.carousel.slide_fix_length import (
     with_slide,
     within_limits,
 )
+from rag_backend.application.services.carousel.slide_fix_points import (
+    voice_point_issues,
+    with_numbers_kept,
+)
 from rag_backend.application.services.carousel.slide_fix_prompt import (
     SlideFixGuide,
     apply_answer,
@@ -211,7 +215,8 @@ async def _candidate(
         ctx.tools.prompts,
     )
     advice = _advice(state.target, ctx)
-    issues = (*state.target.issues, *advice, *state.feedback)
+    points = voice_point_issues(state.target)
+    issues = (*state.target.issues, *points, *advice, *state.feedback)
     prompt = render_slide_fix_prompt(state.target, issues, guide)
     answer = await asyncio.wait_for(
         stage.rewriter.rewrite(prompt), timeout=SLIDE_FIX_TIMEOUT_SECONDS
@@ -219,6 +224,7 @@ async def _candidate(
     candidate = apply_answer(state.target.record, answer)
     if candidate is None:
         return None
+    candidate = with_numbers_kept(state.target, candidate)
     clear = MarkerClear(answer=answer, policy=ctx.deck.autofix.policy)
     return clear_rewritten_casing_markers(candidate, clear)
 

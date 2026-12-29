@@ -83,3 +83,25 @@ Feature: A list slide fits its page and its points are whole sentences
     And a point called "Dê atenção à"
     When the slide is checked
     Then the title is held as cut in half, in Portuguese and in English
+
+  Scenario: The points are asked for in the voice of the persona
+    Given a news or verdict slide of a persona with a way of speaking
+    When the writer is asked for the points
+    Then the request has the persona's style guide, and says facts and limits stay
+    And without a persona nothing about a voice is asked
+
+  Scenario: A low voice score names the points to the correction
+    Given a slide with points that is held by its voice score
+    When the correction asks for a new text
+    Then it asks for the list too, in both languages, with the same facts
+    And the points it returns are on the slide and are what the judge reads
+
+  Scenario: A slide held by another check is not asked for its points
+    Given a slide with points that fails a check on its main text
+    When the correction asks for a new text
+    Then nothing about the voice of the points is asked
+
+  Scenario: A corrected point keeps its numbers
+    Given a slide held by its voice whose point has a number
+    When the new point has another number in one of the languages
+    Then that point stays as it was in both languages and the others are new

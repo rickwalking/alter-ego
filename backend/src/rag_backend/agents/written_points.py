@@ -18,7 +18,7 @@ from rag_backend.infrastructure.llm.json_utils import extract_json
 
 POINTS_PROMPT_DOMAIN = "carousel_points"
 POINTS_PROMPT_NAME = "request"
-POINTS_PROMPT_VERSION = "v1"
+POINTS_PROMPT_VERSION = "v2"
 _POINTS_KEYS = ("summary_points", "points")
 _OWN_POINTS = 4
 _ICON = "icon_name"
@@ -49,10 +49,14 @@ def point_list_for(
     return PointList(name, _OWN_POINTS if own else MIN_SUMMARY_POINTS)
 
 
-def points_request(scope: PromptScope, policy: SlidePolicyContext | None) -> str:
+def points_request(
+    scope: PromptScope, policy: SlidePolicyContext | None, style_guide: str = ""
+) -> str:
     """What to add to a content prompt that has no place for the slide's points.
 
     Only the personal news prompt lacks one; its pack is released and never changes.
+    ``style_guide`` is how the persona speaks: the later rewrite in that voice reaches
+    the main text only, and the voice is judged on the points too.
     """
     if policy is None or policy.pov is not None or scope.pack != PROMPT_PACK_LEGACY:
         return ""
@@ -61,7 +65,7 @@ def points_request(scope: PromptScope, policy: SlidePolicyContext | None) -> str
     text, _ = render_prompt(
         POINTS_PROMPT_DOMAIN,
         POINTS_PROMPT_NAME,
-        {"role": policy.role},
+        {"role": policy.role, "style_guide": style_guide.strip()},
         version=POINTS_PROMPT_VERSION,
     )
     return text

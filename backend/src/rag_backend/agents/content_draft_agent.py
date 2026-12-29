@@ -270,9 +270,10 @@ class ContentDraftAgent:
             ),
         }
         prompt = _render_content_prompt(variables, slide_policy, prompts)
-        asked = "\n\n".join(
-            text for text in (prompt.text, points_request(scope, slide_policy)) if text
-        )
+        speaker = PersonaAgent(persona, self.llm, scope) if persona else None
+        guide = speaker.style_guide() if speaker else ""
+        points = points_request(scope, slide_policy, guide)
+        asked = "\n\n".join(text for text in (prompt.text, points) if text)
         full_prompt = self._full_prompt(instruction.instruction, asked)
         cached = self._cached_raw(full_prompt)
         parse: Callable[[str], dict[str, object]] = self._parse_draft
@@ -299,9 +300,8 @@ class ContentDraftAgent:
         draft["instruction_checksum"] = instruction.checksum
         draft["policy_version"] = instruction.policy_version
         draft["prompt_version"] = instruction.prompt_version
-        if persona is not None:
-            persona_agent = PersonaAgent(persona, self.llm, scope)
-            enforced = await persona_agent.enforce(str(draft.get("draft_text", "")))
+        if speaker is not None:
+            enforced = await speaker.enforce(str(draft.get("draft_text", "")))
             draft["draft_text"] = enforced
         return draft
 

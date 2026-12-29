@@ -32,6 +32,7 @@ found before the files are made.
 - The writer returns points; points it still writes into the main text are moved to the list.
 - An outline sentence is split only at a colon, a dash or a full stop. Otherwise the model writes the point, and without a
   model the whole sentence is the point.
+- The points are written, and corrected, in the voice of the persona. The voice score and its limit stay as they are.
 - A repeated heading goes with its whole line, and an emphasis around leftovers never stays.
 
 ## Non-Goals
@@ -51,7 +52,9 @@ found before the files are made.
 - [x] WHEN a title or a main text ends on a number THEN it SHALL not be held as cut in half, in either language.
 - [x] WHEN a title stops before the word it needs ("Dê atenção à", "Mexer demais pode") THEN it SHALL be held, in either
       language.
-- [ ] Seen with the real writer.
+- [x] WHEN a persona writes a list slide THEN its points SHALL be asked for in that persona's voice, and WHEN the slide is
+      held by its voice score THEN the correction SHALL be asked for the points too, with the same numbers.
+- [x] Seen with the real writer.
 
 ## Gherkin Scenarios
 
@@ -67,6 +70,9 @@ found before the files are made.
   a short lead-in, not about the room.
 - 2026-12-29: the released contracts stay as they are; a contract may name its own limit, otherwise the default counts.
 - 2026-12-29: a point may be a whole sentence without a title, as the editor already allowed. A title alone is no point.
+- 2026-12-29: with short lead-ins and whole points, slide 2 of two carousels scored 34 and 35 for its voice. The judge
+  reads the points too, but only the main text was rewritten in the persona's voice. The request for points now carries
+  the persona's style guide (`carousel_points/v2`), so no extra model call is made.
 
 ## Test Evidence
 
