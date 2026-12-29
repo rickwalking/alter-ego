@@ -1,6 +1,6 @@
 # AE-0789 — A link the person adds is read, or they are told
 
-Status: In Progress
+Status: Dev Complete
 Tier: T1
 Priority: High
 Type: Bug
