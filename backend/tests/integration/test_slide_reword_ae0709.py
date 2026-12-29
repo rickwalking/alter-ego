@@ -153,6 +153,24 @@ async def test_nothing_is_asked_where_nothing_can_change(
     assert writer.prompts == []
 
 
+# Scenario: A finished carousel asks its writer too
+@pytest.mark.parametrize("company", STUDIOS)
+async def test_a_finished_carousel_asks_its_writer(
+    studio: Studio, script: Script, company: str | None
+) -> None:
+    page = await studio.page(company, finished=True)
+    script("Outra coisa")
+    assert page.slide(3)["approved"] is True
+
+    answer = await _ask(page, _text(page))
+
+    assert answer.status_code == 200, answer.text
+    changed = answer.json()["text"]
+    saved = await page.put({"index": 3, "texts": {"pt": {"heading": changed}}})
+    assert saved.status_code == 200, saved.text
+    assert (_text(page), page.slide(3)["approved"]) == ("Outra coisa", False)
+
+
 # Scenario: No model answers
 async def test_a_writer_that_cannot_be_reached_is_named(
     studio: Studio, script: Script, monkeypatch: pytest.MonkeyPatch

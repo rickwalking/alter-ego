@@ -127,6 +127,10 @@ describe("PersonasPage", () => {
     expect(await screen.findByText("Ana")).toBeInTheDocument();
     expect(authenticatedFetch.mock.calls[1]?.[1]?.method).toBe("POST");
     expect(sentBody(1)).toEqual({
+      public_identity: expect.objectContaining({
+        name: "",
+        photo: null,
+      }) as unknown,
       name: "Ana",
       description: null,
       tone_attributes: { formal: 0.3, conversational: 0.8, humorous: 0.1 },

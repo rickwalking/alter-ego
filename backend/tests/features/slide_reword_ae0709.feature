@@ -40,6 +40,11 @@ Feature: Ask the writer to change a small piece
     When a suggestion is asked
     Then it is refused and no model is asked
 
+  Scenario: A finished carousel asks its writer too
+    Given a finished carousel, whose slides all count as approved
+    When a suggestion is asked for one of them
+    Then it comes back and accepting it opens that slide again
+
   Scenario: No model answers
     Given a model and its fallback that fail
     When a suggestion is asked

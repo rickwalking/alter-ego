@@ -46,6 +46,7 @@ NO_LOOK: Json = {
     "words": {},
     "moves": {},
     "parts": {},
+    "signature": None,
 }
 WHITE_TITLE: Json = {"pt": {"heading": {"color": "#ffffff"}}}
 

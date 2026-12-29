@@ -13,7 +13,7 @@ const SELECT_STYLE = {
   fontSize: "12px",
   border: `1px solid ${NEON_BORDER_STRONG}`,
   background: NEON_INPUT_BG,
-  color: "white",
+  color: "rgb(var(--rgb-fg))",
   borderRadius: "4px",
   fontFamily: "var(--font-code)",
   outline: "none",

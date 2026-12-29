@@ -24,7 +24,9 @@ from tests.integration.pg_schema_support import isolated_schema, requires_postgr
 _PREFIX = "business profile columns:"
 _BOTH = argparse.Namespace(apply=True, verify=True)
 _VERIFY = argparse.Namespace(apply=False, verify=True)
-_NAMES = "business_profile_key, business_profile_snapshot"
+_NAMES = (
+    "business_profile_key, business_profile_snapshot, author_identity, public_identity"
+)
 _ROW_SQL = text(
     "SELECT id, business_profile_key, business_profile_snapshot FROM carousel_projects"
 )
@@ -35,6 +37,7 @@ async def _projects_before_the_change() -> AsyncIterator[AsyncEngine]:
     async with isolated_schema([]) as engine:
         async with engine.begin() as conn:
             await conn.execute(text("CREATE TABLE carousel_projects (id VARCHAR(36))"))
+            await conn.execute(text("CREATE TABLE persona_profiles (id VARCHAR(36))"))
             await conn.execute(text("INSERT INTO carousel_projects VALUES ('a')"))
         yield engine
 

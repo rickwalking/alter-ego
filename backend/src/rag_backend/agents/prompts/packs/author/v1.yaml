@@ -1,0 +1,19 @@
+# The personal prompts for a persona that is not the studio's own: they assume no trade.
+# strict: false keeps the renderer of packs/legacy.yaml, whose other files they share.
+strict: false
+prompts:
+  - {capability: outline, mode: news_analysis, domain: carousel_author, name: news_outline, version: v1}
+  - {capability: outline_fixed, mode: news_analysis, domain: carousel, name: outline, version: v3}
+  - {capability: hook, mode: news_analysis, domain: carousel_author, name: news_hook, version: v1}
+  - {capability: content, mode: news_analysis, domain: carousel_author, name: news_content, version: v1}
+  - {capability: content_fixed, mode: news_analysis, domain: carousel, name: content, version: v6}
+  - {capability: caption, mode: news_analysis, domain: carousel_author, name: news_caption, version: v1}
+  - {capability: outline, mode: pov, domain: carousel_author, name: pov_outline, version: v1}
+  - {capability: hook, mode: pov, domain: carousel_pov, name: hook, version: v2}
+  - {capability: content, mode: pov, domain: carousel_author, name: pov_content, version: v1}
+  - {capability: caption, mode: pov, domain: carousel_author, name: pov_caption, version: v1}
+  - {capability: outline, mode: pov_news, domain: carousel_author, name: pov_news_outline, version: v1}
+  - {capability: hook, mode: pov_news, domain: carousel_author, name: pov_news_hook, version: v1}
+  - {capability: content, mode: pov_news, domain: carousel_author, name: pov_news_content, version: v1}
+  - {capability: caption, mode: pov_news, domain: carousel_author, name: pov_news_caption, version: v1}
+  - {capability: translation, mode: "*", domain: carousel, name: slide_translations, version: v10}

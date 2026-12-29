@@ -1,5 +1,11 @@
 {
   "common": {
+    "appearance": {
+      "label": "Appearance",
+      "light": "Light",
+      "dark": "Dark",
+      "system": "Automatic"
+    },
     "appName": "Pedro Marins",
     "tagline": "Chat with my Personal Knowledge Base to get to know me better",
     "manageKnowledge": "Manage Knowledge",
@@ -958,8 +964,8 @@
     },
     "roundAnswer": {
       "research": {
-        "changed": "I did what you asked for in the research.",
-        "partly": "I did part of it. I found no new pages about what you asked.",
+        "changed": "I updated the research. Check that it is what you asked for.",
+        "partly": "I did part of what you asked. Check what is still missing in the research.",
         "unchanged": "I found nothing new about what you asked. The research stays as it was.",
         "question": "Tell me what the research is missing: a fact, a date, a case?",
         "off_topic": "I found nothing about the topic. Write what I should look for, or change the topic."
@@ -970,6 +976,13 @@
         "unchanged": "The plan stays as it was.",
         "question": "Tell me what to change and on which slide.",
         "off_topic": "The request is not about this topic. The plan stays as it was."
+      },
+      "content": {
+        "changed": "I changed what you asked for. The other texts stay as they were.",
+        "partly": "I did part of what you asked for. The other texts stay as they were.",
+        "unchanged": "The texts stay as they were.",
+        "question": "Tell me what to change and on which slide. I changed nothing.",
+        "off_topic": "The request is not about these texts. They stay as they were."
       },
       "images": {
         "changed": "I redid the pictures you asked for. Check and approve them.",
@@ -986,9 +999,9 @@
       "picturesReady": "{count, plural, =0 {The pictures are ready. Check each slide and approve it.} one {The picture is ready. Check the slide and approve it.} other {The # pictures are ready. Check each slide and approve it.}}",
       "again": {
         "texts": {
-          "label": "Ask for another version of the texts",
-          "hint": "Every slide is written again from what you say. What you changed by hand is replaced. To change only a part, select it on the slide.",
-          "send": "Ask for another version"
+          "label": "Ask for a change to the texts",
+          "hint": "Say what to change and on which slide. Only what you ask for changes, in both languages, and what you wrote by hand stays. To start over, ask for another version of all texts.",
+          "send": "Ask for the change"
         }
       },
       "otherPicture": "Want another picture? Open the slide, go to Look, and change the picture or ask {name} for a new one.",
@@ -1279,6 +1292,7 @@
         "writing": "I am writing the slides.",
         "voice": "I am rereading the slides to see if they have your voice.",
         "rewriting": "{count, plural, =0 {One passage is not good enough yet. I am rewriting it.} one {Slide {slides} is not good enough yet. I am rewriting it.} other {Slides {slides} are not good enough yet. I am rewriting them.}}",
+        "changing": "{count, plural, =0 {I am changing only what you asked for.} one {I am changing only what you asked for on slide {slides}.} other {I am changing only what you asked for on slides {slides}.}}",
         "tellingApart": "{count, plural, =0 {One slide is too close to another. I am rewriting it.} one {Slide {slides} is too close to another. I am rewriting it.} other {Slides {slides} are too close to each other. I am rewriting them.}}",
         "checking": "I am reading everything as if I had never seen the topic.",
         "translating": "I am putting the slides into English.",
@@ -2494,7 +2508,32 @@
         "sample": "Write the sample or remove it.",
         "tone": "Each tone value must be from 0 to 1.",
         "invalid": "This value is not valid.",
-        "save": "The persona could not be saved. Check the fields and try again."
+        "save": "The persona could not be saved. Check the fields and try again.",
+        "identity": "Check the signature: the handle takes letters, numbers, dots, hyphens and underscores, and the website has no spaces.",
+        "photo": "This photo could not be read. Choose another JPG, PNG or WebP."
+      },
+      "identity": {
+        "title": "Who signs the carousels",
+        "hint": "Shown on the last slide and at the end of the texts. What stays empty is not shown, and nothing is filled in with the studio owner's details. Counts for new carousels.",
+        "name": "Public name",
+        "handle": "Profile handle",
+        "website": "Website (optional)",
+        "photo": "Photo",
+        "photoHint": "JPG, PNG or WebP. It becomes square.",
+        "choosePhoto": "Choose a photo",
+        "removePhoto": "Remove the photo",
+        "photoAlt": "Photo of the persona",
+        "closing": "Closing sentence",
+        "closingHint": "Write '{'handle'}' where the handle should be. Without a sentence, the carousel uses a neutral one.",
+        "goals": {
+          "follow": "To follow",
+          "send": "To send to someone",
+          "comment": "To comment"
+        },
+        "languages": {
+          "pt": "in Portuguese",
+          "en": "in English"
+        }
       }
     },
     "tone": {
@@ -2822,7 +2861,7 @@
       "waiting": "There are changes in the slide editor that are not applied yet. If you approve now, they are left out.",
       "waitingLink": "Finish or undo the changes",
       "loading": "Opening the slides",
-      "notReady": "The slides are not written yet. Come back when the texts are ready.",
+      "notReady": "The slides cannot be edited yet. This page opens them by itself when they are ready.",
       "failed": "The slides could not be opened.",
       "retry": "Try again",
       "back": "Back to the carousel"
@@ -3183,7 +3222,9 @@
       "text_in_the_way": "Something you moved or added leaves the slide or covers another text. Move it again.",
       "closing_line_empty": "The closing line is empty. Write it in both languages.",
       "summary_points_missing": "The summary needs more points: at least three, each with a title and a text.",
-      "closing_actions_missing": "The last slide needs more steps: at least three, each with a title and a text."
+      "closing_actions_missing": "The last slide needs more steps: at least three, each with a title and a text.",
+      "signature_name_missing": "The persona has no public name, so the slide goes without one. Write it under Signature or fill it in on the persona.",
+      "signature_handle_missing": "The persona has no handle, so the slide goes without one. Write it under Signature or fill it in on the persona."
     },
     "versions": {
       "title": "Versions",
@@ -3389,6 +3430,23 @@
       "title": "Colors of this item only",
       "accent": "Icon or number",
       "boxes": "Box or label"
+    },
+    "signature": {
+      "title": "Signature",
+      "hint": "Who signs the last slide. What you change here counts for this carousel only, in both languages.",
+      "name": "Name",
+      "handle": "Profile handle",
+      "website": "Website",
+      "leftOut": "Not shown on the slide",
+      "photoOwn": "The slide shows the photo of who signs.",
+      "photoMissing": "Who signs has no photo. The slide goes without one.",
+      "photoNone": "The slide has no photo.",
+      "photoChosen": "The slide shows the photo you chose.",
+      "choosePhoto": "Choose a photo",
+      "noPhoto": "Remove the photo",
+      "photoTitle": "Photo of the signature",
+      "photoHint": "Send a photo of your own or use a picture of this carousel. It is shown small, beside the name.",
+      "reset": "Back to the persona's signature"
     }
   },
   "reviewPage": {

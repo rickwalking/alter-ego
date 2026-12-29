@@ -51,6 +51,7 @@ from rag_backend.domain.models.carousel_rubric import CarouselRubric, agent_for_
 from rag_backend.domain.models.persona import PersonaProfile
 from rag_backend.domain.models.pov_prompts import SlidePolicyContext
 from rag_backend.domain.news_quote_cards import place_quote_cards
+from rag_backend.domain.research_corrections import corrections_text
 from rag_backend.domain.run_work import (
     WORK_TELLING_APART,
     WORK_WRITING,
@@ -363,16 +364,20 @@ def resolve_workflow_input(
     prior: CarouselWorkflowState,
     workflow_input: EditorialWorkflowStartInput,
 ) -> EditorialWorkflowStartInput:
-    """Merge persisted brief with caller-provided workflow input."""
+    """Merge persisted brief with caller-provided workflow input.
+
+    What the research corrected goes first, so no writer plans from the topic alone.
+    """
     brief = prior.get("brief")
     if not isinstance(brief, dict):
         return workflow_input
     raw_sources = brief.get("sources", workflow_input.sources)
     sources = raw_sources if isinstance(raw_sources, list) else workflow_input.sources
+    told = (corrections_text(brief), str(brief.get("brief", workflow_input.brief)))
     return EditorialWorkflowStartInput(
         topic=str(brief.get("topic", workflow_input.topic)),
         audience=str(brief.get("audience", workflow_input.audience)),
-        brief=str(brief.get("brief", workflow_input.brief)),
+        brief="\n\n".join(each for each in told if each),
         sources=sources,
         persona=workflow_input.persona,
         user_id=workflow_input.user_id,

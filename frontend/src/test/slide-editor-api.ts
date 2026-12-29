@@ -41,6 +41,7 @@ const WRITER = {
 
 interface RewordRequest {
   revision: number;
+  based_on: string;
   slide_index: number;
   language: string;
   path: string;
@@ -145,6 +146,14 @@ export class SlideEditorApi {
   drawsBoxes = false;
   /** What the checks find besides a long title. */
   found: SlideIssue[] = [];
+  /** The slide that says who made the carousel. */
+  closing = 0;
+  signature: SlideEditorState["signature"] = {
+    name: "Ana Prado",
+    handle: "anaprado",
+    website: "",
+    photo: false,
+  };
   palette = ["#0a0e17", "#f59e0b"];
   /** The slides that show a picture. */
   picturePlaces: number[] = [];
@@ -199,9 +208,10 @@ export class SlideEditorApi {
       on_instagram: this.onInstagram,
       fonts: FONTS,
       icons: ICONS,
+      signature: this.signature,
       slides: this.slides.map((one) => ({
         ...one,
-        slide_type: "content",
+        slide_type: one.index === this.closing ? "cta" : "content",
         changed: this.ownChanged.includes(one.index),
         published: this.published[one.index] ?? {},
         limits: { pt: LIMITS, en: LIMITS },

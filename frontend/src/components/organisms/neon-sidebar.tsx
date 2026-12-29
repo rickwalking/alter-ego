@@ -14,6 +14,7 @@ import { useAuth } from "@/modules/identity";
 
 import { useDeployment } from "@/components/providers";
 import { CompanySwitcher } from "@/components/organisms/company-switcher";
+import { AppearanceSwitch } from "@/components/appearance-switch";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import {
   SidebarBrand,
@@ -38,7 +39,7 @@ export interface NeonSidebarProps {
  * flag must not lock scroll or trap focus. A closed drawer is inert, so Tab skips it. The 240px width equals
  * SIDEBAR_WIDTH_PX (kept in sync by a unit test) and is a literal, not a CSS
  * var, because a Tailwind v4 @theme var was tree-shaken out. The rail carries
- * the EN/PT language switcher.
+ * the EN/PT language switcher and, for a company, the appearance.
  */
 export function NeonSidebar({
   sections,
@@ -90,6 +91,11 @@ export function NeonSidebar({
         }}
       >
         <LanguageSwitcher currentLocale={locale} variant="neon" />
+        {personal ? null : (
+          <div className="mt-2">
+            <AppearanceSwitch />
+          </div>
+        )}
       </div>
 
       {showUserFooter && !isLoading && user && (

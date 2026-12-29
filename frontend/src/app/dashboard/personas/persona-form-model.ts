@@ -1,8 +1,14 @@
-import type { PersonaCreatePayload, PersonaProfile } from "@/modules/persona";
+import type {
+  PersonaCreatePayload,
+  PersonaIdentity,
+  PersonaProfile,
+} from "@/modules/persona";
 import { fieldErrorsOf } from "@/lib/zod-field-errors";
 import {
+  CLOSING_GOALS,
   DEFAULT_TONE,
   personaFormSchema,
+  type PublicIdentityDraft,
   type ToneKey,
 } from "@/schemas/persona";
 
@@ -30,6 +36,7 @@ export type PersonaFormState = Record<StyleTextKey, string> &
     name: string;
     tone: Record<ToneKey, number>;
     writing_samples: SampleDraft[];
+    public_identity: PublicIdentityDraft;
   };
 
 /** Field path (`name`, `writing_samples.0`, …) → i18n key of its error. */
@@ -42,10 +49,43 @@ const FIELD_ERROR_KEYS: Record<string, string> = {
   name: "errors.name",
   writing_samples: "errors.sample",
   tone_attributes: "errors.tone",
+  public_identity: "errors.identity",
 };
 
 export function newSample(text = ""): SampleDraft {
   return { id: crypto.randomUUID(), text };
+}
+
+const NOBODY: PersonaIdentity = {
+  name: "",
+  handle: "",
+  website: "",
+  photo: null,
+  closing: {},
+};
+
+type Sentences = PublicIdentityDraft["closing"]["pt"];
+
+function sentencesOf(
+  stored: Partial<Record<string, string>> | undefined,
+): Sentences {
+  return Object.fromEntries(
+    CLOSING_GOALS.map((goal) => [goal, stored?.[goal] ?? ""]),
+  ) as Sentences;
+}
+
+/** How the persona signs, with an empty text for what it does not have. */
+function identityOf(
+  stored: PersonaProfile["public_identity"],
+): PublicIdentityDraft {
+  const { name, handle, website, photo, closing } = stored ?? NOBODY;
+  return {
+    name,
+    handle,
+    website,
+    photo,
+    closing: { pt: sentencesOf(closing.pt), en: sentencesOf(closing.en) },
+  };
 }
 
 /** The form's starting values: a blank persona, or the persona being edited. */
@@ -64,6 +104,7 @@ export function initialPersonaFormState(
       paragraph_style: "",
       opinion_expression: "",
       writing_samples: [],
+      public_identity: identityOf(null),
     };
   }
   return {
@@ -78,6 +119,7 @@ export function initialPersonaFormState(
     paragraph_style: persona.paragraph_style ?? "",
     opinion_expression: persona.opinion_expression ?? "",
     writing_samples: persona.writing_samples.map((text) => newSample(text)),
+    public_identity: identityOf(persona.public_identity),
   };
 }
 
