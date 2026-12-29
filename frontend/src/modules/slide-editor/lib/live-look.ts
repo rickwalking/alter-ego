@@ -40,6 +40,12 @@ export function hasPicturePlace(body: string): boolean {
   return page.querySelector(`${PICTURE_PLACES}, ${DRAWN_OBJECT}`) !== null;
 }
 
+/** Whether the slide is made without a picture, so that only a photo can be put there. */
+export function drawsItsOwn(body: string): boolean {
+  const page = new DOMParser().parseFromString(body, "text/html");
+  return page.querySelector(DRAWN_OBJECT) !== null;
+}
+
 /** Move and filter the picture at once; the drawing that follows shows the same. */
 export function showPicture(page: Document, { backdrop }: SlideLook): void {
   const styles = backdrop?.source === "picture" ? stylesOf(backdrop) : {};

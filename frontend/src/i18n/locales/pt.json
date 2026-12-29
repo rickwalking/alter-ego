@@ -2676,6 +2676,12 @@
         "description": "Fatos que surpreendem, um por slide, cada um com a fonte."
       }
     },
+    "design": {
+      "label": "Design dos slides",
+      "hint": "Todos saem com as cores e a marca da empresa. As imagens abaixo mostram só a forma, com cores de exemplo.",
+      "usualName": "O design da empresa",
+      "usualDescription": "O de sempre, com os desenhos e as letras do perfil."
+    },
     "facts": {
       "title": "Vem do perfil",
       "voiceLabel": "Voz",
@@ -2692,8 +2698,8 @@
       "noBlocks": "Nenhum além das regras gerais.",
       "visualLabel": "Visual",
       "etiqueta": "Etiqueta: papel recortado. Fontes {fonts}.",
-      "fixedLabel": "Persona e estilo",
-      "fixed": "São os do perfil, iguais em todos os carrosséis da empresa. Para mudar, fale com quem configurou o estúdio."
+      "fixedLabel": "Persona e cores",
+      "fixed": "São as do perfil, iguais em todos os carrosséis da empresa. Para mudar, fale com quem configurou o estúdio."
     },
     "submit": "Criar carrossel",
     "publicationOff": "Publicação desligada neste perfil. O carrossel termina na revisão e pode ser baixado.",
