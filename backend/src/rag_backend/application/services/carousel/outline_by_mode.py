@@ -43,6 +43,7 @@ from rag_backend.domain.citations import (
     keep_known_citations,
     numbered_sources,
 )
+from rag_backend.domain.constants.carousel import LANGUAGE_PT
 from rag_backend.domain.constants.content_mode import CONTENT_MODE_CURIOSITIES
 from rag_backend.domain.constants.pov_prompts import (
     OUTLINE_CHECK_THESIS_EARLY,
@@ -69,6 +70,7 @@ from rag_backend.domain.models.pov_prompts import (
 from rag_backend.domain.models.prompt_scope import PromptScope
 from rag_backend.domain.post_sites import shares_posts
 from rag_backend.domain.run_work import WORK_PLANNING, RunWork, site_of, tell_work
+from rag_backend.domain.source_reference import labelled_texts
 
 logger = structlog.get_logger(__name__)
 
@@ -123,11 +125,17 @@ class ModeOutlineRequest:
         )
 
     def source_texts(self) -> list[str]:
-        """The source documents' text, under their ids when slides must cite them."""
+        """The source documents' text, under their ids when slides must cite them.
+
+        Otherwise each text says which page it is from, or that it is the author's. A
+        mode that weighs its sources reads the origin of each one in its own form.
+        """
         sources = self.workflow_input.sources
         named = self.brief is not None and _names_origins(self.brief.prompts)
         texts = [with_origin(s) if named else s.get("content", "") for s in sources]
-        return numbered_sources(texts) if self.cites_sources else texts
+        if self.cites_sources:
+            return numbered_sources(texts)
+        return texts if named else labelled_texts(sources, LANGUAGE_PT)
 
 
 def _names_origins(scope: PromptScope) -> bool:

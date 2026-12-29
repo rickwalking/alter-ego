@@ -21,6 +21,7 @@ from rag_backend.application.services.carousel.presentation_review import (
 from rag_backend.domain.citations import CITATION_LABEL_MAX_CHARS, SOURCE_LINE_KEY
 from rag_backend.domain.constants.carousel import LANGUAGE_EN, SLIDE_TYPE_CTA
 from rag_backend.domain.constants.carousel_presentation import (
+    VIOLATION_TRANSLATION_MISSING,
     VIOLATION_TRANSLATION_SHAPE_MISMATCH,
 )
 from rag_backend.domain.constants.workflow_state_fields import STATE_FIELD_CLAIM_RULES
@@ -74,6 +75,10 @@ _SOURCE_EMPTY = "The source has no name"
 _SOURCE_TOO_LONG = f"A source has at most {CITATION_LABEL_MAX_CHARS} characters"
 _TOO_MANY_POINTS = f"A slide draws {DRAWN_POINTS} points of a list"
 _LABEL_TOO_LONG = f"A label has at most {LABEL_MAX_CHARS} characters"
+_ABOUT_BOTH_LANGUAGES = frozenset({
+    VIOLATION_TRANSLATION_MISSING,
+    VIOLATION_TRANSLATION_SHAPE_MISMATCH,
+})
 _NOT_SIGNED = {
     "name": (CODE_NAME_MISSING, "The persona has no public name"),
     "handle": (CODE_HANDLE_MISSING, "The persona has no handle"),
@@ -111,12 +116,19 @@ def slide_issues(
         for each in (*report.violations, *judged)
         if LANGUAGE_EN in deck.languages or not _about_english(each)
     )
-    return (
-        *found,
-        *_in_points(slides, deck.languages),
-        *_not_drawn(deck, slides),
-        *_unsigned(deck, slides),
-    )
+    empty = _in_points(slides, deck.languages)
+    named = {
+        (each.slide_index, each.locale, each.field)
+        for each in empty
+        if each.code == CODE_POINT_EMPTY
+    }
+    kept = [
+        each
+        for each in found
+        if each.code != VIOLATION_TRANSLATION_MISSING
+        or (each.slide_index, each.locale, each.field) not in named
+    ]
+    return (*kept, *empty, *_not_drawn(deck, slides), *_unsigned(deck, slides))
 
 
 def _unsigned(deck: EditorDeck, slides: Sequence[SlideWork]) -> list[SlideIssue]:
@@ -178,10 +190,7 @@ def _not_drawn(deck: EditorDeck, slides: Sequence[SlideWork]) -> list[SlideIssue
 
 
 def _about_english(issue: SlideValidationViolation) -> bool:
-    return (
-        issue.locale == LANGUAGE_EN
-        or issue.code == VIOLATION_TRANSLATION_SHAPE_MISMATCH
-    )
+    return issue.locale == LANGUAGE_EN or issue.code in _ABOUT_BOTH_LANGUAGES
 
 
 def refuse_held(

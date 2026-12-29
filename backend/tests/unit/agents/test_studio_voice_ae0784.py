@@ -224,7 +224,7 @@ async def test_a_news_carousel_is_rewritten_as_before() -> None:
         ("educational", "[S1] Origem: O aqueduto | museu.example\nA obra"),
         ("curiosities", "[S1] Origem: O aqueduto | museu.example\nA obra"),
         ("story", "Origem: O aqueduto | museu.example\nA obra"),
-        ("news_analysis", "A obra"),
+        ("news_analysis", "[Source: https://www.museu.example/aqueduto]\nA obra"),
     ],
 )
 def test_each_source_says_where_it_was_read(mode: str, first: str) -> None:

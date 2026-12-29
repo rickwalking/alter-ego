@@ -7,9 +7,8 @@ import {
   type CSSProperties,
   type ReactNode,
 } from "react";
-import { useMediaQuery } from "@/lib/use-media-query";
+import { REDUCED_MOTION_QUERY, useMediaQuery } from "@/lib/use-media-query";
 
-const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
 const REVEAL_EASING = "0.7s cubic-bezier(0.22, 1, 0.36, 1)";
 
 /** `static` is the server HTML: readable, with no motion styles at all. */

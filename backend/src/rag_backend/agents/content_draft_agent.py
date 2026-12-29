@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import copy
 import json
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from functools import partial
 
 from langchain_core.language_models import BaseChatModel, LanguageModelInput
@@ -22,7 +22,7 @@ from rag_backend.agents.input_sanitizer import (
 from rag_backend.agents.llm_json_retry import JsonRetryPolicy, ainvoke_json
 from rag_backend.agents.persona_agent import PersonaAgent
 from rag_backend.agents.pov_quote_context import quote_prompt_rows
-from rag_backend.agents.prompts.registry import render_scoped_prompt
+from rag_backend.agents.prompts.registry import render_prompt, render_scoped_prompt
 from rag_backend.agents.slide_voice import (
     slide_context,
     voice_context,
@@ -153,6 +153,7 @@ class ContentDraftAgent:
         self._instruction_loader = CarouselInstructionContextLoader()
         self._prompt_version = CAROUSEL_PROMPT_VERSION_V6
         self._rubric_block = ""
+        self._sources_block = ""
 
     def with_rubric(self, rubric: CarouselRubric | None) -> ContentDraftAgent:
         """This agent with the carousel's quality ``rubric`` appended to every prompt
@@ -165,13 +166,21 @@ class ContentDraftAgent:
         scoped._rubric_block = render_rubric_criteria(rubric)
         return scoped
 
-    def _full_prompt(self, instruction: str, prompt_text: str) -> str:
-        """The instruction, the rubric block (when set) and the content prompt.
+    def with_sources(self, lines: Sequence[str]) -> ContentDraftAgent:
+        """A copy that may name the pages in ``lines``, and no other source."""
+        scoped = copy.copy(self)
+        scoped._sources_block, _ = render_prompt(
+            "carousel_sources", "known_sources", {"sources": list(lines)}
+        )
+        return scoped
 
-        The rubric is reference data, so it sits before the content prompt and
+    def _full_prompt(self, instruction: str, prompt_text: str) -> str:
+        """The instruction, the rubric and sources blocks (when set), the content prompt.
+
+        The blocks are reference data, so they sit before the content prompt and
         its final output instructions, never after them.
         """
-        parts = [instruction, self._rubric_block, prompt_text]
+        parts = [instruction, self._rubric_block, self._sources_block, prompt_text]
         return "\n\n".join(part for part in parts if part)
 
     async def draft_slide(

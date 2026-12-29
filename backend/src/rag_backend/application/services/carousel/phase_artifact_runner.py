@@ -67,6 +67,11 @@ from rag_backend.application.services.carousel.revision_scope import (
     revision_scope,
     scoped_draft_updates,
 )
+from rag_backend.application.services.carousel.source_book import source_book
+from rag_backend.application.services.carousel.source_settling import (
+    planned_without_unknown,
+    with_true_sources,
+)
 from rag_backend.application.services.carousel.story_check import (
     StoryChecker,
     StoryStep,
@@ -117,6 +122,7 @@ from rag_backend.domain.constants.workflow_state_fields import (
 )
 from rag_backend.domain.protocols.carousel_rubric import RubricJudge
 from rag_backend.domain.protocols.recent_hooks import RecentHookReader
+from rag_backend.domain.source_lines import SourceBook
 from rag_backend.infrastructure.external.openai_embeddings import (  # type: ignore[attr-defined]
     OpenAIEmbeddings,
 )
@@ -362,13 +368,24 @@ class PhaseArtifactRunner:
         ]
         notes = self._content_revision_notes(state)
         violations = gate_violation_note(state) if notes else None
+        mode = with_cited_sources(await self._mode_brief(state), state)
         return ContentRegenInputs(
             revision_notes=[*notes, violations] if violations else notes,
             previous_drafts=prior_drafts,
-            mode=with_cited_sources(await self._mode_brief(state), state),
+            mode=mode,
+            book=self._book(state, mode),
             scope=revision_scope(state, notes) if notes else None,
             rubric=await self._rubric.project_rubric(str(state.get("project_id", ""))),
         )
+
+    def _book(
+        self, state: CarouselWorkflowState, mode: ContentModeBrief | None
+    ) -> SourceBook | None:
+        """What is known about the carousel's sources, and what a person asked for."""
+        if self._workflow_input is None:
+            return None
+        given = resolve_workflow_input(state, self._workflow_input)
+        return source_book(given, mode, self._content_revision_notes(state))
 
     async def _mode_brief(
         self, state: CarouselWorkflowState
@@ -393,7 +410,7 @@ class PhaseArtifactRunner:
             db=self._db,
             recent_hooks=self._recent_hooks,
         )
-        return await plan_outline(step, state)
+        return planned_without_unknown(await plan_outline(step, state))
 
     async def ensure_for_phase(self, state: CarouselWorkflowState) -> dict[str, object]:
         """Build missing artifacts for the active workflow phase."""
@@ -462,7 +479,8 @@ class PhaseArtifactRunner:
         slide_drafts, updates = config
         if self._db is None:
             return {}
-        prompts = prompts_of(await self._mode_brief(state))
+        mode = await self._mode_brief(state)
+        prompts = prompts_of(mode)
         personal = prompts.pack == PROMPT_PACK_LEGACY
         if not self._should_build_distribution(
             DistributionCheckParams(
@@ -490,6 +508,7 @@ class PhaseArtifactRunner:
                     state.get(STATE_FIELD_RESEARCH_FINDINGS)
                 ),
                 translation_answers=self._translation_answers,
+                book=self._book(state, mode),
             ),
             linkedin_generator=(
                 container.linkedin_post_generator() if personal else None
@@ -519,10 +538,13 @@ class PhaseArtifactRunner:
             )
             if draft_updates.get("phase_status") == PHASE_STATUS_FAILED:
                 return draft_updates
-            draft_updates["slide_drafts"] = await told_drafts(
-                self._story_step(state, resolved, regen.mode),
-                draft_updates["slide_drafts"],
-                regen.scope,
+            draft_updates["slide_drafts"] = with_true_sources(
+                await told_drafts(
+                    self._story_step(state, resolved, regen.mode),
+                    draft_updates["slide_drafts"],
+                    regen.scope,
+                ),
+                regen.book,
             )
             updates.update(scoped_draft_updates(state, draft_updates, regen.scope))
         slide_drafts = updates.get("slide_drafts") or state.get("slide_drafts") or []
@@ -610,7 +632,17 @@ class PhaseArtifactRunner:
                 scope=regen.scope if regenerated else None,
             ),
         )
-        await self._repair_content_gate(state, updates, resolved)
+        updates.update(
+            await repair_blocked_content_gate(
+                state,
+                updates,
+                replace(
+                    self._gate_repair(state, resolved),
+                    compare=regenerated,
+                    scope=regen.scope,
+                ),
+            )
+        )
         add_claims(state, updates)
         if regenerated:
             updates.update(_settle_used_notes(state, updates))
@@ -628,7 +660,11 @@ class PhaseArtifactRunner:
         fingerprint keeps its score, so only the rewritten slides reach the judge.
         """
         logger.info(LOG_CONTENT_FIX_REVISION, project_id=str(state.get("project_id")))
-        await self._repair_content_gate(state, updates, resolved)
+        updates.update(
+            await repair_blocked_content_gate(
+                state, updates, self._gate_repair(state, resolved)
+            )
+        )
         await self._settle_rewrite(state, updates, resolved)
         return updates
 
@@ -646,13 +682,18 @@ class PhaseArtifactRunner:
             voice=self._style_guide(resolved),
             brief=brief,
             story=self._story_step(state, resolved, brief),
+            book=self._book(state, brief),
         )
         asked = await texts_as_asked(step, state)
         if asked is None:
             return False
         updates.update(asked)
         if scope := changed_by(asked):
-            await self._repair_content_gate(state, updates, resolved)
+            updates.update(
+                await repair_blocked_content_gate(
+                    state, updates, self._gate_repair(state, resolved)
+                )
+            )
             updates.update(keep_unscoped_slides({**state, **asked}, updates, scope))
         await self._settle_rewrite(state, updates, resolved)
         return True
@@ -699,24 +740,14 @@ class PhaseArtifactRunner:
             return PersonaAgent.rewriting_guide(prompts, guide)
         return guide
 
-    async def _repair_content_gate(
-        self,
-        state: CarouselWorkflowState,
-        updates: dict[str, object],
-        resolved: EditorialWorkflowStartInput,
-    ) -> None:
-        """Targeted field repair of a blocked content gate (in place)."""
-        style_guide = self._style_guide(resolved)
-        updates.update(
-            await repair_blocked_content_gate(
-                state,
-                updates,
-                GateRepairContext(
-                    repairer=self._gate_repairer,
-                    style_guide=style_guide,
-                    project_id=str(state.get("project_id", "")),
-                ),
-            )
+    def _gate_repair(
+        self, state: CarouselWorkflowState, resolved: EditorialWorkflowStartInput
+    ) -> GateRepairContext:
+        """What the targeted field repair of the content gate needs."""
+        return GateRepairContext(
+            repairer=self._gate_repairer,
+            style_guide=self._style_guide(resolved),
+            project_id=str(state.get("project_id", "")),
         )
 
     def _resolve_slide_draft_retry(
@@ -745,6 +776,7 @@ class PhaseArtifactRunner:
                 revision_notes=(regen.revision_notes or None) if regen else None,
                 mode=regen.mode if regen else None,
                 rubric=regen.rubric if regen else None,
+                book=regen.book if regen else None,
             ),
         )
 
@@ -768,6 +800,7 @@ class PhaseArtifactRunner:
                     concurrency=self._draft_concurrency,
                     only_slides=regen.scope,
                     rubric=regen.rubric,
+                    book=regen.book,
                 ),
             )
         except ValueError as exc:

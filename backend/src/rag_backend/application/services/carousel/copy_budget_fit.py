@@ -81,6 +81,7 @@ from rag_backend.domain.constants.carousel_presentation import (
     VIOLATION_BODY_TOO_LONG,
     VIOLATION_COPY_TOO_MANY_LINES,
     VIOLATION_HEADING_TOO_LONG,
+    VIOLATION_TRANSLATION_DIFFERS,
 )
 from rag_backend.domain.constants.copy_budget_fit import (
     COPY_BUDGET_FIT_MAX_ATTEMPTS,
@@ -156,10 +157,12 @@ class BudgetFitOutcome:
 def _violation_keys(
     slides: list[dict[str, object]], command: BudgetFitCommand
 ) -> set[ViolationKey]:
+    """What an answer may not add; one language is shortened before the other."""
     report = validate_localized_slides(slides, policy_version=command.policy_version)
     return {
         (violation.slide_index, violation.locale, violation.field, violation.code)
         for violation in report.violations
+        if violation.code != VIOLATION_TRANSLATION_DIFFERS
     }
 
 

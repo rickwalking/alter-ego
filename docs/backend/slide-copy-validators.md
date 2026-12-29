@@ -26,6 +26,23 @@ live in `domain/constants/carousel_presentation.py`.
 | `structured_item_split` | an item title ending on "ou", "e", "de", "com", "or", "and", "of", "with"; a number after it counts as a word ("Inaugurada em 1750" is whole) | model fix; the outline fill no longer cuts a key point there |
 | `emphasis_markup_locale_mismatch` (AE-0436) | PT copy with `<strong>`, EN copy with `**` (the AE-0403/AE-0414 convention is PT `**…**`, EN `<strong>…</strong>`) | balanced pairs rewritten into the locale's convention at write time (`normalize_emphasis`) |
 
+The two languages of a slide are also compared (`bilingual_parity`, AE-0781), in every contract that declares
+`translation_missing`:
+
+| Code | Fires on | Severity |
+|---|---|---|
+| `translation_missing` | a heading, body, TL;DR or point only one language has | blocker |
+| `translation_not_english` | a point that is the Portuguese text copied (names excepted) | blocker with a Portuguese accent or word, else warning |
+| `wrong_language` | a Portuguese text written in English, or the reverse (`domain/text_language.py`): 3+ words, two signs of the other language, one of them a pronoun, verb or link, and at most a third as many of its own. Names, quotes, addresses, acronyms and shared terms ("human in the loop") are not read | blocker |
+| `translation_differs` | other figures ("8 mil", "8k" and "8,000" are the same one), a question in one language only, or less than 45% of the other text's length | warning |
+
+After drafting, the gate repair asks for each warning once; what stays is shown to the owner. The closing line is the
+editor's.
+
+Source lines ("Fonte: ...", "Source: ...") are settled by code, not reported (`domain/source_lines.py`, AE-0782): after
+the draft, the translation and the caption, each line keeps only a page of the research with its known publisher,
+date and address, or a name the given texts mention. Company carousels cite by id and are left alone.
+
 Legit copy is never flagged: `**bold**` (PT) and balanced `<strong>` (EN) emphasis, proper
 nouns, numbers, first-person Portuguese. The existing `heading_repeated_in_body` also blocks a
 POV hook whose body repeats its heading (prod slide 1).

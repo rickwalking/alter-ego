@@ -21,6 +21,7 @@ from pathlib import Path
 
 import pytest
 
+from rag_backend.application.services.carousel.cover_pick import CoverPickError
 from rag_backend.application.services.carousel.cover_switch_guard import (
     ReopenRefusedError,
 )
@@ -101,6 +102,20 @@ async def _assert_one_side_won(built: Harness, race: _Race, status: str) -> bool
     assert after.phase_status == "awaiting_human"
     assert (run.state, run.reason) == (_S.EXPIRED.value, REASON_SCHEDULE_WITHDRAWN)
     return False
+
+
+async def _pick_ending(built: Harness, race: _Race, checkpoint: Checkpoint) -> str:
+    """How the pick ended: its status, or the code it was refused with.
+
+    A carousel released before the pick's first check is refused with an error;
+    one released while the pick waits for the lock, with a status. The website
+    answers both the same way.
+    """
+    try:
+        result = await pick(built, race.project_id, race.photos[1], checkpoint)
+    except CoverPickError as refused:
+        return refused.code
+    return result.status
 
 
 def _pausing_lock(
@@ -188,13 +203,32 @@ async def test_a_free_race_never_publishes_an_unreviewed_cover(
             race = await _due_and_approved(built, dirs)
             checkpoint = Checkpoint(built)
 
-            moved, result = await asyncio.gather(
-                sweep(built),
-                pick(built, race.project_id, race.photos[1], checkpoint),
+            moved, ending = await asyncio.gather(
+                sweep(built), _pick_ending(built, race, checkpoint)
             )
 
             assert moved == 1
-            await _assert_one_side_won(built, race, result.status)
+            await _assert_one_side_won(built, race, ending)
+
+
+@requires_postgres
+@pytest.mark.asyncio
+async def test_a_switch_after_the_release_is_refused_as_published(
+    dirs: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The release ended before the switch looked: it is refused at once."""
+    # Scenario: The scheduled publish and a cover switch never both win
+    async with isolated_schema(sweep_tables()) as engine:
+        built = harness(engine, monkeypatch)
+        race = await _due_and_approved(built, dirs)
+        checkpoint = Checkpoint(built)
+
+        assert await sweep(built) == 1
+        ending = await _pick_ending(built, race, checkpoint)
+
+        assert await _assert_one_side_won(built, race, ending) is True
+        assert checkpoint.reopened == []
+        assert built.renders == []
 
 
 @requires_postgres

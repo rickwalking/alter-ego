@@ -27,6 +27,7 @@ from rag_backend.domain.models.blog_document import (
     BlogSection,
 )
 from rag_backend.domain.models.blog_generation import GatedLanguage, ImageSubject
+from rag_backend.domain.unknown_facts import without_unknown_facts
 
 
 @dataclass(frozen=True)
@@ -70,7 +71,11 @@ def _quality(gated: GatedLanguage, checked_at: str) -> BlogQuality:
 
 def _sections(gated: GatedLanguage, ids: list[str]) -> list[BlogSection]:
     return [
-        BlogSection(id=section_id, heading=section.heading, body_md=section.body_md)
+        BlogSection(
+            id=section_id,
+            heading=section.heading and without_unknown_facts(section.heading),
+            body_md=without_unknown_facts(section.body_md),
+        )
         for section_id, section in zip(ids, gated.sections, strict=True)
     ]
 
