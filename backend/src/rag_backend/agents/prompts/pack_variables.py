@@ -120,6 +120,16 @@ class SlideFixVariables(PromptVariables):
     quality_rubric: RequiredText
 
 
+class VoiceRewriteVariables(PromptVariables):
+    """The texts of a slide that does not sound like its persona yet."""
+
+    style_guide: RequiredText
+    title: RequiredText
+    facts: tuple[str, ...]
+    slide_json: RequiredText
+    notes: tuple[str, ...] = ()
+
+
 VARIABLES: Mapping[PromptCapability, type[PromptVariables]] = {
     PromptCapability.HOOK: HookVariables,
     PromptCapability.OUTLINE: OutlineVariables,
@@ -129,6 +139,7 @@ VARIABLES: Mapping[PromptCapability, type[PromptVariables]] = {
     PromptCapability.PERSONA_ENFORCE: PersonaEnforceVariables,
     PromptCapability.PERSONA_EVALUATE: PersonaEvaluateVariables,
     PromptCapability.SLIDE_FIX: SlideFixVariables,
+    PromptCapability.VOICE_REWRITE: VoiceRewriteVariables,
 }
 
 

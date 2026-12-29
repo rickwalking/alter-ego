@@ -86,3 +86,36 @@ Feature: Every studio offers the modes that make sense for it (AE-0784)
     Then each source says where it was read
     And the prompt asks for the more reliable one, never for both
     And an older mode gets its sources as before
+
+  Scenario: The slide is written in the voice of its persona
+    Given a persona with texts of their own
+    When a slide of an added mode is written
+    Then the writer gets the persona's guide, for the text and for each point
+
+  Scenario: A slide without the voice gets one more try
+    Given a slide of an added mode scored under the persona limit
+    When the slides are prepared for a person
+    Then the slide is said again once, with what the judge noted
+    And the new text stays only when it scores higher
+    And a text that a person wrote is never touched
+
+  Scenario: A rewrite keeps the names and the numbers
+    Given a slide put in the persona's voice
+    When a name or a number got lost or appeared
+    Then the text from before stays
+
+  Scenario: The fix of a slide knows its plan
+    Given a slide of an added mode that a person asks to fix
+    When it is rewritten
+    Then the request has the approved plan of the slide
+    And the older modes and the companies are asked as before
+
+  Scenario: A video or a post is the last source
+    Given a museum's page and a video that tell the same fact
+    When the outline of an added mode is requested
+    Then the video is marked as the last resort
+
+  Scenario: The reader is not put into the story
+    Given a story of the past
+    When its cover is requested
+    Then the prompt asks who did what and refuses "you see"

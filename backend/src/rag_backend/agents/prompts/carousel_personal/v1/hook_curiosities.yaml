@@ -29,6 +29,8 @@ template: |
   - No máximo 10 palavras e 60 caracteres por candidato.
   - Só fatos, nomes e números das fontes. O briefing e o tema podem trazer um engano: se as
     fontes não confirmam uma afirmação deles, não a use.
+  - Quem lê não está na história: nunca "você vê", "você entra", "você está". Diga quem fez o quê,
+    em uma frase que se diria em voz alta.
   - A promessa do gancho é cumprida nos slides seguintes. Sem clickbait.
   - Fale do tema. Não compare com software, programação ou tecnologia se o tema não é esse.
   - Se a frase servir para qualquer outro tema, ela está genérica: troque.

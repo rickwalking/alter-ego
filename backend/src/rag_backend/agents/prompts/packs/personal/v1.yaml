@@ -11,3 +11,5 @@ prompts:
   - {capability: translation, mode: "*", domain: business, name: translation, version: v1}
   - {capability: persona_enforce, mode: "*", domain: carousel_personal, name: persona_enforce, version: v1}
   - {capability: persona_evaluate, mode: "*", domain: carousel_personal, name: persona_evaluate, version: v1}
+  - {capability: slide_fix, mode: "*", domain: carousel_personal, name: slide_fix, version: v1}
+  - {capability: voice_rewrite, mode: "*", domain: carousel_personal, name: voice_rewrite, version: v1}

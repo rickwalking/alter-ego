@@ -221,7 +221,7 @@ def build_slide_fix_prompt(
         SLIDE_FIX_PROMPT_VERSION,
     )
 
-    if prompts.pack != PROMPT_PACK_LEGACY:
+    if prompts.mode_pack != PROMPT_PACK_LEGACY:
         return render_scoped_prompt(prompts, PromptCapability.SLIDE_FIX, variables).text
     prompt_text, _ = render_prompt(
         SLIDE_FIX_PROMPT_DOMAIN,

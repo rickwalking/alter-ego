@@ -61,14 +61,15 @@ def _persona(**fields: object) -> PersonaProfile:
 
 
 class _Model:
-    def __init__(self) -> None:
+    def __init__(self, rewrite: str = '{"overall": 80}') -> None:
+        self.rewrite = rewrite
         self.prompts: list[str] = []
 
     def reply(self, prompt: str) -> str:
         self.prompts.append(prompt)
         if "long_form_notes" in prompt:
             return '{"draft_text": "A água descia.", "long_form_notes": "n"}'
-        return '{"overall": 80}'
+        return self.rewrite
 
 
 def _brief(mode: str) -> ContentModeBrief:
@@ -118,34 +119,63 @@ async def test_a_persona_without_preferences_and_a_blank_text() -> None:
     assert model.prompts == []
 
 
-async def _rewrite_request(mode: str, role: str) -> str:
+async def _draft(
+    model: _Model, mode: str, persona: PersonaProfile
+) -> dict[str, object]:
     get_ai_response_cache().clear()
-    model, brief = _Model(), _brief(mode)
-    await ContentDraftAgent(FakeChat(reply=model.reply)).draft_slide(
+    brief = _brief(mode)
+    return await ContentDraftAgent(FakeChat(reply=model.reply)).draft_slide(
         2,
         TITLE,
         [POINT],
-        persona=_persona(),
+        persona=persona,
         policy=SlidePolicyContext(
             policy_version=brief.policy.version,
             slide_count=brief.policy.slide_count,
-            role=role,
+            role=brief.policy.slides[1].role or "",
             prompts=brief.prompts,
         ),
     )
-    return model.prompts[-1]
+
+
+async def _requests(mode: str, persona: PersonaProfile) -> list[str]:
+    model = _Model()
+    await _draft(model, mode, persona)
+    return model.prompts
 
 
 # Scenario: The mode decides the structure and the persona the voice
 async def test_the_rewriter_knows_what_the_slide_is_about() -> None:
-    asked = await _rewrite_request("story", "event")
+    asked = (await _requests("story", _persona()))[-1]
     assert f"CONTEXT: {TITLE}\n{POINT}\n" in asked
     assert KEEPS in _flat(asked)
 
 
+# Scenario: The slide is written in the voice of its persona
+@pytest.mark.parametrize("mode", ADDED)
+async def test_the_writer_hears_the_persona(mode: str) -> None:
+    sample = "Repara, gente: a massa pede calma."
+    asked = (await _requests(mode, _persona(writing_samples=[sample])))[0]
+    assert "long_form_notes" in asked
+    assert sample in asked
+    assert "Escreva o texto e cada ponto do jeito que ela fala" in _flat(asked)
+
+
+# Scenario: A rewrite keeps the names and the numbers
+@pytest.mark.parametrize(
+    ("answer", "kept"),
+    [("Repara: a água descia.", True), ("A água descia em 1750.", False)],
+)
+async def test_a_rewrite_with_a_new_number_is_left_out(answer: str, kept: bool) -> None:
+    get_ai_response_cache().clear()
+    model = _Model(answer)
+    draft = await _draft(model, "story", _persona())
+    assert draft["draft_text"] == (answer if kept else "A água descia.")
+
+
 # Scenario: The personas of the older modes keep their guide
 async def test_a_news_carousel_is_rewritten_as_before() -> None:
-    asked = await _rewrite_request("news_analysis", "impact")
+    asked = (await _requests("news_analysis", _persona()))[-1]
     assert "CONTEXT: \n" in asked
     assert LEGACY_ORDER in _flat(asked)
 
@@ -170,6 +200,43 @@ def test_each_source_says_where_it_was_read(mode: str, first: str) -> None:
     assert "Origem" not in texts[1]
 
 
+# Scenario: A video or a post is the last source
+@pytest.mark.parametrize(
+    ("url", "marked"),
+    [
+        ("https://www.tiktok.com/@a/video/1", True),
+        ("https://br.pinterest.com/pin/1", True),
+        ("https://pinterest.com.br/pin/1", True),
+        ("https://youtu.be/1", True),
+        ("https://x.com/a/status/1", True),
+        ("https://www.museu.example/x", False),
+        ("https://www.fiocruz.gov.br/x", False),
+        ("https://facebook.museu.org.br/x", False),
+    ],
+)
+def test_a_post_is_marked_as_the_last_resort(url: str, marked: bool) -> None:
+    given = EditorialWorkflowStartInput(
+        topic="t", audience="a", brief="b", sources=[{**MUSEUM, "url": url}]
+    )
+    request = ModeOutlineRequest(workflow_input=given, brief=_brief("curiosities"))
+    assert ("último recurso" in request.source_texts()[0]) is marked
+
+
+# Scenario: The reader is not put into the story
+@pytest.mark.parametrize("mode", ["story", "curiosities"])
+def test_the_cover_tells_who_did_it(mode: str) -> None:
+    values: dict[str, object] = {
+        "topic": "t",
+        "audience": "a",
+        "brief": "b",
+        "sources": "s",
+    }
+    scope = PromptScope(mode=mode)
+    text = _flat(render_scoped_prompt(scope, PromptCapability.HOOK, values).text)
+    assert 'nunca "você vê"' in text
+    assert "põe quem lê dentro da história" not in text
+
+
 # Scenario: The outline can weigh its sources
 @pytest.mark.parametrize("mode", ADDED)
 def test_the_outline_never_takes_both_versions(mode: str) -> None:
@@ -187,6 +254,8 @@ def test_the_outline_never_takes_both_versions(mode: str) -> None:
     scope = PromptScope(mode=mode)
     text = _flat(render_scoped_prompt(scope, PromptCapability.OUTLINE, values).text)
     assert "vale a mais confiável" in text
+    assert "são o último recurso" in text or mode == "story"
+    assert 'nunca "você vê"' in text
     assert "Nunca afirme as duas versões" in text
     assert "O title só promete o que os key_points" in text
     assert ("Uma sequência de datas não é uma história" in text) == (mode == "story")

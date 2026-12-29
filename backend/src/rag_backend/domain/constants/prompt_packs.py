@@ -18,8 +18,8 @@ class PromptCapability(StrEnum):
     """One text the editorial pipeline asks a model for.
 
     The ``fixed`` ones serve the first contracts, whose slides have no roles. The
-    legacy pack leaves the persona and slide fix ones out: their callers render the
-    personal files themselves.
+    legacy pack leaves the persona, voice and slide fix ones out: their callers render
+    the personal files themselves.
     """
 
     OUTLINE = "outline"
@@ -32,6 +32,7 @@ class PromptCapability(StrEnum):
     PERSONA_ENFORCE = "persona_enforce"
     PERSONA_EVALUATE = "persona_evaluate"
     SLIDE_FIX = "slide_fix"
+    VOICE_REWRITE = "voice_rewrite"
 
 
 __all__ = [

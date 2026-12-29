@@ -21,7 +21,8 @@ template: |
   O heading é o gancho, EXATAMENTE o texto abaixo. Não reescreva.
   {{ hook_text | data('gancho') }}
   O body é uma linha que diz algo concreto: o que quem lê vai descobrir, com um nome, um número
-  ou um objeto dos pontos-chave. Nenhum suspense vazio ("o detalhe vem a seguir", "observe",
+  ou um objeto dos pontos-chave, em uma frase completa, com verbo, do jeito da persona. Nunca uma
+  lista de palavras soltas. Nenhum suspense vazio ("o detalhe vem a seguir", "observe",
   "você sabia?", "descubra", "arraste"): se a linha serve para qualquer carrossel, troque.
   {%- elif role == "overview" -%}
   A resposta curta. Preencha summary_points com EXATAMENTE 3 itens {icon_name, title, body}.
@@ -36,10 +37,10 @@ template: |
   {icon_name, title, body}. Cada title é uma ação completa, com verbo e objeto. O heading diz
   para que o checklist serve.
   {%- elif role == "scene" -%}
-  O começo da história: onde, quando e quem. Ponha quem lê dentro da cena só com os detalhes
-  dos pontos-chave.
+  O começo da história: onde, quando e quem. Mostre a cena só com os detalhes dos
+  pontos-chave.
   {%- elif role == "event" -%}
-  UM acontecimento, contado como quem estava lá, só com o que os pontos-chave dizem. Comece
+  UM acontecimento, na ordem em que foi, só com o que os pontos-chave dizem. Comece
   pelo que aconteceu, não por uma reflexão, e deixe claro o que o liga ao que veio antes.
   {%- elif role == "turn" -%}
   O momento em que a história vira. Diga o que aconteceu; não explique a lição.
@@ -62,8 +63,13 @@ template: |
   - Se o título diz um número de coisas, o body ou os itens dizem o nome de cada uma.
 
   Voz:
-  - Siga o guia de voz no fim. Ele diz COMO falar, nunca o que aconteceu: não tire dele um
-    fato, uma lembrança ou um assunto.
+  - A pessoa do guia de voz no fim assina este slide. Escreva o texto e cada ponto do jeito que
+    ela fala, desde a primeira palavra: o vocabulário, o ritmo, o tratamento. Uma frase que
+    poderia estar em um manual ou em uma enciclopédia está errada.
+  - O guia diz COMO falar, nunca o que aconteceu: não tire dele um fato, uma lembrança ou um
+    assunto.
+  - Quem fez o quê, com quem e para quem fica como nos pontos-chave. De uma pessoa se diz que foi
+    "com" ou "ao lado de" outra; "com a companhia de" parece uma empresa.
   - O papel do slide decide a estrutura. Se a voz tem o hábito de montar mito e fato, pergunta e
     resposta ou de chamar para o próximo slide, deixe esse hábito fora.
   - Nunca diga que alguém acredita em algo, nem chame algo de mito, se os pontos-chave não dizem.
@@ -76,7 +82,7 @@ template: |
   - Se os pontos-chave dizem que as fontes discordam, diga isso. Não escolha uma versão.
   - Frases curtas. Um termo técnico vem com a explicação na mesma frase, ou fica fora.
   - Nenhuma comparação com software, programação ou tecnologia se os pontos-chave não falam disso.
-  - Cada frase traz um fato ou uma ação. Se ela só comenta a frase anterior, corte.
+  - Cada frase traz um fato, uma ação ou uma comparação simples que explica o fato. Se ela só comenta a frase anterior, corte.
   - Não use "não é só X, é Y", pergunta retórica no meio do body, nem um heading que serviria
     para qualquer tema.
 

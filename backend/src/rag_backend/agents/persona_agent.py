@@ -28,6 +28,7 @@ from rag_backend.domain.constants.prompt_packs import (
 )
 from rag_backend.domain.models.persona import PersonaProfile
 from rag_backend.domain.models.prompt_scope import LEGACY_SCOPE, PromptScope
+from rag_backend.domain.models.spoken_slide import SpokenSlide
 from rag_backend.domain.persona_score import on_hundred_scale
 from rag_backend.infrastructure.monitoring_langfuse import get_langfuse_runnable_config
 
@@ -147,6 +148,22 @@ class PersonaAgent:
         """The persona style guide (the slide prompt embeds it)."""
         return self._build_style_guide()
 
+    async def say_again(self, slide: SpokenSlide) -> str:
+        """The model's answer to one more try at the texts of ``slide``."""
+        variables: dict[str, object] = {
+            "style_guide": self._build_style_guide(),
+            "title": slide.title,
+            "facts": slide.facts,
+            "slide_json": slide.texts_json,
+            "notes": slide.notes,
+        }
+        prompt = render_scoped_prompt(
+            self.prompts, PromptCapability.VOICE_REWRITE, variables
+        )
+        messages: list[BaseMessage] = [HumanMessage(content=prompt.text)]
+        response = await self.llm.ainvoke(messages, get_langfuse_runnable_config())
+        return cast(str, response.content)
+
     @staticmethod
     def rewriting_guide(prompts: PromptScope, style_guide: str) -> str:
         """``style_guide`` for whoever rewrites a text, after the writer's note.
@@ -166,7 +183,7 @@ class PersonaAgent:
         if self.prompts.pack != PROMPT_PACK_LEGACY:
             return self.company_style_guide(self.prompts, self.persona)
         if self.prompts.mode_pack != PROMPT_PACK_LEGACY:
-            return self._way_of_speaking()
+            return self.way_of_speaking(self.prompts, self.persona)
         forbidden = "\n".join(
             f"- {phrase}" for phrase in self.persona.forbidden_phrases
         )
@@ -196,9 +213,10 @@ class PersonaAgent:
         except Exception:
             return _ENFORCE_PROMPT_FALLBACK
 
-    def _way_of_speaking(self) -> str:
+    @staticmethod
+    def way_of_speaking(prompts: PromptScope, persona: PersonaProfile) -> str:
         """How the persona sounds, for a mode that decides the structure itself."""
-        persona, tone = self.persona, self.persona.tone_attributes
+        tone = persona.tone_attributes
         variables: dict[str, object] = {
             "profile_name": persona.name,
             "forbidden_phrases": tuple(persona.forbidden_phrases),
@@ -214,7 +232,7 @@ class PersonaAgent:
             "writing_samples": tuple(persona.writing_samples[:_MAX_SAMPLES]),
         }
         return render_scoped_prompt(
-            self.prompts, PromptCapability.PERSONA_ENFORCE, variables
+            prompts, PromptCapability.PERSONA_ENFORCE, variables
         ).text
 
     @staticmethod

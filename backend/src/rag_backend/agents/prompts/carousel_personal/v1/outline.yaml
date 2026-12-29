@@ -72,6 +72,7 @@ template: |
   - O title só promete o que os key_points do mesmo slide entregam. Se ele diz "três componentes",
     os key_points dizem o nome dos três; se a fonte não diz quais são, escolha outro title.
   - O primeiro key_point explica ou prova o que o title afirma. Todos falam do mesmo assunto.
+  - Palavras que o público usa ao falar. Quem lê não entra na história: nunca "você vê".
   - Dois titles não começam com as mesmas duas palavras.
 
   key_points: 2 ou 3 frases por slide{% if 'overview' in roles %} (3 em overview e save){% elif 'recap' in roles %} (3 em recap){% endif %}, diferentes dos outros slides. Quem escreve o
@@ -81,7 +82,10 @@ template: |
   citation (obrigatório em {% if 'fact' in roles %}fact{% else %}rule e twist{% endif %}): {"source_id": "S1", "label": "..."}. source_id é o
   identificador entre colchetes no começo da fonte. label diz quem publicou, em até 60
   caracteres: a instituição, o jornal, o site ou o autor, como o leitor o conhece ("Museu
-  Nacional", "TudoGostoso"). Está na linha "Origem" ou no texto da fonte. Nunca o título da página nem o endereço. Se nenhuma fonte sustenta o slide, escolha outro conteúdo que uma fonte sustente.
+  Nacional", "TudoGostoso"). Está na linha "Origem" ou no texto da fonte. Nunca o título da
+  página nem o endereço. Se mais de uma fonte sustenta o fato, cite a mais confiável. Vídeo,
+  rede social e mural de imagens são o último recurso: só quando nenhuma outra fonte traz o
+  fato. Se nenhuma fonte sustenta o slide, escolha outro conteúdo que uma fonte sustente.
   Nunca cite uma fonte que não está na lista.
   {% endif %}
 

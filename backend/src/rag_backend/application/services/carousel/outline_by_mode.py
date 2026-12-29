@@ -67,6 +67,7 @@ from rag_backend.domain.models.pov_prompts import (
     SlidePolicyContext,
 )
 from rag_backend.domain.models.prompt_scope import PromptScope
+from rag_backend.domain.post_sites import shares_posts
 from rag_backend.domain.run_work import WORK_PLANNING, RunWork, site_of, tell_work
 
 logger = structlog.get_logger(__name__)
@@ -74,6 +75,7 @@ logger = structlog.get_logger(__name__)
 LOG_HOOK_CANDIDATES_FAILED = "pov_hook_candidates_failed"
 _EARLY_SLIDES = 2
 _ORIGIN = "Origem: {} | {}\n{}"
+_LAST_RESORT = "(vídeo ou rede social: último recurso)"
 
 
 class OutlineAgent(Protocol):
@@ -143,7 +145,8 @@ def with_origin(source: Mapping[str, str]) -> str:
     text, site = source.get("content", ""), site_of(source.get("url", ""))
     if not text or site is None:
         return text
-    return _ORIGIN.format(source.get("title", "").strip() or site, site, text)
+    where = f"{site} {_LAST_RESORT}" if shares_posts(site) else site
+    return _ORIGIN.format(source.get("title", "").strip() or site, where, text)
 
 
 def known_sources(request: ModeOutlineRequest) -> tuple[str, ...]:

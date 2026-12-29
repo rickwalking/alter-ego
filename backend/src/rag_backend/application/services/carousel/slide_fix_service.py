@@ -74,6 +74,7 @@ from rag_backend.application.services.carousel.slide_fix_types import (
     SlideTarget,
     VoiceNotes,
 )
+from rag_backend.application.services.carousel.slide_plan import planned_facts
 from rag_backend.domain.constants.carousel_autofix import (
     AUTOFIX_STATUS_CONFLICT,
     AUTOFIX_STATUS_FIXED,
@@ -85,6 +86,7 @@ from rag_backend.domain.constants.persona import (
     PERSON_TEXT_KEY,
     PERSONA_SCORE_PART_KEYS,
 )
+from rag_backend.domain.constants.prompt_packs import PROMPT_PACK_PERSONAL_V1
 from rag_backend.domain.constants.slide_fix import (
     LOG_SLIDE_FIX_APPLIED,
     LOG_SLIDE_FIX_CONFLICT,
@@ -96,6 +98,7 @@ from rag_backend.domain.constants.slide_fix import (
 from rag_backend.domain.constants.workflow_state_fields import (
     STATE_FIELD_PERSONA_SCORES,
 )
+from rag_backend.domain.models.prompt_scope import PromptScope
 from rag_backend.domain.protocols.repositories import CarouselRepository
 from rag_backend.domain.run_work import WORK_REWRITING, RunWork, tell_work
 
@@ -183,7 +186,15 @@ def _kept(results: tuple[SlideFixResult, ...]) -> list[SlideFixResult]:
     return [result for result in results if result.fixed or result.improved]
 
 
-def _with_source(target: SlideTarget, state: Mapping[str, object]) -> SlideTarget:
+def _with_source(
+    target: SlideTarget, state: Mapping[str, object], prompts: PromptScope
+) -> SlideTarget:
+    """``target`` with what it may say: the source it cites, or its approved plan.
+
+    Only the prompt of the added personal modes was written for a plan.
+    """
+    if prompts.mode_pack == PROMPT_PACK_PERSONAL_V1:
+        return replace(target, source=planned_facts(state, target.slide_index))
     return replace(target, source=slide_source(state, target.record))
 
 
@@ -260,7 +271,9 @@ class SlideFixService:
             deadline=_deadline(self._deps.settings.seconds),
         )
         factories = [
-            partial(fix_slide, _with_source(target, state), context)
+            partial(
+                fix_slide, _with_source(target, state, context.tools.prompts), context
+            )
             for target in selection.targets
         ]
         numbers = tuple(target.slide_index for target in selection.targets)

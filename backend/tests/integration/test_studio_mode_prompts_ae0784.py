@@ -52,6 +52,8 @@ _OUTLINE = "Planeje um carrossel do Instagram"
 _CAPTION = "Escreva a legenda do Instagram deste carrossel"
 _REWRITE = "CONTENT TO REWRITE"
 _SCORE = "Avalie quanto o texto abaixo soa como a persona"
+_AGAIN = "não soa como a pessoa que assina"
+_SAID = "Repara, no Egito antigo já tinha relógio de água marcando as horas."
 _WRITERS = (_DRAFT, _HOOK, _OUTLINE, _CAPTION)
 _TECH = re.compile(r"\bIA\b|programador|Copilot|Claude|GitHub|Radar IA", re.IGNORECASE)
 
@@ -62,11 +64,14 @@ class _Model:
     def __init__(self, slides: int) -> None:
         self.prompts: list[str] = []
         self._slides = slides
+        self.flat = False
 
     def reply(self, prompt: str) -> str:
         self.prompts.append(prompt)
         if _SCORE in prompt:
-            return json.dumps({"overall": 82})
+            return json.dumps({"overall": 82 if self.heard(prompt) else 40})
+        if _AGAIN in prompt:
+            return json.dumps({"body": _SAID, "points": []})
         if "slides_en" in prompt:
             return json.dumps({"slides_en": []})
         if _DRAFT in prompt:
@@ -87,6 +92,9 @@ class _Model:
                 for number in range(1, self._slides + 1)
             ])
         return "Um relógio de água marcava as horas."
+
+    def heard(self, prompt: str) -> bool:
+        return not self.flat or _SAID in prompt
 
     def of(self, step: str) -> list[str]:
         return [prompt for prompt in self.prompts if step in prompt]
@@ -124,6 +132,7 @@ async def _run(
             ),
             gate_repair_tracing=dict,
             draft_concurrency=1,
+            slide_draft_retry=AsyncMock(return_value=None),
         )
     )
     return runner, model, {"project_id": str(project.id), "current_phase": "outline"}
@@ -154,6 +163,21 @@ async def test_the_mode_and_the_persona_reach_the_prompts(
     assert any(_BRIEF in prompt for prompt in model.of(_OUTLINE))
     assert any(_SAMPLE in prompt for prompt in model.of(_REWRITE))
     assert model.of(_SCORE)
+
+
+# Scenario: A slide without the voice gets one more try
+@pytest.mark.parametrize("mode", _MODES)
+async def test_a_flat_slide_is_said_again_before_the_review(
+    db_session: AsyncSession, mode: str
+) -> None:
+    runner, model, state = await _run(db_session, mode, _SOURCES)
+    model.flat = True
+    state = {**state, **await runner.ensure_for_phase(state)}
+    state = {**state, "current_phase": "content"}
+    state = {**state, **await runner.ensure_for_phase(state)}
+    assert len(model.of(_AGAIN)) == 8
+    assert {each["draft_text"] for each in state["slide_drafts"]} == {_SAID}
+    assert {each["overall"] for each in state["persona_scores"].values()} == {82}
 
 
 # Scenario: A curiosity names its source
