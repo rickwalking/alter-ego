@@ -164,6 +164,7 @@ async def test_only_the_asked_text_changes(
     assert answer["outcome"] == RoundOutcome.CHANGED
     assert (answer["said"], list(answer["slides"])) == (writer.said, [7])
     assert told == [RunWork(WORK_CHANGING, slides=(7,))]
+    assert writer.asked[0].facts == "- risk"
     (entry,) = feedback_history(state, PHASE_CONTENT)
     assert entry["status"] == "applied"
 

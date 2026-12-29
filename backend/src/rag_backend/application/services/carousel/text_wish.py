@@ -11,9 +11,6 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Protocol
 
-from rag_backend.application.services.carousel.blog_composition import (
-    research_summary_from_findings,
-)
 from rag_backend.application.services.carousel.content_feedback_lifecycle import (
     active_feedback_notes,
     active_note_sources,
@@ -26,6 +23,7 @@ from rag_backend.application.services.carousel.copy_budget_limits import (
     field_limit,
     role_at,
 )
+from rag_backend.application.services.carousel.known_facts import known_facts
 from rag_backend.application.services.carousel.localized_slide_builder import (
     PRESENTATION_EN_KEY,
     PRESENTATION_PT_KEY,
@@ -156,7 +154,7 @@ def _request(
         wish=wishes[-1],
         earlier=tuple(wishes[:-1]),
         open_slides=_open_slides(wishes[-1], texts),
-        facts=research_summary_from_findings(state.get(STATE_FIELD_RESEARCH_FINDINGS)),
+        facts=known_facts(state.get(STATE_FIELD_RESEARCH_FINDINGS)),
         own_story="\n".join(each for each in told if each),
         voice=step.voice,
     )
