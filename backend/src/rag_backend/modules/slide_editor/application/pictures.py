@@ -17,6 +17,9 @@ from functools import lru_cache
 from io import BytesIO
 from pathlib import Path
 
+from rag_backend.application.services.carousel.image_artwork import (
+    artwork_slide_numbers,
+)
 from rag_backend.domain.constants import SHARED_IMAGES_DIR_NAME
 from rag_backend.domain.models import CarouselProject
 from rag_backend.domain.models.slide_look import (
@@ -135,9 +138,12 @@ def drawn_picture(project: CarouselProject, picture: str) -> str | None:
 def keep_picture(project: CarouselProject, new: NewPicture) -> str:
     """Keep a picture for the slides of the carousel; returns its name for a look.
 
-    Its credit is written first, so a photo of others is never there without one.
+    Its credit is written first, so a photo of others is never there without one. A
+    template that draws its own objects has no pictures yet, so it gets a folder.
     """
     folder = _folder(project)
+    if folder is not None and artwork_slide_numbers(project) == frozenset():
+        folder.mkdir(parents=True, exist_ok=True)
     if folder is None or not folder.is_dir():
         raise EditorRefusalError(CODE_WAITING_FOR_PICTURES)
     name = hashlib.sha256(new.content).hexdigest()[:_NAME_LENGTH]

@@ -13,11 +13,14 @@ import { PictureDialog } from "./picture-dialog";
 export function PicturePicker({
   view,
   backdrop,
+  inPlaceOfDrawing = false,
   onChange,
 }: Readonly<PicturePickerProps>): React.ReactElement | null {
   const t = useTranslations("slideEditor.pictureChoice");
   const [open, setOpen] = useState(false);
   const close = (): void => setOpen(false);
+  const photoKey = backdrop.picture === null ? "photo" : "otherPhoto";
+  const openKey = inPlaceOfDrawing ? photoKey : "open";
   if (!takesPictures(view)) {
     return null;
   }
@@ -29,7 +32,7 @@ export function PicturePicker({
         aria-haspopup="dialog"
         onClick={() => setOpen(true)}
       >
-        {t("open")}
+        {t(openKey)}
       </NeonButton>
       {backdrop.picture === null ? null : (
         <NeonButton
@@ -37,7 +40,7 @@ export function PicturePicker({
           className="h-11 lg:h-9"
           onClick={() => onChange({ ...NEW_PLACE, picture: null })}
         >
-          {t("own")}
+          {t(inPlaceOfDrawing ? "drawing" : "own")}
         </NeonButton>
       )}
       <NeonModal

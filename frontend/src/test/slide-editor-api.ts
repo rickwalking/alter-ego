@@ -148,6 +148,8 @@ export class SlideEditorApi {
   palette = ["#0a0e17", "#f59e0b"];
   /** The slides that show a picture. */
   picturePlaces: number[] = [];
+  /** The slides on which the template draws an object. */
+  drawings: number[] = [];
   /** The pictures asked for in the editor. */
   requested: PictureRequests = { requests: [], left: 20, style: "comic_neon" };
   /** The slides whose look hides a text. */
@@ -260,6 +262,9 @@ export class SlideEditorApi {
   }
 
   private pictureOf(index: number): string {
+    if (this.drawings.includes(index)) {
+      return "<svg><g data-art></g></svg>";
+    }
     return this.picturePlaces.includes(index)
       ? '<div class="slide-artwork"><img alt=""></div>'
       : "";
