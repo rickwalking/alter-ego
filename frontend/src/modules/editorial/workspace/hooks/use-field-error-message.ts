@@ -13,7 +13,33 @@ const FIELD_LABEL_KEYS: Readonly<Record<string, string>> = {
   body: "fields.body",
   title: "fields.title",
   icon_name: "fields.icon",
+  closing_line: "fields.closingLine",
+  features: "fields.points",
+  summary_points: "fields.points",
+  actions: "fields.points",
 };
+
+const ADDED_TEXTS = "added";
+/** An item inside a list of the slide: ``summary_points[1].title``. */
+const ITEM_PATH = /^(\w+)\[(\d+)\]\.(\w+)$/;
+
+interface FieldPlace {
+  field: string;
+  /** Its place in a list, counted from 0; null outside of one. */
+  item: number | null;
+  added: boolean;
+}
+
+function fieldPlace(violation: SlideValidationViolation): FieldPlace {
+  const { item_field: itemField, item_index: itemIndex } = violation;
+  const path = violation.field ?? "";
+  const inList = ITEM_PATH.exec(path);
+  if (inList) {
+    const [, list, index, field = path] = inList;
+    return { field, item: Number(index), added: list === ADDED_TEXTS };
+  }
+  return { field: itemField ?? path, item: itemIndex ?? null, added: false };
+}
 
 const LOCALE_LABEL_KEYS: Readonly<Record<string, string>> = {
   pt: "locales.pt",
@@ -47,6 +73,20 @@ export function useFieldErrorMessage(): (
   );
 }
 
+type Translate = ReturnType<typeof useTranslations>;
+
+function itemLabel(
+  t: Translate,
+  { field, item, added }: Readonly<FieldPlace>,
+): string {
+  if (item === null) {
+    return field;
+  }
+  return added
+    ? t("fields.added", { index: item + 1 })
+    : t("fields.item", { index: item + 1, field });
+}
+
 /** "EN corpo" / "PT item 2 · título" for a per-slide summary line. */
 export function useViolationFieldLabel(): (
   violation: SlideValidationViolation,
@@ -56,14 +96,12 @@ export function useViolationFieldLabel(): (
     (violation: SlideValidationViolation): string => {
       const localeKey = LOCALE_LABEL_KEYS[violation.locale ?? ""];
       const locale = localeKey ? t(localeKey) : "";
-      const fieldKey =
-        FIELD_LABEL_KEYS[violation.item_field ?? violation.field ?? ""];
-      const field = fieldKey ? t(fieldKey) : (violation.field ?? "");
-      const label =
-        typeof violation.item_index === "number"
-          ? t("fields.item", { index: violation.item_index + 1, field })
-          : field;
-      return [locale, label].filter(Boolean).join(" ");
+      const place = fieldPlace(violation);
+      const fieldKey = FIELD_LABEL_KEYS[place.field];
+      const field = fieldKey ? t(fieldKey) : place.field;
+      return [locale, itemLabel(t, { ...place, field })]
+        .filter(Boolean)
+        .join(" ");
     },
     [t],
   );

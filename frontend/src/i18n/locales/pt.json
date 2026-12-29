@@ -1210,14 +1210,23 @@
           "hook_word_limit": "O título da capa tem palavras demais; use no máximo 10.",
           "cta_website_count_invalid": "O endereço do site deve aparecer uma vez no último slide.",
           "emphasis_markup_locale_mismatch": "O destaque em negrito difere entre o português e o inglês.",
-          "slide_artwork_missing": "Falta a imagem deste slide."
+          "slide_artwork_missing": "Falta a imagem deste slide.",
+          "language_mixed": "Uma parte do texto está no outro idioma",
+          "portuguese_missing": "Falta o texto em português",
+          "too_many_points": "Há mais pontos do que o slide mostra; os últimos não aparecem",
+          "picture_blank": "A imagem deste slide está vazia.",
+          "sources_without_details": "A pesquisa cita fontes sem endereço, e ninguém consegue conferir.",
+          "closing_other_person": "O último slide mostra outra pessoa, não a que fala nos textos."
         },
         "fields": {
           "heading": "título",
           "body": "corpo",
           "title": "título",
           "icon": "ícone",
-          "item": "item {index} · {field}"
+          "item": "item {index} · {field}",
+          "closingLine": "frase final",
+          "points": "pontos",
+          "added": "texto adicionado {index}"
         },
         "locales": {
           "pt": "PT",
@@ -3410,7 +3419,20 @@
       "toLookAt": "{count, plural, =0 {Nenhum ponto para olhar.} one {# ponto para você olhar} other {# pontos para você olhar}}",
       "notScored": "Não foi possível dar as notas. Aprove de novo para repetir a avaliação.",
       "score": "{name}: {score} de 100, mínimo {threshold}.",
-      "seeSlide": "Ver slide {number}"
+      "seeSlide": "Ver slide {number}",
+      "checking": "Conferindo os slides…",
+      "later": "A conferência vem quando esta etapa terminar.",
+      "unknown": "Não foi possível conferir o carrossel.",
+      "nothingInChecked": "Nada encontrado no que deu para conferir.",
+      "notChecked": "Não consegui conferir: {checks}.",
+      "checkAgain": "Conferir de novo",
+      "checks": {
+        "texts": "os textos",
+        "pictures": "as imagens",
+        "sources": "as fontes",
+        "closing": "o último slide",
+        "scores": "as notas"
+      }
     },
     "scores": {
       "title": "Notas",

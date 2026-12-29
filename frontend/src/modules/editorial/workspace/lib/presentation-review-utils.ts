@@ -62,8 +62,9 @@ function violationKey(violation: SlideValidationViolation): string {
 }
 
 /**
- * Presentation violations merged with the ones arriving in the
- * content interrupt/gate payload, de-duplicated for a single review list.
+ * Presentation violations merged with the ones arriving in the content
+ * interrupt/gate payload and those of the final review, de-duplicated for a
+ * single review list.
  */
 export function listContentReviewViolations(
   state: EditorialWorkflowState | null | undefined,
@@ -73,6 +74,7 @@ export function listContentReviewViolations(
   for (const violation of [
     ...listPresentationViolations(state),
     ...listContentGateViolations(state),
+    ...(state?.final_review?.points ?? []),
   ]) {
     const key = violationKey(violation);
     if (seen.has(key)) {

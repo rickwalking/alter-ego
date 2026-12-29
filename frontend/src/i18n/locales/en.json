@@ -1210,14 +1210,23 @@
           "hook_word_limit": "The cover title has too many words; use at most 10.",
           "cta_website_count_invalid": "The website address must appear once on the last slide.",
           "emphasis_markup_locale_mismatch": "The bold text differs between Portuguese and English.",
-          "slide_artwork_missing": "This slide has no picture yet."
+          "slide_artwork_missing": "This slide has no picture yet.",
+          "language_mixed": "A part of the text is in the other language",
+          "portuguese_missing": "The Portuguese text is missing",
+          "too_many_points": "There are more points than the slide shows; the last ones do not appear",
+          "picture_blank": "The picture of this slide is empty.",
+          "sources_without_details": "The research names sources without an address, so nobody can look them up.",
+          "closing_other_person": "The last slide shows another person than the one who speaks in the texts."
         },
         "fields": {
           "heading": "heading",
           "body": "body",
           "title": "title",
           "icon": "icon",
-          "item": "item {index} · {field}"
+          "item": "item {index} · {field}",
+          "closingLine": "closing line",
+          "points": "points",
+          "added": "added text {index}"
         },
         "locales": {
           "pt": "PT",
@@ -3410,7 +3419,20 @@
       "toLookAt": "{count, plural, =0 {Nothing to look at.} one {# point for you to look at} other {# points for you to look at}}",
       "notScored": "The carousel could not be scored. Approve again to repeat it.",
       "score": "{name}: {score} out of 100, minimum {threshold}.",
-      "seeSlide": "Show slide {number}"
+      "seeSlide": "Show slide {number}",
+      "checking": "Checking the slides…",
+      "later": "The check comes when this step is done.",
+      "unknown": "The carousel could not be checked.",
+      "nothingInChecked": "Nothing found in what could be checked.",
+      "notChecked": "I could not check: {checks}.",
+      "checkAgain": "Check again",
+      "checks": {
+        "texts": "the texts",
+        "pictures": "the pictures",
+        "sources": "the sources",
+        "closing": "the last slide",
+        "scores": "the scores"
+      }
     },
     "scores": {
       "title": "Scores",
