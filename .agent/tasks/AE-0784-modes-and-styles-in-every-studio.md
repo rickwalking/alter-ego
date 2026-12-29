@@ -43,6 +43,7 @@ Every studio offers the content modes, personas and styles that make sense for i
 - [x] The personal form offers six modes, each says what it needs, in PT and EN.
 - [x] The mode, the persona, the theme and the image style are stored and used by the prompts and the slide contract.
 - [x] Educational and curiosities slides name their source; without one the carousel does not start and the page says why.
+- [x] The slides show the source, and its name can be edited like the other texts.
 - [x] A story can be told from the brief alone, and its prompts forbid invented memories, feelings and dates.
 - [x] A company gets curiosities, and a story is refused.
 - [x] Existing carousels keep their contract, pack and texts.
@@ -72,13 +73,14 @@ Details, commits and gate lines: `.agent/reports/AE-0784.dev-summary.md`.
 
 - Every backend and frontend gate except mutation passed locally, run one by one over three commits, not in one full capture.
 - Mutation ran only in CI, on `98c79bb14`, where all 30 checks passed.
-- No real model wrote a carousel with the new prompts.
+- A first trial with a real writer ran all three modes. Its five faults are corrected in `643a579dd`; that version was tested with fake models only.
 
 ## Decision Log
 
 - `PromptScope.pack` stays `legacy` for the personal studio, because it also decides the voice and the LinkedIn posts. `mode_pack` picks the texts of the added modes.
 - `recap` is a role of its own: `save` asks for actions, and a curiosities deck ends with facts.
-- The new prompts were tested with fake models only. No real model wrote a carousel for this ticket.
+- In the added modes the persona gives the words and the mode the structure, so they have a voice guide of their own.
+- A person may change how a source is called in the personal template. The checked source of a company is not offered as a text.
 
 ## Blockers
 
