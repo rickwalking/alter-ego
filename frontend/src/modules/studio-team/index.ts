@@ -8,5 +8,5 @@ export { AgentFace } from "./components/agent-face";
 export { AutopilotDefaultSwitch } from "./components/autopilot-default-switch";
 export { StudioTeamCard } from "./components/studio-team-card";
 export { ROLE_OF_PHASE } from "./constants";
-export { useAgentName } from "./hooks/use-studio-team";
+export { useAgentName, useStudioTeam } from "./hooks/use-studio-team";
 export type { StudioRole } from "@/schemas/studio-team";

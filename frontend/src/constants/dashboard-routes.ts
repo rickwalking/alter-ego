@@ -1,6 +1,8 @@
 /** Dashboard App Router paths (neon shell). */
 export const DASHBOARD_ROUTES = {
   HOME: "/dashboard",
+  /** Introduces the agents to a beginner. */
+  MEET_THE_TEAM: "/dashboard/meet-the-team",
   CHAT: "/dashboard/chat",
   CREATE: "/dashboard/create",
   CREATE_WORKSPACE: (id: string) => `/dashboard/create/${id}`,
