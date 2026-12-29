@@ -27,11 +27,14 @@ from rag_backend.domain.models.text_revision import (
     TextRevision,
     TextRevisionRequest,
 )
+from rag_backend.domain.models.told_story import StoryToCheck
 from rag_backend.infrastructure.llm.json_utils import extract_json
 
 AGENT_TEXT_REVISION = "text_revision"
+AGENT_STORY_CHECK = "story_check"
 ERR_ONE_LANGUAGE = "text_revision_one_language"
 _DOMAIN, _VERSION = "carousel_text_revision", "v1"
+_CHECK_DOMAIN, _CHECK_VERSION = "carousel_story_check", "v1"
 _NO_TEXT = "-"
 _Places = dict[tuple[int, str, str], SlideText]
 
@@ -73,6 +76,22 @@ def text_revision_prompt(request: TextRevisionRequest) -> str:
             "open_slides": sorted(request.open_slides),
         },
         version=_VERSION,
+    )
+    return text
+
+
+def story_check_prompt(story: StoryToCheck) -> str:
+    """The whole prompt of one check."""
+    text, _model = render_prompt(
+        _CHECK_DOMAIN,
+        "check",
+        {
+            "slides": delimited(_slides(story.texts), "textos"),
+            "told": _data("\n\n".join(story.told), "contado"),
+            "facts": _data(story.facts, "fatos"),
+            "voice": story.voice and delimited(story.voice, "autor"),
+        },
+        version=_CHECK_VERSION,
     )
     return text
 
@@ -153,6 +172,25 @@ class TextRevisionAgent:
 
         An answer in one language only is sent back once, then taken as it is.
         """
+        return await self._answered(
+            request, text_revision_prompt(request), AGENT_TEXT_REVISION
+        )
+
+    async def only_what_was_told(self, story: StoryToCheck) -> TextRevision:
+        """Correct the texts that tell what neither the author nor the research did."""
+        request = TextRevisionRequest(
+            topic="",
+            texts=story.texts,
+            wish="",
+            open_slides=frozenset(each.slide for each in story.texts),
+        )
+        return await self._answered(
+            request, story_check_prompt(story), AGENT_STORY_CHECK
+        )
+
+    async def _answered(
+        self, request: TextRevisionRequest, prompt: str, agent: str
+    ) -> TextRevision:
         sent_back: list[str] = []
 
         def parse(raw: str) -> TextRevision:
@@ -164,12 +202,15 @@ class TextRevisionAgent:
 
         revision, _raw = await ainvoke_json(
             self.llm,
-            text_revision_prompt(request),
-            JsonRetryPolicy(
-                parse=parse, agent=AGENT_TEXT_REVISION, model_id=self.model_id
-            ),
+            prompt,
+            JsonRetryPolicy(parse=parse, agent=agent, model_id=self.model_id),
         )
         return revision
 
 
-__all__ = ["TextRevisionAgent", "parse_text_revision", "text_revision_prompt"]
+__all__ = [
+    "TextRevisionAgent",
+    "parse_text_revision",
+    "story_check_prompt",
+    "text_revision_prompt",
+]

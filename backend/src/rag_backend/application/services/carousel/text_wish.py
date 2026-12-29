@@ -44,6 +44,10 @@ from rag_backend.application.services.carousel.presentation_policy_types import 
 from rag_backend.application.services.carousel.presentation_review_edits import (
     apply_localized_slide_edits,
 )
+from rag_backend.application.services.carousel.story_check import (
+    StoryStep,
+    told_revision,
+)
 from rag_backend.domain.constants.carousel import LANGUAGE_EN, LANGUAGE_PT
 from rag_backend.domain.constants.carousel_workflow import PHASE_CONTENT
 from rag_backend.domain.constants.content_feedback import (
@@ -89,6 +93,7 @@ class TextWishStep:
     topic: str
     voice: str
     brief: ContentModeBrief | None = None
+    story: StoryStep | None = None
 
 
 def _wishes(state: Mapping[str, object]) -> list[str]:
@@ -207,6 +212,8 @@ async def texts_as_asked(
     revision = await step.reviser.revise_texts(request)
     if revision.anew and not revision.changes:
         return None
+    if step.story:
+        revision = await told_revision(step.story, revision)
     edited = _with_changes(slides, revision)
     updates = apply_localized_slide_edits(state, edited) if edited else {}
     return {**updates, **with_answer(state, PHASE_CONTENT, _answer(revision))}
