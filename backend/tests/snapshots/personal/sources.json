@@ -172,6 +172,7 @@
     "carousel_rubric/v6/evaluate.yaml": "6ea4bc251ee6b8a4b65b248854ff6e172860947fcae91aff6da27839989a4195",
     "carousel_rubric/v7/evaluate.yaml": "dc9e16fa038760c33e05907223a3ca37510649626067eaf381b1769b175fca39",
     "carousel_rubric/v8/evaluate.yaml": "85a24abe0f5da4d6cef1241fe140242e02b2c294a97c11831beb7b795661dc21",
+    "carousel_story_check/v1/check.yaml": "910efcc8cf072fe958f71619163228c43113f10c4d0e27fedef09ac4234882b5",
     "carousel_text_revision/v1/repair.yaml": "1bba19593ac19d82277b8bcbb8ff08054ef21eb38613198be936c800d47f2823",
     "carousel_text_revision/v1/revise.yaml": "220f764d1e76b82c550e94a90a453304adcb7b8f5e5ca622fe38fdea8f8d7de3",
     "cover_generation/v1/edit.yaml": "1fe693e5697c2dca3f84616fe8bc6218f0256b76e3a5399cac41cc5d8d0e379f",

@@ -69,6 +69,7 @@ class CarouselEditorialOrchestrator:
         """
         roles = ChatModelRoles.coerce(llm)
         self._llm = roles.fast
+        texts = TextRevisionAgent(llm=roles.reasoning)
         self._artifact_runner = PhaseArtifactRunner(
             PhaseArtifactRunnerConfig(
                 outline_agent=OutlineAgent(llm=roles.reasoning),
@@ -82,7 +83,8 @@ class CarouselEditorialOrchestrator:
                 ),
                 rubric_judge=CarouselRubricJudge(llm=roles.reasoning),
                 translation_answers=JsonRetryAnswers(roles.fast, AGENT_EN_TRANSLATION),
-                text_reviser=TextRevisionAgent(llm=roles.reasoning),
+                text_reviser=texts,
+                story_checker=texts,
             )
         )
         self._engine = CarouselWorkflowEngine(

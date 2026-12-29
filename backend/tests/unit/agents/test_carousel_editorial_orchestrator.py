@@ -39,6 +39,7 @@ class TestCarouselEditorialOrchestrator:
         assert config.content_agent is not None
         assert config.llm is llm
         assert config.text_reviser is not None
+        assert config.story_checker is not None
         assert config.image_registry is None
 
     @patch("rag_backend.agents.carousel_editorial_orchestrator.SourceSynthesisAgent")
