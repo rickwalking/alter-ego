@@ -260,3 +260,26 @@ it("is not there while the slides are written or for an empty text", async () =>
     expect(screen.queryByRole("region", { name: /^Ask/ })).toBeNull(),
   );
 });
+
+// Scenario: The carousel moved on since the page last read it
+it("asks about the slides there are now, not those read earlier", async () => {
+  api.serve();
+  const page = (
+    <SlideEditorPage projectId={EDITED_PROJECT} fontClassName="font" />
+  );
+  const { rerender } = renderWithProviders(page);
+  await screen.findByRole("heading", { name: "Seguro de vida" });
+  rerender(<p>elsewhere</p>);
+
+  api.stage = "finished";
+  api.basedOn = "finished";
+  api.approveAll();
+  rerender(page);
+  await screen.findByRole("heading", { name: "Seguro de vida" });
+  await press(/^Main text/);
+  await press("Simpler");
+
+  await suggestion();
+  expect(api.asked).toHaveLength(1);
+  expect(api.asked[0]).toMatchObject({ based_on: "finished" });
+});

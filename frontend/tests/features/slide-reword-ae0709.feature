@@ -50,3 +50,8 @@ Feature: Ask the writer for other words
     Given slides a run is writing or an empty text
     When it is opened
     Then the writer is not offered
+
+  Scenario: The carousel moved on since the page last read it
+    Given slides read before the carousel was finished
+    When the editor is opened again and other words are asked
+    Then they are asked about the slides there are now

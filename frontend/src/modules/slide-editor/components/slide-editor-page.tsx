@@ -42,13 +42,18 @@ function EditorUnavailable({
   );
 }
 
-/** Opens the slides of a carousel to edit them as they look. */
+/**
+ * Opens the slides of a carousel to edit them as they look. It waits for the slides there
+ * are now: those read earlier may have moved on, and the API refuses work on them.
+ */
 export function SlideEditorPage({
   projectId,
   fontClassName,
   step,
 }: Readonly<SlideEditorPageProps>): React.ReactElement {
-  const { data, error, refetch } = useSlideEditorQuery(projectId);
+  const query = useSlideEditorQuery(projectId);
+  const { error, refetch, isFetchedAfterMount } = query;
+  const data = isFetchedAfterMount ? query.data : undefined;
   const [opened, setOpened] = useState<OpenedEditor>({
     times: 0,
     made: null,

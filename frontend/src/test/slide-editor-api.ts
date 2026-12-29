@@ -41,6 +41,7 @@ const WRITER = {
 
 interface RewordRequest {
   revision: number;
+  based_on: string;
   slide_index: number;
   language: string;
   path: string;
