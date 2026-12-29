@@ -567,7 +567,17 @@ class PhaseArtifactRunner:
                 scope=regen.scope if regenerated else None,
             ),
         )
-        await self._repair_content_gate(state, updates, resolved)
+        updates.update(
+            await repair_blocked_content_gate(
+                state,
+                updates,
+                replace(
+                    self._gate_repair(state, resolved),
+                    compare=regenerated,
+                    scope=regen.scope,
+                ),
+            )
+        )
         add_claims(state, updates)
         if regenerated:
             updates.update(_settle_used_notes(state, updates))
@@ -585,7 +595,11 @@ class PhaseArtifactRunner:
         fingerprint keeps its score, so only the rewritten slides reach the judge.
         """
         logger.info(LOG_CONTENT_FIX_REVISION, project_id=str(state.get("project_id")))
-        await self._repair_content_gate(state, updates, resolved)
+        updates.update(
+            await repair_blocked_content_gate(
+                state, updates, self._gate_repair(state, resolved)
+            )
+        )
         drafts = updates.get(STATE_FIELD_SLIDE_DRAFTS) or state.get(
             STATE_FIELD_SLIDE_DRAFTS
         )
@@ -612,24 +626,14 @@ class PhaseArtifactRunner:
             return PersonaAgent.rewriting_guide(prompts, guide)
         return guide
 
-    async def _repair_content_gate(
-        self,
-        state: CarouselWorkflowState,
-        updates: dict[str, object],
-        resolved: EditorialWorkflowStartInput,
-    ) -> None:
-        """Targeted field repair of a blocked content gate (in place)."""
-        style_guide = self._style_guide(resolved)
-        updates.update(
-            await repair_blocked_content_gate(
-                state,
-                updates,
-                GateRepairContext(
-                    repairer=self._gate_repairer,
-                    style_guide=style_guide,
-                    project_id=str(state.get("project_id", "")),
-                ),
-            )
+    def _gate_repair(
+        self, state: CarouselWorkflowState, resolved: EditorialWorkflowStartInput
+    ) -> GateRepairContext:
+        """What the targeted field repair of the content gate needs."""
+        return GateRepairContext(
+            repairer=self._gate_repairer,
+            style_guide=self._style_guide(resolved),
+            project_id=str(state.get("project_id", "")),
         )
 
     def _resolve_slide_draft_retry(

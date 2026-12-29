@@ -26,6 +26,18 @@ live in `domain/constants/carousel_presentation.py`.
 | `structured_item_split` | an item title ending on "ou", "e", "de", "com", "or", "and", "of", "with" | model fix; the outline fill no longer cuts a key point there |
 | `emphasis_markup_locale_mismatch` (AE-0436) | PT copy with `<strong>`, EN copy with `**` (the AE-0403/AE-0414 convention is PT `**…**`, EN `<strong>…</strong>`) | balanced pairs rewritten into the locale's convention at write time (`normalize_emphasis`) |
 
+The two languages of a slide are also compared (`bilingual_parity`, AE-0781), in every contract that declares
+`translation_missing`:
+
+| Code | Fires on | Severity |
+|---|---|---|
+| `translation_missing` | a heading, body, TL;DR or point only one language has | blocker |
+| `translation_not_english` | a point that is the Portuguese text copied (names excepted) | blocker with a Portuguese accent or word, else warning |
+| `translation_differs` | other figures, a question in one language only, or less than 45% of the other text's length | warning |
+
+After drafting, the gate repair asks for each warning once; what stays is shown to the owner. The closing line is the
+editor's.
+
 Legit copy is never flagged: `**bold**` (PT) and balanced `<strong>` (EN) emphasis, proper
 nouns, numbers, first-person Portuguese. The existing `heading_repeated_in_body` also blocks a
 POV hook whose body repeats its heading (prod slide 1).
