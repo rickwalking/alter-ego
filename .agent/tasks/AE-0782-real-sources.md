@@ -64,3 +64,7 @@ known. Text the owner typed is not a source. An unknown fact is left out.
 - `backend/src/rag_backend/agents/`, `backend/src/rag_backend/application/services/`
 - `frontend/src/app/dashboard/create/workspace/phase-review/`
 - `docs/backend/slide-copy-validators.md`
+
+## Test Evidence
+
+See `.agent/reports/AE-0782.dev-summary.md`.

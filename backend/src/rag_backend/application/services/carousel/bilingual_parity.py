@@ -8,6 +8,7 @@ title copied from Portuguese passed because only heading, body and TL;DR were co
 - ``translation_not_english``: a point that is the Portuguese text pasted. It blocks
   when the words are Portuguese for sure; "Machine learning" may be right in both, so a
   text without that proof is a warning.
+- ``wrong_language`` (blocker): a Portuguese text written in English, or the reverse.
 - ``translation_differs`` (warning): other figures, a question asked once, or half of the
   text dropped. A person decides, since both texts can be fine.
 
@@ -39,11 +40,14 @@ from rag_backend.domain.constants.carousel_presentation import (
     VIOLATION_TRANSLATION_MISSING,
     VIOLATION_TRANSLATION_NOT_ENGLISH,
     VIOLATION_TRANSLATION_SHAPE_MISMATCH,
+    VIOLATION_WRONG_LANGUAGE,
 )
 from rag_backend.domain.constants.language_parity import (
     GAP_MISSING_EN,
     GAP_MISSING_PT,
     GAP_QUOTE_CHARS,
+    GAP_READS_ENGLISH,
+    GAP_READS_PORTUGUESE,
     GAP_SAME,
 )
 from rag_backend.domain.language_parity import difference, is_copied, plain_text
@@ -51,6 +55,7 @@ from rag_backend.domain.models.carousel_presentation import (
     SlideValidationViolation,
     ViolationSeverity,
 )
+from rag_backend.domain.text_language import reads_as_english, reads_as_portuguese
 
 _TLDR = "tldr_strip"
 _ITEM_MARK = "["
@@ -105,9 +110,23 @@ def _different(portuguese: str, english: str) -> _Gap | None:
     return VIOLATION_TRANSLATION_DIFFERS, LANGUAGE_EN, "warning", says
 
 
+def _in_other_language(portuguese: str, english: str) -> _Gap | None:
+    """The gap of a text written in the language of the other column."""
+    code = VIOLATION_WRONG_LANGUAGE
+    if reads_as_english(portuguese):
+        said = GAP_READS_ENGLISH.format(text=english[:GAP_QUOTE_CHARS])
+        return code, LANGUAGE_PT, "blocker", said
+    if reads_as_portuguese(english):
+        return code, LANGUAGE_EN, "blocker", GAP_READS_PORTUGUESE
+    return None
+
+
 def _found(command: TranslationCheckCommand, path: str) -> _Gap | None:
     portuguese = text_at(command.pt_payload, path).strip()
     english = text_at(command.en_payload, path).strip()
+    misplaced = _in_other_language(portuguese, english)
+    if misplaced is not None:
+        return misplaced
     if not (portuguese and english):
         return _missing(portuguese, english)
     return _different(portuguese, english)

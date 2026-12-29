@@ -31,6 +31,28 @@ Feature: The Portuguese and the English of a carousel say the same
     When the two texts are compared
     Then they say the same
 
+  Scenario: A Portuguese title written in English holds the slide
+    Given a Portuguese title "I mistook a polished presentation for trust"
+    When the slides are checked
+    Then the Portuguese title is named as in the wrong language
+    And the repair asks for it in Portuguese
+
+  Scenario: An English title written in Portuguese holds the slide
+    Given an English title "Quando eu parei de agradar"
+    When the slides are checked
+    Then the English title is named as in the wrong language
+    And the repair asks for it in English
+
+  Scenario: The same English sentence in both languages is wrong in Portuguese
+    Given one English sentence as the title of both languages
+    When the slides are checked
+    Then only the Portuguese title is named
+
+  Scenario: Names and terms both languages use are allowed
+    Given titles such as "Human in the loop", "Machine learning" and "The New York Times"
+    When their language is read
+    Then none of them is called the wrong language
+
   Scenario: A missing text is written once
     Given a slide with a body only in Portuguese
     When the texts are repaired

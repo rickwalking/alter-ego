@@ -167,6 +167,48 @@ def test_other_figures_are_pointed_out() -> None:
     assert "60" in gap.message
 
 
+def _heading(slide: dict[str, object], locale: str, heading: str) -> None:
+    cast(dict[str, object], slide[f"presentation_{locale}"])["heading"] = heading
+
+
+_ENGLISH_TITLE = "I mistook a polished presentation for trust"
+
+
+@pytest.mark.parametrize(
+    ("locale", "wrong", "right"),
+    [
+        # Scenario: A Portuguese title written in English holds the slide
+        ("pt", _ENGLISH_TITLE, "Confundi apresentação polida com confiança"),
+        # Scenario: An English title written in Portuguese holds the slide
+        ("en", "Quando eu parei de agradar", "When I stopped pleasing"),
+    ],
+)
+async def test_a_title_in_the_other_language_is_repaired(
+    locale: str, wrong: str, right: str
+) -> None:
+    slide = _slide()
+    _heading(slide, locale, wrong)
+    repairer = FakeRepairer({f"3:{locale}:heading": right})
+
+    named = _named(slide)
+    updates = await _repair(slide, repairer)
+
+    assert named == [("wrong_language", locale, "heading", True)]
+    assert repairer.calls[0] == [f"3:{locale}:heading"]
+    slides = cast(list[dict[str, dict[str, object]]], updates["localized_slides"])
+    assert slides[2][f"presentation_{locale}"]["heading"] == right
+
+
+# Scenario: The same English sentence in both languages is wrong in Portuguese
+def test_an_english_sentence_in_both_is_wrong_in_portuguese() -> None:
+    slide = _slide()
+    _heading(slide, "pt", _ENGLISH_TITLE)
+    _heading(slide, "en", _ENGLISH_TITLE)
+
+    assert ("wrong_language", "pt", "heading", True) in _named(slide)
+    assert all(locale == "pt" for _, locale, _, _ in _named(slide))
+
+
 # Scenario: A missing text is written once
 async def test_a_missing_text_is_written() -> None:
     repairer = FakeRepairer({"3:en:body": _BODY_EN})

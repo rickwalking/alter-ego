@@ -33,6 +33,7 @@ The two languages of a slide are also compared (`bilingual_parity`, AE-0781), in
 |---|---|---|
 | `translation_missing` | a heading, body, TL;DR or point only one language has | blocker |
 | `translation_not_english` | a point that is the Portuguese text copied (names excepted) | blocker with a Portuguese accent or word, else warning |
+| `wrong_language` | a Portuguese text written in English, or the reverse (`domain/text_language.py`): 3+ words, two signs of the other language, one of them a pronoun, verb or link, and at most a third as many of its own. Names, quotes, addresses, acronyms and shared terms ("human in the loop") are not read | blocker |
 | `translation_differs` | other figures, a question in one language only, or less than 45% of the other text's length | warning |
 
 After drafting, the gate repair asks for each warning once; what stays is shown to the owner. The closing line is the

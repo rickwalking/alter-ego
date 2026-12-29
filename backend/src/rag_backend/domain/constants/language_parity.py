@@ -18,6 +18,14 @@ GAP_SAME = (
     "The English text is the Portuguese one. Translate it; a name or a term that "
     "English uses too stays as it is"
 )
+GAP_READS_ENGLISH = (
+    "The Portuguese text is written in English. Write it in Brazilian Portuguese; "
+    "names and terms Portuguese uses too stay as they are. "
+    "The English version says: {text}"
+)
+GAP_READS_PORTUGUESE = (
+    "The English text is written in Portuguese. Translate the Portuguese source"
+)
 GAP_FIGURES = (
     "The two languages give different figures (only in Portuguese: {pt}; only in "
     "English: {en}). Translate the Portuguese source again, with its figures"
@@ -87,6 +95,8 @@ __all__ = [
     "GAP_NONE",
     "GAP_QUESTION",
     "GAP_QUOTE_CHARS",
+    "GAP_READS_ENGLISH",
+    "GAP_READS_PORTUGUESE",
     "GAP_SAME",
     "GAP_SIZE",
     "MIN_SIZE_CHARS",

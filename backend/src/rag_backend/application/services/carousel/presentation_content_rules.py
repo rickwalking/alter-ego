@@ -55,6 +55,7 @@ from rag_backend.domain.models.carousel_presentation import (
     ViolationSeverity,
 )
 from rag_backend.domain.slide_additions import ADDED_KEY
+from rag_backend.domain.text_language import reads_as_english
 
 _FIELD_HEADING = "heading"
 _FIELD_BODY = "body"
@@ -322,6 +323,8 @@ def _untranslated(command: TranslationCheckCommand, field: str) -> bool:
     The second half is the autofix's ``looks_portuguese`` rule, so a policy
     without the ``wrong_language`` rule (v3) still flags Portuguese EN copy.
 
+    An English sentence in both columns is wrong in the Portuguese one only.
+
     When the wrong-language rule is active it reports Portuguese-looking EN, so this
     check does not report it again.
     """
@@ -329,7 +332,7 @@ def _untranslated(command: TranslationCheckCommand, field: str) -> bool:
     english = _normalized(raw_english)
     portuguese = _normalized(text_of(command.pt_payload, field))
     if len(english) >= MIN_UNTRANSLATED_COMPARE_CHARS and english == portuguese:
-        return True
+        return not reads_as_english(raw_english)
     if VIOLATION_WRONG_LANGUAGE in command.policy.rule_severities:
         return False
     return looks_portuguese(raw_english)
