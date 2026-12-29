@@ -1,6 +1,6 @@
 # AE-0797 — A page that introduces the agents to a beginner
 
-Status: Review
+Status: Dev Complete
 Tier: T2
 Priority: Medium
 Type: Feature
