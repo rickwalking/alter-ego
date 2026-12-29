@@ -7,6 +7,7 @@ from collections.abc import Iterator, Mapping
 from rag_backend.domain.constants.workflow_state_fields import (
     STATE_FIELD_RESEARCH_FINDINGS,
 )
+from rag_backend.domain.research_corrections import corrections_text
 from rag_backend.modules.business_profile import SEED_SOURCE_TYPE
 
 _POINTS, _SUMMARY = "key_points", "summary"
@@ -38,11 +39,13 @@ def _own_texts(state: Mapping[str, object]) -> Iterator[str]:
 
 
 def known_facts(state: Mapping[str, object]) -> str:
-    """Every summary and point of the research, and the studio's own sources."""
+    """The corrections, every point of the research, and the studio's own sources."""
     findings = _dicts(state.get(STATE_FIELD_RESEARCH_FINDINGS))
     facts = (fact for finding in findings for fact in _facts_of(finding) if fact)
     listed = "\n".join(f"- {fact}" for fact in dict.fromkeys(facts))
-    return "\n\n".join(text for text in (listed, *_own_texts(state)) if text)
+    corrected = corrections_text(state.get(_BRIEF))
+    parts = (corrected, listed, *_own_texts(state))
+    return "\n\n".join(text for text in parts if text)
 
 
 __all__ = ["known_facts"]
