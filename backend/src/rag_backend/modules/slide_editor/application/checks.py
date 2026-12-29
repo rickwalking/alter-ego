@@ -18,7 +18,7 @@ from rag_backend.application.services.carousel.localized_slide_builder import as
 from rag_backend.application.services.carousel.presentation_review import (
     validate_localized_slides,
 )
-from rag_backend.domain.constants.carousel import LANGUAGE_EN
+from rag_backend.domain.constants.carousel import LANGUAGE_EN, SLIDE_TYPE_CTA
 from rag_backend.domain.constants.carousel_presentation import (
     VIOLATION_TRANSLATION_MISSING,
     VIOLATION_TRANSLATION_SHAPE_MISMATCH,
@@ -31,6 +31,7 @@ from rag_backend.domain.slide_additions import ADDED_KEY
 from rag_backend.domain.slide_objects import LABEL_MAX_CHARS
 from rag_backend.modules.slide_editor.application.closing import (
     empty_closing_lines,
+    missing_signature,
 )
 from rag_backend.modules.slide_editor.application.deck import EditorDeck
 from rag_backend.modules.slide_editor.application.labels import (
@@ -45,8 +46,10 @@ from rag_backend.modules.slide_editor.application.lists import (
 )
 from rag_backend.modules.slide_editor.application.work import record_index
 from rag_backend.modules.slide_editor.constants import (
+    CODE_HANDLE_MISSING,
     CODE_LABEL_TOO_LONG,
     CODE_LINE_EMPTY,
+    CODE_NAME_MISSING,
     CODE_POINT_EMPTY,
     CODE_TOO_MANY_POINTS,
     DRAWN_POINTS,
@@ -67,6 +70,10 @@ _ABOUT_BOTH_LANGUAGES = frozenset({
     VIOLATION_TRANSLATION_MISSING,
     VIOLATION_TRANSLATION_SHAPE_MISMATCH,
 })
+_NOT_SIGNED = {
+    "name": (CODE_NAME_MISSING, "The persona has no public name"),
+    "handle": (CODE_HANDLE_MISSING, "The persona has no handle"),
+}
 SlideLimits = dict[str, dict[str, FieldLimit]]
 
 
@@ -112,7 +119,22 @@ def slide_issues(
         if each.code != VIOLATION_TRANSLATION_MISSING
         or (each.slide_index, each.locale, each.field) not in named
     ]
-    return (*kept, *empty, *_not_drawn(deck, slides))
+    return (*kept, *empty, *_not_drawn(deck, slides), *_unsigned(deck, slides))
+
+
+def _unsigned(deck: EditorDeck, slides: Sequence[SlideWork]) -> list[SlideIssue]:
+    """The name and handle a persona does not have, so the last slide lacks them."""
+    closing = {
+        record_index(record)
+        for record in deck.records
+        if record.get(_SLIDE_TYPE) == SLIDE_TYPE_CTA
+    }
+    return [
+        SlideIssue(*_NOT_SIGNED[part], slide.index, blocking=False)
+        for slide in slides
+        if slide.index in closing
+        for part in missing_signature(slide, deck.project)
+    ]
 
 
 def _in_points(

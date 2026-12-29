@@ -227,6 +227,18 @@ class IconResponse(BaseModel):
         ]
 
 
+class SignatureResponse(BaseModel):
+    """Who signs the last slide when nobody wrote anything else on it.
+
+    ``website`` is null on a template that draws none.
+    """
+
+    name: str
+    handle: str
+    website: str | None
+    photo: bool
+
+
 class SlideEditorResponse(BaseModel):
     """The slides open in the editor and what can be done with them.
 
@@ -254,6 +266,7 @@ class SlideEditorResponse(BaseModel):
     on_instagram: bool
     fonts: list[FontResponse]
     icons: list[IconResponse]
+    signature: SignatureResponse
     slides: list[EditorSlideResponse]
     issues: list[SlideIssueResponse]
 
@@ -337,6 +350,7 @@ __all__ = [
     "IconResponse",
     "Language",
     "SaveSlidesRequest",
+    "SignatureResponse",
     "SlideDrawingResponse",
     "SlideEditorRefusal",
     "SlideEditorRefusalResponse",

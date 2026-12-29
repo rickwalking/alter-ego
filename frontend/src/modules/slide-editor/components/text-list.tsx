@@ -13,6 +13,7 @@ import type { EditorView, SidePanelProps, TextRowProps } from "../types";
 import type { DrawnText } from "../types-points";
 import { AddedTexts } from "./added-texts";
 import { PointList } from "./point-list";
+import { SignatureControls } from "./signature-controls";
 import { TextPanel } from "./text-panel";
 
 function TextRow({
@@ -126,6 +127,7 @@ export function TextList({
         />
       ))}
       <AddedTexts key={slide.index} view={view} row={row} />
+      <SignatureControls view={view} />
     </section>
   );
 }

@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import type { PersonaCreatePayload, PersonaProfile } from "@/modules/persona";
-import type { ToneKey } from "@/schemas/persona";
+import type { PublicIdentityDraft, ToneKey } from "@/schemas/persona";
 import {
   addPhrase,
   initialPersonaFormState,
@@ -28,6 +28,8 @@ export interface UsePersonaFormResult {
   setTone: (key: ToneKey, value: number) => void;
   addToList: (key: PhraseListKey, raw: string) => void;
   removeFromList: (key: PhraseListKey, phrase: string) => void;
+  /** How the persona signs its carousels. */
+  sign: (change: Partial<PublicIdentityDraft>) => void;
   addSample: () => void;
   setSample: (id: string, text: string) => void;
   removeSample: (id: string) => void;
@@ -68,11 +70,16 @@ function fieldActions(
   setState: SetState,
 ): Pick<
   UsePersonaFormResult,
-  "setName" | "setText" | "setTone" | "addToList" | "removeFromList"
+  "setName" | "setText" | "setTone" | "addToList" | "removeFromList" | "sign"
 > {
   return {
     setName: (value) => setState((prev) => ({ ...prev, name: value })),
     setText: (key, value) => setState((prev) => ({ ...prev, [key]: value })),
+    sign: (change) =>
+      setState((prev) => ({
+        ...prev,
+        public_identity: { ...prev.public_identity, ...change },
+      })),
     setTone: (key, value) =>
       setState((prev) => ({ ...prev, tone: { ...prev.tone, [key]: value } })),
     addToList: (key, raw) =>

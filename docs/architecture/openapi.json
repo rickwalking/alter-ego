@@ -9437,6 +9437,16 @@
             "title": "Preferred Phrases",
             "type": "array"
           },
+          "public_identity": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PublicIdentityBody"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "sentence_structure_preferences": {
             "anyOf": [
               {
@@ -9564,6 +9574,16 @@
             },
             "title": "Preferred Phrases",
             "type": "array"
+          },
+          "public_identity": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PublicIdentityResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "sentence_structure_preferences": {
             "anyOf": [
@@ -9701,6 +9721,16 @@
               }
             ],
             "title": "Preferred Phrases"
+          },
+          "public_identity": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PublicIdentityBody"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "sentence_structure_preferences": {
             "anyOf": [
@@ -10506,6 +10536,126 @@
           "origin"
         ],
         "title": "PublicBlogPostSummary",
+        "type": "object"
+      },
+      "PublicIdentityBody": {
+        "additionalProperties": false,
+        "description": "What the persona puts on its last slide and under its texts.\n\nAn empty value is left out of the carousels; it is never the studio's. ``closing``\nhas a sentence per language and goal, where ``{handle}`` stands for the handle.",
+        "properties": {
+          "closing": {
+            "additionalProperties": {
+              "additionalProperties": {
+                "maxLength": 120,
+                "type": "string"
+              },
+              "propertyNames": {
+                "enum": [
+                  "follow",
+                  "send",
+                  "comment"
+                ]
+              },
+              "type": "object"
+            },
+            "propertyNames": {
+              "enum": [
+                "pt",
+                "en"
+              ]
+            },
+            "title": "Closing",
+            "type": "object"
+          },
+          "handle": {
+            "default": "",
+            "pattern": "^@?[A-Za-z0-9._-]{0,30}$",
+            "title": "Handle",
+            "type": "string"
+          },
+          "name": {
+            "default": "",
+            "maxLength": 60,
+            "title": "Name",
+            "type": "string"
+          },
+          "photo": {
+            "anyOf": [
+              {
+                "maxLength": 7500000,
+                "pattern": "^data:image/(?:jpeg|png|webp);base64,",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Photo"
+          },
+          "website": {
+            "default": "",
+            "pattern": "^[^\\s<>\\\"']{0,80}$",
+            "title": "Website",
+            "type": "string"
+          }
+        },
+        "title": "PublicIdentityBody",
+        "type": "object"
+      },
+      "PublicIdentityResponse": {
+        "description": "The stored identity; ``photo`` is an address that holds the picture.",
+        "properties": {
+          "closing": {
+            "additionalProperties": {
+              "additionalProperties": {
+                "maxLength": 120,
+                "type": "string"
+              },
+              "propertyNames": {
+                "enum": [
+                  "follow",
+                  "send",
+                  "comment"
+                ]
+              },
+              "type": "object"
+            },
+            "propertyNames": {
+              "enum": [
+                "pt",
+                "en"
+              ]
+            },
+            "title": "Closing",
+            "type": "object"
+          },
+          "handle": {
+            "default": "",
+            "title": "Handle",
+            "type": "string"
+          },
+          "name": {
+            "default": "",
+            "title": "Name",
+            "type": "string"
+          },
+          "photo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Photo"
+          },
+          "website": {
+            "default": "",
+            "title": "Website",
+            "type": "string"
+          }
+        },
+        "title": "PublicIdentityResponse",
         "type": "object"
       },
       "QualityRubricCreate": {
@@ -12910,6 +13060,102 @@
         "title": "SignalsBundle",
         "type": "object"
       },
+      "Signature": {
+        "additionalProperties": false,
+        "description": "Who signs this carousel, where a person wrote it on the last slide.\n\nA part that is None is the persona's or the studio's own; an empty one is left out.",
+        "properties": {
+          "handle": {
+            "anyOf": [
+              {
+                "pattern": "^@?[A-Za-z0-9._-]{0,30}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Handle"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "maxLength": 60,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "photo": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9a-f]{32}\\.(?:jpg|webp)$",
+                "type": "string"
+              },
+              {
+                "const": "none",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Photo"
+          },
+          "website": {
+            "anyOf": [
+              {
+                "pattern": "^[^\\s<>\\\"']{0,80}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Website"
+          }
+        },
+        "title": "Signature",
+        "type": "object"
+      },
+      "SignatureResponse": {
+        "description": "Who signs the last slide when nobody wrote anything else on it.\n\n``website`` is null on a template that draws none.",
+        "properties": {
+          "handle": {
+            "title": "Handle",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "photo": {
+            "title": "Photo",
+            "type": "boolean"
+          },
+          "website": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Website"
+          }
+        },
+        "required": [
+          "name",
+          "handle",
+          "website",
+          "photo"
+        ],
+        "title": "SignatureResponse",
+        "type": "object"
+      },
       "SlideDrawingResponse": {
         "description": "A page with every slide drawn as in the final files.\n\n``slide_selector`` finds the slides in it, in order. The page is meant for a frame\nof ``page_width`` by ``page_height`` without scripts. ``without_picture`` names the\nslides whose picture is not made. Without ``backgrounds`` a slide has\nno picture, shade, label or letter weight to change. ``palette`` are the colours of\nthe template.",
         "properties": {
@@ -13101,6 +13347,9 @@
             ],
             "title": "Saved At"
           },
+          "signature": {
+            "$ref": "#/components/schemas/SignatureResponse"
+          },
           "slides": {
             "items": {
               "$ref": "#/components/schemas/EditorSlideResponse"
@@ -13135,6 +13384,7 @@
           "on_instagram",
           "fonts",
           "icons",
+          "signature",
           "slides",
           "issues"
         ],
@@ -13474,6 +13724,16 @@
             "anyOf": [
               {
                 "$ref": "#/components/schemas/Shade"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "signature": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Signature"
               },
               {
                 "type": "null"

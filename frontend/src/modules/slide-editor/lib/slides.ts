@@ -256,6 +256,23 @@ export function nextSave(saved: SlideWork[], slides: SlideWork[]): SlideWork[] {
     : changed;
 }
 
+/** The texts the API wrote itself, where the page still has the ones it sent. */
+function withCorrected(
+  slide: SlideWork,
+  before: SlideWork,
+  after: SlideWork,
+): SlideWork {
+  if (!samePoints(slide, before) || !samePoints(slide, after)) {
+    return slide;
+  }
+  const texts = mapTexts(slide.texts, (text, language, path) => {
+    const stored = after.texts[language]?.[path] ?? text;
+    const isAsSent = text === before.texts[language]?.[path];
+    return isAsSent && stored !== text.trim() ? stored : text;
+  });
+  return sameByLanguage(texts, slide.texts) ? slide : { ...slide, texts };
+}
+
 /**
  * The slides as the API stored them, where nothing was changed meanwhile. Spaces at
  * the end stay, since the next word may be on its way.
@@ -268,8 +285,11 @@ export function adopted(
   return slides.map((slide) => {
     const before = slideAt(sent, slide.index);
     const after = slideAt(stored.slides, slide.index);
-    if (!before || !after || !sameSlide(slide, before)) {
+    if (!before || !after) {
       return slide;
+    }
+    if (!sameSlide(slide, before)) {
+      return withCorrected(slide, before, after);
     }
     return sameSlide(slide, after) ? slide : (workOf([after])[0] ?? slide);
   });
