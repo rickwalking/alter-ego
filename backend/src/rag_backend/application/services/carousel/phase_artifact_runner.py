@@ -59,8 +59,16 @@ from rag_backend.application.services.carousel.persona_slide_scoring import (
     score_slide_voices,
 )
 from rag_backend.application.services.carousel.revision_scope import (
+    keep_unscoped_slides,
     revision_scope,
     scoped_draft_updates,
+)
+from rag_backend.application.services.carousel.text_wish import (
+    TextReviser,
+    TextWishStep,
+    changed_by,
+    texts_as_asked,
+    without_answer,
 )
 from rag_backend.application.services.carousel.types import SlideData
 from rag_backend.application.services.carousel.workflow_state import (
@@ -152,7 +160,8 @@ class PhaseArtifactRunnerConfig:
     carousel's quality rubric (no judge: no scores). ``budget_fitter`` shortens the
     fields over their copy budget right before the content review is built; when
     unset, ``budget_fit_tracing`` turns on the fast-model fitter built from ``llm``.
-    ``translation_answers`` asks the EN slide translation with JSON retries and the
+    ``text_reviser`` changes only what a person's note is about (unset: such a note
+    drafts the slides again). ``translation_answers`` asks the EN slide translation with JSON retries and the
     fallback model; unset, it is one plain call on ``llm``.
     """
 
@@ -171,6 +180,7 @@ class PhaseArtifactRunnerConfig:
     budget_fitter: CopyBudgetFitter | None = None
     budget_fit_tracing: Callable[[], RunnableConfig] | None = None
     translation_answers: JsonAnswers | None = None
+    text_reviser: TextReviser | None = None
 
 
 def _state_policy_version(state: CarouselWorkflowState) -> str | None:
@@ -254,6 +264,7 @@ class PhaseArtifactRunner:
         self._rubric = CarouselRubricStep(db=config.db, judge=config.rubric_judge)
         self._budget_fit_tracing = config.budget_fit_tracing
         self._translation_answers = config.translation_answers
+        self._text_reviser = config.text_reviser
         self._budget_fitter = config.budget_fitter or llm_budget_fitter(
             config.llm, config.budget_fit_tracing
         )
@@ -279,6 +290,7 @@ class PhaseArtifactRunner:
                 draft_concurrency=self._draft_concurrency,
                 gate_repairer=self._gate_repairer,
                 translation_answers=self._translation_answers,
+                text_reviser=self._text_reviser,
                 gate_repair_tracing=self._gate_repair_tracing,
                 rubric_judge=self._rubric_judge,
                 budget_fitter=self._budget_fitter,
@@ -479,6 +491,9 @@ class PhaseArtifactRunner:
         updates: dict[str, object] = {}
         outline, outline_updates = await self._resolve_outline(pending, state)
         updates.update(outline_updates)
+        if await self._change_as_asked(state, updates, resolved):
+            return updates
+        updates.update(without_answer(state))
         if is_fix_revision(state):
             return await self._fix_content_gate(state, updates, resolved)
         regen = await self._regen_inputs(state)
@@ -586,6 +601,39 @@ class PhaseArtifactRunner:
         """
         logger.info(LOG_CONTENT_FIX_REVISION, project_id=str(state.get("project_id")))
         await self._repair_content_gate(state, updates, resolved)
+        await self._settle_rewrite(state, updates, resolved)
+        return updates
+
+    async def _change_as_asked(
+        self,
+        state: CarouselWorkflowState,
+        updates: dict[str, object],
+        resolved: EditorialWorkflowStartInput,
+    ) -> bool:
+        """Change what a person's note is about (in place); False for a new draft."""
+        step = TextWishStep(
+            reviser=self._text_reviser,
+            topic=resolved.topic,
+            voice=self._style_guide(resolved),
+            brief=await self._mode_brief(state),
+        )
+        asked = await texts_as_asked(step, state)
+        if asked is None:
+            return False
+        updates.update(asked)
+        if scope := changed_by(asked):
+            await self._repair_content_gate(state, updates, resolved)
+            updates.update(keep_unscoped_slides({**state, **asked}, updates, scope))
+        await self._settle_rewrite(state, updates, resolved)
+        return True
+
+    async def _settle_rewrite(
+        self,
+        state: CarouselWorkflowState,
+        updates: dict[str, object],
+        resolved: EditorialWorkflowStartInput,
+    ) -> None:
+        """Score the rewritten slides, check their claims and close the notes."""
         drafts = updates.get(STATE_FIELD_SLIDE_DRAFTS) or state.get(
             STATE_FIELD_SLIDE_DRAFTS
         )
@@ -596,7 +644,6 @@ class PhaseArtifactRunner:
         )
         add_claims(state, updates)
         updates.update(_settle_used_notes(state, updates))
-        return updates
 
     def _style_guide(self, resolved: EditorialWorkflowStartInput) -> str:
         """The style guide for the field rewrites, after what the writer was told.

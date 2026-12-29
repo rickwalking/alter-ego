@@ -16,6 +16,7 @@ from rag_backend.agents.picture_wish_reader import read_picture_wish
 from rag_backend.agents.research_enrichment import enrich_sources
 from rag_backend.agents.research_judge import ResearchJudge
 from rag_backend.agents.source_synthesis_agent import SourceSynthesisAgent
+from rag_backend.agents.text_revision import TextRevisionAgent
 from rag_backend.application.services.carousel.editorial_workflow_generators import (
     synthesize_research,
 )
@@ -81,6 +82,7 @@ class CarouselEditorialOrchestrator:
                 ),
                 rubric_judge=CarouselRubricJudge(llm=roles.reasoning),
                 translation_answers=JsonRetryAnswers(roles.fast, AGENT_EN_TRANSLATION),
+                text_reviser=TextRevisionAgent(llm=roles.reasoning),
             )
         )
         self._engine = CarouselWorkflowEngine(
