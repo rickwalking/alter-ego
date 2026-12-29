@@ -2494,7 +2494,32 @@
         "sample": "Write the sample or remove it.",
         "tone": "Each tone value must be from 0 to 1.",
         "invalid": "This value is not valid.",
-        "save": "The persona could not be saved. Check the fields and try again."
+        "save": "The persona could not be saved. Check the fields and try again.",
+        "identity": "Check the signature: the handle takes letters, numbers, dots, hyphens and underscores, and the website has no spaces.",
+        "photo": "This photo could not be read. Choose another JPG, PNG or WebP."
+      },
+      "identity": {
+        "title": "Who signs the carousels",
+        "hint": "Shown on the last slide and at the end of the texts. What stays empty is not shown, and nothing is filled in with the studio owner's details. Counts for new carousels.",
+        "name": "Public name",
+        "handle": "Profile handle",
+        "website": "Website (optional)",
+        "photo": "Photo",
+        "photoHint": "JPG, PNG or WebP. It becomes square.",
+        "choosePhoto": "Choose a photo",
+        "removePhoto": "Remove the photo",
+        "photoAlt": "Photo of the persona",
+        "closing": "Closing sentence",
+        "closingHint": "Write '{'handle'}' where the handle should be. Without a sentence, the carousel uses a neutral one.",
+        "goals": {
+          "follow": "To follow",
+          "send": "To send to someone",
+          "comment": "To comment"
+        },
+        "languages": {
+          "pt": "in Portuguese",
+          "en": "in English"
+        }
       }
     },
     "tone": {
@@ -3183,7 +3208,9 @@
       "text_in_the_way": "Something you moved or added leaves the slide or covers another text. Move it again.",
       "closing_line_empty": "The closing line is empty. Write it in both languages.",
       "summary_points_missing": "The summary needs more points: at least three, each with a title and a text.",
-      "closing_actions_missing": "The last slide needs more steps: at least three, each with a title and a text."
+      "closing_actions_missing": "The last slide needs more steps: at least three, each with a title and a text.",
+      "signature_name_missing": "The persona has no public name, so the slide goes without one. Write it under Signature or fill it in on the persona.",
+      "signature_handle_missing": "The persona has no handle, so the slide goes without one. Write it under Signature or fill it in on the persona."
     },
     "versions": {
       "title": "Versions",
@@ -3389,6 +3416,23 @@
       "title": "Colors of this item only",
       "accent": "Icon or number",
       "boxes": "Box or label"
+    },
+    "signature": {
+      "title": "Signature",
+      "hint": "Who signs the last slide. What you change here counts for this carousel only, in both languages.",
+      "name": "Name",
+      "handle": "Profile handle",
+      "website": "Website",
+      "leftOut": "Not shown on the slide",
+      "photoOwn": "The slide shows the photo of who signs.",
+      "photoMissing": "Who signs has no photo. The slide goes without one.",
+      "photoNone": "The slide has no photo.",
+      "photoChosen": "The slide shows the photo you chose.",
+      "choosePhoto": "Choose a photo",
+      "noPhoto": "Remove the photo",
+      "photoTitle": "Photo of the signature",
+      "photoHint": "Send a photo of your own or use a picture of this carousel. It is shown small, beside the name.",
+      "reset": "Back to the persona's signature"
     }
   },
   "reviewPage": {

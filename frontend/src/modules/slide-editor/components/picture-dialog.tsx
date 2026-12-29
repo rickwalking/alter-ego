@@ -7,6 +7,7 @@ import { useKeepPicture } from "../hooks/use-pictures";
 import {
   PHOTO_LIBRARY,
   PICTURE_PLACES,
+  PICTURE_SOURCES,
   PICTURE_TYPES,
 } from "../look-constants";
 import type {
@@ -60,23 +61,26 @@ function PictureUpload({
 export function PictureDialog({
   projectId,
   chosen,
+  hint,
+  ownPicturesOnly = false,
   onKept,
 }: Readonly<PictureDialogProps>): React.ReactElement {
   const t = useTranslations("slideEditor.pictureChoice");
   const [source, setSource] = useState<PicturePlaceName>(PICTURE_PLACES[0]);
+  const places = ownPicturesOnly ? PICTURE_SOURCES : PICTURE_PLACES;
   const { busy, problem, choose, send, take } = useKeepPicture({
     projectId,
     onKept,
   });
   return (
     <div className="flex flex-col gap-4 lg:h-full">
-      <p className="text-sm text-text-muted">{t("hint")}</p>
+      <p className="text-sm text-text-muted">{hint ?? t("hint")}</p>
       <PictureUpload busy={busy} onSend={send} />
       <Choice
         label={t("from")}
         hideLabel
         value={source}
-        options={PICTURE_PLACES.map((value) => ({
+        options={places.map((value) => ({
           value,
           label: t(`sources.${value}`),
         }))}
