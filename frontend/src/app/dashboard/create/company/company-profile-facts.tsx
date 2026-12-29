@@ -44,6 +44,7 @@ export function CompanyProfileFacts({
     { name: t("facts.sourcesLabel"), value: sources(profile, t) },
     { name: t("facts.blocksLabel"), value: blocks(profile, t) },
     { name: t("facts.visualLabel"), value: visual(profile, t) },
+    { name: t("facts.fixedLabel"), value: t("facts.fixed") },
   ];
   return (
     <section

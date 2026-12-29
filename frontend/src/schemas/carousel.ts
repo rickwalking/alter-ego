@@ -6,6 +6,8 @@ export const CONTENT_MODE_VALUES = [
   "pov",
   "pov_news",
   "educational",
+  "story",
+  "curiosities",
 ] as const;
 
 export const carouselDesignColorsSchema = z.object({

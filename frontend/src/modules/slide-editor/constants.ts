@@ -91,6 +91,8 @@ export const ADDED_LIST = "added";
 
 /** The last sentence of the carousel, which its studio has words for. */
 export const CLOSING_LINE = "closing_line";
+/** The name of the source a slide draws under its text. */
+export const SOURCE_LINE = "source_line";
 export const MOST_ADDED = 6;
 /** The icon of the first point of an empty list. */
 export const NEW_POINT_ICON = "circle-check";
@@ -179,6 +181,8 @@ export const OWN_ISSUE_CODES: ReadonlySet<string> = new Set([
   "fonts_unreachable",
   "point_empty",
   "closing_line_empty",
+  "source_line_empty",
+  "source_line_too_long",
   "label_too_long",
   "too_many_points",
   "signature_name_missing",

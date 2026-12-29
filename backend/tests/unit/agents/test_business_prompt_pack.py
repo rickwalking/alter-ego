@@ -24,8 +24,9 @@ from rag_backend.application.services.carousel.presentation_policy import (
 )
 from rag_backend.domain.constants.prompt_packs import PromptCapability
 from rag_backend.domain.models.prompt_scope import PackVoice, PromptScope
+from rag_backend.modules.business_profile.constants import AVAILABLE_PROMPT_PACKS
 
-_PACK = "business/v4"
+_PACK = "business/v5"
 _STUDIO = "studio/v1"
 _EDUCATIONAL = ("hook", "overview", "rule", "rule", "rule", "twist", "save", "cta")
 _NEWS = ("hook", "news", "impact", "impact", "impact", "twist", "verdict", "cta")
@@ -147,6 +148,38 @@ def test_the_instructions_follow_the_pack(phase: str) -> None:
     legacy = CarouselInstructionContextLoader.load(default).instruction
     assert load("legacy") == legacy
     assert _FORBIDDEN.search(legacy)
+
+
+# Scenario: A company made in the studio gets its whole carousel written
+@pytest.mark.parametrize("phase", ["outline", "content"])
+@pytest.mark.parametrize("pack", sorted(AVAILABLE_PROMPT_PACKS))
+def test_every_pack_a_profile_may_name_has_its_instructions(
+    pack: str, phase: str
+) -> None:
+    request = InstructionContextRequest(
+        phase=phase, locale="pt", policy_version="educational_v1", pack=pack
+    )
+    assert (
+        "## Phase skill" in CarouselInstructionContextLoader.load(request).instruction
+    )
+
+
+# Scenario: A company made in the studio offers curiosities
+def test_the_studio_pack_knows_the_slides_of_curiosities() -> None:
+    scope = PromptScope(pack=_STUDIO, mode="curiosities", voice=_RETAIL)
+    values = _values(PromptCapability.OUTLINE, "fact")
+    roles = ("hook", "fact", "fact", "fact", "fact", "fact", "recap", "cta")
+    text = render_scoped_prompt(
+        scope, PromptCapability.OUTLINE, {**values, "roles": roles}
+    ).text
+    for expected in ("- fact:", "- recap:", "obrigatório em fact", "source_id"):
+        assert expected in text
+    assert "- save:" not in text
+    fact = _render(PromptCapability.CONTENT, "fact", _STUDIO)
+    recap = _render(PromptCapability.CONTENT, "recap", _STUDIO)
+    assert "o que o torna inesperado" in fact
+    assert "Os fatos para guardar" not in fact
+    assert "Os fatos para guardar" in recap
 
 
 # Scenario: A rule asks for its source

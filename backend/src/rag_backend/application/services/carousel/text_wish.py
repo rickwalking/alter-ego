@@ -8,7 +8,7 @@ it did. All texts are drafted again only when the person wants that.
 from __future__ import annotations
 
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Protocol
 
 from rag_backend.application.services.carousel.content_feedback_lifecycle import (
@@ -44,6 +44,7 @@ from rag_backend.application.services.carousel.presentation_policy_types import 
 from rag_backend.application.services.carousel.presentation_review_edits import (
     apply_localized_slide_edits,
 )
+from rag_backend.application.services.carousel.source_settling import with_written
 from rag_backend.application.services.carousel.story_check import (
     StoryStep,
     told_revision,
@@ -71,6 +72,7 @@ from rag_backend.domain.round_answer import (
     with_answer,
 )
 from rag_backend.domain.run_work import WORK_CHANGING, RunWork, tell_work
+from rag_backend.domain.source_lines import SourceBook
 
 _PAYLOADS = {LANGUAGE_PT: PRESENTATION_PT_KEY, LANGUAGE_EN: PRESENTATION_EN_KEY}
 _SLIDE_TYPE = "slide_type"
@@ -94,6 +96,7 @@ class TextWishStep:
     voice: str
     brief: ContentModeBrief | None = None
     story: StoryStep | None = None
+    book: SourceBook | None = None
 
 
 def _wishes(state: Mapping[str, object]) -> list[str]:
@@ -181,6 +184,16 @@ def _with_changes(slides: _Slides, revision: TextRevision) -> _Slides:
     return edited
 
 
+def _with_true_sources(revision: TextRevision, book: SourceBook | None) -> TextRevision:
+    """The changed texts with true source lines; a name the slides had may stay."""
+    if book is None:
+        return revision
+    changes = tuple(
+        replace(each, text=book.settle(each.text)) for each in revision.changes
+    )
+    return replace(revision, changes=changes)
+
+
 def _answer(revision: TextRevision) -> RoundAnswer:
     """What came of it. Words without a change or a refusal ask the person back."""
     slides = tuple(sorted({each.slide for each in revision.changes}))
@@ -214,6 +227,7 @@ async def texts_as_asked(
         return None
     if step.story:
         revision = await told_revision(step.story, revision)
+    revision = _with_true_sources(revision, with_written(step.book, slides))
     edited = _with_changes(slides, revision)
     updates = apply_localized_slide_edits(state, edited) if edited else {}
     return {**updates, **with_answer(state, PHASE_CONTENT, _answer(revision))}

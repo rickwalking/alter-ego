@@ -36,6 +36,9 @@ template: |
   {%- elif role == "rule" -%}
   UM fato, regra ou passo, como a fonte diz, e o que ele muda para quem lê. Se há condição ou exceção
   nos pontos-chave, ela fica no texto.
+  {%- elif role == "fact" -%}
+  UM fato, como a fonte diz, e o que o torna inesperado. Sem suspense e sem exagero: a
+  surpresa vem do fato. Se há condição ou exceção nos pontos-chave, ela fica no texto.
   {%- elif role == "news" -%}
   O que aconteceu, em fatos curtos. É o único slide sobre a notícia.
   {%- elif role == "impact" -%}
@@ -46,6 +49,10 @@ template: |
   Um checklist para guardar. Preencha summary_points com EXATAMENTE 3 itens
   {icon_name, title, body}. Cada title é uma ação completa, com verbo e objeto, que se
   entende sozinha. O heading diz para que o checklist serve.
+  {%- elif role == "recap" -%}
+  Os fatos para guardar. Preencha summary_points com EXATAMENTE 3 itens
+  {icon_name, title, body}. Cada title é um fato completo, com verbo, que se entende sozinho.
+  O body acrescenta uma informação que o title não tem. O heading diz o que os três têm em comum.
   {%- elif role == "verdict" -%}
   O que fazer agora, apoiado nos pontos-chave.
   {%- elif role == "cta" -%}
@@ -94,7 +101,7 @@ template: |
   exemplo e outra abertura.
 
   Responda SOMENTE com um objeto JSON:
-  {draft_text, confidence_score, sources_used, icon_name?, long_form_notes{% if role in ("overview", "save") %}, summary_points{% endif %}}
+  {draft_text, confidence_score, sources_used, icon_name?, long_form_notes{% if role in ("overview", "save", "recap") %}, summary_points{% endif %}}
 
   draft_text é o texto que aparece embaixo do título planejado, que já está no slide. Nunca
   repita o título nem o reescreva com outras palavras: comece pelo que ele ainda não disse.

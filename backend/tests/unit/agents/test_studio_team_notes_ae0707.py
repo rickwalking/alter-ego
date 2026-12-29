@@ -62,6 +62,7 @@ _COPY = {
     PromptCapability.CONTENT_FIXED,
     PromptCapability.CAPTION,
     PromptCapability.SLIDE_FIX,
+    PromptCapability.VOICE_REWRITE,
 }
 _TAG = "way_of_working"
 

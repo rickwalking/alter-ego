@@ -38,6 +38,7 @@ export type PageTitleKey =
   | "forbidden"
   | "notFound"
   | "dashboard"
+  | "meetTheTeam"
   | "calendar"
   | "rubrics"
   | "palettes"

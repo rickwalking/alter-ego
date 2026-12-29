@@ -83,7 +83,7 @@ def studio_profile(key: str, answers: StudioAnswers) -> BusinessProfile:
             "forbidden_phrases": _NEVER,
         },
         "editorial": {
-            "modes": ["educational", "news_analysis"],
+            "modes": ["educational", "news_analysis", "curiosities"],
             "default_mode": "educational",
             "prompt_pack": "studio/v1",
             "audience": answers.audience,

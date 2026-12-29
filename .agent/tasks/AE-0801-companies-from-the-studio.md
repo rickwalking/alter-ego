@@ -56,12 +56,17 @@ A company needed files in the code, an entry in the settings and a deploy.
 ## Progress Log
 
 - 2026-12-29: built with tests, then the whole way from the invitation to the pause was tried in a browser.
+- 2026-12-29: joined with the main branch. A fault was found: the `studio/v1` pack had no phase instructions, so every
+  carousel of a company made in the studio would have stopped at the outline. No test ran the pipeline for such a
+  company. The files are there now, each pack a profile may name is checked for them, and a carousel of each mode is
+  written from the outline to the caption in a test. Such a company also offers curiosities, like the others.
 
 ## Files Touched
 
 - `backend/src/rag_backend/modules/studio_companies/`
 - `backend/src/rag_backend/modules/business_profile/`
 - `backend/src/rag_backend/agents/prompts/studio/v1/`
+- `backend/src/rag_backend/agents/skills/carousel-pipeline/packs/studio/v1/`
 - `docs/decisions/0041-companies-made-in-the-studio.md`
 
 ## Test Evidence

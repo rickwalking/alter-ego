@@ -6481,6 +6481,17 @@
             ],
             "title": "Error Message"
           },
+          "final_review": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FinalReviewResponse"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The points the reviewer found and the checks that could not run. Only while the finished carousel waits for its approval."
+          },
           "image_assets": {
             "items": {
               "type": "string"
@@ -6757,6 +6768,27 @@
           "message"
         ],
         "title": "ErrorResponse",
+        "type": "object"
+      },
+      "FinalReviewResponse": {
+        "description": "What the reviewer found on the finished carousel.\n\n``points`` are for a person to look at and hold nothing. ``not_checked`` names the\nchecks that could not run: without points it is only clean when this is empty.",
+        "properties": {
+          "not_checked": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Not Checked",
+            "type": "array"
+          },
+          "points": {
+            "items": {
+              "$ref": "#/components/schemas/SlideValidationViolationResponse"
+            },
+            "title": "Points",
+            "type": "array"
+          }
+        },
+        "title": "FinalReviewResponse",
         "type": "object"
       },
       "FinishSlidesResponse": {

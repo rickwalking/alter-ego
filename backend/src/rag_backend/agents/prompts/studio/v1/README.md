@@ -1,7 +1,7 @@
 # studio/v1
 
 The prompts of a company created in the studio: any subject, signed by a person ("eu") or a company ("nós"). They start
-from `business/v4` and the files it uses.
+from `business/v5` and the files it uses.
 
 What is different from them:
 

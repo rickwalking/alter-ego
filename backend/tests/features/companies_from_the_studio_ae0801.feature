@@ -50,3 +50,13 @@ Feature: Companies created from the studio (AE-0801)
     Given a company created in the studio
     When its prompts are written
     Then they name its own subject and neither the owner nor insurance
+
+  Scenario: A company made in the studio gets its whole carousel written
+    Given a company created in the studio, that speaks as a company or as a person
+    When a carousel of each of its modes goes from the outline to the caption
+    Then every step finds its prompts and instructions and every slide has its text
+
+  Scenario: A company made in the studio offers curiosities
+    Given a company created in the studio
+    When a curiosities carousel is planned and written
+    Then each fact names its source and the last slides have the facts to keep

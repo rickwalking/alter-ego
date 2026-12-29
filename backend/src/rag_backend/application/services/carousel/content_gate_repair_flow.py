@@ -10,6 +10,9 @@
   actionable for the drafting model.
 - ``visible_copy_changed``: a revision note is ``applied`` only when the
   visible slide copy changed.
+
+Fresh drafts are also compared between the languages: a text that gives other figures,
+or was only copied, is asked for once although it does not hold the slide.
 """
 
 from __future__ import annotations
@@ -24,6 +27,9 @@ from rag_backend.application.services.carousel.content_gate_repair import (
     GateRepairCommand,
     run_gate_repair,
 )
+from rag_backend.application.services.carousel.content_gate_repair_parity import (
+    Comparison,
+)
 from rag_backend.application.services.carousel.localized_slide_builder import (
     PRESENTATION_EN_KEY,
     PRESENTATION_PT_KEY,
@@ -34,6 +40,7 @@ from rag_backend.application.services.carousel.presentation_review_edits import 
 from rag_backend.application.services.carousel.presentation_review_pipeline import (
     WORKFLOW_STATE_LOCALIZED_SLIDES_KEY,
     WORKFLOW_STATE_PRESENTATION_POLICY_VERSION_KEY,
+    validate_localized_slides,
 )
 from rag_backend.application.services.carousel.slop_gate import (
     slop_blockers,
@@ -65,11 +72,17 @@ _FIELD_KEY = "field"
 
 @dataclass(frozen=True)
 class GateRepairContext:
-    """The repairer (None: repair off), the author's style guide, the project."""
+    """The repairer (None: repair off), the author's style guide, the project.
+
+    ``compare`` also repairs texts that say something else in each language, on the
+    slides in ``scope`` (None: every slide).
+    """
 
     repairer: GateFieldRepairer | None
     style_guide: str = ""
     project_id: str = ""
+    compare: bool = False
+    scope: frozenset[int] | None = None
 
 
 def _blocking_gate(source: Mapping[str, object]) -> Mapping[str, object] | None:
@@ -91,6 +104,19 @@ def _policy_version(source: Mapping[str, object]) -> str | None:
     return value if isinstance(value, str) and value.strip() else None
 
 
+def _comparison(
+    context: GateRepairContext, slides: list[dict[str, object]]
+) -> Comparison:
+    if not context.compare:
+        return Comparison()
+    indices = frozenset(
+        index
+        for slide in slides
+        if isinstance(index := slide.get(STATE_FIELD_SLIDE_INDEX), int)
+    )
+    return Comparison(indices if context.scope is None else indices & context.scope)
+
+
 async def repair_blocked_content_gate(
     state: Mapping[str, object],
     updates: Mapping[str, object],
@@ -107,7 +133,11 @@ async def repair_blocked_content_gate(
     slides = _slides(merged)
     if context.repairer is None or not slides:
         return {}
-    if _blocking_gate(merged) is None and not slop_blockers(merged, slides):
+    comparison = _comparison(context, slides)
+    held = _blocking_gate(merged) is not None or bool(slop_blockers(merged, slides))
+    if not held and not comparison.to_ask(
+        validate_localized_slides(slides, policy_version=_policy_version(merged))
+    ):
         return {}
     outcome = await run_gate_repair(
         GateRepairCommand(
@@ -118,6 +148,7 @@ async def repair_blocked_content_gate(
             project_id=context.project_id,
             outline=outline_from_state(merged),
             profile_check=partial(slop_violations, merged),
+            comparison=comparison,
         )
     )
     if not outcome.changed_indices:
