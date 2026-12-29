@@ -50,6 +50,8 @@ template: |
   structured extra (features, stats or insight).
   {% if role in ("news", "verdict") %}
   Points (required on this slide): 3 or 4 objects {title, body} in "points".
+  - When the slide title says how many there are ("Quatro erros..."), return
+    exactly that many.
   - The title is a few words that mean something on their own ("Meça o fermento"),
     never the first half of a sentence that goes on in the body.
   - The body is one full sentence of its own: the why or the how of the title.

@@ -3,7 +3,8 @@
 Gherkin: tests/features/slide_editor_ae0710.feature,
 tests/features/edit_after_approval_ae0716.feature,
 tests/features/editor_waits_and_states_ae0718.feature,
-tests/features/edit_approved_slides_ae0755.feature and
+tests/features/edit_approved_slides_ae0755.feature,
+tests/features/list_slides_fit_ae0790.feature and
 tests/features/law_warning_stays_ae0720.feature
 """
 
@@ -227,7 +228,6 @@ async def test_a_text_larger_than_its_place_is_not_approved(
     assert (await page.put({"index": 4, "approved": True})).status_code == 200
 
 
-# Gherkin: tests/features/list_slides_fit_ae0790.feature
 # Scenario: The editor refuses to approve a slide that does not fit
 @pytest.mark.parametrize("company", STUDIOS)
 async def test_a_slide_nobody_changed_is_measured_too(
