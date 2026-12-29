@@ -7,7 +7,8 @@ from collections.abc import Mapping
 CORRECTIONS_KEY = "corrections"
 _HEADER = (
     "CORREÇÕES QUE VALEM ACIMA DO TEMA, DO BRIEFING E DAS FONTES "
-    "(nenhum título, tópico ou texto pode dizer o contrário):"
+    "(nenhum título, tópico ou texto pode dizer o contrário, nem o que uma delas "
+    "proíbe, nem mais de leve):"
 )
 
 

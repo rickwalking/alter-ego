@@ -16,6 +16,23 @@ Feature: What the research settled holds for every text
     When the researcher answers
     Then the correction is kept with the earlier ones and the sources stay as they were
 
+  Scenario: What a person forbids wins over an earlier correction
+    Given a correction that says what the person now forbids
+    When the research is read once more
+    Then the earlier correction is written again without that part
+    And no correction states what another one forbids
+
+  Scenario: A text that does what a correction forbids is corrected
+    Given a correction that forbids to say something
+    When a text says it in milder words or in its first half
+    Then the check of the texts writes that sentence again
+
+  Scenario: An opinion in the topic is argued and not corrected
+    Given a topic that is an opinion of the author
+    When the pages found disagree with it
+    Then the correction says which opinion the carousel defends
+    And a text that concludes the opposite is written again
+
   Scenario: Every writer gets the corrections
     Given a carousel with a correction
     When the outline and the slides are written

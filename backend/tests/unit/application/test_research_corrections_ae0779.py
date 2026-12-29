@@ -16,6 +16,7 @@ from rag_backend.agents.carousel_editorial_orchestrator import (
     CarouselEditorialOrchestrator,
 )
 from rag_backend.agents.research_judge import ResearchJudge
+from rag_backend.agents.text_revision import story_check_prompt
 from rag_backend.application.services.carousel.editorial_workflow_generators import (
     resolve_workflow_input,
 )
@@ -47,6 +48,8 @@ from rag_backend.domain.models.research_judgement import (
     SettledResearch,
     WishMet,
 )
+from rag_backend.domain.models.text_revision import SlideText
+from rag_backend.domain.models.told_story import StoryToCheck
 from rag_backend.domain.research_corrections import corrections_in, corrections_text
 from rag_backend.domain.round_answer import (
     RoundOutcome,
@@ -291,6 +294,49 @@ async def test_the_last_reading_is_asked_for_and_read() -> None:
     assert "<feedback>\nDatas\n</feedback>" in prompt
     assert f"<corrections>\n- {PAIN}\n</corrections>" in prompt
     assert '"none" when nothing is' in prompt
+
+
+async def _asked(request: ResearchToSettle) -> str:
+    """What the model reads, on one line."""
+    llm = _llm({"corrections": []})
+    await ResearchJudge(llm).settle(request)
+    return " ".join(str(llm.ainvoke.call_args_list[0].args[0][0].content).split())
+
+
+def _checked(correction: str) -> str:
+    """What the check of the texts reads next to one correction, on one line."""
+    facts = known_facts({"brief": {"corrections": [correction]}})
+    text = SlideText(4, "pt", "body", "Costuma ter origem muscular.", 90)
+    return " ".join(story_check_prompt(StoryToCheck((text,), ("T",), facts)).split())
+
+
+async def test_what_a_person_forbids_wins() -> None:
+    """Scenario: What a person forbids wins over an earlier correction"""
+    prompt = await _asked(
+        ResearchToSettle(topic="T", brief="B", facts="F", wish=PAIN, earlier=(PAIN,))
+    )
+
+    assert "Then the person wins: rewrite it without that part, or drop it." in prompt
+    assert "no correction may state what another one forbids" in prompt
+
+
+def test_a_text_that_does_what_is_forbidden_is_corrected() -> None:
+    """Scenario: A text that does what a correction forbids is corrected"""
+    prompt = _checked(PAIN)
+
+    assert PAIN in prompt
+    assert "são proibições" in prompt
+    assert 'na primeira metade, antes de um "mas"' in prompt
+    assert "nem o que uma delas proíbe, nem mais de leve" in prompt
+
+
+async def test_an_opinion_is_argued() -> None:
+    """Scenario: An opinion in the topic is argued and not corrected"""
+    prompt = await _asked(ResearchToSettle(topic="Eu acho", brief="B", facts="F"))
+
+    assert "The author signs the carousel, so it argues that opinion." in prompt
+    assert "never write a correction that takes their side" in prompt
+    assert "o texto que conclui o oposto se reescreve" in _checked("Defende X.")
 
 
 async def test_the_first_reading_has_no_wish_to_compare() -> None:
