@@ -6,29 +6,23 @@ import re
 from collections.abc import Sequence
 from dataclasses import dataclass, replace
 
-from rag_backend.application.services.carousel_template.families.blocks import (
+from rag_backend.application.services.carousel_template.families.kit import (
     NO_CREDIT,
     SLIDE_WIDTH,
-    Look,
-    Place,
-    credit_place,
-    line,
-)
-from rag_backend.application.services.carousel_template.families.contract import (
     DrawnSlide,
     FamilySlide,
+    Look,
+    Place,
     Point,
-    first_that_fits,
-)
-from rag_backend.application.services.carousel_template.families.foot import (
-    floor_of,
-    low_credit,
-)
-from rag_backend.application.services.carousel_template.families.type_fit import (
     Room,
     SetText,
+    credit_place,
+    first_that_fits,
     fit,
     fit_in_one_of,
+    floor_of,
+    line,
+    low_credit,
 )
 
 from .chart import Chart, columns

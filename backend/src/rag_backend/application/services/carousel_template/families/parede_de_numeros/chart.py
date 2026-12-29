@@ -10,14 +10,12 @@ import math
 from collections.abc import Sequence
 from dataclasses import dataclass
 
-from rag_backend.application.services.carousel_template.families.blocks import (
+from rag_backend.application.services.carousel_template.families.kit import (
     SLIDE_WIDTH,
+    Picture,
     Place,
     drawing,
     picture_block,
-)
-from rag_backend.application.services.carousel_template.families.contract import (
-    Picture,
 )
 
 _COLUMNS, _COLUMN = 13, 70

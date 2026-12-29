@@ -2,25 +2,19 @@
 
 from __future__ import annotations
 
-from rag_backend.application.services.carousel_template.families.blocks import (
+from rag_backend.application.services.carousel_template.families.kit import (
+    Face,
+    FamilySlide,
     Look,
     Place,
-    label_slot,
-    line,
-    text_block,
-)
-from rag_backend.application.services.carousel_template.families.contract import (
-    FamilySlide,
-)
-from rag_backend.application.services.carousel_template.families.foot import (
-    source_strip,
-)
-from rag_backend.application.services.carousel_template.families.type_fit import (
-    Face,
     Room,
     SetText,
     Type,
     fit,
+    label_slot,
+    line,
+    source_strip,
+    text_block,
 )
 
 GOTHIC = Face("League Gothic", 400, "league-gothic-400.json", capitals=True)

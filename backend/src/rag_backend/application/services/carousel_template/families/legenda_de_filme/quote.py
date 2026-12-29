@@ -4,30 +4,24 @@ from __future__ import annotations
 
 from dataclasses import replace
 
-from rag_backend.application.services.carousel_template.families.blocks import (
+from rag_backend.application.services.carousel_template.families.kit import (
     SLIDE_HEIGHT,
     SLIDE_WIDTH,
+    DrawnSlide,
+    FamilySlide,
     Look,
     Place,
+    Quote,
+    Room,
+    SetText,
     credit_place,
     drawing,
+    fit,
+    fit_in_one_of,
+    floor_of,
     label_slot,
     picture_block,
     text_block,
-)
-from rag_backend.application.services.carousel_template.families.contract import (
-    DrawnSlide,
-    FamilySlide,
-    Quote,
-)
-from rag_backend.application.services.carousel_template.families.foot import (
-    floor_of,
-)
-from rag_backend.application.services.carousel_template.families.type_fit import (
-    Room,
-    SetText,
-    fit,
-    fit_in_one_of,
 )
 
 from .lettering import MARGIN, gothic, note, plain, title, words

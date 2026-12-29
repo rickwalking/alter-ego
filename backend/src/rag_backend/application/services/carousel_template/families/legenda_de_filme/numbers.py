@@ -5,28 +5,22 @@ from __future__ import annotations
 from collections.abc import Sequence
 from dataclasses import dataclass, replace
 
-from rag_backend.application.services.carousel_template.families.blocks import (
+from rag_backend.application.services.carousel_template.families.kit import (
     NO_CREDIT,
     SLIDE_WIDTH,
-    Look,
-    Place,
-    credit_place,
-    label_slot,
-    line,
-)
-from rag_backend.application.services.carousel_template.families.contract import (
     DrawnSlide,
     FamilySlide,
+    Look,
+    Place,
     Point,
-)
-from rag_backend.application.services.carousel_template.families.foot import (
-    floor_of,
-)
-from rag_backend.application.services.carousel_template.families.type_fit import (
     Room,
     SetText,
+    credit_place,
     fit,
     fit_in_one_of,
+    floor_of,
+    label_slot,
+    line,
 )
 
 from .film import frame, unsigned

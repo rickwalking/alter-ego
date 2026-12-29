@@ -4,25 +4,19 @@ from __future__ import annotations
 
 from dataclasses import replace
 
-from rag_backend.application.services.carousel_template.families.blocks import (
+from rag_backend.application.services.carousel_template.families.kit import (
     SLIDE_HEIGHT,
     SLIDE_WIDTH,
-    Place,
-    credit_place,
-    picture_block,
-)
-from rag_backend.application.services.carousel_template.families.contract import (
     DrawnSlide,
     FamilySlide,
+    Place,
+    Room,
+    credit_place,
     first_that_fits,
-)
-from rag_backend.application.services.carousel_template.families.foot import (
+    fit,
     floor_of,
     low_credit,
-)
-from rag_backend.application.services.carousel_template.families.type_fit import (
-    Room,
-    fit,
+    picture_block,
 )
 
 from .film import REEL, reel

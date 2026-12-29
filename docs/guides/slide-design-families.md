@@ -18,6 +18,8 @@ Everything is under `backend/src/rag_backend/application/services/carousel_templ
 | `deck.py` | The page around the slides: fonts, looks, moves, colours, signature |
 | `blocks.py` | Texts, picture, label, photo credit and list items with every attribute the editor reads |
 | `foot.py` | The strip with the source, and where the room of a slide ends |
+| `signing.py` | A line of the signature and the portrait of the last slide |
+| `kit.py` | All of these tools in one place: a family imports from here and from its own folder |
 | `type_fit.py` | The largest type size at which a text fits, from measured letter widths |
 | `registry.py` | The families by name |
 | `cartaz_de_feira/` | The street-market poster, the first family |

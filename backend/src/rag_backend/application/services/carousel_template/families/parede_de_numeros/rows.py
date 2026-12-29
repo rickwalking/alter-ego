@@ -5,16 +5,14 @@ from __future__ import annotations
 from collections.abc import Sequence
 from dataclasses import dataclass, replace
 
-from rag_backend.application.services.carousel_template.families.blocks import (
+from rag_backend.application.services.carousel_template.families.kit import (
     ItemSizes,
     Place,
-    listed,
-)
-from rag_backend.application.services.carousel_template.families.contract import Point
-from rag_backend.application.services.carousel_template.families.type_fit import (
+    Point,
     Room,
     SetText,
     fit,
+    listed,
 )
 
 from .lettering import SMALLEST_DISPLAY, SMALLEST_PLAIN, display, plain

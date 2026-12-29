@@ -5,24 +5,18 @@ from __future__ import annotations
 from dataclasses import dataclass, replace
 from functools import partial
 
-from rag_backend.application.services.carousel_template.families.blocks import (
+from rag_backend.application.services.carousel_template.families.kit import (
     NO_CREDIT,
     SLIDE_WIDTH,
-    Place,
-    credit_place,
-    label_slot,
-)
-from rag_backend.application.services.carousel_template.families.contract import (
     DrawnSlide,
     FamilySlide,
+    Place,
     Point,
-)
-from rag_backend.application.services.carousel_template.families.foot import (
-    floor_of,
-)
-from rag_backend.application.services.carousel_template.families.type_fit import (
     Room,
+    credit_place,
     fit,
+    floor_of,
+    label_slot,
 )
 
 from .film import frame

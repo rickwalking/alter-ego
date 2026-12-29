@@ -4,15 +4,13 @@ from __future__ import annotations
 
 from dataclasses import replace
 
-from rag_backend.application.services.carousel_template.families.blocks import (
+from rag_backend.application.services.carousel_template.families.kit import (
     SLIDE_HEIGHT,
     SLIDE_WIDTH,
+    Picture,
     Place,
     drawing,
     picture_block,
-)
-from rag_backend.application.services.carousel_template.families.contract import (
-    Picture,
 )
 
 _HOLE, _HOLE_HEIGHT, _HOLES = 44, 62, 11

@@ -5,27 +5,21 @@ from __future__ import annotations
 from collections.abc import Callable
 from dataclasses import dataclass
 
-from rag_backend.application.services.carousel_template.families.blocks import (
+from rag_backend.application.services.carousel_template.families.kit import (
     NO_CREDIT,
     SLIDE_WIDTH,
-    Place,
-    credit_place,
-    picture_block,
-)
-from rag_backend.application.services.carousel_template.families.contract import (
     DrawnSlide,
     FamilySlide,
-    first_that_fits,
-)
-from rag_backend.application.services.carousel_template.families.foot import (
-    floor_of,
-    low_credit,
-)
-from rag_backend.application.services.carousel_template.families.type_fit import (
+    Place,
     Room,
     SetText,
+    credit_place,
+    first_that_fits,
     fit,
     fit_in_one_of,
+    floor_of,
+    low_credit,
+    picture_block,
 )
 
 from .chart import Chart, columns

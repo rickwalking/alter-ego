@@ -2,23 +2,17 @@
 
 from __future__ import annotations
 
-from rag_backend.application.services.carousel_template.families.blocks import (
+from rag_backend.application.services.carousel_template.families.kit import (
     NO_CREDIT,
     SLIDE_WIDTH,
-    Place,
-    credit_place,
-    label_slot,
-)
-from rag_backend.application.services.carousel_template.families.contract import (
     DrawnSlide,
     FamilySlide,
-    first_that_fits,
-)
-from rag_backend.application.services.carousel_template.families.foot import (
-    floor_of,
-)
-from rag_backend.application.services.carousel_template.families.type_fit import (
+    Place,
     Room,
+    credit_place,
+    first_that_fits,
+    floor_of,
+    label_slot,
 )
 
 from .credits import CREDITS

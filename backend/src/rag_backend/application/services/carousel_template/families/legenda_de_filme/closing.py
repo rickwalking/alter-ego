@@ -2,22 +2,20 @@
 
 from __future__ import annotations
 
-import html
-
-from rag_backend.application.services.carousel_template.families.blocks import (
+from rag_backend.application.services.carousel_template.families.kit import (
+    NOBODY,
     SLIDE_HEIGHT,
     SLIDE_WIDTH,
-    Place,
-    credit_place,
-    label_slot,
-)
-from rag_backend.application.services.carousel_template.families.contract import (
     DrawnSlide,
     FamilySlide,
-)
-from rag_backend.application.services.carousel_template.families.type_fit import (
+    Look,
+    Place,
     Room,
+    credit_place,
     fit,
+    label_slot,
+    portrait,
+    signed_line,
 )
 from rag_backend.application.services.carousel_template.identity import (
     SlideIdentity,
@@ -29,7 +27,6 @@ from .lettering import MARGIN, fit_spoken, gothic, spoken
 _WIDTH = SLIDE_WIDTH - 2 * MARGIN
 _FACE = Place(MARGIN, 96, 400, 500)
 _GUTTER, _FOOT = 48, 150
-_NOBODY = SlideIdentity("", "", None, None)
 
 
 def _signature(identity: SlideIdentity) -> tuple[str, float]:
@@ -46,28 +43,15 @@ def _signature(identity: SlideIdentity) -> tuple[str, float]:
         if not text:
             continue
         laid = fit(text, style, Room(width, 260))
-        place = Place(left, top, width).css()
-        markup += (
-            f'<div class="{name}" data-block data-room="{laid.height:.0f}" '
-            f'style="{place};font-size:{laid.size}px">{html.escape(text)}</div>'
-        )
+        place = Place(left, top, width, laid.height)
+        markup += signed_line(text, Look("div", name, laid.size), place)
         top += laid.height + 26
     return markup, top
 
 
-def _face(identity: SlideIdentity) -> str:
-    if not identity.avatar_src:
-        return ""
-    source = html.escape(identity.avatar_src, quote=True)
-    return (
-        f'<div class="closing-avatar" style="{_FACE.css()}">'
-        f'<img src="{source}" alt="" /></div>'
-    )
-
-
 def draw_closing(slide: FamilySlide) -> DrawnSlide:
     """The question of the last slide and its author, with whatever is known."""
-    identity = slide.identity or _NOBODY
+    identity = slide.identity or NOBODY
     signed, end = _signature(identity)
     if identity.avatar_src:
         end = max(end, _FACE.top + (_FACE.height or 0))
@@ -75,7 +59,7 @@ def draw_closing(slide: FamilySlide) -> DrawnSlide:
     laid = fit_spoken(slide.heading, 118, room)
     top = SLIDE_HEIGHT - _FOOT - laid.height
     markup = (
-        _face(identity)
+        portrait(identity, _FACE)
         + signed
         + spoken(slide.heading, laid, Place(30, top, room.width))
         + label_slot(0, SLIDE_HEIGHT - 64)

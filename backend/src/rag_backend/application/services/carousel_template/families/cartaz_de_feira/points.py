@@ -5,16 +5,14 @@ from __future__ import annotations
 from collections.abc import Callable
 from dataclasses import dataclass
 
-from rag_backend.application.services.carousel_template.families.blocks import (
+from rag_backend.application.services.carousel_template.families.kit import (
     ItemSizes,
-    listed,
-)
-from rag_backend.application.services.carousel_template.families.contract import Point
-from rag_backend.application.services.carousel_template.families.type_fit import (
+    Point,
     Room,
     SetText,
     fit,
     line_width,
+    listed,
 )
 
 from .lettering import BOLD, BRUSH, bold, brush
