@@ -1,6 +1,6 @@
 # AE-0783 — The final review says what is wrong
 
-Status: In Development
+Status: Dev Complete
 Tier: T2
 Priority: High
 Type: Bug
@@ -109,7 +109,8 @@ The page only repeated the report the content step had stored, and the rubric sc
 
 ### 2026-12-28
 
-Cause confirmed on stored test carousels, checks and page changed.
+Cause confirmed on stored test carousels, checks and page changed. After a look in the
+browser: one line for the same fault on several slides, and plain names for the texts.
 
 ## Files Touched
 
@@ -117,7 +118,7 @@ See the pull request.
 
 ## Test Evidence
 
-See the pull request.
+See `.agent/reports/AE-0783.dev-summary.md`.
 
 ## QA Report
 
