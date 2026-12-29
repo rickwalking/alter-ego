@@ -1,6 +1,6 @@
 # AE-0790 — A list slide fits its page and its points are whole sentences
 
-Status: In Development
+Status: Dev Complete
 Tier: T1
 Priority: High
 Type: Bug
@@ -41,13 +41,13 @@ found before the files are made.
 
 ## Acceptance Criteria
 
-- [ ] WHEN a slide's contract asks for points THEN its main text SHALL have a limit the writer, the length fit, the checks
+- [x] WHEN a slide's contract asks for points THEN its main text SHALL have a limit the writer, the length fit, the checks
       and the editor share.
-- [ ] WHEN a text leaves the page on any side THEN the export SHALL refuse the slide by its number.
-- [ ] WHEN a slide nobody changed does not fit THEN approving it SHALL be refused; a finished carousel's SHALL not.
-- [ ] WHEN an outline sentence has no title of its own THEN it SHALL never be cut into one.
-- [ ] WHEN the main text carries the points THEN they SHALL become the list and the lead-in SHALL stay.
-- [ ] WHEN a repeated heading is taken out THEN no mark or rest of its line SHALL stay.
+- [x] WHEN a text leaves the page on any side THEN the export SHALL refuse the slide by its number.
+- [x] WHEN a slide nobody changed does not fit THEN approving it SHALL be refused; a finished carousel's SHALL not.
+- [x] WHEN an outline sentence has no title of its own THEN it SHALL never be cut into one.
+- [x] WHEN the main text carries the points THEN they SHALL become the list and the lead-in SHALL stay.
+- [x] WHEN a repeated heading is taken out THEN no mark or rest of its line SHALL stay.
 - [ ] Seen with the real writer.
 
 ## Gherkin Scenarios
@@ -57,3 +57,14 @@ found before the files are made.
 ## Dependencies
 
 - Blocked by: AE-0781 (stacked on its branch)
+
+## Decision Log
+
+- 2026-12-29: 180 characters for the lead-in. Four full points and 300 characters still fit the page; the limit is about
+  a short lead-in, not about the room.
+- 2026-12-29: the released contracts stay as they are; a contract may name its own limit, otherwise the default counts.
+- 2026-12-29: a point may be a whole sentence without a title, as the editor already allowed. A title alone is no point.
+
+## Test Evidence
+
+See `.agent/reports/AE-0790.dev-summary.md`.
