@@ -103,11 +103,15 @@ def test_an_english_title_in_portuguese_is_named(finished: Finished) -> None:
 
 def test_an_english_part_is_named(finished: Finished) -> None:
     """Scenario: An English part inside a Portuguese text is named"""
+    expected = {
+        ("language_mixed", 3, "pt", "body"),
+        ("translation_differs", 3, "en", "body"),
+    }
     finished.copy(3)["body"] = "Eu demorei a mudar e, in retrospect, isso custou caro."
-    assert finished.found() == {("language_mixed", 3, "pt", "body")}
+    assert finished.found() == expected
 
     finished.copy(3)["body"] = "Eu demorei a mudar. That was the cost. Hoje eu sei."
-    assert finished.found() == {("language_mixed", 3, "pt", "body")}
+    assert finished.found() == expected
 
 
 @pytest.mark.parametrize(

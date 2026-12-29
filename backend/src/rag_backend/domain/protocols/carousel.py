@@ -2,13 +2,14 @@
 
 from collections.abc import Mapping
 from dataclasses import dataclass
-from typing import Protocol, TypedDict
+from typing import Protocol, TypedDict, runtime_checkable
 from uuid import UUID
 
 from rag_backend.domain.constants.visual_templates import TEMPLATE_NEON_SHELL
 from rag_backend.domain.models import CarouselProject, ResearchSourceType
 from rag_backend.domain.models.cover_generation import CoverEditJob
 from rag_backend.domain.models.picture_edit import PictureEdit
+from rag_backend.domain.page_details import PageDetails
 
 
 class StrategyNotFoundError(LookupError):
@@ -115,6 +116,13 @@ class ResearchTool(Protocol):
     async def search_web(
         self, query: str, _source_types: list[ResearchSourceType]
     ) -> list[dict[str, str]]: ...
+
+
+@runtime_checkable
+class PageDetailsTool(Protocol):
+    """A research tool that can also tell who published a page, and when."""
+
+    async def page_details(self, url: str) -> PageDetails: ...
 
 
 @dataclass(frozen=True)

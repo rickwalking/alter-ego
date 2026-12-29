@@ -30,7 +30,10 @@ const PLACE_KEYS: Readonly<Record<string, string>> = {
   en: "places.en",
 };
 
-/** A text that only one language has, by the language it is missing in. */
+/**
+ * A text that only one language has, by the language it is missing in. The
+ * violation's own language comes first: `translation_missing` is used for both.
+ */
 const MISSING_IN: Readonly<Record<string, string>> = {
   translation_missing: "en",
   portuguese_missing: "pt",
@@ -109,11 +112,13 @@ export function useViolationSentence(): (
   const message = useFieldErrorMessage();
   return useCallback(
     (violation: SlideValidationViolation): string => {
+      const own = violation.locale ?? "";
       const missingIn = MISSING_IN[violation.code];
       if (missingIn) {
-        return t("missing", { place: placeName(t, violation, missingIn) });
+        const language = own in PLACE_KEYS ? own : missingIn;
+        return t("missing", { place: placeName(t, violation, language) });
       }
-      const place = placeName(t, violation, violation.locale ?? "");
+      const place = placeName(t, violation, own);
       return [capitalized(place), message(violation)]
         .filter(Boolean)
         .join(": ");

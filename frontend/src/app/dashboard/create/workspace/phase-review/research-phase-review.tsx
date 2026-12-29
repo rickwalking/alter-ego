@@ -7,6 +7,7 @@ import { EDITORIAL_PHASES } from "@/constants/editorial-workflow";
 import { asString } from "../create-phase-review-helpers";
 import type { EditorialWorkflowState } from "@/modules/publishing";
 import { RoundAnswerLine } from "../round-answer-line";
+import { FindingReference } from "./finding-reference";
 
 /** A company's source is a whole law: past this many points the list is folded. */
 const OPEN_POINTS = 5;
@@ -82,6 +83,7 @@ function Finding({
           </NeonButton>
         ) : null}
       </div>
+      <FindingReference finding={finding} />
       <FindingPoints points={points} />
     </li>
   );

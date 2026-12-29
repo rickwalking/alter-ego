@@ -130,6 +130,21 @@ describe("what the reviewer found on the finished carousel", () => {
     expect(within(found()).getByText(sentence)).toBeVisible();
   });
 
+  // Scenario: A missing text is told in plain words
+  it("names the language the finding says, once for two checks", () => {
+    const place = { field: "body", locale: "pt" };
+    showPage({
+      state: reviewed([
+        point("translation_missing", 2, place),
+        point("portuguese_missing", 2, place),
+      ]),
+    });
+    expect(
+      within(found()).getByText("The main text in Portuguese is missing"),
+    ).toBeVisible();
+    expect(within(found()).getAllByRole("listitem")).toHaveLength(1);
+  });
+
   // Scenario: A fault two checks found is listed once
   it("lists a fault of two checks once", () => {
     const same = point("wrong_language", 2, { locale: "pt", field: "heading" });

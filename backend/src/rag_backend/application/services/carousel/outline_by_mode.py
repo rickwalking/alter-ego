@@ -42,6 +42,7 @@ from rag_backend.domain.citations import (
     keep_known_citations,
     numbered_sources,
 )
+from rag_backend.domain.constants.carousel import LANGUAGE_PT
 from rag_backend.domain.constants.pov_prompts import (
     OUTLINE_CHECK_THESIS_EARLY,
     OUTLINE_FIELD_HOOK_CANDIDATES,
@@ -64,6 +65,7 @@ from rag_backend.domain.models.pov_prompts import (
     SlidePolicyContext,
 )
 from rag_backend.domain.run_work import WORK_PLANNING, RunWork, tell_work
+from rag_backend.domain.source_reference import labelled_texts
 
 logger = structlog.get_logger(__name__)
 
@@ -116,9 +118,14 @@ class ModeOutlineRequest:
         )
 
     def source_texts(self) -> list[str]:
-        """The source documents' text, under their ids when slides must cite them."""
-        texts = [s.get("content", "") for s in self.workflow_input.sources]
-        return numbered_sources(texts) if self.cites_sources else texts
+        """The source documents' text, under their ids when slides must cite them.
+
+        Otherwise each text says which page it is from, or that it is the author's.
+        """
+        sources = self.workflow_input.sources
+        if self.cites_sources:
+            return numbered_sources([each.get("content", "") for each in sources])
+        return labelled_texts(sources, LANGUAGE_PT)
 
 
 def known_sources(request: ModeOutlineRequest) -> tuple[str, ...]:
