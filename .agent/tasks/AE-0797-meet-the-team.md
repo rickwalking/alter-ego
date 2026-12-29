@@ -40,6 +40,7 @@ The agents have names and pictures on every step, but nothing says who they are 
 - [x] WHEN the names load, fail or a picture is missing THEN the page SHALL stay readable.
 - [x] WHEN a company has no main dashboard page THEN the line SHALL stand on its create page.
 - [x] WHEN any studio asks for the page or the pictures THEN they SHALL be served.
+- [x] WHEN the names of the agents are opened THEN the card SHALL come into view and take the focus.
 - [ ] Seen on the live site.
 
 ## Gherkin Scenarios

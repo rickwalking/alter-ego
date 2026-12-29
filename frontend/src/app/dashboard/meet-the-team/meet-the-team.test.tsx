@@ -3,11 +3,12 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { NextIntlClientProvider } from "next-intl";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { DeploymentProvider } from "@/components/providers";
 import { API_ENDPOINTS } from "@/constants/api";
 import en from "@/i18n/locales/en.json";
 import pt from "@/i18n/locales/pt.json";
+import { REDUCED_MOTION_QUERY } from "@/lib/use-media-query";
 import { STUDIO_ROLE_VALUES, type StudioAgent } from "@/schemas/studio-team";
 import { MeetTheTeam } from "./meet-the-team";
 
@@ -79,9 +80,18 @@ function portraits(): string[] {
 }
 
 describe("the page that introduces the team", () => {
+  const scrollIntoView = vi.fn<Element["scrollIntoView"]>();
+
   beforeEach(() => {
+    scrollIntoView.mockReset();
+    Element.prototype.scrollIntoView = scrollIntoView;
     m.apiCall.mockReset();
     serve(DEFAULTS);
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    Reflect.deleteProperty(Element.prototype, "scrollIntoView");
   });
 
   // Scenario: The agents are introduced in the order of the work
@@ -220,4 +230,31 @@ describe("the page that introduces the team", () => {
     await userEvent.click(rename);
     expect(screen.queryByRole("textbox")).toBeNull();
   });
+
+  // Scenario: The names open where the person can see them
+  it.each([
+    { reduced: false, behavior: "smooth" },
+    { reduced: true, behavior: "auto" },
+  ])(
+    "shows the opened names and gives them the focus (reduced motion: $reduced)",
+    async ({ reduced, behavior }) => {
+      vi.stubGlobal("matchMedia", (query: string) => ({
+        matches: reduced && query === REDUCED_MOTION_QUERY,
+      }));
+      show();
+      const rename = screen.getByRole("button", { name: COPY.end.rename });
+      expect(scrollIntoView).not.toHaveBeenCalled();
+      await userEvent.click(rename);
+      const card = screen.getByRole("group", { name: COPY.end.rename });
+      expect(rename).toHaveAttribute("aria-controls", card.id);
+      expect(card).toBeVisible();
+      expect(card).toHaveFocus();
+      expect(scrollIntoView.mock.contexts).toEqual([card]);
+      expect(scrollIntoView).toHaveBeenCalledWith({ behavior, block: "start" });
+      await userEvent.click(rename);
+      expect(card).not.toBeVisible();
+      expect(rename).toHaveFocus();
+      expect(scrollIntoView).toHaveBeenCalledTimes(1);
+    },
+  );
 });

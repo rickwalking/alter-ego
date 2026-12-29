@@ -47,6 +47,13 @@ Feature: A page that introduces the team to a beginner
     Then they can start a carousel
     And they can rename the agents without leaving, and the page shows the new name
 
+  Scenario: The names open where the person can see them
+    Given a person at the end of the page
+    When they open the names of the agents
+    Then the card comes into view and has the focus
+    And it does so without a glide for someone who asked for less motion
+    And closing it leaves the focus on the button
+
   Scenario: The way in from the main page
     Given the main page of a studio
     When someone opens it
