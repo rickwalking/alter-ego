@@ -48,6 +48,7 @@ found before the files are made.
 - [x] WHEN an outline sentence has no title of its own THEN it SHALL never be cut into one.
 - [x] WHEN the main text carries the points THEN they SHALL become the list and the lead-in SHALL stay.
 - [x] WHEN a repeated heading is taken out THEN no mark or rest of its line SHALL stay.
+- [x] WHEN a title or a main text ends on a number THEN it SHALL not be held as cut in half, in either language.
 - [ ] Seen with the real writer.
 
 ## Gherkin Scenarios

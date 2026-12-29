@@ -71,3 +71,9 @@ Feature: A list slide fits its page and its points are whole sentences
     Given a text with an emphasis that holds only punctuation or opens with it
     When the text is repaired
     Then the marks are gone and the words stay
+
+  Scenario: A title that ends on a number is whole
+    Given a point called "Inaugurada em 1750", in English "Inaugurated in 1750"
+    When the slide is checked
+    Then the title is not held as cut in half
+    And a title that stops at "Inaugurada em" is
