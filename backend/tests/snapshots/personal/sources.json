@@ -175,6 +175,8 @@
     "carousel_rubric/v7/evaluate.yaml": "dc9e16fa038760c33e05907223a3ca37510649626067eaf381b1769b175fca39",
     "carousel_rubric/v8/evaluate.yaml": "85a24abe0f5da4d6cef1241fe140242e02b2c294a97c11831beb7b795661dc21",
     "carousel_sources/v1/known_sources.yaml": "a468c55fe68d5e32656b20a489fb3051a791ee8e66e110767808886979959fb1",
+    "carousel_text_revision/v1/repair.yaml": "1bba19593ac19d82277b8bcbb8ff08054ef21eb38613198be936c800d47f2823",
+    "carousel_text_revision/v1/revise.yaml": "220f764d1e76b82c550e94a90a453304adcb7b8f5e5ca622fe38fdea8f8d7de3",
     "cover_generation/v1/edit.yaml": "1fe693e5697c2dca3f84616fe8bc6218f0256b76e3a5399cac41cc5d8d0e379f",
     "cover_generation/v1/generate.yaml": "98c30f2c9288ea7f1eee2e110de7a058ddf6d18e849a7832f62be7ed2faef61a",
     "cover_generation/v2/edit.yaml": "c1563da8c2dd960d3f3c106a34eb6d2ddc74af4b1e24e6191aa8bd467b56bf6c",

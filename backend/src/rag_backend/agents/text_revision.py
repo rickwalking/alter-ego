@@ -1,0 +1,175 @@
+"""The writer changes the texts it wrote after a person's feedback.
+
+The model answers with the texts that change. Every other text stays where it is, so a
+wish about one sentence cannot rewrite a slide, and never the whole carousel.
+"""
+
+from __future__ import annotations
+
+import json
+from collections.abc import Mapping
+from dataclasses import dataclass, replace
+
+from langchain_core.language_models import BaseChatModel
+
+from rag_backend.agents.input_sanitizer import sanitize_llm_input
+from rag_backend.agents.llm_json_retry import (
+    AnswerRefusedError,
+    JsonRetryPolicy,
+    ainvoke_json,
+)
+from rag_backend.agents.prompts.delimiting import delimited
+from rag_backend.agents.prompts.registry import render_prompt
+from rag_backend.domain.constants.ai_agents import ERR_INVALID_JSON
+from rag_backend.domain.copy_sanitize import sanitize_edited_copy
+from rag_backend.domain.models.text_revision import (
+    SlideText,
+    TextRevision,
+    TextRevisionRequest,
+)
+from rag_backend.infrastructure.llm.json_utils import extract_json
+
+AGENT_TEXT_REVISION = "text_revision"
+ERR_ONE_LANGUAGE = "text_revision_one_language"
+_DOMAIN, _VERSION = "carousel_text_revision", "v1"
+_NO_TEXT = "-"
+_Places = dict[tuple[int, str, str], SlideText]
+
+
+def _data(text: str, tag: str) -> str:
+    return delimited(sanitize_llm_input(text) or _NO_TEXT, tag)
+
+
+def _slides(texts: tuple[SlideText, ...]) -> str:
+    """One line per slide and language, each text with its limit."""
+    lines: dict[tuple[int, str], dict[str, object]] = {}
+    for each in texts:
+        shown: dict[str, object] = {"text": each.text}
+        if each.max_characters:
+            shown["max"] = each.max_characters
+        lines.setdefault((each.slide, each.language), {})[each.path] = shown
+    return "\n".join(
+        json.dumps(
+            {"slide": slide, "language": language, "texts": own}, ensure_ascii=False
+        )
+        for (slide, language), own in lines.items()
+    )
+
+
+def text_revision_prompt(request: TextRevisionRequest) -> str:
+    """The whole prompt of one round."""
+    earlier = "\n".join(f"- {note}" for note in request.earlier)
+    text, _model = render_prompt(
+        _DOMAIN,
+        "revise",
+        {
+            "slides": delimited(_slides(request.texts), "textos"),
+            "wish": _data(request.wish, "pedido"),
+            "earlier": earlier and _data(earlier, "pedidos_anteriores"),
+            "topic": _data(request.topic, "tema"),
+            "facts": _data(request.facts, "fatos"),
+            "own_story": request.own_story and _data(request.own_story, "historia"),
+            "voice": request.voice and delimited(request.voice, "voz"),
+            "open_slides": sorted(request.open_slides),
+        },
+        version=_VERSION,
+    )
+    return text
+
+
+def _changed(raw: object, texts: _Places) -> SlideText | None:
+    """The answered text, when it is one of the carousel's and really different."""
+    if not isinstance(raw, Mapping):
+        return None
+    slide, text = raw.get("slide"), raw.get("text")
+    place = (slide, str(raw.get("language")), str(raw.get("field")))
+    known = next((each for key, each in texts.items() if key == place), None)
+    if known is None or not isinstance(text, str):
+        return None
+    cleaned = sanitize_edited_copy(text)
+    if not cleaned or cleaned == known.text.strip():
+        return None
+    return replace(known, text=cleaned)
+
+
+def _alone(changes: _Places, texts: _Places) -> list[str]:
+    """The changed texts whose other language did not change."""
+    return [
+        f"slide {slide}, {language}, {path}"
+        for slide, language, path in changes
+        if any(
+            (one, name) == (slide, path)
+            and other != language
+            and (one, other, name) not in changes
+            for one, other, name in texts
+        )
+    ]
+
+
+def _refusal(places: list[str]) -> AnswerRefusedError:
+    text, _model = render_prompt(
+        _DOMAIN, "repair", {"places": places}, version=_VERSION
+    )
+    return AnswerRefusedError(ERR_ONE_LANGUAGE, text.strip())
+
+
+def parse_text_revision(
+    request: TextRevisionRequest, raw: str, *, strict: bool = True
+) -> TextRevision:
+    """The round's changes; refuses one language alone unless the answer means it."""
+    try:
+        data = extract_json(raw)
+    except json.JSONDecodeError as exc:
+        raise ValueError(ERR_INVALID_JSON) from exc
+    answered = data.get("changes") if isinstance(data, dict) else None
+    if not isinstance(data, dict) or not isinstance(answered, list):
+        raise TypeError(ERR_INVALID_JSON)
+    texts = {
+        each.place: each for each in request.texts if each.slide in request.open_slides
+    }
+    found = (_changed(each, texts) for each in answered)
+    changes = {each.place: each for each in found if each is not None}
+    alone = _alone(changes, texts)
+    if strict and alone and data.get("one_language") is not True:
+        raise _refusal(alone)
+    said = data.get("said")
+    return TextRevision(
+        changes=tuple(changes.values()),
+        said=sanitize_llm_input(said) if isinstance(said, str) else "",
+        refused=data.get("refused") is True,
+        anew=data.get("anew") is True,
+    )
+
+
+@dataclass(frozen=True)
+class TextRevisionAgent:
+    """Asks the model for the changes, never answering from a cache."""
+
+    llm: BaseChatModel
+    model_id: str = AGENT_TEXT_REVISION
+
+    async def revise_texts(self, request: TextRevisionRequest) -> TextRevision:
+        """Change the texts the way the person asked.
+
+        An answer in one language only is sent back once, then taken as it is.
+        """
+        sent_back: list[str] = []
+
+        def parse(raw: str) -> TextRevision:
+            try:
+                return parse_text_revision(request, raw, strict=not sent_back)
+            except AnswerRefusedError as refused:
+                sent_back.append(refused.repair)
+                raise
+
+        revision, _raw = await ainvoke_json(
+            self.llm,
+            text_revision_prompt(request),
+            JsonRetryPolicy(
+                parse=parse, agent=AGENT_TEXT_REVISION, model_id=self.model_id
+            ),
+        )
+        return revision
+
+
+__all__ = ["TextRevisionAgent", "parse_text_revision", "text_revision_prompt"]

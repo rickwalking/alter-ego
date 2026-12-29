@@ -108,6 +108,11 @@ const WORK_STATUS: Readonly<Record<string, (work: Work) => RunStatus>> = {
     line: slidesLine("rewriting", work),
     fact: null,
   }),
+  [RUN_WORK_ACTS.CHANGING]: (work) => ({
+    role: "writing",
+    line: slidesLine("changing", work),
+    fact: null,
+  }),
   [RUN_WORK_ACTS.TELLING_APART]: (work) => ({
     role: "writing",
     line: slidesLine("tellingApart", work),
