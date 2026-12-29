@@ -54,7 +54,7 @@ from tests.support.family_deck import (
 
 _COMPOSITION = re.compile(r'data-composition="([\w-]+)"')
 _EDITED = re.compile(r'data-edit="([^"]+)"')
-_SIZE = re.compile(r'<h2 class="brush title"[^>]*font-size:(\d+)px')
+_SIZE = re.compile(r'<h2 class="\w+ title"[^>]*font-size:(\d+)px')
 _FACE = Type(Face("Knewave", 400, "knewave-400.json"), 0.95, 170, 60)
 
 _ANY_SIZE = re.compile(r"font-size:(\d+)px")
@@ -200,6 +200,7 @@ def test_a_title_follows_the_asked_size(family: str, step: int, *, grows: bool) 
     asked = replace(long, sizes=[{"heading": step}] * KINDS)
     changed = _SIZE.findall(draw_family(family, asked))
     pairs = list(zip(map(int, plain), map(int, changed), strict=True))
+    assert len(pairs) == KINDS
     if grows:
         assert all(now >= was for was, now in pairs)
         return
@@ -297,7 +298,7 @@ def test_a_persona_with_nothing_leaves_no_trace(family: str) -> None:
     last = _slides(_drawn(family, **nobody))[-1]
     assert ">Ana</div>" in last
     assert not any(
-        each in last for each in ("closing-avatar", "bold handle", "bold site", "@")
+        each in last for each in ("closing-avatar", ' handle"', ' site"', "@")
     )
 
 

@@ -13,9 +13,10 @@ from rag_backend.domain.models import CarouselProject
 from rag_backend.modules.business_profile import carousel_profile
 
 from .cartaz_de_feira import CARTAZ_DE_FEIRA
+from .parede_de_numeros import PAREDE_DE_NUMEROS
 
 FAMILIES: dict[str, SlideFamily] = {
-    family.name: family for family in (CARTAZ_DE_FEIRA,)
+    family.name: family for family in (CARTAZ_DE_FEIRA, PAREDE_DE_NUMEROS)
 }
 
 

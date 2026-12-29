@@ -1,5 +1,8 @@
 /** The design families a personal carousel can be created with. */
-export const DESIGN_FAMILY_VALUES = ["cartaz_de_feira"] as const;
+export const DESIGN_FAMILY_VALUES = [
+  "cartaz_de_feira",
+  "parede_de_numeros",
+] as const;
 
 export type DesignFamily = (typeof DESIGN_FAMILY_VALUES)[number];
 
@@ -30,5 +33,10 @@ export const SLIDE_DESIGNS: readonly SlideDesignOption[] = [
     value: "cartaz_de_feira",
     labelKey: "cartaz_de_feira",
     preview: "/slide-designs/cartaz-de-feira.webp",
+  },
+  {
+    value: "parede_de_numeros",
+    labelKey: "parede_de_numeros",
+    preview: "/slide-designs/parede-de-numeros.webp",
   },
 ];

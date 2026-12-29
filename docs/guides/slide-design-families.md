@@ -17,9 +17,11 @@ Everything is under `backend/src/rag_backend/application/services/carousel_templ
 | `reading.py` | Turns the stored slides into `FamilySlide`s |
 | `deck.py` | The page around the slides: fonts, looks, moves, colours, signature |
 | `blocks.py` | Texts, picture, label, photo credit and list items with every attribute the editor reads |
+| `foot.py` | The strip with the source, and where the room of a slide ends |
 | `type_fit.py` | The largest type size at which a text fits, from measured letter widths |
 | `registry.py` | The families by name |
-| `cartaz_de_feira/` | The first family, to read as an example |
+| `cartaz_de_feira/` | The street-market poster, the first family |
+| `parede_de_numeros/` | The wall of numbers: a chart as large as the slide, with the photo seen through it |
 
 ## Add a family
 
@@ -65,7 +67,8 @@ No database change is needed.
 - **Every slide but the last shows `slide.source`**, with `source_block`.
 - **Shapes use an explicit `fill`**, not `currentColor`: the contrast check makes all text transparent to see what is behind.
 - **The closing slide** is signed from `slide.identity`. Name, handle, site and photo can each be missing.
-- **Vary the composition.** `slide.turn` counts the slides of the same kind before this one.
+- **Vary the composition.** `slide.turn` counts the slides of the same kind before this one; `slide.number` of `slide.total` says how far the deck
+  has come.
 - Give each composition a name in `DrawnSlide.composition`.
 
 ## What a family does not use

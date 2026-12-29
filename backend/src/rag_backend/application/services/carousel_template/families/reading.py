@@ -197,7 +197,15 @@ def family_slides(
         if read.kind is SlideKind.TEXT and is_argued:
             argued += 1
             order = argued
-        placed.append(replace(read, turn=seen[read.kind], order=order))
+        placed.append(
+            replace(
+                read,
+                number=len(placed) + 1,
+                total=total,
+                turn=seen[read.kind],
+                order=order,
+            )
+        )
         seen[read.kind] += 1
     return placed
 

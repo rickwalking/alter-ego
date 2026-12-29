@@ -23,6 +23,8 @@ from tests.support.measured_font import Measured, measured_font
 FONT_FILES = {
     "Knewave": Measured("knewave-400.json", 1169, 385),
     "Baloo 2": Measured("baloo-2-700.json", 1078, 524),
+    "Big Shoulders Display": Measured("big-shoulders-display-900.json", 984, 213),
+    "Familjen Grotesk": Measured("familjen-grotesk-600.json", 1025, 225),
 }
 """The fonts of the families and the measures that stand in for them."""
 

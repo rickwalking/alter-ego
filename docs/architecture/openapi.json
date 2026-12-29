@@ -2831,7 +2831,10 @@
           "visual_template": {
             "anyOf": [
               {
-                "const": "cartaz_de_feira",
+                "enum": [
+                  "cartaz_de_feira",
+                  "parede_de_numeros"
+                ],
                 "type": "string"
               },
               {
@@ -14574,7 +14577,9 @@
                   "JetBrains Mono",
                   "Caveat",
                   "Knewave",
-                  "Baloo 2"
+                  "Baloo 2",
+                  "Big Shoulders Display",
+                  "Familjen Grotesk"
                 ],
                 "type": "string"
               },
