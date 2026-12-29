@@ -167,6 +167,42 @@ describe("the pictures on the way", () => {
     expect(screen.queryByText(/pictures are ready/)).toBeNull();
   });
 
+  // Scenario: The writer says what changed in the texts
+  it("tells which texts the last wish changed", async () => {
+    const answer = { outcome: "partly", said: "I kept your title." };
+    await open(
+      workflowOf(
+        carousel({
+          current_phase: EDITORIAL_PHASES.CONTENT,
+          round_answers: {
+            content: { ...answer, added: 0, removed: 0, slides: [2] },
+          },
+        } as Partial<EditorialWorkflowState>),
+      ),
+    );
+    expect(screen.getByText(/I kept your title/)).toBeInTheDocument();
+    expect(screen.getByTestId("run-facts")).toHaveTextContent(
+      "Slide 2 changed",
+    );
+  });
+
+  // Scenario: The writer changes texts while a person waits
+  it("says which slides the writer is changing", async () => {
+    api.running = true;
+    await open(
+      workflowOf(
+        carousel({
+          current_phase: EDITORIAL_PHASES.CONTENT,
+          phase_status: WORKFLOW_PHASE_STATUS.IN_PROGRESS,
+          run_work: { act: "changing", slides: [2] },
+        }),
+      ),
+    );
+    expect(screen.getByTestId("run-progress-banner")).toHaveTextContent(
+      /only what you asked for on slide 2/,
+    );
+  });
+
   // Scenario: The page looks again when the pictures get further
   it("has the page read the carousel again", async () => {
     api.pictures = pictures("starting");
@@ -263,14 +299,14 @@ function tools(state: EditorialWorkflowState, live = true): CreateWorkflowApi {
   return workflow;
 }
 
-describe("another version", () => {
-  // Scenario: Another version of all texts
+describe("a change to the texts", () => {
+  // Scenario: A change to the texts is asked for below the editor
   it("is asked for at the texts", async () => {
     const workflow = tools(
       carousel({ current_phase: EDITORIAL_PHASES.CONTENT }),
     );
-    const send = "Ask for another version";
-    expect(screen.getByText(/by hand is replaced/)).toBeInTheDocument();
+    const send = "Ask for the change";
+    expect(screen.getByText(/wrote by hand stays/)).toBeInTheDocument();
     expect(screen.queryByRole("checkbox")).toBeNull();
     await userEvent.click(button(send));
     expect(screen.getByRole("alert")).toHaveTextContent(/required/i);
@@ -289,7 +325,7 @@ describe("another version", () => {
       carousel({ current_phase: EDITORIAL_PHASES.DESIGN }),
     );
     await userEvent.type(screen.getByRole("textbox"), "shorter");
-    await userEvent.click(button("Ask for another version"));
+    await userEvent.click(button("Ask for the change"));
     expect(workflow.revise).toHaveBeenCalledWith("shorter", {
       targetPhase: EDITORIAL_PHASES.CONTENT,
     });

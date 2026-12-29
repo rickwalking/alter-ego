@@ -1,5 +1,11 @@
 {
   "common": {
+    "appearance": {
+      "label": "Aparência",
+      "light": "Claro",
+      "dark": "Escuro",
+      "system": "Automático"
+    },
     "appName": "Pedro Marins",
     "tagline": "Converse com minha Base de Conhecimento Pessoal para me conhecer melhor",
     "manageKnowledge": "Gerenciar Conhecimento",
@@ -609,6 +615,18 @@
         "name": "Ponto de Vista: Notícia",
         "desc": "A notícia pela sua leitura: fatos, por que importa para devs e sua opinião, com sua foto no slide 1"
       },
+      "educational": {
+        "name": "Educativo",
+        "desc": "Ensina uma coisa, passo a passo. Cada regra leva a fonte: junte ao menos uma fonte antes de começar"
+      },
+      "story": {
+        "name": "História",
+        "desc": "Uma história verdadeira, do começo à virada. Conte os fatos no briefing ou nas fontes: nada é inventado"
+      },
+      "curiosities": {
+        "name": "Curiosidades",
+        "desc": "Fatos que surpreendem, um por slide. Cada fato leva a fonte: junte ao menos uma fonte antes de começar"
+      },
       "personaLabel": "Persona (voz)",
       "personaNone": "Sem persona",
       "rubricLabel": "Rubrica de qualidade",
@@ -958,8 +976,8 @@
     },
     "roundAnswer": {
       "research": {
-        "changed": "Fiz na pesquisa o que você pediu.",
-        "partly": "Fiz uma parte. Não achei páginas novas sobre o que você pediu.",
+        "changed": "Atualizei a pesquisa. Confira se é o que você pediu.",
+        "partly": "Fiz uma parte do que você pediu. Confira o que falta na pesquisa.",
         "unchanged": "Não achei nada novo sobre o que você pediu. A pesquisa ficou como estava.",
         "question": "Diga o que falta na pesquisa: um fato, uma data, um caso?",
         "off_topic": "Não achei nada sobre o tema. Escreva o que devo buscar, ou mude o tema."
@@ -970,6 +988,13 @@
         "unchanged": "O roteiro ficou como estava.",
         "question": "Diga o que mudar e em qual slide.",
         "off_topic": "O pedido não é sobre este tema. O roteiro ficou como estava."
+      },
+      "content": {
+        "changed": "Mudei o que você pediu. O resto dos textos ficou como estava.",
+        "partly": "Fiz uma parte do que você pediu. O resto dos textos ficou como estava.",
+        "unchanged": "Os textos ficaram como estavam.",
+        "question": "Diga o que mudar e em qual slide. Não mexi em nada.",
+        "off_topic": "O pedido não é sobre estes textos. Eles ficaram como estavam."
       },
       "images": {
         "changed": "Refiz as imagens que você pediu. Confira e aprove.",
@@ -986,9 +1011,9 @@
       "picturesReady": "{count, plural, =0 {As imagens estão prontas. Confira cada slide e aprove.} one {A imagem está pronta. Confira o slide e aprove.} other {As # imagens estão prontas. Confira cada slide e aprove.}}",
       "again": {
         "texts": {
-          "label": "Pedir outra versão dos textos",
-          "hint": "Todos os slides são escritos de novo a partir do que você disser. O que você mudou à mão é substituído. Para mudar só um trecho, selecione-o no slide.",
-          "send": "Pedir outra versão"
+          "label": "Pedir uma mudança nos textos",
+          "hint": "Diga o que mudar e em qual slide. Só muda o que você pedir, nos dois idiomas, e o que você escreveu à mão fica. Para ter tudo de novo, peça outra versão de todos os textos.",
+          "send": "Pedir a mudança"
         }
       },
       "otherPicture": "Quer outra imagem? Abra o slide, vá em Visual e troque a imagem ou peça uma nova a {name}.",
@@ -1189,27 +1214,28 @@
       },
       "fieldErrors": {
         "codes": {
-          "body_too_long": "Corpo longo demais (máx. {limit} caracteres)",
+          "body_too_long": "Texto principal longo demais (máx. {limit} caracteres)",
           "heading_too_long": "Título longo demais (máx. {limit} caracteres)",
           "copy_too_many_lines": "Linhas demais (máx. {limit})",
           "dash_punctuation_forbidden": "Não use travessão (—) nem meia-risca (–)",
           "heading_not_sentence_case_en": "O título em inglês deve começar com letra maiúscula",
           "heading_not_sentence_case_pt": "O título deve começar com letra maiúscula",
-          "body_not_sentence_case_en": "As frases do corpo em inglês devem começar com letra maiúscula",
-          "body_not_sentence_case_pt": "As frases do corpo devem começar com letra maiúscula",
+          "body_not_sentence_case_en": "As frases do texto principal em inglês devem começar com letra maiúscula",
+          "body_not_sentence_case_pt": "As frases do texto principal devem começar com letra maiúscula",
           "emphasis_markup_invalid": "A ênfase deve usar tags {tag} balanceadas",
-          "translation_shape_mismatch": "A versão EN precisa ter a mesma estrutura da versão PT",
-          "translation_not_english": "O texto EN está igual ao PT (não foi traduzido)",
-          "translation_missing": "Falta a tradução EN",
+          "translation_shape_mismatch": "O inglês precisa ter os mesmos textos do português",
+          "translation_not_english": "O texto em inglês está igual ao português; falta traduzir",
+          "translation_missing": "Este texto existe em só um dos dois idiomas",
+          "translation_differs": "PT e EN não dizem o mesmo aqui (números, uma pergunta ou parte do texto). Compare os dois",
           "proper_noun_casing": "Escreva o nome próprio com a grafia correta",
           "visible_emoji_forbidden": "Remova os emojis do texto",
           "drafting_scaffold_present": "Remova os rótulos de rascunho (ex.: TITLE:, BODY:)",
           "heading_empty": "O título é obrigatório",
-          "body_empty": "O corpo está vazio",
-          "heading_repeated_in_body": "O corpo não pode repetir o título",
+          "body_empty": "O texto principal está vazio",
+          "heading_repeated_in_body": "O texto principal não pode repetir o título",
           "icon_name_not_allowlisted": "Ícone não permitido",
           "assistant_chatter": "Remova a conversa do assistente (ex.: \"Claro, aqui está…\")",
-          "body_too_short": "O corpo está curto demais",
+          "body_too_short": "O texto principal está curto demais",
           "closing_actions_missing": "O slide de fechamento precisa das ações",
           "copy_truncated": "O texto parece cortado no meio; complete a frase",
           "emphasis_unbalanced": "A ênfase está desbalanceada (abra e feche a marcação)",
@@ -1218,33 +1244,44 @@
           "placeholder_text": "Substitua o texto provisório pelo texto final",
           "repeated_text": "O texto se repete; remova a repetição",
           "slide_count_invalid": "O número de slides está fora do permitido",
-          "slide_parse_failed": "Não foi possível ler o texto gerado deste slide; reescreva o título e o corpo",
+          "slide_parse_failed": "Não foi possível ler o texto gerado deste slide; reescreva o título e o texto principal",
           "slide_type_invalid": "Tipo de slide inválido",
-          "structured_extra_missing": "Falta um campo estruturado obrigatório neste slide",
-          "structured_extra_shape_mismatch": "Um campo estruturado tem formato diferente entre PT e EN",
-          "structured_item_split": "Um item estruturado foi quebrado em dois; junte título e corpo",
+          "structured_extra_missing": "Faltam os itens deste slide",
+          "structured_extra_shape_mismatch": "Os itens do português e do inglês não combinam",
+          "structured_item_split": "Um item foi quebrado em dois; junte o título e o texto",
           "structured_payload_in_copy": "Remova o JSON ou a estrutura que apareceu dentro do texto",
           "summary_points_missing": "O slide de resumo precisa dos pontos de resumo",
-          "wrong_language": "O texto está no idioma errado para esta coluna",
+          "wrong_language": "O texto está no idioma errado",
           "claim_law_unsourced": "Diz o que a lei manda, mas não mostra a fonte. Tire a afirmação ou peça uma revisão com a fonte.",
-          "citation_missing": "Este slide afirma uma regra e não cita a fonte.",
+          "citation_missing": "Afirma uma regra e não cita a fonte.",
           "first_person_missing": "Poucos slides falam em primeira pessoa. Conte a sua experiência em mais slides.",
           "hook_word_limit": "O título da capa tem palavras demais; use no máximo 10.",
           "cta_website_count_invalid": "O endereço do site deve aparecer uma vez no último slide.",
           "emphasis_markup_locale_mismatch": "O destaque em negrito difere entre o português e o inglês.",
-          "slide_artwork_missing": "Falta a imagem deste slide."
+          "slide_artwork_missing": "Falta a imagem.",
+          "language_mixed": "Uma parte do texto está no outro idioma",
+          "portuguese_missing": "Falta o texto em português",
+          "too_many_points": "Há mais pontos do que o slide mostra; os últimos não aparecem",
+          "picture_blank": "A imagem está vazia.",
+          "sources_without_details": "A pesquisa cita fontes sem endereço, e ninguém consegue conferir.",
+          "closing_other_person": "O último slide mostra outra pessoa, não a que fala nos textos."
         },
         "fields": {
           "heading": "título",
-          "body": "corpo",
+          "body": "texto principal",
           "title": "título",
+          "text": "texto",
           "icon": "ícone",
-          "item": "item {index} · {field}"
+          "closingLine": "texto de fechamento",
+          "points": "lista de itens",
+          "added": "texto adicionado {index}",
+          "item": "{field} do item {index}"
         },
-        "locales": {
-          "pt": "PT",
-          "en": "EN"
-        }
+        "places": {
+          "pt": "{place} em português",
+          "en": "{place} em inglês"
+        },
+        "missing": "Falta o {place}"
       }
     },
     "failed": {
@@ -1281,7 +1318,8 @@
         "unsupported_review_action": "Esta ação de revisão não é suportada.",
         "not_assigned_reviewer": "Você não é o revisor deste carrossel.",
         "persona_not_found": "A persona deste carrossel não foi encontrada."
-      }
+      },
+      "sourcesRequired": "Este modo cita a fonte de cada afirmação. Adicione ao menos uma fonte com texto e comece de novo."
     },
     "transport": {
       "pollingFallback": "Fallback de polling ativo",
@@ -1301,6 +1339,7 @@
         "writing": "Estou escrevendo os slides.",
         "voice": "Estou relendo os slides para ver se têm a sua voz.",
         "rewriting": "{count, plural, =0 {Um trecho ainda não está bom. Estou reescrevendo.} one {O slide {slides} ainda não está bom. Estou reescrevendo.} other {Os slides {slides} ainda não estão bons. Estou reescrevendo.}}",
+        "changing": "{count, plural, =0 {Estou mudando só o que você pediu.} one {Estou mudando só o que você pediu no slide {slides}.} other {Estou mudando só o que você pediu nos slides {slides}.}}",
         "tellingApart": "{count, plural, =0 {Um slide está parecido com outro. Estou reescrevendo.} one {O slide {slides} está parecido com outro. Estou reescrevendo.} other {Os slides {slides} estão parecidos entre si. Estou reescrevendo.}}",
         "checking": "Estou lendo tudo como se nunca tivesse visto o tema.",
         "translating": "Estou passando os slides para o inglês.",
@@ -2451,7 +2490,8 @@
     "changePassword": "Alterar senha",
     "privacy": "Política de Privacidade",
     "book": "Agendar uma conversa",
-    "partners": "Engenharia de IA para agências"
+    "partners": "Engenharia de IA para agências",
+    "meetTheTeam": "Conheça a equipe"
   },
   "personas": {
     "page": {
@@ -2630,6 +2670,10 @@
       "news_analysis": {
         "name": "Notícia do setor",
         "description": "Parte de um fato recente, com fonte."
+      },
+      "curiosities": {
+        "name": "Curiosidades",
+        "description": "Fatos que surpreendem, um por slide, cada um com a fonte."
       }
     },
     "facts": {
@@ -2647,7 +2691,9 @@
       "slop": "Clichês e frases prontas.",
       "noBlocks": "Nenhum além das regras gerais.",
       "visualLabel": "Visual",
-      "etiqueta": "Etiqueta: papel recortado. Fontes {fonts}."
+      "etiqueta": "Etiqueta: papel recortado. Fontes {fonts}.",
+      "fixedLabel": "Persona e estilo",
+      "fixed": "São os do perfil, iguais em todos os carrosséis da empresa. Para mudar, fale com quem configurou o estúdio."
     },
     "submit": "Criar carrossel",
     "publicationOff": "Publicação desligada neste perfil. O carrossel termina na revisão e pode ser baixado.",
@@ -3189,7 +3235,8 @@
       "pointLabel": "Ponto {number}, etiqueta",
       "points": "Pontos",
       "added": "Texto seu {number}",
-      "closing": "Frase final"
+      "closing": "Frase final",
+      "source": "Fonte"
     },
     "checks": {
       "title": "Antes de aprovar",
@@ -3228,6 +3275,8 @@
       "label_too_long": "A etiqueta tem letras demais. Encurte.",
       "too_many_points": "O slide mostra até quatro pontos. Apague os outros.",
       "text_in_the_way": "Um item que você moveu ou acrescentou sai do slide ou fica em cima de outro texto. Mova de novo.",
+      "source_line_empty": "A fonte está sem nome. Escreva nos dois idiomas.",
+      "source_line_too_long": "O nome da fonte tem letras demais. Use até 60.",
       "closing_line_empty": "A frase final está vazia. Escreva nos dois idiomas.",
       "summary_points_missing": "Faltam pontos no resumo: são pelo menos três, cada um com título e texto.",
       "closing_actions_missing": "Faltam passos no slide final: são pelo menos três, cada um com título e texto.",
@@ -3488,7 +3537,20 @@
       "toLookAt": "{count, plural, =0 {Nenhum ponto para olhar.} one {# ponto para você olhar} other {# pontos para você olhar}}",
       "notScored": "Não foi possível dar as notas. Aprove de novo para repetir a avaliação.",
       "score": "{name}: {score} de 100, mínimo {threshold}.",
-      "seeSlide": "Ver slide {number}"
+      "seeSlide": "Ver slide {number}",
+      "checking": "Conferindo os slides…",
+      "later": "A conferência vem quando esta etapa terminar.",
+      "unknown": "Não foi possível conferir o carrossel.",
+      "nothingInChecked": "Nada encontrado no que deu para conferir.",
+      "notChecked": "Não consegui conferir: {checks}.",
+      "checkAgain": "Conferir de novo",
+      "checks": {
+        "texts": "os textos",
+        "pictures": "as imagens",
+        "sources": "as fontes",
+        "closing": "o último slide",
+        "scores": "as notas"
+      }
     },
     "scores": {
       "title": "Notas",
@@ -3673,6 +3735,82 @@
     "conversations": "Não foi possível carregar as conversas.",
     "personas": "Não foi possível carregar as personas. Você pode começar sem escolher uma.",
     "rubrics": "Não foi possível carregar as rubricas. Você pode começar com a rubrica padrão.",
-    "versions": "Não foi possível carregar as versões."
+    "versions": "Não foi possível carregar as versões.",
+    "team": "Não foi possível carregar os nomes da equipe."
+  },
+  "meetTheTeam": {
+    "title": "Conheça a equipe",
+    "link": "Primeira vez aqui? Conheça a equipe que faz os carrosséis",
+    "lead": "Seis agentes de IA fazem os carrosséis com você. Cada um cuida de uma parte, e você decide o que segue.",
+    "how": "Aqui eles se apresentam na ordem do trabalho. São uns dois minutos de leitura, com um carrossel sobre café como exemplo.",
+    "yourTurn": "Sua vez",
+    "brief": {
+      "text": "Escreva o tema e para quem é o carrossel. A equipe parte daí."
+    },
+    "agents": {
+      "research": {
+        "role": "Agente de pesquisa",
+        "text": "Procuro páginas sobre o seu tema, leio e resumo cada uma. O que foge do assunto fica de fora.",
+        "you": "Veja as fontes. Você pode tirar uma, aprovar a pesquisa ou escrever o que falta, e eu procuro de novo."
+      },
+      "story": {
+        "role": "Agente de história",
+        "text": "Com a pesquisa aprovada, decido o que abre o carrossel, o que vem em cada slide e como ele termina.",
+        "you": "Leia o roteiro antes de existir qualquer slide. Aprove ou diga o que mudar, e eu refaço."
+      },
+      "writing": {
+        "role": "Agente de texto",
+        "text": "Escrevo os slides a partir do roteiro. No fim, escrevo também a legenda do post.",
+        "you": "Mude os textos no próprio slide. Se preferir, selecione um trecho e me peça outra versão."
+      },
+      "design": {
+        "role": "Agente de design",
+        "text": "Cuido do visual e das imagens. Se os textos passam nas verificações, começo sem você pedir. Se algo precisa de correção, espero por você.",
+        "you": "Se eu estiver esperando, corrija o que a página mostra e aperte “Criar as imagens”. No slide, você muda as cores e, onde há imagem, troca ou me pede uma nova. Depois, aprove os slides um a um e finalize."
+      },
+      "review": {
+        "role": "Agente de revisão",
+        "text": "Leio o carrossel pronto como quem nunca viu o tema. Dou notas e mostro em que slide há algo para olhar.",
+        "you": "Aprove, ou peça mudanças e escolha a etapa para onde o carrossel volta. Aprovar não publica nada: depois você escolhe onde publicar ou baixa os arquivos.",
+        "youFiles": "Aprove, ou peça mudanças e escolha a etapa para onde o carrossel volta. Depois de aprovar, você baixa as imagens e o PDF."
+      },
+      "autopilot": {
+        "role": "Piloto automático",
+        "text": "Quando você me liga, aprovo as etapas no seu lugar enquanto as verificações passam. Se alguma não passa, eu paro e digo por quê. Na revisão final eu sempre paro: nada é publicado sem o seu sim.",
+        "you": "Ligue ou desligue na página de cada carrossel. Na tela de criar, você escolhe se os próximos já começam comigo."
+      }
+    },
+    "autopilotTitle": "Não quer aprovar cada etapa?",
+    "example": {
+      "topicLabel": "Tema",
+      "topic": "Por que o café perde o cheiro depois de aberto?",
+      "audienceLabel": "Para quem",
+      "audience": "Quem faz café em casa",
+      "sourcesTitle": "A pesquisa",
+      "kept": "fica",
+      "dropped": "fora do assunto",
+      "source1": "Como o ar muda o café torrado",
+      "source2": "Guia para guardar café em casa",
+      "source3": "A história das cafeterias",
+      "storyTitle": "O roteiro",
+      "slide1": "Seu café já não cheira como antes?",
+      "slide2": "O ar leva o aroma embora",
+      "slide3": "Luz e calor também atrapalham",
+      "slide4": "Guarde em pote bem fechado",
+      "slide5": "Como está o seu pote hoje?",
+      "slidesTitle": "O mesmo slide, só com o texto e depois com o visual",
+      "slideBody": "Longe da luz e do fogão.",
+      "reviewTitle": "A revisão",
+      "point": "Slide 3: o título fala de calor, mas o texto só explica a luz.",
+      "trackTitle": "Com o piloto automático ligado",
+      "approves": "aprova se as verificações passam",
+      "waits": "espera por você"
+    },
+    "end": {
+      "title": "Agora é com você",
+      "create": "Criar um carrossel",
+      "rename": "Mudar os nomes da equipe",
+      "renameHint": "Os nomes valem só para este estúdio. Dá para mudar quando quiser."
+    }
   }
 }

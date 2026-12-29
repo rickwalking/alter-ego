@@ -1,0 +1,18 @@
+---
+name: carousel_text_revision_repair
+version: "1.0.0"
+description: "Ask for the other language of a text that changed in one language only"
+
+template: |
+  Estes textos mudaram só num idioma: {{ places | join('; ') }}.
+  Os dois idiomas têm de dizer a mesma coisa. Responda de novo com o objeto JSON inteiro e o mesmo texto mudado nos dois
+  idiomas. Se a pessoa falou de um idioma só, responda "one_language": true.
+
+model:
+  temperature: 0.3
+  max_tokens: 32000
+
+metadata:
+  author: "content-team"
+  created_at: "2026-12-28"
+  tags: ["carousel", "content", "revision"]

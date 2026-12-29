@@ -41,6 +41,7 @@ from rag_backend.domain.constants.carousel_presentation import (
     MIN_REPEATED_SENTENCE_WORDS,
     MIN_WRONG_LANGUAGE_MARKERS,
 )
+from rag_backend.domain.text_language import without_shared_terms
 
 BOLD_MARK = "**"
 EMPTY_BOLD = "****"
@@ -270,7 +271,7 @@ def truncation_detail(text: str) -> str:
     closed = plain.rstrip(_TRAILING_CLOSERS)
     if not closed or closed[-1] not in _TERMINAL_PUNCTUATION:
         return "no closing punctuation"
-    words = _LETTER_WORD_PATTERN.findall(closed.casefold())
+    words = _WORD_PATTERN.findall(closed.casefold())
     if words and words[-1] in _DANGLING_CONNECTORS:
         return f'ends on "{words[-1]}"'
     return ""
@@ -289,8 +290,10 @@ def wrong_language_detail(text: str, *, portuguese: bool) -> str:
     (``looks_portuguese``: one marker plus an accented letter in 3+ words).
     The validator used to need 4+ words and 2+ markers, so short Portuguese
     EN headings ("Agentes de código mudam o review") passed unflagged while
-    the autofix treated them as untranslated.
+    the autofix treated them as untranslated. A term both languages use ("human in
+    the loop") says nothing.
     """
+    text = without_shared_terms(text)
     if not portuguese and looks_portuguese(text):
         return "reads as Portuguese"
     words = _LETTER_WORD_PATTERN.findall(plain_text(text).casefold())
@@ -317,8 +320,11 @@ def doubled_word_detail(text: str) -> str:
 
 
 def _connector_ending(text: str) -> str:
-    """The lowercase connector the text ends on, or "" ("Plano A" is a label)."""
-    words = _LETTER_WORD_PATTERN.findall(plain_text(text))
+    """The lowercase connector the text ends on, or "" ("Plano A" is a label).
+
+    A number is a word too: "Inaugurada em 1750" is whole.
+    """
+    words = _WORD_PATTERN.findall(plain_text(text))
     if not words:
         return ""
     last = words[-1]

@@ -22,6 +22,7 @@ import asyncio
 import re
 
 from rag_backend.agents.input_sanitizer import sanitize_web_content
+from rag_backend.agents.research_page_details import with_page_details
 from rag_backend.agents.research_relevance import (
     ResearchHit,
     hit_rejection,
@@ -69,7 +70,7 @@ async def enrich_sources(
     enriched = await _scrape_url_sources(sources, params.research_tool)
     await tell_work(RunWork(WORK_SEARCHING))
     enriched.extend(await _search_topic_sources(params.research_tool, params.topic))
-    return enriched
+    return await with_page_details(enriched, params.research_tool)
 
 
 def _is_scrapeable(source: dict[str, str]) -> bool:
@@ -110,7 +111,10 @@ async def _scrape_url_sources(
     sources: list[dict[str, str]],
     research_tool: ResearchTool,
 ) -> list[dict[str, str]]:
-    """Replace navigable sources' content with scraped page text, bounded."""
+    """Replace navigable sources' content with scraped page text, bounded.
+
+    The address that was the content is kept beside the text.
+    """
     out = [dict(source) for source in sources]
     semaphore = asyncio.Semaphore(MAX_CONCURRENT_SCRAPES)
     jobs = await _select_scrape_jobs(out)
@@ -118,6 +122,7 @@ async def _scrape_url_sources(
         *(_scrape_one(out[i]["content"], research_tool, semaphore) for i in jobs)
     )
     for index, scraped in zip(jobs, results, strict=True):
+        out[index][SOURCE_KEY_URL] = out[index]["content"]
         if scraped is not None:
             out[index]["content"] = scraped
     return out

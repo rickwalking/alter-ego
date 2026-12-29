@@ -57,6 +57,7 @@ export const FIELD_ERROR_MESSAGE_CODES: ReadonlySet<string> = new Set([
   "translation_shape_mismatch",
   "translation_not_english",
   "translation_missing",
+  "translation_differs",
   "proper_noun_casing",
   "visible_emoji_forbidden",
   "drafting_scaffold_present",
@@ -89,6 +90,12 @@ export const FIELD_ERROR_MESSAGE_CODES: ReadonlySet<string> = new Set([
   "cta_website_count_invalid",
   "emphasis_markup_locale_mismatch",
   "slide_artwork_missing",
+  "language_mixed",
+  "portuguese_missing",
+  "too_many_points",
+  "picture_blank",
+  "sources_without_details",
+  "closing_other_person",
 ]);
 
 /** Codes whose message needs the ``{limit}`` read from the backend. */

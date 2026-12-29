@@ -351,6 +351,22 @@ class TestModelTimeoutAndLanguage:
         assert _payload(outcome.slides[0], "pt")["body"] == _LONG_PT
         assert outcome.rejected == 2
 
+    # Scenario: A field is shortened in one language before the other
+    async def test_one_language_may_be_shorter_for_a_while(self) -> None:
+        slides = [content_slide(3, pt_body=_LONG_PT, en_body=_LONG_EN)]
+        fitter = FakeFitter(answers={"3:en:body": EN_ANSWERS[0]})
+
+        outcome = await fit_slides_to_budgets(
+            _command(
+                slides,
+                fitter,
+                lambda c: replace(c, excluded_fields=frozenset({(3, "pt", "body")})),
+            )
+        )
+
+        assert _payload(outcome.slides[0], "en")["body"] == EN_ANSWERS[0]
+        assert _payload(outcome.slides[0], "pt")["body"] == _LONG_PT
+
     async def test_excluded_field_is_never_asked(self) -> None:
         """Scenario: The owner's hook heading is never rewritten (excluded address)."""
         slides = [content_slide(3, pt_body=_LONG_PT, en_body=_LONG_EN)]

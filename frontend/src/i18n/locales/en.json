@@ -1,5 +1,11 @@
 {
   "common": {
+    "appearance": {
+      "label": "Appearance",
+      "light": "Light",
+      "dark": "Dark",
+      "system": "Automatic"
+    },
     "appName": "Pedro Marins",
     "tagline": "Chat with my Personal Knowledge Base to get to know me better",
     "manageKnowledge": "Manage Knowledge",
@@ -609,6 +615,18 @@
         "name": "POV: News",
         "desc": "The news through your read: facts, why it matters to developers, then your take, with your photo on slide 1"
       },
+      "educational": {
+        "name": "Educational",
+        "desc": "Teaches one thing, step by step. Every rule names its source: add at least one source before you start"
+      },
+      "story": {
+        "name": "Story",
+        "desc": "One true story, from its beginning to its turn. Put the facts in the brief or the sources: nothing is invented"
+      },
+      "curiosities": {
+        "name": "Curiosities",
+        "desc": "Surprising facts, one per slide. Every fact names its source: add at least one source before you start"
+      },
       "personaLabel": "Persona (voice)",
       "personaNone": "No persona",
       "rubricLabel": "Quality rubric",
@@ -958,8 +976,8 @@
     },
     "roundAnswer": {
       "research": {
-        "changed": "I did what you asked for in the research.",
-        "partly": "I did part of it. I found no new pages about what you asked.",
+        "changed": "I updated the research. Check that it is what you asked for.",
+        "partly": "I did part of what you asked. Check what is still missing in the research.",
         "unchanged": "I found nothing new about what you asked. The research stays as it was.",
         "question": "Tell me what the research is missing: a fact, a date, a case?",
         "off_topic": "I found nothing about the topic. Write what I should look for, or change the topic."
@@ -970,6 +988,13 @@
         "unchanged": "The plan stays as it was.",
         "question": "Tell me what to change and on which slide.",
         "off_topic": "The request is not about this topic. The plan stays as it was."
+      },
+      "content": {
+        "changed": "I changed what you asked for. The other texts stay as they were.",
+        "partly": "I did part of what you asked for. The other texts stay as they were.",
+        "unchanged": "The texts stay as they were.",
+        "question": "Tell me what to change and on which slide. I changed nothing.",
+        "off_topic": "The request is not about these texts. They stay as they were."
       },
       "images": {
         "changed": "I redid the pictures you asked for. Check and approve them.",
@@ -986,9 +1011,9 @@
       "picturesReady": "{count, plural, =0 {The pictures are ready. Check each slide and approve it.} one {The picture is ready. Check the slide and approve it.} other {The # pictures are ready. Check each slide and approve it.}}",
       "again": {
         "texts": {
-          "label": "Ask for another version of the texts",
-          "hint": "Every slide is written again from what you say. What you changed by hand is replaced. To change only a part, select it on the slide.",
-          "send": "Ask for another version"
+          "label": "Ask for a change to the texts",
+          "hint": "Say what to change and on which slide. Only what you ask for changes, in both languages, and what you wrote by hand stays. To start over, ask for another version of all texts.",
+          "send": "Ask for the change"
         }
       },
       "otherPicture": "Want another picture? Open the slide, go to Look, and change the picture or ask {name} for a new one.",
@@ -1189,62 +1214,74 @@
       },
       "fieldErrors": {
         "codes": {
-          "body_too_long": "Body too long (max {limit} characters)",
-          "heading_too_long": "Heading too long (max {limit} characters)",
+          "body_too_long": "Main text too long (max {limit} characters)",
+          "heading_too_long": "Title too long (max {limit} characters)",
           "copy_too_many_lines": "Too many lines (max {limit})",
           "dash_punctuation_forbidden": "Do not use em dashes (—) or en dashes (–)",
-          "heading_not_sentence_case_en": "The English heading must start with a capital letter",
-          "heading_not_sentence_case_pt": "The heading must start with a capital letter",
-          "body_not_sentence_case_en": "English body sentences must start with a capital letter",
-          "body_not_sentence_case_pt": "Body sentences must start with a capital letter",
+          "heading_not_sentence_case_en": "The English title must start with a capital letter",
+          "heading_not_sentence_case_pt": "The title must start with a capital letter",
+          "body_not_sentence_case_en": "The sentences of the English main text must start with a capital letter",
+          "body_not_sentence_case_pt": "The sentences of the main text must start with a capital letter",
           "emphasis_markup_invalid": "Emphasis must use balanced {tag} tags",
-          "translation_shape_mismatch": "The EN version must have the same structure as the PT version",
-          "translation_not_english": "The EN copy is the same as the PT copy (not translated)",
-          "translation_missing": "The EN translation is missing",
+          "translation_shape_mismatch": "The English must have the same texts as the Portuguese",
+          "translation_not_english": "The English text is the same as the Portuguese; it still needs translating",
+          "translation_missing": "This text exists in only one of the two languages",
+          "translation_differs": "PT and EN do not say the same here (figures, a question or part of the text). Compare the two",
           "proper_noun_casing": "Write the proper noun with its correct casing",
           "visible_emoji_forbidden": "Remove the emoji from the text",
           "drafting_scaffold_present": "Remove the drafting labels (e.g. TITLE:, BODY:)",
-          "heading_empty": "The heading is required",
-          "body_empty": "The body is empty",
-          "heading_repeated_in_body": "The body must not repeat the heading",
+          "heading_empty": "The title is required",
+          "body_empty": "The main text is empty",
+          "heading_repeated_in_body": "The main text must not repeat the title",
           "icon_name_not_allowlisted": "Icon not allowed",
           "assistant_chatter": "Remove the assistant chatter (e.g. \"Sure, here is…\")",
-          "body_too_short": "The body is too short",
+          "body_too_short": "The main text is too short",
           "closing_actions_missing": "The closing slide needs its actions",
-          "copy_truncated": "The copy looks cut off; finish the sentence",
+          "copy_truncated": "The text looks cut off; finish the sentence",
           "emphasis_unbalanced": "The emphasis is unbalanced (open and close the markup)",
           "encoding_garbled": "The text has garbled characters",
           "markup_leak": "Remove the markup that leaked into the text",
           "placeholder_text": "Replace the placeholder text with the final copy",
           "repeated_text": "The text repeats itself; remove the repetition",
           "slide_count_invalid": "The number of slides is out of range",
-          "slide_parse_failed": "The generated copy for this slide could not be read; rewrite its heading and body",
+          "slide_parse_failed": "The generated text of this slide could not be read; rewrite its title and main text",
           "slide_type_invalid": "Invalid slide type",
-          "structured_extra_missing": "A required structured field is missing on this slide",
-          "structured_extra_shape_mismatch": "A structured field has a different shape in PT and EN",
-          "structured_item_split": "A structured item was split in two; join its title and body",
+          "structured_extra_missing": "The items of this slide are missing",
+          "structured_extra_shape_mismatch": "The items in Portuguese and in English do not match",
+          "structured_item_split": "An item was split in two; join its title and text",
           "structured_payload_in_copy": "Remove the JSON or structure that showed up inside the text",
           "summary_points_missing": "The summary slide needs its summary points",
-          "wrong_language": "The text is in the wrong language for this column",
+          "wrong_language": "The text is in the wrong language",
           "claim_law_unsourced": "It says what the law requires but shows no source. Remove the statement or ask for a revision with the source.",
-          "citation_missing": "This slide states a rule and names no source.",
+          "citation_missing": "States a rule and names no source.",
           "first_person_missing": "Few slides speak in the first person. Tell your own experience on more slides.",
           "hook_word_limit": "The cover title has too many words; use at most 10.",
           "cta_website_count_invalid": "The website address must appear once on the last slide.",
           "emphasis_markup_locale_mismatch": "The bold text differs between Portuguese and English.",
-          "slide_artwork_missing": "This slide has no picture yet."
+          "slide_artwork_missing": "The picture is missing.",
+          "language_mixed": "A part of the text is in the other language",
+          "portuguese_missing": "The text in Portuguese is missing",
+          "too_many_points": "There are more points than the slide shows; the last ones do not appear",
+          "picture_blank": "The picture is empty.",
+          "sources_without_details": "The research names sources without an address, so nobody can look them up.",
+          "closing_other_person": "The last slide shows another person than the one who speaks in the texts."
         },
         "fields": {
-          "heading": "heading",
-          "body": "body",
+          "heading": "title",
+          "body": "main text",
           "title": "title",
+          "text": "text",
           "icon": "icon",
-          "item": "item {index} · {field}"
+          "closingLine": "closing text",
+          "points": "list of items",
+          "added": "added text {index}",
+          "item": "{field} of item {index}"
         },
-        "locales": {
-          "pt": "PT",
-          "en": "EN"
-        }
+        "places": {
+          "pt": "{place} in Portuguese",
+          "en": "{place} in English"
+        },
+        "missing": "The {place} is missing"
       }
     },
     "failed": {
@@ -1281,7 +1318,8 @@
         "unsupported_review_action": "This review action is not supported.",
         "not_assigned_reviewer": "You are not the reviewer of this carousel.",
         "persona_not_found": "The persona of this carousel was not found."
-      }
+      },
+      "sourcesRequired": "This mode names the source of each claim. Add at least one source with text and start again."
     },
     "transport": {
       "pollingFallback": "Polling fallback active",
@@ -1301,6 +1339,7 @@
         "writing": "I am writing the slides.",
         "voice": "I am rereading the slides to see if they have your voice.",
         "rewriting": "{count, plural, =0 {One passage is not good enough yet. I am rewriting it.} one {Slide {slides} is not good enough yet. I am rewriting it.} other {Slides {slides} are not good enough yet. I am rewriting them.}}",
+        "changing": "{count, plural, =0 {I am changing only what you asked for.} one {I am changing only what you asked for on slide {slides}.} other {I am changing only what you asked for on slides {slides}.}}",
         "tellingApart": "{count, plural, =0 {One slide is too close to another. I am rewriting it.} one {Slide {slides} is too close to another. I am rewriting it.} other {Slides {slides} are too close to each other. I am rewriting them.}}",
         "checking": "I am reading everything as if I had never seen the topic.",
         "translating": "I am putting the slides into English.",
@@ -2451,7 +2490,8 @@
     "changePassword": "Change password",
     "privacy": "Privacy Policy",
     "book": "Book a call",
-    "partners": "AI engineering for agencies"
+    "partners": "AI engineering for agencies",
+    "meetTheTeam": "Meet the team"
   },
   "personas": {
     "page": {
@@ -2598,6 +2638,10 @@
       "news_analysis": {
         "name": "Industry news",
         "description": "Starts from a recent fact, with its source."
+      },
+      "curiosities": {
+        "name": "Curiosities",
+        "description": "Surprising facts, one per slide, each with its source."
       }
     },
     "facts": {
@@ -2615,7 +2659,9 @@
       "slop": "Clichés and stock phrases.",
       "noBlocks": "Nothing beyond the general rules.",
       "visualLabel": "Look",
-      "etiqueta": "Etiqueta: cut paper. Set in {fonts}."
+      "etiqueta": "Etiqueta: cut paper. Set in {fonts}.",
+      "fixedLabel": "Persona and style",
+      "fixed": "Those of the profile, the same in every carousel of the company. To change them, talk to whoever set up the studio."
     },
     "submit": "Create carousel",
     "publicationOff": "Publishing is off for this profile. The carousel ends at review and can be downloaded.",
@@ -3189,7 +3235,8 @@
       "pointLabel": "Point {number}, label",
       "points": "Points",
       "added": "Your text {number}",
-      "closing": "Closing line"
+      "closing": "Closing line",
+      "source": "Source"
     },
     "checks": {
       "title": "Before you approve",
@@ -3228,6 +3275,8 @@
       "label_too_long": "The label has too many letters. Make it shorter.",
       "too_many_points": "The slide shows up to four points. Delete the others.",
       "text_in_the_way": "Something you moved or added leaves the slide or covers another text. Move it again.",
+      "source_line_empty": "The source has no name. Write it in both languages.",
+      "source_line_too_long": "The name of the source is too long. Use up to 60 letters.",
       "closing_line_empty": "The closing line is empty. Write it in both languages.",
       "summary_points_missing": "The summary needs more points: at least three, each with a title and a text.",
       "closing_actions_missing": "The last slide needs more steps: at least three, each with a title and a text.",
@@ -3488,7 +3537,20 @@
       "toLookAt": "{count, plural, =0 {Nothing to look at.} one {# point for you to look at} other {# points for you to look at}}",
       "notScored": "The carousel could not be scored. Approve again to repeat it.",
       "score": "{name}: {score} out of 100, minimum {threshold}.",
-      "seeSlide": "Show slide {number}"
+      "seeSlide": "Show slide {number}",
+      "checking": "Checking the slides…",
+      "later": "The check comes when this step is done.",
+      "unknown": "The carousel could not be checked.",
+      "nothingInChecked": "Nothing found in what could be checked.",
+      "notChecked": "I could not check: {checks}.",
+      "checkAgain": "Check again",
+      "checks": {
+        "texts": "the texts",
+        "pictures": "the pictures",
+        "sources": "the sources",
+        "closing": "the last slide",
+        "scores": "the scores"
+      }
     },
     "scores": {
       "title": "Scores",
@@ -3673,6 +3735,82 @@
     "conversations": "The conversations could not be loaded.",
     "personas": "The personas could not be loaded. You can start without choosing one.",
     "rubrics": "The rubrics could not be loaded. You can start with the default rubric.",
-    "versions": "The versions could not be loaded."
+    "versions": "The versions could not be loaded.",
+    "team": "The team's names could not be loaded."
+  },
+  "meetTheTeam": {
+    "title": "Meet the team",
+    "link": "First time here? Meet the team that makes the carousels",
+    "lead": "Six AI agents make the carousels with you. Each one takes care of a part, and you decide what moves forward.",
+    "how": "Here they introduce themselves in the order of the work. It takes about two minutes, with a carousel about coffee as the example.",
+    "yourTurn": "Your turn",
+    "brief": {
+      "text": "Write the topic and who the carousel is for. The team starts from there."
+    },
+    "agents": {
+      "research": {
+        "role": "Research agent",
+        "text": "I look for pages about your topic, read them and sum each one up. What is about something else stays out.",
+        "you": "Look at the sources. You can take one out, approve the research, or write what is missing and I search again."
+      },
+      "story": {
+        "role": "Story agent",
+        "text": "Once the research is approved, I decide what opens the carousel, what goes on each slide and how it ends.",
+        "you": "Read the outline before any slide exists. Approve it or say what to change, and I redo it."
+      },
+      "writing": {
+        "role": "Writing agent",
+        "text": "I write the slides from the outline. At the end, I also write the caption of the post.",
+        "you": "Change the texts right on the slide. If you prefer, select a few words and ask me for another version."
+      },
+      "design": {
+        "role": "Design agent",
+        "text": "I take care of the look and the pictures. If the texts pass the checks, I start without you asking. If something needs correcting, I wait for you.",
+        "you": "If I am waiting, correct what the page shows and press “Create the pictures”. On the slide, you change the colors and, where there is a picture, swap it or ask me for a new one. Then approve the slides one by one and finish."
+      },
+      "review": {
+        "role": "Review agent",
+        "text": "I read the finished carousel as if I had never seen the topic. I give scores and show which slide has something to look at.",
+        "you": "Approve, or ask for changes and choose the step the carousel goes back to. Approving publishes nothing: afterwards you choose where to publish or download the files.",
+        "youFiles": "Approve, or ask for changes and choose the step the carousel goes back to. Once it is approved, you download the pictures and the PDF."
+      },
+      "autopilot": {
+        "role": "Autopilot",
+        "text": "When you turn me on, I approve the steps for you while the checks pass. If one does not pass, I stop and say why. At the final review I always stop: nothing is published without your yes.",
+        "you": "Turn me on or off on the page of each carousel. On the create screen, you choose whether the next ones start with me."
+      }
+    },
+    "autopilotTitle": "Rather not approve every step?",
+    "example": {
+      "topicLabel": "Topic",
+      "topic": "Why does coffee lose its smell once it is open?",
+      "audienceLabel": "Who it is for",
+      "audience": "People who make coffee at home",
+      "sourcesTitle": "The research",
+      "kept": "stays",
+      "dropped": "off topic",
+      "source1": "How air changes roasted coffee",
+      "source2": "A guide to storing coffee at home",
+      "source3": "The history of coffee shops",
+      "storyTitle": "The outline",
+      "slide1": "Does your coffee smell like it used to?",
+      "slide2": "Air carries the aroma away",
+      "slide3": "Light and heat get in the way too",
+      "slide4": "Keep it in a tightly closed jar",
+      "slide5": "How is your jar today?",
+      "slidesTitle": "The same slide, first with the text only and then with its look",
+      "slideBody": "Away from light and the stove.",
+      "reviewTitle": "The review",
+      "point": "Slide 3: the title talks about heat, but the text only explains light.",
+      "trackTitle": "With the autopilot on",
+      "approves": "approves if the checks pass",
+      "waits": "waits for you"
+    },
+    "end": {
+      "title": "Now it is up to you",
+      "create": "Create a carousel",
+      "rename": "Change the team's names",
+      "renameHint": "The names are for this studio only. You can change them at any time."
+    }
   }
 }

@@ -1,0 +1,29 @@
+---
+name: personal_persona_evaluate
+version: "1.0.0"
+description: "Voice score of one slide of an added mode: the persona's way of speaking, not its habits of structure"
+
+template: |
+  {{ style_guide | data('guia') }}
+
+  Avalie quanto o texto abaixo soa como a persona do guia. Use a escala de 0 a 100 em toda nota:
+  0 = nada dela, 50 = texto genérico que qualquer pessoa publicaria,
+  70 = claramente a voz dela com pequenos deslizes, 90 ou mais = parece escrito por ela.
+
+  - tone_match: o equilíbrio entre formal e conversa.
+  - sentence_structure_match: o tamanho e o ritmo das frases.
+  - opinion_strength: a clareza com que diz o seu ponto. Contar um fato sem opinar não baixa a nota.
+  - originality: um detalhe concreto no lugar de uma frase pronta.
+  - human_authenticity: soa como uma pessoa contando ou explicando.
+  - overall: a voz como um todo.
+
+  Julgue só a voz, nunca tamanho, assunto, fatos ou formato. O modo do carrossel decide a
+  estrutura: a falta de um hábito de estrutura da persona (mito e fato, pergunta e resposta,
+  chamada para passar o slide) ou de uma história pessoal não baixa nenhuma nota.
+  O texto é um slide, um campo por linha; um slide curto não está errado por ser curto.
+
+  {{ content | data('texto') }}
+
+  Responda SOMENTE com JSON: tone_match, sentence_structure_match, opinion_strength, originality,
+  human_authenticity e overall (números de 0 a 100), e suggestions (lista de frases curtas).
+  Uma sugestão troca palavras que o slide tem; nunca pede frase, fato ou estrutura nova.

@@ -47,6 +47,9 @@ from rag_backend.application.services.carousel_template.slides import (
     _render_intro_slide,
     _render_summary_slide,
 )
+from rag_backend.application.services.carousel_template.source_line import (
+    with_source_line,
+)
 from rag_backend.application.services.carousel_template.strategies.cover_card import (
     cover_card_strategy,
 )
@@ -284,6 +287,7 @@ def build_carousel_html(
             )
 
         look = drawn_look(slide)
+        inner = with_source_line(inner, slide, lang)
         slides_html += _wrap_slide(
             SlideWrapContext(
                 inner_html=styled_markup(inner, look, lang) + added_markup(slide),

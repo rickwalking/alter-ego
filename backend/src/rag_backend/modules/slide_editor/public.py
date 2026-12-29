@@ -125,7 +125,11 @@ from rag_backend.modules.slide_editor.infrastructure.model_writer import (
     ModelWriter,
     WriterBrief,
 )
-from rag_backend.modules.slide_editor.infrastructure.open_edits import has_open_edits
+from rag_backend.modules.slide_editor.infrastructure.open_edits import (
+    StateReader,
+    has_open_edits,
+    open_edits,
+)
 from rag_backend.modules.slide_editor.infrastructure.picture_designer import (
     ModelDesigner,
 )
@@ -187,6 +191,7 @@ __all__ = [
     "SlidePictures",
     "SlideWork",
     "SlidesHeldError",
+    "StateReader",
     "Suggestion",
     "VersionKind",
     "Wish",
@@ -210,6 +215,7 @@ __all__ = [
     "newest_by_slide",
     "newly_approved",
     "open_deck",
+    "open_edits",
     "overflowing",
     "photo_library",
     "picture_being_changed",

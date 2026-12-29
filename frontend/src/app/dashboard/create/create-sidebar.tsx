@@ -21,7 +21,7 @@ import {
 import { SLIDE_DESIGNS } from "@/constants/slide-designs";
 import { AutopilotDefaultSwitch } from "@/modules/studio-team";
 import {
-  CONTENT_MODES,
+  CONTENT_MODE_KEYS,
   IMAGE_PRESETS,
   POV_TEMPLATES,
 } from "@/constants/create";
@@ -40,13 +40,6 @@ export interface CreateSidebarProps {
   error: string | null;
   /** Takes the place of the button once the carousel is created. */
   notice?: React.ReactNode;
-}
-
-function modeKey(form: CreateCarouselFormState): string {
-  if (form.contentMode === CONTENT_MODES.POV_NEWS) {
-    return "povNews";
-  }
-  return isPovForm(form) ? "pov" : "radar";
 }
 
 function useTemplateName(form: CreateCarouselFormState): string {
@@ -82,7 +75,10 @@ export function CreateSidebar({
   const preset = IMAGE_PRESETS.find((p) => p.value === form.imagePreset);
 
   const summaryRows = [
-    { label: t("mode.summaryLabel"), value: t(`mode.${modeKey(form)}.name`) },
+    {
+      label: t("mode.summaryLabel"),
+      value: t(`mode.${CONTENT_MODE_KEYS[form.contentMode]}.name`),
+    },
     { label: t("design.title"), value: designName },
     { label: t("summary.template"), value: templateName },
     { label: t("summary.theme"), value: form.theme },

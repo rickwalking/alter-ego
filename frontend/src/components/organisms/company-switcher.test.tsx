@@ -23,11 +23,13 @@ const PERSONAL: Deployment = {
   personal: true,
   company: null,
   switchable: true,
+  appearance: "light",
 };
 const CHOSEN: Deployment = {
   personal: false,
   company: COMPANY,
   switchable: true,
+  appearance: "light",
 };
 
 const apiCall = vi.hoisted(() => vi.fn<(path: string) => Promise<unknown>>());
