@@ -12,9 +12,9 @@ from rag_backend.application.services.carousel_template.helpers import _render_i
 from rag_backend.application.services.carousel_template.identity import (
     SlideIdentity,
     closing_line,
+    signed_names,
     slide_identity,
 )
-from rag_backend.application.services.carousel_template.pov_shell import handle_html
 from rag_backend.application.services.carousel_template.slide_number import (
     format_slide_counter,
 )
@@ -52,9 +52,8 @@ class CtaFollowStrategy:
   <div class="slide-content slide-closing pov-cta">
     <div class="closing-card creator-card pov-cta-card">
       <div class="slide-number">{counter}</div>
-      <p class="pov-cta-sentence">{sentence_html}</p>{_avatar_html(identity)}
-      <div class="closing-name">{html.escape(identity.name, quote=True)}</div>
-      <div class="closing-handle">{handle_html(project)}</div>{_website_html(identity)}
+      <p class="pov-cta-sentence">{sentence_html}</p>{_avatar_html(identity)}\
+{signed_names(identity)}{_website_html(identity)}
     </div>
   </div>"""
 

@@ -419,14 +419,14 @@ describe("opening", () => {
   });
 
   // Scenario: The slides cannot be opened
-  it("says that the slides are not written yet", async () => {
+  it("says that the slides cannot be edited yet", async () => {
     api.instead.open = () =>
       HttpResponse.json(
         { detail: { code: "slides_not_ready", slide_index: null, issues: [] } },
         { status: REFUSED },
       );
     render();
-    expect(await screen.findByText(/not written yet/)).toBeInTheDocument();
+    expect(await screen.findByText(/cannot be edited yet/)).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Try again" })).toBeNull();
     expect(screen.getByRole("link", { name: /Back/ })).toHaveAttribute(
       "href",

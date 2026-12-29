@@ -183,6 +183,8 @@ export const OWN_ISSUE_CODES: ReadonlySet<string> = new Set([
   "source_line_too_long",
   "label_too_long",
   "too_many_points",
+  "signature_name_missing",
+  "signature_handle_missing",
   "hook_word_limit",
   "first_person_missing",
   "citation_missing",

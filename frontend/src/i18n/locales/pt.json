@@ -2507,7 +2507,32 @@
         "sample": "Escreva a amostra ou remova-a.",
         "tone": "Cada valor de tom deve ficar entre 0 e 1.",
         "invalid": "Este valor não é válido.",
-        "save": "Não foi possível salvar a persona. Confira os campos e tente de novo."
+        "save": "Não foi possível salvar a persona. Confira os campos e tente de novo.",
+        "identity": "Confira a assinatura: o @ aceita letras, números, ponto, hífen e sublinhado, e o site não tem espaços.",
+        "photo": "Não foi possível ler esta foto. Escolha outra em JPG, PNG ou WebP."
+      },
+      "identity": {
+        "title": "Quem assina os carrosséis",
+        "hint": "Aparece no último slide e no fim dos textos. O que ficar vazio não aparece, e nada é preenchido com os dados do dono do estúdio. Vale para carrosséis novos.",
+        "name": "Nome público",
+        "handle": "@ do perfil",
+        "website": "Site (opcional)",
+        "photo": "Foto",
+        "photoHint": "JPG, PNG ou WebP. Fica quadrada.",
+        "choosePhoto": "Escolher foto",
+        "removePhoto": "Tirar a foto",
+        "photoAlt": "Foto da persona",
+        "closing": "Frase final",
+        "closingHint": "Escreva '{'handle'}' onde deve aparecer o @. Sem frase, o carrossel usa uma neutra.",
+        "goals": {
+          "follow": "Para seguir",
+          "send": "Para enviar a alguém",
+          "comment": "Para comentar"
+        },
+        "languages": {
+          "pt": "em português",
+          "en": "em inglês"
+        }
       }
     },
     "tone": {
@@ -2841,7 +2866,7 @@
       "waiting": "Há mudanças no editor de slides que ainda não foram aplicadas. Se você aprovar agora, elas ficam de fora.",
       "waitingLink": "Finalizar ou desfazer as mudanças",
       "loading": "Abrindo os slides",
-      "notReady": "Os slides ainda não foram escritos. Volte quando os textos estiverem prontos.",
+      "notReady": "Ainda não dá para editar os slides. Esta página os abre sozinha quando estiverem prontos.",
       "failed": "Não foi possível abrir os slides.",
       "retry": "Tentar de novo",
       "back": "Voltar ao carrossel"
@@ -3205,7 +3230,9 @@
       "source_line_too_long": "O nome da fonte tem letras demais. Use até 60.",
       "closing_line_empty": "A frase final está vazia. Escreva nos dois idiomas.",
       "summary_points_missing": "Faltam pontos no resumo: são pelo menos três, cada um com título e texto.",
-      "closing_actions_missing": "Faltam passos no slide final: são pelo menos três, cada um com título e texto."
+      "closing_actions_missing": "Faltam passos no slide final: são pelo menos três, cada um com título e texto.",
+      "signature_name_missing": "A persona não tem nome público, então o slide sai sem nome. Escreva em Assinatura ou preencha na persona.",
+      "signature_handle_missing": "A persona não tem @ do perfil, então o slide sai sem ele. Escreva em Assinatura ou preencha na persona."
     },
     "versions": {
       "title": "Versões",
@@ -3411,6 +3438,23 @@
       "title": "Cores só deste item",
       "accent": "Ícone ou número",
       "boxes": "Caixa ou etiqueta"
+    },
+    "signature": {
+      "title": "Assinatura",
+      "hint": "Quem assina o último slide. O que você mudar aqui vale só para este carrossel, nos dois idiomas.",
+      "name": "Nome",
+      "handle": "@ do perfil",
+      "website": "Site",
+      "leftOut": "Não aparece no slide",
+      "photoOwn": "O slide mostra a foto de quem assina.",
+      "photoMissing": "Quem assina não tem foto. O slide sai sem ela.",
+      "photoNone": "O slide sai sem foto.",
+      "photoChosen": "O slide mostra a foto que você escolheu.",
+      "choosePhoto": "Escolher foto",
+      "noPhoto": "Tirar a foto",
+      "photoTitle": "Foto da assinatura",
+      "photoHint": "Envie uma foto sua ou use uma imagem deste carrossel. Ela aparece pequena, ao lado do nome.",
+      "reset": "Voltar à assinatura da persona"
     }
   },
   "reviewPage": {

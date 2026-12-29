@@ -12,6 +12,12 @@ from typing import Annotated, Literal
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, ValidationError
 
 from rag_backend.domain.constants.carousel import SHARED_IMAGES_DIR_NAME
+from rag_backend.domain.models.author_identity import (
+    NO_PHOTO,
+    PublicHandle,
+    PublicName,
+    PublicSite,
+)
 from rag_backend.domain.slide_fonts import FamilyName
 from rag_backend.domain.text_sizes import TEXT_SIZES_KEY, with_text_sizes
 
@@ -167,6 +173,25 @@ class PartColors(_Part):
     boxes: Color | None = None
 
 
+class Signature(_Part):
+    """Who signs this carousel, where a person wrote it on the last slide.
+
+    A part that is None is the persona's or the studio's own; an empty one is left out.
+    """
+
+    name: PublicName | None = None
+    handle: PublicHandle | None = None
+    website: PublicSite | None = None
+    photo: PictureName | Literal["none"] | None = None
+
+    @property
+    def photo_file(self) -> str | None:
+        """The file of the chosen photo; empty for no photo, None for the own one."""
+        if self.photo is None:
+            return None
+        return "" if self.photo == NO_PHOTO else chosen_file(self.photo)
+
+
 TextStyles = Annotated[dict[Path, TextStyle], Field(max_length=MAX_STYLED_TEXTS)]
 WordStyles = Annotated[
     dict[Path, Annotated[list[WordStyle], Field(max_length=MAX_STYLED_WORDS)]],
@@ -200,6 +225,9 @@ class SlideLook(_Part):
 
     parts: PartsColors = Field(default_factory=dict)
     """The items with an icon or a box of their own colour."""
+
+    signature: Signature | None = None
+    """Only read on the last slide."""
 
     @property
     def recolors(self) -> bool:
@@ -318,6 +346,7 @@ __all__ = [
     "PartColors",
     "PhotoCredit",
     "Shade",
+    "Signature",
     "SlideLook",
     "TextStyle",
     "WordStyle",

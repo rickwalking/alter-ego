@@ -143,6 +143,8 @@ CODE_SOURCE_TOO_LONG = "source_line_too_long"
 CODE_TOO_MANY_POINTS = "too_many_points"
 CODE_LABEL_TOO_LONG = "label_too_long"
 CODE_PHOTO_MISSING = "slide_photo_missing"
+CODE_NAME_MISSING = "signature_name_missing"
+CODE_HANDLE_MISSING = "signature_handle_missing"
 CODE_WORDS_CHANGED = "words_changed"
 CODE_NO_WORDS = "no_words_selected"
 CODE_NO_SUGGESTION = "no_suggestion"
@@ -151,8 +153,10 @@ CODE_WRITER_UNAVAILABLE = "writer_unavailable"
 __all__ = [
     "CODE_BANNED_PHRASE",
     "CODE_DRAWS_ITS_OWN",
+    "CODE_HANDLE_MISSING",
     "CODE_LABEL_TOO_LONG",
     "CODE_LINE_EMPTY",
+    "CODE_NAME_MISSING",
     "CODE_NOTHING_TO_FINISH",
     "CODE_NO_PICTURES_LEFT",
     "CODE_NO_SUGGESTION",

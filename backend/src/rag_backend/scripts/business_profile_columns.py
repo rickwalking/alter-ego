@@ -1,10 +1,10 @@
-"""One-shot: add the business profile columns to ``carousel_projects`` on prod.
+"""One-shot: add the business profile and author columns on prod.
 
 Usage (in the freshly built backend image, Postgres up, app stack down):
     python -m rag_backend.scripts.business_profile_columns --apply --verify
     python -m rag_backend.scripts.business_profile_columns --verify
 
-Exit codes: 0 ok, 1 ``--verify`` found a column missing on the existing table,
+Exit codes: 0 ok, 1 ``--verify`` found a column missing on an existing table,
 2 usage error. Safe to re-run.
 """
 

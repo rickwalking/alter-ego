@@ -151,17 +151,13 @@ def _build_caption_html(
         return ""
     esc = html_module.escape
     author = project.creator_name or slide_identity(project).handle
+    signed = f"<strong>{esc(author, quote=True)}</strong> " if author else ""
     hashtags = ""
     words = caption.split()
     hashtag_words = [w for w in words if w.startswith("#")]
     if hashtag_words:
         hashtags = f'<div class="caption-hashtags">{" ".join(hashtag_words)}</div>'
-    return (
-        f'<div class="caption">'
-        f"<strong>{esc(author, quote=True)}</strong> "
-        f"{esc(caption, quote=True)}{hashtags}"
-        f"</div>"
-    )
+    return f'<div class="caption">{signed}{esc(caption, quote=True)}{hashtags}</div>'
 
 
 @dataclass(frozen=True)
