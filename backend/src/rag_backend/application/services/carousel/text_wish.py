@@ -52,7 +52,6 @@ from rag_backend.domain.constants.content_feedback import (
 )
 from rag_backend.domain.constants.workflow_state_fields import (
     STATE_FIELD_LOCALIZED_SLIDES,
-    STATE_FIELD_RESEARCH_FINDINGS,
     STATE_FIELD_SLIDE_DRAFTS,
     STATE_FIELD_SLIDE_INDEX,
 )
@@ -154,7 +153,7 @@ def _request(
         wish=wishes[-1],
         earlier=tuple(wishes[:-1]),
         open_slides=_open_slides(wishes[-1], texts),
-        facts=known_facts(state.get(STATE_FIELD_RESEARCH_FINDINGS)),
+        facts=known_facts(state),
         own_story="\n".join(each for each in told if each),
         voice=step.voice,
     )
