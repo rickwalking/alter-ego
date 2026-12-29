@@ -1,6 +1,6 @@
 # AE-0781 — Both languages of a carousel say the same
 
-Status: In Development
+Status: Dev Complete
 Tier: T1
 Priority: High
 Type: Bug

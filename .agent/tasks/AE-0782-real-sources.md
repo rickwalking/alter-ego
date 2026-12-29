@@ -1,6 +1,6 @@
 # AE-0782 — A source a carousel shows is a real one
 
-Status: In Development
+Status: Dev Complete
 Tier: T1
 Priority: High
 Type: Bug
