@@ -12,6 +12,8 @@ vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
 
 const PATIENT = { timeout: 4000 };
 const LIST = "summary_points";
+const HALF = `${LIST}[0].body`;
+const ICON = "circle-check";
 const FEW = /The summary needs more points/;
 const START = /^Create the pictures/;
 let api: SlideEditorApi;
@@ -145,6 +147,43 @@ describe("a list with too few points", () => {
     expect(
       within(checks).getByRole("button", { name: "Go to the text" }),
     ).toBeInTheDocument();
+  });
+
+  // Scenario: A point that is half written leads to its empty text
+  it("leads to the text a half-written point still needs", async () => {
+    const [first, ...others] = api.slides;
+    const point = { [`${LIST}[0].title`]: "Um", [`${LIST}[0].body`]: "" };
+    if (first) {
+      const { pt, en } = first.texts;
+      const texts = { pt: { ...pt, ...point }, en: { ...en, ...point } };
+      api.slides = [{ ...first, texts, lists: { [LIST]: ["eye"] } }, ...others];
+    }
+    api.found = [{ ...fewPoints("pt"), slide_index: 1, field: HALF }];
+    await open();
+    const checks = screen.getByRole("region", { name: "Before you approve" });
+    expect(within(checks).getAllByRole("button")).toHaveLength(1);
+    await userEvent.click(
+      within(checks).getByRole("button", { name: "Go to the text" }),
+    );
+    await userEvent.type(screen.getByRole("textbox"), "Escrito");
+    await waitFor(
+      () => expect(api.slides[0]?.texts.pt?.[HALF]).toBe("Escrito"),
+      PATIENT,
+    );
+    expect(Object.keys(api.slides[0]?.lists ?? {})).toEqual([LIST]);
+  });
+
+  it("adds a point to the list when the named text is gone", async () => {
+    api.found = [{ ...fewPoints("pt"), slide_index: 1, field: HALF }];
+    await open();
+    const checks = screen.getByRole("region", { name: "Before you approve" });
+    await userEvent.click(
+      within(checks).getByRole("button", { name: "Add a point" }),
+    );
+    await waitFor(
+      () => expect(api.slides[0]?.lists).toEqual({ [LIST]: [ICON] }),
+      PATIENT,
+    );
   });
 
   it("offers nothing when the texts are published", async () => {

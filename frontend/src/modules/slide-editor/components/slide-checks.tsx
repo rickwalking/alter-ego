@@ -8,6 +8,7 @@ import { useReadability } from "../hooks/use-readability";
 import { useTextName } from "../hooks/use-text-name";
 import { openFinding } from "../lib/holds";
 import { issuesOf } from "../lib/issues";
+import { listNamed } from "../lib/points";
 import type { EditorPartProps, EditorView, IssueRowProps } from "../types";
 import { MissingPoints } from "./missing-points";
 
@@ -20,6 +21,7 @@ function IssueRow({
   const textOf = useIssueText();
   const nameOf = useTextName();
   const { locale, field } = issue;
+  const list = field && listNamed(view.slide, field);
   const place = [locale?.toUpperCase(), field ? nameOf(field) : null]
     .filter(Boolean)
     .join(" · ");
@@ -40,8 +42,8 @@ function IssueRow({
           {t("open")}
         </button>
       ) : null}
-      {field && POINTS_MISSING.has(issue.code) ? (
-        <MissingPoints view={view} list={field} />
+      {list && !onOpen && POINTS_MISSING.has(issue.code) ? (
+        <MissingPoints view={view} list={list} />
       ) : null}
     </li>
   );

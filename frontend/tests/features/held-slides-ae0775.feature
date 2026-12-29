@@ -26,6 +26,12 @@ Feature: Slides that hold the pictures
     Then the new point is open to be written
     And the check asks for the text that is still empty next
 
+  Scenario: A point that is half written leads to its empty text
+    Given a point with a title and without a text, and a check that names that text
+    When the slide is open
+    Then the check has one link, to the empty text
+    And no list with another name is ever added to the slide
+
   Scenario: A list with too few points is one finding
     Given a list has too few points in both languages
     When the slide is open

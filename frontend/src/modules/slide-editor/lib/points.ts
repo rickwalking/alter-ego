@@ -23,6 +23,11 @@ export function listOf(slide: SlideWork, path: string): string | undefined {
   return Object.keys(slide.lists).find((list) => path.startsWith(`${list}[`));
 }
 
+/** The list a finding is about: it names the list, or a text of one of its points. */
+export function listNamed(slide: SlideWork, field: string): string | undefined {
+  return field in slide.lists ? field : listOf(slide, field);
+}
+
 /** Whether the points of a list have a label of their own beside them. */
 export function hasLabels(slide: SlideWork, list: string): boolean {
   return Object.values(slide.texts).some((own) =>
