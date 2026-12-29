@@ -49,7 +49,12 @@ ROLE_SLIDE_TYPES: dict[str, frozenset[str]] = {
 }
 KNOWN_ROLES: frozenset[str] = frozenset(ROLE_SLIDE_TYPES)
 CITED_ROLES: frozenset[str] = frozenset({ROLE_RULE, ROLE_TWIST})
-ROLES_WITH_POINTS: frozenset[str] = frozenset({ROLE_OVERVIEW, ROLE_SAVE})
+POINT_LIST_OF_ROLE: dict[str, str] = {
+    ROLE_OVERVIEW: "summary_points",
+    ROLE_SAVE: "summary_points",
+    ROLE_NEWS: "summary_points",
+    ROLE_VERDICT: "actions",
+}
 
 VIOLATION_HOOK_WORD_LIMIT = "hook_word_limit"
 VIOLATION_FIRST_PERSON_MISSING = "first_person_missing"
@@ -58,7 +63,7 @@ VIOLATION_CITATION_MISSING = "citation_missing"
 __all__ = [
     "CITED_ROLES",
     "KNOWN_ROLES",
-    "ROLES_WITH_POINTS",
+    "POINT_LIST_OF_ROLE",
     "ROLE_CTA",
     "ROLE_HOOK",
     "ROLE_IMPACT",

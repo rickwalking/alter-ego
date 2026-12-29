@@ -1,0 +1,68 @@
+Feature: A list slide fits its page and its points are whole sentences
+  A summary or closing slide showed 750 characters above its points, lost its
+  heading at the top of the page and had points cut in the middle of a sentence.
+
+  Scenario: The main text of a list slide has a limit
+    Given a contract whose summary and closing slides must have points
+    When a main text is longer than the limit
+    Then the check names it, and the writer and the editor are told the same limit
+
+  Scenario: A contract without points keeps its texts
+    Given a contract that asks for no points
+    When a summary slide has a long main text
+    Then nothing holds it
+
+  Scenario: A list slide with every text at its limit fits the page
+    Given a summary slide with four points, all texts as long as allowed
+    When the files are made
+    Then nothing leaves the page
+
+  Scenario: The export refuses a text that leaves the page at the top
+    Given a summary slide whose main text pushes the heading out of the page
+    When the files are made
+    Then the export is refused and names the slide
+
+  Scenario: The editor refuses to approve a slide that does not fit
+    Given a slide nobody changed whose text leaves the page
+    When it is approved
+    Then the approval is refused and names the slide
+
+  Scenario: A finished carousel keeps its slides
+    Given a finished carousel with a slide that does not fit
+    When it is approved again without a change
+    Then it is not measured
+
+  Scenario: The writer returns the points of a list slide
+    Given a news or verdict slide
+    When the writer answers with points
+    Then the slide has them, in the list of its kind
+
+  Scenario: Points written into the main text become the list
+    Given a main text with a lead-in and points as paragraphs or as "title | text" lines
+    When the slide is taken from the writer
+    Then the points are the list, the lead-in is the main text and no mark is left
+
+  Scenario: A main text without points stays
+    Given a main text of ordinary paragraphs
+    When the slide is taken from the writer
+    Then it is as written
+
+  Scenario: An outline sentence is never cut into a title
+    Given an outline sentence without a colon, a dash or a full stop inside
+    When points are made from the outline
+    Then it gives no title, and the model is asked for the point with that sentence
+
+  Scenario: Without a model the whole sentence is the point
+    Given a summary slide without points and a model that does not answer
+    When the texts are repaired
+    Then each outline sentence is a point without a title, whole
+
+  Scenario: A repeated heading goes with its line
+    Given a main text that opens with the heading in bold and one more word
+    When the repeated heading is taken out
+    Then the text starts with its next paragraph
+
+  Scenario: An emphasis around leftovers never reaches a slide
+    Given a text with an emphasis that holds only punctuation or opens with it
+    When the text is repaired
+    Then the marks are gone and the words stay

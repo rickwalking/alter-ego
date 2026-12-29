@@ -5,7 +5,7 @@ prompts:
   - {capability: outline, mode: news_analysis, domain: carousel, name: outline, version: v7}
   - {capability: outline_fixed, mode: news_analysis, domain: carousel, name: outline, version: v3}
   - {capability: hook, mode: news_analysis, domain: carousel, name: hook, version: v7}
-  - {capability: content, mode: news_analysis, domain: carousel, name: content, version: v7}
+  - {capability: content, mode: news_analysis, domain: carousel, name: content, version: v11}
   - {capability: content_fixed, mode: news_analysis, domain: carousel, name: content, version: v6}
   - {capability: caption, mode: news_analysis, domain: carousel, name: caption_prompt, version: v7}
   - {capability: outline, mode: pov, domain: carousel_pov, name: outline, version: v2}

@@ -127,6 +127,7 @@ def _fill_context(context: AutofixContext) -> StructureFillContext:
         icons=context.policy.lucide_icon_allowlist,
         outline=context.outline,
         summary_budget=summary_budget_of(context.policy.copy_budgets),
+        whole_points=True,
     )
 
 

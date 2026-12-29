@@ -250,12 +250,12 @@ class TestPromptVersions:
 
     def test_new_versions_are_the_defaults_and_old_ones_stay(self) -> None:
         """Scenario: The default prompt versions are the new ones."""
-        assert COPY_BUDGET_LIMITS_PROMPT_VERSION == "v2"
+        assert COPY_BUDGET_LIMITS_PROMPT_VERSION == "v4"
         for mode in POV_MODES:
             content = legacy_file(mode, PromptCapability.CONTENT)
             assert content.version == "v5"
             for version in ("v1", "v3", "v4", "v5"):
                 assert (PROMPTS / content.domain / version / "content.yaml").is_file()
-        for version in ("v1", "v2"):
+        for version in ("v1", "v2", "v4"):
             limits = PROMPTS / COPY_BUDGET_PROMPT_DOMAIN / version
             assert (limits / f"{COPY_BUDGET_PROMPT_LIMITS}.yaml").is_file()

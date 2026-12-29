@@ -129,13 +129,16 @@ def _items(payload: Mapping[str, object], field: str) -> list[Mapping[str, objec
 
 
 def complete_item_count(payload: Mapping[str, object], *fields: str) -> int:
-    """Items of the given lists that have both a title and a body."""
-    count = 0
-    for field in fields:
-        for item in _items(payload, field):
-            if text_of(item, _ITEM_TITLE).strip() and text_of(item, _ITEM_BODY).strip():
-                count += 1
-    return count
+    """Items of the given lists that say something.
+
+    A point may be a whole sentence without a title, never a title alone.
+    """
+    return sum(
+        1
+        for field in fields
+        for item in _items(payload, field)
+        if text_of(item, _ITEM_BODY).strip()
+    )
 
 
 def rule_active(policy: CarouselPresentationPolicy, code: str, slide_type: str) -> bool:

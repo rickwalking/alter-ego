@@ -1,7 +1,8 @@
 """Find the texts a slide cuts off.
 
-The export's layout checks cover the slides with a layout contract. A larger text can
-also run out of a card of any other slide, where the picture would show half a line.
+The export's layout measures look for a mark on each slide that the drawn pages do not
+have, so they judge none of them. This one reads the page as it is drawn: a text that
+leaves its card or the slide, on any side, would be missing from the picture.
 """
 
 from __future__ import annotations
@@ -13,9 +14,22 @@ from urllib.parse import unquote, urlsplit
 
 from playwright.async_api import Page, Route
 
+from rag_backend.domain.constants.playwright_geometry import (
+    ERR_EXPORT_PREFLIGHT_FAILED,
+    PREFLIGHT_SCALE_HD,
+    PREFLIGHT_SCALE_STANDARD,
+    VIOLATION_LAYOUT_COPY_OVERFLOW,
+)
 from rag_backend.infrastructure.external.playwright_fonts import open_address
+from rag_backend.infrastructure.external.playwright_geometry import (
+    GeometryViolation,
+    PlaywrightExportPreflightError,
+    PreflightReport,
+)
 
 FindFile = Callable[[str], Path | None]
+_MSG_CLIPPED = "A text leaves its place on the slide"
+_REFUSED = f"{ERR_EXPORT_PREFLIGHT_FAILED}: {VIOLATION_LAYOUT_COPY_OVERFLOW} (slides {{slides}})"
 _ORIGIN = "http://slides.invalid/"
 
 _CLIPPED_SLIDES_SCRIPT = """
@@ -77,4 +91,31 @@ async def clipped_slides(page: Page, selector: str) -> frozenset[int]:
     return frozenset(cast(list[int], found))
 
 
-__all__ = ["FindFile", "clipped_slides", "open_with_files"]
+async def refuse_clipped(page: Page, selector: str, *, hd: bool) -> None:
+    """Refuse the export when a slide of ``selector`` cuts a text off, naming it."""
+    numbers = sorted(await clipped_slides(page, selector))
+    found = tuple(
+        GeometryViolation(
+            code=VIOLATION_LAYOUT_COPY_OVERFLOW,
+            slide_number=number,
+            message=_MSG_CLIPPED,
+            blocking=True,
+        )
+        for number in numbers
+    )
+    if found:
+        raise PlaywrightExportPreflightError(
+            _REFUSED.format(slides=", ".join(map(str, numbers))),
+            report=PreflightReport(
+                passed=False,
+                scale=PREFLIGHT_SCALE_HD if hd else PREFLIGHT_SCALE_STANDARD,
+                geometry_skipped=True,
+                slide_reports=(),
+                image_reports=(),
+                violations=found,
+                warnings=(),
+            ),
+        )
+
+
+__all__ = ["FindFile", "clipped_slides", "open_with_files", "refuse_clipped"]

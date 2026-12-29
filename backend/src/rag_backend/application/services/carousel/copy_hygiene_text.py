@@ -29,6 +29,9 @@ import re
 from rag_backend.application.services.carousel.draft_blob_text import (
     looks_like_object,
 )
+from rag_backend.application.services.carousel.emphasis_leftovers import (
+    has_leftover_emphasis,
+)
 from rag_backend.application.services.carousel.owner_autofix_text import (
     looks_portuguese,
 )
@@ -206,12 +209,12 @@ def markup_leak_detail(text: str) -> str:
 
 
 def emphasis_unbalanced_detail(text: str) -> str:
-    """An empty ``****`` or an odd number of ``**`` marks."""
+    """An empty ``****``, an odd number of ``**`` marks, or marks around leftovers."""
     if EMPTY_BOLD in text or _EMPTY_STRONG_PATTERN.search(text):
         return "empty emphasis"
     if text.count(BOLD_MARK) % 2 == 1:
         return "odd number of **"
-    return ""
+    return "emphasis around leftovers" if has_leftover_emphasis(text) else ""
 
 
 def emphasis_locale_detail(text: str, *, portuguese: bool) -> str:

@@ -9,7 +9,8 @@ the rule (so older contracts are untouched):
   emphasis) are dropped, their text kept; a leading Markdown ``#`` is
   dropped (the whole line when it repeats the slide heading); backticks are
   removed and literal ``\\n`` / ``\\"`` are unescaped;
-- an empty ``****`` is dropped and an odd trailing ``**`` removed;
+- an empty ``****`` is dropped, an odd trailing ``**`` removed, and so are marks
+  around what is left of a phrase;
 - control characters are removed and cp1252 mojibake is decoded back;
 - a doubled word ("o o", "the the") is collapsed;
 - in EN, a word capitalized right after a mid-sentence colon is lowercased
@@ -43,6 +44,9 @@ from rag_backend.application.services.carousel.copy_hygiene_text import (
 from rag_backend.application.services.carousel.draft_blob_text import (
     parse_object_text,
     strip_code_fence,
+)
+from rag_backend.application.services.carousel.emphasis_leftovers import (
+    drop_leftover_emphasis,
 )
 from rag_backend.application.services.carousel.owner_autofix_paths import (
     ITEM_LISTS,
@@ -113,11 +117,12 @@ def repair_markup(text: str) -> str:
 
 
 def repair_emphasis(text: str) -> str:
-    """Drop empty ``****`` and an unpaired last ``**``."""
+    """Drop empty ``****``, an unpaired last ``**`` and marks around leftovers."""
     repaired = text.replace(EMPTY_BOLD, "")
     if repaired.count(BOLD_MARK) % 2 == 1:
         cut = repaired.rfind(BOLD_MARK)
         repaired = repaired[:cut] + repaired[cut + len(BOLD_MARK) :]
+    repaired = drop_leftover_emphasis(repaired)
     return _tidy(repaired) if repaired != text else text
 
 

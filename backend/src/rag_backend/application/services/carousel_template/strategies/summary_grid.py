@@ -8,6 +8,7 @@ from rag_backend.application.services.carousel.types import MAX_FEATURE_ITEMS
 from rag_backend.application.services.carousel_template.helpers import (
     _render_inline,
     slide_body_html,
+    titled,
 )
 from rag_backend.application.services.carousel_template.icon_registry import (
     render_structured_item_icon,
@@ -58,13 +59,13 @@ class SummaryGridStrategy:
             if not isinstance(point, dict):
                 continue
             icon = render_structured_item_icon(point)
-            title = _render_inline(str(point.get("title") or ""))
+            title = titled("summary-title", str(point.get("title") or ""))
             point_body = _render_inline(str(point.get("body") or ""))
             items_html += (
                 f'<div class="summary-item">'
                 f'<span class="summary-icon">{icon}</span>'
                 f'<div class="summary-text">'
-                f'<div class="summary-title">{title}</div>'
+                f"{title}"
                 f'<div class="summary-body">{point_body}</div>'
                 f"</div></div>"
             )

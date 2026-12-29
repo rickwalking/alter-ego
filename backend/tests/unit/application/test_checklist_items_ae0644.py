@@ -13,7 +13,6 @@ from rag_backend.application.services.carousel.checklist_leads import (
     bold_lead_pairs,
 )
 from rag_backend.application.services.carousel.copy_hygiene_text import (
-    ends_on_connector,
     item_split_detail,
 )
 from rag_backend.application.services.carousel.owner_autofix_fill import (
@@ -192,17 +191,12 @@ class TestLeadEdges:
 
 
 @pytest.mark.unit
-class TestWordSplitTitles:
-    """Scenario: A word-split title never ends on a preposition or article."""
+class TestKeyPointsAreNotCut:
+    """Scenario: A key point without a title of its own is never cut into one."""
 
-    def test_the_prod_key_point_title_drops_the_dangling_em(self) -> None:
-        pair = split_key_point(_PROD_KEY_POINTS[2], SUMMARY_BUDGET.title)
-
-        assert pair is not None
-        title, body = pair
-        assert title == "Registre tempo gasto"
-        assert body == "em atividade inesperada como alerta"
-        assert not ends_on_connector(title)
+    def test_the_prod_key_points_give_no_title(self) -> None:
+        for point in _PROD_KEY_POINTS:
+            assert split_key_point(point, SUMMARY_BUDGET.title) is None
 
 
 @pytest.mark.unit

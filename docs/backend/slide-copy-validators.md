@@ -15,7 +15,7 @@ live in `domain/constants/carousel_presentation.py`.
 |---|---|---|
 | `structured_payload_in_copy` | JSON/dict text, a code fence, a leaked `"heading":`/`"body":` key, `{"pt":` | a (fenced) bilingual object becomes that locale's heading, body and whole item lists; a fence around plain copy is dropped |
 | `markup_leak` | an HTML tag other than `<strong>`, a Markdown heading (`#`), list or table syntax, inline backticks, literal `\n` / `\"` | `<b>` to `<strong>`, other tags dropped (text kept), leading `#` dropped (the whole line when it repeats the heading), backticks removed, escapes undone |
-| `emphasis_unbalanced` | an odd number of `**`, an empty `****` or `<strong></strong>` | empty pair dropped, unpaired last `**` removed |
+| `emphasis_unbalanced` | an odd number of `**`, an empty pair, or a pair around leftovers (`** , gente**`) | the marks are removed, and leftovers that open a line with them |
 | `assistant_chatter` | "Here is the slide", "Sure,", "Claro! Aqui está o texto", "Assistant:", notes about the task | model fix |
 | `placeholder_text` | `[insert …]`, `{topic}`, `TODO`/`TBD`/`FIXME` (case-sensitive), lorem ipsum, an ellipsis stub | model fix |
 | `encoding_garbled` | mojibake (`Ã©`, `â€™`), U+FFFD, control characters | control characters removed, cp1252 mojibake decoded when it round-trips |
@@ -23,7 +23,7 @@ live in `domain/constants/carousel_presentation.py`.
 | `body_too_short` | a content-slide body under 8 words (unless 3+ complete features carry the copy) | model fix |
 | `wrong_language` | PT copy that reads as English, EN copy as Portuguese (4+ words, 2+ other-language stopwords outnumbering its own; EN copy also when the autofix's `looks_portuguese` matches: 1 PT stopword + an accented letter in 3+ words, AE-0413). Contracts without this rule (v3) report Portuguese EN copy as `translation_not_english` | model fix |
 | `repeated_text` | the same sentence twice in one slide, a doubled word ("o o", "the the"; "had had" is fine) | doubled word collapsed |
-| `structured_item_split` | an item title ending on "ou", "e", "de", "com", "or", "and", "of", "with" | model fix; the outline fill no longer cuts a key point there |
+| `structured_item_split` | an item title ending on "ou", "e", "de", "com", "or", "and", "of", "with" | model fix; the outline fill never cuts a key point: it splits only at a colon, a dash or a full stop |
 | `emphasis_markup_locale_mismatch` (AE-0436) | PT copy with `<strong>`, EN copy with `**` (the AE-0403/AE-0414 convention is PT `**…**`, EN `<strong>…</strong>`) | balanced pairs rewritten into the locale's convention at write time (`normalize_emphasis`) |
 
 The two languages of a slide are also compared (`bilingual_parity`, AE-0781), in every contract that declares

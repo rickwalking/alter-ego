@@ -1,0 +1,59 @@
+# AE-0790 — A list slide fits its page and its points are whole sentences
+
+Status: In Development
+Tier: T1
+Priority: High
+Type: Bug
+Area: Backend
+Owner: Unassigned
+Branch: fix/ae-0790-list-slides-fit
+Created: 2026-12-28
+Updated: 2026-12-28
+
+## Goal
+
+A slide that shows a list has a short lead-in and whole points, all of it inside the page. A text that leaves the page is
+found before the files are made.
+
+## Problem
+
+- The main text of a summary or closing slide had no length limit. One came out with 750 characters: its heading left the
+  page at the top, the editor said nothing and the files were made.
+- The export's layout check looks for a mark the drawn pages never have, so it was skipped in every export. The check that
+  does find such a text ran only in the editor, and there only for slides a person had changed.
+- Points were made by cutting an outline sentence in half by its number of words.
+- The writer had no place for points in its answer, so it wrote them into the main text, and the slide said them twice.
+- Taking a repeated heading out of a text left its emphasis marks and the rest of its line behind.
+
+## Scope
+
+- A length limit for the main text of a slide whose contract asks for points.
+- The export refuses a slide whose text leaves its place; the approval in the editor measures every slide it approves.
+- The writer returns points; points it still writes into the main text are moved to the list.
+- An outline sentence is split only at a colon, a dash or a full stop. Otherwise the model writes the point, and without a
+  model the whole sentence is the point.
+- A repeated heading goes with its whole line, and an emphasis around leftovers never stays.
+
+## Non-Goals
+
+- Changing finished files or the texts of finished carousels.
+- Reviving the other measures of the skipped layout check.
+
+## Acceptance Criteria
+
+- [ ] WHEN a slide's contract asks for points THEN its main text SHALL have a limit the writer, the length fit, the checks
+      and the editor share.
+- [ ] WHEN a text leaves the page on any side THEN the export SHALL refuse the slide by its number.
+- [ ] WHEN a slide nobody changed does not fit THEN approving it SHALL be refused; a finished carousel's SHALL not.
+- [ ] WHEN an outline sentence has no title of its own THEN it SHALL never be cut into one.
+- [ ] WHEN the main text carries the points THEN they SHALL become the list and the lead-in SHALL stay.
+- [ ] WHEN a repeated heading is taken out THEN no mark or rest of its line SHALL stay.
+- [ ] Seen with the real writer.
+
+## Gherkin Scenarios
+
+- `backend/tests/features/list_slides_fit_ae0790.feature`
+
+## Dependencies
+
+- Blocked by: AE-0781 (stacked on its branch)

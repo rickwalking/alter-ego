@@ -210,7 +210,8 @@ class GateRepairCommand:
     """The localized slides to repair and how.
 
     ``profile_check`` adds the rules of the carousel's own profile to the shared ones;
-    ``comparison`` also asks for texts whose languages differ without blocking.
+    ``comparison`` also asks for texts whose languages differ without blocking;
+    ``whole_points`` takes the outline's own sentences for points nobody wrote.
     """
 
     slides: list[dict[str, object]]
@@ -221,6 +222,7 @@ class GateRepairCommand:
     max_rounds: int = GATE_REPAIR_MAX_ROUNDS
     outline: Mapping[int, SlideOutline] = field(default_factory=dict)
     profile_check: ProfileCheck | None = None
+    whole_points: bool = False
     comparison: Comparison = field(default_factory=Comparison)
 
 
@@ -247,6 +249,7 @@ def _fill_context(command: GateRepairCommand) -> StructureFillContext:
         icons=icons,
         outline=command.outline,
         summary_budget=summary_budget_of(policy.copy_budgets),
+        whole_points=command.whole_points,
     )
 
 
@@ -269,10 +272,7 @@ def _fill_structure(
 async def _ask(
     command: GateRepairCommand, targets: tuple[FieldRepairTarget, ...]
 ) -> dict[str, str] | None:
-    """Ask the model for a field rewrite.
-
-    Any provider or parse failure keeps the current copy.
-    """
+    """Ask the model for a field rewrite; any failure keeps the current copy."""
     try:
         return await asyncio.wait_for(
             command.repairer.repair(FieldRepairRequest(targets, command.style_guide)),
@@ -320,7 +320,7 @@ async def _round(
         return None
     blockers = [violation for violation in report.violations if violation.is_blocker]
     blockers.extend([*differing, *outdated_violations(outdated)])
-    blockers.extend(missing_point_requests(slides, policy))
+    blockers.extend(missing_point_requests(slides, policy, command.outline))
     targets = plan_targets(TargetPlan(slides, blockers, policy, filled))
     if not targets:
         return None
@@ -368,7 +368,7 @@ async def run_gate_repair(command: GateRepairCommand) -> GateRepairOutcome:
         command = replace(command, comparison=command.comparison.after(ids))
     slides = without_empty_points(slides, original)
     slides = restore_outdated(slides, original, outdated)
-    slides, _ = _fill_structure(slides, command)
+    slides, _ = _fill_structure(slides, replace(command, whole_points=True))
     slides = _without_untranslated(slides, original)
     report = _validate(slides, command)
     if report.blocking and not (before := _validate(original, command)).blocking:

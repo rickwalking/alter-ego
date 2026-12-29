@@ -112,7 +112,7 @@ class TestPlaywrightExportService:
         assert screenshot_call.kwargs.get("scale") == "css"
 
     async def test_exports_with_css_overrides(self, tmp_path: Path) -> None:
-        """Three evaluate calls: the default injection, the POV injection and the override."""
+        """Three injections (default, POV and the override), then the look for cut texts."""
         service = PlaywrightExportService()
         mock_playwright, _, mock_page, _ = self._make_mock_browser_page()
 
@@ -133,7 +133,7 @@ class TestPlaywrightExportService:
             )
 
         scripts = _injected(mock_page.evaluate)
-        assert len(scripts) == 3
+        assert len(scripts) == 4
         # Scenario: The exporter applies the POV rules (AE-0394)
         assert "playwright-export-pov" in scripts[1]
 

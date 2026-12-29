@@ -50,7 +50,7 @@ _TODAY = [
     ("news_analysis", "outline", "carousel", "outline", "v7"),
     ("news_analysis", "outline_fixed", "carousel", "outline", "v3"),
     ("news_analysis", "hook", "carousel", "hook", "v7"),
-    ("news_analysis", "content", "carousel", "content", "v7"),
+    ("news_analysis", "content", "carousel", "content", "v11"),
     ("news_analysis", "content_fixed", "carousel", "content", "v6"),
     ("news_analysis", "caption", "carousel", "caption_prompt", "v7"),
     ("news_analysis", "translation", "carousel", "slide_translations", "v10"),
