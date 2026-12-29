@@ -748,7 +748,7 @@ class PhaseArtifactRunner:
         plan: tuple[object, ContentRegenInputs],
         updates: Mapping[str, object],
     ) -> dict[str, object]:
-        """One more try at the slides under the voice limit, before a person reads."""
+        """More tries at the slides under the voice limit, before a person reads."""
         outline, regen = plan
         if resolved.persona is None:
             return {}
@@ -761,6 +761,7 @@ class PhaseArtifactRunner:
                 scorer=partial(self._score_content_drafts, resolved),
                 scope=regen.scope,
                 concurrency=self._draft_concurrency,
+                policy_version=regen.mode.policy.version if regen.mode else "",
             )
         )
 

@@ -1,16 +1,17 @@
-"""One more try at the slides that do not sound like their persona.
+"""More tries at the slides that do not sound like their persona.
 
 The persona limit holds the review of a carousel, so a person would open one that is
-held from the start. Each slide under the limit is said again once, with what the judge
-noted, before anybody reads it. The new texts stay only when they score higher and keep
-the names and the numbers. Only the modes whose pack has the prompt get the try.
+held from the start. Each slide under the limit is said again before anybody reads it,
+up to two times, with what the judge noted. The second try sees the first one and why it
+did not do. New texts stay only when they score higher and keep the names and the
+numbers. Only the modes whose pack has the prompt get the tries.
 """
 
 from __future__ import annotations
 
 import json
 from collections.abc import Awaitable, Callable, Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from functools import partial
 from typing import Protocol
 
@@ -19,6 +20,10 @@ import structlog
 from rag_backend.application.services.carousel.bounded_gather import gather_bounded
 from rag_backend.application.services.carousel.draft_blob_text import (
     parse_object_text,
+)
+from rag_backend.application.services.carousel.instruction_context_loader import (
+    SlideLimitsRequest,
+    slide_limits_text,
 )
 from rag_backend.application.services.carousel.localized_slide_builder import (
     resolve_slide_index,
@@ -38,15 +43,24 @@ from rag_backend.domain.constants.workflow_state_fields import (
     STATE_FIELD_SLIDE_DRAFTS,
 )
 from rag_backend.domain.copy_sanitize import sanitize_model_copy
-from rag_backend.domain.kept_facts import keeps_facts
+from rag_backend.domain.kept_facts import (
+    NO_CHANGES,
+    FactChanges,
+    KnownFacts,
+    changed_facts,
+)
 from rag_backend.domain.models.prompt_scope import PromptScope
 from rag_backend.domain.models.spoken_slide import SpokenSlide
 from rag_backend.domain.persona_score import stored_overall
 
 logger = structlog.get_logger(__name__)
 
-LOG_VOICE_RAISED = "carousel_low_voices_said_again"
+LOG_VOICE_TRIED = "carousel_low_voice_tried"
 LOG_VOICE_FAILED = "carousel_low_voice_try_failed"
+VOICE_TRIES = 2
+_COVER = 1
+_KEPT, _NOT_HIGHER = "kept", "not_higher"
+_CHANGED_FACTS, _UNUSABLE = "changed_facts", "unusable"
 _BODY, _POINTS, _TITLE = "body", "points", "title"
 _SUMMARY_POINTS = "summary_points"
 _POINT_TEXTS = (_TITLE, _BODY)
@@ -68,6 +82,7 @@ class LowVoices:
     """The drafts and scores of a run, its plan, and who speaks and who judges.
 
     ``scope`` is the slides a revision may change; None is every slide.
+    ``policy_version`` is the contract that says how long a text may be.
     """
 
     agent: Speaker
@@ -77,28 +92,50 @@ class LowVoices:
     scorer: Scorer
     scope: frozenset[int] | None
     concurrency: int
+    policy_version: str = ""
+
+
+@dataclass(frozen=True)
+class _Deck:
+    """The drafts as they are now, and their scores."""
+
+    drafts: list[object]
+    scores: Mapping[str, object]
+
+
+@dataclass(frozen=True)
+class _Try:
+    """One answer for a slide: its new draft, or why there is none."""
+
+    draft: Draft | None = None
+    outcome: str = _UNUSABLE
+    text: str = ""
+    changes: FactChanges = NO_CHANGES
+
+
+@dataclass(frozen=True)
+class _Asked:
+    """A slide to say again, and its last try that did not do."""
+
+    position: int
+    last: _Try
 
 
 def _key(position: int) -> str:
     return PERSONA_SCORE_SLIDE_KEY.format(index=position + 1)
 
 
-def _score(scores: object, position: int) -> float | None:
-    entry = scores.get(_key(position)) if isinstance(scores, Mapping) else None
-    return stored_overall(entry)
-
-
-def _is_low(command: LowVoices, position: int, draft: object) -> bool:
+def _is_low(command: LowVoices, deck: _Deck, position: int) -> bool:
+    draft = deck.drafts[position]
     if not isinstance(draft, Mapping):
         return False
     index = resolve_slide_index(draft, position + 1)
     if command.scope is not None and index not in command.scope:
         return False
-    scores = command.updates.get(STATE_FIELD_PERSONA_SCORES)
-    entry = scores.get(_key(position)) if isinstance(scores, Mapping) else None
+    entry = deck.scores.get(_key(position))
     if isinstance(entry, Mapping) and entry.get(PERSON_TEXT_KEY):
         return False
-    score = _score(scores, position)
+    score = stored_overall(entry)
     return score is not None and score < VOICE_MATCH_MIN_SCORE
 
 
@@ -118,18 +155,40 @@ def _texts(draft: Mapping[str, object]) -> str:
     return json.dumps({_BODY: body, _POINTS: points}, ensure_ascii=False)
 
 
-def _spoken(command: LowVoices, position: int, draft: Draft) -> SpokenSlide:
-    scores = command.updates.get(STATE_FIELD_PERSONA_SCORES)
-    entry = scores.get(_key(position)) if isinstance(scores, Mapping) else None
-    notes = entry.get(KEY_VOICE_SUGGESTIONS) if isinstance(entry, Mapping) else None
-    plan = plan_of(command.outline, resolve_slide_index(draft, position + 1))
-    title = str(draft.get(_TITLE) or "") or next(iter(plan), "")
+def _notes(entry: object) -> tuple[str, ...]:
+    raw = entry.get(KEY_VOICE_SUGGESTIONS) if isinstance(entry, Mapping) else None
+    return tuple(str(each) for each in raw) if isinstance(raw, list) else ()
+
+
+def _limits(command: LowVoices, index: int) -> str:
+    """How long the texts of the slide may be: a longer one is shortened later."""
+    if not command.policy_version or not isinstance(command.outline, list):
+        return ""
+    return slide_limits_text(
+        SlideLimitsRequest(
+            policy_version=command.policy_version,
+            slide_number=index,
+            slide_count=len(command.outline),
+        )
+    )
+
+
+def _spoken(command: LowVoices, deck: _Deck, position: int) -> SpokenSlide:
+    draft = _draft(deck, position)
+    index = resolve_slide_index(draft, position + 1)
+    plan = plan_of(command.outline, index)
     return SpokenSlide(
-        title=title,
+        title=str(draft.get(_TITLE) or "") or next(iter(plan), ""),
         facts=plan,
         texts_json=_texts(draft),
-        notes=tuple(str(each) for each in notes) if isinstance(notes, list) else (),
+        limits=_limits(command, index),
+        notes=_notes(deck.scores.get(_key(position))),
     )
+
+
+def _draft(deck: _Deck, position: int) -> Draft:
+    draft = deck.drafts[position]
+    return dict(draft) if isinstance(draft, Mapping) else {}
 
 
 def _clean(value: object) -> str:
@@ -155,72 +214,110 @@ def _said_point(point: Draft, new: object) -> Draft | None:
     return {**point, **texts} if all(texts.values()) else None
 
 
-def _with_answer(draft: Draft, answer: str, plan: tuple[str, ...]) -> Draft | None:
-    """The draft with the answer; None when it cannot be used or changes a fact."""
+def _with_answer(draft: Draft, answer: str, known: KnownFacts) -> _Try:
+    """The draft with the answer, or why it cannot be used."""
     parsed = parse_object_text(answer) or {}
     body = _clean(parsed.get(_BODY))
     points = _said_points(draft, parsed.get(_POINTS))
     had_body = bool(str(draft.get(SLIDE_DRAFT_TEXT_KEY) or "").strip())
     if points is None or bool(body) != had_body:
-        return None
+        return _Try()
     said = {**draft, SLIDE_DRAFT_TEXT_KEY: body}
     if points:
         said[_SUMMARY_POINTS] = points
-    return said if keeps_facts(voice_text(draft), voice_text(said), plan) else None
+    changes = changed_facts(voice_text(draft), voice_text(said), known)
+    if changes:
+        return _Try(None, _CHANGED_FACTS, _texts(said), changes)
+    return _Try(said, _NOT_HIGHER, _texts(said))
 
 
-async def _said_again(command: LowVoices, position: int, draft: Draft) -> Draft | None:
+async def _said_again(command: LowVoices, deck: _Deck, slide: _Asked) -> _Try:
     """One try; a failure keeps the slide as it is."""
-    slide = _spoken(command, position, draft)
+    spoken = _spoken(command, deck, slide.position)
+    asked = replace(spoken, tried=slide.last.text, changes=slide.last.changes)
     try:
-        answer = await command.agent.say_again(slide)
+        answer = await command.agent.say_again(asked)
     except Exception as exc:
-        logger.warning(LOG_VOICE_FAILED, slide=position + 1, error=type(exc).__name__)
-        return None
-    return _with_answer(draft, answer, slide.facts)
+        error = type(exc).__name__
+        logger.warning(LOG_VOICE_FAILED, slide=slide.position + 1, error=error)
+        return _Try()
+    known = KnownFacts(asked.facts, plan_of(command.outline, _COVER))
+    return _with_answer(_draft(deck, slide.position), answer, known)
 
 
 async def raise_low_voices(command: LowVoices) -> dict[str, object]:
-    """The drafts and scores after the try; empty when nothing got better."""
+    """The drafts and scores after the tries; empty when nothing got better."""
     raw = command.updates.get(STATE_FIELD_SLIDE_DRAFTS)
-    drafts = list(raw) if isinstance(raw, list) else []
+    scores = command.updates.get(STATE_FIELD_PERSONA_SCORES)
     if command.prompts.mode_pack != PROMPT_PACK_PERSONAL_V1:
         return {}
-    low = [at for at, each in enumerate(drafts) if _is_low(command, at, each)]
+    if not isinstance(raw, list) or not isinstance(scores, Mapping):
+        return {}
+    first = deck = _Deck(list(raw), scores)
+    tries: dict[int, _Try] = {}
+    for _number in range(VOICE_TRIES):
+        deck, tries = await _one_round(command, deck, tries)
+    if deck is first:
+        return {}
+    return {
+        STATE_FIELD_SLIDE_DRAFTS: deck.drafts,
+        STATE_FIELD_PERSONA_SCORES: dict(deck.scores),
+    }
+
+
+async def _one_round(
+    command: LowVoices, deck: _Deck, last: Mapping[int, _Try]
+) -> tuple[_Deck, dict[int, _Try]]:
+    """The deck after one try at each low slide, and the tries that did not do."""
+    low = [at for at in range(len(deck.drafts)) if _is_low(command, deck, at)]
+    asked = [_Asked(at, last.get(at, _Try())) for at in low]
     answers = await gather_bounded(
-        [partial(_said_again, command, at, drafts[at]) for at in low],
+        [partial(_said_again, command, deck, each) for each in asked],
         command.concurrency,
     )
-    said = {at: new for at, new in zip(low, answers, strict=True) if new is not None}
+    tries = dict(zip(low, answers, strict=True))
+    new = await _scores_of(command, deck, tries)
+    kept = {at for at in low if tries[at].draft and _rose(deck.scores, new, at)}
+    for at in low:
+        _tell(at, _KEPT if at in kept else tries[at].outcome, (deck.scores, new))
+    failed = {at: each for at, each in tries.items() if at not in kept}
+    if not kept:
+        return deck, failed
+    drafts = [
+        tries[at].draft if at in kept else each for at, each in enumerate(deck.drafts)
+    ]
+    raised = {_key(at): new[_key(at)] for at in kept}
+    return _Deck(drafts, {**deck.scores, **raised}), failed
+
+
+def _tell(
+    position: int,
+    outcome: str,
+    scores: tuple[Mapping[str, object], Mapping[str, object]],
+) -> None:
+    """Log what a try gave, so a held slide can be explained later."""
+    old, new = (stored_overall(each.get(_key(position))) for each in scores)
+    logger.info(
+        LOG_VOICE_TRIED, slide=position + 1, outcome=outcome, before=old, after=new
+    )
+
+
+async def _scores_of(
+    command: LowVoices, deck: _Deck, tries: Mapping[int, _Try]
+) -> Mapping[str, object]:
+    """The scores with the new texts; empty when there is none to judge."""
+    said = {at: each.draft for at, each in tries.items() if each.draft is not None}
     if not said:
         return {}
-    return await _better(command, drafts, said)
+    drafts = [said.get(at, each) for at, each in enumerate(deck.drafts)]
+    scored = await command.scorer(drafts, deck.scores)
+    new = scored.get(STATE_FIELD_PERSONA_SCORES)
+    return new if isinstance(new, Mapping) else {}
 
 
-async def _better(
-    command: LowVoices, drafts: list[object], said: Mapping[int, Draft]
-) -> dict[str, object]:
-    """``drafts`` with the new texts that score higher than the old ones."""
-    old = command.updates.get(STATE_FIELD_PERSONA_SCORES)
-    tried = [said.get(at, each) for at, each in enumerate(drafts)]
-    new = (await command.scorer(tried, old)).get(STATE_FIELD_PERSONA_SCORES)
-    if not isinstance(old, Mapping) or not isinstance(new, Mapping):
-        return {}
-    kept = {
-        at: each
-        for at, each in said.items()
-        if (_score(new, at) or 0.0) > (_score(old, at) or 0.0)
-    }
-    logger.info(LOG_VOICE_RAISED, tried=len(said), kept=len(kept))
-    if not kept:
-        return {}
-    scores = {**old, **{_key(at): new[_key(at)] for at in kept}}
-    return {
-        STATE_FIELD_SLIDE_DRAFTS: [
-            kept.get(at, each) for at, each in enumerate(drafts)
-        ],
-        STATE_FIELD_PERSONA_SCORES: scores,
-    }
+def _rose(old: Mapping[str, object], new: Mapping[str, object], position: int) -> bool:
+    before, after = (stored_overall(each.get(_key(position))) for each in (old, new))
+    return (after or 0.0) > (before or 0.0)
 
 
-__all__ = ["LowVoices", "raise_low_voices"]
+__all__ = ["VOICE_TRIES", "LowVoices", "raise_low_voices"]

@@ -165,7 +165,7 @@ async def test_the_mode_and_the_persona_reach_the_prompts(
     assert model.of(_SCORE)
 
 
-# Scenario: A slide without the voice gets one more try
+# Scenario: A slide without the voice is said again
 @pytest.mark.parametrize("mode", _MODES)
 async def test_a_flat_slide_is_said_again_before_the_review(
     db_session: AsyncSession, mode: str

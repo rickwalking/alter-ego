@@ -8,10 +8,33 @@ from __future__ import annotations
 
 import re
 from collections.abc import Iterable
+from dataclasses import dataclass
 
 _NUMBER = re.compile(r"\d+(?:[.,]\d+)*")
 _WORD = re.compile(r"[^\W\d_]+(?:-[^\W\d_]+)*")
 _SENTENCE = re.compile(r"(?<=[.!?:])\s+|\n+")
+
+
+@dataclass(frozen=True)
+class FactChanges:
+    """The names and numbers a rewrite lost, and the ones nobody gave it."""
+
+    lost: tuple[str, ...] = ()
+    added: tuple[str, ...] = ()
+
+    def __bool__(self) -> bool:
+        return bool(self.lost or self.added)
+
+
+NO_CHANGES = FactChanges()
+
+
+@dataclass(frozen=True)
+class KnownFacts:
+    """What may come into a text: its ``plan``, and names of the whole carousel."""
+
+    plan: tuple[str, ...]
+    names: tuple[str, ...] = ()
 
 
 def _numbers(text: str) -> set[str]:
@@ -27,8 +50,22 @@ def _names(text: str) -> set[str]:
     found: set[str] = set()
     for sentence in _SENTENCE.split(text):
         words = _WORD.findall(sentence)
-        found |= {word.casefold() for word in words[1:] if word[0].isupper()}
+        found |= {word for word in words[1:] if word[0].isupper()}
     return found
+
+
+def _unknown(names: set[str], text: str) -> set[str]:
+    words = _words(text)
+    return {name for name in names if name.casefold() not in words}
+
+
+def changed_facts(before: str, after: str, known: KnownFacts) -> FactChanges:
+    """What ``after`` lost of ``before``, and what it says that is not ``known``."""
+    given = "\n".join((before, *known.plan))
+    names = "\n".join((given, *known.names))
+    lost = _numbers(before) - _numbers(after) | _unknown(_names(before), after)
+    added = _numbers(after) - _numbers(given) | _unknown(_names(after), names)
+    return FactChanges(tuple(sorted(lost)), tuple(sorted(added)))
 
 
 def keeps_facts(before: str, after: str, plan: Iterable[str]) -> bool:
@@ -36,10 +73,7 @@ def keeps_facts(before: str, after: str, plan: Iterable[str]) -> bool:
 
     What the ``plan`` of the text says may come in.
     """
-    known = "\n".join((before, *plan))
-    if not _numbers(before) <= _numbers(after) <= _numbers(known):
-        return False
-    return _names(before) <= _words(after) and _names(after) <= _words(known)
+    return not changed_facts(before, after, KnownFacts(tuple(plan)))
 
 
-__all__ = ["keeps_facts"]
+__all__ = ["NO_CHANGES", "FactChanges", "KnownFacts", "changed_facts", "keeps_facts"]

@@ -18,19 +18,44 @@ template: |
   {% if notes %}
   O que quem avaliou a voz sugeriu. Siga só o que não muda um fato:
   {{ notes | join('\n') | data('sugestoes') }}
+  Elas mexem em uma palavra ou outra, e isso não basta: o texto inteiro precisa soar como ela.
+  {% endif %}
+  {% if tried %}
+  Esta versão já foi escrita e também não serviu. Escreva outra, com outras frases:
+  {{ tried | data('tentativa') }}
+  {% endif %}
+  {% if lost %}
+  Ela perdeu nomes ou números que têm de ficar:
+  {{ lost | join('\n') | data('faltou') }}
+  {% endif %}
+  {% if added %}
+  Ela trouxe nomes ou números que não estão no plano:
+  {{ added | join('\n') | data('sobrou') }}
   {% endif %}
 
   Regras:
-  - Não troque só uma ou outra palavra: monte cada frase de novo, no ritmo dela.
+  - O plano e o texto de hoje são anotações, não o texto. Não copie as frases, não as encurte e não troque só
+    uma palavra: entenda o que elas dizem e conte com frases novas, como quem explica a alguém.
+  - O texto tem um ponto. A primeira frase diz o que os fatos deste slide mostram: a causa, o
+    contraste, a consequência ou o limite. As outras trazem os fatos que provam isso. Use só a
+    ligação que o plano e o texto de hoje dizem; nunca invente um motivo ou uma consequência.
+  - Isso vale também para uma pessoa formal: ela explica com sobriedade, não lista dados.
+  - Palavra antiga ou de documento ("outorgar", "arcaria") vira a palavra comum, ou ganha a
+    explicação na mesma frase. Nome próprio, data e número ficam como estão.
+  - Cada frase diz de quem ou do que fala. Nunca "a de 1800" ou "resolveram" sem dizer o que é
+    ou quem foi.
   - Confira cada frase com o plano. Todo nome, data e número do texto de hoje continua no texto, e
     nenhum outro aparece.
   - Quem fez o quê, com quem e para quem fica como no plano. De uma pessoa se diz que foi "com" ou
     "ao lado de" outra; "com a companhia de" parece uma empresa.
   - O texto fala do que o título diz e não o repete.
-  - body fica com o tamanho de hoje, ou até um quinto maior. Se hoje está vazio, continua vazio.
+  - body vazio hoje continua vazio.
   - A mesma quantidade de pontos, na mesma ordem. O title de um ponto é uma frase completa e curta,
     com verbo.
   - Mantenha as marcas ** em pares. Sem emoji, sem travessão, sem outra marcação.
+
+  Limites. O código confere, e um texto que passa é cortado e perde a voz:
+  {{ slide_limits }}
 
   Responda SOMENTE com um objeto JSON:
   {"body": "...", "points": [{"title": "...", "body": "..."}]}

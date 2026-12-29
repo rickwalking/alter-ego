@@ -6,12 +6,16 @@ Gherkin: tests/features/studio_modes_ae0784.feature
 from __future__ import annotations
 
 import json
+from dataclasses import replace
 
 import pytest
 
 from rag_backend.application.services.carousel.low_voices import (
     LowVoices,
     raise_low_voices,
+)
+from rag_backend.application.services.carousel.project_policy import (
+    create_time_policy_version,
 )
 from rag_backend.application.services.carousel.slide_fix_service import _with_source
 from rag_backend.application.services.carousel.slide_fix_types import SlideTarget
@@ -20,7 +24,12 @@ from rag_backend.application.services.carousel_template.prompts import (
     build_slide_fix_prompt,
 )
 from rag_backend.domain.constants.persona import PERSON_TEXT_KEY
-from rag_backend.domain.kept_facts import keeps_facts
+from rag_backend.domain.kept_facts import (
+    FactChanges,
+    KnownFacts,
+    changed_facts,
+    keeps_facts,
+)
 from rag_backend.domain.models.prompt_scope import PromptScope
 from rag_backend.domain.models.spoken_slide import SpokenSlide
 
@@ -39,17 +48,19 @@ NEW_POINT = {"title": "Ele foi longe.", "body": "Rodou o interior."}
 
 
 class _Speaker:
-    """Gives one answer, and keeps what it was asked."""
+    """Gives its answers in turn, the last one again, and keeps what it was asked."""
 
-    def __init__(self, answer: str | Exception) -> None:
+    def __init__(self, *answers: str | Exception) -> None:
         self.asked: list[SpokenSlide] = []
-        self._answer = answer
+        self._answers = list(answers)
 
     async def say_again(self, slide: SpokenSlide) -> str:
         self.asked.append(slide)
-        if isinstance(self._answer, Exception):
-            raise self._answer
-        return self._answer
+        at = min(len(self.asked), len(self._answers)) - 1
+        answer = self._answers[at]
+        if isinstance(answer, Exception):
+            raise answer
+        return answer
 
 
 def _answer(body: str = SAID, points: object = ()) -> str:
@@ -82,10 +93,11 @@ def _command(speaker: _Speaker, **changes: object) -> LowVoices:
         scorer=scorer,
         scope=changes.get("scope"),
         concurrency=2,
+        policy_version=str(changes.get("policy_version", "")),
     )
 
 
-# Scenario: A slide without the voice gets one more try
+# Scenario: A slide without the voice is said again
 async def test_only_the_low_slide_is_said_again() -> None:
     speaker = _Speaker(_answer())
     updates = await raise_low_voices(_command(speaker))
@@ -99,7 +111,7 @@ async def test_only_the_low_slide_is_said_again() -> None:
     assert updates["persona_scores"]["slide_2"] == {"overall": 83.0}
 
 
-# Scenario: A slide without the voice gets one more try
+# Scenario: A slide without the voice is said again
 async def test_the_points_are_said_again_too() -> None:
     speaker = _Speaker(_answer(points=[NEW_POINT]))
     command = _command(speaker, draft={"summary_points": [POINT]})
@@ -110,7 +122,7 @@ async def test_the_points_are_said_again_too() -> None:
     ]
 
 
-# Scenario: A slide without the voice gets one more try
+# Scenario: A slide without the voice is said again
 @pytest.mark.parametrize(
     "changes",
     [
@@ -141,6 +153,54 @@ async def test_the_slide_stays(changes: dict[str, object]) -> None:
 )
 async def test_an_answer_that_cannot_be_used(answer: str | Exception) -> None:
     assert await raise_low_voices(_command(_Speaker(answer))) == {}
+
+
+# Scenario: A slide without the voice is said again
+async def test_the_second_try_knows_what_the_first_one_lost() -> None:
+    lost = "Repare: em 1912, Chagas viajou a Manaus."
+    speaker = _Speaker(_answer(lost), _answer())
+    updates = await raise_low_voices(_command(speaker))
+    first, second = speaker.asked
+    assert (first.tried, bool(first.changes)) == ("", False)
+    assert lost in second.tried
+    assert second.changes == FactChanges(("Belisário", "Pena"), ("Manaus",))
+    assert updates["slide_drafts"][1]["draft_text"] == SAID
+
+
+# Scenario: A slide without the voice is said again
+async def test_a_better_text_under_the_limit_is_tried_again() -> None:
+    speaker = _Speaker(_answer())
+    new = {"overall": 60.0, "suggestions": ["Explique mais"]}
+    updates = await raise_low_voices(_command(speaker, new=new))
+    assert [slide.notes for slide in speaker.asked] == [
+        ("Fale com quem lê",),
+        ("Explique mais",),
+    ]
+    assert SAID in speaker.asked[1].texts_json
+    assert updates["persona_scores"]["slide_2"] == new
+
+
+# Scenario: A slide without the voice is said again
+async def test_the_try_knows_how_long_the_text_may_be() -> None:
+    speaker = _Speaker(_answer())
+    version = create_time_policy_version("story")
+    await raise_low_voices(_command(speaker, policy_version=version))
+    assert "body" in speaker.asked[0].limits
+
+
+# Scenario: A slide without the voice is said again
+async def test_scores_that_are_missing_change_nothing() -> None:
+    command = _command(_Speaker(_answer()))
+    assert await raise_low_voices(replace(command, updates={})) == {}
+
+
+# Scenario: A rewrite keeps the names and the numbers
+def test_the_cover_says_the_full_name_of_a_person() -> None:
+    after = "Em 1912, Carlos Chagas foi com Belisário Pena."
+    cover = KnownFacts((), ("Carlos Chagas achou uma doença em 1909",))
+    assert not changed_facts(FLAT, after, cover)
+    assert changed_facts(FLAT, after, KnownFacts(())).added == ("Carlos",)
+    assert changed_facts(FLAT, after + " Foi em 1909.", cover).added == ("1909",)
 
 
 # Scenario: The personas of the older modes keep their guide

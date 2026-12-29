@@ -91,11 +91,14 @@ Feature: Every studio offers the modes that make sense for it (AE-0784)
     Given a persona with texts of their own
     When a slide of an added mode is written
     Then the writer gets the persona's guide, for the text and for each point
+    And it is told to say what the facts show, and not to copy the plan
 
-  Scenario: A slide without the voice gets one more try
+  Scenario: A slide without the voice is said again
     Given a slide of an added mode scored under the persona limit
     When the slides are prepared for a person
-    Then the slide is said again once, with what the judge noted
+    Then the slide is said again, at most twice, with what the judge noted
+    And the second try sees the first one and the names or numbers it lost or added
+    And each try knows how long the text may be
     And the new text stays only when it scores higher
     And a text that a person wrote is never touched
 

@@ -6,6 +6,7 @@ Gherkin: tests/features/studio_modes_ae0784.feature
 from __future__ import annotations
 
 import re
+from dataclasses import replace
 
 import pytest
 
@@ -26,10 +27,12 @@ from rag_backend.application.services.carousel.project_policy import (
     create_time_policy_version,
 )
 from rag_backend.domain.constants.prompt_packs import PromptCapability
+from rag_backend.domain.kept_facts import FactChanges
 from rag_backend.domain.models import CarouselProject
 from rag_backend.domain.models.persona import PersonaProfile
 from rag_backend.domain.models.pov_prompts import SlidePolicyContext
 from rag_backend.domain.models.prompt_scope import PromptScope
+from rag_backend.domain.models.spoken_slide import SpokenSlide
 from rag_backend.infrastructure.cache.ai_response_cache import get_ai_response_cache
 from tests.unit.llm_fakes_ae0391 import FakeChat
 
@@ -159,6 +162,22 @@ async def test_the_writer_hears_the_persona(mode: str) -> None:
     assert "long_form_notes" in asked
     assert sample in asked
     assert "Escreva o texto e cada ponto do jeito que ela fala" in _flat(asked)
+    assert "são anotações, não o texto" in _flat(asked)
+
+
+# Scenario: A slide without the voice is said again
+async def test_the_second_try_is_told_what_was_wrong() -> None:
+    model = _Model()
+    llm = FakeChat(reply=model.reply)
+    agent = PersonaAgent(_persona(), llm, PromptScope(mode="story"))
+    slide = SpokenSlide(title=TITLE, facts=(POINT,), texts_json='{"body": "Oi"}')
+    await agent.say_again(slide)
+    changes = FactChanges(("Carioca",), ("Tijuca",))
+    await agent.say_again(replace(slide, tried="a primeira", changes=changes))
+    first, second = model.prompts
+    assert "não serviu" not in first
+    for told in ("a primeira", "Carioca", "Tijuca", POINT):
+        assert told in second
 
 
 # Scenario: A rewrite keeps the names and the numbers

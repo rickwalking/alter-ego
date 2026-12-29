@@ -127,7 +127,11 @@ class VoiceRewriteVariables(PromptVariables):
     title: RequiredText
     facts: tuple[str, ...]
     slide_json: RequiredText
+    slide_limits: str = ""
     notes: tuple[str, ...] = ()
+    tried: str = ""
+    lost: tuple[str, ...] = ()
+    added: tuple[str, ...] = ()
 
 
 VARIABLES: Mapping[PromptCapability, type[PromptVariables]] = {
