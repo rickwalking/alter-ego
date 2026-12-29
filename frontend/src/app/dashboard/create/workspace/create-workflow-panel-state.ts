@@ -90,6 +90,10 @@ function revisedPhase(
     : undefined;
 }
 
+/**
+ * The request typed in the box. It leaves the box once it is sent; what was written
+ * meanwhile stays, and so does a request that failed (the panel shows the error).
+ */
 export function useWorkflowFeedback(
   state: WorkflowState,
   revise: CreateWorkflowApi["revise"],
@@ -108,10 +112,9 @@ export function useWorkflowFeedback(
     }
     setFeedbackError(null);
     const targetPhase = revisedPhase(state?.current_phase, sendBackTarget);
-    void Promise.resolve(revise(trimmed, targetPhase && { targetPhase })).then(
-      () => {
-        setFeedback("");
-      },
+    revise(trimmed, targetPhase && { targetPhase }).then(
+      () => setFeedback((written) => (written === feedback ? "" : written)),
+      () => undefined,
     );
   };
 

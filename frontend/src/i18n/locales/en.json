@@ -3595,6 +3595,8 @@
     "conversations": "The conversations could not be loaded.",
     "personas": "The personas could not be loaded. You can start without choosing one.",
     "rubrics": "The rubrics could not be loaded. You can start with the default rubric.",
-    "versions": "The versions could not be loaded."
+    "versions": "The versions could not be loaded.",
+    "palettes": "The themes could not be loaded. You can start with the automatic theme.",
+    "conversationSearch": "The search in the conversations failed. The list may be incomplete."
   }
 }

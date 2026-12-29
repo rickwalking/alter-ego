@@ -1,6 +1,6 @@
 /** Editorial carousel workflow hook with SSE updates. */
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { API_ENDPOINTS, HTTP_METHODS, HTTP_STATUS } from "@/constants/api";
 import { EDITORIAL_REVIEW_ACTIONS } from "@/constants/blog-ai";
@@ -149,12 +149,14 @@ function useStartWorkflow(
   deps: StartWorkflowDeps,
 ): (input: StartWorkflowInput) => Promise<EditorialWorkflowState> {
   const { projectId, translateError: t, workflowStateRef, refreshState } = deps;
+  const { startingRef } = deps;
   const { setState, setPhaseEvents, setLoading, setError } = deps;
   return useCallback(
     async (input: StartWorkflowInput): Promise<EditorialWorkflowState> => {
       setLoading(true);
       setError(null);
       setState((known) => known ?? startingState(projectId));
+      startingRef.current = true;
       try {
         const workflowState = await postWorkflowStart(
           projectId,
@@ -167,17 +169,20 @@ function useStartWorkflow(
       } catch (err) {
         const message = err instanceof Error ? err.message : t("startUnknown");
         setError(message);
+        startingRef.current = false;
         if (!(await refreshState())) {
           setState(withoutStart);
         }
         throw err;
       } finally {
+        startingRef.current = false;
         setLoading(false);
       }
     },
     [
       projectId,
       refreshState,
+      startingRef,
       t,
       workflowStateRef,
       setState,
@@ -219,7 +224,10 @@ function reviewActions(
   };
 }
 
-/** The hook's own state plus the GET that refreshes it. */
+/**
+ * The hook's own state plus the GET that refreshes it. While the start is asked for
+ * there is nothing to read, and asking would only put a 404 in the console.
+ */
 function useWorkflowCore(projectId: string): WorkflowCore {
   const [state, setState] = useState<EditorialWorkflowState | null>(null);
   const [phaseEvents, setPhaseEvents] = useState<string[]>([]);
@@ -229,8 +237,12 @@ function useWorkflowCore(projectId: string): WorkflowCore {
     useState<EditorialWorkflowTransportMode>(
       EDITORIAL_WORKFLOW_TRANSPORT_MODE.SSE,
     );
+  const startingRef = useRef(false);
   const refreshState =
     useCallback(async (): Promise<EditorialWorkflowState | null> => {
+      if (startingRef.current) {
+        return null;
+      }
       const workflowState = await fetchWorkflowState(projectId);
       if (workflowState) {
         adoptState(workflowState, { setState, setPhaseEvents });
@@ -249,6 +261,7 @@ function useWorkflowCore(projectId: string): WorkflowCore {
     transportMode,
     setTransportMode,
     refreshState,
+    startingRef,
   };
 }
 

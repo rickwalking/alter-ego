@@ -87,7 +87,7 @@ Feature: Create-flow UI fixes from the 2026-10-16 QA run (AE-0415)
 
   Scenario: API validation errors are readable
     Given the API answers 422 with "niche: String should have at most 200 characters" twice
-    Then the form shows one line naming the "Brief / Nicho" field and its 200-character limit
+    Then the form shows one line naming the "Briefing / Nicho" field and its 200-character limit
     And not "HTTP error! status: 422"
 
   Scenario: A stale create error clears when the form changes

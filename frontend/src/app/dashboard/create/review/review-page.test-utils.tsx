@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { vi } from "vitest";
 import { DeploymentProvider } from "@/components/providers";
 import type { EditorialWorkflowState } from "@/modules/publishing";
@@ -178,7 +178,10 @@ export interface ShownPage {
   revise: ReturnType<typeof vi.fn>;
 }
 
-/** The carousel is read again when the page asks for it. */
+/**
+ * The carousel is read again when the page asks for it. As in the app, the function
+ * stays the same one: the page reads again whenever it gets a new one.
+ */
 function LivePage({
   setup,
   workflow,
@@ -187,14 +190,16 @@ function LivePage({
   workflow: CreateWorkflowApi;
 }>): React.JSX.Element {
   const [project, setProject] = useState(() => reviewProject(setup.project));
+  const { reread } = setup;
+  const refetchProject = useCallback((): Promise<void> => {
+    setProject((old) => ({ ...old, ...reread }));
+    return Promise.resolve();
+  }, [reread]);
   return (
     <ReviewPage
       project={project}
       workflow={workflow}
-      refetchProject={() => {
-        setProject((old) => ({ ...old, ...setup.reread }));
-        return Promise.resolve();
-      }}
+      refetchProject={refetchProject}
       failedCard={<p>failed card</p>}
     />
   );

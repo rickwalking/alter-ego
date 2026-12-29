@@ -23,7 +23,7 @@ describe("the conversations of the chat", () => {
   // Scenario: The conversations cannot be read
   it("says that they could not be read, and tries again", () => {
     const onRetry = vi.fn();
-    const problem = { onRetry, retrying: false };
+    const problem = { what: "conversations", onRetry, retrying: false };
     const failed = { problem, query: "plan" };
     const { rerender } = render(<ChatSidebar {...BASE} {...failed} />);
     expect(screen.getByRole("alert")).toHaveTextContent(
@@ -33,7 +33,9 @@ describe("the conversations of the chat", () => {
     const retry = screen.getByRole("button", { name: en.loadProblem.retry });
     fireEvent.click(retry);
     expect(onRetry).toHaveBeenCalledOnce();
-    rerender(<ChatSidebar {...BASE} problem={{ onRetry, retrying: true }} />);
+    rerender(
+      <ChatSidebar {...BASE} problem={{ ...problem, retrying: true }} />,
+    );
     expect(retry).toBeDisabled();
   });
 

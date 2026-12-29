@@ -210,7 +210,8 @@ export type StartWorkflowDeps = Pick<
   | "setPhaseEvents"
   | "setLoading"
   | "setError"
->;
+> &
+  Pick<WorkflowCore, "startingRef">;
 
 /** ``useEditorialWorkflow``'s own state + refresh. */
 export interface WorkflowCore {
@@ -225,6 +226,8 @@ export interface WorkflowCore {
   transportMode: EditorialWorkflowTransportMode;
   setTransportMode: Dispatch<SetStateAction<EditorialWorkflowTransportMode>>;
   refreshState: () => Promise<EditorialWorkflowState | null>;
+  /** The start is being asked for: the API has no state to read yet. */
+  startingRef: RefObject<boolean>;
 }
 
 /** Refs shared by the workflow stream, poller and reconnect. */
