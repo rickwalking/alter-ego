@@ -270,7 +270,7 @@ def truncation_detail(text: str) -> str:
     closed = plain.rstrip(_TRAILING_CLOSERS)
     if not closed or closed[-1] not in _TERMINAL_PUNCTUATION:
         return "no closing punctuation"
-    words = _LETTER_WORD_PATTERN.findall(closed.casefold())
+    words = _WORD_PATTERN.findall(closed.casefold())
     if words and words[-1] in _DANGLING_CONNECTORS:
         return f'ends on "{words[-1]}"'
     return ""
@@ -317,8 +317,11 @@ def doubled_word_detail(text: str) -> str:
 
 
 def _connector_ending(text: str) -> str:
-    """The lowercase connector the text ends on, or "" ("Plano A" is a label)."""
-    words = _LETTER_WORD_PATTERN.findall(plain_text(text))
+    """The lowercase connector the text ends on, or "" ("Plano A" is a label).
+
+    A number is a word too: "Inaugurada em 1750" is whole.
+    """
+    words = _WORD_PATTERN.findall(plain_text(text))
     if not words:
         return ""
     last = words[-1]
