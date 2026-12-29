@@ -77,7 +77,7 @@ def render_scoped(
     scope: PromptScope, capability: PromptCapability, values: Mapping[str, object]
 ) -> RenderedPrompt:
     """The ``capability`` prompt of ``scope``; raises before any model is called."""
-    pack = load_pack(scope.pack)
+    pack = load_pack(scope.prompt_files)
     prompt = pack.find(capability, scope.mode)
     text, model = (
         _render_strict(

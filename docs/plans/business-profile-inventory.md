@@ -32,6 +32,7 @@ added freely; changing or removing a committed one fails the test.
 | `application/services/carousel_template/prompts.py` | `carousel` caption, slide_translations; POV captions | the pack of the carousel's profile | legacy | AE-0652 |
 | `agents/prompts/team_notes.py` | `studio_team/v1/way_of_working.yaml`, before the prompt of a step the studio gave instructions for | v1 | core (the text is the studio's own data) | none |
 | `modules/slide_editor/infrastructure/model_writer.py` | `slide_reword/v1/reword.yaml`, other words for a selection in the slide editor | v1 | core (the voice is the carousel's own) | none |
+| `agents/prompts/pack_render.py` | `carousel_author/v1`: the personal outline, hook, content and captions for a persona that is not the studio's own, listed in `agents/prompts/packs/author/v1.yaml` | the pack, by `PromptScope.prompt_files` | core: no trade is assumed | none |
 | `agents/prompts/pack_render.py` | whatever the pack file names; `agents/prompts/packs/legacy.yaml` holds today's versions | the pack | core | none |
 | `application/services/carousel_template/prompts.py` | `carousel` slide_fix | the pack of the carousel's profile; `SLIDE_FIX_PROMPT_VERSION` for the personal pack | legacy: writes in first person | AE-0652 |
 | `application/services/carousel_template/prompts.py` | `carousel_autofix`, `carousel_gate_repair`, `carousel_copy_budget` | `AUTOFIX_`, `GATE_REPAIR_`, `COPY_BUDGET_`, `COPY_BUDGET_LIMITS_PROMPT_VERSION` | core, shared by every pack; the voice guide they receive comes from the pack | AE-0652 |

@@ -114,7 +114,7 @@ def _name(path: Path) -> str:
 
 def scope_prompt(scope: PromptScope, capability: PromptCapability) -> PackPrompt:
     """The prompt file a carousel's scope uses for ``capability``."""
-    return load_pack(scope.pack).find(capability, scope.mode)
+    return load_pack(scope.prompt_files).find(capability, scope.mode)
 
 
 __all__ = [
