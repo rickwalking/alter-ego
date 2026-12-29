@@ -1,6 +1,6 @@
 # AE-0788 — The texts of a persona speak of its own subject
 
-Status: In Development
+Status: Review
 Tier: T2
 Priority: High
 Type: Bug
@@ -35,7 +35,7 @@ about AI. A baker's caption compared a cake with "building with AI", and a gamer
 - [x] WHEN a persona that is not the studio's own writes THEN no request SHALL give its author the trade of the owner.
 - [x] WHEN its caption is written THEN hashtags and search words SHALL be about the subject of the slides.
 - [x] WHEN the studio's own persona, no persona or a company writes THEN the requests SHALL stay as they were.
-- [ ] Tried with a real model for two personas.
+- [x] Tried with a real model for two personas.
 - [ ] Seen on the live site.
 
 ## Gherkin Scenarios
@@ -53,7 +53,7 @@ about AI. A baker's caption compared a cake with "building with AI", and a gamer
 
 ## Progress Log
 
-- 2026-12-28: built; not yet tried with a real model.
+- 2026-12-28: built, then tried with a real model by a second session.
 
 ## Files Touched
 
