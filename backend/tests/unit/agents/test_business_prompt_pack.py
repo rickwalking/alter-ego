@@ -1,7 +1,8 @@
-"""The business pack names no sector and no person.
+"""The business pack, and the one of companies made in the studio, name no sector.
 
-Gherkin: tests/features/business_prompt_pack.feature and
-tests/features/review_as_drawn_ae0706.feature
+Gherkin: tests/features/business_prompt_pack.feature,
+tests/features/review_as_drawn_ae0706.feature and
+tests/features/companies_from_the_studio_ae0801.feature
 """
 
 from __future__ import annotations
@@ -25,6 +26,7 @@ from rag_backend.domain.constants.prompt_packs import PromptCapability
 from rag_backend.domain.models.prompt_scope import PackVoice, PromptScope
 
 _PACK = "business/v4"
+_STUDIO = "studio/v1"
 _EDUCATIONAL = ("hook", "overview", "rule", "rule", "rule", "twist", "save", "cta")
 _NEWS = ("hook", "news", "impact", "impact", "impact", "twist", "verdict", "cta")
 _FORBIDDEN = re.compile(
@@ -100,25 +102,28 @@ def _values(capability: PromptCapability, role: str) -> dict[str, object]:
     }
 
 
-def _render(capability: PromptCapability, role: str = "rule") -> str:
-    scope = PromptScope(pack=_PACK, mode="educational", voice=_RETAIL)
+def _render(capability: PromptCapability, role: str = "rule", pack: str = _PACK) -> str:
+    scope = PromptScope(pack=pack, mode="educational", voice=_RETAIL)
     return render_scoped_prompt(scope, capability, _values(capability, role)).text
 
 
 # Scenario: The pack is not tied to insurance
+# Scenario: No text of a company speaks of another trade
+@pytest.mark.parametrize("pack", [_PACK, _STUDIO])
 @pytest.mark.parametrize("capability", _WRITING)
 def test_every_prompt_is_free_of_sector_and_person(
-    capability: PromptCapability,
+    capability: PromptCapability, pack: str
 ) -> None:
     for role in dict.fromkeys([*_EDUCATIONAL, *_NEWS]):
-        text = _render(capability, role)
+        text = _render(capability, role, pack)
         assert _FORBIDDEN.findall(text) == []
 
 
 # Scenario: The profile speaks in every writing prompt
+@pytest.mark.parametrize("pack", [_PACK, _STUDIO])
 @pytest.mark.parametrize("capability", ["hook", "outline", "content", "caption"])
-def test_the_profile_is_in_every_writing_prompt(capability: str) -> None:
-    text = _render(PromptCapability(capability))
+def test_the_profile_is_in_every_writing_prompt(capability: str, pack: str) -> None:
+    text = _render(PromptCapability(capability), pack=pack)
     assert "<empresa>\nMercado Aurora\n</empresa>" in text
     assert "<proibidas>\npreço imperdível\n</proibidas>" in text
 
