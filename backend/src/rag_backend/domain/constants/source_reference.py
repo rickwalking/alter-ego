@@ -6,6 +6,8 @@ SOURCE_KEY_TITLE = "title"
 SOURCE_KEY_CONTENT = "content"
 SOURCE_KEY_TYPE = "source_type"
 SOURCE_KEY_ADDRESS = "url"
+FINDING_UNREAD = "unread"
+"""Set on the finding of a link nobody could read."""
 SOURCE_KEY_PUBLISHER = "publisher"
 SOURCE_KEY_AUTHOR = "author"
 SOURCE_KEY_PUBLISHED = "published"
@@ -52,6 +54,7 @@ GENERIC_SOURCE_WORDS = frozenset(_GENERIC.split())
 __all__ = [
     "COMMON_HOST_PARTS",
     "FACT_MAX_CHARS",
+    "FINDING_UNREAD",
     "GENERIC_SOURCE_WORDS",
     "LOG_PAGE_DETAILS_FAILED",
     "MONTHS_EN",

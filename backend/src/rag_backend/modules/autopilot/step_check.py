@@ -17,14 +17,17 @@ from rag_backend.modules.autopilot.application.publish_job import SystemClock
 from rag_backend.modules.autopilot.constants import (
     GATE_CONTENT,
     GATE_FINAL_REVIEW,
+    GATE_RESEARCH,
     REASON_DESIGN,
     REASON_FORBIDDEN,
     REASON_IMAGES,
     REASON_OFF_TOPIC,
     REASON_OUTLINE,
+    REASON_PASSED,
     REASON_PERSONA_SCORE,
     REASON_PHASE_FAILED,
     REASON_RESEARCH,
+    REASON_UNREAD_LINK,
 )
 from rag_backend.modules.autopilot.domain.gate import (
     GateAction,
@@ -41,6 +44,8 @@ if TYPE_CHECKING:
     )
 
 _SEPARATOR = ", "
+_READ_RESEARCH = frozenset({REASON_PASSED, REASON_RESEARCH, REASON_OFF_TOPIC})
+"""What the policy says of a research it could read, good or bad."""
 
 
 class StepVerdict(StrEnum):
@@ -57,6 +62,7 @@ class HeldBy(StrEnum):
 
     RESEARCH = "research"
     OFF_TOPIC = "off_topic"
+    UNREAD_LINK = "unread_link"
     OUTLINE = "outline"
     VOICE_SCORE = "voice_score"
     VOICE_NOT_SCORED = "voice_not_scored"
@@ -71,6 +77,7 @@ class HeldBy(StrEnum):
 _HELD_BY = {
     REASON_RESEARCH: HeldBy.RESEARCH,
     REASON_OFF_TOPIC: HeldBy.OFF_TOPIC,
+    REASON_UNREAD_LINK: HeldBy.UNREAD_LINK,
     REASON_OUTLINE: HeldBy.OUTLINE,
     REASON_PERSONA_SCORE: HeldBy.VOICE_SCORE,
     REASON_PERSONA_NOT_SCORED: HeldBy.VOICE_NOT_SCORED,
@@ -153,7 +160,21 @@ def _verdict(
     return (StepVerdict.HELD, reason) if reason else (StepVerdict.PASSED, "")
 
 
+def _waits_for_a_link(snapshot: GateSnapshot, decision: PolicyDecision) -> bool:
+    """Whether a link the person gave was not read, so they paste it or go on without.
+
+    The owner's own autopilot does not ask this: its links are the scout's finds.
+    """
+    return (
+        snapshot.phase == GATE_RESEARCH
+        and snapshot.unread_link
+        and decision.reason in _READ_RESEARCH
+    )
+
+
 def _hold_reason(snapshot: GateSnapshot, decision: PolicyDecision) -> str:
+    if _waits_for_a_link(snapshot, decision):
+        return REASON_UNREAD_LINK
     if decision.action is not GateAction.APPROVE:
         return decision.reason
     if snapshot.phase == GATE_CONTENT and snapshot.pending_rescores:

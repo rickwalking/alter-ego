@@ -17,7 +17,8 @@ Parity with the old Chromium navigation (QA r3 Q5):
 * An answer other than 2xx raises it too: the text of an error page is not a source.
 * A busy page (429, 503) is asked again after a pause, inside the same deadline. One
   that asks for a longer pause is given up at once.
-* Requests carry a realistic browser User-Agent, Accept and Accept-Language.
+* Requests carry a realistic browser User-Agent, Accept and Accept-Language. Wikipedia
+  and its sister sites get the app's own name and contact, as their robot policy asks.
 * The charset is the header's, else the page's ``<meta charset>`` /
   ``http-equiv``, else UTF-8 with undecodable bytes replaced.
 * JavaScript never runs: a page that builds its text with JavaScript comes
@@ -51,6 +52,7 @@ from rag_backend.domain.constants.url_safety import (
     HEADER_CONTENT_TYPE,
     HEADER_LOCATION,
     HEADER_RETRY_AFTER,
+    HEADER_USER_AGENT,
     HTTP_METHOD_GET,
     LOG_URL_BLOCKED,
     LOG_URL_HTTP_STATUS,
@@ -72,7 +74,9 @@ from rag_backend.domain.constants.url_safety import (
     RESEARCH_TEXT_MEDIA_TYPES,
     RESOURCE_HINT_PATTERN,
     TEXT_ENCODING_FALLBACK,
+    WIKIMEDIA_SITES,
 )
+from rag_backend.domain.url_safety import url_host
 
 logger = structlog.get_logger()
 
@@ -113,9 +117,15 @@ class _Hop:
 class GuardedDocumentFetcher:
     """Follows redirects itself so no unchecked hop is ever requested."""
 
-    def __init__(self, guard: ScrapeRouteGuard, client: httpx.AsyncClient) -> None:
+    def __init__(
+        self,
+        guard: ScrapeRouteGuard,
+        client: httpx.AsyncClient,
+        wikimedia_agent: str = "",
+    ) -> None:
         self._guard = guard
         self._client = client
+        self._wikimedia_agent = wikimedia_agent
 
     async def fetch(self, url: str) -> FetchedDocument:
         """Fetch ``url`` within the overall deadline (``TimeoutError`` after).
@@ -155,8 +165,18 @@ class GuardedDocumentFetcher:
                 await asyncio.sleep(max(pause, busy.wait))
         return await self._get(url)
 
+    def _own_name(self, url: str) -> dict[str, str]:
+        """The app's name for a Wikimedia site; other sites keep the usual headers."""
+        site = ".".join((url_host(url) or "").split(".")[-2:])
+        if site not in WIKIMEDIA_SITES or not self._wikimedia_agent:
+            return {}
+        return {HEADER_USER_AGENT: self._wikimedia_agent}
+
     async def _get(self, url: str) -> _Hop:
-        async with self._client.stream(HTTP_METHOD_GET, url) as response:
+        headers = self._own_name(url)
+        async with self._client.stream(
+            HTTP_METHOD_GET, url, headers=headers
+        ) as response:
             location = response.headers.get(HEADER_LOCATION)
             if response.status_code in REDIRECT_STATUSES and location:
                 return _Hop(location=location, body="")
@@ -241,10 +261,11 @@ def research_http_client() -> httpx.AsyncClient:
     )
 
 
-async def fetch_public_document(url: str) -> FetchedDocument:
+async def fetch_public_document(url: str, wikimedia_agent: str = "") -> FetchedDocument:
     """Production fetch: system DNS, a fresh client per scrape."""
     async with research_http_client() as client:
-        return await GuardedDocumentFetcher(ScrapeRouteGuard(), client).fetch(url)
+        fetcher = GuardedDocumentFetcher(ScrapeRouteGuard(), client, wikimedia_agent)
+        return await fetcher.fetch(url)
 
 
 __all__ = [

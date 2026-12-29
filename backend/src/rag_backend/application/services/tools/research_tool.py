@@ -64,15 +64,19 @@ def _first_answer(query: str) -> list[dict[str, str]]:
 
 
 class PlaywrightResearchTool(ResearchTool):
-    """Playwright-based web research implementation."""
+    """Playwright-based web research implementation.
 
-    @staticmethod
-    async def scrape_url(url: str) -> str:
+    ``wikimedia_agent`` is the name and contact given to Wikipedia and its sister sites.
+    """
+
+    def __init__(self, wikimedia_agent: str = "") -> None:
+        self._wikimedia_agent = wikimedia_agent
+
+    async def scrape_url(self, url: str) -> str:
         """The text of the page at ``url``; see ``read_page``."""
-        return (await PlaywrightResearchTool.read_page(url)).text
+        return (await self.read_page(url)).text
 
-    @staticmethod
-    async def read_page(url: str) -> ReadPage:
+    async def read_page(self, url: str) -> ReadPage:
         """The text of a page and what it says about itself, from one request.
 
         The document is fetched with redirects off and every hop checked
@@ -87,7 +91,7 @@ class PlaywrightResearchTool(ResearchTool):
         """
         from playwright.async_api import async_playwright
 
-        document = await fetch_public_document(url)
+        document = await fetch_public_document(url, self._wikimedia_agent)
         if document.media_type == MEDIA_TYPE_TEXT_PLAIN:
             return ReadPage(text=document.html[:RESEARCH_TEXT_MAX_CHARS])
         async with async_playwright() as p:
@@ -110,13 +114,12 @@ class PlaywrightResearchTool(ResearchTool):
             finally:
                 await browser.close()
 
-    @staticmethod
-    async def page_details(url: str) -> PageDetails:
+    async def page_details(self, url: str) -> PageDetails:
         """Who published ``url``, who wrote it and when, as the page states.
 
         The same checked fetch as ``scrape_url``; nothing is rendered.
         """
-        document = await fetch_public_document(url)
+        document = await fetch_public_document(url, self._wikimedia_agent)
         return read_page_details(document.html)
 
     @staticmethod

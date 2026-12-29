@@ -163,7 +163,10 @@ class Container(containers.DeclarativeContainer):
         session=db_session,
     )
 
-    research_tool = providers.Singleton(PlaywrightResearchTool)
+    research_tool = providers.Singleton(
+        PlaywrightResearchTool,
+        wikimedia_agent=settings.provided().research_wikimedia_user_agent,
+    )
 
     image_service = providers.Singleton(
         GeminiImageService,

@@ -280,6 +280,7 @@ RUN_SCAN_LIMIT = 20
 REASON_PERSONA_SCORE = "persona_score_below_threshold"
 REASON_RESEARCH = "research_sources_insufficient"
 REASON_OFF_TOPIC = "research_off_topic"
+REASON_UNREAD_LINK = "research_link_unread"
 REASON_OUTLINE = "outline_slide_count_mismatch"
 REASON_FORBIDDEN = "forbidden_phrase"
 REASON_DESIGN = "presentation_validation_blocked"

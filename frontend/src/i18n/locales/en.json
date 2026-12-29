@@ -2805,6 +2805,7 @@
       "reasons": {
         "research": "The research found too few sources. Look at the research, then approve it or ask for more.",
         "off_topic": "The research found nothing about the topic. Ask for another search or change the topic.",
+        "unread_link": "I could not read a link you gave. At the research, paste its text, remove the link or approve without it.",
         "outline": "The outline does not have the right number of slides. Ask for a new one or approve it.",
         "voice_score": "The text sounds too little like your voice: {detail} of 100. Use the automatic fix or rewrite it yourself, then approve.",
         "voice_not_scored": "The voice of the text was not measured. Read the text, then approve it yourself.",

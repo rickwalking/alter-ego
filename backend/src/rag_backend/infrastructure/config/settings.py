@@ -24,6 +24,7 @@ from rag_backend.domain.constants.instagram_publish import (
     GRAPH_HOST_FACEBOOK,
     GRAPH_HOST_INSTAGRAM,
 )
+from rag_backend.domain.constants.url_safety import DEFAULT_WIKIMEDIA_USER_AGENT
 from rag_backend.infrastructure.config.autopilot_autofix_settings import (
     AutopilotAutofixSettings,
 )
@@ -91,6 +92,8 @@ class Settings(AutopilotAutofixSettings, GenerationQueueSettings):
       changes.
     - ``research_enrichment_enabled`` is a kill switch: when false, workflow-start
       URL scraping + DuckDuckGo search is skipped and sources pass through.
+    - ``research_wikimedia_user_agent`` is the name and contact the app gives Wikipedia
+      and its sister sites, as their robot policy asks: a web address, never an email.
     - ``carousel_image_concurrency`` stays at/below the image provider's per-minute
       org cap (gpt-image: 5/min) so a multi-slide carousel does not 429; retries
       honour the provider's ``retry-after``.
@@ -205,6 +208,7 @@ class Settings(AutopilotAutofixSettings, GenerationQueueSettings):
     )
 
     research_enrichment_enabled: bool = True
+    research_wikimedia_user_agent: str = DEFAULT_WIKIMEDIA_USER_AGENT
 
     langsmith_api_key: SecretStr | None = None
     langsmith_project: str = "rag-backend"

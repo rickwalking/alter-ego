@@ -150,10 +150,10 @@ async def test_the_tool_reads_the_page_through_the_checked_fetch(
     fetch = AsyncMock(return_value=FetchedDocument(final_url=_PAGE, html=html))
     monkeypatch.setattr(research_tool, "fetch_public_document", fetch)
 
-    details = await research_tool.PlaywrightResearchTool.page_details(_PAGE)
+    details = await research_tool.PlaywrightResearchTool().page_details(_PAGE)
 
     assert details == PageDetails(publisher="Jornal")
-    fetch.assert_awaited_once_with(_PAGE)
+    fetch.assert_awaited_once_with(_PAGE, "")
 
 
 async def test_a_finding_shows_the_facts_of_its_page() -> None:

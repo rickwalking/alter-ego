@@ -2805,6 +2805,7 @@
       "reasons": {
         "research": "A pesquisa encontrou poucas fontes. Veja a pesquisa e aprove ou peça mais.",
         "off_topic": "A pesquisa não encontrou nada sobre o tema. Peça outra busca ou mude o tema.",
+        "unread_link": "Não consegui ler um link que você deu. Na pesquisa, cole o texto dele, tire o link ou aprove sem ele.",
         "outline": "O roteiro não tem o número certo de slides. Peça outro ou aprove.",
         "voice_score": "O texto parece pouco com a sua voz: {detail} de 100. Use a correção automática ou reescreva você, depois aprove.",
         "voice_not_scored": "A voz do texto não foi medida. Leia o texto e aprove você.",

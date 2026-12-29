@@ -140,7 +140,7 @@ def _patch(
 ) -> None:
     import playwright.async_api as pw
 
-    async def fetch(url: str) -> FetchedDocument:
+    async def fetch(url: str, _agent: str) -> FetchedDocument:
         fetched.append(url)
         if not await url_safety.is_safe_url_target(url, _resolve):
             raise UnsafeResearchTargetError(url)
@@ -160,7 +160,7 @@ async def test_scraper_renders_the_fetched_html_without_navigating(
     fetched: list[str] = []
     _patch(monkeypatch, _Playwright(browser), fetched)
 
-    text = await research_tool.PlaywrightResearchTool.scrape_url(_PUBLIC_URL)
+    text = await research_tool.PlaywrightResearchTool().scrape_url(_PUBLIC_URL)
 
     assert text == "article text"
     assert fetched == [_PUBLIC_URL]
@@ -181,5 +181,5 @@ async def test_unsafe_first_url_never_launches_browser(
     _patch(monkeypatch, fake, fetched)
 
     with pytest.raises(UnsafeResearchTargetError):
-        await research_tool.PlaywrightResearchTool.scrape_url(_REBOUND_URL)
+        await research_tool.PlaywrightResearchTool().scrape_url(_REBOUND_URL)
     assert fake.launched is False

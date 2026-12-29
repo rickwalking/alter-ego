@@ -53,9 +53,24 @@ from rag_backend.domain.page_details import (
 from rag_backend.domain.protocols import ResearchEnrichmentParams
 from rag_backend.domain.round_answer import RoundOutcome, outcome_at
 from rag_backend.domain.source_reference import is_unread, labelled_texts
+from rag_backend.infrastructure.config.settings import Settings
+from rag_backend.infrastructure.container import Container
+from rag_backend.modules.autopilot.domain.gate import (
+    GateAction,
+    GateSnapshot,
+    SnapshotParts,
+)
+from rag_backend.modules.autopilot.domain.policy import decide
+from rag_backend.modules.autopilot.domain.snapshot import assemble_snapshot
+from rag_backend.modules.autopilot.step_check import (
+    HeldBy,
+    StepVerdict,
+    step_check,
+)
 
 pytestmark = pytest.mark.asyncio
 
+_NAME = "AlterEgo/1.0 (+https://example.com)"
 _LINK = "https://pt.wikipedia.org/wiki/Aqueduto"
 _UNREAD = {"title": "Artigo", "content": _LINK, "source_type": "url", "url": _LINK}
 _READ = {**_UNREAD, "content": "O aqueduto tem 42 arcos."}
@@ -194,10 +209,10 @@ async def test_plain_text_is_read_with_one_fetch(
     )
     monkeypatch.setattr(research_tool, "fetch_public_document", fetch)
 
-    page = await research_tool.PlaywrightResearchTool.read_page(_LINK)
+    page = await research_tool.PlaywrightResearchTool(_NAME).read_page(_LINK)
 
     assert page == ReadPage(text="Texto")
-    fetch.assert_awaited_once_with(_LINK)
+    fetch.assert_awaited_once_with(_LINK, _NAME)
 
 
 @pytest.mark.parametrize(
@@ -346,3 +361,75 @@ async def test_a_wiki_page_has_no_author_and_no_day() -> None:
     assert read_page_details(html).published == "2005-03-02"
     wiki = f'<meta name="generator" content="MediaWiki 1.48">{html}'
     assert read_page_details(wiki) == PageDetails()
+
+
+async def _names_sent(url: str, moved_to: str = "") -> list[str]:
+    names: list[str] = []
+
+    async def answer(request: httpx.Request) -> httpx.Response:
+        names.append(request.headers["user-agent"])
+        if moved_to and len(names) == 1:
+            return httpx.Response(302, headers={"location": moved_to})
+        return httpx.Response(200, content=b"Oi", headers={"content-type": "text/html"})
+
+    client = httpx.AsyncClient(
+        transport=httpx.MockTransport(answer), headers={"User-Agent": "Browser"}
+    )
+    fetcher = GuardedDocumentFetcher(ScrapeRouteGuard(_public), client, _NAME)
+    await fetcher.fetch(url)
+    return names
+
+
+# Scenario: Wikipedia is told who is asking
+@pytest.mark.parametrize(
+    "url", [_LINK, "https://wikipedia.org/", "https://commons.wikimedia.org/a"]
+)
+async def test_wikipedia_is_told_who_is_asking(url: str) -> None:
+    assert await _names_sent(url) == [_NAME]
+
+
+# Scenario: Other sites get the usual headers
+@pytest.mark.parametrize(
+    "url", ["https://example.com/", "https://wikipedia.org.example.com/"]
+)
+async def test_other_sites_get_the_usual_headers(url: str) -> None:
+    assert await _names_sent(url) == ["Browser"]
+    assert await _names_sent(url, moved_to=_LINK) == ["Browser", _NAME]
+
+
+async def test_the_name_is_a_setting_with_a_web_address() -> None:
+    default = Settings.model_fields["research_wikimedia_user_agent"].default
+
+    assert default == "AlterEgo/1.0 (+https://marinssolutions.com)"
+    assert Container.research_tool.kwargs["wikimedia_agent"] is not None
+
+
+def _gate(*findings: object) -> GateSnapshot:
+    state = {
+        "current_phase": PHASE_RESEARCH,
+        "phase_status": "awaiting_human",
+        "research_findings": list(findings),
+    }
+    return assemble_snapshot(
+        SnapshotParts(
+            state=state, images=(), slides_total=6, lock_version=1, stale=False
+        )
+    )
+
+
+# Scenario: The autopilot waits for the person when a link was not read
+# Scenario: A link the scout found does not stop the owner's autopilot
+async def test_an_unread_link_stops_the_dashboard_autopilot_only() -> None:
+    page = {"source": "a", "summary": "s", "key_points": ["p"]}
+    gate = _gate(page, page, page, {"source": "b", "unread": True})
+
+    assert decide(gate).action is GateAction.APPROVE
+    found = step_check(gate, decide(gate))
+    assert (found.verdict, found.held_by) == (StepVerdict.HELD, HeldBy.UNREAD_LINK)
+
+
+async def test_a_read_research_goes_on() -> None:
+    page = {"source": "a", "summary": "s", "key_points": ["p"]}
+    gate = _gate(page, page, page)
+
+    assert step_check(gate, decide(gate)).verdict is StepVerdict.PASSED

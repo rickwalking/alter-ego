@@ -12,6 +12,7 @@ from typing import Protocol
 
 from rag_backend.domain.constants.carousel_workflow import SOURCE_TYPE_DOCUMENT
 from rag_backend.domain.constants.source_reference import (
+    FINDING_UNREAD,
     SOURCE_KEY_ADDRESS,
     SOURCE_KEY_AUTHOR,
     SOURCE_KEY_PUBLISHED,
@@ -24,7 +25,6 @@ from rag_backend.modules.business_profile import SEED_SOURCE_TYPE
 _SOURCE_TYPE = "source_type"
 _CONTENT = "content"
 _ARTICLE = "Art. "
-FINDING_UNREAD = "unread"
 
 
 class SourceReader(Protocol):

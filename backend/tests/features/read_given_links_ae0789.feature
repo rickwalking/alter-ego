@@ -6,6 +6,16 @@ Feature: A link the person adds is read, or they are told
     When the app reads it
     Then it waits and gets the page
 
+  Scenario: Wikipedia is told who is asking
+    Given a page of Wikipedia or a sister site
+    When the app reads it
+    Then the request has the app's name and a web address as contact
+
+  Scenario: Other sites get the usual headers
+    Given a page of another site
+    When the app reads it
+    Then the request does not have the app's name
+
   Scenario: A page that stays busy is given up
     Given a page that always answers "too many requests"
     When the app reads it
@@ -48,6 +58,16 @@ Feature: A link the person adds is read, or they are told
     Given a research whose sources were all read
     When a text is sent for one of them
     Then the research stays as it was
+
+  Scenario: The autopilot waits for the person when a link was not read
+    Given a carousel on autopilot with a link that was not read
+    When the research is done
+    Then the autopilot stops and says why
+
+  Scenario: A link the scout found does not stop the owner's autopilot
+    Given a carousel the scout started from a link nobody could read
+    When its research has enough other sources
+    Then it goes on
 
   Scenario: Text is pasted only at the research review
     Given a carousel at the outline review

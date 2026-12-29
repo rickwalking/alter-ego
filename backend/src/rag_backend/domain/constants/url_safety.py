@@ -75,6 +75,14 @@ RESEARCH_REQUEST_HEADERS: dict[str, str] = {
     ),
     HEADER_ACCEPT_LANGUAGE: "en-US,en;q=0.9,pt-BR;q=0.8,pt;q=0.7",
 }
+WIKIMEDIA_SITES = frozenset({
+    "mediawiki.org", "wikibooks.org", "wikidata.org", "wikimedia.org", "wikinews.org",
+    "wikipedia.org", "wikiquote.org", "wikisource.org", "wikiversity.org",
+    "wikivoyage.org", "wiktionary.org",
+})  # fmt: skip
+"""Their robot policy asks a program to give its name and a contact."""
+
+DEFAULT_WIKIMEDIA_USER_AGENT = "AlterEgo/1.0 (+https://marinssolutions.com)"
 MEDIA_TYPE_TEXT_HTML = "text/html"
 MEDIA_TYPE_XHTML = "application/xhtml+xml"
 MEDIA_TYPE_TEXT_PLAIN = "text/plain"
