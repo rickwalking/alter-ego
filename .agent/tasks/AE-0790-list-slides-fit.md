@@ -49,6 +49,8 @@ found before the files are made.
 - [x] WHEN the main text carries the points THEN they SHALL become the list and the lead-in SHALL stay.
 - [x] WHEN a repeated heading is taken out THEN no mark or rest of its line SHALL stay.
 - [x] WHEN a title or a main text ends on a number THEN it SHALL not be held as cut in half, in either language.
+- [x] WHEN a title stops before the word it needs ("Dê atenção à", "Mexer demais pode") THEN it SHALL be held, in either
+      language.
 - [ ] Seen with the real writer.
 
 ## Gherkin Scenarios

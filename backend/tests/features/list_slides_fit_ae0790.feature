@@ -77,3 +77,9 @@ Feature: A list slide fits its page and its points are whole sentences
     When the slide is checked
     Then the title is not held as cut in half
     And a title that stops at "Inaugurada em" is
+
+  Scenario: A title that stops before the word it needs is held
+    Given a point called "Mexer demais pode" whose text goes on with "Ser um dos vilões"
+    And a point called "Dê atenção à"
+    When the slide is checked
+    Then the title is held as cut in half, in Portuguese and in English

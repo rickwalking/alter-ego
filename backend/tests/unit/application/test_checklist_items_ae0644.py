@@ -12,7 +12,7 @@ import pytest
 from rag_backend.application.services.carousel.checklist_leads import (
     bold_lead_pairs,
 )
-from rag_backend.application.services.carousel.copy_hygiene_text import (
+from rag_backend.application.services.carousel.item_split_text import (
     item_split_detail,
 )
 from rag_backend.application.services.carousel.owner_autofix_fill import (
