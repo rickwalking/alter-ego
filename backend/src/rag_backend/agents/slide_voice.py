@@ -42,7 +42,7 @@ def with_facts_kept(
     """The rewritten text, or the draft when a name or a number got lost or appeared."""
     enforced, *points = texts
     written = str(draft.get("draft_text", ""))
-    if scope.mode_pack != PROMPT_PACK_PERSONAL_V1:
+    if not scope.says_low_slides_again:
         return enforced
     return enforced if keeps_facts(written, enforced, points) else written
 

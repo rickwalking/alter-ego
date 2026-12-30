@@ -107,8 +107,8 @@ describe("a carousel opened from another studio", () => {
   });
 
   // Scenario: No companies listed
-  it("is not even read when no company is listed", async () => {
-    vi.stubEnv("BUSINESS_PROFILE_TENANTS", "");
+  it("is not even read on a company deployment", async () => {
+    vi.stubEnv("BUSINESS_PROFILE_KEY", "seguros-de-vida");
     expect(await otherStudioOf(ID)).toBeNull();
     expect(fetchOwnerResource).not.toHaveBeenCalled();
   });

@@ -6,7 +6,11 @@ import { FORBIDDEN_PATH, PUBLIC_ROUTE_PATHS } from "@/constants/public-routes";
 import { DASHBOARD_ROUTES } from "@/constants/dashboard-routes";
 import { linkedLocale } from "@/i18n/language-link";
 import { LOCALE_COOKIE, LOCALE_COOKIE_MAX_AGE } from "@/i18n/locale";
-import { COMPANY_COOKIE, COMPANY_HEADER } from "@/constants/studio-company";
+import {
+  COMPANY_COOKIE,
+  COMPANY_HEADER,
+  GUEST_COMPANY,
+} from "@/constants/studio-company";
 import {
   companyRoute,
   isServedCompanyPage,
@@ -15,7 +19,7 @@ import {
 import {
   isPersonalDeployment,
   isStudioHost,
-  servedCompanies,
+  servesCompany,
 } from "@/lib/deployment";
 import {
   isPublicRoute,
@@ -139,16 +143,25 @@ function companyResponse(request: NextRequest): NextResponse | null {
  */
 function openResponse(request: NextRequest): NextResponse {
   const locale = linkedLocale(request.nextUrl);
-  if (!locale) {
+  const forGuest = request.nextUrl.pathname === PUBLIC_ROUTE_PATHS.INVITATION;
+  if (!locale && !forGuest) {
     return NextResponse.next();
   }
-  request.cookies.set(LOCALE_COOKIE, locale);
-  const response = NextResponse.next({ request: { headers: request.headers } });
-  response.cookies.set(LOCALE_COOKIE, locale, {
-    path: "/",
-    maxAge: LOCALE_COOKIE_MAX_AGE,
-    sameSite: "lax",
-  });
+  if (locale) {
+    request.cookies.set(LOCALE_COOKIE, locale);
+  }
+  const headers = new Headers(request.headers);
+  if (forGuest) {
+    headers.set(COMPANY_HEADER, GUEST_COMPANY);
+  }
+  const response = NextResponse.next({ request: { headers } });
+  if (locale) {
+    response.cookies.set(LOCALE_COOKIE, locale, {
+      path: "/",
+      maxAge: LOCALE_COOKIE_MAX_AGE,
+      sameSite: "lax",
+    });
+  }
   return response;
 }
 
@@ -175,7 +188,7 @@ function memberResponse(
     return null;
   }
   const { pathname } = request.nextUrl;
-  const served = servedCompanies().includes(company);
+  const served = servesCompany(company);
   if (!served && isAuthRoute(pathname)) {
     return NextResponse.next();
   }
@@ -189,19 +202,18 @@ function memberResponse(
  * A signed-in user who brings a company choice. Only an administrator has one,
  * and only for a company this installation serves: any other choice is removed
  * and the page is the personal one. A company has a few pages; the others lead
- * to its create screen. Without served companies the cookie means nothing.
+ * to its create screen.
  */
 function chosenCompanyResponse(
   request: NextRequest,
   role: string,
 ): NextResponse | null {
   const company = request.cookies.get(COMPANY_COOKIE)?.value;
-  const served = servedCompanies();
-  if (company === undefined || served.length === 0) {
+  if (company === undefined) {
     return null;
   }
   const { pathname } = request.nextUrl;
-  if (role !== ROLES.ADMIN || !served.includes(company)) {
+  if (role !== ROLES.ADMIN || !servesCompany(company)) {
     const response = authenticatedResponse(request, pathname, role);
     response.cookies.set(COMPANY_COOKIE, "", { path: "/", maxAge: 0 });
     return response;

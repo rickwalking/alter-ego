@@ -28,7 +28,12 @@ from rag_backend.domain.models.prompt_scope import (
     VoiceStyle,
 )
 from rag_backend.domain.models.team_notes import NO_NOTES, TeamNotes
-from rag_backend.modules.business_profile import ProfilePersona, carousel_profile
+from rag_backend.modules.business_profile import (
+    ProfilePersona,
+    VoiceMode,
+    carousel_profile,
+    is_studio_key,
+)
 
 
 def build_title_prompt(project: CarouselProject, research_context: str) -> str:
@@ -165,6 +170,8 @@ def project_prompts(project: CarouselProject) -> PromptScope:
     persona = profile.persona
     voice = PackVoice(
         profile_name=profile.identity.persona_name,
+        signer=profile.identity.creator_name if is_studio_key(profile.key) else "",
+        speaks_as_person=profile.identity.voice_mode is VoiceMode.PERSONAL,
         forbidden_phrases=persona.forbidden_phrases if persona else (),
         style=_voice_style(persona) if persona else None,
     )

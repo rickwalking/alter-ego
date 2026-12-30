@@ -139,6 +139,9 @@ export const REQUEST_PROBLEMS = [
   "too_many_pictures_waiting",
   "no_pictures_left",
   "waiting_for_pictures",
+  "company_image_limit_reached",
+  "company_request_limit_reached",
+  "companies_limit_reached",
 ] as const;
 
 /** A sent photo is made smaller until it covers a slide in the large files. */

@@ -48,6 +48,12 @@ vi.mock("next-intl", async () => {
   };
 });
 
+/** A request without headers or cookies; a test that needs some mocks its own. */
+vi.mock("next/headers", () => ({
+  headers: () => Promise.resolve(new Headers()),
+  cookies: () => Promise.resolve({ get: () => undefined }),
+}));
+
 beforeAll(() => server.listen({ onUnhandledRequest: "error" }));
 afterEach(() => server.resetHandlers());
 afterAll(() => server.close());

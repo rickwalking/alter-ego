@@ -43,6 +43,8 @@ _BODY = {
 }
 _ON = {"is_on": True}
 _OFF = {"is_on": False}
+_DEFAULT_OFF = {"is_on": False, "is_allowed": True}
+_DEFAULT_ON = {"is_on": True, "is_allowed": True}
 _LIMIT = 2
 
 
@@ -82,21 +84,22 @@ async def test_new_carousels_follow_the_default_of_their_own_studio(
     added = signed_in(await company_user(NEW_COMPANY))
     other = signed_in(await company_user())
     for headers in (added, other, await admin_headers()):
-        assert (await client.get(_DEFAULT, headers=headers)).json() == _OFF
+        assert (await client.get(_DEFAULT, headers=headers)).json() == _DEFAULT_OFF
     before = await _created(client, added)
 
     saved = await client.put(_DEFAULT, json=_ON, headers=added)
-    assert (saved.status_code, saved.json()) == (200, _ON)
+    assert (saved.status_code, saved.json()) == (200, _DEFAULT_ON)
 
     assert await _state(client, before, added) == "off"
     assert await _state(client, await _created(client, added), added) == "on"
     assert await _state(client, await _created(client, other), other) == "off"
     for headers in (other, await admin_headers()):
-        assert (await client.get(_DEFAULT, headers=headers)).json() == _OFF
+        assert (await client.get(_DEFAULT, headers=headers)).json() == _DEFAULT_OFF
     refused = await client.post(_CAROUSELS, json=_BODY, headers=added)
     assert refused.status_code == 429
 
-    assert (await client.put(_DEFAULT, json=_OFF, headers=added)).json() == _OFF
+    turned_off = await client.put(_DEFAULT, json=_OFF, headers=added)
+    assert turned_off.json() == _DEFAULT_OFF
 
 
 # Scenario: Switching it off

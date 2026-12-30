@@ -18,9 +18,10 @@ import {
   TEXT_DIM,
   TEXT_MUTED,
 } from "@/constants/neon";
-import { usePersonalDeployment } from "@/components/providers";
+import { usePersonalDeployment, type Deployment } from "@/components/providers";
 import { cn } from "@/lib/utils";
 import { isCompanyPage, isServedCompanyPage } from "@/lib/company-routes";
+import { isCreatedCompany } from "@/lib/deployment";
 import { useBusinessProfile } from "@/modules/business-profile";
 import type { SidebarSection } from "@/schemas/neon-sidebar";
 import { DASHBOARD_ROUTES } from "@/constants/dashboard-routes";
@@ -94,10 +95,17 @@ function PersonalBrand(): React.ReactElement {
 /** The items a company of the personal installation has a page for. */
 export function servedCompanySections(
   sections: SidebarSection[],
+  company: string,
 ): SidebarSection[] {
+  const created = isCreatedCompany(company);
   return sections.map((section) => ({
     ...section,
-    items: section.items.filter((item) => isServedCompanyPage(item.href)),
+    items: section.items
+      .filter(
+        (item) =>
+          isServedCompanyPage(item.href) && (!item.onlyCreated || created),
+      )
+      .map((item) => ({ ...item, onlyCreated: false })),
   }));
 }
 
@@ -115,10 +123,23 @@ export function visibleSidebarSections(
       ...section,
       items: section.items.filter(
         (item) =>
-          (!item.access || isAdmin) && (personal || isCompanyPage(item.href)),
+          !item.onlyCreated &&
+          (!item.access || isAdmin) &&
+          (personal || isCompanyPage(item.href)),
       ),
     }))
     .filter((section) => section.items.length > 0);
+}
+
+/** What the menu shows on these screens; a served company has its own few pages. */
+export function sidebarSectionsFor(
+  { personal, company }: Pick<Deployment, "personal" | "company">,
+  sections: SidebarSection[],
+  isAdmin: boolean,
+): SidebarSection[] {
+  return company === null
+    ? visibleSidebarSections(sections, isAdmin, personal)
+    : visibleSidebarSections(servedCompanySections(sections, company), isAdmin);
 }
 
 /**

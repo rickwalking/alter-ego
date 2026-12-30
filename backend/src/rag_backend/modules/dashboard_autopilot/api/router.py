@@ -23,6 +23,7 @@ from rag_backend.modules.business_profile import chosen_profile
 from rag_backend.modules.dashboard_autopilot.api.schemas import (
     AutopilotSwitch,
     CarouselAutopilotResponse,
+    StudioAutopilotResponse,
 )
 from rag_backend.modules.dashboard_autopilot.bootstrap import autopilot_control
 from rag_backend.modules.dashboard_autopilot.constants import (
@@ -34,6 +35,7 @@ from rag_backend.modules.dashboard_autopilot.domain.models import (
     OwnerAutopilotError,
     Turn,
 )
+from rag_backend.modules.studio_companies import ensure_autopilot, may_use_autopilot
 
 router = APIRouter(tags=[DASHBOARD_AUTOPILOT_TAG])
 
@@ -86,6 +88,8 @@ async def turn_carousel_autopilot(
     call: Call, body: AutopilotSwitch
 ) -> CarouselAutopilotResponse:
     """A step that runs now ends either way; the generation worker does the rest."""
+    if body.is_on:
+        await ensure_autopilot(call.session)
     turn = Turn(body.is_on, call.user_id)
     try:
         await autopilot_control(call.session).turn(call.project_id, turn)
@@ -100,10 +104,12 @@ async def turn_carousel_autopilot(
     dependencies=[Depends(require_authenticated_user)],
     summary="Whether new carousels start with the autopilot on",
 )
-async def read_studio_default(session: Session) -> AutopilotSwitch:
-    """Off until someone of the studio turns it on."""
+async def read_studio_default(session: Session) -> StudioAutopilotResponse:
+    """Off until someone of the studio turns it on, where the owner allows it."""
+    allowed = await may_use_autopilot(session)
     defaults = autopilot_control(session).defaults
-    return AutopilotSwitch(is_on=await defaults.is_on(chosen_profile().key))
+    is_on = allowed and await defaults.is_on(chosen_profile().key)
+    return StudioAutopilotResponse(is_on=is_on, is_allowed=allowed)
 
 
 @router.put(
@@ -112,12 +118,14 @@ async def read_studio_default(session: Session) -> AutopilotSwitch:
 )
 async def turn_studio_default(
     body: AutopilotSwitch, session: Session, user: EditorUser
-) -> AutopilotSwitch:
+) -> StudioAutopilotResponse:
     """Counts for the carousels made from now on, in this studio only."""
+    if body.is_on:
+        await ensure_autopilot(session)
     defaults = autopilot_control(session).defaults
     await defaults.turn(chosen_profile().key, Turn(body.is_on, str(user.id)))
     await session.commit()
-    return body
+    return await read_studio_default(session)
 
 
 __all__ = ["router"]
