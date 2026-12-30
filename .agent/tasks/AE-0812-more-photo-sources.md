@@ -1,6 +1,6 @@
 # AE-0812 — More free libraries of photos in the slide editor
 
-Status: Review
+Status: Dev Complete
 Tier: T2
 Priority: High
 Type: Feature
