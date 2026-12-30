@@ -6872,22 +6872,22 @@
         "type": "object"
       },
       "FoundPhotosResponse": {
-        "description": "Photos found for a name; ``next_offset`` asks for more, None at the end.\n\nWith ``asks_for_rights`` a person first says that they know about the rights of\nwhoever is on the photo.",
+        "description": "Photos found for a name; ``after`` asks for more, None at the end.\n\n``sources`` are the libraries to choose from. With ``asks_for_rights`` a person\nfirst says that they know about the rights of whoever is on the photo.",
         "properties": {
-          "asks_for_rights": {
-            "title": "Asks For Rights",
-            "type": "boolean"
-          },
-          "next_offset": {
+          "after": {
             "anyOf": [
               {
-                "type": "integer"
+                "type": "string"
               },
               {
                 "type": "null"
               }
             ],
-            "title": "Next Offset"
+            "title": "After"
+          },
+          "asks_for_rights": {
+            "title": "Asks For Rights",
+            "type": "boolean"
           },
           "photos": {
             "items": {
@@ -6895,10 +6895,26 @@
             },
             "title": "Photos",
             "type": "array"
+          },
+          "silent": {
+            "items": {
+              "$ref": "#/components/schemas/SilentPhotoSource"
+            },
+            "title": "Silent",
+            "type": "array"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/PhotoSource"
+            },
+            "title": "Sources",
+            "type": "array"
           }
         },
         "required": [
           "photos",
+          "sources",
+          "silent",
           "asks_for_rights"
         ],
         "title": "FoundPhotosResponse",
@@ -10169,14 +10185,25 @@
         "type": "object"
       },
       "PhotoChoice": {
-        "description": "A photo of others that may be used; ``small`` is an address that holds it.",
+        "description": "A photo of others that may be used; ``small`` is an address that holds it.\n\n``print`` tells the same photo again when another library has it too.",
         "properties": {
           "credit": {
             "$ref": "#/components/schemas/PhotoCredit"
           },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "print": {
+            "title": "Print",
+            "type": "string"
+          },
           "small": {
             "title": "Small",
             "type": "string"
+          },
+          "source": {
+            "$ref": "#/components/schemas/PhotoSource"
           },
           "title": {
             "title": "Title",
@@ -10184,8 +10211,11 @@
           }
         },
         "required": [
+          "source",
           "title",
+          "name",
           "small",
+          "print",
           "credit"
         ],
         "title": "PhotoChoice",
@@ -10202,13 +10232,13 @@
             "type": "string"
           },
           "licence": {
-            "pattern": "^(?:CC BY \\d\\.\\d(?: [a-z-]{2,8})?|CC0|Public domain)$",
+            "pattern": "^(?:CC BY \\d\\.\\d(?: [a-z-]{2,8})?|CC0|Public domain|Pexels|Pixabay)$",
             "title": "Licence",
             "type": "string"
           },
           "page": {
             "maxLength": 1000,
-            "pattern": "^https://commons\\.wikimedia\\.org/wiki/\\S+$",
+            "pattern": "^https://(?:commons\\.wikimedia\\.org/wiki|www\\.flickr\\.com/photos|www\\.rawpixel\\.com/image|stocksnap\\.io/photo|images\\.nasa\\.gov/details|clevelandart\\.org/art|www\\.pexels\\.com|pixabay\\.com)/\\S+$",
             "title": "Page",
             "type": "string"
           }
@@ -10223,16 +10253,20 @@
       },
       "PhotoRef": {
         "additionalProperties": false,
-        "description": "One photo by its title in Wikimedia Commons.",
+        "description": "One photo by the name its library gives it.",
         "properties": {
           "rights_known": {
             "default": false,
             "title": "Rights Known",
             "type": "boolean"
           },
+          "source": {
+            "$ref": "#/components/schemas/PhotoSource",
+            "default": "commons"
+          },
           "title": {
             "maxLength": 250,
-            "pattern": "^File:[^|#<>\\[\\]{}]+$",
+            "pattern": "^[^|#<>\\[\\]{}]+$",
             "title": "Title",
             "type": "string"
           }
@@ -10242,6 +10276,19 @@
         ],
         "title": "PhotoRef",
         "type": "object"
+      },
+      "PhotoSource": {
+        "description": "Where photos of others come from, in the order they stand beside each other.",
+        "enum": [
+          "commons",
+          "pexels",
+          "pixabay",
+          "openverse",
+          "nasa",
+          "cleveland"
+        ],
+        "title": "PhotoSource",
+        "type": "string"
       },
       "PictureChoice": {
         "additionalProperties": false,
@@ -13516,6 +13563,24 @@
           "photo"
         ],
         "title": "SignatureResponse",
+        "type": "object"
+      },
+      "SilentPhotoSource": {
+        "description": "A library that gave nothing this time, and the code that says why.",
+        "properties": {
+          "source": {
+            "$ref": "#/components/schemas/PhotoSource"
+          },
+          "why": {
+            "title": "Why",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source",
+          "why"
+        ],
+        "title": "SilentPhotoSource",
         "type": "object"
       },
       "SlideDrawingResponse": {
@@ -21692,7 +21757,7 @@
     },
     "/api/carousels/{project_id}/editor/photos": {
       "get": {
-        "description": "Photos of Wikimedia Commons that may be changed and used by a company.",
+        "description": "Photos of free libraries that may be changed and used by a company.",
         "operationId": "find_photos_api_carousels__project_id__editor_photos_get",
         "parameters": [
           {
@@ -21718,14 +21783,49 @@
           },
           {
             "in": "query",
-            "name": "offset",
+            "name": "language",
             "required": false,
             "schema": {
-              "default": 0,
-              "maximum": 9000,
-              "minimum": 0,
-              "title": "Offset",
-              "type": "integer"
+              "default": "pt",
+              "enum": [
+                "pt",
+                "en"
+              ],
+              "title": "Language",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "source",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/PhotoSource"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Source"
+            }
+          },
+          {
+            "in": "query",
+            "name": "after",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^[a-z]+:\\d{1,5}(?:,[a-z]+:\\d{1,5}){0,9}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "After"
             }
           }
         ],

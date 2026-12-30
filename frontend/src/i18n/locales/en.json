@@ -3104,7 +3104,7 @@
         "other_carousels": "Other carousels",
         "covers": "Generated covers",
         "photos": "My photos",
-        "library": "Real people and places"
+        "library": "Free photos"
       },
       "picture": "Use picture {number}",
       "more": "Show more carousels",
@@ -3125,22 +3125,30 @@
         "tooOften": "Too many requests in a short time. Wait a minute and try again.",
         "failed": "This picture could not be used. The slide stays as it was.",
         "notFree": "This photo can no longer be used. Choose another one.",
-        "unreachable": "Wikimedia Commons did not answer. Try again in a moment."
+        "unreachable": "The photo libraries did not answer. Try again in a moment.",
+        "usedUp": "This library takes no more searches for now. Try again later or choose another one."
       },
       "library": {
         "label": "Who or what?",
-        "hint": "Photos from Wikimedia Commons that may be edited and used by companies. The author is named on the slide.",
+        "hint": "Free photos from several libraries that may be edited and used by companies. The author is named on the slide.",
         "search": "Search",
         "none": "No free photo was found for “{name}”. Try another name, or send a photo you may publish.",
         "results": "Photos of “{name}”",
         "use": "Use the photo {title}, by {author}",
-        "details": "See it on Commons (opens in a new tab)",
+        "details": "See the original page (opens in a new tab)",
         "more": "Show more photos",
         "searching": "Looking for photos of “{name}”…",
         "publicDomain": "public domain",
-        "person": "The licence covers the photo, not the person. Do not use it to suggest that they support something.",
-        "rights": "The licence covers the photo, not the person's image. To promote a company in Brazil, you may need permission from whoever is on it.",
-        "confirm": "I understand and answer for the use of the image"
+        "person": "The licence covers the photo, not the person. Do not use it to suggest that a person, a brand or the photo library supports something.",
+        "rights": "The licence covers the photo, not the person's image. To promote a company in Brazil, you may need permission from whoever is on it. The photo may not suggest that a person, a brand or the photo library supports the company. NASA does not let its astronauts and employees be shown in advertising.",
+        "confirm": "I understand and answer for the use of the image",
+        "from": "Photo library",
+        "all": "All",
+        "silent": "{names} did not answer this time. The photos of the others are here.",
+        "usedUp": "No more searches for now: {names}.",
+        "again": "Ask {name} again",
+        "origins": "Photos from:",
+        "openverse": "Search made using Openverse, which does not endorse or certify this site."
       }
     },
     "askPicture": {

@@ -28,8 +28,16 @@ let asked: unknown[];
 let names: string[];
 let found: FoundPhotos;
 
+/** Each name has a print of its own. */
+const print = (name: string): string =>
+  Array.from({ length: 8 }, (_, at) =>
+    (name.codePointAt(at) ?? 46).toString(16).repeat(4),
+  ).join("");
 const photo = (title: string, licence = CREDIT.licence) => ({
+  source: "commons",
   title: `File:${title}.jpg`,
+  name: `File:${title}.jpg`,
+  print: print(title),
   small: "data:image/jpeg;base64,AA==",
   credit: { ...CREDIT, licence },
 });
@@ -48,9 +56,9 @@ async function open(): Promise<void> {
       const { searchParams } = new URL(request.url);
       names.push(searchParams.get("name") ?? "");
       return HttpResponse.json(
-        searchParams.get("offset") === "0"
+        searchParams.get("after") === null
           ? found
-          : { ...found, photos: [photo("Later")], next_offset: null },
+          : { ...found, photos: [photo("Later")], after: null },
       );
     }),
     http.post(PHOTOS, async ({ request }) => {
@@ -71,7 +79,7 @@ async function search(name: string): Promise<void> {
   await userEvent.click(
     await screen.findByRole("button", { name: "Change the picture" }),
   );
-  await press("Real people and places");
+  await press("Free photos");
   await userEvent.type(screen.getByLabelText("Who or what?"), `${name}{Enter}`);
 }
 
@@ -82,7 +90,9 @@ beforeEach(() => {
   names = [];
   found = {
     photos: [photo("Ada"), photo("Ada 2", "Public domain")],
-    next_offset: 24,
+    after: "commons:24",
+    sources: ["commons"],
+    silent: [],
     asks_for_rights: false,
   };
 });
@@ -105,7 +115,9 @@ it("puts a found photo on one slide, with its author", async () => {
   ).toBeInTheDocument();
   await press("Use the photo Ada, by Ana Reis");
   await saved({ picture: KEPT, credit: CREDIT });
-  expect(asked).toEqual([{ title: "File:Ada.jpg", rights_known: false }]);
+  expect(asked).toEqual([
+    { source: "commons", title: "File:Ada.jpg", rights_known: false },
+  ]);
   expect(backdropOf(2).credit).toBeNull();
   await press("Undo");
   await saved({ picture: null, credit: null });
@@ -126,12 +138,14 @@ it("asks a company about the rights first", async () => {
   await userEvent.click(screen.getByRole("checkbox", { name: /I understand/ }));
   await userEvent.click(use);
   await saved({ picture: KEPT });
-  expect(asked).toEqual([{ title: "File:Ada.jpg", rights_known: true }]);
+  expect(asked).toEqual([
+    { source: "commons", title: "File:Ada.jpg", rights_known: true },
+  ]);
 });
 
 // Scenario: Nothing is found
 it("says that no free photo was found", async () => {
-  found = { photos: [], next_offset: null, asks_for_rights: true };
+  found = { ...found, photos: [], after: null, asks_for_rights: true };
   await search("Nobody");
   expect(await screen.findByText(/No free photo was found/)).toHaveTextContent(
     "“Nobody”",
@@ -149,7 +163,7 @@ it("can ask again when the library is busy", async () => {
     }),
   );
   await press("Change the picture");
-  await press("Real people and places");
+  await press("Free photos");
   await userEvent.type(screen.getByLabelText("Who or what?"), "Ada");
   await press("Search");
   expect(await screen.findByRole("alert")).toHaveTextContent(/did not answer/);

@@ -219,6 +219,12 @@ jobs:
             OPENCODE_EGRESS_TOKEN=${{ secrets.OPENCODE_EGRESS_TOKEN }}
             TELEGRAM_ALERTS_BOT_TOKEN=${{ secrets.TELEGRAM_ALERTS_BOT_TOKEN }}
             TELEGRAM_ALERTS_CHAT_ID=${{ secrets.TELEGRAM_ALERTS_CHAT_ID }}
+            # AE-0812: photo libraries of the slide editor. An empty key keeps its
+            # library off; Openverse works without, with few searches a day.
+            PEXELS_API_KEY=${{ secrets.PEXELS_API_KEY }}
+            PIXABAY_API_KEY=${{ secrets.PIXABAY_API_KEY }}
+            OPENVERSE_CLIENT_ID=${{ secrets.OPENVERSE_CLIENT_ID }}
+            OPENVERSE_CLIENT_SECRET=${{ secrets.OPENVERSE_CLIENT_SECRET }}
             SCHEDULER_URL=${{ vars.SCHEDULER_URL }}
             BUSINESS_PROFILE_TENANTS=${{ vars.BUSINESS_PROFILE_TENANTS }}
             STUDIO_HOST=${{ vars.STUDIO_HOST }}

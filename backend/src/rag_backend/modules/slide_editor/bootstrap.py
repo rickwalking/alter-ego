@@ -5,9 +5,10 @@ from __future__ import annotations
 import asyncio
 from collections.abc import Mapping
 from datetime import UTC, datetime
-from functools import partial
+from functools import lru_cache, partial
 
 import structlog
+from pydantic import SecretStr
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from rag_backend.application.services.carousel_template.families.registry import (
@@ -18,6 +19,10 @@ from rag_backend.domain.protocols import ExportConfig
 from rag_backend.modules.slide_editor.application.deck import EditorDeck
 from rag_backend.modules.slide_editor.application.drafts import SlideDrafts
 from rag_backend.modules.slide_editor.application.drawing import drawing_file
+from rag_backend.modules.slide_editor.application.photo_shelf import (
+    PhotoMemory,
+    PhotoShelf,
+)
 from rag_backend.modules.slide_editor.application.photos import PhotoLibrary
 from rag_backend.modules.slide_editor.application.picture_requests import (
     PictureLog,
@@ -28,13 +33,27 @@ from rag_backend.modules.slide_editor.constants import (
     CODE_TEXT_IN_THE_WAY,
     CODE_TEXT_UNREADABLE,
 )
+from rag_backend.modules.slide_editor.domain.photo import PhotoSource
+from rag_backend.modules.slide_editor.infrastructure.cleveland_photos import (
+    ClevelandPhotos,
+)
 from rag_backend.modules.slide_editor.infrastructure.commons_photos import (
     CommonsPhotos,
 )
 from rag_backend.modules.slide_editor.infrastructure.draft_rows import SqlDraftRows
+from rag_backend.modules.slide_editor.infrastructure.english_words import EnglishWords
+from rag_backend.modules.slide_editor.infrastructure.nasa_photos import NasaPhotos
+from rag_backend.modules.slide_editor.infrastructure.openverse_photos import (
+    OpenversePass,
+    OpenversePhotos,
+)
 from rag_backend.modules.slide_editor.infrastructure.picture_rows import (
     SqlPictureLog,
     SqlPictureRows,
+)
+from rag_backend.modules.slide_editor.infrastructure.stock_photos import (
+    PexelsPhotos,
+    PixabayPhotos,
 )
 
 logger = structlog.get_logger(__name__)
@@ -65,11 +84,41 @@ def picture_log() -> PictureLog:
     return SqlPictureLog(get_session_maker(), _now)
 
 
-def photo_library() -> PhotoLibrary:
-    """Wikimedia Commons, which asks who calls: the address of this installation."""
+@lru_cache
+def _photo_memory() -> PhotoMemory:
+    return PhotoMemory()
+
+
+@lru_cache
+def _openverse_pass(client_id: str, secret: str) -> OpenversePass:
+    return OpenversePass(client_id, SecretStr(secret))
+
+
+def photo_shelf() -> PhotoShelf:
+    """The libraries of photos; those that need a key are only there with one.
+
+    Wikimedia asks who calls, so it learns the address of this installation. The others
+    learn the name of the program only.
+    """
     from rag_backend.infrastructure.config.settings import get_settings
 
-    return CommonsPhotos(get_settings().carousel_public_base_url)
+    settings = get_settings()
+    contact = settings.carousel_public_base_url
+    known = _openverse_pass(
+        settings.openverse_client_id,
+        settings.openverse_client_secret.get_secret_value(),
+    )
+    libraries: dict[PhotoSource, PhotoLibrary] = {
+        PhotoSource.COMMONS: CommonsPhotos(contact),
+        PhotoSource.OPENVERSE: OpenversePhotos(known),
+        PhotoSource.NASA: NasaPhotos(),
+        PhotoSource.CLEVELAND: ClevelandPhotos(),
+    }
+    if settings.pexels_api_key.get_secret_value():
+        libraries[PhotoSource.PEXELS] = PexelsPhotos(settings.pexels_api_key)
+    if settings.pixabay_api_key.get_secret_value():
+        libraries[PhotoSource.PIXABAY] = PixabayPhotos(settings.pixabay_api_key)
+    return PhotoShelf(libraries, EnglishWords(contact).of, _photo_memory())
 
 
 def _ended(task: asyncio.Task[None]) -> None:
@@ -140,7 +189,7 @@ async def overflowing(deck: EditorDeck, page: str) -> frozenset[int]:
 __all__ = [
     "hidden_texts",
     "overflowing",
-    "photo_library",
+    "photo_shelf",
     "picture_log",
     "slide_drafts",
     "slide_pictures",
