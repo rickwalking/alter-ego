@@ -10,6 +10,7 @@ from __future__ import annotations
 import html
 import re
 from dataclasses import dataclass
+from enum import StrEnum
 
 from pydantic import ValidationError
 
@@ -27,6 +28,17 @@ _LEAST = (720, 900)
 """A smaller photo would be blurred on a slide."""
 
 
+class PhotoSource(StrEnum):
+    """Where photos of others come from, in the order they stand beside each other."""
+
+    COMMONS = "commons"
+    PEXELS = "pexels"
+    PIXABAY = "pixabay"
+    OPENVERSE = "openverse"
+    NASA = "nasa"
+    CLEVELAND = "cleveland"
+
+
 @dataclass(frozen=True)
 class PhotoFile:
     """Where a photo is, its type and its size in pixels."""
@@ -38,12 +50,22 @@ class PhotoFile:
 
 @dataclass(frozen=True)
 class Photo:
-    """A photo that may be used: ``title`` names it in the library it is from."""
+    """A photo that may be used: ``title`` names it in the library it is from.
+
+    ``small`` is a small file of it; ``about`` are the words the library has for it,
+    its name on the first line.
+    """
 
     title: str
     credit: PhotoCredit
-    small: str
+    small: bytes
     file: PhotoFile
+    about: str = ""
+
+    @property
+    def name(self) -> str:
+        """What a person reads as the name of the photo."""
+        return self.about.partition("\n")[0]
 
 
 @dataclass(frozen=True)
@@ -54,6 +76,8 @@ class PhotoTerms:
     wanted_credit: str
     licence: str
     page: str
+    library: str = "Wikimedia Commons"
+    """Who is named when nobody is said to have made a free photo."""
 
 
 def plain_words(markup: str) -> str:
@@ -65,15 +89,16 @@ def plain_words(markup: str) -> str:
 def credit_for(terms: PhotoTerms) -> PhotoCredit | None:
     """The credit to put on the slide; None when the photo may not be used.
 
-    A name that does not fit is only cut where the licence asks for none.
+    A name that does not fit is only cut where the licence asks for none, as one that a
+    library gives itself does.
     """
     licence = plain_words(terms.licence)
-    free = licence in _WITHOUT_DUTIES
+    free = licence in _WITHOUT_DUTIES or licence == terms.library
     if not free and _ATTRIBUTION.fullmatch(licence) is None:
         return None
     author = plain_words(terms.wanted_credit) or plain_words(terms.author)
     if free:
-        author = _cut(author) or "Wikimedia Commons"
+        author = _cut(author) or terms.library
     try:
         return PhotoCredit(author=author, licence=licence, page=terms.page)
     except ValidationError:
@@ -94,6 +119,7 @@ def is_large_enough(size: tuple[int, int]) -> bool:
 __all__ = [
     "Photo",
     "PhotoFile",
+    "PhotoSource",
     "PhotoTerms",
     "credit_for",
     "is_large_enough",

@@ -70,11 +70,8 @@ export const API_ENDPOINTS = {
   SLIDE_EDITOR_PICTURE_UPLOAD: (id: string) =>
     `/api/carousels/${id}/editor/picture-choices/upload`,
   SLIDE_EDITOR_PHOTOS: (id: string) => `/api/carousels/${id}/editor/photos`,
-  SLIDE_EDITOR_PHOTO_SEARCH: (
-    id: string,
-    { name, offset }: { name: string; offset: number },
-  ) =>
-    `/api/carousels/${id}/editor/photos?name=${encodeURIComponent(name)}&offset=${String(offset)}`,
+  SLIDE_EDITOR_PHOTO_SEARCH: (id: string, wanted: Record<string, string>) =>
+    `/api/carousels/${id}/editor/photos?${new URLSearchParams(wanted).toString()}`,
   SLIDE_EDITOR_PICTURE_REQUESTS: (id: string) =>
     `/api/carousels/${id}/editor/picture-requests`,
   SLIDE_EDITOR_FINISH: (id: string) => `/api/carousels/${id}/editor/finish`,

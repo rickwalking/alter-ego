@@ -87,6 +87,11 @@ services:
       ACCESS_TOKEN_EXPIRE_MINUTES: ${ACCESS_TOKEN_EXPIRE_MINUTES:-60}
       ANON_SECRET_KEY: ${ANON_SECRET_KEY}
       GEMINI_API_KEY: ${GEMINI_API_KEY}
+      # AE-0812: a photo library without its key is off.
+      PEXELS_API_KEY: ${PEXELS_API_KEY:-}
+      PIXABAY_API_KEY: ${PIXABAY_API_KEY:-}
+      OPENVERSE_CLIENT_ID: ${OPENVERSE_CLIENT_ID:-}
+      OPENVERSE_CLIENT_SECRET: ${OPENVERSE_CLIENT_SECRET:-}
       ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-https://marinssolutions.com}
       REDIS_URL: redis://redis:6379
       # AE-0302: managed credential — the backend factory injects it into the

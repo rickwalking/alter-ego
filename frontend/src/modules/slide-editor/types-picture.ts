@@ -75,6 +75,7 @@ export interface PictureUploadProps {
 
 /** A photo of the library a person takes, and what they said about its rights. */
 export interface TakenPhoto {
+  source: string;
   title: string;
   rightsKnown: boolean;
 }
@@ -94,6 +95,26 @@ export interface PhotoFormProps {
 
 export interface FoundPhotosProps extends PhotoSearchProps {
   name: string;
+}
+
+/** What the libraries are asked; `source` is one of them, or all. */
+export interface PhotoQuestion {
+  projectId: string;
+  name: string;
+  language: string;
+  source: string;
+}
+
+export interface SourceFilterProps {
+  sources: readonly string[];
+  source: string;
+  onChoose: (source: string) => void;
+}
+
+export interface PhotoSourcesProps {
+  /** The answers so far, the newest last. */
+  pages: FoundPhotos[];
+  onAsk: (source: string) => void;
 }
 
 export interface FoundPhotoProps {

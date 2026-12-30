@@ -27,15 +27,26 @@ export const keptPictureSchema = z.object({
 });
 
 const foundPhotoSchema = z.object({
+  /** The library it is from. */
+  source: z.string(),
+  /** What its library calls it, to ask for it again. */
   title: z.string(),
+  name: z.string(),
   small: z.string(),
+  /** Tells the same photo again when another library has it too. */
+  print: z.string(),
   credit: photoCreditSchema,
 });
 
 /** `GET /api/carousels/{id}/editor/photos`. */
 export const foundPhotosSchema = z.object({
   photos: z.array(foundPhotoSchema),
-  next_offset: z.number().nullable(),
+  /** Where each library goes on; null when none has more. */
+  after: z.string().nullable(),
+  /** The libraries to choose from. */
+  sources: z.array(z.string()),
+  /** Those that gave nothing this time, and the code that says why. */
+  silent: z.array(z.object({ source: z.string(), why: z.string() })),
   /** A person first says that they know about the rights of whoever is on it. */
   asks_for_rights: z.boolean(),
 });

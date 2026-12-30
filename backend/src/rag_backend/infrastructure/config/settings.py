@@ -238,6 +238,11 @@ class Settings(AutopilotAutofixSettings, GenerationQueueSettings):
 
     gemini_api_key: SecretStr = SecretStr("")
 
+    pexels_api_key: SecretStr = SecretStr("")
+    pixabay_api_key: SecretStr = SecretStr("")
+    openverse_client_id: str = ""
+    openverse_client_secret: SecretStr = SecretStr("")
+
     carousel_output_dir: str = "./output/carousels"
     carousel_creator_assets_dir: str = "./output/creator_assets"
     carousel_image_concurrency: int = 5
