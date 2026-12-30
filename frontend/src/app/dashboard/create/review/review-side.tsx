@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { usePersonalDeployment } from "@/components/providers";
 import { WORKFLOW_PHASE_STATUS } from "@/constants/workflow";
 import { CreateRunProgressBanner } from "@/app/dashboard/create/workspace/create-run-progress-banner";
@@ -12,6 +13,7 @@ import { ReviewChannels } from "./review-channels";
 import { ReviewDecisions } from "./review-decisions";
 import { ReviewFindings } from "./review-findings";
 import { ReviewScores } from "./review-scores";
+import { useLandAfterApproval } from "./use-land-after-approval";
 import type { ReviewPageData } from "./use-review-page";
 
 interface ReviewSideProps {
@@ -19,6 +21,11 @@ interface ReviewSideProps {
   onSeeSlide: (number: number) => void;
   /** What to do about a run that failed. */
   failedCard: React.ReactNode;
+}
+
+interface SideBodyProps extends ReviewSideProps {
+  publishing: React.Ref<HTMLElement>;
+  onApproved: () => void;
 }
 
 /** Who works on the carousel now. */
@@ -43,6 +50,11 @@ function Working({
 /** Files of the slides, even if a change came after them. */
 function hasFiles({ waitingFiles }: ReviewPageData): boolean {
   return waitingFiles === null || waitingFiles === "owed";
+}
+
+/** Whether the decision made way for where the carousel goes. */
+function isDecided({ workflow }: ReviewPageData): boolean {
+  return !workflow.state || isApproved(workflow.state);
 }
 
 /** What stands in for files that are not there. */
@@ -83,15 +95,19 @@ function SideBody({
   page,
   onSeeSlide,
   failedCard,
-}: Readonly<ReviewSideProps>): React.JSX.Element {
+  publishing,
+  onApproved,
+}: Readonly<SideBodyProps>): React.JSX.Element {
   const { workflow, points, texts } = page;
   const { state } = workflow;
   const personal = usePersonalDeployment();
-  if (!state || isApproved(state)) {
+  if (!state || isDecided(page)) {
     return (
       <>
         <Files page={page} />
-        {hasFiles(page) ? <ReviewChannels page={page} /> : null}
+        {hasFiles(page) ? (
+          <ReviewChannels page={page} ref={publishing} />
+        ) : null}
       </>
     );
   }
@@ -112,6 +128,7 @@ function SideBody({
           textsWait={texts.waiting}
           filesWait={page.waitingFiles !== null}
           scoresHold={scoresHold}
+          onApproved={onApproved}
         />
       ) : null}
     </>
@@ -122,12 +139,26 @@ function SideBody({
 export function ReviewSide(
   props: Readonly<ReviewSideProps>,
 ): React.JSX.Element {
-  const { workflow } = props.page;
+  const t = useTranslations("reviewPage");
+  const { page } = props;
+  const { error, state } = page.workflow;
+  const { column, publishing, onApproved } = useLandAfterApproval({
+    working: state?.phase_status === WORKFLOW_PHASE_STATUS.IN_PROGRESS,
+    failed:
+      error !== null || state?.phase_status === WORKFLOW_PHASE_STATUS.FAILED,
+    publishable: isDecided(page) && hasFiles(page),
+  });
   return (
-    <div className="min-w-0 space-y-6">
-      <Working workflow={workflow} />
-      <WorkflowErrorAlert error={workflow.error} />
-      <SideBody {...props} />
+    <div
+      ref={column}
+      role="group"
+      aria-label={t("column")}
+      tabIndex={-1}
+      className="min-w-0 scroll-mt-20 space-y-6 outline-none"
+    >
+      <Working workflow={page.workflow} />
+      <WorkflowErrorAlert error={error} />
+      <SideBody {...props} publishing={publishing} onApproved={onApproved} />
     </div>
   );
 }
