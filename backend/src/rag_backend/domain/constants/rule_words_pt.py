@@ -9,7 +9,10 @@ from rag_backend.domain.constants.rule_kinds import (
     RuleWords,
 )
 
-_PT_MAY = r"(?:pode|podem|poder[áã]o?|poderia|poderiam|possa|possam|p[ôo]de|puderam)"
+_PT_MAY = (
+    r"(?:pode|podem|poder[áã]o?|poderia|poderiam|possa|possam|podia|podiam|pôde|puderam"
+    r"|puder|puderem|pudesse|pudessem)"
+)
 _PT_LOOK = (
     r"(?:confir[aáe]\w*|confer\w+|vej[ao]\w*|ver|verifi\w+|chec\w+|chequ\w+|saiba\w*|saber"
     r"|sabe|pergunt\w+|olh[ae]\w*|descubra\w*|descobrir|entend\w+"
@@ -67,12 +70,12 @@ RULE_WORDS_PT: RuleWords = (
         RuleKind.WAIVED,
         (
             r"(?:não|nem) (?:\w+ )?precis\w+",
-            r"(?:não|nem) (?:é|são|será|está|fica) (?:mais )?"
+            r"(?:não|nem) (?:(?!pod)\w+ ){1,2}"
             r"(?:obrigad\w+|obrigatóri\w+|necessári\w+|precis\w+|exigid\w+)",
-            r"(?:não|nem) (?:tem|têm|terá) (?:de|que)",
+            r"(?:não|nem) t(?:em|êm|inha|inham|erá|erão|eria|eriam) (?:de|que)",
             r"não h[áa] (?:obrigação|necessidade)",
-            r"não (?:se )?(?:exige|exigem|requer|requerem|obriga|obrigam)",
-            r"ninguém (?:precisa|é obrigado)",
+            r"não (?:se )?(?:exig\w+|requer\w*|obrig\w+)",
+            r"ninguém (?:precis\w+|(?:é|será|era) obrigado)",
             r"dispens\w+",
             r"sem precisar",
         ),
@@ -89,7 +92,7 @@ RULE_WORDS_PT: RuleWords = (
             r"não dá para",
             r"pro[ií]b\w+",
             r"ved(?:a|am|ad[oa]s?|ação)",
-            r"imped(?:e|em|id[oa]s?|irá)",
+            r"imped\w+",
             r"impossíve(?:l|is)",
             r"ilega(?:l|is)",
             r"ilícit\w+",
@@ -149,7 +152,7 @@ RULE_WORDS_PT: RuleWords = (
             r"nul[oa]s?",
             r"inválid\w+",
             r"ineficaz\w*",
-            r"não (?:vale|valem)",
+            r"não val\w+",
             r"não t[eê]m (?:mais )?(?:validade|efeito|valor)",
             r"sem (?:validade|efeito|valor)",
         ),
@@ -157,15 +160,18 @@ RULE_WORDS_PT: RuleWords = (
     (
         RuleKind.LOSS,
         (
-            r"perd(?:e|em|eu|erá|erão)",
-            r"deix(?:a|am|ou|ará|arão) de",
-            r"fic(?:a|am|ará|arão) sem",
+            r"perd(?:e|em|eu|eram|ia|iam|er|erá|erão|eria|eriam)",
+            r"deix\w+ de",
+            r"fic\w+ sem",
             r"não (?:\w+ ){1,2}mais",
         ),
     ),
     (
         RuleKind.EXCLUDED,
-        (r"exclu[ií]\w*", r"não (?:cobre|cobrem|inclui|incluem|entra|entram)"),
+        (
+            r"exclu[ií]\w*",
+            r"não (?:cobr(?:e|em|ia|irá|iria)|inclu\w+|entr(?:a|am|ará|aria))",
+        ),
     ),
     (
         RuleKind.NEGATION,
@@ -183,15 +189,16 @@ RULE_WORDS_PT: RuleWords = (
     (
         RuleKind.MUST,
         (
-            r"dev(?:e|em|erá|erão)",
-            r"precis(?:a|am|ará|arão|ou)",
-            r"(?:é|será|seja) (?:necessári\w+|precis\w+|exigid\w+)",
-            r"são (?:necessári\w+|precis\w+|exigid\w+)",
-            r"(?:tem|têm|terá|terão|tinha) (?:de|que)",
+            r"dev(?:e|em|erá|erão|ia|iam|a|am|er)",
+            r"precis(?!ão|ões)\w+",
+            r"(?:é|são|era|eram|será|serão|seria|seja|sejam) "
+            r"(?:necessári\w+|exigid\w+)",
+            r"t(?:em|êm|inha|inham|erá|erão|eria|eriam|enha|enham|iver) (?:de|que)",
             r"obrig\w+",
-            r"exig(?:e|em|iu|irá)",
-            r"requer(?:em)?",
-            r"cabe (?:a|ao|aos|à|às)",
+            r"exig(?:e|em|iu|iram|ia|iam|irá|irão|iria|iriam)",
+            r"exij(?:a|am)",
+            r"requer\w*",
+            r"cab(?:e|ia|erá) (?:a|ao|aos|à|às)",
         ),
     ),
     (RuleKind.ADVICE, (r"deveriam?", r"convém", r"recomend\w+", r"é (?:bom|melhor)")),
@@ -204,7 +211,7 @@ RULE_WORDS_PT: RuleWords = (
             r"(?:é|são|seja) permitid\w+",
             r"possíve(?:l|is)",
             r"possivelmente",
-            r"permit(?:e|em)",
+            r"permit(?:e|em|ia|iu|irá|iria)",
             r"dá para",
         ),
     ),
@@ -234,9 +241,9 @@ ABSOLUTE_WORDS_PT: AbsoluteWords = (
     (
         AbsoluteKind.GUARANTEE,
         (
-            r"garant(?:e|em|ir|irá|irão|iu|imos|indo|a|am)",
+            r"garant(?!ias?\b|id)\w+",
             r"(?:é|são|está|estão|fica|ficam|seja) garantid\w+",
-            r"assegur(?:a|am|ar|ará|ou|e|em)",
+            r"assegur(?!ad)\w+",
             r"com certeza",
         ),
     ),

@@ -10,7 +10,6 @@ from rag_backend.domain.constants.rule_kinds import (
 )
 
 _EN_MAY = r"(?:may|can|could|might)"
-_EN_NOT = r"(?:not|n't)"
 _EN_LOOK = (
     r"(?:check|see|know|ask|find out|verify|confirm|look|tell|learn|understand"
     r"|show|identif|say)\w*"
@@ -58,10 +57,9 @@ RULE_WORDS_EN: RuleWords = (
     (
         RuleKind.WAIVED,
         (
-            rf"(?:is|are|be)(?: |){_EN_NOT} "
-            r"(?:required|necessary|mandatory|obliged|needed)",
-            rf"do(?:es)?(?: |){_EN_NOT} (?:need|have to|require)",
-            r"need(?: not|n't)",
+            r"(?:not|\w+n't) (?:need\w*|ha(?:s|ve) to|requir\w+|necessary)",
+            r"(?:not|\w+n't) (?:mandatory|obliged|obligatory|compulsory)",
+            r"needn't",
             r"(?:no need|no obligation)",
             r"(?:nobody|no one) (?:needs|has) to",
             r"without (?:needing|having) to",
@@ -78,9 +76,7 @@ RULE_WORDS_EN: RuleWords = (
             r"(?:no|none|nobody|no one|neither|nor|never)"
             rf"(?: [\w'-]+){{0,7}} {_EN_MAY}",
             rf"{_EN_MAY} (?:never|no longer)",
-            rf"(?:is|are|be)(?: |){_EN_NOT} "
-            r"(?:allowed|permitted|possible|authori[sz]ed)",
-            rf"do(?:es)?(?: |){_EN_NOT} (?:allow|permit)",
+            r"(?:not|\w+n't) (?:allow\w*|permit\w*|possible|authori[sz]ed)",
             r"prohibit\w*",
             r"forbid\w*",
             r"bann?ed",
@@ -132,7 +128,7 @@ RULE_WORDS_EN: RuleWords = (
             r"null",
             r"invalid",
             r"unenforceable",
-            rf"(?:is|are|be)(?: |){_EN_NOT} valid",
+            r"(?:not|\w+n't) valid",
             r"(?:has|have) no effect",
         ),
     ),
@@ -142,7 +138,7 @@ RULE_WORDS_EN: RuleWords = (
     ),
     (
         RuleKind.EXCLUDED,
-        (r"exclud\w+", rf"do(?:es)?(?: |){_EN_NOT} (?:cover|include)"),
+        (r"exclud\w+", r"(?:not|\w+n't) (?:cover\w*|includ\w*)"),
     ),
     (
         RuleKind.NEGATION,
@@ -162,16 +158,20 @@ RULE_WORDS_EN: RuleWords = (
         RuleKind.MUST,
         (
             r"must",
-            r"(?:has|have|had) to",
-            r"needs?",
+            r"(?:has|have|had|having|got) to",
+            r"need(?:s|ed)?",
             r"(?<!\bbe )requir(?:e|es|ed|ing)",
             r"shall",
+            r"(?:is|are|be) necessary",
             r"mandatory",
             r"compulsory",
             r"oblig\w+",
         ),
     ),
-    (RuleKind.ADVICE, (r"should", r"recommend\w*", r"advis\w+")),
+    (
+        RuleKind.ADVICE,
+        (r"should", r"ought to", r"supposed to", r"recommend\w*", r"advis\w+"),
+    ),
     (
         RuleKind.HEDGE,
         (
@@ -179,7 +179,7 @@ RULE_WORDS_EN: RuleWords = (
             r"perhaps",
             r"maybe",
             r"possibl[ey]",
-            r"(?:is|are) (?:allowed|permitted)",
+            r"(?:allowed|permitted)",
             r"allows?",
             r"permits?",
         ),
