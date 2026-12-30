@@ -1,4 +1,4 @@
-/** The design families a personal carousel can be created with. */
+/** The design families a carousel can be created with, in any studio. */
 export const DESIGN_FAMILY_VALUES = [
   "cartaz_de_feira",
   "parede_de_numeros",

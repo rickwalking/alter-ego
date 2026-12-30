@@ -21,8 +21,6 @@ from rag_backend.infrastructure.database.carousel_repository import (
 )
 from rag_backend.infrastructure.database.config import get_session_maker
 from rag_backend.infrastructure.database.models.carousel import CarouselProjectModel
-from tests.support.company_users import company_user, signed_in
-from tests.support.served_companies import TEST_COMPANY
 from tests.support.slide_editor_pages import Studio, companies, studio, workflow
 
 __all__ = ["companies", "studio", "workflow"]
@@ -74,17 +72,6 @@ async def test_another_name_is_refused(client: AsyncClient, name: str) -> None:
     refused = await client.post(_URL, json={**_BODY, "visual_template": name})
     assert refused.status_code == 422
     assert await _count() == 0
-
-
-# Scenario: A company keeps its own design
-async def test_a_company_takes_no_family(client: AsyncClient, companies: None) -> None:
-    headers = signed_in(await company_user(TEST_COMPANY))
-    body = {**_BODY, "content_mode": "educational"}
-    refused = await client.post(_URL, json={**body, **_FAMILY}, headers=headers)
-    assert refused.is_client_error
-    assert await _count() == 0
-    allowed = await client.post(_URL, json=body, headers=headers)
-    assert allowed.status_code == 201, allowed.text
 
 
 # Scenario: Every text is edited on the slide

@@ -2,6 +2,9 @@
 
 from dataclasses import dataclass, replace
 
+from rag_backend.application.services.carousel_template.families.registry import (
+    drawn_template,
+)
 from rag_backend.application.services.carousel_template.identity import (
     signs_its_texts,
     slide_identity,
@@ -162,7 +165,7 @@ def project_prompts(project: CarouselProject) -> PromptScope:
     scope = PromptScope(
         pack=profile.editorial.prompt_pack,
         mode=project.content_mode or DEFAULT_CONTENT_MODE,
-        draws_objects=profile.visual.template == TEMPLATE_ETIQUETA,
+        draws_objects=drawn_template(project) == TEMPLATE_ETIQUETA,
         other_author=signs_its_texts(project),
     )
     if scope.pack == PROMPT_PACK_LEGACY:

@@ -34,6 +34,7 @@ from rag_backend.application.services.carousel_template.etiqueta.type_fit import
     font_file,
 )
 from rag_backend.application.services.carousel_template.families.registry import (
+    drawn_colors,
     family_of,
 )
 from rag_backend.application.services.carousel_template.look_css import NO_PICTURE
@@ -144,7 +145,7 @@ class Painter:
         """The template's own colours, each once."""
         family = family_of(self.deck.project)
         if family is not None:
-            return family.palette
+            return drawn_colors(family, self.deck.project)
         if self._is_etiqueta():
             colors = carousel_profile(self.deck.project).visual.palette
         else:

@@ -1,7 +1,10 @@
-/** Gherkin: tests/features/studio-per-deployment-ae0657.feature */
+/**
+ * Gherkin: tests/features/studio-per-deployment-ae0657.feature
+ * Gherkin: tests/features/company-create-design-ae0805.feature
+ */
 import type { ReactNode } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { NextIntlClientProvider } from "next-intl";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -75,7 +78,9 @@ describe("the create screen of a company", () => {
   it("offers only the profile's formats, with its default chosen", async () => {
     await renderForm();
     expect(m.apiCall).toHaveBeenCalledWith(API_ENDPOINTS.BUSINESS_PROFILE);
-    const formats = screen.getAllByRole("radio");
+    const formats = within(
+      screen.getByRole("group", { name: COPY.formatLabel }),
+    ).getAllByRole("radio");
     expect(formats).toHaveLength(3);
     expect(screen.getByRole("radio", { name: /^Educativo/ })).toBeChecked();
     expect(
@@ -151,6 +156,46 @@ describe("the create screen of a company", () => {
       image_style: "flat_editorial",
       content_mode: "news_analysis",
     });
+  });
+
+  // Scenario: The usual design is chosen until another one is
+  // Scenario: Each family shows a picture of its slides
+  it("offers the usual design first and three families", async () => {
+    await renderForm();
+    const group = screen.getByRole("group", { name: COPY.design.label });
+    const designs = within(group).getAllByRole("radio");
+    expect(designs).toHaveLength(4);
+    expect(designs[0]).toBeChecked();
+    expect(designs[0]).toHaveAccessibleName(
+      new RegExp(`^${COPY.design.usualName}`),
+    );
+    expect(group.querySelectorAll("img")).toHaveLength(3);
+    expect(within(group).getByText(COPY.design.hint)).toBeVisible();
+  });
+
+  // Scenario: The chosen family goes with the carousel
+  // Scenario: Going back to the usual design
+  // Scenario: The profile's look is said only where it is used
+  it("sends the chosen family, and none after going back", async () => {
+    const topic = await renderForm();
+    await userEvent.type(topic, "Carência");
+    await userEvent.click(
+      screen.getByRole("radio", { name: /^Parede de números/ }),
+    );
+    expect(screen.queryByText(/Gabarito, Gochi Hand/)).not.toBeInTheDocument();
+    await userEvent.click(submitButton());
+    await waitFor(() =>
+      expect(m.create).toHaveBeenCalledWith(
+        expect.objectContaining({ visual_template: "parede_de_numeros" }),
+      ),
+    );
+    await userEvent.click(
+      screen.getByRole("radio", { name: new RegExp(COPY.design.usualName) }),
+    );
+    expect(screen.getByText(/Gabarito, Gochi Hand/)).toBeVisible();
+    await userEvent.click(submitButton());
+    await waitFor(() => expect(m.create).toHaveBeenCalledTimes(2));
+    expect(m.create.mock.lastCall?.[0]).not.toHaveProperty("visual_template");
   });
 
   it("explains a refused request and clears it on the next change", async () => {

@@ -4,7 +4,6 @@ from __future__ import annotations
 
 from rag_backend.application.services.carousel_template.families.kit import (
     NOBODY,
-    SLIDE_HEIGHT,
     SLIDE_WIDTH,
     DrawnSlide,
     FamilySlide,
@@ -13,7 +12,9 @@ from rag_backend.application.services.carousel_template.families.kit import (
     Room,
     credit_place,
     fit,
+    floor_of,
     label_slot,
+    logo,
     portrait,
     signed_line,
 )
@@ -22,10 +23,11 @@ from rag_backend.application.services.carousel_template.identity import (
     handle_with_at,
 )
 
-from .lettering import MARGIN, fit_spoken, gothic, spoken
+from .lettering import MARGIN, fit_spoken, gothic, notice, spoken
 
 _WIDTH = SLIDE_WIDTH - 2 * MARGIN
 _FACE = Place(MARGIN, 96, 400, 500)
+_LOGO = Place(MARGIN, 96, 400, 400)
 _GUTTER, _FOOT = 48, 150
 
 
@@ -53,18 +55,21 @@ def draw_closing(slide: FamilySlide) -> DrawnSlide:
     """The question of the last slide and its author, with whatever is known."""
     identity = slide.identity or NOBODY
     signed, end = _signature(identity)
+    face, drawn = (_LOGO, logo) if slide.is_logo else (_FACE, portrait)
     if identity.avatar_src:
-        end = max(end, _FACE.top + (_FACE.height or 0))
-    room = Room(SLIDE_WIDTH - 60, SLIDE_HEIGHT - _FOOT - end - 60)
+        end = max(end, face.top + (face.height or 0))
+    foot = floor_of(slide) - _FOOT
+    room = Room(SLIDE_WIDTH - 60, foot - end - 60)
     laid = fit_spoken(slide.heading, 118, room)
-    top = SLIDE_HEIGHT - _FOOT - laid.height
+    top = foot - laid.height
     markup = (
-        portrait(identity, _FACE)
+        drawn(identity, face)
         + signed
         + spoken(slide.heading, laid, Place(30, top, room.width))
-        + label_slot(0, SLIDE_HEIGHT - 64)
+        + label_slot(0, floor_of(slide) - 64)
+        + notice(slide)
     )
-    credit = credit_place(0, SLIDE_HEIGHT - 132, 620)
+    credit = credit_place(0, floor_of(slide) - 132, 620)
     return DrawnSlide(markup, "elenco", credit, laid.fits)
 
 

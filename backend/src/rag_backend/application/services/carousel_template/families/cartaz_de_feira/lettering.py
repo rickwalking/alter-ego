@@ -9,6 +9,7 @@ from rag_backend.application.services.carousel_template.families.kit import (
     Place,
     SetText,
     Type,
+    notice_strip,
     source_strip,
     text_block,
 )
@@ -61,6 +62,11 @@ def imprint(slide: FamilySlide) -> str:
     return source_strip(slide, bold(SMALLEST_BOLD), MARGIN)
 
 
+def notice(slide: FamilySlide) -> str:
+    """The same strip with what a company has to say on the last slide."""
+    return notice_strip(slide, bold(SMALLEST_BOLD), MARGIN)
+
+
 def title(text: str, laid: SetText, place: Place) -> str:
     """A brushed title climbing to the right; ``place`` says where, not how tall."""
     tilted = Place(place.left, place.top, place.width, laid.height, _TILT)
@@ -85,6 +91,7 @@ __all__ = [
     "brush",
     "head_room",
     "imprint",
+    "notice",
     "title",
     "words",
 ]

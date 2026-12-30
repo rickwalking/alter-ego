@@ -15,10 +15,6 @@ Feature: Draw a carousel with a design family
     When a carousel is created with a design that does not exist
     Then it is refused and nothing is stored
 
-  Scenario: A company keeps its own design
-    When a carousel of a company names a family
-    Then it is refused and nothing is stored
-
   Scenario: Every kind of slide has its composition
     Given a deck with a cover, lists, texts, numbers, a quote and a last slide
     Then every slide is one element of the size of the file

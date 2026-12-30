@@ -2656,6 +2656,12 @@
         "description": "Surprising facts, one per slide, each with its source."
       }
     },
+    "design": {
+      "label": "Slide design",
+      "hint": "All of them use the company's colours and logo. The pictures below only show the layout, in sample colours.",
+      "usualName": "The company's design",
+      "usualDescription": "The usual one, with the drawings and lettering of the profile."
+    },
     "facts": {
       "title": "From the profile",
       "voiceLabel": "Voice",
@@ -2672,7 +2678,7 @@
       "noBlocks": "Nothing beyond the general rules.",
       "visualLabel": "Look",
       "etiqueta": "Etiqueta: cut paper. Set in {fonts}.",
-      "fixedLabel": "Persona and style",
+      "fixedLabel": "Persona and colours",
       "fixed": "Those of the profile, the same in every carousel of the company. To change them, talk to whoever set up the studio."
     },
     "submit": "Create carousel",

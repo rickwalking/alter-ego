@@ -34,7 +34,7 @@ Chosen: **option 3**. A profile (option 1) also carries identity, voice and rule
 
 - `carousel_projects.visual_template` is null for every carousel made without a choice; the profile's template then draws it,
   through the same code as before. A name draws it with that family.
-- The API accepts only registered names, only at creation, and refuses one on a company's carousel.
+- The API accepts only registered names, only at creation, for the personal studio and for every company.
 - A family receives a `FamilySlide` (words, picture, signature, place in the deck) and returns the inside of the slide. The
   page, fonts, editor attributes and checks are shared.
 - Text sizes are computed on the server from measured letter widths, so preview and file are the same page. The export still
@@ -49,6 +49,24 @@ The other templates get the source from `with_source_line` in `html_template.py`
 shows the source itself: `reading.py` takes the slide's `source_line`, and every composition has a place for it.
 `nodes/design.py` leaves `source_line` empty only for the insurance template, not for a family. It is one of the marked texts
 of `text_marks.py`, so it can be edited on the slide.
+
+### Companies
+
+A company picks a family like the personal studio does; its usual design stays the default. The composition is the family's,
+everything that says who speaks is the company's. It is all read from the profile stored with the carousel, so no company is
+named in the code and a company made in the studio needs no deploy.
+
+- **Colours.** A profile with a palette recolours the family. `families/brand.py` picks a deep, a bright, a strong, a pale and
+  a light colour by what they look like, and each family says in `tones` which of its CSS variables takes which. A colour that
+  would hide a text moves towards black or white until it can be read. The personal profile has no palette and keeps the
+  family's own colours.
+- **Signature.** The logo of a company is drawn whole, on a dark ground, as its usual design does; only a person's photo is cut
+  to a shape. The owner's photo is never used, not even in a mode that starts with one.
+- **Notices.** What the usual design says at the foot of the last slide (`gates.footer_disclaimer`, or the source of that
+  slide) stands in a strip there.
+- **Pictures.** No pictures are generated for a company, as before. A person can put a photo on every slide but the last.
+- **Not applied.** The check for generic visuals (`gates.slop`) knows the letters, margins and objects of the usual design
+  only, so its part about the drawing does not run on a family. Its part about the words does.
 
 ### Consequences
 

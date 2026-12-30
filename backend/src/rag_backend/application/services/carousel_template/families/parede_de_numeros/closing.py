@@ -4,7 +4,6 @@ from __future__ import annotations
 
 from rag_backend.application.services.carousel_template.families.kit import (
     NOBODY,
-    SLIDE_HEIGHT,
     SLIDE_WIDTH,
     DrawnSlide,
     FamilySlide,
@@ -13,7 +12,9 @@ from rag_backend.application.services.carousel_template.families.kit import (
     Room,
     credit_place,
     fit,
+    floor_of,
     label_slot,
+    logo,
     portrait,
     signed_line,
 )
@@ -23,23 +24,28 @@ from rag_backend.application.services.carousel_template.identity import (
 )
 
 from .chart import Chart, columns
-from .lettering import MARGIN, TOP, display, plain, title
+from .lettering import MARGIN, TOP, display, notice, plain, title
 
 _WIDTH = SLIDE_WIDTH - 2 * MARGIN
-_CHART = 330
-_FACE = Place(SLIDE_WIDTH - 330, SLIDE_HEIGHT - 500, 330, 500)
+_CHART, _GAP = 330, 16
+_FACE_WIDTH, _FACE_HEIGHT = 330, 500
 """The portrait stands as the last and tallest column."""
 
+_LOGO_GROUND = "var(--ink)"
 
-def _signature(identity: SlideIdentity) -> str:
-    """The lines that sign the slide, from the chart up; a missing one takes no room."""
-    width = _WIDTH - (_FACE.width if identity.avatar_src else 0)
+
+def _signature(identity: SlideIdentity, floor: int) -> tuple[str, float]:
+    """The lines that sign the slide, from the chart up, and where they start.
+
+    A missing one takes no room.
+    """
+    width = _WIDTH - (_FACE_WIDTH if identity.avatar_src else 0)
     lines = (
         ("plain site", identity.website or "", plain(42, 24)),
         ("plain handle", handle_with_at(identity.handle), plain(48, 24)),
         ("figure name", identity.name, display(130, 48)),
     )
-    markup, foot = "", float(SLIDE_HEIGHT - _CHART - 24)
+    markup, foot = "", float(floor - _CHART - 24)
     for name, text, style in lines:
         if not text:
             continue
@@ -48,22 +54,32 @@ def _signature(identity: SlideIdentity) -> str:
         place = Place(MARGIN, foot, width, laid.height)
         markup = signed_line(text, Look("div", name, laid.size), place) + markup
         foot -= 6
-    return markup
+    return markup, foot
 
 
 def draw_closing(slide: FamilySlide) -> DrawnSlide:
     """The question of the last slide and its author, with whatever is known."""
     identity = slide.identity or NOBODY
-    laid = fit(slide.heading, display(250), Room(_WIDTH, 640))
-    chart, _ = columns(Chart(SLIDE_HEIGHT, _CHART), None, ("ink", "ink"))
+    floor = floor_of(slide)
+    signed, top = _signature(identity, floor)
+    laid = fit(slide.heading, display(250), Room(_WIDTH, min(640, top - TOP - _GAP)))
+    face = Place(
+        SLIDE_WIDTH - _FACE_WIDTH, floor - _FACE_HEIGHT, _FACE_WIDTH, _FACE_HEIGHT
+    )
+    chart, _ = columns(Chart(floor, _CHART), None, ("ink", "ink"))
     markup = (
         chart
         + title(slide.heading, laid, Place(MARGIN, TOP, _WIDTH))
-        + portrait(identity, _FACE)
-        + _signature(identity)
-        + label_slot(MARGIN, SLIDE_HEIGHT - 64)
+        + (
+            logo(identity, face, _LOGO_GROUND)
+            if slide.is_logo
+            else portrait(identity, face)
+        )
+        + signed
+        + label_slot(MARGIN, floor - 64)
+        + notice(slide)
     )
-    credit = credit_place(0, SLIDE_HEIGHT - 136, 620)
+    credit = credit_place(0, floor - 136, 620)
     return DrawnSlide(markup, "fim", credit, fits=laid.fits)
 
 

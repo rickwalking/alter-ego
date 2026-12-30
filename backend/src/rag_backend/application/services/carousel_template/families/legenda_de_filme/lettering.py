@@ -13,6 +13,7 @@ from rag_backend.application.services.carousel_template.families.kit import (
     fit,
     label_slot,
     line,
+    notice_strip,
     source_strip,
     text_block,
 )
@@ -88,6 +89,11 @@ def note(slide: FamilySlide) -> str:
     return source_strip(slide, plain(SMALLEST_PLAIN), MARGIN)
 
 
+def notice(slide: FamilySlide) -> str:
+    """The same strip with what a company has to say on the last slide."""
+    return notice_strip(slide, plain(SMALLEST_PLAIN), MARGIN)
+
+
 __all__ = [
     "MARGIN",
     "SMALLEST_GOTHIC",
@@ -96,6 +102,7 @@ __all__ = [
     "fit_spoken",
     "gothic",
     "note",
+    "notice",
     "plain",
     "spoken",
     "tag",

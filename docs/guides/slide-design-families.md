@@ -1,8 +1,8 @@
 # Slide design families
 
 A design family is a complete look for the slides of a carousel: composition, lettering, colours and the place of the
-picture. A person picks one when creating a carousel of the personal studio. Without a choice the studio's own design draws
-the slides, exactly as before. The decision is [ADR-0040](../decisions/0040-slide-design-families.md).
+picture. A person picks one when creating a carousel, in the personal studio or for a company. Without a choice the studio's
+own design draws the slides, exactly as before. The decision is [ADR-0040](../decisions/0040-slide-design-families.md).
 
 A family draws the **inside** of a slide. The page, the fonts, what a person changed in the editor and the checks of the
 export are shared.
@@ -17,8 +17,10 @@ Everything is under `backend/src/rag_backend/application/services/carousel_templ
 | `reading.py` | Turns the stored slides into `FamilySlide`s |
 | `deck.py` | The page around the slides: fonts, looks, moves, colours, signature |
 | `blocks.py` | Texts, picture, label, photo credit and list items with every attribute the editor reads |
-| `foot.py` | The strip with the source, and where the room of a slide ends |
-| `signing.py` | A line of the signature and the portrait of the last slide |
+| `foot.py` | The strip with the source or a company's notice, and where the room of a slide ends |
+| `signing.py` | A line of the signature, and the portrait or the logo of the last slide |
+| `brand.py` | The colours of a company by what they can do, and the tools to keep them readable |
+| `drawn_words.py` | The texts a reader sees, for the final review of a company |
 | `kit.py` | All of these tools in one place: a family imports from here and from its own folder |
 | `type_fit.py` | The largest type size at which a text fits, from measured letter widths |
 | `registry.py` | The families by name |
@@ -73,6 +75,19 @@ No database change is needed.
 - **Vary the composition.** `slide.turn` counts the slides of the same kind before this one; `slide.number` of `slide.total` says how far the deck
   has come.
 - Give each composition a name in `DrawnSlide.composition`.
+
+## For companies
+
+A family is also drawn for every company, in its colours (see ADR-0040). To make that work:
+
+- Every colour in `template.css` is a variable of `.ig-slide-inner`, and `tones` in `family.py` gives each of them from a
+  `Brand`. State what is written on what: `moved(brand.strong, BLACK, away_from({sheet: READABLE_LARGE, cream: READABLE}))`.
+- The closing slide ends at `floor_of(slide)`, draws `notice_strip`, and uses `logo` instead of `portrait` when
+  `slide.is_logo`.
+- A company has no generated pictures: every composition must hold up without one.
+
+`tests/integration/test_company_slide_designs_ae0805.py` draws each family for companies with coral, navy, very light, very
+dark, saturated, grey and single colours, with a long name and notice, and without a logo.
 
 ## What a family does not use
 

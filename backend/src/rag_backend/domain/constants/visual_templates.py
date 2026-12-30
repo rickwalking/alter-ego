@@ -10,7 +10,7 @@ TEMPLATE_LEGENDA_DE_FILME = "legenda_de_filme"
 
 DesignFamily = Literal["cartaz_de_feira", "parede_de_numeros", "legenda_de_filme"]
 FAMILY_TEMPLATES: frozenset[str] = frozenset(get_args(DesignFamily))
-"""The design families a person picks for one carousel of the personal studio."""
+"""The design families a person picks for one carousel, of any studio."""
 
 VISUAL_TEMPLATE_CHARS = 40
 
