@@ -1,6 +1,6 @@
 # AE-0807 — A company's slides reach the voice limit before the review
 
-Status: Dev Complete
+Status: Review
 Tier: T2
 Priority: High
 Type: Bug
@@ -47,6 +47,9 @@ judge reads them with the text. The automatic correction was told to keep the te
 
 - [x] WHEN a planned point comes with a title and a text THEN it SHALL be kept.
 - [x] WHEN a law says "1 (um) ano" THEN a slide that says one year SHALL have its source.
+- [x] WHEN a new text of a company loses a ban, a negation, a hedge, a condition, an exception, a limit or an obligation, or
+  brings "always", "guarantees" or "never", THEN it SHALL be refused, count as a try, and the next one SHALL be told the word.
+- [x] WHEN the same rule comes in other plain words of the list THEN the text SHALL be accepted.
 
 ## Gherkin Scenarios
 
@@ -70,12 +73,13 @@ judge reads them with the text. The automatic correction was told to keep the te
   was dropped, so the slide had no facts. The claims check did not read "1 (um) ano" as one year.
 - 2026-12-30: a first round kept names and numbers but turned one ban into a check, so the new texts forbid that. The
   company with a file was measured again.
+- 2026-12-30: that was only asked for in the prompt, so code checks it now, in both languages. Measured again for both kinds.
 
 ## Files Touched
 
 - `backend/src/rag_backend/agents/prompts/` (`business/v6`, `studio/v2`, their packs)
 - `backend/src/rag_backend/application/services/carousel/` (`slide_fix_*`, `outline_normalize.py`, `outline_by_mode.py`)
-- `backend/src/rag_backend/domain/claim_figures.py`
+- `backend/src/rag_backend/domain/claim_figures.py`, `kept_rules.py`, `constants/rule_words_*.py`
 
 ## Test Evidence
 
