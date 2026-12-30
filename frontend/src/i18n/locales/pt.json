@@ -1022,6 +1022,20 @@
       },
       "otherPicture": "Quer outra imagem? Abra o slide, vá em Visual e troque a imagem ou peça uma nova a {name}.",
       "designer": "quem desenha"
+    },
+    "design": {
+      "title": "Design dos slides",
+      "ownColours": "Este design tem suas próprias cores e letras: o tema visual abaixo não muda os slides.",
+      "options": {
+        "studio": {
+          "name": "Padrão do estúdio",
+          "desc": "O design de sempre, com as cores do tema."
+        },
+        "cartaz_de_feira": {
+          "name": "Cartaz de feira",
+          "desc": "Letra de pincel, papel rasgado e cores chapadas de cartaz pintado à mão."
+        }
+      }
     }
   },
   "blogEditorial": {

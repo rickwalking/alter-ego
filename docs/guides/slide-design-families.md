@@ -1,0 +1,84 @@
+# Slide design families
+
+A design family is a complete look for the slides of a carousel: composition, lettering, colours and the place of the
+picture. A person picks one when creating a carousel of the personal studio. Without a choice the studio's own design draws
+the slides, exactly as before. The decision is [ADR-0040](../decisions/0040-slide-design-families.md).
+
+A family draws the **inside** of a slide. The page, the fonts, what a person changed in the editor and the checks of the
+export are shared.
+
+## Where things are
+
+Everything is under `backend/src/rag_backend/application/services/carousel_template/families/`.
+
+| File | What it does |
+|---|---|
+| `contract.py` | What a family gets (`FamilySlide`) and gives back (`DrawnSlide`) |
+| `reading.py` | Turns the stored slides into `FamilySlide`s |
+| `deck.py` | The page around the slides: fonts, looks, moves, colours, signature |
+| `blocks.py` | Texts, picture, label, photo credit and list items with every attribute the editor reads |
+| `type_fit.py` | The largest type size at which a text fits, from measured letter widths |
+| `registry.py` | The families by name |
+| `cartaz_de_feira/` | The first family, to read as an example |
+
+## Add a family
+
+1. **Folder.** `families/<name>/` with `family.py`, which exports one `SlideFamily`, and `template.css`. Draw every
+   `SlideKind`: cover, text, points, numbers, quote, closing.
+2. **Name.** One constant and one entry of `DesignFamily` in `domain/constants/visual_templates.py`.
+3. **Registry.** One entry in `FAMILIES` in `registry.py`.
+4. **Letters.** For every font and weight:
+   `cd backend && uv run python -m rag_backend.scripts.measure_font_widths "<Font>" <weight>`.
+   It writes a small JSON of widths. A font that the app does not offer yet is first added by name to
+   `domain/slide_fonts.py`; no font file is stored.
+5. **Contract.** Run `uv run python scripts/export_openapi.py`, because the name is part of the API.
+6. **Create form.** One value and one line in `frontend/src/constants/slide-designs.ts`, a name and a description under
+   `create.design.options` in both languages, and a 720 x 300 WebP of three slides in `frontend/public/slide-designs/`.
+   `/public/` is ignored by git, so add the picture with `git add -f`. Use only pictures that may be published.
+
+The tests take the families from the registry, so a new one is tested as soon as it is registered:
+`tests/integration/test_slide_design_families_ae0792.py` draws nine kinds of slide with short and longest texts, in both
+languages, with three and four points, with and without pictures.
+
+They also draw a carousel as the pipeline wrote it, with more than 500 letters over a list.
+
+No database change is needed.
+
+## Rules
+
+- **Texts go through `text_block` and `line`.** They carry the `data-edit` path, the marks and the size a person chose. A text
+  written by hand into the markup cannot be edited. The words of a quote are the exception: they are never editable.
+- **Pictures go through `picture_block`.** Filters, background and position then work.
+- **Every slide has a `label_slot` and a `credit_place`** that lie over no text.
+- **List items carry `feature-item`** (numbers: `stat-card`), and use `var(--accent)`, `var(--text)` and `var(--item-bg)` with
+  the family's colour as fallback, so that an item can be coloured.
+- **Sizes come from `fit`.** A list uses one size for all items. Never cut a text; the export refuses a slide whose text does
+  not fit.
+- **Large drawn letters are measured by their ink.** A number drawn as svg text is refused when its letters pass the edge,
+  not when the taller box of its line does. The test fonts have the line heights of the real ones: give yours in
+  `tests/support/family_pages.py`.
+- **Say when it does not fit.** `DrawnSlide.fits` is False when a text is too long even at its smallest size. Offer other
+  compositions first with `first_that_fits`: a smaller title, then no picture. Texts follow each other down the slide, so one
+  that is too long leaves at the foot and never lies on another panel.
+- **No text to read is smaller than 34 pixels**, which is 12 on a phone. Only the source, the credit and a very long address in
+  the signature may be smaller.
+- **Every slide but the last shows `slide.source`**, with `source_block`.
+- **Shapes use an explicit `fill`**, not `currentColor`: the contrast check makes all text transparent to see what is behind.
+- **The closing slide** is signed from `slide.identity`. Name, handle, site and photo can each be missing.
+- **Vary the composition.** `slide.turn` counts the slides of the same kind before this one.
+- Give each composition a name in `DrawnSlide.composition`.
+
+## What a family does not use
+
+- The theme colours. The create form says so.
+- The Radar template (`strategy`), which arranges the studio design. The form hides it.
+
+## Changing the design of an existing carousel
+
+This is not possible today: the design is chosen at creation. It would need a route that writes `visual_template` on a draft,
+a new drawing of the slides, a fresh approval and new files.
+
+## Look at it
+
+Render real texts, short and longest, in both languages, and compare the slides side by side. Passing checks says that a text
+fits and can be read, not that the slide is good.

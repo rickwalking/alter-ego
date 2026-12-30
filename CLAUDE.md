@@ -153,6 +153,7 @@ All architecturally significant decisions are documented as ADRs in `docs/decisi
 - [ADR-037: Let the Studio's Autopilot Approve the Steps before the Final Review](docs/decisions/0037-dashboard-autopilot.md) *(proposed)*
 - [ADR-038: Make Texts and Pictures One Step for the Person, and Two for the Workflow](docs/decisions/0038-slides-in-one-step.md) *(proposed)*
 - [ADR-039: Browsers Keep Pictures by Version, and Small Places Get Small Copies](docs/decisions/0039-keep-pictures-by-version.md) *(proposed)*
+- [ADR-040: Design Families Are Chosen per Carousel and Draw behind One Contract](docs/decisions/0040-slide-design-families.md) *(proposed)*
 - [ADR-041: A Company Made in the Studio Is Stored as Its Answers](docs/decisions/0041-companies-made-in-the-studio.md) *(proposed)*
 - [ADR-032: Business Profiles as Versioned Data, Frozen on Each Carousel](docs/decisions/0032-business-profiles-as-frozen-data.md) *(proposed)*
 - [ADR-030: Budget-Bound Field Rewrites Use a Forbidden-Phrase Check and a Voice Rescore instead of `PersonaAgent.enforce()` (amends ADR-003)](docs/decisions/0030-persona-check-for-budget-field-rewrites.md)

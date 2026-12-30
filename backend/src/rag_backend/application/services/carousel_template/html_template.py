@@ -18,6 +18,13 @@ from rag_backend.application.services.carousel_template.css.styles import (
 from rag_backend.application.services.carousel_template.etiqueta import (
     render_etiqueta_deck,
 )
+from rag_backend.application.services.carousel_template.families.deck import (
+    FamilyDeck,
+    render_family_deck,
+)
+from rag_backend.application.services.carousel_template.families.registry import (
+    family_of,
+)
 from rag_backend.application.services.carousel_template.helpers import (
     _build_watermark_html,
 )
@@ -194,6 +201,16 @@ def _wrap_slide(ctx: SlideWrapContext) -> str:
     )
 
 
+def _drawn_by_another(deck: FamilyDeck) -> str | None:
+    """The page of a design family or of ``etiqueta``; None where neither draws it."""
+    family = family_of(deck.project)
+    if family is not None:
+        return render_family_deck(family, deck)
+    if carousel_profile(deck.project).visual.template == TEMPLATE_ETIQUETA:
+        return render_etiqueta_deck(deck.project, deck.slides, deck.language)
+    return None
+
+
 def build_carousel_html(
     project: CarouselProject,
     slides: list[SlideDict],
@@ -210,11 +227,13 @@ def build_carousel_html(
     legacy ``_render_*_slide`` functions when no registry is given.
 
     POV decks pick a layout per role, and a role contract (Radar IA v4) illustrates only
-    some slides. A profile that selects another template is drawn by that template.
+    some slides. A profile that selects another template is drawn by that template, and
+    a carousel made with a design family by that family, whatever its profile.
     """
     lang = language or project.language
-    if carousel_profile(project).visual.template == TEMPLATE_ETIQUETA:
-        return render_etiqueta_deck(project, slides, lang)
+    other = _drawn_by_another(FamilyDeck(project, slides, lang))
+    if other is not None:
+        return other
     total_slides = len(slides)
     watermark_html = _build_watermark_html(project)
     caption_html = _build_caption_html(project, language=lang)

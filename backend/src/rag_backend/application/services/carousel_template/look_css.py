@@ -10,6 +10,7 @@ from __future__ import annotations
 import html
 import re
 from collections.abc import Mapping, Sequence
+from typing import TypeAlias
 
 from rag_backend.application.services.carousel_template.css.export_canvas import (
     EXPORT_PAGE_WIDTH,
@@ -50,6 +51,9 @@ from rag_backend.domain.models.slide_look import (
 )
 
 LOOK_ATTRIBUTE = "data-look"
+Theme: TypeAlias = Mapping[str, str] | None
+"""The deck's palette; None where no text lies on the picture, so none follows it."""
+
 _COPY_START = re.compile(r'(<div class="slide-presentation-copy[^"]*">)')
 _PICTURES = (
     ".slide-artwork",
@@ -155,7 +159,7 @@ def _ink_rules(slide: int, colors: Sequence[str], theme: Mapping[str, str]) -> s
     return _rule(slide, ("",), f"{body} color: {ink};")
 
 
-def _ground_rules(slide: int, backdrop: Backdrop, theme: Mapping[str, str]) -> str:
+def _ground_rules(slide: int, backdrop: Backdrop, theme: Theme) -> str:
     """A colour or two in the place of the picture, and texts that show on them.
 
     A slide can start between two pixels, so the colour also goes just around it.
@@ -173,7 +177,7 @@ def _ground_rules(slide: int, backdrop: Backdrop, theme: Mapping[str, str]) -> s
         + _rule(slide, _GROUNDS, f"background: {ground} !important;")
         + _rule(slide, _images(" img"), "visibility: hidden !important;")
         + _no_own_shade(slide)
-        + _ink_rules(slide, colors, theme)
+        + (_ink_rules(slide, colors, theme) if theme else "")
     )
 
 
@@ -228,7 +232,7 @@ def _color_rules(slide: int, colors: Colors) -> str:
     return css
 
 
-def _slide_rules(slide: int, look: SlideLook, theme: Mapping[str, str]) -> str:
+def _slide_rules(slide: int, look: SlideLook, theme: Theme) -> str:
     css = ""
     if look.backdrop is not None and look.backdrop.source == "picture":
         css += picture_rules(_name(slide), _PICTURES, look.backdrop)
@@ -243,7 +247,7 @@ def _slide_rules(slide: int, look: SlideLook, theme: Mapping[str, str]) -> str:
     return css + item_colors(_name(slide), look.parts, on_paper=False)
 
 
-def look_style(slide: int, look: SlideLook | None, theme: Mapping[str, str]) -> str:
+def look_style(slide: int, look: SlideLook | None, theme: Theme) -> str:
     """The stylesheet a styled slide carries; nothing for any other slide.
 
     It travels with the slide, so a page that shows another version of the slide keeps

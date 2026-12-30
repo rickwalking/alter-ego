@@ -1022,6 +1022,20 @@
       },
       "otherPicture": "Want another picture? Open the slide, go to Look, and change the picture or ask {name} for a new one.",
       "designer": "the designer"
+    },
+    "design": {
+      "title": "Slide design",
+      "ownColours": "This design has its own colours and lettering: the visual theme below does not change the slides.",
+      "options": {
+        "studio": {
+          "name": "Studio default",
+          "desc": "The usual design, in the colours of the theme."
+        },
+        "cartaz_de_feira": {
+          "name": "Street-market poster",
+          "desc": "Brush lettering, torn paper and the flat colours of a hand-painted poster."
+        }
+      }
     }
   },
   "blogEditorial": {
