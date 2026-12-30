@@ -23,7 +23,10 @@ _PT_WHOSE = (
     r"(?:não|houver|haver|for|forem|tiver\w*|estiver\w*|quiser\w*|fizer\w*|puder\w*|der"
     r"|o|a|os|as|um|uma|ele|ela|eles|elas|você|ninguém|nenhum\w*|algum\w*|alguém"
     r"|ess[ea]s?|est[ea]s?|isso|isto|já|ainda|seus?|suas?|quem|nada|também|só"
-    r"|\w{2,}(?:arem|erem|irem|asse|esse|isse|assem|essem|issem))"
+    r"|há|houve|exist\w+|falta\w*|atras\w+|quer|tem|têm|está|estão|é|são|era|vier\w*"
+    r"|pode|podem|precis\w+|necessári\w+|possível|cabível|previst\w+|aceit[oa]s?"
+    r"|feit[oa]s?|\w{2,}[aiu]d[oa]s?|\w{2,}(?:ar|er|ir|arem|erem|irem)"
+    r"|\w{2,}(?:asse|esse|isse|assem|essem|issem))"
 )
 
 RULE_WORDS_PT: RuleWords = (
@@ -31,7 +34,7 @@ RULE_WORDS_PT: RuleWords = (
         RuleKind.NEUTRAL,
         (
             r"não (?:só|somente|apenas)\b(?=[^.!?;]*\b(?:mas|como|também)\b)",
-            rf"{_PT_LOOK}{_PT_WHERE} (?:se|quando)",
+            rf"{_PT_LOOK}{_PT_WHERE} se",
             r"interesse garantido",
         ),
     ),

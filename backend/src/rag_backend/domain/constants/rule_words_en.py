@@ -22,7 +22,7 @@ RULE_WORDS_EN: RuleWords = (
         RuleKind.NEUTRAL,
         (
             r"not (?:only|just)\b(?=[^.!?;]*\b(?:but|also)\b)",
-            rf"{_EN_LOOK}{_EN_WHERE} (?:if|when)",
+            rf"{_EN_LOOK}{_EN_WHERE} if",
             r"ask\w* (?:the|your) [\w'-]+ if",
             r"guaranteed (?:interest|sum)",
         ),
