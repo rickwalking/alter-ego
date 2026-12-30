@@ -19,19 +19,21 @@ The list slides of a company pass the voice check before a person reviews them a
 The review of a carousel is held when a slide scores under 70 for its voice. The personal studio says such a slide
 again, up to three times, before the review. A company with a profile file does not get these tries: the step needs a
 prompt that its released pack does not have. The titles of the plan are stiff, a later step may not change them, and the
-judge reads them with the text. The automatic correction was told to keep the text and change only some words.
+judge reads them with the text.
 
 ## Scope
 
 - A new pack for companies with a file and one for companies made in the studio.
 - The tries for companies with a file, with the limits on tries that exist.
 - Titles in everyday words from the plan on, in both packs.
-- A correction that may tell a slide held only by its voice afresh, title included, with the same facts.
+- A check, in code, that a new text keeps its names, its numbers and its rules, in the tries and in a correction held only
+  by the voice.
 
 ## Non-Goals
 
 - The judge, its limit and what it reads.
 - More tries or more corrections than today.
+- The prompt of the correction: it is the one the packs had before.
 - Carousels that exist: they keep the pack they were created with.
 
 ## Acceptance Criteria
@@ -39,7 +41,10 @@ judge reads them with the text. The automatic correction was told to keep the te
 - [x] WHEN a slide of a new company carousel scores under the limit THEN it SHALL be said again before the review, at most three times.
 - [x] WHEN a new text loses or adds a name or a number THEN the text of before SHALL stay.
 - [x] WHEN a company's plan is written THEN the prompt SHALL ask for titles in everyday words.
-- [x] WHEN only the voice holds a slide THEN the correction SHALL be asked to tell it afresh, title included, with every fact, condition and deadline.
+- [x] WHEN only the voice holds a slide THEN the correction SHALL be asked with the prompt of before, and its names, numbers and
+  rules SHALL be checked.
+- [x] WHEN a slide is said again THEN the prompt SHALL ask that an order to the reader stays one and that the text states nothing
+  that neither the plan nor the text of before says.
 - [x] WHEN a company is made in the studio THEN it SHALL get the same.
 - [x] WHEN a carousel exists already THEN its prompts SHALL not change.
 - [x] WHEN the judge reads a slide THEN its prompt and voice guide SHALL be the ones of before.
@@ -74,6 +79,8 @@ judge reads them with the text. The automatic correction was told to keep the te
 - 2026-12-30: a first round kept names and numbers but turned one ban into a check, so the new texts forbid that. The
   company with a file was measured again.
 - 2026-12-30: that was only asked for in the prompt, so code checks it now, in both languages. Measured again for both kinds.
+- 2026-12-30: the correction no longer tells a slide afresh. It made up statements, and the prompt of before corrected
+  nearly as many. The prompt of the tries got two rules against new statements. Measured again.
 
 ## Files Touched
 
