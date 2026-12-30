@@ -26,6 +26,11 @@ Feature: The research facts reach every checker whole
     Then the cut is logged with both lengths
     And the model is told that it reads a part, and what it may not conclude from that
 
+  Scenario: A source beyond the limit says that it goes on
+    Given one source longer than the limit of facts
+    When it is summed up, planned from or the plan is changed
+    Then its text ends with a note that the end is missing
+
   Scenario: Nobody writes that a source does not say something
     Given the research is settled or the fresh texts are checked
     When the model is asked

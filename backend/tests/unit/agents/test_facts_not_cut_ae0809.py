@@ -12,7 +12,11 @@ from unittest.mock import AsyncMock, MagicMock
 import pytest
 from structlog.testing import capture_logs
 
-from rag_backend.agents.input_sanitizer import sanitize_facts, sanitize_llm_input
+from rag_backend.agents.input_sanitizer import (
+    sanitize_facts,
+    sanitize_llm_input,
+    sanitize_source,
+)
 from rag_backend.agents.outline_agent import OutlineAgent
 from rag_backend.agents.outline_revision import revision_prompt
 from rag_backend.agents.research_judge import ResearchJudge
@@ -26,6 +30,7 @@ from rag_backend.domain.constants.input_sanitizer import (
     LOG_FACTS_CUT,
     MAX_FACTS_CHARS,
     MAX_LLM_INPUT_LENGTH,
+    SOURCE_GOES_ON,
 )
 from rag_backend.domain.models.outline_revision import OutlineRevisionRequest
 from rag_backend.domain.models.pov_prompts import (
@@ -230,3 +235,9 @@ async def test_a_long_source_is_read_whole(
     prompt_of: Callable[[], Awaitable[str]],
 ) -> None:
     assert _DEADLINE in await prompt_of()
+
+
+# Scenario: A source beyond the limit says that it goes on
+def test_a_cut_source_says_so() -> None:
+    assert sanitize_source(_TOO_LONG).endswith(f"\n{SOURCE_GOES_ON}")
+    assert sanitize_source(_LONG) == _LONG

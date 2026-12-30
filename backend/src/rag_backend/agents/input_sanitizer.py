@@ -10,6 +10,7 @@ from rag_backend.domain.constants.input_sanitizer import (
     LOG_FACTS_CUT,
     MAX_FACTS_CHARS,
     MAX_LLM_INPUT_LENGTH,
+    SOURCE_GOES_ON,
 )
 from rag_backend.domain.copy_sanitize import sanitize_model_copy
 
@@ -68,8 +69,9 @@ def sanitize_facts(value: str) -> SafeFacts:
 
 
 def sanitize_source(value: str) -> str:
-    """The text of one source, with the limit of facts."""
-    return sanitize_facts(value).text
+    """The text of one source, with the limit of facts; a cut one says so at its end."""
+    source = sanitize_facts(value)
+    return f"{source.text}\n{SOURCE_GOES_ON}" if source.cut else source.text
 
 
 def sanitize_llm_input(value: str) -> str:

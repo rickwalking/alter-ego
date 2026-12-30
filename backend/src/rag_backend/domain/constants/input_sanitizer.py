@@ -12,6 +12,7 @@ emphasis tags.
 MAX_LLM_INPUT_LENGTH = 10_000
 MAX_FACTS_CHARS = 120_000
 LOG_FACTS_CUT = "llm_facts_cut"
+SOURCE_GOES_ON = "[A fonte continua. O fim não está aqui.]"
 
 INJECTION_PATTERNS: tuple[str, ...] = (
     "ignore previous instructions",
@@ -29,4 +30,5 @@ __all__ = [
     "LOG_FACTS_CUT",
     "MAX_FACTS_CHARS",
     "MAX_LLM_INPUT_LENGTH",
+    "SOURCE_GOES_ON",
 ]
