@@ -158,7 +158,7 @@ class TestPlaces:
         payload["features"] = [{"title": "Passo", "body": "Faça isto."}]
         slide = next(each for each in slides if each["slide_index"] == 6)
         assert with_empty_points(slide, _POLICY) == slide
-        assert missing_point_requests([slide], _POLICY) == []
+        assert missing_point_requests([slide], _POLICY, {}) == []
 
     def test_a_slide_of_another_kind_stays(self) -> None:
         slide = prod_slides()[2]
@@ -167,7 +167,7 @@ class TestPlaces:
     def test_half_a_point_asks_for_the_other_half(self) -> None:
         slides = _with_list(2, "summary_points", 3)
         _points(slides, 2, "summary_points")[1]["body"] = " "
-        fields = [each.field for each in missing_point_requests(slides, _POLICY)]
+        fields = [each.field for each in missing_point_requests(slides, _POLICY, {})]
         assert fields == ["summary_points[1].body"]
 
     def test_a_list_that_was_not_there_goes_away_again(self) -> None:
@@ -188,7 +188,7 @@ class TestPlaces:
         slides = _with_list(2, "summary_points", 0)
         _payload(slides, 3, "pt")["body"] = "palavra " * 100
         opened = [with_empty_points(each, _POLICY) for each in slides]
-        message = missing_point_requests(opened, _POLICY)[0].message
+        message = missing_point_requests(opened, _POLICY, {})[0].message
         said = message.split("[3] ")[1].split(" [4]")[0]
         assert len(said) <= 220
         assert said.endswith("palavra")

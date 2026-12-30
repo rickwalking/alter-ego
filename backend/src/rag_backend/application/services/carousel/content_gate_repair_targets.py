@@ -55,6 +55,9 @@ from rag_backend.application.services.carousel.presentation_validation_fields im
     body_budget_for_slide_type,
     heading_budget_for_slide_type,
 )
+from rag_backend.application.services.carousel.promised_points import (
+    with_true_counts,
+)
 from rag_backend.application.services.carousel.slide_parse_failures import (
     drop_parse_failure_marker,
 )
@@ -150,7 +153,21 @@ def _missing(pt_value: object, en_value: object) -> bool:
 def fill_missing_en_structure(
     slide: Mapping[str, object],
 ) -> tuple[dict[str, object], tuple[str, ...]]:
-    """Copy PT structured fields EN lacks into EN; return the copied text paths."""
+    """Copy PT structured fields EN lacks into EN; return the copied text paths.
+
+    The points are settled then, and so is the number each language says there are.
+    """
+    filled, paths = _with_en_structure(slide)
+    for key in (PRESENTATION_PT_KEY, PRESENTATION_EN_KEY):
+        payload = as_dict(filled.get(key))
+        if payload is not None:
+            filled[key] = with_true_counts(payload)
+    return filled, paths
+
+
+def _with_en_structure(
+    slide: Mapping[str, object],
+) -> tuple[dict[str, object], tuple[str, ...]]:
     pt = as_dict(slide.get(PRESENTATION_PT_KEY))
     en = as_dict(slide.get(PRESENTATION_EN_KEY))
     if pt is None or en is None:

@@ -5,17 +5,19 @@ features. Its outline still had the key points the model was asked to cover.
 A content slide without a body gets 3-4 features from those key points; a
 summary slide without enough points gets them from its key points, or else
 from the titles and first key points of the content slides. Each item takes
-the contract's allowed icon for its position. Titles and bodies respect the
-contract copy budgets, cut at a word boundary.
+the contract's allowed icon for its position.
+
+No text is cut. A key point has a title of its own only before a colon, a dash or
+a full stop; cut in half by its number of words it said "Fermento demais faz" above
+"O bolo perder sustentação." Any other key point is left to the model, or stands
+whole as a point without a title.
 """
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass
 
-from rag_backend.application.services.carousel.copy_hygiene_text import (
-    ends_on_connector,
-)
 from rag_backend.application.services.carousel.sentence_case import (
     capitalize_first_letter,
 )
@@ -34,6 +36,7 @@ from rag_backend.domain.constants.carousel_autofix import (
 _ICON_NAME = "icon_name"
 _TITLE = "title"
 _BODY = "body"
+_SENTENCE_BREAK = ". "
 
 
 @dataclass(frozen=True)
@@ -60,26 +63,6 @@ class FillSource:
     budget: ItemBudget
 
 
-_COMMA = ", "
-
-
-def _drop_dangling(words: list[str]) -> list[str]:
-    """Drop trailing connector words ("Registre tempo gasto em" -> "...gasto")."""
-    kept = list(words)
-    while kept and ends_on_connector(kept[-1]):
-        kept.pop()
-    return kept
-
-
-def _cut(text: str, limit: int) -> str:
-    """At most ``limit`` characters, cut at a word boundary, never on a connector."""
-    clean = " ".join(text.split())
-    if len(clean) <= limit:
-        return clean
-    head = clean[: limit + 1].rsplit(" ", 1)[0].rstrip(" ,;:.-\u2013\u2014")
-    return " ".join(_drop_dangling(head.split())) or head
-
-
 def _split_on_separator(point: str) -> tuple[str, str] | None:
     for separator in KEY_POINT_SEPARATORS:
         title, found, body = point.partition(separator)
@@ -88,39 +71,19 @@ def _split_on_separator(point: str) -> tuple[str, str] | None:
     return None
 
 
-def _split_on_words(point: str, title_limit: int) -> tuple[str, str] | None:
-    """A title never ends on a connector word ("Comece com dois ou")."""
-    words = point.split()
-    title_words: list[str] = []
-    for word in words[: max(len(words) // 2, 1)]:
-        if len(" ".join([*title_words, word])) > title_limit:
-            break
-        title_words.append(word)
-    title_words = _drop_dangling(title_words)
-    rest = words[len(title_words) :]
-    if not title_words or not rest:
-        return None
-    return " ".join(title_words), " ".join(rest)
-
-
-def _split_on_comma(point: str, title_limit: int) -> tuple[str, str] | None:
-    """Split a point at its comma ("Comece com dois ou três agentes, não dez.")."""
-    title, found, body = point.partition(_COMMA)
-    if not found or not body.strip() or len(title) > title_limit:
+def _split_on_sentence(point: str) -> tuple[str, str] | None:
+    """A short sentence and what follows it ("Meça o fermento. Demais derruba.")."""
+    title, found, body = point.partition(_SENTENCE_BREAK)
+    if not found or not body.strip():
         return None
     return title.strip(), body.strip()
 
 
 def split_key_point(point: str, title_limit: int) -> tuple[str, str] | None:
-    """A key point as (title, body), or None when it is too short to split."""
+    """A key point as (title, body), or None when it has no title of its own."""
     clean = " ".join(point.split())
-    if not clean:
-        return None
-    return (
-        _split_on_separator(clean)
-        or _split_on_comma(clean, title_limit)
-        or _split_on_words(clean, title_limit)
-    )
+    pair = _split_on_separator(clean) or _split_on_sentence(clean)
+    return pair if pair is not None and len(pair[0]) <= title_limit else None
 
 
 def key_point_pairs(
@@ -131,25 +94,37 @@ def key_point_pairs(
     return tuple(pair for pair in pairs if pair is not None)
 
 
-def _item(pair: tuple[str, str], icon: str, budget: ItemBudget) -> dict[str, object]:
-    title, body = pair
-    return {
-        _ICON_NAME: icon,
-        _TITLE: capitalize_first_letter(_cut(title, budget.title)),
-        _BODY: capitalize_first_letter(_cut(body, budget.body)),
-    }
+def _fits(pair: tuple[str, str], budget: ItemBudget) -> bool:
+    title, body = (" ".join(text.split()) for text in pair)
+    return 0 < len(title) <= budget.title and 0 < len(body) <= budget.body
+
+
+def _items(
+    pairs: Sequence[tuple[str, str]], icons: tuple[str, ...]
+) -> list[dict[str, object]] | None:
+    if len(pairs) < FILL_MIN_ITEMS or not icons:
+        return None
+    return [
+        {
+            _ICON_NAME: icons[position % len(icons)],
+            _TITLE: capitalize_first_letter(" ".join(title.split())),
+            _BODY: capitalize_first_letter(" ".join(body.split())),
+        }
+        for position, (title, body) in enumerate(pairs[:FILL_MAX_ITEMS])
+    ]
 
 
 def build_items(source: FillSource) -> list[dict[str, object]] | None:
-    """3-4 items with a per-position icon, or None when fewer than 3 pairs."""
-    pairs = [pair for pair in source.pairs if pair[0].strip() and pair[1].strip()]
-    if len(pairs) < FILL_MIN_ITEMS or not source.icons:
-        return None
-    icons = source.icons
-    return [
-        _item(pair, icons[position % len(icons)], source.budget)
-        for position, pair in enumerate(pairs[:FILL_MAX_ITEMS])
-    ]
+    """3-4 items with a per-position icon, or None when fewer than 3 pairs fit."""
+    pairs = [pair for pair in source.pairs if _fits(pair, source.budget)]
+    return _items(pairs, source.icons)
+
+
+def whole_items(
+    points: Sequence[str], icons: tuple[str, ...]
+) -> list[dict[str, object]] | None:
+    """Every key point whole, as a point without a title; None with fewer than 3."""
+    return _items([("", point) for point in points if point.strip()], icons)
 
 
 __all__ = [
@@ -161,4 +136,5 @@ __all__ = [
     "build_items",
     "key_point_pairs",
     "split_key_point",
+    "whole_items",
 ]

@@ -25,3 +25,8 @@ Change a template by adding a new version folder; never edit one in place.
 `fit_fields.yaml` only (AE-0607): same template, `max_tokens` 32000 instead of
 4096. In prod every fit call spent the whole 4096 on reasoning and answered
 nothing. See `v3/README.md`. `slide_limits.yaml` stays at v2.
+
+## v4
+
+`slide_limits.yaml` only (AE-0790): the body of a slide that shows a list is a short
+lead-in. See `v4/README.md`. `fit_fields.yaml` stays at v3.

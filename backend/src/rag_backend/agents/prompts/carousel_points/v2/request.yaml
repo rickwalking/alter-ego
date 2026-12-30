@@ -1,0 +1,42 @@
+---
+name: carousel_points_request
+version: "2.0.0"
+description: "As v1, and the points are written in the voice of the persona: they are most of the text of a list slide, and the later rewrite of draft_text does not reach them"
+
+template: |
+  Points (required on this slide). The slide shows a list, so the JSON object
+  above has one more key, "points": 3 or 4 objects {title, body}, in the slide
+  locale. The {{ 'steps' if role == 'verdict' else 'facts' }} of this slide go there and never inside draft_text.
+  - When the slide title says how many there are ("Quatro erros..."), return
+    exactly that many.
+  - The title is a few words that mean something on their own ("Meça o fermento"),
+    never the first half of a sentence that goes on in the body.
+  - The body is one full sentence of its own: the why or the how of the title.
+  - Each title and each body stays inside the item limits of this slide.
+  - draft_text only introduces the points, in one or two short sentences. It does
+    not name, list or repeat them, and has no titles, lists or "|" in it.
+  {% if style_guide %}
+  Voice of the points. Every point is said by the person described below, as much
+  as draft_text is. A neutral line that a manual or a news site could print is
+  wrong here.
+  - Write each body the way this person talks: their words, their sentence length,
+    how they give an opinion. Speak in the first person or straight to the reader
+    where the person does so.
+  - Say a technical term in this person's everyday words.
+  - Do not open every point with the same word, and use a favourite expression in
+    one or two of the points, not in all.
+  - The voice changes how a fact is said, never the fact. Keep every name and
+    number, and how sure the source is. Never invent a story, a memory, a result
+    or a number.
+  - The rules above still hold: a whole sentence, inside the item limits.
+
+  <persona_voice>
+  {{ style_guide }}
+  </persona_voice>
+  {% endif %}
+model: {}
+
+metadata:
+  author: "content-team"
+  created_at: "2026-12-29"
+  tags: ["carousel", "content", "radar-ia", "list-points", "voice"]

@@ -6,6 +6,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass, field
 
 from rag_backend.application.services.carousel.closing_actions import (
+    closing_of_row,
     restore_closing_actions,
 )
 from rag_backend.application.services.carousel.editorial_distribution_constants import (
@@ -290,6 +291,8 @@ def build_localized_slide_with_failures(
             _canonical_key_failures(record, raw_draft),
         )
     en_source = _resolve_en_source(slide, slide_index, translations_en)
+    if presentation_en is None and en_source is not None:
+        en_source = closing_of_row(en_source, slide_type)
     pt_build = _build_locale_payload(slide, slide_type=slide_type, locale_source=None)
     en_build = _build_locale_payload(
         slide, slide_type=slide_type, locale_source=en_source

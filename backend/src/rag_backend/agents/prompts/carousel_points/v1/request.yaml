@@ -1,0 +1,24 @@
+---
+name: carousel_points_request
+version: "1.0.0"
+description: "Added after a content prompt whose answer has no place for the points of a list slide: asks for them as points, and for a draft_text that only introduces them"
+
+template: |
+  Points (required on this slide). The slide shows a list, so the JSON object
+  above has one more key, "points": 3 or 4 objects {title, body}, in the slide
+  locale. The {{ 'steps' if role == 'verdict' else 'facts' }} of this slide go there and never inside draft_text.
+  - When the slide title says how many there are ("Quatro erros..."), return
+    exactly that many.
+  - The title is a few words that mean something on their own ("Meça o fermento"),
+    never the first half of a sentence that goes on in the body.
+  - The body is one full sentence of its own: the why or the how of the title.
+  - Each title and each body stays inside the item limits of this slide.
+  - draft_text only introduces the points, in one or two short sentences. It does
+    not name, list or repeat them, and has no titles, lists or "|" in it.
+
+model: {}
+
+metadata:
+  author: "content-team"
+  created_at: "2026-12-29"
+  tags: ["carousel", "content", "radar-ia", "list-points"]
