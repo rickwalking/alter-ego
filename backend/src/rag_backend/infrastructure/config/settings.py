@@ -238,8 +238,6 @@ class Settings(AutopilotAutofixSettings, GenerationQueueSettings):
 
     gemini_api_key: SecretStr = SecretStr("")
 
-    # Photo libraries of the slide editor: off without a key. Openverse also works
-    # without, with about ten searches a day.
     pexels_api_key: SecretStr = SecretStr("")
     pixabay_api_key: SecretStr = SecretStr("")
     openverse_client_id: str = ""
