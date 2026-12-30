@@ -23,6 +23,7 @@ from rag_backend.modules.business_profile.domain.references import (
     AvailableParts,
     missing_parts,
 )
+from rag_backend.modules.business_profile.domain.studio_keys import is_studio_key
 
 _FIELD_STATUS = "status"
 _FIELD_TENANTS = "tenants"
@@ -41,7 +42,11 @@ class DeploymentChoice:
 
     def serves(self, key: str) -> bool:
         """Whether carousels of this profile are worked on here."""
-        return key == self.key or key in self.tenants
+        return key == self.key or key in self.tenants or self.made_here(key)
+
+    def made_here(self, key: str) -> bool:
+        """Whether it is the key of a company created in the personal studio."""
+        return self.key == DEFAULT_BUSINESS_PROFILE_KEY and is_studio_key(key)
 
 
 @dataclass(frozen=True)
@@ -54,10 +59,6 @@ class BusinessProfileResolver:
     def deployed(self) -> BusinessProfile:
         """The deployment's own profile."""
         return self.repository.get(self.choice.key)
-
-    def working_as(self, key: str | None) -> BusinessProfile:
-        """The chosen company's profile; the deployment's own without a choice."""
-        return self.deployed() if key is None else self.repository.get(key)
 
     def tenants(self) -> tuple[BusinessProfile, ...]:
         """The companies served besides the deployment's own, in the listed order."""

@@ -1,0 +1,41 @@
+"""Companies created in the studio, their limits and invitations (ADR-0041)."""
+
+from rag_backend.modules.studio_companies.public import (
+    AutopilotNotAllowedError,
+    CompanyEnteredError,
+    CompanyUnknownError,
+    InvitationNotValidError,
+    LimitReachedError,
+    NoAnswersError,
+    OpenCompany,
+    PeopleLimitError,
+    StudioCompanyError,
+    ensure_autopilot,
+    may_use_autopilot,
+    open_for_admin,
+    open_for_member,
+    room_for_person,
+    take_carousel,
+    take_picture_request,
+    take_request,
+)
+
+__all__ = [
+    "AutopilotNotAllowedError",
+    "CompanyEnteredError",
+    "CompanyUnknownError",
+    "InvitationNotValidError",
+    "LimitReachedError",
+    "NoAnswersError",
+    "OpenCompany",
+    "PeopleLimitError",
+    "StudioCompanyError",
+    "ensure_autopilot",
+    "may_use_autopilot",
+    "open_for_admin",
+    "open_for_member",
+    "room_for_person",
+    "take_carousel",
+    "take_picture_request",
+    "take_request",
+]

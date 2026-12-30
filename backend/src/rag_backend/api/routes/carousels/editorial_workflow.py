@@ -100,6 +100,7 @@ from rag_backend.domain.constants.carousel_workflow import (
     ERR_RESEARCH_SYNTHESIS_FAILED,
     ERR_WORKFLOW_SSE_SUBSCRIBER_LIMIT,
     PHASE_STATUS_IN_PROGRESS,
+    REVIEW_ACTION_APPROVE,
 )
 from rag_backend.domain.constants.rate_limits import (
     RATE_LIMIT_AI_ENDPOINTS,
@@ -121,6 +122,7 @@ from rag_backend.modules.generation_queue import (
     run_turn,
     stage_workflow_resume,
 )
+from rag_backend.modules.studio_companies import take_request
 
 logger = structlog.get_logger(__name__)
 
@@ -379,6 +381,8 @@ async def accept_resume(
         body.structured_feedback
     )
     edits = await edits_taken_along(db, engine, (str(project_id), body))
+    if body.action != REVIEW_ACTION_APPROVE:
+        await take_request(db)
     new_lock_version = await bump_resume_lock_version(
         db,
         str(project_id),

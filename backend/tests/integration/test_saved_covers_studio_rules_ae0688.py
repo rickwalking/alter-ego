@@ -18,8 +18,8 @@ from rag_backend.api.dependencies import company_choice
 from rag_backend.domain.models import CarouselStatus, UserRole
 from rag_backend.infrastructure.config.settings import get_settings
 from rag_backend.infrastructure.database.config import get_session_maker
-from rag_backend.infrastructure.database.models import CompanyDailyCarouselsModel
-from rag_backend.modules.business_profile.daily_limit import limit_day
+from rag_backend.infrastructure.database.models import CompanyUsageModel
+from rag_backend.modules.studio_companies.domain.limits import Period, Used
 from tests.integration.conftest import auth_headers_for, create_test_user
 from tests.integration.cover_generation_support import THESIS, install_renders
 from tests.integration.hook_photo_support import hook_photo_id
@@ -61,10 +61,11 @@ def limited(monkeypatch: pytest.MonkeyPatch, asset_dirs: Path) -> Iterator[None]
 async def _used_up() -> None:
     async with get_session_maker()() as session:
         session.add(
-            CompanyDailyCarouselsModel(
+            CompanyUsageModel(
                 company_key=TEST_COMPANY,
-                day=limit_day(datetime.now(UTC)),
-                created=_LIMIT,
+                kind=Used.CAROUSELS.value,
+                starts_on=Period.at(datetime.now(UTC)).day,
+                used=_LIMIT,
             )
         )
         await session.commit()
@@ -72,7 +73,13 @@ async def _used_up() -> None:
 
 async def _counted() -> list[int]:
     async with get_session_maker()() as session:
-        return list(await session.scalars(select(CompanyDailyCarouselsModel.created)))
+        of_company = CompanyUsageModel.company_key == TEST_COMPANY
+        daily = CompanyUsageModel.kind == Used.CAROUSELS.value
+        return list(
+            await session.scalars(
+                select(CompanyUsageModel.used).where(of_company, daily)
+            )
+        )
 
 
 # Scenario: Saved covers and the daily carousels of a company
