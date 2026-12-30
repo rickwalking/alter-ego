@@ -9,7 +9,10 @@ from typing import cast
 from langchain_core.language_models import BaseChatModel
 from langchain_core.messages import AIMessage, BaseMessage, HumanMessage
 
-from rag_backend.agents.input_sanitizer import sanitize_llm_input
+from rag_backend.agents.input_sanitizer import (
+    sanitize_llm_input,
+    sanitize_source,
+)
 from rag_backend.agents.prompts.team_notes import with_note
 from rag_backend.domain.constants.ai_agents import (
     ERR_INVALID_JSON,
@@ -52,7 +55,7 @@ class SourceSynthesisAgent:
         every retry for the cache TTL.
         """
         title = sanitize_llm_input(title)
-        content = sanitize_llm_input(content)
+        content = sanitize_source(content)
         source_type = sanitize_llm_input(source_type)
 
         prompt = with_note(
