@@ -15,9 +15,10 @@ import { CREATE_TEMPLATES } from "@/app/dashboard/create/constants";
 import { canSubmitCreateForm } from "@/app/dashboard/create/helpers";
 import {
   isPovForm,
-  showsFormatPicker,
+  showsTemplatePicker,
   type CreateCarouselFormState,
 } from "@/app/dashboard/create/types";
+import { SLIDE_DESIGNS } from "@/constants/slide-designs";
 import { AutopilotDefaultSwitch } from "@/modules/studio-team";
 import {
   CONTENT_MODE_KEYS,
@@ -44,15 +45,21 @@ export interface CreateSidebarProps {
 function useTemplateName(form: CreateCarouselFormState): string {
   const t = useTranslations("create.pov.formats");
   const tRadar = useTranslations("create.templates");
+  if (!showsTemplatePicker(form)) {
+    return "—";
+  }
   if (!isPovForm(form)) {
     const radar = CREATE_TEMPLATES[form.selectedTemplate];
     return radar ? tRadar(`${radar.strategy}.name`) : "—";
   }
-  if (!showsFormatPicker(form)) {
-    return "—";
-  }
   const pov = POV_TEMPLATES[form.selectedTemplate];
   return pov ? t(`${pov.format}.name`) : "—";
+}
+
+function useDesignName(form: CreateCarouselFormState): string {
+  const t = useTranslations("create.design.options");
+  const design = SLIDE_DESIGNS.find((d) => d.value === form.visualTemplate);
+  return design ? t(`${design.labelKey}.name`) : "—";
 }
 
 export function CreateSidebar({
@@ -64,6 +71,7 @@ export function CreateSidebar({
 }: Readonly<CreateSidebarProps>): React.ReactElement {
   const t = useTranslations("create");
   const templateName = useTemplateName(form);
+  const designName = useDesignName(form);
   const preset = IMAGE_PRESETS.find((p) => p.value === form.imagePreset);
 
   const summaryRows = [
@@ -71,6 +79,7 @@ export function CreateSidebar({
       label: t("mode.summaryLabel"),
       value: t(`mode.${CONTENT_MODE_KEYS[form.contentMode]}.name`),
     },
+    { label: t("design.title"), value: designName },
     { label: t("summary.template"), value: templateName },
     { label: t("summary.theme"), value: form.theme },
     {

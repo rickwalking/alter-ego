@@ -1,4 +1,5 @@
 import { useTranslations } from "next-intl";
+import { STUDIO_DESIGN, type SlideDesign } from "@/constants/slide-designs";
 import type { BusinessProfile } from "@/schemas/business-profile";
 
 const LIFE_INSURANCE_RULES = "life_insurance/v1";
@@ -32,7 +33,11 @@ function visual(profile: BusinessProfile, t: Translate): string {
 /** What the profile decides for every carousel, so the operator need not ask. */
 export function CompanyProfileFacts({
   profile,
-}: Readonly<{ profile: BusinessProfile }>): React.ReactElement {
+  design,
+}: Readonly<{
+  profile: BusinessProfile;
+  design: SlideDesign;
+}>): React.ReactElement {
   const t = useTranslations("companyCreate");
   const facts = [
     {
@@ -43,7 +48,9 @@ export function CompanyProfileFacts({
     },
     { name: t("facts.sourcesLabel"), value: sources(profile, t) },
     { name: t("facts.blocksLabel"), value: blocks(profile, t) },
-    { name: t("facts.visualLabel"), value: visual(profile, t) },
+    ...(design === STUDIO_DESIGN
+      ? [{ name: t("facts.visualLabel"), value: visual(profile, t) }]
+      : []),
     { name: t("facts.fixedLabel"), value: t("facts.fixed") },
   ];
   return (

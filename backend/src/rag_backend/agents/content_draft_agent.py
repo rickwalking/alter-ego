@@ -28,7 +28,12 @@ from rag_backend.agents.slide_voice import (
     voice_context,
     with_facts_kept,
 )
-from rag_backend.agents.written_points import SUMMARY_POINTS_KEY, written_points
+from rag_backend.agents.written_points import (
+    PointList,
+    point_list_for,
+    points_request,
+    written_points,
+)
 from rag_backend.application.services.carousel.instruction_context_loader import (
     CarouselInstructionContextLoader,
     InstructionContextRequest,
@@ -50,9 +55,7 @@ from rag_backend.domain.constants.presentation_policy import (
     CREATE_TIME_PRESENTATION_POLICY_VERSION,
     DEFAULT_PRESENTATION_POLICY_VERSION,
 )
-from rag_backend.domain.constants.presentation_roles import ROLES_WITH_POINTS
 from rag_backend.domain.constants.prompt_packs import (
-    PROMPT_PACK_LEGACY,
     PromptCapability,
 )
 from rag_backend.domain.models.carousel_rubric import CarouselRubric
@@ -88,22 +91,12 @@ def _model_bind_kwargs(model_cfg: dict[str, object]) -> dict[str, object]:
 
 
 def _with_points(
-    parse: Callable[[str], dict[str, object]], raw: str
+    parse: Callable[[str], dict[str, object]], wanted: PointList, raw: str
 ) -> dict[str, object]:
-    """The parsed draft, with the points a company's slide was asked to write."""
+    """The parsed draft, with the points its slide was asked to write."""
     draft = parse(raw)
-    points = written_points(raw)
-    return {**draft, SUMMARY_POINTS_KEY: points} if points else draft
-
-
-def _asks_for_points(scope: PromptScope, policy: SlidePolicyContext | None) -> bool:
-    """Whether the slide's prompt asks for points; the first personal pack never does.
-
-    Those slides build their points from the outline.
-    """
-    if scope.mode_pack == PROMPT_PACK_LEGACY or policy is None:
-        return False
-    return policy.role in ROLES_WITH_POINTS
+    points = written_points(raw, wanted.most)
+    return {**draft, wanted.name: points} if points else draft
 
 
 def _render_content_prompt(
@@ -272,11 +265,16 @@ class ContentDraftAgent:
             ),
         }
         prompt = _render_content_prompt(variables, slide_policy, prompts)
-        full_prompt = self._full_prompt(instruction.instruction, prompt.text)
+        speaker = PersonaAgent(persona, self.llm, scope) if persona else None
+        guide = speaker.style_guide() if speaker else ""
+        points = points_request(scope, slide_policy, guide)
+        asked = "\n\n".join(text for text in (prompt.text, points) if text)
+        full_prompt = self._full_prompt(instruction.instruction, asked)
         cached = self._cached_raw(full_prompt)
         parse: Callable[[str], dict[str, object]] = self._parse_draft
-        if _asks_for_points(scope, slide_policy):
-            parse = partial(_with_points, self._parse_draft)
+        wanted = point_list_for(scope, slide_policy)
+        if wanted is not None:
+            parse = partial(_with_points, self._parse_draft, wanted)
         if cached is not None:
             draft = parse(cached)
         else:
@@ -297,9 +295,8 @@ class ContentDraftAgent:
         draft["instruction_checksum"] = instruction.checksum
         draft["policy_version"] = instruction.policy_version
         draft["prompt_version"] = instruction.prompt_version
-        if persona is not None:
-            persona_agent = PersonaAgent(persona, self.llm, scope)
-            enforced = await persona_agent.enforce(
+        if speaker is not None:
+            enforced = await speaker.enforce(
                 str(draft.get("draft_text", "")),
                 slide_context(scope, title, safe_points),
             )

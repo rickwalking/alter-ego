@@ -3,7 +3,8 @@
 Gherkin: tests/features/slide_editor_ae0710.feature,
 tests/features/edit_after_approval_ae0716.feature,
 tests/features/editor_waits_and_states_ae0718.feature,
-tests/features/edit_approved_slides_ae0755.feature and
+tests/features/edit_approved_slides_ae0755.feature,
+tests/features/list_slides_fit_ae0790.feature and
 tests/features/law_warning_stays_ae0720.feature
 """
 
@@ -224,8 +225,34 @@ async def test_a_text_larger_than_its_place_is_not_approved(
         3,
         "pt",
     )
-    assert (await page.put({"index": 5, "approved": True})).status_code == 200
-    found.assert_awaited_once()
+    assert (await page.put({"index": 4, "approved": True})).status_code == 200
+
+
+# Scenario: The editor refuses to approve a slide that does not fit
+@pytest.mark.parametrize("company", STUDIOS)
+async def test_a_slide_nobody_changed_is_measured_too(
+    studio: Studio, monkeypatch: pytest.MonkeyPatch, company: str | None
+) -> None:
+    page = await studio.page(company)
+    found = AsyncMock(return_value=frozenset({2}))
+    monkeypatch.setattr(slide_editor_fit, "overflowing", found)
+    refused = await page.put({"index": 2, "approved": True})
+    assert refused.status_code == 422
+    (issue,) = refused.json()["detail"]["issues"]
+    assert (issue["code"], issue["slide_index"]) == ("text_too_large_for_slide", 2)
+
+
+# Scenario: A finished carousel keeps its slides
+@pytest.mark.parametrize("company", STUDIOS)
+async def test_a_finished_slide_nobody_changed_is_not_measured(
+    studio: Studio, monkeypatch: pytest.MonkeyPatch, company: str | None
+) -> None:
+    page = await studio.page(company, finished=True)
+    found = AsyncMock(return_value=frozenset({2}))
+    monkeypatch.setattr(slide_editor_fit, "overflowing", found)
+    assert (await page.put({"index": 2, "approved": False})).status_code == 200
+    assert (await page.put({"index": 2, "approved": True})).status_code == 200
+    found.assert_not_awaited()
 
 
 # Scenario: A word too long for the slide is not approved

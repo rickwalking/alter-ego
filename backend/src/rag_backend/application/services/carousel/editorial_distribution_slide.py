@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import Mapping
 from dataclasses import dataclass
 
+from rag_backend.application.services.carousel.closing_actions import stored_closing
 from rag_backend.application.services.carousel.editorial_distribution_constants import (
     DEFAULT_UNTITLED_SLIDE_LABEL,
     LONG_FORM_NOTES_KEY,
@@ -125,6 +126,8 @@ def _slide_data_from_draft(
     body = _slide_body(input.draft)
     structured_pt = _structured_from_presentation(presentation_pt)
     translation_en = input.translations_en.get(input.slide_number)
+    if translation_en is not None:
+        translation_en = stored_closing(translation_en, input.slide_type)
     if presentation_en is not None:
         translation_en = _translation_from_presentation(presentation_en, translation_en)
     return SlideData(

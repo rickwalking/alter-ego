@@ -536,13 +536,12 @@ class TestDeterministicRepair:
         repaired = repair_copy_hygiene(payload, "en", load_presentation_policy(POV))
         assert repaired["body"] == en(prod_deck(), 3)["body"]
 
-    def test_key_point_split_never_ends_on_a_connector(self) -> None:
+    def test_key_point_is_never_split_inside_a_sentence(self) -> None:
         """Scenario: A key point is never split on a connector word."""
-        assert split_key_point("Comece com dois ou três agentes, não dez.", 36) == (
-            "Comece com dois ou três agentes",
-            "não dez.",
+        assert split_key_point("Comece com dois ou três agentes, não dez.", 36) is None
+        assert (
+            split_key_point(
+                "Comece com dois ou três agentes de cada vez sem pressa alguma", 20
+            )
+            is None
         )
-        title, _ = split_key_point(
-            "Comece com dois ou três agentes de cada vez sem pressa alguma", 20
-        ) or ("", "")
-        assert title == "Comece com dois"

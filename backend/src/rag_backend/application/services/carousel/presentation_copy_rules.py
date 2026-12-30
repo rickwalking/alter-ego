@@ -19,7 +19,7 @@ structured item (features, summary points, actions):
 - ``wrong_language``: PT copy that reads as English, EN copy as Portuguese.
 - ``repeated_text``: a sentence twice in one slide, or a doubled word.
 - ``structured_item_split``: an item title that ends on a connector word
-  ("Comece com dois ou"), its rest pushed into the item body.
+  ("Comece com dois ou") or on "pode", its rest pushed into the item body.
 
 The emphasis convention is PT ``**...**`` and EN ``<strong>...</strong>``; it is
 locale-aware, so it is checked separately from the rules run on every visible field
@@ -36,7 +36,6 @@ from rag_backend.application.services.carousel.copy_hygiene_text import (
     emphasis_locale_detail,
     emphasis_unbalanced_detail,
     encoding_detail,
-    item_split_detail,
     markup_leak_detail,
     placeholder_detail,
     sentence_keys,
@@ -44,6 +43,9 @@ from rag_backend.application.services.carousel.copy_hygiene_text import (
     truncation_detail,
     word_count,
     wrong_language_detail,
+)
+from rag_backend.application.services.carousel.item_split_text import (
+    item_split_detail,
 )
 from rag_backend.application.services.carousel.item_truncation_text import (
     item_truncation_detail,
@@ -216,6 +218,10 @@ def _body_codes(
     return found
 
 
+def _body_of(title_field: str) -> str:
+    return title_field.removesuffix(_ITEM_TITLE_SUFFIX) + _ITEM_BODY_SUFFIX
+
+
 def copy_hygiene_violations(
     command: ContentRuleCommand,
 ) -> list[SlideValidationViolation]:
@@ -236,11 +242,12 @@ def copy_hygiene_violations(
             if (detail := emphasis_locale_detail(text, portuguese=portuguese))
         )
     if VIOLATION_STRUCTURED_ITEM_SPLIT in active:
+        texts = dict(fields)
         found.extend(
             (VIOLATION_STRUCTURED_ITEM_SPLIT, (field, detail))
             for field, text in fields
             if field.endswith(_ITEM_TITLE_SUFFIX)
-            and (detail := item_split_detail(text))
+            and (detail := item_split_detail(text, texts.get(_body_of(field), "")))
         )
     found.extend(_body_codes(command, slide_type, active))
     repeated = _repeated_sentence(fields) if VIOLATION_REPEATED_TEXT in active else None

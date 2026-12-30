@@ -152,6 +152,7 @@ async def create_carousel(
         custom_visual_details=request.custom_visual_details,
         presentation_policy_version=create_time_policy_version(request.resolved_mode),
         slide_layout_strategy=request.strategy,
+        visual_template=request.visual_template,
         persona_id=await create_persona_id(session, request),
         rubric_id=await create_rubric_id(session, request),
         **content_mode_fields(request),

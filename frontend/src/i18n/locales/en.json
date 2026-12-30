@@ -1022,6 +1022,28 @@
       },
       "otherPicture": "Want another picture? Open the slide, go to Look, and change the picture or ask {name} for a new one.",
       "designer": "the designer"
+    },
+    "design": {
+      "title": "Slide design",
+      "ownColours": "This design has its own colours and lettering: the visual theme below does not change the slides.",
+      "options": {
+        "studio": {
+          "name": "Studio default",
+          "desc": "The usual design, in the colours of the theme."
+        },
+        "cartaz_de_feira": {
+          "name": "Street-market poster",
+          "desc": "Brush lettering, torn paper and the flat colours of a hand-painted poster."
+        },
+        "parede_de_numeros": {
+          "name": "Wall of numbers",
+          "desc": "The chart fills the slide and the number is the title. For money and comparisons."
+        },
+        "legenda_de_filme": {
+          "name": "Film subtitles",
+          "desc": "Photos from edge to edge with film subtitles and closing credits. For stories."
+        }
+      }
     }
   },
   "blogEditorial": {
@@ -1231,6 +1253,7 @@
           "structured_extra_shape_mismatch": "The items in Portuguese and in English do not match",
           "structured_item_split": "An item was split in two; join its title and text",
           "structured_payload_in_copy": "Remove the JSON or structure that showed up inside the text",
+          "points_count_false": "The text says one number of points and the slide shows another; write the true number",
           "summary_points_missing": "The summary slide needs its summary points",
           "wrong_language": "The text is in the wrong language",
           "claim_law_unsourced": "It says what the law requires but shows no source. Remove the statement or ask for a revision with the source.",
@@ -2634,6 +2657,12 @@
         "description": "Surprising facts, one per slide, each with its source."
       }
     },
+    "design": {
+      "label": "Slide design",
+      "hint": "All of them use the company's colours and logo. The pictures below only show the layout, in sample colours.",
+      "usualName": "The company's design",
+      "usualDescription": "The usual one, with the drawings and lettering of the profile."
+    },
     "facts": {
       "title": "From the profile",
       "voiceLabel": "Voice",
@@ -2650,7 +2679,7 @@
       "noBlocks": "Nothing beyond the general rules.",
       "visualLabel": "Look",
       "etiqueta": "Etiqueta: cut paper. Set in {fonts}.",
-      "fixedLabel": "Persona and style",
+      "fixedLabel": "Persona and colours",
       "fixed": "Those of the profile, the same in every carousel of the company. To change them, talk to whoever set up the studio."
     },
     "submit": "Create carousel",
@@ -3267,11 +3296,13 @@
       "claim_law_unsourced": "It says what the law requires but shows no source. Remove the statement or ask for a revision with the source.",
       "claim_forbidden_phrase": "This phrase is not allowed.",
       "own_banned_phrase": "This is on your list of banned phrases. Change it, or keep it as it is:",
+      "phrase_not_translated": "Your own words stayed in Portuguese in the English text. Say them in English, or keep them:",
       "point_empty": "A point or a text of yours is empty. Write it in both languages or delete it.",
       "label_too_long": "The label has too many letters. Make it shorter.",
       "too_many_points": "The slide shows up to four points. Delete the others.",
       "text_in_the_way": "Something you moved or added leaves the slide or covers another text. Move it again.",
       "closing_line_empty": "The closing line is empty. Write it in both languages.",
+      "points_count_false": "The text says one number of points and the slide shows another. Write the true number.",
       "summary_points_missing": "The summary needs more points: at least three, each with a title and a text.",
       "closing_actions_missing": "The last slide needs more steps: at least three, each with a title and a text.",
       "signature_name_missing": "The persona has no public name, so the slide goes without one. Write it under Signature or fill it in on the persona.",

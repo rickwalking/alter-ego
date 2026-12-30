@@ -113,10 +113,16 @@ async def _answer(editor: OpenEditor, draft: OpenDraft) -> SlideEditorResponse:
 async def _refuse_unfit(
     editor: OpenEditor, slides: tuple[SlideWork, ...], approving: frozenset[int]
 ) -> None:
-    """Refuse an approval the checks hold, or whose new text the export refuses."""
+    """Refuse an approval the checks hold, or whose text the export refuses.
+
+    A slide of finished files that nobody changed passed when it was made: it stays.
+    """
     refuse_held(editor.deck, slides, approving)
     await refuse_without_picture(editor, slides, approving)
-    found = await unfit_texts(editor, slides, approving & worked_on(editor, slides))
+    measured = (
+        approving & worked_on(editor, slides) if editor.deck.finished else approving
+    )
+    found = await unfit_texts(editor, slides, measured)
     if found:
         raise SlidesHeldError(found)
 

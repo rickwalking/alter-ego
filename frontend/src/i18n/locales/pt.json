@@ -1022,6 +1022,28 @@
       },
       "otherPicture": "Quer outra imagem? Abra o slide, vá em Visual e troque a imagem ou peça uma nova a {name}.",
       "designer": "quem desenha"
+    },
+    "design": {
+      "title": "Design dos slides",
+      "ownColours": "Este design tem suas próprias cores e letras: o tema visual abaixo não muda os slides.",
+      "options": {
+        "studio": {
+          "name": "Padrão do estúdio",
+          "desc": "O design de sempre, com as cores do tema."
+        },
+        "cartaz_de_feira": {
+          "name": "Cartaz de feira",
+          "desc": "Letra de pincel, papel rasgado e cores chapadas de cartaz pintado à mão."
+        },
+        "parede_de_numeros": {
+          "name": "Parede de números",
+          "desc": "O gráfico ocupa o slide inteiro e o número é o título. Para finanças e comparações."
+        },
+        "legenda_de_filme": {
+          "name": "Legenda de filme",
+          "desc": "Fotos de ponta a ponta com legendas de cinema e créditos no final. Para histórias."
+        }
+      }
     }
   },
   "blogEditorial": {
@@ -1231,6 +1253,7 @@
           "structured_extra_shape_mismatch": "Os itens do português e do inglês não combinam",
           "structured_item_split": "Um item foi quebrado em dois; junte o título e o texto",
           "structured_payload_in_copy": "Remova o JSON ou a estrutura que apareceu dentro do texto",
+          "points_count_false": "O texto diz um número de pontos e o slide mostra outro; escreva o número certo",
           "summary_points_missing": "O slide de resumo precisa dos pontos de resumo",
           "wrong_language": "O texto está no idioma errado",
           "claim_law_unsourced": "Diz o que a lei manda, mas não mostra a fonte. Tire a afirmação ou peça uma revisão com a fonte.",
@@ -2666,6 +2689,12 @@
         "description": "Fatos que surpreendem, um por slide, cada um com a fonte."
       }
     },
+    "design": {
+      "label": "Design dos slides",
+      "hint": "Todos saem com as cores e a marca da empresa. As imagens abaixo mostram só a forma, com cores de exemplo.",
+      "usualName": "O design da empresa",
+      "usualDescription": "O de sempre, com os desenhos e as letras do perfil."
+    },
     "facts": {
       "title": "Vem do perfil",
       "voiceLabel": "Voz",
@@ -2682,8 +2711,8 @@
       "noBlocks": "Nenhum além das regras gerais.",
       "visualLabel": "Visual",
       "etiqueta": "Etiqueta: papel recortado. Fontes {fonts}.",
-      "fixedLabel": "Persona e estilo",
-      "fixed": "São os do perfil, iguais em todos os carrosséis da empresa. Para mudar, fale com quem configurou o estúdio."
+      "fixedLabel": "Persona e cores",
+      "fixed": "São as do perfil, iguais em todos os carrosséis da empresa. Para mudar, fale com quem configurou o estúdio."
     },
     "submit": "Criar carrossel",
     "publicationOff": "Publicação desligada neste perfil. O carrossel termina na revisão e pode ser baixado.",
@@ -3267,11 +3296,13 @@
       "claim_law_unsourced": "Diz o que a lei manda, mas não mostra a fonte. Tire a afirmação ou peça uma revisão com a fonte.",
       "claim_forbidden_phrase": "Esta frase não é permitida.",
       "own_banned_phrase": "Está na sua lista de frases proibidas. Troque, ou deixe assim mesmo:",
+      "phrase_not_translated": "Palavras suas ficaram em português no texto em inglês. Diga em inglês, ou deixe assim mesmo:",
       "point_empty": "Um ponto ou texto seu está vazio. Escreva nos dois idiomas ou apague.",
       "label_too_long": "A etiqueta tem letras demais. Encurte.",
       "too_many_points": "O slide mostra até quatro pontos. Apague os outros.",
       "text_in_the_way": "Um item que você moveu ou acrescentou sai do slide ou fica em cima de outro texto. Mova de novo.",
       "closing_line_empty": "A frase final está vazia. Escreva nos dois idiomas.",
+      "points_count_false": "O texto diz um número de pontos e o slide mostra outro. Escreva o número certo.",
       "summary_points_missing": "Faltam pontos no resumo: são pelo menos três, cada um com título e texto.",
       "closing_actions_missing": "Faltam passos no slide final: são pelo menos três, cada um com título e texto.",
       "signature_name_missing": "A persona não tem nome público, então o slide sai sem nome. Escreva em Assinatura ou preencha na persona.",

@@ -11,6 +11,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 
+from rag_backend.domain.constants.carousel_autofix import PORTUGUESE_ACCENTS
 from rag_backend.domain.constants.text_language import (
     ENGLISH_ENDINGS,
     ENGLISH_STRONG,
@@ -63,6 +64,24 @@ def without_shared_terms(text: str) -> str:
     return _TERMS.sub(" ", text)
 
 
+def without_quotes_and_addresses(text: str) -> str:
+    """The text without quoted words, links, handles and hashtags."""
+    return _QUOTED.sub(" ", _ADDRESS.sub(" ", text))
+
+
+def shows_portuguese_only(phrase: str) -> bool:
+    """True when a word or an accent of ``phrase`` is Portuguese and none is English.
+
+    A word with a hyphen is one word: the "e" of "e-commerce" is no sign.
+    """
+    folded = phrase.casefold()
+    words = folded.split()
+    if _ENGLISH.signs(words):
+        return False
+    accented = any(char in PORTUGUESE_ACCENTS for char in folded)
+    return accented or _PORTUGUESE.signs(words) > 0
+
+
 def _read(text: str) -> list[str]:
     """The words that can tell a language."""
     kept = plain_text(text)
@@ -94,4 +113,10 @@ def reads_as_portuguese(text: str) -> bool:
     return _is(text, _PORTUGUESE, _ENGLISH)
 
 
-__all__ = ["reads_as_english", "reads_as_portuguese", "without_shared_terms"]
+__all__ = [
+    "reads_as_english",
+    "reads_as_portuguese",
+    "shows_portuguese_only",
+    "without_quotes_and_addresses",
+    "without_shared_terms",
+]

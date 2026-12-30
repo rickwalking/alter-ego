@@ -754,6 +754,9 @@ class PhaseArtifactRunner:
             repairer=self._gate_repairer,
             style_guide=self._style_guide(resolved),
             project_id=str(state.get("project_id", "")),
+            phrases=tuple(resolved.persona.preferred_phrases)
+            if resolved.persona
+            else (),
         )
 
     def _resolve_slide_draft_retry(

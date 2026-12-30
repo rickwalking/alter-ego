@@ -25,7 +25,8 @@ _PREFIX = "business profile columns:"
 _BOTH = argparse.Namespace(apply=True, verify=True)
 _VERIFY = argparse.Namespace(apply=False, verify=True)
 _NAMES = (
-    "business_profile_key, business_profile_snapshot, author_identity, public_identity"
+    "business_profile_key, business_profile_snapshot, author_identity,"
+    " visual_template, public_identity"
 )
 _ROW_SQL = text(
     "SELECT id, business_profile_key, business_profile_snapshot FROM carousel_projects"

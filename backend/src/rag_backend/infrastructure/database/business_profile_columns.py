@@ -1,10 +1,11 @@
-"""Add the business profile and author columns on prod.
+"""Add the business profile, author and design columns on prod.
 
 Prod does not run Alembic on deploy and bootstraps with ``create_all``, which
 never adds a column to an existing table, so the columns of revision
-``f6a7b8c9d0e2`` and ``a3d9f1c6e274`` reach prod through this one-shot, run by the
-deploy. All are nullable without a default: no table rewrite, and NULL means a personal
-carousel, or one that signs as its studio.
+``f6a7b8c9d0e2``, ``a3d9f1c6e274`` and ``b4e0a2d7f385`` reach prod through this
+one-shot, run by the deploy. All are nullable without a default: no table rewrite,
+and NULL means a personal carousel, one that signs as its studio, or one drawn with
+its studio's template.
 
 ``ADD COLUMN IF NOT EXISTS`` makes a second run a no-op, and a short lock timeout
 makes a hand run with the stack up fail fast. A database without the table
@@ -26,10 +27,12 @@ PROJECTS_TABLE = "carousel_projects"
 KEY_COLUMN = "business_profile_key"
 SNAPSHOT_COLUMN = "business_profile_snapshot"
 AUTHOR_COLUMN = "author_identity"
+DESIGN_COLUMN = "visual_template"
 COLUMN_DDL = {
     KEY_COLUMN: "VARCHAR(40) NULL",
     SNAPSHOT_COLUMN: "JSON NULL",
     AUTHOR_COLUMN: "JSON NULL",
+    DESIGN_COLUMN: "VARCHAR(40) NULL",
 }
 PERSONAS_TABLE = "persona_profiles"
 PERSONA_COLUMN = "public_identity"

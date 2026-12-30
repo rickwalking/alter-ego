@@ -80,7 +80,8 @@
     "title": "Fixture Title",
     "title_en": null,
     "topic": "Fixture topic",
-    "updated_at": "<timestamp>"
+    "updated_at": "<timestamp>",
+    "visual_template": null
   },
   "cookies": {},
   "headers": {},

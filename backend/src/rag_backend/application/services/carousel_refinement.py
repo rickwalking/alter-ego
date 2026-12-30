@@ -14,6 +14,9 @@ from rag_backend.application.services.carousel.nodes.images import (
     run_image_one,
 )
 from rag_backend.application.services.carousel.types import unpack_extras
+from rag_backend.application.services.carousel_template.families.registry import (
+    drawn_template,
+)
 from rag_backend.domain.constants import ENCODING_UTF8
 from rag_backend.domain.constants.langfuse_tracing import (
     TRACE_AGENT_CAROUSEL_REFINEMENT,
@@ -21,7 +24,7 @@ from rag_backend.domain.constants.langfuse_tracing import (
     TRACE_PHASE_REFINE_DESIGN,
     TRACE_PHASE_REFINE_IMAGE,
 )
-from rag_backend.domain.constants.visual_templates import TEMPLATE_ETIQUETA
+from rag_backend.domain.constants.visual_templates import TEMPLATE_NEON_SHELL
 from rag_backend.domain.models import CarouselProject
 from rag_backend.domain.protocols import LlmCallTrace
 from rag_backend.infrastructure.logging import get_logger
@@ -237,7 +240,7 @@ class CarouselRefinementMixin:
         project = await self._repo.get_project_by_id(project_id)
         if project is None:
             raise ValueError(_ERR_PROJECT_NOT_FOUND.format(project_id))
-        if carousel_profile(project).visual.template == TEMPLATE_ETIQUETA:
+        if drawn_template(project) != TEMPLATE_NEON_SHELL:
             raise ValueError(_ERR_FIXED_DESIGN)
         if not project.output_dir:
             raise ValueError(_ERR_NO_OUTPUT_DIR_DESIGN.format(project_id))

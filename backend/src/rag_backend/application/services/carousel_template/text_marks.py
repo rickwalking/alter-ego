@@ -94,12 +94,13 @@ class MarkedDeck:
 class MarkUse:
     """What the marks become: editable elements, scaled elements, or both.
 
-    Without ``scaling`` the template measures its own type, so a text keeps the weight
-    it was measured with.
+    Without ``scaling`` the template measures its own type. Without ``weighing`` a text
+    also keeps the weight it was measured with.
     """
 
     editing: bool = False
     scaling: bool = True
+    weighing: bool = True
     language: str = LANGUAGE_PT
 
 
@@ -178,7 +179,7 @@ class _Marker:
             self.paths.append(path)
         number = chr(_FIRST_PATH + self.paths.index(path))
         step = chr(_FIRST_STEP + plan.steps.get(path, 0) - MIN_SIZE_STEP)
-        weighed = self.use.scaling
+        weighed = self.use.weighing
         style = self._style(plan.css(path, weighed=weighed))
         style += self._family(plan.styles.get(path))
         marks = WordMarks(_WORD_OPEN, _WORD_CLOSE, self._style, weighed)

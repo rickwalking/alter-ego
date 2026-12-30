@@ -25,9 +25,7 @@ from rag_backend.application.services.carousel.content_mode_brief import (
     ContentModeBrief,
     prompts_of,
 )
-from rag_backend.application.services.carousel.malformed_draft_normalizer import (
-    normalize_slide_draft,
-)
+from rag_backend.application.services.carousel.list_body import fresh_draft
 from rag_backend.application.services.carousel.outline_by_mode import (
     ModeOutlineRequest,
     generate_outline_for_mode,
@@ -234,7 +232,7 @@ class _SlideDraftRunner:
             policy=self._policy_at(index),
             prompts=prompts_of(self.mode),
         )
-        return settle_sources(normalize_slide_draft({**slide, **draft}), self.book)
+        return settle_sources(fresh_draft({**slide, **draft}), self.book)
 
     @staticmethod
     def _key_points(slide: dict[str, object]) -> list[str]:

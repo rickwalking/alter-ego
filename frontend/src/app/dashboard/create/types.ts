@@ -2,10 +2,13 @@ import {
   CONTENT_MODES,
   DEFAULT_CTA_GOAL,
   DEFAULT_IMAGE_PRESET,
+  PHOTO_EDITORIAL_PRESET,
+  POV_EDITORIAL_PRESET,
   POV_SLIDE_COUNT_DEFAULT,
   type ContentMode,
   type CtaGoal,
 } from "@/constants/create";
+import { STUDIO_DESIGN, type SlideDesign } from "@/constants/slide-designs";
 import type { CarouselCreateRequest } from "@/schemas/carousel";
 
 /** What slide 1 of a Ponto de Vista carousel starts with. */
@@ -23,6 +26,8 @@ export interface CreateCarouselFormState {
   niche: string;
   theme: CarouselCreateRequest["theme"];
   imagePreset: string;
+  /** A design family, or "" for the studio design. */
+  visualTemplate: SlideDesign;
   /** Index into the Radar IA templates, or the POV templates in POV mode. */
   selectedTemplate: number;
   /** Optional image-guidance text (scene/backdrop, max 500 chars). */
@@ -58,6 +63,7 @@ export const INITIAL_CREATE_FORM_STATE: CreateCarouselFormState = {
   niche: "",
   theme: "auto",
   imagePreset: DEFAULT_IMAGE_PRESET,
+  visualTemplate: STUDIO_DESIGN,
   selectedTemplate: 0,
   customVisualDetails: "",
   contentMode: CONTENT_MODES.NEWS_ANALYSIS,
@@ -103,4 +109,26 @@ export function showsPhotoSection(form: CreateCarouselFormState): boolean {
  */
 export function showsFormatPicker(form: CreateCarouselFormState): boolean {
   return form.contentMode !== CONTENT_MODES.POV_NEWS;
+}
+
+/**
+ * The Radar template only arranges the studio design, so it goes away with a
+ * design family. A POV format also shapes the texts, so it stays.
+ */
+export function showsTemplatePicker(form: CreateCarouselFormState): boolean {
+  if (!showsFormatPicker(form)) {
+    return false;
+  }
+  return isPovForm(form) || form.visualTemplate === STUDIO_DESIGN;
+}
+
+/** The image preset that goes with a design and a mode. */
+export function usualImagePreset(
+  mode: ContentMode,
+  design: SlideDesign,
+): string {
+  if (design !== STUDIO_DESIGN) {
+    return PHOTO_EDITORIAL_PRESET;
+  }
+  return isPovMode(mode) ? POV_EDITORIAL_PRESET : DEFAULT_IMAGE_PRESET;
 }

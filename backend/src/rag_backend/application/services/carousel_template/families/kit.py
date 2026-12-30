@@ -1,0 +1,118 @@
+"""Everything a design family draws with, in one place.
+
+A family imports from here and from its own folder only.
+"""
+
+from __future__ import annotations
+
+from rag_backend.application.services.carousel_template.families.blocks import (
+    NO_CREDIT,
+    SLIDE_HEIGHT,
+    SLIDE_WIDTH,
+    ItemSizes,
+    Look,
+    Place,
+    credit_place,
+    drawing,
+    label_slot,
+    line,
+    listed,
+    picture_block,
+    text_block,
+)
+from rag_backend.application.services.carousel_template.families.brand import (
+    BLACK,
+    WHITE,
+    Brand,
+    away_from,
+    darker,
+    lighter,
+    moved,
+)
+from rag_backend.application.services.carousel_template.families.contract import (
+    Draw,
+    DrawnSlide,
+    FamilySlide,
+    Picture,
+    Point,
+    Quote,
+    SlideFamily,
+    SlideKind,
+    first_that_fits,
+)
+from rag_backend.application.services.carousel_template.families.foot import (
+    floor_of,
+    low_credit,
+    notice_strip,
+    source_strip,
+)
+from rag_backend.application.services.carousel_template.families.signing import (
+    NOBODY,
+    logo,
+    portrait,
+    signed_line,
+)
+from rag_backend.application.services.carousel_template.families.type_fit import (
+    Face,
+    Room,
+    SetText,
+    Type,
+    fit,
+    fit_in_one_of,
+    line_width,
+)
+from rag_backend.application.services.carousel_template.readable_color import (
+    READABLE,
+    READABLE_LARGE,
+    mixed,
+)
+
+__all__ = [
+    "BLACK",
+    "NOBODY",
+    "NO_CREDIT",
+    "READABLE",
+    "READABLE_LARGE",
+    "SLIDE_HEIGHT",
+    "SLIDE_WIDTH",
+    "WHITE",
+    "Brand",
+    "Draw",
+    "DrawnSlide",
+    "Face",
+    "FamilySlide",
+    "ItemSizes",
+    "Look",
+    "Picture",
+    "Place",
+    "Point",
+    "Quote",
+    "Room",
+    "SetText",
+    "SlideFamily",
+    "SlideKind",
+    "Type",
+    "away_from",
+    "credit_place",
+    "darker",
+    "drawing",
+    "first_that_fits",
+    "fit",
+    "fit_in_one_of",
+    "floor_of",
+    "label_slot",
+    "lighter",
+    "line",
+    "line_width",
+    "listed",
+    "logo",
+    "low_credit",
+    "mixed",
+    "moved",
+    "notice_strip",
+    "picture_block",
+    "portrait",
+    "signed_line",
+    "source_strip",
+    "text_block",
+]
