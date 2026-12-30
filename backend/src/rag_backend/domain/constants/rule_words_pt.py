@@ -43,6 +43,7 @@ RULE_WORDS_PT: RuleWords = (
             r"não (?:\w+ )?tod[oa]s?",
         ),
     ),
+    (RuleKind.SOME, (r"alguns", r"algumas", r"cert[oa]s", r"parte d[aeo]s?")),
     (RuleKind.LIKELY, (r"provavelmente", r"prová(?:vel|veis)")),
     (RuleKind.RARELY, (r"raramente", r"dificilmente", r"quase nunca", r"improváve\w+")),
     (
@@ -94,6 +95,7 @@ RULE_WORDS_PT: RuleWords = (
             r"ilícit\w+",
         ),
     ),
+    (RuleKind.MAY_NOT, (rf"{_PT_MAY} não",)),
     (
         RuleKind.AT_MOST,
         (

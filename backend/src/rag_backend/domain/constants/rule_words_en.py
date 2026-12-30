@@ -37,6 +37,7 @@ RULE_WORDS_EN: RuleWords = (
             r"not (?:all|every|everyone|everybody|everything)",
         ),
     ),
+    (RuleKind.SOME, (r"some", r"certain", r"a few", r"part of")),
     (RuleKind.LIKELY, (r"likely", r"probabl[ey]")),
     (RuleKind.RARELY, (r"unlikely", r"rarely", r"hardly", r"seldom", r"almost never")),
     (
@@ -72,7 +73,7 @@ RULE_WORDS_EN: RuleWords = (
         (
             r"cannot",
             r"can't",
-            r"(?:can|may|must|shall|could) not",
+            r"(?:can|must|shall|could) not",
             r"(?:mustn't|shan't|couldn't)",
             r"(?:no|none|nobody|no one|neither|nor|never)"
             rf"(?: [\w'-]+){{0,7}} {_EN_MAY}",
@@ -91,6 +92,7 @@ RULE_WORDS_EN: RuleWords = (
             r"unlawful",
         ),
     ),
+    (RuleKind.MAY_NOT, (r"(?:may|might) not",)),
     (
         RuleKind.AT_MOST,
         (
