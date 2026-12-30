@@ -1,0 +1,202 @@
+"""The rule words of a Portuguese text, as patterns, in the order they are read."""
+
+from __future__ import annotations
+
+from rag_backend.domain.constants.rule_kinds import (
+    AbsoluteKind,
+    AbsoluteWords,
+    RuleKind,
+    RuleWords,
+)
+
+_PT_MAY = r"(?:pode|podem|poder[áã]o?|poderia|poderiam|possa|possam|p[ôo]de|puderam)"
+_PT_LOOK = (
+    r"(?:confir[aáe]\w*|confer\w+|vej[ao]\w*|ver|verifi\w+|chec\w+|chequ\w+|saiba\w*|saber"
+    r"|sabe|pergunt\w+|olh[ae]\w*|descubra\w*|descobrir|entend\w+)"
+)
+_PT_WHOSE = (
+    r"(?:não|houver|haver|for|forem|tiver\w*|estiver\w*|quiser\w*|fizer\w*|puder\w*|der"
+    r"|o|a|os|as|um|uma|ele|ela|eles|elas|você|ninguém|nenhum\w*|algum\w*|alguém"
+    r"|ess[ea]s?|est[ea]s?|isso|isto|já|ainda|seus?|suas?|quem|nada|também|só"
+    r"|\w{2,}(?:arem|erem|irem|asse|esse|isse|assem|essem|issem))"
+)
+
+RULE_WORDS_PT: RuleWords = (
+    (
+        RuleKind.NEUTRAL,
+        (
+            r"não (?:só|somente|apenas)\b(?=[^.!?;]*\b(?:mas|como|também)\b)",
+            rf"{_PT_LOOK}(?: (?!que\b|como\b)[\w-]+){{0,4}} (?:se|quando)",
+            r"interesse garantido",
+        ),
+    ),
+    (
+        RuleKind.SOMETIMES,
+        (r"nem sempre", r"às vezes", r"muitas vezes", r"em alguns casos"),
+    ),
+    (
+        RuleKind.USUAL,
+        (
+            r"(?:em|via de) regra",
+            r"regra geral",
+            r"em geral",
+            r"geralmente",
+            r"normalmente",
+            r"habitualmente",
+            r"costum\w+",
+            r"quase sempre",
+            r"na maior(?:ia| parte)",
+            r"tende[m]?",
+        ),
+    ),
+    (RuleKind.MUST, (rf"não {_PT_MAY} deixar de",)),
+    (
+        RuleKind.WAIVED,
+        (
+            r"(?:não|nem) (?:\w+ )?precis\w+",
+            r"(?:não|nem) (?:é|são|será|está|fica) (?:mais )?"
+            r"(?:obrigad\w+|obrigatóri\w+|necessári\w+|precis\w+|exigid\w+)",
+            r"(?:não|nem) (?:tem|têm|terá) (?:de|que)",
+            r"não h[áa] (?:obrigação|necessidade)",
+            r"não (?:se )?(?:exige|exigem|requer|requerem|obriga|obrigam)",
+            r"ninguém (?:precisa|é obrigado)",
+            r"dispens\w+",
+            r"sem precisar",
+        ),
+    ),
+    (
+        RuleKind.BAN,
+        (
+            rf"não (?:(?:se|lhe|mais|a|o) )?{_PT_MAY}",
+            rf"(?:ninguém|nem|nenhum\w*|nunca|jamais)(?: [\w-]+){{0,7}} {_PT_MAY}",
+            rf"{_PT_MAY} (?:nunca|jamais)",
+            r"(?:não|nem) (?:é|são|será|serão|está) (?:mais )?"
+            r"(?:permitid\w+|possível|possíveis|admitid\w+|aceit\w+|lícit\w+|autorizad\w+)",
+            r"não (?:se )?(?:permit\w+|admit\w+|autoriza\w*)",
+            r"não dá para",
+            r"pro[ií]b\w+",
+            r"ved(?:a|am|ad[oa]s?|ação)",
+            r"imped(?:e|em|id[oa]s?|irá)",
+        ),
+    ),
+    (
+        RuleKind.AT_MOST,
+        (
+            r"no máximo",
+            r"até (?:\d+|uma?|dois|duas|três|quatro|cinco|seis|sete|oito|nove|dez)",
+            r"não pass\w+ de",
+            r"não mais (?:de|do|que)",
+            r"não (?:ultrapass|exced)\w+",
+            r"limitad\w+ a",
+        ),
+    ),
+    (RuleKind.AT_LEAST, (r"no mínimo", r"(?:pelo|ao) menos", r"a partir de \d+")),
+    (
+        RuleKind.EXCEPTION,
+        (
+            r"salvo",
+            r"exce(?:to|ção|ções|tua\w*)",
+            r"a não ser",
+            r"a menos que",
+            r"ressalv\w+",
+        ),
+    ),
+    (
+        RuleKind.CONDITION,
+        (
+            r"(?:desde|contanto) que",
+            r"sempre que",
+            r"(?:em|no|nos) casos? de",
+            r"depend\w+",
+            r"havendo",
+            r"(?:^|(?<=[.!?:;,(\n]))\s*se",
+            rf"se(?= {_PT_WHOSE}\b)",
+            r"(?:só|somente|apenas|mesmo|exceto|salvo) se",
+            r"(?<!\bo )(?<!\bum )(?<!\bao )(?<!\bdo )(?<!\bno )(?<!\bem )(?<!\bcada )"
+            r"(?<!\besse )(?<!\beste )(?<!\bseu )(?<!\bnesse )(?<!\bneste )"
+            r"caso(?! d[aeo]s?\b)",
+            r"quando",
+        ),
+    ),
+    (
+        RuleKind.NEGATION,
+        (
+            r"não",
+            r"nem",
+            r"sem",
+            r"nunca",
+            r"jamais",
+            r"nenhum\w*",
+            r"ninguém",
+            r"(?:falta|ausência) de",
+            r"deix(?:a|am|ou|ará|arão) de",
+            r"perd(?:e|em|eu|erá|erão)",
+            r"nul[oa]s?",
+            r"inválid\w+",
+            r"ineficaz\w*",
+            r"exclu[ií]\w*",
+        ),
+    ),
+    (
+        RuleKind.MUST,
+        (
+            r"dev(?:e|em|erá|erão)",
+            r"precis(?:a|am|ará|arão|ou)",
+            r"(?:é|será|seja) (?:necessári\w+|precis\w+|exigid\w+)",
+            r"são (?:necessári\w+|precis\w+|exigid\w+)",
+            r"(?:tem|têm|terá|terão|tinha) (?:de|que)",
+            r"obrig\w+",
+            r"exig(?:e|em|iu|irá|ência|ências)",
+            r"requer(?:em)?",
+            r"cabe (?:a|ao|aos|à|às)",
+        ),
+    ),
+    (RuleKind.ADVICE, (r"deveriam?", r"convém", r"recomend\w+", r"é (?:bom|melhor)")),
+    (
+        RuleKind.HEDGE,
+        (
+            _PT_MAY,
+            r"poder",
+            r"talvez",
+            r"(?:é|são|seja) (?:possível|possíveis|permitid\w+)",
+            r"permit(?:e|em)",
+            r"dá para",
+        ),
+    ),
+    (
+        RuleKind.ONLY,
+        (
+            r"só",
+            r"somente",
+            r"apenas",
+            r"unicamente",
+            r"exclusiv\w+",
+            r"(?:um|uma) únic[oa]",
+        ),
+    ),
+)
+
+ABSOLUTE_WORDS_PT: AbsoluteWords = (
+    (
+        AbsoluteKind.ALWAYS,
+        (
+            r"sempre(?! que)",
+            r"em (?:todos os casos|todo caso|qualquer caso|qualquer situação)",
+            r"automaticamente",
+            r"sem exceção",
+        ),
+    ),
+    (
+        AbsoluteKind.GUARANTEE,
+        (
+            r"garant(?:e|em|ir|irá|irão|iu|imos|indo|a|am)",
+            r"(?:é|são|está|estão|fica|ficam|seja) garantid\w+",
+            r"assegur(?:a|am|ar|ará|ou|e|em)",
+            r"com certeza",
+        ),
+    ),
+    (AbsoluteKind.NEVER, (r"nunca", r"jamais", r"em nenhum(?:a)? (?:caso|hipótese)")),
+)
+DOUBLE_NEGATION_PT = r"(\bnão\b[^.!?;:,]*?)\b(?:nenhum\w*|ninguém)\b"
+
+__all__ = ["ABSOLUTE_WORDS_PT", "DOUBLE_NEGATION_PT", "RULE_WORDS_PT"]

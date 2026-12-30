@@ -7,4 +7,4 @@ What changed:
 
 - `outline` asks for titles a person would say and for points as plain texts.
 - `slide_fix` may tell a slide afresh, title included, when only the voice holds it. Every fact, condition and deadline stays.
-- `voice_rewrite` is new: a low slide is said again before the review.
+- `voice_rewrite` is new: a low slide is said again before the review. It says which rule word the last try lost or brought.

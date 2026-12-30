@@ -4,7 +4,7 @@ The persona limit holds the review of a carousel, so a person would open one tha
 held from the start. Each slide under the limit is said again before anybody reads it,
 up to three times, with what the judge noted. A try sees the last one and why it did not
 do. New texts stay only when they fit their slide, score higher and keep the names and
-the numbers. A text that is too long is said again too, whatever its score: the step that
+the numbers; a company's text keeps its rules too. A text that is too long is said again too, whatever its score: the step that
 shortens it later does not know the persona. Only the modes whose pack has the prompt get
 the tries.
 """
@@ -30,6 +30,7 @@ from rag_backend.application.services.carousel.localized_slide_builder import (
 )
 from rag_backend.application.services.carousel.persona_slide_scoring import voice_text
 from rag_backend.application.services.carousel.slide_plan import plan_of
+from rag_backend.application.services.carousel.slide_rules import draft_rule_changes
 from rag_backend.application.services.carousel.spoken_texts import (
     BODY,
     POINTS,
@@ -73,6 +74,7 @@ VOICE_TRIES = 3
 _COVER = 1
 _KEPT, _NOT_HIGHER = "kept", "not_higher"
 _CHANGED_FACTS, _UNUSABLE = "changed_facts", "unusable"
+_CHANGED_RULES = "changed_rules"
 _TOO_LONG = "too_long"
 Scorer = Callable[[object, object], Awaitable[dict[str, object]]]
 Checker = Callable[[list[object], frozenset[int]], Awaitable[list[object]]]
@@ -136,10 +138,11 @@ class _Asked:
 
 @dataclass(frozen=True)
 class _Facts:
-    """What a new text of a slide may say, and how long it may be."""
+    """What a new text of a slide may say, how long it may be, and if its rules stay."""
 
     known: KnownFacts
     room: VoiceRoom
+    keeps_rules: bool = False
 
 
 def _key(position: int) -> str:
@@ -217,13 +220,20 @@ def _with_answer(draft: Draft, answer: str, facts: _Facts) -> _Try:
 
 
 def _checked(draft: Draft, said: Draft, facts: _Facts) -> _Try:
-    """``said`` when it fits and keeps the facts; a text too long may drop some."""
+    """``said`` when it fits and keeps the facts and the rules.
+
+    A text too long may drop a fact, never a rule.
+    """
     excess = facts.room.excess(said)
     if excess:
         return _Try(None, _TOO_LONG, texts_json(said), excess=excess)
     changes = changed_facts(voice_text(draft), voice_text(said), facts.known)
-    if changes.added or (changes.lost and not facts.room.excess(draft)):
-        return _Try(None, _CHANGED_FACTS, texts_json(said), changes)
+    if facts.room.excess(draft):
+        changes = replace(changes, lost=())
+    rules = draft_rule_changes(draft, said) if facts.keeps_rules else NO_CHANGES
+    if changes or rules:
+        outcome = _CHANGED_RULES if rules else _CHANGED_FACTS
+        return _Try(None, outcome, texts_json(said), changes + rules)
     return _Try(said, _NOT_HIGHER, texts_json(said))
 
 
@@ -245,7 +255,8 @@ async def _said_again(command: LowVoices, deck: _Deck, slide: _Asked) -> _Try:
         return _Try()
     draft = _draft(deck, slide.position)
     known = KnownFacts(asked.facts, plan_of(command.outline, _COVER))
-    facts = _Facts(known, _room(command, slide.position, draft))
+    room = _room(command, slide.position, draft)
+    facts = _Facts(known, room, command.prompts.tells_afresh)
     return _with_answer(draft, answer, facts)
 
 

@@ -123,7 +123,7 @@
     "business/v5/outline.yaml": "252f99482d76c61dd8abb9c039aa3ab5ebc29667d8eaa7ab21cba58b82995f07",
     "business/v6/outline.yaml": "5191d03f3e792231dff1524e49de88fc5e64acc63b49810cf54994a6300cbe90",
     "business/v6/slide_fix.yaml": "9bf934ee8c9f36c6f17b439c36c5188f2e3e97a0a21429fae4957a06645c9779",
-    "business/v6/voice_rewrite.yaml": "42a02d075bba8c41c4060045b608c19196f8f501e9b04212236032aa6465a2bc",
+    "business/v6/voice_rewrite.yaml": "4e4a1de48ad97e0b18d3f3cdb92a6c4cf4282ca79241c4bce7972e615ab3f6e3",
     "carousel/v1/caption_prompt.yaml": "283683dd085931c5dc56e802a5562c201c8d6e8751a4ee975cf367b001936e14",
     "carousel/v1/content_prompt.yaml": "1f1c1d946b6c47a90683cd8bfa8fac0b9948ca802c3a84edad4743ee5828544e",
     "carousel/v1/slide_fix.yaml": "58fe93afdeaaceffd4d5287e8ffa17255d228bd7e851a4535d12473ec6fd9dbf",
@@ -234,7 +234,7 @@
     "packs/legacy.yaml": "cd961d8f0df04ce78afde1aa9f967e81314ea69031f56f205454b6dc0aa9b41a",
     "packs/personal/v1.yaml": "c41e945e34c12b87aa826ed27c009972a7520b96fbb3b76743b6f56932c1e088",
     "packs/studio/v1.yaml": "d286c7825703c08ea8d45ca8a1ebfc2a2c12c0ba1ec311ccac6a8b0bb70a5762",
-    "packs/studio/v2.yaml": "8ab38cd632ce615977b627c3c3c9a2585b87dc1dbaa074a0fb80c866556d6380",
+    "packs/studio/v2.yaml": "01759534c59d9a4717621c4b2eb8502099d09650bb8b8bf638a500bfa6bbfc3b",
     "palette/v1/generate.yaml": "57b6953fab1f5bb1082ec38ebaeaba90b9db793cf5e411db57dcbfaf1e854db5",
     "persona/v1/enforce.yaml": "6d41129e12675f2fbae9da3b50951cb66f63a936eb8af1c181a9e03fc1c26f11",
     "persona/v1/evaluate.yaml": "84a780a8fcd6917ad4976562fe222667191842b65bd18b9f3b5e5baeed07e3b9",
@@ -270,6 +270,7 @@
     "studio/v1/voice_rewrite.yaml": "70103abf6cee3ce14ae190086572538d9a25e28e2c7b0149dd3f0af5fa2bd23d",
     "studio/v2/outline.yaml": "e8f4c47ffa0e37d437dc70b41a2031275d12528ea17bfee66a511fd752028e99",
     "studio/v2/slide_fix.yaml": "1039322fd28d71bdb841eb3557b53d982e2241622c18cf876e09f77e3865f17e",
+    "studio/v2/voice_rewrite.yaml": "4f388780811f0df6aa9c2d255fda8f19055070f9303362d1c324dd36018c30a8",
     "studio_team/v1/way_of_working.yaml": "8e04be3a188b84b82588d0c45c3751c8fa1e3ba52d4006707e2095108aed3500"
   },
   "skills": {

@@ -25,11 +25,12 @@ template: |
   {{ tried | data('tentativa') }}
   {% endif %}
   {% if lost %}
-  Ela perdeu nomes ou números que têm de ficar:
+  Ela perdeu isto, que tem de ficar: um nome, um número, ou uma palavra que faz a regra (entre aspas, com a
+  frase onde estava). Diga a mesma regra com essa palavra ou com outra que valha o mesmo:
   {{ lost | join('\n') | data('faltou') }}
   {% endif %}
   {% if added %}
-  Ela trouxe nomes ou números que não estão no plano:
+  Ela trouxe isto, que ninguém disse. Tire:
   {{ added | join('\n') | data('sobrou') }}
   {% endif %}
   {% if excess %}

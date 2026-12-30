@@ -75,3 +75,34 @@ Feature: A company's slides reach the voice limit before the review (AE-0807)
     When a slide says one year, in Portuguese or in English
     Then the figure has its source
     And a deadline the law does not have is still refused
+
+  Scenario: A ban that became a check is refused
+    Given a slide of a company that says something cannot be agreed
+    When a try or a correction only tells the reader to check it
+    Then the new text is not kept and the attempt counts
+    And the next one is told which words were lost, with their sentence
+
+  Scenario: A softened or hardened rule is refused in both languages
+    Given a text with a ban, a negation, a hedge, a condition, an exception or an obligation
+    When the new text loses it, or says always, guarantees or never where it did not
+    Then the change is found
+
+  Scenario: The same rule in other plain words is accepted
+    Given a text with a ban, a negation, a hedge, a condition, an exception or an obligation
+    When the new text says the same rule in other words
+    Then no change is found
+
+  Scenario: Shortening a correction cannot drop a rule
+    Given a correction that keeps every rule but is too long
+    When the text that fits lost one of them
+    Then the correction is not kept
+
+  Scenario: The English text of a correction keeps its rules too
+    Given a slide of a company held only by its voice
+    When a correction softens only the English text
+    Then the correction is not kept
+
+  Scenario: Older packs do not compare rules
+    Given a carousel stored with an older pack or the personal one
+    When a slide is said again
+    Then its rule words are not compared

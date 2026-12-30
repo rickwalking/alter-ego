@@ -69,6 +69,7 @@ ATTEMPT_STILL_FAILING = "still_failing"
 ATTEMPT_MODEL_ERROR = "model_error"
 ATTEMPT_UNPARSEABLE = "unparseable"
 ATTEMPT_CHANGED_FACTS = "changed_facts"
+ATTEMPT_CHANGED_RULES = "changed_rules"
 
 LOG_SLIDE_FIX_ATTEMPT = "carousel_slide_fix_attempt"
 LOG_SLIDE_FIX_APPLIED = "carousel_slide_fix_applied"
@@ -78,6 +79,7 @@ LOG_SLIDE_FIX_NOOP = "carousel_slide_fix_noop"
 
 __all__ = [
     "ATTEMPT_CHANGED_FACTS",
+    "ATTEMPT_CHANGED_RULES",
     "ATTEMPT_FIXED",
     "ATTEMPT_MODEL_ERROR",
     "ATTEMPT_STILL_FAILING",

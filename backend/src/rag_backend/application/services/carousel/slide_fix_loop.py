@@ -37,7 +37,8 @@ from rag_backend.application.services.carousel.persona_slide_scoring import (
     voice_text,
 )
 from rag_backend.application.services.carousel.slide_fix_afresh import (
-    changed_facts_issue,
+    changed_text,
+    shortened_rules,
     told_afresh,
 )
 from rag_backend.application.services.carousel.slide_fix_casing import (
@@ -86,7 +87,6 @@ from rag_backend.application.services.carousel.slide_fix_types import (
     SlideTarget,
 )
 from rag_backend.domain.constants.slide_fix import (
-    ATTEMPT_CHANGED_FACTS,
     ATTEMPT_FIXED,
     ATTEMPT_MODEL_ERROR,
     ATTEMPT_STILL_FAILING,
@@ -240,24 +240,20 @@ def _unusable() -> tuple[str, SlideIssue]:
     )
 
 
-def _changed_facts(
-    candidate: dict[str, object], state: _State, ctx: LoopContext
-) -> SlideIssue | None:
-    if not told_afresh(state.target, ctx.tools.prompts):
-        return None
-    return changed_facts_issue(state.target, candidate, ctx.deck.state)
-
-
 async def _one_attempt(state: _State, ctx: LoopContext, stage: FixStage) -> _State:
     """A provider, timeout or scorer failure counts as an attempt."""
     try:
         candidate = await _candidate(state, ctx, stage)
         if candidate is None:
             return _failed(state, stage.role, _unusable())
-        changed = _changed_facts(candidate, state, ctx)
-        if changed is not None:
-            return _failed(state, stage.role, (ATTEMPT_CHANGED_FACTS, changed))
+        afresh = told_afresh(state.target, ctx.tools.prompts)
+        if afresh and (
+            changed := changed_text(state.target, candidate, ctx.deck.state)
+        ):
+            return _failed(state, stage.role, changed)
         evaluated = await _evaluate(candidate, state, ctx)
+        if afresh and (cut := shortened_rules(state.target, evaluated)):
+            return _failed(state, stage.role, cut)
     except Exception as exc:
         message = _MESSAGE_MODEL_ERROR.format(error=type(exc).__name__)
         error = SlideIssue(code=ISSUE_MODEL_ERROR, message=message)

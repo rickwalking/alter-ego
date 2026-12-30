@@ -20,7 +20,7 @@ from rag_backend.application.services.carousel.outline_normalize import (
     normalize_editorial_outline,
 )
 from rag_backend.application.services.carousel.slide_fix_afresh import (
-    changed_facts_issue,
+    changed_text,
     told_afresh,
 )
 from rag_backend.application.services.carousel.slide_fix_loop import (
@@ -227,10 +227,11 @@ def test_a_name_nobody_gave_is_told() -> None:
         **shown,
         "body": f"{shown['body']} Vale em Recife e em Manaus.",
     }
-    issue = changed_facts_issue(target, said, {})
-    assert issue is not None
-    assert issue.message == "The last attempt added Manaus, which nobody gave"
-    assert changed_facts_issue(target, target.record, {}) is None
+    refusal = changed_text(target, said, {})
+    assert refusal is not None
+    assert refusal[0] == "changed_facts"
+    assert refusal[1].message == "The last attempt added Manaus, which nobody gave"
+    assert changed_text(target, target.record, {}) is None
 
 
 def test_a_slide_without_a_fault_is_not_told_afresh() -> None:

@@ -10,4 +10,4 @@ prompts:
   - {capability: persona_enforce, mode: "*", domain: studio, name: persona_enforce, version: v1}
   - {capability: persona_evaluate, mode: "*", domain: studio, name: persona_evaluate, version: v1}
   - {capability: slide_fix, mode: "*", domain: studio, name: slide_fix, version: v2}
-  - {capability: voice_rewrite, mode: "*", domain: studio, name: voice_rewrite, version: v1}
+  - {capability: voice_rewrite, mode: "*", domain: studio, name: voice_rewrite, version: v2}

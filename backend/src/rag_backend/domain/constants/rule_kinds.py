@@ -1,0 +1,38 @@
+"""What the words of a rule do to their sentence."""
+
+from __future__ import annotations
+
+from enum import StrEnum
+
+
+class RuleKind(StrEnum):
+    """What a rule word does to its sentence."""
+
+    NEUTRAL = "neutral"
+    USUAL = "usual"
+    SOMETIMES = "sometimes"
+    MUST = "must"
+    WAIVED = "waived"
+    BAN = "ban"
+    AT_MOST = "at_most"
+    AT_LEAST = "at_least"
+    EXCEPTION = "exception"
+    CONDITION = "condition"
+    NEGATION = "negation"
+    ADVICE = "advice"
+    HEDGE = "hedge"
+    ONLY = "only"
+
+
+class AbsoluteKind(StrEnum):
+    """A promise no rewrite may bring."""
+
+    ALWAYS = "always"
+    GUARANTEE = "guarantee"
+    NEVER = "never"
+
+
+RuleWords = tuple[tuple[RuleKind, tuple[str, ...]], ...]
+AbsoluteWords = tuple[tuple[AbsoluteKind, tuple[str, ...]], ...]
+
+__all__ = ["AbsoluteKind", "AbsoluteWords", "RuleKind", "RuleWords"]
