@@ -33,7 +33,7 @@ judge reads them with the text.
 
 - The judge, its limit and what it reads.
 - More tries or more corrections than today.
-- The prompt of the correction: it is the one the packs had before.
+- The prompt of the correction of the packs that exist.
 - Carousels that exist: they keep the pack they were created with.
 
 ## Acceptance Criteria
@@ -41,8 +41,9 @@ judge reads them with the text.
 - [x] WHEN a slide of a new company carousel scores under the limit THEN it SHALL be said again before the review, at most three times.
 - [x] WHEN a new text loses or adds a name or a number THEN the text of before SHALL stay.
 - [x] WHEN a company's plan is written THEN the prompt SHALL ask for titles in everyday words.
-- [x] WHEN only the voice holds a slide THEN the correction SHALL be asked with the prompt of before, and its names, numbers and
-  rules SHALL be checked.
+- [x] WHEN only the voice holds a slide THEN the names, numbers and rules of its correction SHALL be checked.
+- [x] WHEN a slide of a new company carousel is corrected THEN the prompt SHALL ask that an order to the reader stays one, that
+  nothing new is stated, that no legal or contract term is swapped, and that what one text does not say is not said of another.
 - [x] WHEN a slide is said again THEN the prompt SHALL ask that an order to the reader stays one and that the text states nothing
   that neither the plan nor the text of before says.
 - [x] WHEN a company is made in the studio THEN it SHALL get the same.
@@ -81,6 +82,8 @@ judge reads them with the text.
 - 2026-12-30: that was only asked for in the prompt, so code checks it now, in both languages. Measured again for both kinds.
 - 2026-12-30: the correction no longer tells a slide afresh. It made up statements, and the prompt of before corrected
   nearly as many. The prompt of the tries got two rules against new statements. Measured again.
+- 2026-12-30: the prompt of before made up statements too, because it told the model to write statements. The two packs have
+  their own correction prompt now, and it was measured with two wordings.
 
 ## Files Touched
 
