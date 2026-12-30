@@ -169,7 +169,7 @@ def test_a_try_makes_no_statement_of_its_own(pack: str) -> None:
     }
     scope = _scope(pack)
     text = _words(render_scoped(scope, PromptCapability.VOICE_REWRITE, values).text)
-    assert "O que manda conferir continua mandando conferir" in text
+    assert "continua uma ordem a quem lê, no title e no body" in text
     assert "não afirma nada que o plano ou o texto de hoje não digam" in text
 
 

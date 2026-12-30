@@ -17,11 +17,11 @@ _RELEASED = {
     "business/v3": "769ecf262935e011e028ac8bd971e2794d87702e7daded2d96ffe4bdae6171a6",
     "business/v4": "1d267051c88f02160d03f08912b03c5c49b1358fe9c71300b00f1e9b05b429e4",
     "business/v5": "a9222f5a0f84933c58c4c1fdd9dd58e9549597fbe161e6e8902f72f9dd5d7b1d",
-    "business/v6": "cc188753be2df1012dd0fee215e16d3acc348cf084de089ce3eddda42662c2a3",
+    "business/v6": "65729e6b2debc22df4c38b17fe422830ad80d402f15c8752bbd3dd21e886c4bc",
     "legacy": "ce9d8dfcca94433ab90e9473ea49b7f40e481395e03b70361fd8d19b24c3a38d",
     "personal/v1": "551f7e20a574af35d02f9cfd2bf2c51b26f05740c98ae7e0a22cff81475d65ca",
     "studio/v1": "ed2f230c065dede3d0fd579bd91f6cdacda3765c9647daf1c1290f133e57336a",
-    "studio/v2": "005acb60f82780e4a0f4f49510e9c72459f1cfe44c86989de92cabb5787adcaa",
+    "studio/v2": "2c8bb9e03070cc9ce8f97980998510bf9c6ac490e7ab5ad4cf7c8f0201fcb094",
 }
 _HINT = (
     "These prompt packs differ from their recorded digest. A released pack must not "

@@ -57,10 +57,12 @@ template: |
   {% endif %}
   - Uma proibição, uma negação, uma condição, uma exceção e um dever do texto de hoje ficam, com a mesma força.
     "Pode", "em regra" e "se houver" ficam. Nada passa a "garantir" ou a valer "sempre" ou "nunca".
-  - O que manda conferir continua mandando conferir: "veja se a loja aceita troca" nunca vira "a loja
-    aceita troca". Um passo de quem lê continua um passo.
-  - O texto não afirma nada que o plano ou o texto de hoje não digam. Se eles dizem "leia o recibo", não
-    escreva que o recibo traz a data da entrega.
+  - Uma ordem a quem lê ("confira", "confirme", "peça", "reúna", "guarde") continua uma ordem a quem lê, no title
+    e no body: "veja se a loja aceita troca" nunca vira "a loja aceita troca", e "confirme com a loja" nunca vira
+    "a loja confirma". Mude as outras palavras da frase, não a ordem.
+  - O texto, e sobretudo o body do slide, não afirma nada que o plano ou o texto de hoje não digam. Se eles
+    dizem "leia o recibo", não escreva que o recibo traz a data da entrega. Sem um fato que ligue os pontos, o
+    body diz o mesmo que o de hoje, com palavras comuns.
   - Palavra técnica ou de documento vira a palavra comum, ou ganha a
     explicação na mesma frase. Nome próprio, data e número ficam como estão.
   - Cada frase diz de quem ou do que fala.

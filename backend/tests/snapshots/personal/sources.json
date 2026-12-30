@@ -122,7 +122,7 @@
     "business/v5/content.yaml": "ab514f70d8699eecf9fe6636cef680d2cd1ba3ae1f8e8e4da64ea73b97600af8",
     "business/v5/outline.yaml": "252f99482d76c61dd8abb9c039aa3ab5ebc29667d8eaa7ab21cba58b82995f07",
     "business/v6/outline.yaml": "5191d03f3e792231dff1524e49de88fc5e64acc63b49810cf54994a6300cbe90",
-    "business/v6/voice_rewrite.yaml": "af5204f4279517ec815c4a2a5e84874bb850b6dd2de71e33f0715e17e7447152",
+    "business/v6/voice_rewrite.yaml": "9c9d74473ae4d00bb1b96db01e8f8ddcb4746134567e60d32b5721770e50622d",
     "carousel/v1/caption_prompt.yaml": "283683dd085931c5dc56e802a5562c201c8d6e8751a4ee975cf367b001936e14",
     "carousel/v1/content_prompt.yaml": "1f1c1d946b6c47a90683cd8bfa8fac0b9948ca802c3a84edad4743ee5828544e",
     "carousel/v1/slide_fix.yaml": "58fe93afdeaaceffd4d5287e8ffa17255d228bd7e851a4535d12473ec6fd9dbf",
@@ -268,7 +268,7 @@
     "studio/v1/translation.yaml": "3d888d49e3f191587da825fe70a9b2f65fa8c9a5846065ed7350d46774174c35",
     "studio/v1/voice_rewrite.yaml": "70103abf6cee3ce14ae190086572538d9a25e28e2c7b0149dd3f0af5fa2bd23d",
     "studio/v2/outline.yaml": "e8f4c47ffa0e37d437dc70b41a2031275d12528ea17bfee66a511fd752028e99",
-    "studio/v2/voice_rewrite.yaml": "d72328c5cefacb63ef0579695847db133867565d8098f33af6c99dd78db0e707",
+    "studio/v2/voice_rewrite.yaml": "f0514a9ba5edeb755c86bce71535ee3398b67dc9f3ca703e21b988fef9572b8c",
     "studio_team/v1/way_of_working.yaml": "8e04be3a188b84b82588d0c45c3751c8fa1e3ba52d4006707e2095108aed3500"
   },
   "skills": {
