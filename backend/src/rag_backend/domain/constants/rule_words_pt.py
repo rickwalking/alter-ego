@@ -100,7 +100,8 @@ RULE_WORDS_PT: RuleWords = (
         RuleKind.AT_MOST,
         (
             r"no máximo",
-            r"até (?:\d+|uma?|dois|duas|três|quatro|cinco|seis|sete|oito|nove|dez)",
+            r"até (?:r\$ ?\d+|metade|o (?:limite|valor)|\d+|uma?)",
+            r"até (?:dois|duas|três|quatro|cinco|seis|sete|oito|nove|dez)",
             r"não pass\w+ de",
             r"não mais (?:de|do|que)",
             r"não (?:ultrapass|exced)\w+",

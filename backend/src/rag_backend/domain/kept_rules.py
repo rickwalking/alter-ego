@@ -42,6 +42,7 @@ _WORDS: dict[str, tuple[RuleWords, AbsoluteWords]] = {
 }
 _DENIALS = frozenset({
     RuleKind.BAN,
+    RuleKind.MAY_NOT,
     RuleKind.WAIVED,
     RuleKind.VOID,
     RuleKind.LOSS,
