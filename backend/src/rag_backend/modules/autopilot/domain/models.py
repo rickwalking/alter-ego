@@ -15,6 +15,7 @@ from uuid import UUID
 
 from rag_backend.domain.models.news_quote import NewsQuote
 from rag_backend.modules.autopilot.domain.carousel_defaults import DEFAULT_IMAGE_STYLE
+from rag_backend.modules.autopilot.domain.found_cover import KeywordSet, finds_cover
 from rag_backend.modules.autopilot.domain.notice_log import NoticeLog
 
 
@@ -96,7 +97,8 @@ class TopicCandidate:
     visual direction. ``content_mode`` is Radar IA (None or ``news_analysis``) or
     POV with the scout's ``thesis_draft``. ``pov_format`` and ``slide_count`` are
     None for the default. ``quotes`` are the verified quotes of a ``pov_news`` topic
-    (empty otherwise); ``cover_asset_id`` is the GrokBot cover the scout attached.
+    (empty otherwise); ``cover_asset_id`` is the GrokBot cover the scout attached and
+    ``cover_keywords`` are its searches for a found cover (in a table of their own).
     """
 
     candidate_id: UUID
@@ -118,6 +120,12 @@ class TopicCandidate:
     slide_count: int | None = None
     quotes: tuple[NewsQuote, ...] = ()
     cover_asset_id: UUID | None = None
+    cover_keywords: tuple[KeywordSet, ...] = ()
+
+    @property
+    def finds_cover(self) -> bool:
+        """Whether slide 1 gets a found cover instead of the creator (ADR-0043)."""
+        return finds_cover(self.content_mode, self.cover_keywords)
 
 
 @dataclass(frozen=True, kw_only=True)

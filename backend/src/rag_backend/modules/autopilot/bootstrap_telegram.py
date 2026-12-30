@@ -71,6 +71,7 @@ def _notification_deps(
     from rag_backend.modules.autopilot.application.notifications import (
         NotificationDependencies,
     )
+    from rag_backend.modules.autopilot.bootstrap_found_cover import found_covers
     from rag_backend.modules.autopilot.infrastructure.content_autofixer import (
         AutofixerConfig,
         InProcessContentAutofixer,
@@ -101,7 +102,9 @@ def _notification_deps(
     return NotificationDependencies(
         events=SqlAutopilotEventSource(db),
         runs=SqlAlchemyAutopilotRepository(db),
-        facts=cover_review_facts(CarouselReviewFacts(db, autofixer), db),
+        facts=cover_review_facts(
+            CarouselReviewFacts(db, autofixer), db, found_covers(db)
+        ),
         notices=SqlNoticeLogStore(db),
         notifier=TelegramNotifier(
             TelegramClientConfig(token=config.token, sleeper=AsyncSleeper())

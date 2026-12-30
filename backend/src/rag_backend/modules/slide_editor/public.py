@@ -31,6 +31,8 @@ from rag_backend.modules.slide_editor.application.photo_shelf import (
     MixedPhotos,
     PhotoSearch,
     PhotoShelf,
+    ShownPhoto,
+    is_drawn,
 )
 from rag_backend.modules.slide_editor.application.picture_requests import (
     PictureRun,
@@ -121,6 +123,7 @@ from rag_backend.modules.slide_editor.domain.models import (
     SlideWork,
 )
 from rag_backend.modules.slide_editor.domain.photo import PhotoSource
+from rag_backend.modules.slide_editor.domain.photo_words import PhotoWords
 from rag_backend.modules.slide_editor.domain.picture_request import PictureRequest
 from rag_backend.modules.slide_editor.domain.selection import Selection
 from rag_backend.modules.slide_editor.infrastructure.draft_rows import hold_carousel
@@ -181,6 +184,7 @@ __all__ = [
     "PhotoSearch",
     "PhotoShelf",
     "PhotoSource",
+    "PhotoWords",
     "PictureMode",
     "PictureRequest",
     "PictureRun",
@@ -189,6 +193,7 @@ __all__ = [
     "RewordRequest",
     "Rewording",
     "Selection",
+    "ShownPhoto",
     "ShownPicture",
     "SlideDesigner",
     "SlideDrafts",
@@ -215,6 +220,7 @@ __all__ = [
     "has_open_edits",
     "hidden_texts",
     "hold_carousel",
+    "is_drawn",
     "keep_picture",
     "left_in_english",
     "look_with_added",

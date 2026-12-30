@@ -272,7 +272,7 @@ def styled_markup(inner: str, look: SlideLook | None, language: str) -> str:
     shown = NO_PICTURE if look.hides_picture else look.picture_file
     if shown is not None:
         inner = _PICTURE_SOURCE.sub(rf"\g<1>{shown}", inner)
-    credit = _credit(look.shown_credit, language)
+    credit = credit_line(look.shown_credit, language)
     return _with_label(inner, look.label, language) + credit
 
 
@@ -284,7 +284,7 @@ def credit_words(credit: PhotoCredit, language: str) -> str:
     return (_CREDIT_EN if english else _CREDIT).format(credit.author, licence)
 
 
-def _credit(credit: PhotoCredit | None, language: str) -> str:
+def credit_line(credit: PhotoCredit | None, language: str) -> str:
     """The credit of a photo of others, along the side of the slide."""
     if credit is None:
         return ""
@@ -304,6 +304,7 @@ def _with_label(inner: str, label: Label | None, language: str) -> str:
 __all__ = [
     "LOOK_ATTRIBUTE",
     "NO_PICTURE",
+    "credit_line",
     "credit_words",
     "look_style",
     "styled_markup",

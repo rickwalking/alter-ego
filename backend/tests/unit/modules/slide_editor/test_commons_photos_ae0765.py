@@ -33,13 +33,15 @@ THUMB = "https://thumb.wikimedia.org/ada.jpg"
 Json = dict[str, object]
 
 
+_SAID = (
+    *("LicenseShortName", "Artist", "Attribution", "NonFree"),
+    *("ImageDescription", "Categories"),
+)
+
+
 def _page(**changes: object) -> Json:
     said = {"LicenseShortName": "CC BY 2.0", "Artist": "<a href='x'>Ana Reis</a>"}
-    said |= {
-        name: str(changes.pop(name))
-        for name in ("LicenseShortName", "Artist", "Attribution", "NonFree")
-        if name in changes
-    }
+    said |= {name: str(changes.pop(name)) for name in _SAID if name in changes}
     info = {
         "url": "https://upload.wikimedia.org/full.jpg",
         "thumburl": THUMB,
@@ -86,6 +88,20 @@ async def test_the_photos_come_in_order_with_their_authors(
         "page": PAGE,
     }
     assert first.small == b"small"
+
+
+async def test_what_the_page_says_counts_as_words_of_the_photo(
+    commons: respx.MockRouter,
+) -> None:
+    said = {
+        "ImageDescription": "<p>The first <b>engine</b></p>" + "x" * 700,
+        "Categories": "Machines|London",
+    }
+    commons.get(COMMONS_API).mock(return_value=_answer(_page(**said)))
+    photo = (await CommonsPhotos(SITE).search(PhotoWords("engine"), 0)).photos[0]
+    assert photo.name == "File:Ada.jpg"
+    assert PhotoWords("first engine london").are_in(photo.about)
+    assert len(photo.about) < 700
 
 
 @pytest.mark.parametrize(

@@ -8,6 +8,9 @@ from rag_backend.application.services.carousel.image_artwork import (
 )
 from rag_backend.application.services.carousel.types import SlideDict
 from rag_backend.application.services.carousel_template.added_parts import added_markup
+from rag_backend.application.services.carousel_template.cover_credit import (
+    cover_photo_credit,
+)
 from rag_backend.application.services.carousel_template.css.full_picture import (
     FULL_PICTURE_CLASS,
     full_picture_css,
@@ -31,6 +34,7 @@ from rag_backend.application.services.carousel_template.helpers import (
 from rag_backend.application.services.carousel_template.identity import slide_identity
 from rag_backend.application.services.carousel_template.look_css import (
     LOOK_ATTRIBUTE,
+    credit_line,
     look_style,
     styled_markup,
 )
@@ -64,6 +68,7 @@ from rag_backend.domain.constants import (
 )
 from rag_backend.domain.constants.visual_templates import TEMPLATE_ETIQUETA
 from rag_backend.domain.models import CarouselProject
+from rag_backend.domain.models.slide_look import SlideLook
 from rag_backend.domain.protocols.carousel import _RenderOptions
 from rag_backend.modules.business_profile import carousel_profile
 
@@ -286,8 +291,9 @@ def build_carousel_html(
                 slide, theme, total_slides, watermark_html=watermark_html
             )
 
-        look = drawn_look(slide)
-        inner = with_source_line(inner, slide, lang)
+        photo = cover_photo_credit(project, slide)
+        look = drawn_look(slide) or (SlideLook() if photo else None)
+        inner = with_source_line(inner, slide, lang) + credit_line(photo, lang)
         slides_html += _wrap_slide(
             SlideWrapContext(
                 inner_html=styled_markup(inner, look, lang) + added_markup(slide),

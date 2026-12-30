@@ -27,6 +27,7 @@ from rag_backend.modules.slide_editor.domain.photo import (
     PhotoTerms,
     credit_for,
     is_large_enough,
+    plain_words,
 )
 from rag_backend.modules.slide_editor.domain.photo_words import PhotoWords
 from rag_backend.modules.slide_editor.infrastructure.photo_web import AGENT, PhotoWeb
@@ -43,7 +44,8 @@ _TYPES = (CREATOR_ASSET_MIME_JPEG, CREATOR_ASSET_MIME_PNG)
 _TRIES = 5
 _PAUSE_SECONDS = 1.0
 _SECONDS = 15.0
-_FIELDS = "LicenseShortName|Artist|Attribution|NonFree"
+_FIELDS = "LicenseShortName|Artist|Attribution|NonFree|ImageDescription|Categories"
+_ABOUT_MAX_CHARS = 600
 _NAME = "commons"
 _IMAGE_INFO = {
     "action": "query",
@@ -122,9 +124,15 @@ def _photo(page: _Page) -> Photo | None:
     if credit is None or not usable:
         return None
     address = info.get("thumburl") or info["url"]
-    return Photo(
-        page["title"], credit, b"", PhotoFile(address, mime, size), page["title"]
-    )
+    file = PhotoFile(address, mime, size)
+    return Photo(page["title"], credit, b"", file, _about(page["title"], info))
+
+
+def _about(title: str, info: _Info) -> str:
+    """The name of the photo, then what its page says about it and where it is filed."""
+    said = plain_words(_said(info, "ImageDescription"))[:_ABOUT_MAX_CHARS]
+    filed = _said(info, "Categories").replace("|", ", ")[:_ABOUT_MAX_CHARS]
+    return f"{title}\n{said}\n{filed}".rstrip()
 
 
 class CommonsPhotos:

@@ -5,7 +5,7 @@ Gherkin: tests/features/autopilot_cover_autostart_ae0581.feature
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -207,9 +207,16 @@ class _AutoCover:
         self.calls.append(project_id)
 
 
+def _opinion_runs(project_id: str | None = None) -> _Runs:
+    """An opinion of the person: news finds its cover and generates none."""
+    run = replace(_run(AutopilotRunState.QUEUED, project_id), pov_thesis="A tese.")
+    return _Runs(
+        run=run, topic=replace(_topic(run.topic_candidate_id), content_mode="pov")
+    )
+
+
 def _runner_with_cover(auto_cover: _AutoCover | None) -> tuple[AutopilotRunner, _Runs]:
-    run = _run(AutopilotRunState.QUEUED)
-    runs = _Runs(run=run, topic=_topic(run.topic_candidate_id))
+    runs = _opinion_runs()
     runner = AutopilotRunner(
         RunnerDependencies(
             runs=runs,
@@ -241,8 +248,7 @@ class TestRunnerAutoCover:
     @pytest.mark.asyncio
     async def test_attached_project_delegates_dedup(self) -> None:
         auto_cover = _AutoCover()
-        run = _run(AutopilotRunState.QUEUED, project_id=_PROJECT)
-        runs = _Runs(run=run, topic=_topic(run.topic_candidate_id))
+        runs = _opinion_runs(_PROJECT)
         runner = AutopilotRunner(
             RunnerDependencies(
                 runs=runs,
@@ -264,8 +270,7 @@ class TestRunnerAutoCover:
     @pytest.mark.asyncio
     async def test_provider_outage_skips_the_cover(self) -> None:
         auto_cover = _AutoCover()
-        run = _run(AutopilotRunState.QUEUED)
-        runs = _Runs(run=run, topic=_topic(run.topic_candidate_id))
+        runs = _opinion_runs()
         runner = AutopilotRunner(
             RunnerDependencies(
                 runs=runs,

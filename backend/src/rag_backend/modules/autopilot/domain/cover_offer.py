@@ -44,6 +44,11 @@ class CoverOffer:
     pov: bool
     photo_path: str
 
+    @property
+    def is_screenshot(self) -> bool:
+        """True for a picture of a source, False for a generated one."""
+        return self.kind == COVER_KIND_SCREENSHOT
+
 
 @dataclass(frozen=True, kw_only=True)
 class CoverCallback:
@@ -87,7 +92,7 @@ def with_cover_row(
 
 def cover_caption(offer: CoverOffer) -> str:
     """The caption of the cover preview photo."""
-    if offer.kind == COVER_KIND_SCREENSHOT:
+    if offer.is_screenshot:
         return CAPTION_COVER_SCREENSHOT.format(credit=offer.credit)
     return CAPTION_COVER_AI_IMAGE
 

@@ -4900,6 +4900,30 @@
         "title": "CoverIdeasPaletteRequest",
         "type": "object"
       },
+      "CoverKeywords": {
+        "additionalProperties": false,
+        "description": "The words of one photo search, in both languages.",
+        "properties": {
+          "en": {
+            "maxLength": 60,
+            "minLength": 2,
+            "title": "En",
+            "type": "string"
+          },
+          "pt": {
+            "maxLength": 60,
+            "minLength": 2,
+            "title": "Pt",
+            "type": "string"
+          }
+        },
+        "required": [
+          "pt",
+          "en"
+        ],
+        "title": "CoverKeywords",
+        "type": "object"
+      },
       "CoverOptionResponse": {
         "description": "One image slide 1 may show: a photo, a generated or saved cover, the offer.",
         "properties": {
@@ -5094,6 +5118,26 @@
           "asset_id"
         ],
         "title": "CoverReference",
+        "type": "object"
+      },
+      "CoverSearch": {
+        "additionalProperties": false,
+        "description": "The wish for a found cover (``cover_search``), the best search first.",
+        "properties": {
+          "keywords": {
+            "items": {
+              "$ref": "#/components/schemas/CoverKeywords"
+            },
+            "maxItems": 4,
+            "minItems": 1,
+            "title": "Keywords",
+            "type": "array"
+          }
+        },
+        "required": [
+          "keywords"
+        ],
+        "title": "CoverSearch",
         "type": "object"
       },
       "CreateUserRequest": {
@@ -15235,7 +15279,7 @@
       },
       "TopicProposal": {
         "additionalProperties": false,
-        "description": "One scout proposal. Unknown keys are a 422 for the whole batch.\n\n- ``image_style`` is a plain short string; the domain rejects an unsupported\n  preset for that topic only (``image_style_unsupported``), not the batch.\n- ``mode`` defaults to Radar IA; POV carries the draft thesis the owner confirms\n  on Telegram (the domain rejects a POV without one).\n- ``pov_format`` / ``slide_count`` omitted use the autopilot default (opiniao,\n  9); they are ignored on Radar IA topics.\n- ``quotes``: up to 3 verified quotes on a ``pov_news`` topic; a 4th is a\n  ``quote_invalid`` rejection of that topic (the schema cap is abuse only).\n- ``cover`` is an optional GrokBot cover for slide 1 (every mode).",
+        "description": "One scout proposal. Unknown keys are a 422 for the whole batch.\n\n- ``image_style`` is a plain short string; the domain rejects an unsupported\n  preset for that topic only (``image_style_unsupported``), not the batch.\n- ``mode`` defaults to Radar IA; POV carries the draft thesis the owner confirms\n  on Telegram (the domain rejects a POV without one).\n- ``pov_format`` / ``slide_count`` omitted use the autopilot default (opiniao,\n  9); they are ignored on Radar IA topics.\n- ``quotes``: up to 3 verified quotes on a ``pov_news`` topic; a 4th is a\n  ``quote_invalid`` rejection of that topic (the schema cap is abuse only).\n- ``cover`` is an optional GrokBot cover for slide 1 (every mode).\n- ``cover_search`` asks for a found cover (every mode; news gets one without it).",
         "properties": {
           "angle": {
             "maxLength": 300,
@@ -15259,6 +15303,16 @@
             "anyOf": [
               {
                 "$ref": "#/components/schemas/CoverReference"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "cover_search": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CoverSearch"
               },
               {
                 "type": "null"

@@ -8,6 +8,7 @@ from datetime import datetime
 from uuid import UUID
 
 from rag_backend.modules.autopilot.domain.cover_offer import CoverOffer
+from rag_backend.modules.autopilot.domain.found_cover_offer import FoundCoverOffer
 from rag_backend.modules.autopilot.domain.messages import InlineKeyboard
 from rag_backend.modules.autopilot.domain.notice_log import NoticeLog
 
@@ -19,7 +20,8 @@ class ReviewNotice:
     ``profile`` is the ``Audience · Niche · Style`` line above the caption preview.
     ``fixable`` adds the “Fix issues” button under the quality issue lines.
     ``cover`` drives the GrokBot cover preview and the slide-1 toggle;
-    ``cover_menu`` adds the button that opens the saved covers.
+    ``cover_menu`` adds the button that opens the saved covers. ``found`` says whose
+    picture slide 1 of a run with a found cover is, and what may replace it.
     """
 
     chat_id: str
@@ -35,6 +37,7 @@ class ReviewNotice:
     fixable: bool = False
     cover: CoverOffer | None = None
     cover_menu: bool = False
+    found: FoundCoverOffer | None = None
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -92,6 +95,7 @@ class ReviewFacts:
     fixable: bool = False
     cover: CoverOffer | None = None
     cover_menu: bool = False
+    found: FoundCoverOffer | None = None
 
 
 @dataclass(frozen=True, kw_only=True)

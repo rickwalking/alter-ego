@@ -9,7 +9,7 @@ compare-and-set on the run state, so a stale tap changes nothing.
 from __future__ import annotations
 
 from dataclasses import dataclass, replace
-from typing import cast
+from typing import Protocol, cast
 
 from sqlalchemy import CursorResult, update
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -26,8 +26,8 @@ from rag_backend.modules.autopilot.domain.cover_ports import (
     CoverAssetReader,
     CoverChoiceCommand,
     CoverImageStore,
-    CoverOffers,
 )
+from rag_backend.modules.autopilot.domain.found_cover_offer import FoundCoverOffer
 from rag_backend.modules.autopilot.domain.models import AutopilotRun
 from rag_backend.modules.autopilot.domain.notify import ReviewFacts
 from rag_backend.modules.autopilot.domain.ports import (
@@ -130,12 +130,24 @@ class SqlCoverChoices:
         return cast(CursorResult[object], result).rowcount == 1
 
 
+class ReviewCovers(Protocol):
+    """What the review says about slide 1 and offers for it."""
+
+    async def offer(self, run: AutopilotRun) -> CoverOffer | None:
+        """The GrokBot cover, when slide 1 may change to it or back."""
+        ...
+
+    async def found_offer(self, run: AutopilotRun) -> FoundCoverOffer | None:
+        """The found cover of a run that has one."""
+        ...
+
+
 @dataclass(frozen=True, kw_only=True)
 class CoverFactsSources:
     """Where the review facts find the run, its cover offer and the saved covers."""
 
     runs: AutopilotRunRepository
-    offers: CoverOffers
+    offers: ReviewCovers
     saved: SavedCoverShelf
 
 
@@ -149,28 +161,34 @@ class CoverReviewFacts:
         self._saved = sources.saved
 
     async def load(self, project_id: str) -> ReviewFacts | None:
-        """The inner facts, with ``cover`` set when the topic has one."""
+        """The inner facts, with ``cover`` set when the topic has one.
+
+        A run with a found cover has its own buttons, so its review has no menu of
+        saved covers, which show a person.
+        """
         facts = await self._inner.load(project_id)
         if facts is None:
             return None
         run = await self._runs.find_by_carousel(project_id)
         if run is None:
             return facts
+        cover = await self._offers.offer(run)
+        found = await self._offers.found_offer(run)
+        if found is not None:
+            return replace(facts, cover=cover, found=found)
         menu = await self._saved.menu(project_id)
-        return replace(
-            facts, cover=await self._offers.offer(run), cover_menu=not menu.is_empty
-        )
+        return replace(facts, cover=cover, cover_menu=not menu.is_empty)
 
 
 def cover_review_facts(
-    inner: ReviewFactsSource, session: AsyncSession
+    inner: ReviewFactsSource, session: AsyncSession, offers: ReviewCovers
 ) -> CoverReviewFacts:
     """``inner`` with the cover offer of the carousel's run (one session)."""
     return CoverReviewFacts(
         inner,
         CoverFactsSources(
             runs=SqlAlchemyAutopilotRepository(session),
-            offers=cover_offers(session),
+            offers=offers,
             saved=EditorialSavedCovers(session),
         ),
     )
@@ -204,6 +222,7 @@ __all__ = [
     "CoverFactsSources",
     "CoverReviewFacts",
     "ProjectCoverOffer",
+    "ReviewCovers",
     "SqlCoverChoices",
     "SqlCoverOffers",
     "cover_offers",

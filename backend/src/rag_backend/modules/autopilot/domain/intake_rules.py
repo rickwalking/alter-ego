@@ -3,7 +3,7 @@
 Pure. Each rule names the reason code and, when one field caused it, that
 field (``audience``, ``quotes[1].excerpt``) so the scout can fix one topic
 without guessing. The order is the contract's: text, URLs, sources, thesis,
-the carousel defaults, the ``pov_news`` quotes, then the cover.
+the carousel defaults, the ``pov_news`` quotes, the cover, then the searches for one.
 """
 
 from __future__ import annotations
@@ -11,6 +11,7 @@ from __future__ import annotations
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 
+from rag_backend.domain.constants import LANGUAGE_EN, LANGUAGE_PT
 from rag_backend.domain.content_mode import is_pov_family, is_pov_news
 from rag_backend.domain.models.news_quote import NewsQuote
 from rag_backend.modules.autopilot.carousel_constants import (
@@ -35,8 +36,16 @@ from rag_backend.modules.autopilot.domain.cover import (
     CoverFacts,
     cover_reason,
 )
+from rag_backend.modules.autopilot.domain.found_cover import (
+    KeywordSet,
+    are_plain_words,
+)
 from rag_backend.modules.autopilot.domain.quotes import QuoteFacts, quotes_problem
 from rag_backend.modules.autopilot.domain.topic_text import contains_url
+from rag_backend.modules.autopilot.found_cover_constants import (
+    FIELD_COVER_KEYWORDS_TEMPLATE,
+    REASON_COVER_KEYWORDS_INVALID,
+)
 from rag_backend.modules.autopilot.intake_constants import (
     FIELD_ANGLE,
     FIELD_AUDIENCE,
@@ -89,6 +98,7 @@ class TopicFields:
     thesis_draft: str | None
     quotes: tuple[NewsQuote, ...] = ()
     cover_asset_id: str | None = None
+    cover_keywords: tuple[KeywordSet, ...] = ()
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -114,7 +124,11 @@ def refusal_for(topic: TopicFields, facts: RuleFacts) -> Refusal | None:
     carousel = _carousel_refusal(topic)
     if carousel is not None:
         return carousel
-    return _quotes_refusal(topic, facts) or _cover_refusal(topic, facts)
+    return (
+        _quotes_refusal(topic, facts)
+        or _cover_refusal(topic, facts)
+        or _keywords_refusal(topic)
+    )
 
 
 def _named_text(topic: TopicFields) -> tuple[tuple[str, str], ...]:
@@ -198,6 +212,20 @@ def _cover_refusal(topic: TopicFields, facts: RuleFacts) -> Refusal | None:
     if reason is None:
         return None
     return Refusal(reason=reason, field=FIELD_COVER_ASSET_ID)
+
+
+def _keywords_refusal(topic: TopicFields) -> Refusal | None:
+    """The searches of a found cover are plain words, nothing else."""
+    for index, words in enumerate(topic.cover_keywords):
+        for language, text in ((LANGUAGE_PT, words.pt), (LANGUAGE_EN, words.en)):
+            if not are_plain_words(text):
+                return Refusal(
+                    reason=REASON_COVER_KEYWORDS_INVALID,
+                    field=FIELD_COVER_KEYWORDS_TEMPLATE.format(
+                        index=index, language=language
+                    ),
+                )
+    return None
 
 
 __all__ = ["Refusal", "RuleFacts", "TopicFields", "refusal_for"]

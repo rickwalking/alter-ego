@@ -14,6 +14,7 @@ from rag_backend.modules.autopilot.application.topic_intake import (
     TopicIntakeCommand,
     TopicIntakeResult,
 )
+from rag_backend.modules.autopilot.domain.found_cover import KeywordSet
 from rag_backend.modules.autopilot.domain.intake import ProposalInput
 from rag_backend.modules.autopilot.domain.pov_choice import PovChoice
 
@@ -57,7 +58,14 @@ def _input(item: TopicProposal, index: int) -> ProposalInput:
         index=index,
         quotes=tuple(_quote(quote) for quote in item.quotes),
         cover_asset_id=item.cover.asset_id if item.cover is not None else None,
+        cover_keywords=_keywords(item),
     )
+
+
+def _keywords(item: TopicProposal) -> tuple[KeywordSet, ...]:
+    if item.cover_search is None:
+        return ()
+    return tuple(KeywordSet(pt=k.pt, en=k.en) for k in item.cover_search.keywords)
 
 
 def _quote(item: QuoteProposal) -> NewsQuote:
