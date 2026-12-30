@@ -29,9 +29,14 @@ describe("createErrorMessage", () => {
   });
 
   // Scenario: The company sees why
-  it("says that the company has no carousel left today", () => {
-    const error = apiError(429, "company_daily_limit_reached");
-    expect(createErrorMessage(error, t)).toBe("errors.companyDailyLimit");
+  it.each([
+    ["company_daily_limit_reached", "companyDailyLimit"],
+    ["company_monthly_limit_reached", "companyMonthlyLimit"],
+    ["companies_limit_reached", "companiesLimit"],
+  ])("says which limit the company reached: %s", (code, key) => {
+    const error = apiError(429, code);
+    error.limit = 3;
+    expect(createErrorMessage(error, t)).toBe(`errors.${key}:{"limit":3}`);
   });
 
   it("joins several fields and maps missing / too-short to required", () => {

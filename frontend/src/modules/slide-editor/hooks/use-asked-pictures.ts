@@ -25,10 +25,11 @@ export function knownProblem(code: string | null): RequestProblem {
 }
 
 function refusedFor(error: unknown): RequestProblem {
+  const problem = knownProblem(refusalCode(error));
   const status = error instanceof ApiError ? error.status : null;
-  return status === HTTP_STATUS.TOO_MANY_REQUESTS
+  return problem === "failed" && status === HTTP_STATUS.TOO_MANY_REQUESTS
     ? "tooOften"
-    : knownProblem(refusalCode(error));
+    : problem;
 }
 
 /** Whether the picture is still being made. */
