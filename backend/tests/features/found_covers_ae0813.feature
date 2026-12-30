@@ -86,12 +86,13 @@ Feature: News carousels of the autopilot get a found picture on the cover
       | loosely linked                 |
       | of a private person            |
       | of a person not in the news    |
+      | of that person beside another  |
       | of another company             |
       | misleading                     |
       | weak as a cover                |
 
   Scenario: A person the news is about may be on the cover
-    Given a photo of the person the news names
+    Given a photo of the person the news names, alone
     Then it may be the cover
 
   Scenario: A photo of the news itself comes before one of its kind

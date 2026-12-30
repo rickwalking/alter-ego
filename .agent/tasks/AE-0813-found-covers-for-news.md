@@ -42,7 +42,7 @@ A carousel about news shows what the news is about on its cover: a real photo wi
 - [ ] WHEN the topic is an opinion without `cover_search` THEN slide 1 SHALL stay the person's photo.
 - [ ] WHEN a run gets a found cover THEN no cover generation SHALL start, and no saved cover or slide-1 photo SHALL be needed.
 - [ ] WHEN no photo passes the rules, or the model or a library fails THEN the run SHALL go on with the designed cover.
-- [ ] WHEN a photo shows a person who can be recognised THEN it SHALL be refused, unless the news names that person.
+- [ ] WHEN a photo shows a person who can be recognised THEN it SHALL be refused, unless the news names that person and nobody else can be recognised.
 - [ ] WHEN the model did not see the pictures THEN its answer SHALL be dropped.
 - [ ] WHEN a photo is taken THEN its licence SHALL be read again, and its credit SHALL be on slide 1 in both languages.
 - [ ] WHEN the review is sent THEN it SHALL name the cover, its credit and page; for a company it SHALL carry the note on rights.

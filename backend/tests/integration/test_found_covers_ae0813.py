@@ -279,6 +279,7 @@ def _wired(monkeypatch: pytest.MonkeyPatch, library: _Library) -> ScriptedChatMo
         "shows": "a GPU",
         "medium": "photo",
         "people": "none",
+        "faces": 0,
         "link": "same",
         "cover": 9,
     }

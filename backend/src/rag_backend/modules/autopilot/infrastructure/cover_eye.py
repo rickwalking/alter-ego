@@ -86,6 +86,7 @@ class _Seen:
     shows: str
     medium: Medium
     people: People
+    faces: int
     link: Link
     cover: int
     who: str = ""
@@ -251,6 +252,7 @@ def _looks(answer: str, sign: str, at: int) -> tuple[Look, ...]:
             shows=each.shows,
             medium=each.medium,
             people=each.people,
+            faces=each.faces,
             link=each.link,
             cover=each.cover,
             who=each.who,

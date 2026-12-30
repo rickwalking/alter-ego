@@ -96,12 +96,13 @@ class Link(StrEnum):
 
 @dataclass(frozen=True, kw_only=True)
 class Look:
-    """What a model saw on one photo."""
+    """What a model saw on one photo. ``faces`` counts everybody one could recognise."""
 
     number: int
     shows: str
     medium: Medium
     people: People
+    faces: int
     link: Link
     cover: int
     who: str = ""
@@ -142,10 +143,11 @@ def best_first(looks: Sequence[Look], subject: CoverSubject) -> list[Look]:
 
 
 def _people_are_fine(look: Look, subject: CoverSubject) -> bool:
-    """Nobody to recognise, or a person the news itself names."""
+    """Nobody to recognise, or alone a person the news itself names."""
     if look.people is People.NAMED:
-        return bool(look.who.strip()) and _is_named(look.who, subject.words)
-    return look.people is not People.PRIVATE
+        named = bool(look.who.strip()) and _is_named(look.who, subject.words)
+        return named and look.faces == 1
+    return look.people is not People.PRIVATE and look.faces == 0
 
 
 def _is_named(name: str, text: str) -> bool:

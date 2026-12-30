@@ -253,6 +253,7 @@ def _seen(number: int, **changes: object) -> dict[str, object]:
         "shows": "an office",
         "medium": "photo",
         "people": "none",
+        "faces": 0,
         "who": "",
         "others": [],
         "link": "same",

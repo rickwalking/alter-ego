@@ -46,8 +46,8 @@ generation (this limits ADR-0027 and AE-0689 to opinions), uses no saved cover a
 nothing fits, those of the model again. A photo is looked at only when its library says the searched words about it and it
 is no drawing. One question shows up to 20 small photos, cut as slide 1 will cut them, to the fast model of the settings,
 which takes pictures. The model describes; `may_be_cover` decides: a photo, of the news itself or of its kind, with no
-company or product that the news does not name, no recognisable person unless the news names them, no problem noted, and 6
-of 10 or more as a cover. One picture is a sign with a random number. Without that number the answer is dropped, so a model
+company or product that the news does not name, no recognisable person unless the news names them and they are alone (the model
+counts the faces, the code compares), no problem noted, and 6 of 10 or more as a cover. One picture is a sign with a random number. Without that number the answer is dropped, so a model
 that cannot see never chooses. Photos of the last 30 covers are not used again.
 
 **Libraries.** Commons, one search after the other as its rules ask, and Pexels when it has a key. Openverse takes about ten

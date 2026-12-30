@@ -88,6 +88,7 @@ def look(number: int = 1, **changes: object) -> Look:
         shows="the head office",
         medium=Medium.PHOTO,
         people=People.NONE,
+        faces=0,
         link=Link.SAME,
         cover=8,
     )
