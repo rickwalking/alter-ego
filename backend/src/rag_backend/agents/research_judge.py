@@ -8,7 +8,7 @@ from typing import TypeVar
 
 from langchain_core.language_models import BaseChatModel
 
-from rag_backend.agents.input_sanitizer import sanitize_llm_input
+from rag_backend.agents.input_sanitizer import sanitize_facts, sanitize_llm_input
 from rag_backend.agents.llm_json_retry import JsonRetryPolicy, ainvoke_json
 from rag_backend.agents.prompts.delimiting import delimited
 from rag_backend.agents.prompts.registry import render_prompt
@@ -31,7 +31,7 @@ from rag_backend.infrastructure.llm.json_utils import extract_json
 T = TypeVar("T")
 
 AGENT_RESEARCH_JUDGE = "research_judge"
-_DOMAIN, _VERSION = "research_judge", "v1"
+_DOMAIN, _VERSION, _SETTLE_VERSION = "research_judge", "v1", "v2"
 _BEGINNING_CHARS = 700
 _QUESTION_CHARS = 120
 _NO_TEXT = "-"
@@ -163,18 +163,20 @@ class ResearchJudge:
     async def settle(self, request: ResearchToSettle) -> SettledResearch:
         """What the texts must respect, and what the research has of a wish."""
         earlier = "\n".join(f"- {each}" for each in request.earlier)
+        facts = sanitize_facts(request.facts)
         prompt, _model = render_prompt(
             _DOMAIN,
             "settle",
             {
                 "topic": _data(request.topic, "topic"),
                 "brief": _data(request.brief, "brief"),
-                "facts": _data(request.facts, "facts"),
+                "facts": delimited(facts.text or _NO_TEXT, "facts"),
+                "incomplete": facts.cut,
                 "earlier": earlier and _data(earlier, "corrections"),
                 "feedback": request.wish and _data(request.wish, "feedback"),
                 "max_corrections": MAX_CORRECTIONS,
             },
-            version=_VERSION,
+            version=_SETTLE_VERSION,
         )
         found, _raw = await ainvoke_json(self._llm, prompt, _policy(_settled))
         return found
