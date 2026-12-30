@@ -16,7 +16,10 @@ import structlog
 from rag_backend.application.services.carousel.editorial_workflow_types import (
     EditorialWorkflowStartInput,
 )
-from rag_backend.application.services.carousel.known_facts import known_facts
+from rag_backend.application.services.carousel.known_facts import (
+    known_facts,
+    known_pages,
+)
 from rag_backend.application.services.carousel.research_sources import Researched
 from rag_backend.domain.constants.carousel_workflow import PHASE_RESEARCH
 from rag_backend.domain.constants.workflow_state_fields import (
@@ -26,6 +29,7 @@ from rag_backend.domain.models.research_judgement import (
     ResearchToSettle,
     SettledResearch,
 )
+from rag_backend.domain.models.source_page import SourcePage
 from rag_backend.domain.research_corrections import CORRECTIONS_KEY
 from rag_backend.domain.round_answer import RoundAnswer, RoundOutcome, with_answer
 
@@ -51,6 +55,11 @@ def facts_of(
         STATE_FIELD_RESEARCH_FINDINGS: list(findings),
         _BRIEF: {_SOURCES: list(sources)},
     })
+
+
+def pages_of(sources: Sequence[Mapping[str, str]]) -> tuple[SourcePage, ...]:
+    """What the sources themselves say."""
+    return known_pages({_BRIEF: {_SOURCES: list(sources)}})
 
 
 async def settled(
@@ -90,6 +99,7 @@ async def opening_state(
             topic=given.topic,
             brief=given.brief,
             facts=facts_of(research.sources, findings),
+            pages=pages_of(research.sources),
         ),
     )
     if last is None or not last.corrections:
@@ -101,4 +111,4 @@ async def opening_state(
     return brief, fields
 
 
-__all__ = ["Settler", "facts_of", "opening_state", "settled"]
+__all__ = ["Settler", "facts_of", "opening_state", "pages_of", "settled"]

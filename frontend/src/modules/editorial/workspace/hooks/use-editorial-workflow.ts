@@ -80,6 +80,18 @@ async function fetchWorkflowState(
   }
 }
 
+/** Every decision raises the version, so a lower one was read before the last decision. */
+function newest(
+  known: EditorialWorkflowState | null,
+  read: EditorialWorkflowState,
+): EditorialWorkflowState {
+  const isOlder =
+    known !== null &&
+    known.project_id === read.project_id &&
+    (read.lock_version ?? 0) < (known.lock_version ?? 0);
+  return isOlder ? known : read;
+}
+
 /** Store a server state and record its phase in the phase timeline. */
 function adoptState(
   workflowState: EditorialWorkflowState,
@@ -88,7 +100,7 @@ function adoptState(
     setPhaseEvents,
   }: Pick<StartWorkflowDeps, "setState" | "setPhaseEvents">,
 ): void {
-  setState(workflowState);
+  setState((known) => newest(known, workflowState));
   if (workflowState.current_phase) {
     setPhaseEvents((prev) =>
       appendUniquePhase(prev, workflowState.current_phase),

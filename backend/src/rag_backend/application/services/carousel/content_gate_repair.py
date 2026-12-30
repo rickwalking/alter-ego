@@ -13,9 +13,8 @@ in one model call, patch the answers in by path, re-validate. At most
 Never truncates, never loosens a rule, never raises: a failing model call
 leaves the copy as it was and the next round asks again.
 
-The LangChain model and its Langfuse runnable config are injected by the
-orchestrator (agents layer), so this module adds no application ->
-infrastructure import.
+The model and its Langfuse config are injected by the agents layer, so this module adds
+no application -> infrastructure import.
 """
 
 from __future__ import annotations
@@ -32,6 +31,9 @@ from langchain_core.language_models import BaseChatModel
 from langchain_core.messages import HumanMessage
 from langchain_core.runnables import RunnableConfig
 
+from rag_backend.application.services.carousel.announced_count import (
+    settle_announcements,
+)
 from rag_backend.application.services.carousel.content_gate_repair_parity import (
     Comparison,
     OutdatedField,
@@ -266,7 +268,7 @@ def _fill_structure(
         if paths and isinstance(index, int):
             filled[index] = paths
         filled_slides.append(updated)
-    return filled_slides, filled
+    return settle_announcements(filled_slides), filled
 
 
 async def _ask(

@@ -23,7 +23,10 @@ from rag_backend.application.services.carousel.copy_budget_limits import (
     field_limit,
     role_at,
 )
-from rag_backend.application.services.carousel.known_facts import known_facts
+from rag_backend.application.services.carousel.known_facts import (
+    known_facts,
+    known_pages,
+)
 from rag_backend.application.services.carousel.localized_slide_builder import (
     PRESENTATION_EN_KEY,
     PRESENTATION_PT_KEY,
@@ -162,6 +165,7 @@ def _request(
         earlier=tuple(wishes[:-1]),
         open_slides=_open_slides(wishes[-1], texts),
         facts=known_facts(state),
+        pages=known_pages(state),
         own_story="\n".join(each for each in told if each),
         voice=step.voice,
     )

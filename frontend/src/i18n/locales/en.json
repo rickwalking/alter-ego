@@ -1254,6 +1254,7 @@
           "structured_item_split": "An item was split in two; join its title and text",
           "structured_payload_in_copy": "Remove the JSON or structure that showed up inside the text",
           "points_count_false": "The text says one number of points and the slide shows another; write the true number",
+          "announced_count_false": "The text promises one number of items and the carousel shows another; write the true number",
           "summary_points_missing": "The summary slide needs its summary points",
           "wrong_language": "The text is in the wrong language",
           "claim_law_unsourced": "It says what the law requires but shows no source. Remove the statement or ask for a revision with the source.",
@@ -3542,6 +3543,7 @@
     }
   },
   "reviewPage": {
+    "column": "What happens now",
     "stage": {
       "slides": "Slides of the carousel",
       "position": "Slide {position} of {total}",

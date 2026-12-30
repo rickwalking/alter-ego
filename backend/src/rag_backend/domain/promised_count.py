@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass
+from itertools import pairwise
 
 _PT = {
     "dois": 2,
@@ -73,6 +74,15 @@ _COUNT = re.compile(
     rf"|(?(these)(?!(?:{_LINKS}|{_NOT_POINTS})\b)[^\W\d]+|(?!)))",
     re.IGNORECASE,
 )
+_NAMED = re.compile(r"\s+(?:[\w-]+\s+){0,2}[\w-]+\s*[:,(]\s*(?P<names>[^.!?\n]+)")
+_BETWEEN_NAMES = re.compile(r",\s+(?:(?:e|and)\s+)?|\s+(?:e|and)\s+")
+_ANY_NUMBER = re.compile(
+    rf"(?<!\w)(?:{'|'.join(_VALUES)}|\d{{1,2}})(?!\w)", re.IGNORECASE
+)
+_ANY_COUNT = re.compile(
+    rf"(?<!\$ ){_NUMBER}{_GAP}(?!(?:{_LINKS}|{_NOT_POINTS})\b)(?P<noun>[^\W\d]+)",
+    re.IGNORECASE,
+)
 _ABOUT_BEFORE = re.compile(
     r"(?:\b(?:mais|menos|cerca|perto|além) de|\b(?:dos|das|até|quase|em|sem|ou|a|e)"
     r"|\b(?:more|less|fewer) than|\b(?:of the|out of|about|nearly|over|up to)"
@@ -84,6 +94,49 @@ _OF_A_NAME_AFTER = re.compile(
     r"^(?:\s+[a-zà-ÿ]+){0,2}?\s+(?:d[aeo]s?|pel[ao]s?|n[ao]s?|of|by|from|in)"
     r"\s+(?:the\s+)?[A-ZÀ-Ý]"
 )
+
+_ITEM_NOUN_WORDS = (
+    "ajustes alertas aprendizados atitudes avisos checagens coisas conselhos "
+    "cuidadinhos cuidados dicas erros escolhas fatos gestos hábitos ideias itens "
+    "jeitos lembretes lições maneiras mitos motivos passinhos passos perguntas "
+    "pontos práticas razões segredos sinais tópicos truques verificações vilões "
+    "adjustments checks choices culprits errors facts habits ideas items lessons "
+    "mistakes moves myths pointers points practices questions reasons reminders "
+    "secrets signs steps takeaways things tips tricks warnings ways "
+)
+_ITEM_NOUNS = frozenset(_ITEM_NOUN_WORDS.split())
+"""What a carousel is made of. A cover that counts changes, rules, risks or stages may
+report a fact, so those are left out."""
+
+_OPENS = re.compile(
+    r"(?:^|[.!?:\n])\s*"
+    r"(?:(?:aprenda|aqui estão|confira|conheça|corrija|descubra|evite|faça|guarde|leia"
+    r"|leve|revise|salve|são|siga|use|veja"
+    r"|avoid|check|fix|follow|here are|keep|learn|meet|review|save|see|take|try)\s+)?"
+    r"(?:(?:as|os|meus|minhas|seus|suas|my|the|your)\s+)?$",
+    re.IGNORECASE,
+)
+_MARKS = re.compile(r"\*\*|</?strong>", re.IGNORECASE)
+_THESE = re.compile(r"\b(?:estas|estes|essas|esses|these|those)\s+$", re.IGNORECASE)
+_WORD = re.compile(r"[^\W_]+")
+_NUMBERED = re.compile(
+    r"\s*(?:\*\*|<strong>)?#?(?P<place>\d{1,2})\s*(?:[.):\u2013\u2014-]|º|ª)\s"
+)
+_PLACES = (
+    "primeiro primeira first",
+    "segundo segunda second",
+    "terceiro terceira third",
+    "quarto quarta fourth",
+    "quinto quinta fifth",
+    "sexto sexta sixth",
+    "sétimo sétima seventh",
+    "oitavo oitava eighth",
+    "nono nona ninth",
+    "décimo décima tenth",
+)
+_ORDINALS = {
+    word: place for place, words in enumerate(_PLACES, 1) for word in words.split()
+}
 
 
 @dataclass(frozen=True)
@@ -103,12 +156,74 @@ def promised_counts(text: str) -> tuple[PromisedCount, ...]:
             continue
         if _OF_A_NAME_AFTER.match(text[match.end() :]):
             continue
-        number = match["number"].casefold()
-        value = _VALUES.get(number) or int(number)
+        value = _value(match["number"])
         found.append(
             PromisedCount(value, match["noun"].casefold(), match.span("number"))
         )
     return tuple(found)
+
+
+def announces_items(text: str, promised: PromisedCount) -> bool:
+    """Whether ``text`` opens a sentence with a number of items, as a cover does.
+
+    "5 erros que..." and "Confira os 5 erros" do, and so does "estes 5 erros". "A lei
+    pune 5 erros" says something about the subject.
+    """
+    noun = _MARKS.sub("", promised.noun).split()
+    is_item = any(word in _ITEM_NOUNS for word in noun) or noun[0].startswith("formas")
+    before = _MARKS.sub("", text[: promised.span[0]])
+    return is_item and bool(_THESE.search(before) or _OPENS.search(before))
+
+
+def names_them(text: str, promised: PromisedCount) -> bool:
+    """Whether the sentence goes on to name as many things as it counts."""
+    after = _MARKS.sub("", text[promised.span[1] :])
+    named = _NAMED.match(after)
+    if named is None:
+        return False
+    return len(_BETWEEN_NAMES.split(named["names"])) == promised.value
+
+
+def ordinals_said(text: str) -> frozenset[int]:
+    """The places ``text`` gives its item: "primeiro erro", "mistake five", "3. Mix"."""
+    words = _WORD.findall(_MARKS.sub("", text).casefold())
+    numbered = _NUMBERED.match(text)
+    return frozenset(
+        [_ORDINALS[word] for word in words if word in _ORDINALS]
+        + ([int(numbered["place"])] if numbered else [])
+        + [
+            _VALUES[after]
+            for noun, after in pairwise(words)
+            if after in _VALUES and _is_one_item(noun)
+        ]
+    )
+
+
+def _is_one_item(word: str) -> bool:
+    return f"{word}s" in _ITEM_NOUNS
+
+
+def the_only_count(text: str, value: int) -> PromisedCount | None:
+    """The one place where ``text`` counts ``value`` of something, whatever it is.
+
+    For the translation of a promise. A price, a time, a share or a number said twice
+    gives none.
+    """
+    found = [
+        match
+        for match in _ANY_COUNT.finditer(text)
+        if _value(match["number"]) == value
+        and not _ABOUT_BEFORE.search(text[: match.start()])
+    ]
+    said = [match for match in _ANY_NUMBER.finditer(text) if _value(match[0]) == value]
+    if len(found) != 1 or len(said) != 1:
+        return None
+    (match,) = found
+    return PromisedCount(value, match["noun"].casefold(), match.span("number"))
+
+
+def _value(number: str) -> int:
+    return _VALUES.get(number.casefold()) or int(number)
 
 
 def _written_like(original: str, count: int) -> str:
@@ -132,4 +247,12 @@ def with_count(text: str, promised: PromisedCount, count: int) -> str:
     return text[:start] + _written_like(text[start:end], count) + text[end:]
 
 
-__all__ = ["PromisedCount", "promised_counts", "with_count"]
+__all__ = [
+    "PromisedCount",
+    "announces_items",
+    "names_them",
+    "ordinals_said",
+    "promised_counts",
+    "the_only_count",
+    "with_count",
+]
