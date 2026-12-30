@@ -34,7 +34,7 @@ from rag_backend.domain.constants.rule_words_pt import (
     DOUBLE_NEGATION_PT,
     RULE_WORDS_PT,
 )
-from rag_backend.domain.kept_facts import FactChanges
+from rag_backend.domain.kept_facts import NO_CHANGES, FactChanges
 
 _WORDS: dict[str, tuple[RuleWords, AbsoluteWords]] = {
     LOCALE_PT: (RULE_WORDS_PT, ABSOLUTE_WORDS_PT),
@@ -180,19 +180,28 @@ def _lost_in(before: str, after: str, words: RuleWords) -> list[_Found]:
     return lost + _missing(_of(old, _DENIALS), _of(new, _DENIALS))
 
 
-def _brought_in(
+def _promises(
     before: str, after: str, words: tuple[RuleWords, AbsoluteWords]
-) -> list[_Found]:
+) -> FactChanges:
+    """The promises that came in, and each "always" or "never" that went."""
     old, new = _absolutes_of(before, words), _absolutes_of(after, words)
+    lost: list[_Found] = []
     brought: list[_Found] = []
     for kind in AbsoluteKind:
         had = [each for each in old if each.kind is kind]
-        brought += _missing([each for each in new if each.kind is kind], had)
-    return brought
+        has = [each for each in new if each.kind is kind]
+        brought += _missing(has, had)
+        if kind is not AbsoluteKind.GUARANTEE:
+            lost += _missing(had, has)
+    return FactChanges(_told(lost), _told(brought))
 
 
 def _told(found: Sequence[_Found]) -> tuple[str, ...]:
-    return tuple(dict.fromkeys(each.told for each in found))
+    return tuple(each.told for each in found)
+
+
+def _unique(told: tuple[str, ...]) -> tuple[str, ...]:
+    return tuple(dict.fromkeys(told))
 
 
 def changed_rules(
@@ -203,13 +212,12 @@ def changed_rules(
     Both are the parts of one slide in the same order, each compared with its own.
     """
     words = _WORDS[locale]
-    lost: list[_Found] = []
-    brought: list[_Found] = []
+    changes = NO_CHANGES
     for old, new in zip_longest(before, after, fillvalue=""):
         pair = _plain(old), _plain(new)
-        lost += _lost_in(*pair, words[0])
-        brought += _brought_in(*pair, words)
-    return FactChanges(_told(lost), _told(brought))
+        changes += FactChanges(_told(_lost_in(*pair, words[0])))
+        changes += _promises(*pair, words)
+    return FactChanges(*map(_unique, (changes.lost, changes.added)))
 
 
 __all__ = ["changed_rules"]

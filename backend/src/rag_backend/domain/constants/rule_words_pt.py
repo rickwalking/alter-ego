@@ -51,7 +51,10 @@ RULE_WORDS_PT: RuleWords = (
     ),
     (RuleKind.SOME, (r"alguns", r"algumas", r"cert[oa]s")),
     (RuleKind.LIKELY, (r"provavelmente", r"prová(?:vel|veis)")),
-    (RuleKind.RARELY, (r"raramente", r"dificilmente", r"quase nunca", r"improváve\w+")),
+    (
+        RuleKind.RARELY,
+        (r"raramente", r"rar[oa]s?", r"dificilmente", r"quase nunca", r"improváve\w+"),
+    ),
     (
         RuleKind.USUAL,
         (

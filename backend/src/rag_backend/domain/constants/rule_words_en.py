@@ -38,7 +38,10 @@ RULE_WORDS_EN: RuleWords = (
     ),
     (RuleKind.SOME, (r"some", r"a few")),
     (RuleKind.LIKELY, (r"likely", r"probabl[ey]")),
-    (RuleKind.RARELY, (r"unlikely", r"rarely", r"hardly", r"seldom", r"almost never")),
+    (
+        RuleKind.RARELY,
+        (r"unlikely", r"rarely", r"rare", r"hardly", r"seldom", r"almost never"),
+    ),
     (
         RuleKind.USUAL,
         (
