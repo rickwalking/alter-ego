@@ -3,23 +3,20 @@
 from __future__ import annotations
 
 from rag_backend.application.services.carousel_template.families.blocks import (
-    SLIDE_HEIGHT,
-    SLIDE_WIDTH,
     Look,
     Place,
-    drawing,
-    source_block,
     text_block,
 )
 from rag_backend.application.services.carousel_template.families.contract import (
     FamilySlide,
 )
+from rag_backend.application.services.carousel_template.families.foot import (
+    source_strip,
+)
 from rag_backend.application.services.carousel_template.families.type_fit import (
     Face,
-    Room,
     SetText,
     Type,
-    fit,
 )
 
 BRUSH = Face("Knewave", 400, "knewave-400.json")
@@ -35,12 +32,6 @@ MARGIN = 62
 
 SMALLEST_BOLD = 34
 """12 pixels on a phone, where a slide is 390 wide: no text to read is smaller."""
-
-_CREDIT_ROOM = 62
-"""What the author of a photo takes at its foot."""
-
-_IMPRINT, _IMPRINT_TYPE, _SMALLEST_IMPRINT = 54, 28, 24
-"""The strip a printer signs a poster on, which here names the source."""
 
 HIGH_TAG = 66
 """Where a label is stuck on a slide that starts with its photo, under the author."""
@@ -71,29 +62,9 @@ def head_room(size: int, width: float) -> float:
     return width * _RISE + size * _ACCENT
 
 
-def floor_of(slide: FamilySlide) -> int:
-    """Where the poster ends: at the end of the slide, or at the printer's strip."""
-    return SLIDE_HEIGHT - (_IMPRINT if slide.source else 0)
-
-
-def low_credit(slide: FamilySlide) -> int:
-    """Where the author of a photo at the foot of the poster is named."""
-    return floor_of(slide) - _CREDIT_ROOM
-
-
 def imprint(slide: FamilySlide) -> str:
-    """The strip along the foot with the source of the slide; nothing without one."""
-    if not slide.source:
-        return ""
-    top, width = floor_of(slide), SLIDE_WIDTH - 2 * MARGIN
-    size = fit(
-        slide.source,
-        bold(_IMPRINT_TYPE, _SMALLEST_IMPRINT),
-        Room(width - _IMPRINT_TYPE * 4, _IMPRINT),
-    ).size
-    strip = f'<path class="ink" d="M0 {top} H{SLIDE_WIDTH} V{SLIDE_HEIGHT} H0Z"/>'
-    place = Place(MARGIN, top + (_IMPRINT - size * BOLD_LEADING) / 2 + 2, width)
-    return drawing(strip) + source_block(slide, Look("p", "bold imprint", size), place)
+    """The strip a printer signs a poster on, which here names the source."""
+    return source_strip(slide, bold(SMALLEST_BOLD), MARGIN)
 
 
 def title(text: str, laid: SetText, place: Place) -> str:
@@ -118,10 +89,8 @@ __all__ = [
     "TAG_RISE",
     "bold",
     "brush",
-    "floor_of",
     "head_room",
     "imprint",
-    "low_credit",
     "title",
     "words",
 ]

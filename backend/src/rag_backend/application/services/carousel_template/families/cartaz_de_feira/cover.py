@@ -15,6 +15,9 @@ from rag_backend.application.services.carousel_template.families.contract import
     DrawnSlide,
     FamilySlide,
 )
+from rag_backend.application.services.carousel_template.families.foot import (
+    floor_of,
+)
 from rag_backend.application.services.carousel_template.families.type_fit import (
     Room,
     SetText,
@@ -26,7 +29,6 @@ from .lettering import (
     MARGIN,
     bold,
     brush,
-    floor_of,
     head_room,
     imprint,
     title,

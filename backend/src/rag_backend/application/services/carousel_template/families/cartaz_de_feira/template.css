@@ -1,7 +1,8 @@
 .ig-slide-inner{--y:#ffd21f;--r:#d3201a;--g:#0f6b3c;--cream:#fff3c9;--ink:#23180f;
   --ground:var(--y);--text:var(--ink);--accent:var(--r);background:var(--ground);color:var(--text)}
 .yellow{fill:var(--y);color:var(--y)}.red{fill:var(--r);color:var(--r)}
-.ink{fill:var(--ink)}.ig-slide-inner .imprint{color:var(--cream);white-space:nowrap}
+.strip{fill:var(--ink)}.source{color:var(--cream);white-space:nowrap;
+  font-family:"Baloo 2",sans-serif;font-weight:700;line-height:1.16}
 .green{fill:var(--g);color:var(--g)}
 .shapes .brush{fill:currentColor}
 .brush,.item-title{font-family:Knewave,cursive;font-weight:400;line-height:.95}

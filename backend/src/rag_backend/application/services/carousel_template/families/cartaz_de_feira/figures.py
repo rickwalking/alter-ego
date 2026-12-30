@@ -23,6 +23,10 @@ from rag_backend.application.services.carousel_template.families.contract import
     Quote,
     first_that_fits,
 )
+from rag_backend.application.services.carousel_template.families.foot import (
+    floor_of,
+    low_credit,
+)
 from rag_backend.application.services.carousel_template.families.type_fit import (
     Room,
     SetText,
@@ -36,10 +40,8 @@ from .lettering import (
     TAG_RISE,
     bold,
     brush,
-    floor_of,
     head_room,
     imprint,
-    low_credit,
     title,
     words,
 )

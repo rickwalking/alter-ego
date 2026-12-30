@@ -56,7 +56,8 @@ class Picture:
 class FamilySlide:
     """One slide to draw: its words, its picture and its place in the deck.
 
-    ``turn`` counts the slides of the same kind before it, so that a family can change
+    ``number`` is its place among the ``total`` slides of the deck. ``turn`` counts the
+    slides of the same kind before it, so that a family can change
     the composition. ``source`` is the name of the source a slide gives, which every
     composition has a place for. ``order`` numbers the slides that argue one after
     another; None is one that is no part of that row.
@@ -72,6 +73,8 @@ class FamilySlide:
     identity: SlideIdentity | None = None
     language: str = ""
     source: str = ""
+    number: int = 1
+    total: int = 1
     turn: int = 0
     order: int | None = None
 

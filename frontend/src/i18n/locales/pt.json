@@ -1034,6 +1034,10 @@
         "cartaz_de_feira": {
           "name": "Cartaz de feira",
           "desc": "Letra de pincel, papel rasgado e cores chapadas de cartaz pintado à mão."
+        },
+        "parede_de_numeros": {
+          "name": "Parede de números",
+          "desc": "O gráfico ocupa o slide inteiro e o número é o título. Para finanças e comparações."
         }
       }
     }

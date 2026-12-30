@@ -67,6 +67,16 @@ Feature: Draw a carousel with a design family
     Then every composition shows it at the foot, over no other text
     And a slide without one keeps the place for its own texts
 
+  Scenario: A figure is as large as its number
+    Given the wall of numbers and three amounts in the same unit
+    Then the greatest one is drawn largest and the others in proportion
+    But numbers that do not compare are all drawn alike
+
+  Scenario: A photo is seen through the chart
+    Given the wall of numbers and a slide with a picture
+    Then the picture is cut to the columns or to the area under the curve
+    And without a picture the same shapes are drawn in the colours of the design
+
   Scenario: The family's letters do not come
     When the letters cannot be loaded
     Then no files are made and the reason is said

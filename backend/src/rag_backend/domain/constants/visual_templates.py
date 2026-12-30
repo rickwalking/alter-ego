@@ -5,8 +5,9 @@ from typing import Literal, get_args
 TEMPLATE_NEON_SHELL = "neon_shell"
 TEMPLATE_ETIQUETA = "etiqueta"
 TEMPLATE_CARTAZ_DE_FEIRA = "cartaz_de_feira"
+TEMPLATE_PAREDE_DE_NUMEROS = "parede_de_numeros"
 
-DesignFamily = Literal["cartaz_de_feira"]
+DesignFamily = Literal["cartaz_de_feira", "parede_de_numeros"]
 FAMILY_TEMPLATES: frozenset[str] = frozenset(get_args(DesignFamily))
 """The design families a person picks for one carousel of the personal studio."""
 
@@ -39,6 +40,7 @@ __all__ = [
     "TEMPLATE_CARTAZ_DE_FEIRA",
     "TEMPLATE_ETIQUETA",
     "TEMPLATE_NEON_SHELL",
+    "TEMPLATE_PAREDE_DE_NUMEROS",
     "VISUAL_TEMPLATE_CHARS",
     "DesignFamily",
 ]

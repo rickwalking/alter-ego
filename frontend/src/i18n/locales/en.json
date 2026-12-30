@@ -1034,6 +1034,10 @@
         "cartaz_de_feira": {
           "name": "Street-market poster",
           "desc": "Brush lettering, torn paper and the flat colours of a hand-painted poster."
+        },
+        "parede_de_numeros": {
+          "name": "Wall of numbers",
+          "desc": "The chart fills the slide and the number is the title. For money and comparisons."
         }
       }
     }
