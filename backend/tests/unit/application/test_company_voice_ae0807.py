@@ -32,6 +32,7 @@ from rag_backend.application.services.carousel.slide_fix_types import (
     SlideIssue,
     SlideTarget,
 )
+from rag_backend.domain.claim_figures import unsupported_figures
 from rag_backend.domain.constants.prompt_packs import PromptCapability
 from rag_backend.domain.models.prompt_scope import PackVoice, PromptScope
 from rag_backend.modules.business_profile import deployed_profile, new_studio_key
@@ -122,6 +123,7 @@ def test_the_try_of_a_company_with_a_file_knows_its_rules() -> None:
     scope = _scope(_PACKS[0])
     text = _words(render_scoped(scope, PromptCapability.VOICE_REWRITE, values).text)
     assert "Cada condição, exceção e prazo do texto de hoje continua inteiro" in text
+    assert "Uma proibição continua proibição" in text
     assert 'sem "eu", sem elogio, sem promessa, sem recomendar produto' in text
 
 
@@ -154,6 +156,8 @@ async def test_a_slide_held_by_its_voice_is_told_afresh(pack: str) -> None:
     asked = _words(rewriter.prompts[0])
     assert "Tell the whole slide again, the heading included" in asked
     assert "Every name, number, deadline, condition and exception stays" in asked
+    assert "What is forbidden stays forbidden" in asked
+    assert "An action the reader takes stays an action" in asked
     assert "A voice_note suggests words" not in asked
 
 
@@ -252,3 +256,20 @@ def test_a_planned_point_keeps_its_title_and_text(point: object, kept: str) -> N
     """Scenario: Planned points with a title and a text are kept"""
     (slide,) = normalize_editorial_outline([{"title": "T", "key_points": [point, {}]}])
     assert slide["key_points"] == [kept]
+
+
+@pytest.mark.parametrize(
+    ("text", "refused"),
+    [
+        ("O prazo é de 1 ano.", []),
+        ("O prazo é de um ano.", []),
+        ("The deadline is 1 year.", []),
+        ("The policyholder has one year.", []),
+        ("O prazo é de 2 anos.", ["2 anos"]),
+        ("The deadline is 1 month.", ["1 month"]),
+    ],
+)
+def test_one_year_is_found_in_the_law(text: str, refused: list[str]) -> None:
+    """Scenario: A deadline of one year is found in the law"""
+    law = "Prescrevem: II - em 1 (um) ano, contado da recusa; III - em 3 (três) anos."
+    assert unsupported_figures(text, law) == refused

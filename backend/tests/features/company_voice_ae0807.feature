@@ -69,3 +69,9 @@ Feature: A company's slides reach the voice limit before the review (AE-0807)
     Given a plan whose points have a title and a text each
     When the plan is stored
     Then each point keeps both
+
+  Scenario: A deadline of one year is found in the law
+    Given a law that says "1 (um) ano"
+    When a slide says one year, in Portuguese or in English
+    Then the figure has its source
+    And a deadline the law does not have is still refused

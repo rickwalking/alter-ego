@@ -32,6 +32,11 @@ template: |
   - A term of the trade becomes the everyday word, or gets its meaning in the same sentence.
   - Every name, number, deadline, condition and exception stays, each with the rule it belongs to.
     "May" and "in general" stay too. No reason, link or consequence that the copy does not state.
+  - What is forbidden stays forbidden: "cannot be required" never becomes "check whether it is
+    required". What the law says stays with the law, and what the contract says with the contract.
+  - An action the reader takes stays an action with its verb ("Ask for..."), and a statement stays a
+    statement. No slide becomes a list of labels.
+  - A word with a legal effect of its own keeps it: a deadline that is suspended is not interrupted.
   - The voice notes show what the judge heard. They are not a list of words to swap.
   {% else %}
   A voice_note suggests words. Follow it only where the slide still says the same as before
