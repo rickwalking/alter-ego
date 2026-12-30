@@ -1,6 +1,6 @@
 # AE-0812 — More free libraries of photos in the slide editor
 
-Status: In Development
+Status: Review
 Tier: T2
 Priority: High
 Type: Feature
@@ -120,6 +120,7 @@ Openverse. "With Openverse" is an earlier run of the same day; only five subject
 ## Progress Log
 
 - 2026-12-30: libraries read, built, measured, and seen in a browser on a computer and at 390 pixels, also in a company.
+- 2026-12-30: every gate but mutation passed here, and all of them in the pull request.
 - 2026-12-30: Pexels and Pixabay were built from their documentation; nobody has tried them with a real key.
 
 ## Files Touched
