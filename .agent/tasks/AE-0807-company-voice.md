@@ -1,6 +1,6 @@
 # AE-0807 — A company's slides reach the voice limit before the review
 
-Status: In Development
+Status: Review
 Tier: T2
 Priority: High
 Type: Bug
@@ -36,14 +36,17 @@ judge reads them with the text. The automatic correction was told to keep the te
 
 ## Acceptance Criteria
 
-- [ ] WHEN a slide of a new company carousel scores under the limit THEN it SHALL be said again before the review, at most three times.
-- [ ] WHEN a new text loses or adds a name or a number THEN the text of before SHALL stay.
-- [ ] WHEN a company's plan is written THEN the prompt SHALL ask for titles in everyday words.
-- [ ] WHEN only the voice holds a slide THEN the correction SHALL be asked to tell it afresh, title included, with every fact, condition and deadline.
-- [ ] WHEN a company is made in the studio THEN it SHALL get the same.
-- [ ] WHEN a carousel exists already THEN its prompts SHALL not change.
-- [ ] WHEN the judge reads a slide THEN its prompt and voice guide SHALL be the ones of before.
-- [ ] Measured before and after with real models, for both kinds of company.
+- [x] WHEN a slide of a new company carousel scores under the limit THEN it SHALL be said again before the review, at most three times.
+- [x] WHEN a new text loses or adds a name or a number THEN the text of before SHALL stay.
+- [x] WHEN a company's plan is written THEN the prompt SHALL ask for titles in everyday words.
+- [x] WHEN only the voice holds a slide THEN the correction SHALL be asked to tell it afresh, title included, with every fact, condition and deadline.
+- [x] WHEN a company is made in the studio THEN it SHALL get the same.
+- [x] WHEN a carousel exists already THEN its prompts SHALL not change.
+- [x] WHEN the judge reads a slide THEN its prompt and voice guide SHALL be the ones of before.
+- [x] Measured before and after with real models, for both kinds of company.
+
+- [x] WHEN a planned point comes with a title and a text THEN it SHALL be kept.
+- [x] WHEN a law says "1 (um) ano" THEN a slide that says one year SHALL have its source.
 
 ## Gherkin Scenarios
 
@@ -63,10 +66,16 @@ judge reads them with the text. The automatic correction was told to keep the te
 ## Progress Log
 
 - 2026-12-30: ticket created.
+- 2026-12-30: two faults found while measuring. The planner sometimes gives a point as a title and a text, and the point
+  was dropped, so the slide had no facts. The claims check did not read "1 (um) ano" as one year.
+- 2026-12-30: a first round kept names and numbers but turned one ban into a check, so the new texts forbid that. The
+  company with a file was measured again.
 
 ## Files Touched
 
-Pending.
+- `backend/src/rag_backend/agents/prompts/` (`business/v6`, `studio/v2`, their packs)
+- `backend/src/rag_backend/application/services/carousel/` (`slide_fix_*`, `outline_normalize.py`, `outline_by_mode.py`)
+- `backend/src/rag_backend/domain/claim_figures.py`
 
 ## Test Evidence
 
