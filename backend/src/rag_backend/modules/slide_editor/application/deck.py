@@ -179,14 +179,26 @@ def _finished_records(rows: Sequence[CarouselSlide]) -> tuple[Record, ...]:
     return tuple(records)
 
 
+def _was_sent_back(source: CarouselSource) -> bool:
+    """Whether the final review sent the carousel back to its slides.
+
+    Its earlier files stay, so its status goes on saying that it is completed. The row
+    has to agree with the workflow: the stored workflow of an older finished carousel
+    may have stopped before its end.
+    """
+    phases = (source.project.current_phase, source.state.get(_CURRENT_PHASE))
+    return all(phase in _STAGES for phase in phases)
+
+
 def open_deck(source: CarouselSource) -> EditorDeck:
     """The deck of a carousel whose slides are written.
 
-    One whose files could not be made opens too: a slide may be the reason.
+    One whose files could not be made opens too: a slide may be the reason. One that was
+    sent back opens like before its first files, with the texts its workflow has now.
     """
     project = source.project
     written = project.status == CarouselStatus.COMPLETED or misses_files(project)
-    if written and source.rows:
+    if written and source.rows and not _was_sent_back(source):
         return EditorDeck(source, EditorStage.FINISHED, _finished_records(source.rows))
     stage = _STAGES.get(str(source.state.get(_CURRENT_PHASE) or ""))
     if stage is None:
