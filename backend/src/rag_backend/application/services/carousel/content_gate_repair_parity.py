@@ -8,7 +8,7 @@ they said, so the deck stays blocked instead of saying two different things.
 from __future__ import annotations
 
 import json
-from collections.abc import Mapping, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, replace
 
 from rag_backend.application.services.carousel.bilingual_parity import (
@@ -36,7 +36,6 @@ from rag_backend.domain.constants.workflow_state_fields import (
     STATE_FIELD_SLIDE_INDEX,
 )
 from rag_backend.domain.models.carousel_presentation import (
-    SlideValidationReport,
     SlideValidationViolation,
 )
 
@@ -78,11 +77,13 @@ class Comparison:
     slides: frozenset[int] = frozenset()
     asked: frozenset[str] = frozenset()
 
-    def to_ask(self, report: SlideValidationReport) -> list[SlideValidationViolation]:
+    def to_ask(
+        self, violations: Iterable[SlideValidationViolation]
+    ) -> list[SlideValidationViolation]:
         """The gaps that do not block and were not asked for yet."""
         return [
             each
-            for each in doubtful_gaps(report.violations, self.slides)
+            for each in doubtful_gaps(violations, self.slides)
             if target_id(each.slide_index or 0, each.locale or "", each.field or "")
             not in self.asked
         ]

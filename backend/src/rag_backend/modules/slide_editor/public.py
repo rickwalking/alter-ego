@@ -25,6 +25,7 @@ from rag_backend.modules.slide_editor.application.drawing import (
 )
 from rag_backend.modules.slide_editor.application.own_phrases import (
     banned_in_own_words,
+    left_in_english,
 )
 from rag_backend.modules.slide_editor.application.photos import (
     FoundPhotos,
@@ -211,6 +212,7 @@ __all__ = [
     "hidden_texts",
     "hold_carousel",
     "keep_picture",
+    "left_in_english",
     "look_with_added",
     "newest_by_slide",
     "newly_approved",

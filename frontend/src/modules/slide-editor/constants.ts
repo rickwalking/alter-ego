@@ -201,6 +201,7 @@ export const OWN_ISSUE_CODES: ReadonlySet<string> = new Set([
   "claim_law_unsourced",
   "claim_forbidden_phrase",
   "own_banned_phrase",
+  "phrase_not_translated",
 ]);
 
 /** What the panel beside the slide shows. */

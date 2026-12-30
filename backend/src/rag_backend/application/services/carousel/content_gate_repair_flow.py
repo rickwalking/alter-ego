@@ -12,7 +12,8 @@
   visible slide copy changed.
 
 Fresh drafts are also compared between the languages: a text that gives other figures,
-or was only copied, is asked for once although it does not hold the slide.
+was only copied or kept a Portuguese phrase of the voice, is asked for once although it
+does not hold the slide.
 """
 
 from __future__ import annotations
@@ -49,6 +50,9 @@ from rag_backend.application.services.carousel.slop_gate import (
 from rag_backend.application.services.carousel.structure_fill import (
     outline_from_state,
 )
+from rag_backend.application.services.carousel.voice_phrase_check import (
+    left_phrase_violations,
+)
 from rag_backend.domain.constants.carousel_presentation import SEVERITY_BLOCKER
 from rag_backend.domain.constants.content_gate_repair import (
     GATE_REVISION_NOTE_HEADER,
@@ -62,6 +66,7 @@ from rag_backend.domain.constants.workflow_state_fields import (
     STATE_FIELD_SLIDE_INDEX,
     STATE_FIELD_VIOLATIONS,
 )
+from rag_backend.domain.models.carousel_presentation import SlideValidationViolation
 
 _SEVERITY_KEY = "severity"
 _CODE_KEY = "code"
@@ -75,7 +80,8 @@ class GateRepairContext:
     """The repairer (None: repair off), the author's style guide, the project.
 
     ``compare`` also repairs texts that say something else in each language, on the
-    slides in ``scope`` (None: every slide).
+    slides in ``scope`` (None: every slide). ``phrases`` are the voice's own ones, which
+    the English text says in English.
     """
 
     repairer: GateFieldRepairer | None
@@ -83,6 +89,7 @@ class GateRepairContext:
     project_id: str = ""
     compare: bool = False
     scope: frozenset[int] | None = None
+    phrases: tuple[str, ...] = ()
 
 
 def _blocking_gate(source: Mapping[str, object]) -> Mapping[str, object] | None:
@@ -117,6 +124,15 @@ def _comparison(
     return Comparison(indices if context.scope is None else indices & context.scope)
 
 
+def _own_findings(
+    state: Mapping[str, object],
+    phrases: tuple[str, ...],
+    slides: list[dict[str, object]],
+) -> list[SlideValidationViolation]:
+    """What the carousel's profile and voice find, next to the shared rules."""
+    return [*slop_violations(state, slides), *left_phrase_violations(phrases, slides)]
+
+
 async def repair_blocked_content_gate(
     state: Mapping[str, object],
     updates: Mapping[str, object],
@@ -134,10 +150,11 @@ async def repair_blocked_content_gate(
     if context.repairer is None or not slides:
         return {}
     comparison = _comparison(context, slides)
-    held = _blocking_gate(merged) is not None or bool(slop_blockers(merged, slides))
-    if not held and not comparison.to_ask(
-        validate_localized_slides(slides, policy_version=_policy_version(merged))
-    ):
+    own_check = partial(_own_findings, merged, context.phrases)
+    own = own_check(slides)
+    report = validate_localized_slides(slides, policy_version=_policy_version(merged))
+    held = _blocking_gate(merged) is not None or any(each.is_blocker for each in own)
+    if not held and not comparison.to_ask([*report.violations, *own]):
         return {}
     outcome = await run_gate_repair(
         GateRepairCommand(
@@ -147,7 +164,7 @@ async def repair_blocked_content_gate(
             style_guide=context.style_guide,
             project_id=context.project_id,
             outline=outline_from_state(merged),
-            profile_check=partial(slop_violations, merged),
+            profile_check=own_check,
             comparison=comparison,
         )
     )

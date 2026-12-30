@@ -36,6 +36,7 @@ The two languages of a slide are also compared (`bilingual_parity`, AE-0781), in
 | `translation_not_english` | a point that is the Portuguese text copied (names excepted) | blocker with a Portuguese accent or word, else warning |
 | `wrong_language` | a Portuguese text written in English, or the reverse (`domain/text_language.py`): 3+ words, two signs of the other language, one of them a pronoun, verb or link, and at most a third as many of its own. Names, quotes, addresses, acronyms and shared terms ("human in the loop") are not read | blocker |
 | `translation_differs` | other figures ("8 mil", "8k" and "8,000" are the same one), a question in one language only, or less than 45% of the other text's length | warning |
+| `phrase_not_translated` (AE-0798) | a phrase of the voice's `preferred_phrases` left in Portuguese in the English text (`domain/voice_phrases.py`). A phrase with a Portuguese word or accent is found anywhere; one that could be either language ("gente", "real") only as the first word of a sentence, before a comma, when the Portuguese text has it too. Quotes, handles, addresses and names are not read. The gate repair and the editor know the voice; the stored report does not have this code | warning |
 
 After drafting, the gate repair asks for each warning once; what stays is shown to the owner. The closing line is the
 editor's.

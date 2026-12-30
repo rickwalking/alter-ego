@@ -36,6 +36,7 @@ from rag_backend.domain.constants.carousel_autofix import (
     PORTUGUESE_MARKERS,
 )
 from rag_backend.domain.constants.carousel_presentation import (
+    VIOLATION_PHRASE_NOT_TRANSLATED,
     VIOLATION_TRANSLATION_DIFFERS,
     VIOLATION_TRANSLATION_MISSING,
     VIOLATION_TRANSLATION_NOT_ENGLISH,
@@ -173,7 +174,11 @@ def doubtful_gaps(
     violations: Iterable[SlideValidationViolation], slides: frozenset[int]
 ) -> list[SlideValidationViolation]:
     """The gaps of ``slides`` that do not block, and so would never be asked for."""
-    codes = {VIOLATION_TRANSLATION_DIFFERS, VIOLATION_TRANSLATION_NOT_ENGLISH}
+    codes = {
+        VIOLATION_PHRASE_NOT_TRANSLATED,
+        VIOLATION_TRANSLATION_DIFFERS,
+        VIOLATION_TRANSLATION_NOT_ENGLISH,
+    }
     return [
         each
         for each in violations

@@ -3296,6 +3296,7 @@
       "claim_law_unsourced": "Diz o que a lei manda, mas não mostra a fonte. Tire a afirmação ou peça uma revisão com a fonte.",
       "claim_forbidden_phrase": "Esta frase não é permitida.",
       "own_banned_phrase": "Está na sua lista de frases proibidas. Troque, ou deixe assim mesmo:",
+      "phrase_not_translated": "Palavras suas ficaram em português no texto em inglês. Diga em inglês, ou deixe assim mesmo:",
       "point_empty": "Um ponto ou texto seu está vazio. Escreva nos dois idiomas ou apague.",
       "label_too_long": "A etiqueta tem letras demais. Encurte.",
       "too_many_points": "O slide mostra até quatro pontos. Apague os outros.",

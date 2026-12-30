@@ -315,7 +315,7 @@ async def _round(
     slides, filled = _fill_structure(slides, command)
     slides = [with_empty_points(slide, policy) for slide in slides]
     report = _validate(slides, command)
-    differing = command.comparison.to_ask(report)
+    differing = command.comparison.to_ask(report.violations)
     if not report.blocking and not outdated and not differing:
         return None
     blockers = [violation for violation in report.violations if violation.is_blocker]
