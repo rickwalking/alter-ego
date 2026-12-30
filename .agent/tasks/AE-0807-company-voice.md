@@ -1,6 +1,6 @@
 # AE-0807 — A company's slides reach the voice limit before the review
 
-Status: Review
+Status: Dev Complete
 Tier: T2
 Priority: High
 Type: Bug
