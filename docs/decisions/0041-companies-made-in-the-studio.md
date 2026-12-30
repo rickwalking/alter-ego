@@ -37,7 +37,7 @@ needs a deploy.
 - `studio_companies` holds the key and the answers: name, handle, subject, audience, who speaks and two colors.
   `studio_profile(key, answers)` is the only place that turns them into a profile. It darkens or lightens colors until every
   text on a slide can be read, so any two colors work.
-- The prompts are one pack, `studio/v1`, that takes the subject and the audience from the profile. It names no trade.
+- The prompts are one pack (`studio/v1`, since AE-0807 `studio/v2`) that takes the subject and the audience from the profile. It names no trade.
 - Keys are `c-` and 12 random letters and digits. A listed company can never have such a key.
 - Carousels keep the profile they were made with, as before, so changed answers count for new ones only.
 - Publishing is off for every company.

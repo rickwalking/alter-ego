@@ -18,6 +18,7 @@ from collections.abc import Awaitable, Callable
 
 import httpx
 import pytest
+from structlog.testing import capture_logs
 
 from rag_backend.agents import research_enrichment
 from rag_backend.application.services.tools import research_fetch, research_tool
@@ -34,8 +35,10 @@ from rag_backend.application.services.tools.research_route_guard import (
 from rag_backend.domain.constants.url_safety import (
     CHROMIUM_DISABLE_DNS_PREFETCH,
     ERR_HTTP_STATUS,
+    LOG_PAGE_CUT,
     MEDIA_TYPE_TEXT_PLAIN,
     RESEARCH_REQUEST_HEADERS,
+    RESEARCH_TEXT_MAX_CHARS,
 )
 from tests.unit.application.test_research_route_guard import (
     _Browser,
@@ -159,6 +162,27 @@ async def test_plain_text_is_returned_without_chromium(
 
     assert text == "a < b plain notes"
     assert fake.launched is False
+
+
+# Scenario: A web page that is cut is logged (facts_not_cut_ae0809.feature)
+@pytest.mark.asyncio
+@pytest.mark.parametrize(("extra", "logged"), [(0, []), (3, [LOG_PAGE_CUT])])
+async def test_a_page_beyond_the_limit_is_cut_and_logged(
+    monkeypatch: pytest.MonkeyPatch, extra: int, logged: list[str]
+) -> None:
+    page = "a" * RESEARCH_TEXT_MAX_CHARS + "b" * extra
+
+    async def plain(url: str) -> FetchedDocument:
+        return FetchedDocument(
+            final_url=url, html=page, media_type=MEDIA_TYPE_TEXT_PLAIN
+        )
+
+    monkeypatch.setattr(research_tool, "fetch_public_document", plain)
+    with capture_logs() as logs:
+        text = await research_tool.PlaywrightResearchTool.scrape_url(f"{_BASE}/long")
+
+    assert text == "a" * RESEARCH_TEXT_MAX_CHARS
+    assert [each["event"] for each in logs] == logged
 
 
 # Scenario: The fetch sends browser headers and honours the page charset

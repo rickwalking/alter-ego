@@ -13,7 +13,10 @@ from typing import Protocol
 
 from langchain_core.language_models import BaseChatModel
 
-from rag_backend.agents.input_sanitizer import sanitize_llm_input
+from rag_backend.agents.input_sanitizer import (
+    sanitize_llm_input,
+    sanitize_source,
+)
 from rag_backend.agents.llm_json_retry import JsonRetryPolicy, ainvoke_json
 from rag_backend.agents.pov_persona_context import pov_persona_context
 from rag_backend.agents.pov_quote_context import quote_prompt_rows
@@ -102,7 +105,7 @@ class PovOutlineMixin:
                 "topic": sanitize_llm_input(request.topic),
                 "audience": sanitize_llm_input(request.audience),
                 "brief": sanitize_llm_input(request.brief),
-                "sources": "\n".join(sanitize_llm_input(s) for s in request.sources)
+                "sources": "\n".join(sanitize_source(s) for s in request.sources)
                 or NO_SOURCES,
                 "roles": list(request.roles),
                 "slide_count": len(request.roles),
@@ -165,7 +168,7 @@ class PovOutlineMixin:
                 "topic": sanitize_llm_input(request.topic),
                 "audience": sanitize_llm_input(request.audience),
                 "brief": sanitize_llm_input(request.brief),
-                "sources": "\n".join(sanitize_llm_input(s) for s in request.sources)
+                "sources": "\n".join(sanitize_source(s) for s in request.sources)
                 or NO_SOURCES,
             },
         )
