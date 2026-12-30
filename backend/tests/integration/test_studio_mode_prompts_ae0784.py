@@ -175,8 +175,12 @@ async def test_a_flat_slide_is_said_again_before_the_review(
     state = {**state, **await runner.ensure_for_phase(state)}
     state = {**state, "current_phase": "content"}
     state = {**state, **await runner.ensure_for_phase(state)}
-    assert len(model.of(_AGAIN)) == 8
-    assert {each["draft_text"] for each in state["slide_drafts"]} == {_SAID}
+    *spoken, last = state["slide_drafts"]
+    assert len(spoken) == len(model.of(_AGAIN)) == 7
+    assert {each["draft_text"] for each in spoken} == {_SAID}
+    assert last["slide_type"] == "cta"
+    assert last["draft_text"] != _SAID
+    assert len(state["persona_scores"]) == len(spoken)
     assert {each["overall"] for each in state["persona_scores"].values()} == {82}
 
 

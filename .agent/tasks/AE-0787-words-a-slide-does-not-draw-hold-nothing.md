@@ -53,6 +53,8 @@ carousels were held for them (scores 40 and 59), and a person could not see whic
 ## Progress Log
 
 - 2026-12-28: built with tests, then tried with a real model by a second session.
+- 2026-12-30: joined with main. A test of the content modes expected the last slide to be said again too; it now expects
+  the seven other slides, and the last one unchanged and without a score.
 
 ## Files Touched
 
@@ -64,3 +66,4 @@ carousels were held for them (scores 40 and 59), and a person could not see whic
 ## Test Evidence
 
 - `backend/tests/unit/application/test_undrawn_texts_ae0787.py`
+- `backend/tests/integration/test_studio_mode_prompts_ae0784.py`
