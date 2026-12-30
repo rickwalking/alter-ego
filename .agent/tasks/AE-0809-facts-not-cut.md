@@ -66,7 +66,7 @@ an angle bracket. It mostly joins words ("Evandro em 1905 e"), but a formula cha
 - [x] Injection phrases SHALL still be taken out of facts, and facts SHALL still be marked as data.
 - [x] Text people type SHALL keep its limit.
 - [ ] The existing timeouts SHALL hold, measured with the models of production.
-  The local stack answers with other models; there no check got slower than 51 seconds, of 300 to 360 allowed.
+  The local stack answers with other models; there no call took more than 63 seconds, of 300 to 360 allowed.
 
 ## Gherkin Scenarios
 
