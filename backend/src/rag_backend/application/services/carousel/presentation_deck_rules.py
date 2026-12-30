@@ -1,14 +1,19 @@
 """Deck-level presentation rules for contracts with roles.
 
-Per-slide validation cannot see the deck. These rules run once per deck and
-only for role contracts, so the
+Per-slide validation cannot see the deck. These rules run once per deck. The number of
+items a cover says is compared under every contract that requires points, as a warning:
+which slides show an item is not known for sure. The others are for role contracts, so the
 fixed v1-v3 decks keep exactly their previous reports. A role rule (hook word
 limit, first person, citation) fires only when the contract declares its severity.
 """
 
 from __future__ import annotations
 
+from rag_backend.application.services.carousel.announced_count import (
+    false_in_languages,
+)
 from rag_backend.application.services.carousel.localized_slide_builder import (
+    PRESENTATION_EN_KEY,
     PRESENTATION_PT_KEY,
     as_dict,
 )
@@ -24,9 +29,12 @@ from rag_backend.application.services.carousel.presentation_policy_types import 
     CarouselPresentationPolicy,
 )
 from rag_backend.domain.citations import CITATION_KEY, clean_citation
-from rag_backend.domain.constants.carousel import LANGUAGE_PT
+from rag_backend.domain.constants.carousel import LANGUAGE_EN, LANGUAGE_PT
 from rag_backend.domain.constants.carousel_presentation import (
+    SEVERITY_WARNING,
+    VIOLATION_ANNOUNCED_COUNT_FALSE,
     VIOLATION_SLIDE_COUNT_INVALID,
+    VIOLATION_SUMMARY_POINTS_MISSING,
 )
 from rag_backend.domain.constants.presentation_roles import (
     CITED_ROLES,
@@ -34,6 +42,9 @@ from rag_backend.domain.constants.presentation_roles import (
     VIOLATION_CITATION_MISSING,
     VIOLATION_FIRST_PERSON_MISSING,
     VIOLATION_HOOK_WORD_LIMIT,
+)
+from rag_backend.domain.constants.workflow_state_fields import (
+    STATE_FIELD_SLIDE_INDEX,
 )
 from rag_backend.domain.models.carousel_presentation import SlideValidationViolation
 
@@ -45,6 +56,10 @@ MSG_FIRST_PERSON_MISSING = (
     "Only {count} slides speak in the first person; write at least {minimum}"
 )
 MSG_CITATION_MISSING = "Slide {number} states a rule and names no source"
+MSG_ANNOUNCED_COUNT_FALSE = (
+    "The carousel shows {shown} of them, not {said}: write the true number"
+)
+_LOCALES = {PRESENTATION_PT_KEY: LANGUAGE_PT, PRESENTATION_EN_KEY: LANGUAGE_EN}
 _KEY_HEADING = "heading"
 _KEY_BODY = "body"
 
@@ -150,6 +165,29 @@ def role_violations(
     return violations
 
 
+def count_violations(
+    slides: list[dict[str, object]], policy: CarouselPresentationPolicy
+) -> list[SlideValidationViolation]:
+    """One for each number on the first or last slide that the deck does not show."""
+    if not _declares(policy, VIOLATION_SUMMARY_POINTS_MISSING):
+        return []
+    return [
+        SlideValidationViolation(
+            code=VIOLATION_ANNOUNCED_COUNT_FALSE,
+            message=MSG_ANNOUNCED_COUNT_FALSE.format(
+                shown=each.shown, said=each.promised.value
+            ),
+            slide_index=number if isinstance(number, int) else each.position + 1,
+            locale=_LOCALES[key],
+            field=each.field,
+            severity=SEVERITY_WARNING,
+        )
+        for key, found in false_in_languages(slides).items()
+        for each in found
+        for number in [slides[each.position].get(STATE_FIELD_SLIDE_INDEX)]
+    ]
+
+
 def deck_violations(
     localized_slides: list[dict[str, object]], policy: CarouselPresentationPolicy
 ) -> list[SlideValidationViolation]:
@@ -157,7 +195,13 @@ def deck_violations(
     return [
         *slide_count_violations(len(localized_slides), policy),
         *role_violations(localized_slides, policy),
+        *count_violations(localized_slides, policy),
     ]
 
 
-__all__ = ["deck_violations", "role_violations", "slide_count_violations"]
+__all__ = [
+    "count_violations",
+    "deck_violations",
+    "role_violations",
+    "slide_count_violations",
+]
