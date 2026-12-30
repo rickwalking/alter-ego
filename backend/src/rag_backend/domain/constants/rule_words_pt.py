@@ -77,6 +77,9 @@ RULE_WORDS_PT: RuleWords = (
             r"pro[ií]b\w+",
             r"ved(?:a|am|ad[oa]s?|ação)",
             r"imped(?:e|em|id[oa]s?|irá)",
+            r"impossíve(?:l|is)",
+            r"ilega(?:l|is)",
+            r"ilícit\w+",
         ),
     ),
     (
@@ -99,6 +102,7 @@ RULE_WORDS_PT: RuleWords = (
             r"a não ser",
             r"a menos que",
             r"ressalv\w+",
+            r"(?:fora|menos) (?:quem|os|as|em|n[oa]s?|se)",
         ),
     ),
     (
@@ -111,7 +115,10 @@ RULE_WORDS_PT: RuleWords = (
             r"havendo",
             r"(?:^|(?<=[.!?:;,(\n]))\s*se",
             rf"se(?= {_PT_WHOSE}\b)",
-            r"(?:só|somente|apenas|mesmo|exceto|salvo) se",
+            r"(?:(?<=só )|(?<=somente )|(?<=apenas )|(?<=mesmo )|(?<=exceto )"
+            r"|(?<=salvo ))se",
+            r"enquanto",
+            r"até que",
             r"(?<!\bo )(?<!\bum )(?<!\bao )(?<!\bdo )(?<!\bno )(?<!\bem )(?<!\bcada )"
             r"(?<!\besse )(?<!\beste )(?<!\bseu )(?<!\bnesse )(?<!\bneste )"
             r"caso(?! d[aeo]s?\b)",
@@ -158,6 +165,7 @@ RULE_WORDS_PT: RuleWords = (
             _PT_MAY,
             r"poder",
             r"talvez",
+            r"prov[aá]ve(?:l|is|lmente)",
             r"(?:é|são|seja) (?:possível|possíveis|permitid\w+)",
             r"permit(?:e|em)",
             r"dá para",

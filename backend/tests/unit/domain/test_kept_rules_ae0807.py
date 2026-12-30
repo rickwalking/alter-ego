@@ -52,6 +52,15 @@ _SOFTENED_PT = [
     ("É obrigatório avisar.", "Avisar ajuda."),
     ("Você não precisa de advogado.", "Você precisa de advogado."),
     ("O segurado deve avisar.", "O segurado pode avisar."),
+    ("A seguradora não pode, em regra, recusar.", "Em regra, a seguradora recusa."),
+    ("Não se pode cobrar taxa.", "Veja se há taxa."),
+    ("A nota pode ser exigida.", "A nota não pode ser exigida."),
+    ("Isso só ocorre se houver culpa.", "Isso ocorre se houver culpa."),
+    ("Ocorre só se houver culpa.", "Ocorre se houver culpa."),
+    ("Todos recebem, fora quem desistiu.", "Todos recebem."),
+    ("A cláusula é ilegal.", "A cláusula é rara."),
+    ("O prazo para enquanto durar a análise.", "O prazo para na análise."),
+    ("Geralmente não há taxa.", "Não há taxa."),
 ]
 _HARDENED_PT = [
     ("A cobertura vale na troca.", "A cobertura sempre vale na troca."),
@@ -82,6 +91,9 @@ _SAME_PT = [
     ("Quem tem interesse garantido assina.", "Assina quem tem interesse garantido."),
     ("Confira se a nota chegou.", "Veja a data de chegada da nota."),
     ("A perda se aplica à taxa.", "A perda atinge a taxa."),
+    ("O segurado perde a cobertura.", "O segurado fica sem cobertura."),
+    ("O prazo se conta da recusa.", "O prazo começa na recusa."),
+    ("Quando a loja erra, ela não cobra.", "Se a loja erra, ela não cobra."),
     ("A garantia dura um ano.", "Você tem um ano de garantia."),
 ]
 _SOFTENED_EN = [
@@ -100,6 +112,12 @@ _SOFTENED_EN = [
     ("Only the owner signs.", "The owner signs."),
     ("You must keep the receipt.", "You should keep the receipt."),
     ("The store has to answer.", "The store answers."),
+    ("It must not be agreed.", "It should not be agreed."),
+    ("The insurer won't pay.", "The insurer pays."),
+    ("It is illegal to charge.", "Look at the charge."),
+    ("The refund is likely.", "The refund comes."),
+    ("Hardly any store charges.", "Stores charge."),
+    ("Time stops while they review it.", "Time stops in the review."),
 ]
 _HARDENED_EN = [
     ("Cover applies.", "Cover always applies."),
