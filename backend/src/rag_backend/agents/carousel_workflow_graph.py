@@ -56,6 +56,18 @@ _PHASE_APPROVAL_FIELDS: dict[str, str] = {
 }
 
 
+def undecided_gate_updates(phase: str) -> dict[str, object]:
+    """What a write at a waiting ``phase`` needs so it does not decide its review.
+
+    LangGraph routes after a write as if the phase had ended. The approval of an earlier
+    round, or the target of an earlier send-back, would then move the carousel on.
+    """
+    approved_field = _PHASE_APPROVAL_FIELDS.get(phase)
+    if approved_field is None:
+        return {}
+    return {approved_field: False, SEND_BACK_TARGET_PHASE_KEY: ""}
+
+
 def _phase_failed(state: CarouselWorkflowState) -> bool:
     return str(state.get("phase_status", "")) == PHASE_STATUS_FAILED
 
@@ -242,4 +254,5 @@ __all__ = [
     "build_carousel_workflow_graph",
     "needs_gate_reopen",
     "route_after_design",
+    "undecided_gate_updates",
 ]

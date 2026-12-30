@@ -64,7 +64,6 @@ from rag_backend.application.services.carousel.persona_slide_scoring import (
 )
 from rag_backend.application.services.carousel.revision_scope import (
     keep_unscoped_slides,
-    revision_scope,
     scoped_draft_updates,
 )
 from rag_backend.application.services.carousel.source_book import source_book
@@ -115,6 +114,7 @@ from rag_backend.domain.constants.presentation_policy import (
 from rag_backend.domain.constants.prompt_packs import PROMPT_PACK_LEGACY
 from rag_backend.domain.constants.workflow_state_fields import (
     STATE_FIELD_DESIGN_RECOVERY_HINT,
+    STATE_FIELD_OUTLINE_CHANGED_SLIDES,
     STATE_FIELD_PERSONA_SCORES,
     STATE_FIELD_PRESENTATION_VALIDATION,
     STATE_FIELD_RESEARCH_FINDINGS,
@@ -160,6 +160,7 @@ from .json_answers import JsonAnswers
 from .localized_rows_sync import sync_rows_to_localized
 from .outline_by_mode import picked_hook_updates
 from .outline_normalize import normalize_editorial_outline
+from .outline_rewrite import replanned_slides, replanned_updates, rewrite_scope
 from .outline_step import OutlineStep, plan_outline
 
 logger = structlog.get_logger()
@@ -361,10 +362,11 @@ class PhaseArtifactRunner:
         A revision also gets the gate's blocking violations, and the owner's notes name
         the slides it may change.
         """
+        replanned = replanned_slides(state)
         prior_drafts = [
             draft
-            for draft in (state.get("slide_drafts") or [])
-            if isinstance(draft, dict)
+            for position, draft in enumerate(state.get("slide_drafts") or [], 1)
+            if isinstance(draft, dict) and position not in replanned
         ]
         notes = self._content_revision_notes(state)
         violations = gate_violation_note(state) if notes else None
@@ -374,7 +376,7 @@ class PhaseArtifactRunner:
             previous_drafts=prior_drafts,
             mode=mode,
             book=self._book(state, mode),
-            scope=revision_scope(state, notes) if notes else None,
+            scope=rewrite_scope(state, notes),
             rubric=await self._rubric.project_rubric(str(state.get("project_id", ""))),
         )
 
@@ -410,7 +412,8 @@ class PhaseArtifactRunner:
             db=self._db,
             recent_hooks=self._recent_hooks,
         )
-        return planned_without_unknown(await plan_outline(step, state))
+        planned = planned_without_unknown(await plan_outline(step, state))
+        return {**planned, **replanned_updates(state, planned["outline"])}
 
     async def ensure_for_phase(self, state: CarouselWorkflowState) -> dict[str, object]:
         """Build missing artifacts for the active workflow phase."""
@@ -524,14 +527,16 @@ class PhaseArtifactRunner:
         updates: dict[str, object] = {}
         outline, outline_updates = await self._resolve_outline(pending, state)
         updates.update(outline_updates)
-        if await self._change_as_asked(state, updates, resolved):
+        replanned = replanned_slides(state)
+        if not replanned and await self._change_as_asked(state, updates, resolved):
             return updates
         updates.update(without_answer(state))
-        if is_fix_revision(state):
+        if not replanned and is_fix_revision(state):
             return await self._fix_content_gate(state, updates, resolved)
         regen = await self._regen_inputs(state)
-        should_regenerate = not state.get("slide_drafts") or bool(regen.revision_notes)
-        regenerated = should_regenerate and isinstance(outline, list)
+        regenerated = isinstance(outline, list) and bool(
+            not state.get("slide_drafts") or regen.revision_notes or replanned
+        )
         if regenerated:
             draft_updates = await self._generate_content_drafts(
                 resolved, outline, regen
@@ -646,6 +651,7 @@ class PhaseArtifactRunner:
         add_claims(state, updates)
         if regenerated:
             updates.update(_settle_used_notes(state, updates))
+            updates[STATE_FIELD_OUTLINE_CHANGED_SLIDES] = []
         return updates
 
     async def _fix_content_gate(
