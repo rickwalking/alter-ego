@@ -216,7 +216,10 @@ def _new(
 def start_rewording(
     deck: EditorDeck, slides: tuple[SlideWork, ...], request: RewordRequest
 ) -> Rewording:
-    """Find the selected words; refused on an approved slide or when they moved."""
+    """Find the selected words; refused on an approved slide or when they moved.
+
+    The slides of a finished carousel all count as approved and can still be edited.
+    """
     index = request.slide_index
     slide = next((each for each in slides if each.index == index), None)
     if slide is None:
@@ -224,7 +227,7 @@ def start_rewording(
     text = slide.texts.get(request.language, {}).get(request.path)
     if text is None or is_label(request.path):
         raise EditorRefusalError(CODE_UNKNOWN_TEXT, index)
-    if slide.approved:
+    if slide.approved and not deck.finished:
         raise EditorRefusalError(CODE_SLIDE_LOCKED, index)
     piece = selected_piece(text, request.selection, request.language)
     return Rewording(deck, slides, request, piece)

@@ -7,6 +7,7 @@ from collections.abc import Mapping
 from rag_backend.application.services.carousel_template.helpers import (
     _render_inline,
     slide_body_html,
+    titled,
 )
 from rag_backend.application.services.carousel_template.lower_third_shell import (
     LowerThirdConfig,
@@ -45,7 +46,7 @@ def feature_item_html(icon_html: str, title: str, body: str) -> str:
         f'<div class="feature-item">'
         f"{icon_html}"
         f'<div class="feature-text">'
-        f'<div class="feature-title">{_render_inline(title)}</div>'
+        f"{titled('feature-title', title)}"
         f'<div class="feature-body">{_render_inline(body)}</div>'
         f"</div></div>"
     )

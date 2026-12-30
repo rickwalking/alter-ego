@@ -46,7 +46,8 @@ class ContentModeBrief:
     """A project's mode, its sized contract and the owner's POV inputs.
 
     cta_sentence is the last slide's sentence for its goal (PT);
-    quotes are the scout-verified quotes of a pov_news project;
+    quotes are the scout-verified quotes of a pov_news project, news_sources the
+    addresses of its topic;
     scope is the pack of the project's business profile, with its voice and how the
     studio asked its team to work;
     cited_sources are the texts a slide may cite, by id, when its claims are checked.
@@ -61,6 +62,7 @@ class ContentModeBrief:
     hook_text: str = ""
     cta_sentence: str = ""
     quotes: tuple[NewsQuote, ...] = ()
+    news_sources: tuple[str, ...] = ()
     scope: PromptScope = LEGACY_SCOPE
     cited_sources: Mapping[str, str] = field(default_factory=dict)
 
@@ -106,6 +108,7 @@ def brief_for_project(project: CarouselProject) -> ContentModeBrief:
             project.cta_goal, LANGUAGE_PT
         ),
         quotes=project.pov_quotes,
+        news_sources=project.pov_sources,
         scope=project_prompts(project),
     )
 

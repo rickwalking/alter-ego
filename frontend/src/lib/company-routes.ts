@@ -12,6 +12,7 @@ const COMPANY_PAGES = [
   "/auth/login",
   FORBIDDEN_PATH,
   "/admin/users",
+  DASHBOARD_ROUTES.MEET_THE_TEAM,
   DASHBOARD_ROUTES.CREATE,
   DASHBOARD_ROUTES.WORKFLOW,
   DASHBOARD_ROUTES.QUEUE,
@@ -25,15 +26,17 @@ const COMPANY_PAGES = [
 
 /** The files it has, by exact name. */
 const COMPANY_FILES =
-  /^\/(robots\.txt|company-icon\.svg|seguros-de-vida-mark\.svg|business-profiles\/[\w-]+\/\w+\.webp)$/;
+  /^\/(robots\.txt|company-icon\.svg|seguros-de-vida-mark\.svg|studio-team\/\w+\.webp|business-profiles\/[\w-]+\/\w+\.webp)$/;
 
 /**
  * The pages of a company the personal installation serves. The others show the
  * owner's own material, or lists that do not say whose a row is.
  */
 const SERVED_COMPANY_PAGES = [
+  DASHBOARD_ROUTES.MEET_THE_TEAM,
   DASHBOARD_ROUTES.CREATE,
   DASHBOARD_ROUTES.WORKFLOW,
+  DASHBOARD_ROUTES.STUDIO,
   DASHBOARD_ROUTES.ACCOUNT_PASSWORD,
 ] as const;
 
@@ -57,6 +60,7 @@ const STUDIO_OPEN_PAGES = [
   PUBLIC_ROUTE_PATHS.LOGOUT,
   "/auth/login",
   FORBIDDEN_PATH,
+  PUBLIC_ROUTE_PATHS.INVITATION,
 ] as const;
 
 /**

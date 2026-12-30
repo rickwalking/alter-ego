@@ -48,16 +48,27 @@ PERSONA_UNSCORED_MAX_TICKS = 3
 ISSUE_VOICE_SCORE_LOW = "voice_score_low"
 ISSUE_VOICE_NOTE = "voice_note"
 ISSUE_VOICE_SCORE_MESSAGE = "Voice match score {score:.0f} is under {floor:.0f}"
+ISSUE_VOICE_POINTS = "voice_points"
+ISSUE_VOICE_POINTS_MESSAGE = (
+    "The voice score reads {list_field} together with the body. Return {list_field} in "
+    '"pt" and "en" too. Say each neutral item the way the author talks, as one whole '
+    "sentence no longer than now, with the same facts, names and numbers"
+)
 VOICE_GAIN_WORTH_SAVING = 10.0
 """Points a copy still under the floor must gain to replace the stored text."""
 ISSUE_MODEL_ERROR = "model_error"
 ISSUE_MODEL_UNPARSEABLE = "model_output_unparseable"
+ISSUE_FACTS_CHANGED = "facts_changed"
+ISSUE_FACTS_LOST_MESSAGE = "The last attempt lost {facts}, which must stay"
+ISSUE_FACTS_ADDED_MESSAGE = "The last attempt added {facts}, which nobody gave"
 ISSUE_LINE = "- {code} ({locale} {field}): {message}"
 
 ATTEMPT_FIXED = "fixed"
 ATTEMPT_STILL_FAILING = "still_failing"
 ATTEMPT_MODEL_ERROR = "model_error"
 ATTEMPT_UNPARSEABLE = "unparseable"
+ATTEMPT_CHANGED_FACTS = "changed_facts"
+ATTEMPT_CHANGED_RULES = "changed_rules"
 
 LOG_SLIDE_FIX_ATTEMPT = "carousel_slide_fix_attempt"
 LOG_SLIDE_FIX_APPLIED = "carousel_slide_fix_applied"
@@ -66,16 +77,23 @@ LOG_SLIDE_FIX_DEADLINE = "carousel_slide_fix_deadline"
 LOG_SLIDE_FIX_NOOP = "carousel_slide_fix_noop"
 
 __all__ = [
+    "ATTEMPT_CHANGED_FACTS",
+    "ATTEMPT_CHANGED_RULES",
     "ATTEMPT_FIXED",
     "ATTEMPT_MODEL_ERROR",
     "ATTEMPT_STILL_FAILING",
     "ATTEMPT_UNPARSEABLE",
     "AUTOFIX_ESCALATION_ATTEMPTS",
     "AUTOFIX_MODEL_ATTEMPTS",
+    "ISSUE_FACTS_ADDED_MESSAGE",
+    "ISSUE_FACTS_CHANGED",
+    "ISSUE_FACTS_LOST_MESSAGE",
     "ISSUE_LINE",
     "ISSUE_MODEL_ERROR",
     "ISSUE_MODEL_UNPARSEABLE",
     "ISSUE_VOICE_NOTE",
+    "ISSUE_VOICE_POINTS",
+    "ISSUE_VOICE_POINTS_MESSAGE",
     "ISSUE_VOICE_SCORE_LOW",
     "ISSUE_VOICE_SCORE_MESSAGE",
     "LOG_SLIDE_FIX_APPLIED",

@@ -668,18 +668,25 @@ Past successful corrections:
 -Copy limits of this slide (content). Code checks every limit after
 +Target slide 8 (summary, role save). Image required: False. copy_start_ratio=0.54.
 +Copy limits of this slide (summary). Code checks every limit after
-@@ -90,3 +90,2 @@
+@@ -90,3 +90,3 @@
 -- body: at most 200 characters, at most 6 lines, at least 8 words
 -- features[].title: at most 32 characters
 -- features[].body: at most 100 characters
++- body: at most 180 characters, at most 3 lines
 +- summary_points[].title: at most 60 characters
 +- summary_points[].body: at most 90 characters
-@@ -120 +119 @@
+@@ -96,0 +97,2 @@
++This slide shows a list. Its body is a short lead-in of one or two sentences:
++it never names, lists or repeats the points, and has no titles of its own.
+@@ -120 +122 @@
 -- Slide 8: Salve antes de abrir outro — Confira na próxima rodada.
 +- Slide 7: Mais rápido também erra — Velocidade sem leitura só adianta o conserto.
-@@ -268 +267 @@
+@@ -265,4 +267 @@
+-| `closing` | **Checklist of 3 actionable items** (`actions`), each with a Lucide `icon_name` (`chart-column`, `book-open`, `wrench`, `flask-conical`, etc.). Renders via `.check-grid` / `.check-item` or `.feature-grid`. | Paragraph prose (floats at top of empty slide) |
+-| `cta` | Short punchy title + 2-3 sentence body + save/share buttons | Long essay |
+-
 -The content LLM
-+The content LLM must return `closing` slides as structu
++| `closing` | **Checklist of 3 actionable items** (`actions`), each with a Lucide `icon_name` (`chart-column`, `book-open`, `wrench`, `flask-conical`, etc.). Renders via `.check-grid` / `.check-item` or `.featur
 @@ -278 +277 @@
 -Escreva o texto do slide 7 de 9 de um carrossel
 +Escreva o texto do slide 8 de 9 de um carrossel
@@ -718,12 +725,16 @@ Past successful corrections:
 @@ -424 +423 @@
 -Copy limits of this slide (content). Code checks every limit after
 +Copy limits of this slide (summary). Code checks every limit after
-@@ -428,3 +427,2 @@
+@@ -428,3 +427,3 @@
 -- body: at most 200 characters, at most 6 lines, at least 8 words
 -- features[].title: at most 32 characters
 -- features[].body: at most 100 characters
++- body: at most 180 characters, at most 3 lines
 +- summary_points[].title: at most 60 characters
 +- summary_points[].body: at most 90 characters
+@@ -434,0 +434,2 @@
++This slide shows a list. Its body is a short lead-in of one or two sentences:
++it never names, lists or repeats the points, and has no titles of its own.
 
 <<<<<< next call >>>>>>
 
@@ -734,14 +745,21 @@ Past successful corrections:
 -Copy limits of this slide (summary). Code checks every limit after
 +Target slide 9 (cta, role cta). Image required: False. cta layout (no lower-third ratio).
 +Copy limits of this slide (cta). Code checks every limit after
-@@ -90,2 +89,0 @@
+@@ -90,3 +89,0 @@
+-- body: at most 180 characters, at most 3 lines
 -- summary_points[].title: at most 60 characters
 -- summary_points[].body: at most 90 characters
-@@ -120 +118 @@
+@@ -97,2 +93,0 @@
+-This slide shows a list. Its body is a short lead-in of one or two sentences:
+-it never names, lists or repeats the points, and has no titles of its own.
+@@ -123 +118 @@
 -- Slide 9: Siga para continuar — Seguir
 +- Slide 8: Salve antes de abrir outro — Confira na próxima rodada.
-@@ -267 +265 @@
--The content LLM must return `closing` slides as structu
+@@ -267 +262,4 @@
+-| `closing` | **Checklist of 3 actionable items** (`actions`), each with a Lucide `icon_name` (`chart-column`, `book-open`, `wrench`, `flask-conical`, etc.). Renders via `.check-grid` / `.check-item` or `.featur
++| `closing` | **Checklist of 3 actionable items** (`actions`), each with a Lucide `icon_name` (`chart-column`, `book-open`, `wrench`, `flask-conical`, etc.). Renders via `.check-grid` / `.check-item` or `.feature-grid`. | Paragraph prose (floats at top of empty slide) |
++| `cta` | Short punchy title + 2-3 sentence body + save/share buttons | Long essay |
++
 +The content LLM must return `closing` slides as structured items (`actions: [{icon_name, title, body}]`, exactly 3 compl
 @@ -277 +275 @@
 -Escreva o texto do slide 8 de 9 de um carrossel
@@ -768,6 +786,10 @@ Past successful corrections:
 @@ -423 +412 @@
 -Copy limits of this slide (summary). Code checks every limit after
 +Copy limits of this slide (cta). Code checks every limit after
-@@ -427,2 +415,0 @@
+@@ -427,3 +415,0 @@
+-- body: at most 180 characters, at most 3 lines
 -- summary_points[].title: at most 60 characters
 -- summary_points[].body: at most 90 characters
+@@ -434,2 +419,0 @@
+-This slide shows a list. Its body is a short lead-in of one or two sentences:
+-it never names, lists or repeats the points, and has no titles of its own.

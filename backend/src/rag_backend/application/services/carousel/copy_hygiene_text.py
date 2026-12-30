@@ -15,10 +15,7 @@ EMPHASIS_TAG_PATTERN matches <strong>, the EN emphasis format whose balance
 emphasis_markup_invalid checks; every other tag is a leak. The placeholder-marker match
 is case-sensitive because the lowercase word is Portuguese ("o dia todo").
 DOUBLED_WORD_ALLOWLIST holds grammatical doubles ("what it had had", "the fact that
-that"). An item title never ends on a _TITLE_CONNECTORS word (as in "Comece com dois
-ou"); the set includes prepositions and articles because a title cut by word count
-ends on them ("Registre tempo gasto em", prod carousel 8a380e59 slide 8), and only a
-lowercase connector counts ("Plano A" is a label). A finished sentence never ends on a _DANGLING_CONNECTORS word (as in "isso
+that"). A finished sentence never ends on a _DANGLING_CONNECTORS word (as in "isso
 muda tudo e.").
 """
 
@@ -28,6 +25,9 @@ import re
 
 from rag_backend.application.services.carousel.draft_blob_text import (
     looks_like_object,
+)
+from rag_backend.application.services.carousel.emphasis_leftovers import (
+    has_leftover_emphasis,
 )
 from rag_backend.application.services.carousel.owner_autofix_text import (
     looks_portuguese,
@@ -41,6 +41,7 @@ from rag_backend.domain.constants.carousel_presentation import (
     MIN_REPEATED_SENTENCE_WORDS,
     MIN_WRONG_LANGUAGE_MARKERS,
 )
+from rag_backend.domain.text_language import without_shared_terms
 
 BOLD_MARK = "**"
 EMPTY_BOLD = "****"
@@ -86,52 +87,13 @@ _PLACEHOLDER_MARKER_PATTERN = re.compile(r"\b(?:TODO|TBD|FIXME|XXX)\b")
 _STUB_PATTERN = re.compile(r"^\W*(?:\.\.\.|…)\W*$")
 MOJIBAKE_PATTERN = re.compile(r"Ã[^\x00-\x7f]|Â[^\x00-\x7f]|â€|\ufffd")
 CONTROL_CHAR_PATTERN = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f]")
-_WORD_PATTERN = re.compile(r"[^\W_]+(?:['\u2019][^\W_]+)?")
+WORD_PATTERN = re.compile(r"[^\W_]+(?:['\u2019][^\W_]+)?")
 _LETTER_WORD_PATTERN = re.compile(r"[^\W\d_]+")
 DOUBLED_WORD_PATTERN = re.compile(
     r"(?<![\w])([^\W\d_]+)(\s+)\1(?![\w])", flags=re.IGNORECASE
 )
 DOUBLED_WORD_ALLOWLIST: frozenset[str] = frozenset({"had", "that"})
 _SENTENCE_SPLIT_PATTERN = re.compile(r"(?<=[.!?])\s+|\n+")
-_TITLE_CONNECTORS: frozenset[str] = frozenset({
-    "ou",
-    "e",
-    "de",
-    "com",
-    "or",
-    "and",
-    "of",
-    "with",
-    "a",
-    "o",
-    "as",
-    "os",
-    "um",
-    "uma",
-    "da",
-    "do",
-    "das",
-    "dos",
-    "em",
-    "no",
-    "na",
-    "nos",
-    "nas",
-    "para",
-    "por",
-    "sem",
-    "que",
-    "the",
-    "an",
-    "to",
-    "for",
-    "in",
-    "on",
-    "at",
-    "by",
-    "from",
-    "that",
-})
 _TERMINAL_PUNCTUATION = ".!?"
 _TRAILING_CLOSERS = "\"'\u201d\u2019\u00bb)]*"
 _DANGLING_PUNCTUATION = ",:;-\u2013\u2014("
@@ -161,7 +123,7 @@ def plain_text(text: str) -> str:
 
 def word_count(text: str) -> int:
     """Words (numbers included) in the visible text."""
-    return len(_WORD_PATTERN.findall(plain_text(text)))
+    return len(WORD_PATTERN.findall(plain_text(text)))
 
 
 def structured_payload_detail(text: str) -> str:
@@ -205,12 +167,12 @@ def markup_leak_detail(text: str) -> str:
 
 
 def emphasis_unbalanced_detail(text: str) -> str:
-    """An empty ``****`` or an odd number of ``**`` marks."""
+    """An empty ``****``, an odd number of ``**`` marks, or marks around leftovers."""
     if EMPTY_BOLD in text or _EMPTY_STRONG_PATTERN.search(text):
         return "empty emphasis"
     if text.count(BOLD_MARK) % 2 == 1:
         return "odd number of **"
-    return ""
+    return "emphasis around leftovers" if has_leftover_emphasis(text) else ""
 
 
 def emphasis_locale_detail(text: str, *, portuguese: bool) -> str:
@@ -270,7 +232,7 @@ def truncation_detail(text: str) -> str:
     closed = plain.rstrip(_TRAILING_CLOSERS)
     if not closed or closed[-1] not in _TERMINAL_PUNCTUATION:
         return "no closing punctuation"
-    words = _LETTER_WORD_PATTERN.findall(closed.casefold())
+    words = WORD_PATTERN.findall(closed.casefold())
     if words and words[-1] in _DANGLING_CONNECTORS:
         return f'ends on "{words[-1]}"'
     return ""
@@ -289,8 +251,10 @@ def wrong_language_detail(text: str, *, portuguese: bool) -> str:
     (``looks_portuguese``: one marker plus an accented letter in 3+ words).
     The validator used to need 4+ words and 2+ markers, so short Portuguese
     EN headings ("Agentes de código mudam o review") passed unflagged while
-    the autofix treated them as untranslated.
+    the autofix treated them as untranslated. A term both languages use ("human in
+    the loop") says nothing.
     """
+    text = without_shared_terms(text)
     if not portuguese and looks_portuguese(text):
         return "reads as Portuguese"
     words = _LETTER_WORD_PATTERN.findall(plain_text(text).casefold())
@@ -316,31 +280,11 @@ def doubled_word_detail(text: str) -> str:
     return ""
 
 
-def _connector_ending(text: str) -> str:
-    """The lowercase connector the text ends on, or "" ("Plano A" is a label)."""
-    words = _LETTER_WORD_PATTERN.findall(plain_text(text))
-    if not words:
-        return ""
-    last = words[-1]
-    return last if last == last.casefold() and last in _TITLE_CONNECTORS else ""
-
-
-def ends_on_connector(text: str) -> bool:
-    """True when the text's last word is a lowercase connector ("ou", "em", "to")."""
-    return bool(_connector_ending(text))
-
-
-def item_split_detail(text: str) -> str:
-    """An item title cut mid-phrase: it ends on a connector word."""
-    word = _connector_ending(text)
-    return f'title ends on "{word}"' if word else ""
-
-
 def sentence_keys(text: str) -> list[str]:
     """Normalized sentences long enough to count as a repeat."""
     keys: list[str] = []
     for sentence in _SENTENCE_SPLIT_PATTERN.split(plain_text(text)):
-        words = _WORD_PATTERN.findall(sentence.casefold())
+        words = WORD_PATTERN.findall(sentence.casefold())
         if len(words) >= MIN_REPEATED_SENTENCE_WORDS:
             keys.append(" ".join(words))
     return keys
@@ -360,13 +304,12 @@ __all__ = [
     "LITERAL_ESCAPES",
     "MARKDOWN_HEADING_PATTERN",
     "MOJIBAKE_PATTERN",
+    "WORD_PATTERN",
     "assistant_chatter_detail",
     "doubled_word_detail",
     "emphasis_locale_detail",
     "emphasis_unbalanced_detail",
     "encoding_detail",
-    "ends_on_connector",
-    "item_split_detail",
     "markup_leak_detail",
     "open_ending_detail",
     "placeholder_detail",

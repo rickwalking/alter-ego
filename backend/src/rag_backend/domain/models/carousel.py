@@ -12,6 +12,7 @@ from rag_backend.domain.clock import utc_now
 from rag_backend.domain.constants import IMAGE_MODEL_DEFAULT, IMAGE_STYLE_DEFAULT
 from rag_backend.domain.models.news_quote import NewsQuote
 from rag_backend.domain.models.slide_cover import SlideCover
+from rag_backend.domain.models.slide_look import Signature
 
 
 class DesignTokenColors(TypedDict):
@@ -142,6 +143,11 @@ class CarouselProject:
       quotes and the topic's sources in order (the caption footer); create-only.
     - ``slide_cover`` is the GrokBot cover the owner chose for slide 1 (None = the
       default slide 1), an owner edit like the hook photo.
+    - ``author_identity`` is the public identity of the persona this carousel was
+      created with; None is one that signs as its studio. ``signature`` is not stored:
+      drawing sets it from what a person wrote on the last slide.
+    - ``visual_template`` is the design family a person picked for this carousel; None
+      draws it with the template of its studio, as every carousel before families.
     - ``business_profile_key`` / ``business_profile_snapshot`` are the profile this
       carousel was created with, stamped by the server and never changed (NULL = the
       personal profile, from before profiles existed).
@@ -218,6 +224,9 @@ class CarouselProject:
     needs_republish_since: datetime | None = None
     business_profile_key: str | None = None
     business_profile_snapshot: dict[str, JsonValue] | None = None
+    author_identity: dict[str, JsonValue] | None = None
+    visual_template: str | None = None
+    signature: Signature | None = None
     created_at: datetime = field(default_factory=utc_now)
     updated_at: datetime = field(default_factory=utc_now)
 

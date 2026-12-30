@@ -2,6 +2,8 @@
 
 import asyncio
 
+import structlog
+
 from rag_backend.application.services.tools.research_fetch import (
     fetch_public_document,
     strip_resource_hints,
@@ -15,12 +17,25 @@ from rag_backend.domain.constants.research_enrichment import (
 )
 from rag_backend.domain.constants.url_safety import (
     CHROMIUM_DISABLE_DNS_PREFETCH,
+    LOG_PAGE_CUT,
     MEDIA_TYPE_TEXT_PLAIN,
     RESEARCH_TEXT_MAX_CHARS,
     ROUTE_ALL_REQUESTS,
 )
 from rag_backend.domain.models import ResearchSourceType
+from rag_backend.domain.page_details import PageDetails, read_page_details
 from rag_backend.domain.protocols import ResearchTool
+
+logger = structlog.get_logger(__name__)
+
+
+def _readable_part(url: str, text: str) -> str:
+    """The beginning of a page's text, up to the limit of one page; a cut is logged."""
+    if len(text) > RESEARCH_TEXT_MAX_CHARS:
+        logger.warning(
+            LOG_PAGE_CUT, url=url, characters=len(text), kept=RESEARCH_TEXT_MAX_CHARS
+        )
+    return text[:RESEARCH_TEXT_MAX_CHARS]
 
 
 def _pages(query: str, engines: tuple[str, ...]) -> list[dict[str, str]]:
@@ -83,7 +98,7 @@ class PlaywrightResearchTool(ResearchTool):
 
         document = await fetch_public_document(url)
         if document.media_type == MEDIA_TYPE_TEXT_PLAIN:
-            return document.html[:RESEARCH_TEXT_MAX_CHARS]
+            return _readable_part(url, document.html)
         async with async_playwright() as p:
             browser = await p.chromium.launch(
                 headless=True, args=[CHROMIUM_DISABLE_DNS_PREFETCH]
@@ -97,9 +112,18 @@ class PlaywrightResearchTool(ResearchTool):
                     timeout=15000,
                 )
                 content = await page.inner_text("body")
-                return content[:RESEARCH_TEXT_MAX_CHARS]
+                return _readable_part(url, content)
             finally:
                 await browser.close()
+
+    @staticmethod
+    async def page_details(url: str) -> PageDetails:
+        """Who published ``url``, who wrote it and when, as the page states.
+
+        The same checked fetch as ``scrape_url``; nothing is rendered.
+        """
+        document = await fetch_public_document(url)
+        return read_page_details(document.html)
 
     @staticmethod
     async def search_web(

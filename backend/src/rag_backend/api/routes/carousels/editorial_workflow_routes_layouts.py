@@ -20,6 +20,9 @@ from rag_backend.application.services.carousel.localized_slide_builder import (
 )
 from rag_backend.application.services.carousel.types import SlideDict
 from rag_backend.application.services.carousel_template.etiqueta import drawn_labels
+from rag_backend.application.services.carousel_template.families.registry import (
+    drawn_template,
+)
 from rag_backend.application.services.carousel_template.identity import closing_line
 from rag_backend.application.services.carousel_template.prompts import project_prompts
 from rag_backend.application.services.carousel_template.role_layouts import (
@@ -31,8 +34,8 @@ from rag_backend.domain.constants.carousel import LANGUAGE_EN, LANGUAGE_PT
 from rag_backend.domain.constants.prompt_packs import PROMPT_PACK_LEGACY
 from rag_backend.domain.constants.visual_templates import TEMPLATE_ETIQUETA
 from rag_backend.domain.models import CarouselProject
+from rag_backend.domain.models.slide_look import LOOK_KEY
 from rag_backend.domain.slide_objects import VISUAL_KEY, clean_visual
-from rag_backend.modules.business_profile import carousel_profile
 
 
 def _slide_types(response: EditorialWorkflowStateResponse) -> dict[int, str]:
@@ -90,7 +93,7 @@ def _labels(
     response: EditorialWorkflowStateResponse, project: CarouselProject, language: str
 ) -> dict[int, tuple[str, ...]]:
     """Slide number -> the handwritten labels in its drawing."""
-    if carousel_profile(project).visual.template != TEMPLATE_ETIQUETA:
+    if drawn_template(project) != TEMPLATE_ETIQUETA:
         return {}
     return drawn_labels(project, _slides_as_drawn(response, language), language)
 
@@ -101,8 +104,10 @@ def _closing_lines(
     """What each slide of a deck would close it with, by slide number."""
     english = language == LANGUAGE_EN
     own: dict[int, Mapping[str, object]] = {
-        each.slide_index: (each.presentation_en if english else each.presentation_pt)
-        or {}
+        each.slide_index: {
+            **((each.presentation_en if english else each.presentation_pt) or {}),
+            LOOK_KEY: each.look,
+        }
         for each in response.localized_slides
     }
     return {

@@ -1,6 +1,7 @@
 """The autopilot and the changes a person makes in the slide editor.
 
 Gherkin: tests/features/dashboard_autopilot_ae0708.feature
+         tests/features/company_slide_designs_ae0805.feature
 """
 
 from __future__ import annotations
@@ -14,16 +15,21 @@ from uuid import UUID
 import pytest
 import pytest_asyncio
 
+from rag_backend.application.services.carousel.image_artwork import (
+    artwork_slide_numbers,
+)
 from rag_backend.domain.constants.carousel_workflow import (
     PHASE_CONTENT,
     PHASE_DESIGN,
     PHASE_RESEARCH,
 )
+from rag_backend.domain.constants.visual_templates import FAMILY_TEMPLATES
 from rag_backend.infrastructure.config.settings import get_settings
 from rag_backend.infrastructure.database.carousel_repository import (
     PostgresCarouselRepository,
 )
 from rag_backend.infrastructure.database.config import get_session_maker
+from rag_backend.infrastructure.database.models.carousel import CarouselProjectModel
 from rag_backend.modules.dashboard_autopilot.constants import (
     AutopilotState,
     StopReason,
@@ -114,6 +120,24 @@ async def test_a_saved_change_waits_until_it_is_undone(
     assert await editor.waits() is True
     await editor.save(reworded=False)
     assert await editor.waits() is False
+
+
+# Scenario: The autopilot with a family
+@pytest.mark.parametrize("family", sorted(FAMILY_TEMPLATES))
+async def test_a_company_with_a_family_waits_only_for_a_change(
+    world: AutopilotWorld, tmp_path: Path, family: str
+) -> None:
+    editor = await _editor(tmp_path)
+    async with get_session_maker()() as session:
+        stored = await session.get(CarouselProjectModel, editor.project_id)
+        assert stored is not None
+        stored.visual_template = family
+        assert artwork_slide_numbers(stored.to_entity()) == frozenset()
+        await session.commit()
+    await editor.save(reworded=False)
+    assert await editor.waits() is False
+    await editor.save(reworded=True)
+    assert await editor.waits() is True
 
 
 # Scenario: Changes in the editor are not skipped

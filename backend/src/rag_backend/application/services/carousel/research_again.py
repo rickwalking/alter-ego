@@ -8,7 +8,8 @@ that stay are kept.
 from __future__ import annotations
 
 from collections.abc import Mapping
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
+from typing import Protocol
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -21,6 +22,12 @@ from rag_backend.application.services.carousel.content_mode_brief import (
 )
 from rag_backend.application.services.carousel.editorial_workflow_types import (
     ResumeWorkflowInput,
+)
+from rag_backend.application.services.carousel.research_corrections import (
+    Settler,
+    facts_of,
+    pages_of,
+    settled,
 )
 from rag_backend.application.services.carousel.research_sources import (
     Researcher,
@@ -36,14 +43,22 @@ from rag_backend.domain.constants.carousel_workflow import (
 )
 from rag_backend.domain.models.research_judgement import (
     ResearchToJudge,
+    ResearchToSettle,
     ResearchWish,
+    SettledResearch,
+    WishMet,
 )
 from rag_backend.domain.protocols import ResearchTool
+from rag_backend.domain.research_corrections import CORRECTIONS_KEY, corrections_in
 from rag_backend.domain.round_answer import RoundAnswer, RoundOutcome, with_answer
 from rag_backend.modules.business_profile import SEED_SOURCE_TYPE
 
 _FINDINGS, _BRIEF, _SOURCES = "research_findings", "brief", "sources"
 _REMOVED = "removed_sources"
+
+
+class ResearcherOfRounds(Researcher, Settler, Protocol):
+    """Researches again, and reads the result once more."""
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -193,6 +208,40 @@ def _answer(known: _Known, wish: ResearchWish, counts: tuple[int, int]) -> Round
     return RoundAnswer(outcome=outcome, said=said, added=added, removed=removed)
 
 
+def _settled_answer(first: RoundAnswer, last: SettledResearch) -> RoundAnswer:
+    """``first``, which counts the sources, made true to what is there now."""
+    if first.outcome is RoundOutcome.OFF_TOPIC:
+        return first
+    if first.outcome in {RoundOutcome.UNCHANGED, RoundOutcome.QUESTION}:
+        return replace(first, said=first.said or last.said)
+    full = last.met is WishMet.ALL
+    outcome = RoundOutcome.CHANGED if full else RoundOutcome.PARTLY
+    return replace(first, outcome=outcome, said=last.said)
+
+
+async def _last_reading(
+    researcher: Settler, request: MoreResearch, known: _Known
+) -> SettledResearch | None:
+    """The research read once more against what the person wrote.
+
+    A source clicked away says nothing that the texts would have to respect.
+    """
+    wish = (request.feedback or "").strip()
+    if request.removed or not wish:
+        return None
+    return await settled(
+        researcher,
+        ResearchToSettle(
+            topic=known.text("topic"),
+            brief=known.text(_BRIEF),
+            facts=facts_of(known.sources, known.findings),
+            pages=pages_of(known.sources),
+            wish=wish,
+            earlier=corrections_in(known.brief),
+        ),
+    )
+
+
 async def _wish(
     researcher: Researcher, request: MoreResearch, known: _Known
 ) -> ResearchWish:
@@ -210,7 +259,7 @@ async def _wish(
 
 
 async def research_again(
-    researcher: Researcher,
+    researcher: ResearcherOfRounds,
     prior: Mapping[str, object] | None,
     request: MoreResearch,
 ) -> None:
@@ -223,13 +272,22 @@ async def research_again(
     added = await _found(researcher, request, (rest, wish))
     known = _Known(rest.brief, [*rest.sources, *added], rest.findings, rest.gone)
     answer = _answer(known, wish, (len(added), removed))
-    updates = with_answer(prior, PHASE_RESEARCH, answer)
+    brief, updates = dict(known.brief), dict[str, object]()
+    findings = known.findings
     if added or removed or wish.summarize_again:
-        brief = {**known.brief, _SOURCES: known.sources}
+        brief[_SOURCES] = known.sources
         if known.gone:
             brief[_REMOVED] = known.gone
-        updates[_BRIEF] = brief
-        updates[_FINDINGS] = await _summed_up(researcher, request, (known, wish))
+        findings = await _summed_up(researcher, request, (known, wish))
+        updates = {_BRIEF: brief, _FINDINGS: findings}
+    last = await _last_reading(researcher, request, replace(known, findings=findings))
+    if last is not None:
+        if last.corrections != corrections_in(brief):
+            updates[_BRIEF] = {**brief, CORRECTIONS_KEY: list(last.corrections)}
+            if answer.outcome is not RoundOutcome.OFF_TOPIC:
+                answer = replace(answer, outcome=RoundOutcome.CHANGED)
+        answer = _settled_answer(answer, last)
+    updates.update(with_answer(prior, PHASE_RESEARCH, answer))
     await researcher.update_state(request.project_id, updates)
 
 

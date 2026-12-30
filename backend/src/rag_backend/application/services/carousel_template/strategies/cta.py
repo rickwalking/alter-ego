@@ -9,7 +9,7 @@ from rag_backend.application.services.carousel_template.helpers import _render_i
 from rag_backend.application.services.carousel_template.identity import (
     SlideIdentity,
     closing_line,
-    handle_with_at,
+    signed_names,
     slide_identity,
 )
 from rag_backend.application.services.carousel_template.slide_number import (
@@ -48,15 +48,13 @@ class CtaCenteredStrategy:
         total_slides: int = opts.get("total_slides", 0)  # type: ignore[assignment]
         language: str = opts.get("language", "pt")  # type: ignore[assignment]
         identity = slide_identity(project)
-        handle_html = html.escape(handle_with_at(identity.handle), quote=True)
         cta_text = _render_inline(closing_line(slide, project, language))
         counter = format_slide_counter(str(slide.get("number", "")), total_slides)
         return f"""\
   <div class="slide-content slide-closing">
     <div class="closing-card">
-      <div class="slide-number">{counter}</div>{_avatar_html(identity)}
-      <div class="closing-name">{html.escape(identity.name, quote=True)}</div>
-      <div class="closing-handle">{handle_html}</div>{_website_html(identity)}
+      <div class="slide-number">{counter}</div>{_avatar_html(identity)}\
+{signed_names(identity)}{_website_html(identity)}
       <p class="closing-cta">{cta_text}</p>
     </div>
   </div>"""

@@ -82,6 +82,7 @@ from tests.unit.application.owner_autofix_fixtures_ae0367 import (
 )
 
 REWRITTEN_2 = "O Argon resume o relatório em três números que eu confiro sempre."
+REWRITTEN_2_EN = "Argon sums the report up in three numbers that I always check."
 REWRITTEN_3 = "O Argon resiste a ataques que eu testo toda semana."
 
 
@@ -122,7 +123,8 @@ class TestVoiceScoreFix:
         scores = {f"slide_{n}": {"overall": 80.0, "tone_match": 8} for n in range(1, 8)}
         scores["slide_2"] = {"overall": 50.0, "tone_match": 5}
         await engine.update_workflow_state(project_id, {"persona_scores": scores})
-        rewriter = _Rewriter([_answer(body=REWRITTEN_2)])
+        english = {"body": REWRITTEN_2_EN}
+        rewriter = _Rewriter([json.dumps({"pt": {"body": REWRITTEN_2}, "en": english})])
         scorer = _Scorer(85.0)
         service = SlideFixService(
             SlideFixDeps(

@@ -6,6 +6,7 @@ import { CreateRunProgressBanner } from "@/app/dashboard/create/workspace/create
 import { WorkflowErrorAlert } from "@/app/dashboard/create/workspace/create-workflow-panel-parts";
 import type { CreateWorkflowApi } from "@/app/dashboard/create/workspace/create-workflow-panel-state";
 import { FilesNotice } from "./files-notice";
+import { useCarouselCheck } from "./final-review";
 import { isApproved } from "./readiness";
 import { ReviewChannels } from "./review-channels";
 import { ReviewDecisions } from "./review-decisions";
@@ -61,6 +62,22 @@ function Files({
   );
 }
 
+/** What the reviewer found, or that the check is still to come. */
+function Findings({
+  page,
+  onSeeSlide,
+}: Readonly<Pick<ReviewSideProps, "page" | "onSeeSlide">>): React.JSX.Element {
+  const { state, refreshState } = page.workflow;
+  return (
+    <ReviewFindings
+      points={page.points}
+      check={useCarouselCheck(state, refreshState)}
+      onSeeSlide={onSeeSlide}
+      onCheckAgain={() => void refreshState()}
+    />
+  );
+}
+
 /** What the page asks for now: a decision, a channel, or patience. */
 function SideBody({
   page,
@@ -85,7 +102,7 @@ function SideBody({
     !personal && points.some((point) => point.holds && point.kind !== "check");
   return (
     <>
-      <ReviewFindings points={points} onSeeSlide={onSeeSlide} />
+      <Findings page={page} onSeeSlide={onSeeSlide} />
       <ReviewScores state={state} />
       <Files page={page} />
       {workflow.awaitingHumanReview ? (

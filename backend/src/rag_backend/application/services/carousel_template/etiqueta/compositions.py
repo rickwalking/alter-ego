@@ -17,6 +17,10 @@ from rag_backend.application.services.carousel_template.etiqueta.library import 
     DrawnObject,
     draw_object,
 )
+from rag_backend.application.services.carousel_template.etiqueta.photo import (
+    PrintedPhoto,
+    photo_print,
+)
 from rag_backend.application.services.carousel_template.etiqueta.type_fit import (
     BODY_FACE,
     HEADING_FACE,
@@ -49,6 +53,7 @@ _COPY_TOP = 96
 _COPY_GAP = 30
 _ART_HEIGHT = 770
 _ART_GAP = 40
+_PHOTO_TOP = 84.0
 _HEADING = TextStyle(HEADING_FACE, 0.96, (104, 96, 90, 84))
 _BODY = TextStyle(BODY_FACE, 1.3, (43, 41, 39))
 _LIST_HEADING = TextStyle(HEADING_FACE, 0.96, (104, 96, 90, 84, 76, 68))
@@ -152,9 +157,8 @@ def _art_place(taken: float, *, on_top: bool) -> str:
     return f"translate({left:.1f} {top:.1f}) scale({scale:.3f})"
 
 
-def object_slide(copy: SlideCopy, item: DrawnObject, options: tuple[str, bool]) -> str:
-    """An object and its copy; ``options`` is (language, copy on top)."""
-    language, on_top = options
+def _beside_art(copy: SlideCopy, *, on_top: bool) -> tuple[str, float]:
+    """The copy of a slide with a drawing or a photo, and how much height it takes."""
     heading = _fit(copy.heading, _HEADING, Box(_COPY_WIDTH, 305))
     taken, paragraph = heading.height, ""
     if copy.body:
@@ -162,12 +166,31 @@ def object_slide(copy: SlideCopy, item: DrawnObject, options: tuple[str, bool]) 
         taken += body.height + _COPY_GAP
         text = _render_inline(copy.body)
         paragraph = f'<p style="font-size:{body.shown}px">{text}</p>'
-    place = _art_place(taken, on_top=on_top)
-    drawing = f'<g data-art transform="{place}">{draw_object(item, language)}</g>'
-    return (
-        f'{_art(drawing)}<div class="copy {"high" if on_top else "low"}" data-copy>'
+    html_text = (
+        f'<div class="copy {"high" if on_top else "low"}" data-copy>'
         f"{_heading(copy.heading, heading.shown)}{paragraph}</div>"
     )
+    return html_text, taken
+
+
+def object_slide(copy: SlideCopy, item: DrawnObject, options: tuple[str, bool]) -> str:
+    """An object and its copy; ``options`` is (language, copy on top)."""
+    language, on_top = options
+    words, taken = _beside_art(copy, on_top=on_top)
+    place = _art_place(taken, on_top=on_top)
+    drawing = f'<g data-art transform="{place}">{draw_object(item, language)}</g>'
+    return f"{_art(drawing)}{words}"
+
+
+def photo_slide(copy: SlideCopy, photo: PrintedPhoto, *, on_top: bool) -> str:
+    """A printed photo in the place of the object, as large as the copy leaves it."""
+    words, taken = _beside_art(copy, on_top=on_top)
+    if on_top:
+        top = _COPY_TOP + taken + _ART_GAP
+        bottom = float(SLIDE_HEIGHT - _COPY_BOTTOM + 20)
+    else:
+        top, bottom = _PHOTO_TOP, SLIDE_HEIGHT - _COPY_BOTTOM - taken - _ART_GAP
+    return f"{photo_print(photo, (top, bottom))}{words}"
 
 
 @dataclass(frozen=True)
@@ -257,10 +280,9 @@ def _point(texts: tuple[str, str], weight: int | None, sizes: tuple[int, int]) -
     """A titled point at its sizes."""
     title, body = texts
     note = f'<span style="font-size:{sizes[1]}px">{_render_inline(body)}</span>'
-    return (
-        f'<b style="font-size:{sizes[0]}px;font-weight:{weight}">'
-        f"{_render_inline(title)}</b>{note if body else ''}"
-    )
+    face = f"font-size:{sizes[0]}px;font-weight:{weight}"
+    name = f'<b style="{face}">{_render_inline(title)}</b>'
+    return f"{name if title else ''}{note if body else ''}"
 
 
 def _sized_points(
@@ -354,11 +376,13 @@ def cta_slide(sign: SignOff) -> str:
         if sign.identity.avatar_src
         else ""
     )
+    handle = esc(handle_with_at(sign.identity.handle))
+    small = f"<small>{handle}</small>" if handle else ""
     return (
         f'{_art(label)}<div class="copy low" data-copy style="gap:48px">'
         f'{_heading(sign.sentence, min(size, 92))}<div class="signature">{mark}'
         f"<span>{esc(sign.identity.name)}"
-        f"<small>{esc(handle_with_at(sign.identity.handle))}</small></span></div></div>"
+        f"{small}</span></div></div>"
     )
 
 
@@ -370,5 +394,6 @@ __all__ = [
     "copy_of",
     "cta_slide",
     "object_slide",
+    "photo_slide",
     "tags_slide",
 ]

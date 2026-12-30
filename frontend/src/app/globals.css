@@ -588,6 +588,8 @@ html[data-theme="neutral"] {
   --color-accent-foreground: rgb(var(--rgb-fg));
   --color-destructive: rgb(var(--rgb-red));
   --color-destructive-foreground: rgb(var(--rgb-fg));
+  --color-warning-foreground: rgb(var(--rgb-fg));
+  --color-info-foreground: rgb(var(--rgb-fg));
   --color-success: rgb(var(--rgb-green));
   --color-warning: rgb(var(--rgb-amber));
   --color-error: rgb(var(--rgb-red));
@@ -616,5 +618,49 @@ html[data-theme="neutral"] {
     box-shadow: none !important;
     text-shadow: none !important;
     backdrop-filter: none !important;
+  }
+}
+
+/* The company studio at night: the same tokens, other values. The two blocks are equal:
+   one for people who chose dark, one for those who follow their device. */
+html[data-theme="neutral"][data-appearance="dark"] {
+  color-scheme: dark;
+  --rgb-fg: 226 236 232;
+  --rgb-accent: 138 206 180;
+  --rgb-accent-end: 138 206 180;
+  --rgb-ground: 14 22 19;
+  --rgb-surface: 14 22 19;
+  --rgb-card: 21 31 27;
+  --rgb-elevated: 34 51 44;
+  --rgb-sidebar: 18 27 24;
+  --rgb-magenta: 238 160 155;
+  --rgb-teal: 138 206 180;
+  --rgb-amber: 230 184 112;
+  --rgb-green: 132 206 152;
+  --rgb-red: 242 150 142;
+  --rgb-red-soft: 242 150 142;
+  --rgb-purple: 172 188 182;
+  --rgb-shade: 0 0 0;
+}
+
+@media (prefers-color-scheme: dark) {
+  html[data-theme="neutral"][data-appearance="system"] {
+    color-scheme: dark;
+    --rgb-fg: 226 236 232;
+    --rgb-accent: 138 206 180;
+    --rgb-accent-end: 138 206 180;
+    --rgb-ground: 14 22 19;
+    --rgb-surface: 14 22 19;
+    --rgb-card: 21 31 27;
+    --rgb-elevated: 34 51 44;
+    --rgb-sidebar: 18 27 24;
+    --rgb-magenta: 238 160 155;
+    --rgb-teal: 138 206 180;
+    --rgb-amber: 230 184 112;
+    --rgb-green: 132 206 152;
+    --rgb-red: 242 150 142;
+    --rgb-red-soft: 242 150 142;
+    --rgb-purple: 172 188 182;
+    --rgb-shade: 0 0 0;
   }
 }

@@ -26,6 +26,7 @@ from rag_backend.application.services.carousel_template.word_runs import (
     mark_words,
     text_css,
 )
+from rag_backend.domain.citations import SOURCE_LINE_KEY
 from rag_backend.domain.closing_line import CLOSING_LINE_KEY
 from rag_backend.domain.constants import LANGUAGE_PT
 from rag_backend.domain.constants.carousel import SLIDE_TYPE_CLOSING
@@ -73,7 +74,7 @@ _WORD = re.compile(rf"{_WORD_OPEN}([\ue300-\ue3ff])(.*?){_WORD_CLOSE}", re.DOTAL
 _OWN = re.compile(r"[\ue000-\ue4ff]")
 _HEAD_END = "</head>"
 _ALIGNED = re.compile(r"text-align:(\w+)")
-_PLAIN_FIELDS = ("heading", "body", "tldr_strip", CLOSING_LINE_KEY)
+_PLAIN_FIELDS = ("heading", "body", "tldr_strip", CLOSING_LINE_KEY, SOURCE_LINE_KEY)
 _ITEM_FIELDS = ("features", "summary_points", "stats", ADDED_KEY)
 _FEATURES, _ACTIONS = "features", "actions"
 _ITEM_TEXTS = ("title", "body", "label", "value", "detail")
@@ -93,12 +94,13 @@ class MarkedDeck:
 class MarkUse:
     """What the marks become: editable elements, scaled elements, or both.
 
-    Without ``scaling`` the template measures its own type, so a text keeps the weight
-    it was measured with.
+    Without ``scaling`` the template measures its own type. Without ``weighing`` a text
+    also keeps the weight it was measured with.
     """
 
     editing: bool = False
     scaling: bool = True
+    weighing: bool = True
     language: str = LANGUAGE_PT
 
 
@@ -177,7 +179,7 @@ class _Marker:
             self.paths.append(path)
         number = chr(_FIRST_PATH + self.paths.index(path))
         step = chr(_FIRST_STEP + plan.steps.get(path, 0) - MIN_SIZE_STEP)
-        weighed = self.use.scaling
+        weighed = self.use.weighing
         style = self._style(plan.css(path, weighed=weighed))
         style += self._family(plan.styles.get(path))
         marks = WordMarks(_WORD_OPEN, _WORD_CLOSE, self._style, weighed)

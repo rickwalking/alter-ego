@@ -10,7 +10,8 @@ Pure: no DB, no LLM. Per slide and locale, in this order:
    visible text, then the copy-hygiene repair (JSON blobs, markup,
    emphasis, encoding, doubled words) where the policy enables it;
 3. the ``repair_casing`` (first letter of every heading, body sentence
-   and item text, pt-BR accent aware; configured proper nouns).
+   and item text, pt-BR accent aware; configured proper nouns);
+4. the number of items the cover and the last slide say (``announced_count``).
 
 EN texts that are still Portuguese (or the PT copy pasted as-is) become
 re-translate targets; ``apply_translations`` writes the model's answers back
@@ -23,6 +24,9 @@ import copy
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 
+from rag_backend.application.services.carousel.announced_count import (
+    settle_announcements,
+)
 from rag_backend.application.services.carousel.copy_hygiene_repair import (
     repair_copy_hygiene,
 )
@@ -127,6 +131,7 @@ def _fill_context(context: AutofixContext) -> StructureFillContext:
         icons=context.policy.lucide_icon_allowlist,
         outline=context.outline,
         summary_budget=summary_budget_of(context.policy.copy_budgets),
+        whole_points=True,
     )
 
 
@@ -212,7 +217,7 @@ def plan_autofix(
 ) -> AutofixPlan:
     """Repair every record and collect the EN texts to translate again."""
     fixes = [_fix_record(record, context) for record in records]
-    repaired = [fix.record for fix in fixes]
+    repaired = settle_announcements([fix.record for fix in fixes])
     targets = tuple(target for fix in fixes for target in fix.targets)
     return AutofixPlan(
         records=repaired, changed=repaired != records, retranslate=targets

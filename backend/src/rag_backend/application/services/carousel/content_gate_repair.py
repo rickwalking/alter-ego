@@ -6,16 +6,15 @@ and nothing ever asked a model to fix the field that broke a rule.
 
 ``run_gate_repair``: fill the PT structure the outline can supply
 (closing actions, summary points, features), validate, fill PT structure EN
-lacks, send ONLY the failing
+lacks, open a place for the points a list still needs, send ONLY the failing
 fields (path, current text, exact limit, problems, slide heading, PT source)
 in one model call, patch the answers in by path, re-validate. At most
 ``GATE_REPAIR_MAX_ROUNDS`` rounds, then stop with what still blocks visible.
 Never truncates, never loosens a rule, never raises: a failing model call
 leaves the copy as it was and the next round asks again.
 
-The LangChain model and its Langfuse runnable config are injected by the
-orchestrator (agents layer), so this module adds no application ->
-infrastructure import.
+The model and its Langfuse config are injected by the agents layer, so this module adds
+no application -> infrastructure import.
 """
 
 from __future__ import annotations
@@ -24,7 +23,7 @@ import asyncio
 import copy
 import json
 from collections.abc import Callable, Mapping
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Protocol, TypeAlias
 
 import structlog
@@ -32,8 +31,13 @@ from langchain_core.language_models import BaseChatModel
 from langchain_core.messages import HumanMessage
 from langchain_core.runnables import RunnableConfig
 
+from rag_backend.application.services.carousel.announced_count import (
+    settle_announcements,
+)
 from rag_backend.application.services.carousel.content_gate_repair_parity import (
+    Comparison,
     OutdatedField,
+    changed_slides,
     outdated_violations,
     restore_outdated,
     still_outdated,
@@ -50,9 +54,10 @@ from rag_backend.application.services.carousel.content_gate_repair_targets impor
 from rag_backend.application.services.carousel.draft_blob_text import (
     parse_object_text,
 )
-from rag_backend.application.services.carousel.localized_slide_builder import (
-    PRESENTATION_EN_KEY,
-    PRESENTATION_PT_KEY,
+from rag_backend.application.services.carousel.missing_points import (
+    missing_point_requests,
+    with_empty_points,
+    without_empty_points,
 )
 from rag_backend.application.services.carousel.presentation_policy import (
     load_presentation_policy,
@@ -206,7 +211,9 @@ class LlmGateFieldRepairer:
 class GateRepairCommand:
     """The localized slides to repair and how.
 
-    ``profile_check`` adds the rules of the carousel's own profile to the shared ones.
+    ``profile_check`` adds the rules of the carousel's own profile to the shared ones;
+    ``comparison`` also asks for texts whose languages differ without blocking;
+    ``whole_points`` takes the outline's own sentences for points nobody wrote.
     """
 
     slides: list[dict[str, object]]
@@ -217,6 +224,8 @@ class GateRepairCommand:
     max_rounds: int = GATE_REPAIR_MAX_ROUNDS
     outline: Mapping[int, SlideOutline] = field(default_factory=dict)
     profile_check: ProfileCheck | None = None
+    whole_points: bool = False
+    comparison: Comparison = field(default_factory=Comparison)
 
 
 @dataclass(frozen=True)
@@ -242,6 +251,7 @@ def _fill_context(command: GateRepairCommand) -> StructureFillContext:
         icons=icons,
         outline=command.outline,
         summary_budget=summary_budget_of(policy.copy_budgets),
+        whole_points=command.whole_points,
     )
 
 
@@ -258,16 +268,13 @@ def _fill_structure(
         if paths and isinstance(index, int):
             filled[index] = paths
         filled_slides.append(updated)
-    return filled_slides, filled
+    return settle_announcements(filled_slides), filled
 
 
 async def _ask(
     command: GateRepairCommand, targets: tuple[FieldRepairTarget, ...]
 ) -> dict[str, str] | None:
-    """Ask the model for a field rewrite.
-
-    Any provider or parse failure keeps the current copy.
-    """
+    """Ask the model for a field rewrite; any failure keeps the current copy."""
     try:
         return await asyncio.wait_for(
             command.repairer.repair(FieldRepairRequest(targets, command.style_guide)),
@@ -280,26 +287,6 @@ async def _ask(
             error=type(exc).__name__,
         )
         return None
-
-
-def _visible(slide: Mapping[str, object]) -> str:
-    return json.dumps(
-        [slide.get(PRESENTATION_PT_KEY), slide.get(PRESENTATION_EN_KEY)],
-        sort_keys=True,
-        ensure_ascii=False,
-    )
-
-
-def _changed(
-    before: list[dict[str, object]], after: list[dict[str, object]]
-) -> frozenset[int]:
-    original = {slide.get(STATE_FIELD_SLIDE_INDEX): _visible(slide) for slide in before}
-    return frozenset(
-        index
-        for slide in after
-        if isinstance(index := slide.get(STATE_FIELD_SLIDE_INDEX), int)
-        and original.get(index) != _visible(slide)
-    )
 
 
 def _validate(
@@ -326,13 +313,16 @@ async def _round(
 
     A failed model call keeps the slides as they were, so the next round asks again.
     """
-    slides, filled = _fill_structure(slides, command)
-    report = _validate(slides, command)
-    if not report.blocking and not outdated:
-        return None
     policy = _policy(command)
+    slides, filled = _fill_structure(slides, command)
+    slides = [with_empty_points(slide, policy) for slide in slides]
+    report = _validate(slides, command)
+    differing = command.comparison.to_ask(report.violations)
+    if not report.blocking and not outdated and not differing:
+        return None
     blockers = [violation for violation in report.violations if violation.is_blocker]
-    blockers.extend(outdated_violations(outdated))
+    blockers.extend([*differing, *outdated_violations(outdated)])
+    blockers.extend(missing_point_requests(slides, policy, command.outline))
     targets = plan_targets(TargetPlan(slides, blockers, policy, filled))
     if not targets:
         return None
@@ -363,7 +353,10 @@ def _without_untranslated(
 
 
 async def run_gate_repair(command: GateRepairCommand) -> GateRepairOutcome:
-    """Repair the blocked fields, at most ``max_rounds`` model calls."""
+    """Repair the blocked fields, at most ``max_rounds`` model calls.
+
+    Slides that nothing held stay as they were when their new texts would be held.
+    """
     original = copy.deepcopy(command.slides)
     slides = copy.deepcopy(command.slides)
     requested: list[tuple[str, ...]] = []
@@ -374,11 +367,15 @@ async def run_gate_repair(command: GateRepairCommand) -> GateRepairOutcome:
             break
         slides, ids, outdated = result
         requested.append(ids)
+        command = replace(command, comparison=command.comparison.after(ids))
+    slides = without_empty_points(slides, original)
     slides = restore_outdated(slides, original, outdated)
-    slides, _ = _fill_structure(slides, command)
+    slides, _ = _fill_structure(slides, replace(command, whole_points=True))
     slides = _without_untranslated(slides, original)
     report = _validate(slides, command)
-    changed = _changed(original, slides)
+    if report.blocking and not (before := _validate(original, command)).blocking:
+        slides, report = original, before
+    changed = changed_slides(original, slides)
     logger.info(
         LOG_GATE_REPAIR_DONE,
         project_id=command.project_id,

@@ -107,7 +107,7 @@ pytestmark = [
 _ACCESS = (
     "rag_backend.api.routes.carousels.repair.get_carousel_project_for_workflow_user"
 )
-_REWRITTEN = "O contrato diz quem recebe e em quanto tempo o valor chega."
+_REWRITTEN = "O Argon diz quem recebe e em quanto tempo, no item 3 do contrato."
 _VOICE = "voice_score_low"
 _FIRST_NOTE = "Troque capital por valor"
 _SECOND_NOTE = "Troque prazo prescricional por prazo legal"

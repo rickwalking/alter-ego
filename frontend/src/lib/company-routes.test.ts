@@ -2,10 +2,23 @@
 import { readdirSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { companyRoute, isCompanyPage } from "./company-routes";
+import {
+  companyRoute,
+  isCompanyPage,
+  isServedCompanyPage,
+  studioHostRoute,
+} from "./company-routes";
 
 const APP = join(process.cwd(), "src/app");
 const PUBLIC = join(process.cwd(), "public");
+const PORTRAITS = [
+  "/studio-team/autopilot.webp",
+  "/studio-team/design.webp",
+  "/studio-team/research.webp",
+  "/studio-team/review.webp",
+  "/studio-team/story.webp",
+  "/studio-team/writing.webp",
+];
 const API_PREFIX = "/api/";
 
 const COMPANY = [
@@ -21,6 +34,7 @@ const COMPANY = [
   "/dashboard/create/[id]/editor",
   "/dashboard/create/[id]/publish",
   "/dashboard/knowledge",
+  "/dashboard/meet-the-team",
   "/dashboard/palettes",
   "/dashboard/personas",
   "/dashboard/queue",
@@ -31,16 +45,21 @@ const COMPANY = [
 
 const PERSONAL = [
   "/",
+  "/admin/companies",
+  "/admin/companies/[key]",
+  "/admin/companies/invite",
   "/blog",
   "/blog/[id]",
   "/book",
   "/carousels",
   "/carousels/[id]",
   "/chat",
+  "/convite",
   "/dashboard/blog-posts",
   "/dashboard/blog-posts/[id]/edit",
   "/dashboard/calendar",
   "/dashboard/chat",
+  "/dashboard/studio",
   "/partners",
   "/privacidade",
   "/privacy",
@@ -89,7 +108,15 @@ describe("the pages and files of a company deployment", () => {
       ...slides,
       "/company-icon.svg",
       "/seguros-de-vida-mark.svg",
+      ...PORTRAITS,
     ]);
+  });
+
+  // Scenario: Every studio has the page and its pictures
+  it("serves the page about the agents and their pictures in every studio", () => {
+    expect(isServedCompanyPage("/dashboard/meet-the-team")).toBe(true);
+    expect(studioHostRoute("/dashboard/meet-the-team")).toBe("guarded");
+    expect(PORTRAITS.map(studioHostRoute)).toEqual(PORTRAITS.map(() => "open"));
   });
 
   // Scenario: Only listed pages and files are served

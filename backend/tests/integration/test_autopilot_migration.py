@@ -34,7 +34,10 @@ _IG_MEDIA_PARENT = "e7a91c4d2f60"
 _BOOSTS_REVISION = "a8b9c0d1e2f3"
 _FLAG_REVISION = "b9c0d1e2f3a4"
 _TOKEN_VERSION_REVISION = "c0d1e2f3a4b5"
-ALEMBIC_HEAD = "f7e2a4c9b1d8"
+ALEMBIC_HEAD = "b4e0a2d7f385"
+_STUDIO_COMPANIES_REVISION = "b6f2d8a1c394"
+_AUTHOR_IDENTITY_REVISION = "a3d9f1c6e274"
+_PICTURE_REQUESTS_REVISION = "f7e2a4c9b1d8"
 _SITE_REMOVALS_REVISION = "b6c7d8e9f0a2"
 _PICTURE_STARTS_REVISION = "a5b6c7d8e9f1"
 _DASHBOARD_AUTOPILOT_REVISION = "f4a5b6c8d9e0"
@@ -113,7 +116,16 @@ def test_autopilot_revision_is_the_only_head() -> None:
     _command, cfg, script_cls = _alembic_config()
     script = script_cls.from_config(cfg)
     assert list(script.get_heads()) == [ALEMBIC_HEAD]
-    picture_requests = script.get_revision(ALEMBIC_HEAD)
+    visual_template = script.get_revision(ALEMBIC_HEAD)
+    assert visual_template is not None
+    assert visual_template.down_revision == _STUDIO_COMPANIES_REVISION
+    studio_companies = script.get_revision(_STUDIO_COMPANIES_REVISION)
+    assert studio_companies is not None
+    assert studio_companies.down_revision == _AUTHOR_IDENTITY_REVISION
+    author_identity = script.get_revision(_AUTHOR_IDENTITY_REVISION)
+    assert author_identity is not None
+    assert author_identity.down_revision == _PICTURE_REQUESTS_REVISION
+    picture_requests = script.get_revision(_PICTURE_REQUESTS_REVISION)
     assert picture_requests is not None
     assert picture_requests.down_revision == _SITE_REMOVALS_REVISION
     site_removals = script.get_revision(_SITE_REMOVALS_REVISION)

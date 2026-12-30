@@ -54,6 +54,7 @@ class PersonaProfileModel(Base):
     paragraph_style = Column(Text, nullable=True)
     opinion_expression = Column(Text, nullable=True)
     expertise_areas = Column(JSON, default=list, nullable=False)
+    public_identity = Column(JSON(none_as_null=True), nullable=True)
     created_at = created_at_column()
     updated_at = updated_at_column()
     version = Column(Integer, default=1, nullable=False)

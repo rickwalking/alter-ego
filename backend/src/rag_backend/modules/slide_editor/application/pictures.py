@@ -17,8 +17,12 @@ from functools import lru_cache
 from io import BytesIO
 from pathlib import Path
 
+from rag_backend.application.services.carousel.image_artwork import (
+    artwork_slide_numbers,
+)
 from rag_backend.domain.constants import SHARED_IMAGES_DIR_NAME
 from rag_backend.domain.models import CarouselProject
+from rag_backend.domain.models.author_identity import NO_PHOTO
 from rag_backend.domain.models.slide_look import (
     CHOSEN_PICTURES_DIR,
     EARLIER_PICTURES_DIR,
@@ -29,6 +33,7 @@ from rag_backend.domain.models.slide_look import (
     picture_of,
 )
 from rag_backend.modules.slide_editor.constants import (
+    CODE_PHOTO_NOT_FREE,
     CODE_PICTURE_GONE,
     CODE_WAITING_FOR_PICTURES,
 )
@@ -135,9 +140,12 @@ def drawn_picture(project: CarouselProject, picture: str) -> str | None:
 def keep_picture(project: CarouselProject, new: NewPicture) -> str:
     """Keep a picture for the slides of the carousel; returns its name for a look.
 
-    Its credit is written first, so a photo of others is never there without one.
+    Its credit is written first, so a photo of others is never there without one. A
+    template that draws its own objects has no pictures yet, so it gets a folder.
     """
     folder = _folder(project)
+    if folder is not None and artwork_slide_numbers(project) == frozenset():
+        folder.mkdir(parents=True, exist_ok=True)
     if folder is None or not folder.is_dir():
         raise EditorRefusalError(CODE_WAITING_FOR_PICTURES)
     name = hashlib.sha256(new.content).hexdigest()[:_NAME_LENGTH]
@@ -201,12 +209,32 @@ def refuse_gone_pictures(
 ) -> None:
     """Refuse a look that newly names a picture this carousel does not keep."""
     known = {slide.index: picture_of(slide.look) for slide in before}
+    signed = {slide.index: _signed_with(slide) for slide in before}
     for slide in after:
+        photo = _signed_with(slide)
+        if photo is not None and photo != signed.get(slide.index):
+            _refuse_as_signature(project, photo, slide.index)
         picture = picture_of(slide.look)
         if picture is None or picture == known.get(slide.index):
             continue
         if picture_file(project, f"{CHOSEN_PICTURES_DIR}/{picture}") is None:
             raise EditorRefusalError(CODE_PICTURE_GONE, slide.index)
+
+
+def _signed_with(slide: SlideWork) -> str | None:
+    """The photo a person signed the slide with."""
+    look = look_of(slide.look)
+    photo = look.signature.photo if look and look.signature else None
+    return None if photo == NO_PHOTO else photo
+
+
+def _refuse_as_signature(project: CarouselProject, photo: str, index: int) -> None:
+    """A signature has no room for a credit, so it takes no photo that needs one."""
+    name = f"{CHOSEN_PICTURES_DIR}/{photo}"
+    if picture_file(project, name) is None:
+        raise EditorRefusalError(CODE_PICTURE_GONE, index)
+    if credit_of(project, name) is not None:
+        raise EditorRefusalError(CODE_PHOTO_NOT_FREE, index)
 
 
 def small_picture(file: Path) -> str | None:

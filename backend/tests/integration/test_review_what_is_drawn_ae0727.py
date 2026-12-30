@@ -16,7 +16,6 @@ from rag_backend.domain.constants.visual_templates import TEMPLATE_NEON_SHELL
 from rag_backend.domain.models import CarouselProject
 from rag_backend.infrastructure.database.config import get_session_maker
 from rag_backend.infrastructure.database.models import CarouselSlideModel
-from rag_backend.modules.business_profile import BusinessProfile, carousel_profile
 from tests.integration.final_review_support import (
     APPROVED,
     CLEAR,
@@ -61,12 +60,10 @@ async def test_the_reviewer_gets_what_is_drawn(
 async def test_another_template_keeps_every_text(
     review: ReviewWorld, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    def neon(project: CarouselProject) -> BusinessProfile:
-        profile = carousel_profile(project)
-        visual = profile.visual.model_copy(update={"template": TEMPLATE_NEON_SHELL})
-        return profile.model_copy(update={"visual": visual})
+    def neon(_project: CarouselProject) -> str:
+        return TEMPLATE_NEON_SHELL
 
-    monkeypatch.setattr(final_review_scores, "carousel_profile", neon)
+    monkeypatch.setattr(final_review_scores, "drawn_template", neon)
     await review.open(TEST_COMPANY, CLEAR)
     await _strip(review, UNCLEAR)
     await review.to_final_review()

@@ -16,6 +16,7 @@ from rag_backend.agents.picture_wish_reader import read_picture_wish
 from rag_backend.agents.research_enrichment import enrich_sources
 from rag_backend.agents.research_judge import ResearchJudge
 from rag_backend.agents.source_synthesis_agent import SourceSynthesisAgent
+from rag_backend.agents.text_revision import TextRevisionAgent
 from rag_backend.application.services.carousel.editorial_workflow_generators import (
     synthesize_research,
 )
@@ -38,7 +39,9 @@ from rag_backend.domain.constants.copy_budget_fit import COPY_BUDGET_TRACE_DETAI
 from rag_backend.domain.models.picture_wish import PictureWish, PictureWishToRead
 from rag_backend.domain.models.research_judgement import (
     ResearchToJudge,
+    ResearchToSettle,
     ResearchWish,
+    SettledResearch,
     SourceFit,
 )
 from rag_backend.domain.protocols import ResearchEnrichmentParams
@@ -68,6 +71,7 @@ class CarouselEditorialOrchestrator:
         """
         roles = ChatModelRoles.coerce(llm)
         self._llm = roles.fast
+        texts = TextRevisionAgent(llm=roles.reasoning)
         self._artifact_runner = PhaseArtifactRunner(
             PhaseArtifactRunnerConfig(
                 outline_agent=OutlineAgent(llm=roles.reasoning),
@@ -81,6 +85,8 @@ class CarouselEditorialOrchestrator:
                 ),
                 rubric_judge=CarouselRubricJudge(llm=roles.reasoning),
                 translation_answers=JsonRetryAnswers(roles.fast, AGENT_EN_TRANSLATION),
+                text_reviser=texts,
+                story_checker=texts,
             )
         )
         self._engine = CarouselWorkflowEngine(
@@ -117,6 +123,10 @@ class CarouselEditorialOrchestrator:
     async def read_research_wish(self, request: ResearchToJudge) -> ResearchWish:
         """What a person who read the research wants done about it."""
         return await self._research_judge.read_wish(request)
+
+    async def settle_research(self, request: ResearchToSettle) -> SettledResearch:
+        """What the texts must respect, and what the research has of a wish."""
+        return await self._research_judge.settle(request)
 
     async def read_picture_wish(self, request: PictureWishToRead) -> PictureWish:
         """Which pictures a person wants drawn again, and how."""

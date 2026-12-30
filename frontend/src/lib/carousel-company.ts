@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { API_ENDPOINTS } from "@/constants/api";
-import { isPersonalDeployment, servedCompanies } from "@/lib/deployment";
+import { isPersonalDeployment, servesCompany } from "@/lib/deployment";
 import { fetchOwnerResource } from "@/lib/owner-resource";
 import { getStudioCompany } from "@/lib/studio-company";
 
@@ -21,8 +21,7 @@ export interface CarouselStudio {
 export async function otherStudioOf(
   id: string,
 ): Promise<CarouselStudio | null> {
-  const served = servedCompanies();
-  if (!isPersonalDeployment() || served.length === 0) {
+  if (!isPersonalDeployment()) {
     return null;
   }
   const response = await fetchOwnerResource(API_ENDPOINTS.CAROUSEL_BY_ID(id));
@@ -34,6 +33,6 @@ export async function otherStudioOf(
     return null;
   }
   const key = parsed.data.business_profile_key ?? null;
-  const company = key && served.includes(key) ? key : null;
+  const company = key && servesCompany(key) ? key : null;
   return company === (await getStudioCompany()) ? null : { company };
 }

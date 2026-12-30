@@ -14,12 +14,12 @@ import { useAuth } from "@/modules/identity";
 
 import { useDeployment } from "@/components/providers";
 import { CompanySwitcher } from "@/components/organisms/company-switcher";
+import { AppearanceSwitch } from "@/components/appearance-switch";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import {
   SidebarBrand,
   SidebarNav,
-  servedCompanySections,
-  visibleSidebarSections,
+  sidebarSectionsFor,
 } from "@/components/organisms/neon-sidebar-parts";
 import { SidebarUserFooter } from "@/components/organisms/neon-sidebar-user-footer";
 
@@ -38,7 +38,7 @@ export interface NeonSidebarProps {
  * flag must not lock scroll or trap focus. A closed drawer is inert, so Tab skips it. The 240px width equals
  * SIDEBAR_WIDTH_PX (kept in sync by a unit test) and is a literal, not a CSS
  * var, because a Tailwind v4 @theme var was tree-shaken out. The rail carries
- * the EN/PT language switcher.
+ * the EN/PT language switcher and, for a company, the appearance.
  */
 export function NeonSidebar({
   sections,
@@ -48,8 +48,7 @@ export function NeonSidebar({
 }: Readonly<NeonSidebarProps>): React.ReactElement {
   const t = useTranslations("common.sidebar");
   const locale = useLocale();
-  const { personal, company } = useDeployment();
-  const offered = company ? servedCompanySections(sections) : sections;
+  const deployment = useDeployment();
   const { user, logout, isLoading, isAdmin } = useAuth();
   const asideRef = useRef<HTMLElement>(null);
   const isOpen = open === true;
@@ -79,7 +78,7 @@ export function NeonSidebar({
       <CompanySwitcher isAdmin={isAdmin} />
 
       <SidebarNav
-        sections={visibleSidebarSections(offered, isAdmin, personal)}
+        sections={sidebarSectionsFor(deployment, sections, isAdmin)}
       />
 
       <div
@@ -90,6 +89,11 @@ export function NeonSidebar({
         }}
       >
         <LanguageSwitcher currentLocale={locale} variant="neon" />
+        {deployment.personal ? null : (
+          <div className="mt-2">
+            <AppearanceSwitch />
+          </div>
+        )}
       </div>
 
       {showUserFooter && !isLoading && user && (

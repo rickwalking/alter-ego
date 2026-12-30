@@ -15,7 +15,14 @@ from rag_backend.application.services.carousel.theme_resolver import (
 )
 from rag_backend.application.services.carousel.types import SlideData, SlideDict
 from rag_backend.application.services.carousel_template import CarouselTemplateBuilder
-from rag_backend.application.services.carousel_template.identity import closing_line
+from rag_backend.application.services.carousel_template.families.registry import (
+    drawn_template,
+    family_of,
+)
+from rag_backend.application.services.carousel_template.identity import (
+    closing_line,
+    signature_in,
+)
 from rag_backend.application.services.carousel_template.strategies.registry import (
     SlideLayoutRegistry,
 )
@@ -23,6 +30,7 @@ from rag_backend.application.services.carousel_template.text_marks import (
     MarkUse,
     draw_marked,
 )
+from rag_backend.domain.citations import source_line
 from rag_backend.domain.closing_line import CLOSING_LINE_KEY
 from rag_backend.domain.constants import (
     ENCODING_UTF8,
@@ -33,7 +41,6 @@ from rag_backend.domain.constants import (
 from rag_backend.domain.constants.visual_templates import TEMPLATE_ETIQUETA
 from rag_backend.domain.models import CarouselProject
 from rag_backend.domain.models.slide_look import look_of
-from rag_backend.modules.business_profile import carousel_profile
 
 OVERRIDES_FILENAME = "design_overrides.css"
 
@@ -73,8 +80,8 @@ def run_design(
     """Resolve theme, stamp design tokens on the project, and build HTML.
 
     With ``editing``, every text named in a slide's ``text_sizes`` can be found in the
-    page by its path. The ``etiqueta`` template sizes a text while it lays the slide
-    out, so its marks carry no size of their own.
+    page by its path. The ``etiqueta`` template and the design families size a text while
+    they lay the slide out, so their marks carry no size of their own.
     """
     theme = resolve_theme(project)
     project.set_theme_colors(
@@ -85,7 +92,10 @@ def run_design(
 
     project.design_tokens = CarouselTemplateBuilder.generate_design_tokens(project)
 
+    looks = {s.slide_number: look_of(s.look) for s in slides}
+    project.signature = signature_in(list(looks.values()))
     locale = LANGUAGE_EN if language == LANGUAGE_EN else LANGUAGE_PT
+    measures_type = drawn_template(project) == TEMPLATE_ETIQUETA
     slide_dicts: list[SlideDict] = [
         {
             "number": str(s.slide_number),
@@ -100,9 +110,10 @@ def run_design(
             "added": s.added,
             "closing_line": _closing_line(s, project, language or project.language),
             "citation": s.citation,
+            "source_line": None if measures_type else source_line(s.citation, locale),
             "visual": s.visual,
             "text_sizes": (s.text_sizes or {}).get(locale),
-            "look": look_of(s.look),
+            "look": looks[s.slide_number],
         }
         for s in slides
     ]
@@ -120,6 +131,10 @@ def run_design(
             strategy_name=strategy_name,
         )
 
-    sized_by_layout = carousel_profile(project).visual.template == TEMPLATE_ETIQUETA
-    use = MarkUse(editing=editing, scaling=not sized_by_layout, language=locale)
+    use = MarkUse(
+        editing=editing,
+        scaling=not measures_type and family_of(project) is None,
+        weighing=not measures_type,
+        language=locale,
+    )
     return draw_marked(slide_dicts, draw, use)

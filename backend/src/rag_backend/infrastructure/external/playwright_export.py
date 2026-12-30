@@ -40,6 +40,7 @@ from rag_backend.domain.constants.playwright_geometry import (
 )
 from rag_backend.domain.constants.visual_templates import TEMPLATE_ETIQUETA
 from rag_backend.domain.protocols import CarouselExportService, ExportConfig
+from rag_backend.infrastructure.external import playwright_family
 from rag_backend.infrastructure.external.export_lock import export_slot
 from rag_backend.infrastructure.external.page_cache import release_page_cache
 from rag_backend.infrastructure.external.playwright_artwork_check import (
@@ -49,6 +50,7 @@ from rag_backend.infrastructure.external.playwright_clipped_text import (
     FindFile,
     clipped_slides,
     open_with_files,
+    refuse_clipped,
 )
 from rag_backend.infrastructure.external.playwright_etiqueta import (
     ETIQUETA_SLIDE_SELECTOR,
@@ -307,8 +309,8 @@ async def overflowing_slides(
 
     Only the text is judged: the pictures of a carousel in progress may not exist yet.
     The ones that do are found by name with ``find_file``, since a picture that does not
-    load leaves another room for the text. ``etiqueta`` measures every text in its own
-    checks; Neon Shell only some slides.
+    load leaves another room for the text. A picture that is still missing also stops the
+    export's checks before the texts are measured, so Neon Shell's are measured here.
     """
     async with export_slot(), async_playwright() as p:
         browser = await p.chromium.launch(args=list(CHROMIUM_EXPORT_ARGS))
@@ -349,6 +351,10 @@ async def _prepare_page(page: Page, cfg: ExportConfig) -> None:
         async with without_moves(page):
             await run_etiqueta_preflight(page, hd=cfg.hd, slop_colors=cfg.slop_colors)
         return
+    if playwright_family.draws(cfg.template):
+        async with without_moves(page):
+            await playwright_family.run_family_preflight(page, hd=cfg.hd)
+        return
     await page.evaluate(_CSS_INJECTION_HD if cfg.hd else _CSS_INJECTION_BASE)
     await page.evaluate(pov_export_injection(hd=cfg.hd))
     if cfg.css_overrides:
@@ -361,6 +367,7 @@ async def _prepare_page(page: Page, cfg: ExportConfig) -> None:
         await page.evaluate(override_js)
     async with without_moves(page):
         await run_export_preflight(page, export_policy(cfg), hd=cfg.hd)
+        await refuse_clipped(page, _NEON_SLIDE_SELECTOR, hd=cfg.hd)
 
 
 def _fallback_selector(cfg: ExportConfig) -> str:

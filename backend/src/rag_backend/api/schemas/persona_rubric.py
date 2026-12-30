@@ -6,6 +6,10 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
+from rag_backend.api.schemas.persona_identity import (
+    PublicIdentityBody,
+    PublicIdentityResponse,
+)
 from rag_backend.domain.constants.carousel_rubric import (
     RUBRIC_CRITERION_NAME_MAX_CHARS,
     RUBRIC_CRITERION_TEXT_MAX_CHARS,
@@ -35,6 +39,7 @@ class PersonaProfileCreate(BaseModel):
     paragraph_style: str | None = None
     opinion_expression: str | None = None
     expertise_areas: list[str] = Field(default_factory=list)
+    public_identity: PublicIdentityBody | None = None
 
 
 class PersonaProfileUpdate(BaseModel):
@@ -50,6 +55,7 @@ class PersonaProfileUpdate(BaseModel):
     paragraph_style: str | None = None
     opinion_expression: str | None = None
     expertise_areas: list[str] | None = None
+    public_identity: PublicIdentityBody | None = None
 
 
 class PersonaProfileResponse(BaseModel):
@@ -66,6 +72,7 @@ class PersonaProfileResponse(BaseModel):
     paragraph_style: str | None = None
     opinion_expression: str | None = None
     expertise_areas: list[str]
+    public_identity: PublicIdentityResponse | None = None
     created_at: datetime
     updated_at: datetime
     version: int

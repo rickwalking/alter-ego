@@ -65,6 +65,7 @@ _ONE_BEFORE_UNIT = re.compile(
     r"\b(?:um|uma|one)(?= (?:anos?|mês|meses|year|month)\b)", re.IGNORECASE
 )
 _REPEATED = re.compile(r"\b(\d{1,9})(%?) \(\s*\d{1,9}%?\s*\)")
+_ONE_REPEATED = re.compile(r"\b1 \((?:um|uma|one)\)", re.IGNORECASE)
 _PER_CENT = re.compile(r"\s*\b(?:por cento|per ?cent)\b", re.IGNORECASE)
 _SHARES = (
     (re.compile(r"\b(?:metade|half)\b", re.IGNORECASE), "50%"),
@@ -141,6 +142,7 @@ def _value(found: re.Match[str]) -> str:
 def in_digits(text: str) -> str:
     """``text`` with its number words and "por cento" written as figures."""
     text = _PER_CENT.sub("%", text)
+    text = _ONE_REPEATED.sub("1", text)
     text = _ONE_BEFORE_UNIT.sub("1", text)
     text = _NUMBER_WORDS.sub(_value, text)
     return _REPEATED.sub(r"\1\2", text)

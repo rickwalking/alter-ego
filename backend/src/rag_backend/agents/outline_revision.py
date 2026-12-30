@@ -13,7 +13,10 @@ from typing import Protocol
 
 from langchain_core.language_models import BaseChatModel
 
-from rag_backend.agents.input_sanitizer import sanitize_llm_input
+from rag_backend.agents.input_sanitizer import (
+    sanitize_llm_input,
+    sanitize_source,
+)
 from rag_backend.agents.llm_json_retry import (
     AnswerRefusedError,
     JsonRetryPolicy,
@@ -99,7 +102,7 @@ def revision_prompt(request: OutlineRevisionRequest) -> str:
             "thesis": request.thesis and _data(request.thesis, "tese"),
             "goal": request.goal and _data(request.goal, "acao_final"),
             "sources": delimited(
-                "\n".join(map(sanitize_llm_input, request.sources)) or _NO_TEXT,
+                "\n".join(map(sanitize_source, request.sources)) or _NO_TEXT,
                 "fontes",
             ),
             "roles": request.roles,

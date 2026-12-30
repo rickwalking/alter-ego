@@ -51,7 +51,7 @@ _NOTES = TeamNotes(
     design="NOTE-DESIGN",
     review="NOTE-REVIEW",
 )
-_COMPANY = PromptScope(pack="business/v3", mode="educational", voice=_RETAIL)
+_COMPANY = PromptScope(pack="business/v6", mode="educational", voice=_RETAIL)
 _STORY = {
     PromptCapability.OUTLINE,
     PromptCapability.OUTLINE_FIXED,
@@ -62,6 +62,7 @@ _COPY = {
     PromptCapability.CONTENT_FIXED,
     PromptCapability.CAPTION,
     PromptCapability.SLIDE_FIX,
+    PromptCapability.VOICE_REWRITE,
 }
 _TAG = "way_of_working"
 

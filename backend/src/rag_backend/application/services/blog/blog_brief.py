@@ -25,6 +25,8 @@ from rag_backend.application.services.carousel.state_values import (
     mappings_at,
     strings_of,
 )
+from rag_backend.domain.constants.carousel import LANGUAGE_PT
+from rag_backend.domain.constants.source_reference import SOURCE_KEY_TITLE
 from rag_backend.domain.constants.workflow_state_fields import (
     STATE_FIELD_OUTLINE,
     STATE_FIELD_RESEARCH_FINDINGS,
@@ -32,10 +34,13 @@ from rag_backend.domain.constants.workflow_state_fields import (
 from rag_backend.domain.models.blog_generation import OutlinePoint, WriterBrief
 from rag_backend.domain.models.carousel import CarouselSlide
 from rag_backend.domain.models.persona import PersonaProfile
+from rag_backend.domain.source_reference import reference_of
 
 _FINDING_SUMMARY = "summary"
 _FINDING_KEY_POINTS = "key_points"
+_FINDING_SOURCE = "source"
 _KEY_POINT_JOIN = " "
+_REFERENCE = "(Fonte: {reference})"
 
 
 @dataclass(frozen=True)
@@ -64,11 +69,16 @@ def _finding_text(finding: Mapping[str, object]) -> str:
     summary = finding.get(_FINDING_SUMMARY)
     parts = [summary.strip()] if isinstance(summary, str) and summary.strip() else []
     parts.extend(strings_of(finding.get(_FINDING_KEY_POINTS)))
+    page = {**finding, SOURCE_KEY_TITLE: finding.get(_FINDING_SOURCE)}
+    reference = reference_of(page)
+    if parts and reference is not None:
+        line = reference.line(LANGUAGE_PT, full=True)
+        parts.append(_REFERENCE.format(reference=line))
     return _KEY_POINT_JOIN.join(parts)
 
 
 def research_material(state: Mapping[str, object] | None) -> tuple[str, ...]:
-    """One text per research source (summary + key points), blanks dropped."""
+    """One text per research source (summary, key points, reference), blanks dropped."""
     texts = (
         _finding_text(item)
         for item in mappings_at(state, STATE_FIELD_RESEARCH_FINDINGS)

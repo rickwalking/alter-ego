@@ -20,7 +20,10 @@ const api = vi.hoisted(() => ({
   call: vi.fn<(url: string, schema: unknown, init?: RequestInit) => unknown>(),
 }));
 vi.unmock("next-intl");
-vi.mock("@/lib/api-client", () => ({ apiCall: api.call }));
+vi.mock("@/lib/api-client", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/api-client")>()),
+  apiCall: api.call,
+}));
 
 const LOCALES = { en, pt };
 const CAROUSEL_URL = API_ENDPOINTS.CAROUSEL_AUTOPILOT("c1");
@@ -49,7 +52,7 @@ function serve(shown: CarouselAutopilot): void {
       ? (JSON.parse(init.body as string) as { is_on: boolean })
       : null;
     if (url === API_ENDPOINTS.STUDIO_AUTOPILOT_DEFAULT) {
-      return Promise.resolve(sent ?? { is_on: false });
+      return Promise.resolve({ is_allowed: true, is_on: false, ...sent });
     }
     return Promise.resolve(
       sent ? { ...OFF, state: sent.is_on ? "on" : "off" } : shown,

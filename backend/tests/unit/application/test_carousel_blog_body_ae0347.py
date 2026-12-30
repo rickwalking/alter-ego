@@ -318,7 +318,7 @@ class TestRunnerFeedsResearchFindings:
                 llm=MagicMock(),
                 image_registry=MagicMock(),
                 db=MagicMock(),
-                workflow_input=MagicMock(),
+                workflow_input=None,
                 slide_draft_retry=MagicMock(),
             )
         )

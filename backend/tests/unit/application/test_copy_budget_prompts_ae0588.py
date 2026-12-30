@@ -39,7 +39,10 @@ from rag_backend.application.services.carousel.presentation_policy import (
 from rag_backend.application.services.carousel.presentation_policy_types import (
     TextBudget,
 )
-from rag_backend.domain.constants.carousel_presentation import MIN_CONTENT_BODY_WORDS
+from rag_backend.domain.constants.carousel_presentation import (
+    LIST_BODY_MAX_CHARACTERS,
+    MIN_CONTENT_BODY_WORDS,
+)
 from rag_backend.domain.constants.content_mode import HOOK_MAX_WORDS
 from rag_backend.domain.constants.prompt_packs import PromptCapability
 from rag_backend.domain.models.pov_prompts import (
@@ -197,8 +200,13 @@ class TestDraftingLimits:
         ]
         cta = [limit.field for limit in slide_field_limits(LimitScope("cta"), policy)]
 
-        assert summary == ["heading", "summary_points[].title", "summary_points[].body"]
-        assert closing == ["heading", "actions[].title", "actions[].body"]
+        assert summary == [
+            "heading",
+            "body",
+            "summary_points[].title",
+            "summary_points[].body",
+        ]
+        assert closing == ["heading", "body", "actions[].title", "actions[].body"]
         assert cta == ["heading"]
 
     def test_field_limit_reads_item_paths_and_unknown_fields(self) -> None:
@@ -218,7 +226,9 @@ class TestDraftingLimits:
         assert (
             field_limit(payload, "tldr_strip", (LimitScope("summary"), policy)) is None
         )
-        assert field_limit(payload, "body", (LimitScope("summary"), policy)) is None
+        body = field_limit(payload, "body", (LimitScope("summary"), policy))
+        assert body is not None
+        assert body.max_characters == LIST_BODY_MAX_CHARACTERS
 
 
 @pytest.mark.unit

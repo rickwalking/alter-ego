@@ -15,12 +15,16 @@ from rag_backend.application.services.carousel.presentation_policy import (
 )
 from rag_backend.application.services.carousel.sentence_case import strip_html_tags
 from rag_backend.domain.constants.carousel_presentation import (
+    LIST_BODY_MAX_CHARACTERS,
+    LIST_BODY_MAX_LINES,
     VIOLATION_BODY_TOO_LONG,
+    VIOLATION_CLOSING_ACTIONS_MISSING,
     VIOLATION_COPY_TOO_MANY_LINES,
     VIOLATION_DASH_PUNCTUATION_FORBIDDEN,
     VIOLATION_DRAFTING_SCAFFOLD_PRESENT,
     VIOLATION_HEADING_TOO_LONG,
     VIOLATION_ICON_NAME_NOT_ALLOWLISTED,
+    VIOLATION_SUMMARY_POINTS_MISSING,
     VIOLATION_VISIBLE_EMOJI_FORBIDDEN,
 )
 from rag_backend.domain.models.carousel_presentation import SlideValidationViolation
@@ -38,12 +42,20 @@ _EMOJI_PATTERN = re.compile(
 _SLIDE_TYPE_INTRO = "intro"
 _SLIDE_TYPE_SUMMARY = "summary"
 _SLIDE_TYPE_CONTENT = "content"
+_SLIDE_TYPE_CLOSING = "closing"
 
 _BUDGET_KEY_INTRO_HEADING = "intro_heading"
 _BUDGET_KEY_SUMMARY_HEADING = "summary_heading"
 _BUDGET_KEY_CONTENT_HEADING = "content_heading"
 _BUDGET_KEY_CONTENT_BODY = "content_body"
 _BUDGET_KEY_INTRO_SUBTITLE = "intro_subtitle"
+_LIST_BODIES: dict[str, tuple[str, str]] = {
+    _SLIDE_TYPE_SUMMARY: ("summary_body", VIOLATION_SUMMARY_POINTS_MISSING),
+    _SLIDE_TYPE_CLOSING: ("closing_body", VIOLATION_CLOSING_ACTIONS_MISSING),
+}
+_LIST_BODY_BUDGET = TextBudget(
+    max_characters=LIST_BODY_MAX_CHARACTERS, max_lines=LIST_BODY_MAX_LINES
+)
 
 _ITEM_FIELD_TITLE = "title"
 _ITEM_FIELD_BODY = "body"
@@ -301,6 +313,19 @@ def heading_budget_for_slide_type(
     return policy.copy_budgets.get(_BUDGET_KEY_CONTENT_HEADING)
 
 
+def _list_body_budget(
+    slide_type: str, policy: CarouselPresentationPolicy
+) -> TextBudget | None:
+    """The room for the text above a list; None when the contract asks for no list.
+
+    A contract may set its own; the ones in use never named this text.
+    """
+    named = _LIST_BODIES.get(slide_type)
+    if named is None or named[1] not in policy.rule_severities:
+        return None
+    return policy.copy_budgets.get(named[0], _LIST_BODY_BUDGET)
+
+
 def body_budget_for_slide_type(
     slide_type: str,
     policy: CarouselPresentationPolicy,
@@ -310,7 +335,7 @@ def body_budget_for_slide_type(
         return policy.copy_budgets.get(_BUDGET_KEY_CONTENT_BODY)
     if slide_type == _SLIDE_TYPE_INTRO:
         return policy.copy_budgets.get(_BUDGET_KEY_INTRO_SUBTITLE)
-    return None
+    return _list_body_budget(slide_type, policy)
 
 
 __all__ = [

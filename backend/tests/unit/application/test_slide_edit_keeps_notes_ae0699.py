@@ -337,7 +337,13 @@ async def test_an_empty_english_body_beside_cards_stays_empty(
 
     result, workflow = await _edit(db, project_id, edited)
 
-    assert result.report["blocking"] is False
+    violations = cast(list[dict[str, object]], result.report["violations"])
+    held = [
+        (each["code"], each["slide_index"])
+        for each in violations
+        if each["severity"] == "blocker"
+    ]
+    assert held == [("translation_missing", _CONTENT)]
     assert workflow.written["presentation_validation"] == result.report
     parked = cast(
         list[dict[str, dict[str, object]]], workflow.written["localized_slides"]

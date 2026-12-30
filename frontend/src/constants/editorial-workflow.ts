@@ -33,6 +33,7 @@ export const RUN_WORK_ACTS = {
   WRITING: "writing",
   VOICE: "voice",
   REWRITING: "rewriting",
+  CHANGING: "changing",
   TELLING_APART: "telling_apart",
   CHECKING: "checking",
   TRANSLATING: "translating",
@@ -200,4 +201,6 @@ export const EDITORIAL_RESUME_ERROR_CODES: ReadonlySet<string> = new Set([
   "unsupported_review_action",
   "not_assigned_reviewer",
   "persona_not_found",
+  "company_request_limit_reached",
+  "companies_limit_reached",
 ]);

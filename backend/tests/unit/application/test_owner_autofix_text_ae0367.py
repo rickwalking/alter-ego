@@ -213,11 +213,9 @@ class TestFillFromKeyPoints:
             "treina antes do mundo real",
         )
 
-    def test_splits_on_words_within_the_title_budget(self) -> None:
-        pair = split_key_point(
-            "Robôs aprendem tarefas novas sem retreinar o modelo", 32
-        )
-        assert pair == ("Robôs aprendem tarefas novas", "sem retreinar o modelo")
+    def test_a_sentence_is_never_split_by_its_number_of_words(self) -> None:
+        point = "Robôs aprendem tarefas novas sem retreinar o modelo"
+        assert split_key_point(point, 32) is None
 
     @pytest.mark.parametrize("point", ["", "   ", "Ok"])
     def test_too_short_points_do_not_split(self, point: str) -> None:
@@ -244,7 +242,7 @@ class TestFillFromKeyPoints:
         assert items[1]["title"] == "Braços robóticos"
         assert items[1]["body"] == "Seguem instruções em linguagem natural"
 
-    def test_long_text_is_cut_at_a_word_boundary(self) -> None:
+    def test_long_text_is_left_to_the_model_and_never_cut(self) -> None:
         body = "palavra " * 30
         items = build_items(
             FillSource(
@@ -253,10 +251,7 @@ class TestFillFromKeyPoints:
                 budget=FEATURE_BUDGET,
             )
         )
-        assert items is not None
-        assert all(len(str(item["body"])) <= FEATURE_BUDGET.body for item in items)
-        assert str(items[0]["body"]).endswith("palavra")
-        assert {item["icon_name"] for item in items} == {"brain"}
+        assert items is None
 
     def test_fewer_than_three_pairs_or_no_icons_build_nothing(self) -> None:
         pairs = (("Um", "corpo"), ("Dois", "corpo"))

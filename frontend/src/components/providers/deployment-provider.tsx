@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, use, useMemo, type ReactNode } from "react";
+import { DEFAULT_APPEARANCE, type Appearance } from "@/constants/theme";
 
 /** What the screens below a provider belong to. */
 export interface Deployment {
@@ -10,6 +11,8 @@ export interface Deployment {
   company: string | null;
   /** Whether the installation serves companies to choose from. */
   switchable: boolean;
+  /** The appearance the server sent the page with. */
+  appearance: Appearance;
 }
 
 /** Personal unless a provider says otherwise. */
@@ -17,6 +20,7 @@ const DeploymentContext = createContext<Deployment>({
   personal: true,
   company: null,
   switchable: false,
+  appearance: DEFAULT_APPEARANCE,
 });
 
 /** Tells client components whose screens these are. */
@@ -24,13 +28,14 @@ export function DeploymentProvider({
   personal,
   company = null,
   switchable = false,
+  appearance = DEFAULT_APPEARANCE,
   children,
 }: Readonly<
   Partial<Deployment> & Pick<Deployment, "personal"> & { children: ReactNode }
 >): React.ReactElement {
   const value = useMemo(
-    () => ({ personal, company, switchable }),
-    [personal, company, switchable],
+    () => ({ personal, company, switchable, appearance }),
+    [personal, company, switchable, appearance],
   );
   return <DeploymentContext value={value}>{children}</DeploymentContext>;
 }

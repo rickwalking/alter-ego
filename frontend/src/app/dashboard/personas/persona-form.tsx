@@ -13,6 +13,7 @@ import { useGuardedForm } from "@/lib/use-guarded-form";
 import type { PersonaCreatePayload, PersonaProfile } from "@/modules/persona";
 import { PERSONA_NAME_MAX } from "@/schemas/persona";
 import type { PhraseListKey, StyleTextKey } from "./persona-form-model";
+import { PersonaIdentityFields } from "./persona-identity-fields";
 import { PersonaPhraseListField } from "./persona-phrase-list-field";
 import { PersonaSamplesField } from "./persona-samples-field";
 import { PersonaToneField } from "./persona-tone-field";
@@ -119,6 +120,11 @@ export function PersonaForm({
         phrases={form.state.expertise_areas}
         onAdd={(raw) => form.addToList("expertise_areas", raw)}
         onRemove={(phrase) => form.removeFromList("expertise_areas", phrase)}
+      />
+      <PersonaIdentityFields
+        identity={form.state.public_identity}
+        errorOf={(field) => errorOf(`public_identity.${field}`)}
+        onChange={form.sign}
       />
       <VoiceFields form={form} />
       <PersonaSamplesField

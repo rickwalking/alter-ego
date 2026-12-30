@@ -46,6 +46,7 @@ from rag_backend.domain.constants.carousel_presentation import (
     VIOLATION_EMPHASIS_MARKUP_INVALID,
     VIOLATION_HEADING_NOT_SENTENCE_CASE_PT,
     VIOLATION_SUMMARY_POINTS_MISSING,
+    VIOLATION_TRANSLATION_MISSING,
     VIOLATION_TRANSLATION_NOT_ENGLISH,
 )
 from rag_backend.domain.constants.presentation_policy import (
@@ -398,7 +399,10 @@ class TestProdShapedDrafts:
 
 @pytest.mark.unit
 class TestV2StaysFrozen:
-    """Scenario: a v2 project keeps its frozen (warning-only) casing semantics."""
+    """Scenario: a v2 project keeps its frozen (warning-only) casing semantics.
+
+    Only the English body it never got, which the v2 contract declares, blocks it.
+    """
 
     def test_v2_prod_drafts_do_not_gain_v3_blockers(self) -> None:
         updates = build_presentation_review_updates(
@@ -411,4 +415,9 @@ class TestV2StaysFrozen:
 
         assert VIOLATION_BODY_EMPTY not in codes
         assert "casing_repairs" not in updates["localized_slides"][4]
-        assert all(v["severity"] != SEVERITY_BLOCKER for v in report["violations"])
+        blockers = [
+            v for v in report["violations"] if v["severity"] == SEVERITY_BLOCKER
+        ]
+        assert [(v["code"], v["slide_index"], v["locale"]) for v in blockers] == [
+            (VIOLATION_TRANSLATION_MISSING, 6, "en")
+        ]

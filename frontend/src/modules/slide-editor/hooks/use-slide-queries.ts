@@ -4,7 +4,7 @@ import {
   useQueryClient,
   type UseQueryResult,
 } from "@tanstack/react-query";
-import { useCallback, useMemo } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { API_ENDPOINTS, HTTP_METHODS } from "@/constants/api";
 import { apiCall } from "@/lib/api-client";
 import {
@@ -26,9 +26,14 @@ import {
   type SlideWork,
   type StartPictures,
 } from "@/schemas/slide-editor";
-import { RUNNING_POLL_MS, WAITING_EDITS_POLL_MS } from "../constants";
+import {
+  REFUSAL_CODES,
+  RUNNING_POLL_MS,
+  WAITING_EDITS_POLL_MS,
+} from "../constants";
 import { pageFonts, takeApart } from "../lib/drawing";
 import { areComing } from "../lib/pictures";
+import { refusalOf } from "../lib/refusal";
 import type { DrawingQuery, WaitingEditsProps } from "../types";
 import type { DrawingRequest, RewordInput } from "./types";
 
@@ -54,19 +59,37 @@ function isMoving(data: SlideEditorState | undefined): boolean {
   );
 }
 
-/** The saved slides of a carousel; asked again while a run or new files are on the way. */
-export function useSlideEditorQuery(
+/** The saved slides of a carousel; asked again while they, a run or files are on the way. */
+function useSlideEditorQuery(
   projectId: string,
 ): UseQueryResult<SlideEditorState> {
   return useQuery({
     queryKey: editorKey(projectId),
     queryFn: () => readSlides(projectId),
-    refetchInterval: ({ state: { data } }) =>
-      isMoving(data) ? RUNNING_POLL_MS : false,
+    refetchInterval: ({ state: { data, error } }) =>
+      isMoving(data) || refusalOf(error)?.code === REFUSAL_CODES.NOT_READY
+        ? RUNNING_POLL_MS
+        : false,
     refetchOnWindowFocus: false,
     refetchOnMount: "always",
     retry: false,
   });
+}
+
+/**
+ * The saved slides, once they were read for this page. Those read earlier may have moved
+ * on, and the API refuses work on them.
+ */
+export function useCurrentSlides(
+  projectId: string,
+): Pick<UseQueryResult<SlideEditorState>, "data" | "error" | "refetch"> {
+  const { data, error, refetch, isFetchedAfterMount } =
+    useSlideEditorQuery(projectId);
+  const [isRead, setIsRead] = useState(false);
+  if (!isRead && isFetchedAfterMount && !error) {
+    setIsRead(true);
+  }
+  return { data: isRead ? data : undefined, error, refetch };
 }
 
 /**

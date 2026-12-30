@@ -93,7 +93,7 @@ class TestCreate:
         assert response.json()["code"] == "content_mode_not_offered_by_profile"
         assert await _count() == 0
 
-    # Scenario: Only the insurance profile offers the mode
+    # Scenario: The insurance profile offers the mode
     async def test_the_insurance_deployment_stores_an_educational_carousel(
         self, client: AsyncClient, insurance: None
     ) -> None:
@@ -107,17 +107,6 @@ class TestCreate:
         for refused in ({"slide_count": 9}, {"pov_thesis": "Tese"}):
             response = await client.post(_URL, json={**body, **refused})
             assert response.status_code == 422
-
-    # Scenario: Only the insurance profile offers the mode
-    async def test_the_personal_deployment_refuses_an_educational_carousel(
-        self, client: AsyncClient
-    ) -> None:
-        response = await client.post(
-            _URL, json={**_BODY, "content_mode": "educational"}
-        )
-        assert response.status_code == 422, response.text
-        assert response.json()["code"] == "content_mode_not_offered_by_profile"
-        assert await _count() == 0
 
     # Scenario: The client cannot choose the profile
     @pytest.mark.parametrize(

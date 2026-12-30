@@ -73,15 +73,26 @@ export const ASK_REFUSALS: ReadonlySet<string> = new Set([
   "no_words_selected",
   "no_suggestion",
   "writer_unavailable",
+  "company_request_limit_reached",
+  "companies_limit_reached",
 ]);
 
 /** As many points as every template draws. */
 export const MOST_POINTS = 4;
+/** As few complete points as a summary or closing slide may have. */
+export const FEWEST_POINTS = 3;
+/** The checks that count the points of a list, the same ones in every language. */
+export const POINTS_MISSING: ReadonlySet<string> = new Set([
+  "closing_actions_missing",
+  "summary_points_missing",
+]);
 /** The texts a person puts on a slide beside those of its template. */
 export const ADDED_LIST = "added";
 
 /** The last sentence of the carousel, which its studio has words for. */
 export const CLOSING_LINE = "closing_line";
+/** The name of the source a slide draws under its text. */
+export const SOURCE_LINE = "source_line";
 export const MOST_ADDED = 6;
 /** The icon of the first point of an empty list. */
 export const NEW_POINT_ICON = "circle-check";
@@ -157,6 +168,7 @@ export const FINISH_REFUSALS: ReadonlySet<string> = new Set([
 
 /** The checks `slideEditor.issues` explains; the others have their own texts. */
 export const OWN_ISSUE_CODES: ReadonlySet<string> = new Set([
+  ...POINTS_MISSING,
   "slop_cliche",
   "slop_stock_phrase",
   "slop_contrast",
@@ -169,8 +181,12 @@ export const OWN_ISSUE_CODES: ReadonlySet<string> = new Set([
   "fonts_unreachable",
   "point_empty",
   "closing_line_empty",
+  "source_line_empty",
+  "source_line_too_long",
   "label_too_long",
   "too_many_points",
+  "signature_name_missing",
+  "signature_handle_missing",
   "hook_word_limit",
   "first_person_missing",
   "citation_missing",
@@ -185,6 +201,7 @@ export const OWN_ISSUE_CODES: ReadonlySet<string> = new Set([
   "claim_law_unsourced",
   "claim_forbidden_phrase",
   "own_banned_phrase",
+  "phrase_not_translated",
 ]);
 
 /** What the panel beside the slide shows. */

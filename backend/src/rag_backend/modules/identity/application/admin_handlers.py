@@ -99,7 +99,8 @@ class CreateUserInput:
     """Inputs to the admin create-user use case (role is a raw string).
 
     ``company_key`` arrives already checked against the companies served here. It is
-    set once: a user never moves to another company.
+    set once: a user never moves to another company. ``chose_password`` is true when the
+    person typed the password themselves, so nobody else knows it.
     """
 
     email: str
@@ -107,6 +108,7 @@ class CreateUserInput:
     role: str
     password: str | None = None
     company_key: str | None = None
+    chose_password: bool = False
 
 
 @dataclass(frozen=True)
@@ -187,7 +189,8 @@ class AdminUserHandler:
 
         Every admin-created user must change the password at the first login:
         a generated or an admin-typed password is known to the admin, so the
-        user is flagged either way, like after an admin reset.
+        user is flagged either way, like after an admin reset. A person who chose
+        their own password with an invitation is not.
         """
         role = _parse_role(command.role)
         _reject_company_admin(command.company_key, role)
@@ -200,7 +203,7 @@ class AdminUserHandler:
                 hashed_password=self._passwords.hash(password),
                 role=role,
                 is_active=True,
-                must_change_password=True,
+                must_change_password=not command.chose_password,
                 company_key=command.company_key,
             )
             created = await self._repository.create(user)
