@@ -11,6 +11,10 @@ Feature: Edit the slides as they look
     When its slides are written
     Then the page offers to edit them, and not before
 
+  Scenario: A title with marks
+    Given a carousel whose title has words in bold
+    Then the bar and the pictures of other carousels show the title without the marks
+
   Scenario: Typing on the slide
     When a text is typed over on the slide
     Then the same text shows beside it and is saved a moment later

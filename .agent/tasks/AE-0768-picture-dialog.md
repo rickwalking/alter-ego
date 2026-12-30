@@ -42,7 +42,7 @@ A person finds the covers generated for earlier carousels in the editor, and see
 - [x] WHEN the dialog is open on a desktop THEN title, places and "Fechar" SHALL stay while the pictures scroll.
 - [x] WHEN another dialog opens THEN it SHALL keep its size.
 - [x] WHEN pictures are being read THEN empty ones SHALL hold their places.
-- [ ] Seen on the live site.
+- [x] Seen on the live site.
 
 ## Gherkin Scenarios
 
