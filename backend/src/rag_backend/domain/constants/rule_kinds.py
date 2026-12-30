@@ -32,7 +32,6 @@ class RuleKind(StrEnum):
     ADVICE = "advice"
     HEDGE = "hedge"
     COULD = "could"
-    WHEN = "when"
     ENABLES = "enables"
     ONLY = "only"
 

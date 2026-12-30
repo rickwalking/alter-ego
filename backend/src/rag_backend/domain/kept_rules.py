@@ -50,7 +50,7 @@ _DENIALS = frozenset({
     RuleKind.EXCLUDED,
     RuleKind.NEGATION,
 })
-_STANDS_IN = {RuleKind.CONDITION: RuleKind.WHEN, RuleKind.HEDGE: RuleKind.ENABLES}
+_STANDS_IN = {RuleKind.HEDGE: RuleKind.ENABLES}
 _NOT_COMPARED = frozenset({RuleKind.NEUTRAL, RuleKind.NEGATION, *_STANDS_IN.values()})
 _FREQUENCY = frozenset({
     RuleKind.NEUTRAL,
@@ -161,7 +161,8 @@ def _lost_of(
 ) -> list[_Found]:
     """The words of a kind that went, unless a looser wording took their place.
 
-    "When" may replace an "if". It often tells only a time, so its own loss is none.
+    "Allows" may replace a "may". It often says only what a thing is for, so its own
+    loss is none.
     """
     lost = _missing(_of(before, frozenset({kind})), _of(after, frozenset({kind})))
     looser = frozenset({kind, _STANDS_IN.get(kind, kind)})

@@ -144,7 +144,7 @@ RULE_WORDS_PT: RuleWords = (
             r"(?<!\bo )(?<!\bum )(?<!\bao )(?<!\bdo )(?<!\bno )(?<!\bem )(?<!\bcada )"
             r"(?<!\besse )(?<!\beste )(?<!\bseu )(?<!\bnesse )(?<!\bneste )"
             r"caso(?! d[aeo]s?\b)",
-            r"quando(?= (?:há|haja|houver|não|nenhum\w*|for|forem|existir|tiver\w*)\b)",
+            r"quando",
         ),
     ),
     (
@@ -214,7 +214,6 @@ RULE_WORDS_PT: RuleWords = (
             r"dá para",
         ),
     ),
-    (RuleKind.WHEN, (r"quando",)),
     (RuleKind.ENABLES, (r"permit(?:e|em|ia|iu|irá|iria)",)),
     (RuleKind.COULD, (r"poderiam?", r"talvez")),
     (
