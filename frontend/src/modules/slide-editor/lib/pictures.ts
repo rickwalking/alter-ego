@@ -1,6 +1,6 @@
 import type { SlidePictures } from "@/schemas/slide-editor";
 import { PICTURES } from "../constants";
-import { hasPicturePlace } from "./live-look";
+import { drawsItsOwn, hasPicturePlace } from "./live-look";
 import type { EditorView, PicturePlace, SlidesStep } from "../types";
 
 /** Whether the pictures are on the way and nobody has to do anything. */
@@ -22,10 +22,18 @@ export function areReady(pictures: SlidePictures | null): boolean {
   return pictures === null || pictures.state === PICTURES.READY;
 }
 
+function bodyOnPage(view: EditorView): string {
+  return view.drawing?.bodies[view.slides.indexOf(view.slide)] ?? "";
+}
+
 /** Whether the slide on the page has a place for a picture, and pictures are made. */
 export function takesPictures(view: EditorView): boolean {
-  const body = view.drawing?.bodies[view.slides.indexOf(view.slide)] ?? "";
-  return areReady(view.pictures) && hasPicturePlace(body);
+  return areReady(view.pictures) && hasPicturePlace(bodyOnPage(view));
+}
+
+/** Whether the slide on the page has no picture of its own to go back to. */
+export function hasNoOwnPicture(view: EditorView): boolean {
+  return drawsItsOwn(bodyOnPage(view));
 }
 
 /** What the page says in the place of the picture of `slide`; null when it is there. */

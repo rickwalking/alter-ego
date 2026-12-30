@@ -36,8 +36,11 @@ def artwork_slide_numbers(project: CarouselProject) -> frozenset[int] | None:
 def takes_full_pictures(project: CarouselProject) -> bool:
     """Whether every picture fills its slide, as the project's contract asks.
 
-    A carousel made with an older contract keeps the look it was approved with.
+    A carousel made with an older contract keeps the look it was approved with. A design
+    family gives a picture a place of its own, wider than tall.
     """
+    if project.visual_template is not None:
+        return False
     if carousel_profile(project).visual.template == TEMPLATE_ETIQUETA:
         return False
     try:

@@ -12,6 +12,14 @@ from rag_backend.modules.business_profile.domain.models import (
     ProfileStatus,
     VoiceMode,
 )
+from rag_backend.modules.business_profile.domain.studio_keys import is_studio_key
+
+
+def _shown_name(profile: BusinessProfile) -> str:
+    """Who speaks; the persona of a studio company has a name only the server uses."""
+    identity = profile.identity
+    is_studio = is_studio_key(profile.key)
+    return identity.creator_name if is_studio else identity.persona_name
 
 
 class BusinessProfileResponse(BaseModel):
@@ -47,7 +55,7 @@ class BusinessProfileResponse(BaseModel):
             modes=list(profile.editorial.modes),
             default_mode=profile.editorial.default_mode,
             voice_mode=profile.identity.voice_mode,
-            persona_name=profile.identity.persona_name,
+            persona_name=_shown_name(profile),
             audience=profile.editorial.audience,
             source_domains=list(profile.sources.allowed_domains),
             citation_required=profile.sources.require_citation_per_claim,
@@ -59,11 +67,4 @@ class BusinessProfileResponse(BaseModel):
         )
 
 
-class CompanyChoiceResponse(BaseModel):
-    """One company an administrator can choose in the dashboard."""
-
-    key: str
-    display_name: str
-
-
-__all__ = ["BusinessProfileResponse", "CompanyChoiceResponse"]
+__all__ = ["BusinessProfileResponse"]

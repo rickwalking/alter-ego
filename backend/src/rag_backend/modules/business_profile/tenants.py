@@ -20,6 +20,7 @@ from rag_backend.modules.business_profile.application.carousel_profile import (
 )
 from rag_backend.modules.business_profile.application.chosen_company import (
     chosen_company_key,
+    chosen_studio_profile,
     works_as_member,
 )
 from rag_backend.modules.business_profile.application.resolver import (
@@ -39,6 +40,11 @@ from rag_backend.modules.business_profile.domain.errors import (
     NotInCompanyError,
 )
 from rag_backend.modules.business_profile.domain.models import BusinessProfile
+from rag_backend.modules.business_profile.domain.studio_keys import (
+    is_studio_key,
+    studio_key_of_row,
+    studio_row_name,
+)
 from rag_backend.modules.business_profile.infrastructure.company_rows import (
     any_outside,
     carousels_of,
@@ -52,6 +58,9 @@ from rag_backend.modules.business_profile.infrastructure.starter_kit_files impor
 from rag_backend.modules.business_profile.infrastructure.starter_seed import (
     StarterKitSeeder,
 )
+from rag_backend.modules.business_profile.infrastructure.studio_starter import (
+    studio_rubric,
+)
 
 _FIELD_KIT = "starter_kit"
 _FIELD_NAMES = "identity.persona_name"
@@ -59,18 +68,25 @@ _FIELD_NAMES = "identity.persona_name"
 
 def chosen_profile() -> BusinessProfile:
     """The company chosen for this request, else the deployment's own profile."""
-    return bootstrap.current_resolver().working_as(chosen_company_key())
+    studio, key = chosen_studio_profile(), chosen_company_key()
+    if studio is not None:
+        return studio
+    resolver = bootstrap.current_resolver()
+    return resolver.deployed() if key is None else resolver.repository.get(key)
 
 
 def served_companies() -> tuple[BusinessProfile, ...]:
-    """The deployment's own profile, then the companies it also serves."""
+    """The deployment's own profile, then the listed companies it also serves.
+
+    The companies created in the studio are read from the database instead.
+    """
     resolver = bootstrap.current_resolver()
     return (resolver.deployed(), *resolver.tenants())
 
 
 def serves_companies() -> bool:
-    """Whether the deployment serves more than its own profile."""
-    return bool(bootstrap.current_resolver().choice.tenants)
+    """Whether companies may work here besides the deployment's own profile."""
+    return bootstrap.current_resolver().choice.key == DEFAULT_BUSINESS_PROFILE_KEY
 
 
 def works_as_company() -> bool:
@@ -79,20 +95,20 @@ def works_as_company() -> bool:
 
 
 def checked_choice(key: str) -> str | None:
-    """The company to bind for ``key``; None for the deployment's own profile.
+    """The listed company to bind for ``key``; None for the deployment's own profile.
 
     Raises ``CompanyNotServedError`` for any other value.
     """
     choice = bootstrap.current_resolver().choice
     if key == choice.key:
         return None
-    if not choice.serves(key):
+    if key not in choice.tenants:
         raise CompanyNotServedError
     return key
 
 
 def checked_member_company(key: str) -> str:
-    """The company of one of its own users, when this deployment still serves it.
+    """The listed company of one of its own users, when it is still served here.
 
     Raises ``CompanyNotServedError`` otherwise: the user then has nothing here, and
     never the deployment's own studio.
@@ -200,6 +216,8 @@ def own_rubrics() -> ColumnElement[bool]:
 
 def tenant_rubric_name(profile: BusinessProfile) -> str | None:
     """The name of a served company's rubric; None for the deployment's own profile."""
+    if is_studio_key(profile.key):
+        return studio_row_name(profile.key)
     material = _materials(bootstrap.current_resolver()).get(profile.key)
     return None if material is None else material.kit.rubric.name
 
@@ -208,6 +226,9 @@ def _owner(
     names: Callable[[BusinessProfileResolver], dict[str, str]], name: str
 ) -> str:
     """The key of the profile a persona or rubric called ``name`` belongs to."""
+    studio = studio_key_of_row(name)
+    if studio is not None:
+        return studio
     resolver = bootstrap.current_resolver()
     return names(resolver).get(name.lower(), resolver.choice.key)
 
@@ -237,9 +258,23 @@ async def ensure_company_rows(session: AsyncSession) -> None:
 
     The rubric is never the default one, which is the owner's.
     """
-    material = _materials(bootstrap.current_resolver()).get(chosen_profile().key)
+    profile, seeder = chosen_profile(), StarterKitSeeder(session, may_be_default=False)
+    if is_studio_key(profile.key):
+        await seeder.store(profile, studio_rubric(profile.key))
+        return
+    material = _materials(bootstrap.current_resolver()).get(profile.key)
     if material is not None:
-        await StarterKitSeeder(session, may_be_default=False).seed(material)
+        await seeder.seed(material)
+
+
+async def follow_studio_profile(
+    session: AsyncSession, profile: BusinessProfile
+) -> None:
+    """Write how a studio company sounds now to its persona; the caller commits.
+
+    A company without a carousel has no persona yet and gets it with the first one.
+    """
+    await StarterKitSeeder(session, may_be_default=False).rewrite(profile)
 
 
 __all__ = [
@@ -251,6 +286,7 @@ __all__ = [
     "chosen_profile",
     "company_opens",
     "ensure_company_rows",
+    "follow_studio_profile",
     "hidden_carousel_ids",
     "is_own_persona",
     "is_own_rubric",

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { DESIGN_FAMILY_VALUES } from "@/constants/slide-designs";
 
 /** Every mode the API stores; a deployment's profile decides which it offers. */
 export const CONTENT_MODE_VALUES = [
@@ -104,6 +105,7 @@ export const carouselProjectResponseSchema = z.object({
   persona_id: z.string().nullable().optional(),
   rubric_id: z.string().nullable().optional(),
   business_profile_key: z.string().nullable().optional(),
+  visual_template: z.string().nullable().optional(),
   created_at: z.string(),
   updated_at: z.string(),
 });
@@ -181,6 +183,8 @@ export const carouselCreateRequestSchema = z
       ])
       .default("flat_editorial"),
     strategy: z.string().max(50).optional(),
+    /** A design family; without one the studio design draws the slides. */
+    visual_template: z.enum(DESIGN_FAMILY_VALUES).optional(),
     custom_visual_details: z.string().max(500).nullable().optional(),
     /** Content mode and the "Ponto de Vista" inputs (ADR-0021). */
     content_mode: z.enum(CONTENT_MODE_VALUES).optional(),

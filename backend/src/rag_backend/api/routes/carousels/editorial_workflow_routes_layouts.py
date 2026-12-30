@@ -20,6 +20,9 @@ from rag_backend.application.services.carousel.localized_slide_builder import (
 )
 from rag_backend.application.services.carousel.types import SlideDict
 from rag_backend.application.services.carousel_template.etiqueta import drawn_labels
+from rag_backend.application.services.carousel_template.families.registry import (
+    drawn_template,
+)
 from rag_backend.application.services.carousel_template.identity import closing_line
 from rag_backend.application.services.carousel_template.prompts import project_prompts
 from rag_backend.application.services.carousel_template.role_layouts import (
@@ -33,7 +36,6 @@ from rag_backend.domain.constants.visual_templates import TEMPLATE_ETIQUETA
 from rag_backend.domain.models import CarouselProject
 from rag_backend.domain.models.slide_look import LOOK_KEY
 from rag_backend.domain.slide_objects import VISUAL_KEY, clean_visual
-from rag_backend.modules.business_profile import carousel_profile
 
 
 def _slide_types(response: EditorialWorkflowStateResponse) -> dict[int, str]:
@@ -91,7 +93,7 @@ def _labels(
     response: EditorialWorkflowStateResponse, project: CarouselProject, language: str
 ) -> dict[int, tuple[str, ...]]:
     """Slide number -> the handwritten labels in its drawing."""
-    if carousel_profile(project).visual.template != TEMPLATE_ETIQUETA:
+    if drawn_template(project) != TEMPLATE_ETIQUETA:
         return {}
     return drawn_labels(project, _slides_as_drawn(response, language), language)
 

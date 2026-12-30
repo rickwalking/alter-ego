@@ -8,7 +8,7 @@ import { DeploymentProvider, QueryProvider } from "@/components/providers";
 import { VercelInsights } from "@/components/vercel-insights";
 import { SITE_URL } from "@/constants/api";
 import { NEUTRAL_THEME } from "@/constants/theme";
-import { servedCompanies } from "@/lib/deployment";
+import { isPersonalDeployment } from "@/lib/deployment";
 import { getRequestAppearance } from "@/lib/request-appearance";
 import { siteDescription } from "@/lib/page-metadata";
 import { getStudioCompany, isPersonalPage } from "@/lib/studio-company";
@@ -94,7 +94,7 @@ export default async function RootLayout({
           <DeploymentProvider
             personal={personal}
             company={company}
-            switchable={servedCompanies().length > 0}
+            switchable={isPersonalDeployment()}
             appearance={appearance}
           >
             <QueryProvider>{children}</QueryProvider>

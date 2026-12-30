@@ -59,7 +59,6 @@ from rag_backend.infrastructure.database.models.carousel import CarouselProjectM
 from rag_backend.modules.business_profile import (
     ensure_profile_can_publish,
     stamp_chosen_profile,
-    take_daily_carousel,
     works_as_member,
 )
 from rag_backend.modules.dashboard_autopilot import (
@@ -71,6 +70,7 @@ from rag_backend.modules.publishing import (
     CarouselReleaseCommand,
     PublishingModule,
 )
+from rag_backend.modules.studio_companies import take_carousel
 
 from .content_mode_fields import content_mode_fields
 from .create_hook_photo import bind_hook_photo, check_hook_photo, refuse_library_photo
@@ -152,13 +152,14 @@ async def create_carousel(
         custom_visual_details=request.custom_visual_details,
         presentation_policy_version=create_time_policy_version(request.resolved_mode),
         slide_layout_strategy=request.strategy,
+        visual_template=request.visual_template,
         persona_id=await create_persona_id(session, request),
         rubric_id=await create_rubric_id(session, request),
         **content_mode_fields(request),
     )
     stamp_chosen_profile(project)
     refuse_library_photo(project)
-    await take_daily_carousel(session)
+    await take_carousel(session)
     created = await repo.create_project(project)
     model = await session.get(CarouselProjectModel, str(created.id))
     if model is not None:

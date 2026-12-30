@@ -1,0 +1,28 @@
+# The quality rubric of every company created in the studio. It names no sector.
+name: Estúdio
+description: "O que um carrossel precisa ter antes da revisão humana, em qualquer assunto."
+criteria:
+  - id: source_support
+    name: Fonte
+    description: "Cada fato diz o que a fonte diz, com as condições e as exceções dela."
+    guidance: "Dê menos de 80 se um slide promete mais do que a fonte, troca um número ou esquece uma exceção que muda a resposta para o leitor."
+    weight: 0.4
+    min_threshold: 0.8
+  - id: plain_language
+    name: Clareza
+    description: "O público do carrossel entende na primeira leitura."
+    guidance: "Dê menos de 70 se um termo técnico aparece sem explicação ou se um slide tem mais de uma ideia."
+    weight: 0.2
+    min_threshold: 0.7
+  - id: useful_action
+    name: Utilidade
+    description: "O leitor sai sabendo ou podendo fazer algo que não sabia."
+    guidance: "Dê menos de 70 se o texto serviria para qualquer assunto ou se não há nenhum exemplo, objeto ou passo concreto."
+    weight: 0.2
+    min_threshold: 0.7
+  - id: honest_tone
+    name: Tom
+    description: "Soa como uma pessoa que entende do assunto, sem pressa, promessa ou venda."
+    guidance: "Dê menos de 70 se o texto apressa, promete resultado, elogia a si mesmo ou conta um caso que não está nas fontes."
+    weight: 0.2
+    min_threshold: 0.7

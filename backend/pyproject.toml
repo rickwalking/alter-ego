@@ -170,6 +170,9 @@ module = [
     "rag_backend.modules.business_profile.domain.models",
     "rag_backend.modules.studio_team.api.schemas",
     "rag_backend.modules.dashboard_autopilot.api.schemas",
+    "rag_backend.modules.studio_companies.api.schemas",
+    "rag_backend.modules.studio_companies.domain.answers",
+    "rag_backend.modules.studio_companies.domain.limits",
 ]
 disable_error_code = ["explicit-any", "type-arg"]
 

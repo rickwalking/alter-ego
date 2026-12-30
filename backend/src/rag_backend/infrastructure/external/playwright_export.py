@@ -40,6 +40,7 @@ from rag_backend.domain.constants.playwright_geometry import (
 )
 from rag_backend.domain.constants.visual_templates import TEMPLATE_ETIQUETA
 from rag_backend.domain.protocols import CarouselExportService, ExportConfig
+from rag_backend.infrastructure.external import playwright_family
 from rag_backend.infrastructure.external.export_lock import export_slot
 from rag_backend.infrastructure.external.page_cache import release_page_cache
 from rag_backend.infrastructure.external.playwright_artwork_check import (
@@ -349,6 +350,10 @@ async def _prepare_page(page: Page, cfg: ExportConfig) -> None:
     if cfg.template == TEMPLATE_ETIQUETA:
         async with without_moves(page):
             await run_etiqueta_preflight(page, hd=cfg.hd, slop_colors=cfg.slop_colors)
+        return
+    if playwright_family.draws(cfg.template):
+        async with without_moves(page):
+            await playwright_family.run_family_preflight(page, hd=cfg.hd)
         return
     await page.evaluate(_CSS_INJECTION_HD if cfg.hd else _CSS_INJECTION_BASE)
     await page.evaluate(pov_export_injection(hd=cfg.hd))

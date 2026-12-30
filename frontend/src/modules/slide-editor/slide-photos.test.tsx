@@ -211,3 +211,23 @@ it("names no author on the other slides", async () => {
   await saved({ blur: 5, picture: null, credit: null }, 2);
   expect(backdropOf(1).credit).toEqual(CREDIT);
 });
+
+/**
+ * Gherkin: tests/features/company-create-design-ae0805.feature
+ * Scenario: A company's slide without a picture takes a photo
+ */
+it("takes a photo, and no asked picture, where none is made", async () => {
+  api.picturePlaces = [2];
+  api.drawings = [1];
+  await open();
+  await screen.findByRole("button", { name: "Use a photo" });
+  expect(
+    screen.queryByRole("button", { name: /Ask for a new picture/ }),
+  ).toBeNull();
+  await press("Use a photo");
+  const file = new File(["x"], "me.png", { type: "image/png" });
+  await userEvent.upload(screen.getByLabelText(/Send a picture/), file);
+  await saved({ picture: KEPT });
+  await press("Back to the drawing");
+  await saved({ picture: null });
+});

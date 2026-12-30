@@ -53,7 +53,9 @@ describe("the team while it waits", () => {
   it("closes the switch while it saves, and opens it after a failure", async () => {
     const pending = deferred<unknown>();
     const stored = (url: string): unknown =>
-      url === API_ENDPOINTS.STUDIO_TEAM ? [] : { is_on: false };
+      url === API_ENDPOINTS.STUDIO_TEAM
+        ? []
+        : { is_on: false, is_allowed: true };
     apiCall.mockImplementation((url, _schema, init) =>
       init ? pending.promise : Promise.resolve(stored(url)),
     );

@@ -73,6 +73,8 @@ export const ASK_REFUSALS: ReadonlySet<string> = new Set([
   "no_words_selected",
   "no_suggestion",
   "writer_unavailable",
+  "company_request_limit_reached",
+  "companies_limit_reached",
 ]);
 
 /** As many points as every template draws. */

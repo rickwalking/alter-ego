@@ -38,6 +38,7 @@ const PUBLIC_PAGES: ReadonlySet<string> = new Set([
   PUBLIC_ROUTE_PATHS.PRIVACY,
   PUBLIC_ROUTE_PATHS.PRIVACY_EN,
   PUBLIC_ROUTE_PATHS.LOGOUT,
+  PUBLIC_ROUTE_PATHS.INVITATION,
 ]);
 
 export function isPublicRoute(pathname: string): boolean {
