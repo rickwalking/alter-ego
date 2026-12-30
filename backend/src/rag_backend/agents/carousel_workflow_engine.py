@@ -15,6 +15,7 @@ from rag_backend.agents.carousel_outline_park import (
 from rag_backend.agents.carousel_workflow_graph import (
     build_carousel_workflow_graph,
     needs_gate_reopen,
+    undecided_gate_updates,
 )
 from rag_backend.agents.carousel_workflow_nodes import _CONFIG_ARTIFACT_RUNNER
 from rag_backend.agents.harness.interrupts import iter_interrupt_values
@@ -247,9 +248,9 @@ class CarouselWorkflowEngine:
     ) -> None:
         """Patch workflow state before resuming from an interrupt.
 
-        When ``as_node`` is not provided and a pending interrupt exists, the
-        first node name from the checkpoint ``snapshot.next`` is used as the
-        default, preserving the pending interrupt context.
+        Without ``as_node`` the write is made as the pending node of the checkpoint and
+        leaves its review undecided. An approved carousel stays held: a write as its
+        hold node would end the run, and nothing could send it back any more.
 
         Direct checkpoint patches are fenced against stale-epoch runs too.
         """
@@ -259,8 +260,9 @@ class CarouselWorkflowEngine:
             snapshot = await self._app.aget_state(config)
             if snapshot is not None:
                 pending_next = getattr(snapshot, "next", ()) or ()
-                if pending_next:
+                if pending_next and str(pending_next[0]) != PHASE_APPROVED_HOLD:
                     as_node = str(pending_next[0])
+                    values = {**undecided_gate_updates(as_node), **values}
         await self._app.aupdate_state(config, values, as_node=as_node)
 
     async def patch_parked_checkpoint(

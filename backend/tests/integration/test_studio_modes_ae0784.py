@@ -103,4 +103,4 @@ async def test_a_company_offers_curiosities(client: AsyncClient, company: None) 
     assert row.presentation_policy_version == "curiosities_v1"
     profile = row.business_profile_snapshot["profile"]
     assert profile["visual"]["template"] == "etiqueta"
-    assert profile["editorial"]["prompt_pack"] == "business/v5"
+    assert profile["editorial"]["prompt_pack"] == "business/v6"
