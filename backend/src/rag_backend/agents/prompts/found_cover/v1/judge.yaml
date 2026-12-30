@@ -22,8 +22,8 @@ template: |
   - "who": the name of the person when "named", else "".
   - "others": the companies, products and people that the picture clearly shows, or its library names, and that are NOT part of the news. Not the town or street where a building of the news stands. An empty list when there are none.
   - "link": "same" when it shows the very company, product, person, place or event of the news. "kind" when it shows a thing the news is directly about, such as a chip for news on chips. "loose" when a reader would have to guess the link. "none" when there is no link.
-  - "problem": what could mislead or annoy a reader: another year or model than in the news, an old machine for news on new ones, a wrong country, an accident, a joke, a blurred, dark or ugly picture, the subject cut off. It is no problem that the picture shows only the company, its building or its sign and not the event itself: that is what a cover does. "" when there is none.
-  - "cover": 0 to 10, how well it works as the cover: clear at a glance, sharp, one subject, good to look at. A sharp photo of the company's sign or building, or of the thing the news is about, is a 7 or more; a dull corner of it is a 4.
+  - "problem": what could mislead or annoy a reader: another year or model than in the news, an old machine for news on new ones, a wrong country, a building the company has left, a holiday or a party, an unusual version of the thing that most readers would not recognise, an accident, a joke, a blurred, dark or ugly picture, the subject cut off. It is no problem that the picture shows only the company, its building or its sign and not the event itself: that is what a cover does. "" when there is none.
+  - "cover": 0 to 10, how well it works as the cover: clear at a glance, sharp, one subject, good to look at. A sharp photo of the company's sign or building, or of the thing the news is about, is a 7 or more; a dull corner of it is a 4. Mostly road, sky, lawn or parked cars, with the subject small or hard to recognise, is a 3.
 
   Be strict. It is normal that no picture fits. A wrong picture is worse than none.
 
