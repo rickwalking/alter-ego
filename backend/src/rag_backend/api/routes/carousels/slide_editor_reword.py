@@ -32,6 +32,7 @@ from rag_backend.modules.slide_editor.public import (
     WriterUnavailableError,
     start_rewording,
 )
+from rag_backend.modules.studio_companies import take_request
 
 router = APIRouter(tags=["carousel-slide-editor"], responses=REFUSALS)
 
@@ -69,6 +70,8 @@ async def reword_slide(
         writer = await slide_writer(
             editor.db, str(editor.deck.project.id), str(editor.user.id)
         )
+        await take_request(editor.db)
+        await editor.db.commit()
         await editor.db.close()
         try:
             suggestion = await rewording.suggest(writer)

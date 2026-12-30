@@ -52,7 +52,9 @@
       "analytics": "Analytics",
       "sectionAdmin": "Admin",
       "adminUsers": "Users",
-      "queue": "Queue"
+      "queue": "Queue",
+      "companies": "Companies",
+      "studio": "Your studio"
     },
     "logout": "Logout",
     "login": "Login",
@@ -615,6 +617,12 @@
         "name": "POV: News",
         "desc": "The news through your read: facts, why it matters to developers, then your take, with your photo on slide 1"
       },
+      "personaLabel": "Persona (voice)",
+      "personaNone": "No persona",
+      "rubricLabel": "Quality rubric",
+      "rubricDefault": "{name} (default)",
+      "rubricServerDefault": "Default rubric",
+      "rubricNone": "No rubric (presentation policy only)",
       "educational": {
         "name": "Educational",
         "desc": "Teaches one thing, step by step. Every rule names its source: add at least one source before you start"
@@ -626,13 +634,7 @@
       "curiosities": {
         "name": "Curiosities",
         "desc": "Surprising facts, one per slide. Every fact names its source: add at least one source before you start"
-      },
-      "personaLabel": "Persona (voice)",
-      "personaNone": "No persona",
-      "rubricLabel": "Quality rubric",
-      "rubricDefault": "{name} (default)",
-      "rubricServerDefault": "Default rubric",
-      "rubricNone": "No rubric (presentation policy only)"
+      }
     },
     "pov": {
       "title": "Your point of view",
@@ -751,7 +753,7 @@
     "errors": {
       "createFailed": "Could not create the carousel. Please try again.",
       "createFailedDetail": "Could not create the carousel: {detail}",
-      "companyDailyLimit": "Your company has created all its carousels for today. You can create another one tomorrow.",
+      "companyDailyLimit": "{limit, plural, =0 {Your company cannot make carousels right now. Talk to whoever invited you.} one {Your company already made 1 carousel today, the limit of the day. You can make more tomorrow.} other {Your company already made # carousels today, the limit of the day. You can make more tomorrow.}}",
       "validation": "Some fields are invalid. Check them and try again.",
       "tooLong": "{field}: at most {max} characters",
       "required": "{field} is required",
@@ -767,7 +769,9 @@
         "hook_asset_id": "Slide 1 photo",
         "saved_cover_id": "Saved cover"
       },
-      "savedCoverGone": "This saved cover is no longer available. Choose another one."
+      "savedCoverGone": "This saved cover is no longer available. Choose another one.",
+      "companyMonthlyLimit": "{limit, plural, =0 {Your company cannot make carousels right now. Talk to whoever invited you.} one {Your company already made 1 carousel this month, the limit of the month. You can make more on the 1st.} other {Your company already made # carousels this month, the limit of the month. You can make more on the 1st.}}",
+      "companiesLimit": "The studio reached today's limit. You can make more tomorrow."
     },
     "topBar": {
       "title": "Create Carousel",
@@ -1222,7 +1226,6 @@
           "translation_shape_mismatch": "The English must have the same texts as the Portuguese",
           "translation_not_english": "The English text is the same as the Portuguese; it still needs translating",
           "translation_missing": "This text exists in only one of the two languages",
-          "translation_differs": "PT and EN do not say the same here (figures, a question or part of the text). Compare the two",
           "proper_noun_casing": "Write the proper noun with its correct casing",
           "visible_emoji_forbidden": "Remove the emoji from the text",
           "drafting_scaffold_present": "Remove the drafting labels (e.g. TITLE:, BODY:)",
@@ -1255,6 +1258,7 @@
           "cta_website_count_invalid": "The website address must appear once on the last slide.",
           "emphasis_markup_locale_mismatch": "The bold text differs between Portuguese and English.",
           "slide_artwork_missing": "The picture is missing.",
+          "translation_differs": "PT and EN do not say the same here (figures, a question or part of the text). Compare the two",
           "language_mixed": "A part of the text is in the other language",
           "portuguese_missing": "The text in Portuguese is missing",
           "too_many_points": "There are more points than the slide shows; the last ones do not appear",
@@ -1266,12 +1270,12 @@
           "heading": "title",
           "body": "main text",
           "title": "title",
-          "text": "text",
           "icon": "icon",
+          "item": "{field} of item {index}",
+          "text": "text",
           "closingLine": "closing text",
           "points": "list of items",
-          "added": "added text {index}",
-          "item": "{field} of item {index}"
+          "added": "added text {index}"
         },
         "places": {
           "pt": "{place} in Portuguese",
@@ -1313,7 +1317,9 @@
         "presentation_validation_blocked": "Approval is blocked until the presentation violations are resolved.",
         "unsupported_review_action": "This review action is not supported.",
         "not_assigned_reviewer": "You are not the reviewer of this carousel.",
-        "persona_not_found": "The persona of this carousel was not found."
+        "persona_not_found": "The persona of this carousel was not found.",
+        "company_request_limit_reached": "Today's team requests are used up. You can ask again tomorrow. Approving and editing by hand stay free.",
+        "companies_limit_reached": "The studio reached today's limit. You can ask again tomorrow. Approving and editing by hand stay free."
       },
       "sourcesRequired": "This mode names the source of each claim. Add at least one source with text and start again."
     },
@@ -1735,7 +1741,10 @@
     "goHome": "Go Home",
     "tryAgain": "Try Again",
     "accountDeactivated": "This account is deactivated. Ask an admin to reactivate it.",
-    "serverUnreachable": "Couldn't reach the server. Try again in a moment."
+    "serverUnreachable": "Couldn't reach the server. Try again in a moment.",
+    "pausedTitle": "This studio is paused",
+    "pausedDescription": "Nothing was deleted. Talk to whoever invited you to use it again.",
+    "signOut": "Sign in with another email"
   },
   "notFound": {
     "carousel": {
@@ -2487,6 +2496,9 @@
     "privacy": "Privacy Policy",
     "book": "Book a call",
     "partners": "AI engineering for agencies",
+    "companies": "Companies",
+    "invitation": "Set up your studio",
+    "studio": "Your studio",
     "meetTheTeam": "Meet the team"
   },
   "personas": {
@@ -2621,7 +2633,7 @@
   "companyCreate": {
     "title": "New carousel",
     "topicLabel": "Topic",
-    "topicHint": "A question someone would ask. E.g. who gets the insurance when nobody updated the name?",
+    "topicHint": "A question someone would ask about your subject.",
     "audienceLabel": "Who it is for",
     "audienceHint": "From the profile. Change it if this carousel is for a specific group.",
     "formatLabel": "Format",
@@ -2901,7 +2913,8 @@
         "check_failed": "A check did not pass. Open the step and decide yourself."
       },
       "loadFailed": "The autopilot could not be loaded.",
-      "saveFailed": "Not changed. Try again."
+      "saveFailed": "Not changed. Try again.",
+      "notAllowed": "The autopilot is not available to your company. Talk to whoever invited you."
     }
   },
   "slideEditor": {
@@ -3159,7 +3172,10 @@
         "no_pictures_left": "No new pictures are left for this carousel.",
         "waiting_for_pictures": "The first pictures of this carousel have not been made yet.",
         "tooOften": "Too many requests in a short time. Wait a minute and try again.",
-        "failed": "The request was not sent. Try again."
+        "failed": "The request was not sent. Try again.",
+        "company_image_limit_reached": "Today's AI images are used up. You can ask again tomorrow. Uploading a photo stays free.",
+        "company_request_limit_reached": "Today's team requests are used up. You can ask again tomorrow. Uploading a photo stays free.",
+        "companies_limit_reached": "The studio reached today's limit. You can ask again tomorrow. Uploading a photo stays free."
       },
       "loading": "Reading the picture requests"
     },
@@ -3215,7 +3231,9 @@
         "no_words_selected": "There are no words in the selection. Select some and ask again.",
         "writer_unavailable": "{name} cannot answer now. Your text is as it was. Try again in a moment.",
         "tooOften": "Too many requests in a short time. Wait a minute and ask again.",
-        "failed": "The request did not work. Your text is as it was. Try again."
+        "failed": "The request did not work. Your text is as it was. Try again.",
+        "company_request_limit_reached": "Today's team requests are used up. You can ask again tomorrow. Editing texts by hand stays free.",
+        "companies_limit_reached": "The studio reached today's limit. You can ask again tomorrow. Editing texts by hand stays free."
       }
     },
     "texts": {
@@ -3271,13 +3289,13 @@
       "label_too_long": "The label has too many letters. Make it shorter.",
       "too_many_points": "The slide shows up to four points. Delete the others.",
       "text_in_the_way": "Something you moved or added leaves the slide or covers another text. Move it again.",
-      "source_line_empty": "The source has no name. Write it in both languages.",
-      "source_line_too_long": "The name of the source is too long. Use up to 60 letters.",
       "closing_line_empty": "The closing line is empty. Write it in both languages.",
       "summary_points_missing": "The summary needs more points: at least three, each with a title and a text.",
       "closing_actions_missing": "The last slide needs more steps: at least three, each with a title and a text.",
       "signature_name_missing": "The persona has no public name, so the slide goes without one. Write it under Signature or fill it in on the persona.",
-      "signature_handle_missing": "The persona has no handle, so the slide goes without one. Write it under Signature or fill it in on the persona."
+      "signature_handle_missing": "The persona has no handle, so the slide goes without one. Write it under Signature or fill it in on the persona.",
+      "source_line_empty": "The source has no name. Write it in both languages.",
+      "source_line_too_long": "The name of the source is too long. Use up to 60 letters."
     },
     "versions": {
       "title": "Versions",
@@ -3732,7 +3750,189 @@
     "personas": "The personas could not be loaded. You can start without choosing one.",
     "rubrics": "The rubrics could not be loaded. You can start with the default rubric.",
     "versions": "The versions could not be loaded.",
+    "companies": "The companies could not be loaded.",
+    "studio": "Your studio could not be loaded.",
     "team": "The team's names could not be loaded."
+  },
+  "studioCompanies": {
+    "list": {
+      "title": "Companies",
+      "intro": "Each one has its own studio. Nobody sees what is yours or what belongs to the others.",
+      "invite": "Invite someone",
+      "company": "Company",
+      "carousels": "Carousels today",
+      "images": "AI images today",
+      "requests": "Team requests today",
+      "used": "{used} of {limit}",
+      "noLimit": "{used}, no limit",
+      "people": "{count, plural, =0 {Nobody yet} one {# person} other {# people}}",
+      "peopleSince": "{count, plural, =0 {Nobody yet} one {# person} other {# people}}, since {day}",
+      "paused": "Paused",
+      "together": "All together",
+      "limits": "Limits",
+      "limitsOf": "Limits: {name}",
+      "empty": "No companies yet. Invite someone: they open the link and set up their own studio."
+    },
+    "waiting": {
+      "open": "Not in yet. Invited on {from}, valid until {to}",
+      "over": "The invitation expired on {day}",
+      "renew": "New link",
+      "renewOf": "New link for {name}",
+      "withdraw": "Cancel invitation",
+      "withdrawOf": "Cancel the invitation for {name}",
+      "withdrawTitle": "Cancel the invitation for {name}?",
+      "withdrawBody": "The link stops working and the invitation leaves the list. You can invite the person again.",
+      "keep": "Keep it",
+      "failed": "That did not work. Refresh the page and try again."
+    },
+    "link": {
+      "title": "Invitation ready",
+      "label": "Invitation link",
+      "copy": "Copy",
+      "copied": "Copied",
+      "copyFailed": "Could not copy. Select the link and copy it yourself.",
+      "once": "Valid until {day}, one time only. It is shown just now: if you lose it, make a new link."
+    },
+    "limits": {
+      "title": "Limits of {name}",
+      "titleTogether": "Limits of all together",
+      "intro": "They count for everyone in the company together and start over at midnight, Brasília time.",
+      "introTogether": "The most all companies can use added up, even if each one has some left. Your own studio does not count.",
+      "less": "Less: {label}",
+      "more": "More: {label}",
+      "noLimit": "No limit",
+      "open": "Remove the limit",
+      "openOf": "Remove the limit: {label}",
+      "limit": "Set a limit",
+      "limitOf": "Set a limit: {label}",
+      "fields": {
+        "carousels_per_day": {
+          "name": "Carousels per day",
+          "about": "Deleting a carousel does not give its place back.",
+          "now": "Today: {used}."
+        },
+        "carousels_per_month": {
+          "name": "Carousels per month",
+          "about": "Starts over on the 1st.",
+          "now": "This month: {used}."
+        },
+        "images_per_day": {
+          "name": "AI images per day",
+          "about": "Each picture asked for in the editor. Uploaded photos do not count.",
+          "now": "Today: {used}."
+        },
+        "requests_per_day": {
+          "name": "Team requests per day",
+          "about": "Each change asked of Lia, Davi and the others.",
+          "now": "Today: {used}."
+        },
+        "people": {
+          "name": "People",
+          "about": "Who can sign in to the company's studio. You add the others under Users.",
+          "now": "Now: {used}."
+        }
+      },
+      "autopilot": {
+        "name": "Autopilot",
+        "about": "Lets the company make carousels without reviewing every step."
+      },
+      "save": "Save limits",
+      "saved": "Saved. It counts from the next request on.",
+      "back": "Back",
+      "failed": "The limits were not saved. Try again.",
+      "unknown": "This company does not exist.",
+      "overTitle": "When a limit is reached",
+      "overBody": "The person reads how much the company has used and when they can go on. What has started finishes, and editing texts by hand stays free.",
+      "lowering": "If you lower a limit, it counts from the next request on."
+    },
+    "pause": {
+      "pause": "Pause company",
+      "resume": "Reopen company",
+      "about": "Nobody in it can get in. Nothing is deleted.",
+      "isPaused": "It is paused: nobody in it can get in. Nothing was deleted.",
+      "title": "Pause {name}?",
+      "body": "The people in the company cannot get into the studio until you reopen it. Nothing is deleted.",
+      "cancel": "Cancel",
+      "failed": "Nothing changed. Try again."
+    },
+    "invite": {
+      "title": "Invite someone",
+      "intro": "You make the invitation and send the link however you like. The person sets up their own studio.",
+      "name": "Name of the company or project",
+      "nameHint": "The person can change it later.",
+      "email": "Email of the person who will get in",
+      "emailHint": "The person will sign in with this email.",
+      "emailExample": "name@example.com",
+      "limits": "Limits to start with",
+      "presets": {
+        "test": "Trial: {carousels} carousels, {images} images and {requests} requests per day",
+        "normal": "Regular: {carousels} carousels, {images} images and {requests} requests per day",
+        "own": "Choose one by one"
+      },
+      "submit": "Make invitation",
+      "back": "Back",
+      "problems": {
+        "user_email_exists": "This email already signs in to the site. Use another one.",
+        "invitation_not_valid": "The invitation was not made. Try again.",
+        "wrongAnswer": "Check the name and the email.",
+        "tooOften": "Too many invitations in a short time. Wait a minute and try again.",
+        "failed": "The invitation was not made. Try again."
+      }
+    },
+    "setup": {
+      "name": "Name shown on the slides",
+      "handle": "Your Instagram handle (optional)",
+      "handleHint": "Shown on the last slide, where people are asked to follow.",
+      "about": "What do you talk about?",
+      "aboutHint": "E.g. family photography at home.",
+      "audience": "For whom?",
+      "audienceHint": "E.g. parents with small children.",
+      "speaker": "How do you want to speak?",
+      "speakers": {
+        "company": "As a company: “we”",
+        "person": "As a person: “I”"
+      },
+      "colors": {
+        "label": "Colors",
+        "pair": "Colors {number}",
+        "own": "Or choose the ones of your brand.",
+        "main": "Text color",
+        "accent": "Cover background"
+      },
+      "example": {
+        "title": "The topic of your first carousel",
+        "name": "Your name",
+        "position": "1 of 8",
+        "caption": "An example with your name and colors. If two colors are too close to read, the studio adjusts the shade."
+      }
+    },
+    "guest": {
+      "title": "Set up your studio",
+      "intro": "{name} invited you. Everything can change later.",
+      "introNobody": "You were invited. Everything can change later.",
+      "password": "Create your password",
+      "passwordHint": "At least {count} characters.",
+      "signIn": "You will sign in with {email}.",
+      "submit": "Go to my studio",
+      "noLinkTitle": "This link does not work",
+      "notLoaded": "The invitation did not open",
+      "alreadyIn": "I already set up my studio, sign me in",
+      "retry": "Try again",
+      "problems": {
+        "invitation_not_valid": "It may have expired, been used or been replaced. Ask whoever invited you for a new link.",
+        "user_email_exists": "This email already has an account here. Talk to whoever invited you.",
+        "wrongAnswer": "Check the answers: the name needs 2 letters, the others 3, and the handle takes only letters, numbers, dots and underscores.",
+        "tooOften": "Too many tries in a short time. Wait a minute and try again.",
+        "failed": "That did not work. Your answers are still here: try again."
+      }
+    },
+    "settings": {
+      "title": "Your studio",
+      "intro": "What you change counts for the next carousels. The ones you have stay as they are.",
+      "save": "Save",
+      "saved": "Saved. It counts for the next carousels.",
+      "failed": "It was not saved. Check the answers and try again."
+    }
   },
   "meetTheTeam": {
     "title": "Meet the team",

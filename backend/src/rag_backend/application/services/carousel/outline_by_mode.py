@@ -53,7 +53,10 @@ from rag_backend.domain.constants.pov_prompts import (
 from rag_backend.domain.constants.presentation_roles import (
     VIOLATION_CITATION_MISSING,
 )
-from rag_backend.domain.constants.prompt_packs import PROMPT_PACK_PERSONAL_V1
+from rag_backend.domain.constants.prompt_packs import (
+    PROMPT_PACK_PERSONAL_V1,
+    PROMPT_PACK_STUDIO_V1,
+)
 from rag_backend.domain.constants.workflow_state_fields import STATE_FIELD_OUTLINE
 from rag_backend.domain.models.outline_revision import (
     OutlineRevision,
@@ -143,9 +146,10 @@ def _names_origins(scope: PromptScope) -> bool:
 
     The prompts written before that keep the sources as they always got them.
     """
-    return scope.mode_pack == PROMPT_PACK_PERSONAL_V1 or (
-        scope.mode == CONTENT_MODE_CURIOSITIES
-    )
+    return scope.mode == CONTENT_MODE_CURIOSITIES or scope.mode_pack in {
+        PROMPT_PACK_PERSONAL_V1,
+        PROMPT_PACK_STUDIO_V1,
+    }
 
 
 def with_origin(source: Mapping[str, str]) -> str:

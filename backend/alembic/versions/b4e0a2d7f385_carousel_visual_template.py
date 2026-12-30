@@ -1,7 +1,7 @@
 """design family of a carousel
 
 Revision ID: b4e0a2d7f385
-Revises: a3d9f1c6e274
+Revises: b6f2d8a1c394
 Create Date: 2026-12-29
 
 ADDITIVE. ``carousel_projects.visual_template`` is the design family a person picked for
@@ -19,7 +19,7 @@ import sqlalchemy as sa
 from alembic import op
 
 revision = "b4e0a2d7f385"
-down_revision = "a3d9f1c6e274"
+down_revision = "b6f2d8a1c394"
 branch_labels = None
 depends_on = None
 
