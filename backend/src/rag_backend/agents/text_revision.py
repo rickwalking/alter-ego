@@ -12,7 +12,7 @@ from dataclasses import dataclass, replace
 
 from langchain_core.language_models import BaseChatModel
 
-from rag_backend.agents.input_sanitizer import sanitize_facts, sanitize_llm_input
+from rag_backend.agents.input_sanitizer import sanitize_llm_input
 from rag_backend.agents.llm_json_retry import (
     AnswerRefusedError,
     JsonRetryPolicy,
@@ -20,6 +20,7 @@ from rag_backend.agents.llm_json_retry import (
 )
 from rag_backend.agents.prompts.delimiting import delimited
 from rag_backend.agents.prompts.registry import render_prompt
+from rag_backend.agents.research_material import MaterialTags, material
 from rag_backend.domain.constants.ai_agents import ERR_INVALID_JSON
 from rag_backend.domain.copy_sanitize import sanitize_edited_copy
 from rag_backend.domain.models.text_revision import (
@@ -33,23 +34,15 @@ from rag_backend.infrastructure.llm.json_utils import extract_json
 AGENT_TEXT_REVISION = "text_revision"
 AGENT_STORY_CHECK = "story_check"
 ERR_ONE_LANGUAGE = "text_revision_one_language"
-_DOMAIN, _VERSION, _REPAIR_VERSION = "carousel_text_revision", "v2", "v1"
-_CHECK_DOMAIN, _CHECK_VERSION = "carousel_story_check", "v2"
+_DOMAIN, _VERSION, _REPAIR_VERSION = "carousel_text_revision", "v3", "v1"
+_CHECK_DOMAIN, _CHECK_VERSION = "carousel_story_check", "v3"
 _NO_TEXT = "-"
+_TAGS = MaterialTags(facts="fatos", page="pagina")
 _Places = dict[tuple[int, str, str], SlideText]
 
 
 def _data(text: str, tag: str) -> str:
     return delimited(sanitize_llm_input(text) or _NO_TEXT, tag)
-
-
-def _facts(text: str) -> dict[str, object]:
-    """The facts as data, and whether their end is missing."""
-    facts = sanitize_facts(text)
-    return {
-        "facts": delimited(facts.text or _NO_TEXT, "fatos"),
-        "incomplete": facts.cut,
-    }
 
 
 def _slides(texts: tuple[SlideText, ...]) -> str:
@@ -79,7 +72,7 @@ def text_revision_prompt(request: TextRevisionRequest) -> str:
             "wish": _data(request.wish, "pedido"),
             "earlier": earlier and _data(earlier, "pedidos_anteriores"),
             "topic": _data(request.topic, "tema"),
-            **_facts(request.facts),
+            **material(request.facts, request.pages, _TAGS),
             "own_story": request.own_story and _data(request.own_story, "historia"),
             "voice": request.voice and delimited(request.voice, "voz"),
             "open_slides": sorted(request.open_slides),
@@ -97,7 +90,7 @@ def story_check_prompt(story: StoryToCheck) -> str:
         {
             "slides": delimited(_slides(story.texts), "textos"),
             "told": _data("\n\n".join(story.told), "contado"),
-            **_facts(story.facts),
+            **material(story.facts, story.pages, _TAGS),
             "voice": story.voice and delimited(story.voice, "autor"),
         },
         version=_CHECK_VERSION,
