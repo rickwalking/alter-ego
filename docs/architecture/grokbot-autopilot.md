@@ -442,7 +442,7 @@ Revision `e5f6a7b8c9d1` creates `autopilot_site_publish_schedules` (additive; th
 
 ### 5.6 Ponto de Vista topics and the thesis gate (AE-0377, ADR-0021)
 
-The routine pack is `ops/grokbot/grok-bot/v3/`. A v3 topic carries `mode`
+The routine pack is `ops/grokbot/grok-bot/v4/` ([found covers](grokbot-found-covers.md) are its only change). A v3 topic carries `mode`
 (`news_analysis` = Radar IA, the default when absent, so v2 stays valid, or `pov`) and, for
 `pov`, a `thesis_draft` of at most 280 characters.
 

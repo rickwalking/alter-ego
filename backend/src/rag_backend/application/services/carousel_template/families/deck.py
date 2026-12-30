@@ -12,6 +12,9 @@ from dataclasses import dataclass, replace
 
 from rag_backend.application.services.carousel.types import SlideDict
 from rag_backend.application.services.carousel_template.added_parts import added_markup
+from rag_backend.application.services.carousel_template.cover_credit import (
+    cover_photo_credit,
+)
 from rag_backend.application.services.carousel_template.families.blocks import (
     SLIDE_HEIGHT,
     SLIDE_WIDTH,
@@ -30,6 +33,7 @@ from rag_backend.application.services.carousel_template.families.reading import 
 )
 from rag_backend.application.services.carousel_template.look_css import (
     LOOK_ATTRIBUTE,
+    credit_line,
     look_style,
     styled_markup,
 )
@@ -122,6 +126,14 @@ def _without_credit(slide: FamilySlide, look: SlideLook | None) -> FamilySlide:
     return replace(slide, picture=replace(slide.picture, credit=""))
 
 
+def _with_photo_credit(
+    drawn: DrawnSlide, deck: FamilyDeck, slide: SlideDict
+) -> DrawnSlide:
+    """The slide with the author of a photo that was found for it."""
+    credit = credit_line(cover_photo_credit(deck.project, slide), deck.language)
+    return replace(drawn, markup=drawn.markup + credit)
+
+
 def _font_link(name: FamilyName) -> str:
     address = html.escape(font_address(name), quote=True)
     return f'<link href="{address}" rel="stylesheet">'
@@ -130,10 +142,13 @@ def _font_link(name: FamilyName) -> str:
 def render_family_deck(family: SlideFamily, deck: FamilyDeck) -> str:
     """The page of ``deck`` as ``family`` draws it."""
     read = family_slides(deck.project, deck.slides, deck.language)
-    slides = "\n".join(
-        _slide_html(slide, family.draw(_without_credit(each, drawn_look(slide))), each)
+    drawn = (
+        _with_photo_credit(
+            family.draw(_without_credit(each, drawn_look(slide))), deck, slide
+        )
         for slide, each in zip(deck.slides, read, strict=True)
     )
+    slides = "\n".join(map(_slide_html, deck.slides, drawn, read))
     title = html.escape(deck.project.title or deck.project.topic)
     rules = _SHARED_CSS + _own_css(family, deck.project)
     rules += _added_css(family, deck.slides)

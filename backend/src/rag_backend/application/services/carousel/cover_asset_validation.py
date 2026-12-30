@@ -1,6 +1,7 @@
 """Validate and normalise a GrokBot slide-1 cover upload (ADR-0024).
 
-The real bytes decide the format (PNG or JPEG only, never the declared type).
+The real bytes decide the format (PNG or JPEG only, never the declared type). What the
+autopilot found or drew itself (ADR-0043) is WebP already and is cut the same way.
 An ``ai_image`` is centre-cropped to 4:5 and must be at least 1080x1350 after
 the crop; it is then scaled to exactly 1080x1350, the slide size. A
 ``screenshot`` keeps its aspect and needs 600 px of width. A Reel cover
@@ -36,7 +37,10 @@ from rag_backend.domain.constants.slide_cover import (
     COVER_AI_MIN_WIDTH,
     COVER_AI_RATIO_HEIGHT,
     COVER_AI_RATIO_WIDTH,
+    COVER_FOUND_KINDS,
     COVER_KIND_AI_IMAGE,
+    COVER_PHOTO_MIN_HEIGHT,
+    COVER_PHOTO_MIN_WIDTH,
     COVER_PURPOSE_CAROUSEL,
     COVER_PURPOSE_REEL,
     COVER_SCREENSHOT_MIN_WIDTH,
@@ -72,7 +76,7 @@ class CoverImageUpload:
 
 def validate_cover_image(upload: CoverImageUpload) -> NormalizedCreatorAsset:
     """The re-encoded WebP of a valid cover; raises ``CoverAssetError``."""
-    _check_bytes(upload.content)
+    _check_bytes(upload)
     image = _decoded(upload.content)
     if upload.purpose == COVER_PURPOSE_REEL:
         return _normalized(_reel_image(image))
@@ -80,10 +84,13 @@ def validate_cover_image(upload: CoverImageUpload) -> NormalizedCreatorAsset:
     return _normalized(shaped)
 
 
-def _check_bytes(content: bytes) -> None:
-    if len(content) > CREATOR_ASSET_MAX_BYTES:
+def _check_bytes(upload: CoverImageUpload) -> None:
+    if len(upload.content) > CREATOR_ASSET_MAX_BYTES:
         raise CoverAssetError(ERR_COVER_ASSET_TOO_LARGE)
-    if not content.startswith((CREATOR_ASSET_JPEG_MAGIC, CREATOR_ASSET_PNG_MAGIC)):
+    if upload.kind in COVER_FOUND_KINDS:
+        return
+    known = (CREATOR_ASSET_JPEG_MAGIC, CREATOR_ASSET_PNG_MAGIC)
+    if not upload.content.startswith(known):
         raise CoverAssetError(ERR_COVER_ASSET_TYPE_UNSUPPORTED)
 
 
@@ -120,19 +127,21 @@ def _target_mode(image: PilImage) -> str:
 
 def _shaped(image: PilImage, kind: str) -> PilImage:
     if kind == COVER_KIND_AI_IMAGE:
-        return _ai_image(image)
+        return _slide_sized(image, (COVER_AI_MIN_WIDTH, COVER_AI_MIN_HEIGHT))
+    if kind in COVER_FOUND_KINDS:
+        return _slide_sized(image, (COVER_PHOTO_MIN_WIDTH, COVER_PHOTO_MIN_HEIGHT))
     if image.width < COVER_SCREENSHOT_MIN_WIDTH:
         raise CoverAssetError(ERR_COVER_ASSET_TOO_SMALL)
     return image
 
 
-def _ai_image(image: PilImage) -> PilImage:
+def _slide_sized(image: PilImage, least: tuple[int, int]) -> PilImage:
     """Centre crop to 4:5, check the minimum, scale to the slide size."""
     from PIL import Image
 
     box = centre_crop_box(image.width, image.height)
     cropped = image.crop(box).convert(_MODE_RGB)
-    if cropped.width < COVER_AI_MIN_WIDTH or cropped.height < COVER_AI_MIN_HEIGHT:
+    if cropped.width < least[0] or cropped.height < least[1]:
         raise CoverAssetError(ERR_COVER_ASSET_TOO_SMALL)
     size = (COVER_AI_MIN_WIDTH, COVER_AI_MIN_HEIGHT)
     return cropped.resize(size, Image.Resampling.LANCZOS)

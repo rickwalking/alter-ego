@@ -13,6 +13,7 @@ from rag_backend.domain.constants.content_mode import CONTENT_MODE_NEWS_ANALYSIS
 from rag_backend.domain.models.news_quote import NewsQuote
 from rag_backend.modules.autopilot.domain.carousel_defaults import DEFAULT_IMAGE_STYLE
 from rag_backend.modules.autopilot.domain.cover import parse_asset_id
+from rag_backend.modules.autopilot.domain.found_cover import KeywordSet
 from rag_backend.modules.autopilot.domain.pov_choice import (
     NO_POV_CHOICE,
     PovChoice,
@@ -48,6 +49,7 @@ class ProposalInput:
     index: int = 0
     quotes: tuple[NewsQuote, ...] = ()
     cover_asset_id: str | None = None
+    cover_keywords: tuple[KeywordSet, ...] = ()
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -72,6 +74,7 @@ class PreparedProposal:
     index: int = 0
     quotes: tuple[NewsQuote, ...] = ()
     cover_asset_id: str | None = None
+    cover_keywords: tuple[KeywordSet, ...] = ()
 
     @property
     def cover_uuid(self) -> UUID | None:
@@ -111,6 +114,10 @@ def prepare(proposal: ProposalInput) -> PreparedProposal:
         index=proposal.index,
         quotes=tuple(clean_quote(quote) for quote in proposal.quotes),
         cover_asset_id=_optional_text(proposal.cover_asset_id),
+        cover_keywords=tuple(
+            KeywordSet(pt=strip_controls(each.pt), en=strip_controls(each.en))
+            for each in proposal.cover_keywords
+        ),
     )
 
 

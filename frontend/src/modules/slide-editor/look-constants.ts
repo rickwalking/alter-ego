@@ -80,9 +80,33 @@ export const PICTURE_SOURCES = [
   "photos",
 ] as const;
 
-/** The library of photos of real people and places, beside the places above. */
+/** The libraries of free photos, beside the places above. */
 export const PHOTO_LIBRARY = "library";
 export const PICTURE_PLACES = [...PICTURE_SOURCES, PHOTO_LIBRARY] as const;
+
+/** What each library of free photos is called, and its own site. */
+export const PHOTO_SOURCES: Readonly<
+  Record<string, { name: string; site: string }>
+> = {
+  commons: {
+    name: "Wikimedia Commons",
+    site: "https://commons.wikimedia.org",
+  },
+  pexels: { name: "Pexels", site: "https://www.pexels.com" },
+  pixabay: { name: "Pixabay", site: "https://pixabay.com" },
+  openverse: { name: "Openverse", site: "https://openverse.org" },
+  nasa: { name: "NASA", site: "https://images.nasa.gov" },
+  cleveland: {
+    name: "Cleveland Museum of Art",
+    site: "https://www.clevelandart.org/art/collection/search",
+  },
+};
+/** All libraries at once. */
+export const EVERY_SOURCE = "all";
+/** Openverse asks to be named as the search that was used. */
+export const OPENVERSE = "openverse";
+/** The code of a library that takes no more searches for now. */
+export const PHOTOS_USED_UP = "photos_used_up";
 
 /** How long a name to look for can be. */
 export const PHOTO_NAME = { min: 2, max: 100 } as const;
@@ -114,6 +138,7 @@ export const PICTURE_PROBLEMS = {
   gone: [HTTP_STATUS.NOT_FOUND],
   notFree: ["photo_not_free"],
   unreachable: ["photos_unreachable"],
+  usedUp: [PHOTOS_USED_UP],
   tooOften: [HTTP_STATUS.TOO_MANY_REQUESTS],
   failed: [],
 } as const;

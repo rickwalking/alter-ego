@@ -11,10 +11,13 @@ import os
 from pathlib import Path
 
 from rag_backend.domain.constants.slide_cover import (
+    COVER_FOUND_KINDS,
     COVER_KIND_AI_IMAGE,
     ERR_SLIDE_COVER_UNREADABLE,
 )
 from rag_backend.domain.models import CarouselProject
+
+_FULL_BLEED = COVER_FOUND_KINDS | {COVER_KIND_AI_IMAGE}
 
 
 class HookPhotoError(RuntimeError):
@@ -47,9 +50,9 @@ def slide_cover_src(project: CarouselProject) -> str | None:
 
 
 def ai_cover_src(project: CarouselProject) -> str | None:
-    """The cover to show full-bleed (an ``ai_image``), else None."""
+    """The cover to show full-bleed (anything but a screenshot), else None."""
     cover = project.slide_cover
-    if cover is None or cover.kind != COVER_KIND_AI_IMAGE:
+    if cover is None or cover.kind not in _FULL_BLEED:
         return None
     return slide_cover_src(project)
 

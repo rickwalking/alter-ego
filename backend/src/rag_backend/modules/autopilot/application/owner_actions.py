@@ -23,6 +23,9 @@ from rag_backend.modules.autopilot.application.cover_actions import CoverOwnerAc
 from rag_backend.modules.autopilot.application.deferred_replies import (
     DeferredOwnerMessenger,
 )
+from rag_backend.modules.autopilot.application.found_cover_actions import (
+    FoundCoverChoices,
+)
 from rag_backend.modules.autopilot.application.owner_action_helpers import (
     choice_deps,
     delivery_of,
@@ -144,7 +147,8 @@ class OwnerActionDeps:
     - ``topics`` holds the POV draft thesis on the topic candidate.
     - ``schedule_signals`` gives the schedule picker audience and post engagement.
     - ``covers`` / ``cover_choices`` are the GrokBot cover offer and the owner's
-      slide-1 choice; ``saved_covers`` are the covers of earlier carousels.
+      slide-1 choice; ``saved_covers`` are the covers of earlier carousels and
+      ``found_covers`` the ones a run finds itself.
     - ``queue``, ``backlog`` and ``dead_letters`` serve the queue buttons.
     - ``carousel_retrier`` runs "Tentar de novo" on an escalated run's carousel.
     """
@@ -165,6 +169,7 @@ class OwnerActionDeps:
     topics: TopicCandidateRepository | None = None
     schedule_signals: ScheduleSignalsSource | None = None
     covers: CoverOffers | None = None
+    found_covers: FoundCoverChoices | None = None
     cover_choices: CoverChoiceStore | None = None
     saved_covers: SavedCoverShelf | None = None
     queue: QueueControl | None = None

@@ -300,6 +300,7 @@ def _candidate(item: NewCandidate) -> TopicCandidate:
         slide_count=proposal.pov_choice.slide_count,
         quotes=proposal.quotes,
         cover_asset_id=proposal.cover_uuid,
+        cover_keywords=proposal.cover_keywords,
     )
 
 

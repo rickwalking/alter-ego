@@ -5,7 +5,6 @@ Gherkin: tests/features/real_photos_ae0765.feature
 
 from __future__ import annotations
 
-import base64
 from collections.abc import Iterator
 
 import httpx
@@ -21,6 +20,7 @@ from rag_backend.modules.slide_editor.domain.photo import (
     is_large_enough,
     plain_words,
 )
+from rag_backend.modules.slide_editor.domain.photo_words import PhotoWords
 from rag_backend.modules.slide_editor.infrastructure import commons_photos
 from rag_backend.modules.slide_editor.infrastructure.commons_photos import (
     COMMONS_API,
@@ -33,13 +33,15 @@ THUMB = "https://thumb.wikimedia.org/ada.jpg"
 Json = dict[str, object]
 
 
+_SAID = (
+    *("LicenseShortName", "Artist", "Attribution", "NonFree"),
+    *("ImageDescription", "Categories"),
+)
+
+
 def _page(**changes: object) -> Json:
     said = {"LicenseShortName": "CC BY 2.0", "Artist": "<a href='x'>Ana Reis</a>"}
-    said |= {
-        name: str(changes.pop(name))
-        for name in ("LicenseShortName", "Artist", "Attribution", "NonFree")
-        if name in changes
-    }
+    said |= {name: str(changes.pop(name)) for name in _SAID if name in changes}
     info = {
         "url": "https://upload.wikimedia.org/full.jpg",
         "thumburl": THUMB,
@@ -76,7 +78,7 @@ async def test_the_photos_come_in_order_with_their_authors(
     commons.get(COMMONS_API).mock(
         return_value=_answer(second, _page(), **{"continue": {"gsroffset": 24}})
     )
-    found = await CommonsPhotos(SITE).search("Ada", 0)
+    found = await CommonsPhotos(SITE).search(PhotoWords("Ada"), 0)
     assert [each.title for each in found.photos] == ["File:Ada.jpg", "File:B.jpg"]
     assert found.next_offset == 24
     first = found.photos[0]
@@ -85,8 +87,21 @@ async def test_the_photos_come_in_order_with_their_authors(
         "licence": "CC BY 2.0",
         "page": PAGE,
     }
-    coded = base64.b64encode(b"small").decode()
-    assert first.small == f"data:image/jpeg;base64,{coded}"
+    assert first.small == b"small"
+
+
+async def test_what_the_page_says_counts_as_words_of_the_photo(
+    commons: respx.MockRouter,
+) -> None:
+    said = {
+        "ImageDescription": "<p>The first <b>engine</b></p>" + "x" * 700,
+        "Categories": "Machines|London",
+    }
+    commons.get(COMMONS_API).mock(return_value=_answer(_page(**said)))
+    photo = (await CommonsPhotos(SITE).search(PhotoWords("engine"), 0)).photos[0]
+    assert photo.name == "File:Ada.jpg"
+    assert PhotoWords("first engine london").are_in(photo.about)
+    assert len(photo.about) < 700
 
 
 @pytest.mark.parametrize(
@@ -112,7 +127,7 @@ async def test_a_photo_that_may_not_be_used_is_left_out(
     commons: respx.MockRouter, changes: Json
 ) -> None:
     commons.get(COMMONS_API).mock(return_value=_answer(_page(**changes)))
-    found = await CommonsPhotos(SITE).search("Ada", 0)
+    found = await CommonsPhotos(SITE).search(PhotoWords("Ada"), 0)
     assert found.photos == ()
     assert found.next_offset is None
 
@@ -124,7 +139,7 @@ async def test_a_photo_without_its_small_one_is_left_out(
     failed = httpx.Response(answer) if isinstance(answer, int) else None
     commons.get(THUMB).mock(return_value=failed, side_effect=None if failed else answer)
     commons.get(COMMONS_API).mock(return_value=_answer(_page()))
-    assert (await CommonsPhotos(SITE).search("Ada", 0)).photos == ()
+    assert (await CommonsPhotos(SITE).search(PhotoWords("Ada"), 0)).photos == ()
 
 
 # Scenario: What Commons learns
@@ -132,13 +147,15 @@ async def test_only_the_words_and_the_address_are_sent(
     commons: respx.MockRouter,
 ) -> None:
     asked = commons.get(COMMONS_API).mock(return_value=_answer(_page()))
-    await CommonsPhotos(SITE).search(' Jean-Luc: "Ada" | haslicense:sharealike', 24)
+    await CommonsPhotos(SITE).search(
+        PhotoWords(' Jean-Luc: "Ada" | haslicense:sharealike'), 24
+    )
     request = asked.calls.last.request
     assert request.headers["user-agent"] == f"CarouselStudioBot/1.0 ({SITE})"
     assert "cookie" not in request.headers
     params = request.url.params
     assert params["gsrsearch"] == (
-        "filetype:bitmap haslicense:attribution|unrestricted "
+        "filetype:bitmap haslicense:attribution|unrestricted filew:>719 fileh:>899 "
         "Jean-Luc Ada haslicense sharealike"
     )
     assert params["gsroffset"] == "24"
@@ -148,7 +165,7 @@ async def test_without_an_address_only_the_program_is_named(
     commons: respx.MockRouter,
 ) -> None:
     asked = commons.get(COMMONS_API).mock(return_value=_answer())
-    await CommonsPhotos("").search("Ada", 0)
+    await CommonsPhotos("").search(PhotoWords("Ada"), 0)
     agent = asked.calls.last.request.headers["user-agent"]
     assert agent == "CarouselStudioBot/1.0"
 
@@ -158,7 +175,7 @@ async def test_signs_alone_are_not_searched(
     commons: respx.MockRouter, name: str
 ) -> None:
     asked = commons.get(COMMONS_API)
-    assert (await CommonsPhotos(SITE).search(name, 0)).photos == ()
+    assert (await CommonsPhotos(SITE).search(PhotoWords(name), 0)).photos == ()
     assert not asked.called
 
 
@@ -168,7 +185,7 @@ async def test_a_busy_search_is_asked_again(commons: respx.MockRouter) -> None:
     asked = commons.get(COMMONS_API).mock(
         side_effect=[busy, httpx.Response(503), _answer(_page())]
     )
-    assert len((await CommonsPhotos(SITE).search("Ada", 0)).photos) == 1
+    assert len((await CommonsPhotos(SITE).search(PhotoWords("Ada"), 0)).photos) == 1
     assert asked.call_count == 3
 
 
@@ -186,7 +203,7 @@ async def test_after_some_tries_it_says_so(
 ) -> None:
     asked = commons.get(COMMONS_API).mock(side_effect=[answer] * 6)
     with pytest.raises(EditorRefusalError) as refused:
-        await CommonsPhotos(SITE).search("Ada", 0)
+        await CommonsPhotos(SITE).search(PhotoWords("Ada"), 0)
     assert refused.value.code == "photos_unreachable"
     assert asked.call_count == 5
 

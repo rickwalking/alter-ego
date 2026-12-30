@@ -16,9 +16,10 @@ import {
 } from "@/schemas/slide-picture";
 import { smallerPhoto } from "../lib/smaller-photo";
 import { refusalCode } from "../lib/refusal";
-import { PICTURE_PROBLEMS } from "../look-constants";
+import { EVERY_SOURCE, PICTURE_PROBLEMS } from "../look-constants";
 import type {
   KeepingPicture,
+  PhotoQuestion,
   PictureDialogProps,
   PictureProblem,
   PictureSource,
@@ -52,23 +53,27 @@ export function usePictureChoices(
   });
 }
 
-/** The photos of the library for a name. */
-export function useFoundPhotos(
-  projectId: string,
-  name: string,
-): UseInfiniteQueryResult<InfiniteData<FoundPhotos>> {
+/** The photos of the libraries for a name, or of one of them. */
+export function useFoundPhotos({
+  projectId,
+  name,
+  language,
+  source,
+}: PhotoQuestion): UseInfiniteQueryResult<InfiniteData<FoundPhotos>> {
   return useInfiniteQuery({
-    queryKey: [PHOTOS_KEY, projectId, name],
+    queryKey: [PHOTOS_KEY, projectId, name, language, source],
     queryFn: ({ pageParam }) =>
       apiCall<FoundPhotos>(
         API_ENDPOINTS.SLIDE_EDITOR_PHOTO_SEARCH(projectId, {
           name,
-          offset: pageParam,
+          language,
+          ...(source === EVERY_SOURCE ? {} : { source }),
+          ...(pageParam === null ? {} : { after: pageParam }),
         }),
         foundPhotosSchema,
       ),
-    initialPageParam: 0,
-    getNextPageParam: (page) => page.next_offset,
+    initialPageParam: null as string | null,
+    getNextPageParam: (page) => page.after,
     refetchOnWindowFocus: false,
     staleTime: Infinity,
     retry: false,
@@ -95,6 +100,7 @@ async function keep(
       {
         method: HTTP_METHODS.POST,
         body: JSON.stringify({
+          source: wanted.source,
           title: wanted.title,
           rights_known: wanted.rightsKnown,
         }),

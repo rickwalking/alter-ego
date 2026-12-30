@@ -219,6 +219,11 @@ jobs:
             OPENCODE_EGRESS_TOKEN=${{ secrets.OPENCODE_EGRESS_TOKEN }}
             TELEGRAM_ALERTS_BOT_TOKEN=${{ secrets.TELEGRAM_ALERTS_BOT_TOKEN }}
             TELEGRAM_ALERTS_CHAT_ID=${{ secrets.TELEGRAM_ALERTS_CHAT_ID }}
+            # AE-0812: optional keys of photo libraries, see backend/.env.example.
+            PEXELS_API_KEY=${{ secrets.PEXELS_API_KEY }}
+            PIXABAY_API_KEY=${{ secrets.PIXABAY_API_KEY }}
+            OPENVERSE_CLIENT_ID=${{ secrets.OPENVERSE_CLIENT_ID }}
+            OPENVERSE_CLIENT_SECRET=${{ secrets.OPENVERSE_CLIENT_SECRET }}
             SCHEDULER_URL=${{ vars.SCHEDULER_URL }}
             BUSINESS_PROFILE_TENANTS=${{ vars.BUSINESS_PROFILE_TENANTS }}
             STUDIO_HOST=${{ vars.STUDIO_HOST }}
@@ -353,9 +358,7 @@ jobs:
               echo "::error::users must_change_password exited $MUST_CHANGE_PASSWORD_EXIT; bringing the stack up anyway, failing the job after"
             fi
 
-            # Token version (AE-0593): create_all never adds a column to the
-            # existing users table, so users.token_version of migration
-            # c0d1e2f3a4b5 reaches prod through this one-shot.
+            # Token version (AE-0593), likewise: users.token_version, c0d1e2f3a4b5.
             set +e
             docker compose -f docker-compose.prod.yml run --rm --no-deps backend \
               python -m rag_backend.scripts.token_version_column --apply --verify
@@ -365,9 +368,8 @@ jobs:
               echo "::error::users token_version exited $TOKEN_VERSION_EXIT; bringing the stack up anyway, failing the job after"
             fi
 
-            # Reel cover columns (AE-0631): create_all made the repost tables but
-            # never adds columns to the existing autopilot_cover_assets table, so
-            # purpose and repost_id of migration c3d4e5f6a7b9 reach prod here.
+            # Reel cover columns (AE-0631), likewise: purpose and repost_id of
+            # autopilot_cover_assets, c3d4e5f6a7b9.
             set +e
             docker compose -f docker-compose.prod.yml run --rm --no-deps backend \
               python -m rag_backend.scripts.reel_cover_columns --apply --verify
