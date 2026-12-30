@@ -13,6 +13,9 @@ import pytest
 from rag_backend.agents.prompts.pack_render import render_scoped
 from rag_backend.application.services.carousel import slide_fix_loop
 from rag_backend.application.services.carousel.low_voices import raise_low_voices
+from rag_backend.application.services.carousel.project_policy import (
+    create_time_policy_version,
+)
 from rag_backend.application.services.carousel.slide_fix_length import Rewritten
 from rag_backend.application.services.carousel.slide_fix_loop import fix_slide
 from rag_backend.application.services.carousel.slide_fix_types import (
@@ -42,6 +45,7 @@ _CHECK = "Em 1912, confira se há carência na troca do contrato de seguro."
 _SAME = "Em 1912, ninguém pode convencionar a carência na troca do contrato."
 _BAN_EN = "In 1912, a waiting period cannot be agreed when the contract changes."
 _CHECK_EN = "In 1912, check whether the new contract has a waiting period."
+_POLICY = create_time_policy_version("story")
 _POINT = {"title": "A carência na troca", "body": _BAN}
 
 
@@ -83,15 +87,26 @@ async def test_a_long_text_may_not_drop_a_rule() -> None:
     """Scenario: A softened or hardened rule is refused in both languages"""
     long = " ".join([_BAN] * 12)
     speaker = _Speaker(_answer(_CHECK))
-    command = _command(speaker, prompts=_scope(_PACKS[0]), draft={"draft_text": long})
+    command = _command(
+        speaker,
+        prompts=_scope(_PACKS[0]),
+        draft={"draft_text": long},
+        policy_version=_POLICY,
+    )
     assert await raise_low_voices(command) == {}
+    assert speaker.asked[0].excess
     assert '"não pode"' in speaker.asked[1].changes.lost[0]
 
 
 async def test_a_long_try_is_told_of_the_rule_it_lost() -> None:
     """Scenario: A ban that became a check is refused"""
     speaker = _Speaker(_answer(" ".join([_CHECK] * 12)))
-    command = _command(speaker, prompts=_scope(_PACKS[0]), draft={"draft_text": _BAN})
+    command = _command(
+        speaker,
+        prompts=_scope(_PACKS[0]),
+        draft={"draft_text": _BAN},
+        policy_version=_POLICY,
+    )
     assert await raise_low_voices(command) == {}
     assert speaker.asked[1].excess
     assert '"não pode"' in speaker.asked[1].changes.lost[0]
