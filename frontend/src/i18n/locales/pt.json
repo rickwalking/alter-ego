@@ -3535,6 +3535,7 @@
     }
   },
   "reviewPage": {
+    "column": "O que acontece agora",
     "stage": {
       "slides": "Slides do carrossel",
       "position": "Slide {position} de {total}",

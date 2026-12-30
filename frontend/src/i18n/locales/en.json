@@ -3535,6 +3535,7 @@
     }
   },
   "reviewPage": {
+    "column": "What happens now",
     "stage": {
       "slides": "Slides of the carousel",
       "position": "Slide {position} of {total}",
