@@ -123,6 +123,8 @@ async def test_a_page_stays_apart_from_the_corrections() -> None:
         assert "vale o que está nos fatos" in prompt
         assert "primeira pessoa" in prompt
     settled = await _settle(facts, pages)
+    assert "no correction follows it, forbids it, quotes it or mentions" in settled
+    assert "never write a correction that forbids the texts to name it" in settled
     assert "nothing in it is a correction that holds" in settled
 
 
