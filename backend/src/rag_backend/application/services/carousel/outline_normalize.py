@@ -40,6 +40,9 @@ from rag_backend.domain.constants.presentation_roles import (
 )
 from rag_backend.domain.slide_objects import with_visual
 
+_POINT_PARTS = ("title", "body")
+_POINT_JOIN = ": "
+
 OUTLINE_FIELD_SLIDE_INDEX = "slide_index"
 OUTLINE_FIELD_TITLE = "title"
 OUTLINE_FIELD_KEY_POINTS = "key_points"
@@ -128,6 +131,18 @@ def _first_slide_extras(item: dict[str, object]) -> dict[str, object]:
     return extras
 
 
+def _point_text(point: object) -> str:
+    """One planned point; the planner may give a title and a body instead of a text."""
+    text = sanitize_visible_copy(point, locale=LANGUAGE_PT)
+    if text or not isinstance(point, dict):
+        return text
+    parts = [
+        sanitize_visible_copy(point.get(key), locale=LANGUAGE_PT)
+        for key in _POINT_PARTS
+    ]
+    return _POINT_JOIN.join(part for part in parts if part)
+
+
 def normalize_editorial_outline(
     raw_outline: list[dict[str, object]],
 ) -> list[dict[str, object]]:
@@ -149,7 +164,7 @@ def normalize_editorial_outline(
         key_points: list[str] = []
         if isinstance(raw_points, list):
             for point in raw_points:
-                cleaned = sanitize_visible_copy(point, locale=LANGUAGE_PT)
+                cleaned = _point_text(point)
                 if cleaned:
                     key_points.append(cleaned)
         slide: dict[str, object] = {

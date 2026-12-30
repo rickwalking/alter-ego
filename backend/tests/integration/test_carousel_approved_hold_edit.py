@@ -106,15 +106,11 @@ async def test_update_state_on_approved_hold_lands_and_preserves_interrupt() -> 
 
 
 @pytest.mark.asyncio
-async def test_inferred_as_node_footgun_advances_hold_to_end() -> None:
-    """The naive inferred-as_node path is the footgun being avoided.
+async def test_a_write_without_a_node_keeps_the_hold() -> None:
+    """A plain state write does not end an approved carousel.
 
-    Explicitly assert AGAINST the footgun: ``update_state`` (as_node inferred as
-    ``approved_hold``) treats the hold node as complete and advances it to END
-    (``next == ()``), losing the park. This is why the edit path uses
-    ``patch_parked_checkpoint`` (as_node=None) instead.
-
-    With an inferred as_node the hold is advanced to END and the park is lost.
+    Written as the ``approved_hold`` node it would count as that node's decision and
+    route to END, and nothing could send the carousel back any more.
     """
     with TemporaryDirectory() as tmp_dir:
         db_path = Path(tmp_dir) / "workflow.sqlite"
@@ -122,7 +118,7 @@ async def test_inferred_as_node_footgun_advances_hold_to_end() -> None:
 
         async with AsyncSqliteSaver.from_conn_string(str(db_path)) as checkpointer:
             engine = CarouselWorkflowEngine(checkpointer=checkpointer)
-            project_id = "ae0314-footgun"
+            project_id = "ae0804-hold"
             config = {"configurable": {"thread_id": project_id}}
             await _drive_to_approved_hold(engine, project_id)
             assert (await engine._app.aget_state(config)).next == (PHASE_APPROVED_HOLD,)
@@ -131,4 +127,4 @@ async def test_inferred_as_node_footgun_advances_hold_to_end() -> None:
                 project_id,
                 {WORKFLOW_STATE_LOCALIZED_SLIDES_KEY: []},
             )
-            assert (await engine._app.aget_state(config)).next == ()
+            assert (await engine._app.aget_state(config)).next == (PHASE_APPROVED_HOLD,)

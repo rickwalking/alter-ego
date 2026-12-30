@@ -25,6 +25,7 @@ from rag_backend.application.services.carousel.story_check import (
 )
 from rag_backend.domain.constants.carousel_workflow import PHASE_CONTENT
 from rag_backend.domain.models.news_quote import NewsQuote
+from rag_backend.domain.models.source_page import SourcePage
 from rag_backend.domain.models.text_revision import SlideText, TextRevision
 from rag_backend.domain.models.told_story import StoryToCheck
 
@@ -150,6 +151,7 @@ async def test_the_step_knows_what_was_told() -> None:
     state: dict[str, object] = {
         "project_id": "p1",
         "research_findings": [{"summary": "Um fato."}],
+        "brief": {"sources": [{"content": "Uma página."}]},
         "phase_feedback": {PHASE_CONTENT: ["Diga que vendo bolos"]},
     }
     step = story_step(None, state, (start, brief, "Direta."))
@@ -161,6 +163,7 @@ async def test_the_step_knows_what_was_told() -> None:
         "Diga que vendo bolos",
     )
     assert step.facts == "- Um fato.\nAna: Vai mudar."
+    assert step.pages == (SourcePage(1, "Uma página."),)
     assert (step.voice, step.hook, step.project_id) == ("Direta.", "H", "p1")
     bare = story_step(None, {}, (start, None, ""))
     assert (bare.told, bare.facts, bare.hook) == (("Bolos", "Conte do forno"), "", "")

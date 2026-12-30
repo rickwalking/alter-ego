@@ -1254,6 +1254,7 @@
           "structured_item_split": "Um item foi quebrado em dois; junte o título e o texto",
           "structured_payload_in_copy": "Remova o JSON ou a estrutura que apareceu dentro do texto",
           "points_count_false": "O texto diz um número de pontos e o slide mostra outro; escreva o número certo",
+          "announced_count_false": "O texto promete um número de itens e o carrossel mostra outro; escreva o número certo",
           "summary_points_missing": "O slide de resumo precisa dos pontos de resumo",
           "wrong_language": "O texto está no idioma errado",
           "claim_law_unsourced": "Diz o que a lei manda, mas não mostra a fonte. Tire a afirmação ou peça uma revisão com a fonte.",

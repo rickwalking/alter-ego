@@ -36,13 +36,14 @@ def _strip_injection_patterns(value: str) -> str:
         cleaned = stripped
 
 
-def _without_injection(value: str) -> str:
+def without_injection(value: str) -> str:
+    """``value`` without the characters and phrases that give a prompt orders."""
     cleaned = value.replace("<", "").replace(">", "").replace("(", "").replace(")", "")
     return _strip_injection_patterns(cleaned)
 
 
 def _harden(value: str) -> str:
-    return _without_injection(value)[:MAX_LLM_INPUT_LENGTH].strip()
+    return without_injection(value)[:MAX_LLM_INPUT_LENGTH].strip()
 
 
 @dataclass(frozen=True)
@@ -60,7 +61,7 @@ def sanitize_facts(value: str) -> SafeFacts:
     their own, larger limit. Beyond it the end is cut before a whole word, so no number is
     halved; the cut is logged and told to the caller.
     """
-    cleaned = _without_injection(value)
+    cleaned = without_injection(value)
     if len(cleaned) <= MAX_FACTS_CHARS:
         return SafeFacts(cleaned.strip())
     logger.warning(LOG_FACTS_CUT, characters=len(cleaned), kept=MAX_FACTS_CHARS)
@@ -133,4 +134,5 @@ __all__ = [
     "sanitize_model_copy",
     "sanitize_source",
     "sanitize_web_content",
+    "without_injection",
 ]

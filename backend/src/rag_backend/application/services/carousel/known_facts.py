@@ -1,18 +1,26 @@
-"""What the research found, as text for a writer who may state nothing else."""
+"""What the research found, for a writer or a checker who may state nothing else.
+
+The facts are the corrections, the points of every source and the studio's own sources.
+The pages are the texts the plan was made from, which the points only sum up.
+"""
 
 from __future__ import annotations
 
+import re
 from collections.abc import Iterator, Mapping
 
 from rag_backend.domain.constants.workflow_state_fields import (
     STATE_FIELD_RESEARCH_FINDINGS,
 )
+from rag_backend.domain.models.source_page import SourcePage
 from rag_backend.domain.research_corrections import corrections_text
+from rag_backend.domain.source_reference import reference_of
 from rag_backend.modules.business_profile import SEED_SOURCE_TYPE
 
 _POINTS, _SUMMARY = "key_points", "summary"
 _BRIEF, _SOURCES, _CONTENT = "brief", "sources", "content"
 _SOURCE_TYPE = "source_type"
+_ONLY_AN_ADDRESS = re.compile(r"https?://\S+")
 
 
 def _facts_of(finding: Mapping[str, object]) -> Iterator[str]:
@@ -29,10 +37,14 @@ def _dicts(value: object) -> list[Mapping[str, object]]:
     return [each for each in listed if isinstance(each, Mapping)]
 
 
+def _sources(state: Mapping[str, object]) -> list[Mapping[str, object]]:
+    brief = state.get(_BRIEF)
+    return _dicts(brief.get(_SOURCES) if isinstance(brief, Mapping) else None)
+
+
 def _own_texts(state: Mapping[str, object]) -> Iterator[str]:
     """The whole text of the studio's own sources, of which findings have a line each."""
-    brief = state.get(_BRIEF)
-    for source in _dicts(brief.get(_SOURCES) if isinstance(brief, Mapping) else None):
+    for source in _sources(state):
         text = source.get(_CONTENT)
         if source.get(_SOURCE_TYPE) == SEED_SOURCE_TYPE and isinstance(text, str):
             yield text.strip()
@@ -48,4 +60,21 @@ def known_facts(state: Mapping[str, object]) -> str:
     return "\n\n".join(text for text in parts if text)
 
 
-__all__ = ["known_facts"]
+def known_pages(state: Mapping[str, object]) -> tuple[SourcePage, ...]:
+    """The text of every source but the studio's own, which the facts hold whole.
+
+    A page nobody could read has only its address for a text, and is left out.
+    """
+    pages = []
+    for number, source in enumerate(_sources(state), 1):
+        raw = source.get(_CONTENT)
+        text = raw.strip() if isinstance(raw, str) else ""
+        own = source.get(_SOURCE_TYPE) == SEED_SOURCE_TYPE
+        if own or not text or _ONLY_AN_ADDRESS.fullmatch(text):
+            continue
+        reference = reference_of(source)
+        pages.append(SourcePage(number, text, reference.site if reference else ""))
+    return tuple(pages)
+
+
+__all__ = ["known_facts", "known_pages"]

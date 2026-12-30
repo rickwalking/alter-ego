@@ -5,6 +5,8 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from enum import StrEnum
 
+from rag_backend.domain.models.source_page import SourcePage
+
 MAX_RESEARCH_QUESTIONS = 3
 MAX_CORRECTIONS = 8
 CORRECTION_MAX_CHARS = 300
@@ -55,7 +57,7 @@ class ResearchToSettle:
     """The finished research, read once more before anybody writes from it.
 
     ``wish`` is what a person wrote about the research as it was before, and ``earlier``
-    are the corrections that already hold.
+    are the corrections that already hold. ``pages`` are the texts of the sources.
     """
 
     topic: str
@@ -63,6 +65,7 @@ class ResearchToSettle:
     facts: str
     wish: str = ""
     earlier: tuple[str, ...] = ()
+    pages: tuple[SourcePage, ...] = ()
 
 
 @dataclass(frozen=True)
