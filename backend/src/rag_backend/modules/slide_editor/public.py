@@ -27,10 +27,12 @@ from rag_backend.modules.slide_editor.application.own_phrases import (
     banned_in_own_words,
     left_in_english,
 )
-from rag_backend.modules.slide_editor.application.photos import (
-    FoundPhotos,
-    PhotoLibrary,
-    fetch_photo,
+from rag_backend.modules.slide_editor.application.photo_shelf import (
+    MixedPhotos,
+    PhotoSearch,
+    PhotoShelf,
+    ShownPhoto,
+    is_drawn,
 )
 from rag_backend.modules.slide_editor.application.picture_requests import (
     PictureRun,
@@ -75,7 +77,7 @@ from rag_backend.modules.slide_editor.application.work import (
 from rag_backend.modules.slide_editor.bootstrap import (
     hidden_texts,
     overflowing,
-    photo_library,
+    photo_shelf,
     picture_log,
     slide_drafts,
     slide_pictures,
@@ -85,6 +87,7 @@ from rag_backend.modules.slide_editor.constants import (
     CODE_NOTHING_TO_FINISH,
     CODE_PHOTO_NOT_FREE,
     CODE_PHOTOS_UNREACHABLE,
+    CODE_PHOTOS_USED_UP,
     CODE_PICTURE_GONE,
     CODE_PICTURES_STARTED,
     CODE_RIGHTS_NOT_CONFIRMED,
@@ -119,6 +122,8 @@ from rag_backend.modules.slide_editor.domain.models import (
     SlidesHeldError,
     SlideWork,
 )
+from rag_backend.modules.slide_editor.domain.photo import PhotoSource
+from rag_backend.modules.slide_editor.domain.photo_words import PhotoWords
 from rag_backend.modules.slide_editor.domain.picture_request import PictureRequest
 from rag_backend.modules.slide_editor.domain.selection import Selection
 from rag_backend.modules.slide_editor.infrastructure.draft_rows import hold_carousel
@@ -141,6 +146,7 @@ from rag_backend.modules.slide_editor.infrastructure.picture_rows import (
 __all__ = [
     "CODE_NOTHING_TO_FINISH",
     "CODE_PHOTOS_UNREACHABLE",
+    "CODE_PHOTOS_USED_UP",
     "CODE_PHOTO_NOT_FREE",
     "CODE_PICTURES_STARTED",
     "CODE_PICTURE_GONE",
@@ -168,14 +174,17 @@ __all__ = [
     "EditorDeck",
     "EditorRefusalError",
     "EditorStage",
-    "FoundPhotos",
     "KeptPicture",
+    "MixedPhotos",
     "ModelDesigner",
     "ModelWriter",
     "NewPicture",
     "OpenDraft",
     "Painter",
-    "PhotoLibrary",
+    "PhotoSearch",
+    "PhotoShelf",
+    "PhotoSource",
+    "PhotoWords",
     "PictureMode",
     "PictureRequest",
     "PictureRun",
@@ -184,6 +193,7 @@ __all__ = [
     "RewordRequest",
     "Rewording",
     "Selection",
+    "ShownPhoto",
     "ShownPicture",
     "SlideDesigner",
     "SlideDrafts",
@@ -206,11 +216,11 @@ __all__ = [
     "changed_slides",
     "credit_of",
     "drawing_file",
-    "fetch_photo",
     "following_signature",
     "has_open_edits",
     "hidden_texts",
     "hold_carousel",
+    "is_drawn",
     "keep_picture",
     "left_in_english",
     "look_with_added",
@@ -219,7 +229,7 @@ __all__ = [
     "open_deck",
     "open_edits",
     "overflowing",
-    "photo_library",
+    "photo_shelf",
     "picture_being_changed",
     "picture_file",
     "picture_log",

@@ -3105,7 +3105,7 @@
         "other_carousels": "De outros carrosséis",
         "covers": "Capas geradas",
         "photos": "Minhas fotos",
-        "library": "Pessoas e lugares reais"
+        "library": "Fotos livres"
       },
       "picture": "Usar a imagem {number}",
       "more": "Mostrar mais carrosséis",
@@ -3126,22 +3126,30 @@
         "tooOften": "Muitos pedidos em pouco tempo. Espere um minuto e tente de novo.",
         "failed": "Não foi possível usar esta imagem. O slide continua como estava.",
         "notFree": "Esta foto não pode mais ser usada. Escolha outra.",
-        "unreachable": "O Wikimedia Commons não respondeu. Tente de novo em instantes."
+        "unreachable": "Os bancos de fotos não responderam. Tente de novo em instantes.",
+        "usedUp": "Este banco de fotos não aceita mais buscas por enquanto. Tente mais tarde ou escolha outro."
       },
       "library": {
         "label": "Quem ou o quê?",
-        "hint": "Fotos do Wikimedia Commons que podem ser editadas e usadas por empresas. O autor aparece no slide.",
+        "hint": "Fotos livres de vários bancos, que podem ser editadas e usadas por empresas. O autor aparece no slide.",
         "search": "Buscar",
         "none": "Nenhuma foto livre encontrada para “{name}”. Tente outro nome ou envie uma foto que você pode publicar.",
         "results": "Fotos de “{name}”",
         "use": "Usar a foto {title}, de {author}",
-        "details": "Ver no Commons (abre em outra aba)",
+        "details": "Ver a página original (abre em outra aba)",
         "more": "Mostrar mais fotos",
         "searching": "Procurando fotos de “{name}”…",
         "publicDomain": "domínio público",
-        "person": "A licença cobre a foto, não a pessoa. Não use a foto para dar a entender que ela apoia algo.",
-        "rights": "A licença libera a foto, mas não a imagem da pessoa. Para divulgar uma empresa no Brasil, pode ser preciso a autorização de quem aparece.",
-        "confirm": "Eu entendi e respondo pelo uso da imagem"
+        "person": "A licença cobre a foto, não a pessoa. Não use a foto para dar a entender que uma pessoa, uma marca ou o banco de fotos apoia algo.",
+        "rights": "A licença libera a foto, mas não a imagem da pessoa. Para divulgar uma empresa no Brasil, pode ser preciso a autorização de quem aparece. A foto não pode dar a entender que uma pessoa, uma marca ou o banco de fotos apoia a empresa. A NASA não permite mostrar seus astronautas e funcionários em publicidade.",
+        "confirm": "Eu entendi e respondo pelo uso da imagem",
+        "from": "Banco de fotos",
+        "all": "Todos",
+        "silent": "Sem resposta desta vez: {names}. As fotos dos outros bancos estão aqui.",
+        "usedUp": "Sem mais buscas por enquanto: {names}.",
+        "again": "Buscar de novo em {name}",
+        "origins": "Fotos de:",
+        "openverse": "Busca feita com o Openverse, que não apoia nem certifica este site."
       }
     },
     "askPicture": {
@@ -3535,6 +3543,7 @@
     }
   },
   "reviewPage": {
+    "column": "O que acontece agora",
     "stage": {
       "slides": "Slides do carrossel",
       "position": "Slide {position} de {total}",

@@ -63,13 +63,24 @@ Author = Annotated[
 ]
 Licence = Annotated[
     str,
-    StringConstraints(pattern=r"^(?:CC BY \d\.\d(?: [a-z-]{2,8})?|CC0|Public domain)$"),
+    StringConstraints(
+        pattern=r"^(?:CC BY \d\.\d(?: [a-z-]{2,8})?|CC0|Public domain|Pexels|Pixabay)$"
+    ),
 ]
+"""Pexels and Pixabay have a licence of their own, with the name of the library."""
+_PHOTO_PAGES = "|".join((
+    r"commons\.wikimedia\.org/wiki",
+    r"www\.flickr\.com/photos",
+    r"www\.rawpixel\.com/image",
+    r"stocksnap\.io/photo",
+    r"images\.nasa\.gov/details",
+    r"clevelandart\.org/art",
+    r"www\.pexels\.com",
+    r"pixabay\.com",
+))
 PhotoPage = Annotated[
     str,
-    StringConstraints(
-        pattern=r"^https://commons\.wikimedia\.org/wiki/\S+$", max_length=1000
-    ),
+    StringConstraints(pattern=rf"^https://(?:{_PHOTO_PAGES})/\S+$", max_length=1000),
 ]
 
 

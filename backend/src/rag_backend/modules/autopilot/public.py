@@ -335,6 +335,9 @@ def register_persistence_models() -> tuple[str, ...]:
     from rag_backend.modules.autopilot.infrastructure.cover_models import (
         AutopilotCoverAssetModel,
     )
+    from rag_backend.modules.autopilot.infrastructure.found_cover_models import (
+        AutopilotFoundCoverModel,
+    )
     from rag_backend.modules.autopilot.infrastructure.insights_models import (
         IgMediaModel,
         InstagramAudienceHoursModel,
@@ -377,6 +380,7 @@ def register_persistence_models() -> tuple[str, ...]:
         IgMediaModel.__tablename__,
         BoostRequestModel.__tablename__,
         AutopilotCoverAssetModel.__tablename__,
+        AutopilotFoundCoverModel.__tablename__,
         RepostModel.__tablename__,
         ReelFactsModel.__tablename__,
         RepostSourceModel.__tablename__,

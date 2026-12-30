@@ -3,6 +3,8 @@
 import Image from "next/image";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
+import { eachOnce } from "../lib/photo-prints";
+import { PHOTO_SOURCES } from "../look-constants";
 import type {
   FoundPhotoProps,
   PhotoGridProps,
@@ -15,13 +17,14 @@ const TITLE_SIGNS = /^File:|\.\w+$/g;
 
 /** One photo with its author, its licence and the page that says so. */
 function FoundPhotoItem({
-  photo: { title, small, credit },
+  photo: { source, name: called, small, credit },
   disabled,
   onTake,
 }: Readonly<FoundPhotoProps>): React.ReactElement {
   const t = useTranslations("slideEditor.pictureChoice.library");
   const { author, licence, page } = credit;
-  const name = title.replace(TITLE_SIGNS, "");
+  const name = called.replace(TITLE_SIGNS, "");
+  const library = PHOTO_SOURCES[source]?.name ?? source;
   return (
     <li className="flex min-w-0 flex-col gap-1 text-xs">
       <button
@@ -41,6 +44,9 @@ function FoundPhotoItem({
       </button>
       <span className="truncate" title={author}>
         {author}
+      </span>
+      <span className="truncate text-text-muted" title={library}>
+        {library}
       </span>
       <a
         href={page}
@@ -88,7 +94,7 @@ export function PhotoGrid({
   onTake,
 }: Readonly<PhotoGridProps>): React.ReactElement | null {
   const [known, setKnown] = useState(false);
-  const photos = pages.flatMap((page) => page.photos);
+  const photos = eachOnce(pages.flatMap((page) => page.photos));
   const asks = pages.some((page) => page.asks_for_rights);
   if (photos.length === 0) {
     return null;
@@ -99,10 +105,16 @@ export function PhotoGrid({
       <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-6">
         {photos.map((photo) => (
           <FoundPhotoItem
-            key={photo.title}
+            key={`${photo.source}:${photo.title}`}
             photo={photo}
             disabled={busy || (asks && !known)}
-            onTake={() => onTake({ title: photo.title, rightsKnown: known })}
+            onTake={() =>
+              onTake({
+                source: photo.source,
+                title: photo.title,
+                rightsKnown: known,
+              })
+            }
           />
         ))}
       </ul>

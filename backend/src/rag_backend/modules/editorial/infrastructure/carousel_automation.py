@@ -30,8 +30,13 @@ from rag_backend.application.services.carousel.presentation_policy_types import 
 from rag_backend.application.services.carousel.workflow_state import (
     CarouselWorkflowState,
 )
+from rag_backend.domain.constants.slide_cover import (
+    COVER_FOUND_KINDS,
+    ERR_SLIDE_COVER_UNREADABLE,
+)
 from rag_backend.domain.content_mode import is_pov_family
 from rag_backend.domain.models.persona import PersonaProfile
+from rag_backend.domain.models.slide_cover import CoverAssetError
 from rag_backend.modules.editorial.domain.models import CarouselProject, CarouselSlide
 from rag_backend.modules.editorial.domain.ports import CarouselRepository
 from rag_backend.modules.editorial.infrastructure.carousel_cover import (
@@ -247,6 +252,8 @@ class CarouselAutomationAcl:
         exists), like a wizard carousel created without a choice. A chosen
         GrokBot cover is staged too; a cover whose file is gone is dropped
         (slide 1 falls back to the default) rather than left to fail the render.
+        A found cover is never dropped, because the default may show a person:
+        ``CoverAssetError`` ends the run instead.
         """
         if project.rubric_id is None:
             project.rubric_id = await CarouselRubricAcl(
@@ -257,6 +264,8 @@ class CarouselAutomationAcl:
         if created.slide_cover is not None and not await stage_slide_cover(
             self._session, created
         ):
+            if created.slide_cover.kind in COVER_FOUND_KINDS:
+                raise CoverAssetError(ERR_SLIDE_COVER_UNREADABLE)
             created.slide_cover = None
             await self._repo.update_project(created)
         return str(created.id)

@@ -241,6 +241,12 @@ from rag_backend.modules.editorial.infrastructure.editorial_port_adapters import
     ReviewWorkflowEngine,
     SourceSynthesisEngine,
 )
+from rag_backend.modules.editorial.infrastructure.found_cover import (
+    FoundCoverImage,
+    own_photo_cover,
+    shown_cover,
+    store_found_cover,
+)
 from rag_backend.modules.editorial.infrastructure.legacy_carousel_acl import (
     EditorialProjectView,
     LegacyCarouselAcl,
@@ -346,6 +352,7 @@ __all__ = [
     "EditorialWorkflowHandlers",
     "EngineReviewDecisionAdapter",
     "EngineSourceMaterialAdapter",
+    "FoundCoverImage",
     "GateRepairReport",
     "LegacyCarouselAcl",
     "MonthlyCoverLimit",
@@ -408,6 +415,7 @@ __all__ = [
     "is_provider_outage",
     "lock_carousel_row",
     "open_run_trace_scope",
+    "own_photo_cover",
     "project_queue_metadata",
     "read_project_owner_id",
     "read_run_fence",
@@ -424,10 +432,12 @@ __all__ = [
     "select_cover_at_gate",
     "selecting_cover_task",
     "settle_abandoned_carousel",
+    "shown_cover",
     "slide_cover_switch_service",
     "slides_in_config",
     "slides_in_own_words",
     "store_cover_image",
+    "store_found_cover",
     "switch_slide_cover",
     "use_least_used_cover",
     "write_run_heartbeat",

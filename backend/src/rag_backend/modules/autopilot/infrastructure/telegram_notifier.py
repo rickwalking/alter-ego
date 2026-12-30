@@ -25,7 +25,12 @@ from rag_backend.modules.autopilot.domain.exceptions import (
     TelegramDeliveryUnknownError,
     TelegramRateLimitedError,
 )
+from rag_backend.modules.autopilot.domain.found_cover_offer import (
+    with_found_cover,
+    with_found_cover_rows,
+)
 from rag_backend.modules.autopilot.domain.messages import (
+    InlineKeyboard,
     ScoreSummary,
     album_caption,
     caption_preview,
@@ -145,19 +150,14 @@ class TelegramNotifier:
         status = StatusNotice(
             chat_id=notice.chat_id,
             run_id=notice.run_id,
-            text=with_issues(
-                with_profile(notice.profile, caption_preview(notice.caption)),
-                notice.issues,
-            ),
-            keyboard=with_saved_covers_row(
-                with_cover_row(
-                    review_keyboard_with_fix(notice.run_id, fixable=notice.fixable),
-                    notice.run_id,
-                    notice.cover,
+            text=with_found_cover(
+                with_issues(
+                    with_profile(notice.profile, caption_preview(notice.caption)),
+                    notice.issues,
                 ),
-                notice.run_id,
-                offered=notice.cover_menu,
+                notice.found,
             ),
+            keyboard=_review_keyboard(notice),
         )
         payload = await self._message(status)
         return one_id(payload)
@@ -240,6 +240,14 @@ class TelegramNotifier:
         if seconds > TELEGRAM_RETRY_AFTER_CAP_SECONDS:
             raise TelegramRateLimitedError(DETAIL_RATE_LIMITED)
         await self._sleeper.sleep(seconds)
+
+
+def _review_keyboard(notice: ReviewNotice) -> InlineKeyboard:
+    """The review's actions, then every cover slide 1 may change to."""
+    actions = review_keyboard_with_fix(notice.run_id, fixable=notice.fixable)
+    bot = with_cover_row(actions, notice.run_id, notice.cover)
+    found = with_found_cover_rows(bot, notice.run_id, notice.found)
+    return with_saved_covers_row(found, notice.run_id, offered=notice.cover_menu)
 
 
 def _summary(notice: ReviewNotice) -> ScoreSummary:

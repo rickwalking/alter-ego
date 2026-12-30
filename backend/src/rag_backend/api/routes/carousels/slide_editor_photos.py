@@ -7,8 +7,9 @@ its author, who is then named on the slide.
 from __future__ import annotations
 
 import asyncio
+import base64
 from dataclasses import dataclass
-from typing import Annotated
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 
@@ -23,39 +24,39 @@ from rag_backend.api.schemas.slide_picture import (
     KeptPictureResponse,
     PhotoChoice,
     PhotoRef,
+    SilentPhotoSource,
 )
 from rag_backend.application.services.carousel.creator_asset_validation import (
-    CreatorAssetUpload,
     CreatorAssetValidationError,
-    validate_and_normalize_creator_asset,
 )
-from rag_backend.domain.constants.creator_asset import CREATOR_ASSET_FILENAME_SUFFIX
+from rag_backend.domain.constants.carousel import LANGUAGE_PT
 from rag_backend.domain.constants.rate_limits import RATE_LIMIT_CAROUSEL_PUBLISH
 from rag_backend.modules.business_profile import is_tenant_carousel
 from rag_backend.modules.slide_editor.public import (
     CODE_RIGHTS_NOT_CONFIRMED,
-    PICTURE_ENOUGH,
     EditorRefusalError,
-    NewPicture,
-    PhotoLibrary,
-    fetch_photo,
+    PhotoSearch,
+    PhotoShelf,
+    PhotoSource,
     keep_picture,
-    photo_library,
+    photo_shelf,
 )
 
 router = APIRouter(tags=["carousel-slide-editor"], responses=REFUSALS)
 
 _PATH = "/{project_id}/editor/photos"
 _NAME_MAX_CHARS = 100
-_LAST_OFFSET = 9_000
+_AFTER_PATTERN = r"^[a-z]+:\d{1,5}(?:,[a-z]+:\d{1,5}){0,9}$"
+"""Where each library goes on, as the last answer said it."""
+_SMALL_URL = "data:image/webp;base64,"
 
 
 @dataclass(frozen=True)
 class _Desk:
-    """The open carousel and the library its photos come from."""
+    """The open carousel and the libraries its photos come from."""
 
     carousel: OpenCarouselDep
-    library: Annotated[PhotoLibrary, Depends(photo_library)]
+    shelf: Annotated[PhotoShelf, Depends(photo_shelf)]
 
     @property
     def asks_for_rights(self) -> bool:
@@ -65,10 +66,17 @@ class _Desk:
 
 @dataclass(frozen=True)
 class _Search:
-    """Who or what to look for, and how many photos were seen already."""
+    """Who or what to look for, in which language, and where to go on."""
 
     name: Annotated[str, Query(min_length=2, max_length=_NAME_MAX_CHARS)]
-    offset: Annotated[int, Query(ge=0, le=_LAST_OFFSET)] = 0
+    language: Literal["pt", "en"] = "pt"
+    source: PhotoSource | None = None
+    after: Annotated[str | None, Query(pattern=_AFTER_PATTERN)] = None
+
+    def as_search(self) -> PhotoSearch:
+        """The same for the libraries."""
+        portuguese = self.language == LANGUAGE_PT
+        return PhotoSearch(self.name, portuguese, self.source, self.after)
 
 
 DeskDep = Annotated[_Desk, Depends()]
@@ -80,16 +88,27 @@ SearchDep = Annotated[_Search, Depends()]
 async def find_photos(
     request: Request, wanted: SearchDep, desk: DeskDep
 ) -> FoundPhotosResponse:
-    """Photos of Wikimedia Commons that may be changed and used by a company."""
+    """Photos of free libraries that may be changed and used by a company."""
     del request
     with named_refusals():
-        found = await desk.library.search(wanted.name, wanted.offset)
+        found = await desk.shelf.search(wanted.as_search())
     return FoundPhotosResponse(
         photos=[
-            PhotoChoice(title=each.title, small=each.small, credit=each.credit)
+            PhotoChoice(
+                source=each.source,
+                title=each.photo.title,
+                name=each.photo.name,
+                small=_SMALL_URL + base64.b64encode(each.small.content).decode(),
+                print=each.small.print,
+                credit=each.photo.credit,
+            )
             for each in found.photos
         ],
-        next_offset=found.next_offset,
+        after=found.after,
+        sources=list(desk.shelf.sources),
+        silent=[
+            SilentPhotoSource(source=each.source, why=each.why) for each in found.silent
+        ],
         asks_for_rights=desk.asks_for_rights,
     )
 
@@ -112,15 +131,12 @@ async def keep_photo(
     with named_refusals():
         if desk.asks_for_rights and not body.rights_known:
             raise EditorRefusalError(CODE_RIGHTS_NOT_CONFIRMED)
-        photo, content = await fetch_photo(desk.library, body.title)
-        sent = CreatorAssetUpload(content, photo.file.mime, enough=PICTURE_ENOUGH)
         try:
-            clean = await asyncio.to_thread(validate_and_normalize_creator_asset, sent)
+            new = await desk.shelf.take(body.source, body.title)
         except CreatorAssetValidationError as exc:
             raise HTTPException(status.HTTP_400_BAD_REQUEST, detail=exc.code) from exc
-        new = NewPicture(clean.webp_bytes, CREATOR_ASSET_FILENAME_SUFFIX, photo.credit)
         picture = await asyncio.to_thread(keep_picture, desk.carousel, new)
-    return KeptPictureResponse(picture=picture, credit=photo.credit)
+    return KeptPictureResponse(picture=picture, credit=new.credit)
 
 
 __all__ = ["router"]

@@ -79,6 +79,8 @@ PICTURE_ENOUGH = (2160, 2700)
 """A slide in the size of the large files; a bigger picture shows nothing more."""
 
 CODE_PHOTOS_UNREACHABLE = "photos_unreachable"
+CODE_PHOTOS_USED_UP = "photos_used_up"
+"""A library takes no more searches for now."""
 CODE_PHOTO_NOT_FREE = "photo_not_free"
 CODE_RIGHTS_NOT_CONFIRMED = "rights_not_confirmed"
 
@@ -162,6 +164,7 @@ __all__ = [
     "CODE_NO_SUGGESTION",
     "CODE_NO_WORDS",
     "CODE_PHOTOS_UNREACHABLE",
+    "CODE_PHOTOS_USED_UP",
     "CODE_PHOTO_MISSING",
     "CODE_PHOTO_NOT_FREE",
     "CODE_PICTURES_STARTED",

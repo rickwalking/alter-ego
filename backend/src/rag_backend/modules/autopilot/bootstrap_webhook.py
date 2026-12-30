@@ -13,6 +13,7 @@ from rag_backend.modules.autopilot.application.owner_actions import (
     OwnerActionService,
 )
 from rag_backend.modules.autopilot.application.publish_job import SystemClock
+from rag_backend.modules.autopilot.bootstrap_found_cover import found_covers
 from rag_backend.modules.autopilot.bootstrap_repost import SnapshotMetrics
 from rag_backend.modules.autopilot.bootstrap_site_publish import (
     EditorialBuild,
@@ -38,7 +39,6 @@ from rag_backend.modules.autopilot.infrastructure.content_autofixer import (
 )
 from rag_backend.modules.autopilot.infrastructure.cover_offers import (
     SqlCoverChoices,
-    cover_offers,
 )
 from rag_backend.modules.autopilot.infrastructure.dead_letter_runs import (
     SqlDeadLetterRuns,
@@ -98,6 +98,7 @@ def build_owner_action_service(build: OwnerActionBuild) -> OwnerActionService:
         )
     )
     token = build.settings.telegram_bot_token.get_secret_value()
+    covers = found_covers(build.session)
     deps = OwnerActionDeps(
         runs=repo,
         updates=repo,
@@ -118,7 +119,8 @@ def build_owner_action_service(build: OwnerActionBuild) -> OwnerActionService:
         ),
         topics=repo,
         schedule_signals=_schedule_signals(build),
-        covers=cover_offers(build.session),
+        covers=covers,
+        found_covers=covers,
         cover_choices=SqlCoverChoices(build.session),
         saved_covers=EditorialSavedCovers(build.session),
         queue=SqlQueueControl(build.session, deferred=True),

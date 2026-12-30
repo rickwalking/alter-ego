@@ -14,10 +14,19 @@ from PIL import Image
 
 from rag_backend.domain.models.slide_look import PhotoCredit
 from rag_backend.modules.slide_editor import bootstrap
+from rag_backend.modules.slide_editor.application.photo_shelf import (
+    PhotoMemory,
+    PhotoShelf,
+)
 from rag_backend.modules.slide_editor.application.photos import FoundPhotos
 from rag_backend.modules.slide_editor.constants import CODE_PHOTOS_UNREACHABLE
 from rag_backend.modules.slide_editor.domain.models import EditorRefusalError
-from rag_backend.modules.slide_editor.domain.photo import Photo, PhotoFile
+from rag_backend.modules.slide_editor.domain.photo import (
+    Photo,
+    PhotoFile,
+    PhotoSource,
+)
+from rag_backend.modules.slide_editor.domain.photo_words import PhotoWords
 from tests.support.new_company import NEW_COMPANY
 from tests.support.served_companies import TEST_COMPANY
 from tests.support.slide_editor_pages import (
@@ -53,26 +62,31 @@ class StillLibrary:
     def __init__(self) -> None:
         self.free, self.busy, self.file = True, False, _jpeg()
 
-    async def search(self, name: str, offset: int) -> FoundPhotos:
+    async def search(self, words: PhotoWords, offset: int) -> FoundPhotos:
         if self.busy:
             raise EditorRefusalError(CODE_PHOTOS_UNREACHABLE)
-        photo = await self.photo(name, offset)
+        photo = await self.photo(words.own, offset)
         return FoundPhotos([photo] if photo else [], offset + 24)
 
     async def photo(self, title: str, width: int) -> Photo | None:
         del title, width
         file = PhotoFile("https://upload.test/a.jpg", "image/jpeg", (800, 1000))
-        return Photo(TITLE, CREDIT, "data:,", file) if self.free else None
+        return Photo(TITLE, CREDIT, _jpeg(), file, TITLE) if self.free else None
 
     async def content(self, photo: Photo) -> bytes | None:
         del photo
         return self.file
 
 
+async def _as_typed(typed: str) -> PhotoWords:
+    return PhotoWords(typed)
+
+
 @pytest.fixture
 def library(monkeypatch: pytest.MonkeyPatch) -> StillLibrary:
     still = StillLibrary()
-    monkeypatch.setattr(bootstrap, "CommonsPhotos", lambda contact: still)
+    shelf = PhotoShelf({PhotoSource.COMMONS: still}, _as_typed, PhotoMemory())
+    monkeypatch.setattr(bootstrap, "PhotoShelf", lambda *_: shelf)
     return still
 
 
@@ -114,11 +128,12 @@ async def test_every_studio_finds_photos(
 ) -> None:
     del library
     page = await studio.page(company)
-    found = (await _find(page, name="Ada", offset=24)).json()
-    assert found["photos"] == [
-        {"title": TITLE, "small": "data:,", "credit": CREDIT.model_dump()}
-    ]
-    assert found["next_offset"] == 48
+    found = (await _find(page, name="Ada", after="commons:24")).json()
+    [photo] = found["photos"]
+    assert photo["small"].startswith("data:image/webp;base64,")
+    assert (photo["source"], photo["title"], photo["name"]) == ("commons", TITLE, TITLE)
+    assert photo["credit"] == CREDIT.model_dump()
+    assert found["after"] == "commons:48"
     assert found["asks_for_rights"] is (company is not None)
     assert (await _find(page, name="A")).status_code == 422
 

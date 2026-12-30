@@ -29,12 +29,14 @@ _OWNER_CHAT = "a message to the owner's own Telegram chat"
 _ALERT = "an alert to the operator"
 _MODEL_CALL = "a request to an AI model"
 _REPOST_CHAT = "modules/autopilot/infrastructure/repost_notifier.py"
+_PHOTO_WEB = "modules/slide_editor/infrastructure/photo_web.py"
 _SIDECAR = "infrastructure/external/opencode_sidecar_model.py"
 _NOT_PUBLISHING = {
     "infrastructure/notifications/llm_alerts.py::_post": _ALERT,
     f"{_SIDECAR}::_delete_quietly": _MODEL_CALL,
     f"{_SIDECAR}::_post_json": _MODEL_CALL,
     "modules/image_bridge/infrastructure/webhook_client.py::deliver": _MODEL_CALL,
+    f"{_PHOTO_WEB}::ask": "a search in a library of photos",
     "modules/autopilot/api/reels.py::stream_video": "a read of the owner's video",
     "modules/autopilot/infrastructure/boost_notifier.py::send": _OWNER_CHAT,
     f"{_REPOST_CHAT}::_photo": _OWNER_CHAT,
