@@ -415,7 +415,7 @@ The style comes from `music_style_for(niche, image_style)` (`story_constants.MUS
 
 Instagram's Graph API has no native scheduling (`media_publish` posts at once) and containers expire 24 h after creation. So the schedule is our own queue: the time is stored on the run, and the containers are created only when the run is due.
 
-**Approve.** The review keyboard's Approve now answers with `🚀 Publicar agora` (`ap:pubnow:<run>`) and `🗓 Agendar` (`ap:sched:<run>`). Publicar agora keeps the AE-0356 path. With `AUTOPILOT_DEFAULT_PUBLISH=next_slot` (default `now`), Approve schedules the next slot directly and says so.
+**Approve.** The review keyboard's Approve now answers with `🚀 Publicar agora` (`ap:pubnow:<run>`) and `🗓 Agendar` (`ap:sched:<run>`). Publicar agora keeps the AE-0356 path. With `AUTOPILOT_DEFAULT_PUBLISH=next_slot` (default `now`), Approve schedules the next slot directly and says so. A carousel that cannot be approved (a claim rule, a score under the minimum, changes waiting in the slide editor, a pending render, a missing avatar, a profile that may not publish) is refused at this first tap, and at `🗓 Agendar` on the review: the message says why and the review keeps its buttons. The approve itself checks the same again before its run starts, so a refusal never marks the carousel as failed.
 
 **Agendar.** The next three of the slots `12:00`, `18:00`, `21:00` (America/Sao_Paulo, `schedule_constants.SCHEDULE_SLOTS`), each at least 15 min ahead, rolling over to the next day (`ap:at:<unix seconds>:<run>`, 53 bytes), plus `✏️ Outro horário`. That one sends a ForceReply asking for `HH:MM` (today, else tomorrow) or `DD/MM HH:MM`. Past times and anything more than 30 days ahead are refused with a reply, and the prompt is asked again.
 

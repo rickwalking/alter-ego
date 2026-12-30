@@ -59,7 +59,9 @@ class AutomationRun:
 
 
 @dataclass(frozen=True, kw_only=True)
-class _RowFacts:
+class RowFacts:
+    """What the carousel's row says before a run starts."""
+
     phase_status: str
     topic: str
     current_phase: str = ""
@@ -90,11 +92,11 @@ async def claim_automation_phase(run: AutomationRun) -> AutomationClaim:
     A final-review approve without the avatar its last slide needs raises
     ``MissingAvatarError``, also before any write.
     """
-    facts = await _row_facts(run.session, run.project_id)
+    facts = await row_facts(run.session, run.project_id)
     if facts.phase_status == PHASE_STATUS_IN_PROGRESS:
         raise ValueError(ERR_RESUME_ALREADY_IN_PROGRESS)
     if run.action == REVIEW_ACTION_APPROVE:
-        _ensure_approvable(facts)
+        ensure_row_approvable(facts)
         await _ensure_avatar(run, facts.current_phase)
     await _ensure_revision_room(run, facts.topic)
     owner = CarouselProjectWriteOwner(run.session)
@@ -130,7 +132,7 @@ async def run_automation_phase(run: AutomationRun) -> None:
     )
 
 
-def _ensure_approvable(facts: _RowFacts) -> None:
+def ensure_row_approvable(facts: RowFacts) -> None:
     """Refuse an approve on a rejected carousel or one owing a re-render."""
     if facts.phase_status == PHASE_STATUS_REJECTED:
         raise ValueError(ERR_RESUME_CAROUSEL_REJECTED)
@@ -170,7 +172,8 @@ async def redrive_automation_phase(run: AutomationRun) -> None:
     )
 
 
-async def _row_facts(session: AsyncSession, project_id: str) -> _RowFacts:
+async def row_facts(session: AsyncSession, project_id: str) -> RowFacts:
+    """Read the step, the status and a pending render of one carousel."""
     from rag_backend.infrastructure.database.models.carousel import (
         CarouselProjectModel,
     )
@@ -185,8 +188,8 @@ async def _row_facts(session: AsyncSession, project_id: str) -> _RowFacts:
     )
     row = result.one_or_none()
     if row is None:
-        return _RowFacts(phase_status="", topic="")
-    return _RowFacts(
+        return RowFacts(phase_status="", topic="")
+    return RowFacts(
         phase_status=str(row[0] or ""),
         topic=str(row[1] or ""),
         current_phase=str(row[3] or ""),

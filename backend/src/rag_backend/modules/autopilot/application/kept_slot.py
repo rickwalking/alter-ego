@@ -31,7 +31,6 @@ from rag_backend.modules.autopilot.application.schedule_steps import (
     schedule_command,
 )
 from rag_backend.modules.autopilot.domain.gate import ResumeStatus
-from rag_backend.modules.autopilot.domain.messages import review_keyboard
 from rag_backend.modules.autopilot.domain.models import (
     AutopilotRun,
     AutopilotRunState,
@@ -52,7 +51,6 @@ from rag_backend.modules.autopilot.schedule_constants import (
 from rag_backend.modules.autopilot.webhook_constants import (
     ANSWER_ALREADY,
     TEXT_ALREADY,
-    TEXT_APPROVE_FAILED,
 )
 
 _S = AutopilotRunState
@@ -115,10 +113,7 @@ class KeptSlotApproval:
         self, update: WebhookUpdate, run: AutopilotRun, status: ResumeStatus
     ) -> None:
         """Nothing moved: the review stays open with its time kept."""
-        await self._replies.answer(update, TEXT_APPROVE_FAILED)
-        await self._replies.edit(
-            update, refusal_text(status), review_keyboard(run.run_id)
-        )
+        await self._replies.refused(update, run.run_id, refusal_text(status))
 
     async def _schedule(
         self, update: WebhookUpdate, run: AutopilotRun, at: datetime
