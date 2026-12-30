@@ -17,7 +17,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass, replace
 
 from rag_backend.application.services.carousel.claims_approval import (
-    written_by_person,
+    not_judged,
 )
 from rag_backend.application.services.carousel.claims_gate import slide_violations
 from rag_backend.application.services.carousel.outline_normalize import (
@@ -165,7 +165,7 @@ def select_targets(query: TargetQuery) -> TargetSelection:
     stale (``rescore_pending``) is also a target — with no issues, so the
     fix loop only re-scores it (no rewrite). Without this, a stale PASSING
     score lets the gate approve and the pending marker never clears.
-    A text a person wrote is no target for its voice.
+    A text a person wrote is no target for its voice, nor is a slide without one.
     """
     by_index = {record.get(STATE_FIELD_SLIDE_INDEX): record for record in query.records}
     rules = slide_issues(query.records, query.policy_version, query.state)
@@ -173,7 +173,7 @@ def select_targets(query: TargetQuery) -> TargetSelection:
     scores = slide_scores(query.state)
     pending = unscored_ticks(query.state) if query.phase == PHASE_CONTENT else {}
     roles = _roles(query.state)
-    ours = written_by_person(query.state)
+    ours = not_judged(query.state)
     targets: list[SlideTarget] = []
     for index in sorted(set(rules) | set(voice) | set(pending)):
         record = by_index.get(index)

@@ -13,13 +13,16 @@ Portuguese; the EN copy is a translation of it). Stats (numbers and labels) and
 insight quotes (someone else's words) are left out on purpose. The fingerprint is
 the real stabiliser: the judge also runs at temperature 0, which some reasoning
 models ignore.
+
+The last slide draws its closing sentence and the texts added to it, never its title or
+its text, so only those are its voice. With neither, it has nothing to judge.
 """
 
 from __future__ import annotations
 
 import hashlib
 import re
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from functools import partial
 
@@ -29,12 +32,14 @@ from rag_backend.application.services.carousel.persona_judge import (
     judge_voice,
 )
 from rag_backend.domain.closing_line import CLOSING_LINE_KEY
+from rag_backend.domain.constants.carousel import SLIDE_TYPE_CTA
 from rag_backend.domain.constants.carousel_workflow import SLIDE_DRAFT_TEXT_KEY
 from rag_backend.domain.constants.persona import PERSON_TEXT_KEY
 from rag_backend.domain.constants.slide_fix import (
     PERSONA_SCORE_RESCORE_PENDING_KEY,
     PERSONA_SCORE_SLIDE_KEY,
 )
+from rag_backend.domain.constants.workflow_state_fields import STATE_FIELD_SLIDE_TYPE
 from rag_backend.domain.persona_score import on_hundred_scale_entry, stored_overall
 from rag_backend.domain.run_work import WORK_VOICE, WorkCount
 from rag_backend.domain.slide_additions import ADDED_KEY
@@ -57,9 +62,11 @@ def _text(source: Mapping[str, object], key: str) -> str:
     return value.strip() if isinstance(value, str) else ""
 
 
-def _item_lines(source: Mapping[str, object]) -> list[str]:
+def _item_lines(
+    source: Mapping[str, object], list_keys: Sequence[str] = _ITEM_LIST_KEYS
+) -> list[str]:
     lines: list[str] = []
-    for list_key in _ITEM_LIST_KEYS:
+    for list_key in list_keys:
         items = source.get(list_key)
         if not isinstance(items, list):
             continue
@@ -73,6 +80,15 @@ def _item_lines(source: Mapping[str, object]) -> list[str]:
     return lines
 
 
+def _is_last(draft: Mapping[str, object]) -> bool:
+    return draft.get(STATE_FIELD_SLIDE_TYPE) == SLIDE_TYPE_CTA
+
+
+def has_no_voice(draft: Mapping[str, object]) -> bool:
+    """Whether the slide draws no words written for it: a last slide left as made."""
+    return _is_last(draft) and not voice_text(draft)
+
+
 def voice_text(draft: Mapping[str, object]) -> str:
     """The slide's visible PT copy: heading, body, every checklist item, TL;DR.
 
@@ -81,10 +97,14 @@ def voice_text(draft: Mapping[str, object]) -> str:
     """
     presentation = draft.get(_PRESENTATION_PT_KEY)
     source = presentation if isinstance(presentation, Mapping) else draft
+    closing = _text(source, CLOSING_LINE_KEY)
+    if _is_last(draft):
+        added = _item_lines(source, (ADDED_KEY,))
+        return _LINE_SEPARATOR.join(line for line in (*added, closing) if line)
     heading = _text(source, _HEADING_KEY) or _text(draft, _TITLE_KEY)
     body = _text(source, _BODY_KEY) or _text(draft, SLIDE_DRAFT_TEXT_KEY)
     lines = [heading, body, *_item_lines(source), _text(source, _TLDR_KEY)]
-    lines.append(_text(source, CLOSING_LINE_KEY))
+    lines.append(closing)
     return _LINE_SEPARATOR.join(line for line in lines if line)
 
 
