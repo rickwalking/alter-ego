@@ -63,7 +63,7 @@ function answers(url: string): PictureChoices {
     };
   }
   return searchParams.get("offset") === "0"
-    ? { groups: [group("Herança", "two", ["slide_1.jpg"])], next_offset: 7 }
+    ? { groups: [group("**Herança**", "two", ["slide_1.jpg"])], next_offset: 7 }
     : {
         groups: [group("Viagem", "three", ["slide_4.jpg"])],
         next_offset: null,

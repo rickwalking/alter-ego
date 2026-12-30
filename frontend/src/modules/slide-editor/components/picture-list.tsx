@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { NeonButton } from "@/components/atoms/neon-button";
+import { stripInlineMarkup } from "@/lib/carousel-display-title";
 import { cn } from "@/lib/utils";
 import { usePictureChoices } from "../hooks/use-pictures";
 import type { PictureGroup } from "@/schemas/slide-picture";
@@ -21,7 +22,7 @@ function Group({
   onChoose,
 }: Readonly<PictureGroupProps>): React.ReactElement {
   const t = useTranslations("slideEditor.pictureChoice");
-  const name = title ?? place;
+  const name = title === null ? place : stripInlineMarkup(title);
   return (
     <section aria-label={name} className="flex flex-col gap-2">
       <h3 className="truncate text-sm font-semibold">{name}</h3>

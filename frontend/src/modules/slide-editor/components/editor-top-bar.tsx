@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { NeonButton } from "@/components/atoms/neon-button";
+import { stripInlineMarkup } from "@/lib/carousel-display-title";
 import { cn } from "@/lib/utils";
 import { NOT_SAVED, SAVE_STATUS } from "../constants";
 import type {
@@ -125,7 +126,7 @@ export function EditorTopBar({
           <BackLink projectId={projectId} unsaved={NOT_SAVED.has(status)} />
         )}
         <h1 className="truncate text-sm font-semibold lg:text-base">
-          {server.title}
+          {stripInlineMarkup(server.title)}
         </h1>
       </div>
       <UndoButtons view={view} />
