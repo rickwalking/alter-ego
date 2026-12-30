@@ -8,7 +8,10 @@ from collections.abc import Callable
 from langchain_core.language_models import BaseChatModel
 
 from rag_backend.agents.cited_outline import sized_outline_parser
-from rag_backend.agents.input_sanitizer import sanitize_llm_input
+from rag_backend.agents.input_sanitizer import (
+    sanitize_llm_input,
+    sanitize_source,
+)
 from rag_backend.agents.llm_json_retry import JsonRetryPolicy, ainvoke_json
 from rag_backend.agents.outline_revision import OutlineRevisionMixin
 from rag_backend.agents.pov_outline_mixin import PovOutlineMixin
@@ -123,8 +126,7 @@ class OutlineAgent(PovOutlineMixin, OutlineRevisionMixin):
                 "topic": sanitize_llm_input(request.topic),
                 "audience": sanitize_llm_input(request.audience),
                 "brief": sanitize_llm_input(request.brief),
-                "sources": "\n".join(map(sanitize_llm_input, request.sources))
-                or "None",
+                "sources": "\n".join(map(sanitize_source, request.sources)) or "None",
                 "locale": "pt",
                 "phase": PHASE_OUTLINE,
                 "slide_count": slide_count,

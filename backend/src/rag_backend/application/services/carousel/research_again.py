@@ -26,6 +26,7 @@ from rag_backend.application.services.carousel.editorial_workflow_types import (
 from rag_backend.application.services.carousel.research_corrections import (
     Settler,
     facts_of,
+    pages_of,
     settled,
 )
 from rag_backend.application.services.carousel.research_sources import (
@@ -234,6 +235,7 @@ async def _last_reading(
             topic=known.text("topic"),
             brief=known.text(_BRIEF),
             facts=facts_of(known.sources, known.findings),
+            pages=pages_of(known.sources),
             wish=wish,
             earlier=corrections_in(known.brief),
         ),

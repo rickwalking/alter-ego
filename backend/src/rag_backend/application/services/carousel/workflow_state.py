@@ -72,6 +72,7 @@ class CarouselWorkflowState(TypedDict, total=False):
     claim_rules: dict[str, object]
     final_review_rounds: dict[str, object]
     outline_in_revision: list[dict[str, object]]
+    outline_changed_slides: list[int]
     round_answers: dict[str, dict[str, object]]
     decision_taken: bool
 

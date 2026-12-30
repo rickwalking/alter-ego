@@ -1,12 +1,20 @@
 """Input sanitization helpers for LLM prompt construction."""
 
 import re
+from dataclasses import dataclass
+
+import structlog
 
 from rag_backend.domain.constants.input_sanitizer import (
     INJECTION_PATTERNS,
+    LOG_FACTS_CUT,
+    MAX_FACTS_CHARS,
     MAX_LLM_INPUT_LENGTH,
+    SOURCE_GOES_ON,
 )
 from rag_backend.domain.copy_sanitize import sanitize_model_copy
+
+logger = structlog.get_logger(__name__)
 
 _INJECTION_RE = re.compile(
     "|".join(re.escape(pattern) for pattern in INJECTION_PATTERNS),
@@ -28,9 +36,43 @@ def _strip_injection_patterns(value: str) -> str:
         cleaned = stripped
 
 
-def _harden(value: str) -> str:
+def without_injection(value: str) -> str:
+    """``value`` without the characters and phrases that give a prompt orders."""
     cleaned = value.replace("<", "").replace(">", "").replace("(", "").replace(")", "")
-    return _strip_injection_patterns(cleaned)[:MAX_LLM_INPUT_LENGTH].strip()
+    return _strip_injection_patterns(cleaned)
+
+
+def _harden(value: str) -> str:
+    return without_injection(value)[:MAX_LLM_INPUT_LENGTH].strip()
+
+
+@dataclass(frozen=True)
+class SafeFacts:
+    """Facts ready for a prompt; ``cut`` is true when their end is missing."""
+
+    text: str
+    cut: bool = False
+
+
+def sanitize_facts(value: str) -> SafeFacts:
+    """Research facts or a source text, hardened like :func:`sanitize_llm_input`.
+
+    A checker that reads a part of the facts takes the rest for invented, so they have
+    their own, larger limit. Beyond it the end is cut before a whole word, so no number is
+    halved; the cut is logged and told to the caller.
+    """
+    cleaned = without_injection(value)
+    if len(cleaned) <= MAX_FACTS_CHARS:
+        return SafeFacts(cleaned.strip())
+    logger.warning(LOG_FACTS_CUT, characters=len(cleaned), kept=MAX_FACTS_CHARS)
+    whole_words = re.sub(r"\S+\Z", "", cleaned[:MAX_FACTS_CHARS])
+    return SafeFacts(whole_words.strip(), cut=True)
+
+
+def sanitize_source(value: str) -> str:
+    """The text of one source, with the limit of facts; a cut one says so at its end."""
+    source = sanitize_facts(value)
+    return f"{source.text}\n{SOURCE_GOES_ON}" if source.cut else source.text
 
 
 def sanitize_llm_input(value: str) -> str:
@@ -85,8 +127,12 @@ def sanitize_web_content(value: str) -> str:
 
 
 __all__ = [
+    "SafeFacts",
     "sanitize_display_input",
+    "sanitize_facts",
     "sanitize_llm_input",
     "sanitize_model_copy",
+    "sanitize_source",
     "sanitize_web_content",
+    "without_injection",
 ]

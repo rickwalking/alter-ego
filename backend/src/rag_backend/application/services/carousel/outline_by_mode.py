@@ -56,6 +56,7 @@ from rag_backend.domain.constants.presentation_roles import (
 from rag_backend.domain.constants.prompt_packs import (
     PROMPT_PACK_PERSONAL_V1,
     PROMPT_PACK_STUDIO_V1,
+    PROMPT_PACK_STUDIO_V2,
 )
 from rag_backend.domain.constants.workflow_state_fields import STATE_FIELD_OUTLINE
 from rag_backend.domain.models.outline_revision import (
@@ -149,6 +150,7 @@ def _names_origins(scope: PromptScope) -> bool:
     return scope.mode == CONTENT_MODE_CURIOSITIES or scope.mode_pack in {
         PROMPT_PACK_PERSONAL_V1,
         PROMPT_PACK_STUDIO_V1,
+        PROMPT_PACK_STUDIO_V2,
     }
 
 

@@ -11,6 +11,7 @@ from rag_backend.domain.copy_sanitize import sanitize_model_copy
 BODY, POINTS, TITLE = "body", "points", "title"
 SUMMARY_POINTS = "summary_points"
 _POINT_TEXTS = (TITLE, BODY)
+_HEADING = "heading"
 _TITLE_END = ".;:, "
 Draft = dict[str, object]
 
@@ -30,6 +31,15 @@ def texts_json(draft: Mapping[str, object]) -> str:
     ]
     body = str(draft.get(SLIDE_DRAFT_TEXT_KEY) or "")
     return json.dumps({BODY: body, POINTS: points}, ensure_ascii=False)
+
+
+def texts_of(draft: Mapping[str, object]) -> Draft:
+    """The visible texts of the draft, under the names a slide shows them with."""
+    return {
+        _HEADING: draft.get(TITLE),
+        BODY: draft.get(SLIDE_DRAFT_TEXT_KEY),
+        SUMMARY_POINTS: points_of(draft),
+    }
 
 
 def clean_text(value: object) -> str:
@@ -66,4 +76,5 @@ __all__ = [
     "points_of",
     "said_points",
     "texts_json",
+    "texts_of",
 ]

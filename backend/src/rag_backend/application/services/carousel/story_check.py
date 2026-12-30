@@ -22,7 +22,10 @@ from rag_backend.application.services.carousel.content_mode_brief import (
 from rag_backend.application.services.carousel.editorial_workflow_types import (
     EditorialWorkflowStartInput,
 )
-from rag_backend.application.services.carousel.known_facts import known_facts
+from rag_backend.application.services.carousel.known_facts import (
+    known_facts,
+    known_pages,
+)
 from rag_backend.application.services.carousel.localized_slide_builder import (
     resolve_slide_index,
 )
@@ -36,6 +39,7 @@ from rag_backend.domain.constants.carousel_workflow import (
     PHASE_CONTENT,
     SLIDE_DRAFT_TEXT_KEY,
 )
+from rag_backend.domain.models.source_page import SourcePage
 from rag_backend.domain.models.text_revision import SlideText, TextRevision
 from rag_backend.domain.models.told_story import StoryToCheck
 from rag_backend.domain.run_work import WORK_CHECKING, RunWork, tell_work
@@ -65,6 +69,7 @@ class StoryStep:
     voice: str = ""
     hook: str = ""
     project_id: str = ""
+    pages: tuple[SourcePage, ...] = ()
 
 
 def story_step(
@@ -89,6 +94,7 @@ def story_step(
         voice=voice,
         hook=brief.hook_text if brief else "",
         project_id=str(state.get("project_id", "")),
+        pages=known_pages(state),
     )
 
 
@@ -103,7 +109,9 @@ async def only_told(
     if step.checker is None or not open_texts:
         return ()
     await tell_work(RunWork(WORK_CHECKING))
-    story = StoryToCheck(open_texts, step.told, step.facts, step.voice)
+    story = StoryToCheck(
+        open_texts, step.told, step.facts, step.voice, pages=step.pages
+    )
     try:
         found = (await step.checker.only_what_was_told(story)).changes
     except Exception as exc:

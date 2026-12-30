@@ -12,6 +12,7 @@ from rag_backend.agents.input_sanitizer import sanitize_llm_input
 from rag_backend.agents.llm_json_retry import JsonRetryPolicy, ainvoke_json
 from rag_backend.agents.prompts.delimiting import delimited
 from rag_backend.agents.prompts.registry import render_prompt
+from rag_backend.agents.research_material import MaterialTags, material
 from rag_backend.domain.citations import source_ids
 from rag_backend.domain.constants.ai_agents import ERR_INVALID_JSON
 from rag_backend.domain.models.research_judgement import (
@@ -31,7 +32,8 @@ from rag_backend.infrastructure.llm.json_utils import extract_json
 T = TypeVar("T")
 
 AGENT_RESEARCH_JUDGE = "research_judge"
-_DOMAIN, _VERSION = "research_judge", "v1"
+_DOMAIN, _VERSION, _SETTLE_VERSION = "research_judge", "v1", "v3"
+_TAGS = MaterialTags(facts="facts", page="page")
 _BEGINNING_CHARS = 700
 _QUESTION_CHARS = 120
 _NO_TEXT = "-"
@@ -169,12 +171,12 @@ class ResearchJudge:
             {
                 "topic": _data(request.topic, "topic"),
                 "brief": _data(request.brief, "brief"),
-                "facts": _data(request.facts, "facts"),
+                **material(request.facts, request.pages, _TAGS),
                 "earlier": earlier and _data(earlier, "corrections"),
                 "feedback": request.wish and _data(request.wish, "feedback"),
                 "max_corrections": MAX_CORRECTIONS,
             },
-            version=_VERSION,
+            version=_SETTLE_VERSION,
         )
         found, _raw = await ainvoke_json(self._llm, prompt, _policy(_settled))
         return found

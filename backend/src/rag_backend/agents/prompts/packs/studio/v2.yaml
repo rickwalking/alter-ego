@@ -1,0 +1,13 @@
+# Carousels of a company created in the studio, about any subject. Nothing here names a
+# sector: who signs, for whom and about what comes from the profile on the carousel.
+strict: true
+prompts:
+  - {capability: hook, mode: "*", domain: studio, name: hook, version: v1}
+  - {capability: outline, mode: "*", domain: studio, name: outline, version: v2}
+  - {capability: content, mode: "*", domain: studio, name: content, version: v1}
+  - {capability: caption, mode: "*", domain: studio, name: caption, version: v1}
+  - {capability: translation, mode: "*", domain: studio, name: translation, version: v1}
+  - {capability: persona_enforce, mode: "*", domain: studio, name: persona_enforce, version: v1}
+  - {capability: persona_evaluate, mode: "*", domain: studio, name: persona_evaluate, version: v1}
+  - {capability: slide_fix, mode: "*", domain: studio, name: slide_fix, version: v2}
+  - {capability: voice_rewrite, mode: "*", domain: studio, name: voice_rewrite, version: v2}
