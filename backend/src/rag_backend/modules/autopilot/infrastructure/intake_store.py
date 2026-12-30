@@ -46,6 +46,10 @@ from rag_backend.modules.autopilot.domain.x_status import canonical_url
 from rag_backend.modules.autopilot.infrastructure.advisory_lock import (
     advisory_xact_lock,
 )
+from rag_backend.modules.autopilot.infrastructure.found_cover_models import (
+    AutopilotFoundCoverModel,
+)
+from rag_backend.modules.autopilot.infrastructure.found_cover_store import wish_row
 from rag_backend.modules.autopilot.infrastructure.models import (
     AutopilotRunModel,
     ServedSignalUrlModel,
@@ -196,12 +200,22 @@ class SqlAlchemyTopicIntakeStore:
             async with self._session.begin_nested():
                 self._session.add(topic_row(candidate))
                 await self._session.flush()
+                if candidate.cover_keywords:
+                    self._session.add(
+                        wish_row(candidate.candidate_id, candidate.cover_keywords)
+                    )
+                    await self._session.flush()
         except IntegrityError:
             return False
         return True
 
     async def remove_candidate(self, candidate_id: UUID) -> None:
         """Delete a candidate this batch inserted (its cover was lost)."""
+        await self._session.execute(
+            delete(AutopilotFoundCoverModel).where(
+                AutopilotFoundCoverModel.topic_candidate_id == candidate_id
+            )
+        )
         await self._session.execute(
             delete(TopicCandidateModel).where(TopicCandidateModel.id == candidate_id)
         )

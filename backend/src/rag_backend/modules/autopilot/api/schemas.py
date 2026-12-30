@@ -49,6 +49,11 @@ from rag_backend.modules.autopilot.constants import (
 from rag_backend.modules.autopilot.cover_constants import COVER_ASSET_ID_MAX_CHARS
 from rag_backend.modules.autopilot.domain.carousel_defaults import DEFAULT_IMAGE_STYLE
 from rag_backend.modules.autopilot.domain.topic_text import is_http_url, strip_controls
+from rag_backend.modules.autopilot.found_cover_constants import (
+    KEYWORD_MAX_CHARS,
+    KEYWORD_MIN_CHARS,
+    KEYWORD_SETS_MAX,
+)
 from rag_backend.modules.autopilot.pov_constants import (
     SCOUT_MODE_PATTERN,
     THESIS_DRAFT_MAX_CHARS,
@@ -97,6 +102,23 @@ class CoverReference(BaseModel):
     )
 
 
+class CoverKeywords(BaseModel):
+    """The words of one photo search, in both languages."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    pt: str = Field(min_length=KEYWORD_MIN_CHARS, max_length=KEYWORD_MAX_CHARS)
+    en: str = Field(min_length=KEYWORD_MIN_CHARS, max_length=KEYWORD_MAX_CHARS)
+
+
+class CoverSearch(BaseModel):
+    """The wish for a found cover (``cover_search``), the best search first."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    keywords: list[CoverKeywords] = Field(min_length=1, max_length=KEYWORD_SETS_MAX)
+
+
 class TopicProposal(BaseModel):
     """One scout proposal. Unknown keys are a 422 for the whole batch.
 
@@ -109,6 +131,7 @@ class TopicProposal(BaseModel):
     - ``quotes``: up to 3 verified quotes on a ``pov_news`` topic; a 4th is a
       ``quote_invalid`` rejection of that topic (the schema cap is abuse only).
     - ``cover`` is an optional GrokBot cover for slide 1 (every mode).
+    - ``cover_search`` asks for a found cover (every mode; news gets one without it).
     """
 
     model_config = ConfigDict(extra="forbid")
@@ -148,6 +171,7 @@ class TopicProposal(BaseModel):
         default_factory=list, max_length=QUOTES_SCHEMA_MAX
     )
     cover: CoverReference | None = None
+    cover_search: CoverSearch | None = None
 
     @field_validator("pov_format")
     @classmethod

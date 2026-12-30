@@ -289,8 +289,12 @@ def _mixed(
 
 def _is_beside(photo: Photo, words: PhotoWords) -> bool:
     """Whether a photo may not be what was looked for, or is only a sign for it."""
-    drawn = photo.file.mime == _DRAWN_TYPE or _DRAWN.search(photo.name) is not None
-    return drawn or not words.are_in(photo.about)
+    return is_drawn(photo) or not words.are_in(photo.about)
+
+
+def is_drawn(photo: Photo) -> bool:
+    """Whether its type or its name says that it is a drawing, a chart or a sign."""
+    return photo.file.mime == _DRAWN_TYPE or _DRAWN.search(photo.name) is not None
 
 
 def _without_series(photos: Sequence[ShownPhoto]) -> list[ShownPhoto]:
@@ -315,4 +319,5 @@ __all__ = [
     "PhotoShelf",
     "ShownPhoto",
     "SilentLibrary",
+    "is_drawn",
 ]

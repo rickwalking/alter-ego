@@ -98,7 +98,6 @@ _ACTIVE: tuple[AutopilotRunState, ...] = (
     AutopilotRunState.QUEUED,
 )
 
-
 _Step = GateRead
 
 
@@ -213,7 +212,8 @@ class AutopilotRunner:
         if status is StartStatus.PROVIDER_OUTAGE:
             await self._count_start_failure(run)
             return 1
-        await self._auto_cover(project_id)
+        if not spec.finds_cover:
+            await self._auto_cover(project_id)
         await self._move(run, AutopilotRunState.GENERATING, REASON_GENERATING)
         return 1
 
@@ -328,7 +328,7 @@ class AutopilotRunner:
     async def _spec(
         self, run: AutopilotRun, topic: TopicCandidate | None
     ) -> ProjectSpec | None:
-        """Build the run's spec; slide 1 is the GrokBot cover only when chosen."""
+        """Build the run's spec with its cover; None there keeps the default slide 1."""
         if topic is None:
             return None
         spec = project_spec(run, topic, self._deps.owner_user_id)

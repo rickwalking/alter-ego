@@ -159,6 +159,7 @@ All architecturally significant decisions are documented as ADRs in `docs/decisi
 - [ADR-032: Business Profiles as Versioned Data, Frozen on Each Carousel](docs/decisions/0032-business-profiles-as-frozen-data.md) *(proposed)*
 - [ADR-030: Budget-Bound Field Rewrites Use a Forbidden-Phrase Check and a Voice Rescore instead of `PersonaAgent.enforce()` (amends ADR-003)](docs/decisions/0030-persona-check-for-budget-field-rewrites.md)
 - [ADR-031: Owner-Approved Reels Reposts (render first, Telegram approval, Graph Reels publish)](docs/decisions/0031-owner-approved-reels-repost.md) *(proposed)*
+- [ADR-043: News Carousels of the Autopilot Get a Found Cover](docs/decisions/0043-found-covers-for-news.md) *(proposed)*
 
 **ADR Lifecycle:** `proposed` → `accepted` → `deprecated` (superseded by newer ADR)
 **Format:** MADR 4.x | **Naming:** `NNNN-short-title.md` | **Review:** Annually

@@ -5,6 +5,7 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
 from datetime import UTC, datetime
 from typing import cast
 from uuid import UUID, uuid4
@@ -49,6 +50,10 @@ from rag_backend.modules.autopilot.domain.publish import (
 )
 from rag_backend.modules.autopilot.domain.schedule import clears_schedule
 from rag_backend.modules.autopilot.domain.state_machine import assert_allowed
+from rag_backend.modules.autopilot.infrastructure.found_cover_models import (
+    AutopilotFoundCoverModel,
+)
+from rag_backend.modules.autopilot.infrastructure.found_cover_store import keywords_of
 from rag_backend.modules.autopilot.infrastructure.models import (
     AutopilotRunModel,
     IntegrationCredentialModel,
@@ -125,7 +130,8 @@ class SqlAlchemyAutopilotRepository:
         row = result.scalar_one_or_none()
         if row is None:
             return None
-        return topic_from_row(row)
+        wish = await self._session.get(AutopilotFoundCoverModel, candidate_id)
+        return replace(topic_from_row(row), cover_keywords=keywords_of(wish))
 
     async def add_credential(self, credential: IntegrationCredential) -> None:
         """Insert a provider credential."""

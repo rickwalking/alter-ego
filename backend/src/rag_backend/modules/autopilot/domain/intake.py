@@ -183,6 +183,7 @@ def _refusal(proposal: PreparedProposal, facts: IntakeFacts) -> Refusal | None:
             thesis_draft=proposal.thesis_draft,
             quotes=proposal.quotes,
             cover_asset_id=proposal.cover_asset_id,
+            cover_keywords=proposal.cover_keywords,
         ),
         RuleFacts(
             allowlist=facts.allowlist,

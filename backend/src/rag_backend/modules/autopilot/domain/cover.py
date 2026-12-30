@@ -20,10 +20,10 @@ from rag_backend.domain.constants.slide_cover import (
     COVER_CREDIT_X_TEMPLATE,
     COVER_KIND_AI_IMAGE,
     COVER_KIND_SCREENSHOT,
-    COVER_KINDS,
     COVER_PURPOSE_CAROUSEL,
     COVER_PURPOSE_REEL,
     COVER_PURPOSES,
+    COVER_UPLOAD_KINDS,
     ERR_COVER_ASSET_KIND_INVALID,
     ERR_COVER_ASSET_PURPOSE_INVALID,
     ERR_COVER_ASSET_SOURCE_MISSING,
@@ -98,7 +98,7 @@ class CoverCheck:
 
 def form_problem(form: CoverForm) -> str | None:
     """The upload code a bad ``kind`` / purpose / screenshot source earns."""
-    if form.kind not in COVER_KINDS:
+    if form.kind not in COVER_UPLOAD_KINDS:
         return ERR_COVER_ASSET_KIND_INVALID
     purpose = form_purpose(form)
     if purpose not in COVER_PURPOSES:

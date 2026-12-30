@@ -199,9 +199,10 @@ class ProjectSpec:
     ``pov_format`` and ``slide_count`` are the scout's (defaults applied),
     ``persona_id`` voices and scores the carousel, and ``hook_asset_id`` is the
     slide-1 photo. ``quotes`` are the scout-verified quotes of a ``pov_news`` topic;
-    ``cover`` is the GrokBot cover the owner chose for slide 1 (None keeps the
-    default). ``project_id`` is derived from the run, so a re-delivered start finds
-    the carousel it already created instead of creating a second one.
+    ``cover`` is the cover for slide 1: the GrokBot one the owner chose, or the found
+    one of a run that ``finds_cover`` (None keeps the default). ``project_id`` is
+    derived from the run, so a re-delivered start finds the carousel it already
+    created instead of creating a second one.
     """
 
     topic: str
@@ -220,6 +221,7 @@ class ProjectSpec:
     hook_asset_id: str | None = None
     quotes: tuple[NewsQuote, ...] = ()
     cover: SlideCover | None = None
+    finds_cover: bool = False
     project_id: str | None = None
 
 

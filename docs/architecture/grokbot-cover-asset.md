@@ -7,6 +7,9 @@ deployed. Before that, a topic with `cover` is rejected (422, unknown key) for t
 Reel covers (AE-0627): the same route takes `purpose=reel_cover` for a 1080×1920 repost cover. See
 [`grokbot-reels-repost.md`](grokbot-reels-repost.md). Without `purpose` an upload is a carousel cover, as below.
 
+Since AE-0813 a news topic finds its own cover: a `screenshot` sent with it is used without a question, an `ai_image` is
+only offered. See [`grokbot-found-covers.md`](grokbot-found-covers.md).
+
 Everything in the topics contract (`autopilot-topics-contract-pov-news.md`) stays the same. This
 adds one optional upload and one optional topic field.
 

@@ -18,6 +18,11 @@ from __future__ import annotations
 from typing import Protocol
 from uuid import UUID
 
+from rag_backend.modules.autopilot.application.found_cover_actions import (
+    FoundCoverChoices,
+    FoundCoverHost,
+    found_cover_tap,
+)
 from rag_backend.modules.autopilot.application.owner_steps import (
     COVER_STEP,
     OwnerStep,
@@ -65,6 +70,9 @@ from rag_backend.modules.autopilot.domain.webhook_update import WebhookUpdate
 
 class _CoverDeps(Protocol):
     @property
+    def found_covers(self) -> FoundCoverChoices | None: ...
+
+    @property
     def runs(self) -> AutopilotRunRepository: ...
 
     @property
@@ -83,7 +91,7 @@ class _CoverDeps(Protocol):
     def saved_covers(self) -> SavedCoverShelf | None: ...
 
 
-class _Host(SavedCoverHost, Protocol):
+class _Host(SavedCoverHost, FoundCoverHost, Protocol):
     """What the mixin needs from ``OwnerActionService``."""
 
     @property
@@ -104,8 +112,8 @@ class CoverOwnerActions:
     """Switch slide 1 to the GrokBot cover, or back to the default."""
 
     async def _cover_callback(self: _Host, update: WebhookUpdate) -> bool:
-        """Handle a cover button, saved covers too. False when it is not one."""
-        if await saved_cover_tap(self, update):
+        """Handle a cover button, saved and found ones too. False for another one."""
+        if await saved_cover_tap(self, update) or await found_cover_tap(self, update):
             return True
         parsed = parse_cover_callback(update.data)
         if parsed is None:

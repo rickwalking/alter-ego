@@ -109,6 +109,9 @@ class _Offers:
     async def chosen_cover(self, run: AutopilotRun) -> SlideCover | None:
         return self.cover if run.cover_chosen else None
 
+    async def found_offer(self, run: AutopilotRun) -> None:
+        del run
+
 
 @dataclass
 class _Switcher:

@@ -312,6 +312,7 @@ def runner_dependencies(
 ) -> RunnerDependencies:
     """The runner's ports on ``session`` (the worker tick and the queue bridge)."""
     from rag_backend.infrastructure.database.config import get_session_maker
+    from rag_backend.modules.autopilot.bootstrap_found_cover import found_covers
     from rag_backend.modules.autopilot.infrastructure.carousel_settler import (
         carousel_settler,
     )
@@ -325,7 +326,6 @@ def runner_dependencies(
     from rag_backend.modules.autopilot.infrastructure.cover_images import (
         cover_switcher,
     )
-    from rag_backend.modules.autopilot.infrastructure.cover_offers import cover_offers
     from rag_backend.modules.autopilot.infrastructure.editorial_driver import (
         EditorialDriverConfig,
         InProcessEditorialDriver,
@@ -372,7 +372,7 @@ def runner_dependencies(
         autofix=autofixer,
         gate_repair=autofixer,
         slide_fix=autofixer,
-        covers=cover_offers(session),
+        covers=found_covers(session),
         saved_covers=EditorialSavedCovers(session),
         cover_switch=cover_switcher(session, config.checkpointer),
         auto_cover=auto_cover,

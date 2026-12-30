@@ -32,11 +32,13 @@ _ROOT = Path(__file__).resolve().parents[4] / "ops" / "grokbot" / "grok-bot"
 _PACK = _ROOT / "v1"
 _V2 = _ROOT / "v2"
 _V3 = _ROOT / "v3"
+_V4 = _ROOT / "v4"
 _README = _ROOT / "README.md"
+_NAMES = ["v1", "v2", "v3", "v4"]
 
 
 @pytest.mark.parametrize(
-    ("pack", "count"), [(_PACK, 1), (_V2, 1), (_V3, 2)], ids=["v1", "v2", "v3"]
+    ("pack", "count"), [(_PACK, 1), (_V2, 1), (_V3, 2), (_V4, 2)], ids=_NAMES
 )
 def test_example_json_matches_the_pydantic_schemas(pack: Path, count: int) -> None:
     """Scenario: Example JSON matches the API schemas."""
@@ -49,7 +51,7 @@ def test_example_json_matches_the_pydantic_schemas(pack: Path, count: int) -> No
     assert signals.posts[0].handle == "openai"
 
 
-@pytest.mark.parametrize("pack", [_PACK, _V2, _V3], ids=["v1", "v2", "v3"])
+@pytest.mark.parametrize("pack", [_PACK, _V2, _V3, _V4], ids=_NAMES)
 def test_routine_names_the_contract(pack: Path) -> None:
     """The pasted instructions name the schedule, the config file, and the routes."""
     text = (pack / "routine.md").read_text()
@@ -140,9 +142,10 @@ def test_v2_routine_states_the_carousel_rules() -> None:
         assert f"`{style}`" in text
 
 
-def test_v3_example_mixes_one_news_and_one_pov() -> None:
+@pytest.mark.parametrize("pack", [_V3, _V4], ids=_NAMES[2:])
+def test_example_mixes_one_news_and_one_pov(pack: Path) -> None:
     """Scenario: A v3 batch carries a Radar IA topic and a POV topic with a thesis."""
-    batch = TopicBatch.model_validate_json((_V3 / "topics.example.json").read_text())
+    batch = TopicBatch.model_validate_json((pack / "topics.example.json").read_text())
     prepared = tuple(prepare(item) for item in command_from(batch).proposals)
     facts = IntakeFacts(
         allowlist=frozenset(source for item in prepared for source in item.sources),
@@ -159,9 +162,10 @@ def test_v3_example_mixes_one_news_and_one_pov() -> None:
     assert plan.new_candidates[1].proposal.thesis_draft
 
 
-def test_v3_routine_states_mode_and_thesis_rules() -> None:
-    """The v3 routine names the weekly mix, the thesis rule and the rejections."""
-    text = (_V3 / "routine.md").read_text()
+@pytest.mark.parametrize("pack", [_V3, _V4], ids=_NAMES[2:])
+def test_routine_states_mode_and_thesis_rules(pack: Path) -> None:
+    """The routine names the weekly mix, the thesis rule and the rejections."""
+    text = (pack / "routine.md").read_text()
     for phrase in (
         "**at most one** `news_analysis`",
         "`thesis_draft`",
@@ -172,3 +176,25 @@ def test_v3_routine_states_mode_and_thesis_rules() -> None:
         "`neo_anime`",
     ):
         assert phrase in text
+
+
+def test_v4_routine_states_the_cover_rules() -> None:
+    """Which words to search, when to send a screenshot, and what a mistake costs."""
+    text = (_V4 / "routine.md").read_text()
+    for phrase in (
+        "cover_search",
+        "/api/autopilot/assets",
+        "kind=screenshot",
+        "cover_keywords_invalid",
+        "AI future",
+        "One to four words",
+    ):
+        assert phrase in text
+
+
+def test_v4_example_searches_a_photo_for_the_news_only() -> None:
+    """The news names what to photograph; the opinion keeps the person's photo."""
+    batch = TopicBatch.model_validate_json((_V4 / "topics.example.json").read_text())
+    news, opinion = (prepare(item) for item in command_from(batch).proposals)
+    assert news.cover_keywords[0].en == "Googleplex"
+    assert opinion.cover_keywords == ()
