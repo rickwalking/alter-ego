@@ -129,8 +129,12 @@ async def _listed(client: AsyncClient, key: str | None) -> set[str]:
 
 
 # Scenario: No companies listed
-async def test_without_a_list_the_choice_is_ignored(admin: AsyncClient) -> None:
+async def test_without_a_list_only_the_own_studio_is_there(
+    admin: AsyncClient,
+) -> None:
     _choose(admin, TEST_COMPANY)
+    _refused(await admin.get(_PROFILE), _NOT_SERVED)
+    _choose(admin, "pedro")
     assert (await admin.get(_PROFILE)).json()["key"] == "pedro"
     assert [one["key"] for one in (await admin.get(_CHOICES)).json()] == ["pedro"]
     assert (await admin.get("/api/personas")).status_code == 200

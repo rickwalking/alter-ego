@@ -55,6 +55,15 @@ const slideIssueSchema = z.object({
   blocking: z.boolean(),
 });
 
+/** Who signs while nobody wrote anything else; a null site is never drawn. */
+const ownSignatureSchema = z.object({
+  name: z.string(),
+  handle: z.string(),
+  website: z.string().nullable(),
+  photo: z.boolean(),
+});
+const NOBODY = { name: "", handle: "", website: null, photo: false };
+
 /** Where the pictures of the slides are, and what holds them. */
 const slidePicturesSchema = z.object({
   state: z.enum(["asked", "held", "starting", "making", "ready", "failed"]),
@@ -83,6 +92,7 @@ export const slideEditorSchema = z.object({
   on_instagram: z.boolean(),
   fonts: z.array(slideFontSchema),
   icons: z.array(slideIconSchema).default([]),
+  signature: ownSignatureSchema.default(NOBODY),
   slides: z.array(editorSlideSchema),
   issues: z.array(slideIssueSchema),
 });

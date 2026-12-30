@@ -10,6 +10,10 @@
   actionable for the drafting model.
 - ``visible_copy_changed``: a revision note is ``applied`` only when the
   visible slide copy changed.
+
+Fresh drafts are also compared between the languages: a text that gives other figures,
+was only copied or kept a Portuguese phrase of the voice, is asked for once although it
+does not hold the slide.
 """
 
 from __future__ import annotations
@@ -24,6 +28,9 @@ from rag_backend.application.services.carousel.content_gate_repair import (
     GateRepairCommand,
     run_gate_repair,
 )
+from rag_backend.application.services.carousel.content_gate_repair_parity import (
+    Comparison,
+)
 from rag_backend.application.services.carousel.localized_slide_builder import (
     PRESENTATION_EN_KEY,
     PRESENTATION_PT_KEY,
@@ -34,6 +41,7 @@ from rag_backend.application.services.carousel.presentation_review_edits import 
 from rag_backend.application.services.carousel.presentation_review_pipeline import (
     WORKFLOW_STATE_LOCALIZED_SLIDES_KEY,
     WORKFLOW_STATE_PRESENTATION_POLICY_VERSION_KEY,
+    validate_localized_slides,
 )
 from rag_backend.application.services.carousel.slop_gate import (
     slop_blockers,
@@ -41,6 +49,9 @@ from rag_backend.application.services.carousel.slop_gate import (
 )
 from rag_backend.application.services.carousel.structure_fill import (
     outline_from_state,
+)
+from rag_backend.application.services.carousel.voice_phrase_check import (
+    left_phrase_violations,
 )
 from rag_backend.domain.constants.carousel_presentation import SEVERITY_BLOCKER
 from rag_backend.domain.constants.content_gate_repair import (
@@ -55,6 +66,7 @@ from rag_backend.domain.constants.workflow_state_fields import (
     STATE_FIELD_SLIDE_INDEX,
     STATE_FIELD_VIOLATIONS,
 )
+from rag_backend.domain.models.carousel_presentation import SlideValidationViolation
 
 _SEVERITY_KEY = "severity"
 _CODE_KEY = "code"
@@ -65,11 +77,19 @@ _FIELD_KEY = "field"
 
 @dataclass(frozen=True)
 class GateRepairContext:
-    """The repairer (None: repair off), the author's style guide, the project."""
+    """The repairer (None: repair off), the author's style guide, the project.
+
+    ``compare`` also repairs texts that say something else in each language, on the
+    slides in ``scope`` (None: every slide). ``phrases`` are the voice's own ones, which
+    the English text says in English.
+    """
 
     repairer: GateFieldRepairer | None
     style_guide: str = ""
     project_id: str = ""
+    compare: bool = False
+    scope: frozenset[int] | None = None
+    phrases: tuple[str, ...] = ()
 
 
 def _blocking_gate(source: Mapping[str, object]) -> Mapping[str, object] | None:
@@ -91,6 +111,28 @@ def _policy_version(source: Mapping[str, object]) -> str | None:
     return value if isinstance(value, str) and value.strip() else None
 
 
+def _comparison(
+    context: GateRepairContext, slides: list[dict[str, object]]
+) -> Comparison:
+    if not context.compare:
+        return Comparison()
+    indices = frozenset(
+        index
+        for slide in slides
+        if isinstance(index := slide.get(STATE_FIELD_SLIDE_INDEX), int)
+    )
+    return Comparison(indices if context.scope is None else indices & context.scope)
+
+
+def _own_findings(
+    state: Mapping[str, object],
+    phrases: tuple[str, ...],
+    slides: list[dict[str, object]],
+) -> list[SlideValidationViolation]:
+    """What the carousel's profile and voice find, next to the shared rules."""
+    return [*slop_violations(state, slides), *left_phrase_violations(phrases, slides)]
+
+
 async def repair_blocked_content_gate(
     state: Mapping[str, object],
     updates: Mapping[str, object],
@@ -107,7 +149,12 @@ async def repair_blocked_content_gate(
     slides = _slides(merged)
     if context.repairer is None or not slides:
         return {}
-    if _blocking_gate(merged) is None and not slop_blockers(merged, slides):
+    comparison = _comparison(context, slides)
+    own_check = partial(_own_findings, merged, context.phrases)
+    own = own_check(slides)
+    report = validate_localized_slides(slides, policy_version=_policy_version(merged))
+    held = _blocking_gate(merged) is not None or any(each.is_blocker for each in own)
+    if not held and not comparison.to_ask([*report.violations, *own]):
         return {}
     outcome = await run_gate_repair(
         GateRepairCommand(
@@ -117,7 +164,8 @@ async def repair_blocked_content_gate(
             style_guide=context.style_guide,
             project_id=context.project_id,
             outline=outline_from_state(merged),
-            profile_check=partial(slop_violations, merged),
+            profile_check=own_check,
+            comparison=comparison,
         )
     )
     if not outcome.changed_indices:

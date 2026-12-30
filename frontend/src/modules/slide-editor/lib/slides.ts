@@ -1,5 +1,5 @@
 import type { SlideEditorState, SlideWork } from "@/schemas/slide-editor";
-import { LANGUAGE_PT } from "../constants";
+import { ADDED_LIST, LANGUAGE_PT } from "../constants";
 import type { LookChange, TextPlace } from "../types";
 import type { Rearranged } from "../types";
 import { sameLook } from "./look";
@@ -201,13 +201,16 @@ export function withLook(
   }));
 }
 
-/** Other points in a list of a slide. */
+/** Other points in a list of a slide; one it does not have is no list of its. */
 export function withArranged(
   slides: SlideWork[],
   { slide, list, points, move }: Rearranged,
 ): SlideWork[] {
   const part = `${list}[${points.length - 1}]`;
   return withContent(slides, slide, (each) => {
+    if (list !== ADDED_LIST && !(list in each.lists)) {
+      return each;
+    }
     const arranged = withPoints(each, list, points);
     return move
       ? { ...arranged, look: withMove(arranged.look, part, move) }
@@ -253,6 +256,23 @@ export function nextSave(saved: SlideWork[], slides: SlideWork[]): SlideWork[] {
     : changed;
 }
 
+/** The texts the API wrote itself, where the page still has the ones it sent. */
+function withCorrected(
+  slide: SlideWork,
+  before: SlideWork,
+  after: SlideWork,
+): SlideWork {
+  if (!samePoints(slide, before) || !samePoints(slide, after)) {
+    return slide;
+  }
+  const texts = mapTexts(slide.texts, (text, language, path) => {
+    const stored = after.texts[language]?.[path] ?? text;
+    const isAsSent = text === before.texts[language]?.[path];
+    return isAsSent && stored !== text.trim() ? stored : text;
+  });
+  return sameByLanguage(texts, slide.texts) ? slide : { ...slide, texts };
+}
+
 /**
  * The slides as the API stored them, where nothing was changed meanwhile. Spaces at
  * the end stay, since the next word may be on its way.
@@ -265,8 +285,11 @@ export function adopted(
   return slides.map((slide) => {
     const before = slideAt(sent, slide.index);
     const after = slideAt(stored.slides, slide.index);
-    if (!before || !after || !sameSlide(slide, before)) {
+    if (!before || !after) {
       return slide;
+    }
+    if (!sameSlide(slide, before)) {
+      return withCorrected(slide, before, after);
     }
     return sameSlide(slide, after) ? slide : (workOf([after])[0] ?? slide);
   });

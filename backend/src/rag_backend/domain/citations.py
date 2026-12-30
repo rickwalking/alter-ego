@@ -1,6 +1,7 @@
 """The source a slide's rule comes from: a source id and a short label.
 
-One citation serves both languages, so PT and EN always name the same source.
+One citation serves both languages, so PT and EN always name the same source. A person
+may write that name another way in English; ``label_en`` is there only then.
 """
 
 from __future__ import annotations
@@ -9,6 +10,7 @@ import re
 from collections.abc import Callable, Mapping, Sequence
 from typing import TypeAlias
 
+from rag_backend.domain.constants.carousel import LANGUAGE_EN
 from rag_backend.domain.constants.presentation_roles import CITED_ROLES
 
 CitationCheck: TypeAlias = Callable[[str, str], bool]
@@ -16,6 +18,10 @@ CitationCheck: TypeAlias = Callable[[str, str], bool]
 CITATION_KEY = "citation"
 CITATION_SOURCE_ID = "source_id"
 CITATION_LABEL = "label"
+CITATION_LABEL_EN = "label_en"
+SOURCE_LINE_KEY = "source_line"
+"""The name of the source as a text of the slide."""
+
 CITATION_LABEL_MAX_CHARS = 60
 ERR_OUTLINE_CITATION_MISSING = "outline_citation_missing"
 ERR_OUTLINE_SLIDE_COUNT = "outline_slide_count_invalid"
@@ -78,7 +84,24 @@ def clean_citation(raw: object) -> dict[str, str] | None:
     cleaned_id, cleaned_label = source_id.strip(), " ".join(label.split())
     if not cleaned_id or not 0 < len(cleaned_label) <= CITATION_LABEL_MAX_CHARS:
         return None
-    return {CITATION_SOURCE_ID: cleaned_id, CITATION_LABEL: cleaned_label}
+    cleaned = {CITATION_SOURCE_ID: cleaned_id, CITATION_LABEL: cleaned_label}
+    english = usable_label(raw.get(CITATION_LABEL_EN))
+    return {**cleaned, CITATION_LABEL_EN: english} if english else cleaned
+
+
+def usable_label(raw: object) -> str | None:
+    """The name of a source as it may be stored; None when it is empty or too long."""
+    label = " ".join(raw.split()) if isinstance(raw, str) else ""
+    return label if 0 < len(label) <= CITATION_LABEL_MAX_CHARS else None
+
+
+def source_line(raw: object, language: str) -> str | None:
+    """What a slide says of its source in ``language``; None without a citation."""
+    citation = clean_citation(raw)
+    if citation is None:
+        return None
+    label = citation[CITATION_LABEL]
+    return citation.get(CITATION_LABEL_EN, label) if language == LANGUAGE_EN else label
 
 
 def uncited_positions(
@@ -143,17 +166,21 @@ def keep_known_citations(
 __all__ = [
     "CITATION_KEY",
     "CITATION_LABEL",
+    "CITATION_LABEL_EN",
     "CITATION_LABEL_MAX_CHARS",
     "CITATION_SOURCE_ID",
     "ERR_OUTLINE_CITATION_MISSING",
     "ERR_OUTLINE_SLIDE_COUNT",
     "ERR_SOURCES_REQUIRED",
+    "SOURCE_LINE_KEY",
     "citable_ids",
     "clean_citation",
     "keep_known_citations",
     "numbered_sources",
     "settle_citations",
     "source_ids",
+    "source_line",
     "uncited_positions",
+    "usable_label",
     "with_citation",
 ]

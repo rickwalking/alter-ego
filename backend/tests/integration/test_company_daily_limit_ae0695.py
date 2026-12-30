@@ -17,11 +17,11 @@ from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession
 from rag_backend.domain.models import UserRole
 from rag_backend.infrastructure.config.settings import get_settings
 from rag_backend.infrastructure.database.config import get_session_maker
-from rag_backend.infrastructure.database.models import CompanyDailyCarouselsModel
+from rag_backend.infrastructure.database.models import CompanyUsageModel
 from rag_backend.infrastructure.database.models.carousel import CarouselProjectModel
-from rag_backend.modules.business_profile.daily_limit import limit_day
-from rag_backend.modules.business_profile.infrastructure.daily_carousels import (
-    DailyPlaces,
+from rag_backend.modules.studio_companies.domain.limits import Period, Used
+from rag_backend.modules.studio_companies.infrastructure.usage import (
+    Places,
     count_one,
 )
 from tests.integration.conftest import auth_headers_for, create_test_user
@@ -40,7 +40,7 @@ _BODY = {
 }
 _REFUSED = "company_daily_limit_reached"
 _LIMIT = 2
-_TABLE = "company_daily_carousels"
+_TABLE = "company_usage"
 
 
 def _serve(monkeypatch: pytest.MonkeyPatch, limit: int) -> None:
@@ -71,15 +71,18 @@ async def _stored() -> int:
 async def _use_up(day: date) -> None:
     async with get_session_maker()() as session:
         session.add(
-            CompanyDailyCarouselsModel(
-                company_key=TEST_COMPANY, day=day, created=_LIMIT
+            CompanyUsageModel(
+                company_key=TEST_COMPANY,
+                kind=Used.CAROUSELS.value,
+                starts_on=day,
+                used=_LIMIT,
             )
         )
         await session.commit()
 
 
 def _today() -> date:
-    return limit_day(datetime.now(UTC))
+    return Period.at(datetime.now(UTC)).day
 
 
 # Scenario: The limit is shared by the company's users
@@ -93,7 +96,7 @@ async def test_the_companys_users_share_the_limit(
     refused = await _create(client, people[0])
 
     assert refused.status_code == 429, refused.text
-    assert refused.json() == {"detail": _REFUSED, "code": _REFUSED}
+    assert refused.json() == {"detail": _REFUSED, "code": _REFUSED, "limit": _LIMIT}
     assert await _stored() == _LIMIT
 
 
@@ -138,7 +141,7 @@ async def test_yesterdays_carousels_do_not_count(
     ("hour", "day"), [(2, date(2026, 12, 24)), (3, date(2026, 12, 25))]
 )
 def test_the_day_changes_at_midnight_in_sao_paulo(hour: int, day: date) -> None:
-    assert limit_day(datetime(2026, 12, 25, hour, 59, tzinfo=UTC)) == day
+    assert Period.at(datetime(2026, 12, 25, hour, 59, tzinfo=UTC)).day == day
 
 
 # Scenario: Administrators and the owner's studio
@@ -171,7 +174,7 @@ async def test_a_limit_of_zero_allows_none(
 async def _take(engine: AsyncEngine) -> bool:
     async with AsyncSession(engine) as session:
         taken = await count_one(
-            session, DailyPlaces(key=TEST_COMPANY, day=_today(), limit=_LIMIT)
+            session, Places(TEST_COMPANY, Used.CAROUSELS, _today(), _LIMIT)
         )
         await asyncio.sleep(0.05)
         await session.commit()

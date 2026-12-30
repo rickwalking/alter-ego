@@ -15,7 +15,7 @@ live in `domain/constants/carousel_presentation.py`.
 |---|---|---|
 | `structured_payload_in_copy` | JSON/dict text, a code fence, a leaked `"heading":`/`"body":` key, `{"pt":` | a (fenced) bilingual object becomes that locale's heading, body and whole item lists; a fence around plain copy is dropped |
 | `markup_leak` | an HTML tag other than `<strong>`, a Markdown heading (`#`), list or table syntax, inline backticks, literal `\n` / `\"` | `<b>` to `<strong>`, other tags dropped (text kept), leading `#` dropped (the whole line when it repeats the heading), backticks removed, escapes undone |
-| `emphasis_unbalanced` | an odd number of `**`, an empty `****` or `<strong></strong>` | empty pair dropped, unpaired last `**` removed |
+| `emphasis_unbalanced` | an odd number of `**`, an empty pair, or a pair around leftovers (`** , gente**`) | the marks are removed, and leftovers that open a line with them |
 | `assistant_chatter` | "Here is the slide", "Sure,", "Claro! Aqui está o texto", "Assistant:", notes about the task | model fix |
 | `placeholder_text` | `[insert …]`, `{topic}`, `TODO`/`TBD`/`FIXME` (case-sensitive), lorem ipsum, an ellipsis stub | model fix |
 | `encoding_garbled` | mojibake (`Ã©`, `â€™`), U+FFFD, control characters | control characters removed, cp1252 mojibake decoded when it round-trips |
@@ -23,8 +23,28 @@ live in `domain/constants/carousel_presentation.py`.
 | `body_too_short` | a content-slide body under 8 words (unless 3+ complete features carry the copy) | model fix |
 | `wrong_language` | PT copy that reads as English, EN copy as Portuguese (4+ words, 2+ other-language stopwords outnumbering its own; EN copy also when the autofix's `looks_portuguese` matches: 1 PT stopword + an accented letter in 3+ words, AE-0413). Contracts without this rule (v3) report Portuguese EN copy as `translation_not_english` | model fix |
 | `repeated_text` | the same sentence twice in one slide, a doubled word ("o o", "the the"; "had had" is fine) | doubled word collapsed |
-| `structured_item_split` | an item title ending on "ou", "e", "de", "com", "or", "and", "of", "with" | model fix; the outline fill no longer cuts a key point there |
+| `structured_item_split` | an item title ending on "ou", "e", "de", "com", "or", "and", "of", "with", "à", "ao" and the like, or on "pode"/"can" when the item text goes on with a verb; a number after it counts as a word ("Inaugurada em 1750" is whole) | model fix; the outline fill never cuts a key point: it splits only at a colon, a dash or a full stop |
+| `points_count_false` (AE-0790, every contract that requires points) | a summary or closing heading or body that counts its points ("faça estas cinco escolhas", "5 steps") when the slide shows another number; not years, amounts, "mais de 5", or a number tied to a name ("os 3 riscos da OMS") | the true number, in each language, already in the fresh draft |
+| `announced_count_false` (AE-0808, the same contracts; a warning) | the cover or the last slide promises a number of items ("6 ajustes", "Four habits") that no list has, that is more than the content slides, and that no title numbers ("quinto erro"). Only on a whole deck with its lists filled. Not a price, a year, a time, a share, a number tied to a name, or a count the slides report themselves (`announced_count.py`) | the size of the list that counts the same thing or follows the cover, else the number of content slides; in the fresh draft and in both languages |
 | `emphasis_markup_locale_mismatch` (AE-0436) | PT copy with `<strong>`, EN copy with `**` (the AE-0403/AE-0414 convention is PT `**…**`, EN `<strong>…</strong>`) | balanced pairs rewritten into the locale's convention at write time (`normalize_emphasis`) |
+
+The two languages of a slide are also compared (`bilingual_parity`, AE-0781), in every contract that declares
+`translation_missing`:
+
+| Code | Fires on | Severity |
+|---|---|---|
+| `translation_missing` | a heading, body, TL;DR or point only one language has | blocker |
+| `translation_not_english` | a point that is the Portuguese text copied (names excepted) | blocker with a Portuguese accent or word, else warning |
+| `wrong_language` | a Portuguese text written in English, or the reverse (`domain/text_language.py`): 3+ words, two signs of the other language, one of them a pronoun, verb or link, and at most a third as many of its own. Names, quotes, addresses, acronyms and shared terms ("human in the loop") are not read | blocker |
+| `translation_differs` | other figures ("8 mil", "8k" and "8,000" are the same one), a question in one language only, or less than 45% of the other text's length | warning |
+| `phrase_not_translated` (AE-0798) | a phrase of the voice's `preferred_phrases` left in Portuguese in the English text (`domain/voice_phrases.py`). A phrase with a Portuguese word or accent is found anywhere; one that could be either language ("gente", "real") only as the first word of a sentence, before a comma, when the Portuguese text has it too. Quotes, handles, addresses and names are not read. The gate repair and the editor know the voice; the stored report does not have this code | warning |
+
+After drafting, the gate repair asks for each warning once; what stays is shown to the owner. The closing line is the
+editor's.
+
+Source lines ("Fonte: ...", "Source: ...") are settled by code, not reported (`domain/source_lines.py`, AE-0782): after
+the draft, the translation and the caption, each line keeps only a page of the research with its known publisher,
+date and address, or a name the given texts mention. Company carousels cite by id and are left alone.
 
 Legit copy is never flagged: `**bold**` (PT) and balanced `<strong>` (EN) emphasis, proper
 nouns, numbers, first-person Portuguese. The existing `heading_repeated_in_body` also blocks a

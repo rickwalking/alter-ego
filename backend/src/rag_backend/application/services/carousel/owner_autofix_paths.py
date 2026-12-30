@@ -33,11 +33,11 @@ def items_of(
 
 
 def complete_items(payload: Mapping[str, object], list_field: str) -> int:
-    """How many items of a list have both a title and a body."""
+    """How many items of a list say something: a sentence, its title may be missing."""
     return sum(
         1
         for item in items_of(payload, list_field)
-        if str(item.get("title") or "").strip() and str(item.get("body") or "").strip()
+        if str(item.get("body") or "").strip()
     )
 
 

@@ -106,13 +106,22 @@ class Studio:
         return signed_in(await company_user(company))
 
     async def page(
-        self, company: str | None, *, finished: bool = False, phase: str = PHASE_IMAGES
+        self,
+        company: str | None,
+        *,
+        finished: bool = False,
+        phase: str = PHASE_IMAGES,
+        persona_id: str | None = None,
     ) -> Page:
         """A carousel whose pictures are there, or one at an earlier ``phase``."""
         if phase == PHASE_IMAGES and not finished:
             draw_pictures(self.folder)
         project_id = await stored_deck(
-            company, self.folder, finished=finished, phase=phase
+            company,
+            self.folder,
+            finished=finished,
+            phase=phase,
+            persona_id=persona_id,
         )
         if not finished:
             self.still.states[project_id] = review_state(company, phase)

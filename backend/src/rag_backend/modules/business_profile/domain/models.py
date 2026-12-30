@@ -67,7 +67,7 @@ class ProfileIdentity(_ProfilePart):
     voice_mode: VoiceMode
     persona_name: Text
     creator_name: Text
-    handle: Handle
+    handle: Handle | None = None
     website: HostName | None = None
     avatar_asset: AssetName | None = None
     broker_registration: Text | None = None

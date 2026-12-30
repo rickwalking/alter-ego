@@ -12,13 +12,19 @@ from rag_backend.agents.input_sanitizer import sanitize_llm_input
 from rag_backend.agents.llm_json_retry import JsonRetryPolicy, ainvoke_json
 from rag_backend.agents.prompts.delimiting import delimited
 from rag_backend.agents.prompts.registry import render_prompt
+from rag_backend.agents.research_material import MaterialTags, material
 from rag_backend.domain.citations import source_ids
 from rag_backend.domain.constants.ai_agents import ERR_INVALID_JSON
 from rag_backend.domain.models.research_judgement import (
+    CORRECTION_MAX_CHARS,
+    MAX_CORRECTIONS,
     MAX_RESEARCH_QUESTIONS,
     ResearchToJudge,
+    ResearchToSettle,
     ResearchWish,
+    SettledResearch,
     SourceFit,
+    WishMet,
 )
 from rag_backend.domain.run_work import site_of
 from rag_backend.infrastructure.llm.json_utils import extract_json
@@ -26,7 +32,8 @@ from rag_backend.infrastructure.llm.json_utils import extract_json
 T = TypeVar("T")
 
 AGENT_RESEARCH_JUDGE = "research_judge"
-_DOMAIN, _VERSION = "research_judge", "v1"
+_DOMAIN, _VERSION, _SETTLE_VERSION = "research_judge", "v1", "v3"
+_TAGS = MaterialTags(facts="facts", page="page")
 _BEGINNING_CHARS = 700
 _QUESTION_CHARS = 120
 _NO_TEXT = "-"
@@ -83,6 +90,24 @@ def _questions(raw: object) -> tuple[str, ...]:
     return tuple(dict.fromkeys(short))[:MAX_RESEARCH_QUESTIONS]
 
 
+def _corrections(raw: object) -> tuple[str, ...]:
+    if not isinstance(raw, list):
+        raise TypeError(ERR_INVALID_JSON)
+    texts = (" ".join(each.split()) for each in raw if isinstance(each, str))
+    cleaned = (sanitize_llm_input(text)[:CORRECTION_MAX_CHARS] for text in texts)
+    return tuple(dict.fromkeys(each for each in cleaned if each))[:MAX_CORRECTIONS]
+
+
+def _settled(raw: str) -> SettledResearch:
+    data = _object(raw)
+    said = data.get("said")
+    return SettledResearch(
+        corrections=_corrections(data.get("corrections")),
+        met=WishMet(str(data.get("met") or WishMet.ALL)),
+        said=sanitize_llm_input(said) if isinstance(said, str) else "",
+    )
+
+
 def _policy(parse: Callable[[str], T]) -> JsonRetryPolicy[T]:
     return JsonRetryPolicy(
         parse=parse, agent=AGENT_RESEARCH_JUDGE, model_id=AGENT_RESEARCH_JUDGE
@@ -136,6 +161,25 @@ class ResearchJudge:
 
         wish, _raw = await ainvoke_json(self._llm, prompt, _policy(parse))
         return wish
+
+    async def settle(self, request: ResearchToSettle) -> SettledResearch:
+        """What the texts must respect, and what the research has of a wish."""
+        earlier = "\n".join(f"- {each}" for each in request.earlier)
+        prompt, _model = render_prompt(
+            _DOMAIN,
+            "settle",
+            {
+                "topic": _data(request.topic, "topic"),
+                "brief": _data(request.brief, "brief"),
+                **material(request.facts, request.pages, _TAGS),
+                "earlier": earlier and _data(earlier, "corrections"),
+                "feedback": request.wish and _data(request.wish, "feedback"),
+                "max_corrections": MAX_CORRECTIONS,
+            },
+            version=_SETTLE_VERSION,
+        )
+        found, _raw = await ainvoke_json(self._llm, prompt, _policy(_settled))
+        return found
 
 
 __all__ = ["AGENT_RESEARCH_JUDGE", "ResearchJudge"]

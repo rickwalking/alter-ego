@@ -6,7 +6,11 @@ import {
   ACCOUNT_ERROR_CODES,
 } from "@/constants/auth";
 import { DASHBOARD_ROUTES } from "@/constants/dashboard-routes";
-import { PUBLIC_ROUTE_PATHS } from "@/constants/public-routes";
+import {
+  FORBIDDEN_PATH,
+  PAUSED_PATH,
+  PUBLIC_ROUTE_PATHS,
+} from "@/constants/public-routes";
 
 export const apiResponseSchema = z.object({
   success: z.boolean(),
@@ -36,6 +40,8 @@ function redirectToLoginAfterUnauthorized(): void {
 export class ApiError extends Error {
   /** The raw FastAPI `detail` (e.g. the 422 validation list). */
   public detail?: unknown;
+  /** How much there was of what is used up, when the API says so. */
+  public limit?: number;
 
   constructor(
     public status: number,
@@ -51,9 +57,11 @@ interface ApiErrorBody {
   message?: string;
   code?: string;
   detail?: unknown;
+  limit?: number;
 }
 
-const FORBIDDEN_REDIRECT_PATH = "/403";
+/** The owner paused the company: its people are told so wherever they are. */
+const COMPANY_PAUSED = "company_paused";
 const JSON_CONTENT_TYPE = "application/json";
 
 async function parseErrorBody(
@@ -62,14 +70,17 @@ async function parseErrorBody(
   return (await response.json().catch(() => null)) as ApiErrorBody | null;
 }
 
-/** Issue a credentialed JSON fetch (shared by apiCall + apiCallNoContent). */
+/**
+ * Issue a JSON fetch (shared by apiCall + apiCallNoContent), with the session unless
+ * the caller leaves it out.
+ */
 function fetchWithCredentials(
   url: string,
   options?: RequestInit,
 ): Promise<Response> {
   return fetch(url, {
-    ...options,
     credentials: "include",
+    ...options,
     headers: {
       "Content-Type": JSON_CONTENT_TYPE,
       ...(options?.headers as Record<string, string> | undefined),
@@ -135,12 +146,13 @@ function redirectForAuthStatus(
     openPasswordChange();
     return;
   }
-  if (
-    forbiddenRedirect &&
-    status === HTTP_STATUS.FORBIDDEN &&
-    typeof window !== "undefined"
-  ) {
-    window.location.href = FORBIDDEN_REDIRECT_PATH;
+  if (status !== HTTP_STATUS.FORBIDDEN) {
+    return;
+  }
+  if (code === COMPANY_PAUSED) {
+    navigateInBrowser(PAUSED_PATH);
+  } else if (forbiddenRedirect) {
+    navigateInBrowser(FORBIDDEN_PATH);
   }
 }
 
@@ -160,6 +172,11 @@ async function throwIfErrorResponse(
   const { status } = response;
   const errorData = await parseErrorBody(response);
   redirectForAuthStatus(status, forbiddenRedirect, errorData?.code);
+  throw toApiError(status, errorData);
+}
+
+/** The refusal as an error; an auth one keeps no detail. */
+function toApiError(status: number, errorData: ApiErrorBody | null): ApiError {
   const authFallback = AUTH_FALLBACK_MESSAGES[status];
   const error = new ApiError(
     status,
@@ -168,8 +185,9 @@ async function throwIfErrorResponse(
   );
   if (authFallback === undefined) {
     error.detail = errorData?.detail;
+    error.limit = errorData?.limit;
   }
-  throw error;
+  return error;
 }
 
 /** Validate API data against the caller's schema (500 on a contract break). */

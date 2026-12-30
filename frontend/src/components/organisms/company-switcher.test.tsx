@@ -15,6 +15,7 @@ import { INSURANCE_PROFILE } from "@/test/company-profile";
 
 const COMPANY = "seguros-teste";
 const NAME = "Seguros (teste)";
+const CREATED = "c-ana000000001";
 const CHOICES = [
   { key: "pedro", display_name: "Pedro Marins" },
   { key: COMPANY, display_name: NAME },
@@ -23,11 +24,13 @@ const PERSONAL: Deployment = {
   personal: true,
   company: null,
   switchable: true,
+  appearance: "light",
 };
 const CHOSEN: Deployment = {
   personal: false,
   company: COMPANY,
   switchable: true,
+  appearance: "light",
 };
 
 const apiCall = vi.hoisted(() => vi.fn<(path: string) => Promise<unknown>>());
@@ -194,6 +197,17 @@ describe("the company switcher", () => {
       "/dashboard/create",
       "/dashboard/workflow",
     ]);
+  });
+
+  it("lists the settings of a company made in the studio", async () => {
+    session.isAdmin = false;
+    show({ ...CHOSEN, company: CREATED });
+    const nav = within(await screen.findByRole("navigation"));
+    expect(nav.getByRole("link", { name: "Seu estúdio" })).toHaveAttribute(
+      "href",
+      "/dashboard/studio",
+    );
+    expect(nav.getAllByRole("link")).toHaveLength(3);
   });
 });
 

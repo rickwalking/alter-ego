@@ -13,7 +13,8 @@ The row has no ``actions`` column: ``_structured_from_presentation`` stores a
 closing slide's actions under ``features``. Reading a closing row back maps
 them to ``actions`` again (the autofix wrote the row's ``features``
 into the checkpoint, so prod carousel 5344b6c6 slide 6 kept its closing items
-under the wrong key).
+under the wrong key). An English that still has both lists gives the drawn one, and
+the next change of the slide leaves only that one in the row.
 """
 
 from __future__ import annotations
@@ -24,7 +25,8 @@ from dataclasses import replace
 from typing import Protocol
 
 from rag_backend.application.services.carousel.closing_actions import (
-    restore_closing_actions,
+    closing_of_row,
+    stored_closing,
 )
 from rag_backend.application.services.carousel.editorial_distribution_constants import (
     SLIDE_INDEX_KEY,
@@ -44,7 +46,7 @@ from rag_backend.application.services.carousel.types import (
     SlideData,
     english_body,
 )
-from rag_backend.domain.citations import with_citation
+from rag_backend.domain.citations import CITATION_KEY, with_citation
 from rag_backend.domain.closing_line import CLOSING_LINE_KEY
 from rag_backend.domain.models.carousel import CarouselSlide
 from rag_backend.domain.models.slide_look import STYLING_KEYS, with_styling
@@ -82,7 +84,7 @@ def _locale_payload(
         value = structured_source.get(key)
         if value is not None:
             payload[key] = value
-    return restore_closing_actions(payload)
+    return closing_of_row(payload, slide_type)
 
 
 def _localized_record_from_slide(slide: CarouselSlide) -> dict[str, object]:
@@ -166,7 +168,9 @@ def _apply_record_to_slide(slide: CarouselSlide, record: dict[str, object]) -> b
         _BODY_KEY: slide.body,
     }
     copy = _with_changes(stored, _pt_copy(before), _pt_copy(after))
-    stored_en = as_dict(stored.get(_TRANSLATION_EN_KEY)) or {}
+    stored_en = stored_closing(
+        as_dict(stored.get(_TRANSLATION_EN_KEY)) or {}, slide.slide_type
+    )
     translation = _with_changes(
         stored_en, before.translation_en or {}, after.translation_en or {}
     )
@@ -176,10 +180,14 @@ def _apply_record_to_slide(slide: CarouselSlide, record: dict[str, object]) -> b
         if key in record:
             copy.pop(key, None)
             copy = with_styling(copy, {key: record[key]})
+    if CITATION_KEY in record and record[CITATION_KEY] != current.get(CITATION_KEY):
+        copy = with_citation(copy, record)
     if VISUAL_KEY in record and record[VISUAL_KEY] != current.get(VISUAL_KEY):
         copy = with_visual(copy, record)
     if copy == stored:
         return False
+    if translation:
+        copy[_TRANSLATION_EN_KEY] = translation
     slide.heading = str(copy.pop(_HEADING_KEY))
     slide.body = str(copy.pop(_BODY_KEY))
     slide.extras = copy or None

@@ -13,6 +13,9 @@ from sqlalchemy.ext.asyncio import create_async_engine
 
 from rag_backend.infrastructure.database import business_profile_columns as columns
 from rag_backend.infrastructure.database.models.carousel import CarouselProjectModel
+from rag_backend.infrastructure.database.models.persona_rubric import (
+    PersonaProfileModel,
+)
 from rag_backend.scripts import business_profile_columns as cli
 from rag_backend.scripts.cli_support import EXIT_USAGE
 
@@ -40,6 +43,18 @@ def test_the_one_shot_adds_exactly_the_columns_the_model_maps() -> None:
     assert columns.COLUMN_DDL[columns.KEY_COLUMN] == f"VARCHAR({key.type.length}) NULL"
     assert isinstance(snapshot.type, JSON)
     assert key.nullable and snapshot.nullable
+    author = table.columns[columns.AUTHOR_COLUMN]
+    design = table.columns[columns.DESIGN_COLUMN]
+    assert isinstance(design.type, String) and design.nullable
+    ddl = columns.COLUMN_DDL[columns.DESIGN_COLUMN]
+    assert ddl == f"VARCHAR({design.type.length}) NULL"
+    persona = PersonaProfileModel.__table__.columns[columns.PERSONA_COLUMN]
+    assert all(
+        isinstance(each.type, JSON) and each.nullable for each in (author, persona)
+    )
+    assert columns.TABLES[columns.PERSONAS_TABLE] == {
+        columns.PERSONA_COLUMN: "JSON NULL"
+    }
 
 
 # Scenario: Verify fails while a profile column is missing

@@ -63,6 +63,14 @@ from rag_backend.application.services.carousel_template.etiqueta import (
     DrawnText,
     drawn_words,
 )
+from rag_backend.application.services.carousel_template.families.drawn_words import (
+    family_words,
+)
+from rag_backend.application.services.carousel_template.families.registry import (
+    FAMILIES,
+    drawn_template,
+    family_of,
+)
 from rag_backend.application.services.carousel_template.prompts import project_prompts
 from rag_backend.domain.constants.carousel import LANGUAGE_PT
 from rag_backend.domain.constants.carousel_rubric import (
@@ -82,7 +90,6 @@ from rag_backend.domain.constants.visual_templates import TEMPLATE_ETIQUETA
 from rag_backend.domain.models import CarouselProject
 from rag_backend.domain.models.carousel_rubric import CarouselRubric
 from rag_backend.domain.slide_objects import VISUAL_KEY, label_texts
-from rag_backend.modules.business_profile import carousel_profile
 from rag_backend.modules.editorial.public import CarouselRubricAcl
 from rag_backend.modules.studio_team import carousel_notes
 
@@ -127,7 +134,7 @@ class _SavedDeck:
     @property
     def _slides(self) -> Mapping[object, DrawnText]:
         """The text of every slide that has one, by its number."""
-        if carousel_profile(self.project).visual.template == TEMPLATE_ETIQUETA:
+        if drawn_template(self.project) in {TEMPLATE_ETIQUETA, *FAMILIES}:
             return _drawn_words(self.project, self.records)
         return _saved_words(self.records)
 
@@ -184,7 +191,8 @@ def _drawn_words(
         )
         for record in records
     ]
-    drawn = drawn_words(project, slides, LANGUAGE_PT)
+    read = drawn_words if family_of(project) is None else family_words
+    drawn = read(project, slides, LANGUAGE_PT)
     return {number: slide for number, slide in drawn.items() if slide.words}
 
 

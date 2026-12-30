@@ -1,6 +1,47 @@
 {
   "components": {
     "schemas": {
+      "AcceptInvitationRequest": {
+        "description": "The answers and the password of the invited person.",
+        "properties": {
+          "answers": {
+            "$ref": "#/components/schemas/StudioAnswers"
+          },
+          "password": {
+            "maxLength": 128,
+            "minLength": 12,
+            "title": "Password",
+            "type": "string"
+          },
+          "token": {
+            "maxLength": 100,
+            "minLength": 20,
+            "title": "Token",
+            "type": "string"
+          }
+        },
+        "required": [
+          "token",
+          "answers",
+          "password"
+        ],
+        "title": "AcceptInvitationRequest",
+        "type": "object"
+      },
+      "AcceptedInvitationResponse": {
+        "description": "The email to sign in with.",
+        "properties": {
+          "email": {
+            "title": "Email",
+            "type": "string"
+          }
+        },
+        "required": [
+          "email"
+        ],
+        "title": "AcceptedInvitationResponse",
+        "type": "object"
+      },
       "AccessibilityCheckResponse": {
         "description": "Response from accessibility check.",
         "properties": {
@@ -2630,7 +2671,7 @@
         "type": "object"
       },
       "CarouselProjectCreate": {
-        "description": "Request body that creates a carousel project.\n\ntheme is a root key, \"auto\" or a custom-palette UUID (36 chars), stored as a string\nreference in a varchar(64) column. rubric_id is the quality rubric (left out: the\ndefault carousel rubric; null: none).",
+        "description": "Request body that creates a carousel project.\n\ntheme is a root key, \"auto\" or a custom-palette UUID (36 chars), stored as a string\nreference in a varchar(64) column. rubric_id is the quality rubric (left out: the\ndefault carousel rubric; null: none). visual_template is the design family that\ndraws it; left out or null, the studio's own template does.",
         "properties": {
           "audience": {
             "maxLength": 500,
@@ -2827,6 +2868,22 @@
             "minLength": 1,
             "title": "Topic",
             "type": "string"
+          },
+          "visual_template": {
+            "anyOf": [
+              {
+                "enum": [
+                  "cartaz_de_feira",
+                  "parede_de_numeros",
+                  "legenda_de_filme"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Visual Template"
           }
         },
         "required": [
@@ -3392,6 +3449,17 @@
             "format": "date-time",
             "title": "Updated At",
             "type": "string"
+          },
+          "visual_template": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Visual Template"
           }
         },
         "required": [
@@ -4195,6 +4263,35 @@
           }
         },
         "title": "Colors",
+        "type": "object"
+      },
+      "CompaniesResponse": {
+        "description": "Every company, the ceiling of all, and who was invited.",
+        "properties": {
+          "companies": {
+            "items": {
+              "$ref": "#/components/schemas/SeenCompanyResponse"
+            },
+            "title": "Companies",
+            "type": "array"
+          },
+          "together": {
+            "$ref": "#/components/schemas/SeenCompanyResponse"
+          },
+          "waiting": {
+            "items": {
+              "$ref": "#/components/schemas/WaitingCompanyResponse"
+            },
+            "title": "Waiting",
+            "type": "array"
+          }
+        },
+        "required": [
+          "companies",
+          "together",
+          "waiting"
+        ],
+        "title": "CompaniesResponse",
         "type": "object"
       },
       "CompanyChoiceResponse": {
@@ -6411,6 +6508,17 @@
             ],
             "title": "Error Message"
           },
+          "final_review": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FinalReviewResponse"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The points the reviewer found and the checks that could not run. Only while the finished carousel waits for its approval."
+          },
           "image_assets": {
             "items": {
               "type": "string"
@@ -6687,6 +6795,27 @@
           "message"
         ],
         "title": "ErrorResponse",
+        "type": "object"
+      },
+      "FinalReviewResponse": {
+        "description": "What the reviewer found on the finished carousel.\n\n``points`` are for a person to look at and hold nothing. ``not_checked`` names the\nchecks that could not run: without points it is only clean when this is empty.",
+        "properties": {
+          "not_checked": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Not Checked",
+            "type": "array"
+          },
+          "points": {
+            "items": {
+              "$ref": "#/components/schemas/SlideValidationViolationResponse"
+            },
+            "title": "Points",
+            "type": "array"
+          }
+        },
+        "title": "FinalReviewResponse",
         "type": "object"
       },
       "FinishSlidesResponse": {
@@ -8152,6 +8281,87 @@
         "title": "InstagramSlotsResponse",
         "type": "object"
       },
+      "InvitationLinkResponse": {
+        "description": "The token of a new link. It is shown now and never again.",
+        "properties": {
+          "expires_at": {
+            "format": "date-time",
+            "title": "Expires At",
+            "type": "string"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "token": {
+            "title": "Token",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "token",
+          "expires_at"
+        ],
+        "title": "InvitationLinkResponse",
+        "type": "object"
+      },
+      "InvitationResponse": {
+        "description": "What the invited person sees before they answer.",
+        "properties": {
+          "email": {
+            "title": "Email",
+            "type": "string"
+          },
+          "expires_at": {
+            "format": "date-time",
+            "title": "Expires At",
+            "type": "string"
+          },
+          "invited_by": {
+            "title": "Invited By",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "email",
+          "invited_by",
+          "expires_at"
+        ],
+        "title": "InvitationResponse",
+        "type": "object"
+      },
+      "InviteRequest": {
+        "description": "Who is invited, and what the studio may use from the start.",
+        "properties": {
+          "email": {
+            "format": "email",
+            "title": "Email",
+            "type": "string"
+          },
+          "limits": {
+            "$ref": "#/components/schemas/Limits"
+          },
+          "name": {
+            "maxLength": 60,
+            "minLength": 2,
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "email",
+          "limits"
+        ],
+        "title": "InviteRequest",
+        "type": "object"
+      },
       "KanbanCardResponse": {
         "description": "Single project card on the Kanban board.",
         "properties": {
@@ -8344,6 +8554,89 @@
           "published_at"
         ],
         "title": "LastRepostView",
+        "type": "object"
+      },
+      "Limits": {
+        "additionalProperties": false,
+        "description": "The limits of one company, or of all together; None is no limit.",
+        "properties": {
+          "autopilot": {
+            "default": true,
+            "title": "Autopilot",
+            "type": "boolean"
+          },
+          "carousels_per_day": {
+            "anyOf": [
+              {
+                "maximum": 10000.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Carousels Per Day"
+          },
+          "carousels_per_month": {
+            "anyOf": [
+              {
+                "maximum": 10000.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Carousels Per Month"
+          },
+          "images_per_day": {
+            "anyOf": [
+              {
+                "maximum": 10000.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Images Per Day"
+          },
+          "paused": {
+            "default": false,
+            "title": "Paused",
+            "type": "boolean"
+          },
+          "people": {
+            "anyOf": [
+              {
+                "maximum": 10000.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "People"
+          },
+          "requests_per_day": {
+            "anyOf": [
+              {
+                "maximum": 10000.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Requests Per Day"
+          }
+        },
+        "title": "Limits",
         "type": "object"
       },
       "LocalizedSlideReview": {
@@ -9437,6 +9730,16 @@
             "title": "Preferred Phrases",
             "type": "array"
           },
+          "public_identity": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PublicIdentityBody"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "sentence_structure_preferences": {
             "anyOf": [
               {
@@ -9564,6 +9867,16 @@
             },
             "title": "Preferred Phrases",
             "type": "array"
+          },
+          "public_identity": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PublicIdentityResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "sentence_structure_preferences": {
             "anyOf": [
@@ -9701,6 +10014,16 @@
               }
             ],
             "title": "Preferred Phrases"
+          },
+          "public_identity": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PublicIdentityBody"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "sentence_structure_preferences": {
             "anyOf": [
@@ -10508,6 +10831,126 @@
         "title": "PublicBlogPostSummary",
         "type": "object"
       },
+      "PublicIdentityBody": {
+        "additionalProperties": false,
+        "description": "What the persona puts on its last slide and under its texts.\n\nAn empty value is left out of the carousels; it is never the studio's. ``closing``\nhas a sentence per language and goal, where ``{handle}`` stands for the handle.",
+        "properties": {
+          "closing": {
+            "additionalProperties": {
+              "additionalProperties": {
+                "maxLength": 120,
+                "type": "string"
+              },
+              "propertyNames": {
+                "enum": [
+                  "follow",
+                  "send",
+                  "comment"
+                ]
+              },
+              "type": "object"
+            },
+            "propertyNames": {
+              "enum": [
+                "pt",
+                "en"
+              ]
+            },
+            "title": "Closing",
+            "type": "object"
+          },
+          "handle": {
+            "default": "",
+            "pattern": "^@?[A-Za-z0-9._-]{0,30}$",
+            "title": "Handle",
+            "type": "string"
+          },
+          "name": {
+            "default": "",
+            "maxLength": 60,
+            "title": "Name",
+            "type": "string"
+          },
+          "photo": {
+            "anyOf": [
+              {
+                "maxLength": 7500000,
+                "pattern": "^data:image/(?:jpeg|png|webp);base64,",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Photo"
+          },
+          "website": {
+            "default": "",
+            "pattern": "^[^\\s<>\\\"']{0,80}$",
+            "title": "Website",
+            "type": "string"
+          }
+        },
+        "title": "PublicIdentityBody",
+        "type": "object"
+      },
+      "PublicIdentityResponse": {
+        "description": "The stored identity; ``photo`` is an address that holds the picture.",
+        "properties": {
+          "closing": {
+            "additionalProperties": {
+              "additionalProperties": {
+                "maxLength": 120,
+                "type": "string"
+              },
+              "propertyNames": {
+                "enum": [
+                  "follow",
+                  "send",
+                  "comment"
+                ]
+              },
+              "type": "object"
+            },
+            "propertyNames": {
+              "enum": [
+                "pt",
+                "en"
+              ]
+            },
+            "title": "Closing",
+            "type": "object"
+          },
+          "handle": {
+            "default": "",
+            "title": "Handle",
+            "type": "string"
+          },
+          "name": {
+            "default": "",
+            "title": "Name",
+            "type": "string"
+          },
+          "photo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Photo"
+          },
+          "website": {
+            "default": "",
+            "title": "Website",
+            "type": "string"
+          }
+        },
+        "title": "PublicIdentityResponse",
+        "type": "object"
+      },
       "QualityRubricCreate": {
         "description": "Schema for creating a quality rubric.",
         "properties": {
@@ -11081,6 +11524,22 @@
           }
         },
         "title": "QuoteProposal",
+        "type": "object"
+      },
+      "ReadInvitationRequest": {
+        "description": "The token of the link somebody opened.",
+        "properties": {
+          "token": {
+            "maxLength": 100,
+            "minLength": 20,
+            "title": "Token",
+            "type": "string"
+          }
+        },
+        "required": [
+          "token"
+        ],
+        "title": "ReadInvitationRequest",
         "type": "object"
       },
       "ReelMetricsView": {
@@ -12696,6 +13155,59 @@
         "title": "SearchResultResponse",
         "type": "object"
       },
+      "SeenCompanyResponse": {
+        "description": "One company with its limits, or all of them together.",
+        "properties": {
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "limits": {
+            "$ref": "#/components/schemas/Limits"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "palette": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Palette",
+            "type": "array"
+          },
+          "people": {
+            "title": "People",
+            "type": "integer"
+          },
+          "since": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Since"
+          },
+          "used": {
+            "$ref": "#/components/schemas/UsedResponse"
+          }
+        },
+        "required": [
+          "key",
+          "name",
+          "limits",
+          "used",
+          "people",
+          "since",
+          "palette"
+        ],
+        "title": "SeenCompanyResponse",
+        "type": "object"
+      },
       "SelectionBody": {
         "additionalProperties": false,
         "description": "The words to change, by their characters (Unicode code points) in the text.\n\n``words`` is what stands there, so a text that changed meanwhile is noticed.",
@@ -12910,6 +13422,102 @@
         "title": "SignalsBundle",
         "type": "object"
       },
+      "Signature": {
+        "additionalProperties": false,
+        "description": "Who signs this carousel, where a person wrote it on the last slide.\n\nA part that is None is the persona's or the studio's own; an empty one is left out.",
+        "properties": {
+          "handle": {
+            "anyOf": [
+              {
+                "pattern": "^@?[A-Za-z0-9._-]{0,30}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Handle"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "maxLength": 60,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "photo": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9a-f]{32}\\.(?:jpg|webp)$",
+                "type": "string"
+              },
+              {
+                "const": "none",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Photo"
+          },
+          "website": {
+            "anyOf": [
+              {
+                "pattern": "^[^\\s<>\\\"']{0,80}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Website"
+          }
+        },
+        "title": "Signature",
+        "type": "object"
+      },
+      "SignatureResponse": {
+        "description": "Who signs the last slide when nobody wrote anything else on it.\n\n``website`` is null on a template that draws none.",
+        "properties": {
+          "handle": {
+            "title": "Handle",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "photo": {
+            "title": "Photo",
+            "type": "boolean"
+          },
+          "website": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Website"
+          }
+        },
+        "required": [
+          "name",
+          "handle",
+          "website",
+          "photo"
+        ],
+        "title": "SignatureResponse",
+        "type": "object"
+      },
       "SlideDrawingResponse": {
         "description": "A page with every slide drawn as in the final files.\n\n``slide_selector`` finds the slides in it, in order. The page is meant for a frame\nof ``page_width`` by ``page_height`` without scripts. ``without_picture`` names the\nslides whose picture is not made. Without ``backgrounds`` a slide has\nno picture, shade, label or letter weight to change. ``palette`` are the colours of\nthe template.",
         "properties": {
@@ -13101,6 +13709,9 @@
             ],
             "title": "Saved At"
           },
+          "signature": {
+            "$ref": "#/components/schemas/SignatureResponse"
+          },
           "slides": {
             "items": {
               "$ref": "#/components/schemas/EditorSlideResponse"
@@ -13135,6 +13746,7 @@
           "on_instagram",
           "fonts",
           "icons",
+          "signature",
           "slides",
           "issues"
         ],
@@ -13474,6 +14086,16 @@
             "anyOf": [
               {
                 "$ref": "#/components/schemas/Shade"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "signature": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Signature"
               },
               {
                 "type": "null"
@@ -14048,6 +14670,15 @@
         "title": "SourceVideoResponse",
         "type": "object"
       },
+      "Speaker": {
+        "description": "Who the carousels sound like.",
+        "enum": [
+          "company",
+          "person"
+        ],
+        "title": "Speaker",
+        "type": "string"
+      },
       "StartPicturesResponse": {
         "description": "The pictures start, or the voice of the edited texts is judged first.",
         "properties": {
@@ -14182,6 +14813,98 @@
         "title": "StudioAgentUpdate",
         "type": "object"
       },
+      "StudioAnswers": {
+        "additionalProperties": false,
+        "description": "The studio in the words of whoever set it up.",
+        "properties": {
+          "about": {
+            "maxLength": 300,
+            "minLength": 3,
+            "title": "About",
+            "type": "string"
+          },
+          "audience": {
+            "maxLength": 300,
+            "minLength": 3,
+            "title": "Audience",
+            "type": "string"
+          },
+          "colors": {
+            "$ref": "#/components/schemas/StudioColors"
+          },
+          "handle": {
+            "anyOf": [
+              {
+                "pattern": "^@?[a-zA-Z0-9._]{1,30}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Handle"
+          },
+          "name": {
+            "maxLength": 60,
+            "minLength": 2,
+            "title": "Name",
+            "type": "string"
+          },
+          "speaker": {
+            "$ref": "#/components/schemas/Speaker"
+          }
+        },
+        "required": [
+          "name",
+          "about",
+          "audience",
+          "speaker",
+          "colors"
+        ],
+        "title": "StudioAnswers",
+        "type": "object"
+      },
+      "StudioAutopilotResponse": {
+        "description": "The default of a studio; ``is_allowed`` is false where the owner said no.",
+        "properties": {
+          "is_allowed": {
+            "title": "Is Allowed",
+            "type": "boolean"
+          },
+          "is_on": {
+            "title": "Is On",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "is_on",
+          "is_allowed"
+        ],
+        "title": "StudioAutopilotResponse",
+        "type": "object"
+      },
+      "StudioColors": {
+        "additionalProperties": false,
+        "description": "The two colors a person chooses; the others of the slides follow from them.",
+        "properties": {
+          "accent": {
+            "pattern": "^#[0-9a-fA-F]{6}$",
+            "title": "Accent",
+            "type": "string"
+          },
+          "main": {
+            "pattern": "^#[0-9a-fA-F]{6}$",
+            "title": "Main",
+            "type": "string"
+          }
+        },
+        "required": [
+          "main",
+          "accent"
+        ],
+        "title": "StudioColors",
+        "type": "object"
+      },
       "StudioRole": {
         "description": "Who does each step. The autopilot approves steps and writes nothing.",
         "enum": [
@@ -14289,7 +15012,13 @@
                   "Playfair Display",
                   "Lora",
                   "JetBrains Mono",
-                  "Caveat"
+                  "Caveat",
+                  "Knewave",
+                  "Baloo 2",
+                  "Big Shoulders Display",
+                  "Familjen Grotesk",
+                  "League Gothic",
+                  "Cabin"
                 ],
                 "type": "string"
               },
@@ -14632,6 +15361,35 @@
         "title": "UpdateUserRequest",
         "type": "object"
       },
+      "UsedResponse": {
+        "description": "What a company used today, and of carousels also this month.",
+        "properties": {
+          "carousels": {
+            "title": "Carousels",
+            "type": "integer"
+          },
+          "carousels_in_month": {
+            "title": "Carousels In Month",
+            "type": "integer"
+          },
+          "images": {
+            "title": "Images",
+            "type": "integer"
+          },
+          "requests": {
+            "title": "Requests",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "carousels",
+          "carousels_in_month",
+          "images",
+          "requests"
+        ],
+        "title": "UsedResponse",
+        "type": "object"
+      },
       "UserListResponse": {
         "description": "Response body for list of users.",
         "properties": {
@@ -14828,6 +15586,46 @@
           "passed"
         ],
         "title": "VoiceScoreResponse",
+        "type": "object"
+      },
+      "WaitingCompanyResponse": {
+        "description": "Somebody who was invited and did not come in yet.",
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "email": {
+            "title": "Email",
+            "type": "string"
+          },
+          "expires_at": {
+            "format": "date-time",
+            "title": "Expires At",
+            "type": "string"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "limits": {
+            "$ref": "#/components/schemas/Limits"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "name",
+          "email",
+          "limits",
+          "created_at",
+          "expires_at"
+        ],
+        "title": "WaitingCompanyResponse",
         "type": "object"
       },
       "Wish": {
@@ -15124,6 +15922,226 @@
         ]
       }
     },
+    "/api/admin/companies": {
+      "get": {
+        "description": "The companies, who was invited, and the ceiling of all together.",
+        "operationId": "list_companies_api_admin_companies_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompaniesResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Every company, what it used and what it may use",
+        "tags": [
+          "studio-companies"
+        ]
+      },
+      "post": {
+        "description": "The link is in this answer only; nobody can read it again.",
+        "operationId": "invite_company_api_admin_companies_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InviteRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvitationLinkResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "409": {
+            "description": "The email has a user already"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Invite a person to set up a studio",
+        "tags": [
+          "studio-companies"
+        ]
+      }
+    },
+    "/api/admin/companies/{key}/invitation": {
+      "delete": {
+        "description": "The link stops working and the invitation leaves the list.",
+        "operationId": "withdraw_invitation_api_admin_companies__key__invitation_delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Take an unused invitation back",
+        "tags": [
+          "studio-companies"
+        ]
+      },
+      "post": {
+        "description": "The link before stops working.",
+        "operationId": "renew_invitation_api_admin_companies__key__invitation_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvitationLinkResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Make another link for an invited person",
+        "tags": [
+          "studio-companies"
+        ]
+      }
+    },
+    "/api/admin/companies/{key}/limits": {
+      "put": {
+        "description": "It counts from the next request on; what runs already ends normally.",
+        "operationId": "change_company_limits_api_admin_companies__key__limits_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Limits"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Limits"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Set what a company may use, or pause it",
+        "tags": [
+          "studio-companies"
+        ]
+      }
+    },
     "/api/admin/migration/phase5": {
       "post": {
         "description": "Migrate legacy carousel projects to editorial workflow schema.\n\nThe carousel repository owns the canonical-home read, so its bound reader is passed\nas the DistributionReader and the route adds no api-to-infrastructure import.",
@@ -15239,7 +16257,7 @@
                 }
               }
             },
-            "description": "User already exists (code user_email_exists), or a company's user as an administrator (code company_admin)"
+            "description": "User already exists (code user_email_exists), or a company's user as an administrator (code company_admin), or a company with all the people it may have (code company_people_limit_reached)"
           },
           "422": {
             "content": {
@@ -18389,9 +19407,81 @@
         ]
       }
     },
+    "/api/business-profile/answers": {
+      "get": {
+        "description": "The answers of the company the request works as.",
+        "operationId": "read_studio_answers_api_business_profile_answers_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudioAnswers"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "What the studio was set up with",
+        "tags": [
+          "studio-companies"
+        ]
+      },
+      "put": {
+        "description": "It counts for new carousels; those made before stay as they are.",
+        "operationId": "change_studio_answers_api_business_profile_answers_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StudioAnswers"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudioAnswers"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Set the studio up again",
+        "tags": [
+          "studio-companies"
+        ]
+      }
+    },
     "/api/business-profile/choices": {
       "get": {
-        "description": "The deployment's own profile first, then the companies it also serves.",
+        "description": "The deployment's own profile first, then the companies that work here.",
         "operationId": "list_company_choices_api_business_profile_choices_get",
         "responses": {
           "200": {
@@ -18416,7 +19506,7 @@
         ],
         "summary": "List the companies an administrator can choose",
         "tags": [
-          "business-profile"
+          "studio-companies"
         ]
       }
     },
@@ -25371,6 +26461,93 @@
         ]
       }
     },
+    "/api/invitations/accept": {
+      "post": {
+        "description": "The link, the studio and the user are stored together or not at all.",
+        "operationId": "accept_invitation_api_invitations_accept_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AcceptInvitationRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AcceptedInvitationResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "409": {
+            "description": "The email has a user already"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Set up the studio and its first user",
+        "tags": [
+          "studio-companies"
+        ]
+      }
+    },
+    "/api/invitations/read": {
+      "post": {
+        "description": "Who invites and what for; every link that does not work gets one answer.",
+        "operationId": "open_invitation_api_invitations_read_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReadInvitationRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvitationResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Open the link of an invitation",
+        "tags": [
+          "studio-companies"
+        ]
+      }
+    },
     "/api/knowledge/carousel-sources": {
       "get": {
         "description": "A page of content sources across the caller's carousels, newest first.\n\nAn admin sees every owner's carousels; ``project_id`` narrows the page to\none carousel, and ``carousels`` lists each carousel with sources for the\nfilter.",
@@ -27032,14 +28209,14 @@
     },
     "/api/studio-team/autopilot/default": {
       "get": {
-        "description": "Off until someone of the studio turns it on.",
+        "description": "Off until someone of the studio turns it on, where the owner allows it.",
         "operationId": "read_studio_default_api_studio_team_autopilot_default_get",
         "responses": {
           "200": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/AutopilotSwitch"
+                  "$ref": "#/components/schemas/StudioAutopilotResponse"
                 }
               }
             },
@@ -27074,7 +28251,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/AutopilotSwitch"
+                  "$ref": "#/components/schemas/StudioAutopilotResponse"
                 }
               }
             },

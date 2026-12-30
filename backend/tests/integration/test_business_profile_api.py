@@ -22,7 +22,14 @@ _PEDRO = {
     "key": "pedro",
     "display_name": "Pedro Marins",
     "status": "active",
-    "modes": ["news_analysis", "pov", "pov_news"],
+    "modes": [
+        "news_analysis",
+        "pov",
+        "pov_news",
+        "educational",
+        "story",
+        "curiosities",
+    ],
     "default_mode": "news_analysis",
     "voice_mode": "personal",
     "persona_name": "Pedro",
@@ -39,7 +46,7 @@ _INSURANCE = {
     "key": "seguros-de-vida",
     "display_name": "Seguros de Vida",
     "status": "beta",
-    "modes": ["educational", "news_analysis"],
+    "modes": ["educational", "news_analysis", "curiosities"],
     "default_mode": "educational",
     "voice_mode": "institutional",
     "persona_name": "Seguros de Vida",
@@ -93,12 +100,15 @@ async def _get(app: FastAPI, url: str, role: UserRole = UserRole.EDITOR) -> obje
 class TestBusinessProfileApi:
     # Scenario: The deployment serves one profile
     async def test_insurance_deployment_returns_only_its_profile(
-        self, profile_app: FastAPI
+        self, profile_app: FastAPI, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        profile_app.dependency_overrides[get_settings] = lambda: Settings(
-            business_profile_key="seguros-de-vida"
-        )
-        assert await _get(profile_app, _URL) == _INSURANCE
+        monkeypatch.setenv("BUSINESS_PROFILE_KEY", "seguros-de-vida")
+        get_settings.cache_clear()
+        try:
+            assert await _get(profile_app, _URL) == _INSURANCE
+        finally:
+            monkeypatch.undo()
+            get_settings.cache_clear()
 
     async def test_unset_deployment_returns_pedro(self, profile_app: FastAPI) -> None:
         profile_app.dependency_overrides[get_settings] = lambda: Settings()

@@ -3,7 +3,7 @@
 import { useMemo } from "react";
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
-import { ADDED_LIST, CLOSING_LINE, STAGE } from "../constants";
+import { ADDED_LIST, CLOSING_LINE, SOURCE_LINE, STAGE } from "../constants";
 import { useTextName } from "../hooks/use-text-name";
 import { drawnPaths } from "../lib/drawing";
 import { toTyped } from "../lib/inline-text";
@@ -13,6 +13,7 @@ import type { EditorView, SidePanelProps, TextRowProps } from "../types";
 import type { DrawnText } from "../types-points";
 import { AddedTexts } from "./added-texts";
 import { PointList } from "./point-list";
+import { SignatureControls } from "./signature-controls";
 import { TextPanel } from "./text-panel";
 
 function TextRow({
@@ -50,6 +51,9 @@ function TextRow({
   );
 }
 
+/** The texts every slide that has them draws, whatever its template. */
+const ALWAYS_DRAWN: ReadonlySet<string> = new Set([CLOSING_LINE, SOURCE_LINE]);
+
 /** Whether the slide has the text, or a place for one that is still empty. */
 function isShown(
   slide: SlideWork,
@@ -57,7 +61,7 @@ function isShown(
   { path, drawn }: DrawnText,
 ): boolean {
   const list = listOf(slide, path);
-  if (list === ADDED_LIST || path === CLOSING_LINE) {
+  if (list === ADDED_LIST || ALWAYS_DRAWN.has(path)) {
     return true;
   }
   const isEmpty = !slide.texts[language]?.[path];
@@ -126,6 +130,7 @@ export function TextList({
         />
       ))}
       <AddedTexts key={slide.index} view={view} row={row} />
+      <SignatureControls view={view} />
     </section>
   );
 }

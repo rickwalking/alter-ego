@@ -9,6 +9,8 @@ v1 project keeps its legacy semantics:
   or their items. The CTA is exempt through the policy's casing exemptions.
 - ``closing_actions_missing``: a closing slide has fewer than 3 complete actions.
 - ``summary_points_missing``: a summary slide has fewer than 3 complete points.
+- ``points_count_false``: a heading or main text says how many points there are, and
+  the slide shows another number of them. It counts where points are required.
 - ``emphasis_markup_invalid``: visible copy uses an HTML tag other than
   ``<strong>``, unbalanced/nested ``<strong>`` tags, or the bare ``strong ...
   /strong`` residue a tag-stripping sanitizer leaves behind.
@@ -31,6 +33,9 @@ from rag_backend.application.services.carousel.owner_autofix_text import (
 from rag_backend.application.services.carousel.presentation_policy_types import (
     CarouselPresentationPolicy,
 )
+from rag_backend.application.services.carousel.promised_points import (
+    false_promises,
+)
 from rag_backend.domain.closing_line import CLOSING_LINE_KEY
 from rag_backend.domain.constants.carousel import (
     LANGUAGE_EN,
@@ -46,6 +51,7 @@ from rag_backend.domain.constants.carousel_presentation import (
     VIOLATION_BODY_EMPTY,
     VIOLATION_CLOSING_ACTIONS_MISSING,
     VIOLATION_EMPHASIS_MARKUP_INVALID,
+    VIOLATION_POINTS_COUNT_FALSE,
     VIOLATION_SUMMARY_POINTS_MISSING,
     VIOLATION_TRANSLATION_NOT_ENGLISH,
     VIOLATION_WRONG_LANGUAGE,
@@ -55,6 +61,7 @@ from rag_backend.domain.models.carousel_presentation import (
     ViolationSeverity,
 )
 from rag_backend.domain.slide_additions import ADDED_KEY
+from rag_backend.domain.text_language import reads_as_english
 
 _FIELD_HEADING = "heading"
 _FIELD_BODY = "body"
@@ -85,6 +92,9 @@ _MESSAGES: dict[str, str] = {
     VIOLATION_SUMMARY_POINTS_MISSING: (
         f"Summary slide needs at least {MIN_SUMMARY_POINTS} points with a "
         "title and a body"
+    ),
+    VIOLATION_POINTS_COUNT_FALSE: (
+        "Text counts other points than the slide shows: write the true number"
     ),
     VIOLATION_EMPHASIS_MARKUP_INVALID: (
         "Emphasis must use balanced <strong>...</strong> tags only"
@@ -128,13 +138,16 @@ def _items(payload: Mapping[str, object], field: str) -> list[Mapping[str, objec
 
 
 def complete_item_count(payload: Mapping[str, object], *fields: str) -> int:
-    """Items of the given lists that have both a title and a body."""
-    count = 0
-    for field in fields:
-        for item in _items(payload, field):
-            if text_of(item, _ITEM_TITLE).strip() and text_of(item, _ITEM_BODY).strip():
-                count += 1
-    return count
+    """Items of the given lists that say something.
+
+    A point may be a whole sentence without a title, never a title alone.
+    """
+    return sum(
+        1
+        for field in fields
+        for item in _items(payload, field)
+        if text_of(item, _ITEM_BODY).strip()
+    )
 
 
 def rule_active(policy: CarouselPresentationPolicy, code: str, slide_type: str) -> bool:
@@ -258,6 +271,16 @@ def _structure_field(payload: Mapping[str, object], code: str) -> str:
     return _first_incomplete_item(payload, list_fields)
 
 
+def _count_violations(command: ContentRuleCommand) -> list[SlideValidationViolation]:
+    """One for each number that is not how many points the slide shows."""
+    found: list[SlideValidationViolation] = []
+    for each in false_promises(command.payload):
+        base = _violation(command, VIOLATION_POINTS_COUNT_FALSE, each.field)
+        said = f"{base.message} ({each.shown}, not {each.promised.value})"
+        found.append(base.model_copy(update={"message": said}))
+    return found
+
+
 def content_rule_violations(
     command: ContentRuleCommand,
 ) -> list[SlideValidationViolation]:
@@ -272,6 +295,8 @@ def content_rule_violations(
         for code in _structure_codes(command.payload, slide_type)
         if rule_active(command.policy, code, slide_type)
     ]
+    if rule_active(command.policy, VIOLATION_SUMMARY_POINTS_MISSING, slide_type):
+        violations.extend(_count_violations(command))
     if rule_active(command.policy, VIOLATION_EMPHASIS_MARKUP_INVALID, slide_type):
         violations.extend(
             _violation(command, VIOLATION_EMPHASIS_MARKUP_INVALID, field)
@@ -322,6 +347,8 @@ def _untranslated(command: TranslationCheckCommand, field: str) -> bool:
     The second half is the autofix's ``looks_portuguese`` rule, so a policy
     without the ``wrong_language`` rule (v3) still flags Portuguese EN copy.
 
+    An English sentence in both columns is wrong in the Portuguese one only.
+
     When the wrong-language rule is active it reports Portuguese-looking EN, so this
     check does not report it again.
     """
@@ -329,7 +356,7 @@ def _untranslated(command: TranslationCheckCommand, field: str) -> bool:
     english = _normalized(raw_english)
     portuguese = _normalized(text_of(command.pt_payload, field))
     if len(english) >= MIN_UNTRANSLATED_COMPARE_CHARS and english == portuguese:
-        return True
+        return not reads_as_english(raw_english)
     if VIOLATION_WRONG_LANGUAGE in command.policy.rule_severities:
         return False
     return looks_portuguese(raw_english)

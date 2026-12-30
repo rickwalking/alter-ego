@@ -47,10 +47,10 @@ Feature: Whole checklist items and specific POV headings (AE-0644)
     When the bold-lead pairs are read with a 60 character title budget
     Then that lead yields no item
 
-  Scenario: A word-split title never ends on a preposition or article
+  Scenario: A key point without a title of its own is never cut into one
     Given the key point "Registre tempo gasto em atividade inesperada como alerta"
     When it is split into a title and a body
-    Then the title does not end on "em"
+    Then it gives no title and stays whole
 
   Scenario: A capital single letter is a label, not a cut
     When the item title "Plano A" is checked for a mid-phrase split

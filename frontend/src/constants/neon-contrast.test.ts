@@ -8,7 +8,8 @@ import * as neon from "./neon";
 
 const { BG_CARD, BG_DEEP, BG_SIDEBAR, TEXT_DIM, TEXT_MUTED, withAlpha } = neon;
 const WCAG_AA_BODY_TEXT = 4.5;
-const THEMES = ["neon", "neutral"] as const;
+const THEMES = ["neon", "neutral", "neutral-dark"] as const;
+const COMPANY_THEMES = ["neutral", "neutral-dark"] as const;
 
 describe("dim text contrast", () => {
   // Scenario: Dim text meets WCAG AA contrast
@@ -69,13 +70,13 @@ describe("personal studio colors", () => {
   });
 });
 
-describe("company studio colors", () => {
-  // Scenario: Insurance deployment
+describe.each(COMPANY_THEMES)("company studio colors, %s", (theme) => {
+  // Scenario: Everything stays readable in dark
   it.each(Object.keys(BADGE_COLORS) as NeonBadgeVariant[])(
     "keeps the %s badge readable",
     (variant) => {
       const { text, bg } = BADGE_COLORS[variant];
-      expect(contrast(text, [BG_CARD, bg], "neutral")).toBeGreaterThanOrEqual(
+      expect(contrast(text, [BG_CARD, bg], theme)).toBeGreaterThanOrEqual(
         WCAG_AA_BODY_TEXT,
       );
     },
@@ -84,14 +85,44 @@ describe("company studio colors", () => {
   it("keeps text on the action and danger colors readable", () => {
     for (const background of [neon.NEON_CYAN, neon.NEON_RED]) {
       expect(
-        contrast("var(--color-primary-foreground)", [background], "neutral"),
+        contrast("var(--color-primary-foreground)", [background], theme),
       ).toBeGreaterThanOrEqual(WCAG_AA_BODY_TEXT);
     }
   });
 
   it("keeps muted text readable on a selected row", () => {
     expect(
-      contrast(TEXT_MUTED, [neon.BG_ELEVATED], "neutral"),
+      contrast(TEXT_MUTED, [neon.BG_ELEVATED], theme),
     ).toBeGreaterThanOrEqual(WCAG_AA_BODY_TEXT);
+  });
+
+  it.each(["warning", "info", "destructive"])(
+    "keeps the text on a %s mark readable",
+    (name) => {
+      const mark = `rgb(var(--rgb-${name === "destructive" ? "red" : "amber"}) / 0.2)`;
+      expect(
+        contrast(`var(--color-${name}-foreground)`, [BG_CARD, mark], theme),
+      ).toBeGreaterThanOrEqual(WCAG_AA_BODY_TEXT);
+    },
+  );
+});
+
+describe("the two dark blocks", () => {
+  // Scenario: The studio follows the device
+  it("hold the same values", () => {
+    const css = readFileSync(
+      join(process.cwd(), "src/app/globals.css"),
+      "utf8",
+    );
+    const values = (choice: string): string[] => {
+      const block = css.split(`[data-appearance="${choice}"] {`)[1] ?? "";
+      return block
+        .slice(0, block.indexOf("}"))
+        .split("\n")
+        .map((line) => line.trim())
+        .filter(Boolean);
+    };
+    expect(values("dark").length).toBeGreaterThan(10);
+    expect(values("system")).toEqual(values("dark"));
   });
 });

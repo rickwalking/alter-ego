@@ -1,20 +1,27 @@
-"""The banned phrases of a studio's own voice, in texts a person wrote.
+"""The phrases of a studio's own voice: the banned ones, and those not translated.
 
 A studio with claim rules is held by them. In one without, the person decides about
-their own words, so a phrase is only named.
+their own words, so a phrase is only named. A Portuguese phrase of the voice left in
+the English text is named wherever it came from.
 """
 
 from __future__ import annotations
 
 from collections.abc import Sequence
 
+from rag_backend.domain.constants.carousel import LANGUAGE_EN, LANGUAGE_PT
+from rag_backend.domain.constants.carousel_presentation import (
+    VIOLATION_PHRASE_NOT_TRANSLATED,
+)
 from rag_backend.domain.constants.workflow_state_fields import STATE_FIELD_CLAIM_RULES
 from rag_backend.domain.slop_copy import phrases_in
+from rag_backend.domain.voice_phrases import left_phrases
 from rag_backend.modules.slide_editor.application.deck import EditorDeck
 from rag_backend.modules.slide_editor.constants import CODE_BANNED_PHRASE
 from rag_backend.modules.slide_editor.domain.models import SlideIssue, SlideWork
 
 _MESSAGE = "On your list of banned phrases: {phrases}"
+_LEFT = "Left in Portuguese: {phrases}"
 _BETWEEN = "; "
 
 
@@ -49,4 +56,27 @@ def banned_in_own_words(
     )
 
 
-__all__ = ["banned_in_own_words"]
+def left_in_english(
+    slides: Sequence[SlideWork], phrases: Sequence[str]
+) -> tuple[SlideIssue, ...]:
+    """A warning for each English text of ``slides`` that keeps one of ``phrases``."""
+    return tuple(
+        SlideIssue(
+            code=VIOLATION_PHRASE_NOT_TRANSLATED,
+            message=_LEFT.format(phrases=_BETWEEN.join(found)),
+            slide_index=slide.index,
+            locale=LANGUAGE_EN,
+            field=path,
+            blocking=False,
+        )
+        for slide in slides
+        for path, english in slide.texts.get(LANGUAGE_EN, {}).items()
+        if (
+            found := left_phrases(
+                slide.texts.get(LANGUAGE_PT, {}).get(path, ""), english, phrases
+            )
+        )
+    )
+
+
+__all__ = ["banned_in_own_words", "left_in_english"]

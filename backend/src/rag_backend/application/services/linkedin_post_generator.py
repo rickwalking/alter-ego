@@ -26,6 +26,7 @@ from rag_backend.application.services.writing_style_profile import (
     format_samples_for_prompt,
 )
 from rag_backend.domain.models import CarouselProject
+from rag_backend.domain.models.author_identity import author_identity
 from rag_backend.domain.protocols import LLMService
 from rag_backend.infrastructure.logging import get_logger
 
@@ -34,6 +35,7 @@ logger = get_logger()
 _ERR_NO_BLOG_CONTENT = "project {} has no blog content for language {!r}"
 
 LINKEDIN_MAX_CHARS = 3000
+_BYLINE_ROOM = 200
 _LANG_EN = "en"
 _LANG_PT = "pt"
 
@@ -107,13 +109,12 @@ class LinkedInPostGenerator:
         blog = _pick_blog_source(project, language)
         if not blog:
             raise ValueError(_ERR_NO_BLOG_CONTENT.format(project.id, language))
-        samples = await self._style.get_samples()
         prompt = _build_prompt(
             _PromptInput(
                 blog=blog,
                 language=language,
                 title=project.title or project.topic,
-                voice_examples=format_samples_for_prompt(samples, language),
+                voice_examples=await self._voice(project, language),
             ),
         )
         text = await self._llm.generate(
@@ -121,8 +122,14 @@ class LinkedInPostGenerator:
             temperature=0.8,
         )
         cleaned = _strip_leading_label(text).strip()
-        truncated = _truncate_on_boundary(cleaned, LINKEDIN_MAX_CHARS)
+        truncated = _truncate_on_boundary(cleaned, _room(project))
         return LinkedInPost(language=language, text=truncated)
+
+    async def _voice(self, project: CarouselProject, language: str) -> str:
+        """The owner's own posts as examples, for a carousel the owner signs."""
+        if _signs_as_persona(project):
+            return ""
+        return format_samples_for_prompt(await self._style.get_samples(), language)
 
     async def generate_both(
         self,
@@ -136,6 +143,18 @@ class LinkedInPostGenerator:
         if _pick_blog_source(project, _LANG_EN):
             en_post = await self.generate(project, _LANG_EN)
         return pt_post, en_post
+
+
+def _signs_as_persona(project: CarouselProject) -> bool:
+    persona = author_identity(project.author_identity)
+    return persona is not None and not persona.owns_studio
+
+
+def _room(project: CarouselProject) -> int:
+    """How long the text may be; a persona's signature follows it."""
+    if _signs_as_persona(project):
+        return LINKEDIN_MAX_CHARS - _BYLINE_ROOM
+    return LINKEDIN_MAX_CHARS
 
 
 def _pick_blog_source(project: CarouselProject, language: str) -> str:

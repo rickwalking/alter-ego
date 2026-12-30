@@ -18,6 +18,13 @@ from rag_backend.application.services.carousel_template.css.styles import (
 from rag_backend.application.services.carousel_template.etiqueta import (
     render_etiqueta_deck,
 )
+from rag_backend.application.services.carousel_template.families.deck import (
+    FamilyDeck,
+    render_family_deck,
+)
+from rag_backend.application.services.carousel_template.families.registry import (
+    family_of,
+)
 from rag_backend.application.services.carousel_template.helpers import (
     _build_watermark_html,
 )
@@ -39,6 +46,9 @@ from rag_backend.application.services.carousel_template.slides import (
     _render_cta_slide,
     _render_intro_slide,
     _render_summary_slide,
+)
+from rag_backend.application.services.carousel_template.source_line import (
+    with_source_line,
 )
 from rag_backend.application.services.carousel_template.strategies.cover_card import (
     cover_card_strategy,
@@ -148,17 +158,13 @@ def _build_caption_html(
         return ""
     esc = html_module.escape
     author = project.creator_name or slide_identity(project).handle
+    signed = f"<strong>{esc(author, quote=True)}</strong> " if author else ""
     hashtags = ""
     words = caption.split()
     hashtag_words = [w for w in words if w.startswith("#")]
     if hashtag_words:
         hashtags = f'<div class="caption-hashtags">{" ".join(hashtag_words)}</div>'
-    return (
-        f'<div class="caption">'
-        f"<strong>{esc(author, quote=True)}</strong> "
-        f"{esc(caption, quote=True)}{hashtags}"
-        f"</div>"
-    )
+    return f'<div class="caption">{signed}{esc(caption, quote=True)}{hashtags}</div>'
 
 
 @dataclass(frozen=True)
@@ -195,6 +201,16 @@ def _wrap_slide(ctx: SlideWrapContext) -> str:
     )
 
 
+def _drawn_by_another(deck: FamilyDeck) -> str | None:
+    """The page of a design family or of ``etiqueta``; None where neither draws it."""
+    family = family_of(deck.project)
+    if family is not None:
+        return render_family_deck(family, deck)
+    if carousel_profile(deck.project).visual.template == TEMPLATE_ETIQUETA:
+        return render_etiqueta_deck(deck.project, deck.slides, deck.language)
+    return None
+
+
 def build_carousel_html(
     project: CarouselProject,
     slides: list[SlideDict],
@@ -211,11 +227,13 @@ def build_carousel_html(
     legacy ``_render_*_slide`` functions when no registry is given.
 
     POV decks pick a layout per role, and a role contract (Radar IA v4) illustrates only
-    some slides. A profile that selects another template is drawn by that template.
+    some slides. A profile that selects another template is drawn by that template, and
+    a carousel made with a design family by that family, whatever its profile.
     """
     lang = language or project.language
-    if carousel_profile(project).visual.template == TEMPLATE_ETIQUETA:
-        return render_etiqueta_deck(project, slides, lang)
+    other = _drawn_by_another(FamilyDeck(project, slides, lang))
+    if other is not None:
+        return other
     total_slides = len(slides)
     watermark_html = _build_watermark_html(project)
     caption_html = _build_caption_html(project, language=lang)
@@ -269,6 +287,7 @@ def build_carousel_html(
             )
 
         look = drawn_look(slide)
+        inner = with_source_line(inner, slide, lang)
         slides_html += _wrap_slide(
             SlideWrapContext(
                 inner_html=styled_markup(inner, look, lang) + added_markup(slide),

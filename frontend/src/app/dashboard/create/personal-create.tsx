@@ -9,6 +9,7 @@ import {
   CreateTopicSection,
 } from "@/app/dashboard/create/create-form-sections";
 import { CreateSidebar } from "@/app/dashboard/create/create-sidebar";
+import { CreateDesignSection } from "@/app/dashboard/create/workspace/create-design-section";
 import { CreateModeSection } from "@/app/dashboard/create/workspace/create-mode-section";
 import { CreatePovSection } from "@/app/dashboard/create/workspace/create-pov-section";
 import { useDefaultPersona } from "@/app/dashboard/create/use-default-persona";
@@ -27,7 +28,7 @@ import { CreateCoverSection } from "@/app/dashboard/create/workspace/create-cove
 import {
   INITIAL_CREATE_FORM_STATE,
   isPovForm,
-  showsFormatPicker,
+  showsTemplatePicker,
   showsPhotoSection,
   wantsNewCover,
   type CreateCarouselFormState,
@@ -157,7 +158,8 @@ export function PersonalCreate(): React.ReactElement {
                 promptField={newCover ? undefined : promptField}
               />
             )}
-            {showsFormatPicker(form) && (
+            <CreateDesignSection form={form} onChange={handleChange} />
+            {showsTemplatePicker(form) && (
               <CreateTemplateSection form={form} onChange={handleChange} />
             )}
             <CreateThemeSection

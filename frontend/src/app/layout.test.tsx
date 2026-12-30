@@ -2,7 +2,8 @@
  * Gherkin: tests/features/studio-per-deployment-ae0657.feature,
  * tests/features/site-icon-ae0690.feature,
  * tests/features/link-previews-ae0675.feature,
- * tests/features/blog-link-preview-ae0746.feature
+ * tests/features/blog-link-preview-ae0746.feature,
+ * tests/features/company-dark-mode-ae0800.feature
  */
 import { existsSync } from "node:fs";
 import { join } from "node:path";
@@ -24,8 +25,22 @@ vi.mock("@/i18n/request-locale", () => ({
   getRequestLocale: () => Promise.resolve("pt"),
 }));
 
+const chosen = vi.hoisted(() => ({ cookie: undefined as string | undefined }));
+vi.mock("next/headers", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("next/headers")>()),
+  headers: () => Promise.resolve(new Headers()),
+  cookies: () =>
+    Promise.resolve({
+      get: (name: string) =>
+        name === "appearance" && chosen.cookie
+          ? { value: chosen.cookie }
+          : undefined,
+    }),
+}));
+
 interface HtmlProps {
   className?: string;
+  "data-appearance"?: string;
   "data-theme"?: string;
 }
 
@@ -51,6 +66,40 @@ describe("the theme of the page", () => {
   it("is the dark one on the personal deployment", async () => {
     const props = await htmlProps("pedro");
     expect(props["data-theme"]).toBeUndefined();
+    expect(props.className).toBe("dark");
+  });
+});
+
+describe("the appearance of the page", () => {
+  afterEach(() => {
+    chosen.cookie = undefined;
+  });
+
+  // Scenario: The choice is remembered
+  it.each(["light", "dark", "system"])(
+    "is %s from the first moment when that was chosen",
+    async (choice) => {
+      chosen.cookie = choice;
+      const props = await htmlProps("seguros-de-vida");
+      expect(props["data-appearance"]).toBe(choice);
+    },
+  );
+
+  // Scenario: A studio looks as before until somebody chooses
+  it.each([undefined, "purple"])(
+    "is light when the cookie is %s",
+    async (value) => {
+      chosen.cookie = value;
+      const props = await htmlProps("seguros-de-vida");
+      expect(props["data-appearance"]).toBe("light");
+    },
+  );
+
+  // Scenario: The personal studio stays as it is
+  it("is not set on the personal deployment", async () => {
+    chosen.cookie = "light";
+    const props = await htmlProps("pedro");
+    expect(props["data-appearance"]).toBeUndefined();
     expect(props.className).toBe("dark");
   });
 });

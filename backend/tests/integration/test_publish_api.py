@@ -132,6 +132,10 @@ async def _seed_completed_project(client: AsyncClient) -> str:
     from sqlalchemy.ext.asyncio import async_sessionmaker
 
     from rag_backend.infrastructure.database.models.carousel import CarouselProjectModel
+    from tests.integration.carousel_consolidation.helpers import (
+        create_minimal_carousel_artifacts,
+        new_output_dir,
+    )
 
     Session = async_sessionmaker(db_config.c_engine, expire_on_commit=False)
     async with Session() as session:
@@ -141,17 +145,13 @@ async def _seed_completed_project(client: AsyncClient) -> str:
         proj = await repo.get_project_by_id(UUID(project_id))
         assert proj is not None
         proj.status = CarouselStatus.COMPLETED
-        proj.output_dir = "/tmp/test-carousel-output"
+        proj.output_dir = new_output_dir()
         proj.caption = SAVED_CAPTION
         await repo.update_project(proj)
         model = await session.get(CarouselProjectModel, project_id)
         if model is not None:
             model.workflow_status = WORKFLOW_STATUS_APPROVED_FOR_PUBLISH
             await session.commit()
-
-    from tests.integration.carousel_consolidation.helpers import (
-        create_minimal_carousel_artifacts,
-    )
 
     await create_minimal_carousel_artifacts(project_id)
     return project_id

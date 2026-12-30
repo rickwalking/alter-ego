@@ -16,14 +16,17 @@ from rag_backend.infrastructure.logging import get_logger
 
 logger = get_logger()
 
+_CHOSEN_TEXTS = 'slide-text[style*="font-family"]'
 _LOAD_SCRIPT = """
-async (timeoutMs) => {
+async ({texts, timeoutMs}) => {
   const first = (node) => getComputedStyle(node).fontFamily.split(',')[0].trim();
+  const writes = (node) => [...node.childNodes]
+    .some((each) => each.nodeType === Node.TEXT_NODE && each.data.trim());
   const wanted = new Map();
-  for (const text of document.querySelectorAll('slide-text[style*="font-family"]')) {
+  for (const text of document.querySelectorAll(texts)) {
     const family = first(text);
     for (const node of [text, ...text.querySelectorAll('*')]) {
-      if (first(node) !== family) continue;
+      if (first(node) !== family || !writes(node)) continue;
       const own = getComputedStyle(node);
       const face = `${own.fontStyle} ${own.fontWeight} 16px ${family}`;
       wanted.set(face, `${wanted.get(face) ?? 'A'}${node.textContent}`);
@@ -51,9 +54,13 @@ async def open_address(page: Page, address: str) -> None:
         raise FontsUnreachableError from late
 
 
-async def load_chosen_fonts(page: Page) -> None:
-    """Load every chosen font in the weights and letters its texts need."""
-    missing = cast(list[str], await page.evaluate(_LOAD_SCRIPT, FONT_READY_TIMEOUT_MS))
+async def load_chosen_fonts(page: Page, texts: str = _CHOSEN_TEXTS) -> None:
+    """Load every font of ``texts`` in the weights and letters they need.
+
+    By default they are the texts a person chose a font for.
+    """
+    wanted = {"texts": texts, "timeoutMs": FONT_READY_TIMEOUT_MS}
+    missing = cast(list[str], await page.evaluate(_LOAD_SCRIPT, wanted))
     if missing:
         logger.warning("slide_fonts_missing", fonts=missing)
         raise FontsUnreachableError

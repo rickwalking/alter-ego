@@ -1,0 +1,44 @@
+.ig-slide-inner{--green:#0b3d2b;--mint:#b9f0c4;--hot:#ff5a1f;--cream:#fff6ea;--ink:#062619;
+  --ground:var(--green);--text:var(--mint);--accent:var(--hot);background:var(--ground);color:var(--text)}
+.mint{fill:var(--mint)}.hot{fill:var(--accent)}.ink{fill:var(--ink)}
+.axis,.rule{stroke:var(--mint);stroke-width:6;fill:none}
+.count{fill:var(--mint)}
+.strip{fill:var(--ink)}
+.source{color:var(--mint);white-space:nowrap}
+.source,.plain,.item-body{font-family:"Familjen Grotesk",sans-serif;font-weight:600;line-height:1.18}
+.figure,.item-title{font-family:"Big Shoulders Display",sans-serif;font-weight:900;line-height:.98}
+.title{text-wrap:balance}
+.words,.item-body{text-wrap:pretty}
+.words{color:var(--cream)}
+.cut .slide-artwork{clip-path:var(--shape)}
+
+[data-composition="virada"]{--ground:var(--hot);--text:var(--ink);--accent:var(--ink)}
+[data-composition="virada"] .words{color:var(--ink)}
+[data-composition="virada"] .count{fill:var(--ink)}
+
+.points{display:flex;flex-direction:column}
+.feature-item{display:flex;flex-direction:column;justify-content:center;background:var(--item-bg,none)}
+.points.table{box-shadow:0 -5px var(--mint)}
+.table .feature-item{position:relative}
+.table .feature-item::after{content:"";position:absolute;inset:auto 0 0;height:5px;background:var(--mint)}
+.beside .feature-item{flex-direction:row;align-items:center;justify-content:flex-start}
+.beside .item-title{flex:0 0 var(--first);padding-right:20px}
+.table .feature-item:last-child[data-large] .item-title{color:var(--accent)}
+.bars .feature-item{padding:0 44px 0 56px;color:var(--ink);background:var(--item-bg,var(--mint))}
+.bars .feature-item:last-child{background:var(--item-bg,var(--accent))}
+
+.figures{display:flex;flex-direction:column}
+.stat-card{position:relative;display:flex;align-items:flex-end;justify-content:space-between;
+  background:var(--item-bg,none)}
+.stat-card::before{content:"";position:absolute;inset:0 0 auto;height:5px;background:var(--mint)}
+.said{flex:0 0 350px;color:var(--cream);padding-bottom:10px}
+.value{white-space:nowrap;padding-bottom:.1em}
+.stat-card:last-child .value{color:var(--accent)}
+
+.quoted{text-wrap:balance}
+[data-composition="fala"] .title{color:var(--accent)}
+
+[data-composition="fim"]{--ground:var(--hot);--text:var(--ink);--accent:var(--ink)}
+.name,.handle,.site{white-space:nowrap}
+.closing-avatar{position:absolute;overflow:hidden}
+.closing-avatar img{width:100%;height:100%;object-fit:cover;display:block}

@@ -12,6 +12,9 @@ import re
 from collections.abc import Iterable, Mapping, Set
 from typing import TypedDict
 
+from rag_backend.application.services.carousel.emphasis_leftovers import (
+    drop_leftover_emphasis,
+)
 from rag_backend.application.services.carousel.owner_autofix_paths import map_texts
 from rag_backend.application.services.carousel.owner_autofix_text import (
     normalize_emphasis,
@@ -142,6 +145,8 @@ def _repair_text_field(
 _SENTENCE_BOUNDARY = re.compile(r"(?<=[.!?])\s+")
 _ELLIPSIS = "…"
 _FALLBACK_HEADROOM = 1
+_HEADING_TAIL_WORDS = 3
+_HEADING_TAIL_MARKS = (",", ".", "!", "?", "…")
 
 
 def _balance_inline_markup(text: str) -> str:
@@ -191,21 +196,43 @@ def _trim_body_to_budget(text: str, max_characters: int) -> str:
     return result[:max_characters]
 
 
+def _plain(text: str) -> str:
+    return re.sub(r"<[^>]+>|[*_`]", "", text).strip()
+
+
+def _is_heading_tail(rest: str) -> bool:
+    """Whether ``rest`` only ends the heading: nothing, or ", gente"."""
+    words = re.findall(r"\w+", rest)
+    ends = not words or rest.lstrip().startswith(_HEADING_TAIL_MARKS)
+    return ends and len(words) <= _HEADING_TAIL_WORDS
+
+
+def _line_without(line: str, needles: set[str]) -> str:
+    """``line`` without the repeated heading; "" when it says nothing else.
+
+    The heading in bold with one word more is still the heading: taking only its
+    words out would leave the marks and that word on the slide.
+    """
+    cleaned = line
+    for needle in needles:
+        cleaned = re.compile(re.escape(needle), re.IGNORECASE).sub(" ", cleaned)
+    if cleaned == line:
+        return line
+    if _is_heading_tail(_plain(cleaned)):
+        return ""
+    cleaned = drop_leftover_emphasis(cleaned)
+    return re.sub(r"\s{2,}", " ", cleaned).strip(" \t\n.,:;-")
+
+
 def _strip_heading_from_body(body: str, heading: str) -> str:
     """Remove the heading text repeated inside the body (case-insensitive).
 
-    Strips both the raw heading and a markup-free variant, then tidies the
-    leftover punctuation/whitespace so the body reads cleanly.
+    Strips both the raw heading and a markup-free variant, and tidies the lines that
+    had it; the other lines stay as written.
     """
-    needles = {
-        heading.strip(),
-        re.sub(r"<[^>]+>|[*_`]", "", heading).strip(),
-    }
-    cleaned = body
-    for needle in needles:
-        if needle:
-            cleaned = re.compile(re.escape(needle), re.IGNORECASE).sub(" ", cleaned)
-    cleaned = re.sub(r"\s{2,}", " ", cleaned).strip(" \t\n.,:;-")
+    needles = {needle for needle in (heading.strip(), _plain(heading)) if needle}
+    lines = [_line_without(line, needles) for line in body.splitlines()]
+    cleaned = re.sub(r"\n{3,}", "\n\n", "\n".join(lines)).strip()
     return cleaned or body
 
 

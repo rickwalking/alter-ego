@@ -10,9 +10,11 @@ from functools import partial
 import structlog
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from rag_backend.application.services.carousel_template.families.registry import (
+    drawn_template,
+)
 from rag_backend.domain.models.slide_look import SlideLook
 from rag_backend.domain.protocols import ExportConfig
-from rag_backend.modules.business_profile import carousel_profile
 from rag_backend.modules.slide_editor.application.deck import EditorDeck
 from rag_backend.modules.slide_editor.application.drafts import SlideDrafts
 from rag_backend.modules.slide_editor.application.drawing import drawing_file
@@ -92,7 +94,7 @@ def _export_config(deck: EditorDeck) -> ExportConfig:
     return ExportConfig(
         policy_version=project.presentation_policy_version,
         slide_count=len(deck.records),
-        template=carousel_profile(project).visual.template,
+        template=drawn_template(project),
     )
 
 

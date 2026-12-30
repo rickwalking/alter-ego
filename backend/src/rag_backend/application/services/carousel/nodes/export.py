@@ -27,6 +27,9 @@ from rag_backend.application.services.carousel.types import (
     slides_data_for_language,
 )
 from rag_backend.application.services.carousel_template import CarouselTemplateBuilder
+from rag_backend.application.services.carousel_template.families.registry import (
+    drawn_template,
+)
 from rag_backend.application.services.carousel_template.strategies.registry import (
     SlideLayoutRegistry,
 )
@@ -139,7 +142,7 @@ async def render_language(
     standard = ExportConfig(
         policy_version=config.project.presentation_policy_version,
         slide_count=len(config.slides_data) or config.project.slide_count,
-        template=profile.visual.template,
+        template=drawn_template(config.project),
         slop_colors=_slop_colors(profile),
     )
     try:

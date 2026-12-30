@@ -133,6 +133,17 @@ class SlideValidationReportResponse(BaseModel):
     violations: list[SlideValidationViolationResponse] = Field(default_factory=list)
 
 
+class FinalReviewResponse(BaseModel):
+    """What the reviewer found on the finished carousel.
+
+    ``points`` are for a person to look at and hold nothing. ``not_checked`` names the
+    checks that could not run: without points it is only clean when this is empty.
+    """
+
+    points: list[SlideValidationViolationResponse] = Field(default_factory=list)
+    not_checked: list[str] = Field(default_factory=list)
+
+
 class SlideImagePrompt(BaseModel):
     """Image-generation prompt preview for one carousel slide."""
 
@@ -262,6 +273,13 @@ class EditorialWorkflowStateResponse(BaseModel):
     )
     presentation_validation: SlideValidationReportResponse | None = None
     content_gate_validation: SlideValidationReportResponse | None = None
+    final_review: FinalReviewResponse | None = Field(
+        default=None,
+        description=(
+            "The points the reviewer found and the checks that could not run. Only "
+            "while the finished carousel waits for its approval."
+        ),
+    )
     design_recovery_hint: str | None = None
     run_started_at: datetime | None = None
     run_stage: str | None = None
@@ -293,6 +311,7 @@ __all__ = [
     "EditorialWorkflowResumeRequest",
     "EditorialWorkflowStartRequest",
     "EditorialWorkflowStateResponse",
+    "FinalReviewResponse",
     "LocalizedSlideReview",
     "PhaseFeedbackHistoryEntryResponse",
     "ReviewAction",

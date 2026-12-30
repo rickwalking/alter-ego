@@ -39,7 +39,11 @@ export const carouselAutopilotSchema = z.object({
 });
 
 /** `GET /api/studio-team/autopilot/default`. */
-export const autopilotSwitchSchema = z.object({ is_on: z.boolean() });
+export const autopilotSwitchSchema = z.object({
+  is_on: z.boolean(),
+  /** False where the owner did not allow the company the autopilot. */
+  is_allowed: z.boolean(),
+});
 
 export type AutopilotState = (typeof AUTOPILOT_STATES)[number];
 export type CarouselAutopilot = z.infer<typeof carouselAutopilotSchema>;

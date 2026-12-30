@@ -1,9 +1,11 @@
-"""Add the business profile columns to ``carousel_projects`` on prod.
+"""Add the business profile, author and design columns on prod.
 
 Prod does not run Alembic on deploy and bootstraps with ``create_all``, which
 never adds a column to an existing table, so the columns of revision
-``f6a7b8c9d0e2`` reach prod through this one-shot, run by the deploy. Both are
-nullable without a default: no table rewrite, and NULL means a personal carousel.
+``f6a7b8c9d0e2``, ``a3d9f1c6e274`` and ``b4e0a2d7f385`` reach prod through this
+one-shot, run by the deploy. All are nullable without a default: no table rewrite,
+and NULL means a personal carousel, one that signs as its studio, or one drawn with
+its studio's template.
 
 ``ADD COLUMN IF NOT EXISTS`` makes a second run a no-op, and a short lock timeout
 makes a hand run with the stack up fail fast. A database without the table
@@ -24,7 +26,17 @@ logger = structlog.get_logger(__name__)
 PROJECTS_TABLE = "carousel_projects"
 KEY_COLUMN = "business_profile_key"
 SNAPSHOT_COLUMN = "business_profile_snapshot"
-COLUMN_DDL = {KEY_COLUMN: "VARCHAR(40) NULL", SNAPSHOT_COLUMN: "JSON NULL"}
+AUTHOR_COLUMN = "author_identity"
+DESIGN_COLUMN = "visual_template"
+COLUMN_DDL = {
+    KEY_COLUMN: "VARCHAR(40) NULL",
+    SNAPSHOT_COLUMN: "JSON NULL",
+    AUTHOR_COLUMN: "JSON NULL",
+    DESIGN_COLUMN: "VARCHAR(40) NULL",
+}
+PERSONAS_TABLE = "persona_profiles"
+PERSONA_COLUMN = "public_identity"
+TABLES = {PROJECTS_TABLE: COLUMN_DDL, PERSONAS_TABLE: {PERSONA_COLUMN: "JSON NULL"}}
 POSTGRES_DIALECT = "postgresql"
 REPORT_PREFIX = "business profile columns"
 
@@ -33,12 +45,15 @@ _PRESENT_SQL = text(
     " WHERE table_schema = current_schema() AND table_name = :table"
 )
 _LOCK_TIMEOUT_SQL = text("SET LOCAL lock_timeout = '5s'")
-_ADD_COLUMNS_SQL = text(
-    f"ALTER TABLE {PROJECTS_TABLE} "
-    + ", ".join(
-        f"ADD COLUMN IF NOT EXISTS {name} {ddl}" for name, ddl in COLUMN_DDL.items()
+_ADD_COLUMNS_SQL = {
+    table: text(
+        f"ALTER TABLE {table} "
+        + ", ".join(
+            f"ADD COLUMN IF NOT EXISTS {name} {ddl}" for name, ddl in columns.items()
+        )
     )
-)
+    for table, columns in TABLES.items()
+}
 
 
 @dataclass(frozen=True)
@@ -57,25 +72,36 @@ class ProfileColumnsReport:
         return () if self.applied else self.absent or ()
 
 
-async def _absent(conn: AsyncConnection) -> tuple[str, ...] | None:
-    rows = await conn.execute(_PRESENT_SQL, {"table": PROJECTS_TABLE})
-    present = set(rows.scalars())
-    if not present:
+async def _absent(conn: AsyncConnection) -> dict[str, tuple[str, ...]]:
+    """The columns each existing table lacks; a table that is not there is left out."""
+    found: dict[str, tuple[str, ...]] = {}
+    for table, columns in TABLES.items():
+        rows = await conn.execute(_PRESENT_SQL, {"table": table})
+        present = set(rows.scalars())
+        if present:
+            found[table] = tuple(name for name in columns if name not in present)
+    return found
+
+
+def _names(absent: dict[str, tuple[str, ...]]) -> tuple[str, ...] | None:
+    if PROJECTS_TABLE not in absent:
         return None
-    return tuple(name for name in COLUMN_DDL if name not in present)
+    return tuple(name for names in absent.values() for name in names)
 
 
 async def add_columns(engine: AsyncEngine) -> ProfileColumnsReport:
-    """Add the absent columns in one statement."""
+    """Add the absent columns, one statement for each table."""
     if engine.dialect.name != POSTGRES_DIALECT:
         return ProfileColumnsReport()
     async with engine.begin() as conn:
         absent = await _absent(conn)
-        if absent:
-            await conn.execute(_LOCK_TIMEOUT_SQL)
-            await conn.execute(_ADD_COLUMNS_SQL)
-    logger.info("business_profile_columns_applied", added=list(absent or ()))
-    return ProfileColumnsReport(absent=absent, applied=True)
+        for table, names in absent.items():
+            if names:
+                await conn.execute(_LOCK_TIMEOUT_SQL)
+                await conn.execute(_ADD_COLUMNS_SQL[table])
+    added = _names(absent)
+    logger.info("business_profile_columns_applied", added=list(added or ()))
+    return ProfileColumnsReport(absent=added, applied=True)
 
 
 async def check_columns(engine: AsyncEngine) -> ProfileColumnsReport:
@@ -83,7 +109,7 @@ async def check_columns(engine: AsyncEngine) -> ProfileColumnsReport:
     if engine.dialect.name != POSTGRES_DIALECT:
         return ProfileColumnsReport()
     async with engine.connect() as conn:
-        return ProfileColumnsReport(absent=await _absent(conn))
+        return ProfileColumnsReport(absent=_names(await _absent(conn)))
 
 
 def describe(report: ProfileColumnsReport) -> str:

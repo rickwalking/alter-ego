@@ -87,8 +87,8 @@ class SlideShortener:
 class SlideFixTools:
     """The models, the optional voice scorer and the persona style guide.
 
-    With ``notes`` the rewriter also reads what the judge asked to change. Only a
-    company's carousel has them. ``shortener`` cuts what a rewrite left over its limit.
+    With ``notes`` the rewriter also reads what the judge asked to change. The
+    first personal modes have none. ``shortener`` cuts what a rewrite left over its limit.
     """
 
     rewriter: SlideRewriter

@@ -5,7 +5,7 @@ export const INSURANCE_PROFILE: BusinessProfile = {
   key: "seguros-de-vida",
   display_name: "Seguros de Vida",
   status: "draft",
-  modes: ["educational", "news_analysis"],
+  modes: ["educational", "news_analysis", "curiosities"],
   default_mode: "educational",
   voice_mode: "institutional",
   persona_name: "Seguros de Vida",

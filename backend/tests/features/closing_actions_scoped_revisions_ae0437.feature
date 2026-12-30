@@ -29,7 +29,7 @@ Feature: Closing actions are generated and repaired, and revisions stay in scope
   Scenario: Real actions win over features
     Given a closing payload with 3 actions and 3 features
     When the closing key is restored
-    Then the payload is unchanged
+    Then only the actions are left
 
   # --- B: deterministic repair of missing structure ----------------------
 

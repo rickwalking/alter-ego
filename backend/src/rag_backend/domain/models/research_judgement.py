@@ -3,8 +3,13 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from enum import StrEnum
+
+from rag_backend.domain.models.source_page import SourcePage
 
 MAX_RESEARCH_QUESTIONS = 3
+MAX_CORRECTIONS = 8
+CORRECTION_MAX_CHARS = 300
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -39,9 +44,47 @@ class ResearchWish:
     said: str = ""
 
 
+class WishMet(StrEnum):
+    """How much of what a person asked for the research has."""
+
+    ALL = "all"
+    PART = "part"
+    NONE = "none"
+
+
+@dataclass(frozen=True, kw_only=True)
+class ResearchToSettle:
+    """The finished research, read once more before anybody writes from it.
+
+    ``wish`` is what a person wrote about the research as it was before, and ``earlier``
+    are the corrections that already hold. ``pages`` are the texts of the sources.
+    """
+
+    topic: str
+    brief: str
+    facts: str
+    wish: str = ""
+    earlier: tuple[str, ...] = ()
+    pages: tuple[SourcePage, ...] = ()
+
+
+@dataclass(frozen=True)
+class SettledResearch:
+    """What every text must respect, how much of the wish is met, and what to say."""
+
+    corrections: tuple[str, ...] = ()
+    met: WishMet = WishMet.ALL
+    said: str = ""
+
+
 __all__ = [
+    "CORRECTION_MAX_CHARS",
+    "MAX_CORRECTIONS",
     "MAX_RESEARCH_QUESTIONS",
     "ResearchToJudge",
+    "ResearchToSettle",
     "ResearchWish",
+    "SettledResearch",
     "SourceFit",
+    "WishMet",
 ]

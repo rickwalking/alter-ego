@@ -247,7 +247,7 @@ async def _tools(request: SlideFixRequest, llm: BaseChatModel) -> SlideFixTools:
             shortener=SlideShortener(fitter),
         )
     agent = PersonaAgent(persona, llm, prompts)
-    notes = None if prompts.pack == PROMPT_PACK_LEGACY else VoiceNotes()
+    notes = None if prompts.mode_pack == PROMPT_PACK_LEGACY else VoiceNotes()
     return SlideFixTools(
         rewriter=rewriter,
         scorer=_PersonaScorer(agent, _fallback_judge(agent), notes),

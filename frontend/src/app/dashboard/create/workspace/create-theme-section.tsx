@@ -3,7 +3,10 @@
 import { useTranslations } from "next-intl";
 import { LIGHT_THEME_IMAGE_PRESET, IMAGE_PRESETS } from "@/constants/create";
 import { NEON_CYAN, TEXT_MUTED } from "@/constants/neon";
-import type { CreateCarouselFormState } from "@/app/dashboard/create/types";
+import {
+  showsTemplatePicker,
+  type CreateCarouselFormState,
+} from "@/app/dashboard/create/types";
 import {
   findThemeMode,
   type ThemeOption,
@@ -57,7 +60,7 @@ export function CreateThemeSection({
   return (
     <div style={sectionCardStyle}>
       <div style={sectionHeaderStyle}>
-        <SectionNumber num={3} />
+        <SectionNumber num={showsTemplatePicker(form) ? 4 : 3} />
         {t("form.sectionTheme")}
       </div>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
