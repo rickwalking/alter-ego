@@ -10,7 +10,7 @@ from rag_backend.domain.constants.rule_kinds import (
 )
 
 _PT_MAY = (
-    r"(?:pode|podem|poder[áã]o?|poderia|poderiam|possa|possam|podia|podiam|pôde|puderam"
+    r"(?:pode|podem|poder[áã]o?|possa|possam|podia|podiam|pôde|puderam"
     r"|puder|puderem|pudesse|pudessem)"
 )
 _PT_LOOK = (
@@ -46,7 +46,7 @@ RULE_WORDS_PT: RuleWords = (
             r"não (?:\w+ )?tod[oa]s?",
         ),
     ),
-    (RuleKind.SOME, (r"alguns", r"algumas", r"cert[oa]s", r"parte d[aeo]s?")),
+    (RuleKind.SOME, (r"alguns", r"algumas", r"cert[oa]s")),
     (RuleKind.LIKELY, (r"provavelmente", r"prová(?:vel|veis)")),
     (RuleKind.RARELY, (r"raramente", r"dificilmente", r"quase nunca", r"improváve\w+")),
     (
@@ -98,6 +98,7 @@ RULE_WORDS_PT: RuleWords = (
             r"ilícit\w+",
         ),
     ),
+    (RuleKind.COULD_NOT, (r"não (?:se )?poderiam?",)),
     (RuleKind.MAY_NOT, (rf"{_PT_MAY} não",)),
     (
         RuleKind.AT_MOST,
@@ -127,7 +128,7 @@ RULE_WORDS_PT: RuleWords = (
         RuleKind.EVEN_IF,
         (r"mesmo (?:se|que|quando)", r"ainda que", r"embora", r"apesar de"),
     ),
-    (RuleKind.AS_LONG, (r"enquanto", r"até que", r"durante")),
+    (RuleKind.AS_LONG, (r"enquanto", r"até que")),
     (
         RuleKind.CONDITION,
         (
@@ -143,7 +144,7 @@ RULE_WORDS_PT: RuleWords = (
             r"(?<!\bo )(?<!\bum )(?<!\bao )(?<!\bdo )(?<!\bno )(?<!\bem )(?<!\bcada )"
             r"(?<!\besse )(?<!\beste )(?<!\bseu )(?<!\bnesse )(?<!\bneste )"
             r"caso(?! d[aeo]s?\b)",
-            r"quando",
+            r"quando(?= (?:há|haja|houver|não|nenhum\w*|for|forem|existir|tiver\w*)\b)",
         ),
     ),
     (
@@ -207,14 +208,15 @@ RULE_WORDS_PT: RuleWords = (
         (
             _PT_MAY,
             r"poder",
-            r"talvez",
             r"(?:é|são|seja) permitid\w+",
             r"possíve(?:l|is)",
             r"possivelmente",
-            r"permit(?:e|em|ia|iu|irá|iria)",
             r"dá para",
         ),
     ),
+    (RuleKind.WHEN, (r"quando",)),
+    (RuleKind.ENABLES, (r"permit(?:e|em|ia|iu|irá|iria)",)),
+    (RuleKind.COULD, (r"poderiam?", r"talvez")),
     (
         RuleKind.ONLY,
         (
@@ -249,6 +251,6 @@ ABSOLUTE_WORDS_PT: AbsoluteWords = (
     ),
     (AbsoluteKind.NEVER, (r"nunca", r"jamais", r"em nenhum(?:a)? (?:caso|hipótese)")),
 )
-DOUBLE_NEGATION_PT = r"(\bnão\b[^.!?;:,]*?)\b(?:nenhum\w*|ninguém)\b"
+DOUBLE_NEGATION_PT = r"(\bnão\b[^.!?;:,\n]*?)\b(?:nenhum\w*|ninguém)\b"
 
 __all__ = ["ABSOLUTE_WORDS_PT", "DOUBLE_NEGATION_PT", "RULE_WORDS_PT"]

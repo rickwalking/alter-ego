@@ -9,7 +9,7 @@ from rag_backend.domain.constants.rule_kinds import (
     RuleWords,
 )
 
-_EN_MAY = r"(?:may|can|could|might)"
+_EN_MAY = r"(?:may|can)"
 _EN_LOOK = (
     r"(?:check|see|know|ask|find out|verify|confirm|look|tell|learn|understand"
     r"|show|identif|say)\w*"
@@ -36,7 +36,7 @@ RULE_WORDS_EN: RuleWords = (
             r"not (?:all|every|everyone|everybody|everything)",
         ),
     ),
-    (RuleKind.SOME, (r"some", r"certain", r"a few", r"part of")),
+    (RuleKind.SOME, (r"some", r"a few")),
     (RuleKind.LIKELY, (r"likely", r"probabl[ey]")),
     (RuleKind.RARELY, (r"unlikely", r"rarely", r"hardly", r"seldom", r"almost never")),
     (
@@ -71,8 +71,8 @@ RULE_WORDS_EN: RuleWords = (
         (
             r"cannot",
             r"can't",
-            r"(?:can|must|shall|could) not",
-            r"(?:mustn't|shan't|couldn't)",
+            r"(?:can|must|shall) not",
+            r"(?:mustn't|shan't)",
             r"(?:no|none|nobody|no one|neither|nor|never)"
             rf"(?: [\w'-]+){{0,7}} {_EN_MAY}",
             rf"{_EN_MAY} (?:never|no longer)",
@@ -88,7 +88,8 @@ RULE_WORDS_EN: RuleWords = (
             r"unlawful",
         ),
     ),
-    (RuleKind.MAY_NOT, (r"(?:may|might) not",)),
+    (RuleKind.COULD_NOT, (r"(?:might|could) not", r"(?:mightn't|couldn't)")),
+    (RuleKind.MAY_NOT, (r"may not",)),
     (
         RuleKind.AT_MOST,
         (
@@ -105,7 +106,7 @@ RULE_WORDS_EN: RuleWords = (
         (r"unless", r"except\w*", r"save for", r"other than", r"apart from"),
     ),
     (RuleKind.EVEN_IF, (r"even (?:if|when)", r"although", r"even though", r"despite")),
-    (RuleKind.AS_LONG, (r"while", r"until", r"during")),
+    (RuleKind.AS_LONG, (r"while", r"until")),
     (
         RuleKind.CONDITION,
         (
@@ -117,7 +118,7 @@ RULE_WORDS_EN: RuleWords = (
             r"subject to",
             r"depend\w*",
             r"if",
-            r"when",
+            r"when(?= (?:there|not|no|any)\b)",
             r"should there be",
         ),
     ),
@@ -176,14 +177,13 @@ RULE_WORDS_EN: RuleWords = (
         RuleKind.HEDGE,
         (
             rf"(?<!\bin )(?<!\bof )(?<!\ba ){_EN_MAY}",
-            r"perhaps",
-            r"maybe",
             r"possibl[ey]",
             r"(?:allowed|permitted)",
-            r"allows?",
-            r"permits?",
         ),
     ),
+    (RuleKind.WHEN, (r"when",)),
+    (RuleKind.ENABLES, (r"allows?", r"permits?")),
+    (RuleKind.COULD, (r"might", r"could", r"perhaps", r"maybe")),
     (RuleKind.ONLY, (r"only", r"solely", r"exclusively")),
 )
 

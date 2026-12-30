@@ -43,13 +43,15 @@ _WORDS: dict[str, tuple[RuleWords, AbsoluteWords]] = {
 _DENIALS = frozenset({
     RuleKind.BAN,
     RuleKind.MAY_NOT,
+    RuleKind.COULD_NOT,
     RuleKind.WAIVED,
     RuleKind.VOID,
     RuleKind.LOSS,
     RuleKind.EXCLUDED,
     RuleKind.NEGATION,
 })
-_NOT_COMPARED = frozenset({RuleKind.NEUTRAL, RuleKind.NEGATION})
+_STANDS_IN = {RuleKind.CONDITION: RuleKind.WHEN, RuleKind.HEDGE: RuleKind.ENABLES}
+_NOT_COMPARED = frozenset({RuleKind.NEUTRAL, RuleKind.NEGATION, *_STANDS_IN.values()})
 _FREQUENCY = frozenset({
     RuleKind.NEUTRAL,
     RuleKind.SOMETIMES,
@@ -154,12 +156,24 @@ def _of(found: Sequence[_Found], kinds: frozenset[RuleKind]) -> list[_Found]:
     return [each for each in found if each.kind in kinds]
 
 
+def _lost_of(
+    kind: RuleKind, before: Sequence[_Found], after: Sequence[_Found]
+) -> list[_Found]:
+    """The words of a kind that went, unless a looser wording took their place.
+
+    "When" may replace an "if". It often tells only a time, so its own loss is none.
+    """
+    lost = _missing(_of(before, frozenset({kind})), _of(after, frozenset({kind})))
+    looser = frozenset({kind, _STANDS_IN.get(kind, kind)})
+    return lost if len(_of(after, looser)) < len(_of(before, looser)) else []
+
+
 def _lost_in(before: str, after: str, words: RuleWords) -> list[_Found]:
     old, new = _rules_of(before, words), _rules_of(after, words)
     lost: list[_Found] = []
     for kind in RuleKind:
         if kind not in _NOT_COMPARED:
-            lost += _missing(_of(old, frozenset({kind})), _of(new, frozenset({kind})))
+            lost += _lost_of(kind, old, new)
     if any(each.kind in _DENIALS for each in lost):
         return lost
     return lost + _missing(_of(old, _DENIALS), _of(new, _DENIALS))

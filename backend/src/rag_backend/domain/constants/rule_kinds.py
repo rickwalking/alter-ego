@@ -18,6 +18,7 @@ class RuleKind(StrEnum):
     WAIVED = "waived"
     BAN = "ban"
     MAY_NOT = "may_not"
+    COULD_NOT = "could_not"
     AT_MOST = "at_most"
     AT_LEAST = "at_least"
     EXCEPTION = "exception"
@@ -30,6 +31,9 @@ class RuleKind(StrEnum):
     NEGATION = "negation"
     ADVICE = "advice"
     HEDGE = "hedge"
+    COULD = "could"
+    WHEN = "when"
+    ENABLES = "enables"
     ONLY = "only"
 
 
