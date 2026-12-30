@@ -17,10 +17,13 @@ _SENTENCE = re.compile(r"(?<=[.!?:])\s+|\n+")
 
 @dataclass(frozen=True)
 class FactChanges:
-    """The names and numbers a rewrite lost, and the ones nobody gave it."""
+    """What a rewrite lost, and what nobody gave it: names, numbers and rule words."""
 
     lost: tuple[str, ...] = ()
     added: tuple[str, ...] = ()
+
+    def __add__(self, other: FactChanges) -> FactChanges:
+        return FactChanges(self.lost + other.lost, self.added + other.added)
 
     def __bool__(self) -> bool:
         return bool(self.lost or self.added)

@@ -37,7 +37,7 @@ persona:
 editorial:
   modes: [educational, news_analysis, curiosities]
   default_mode: educational
-  prompt_pack: business/v5
+  prompt_pack: business/v6
   audience: "Adultos que já têm ou estão pensando em um seguro de vida, inclusive o da empresa"
   topics: [quem recebe, o que a apólice cobre, carência, declaração de saúde, prazos da seguradora, seguro da empresa]
   cta:

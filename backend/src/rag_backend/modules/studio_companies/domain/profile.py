@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from rag_backend.domain.constants.prompt_packs import PROMPT_PACK_STUDIO_V2
 from rag_backend.modules.business_profile import (
     BusinessProfile,
     VoiceMode,
@@ -85,7 +86,7 @@ def studio_profile(key: str, answers: StudioAnswers) -> BusinessProfile:
         "editorial": {
             "modes": ["educational", "news_analysis", "curiosities"],
             "default_mode": "educational",
-            "prompt_pack": "studio/v1",
+            "prompt_pack": PROMPT_PACK_STUDIO_V2,
             "audience": answers.audience,
             "topics": [answers.about],
             "cta": _CTA,

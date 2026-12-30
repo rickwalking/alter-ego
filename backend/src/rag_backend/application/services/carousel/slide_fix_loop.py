@@ -40,6 +40,11 @@ from rag_backend.application.services.carousel.slide_fix_casing import (
     MarkerClear,
     clear_rewritten_casing_markers,
 )
+from rag_backend.application.services.carousel.slide_fix_kept import (
+    changed_text,
+    held_by_voice,
+    shortened_rules,
+)
 from rag_backend.application.services.carousel.slide_fix_length import (
     Rewritten,
     length_issues,
@@ -229,16 +234,26 @@ async def _candidate(
     return clear_rewritten_casing_markers(candidate, clear)
 
 
+def _unusable() -> tuple[str, SlideIssue]:
+    return ATTEMPT_UNPARSEABLE, SlideIssue(
+        code=ISSUE_MODEL_UNPARSEABLE, message=_MESSAGE_UNPARSEABLE
+    )
+
+
 async def _one_attempt(state: _State, ctx: LoopContext, stage: FixStage) -> _State:
     """A provider, timeout or scorer failure counts as an attempt."""
     try:
         candidate = await _candidate(state, ctx, stage)
         if candidate is None:
-            unusable = SlideIssue(
-                code=ISSUE_MODEL_UNPARSEABLE, message=_MESSAGE_UNPARSEABLE
-            )
-            return _failed(state, stage.role, (ATTEMPT_UNPARSEABLE, unusable))
+            return _failed(state, stage.role, _unusable())
+        voice_only = held_by_voice(state.target, ctx.tools.prompts)
+        if voice_only and (
+            changed := changed_text(state.target, candidate, ctx.deck.state)
+        ):
+            return _failed(state, stage.role, changed)
         evaluated = await _evaluate(candidate, state, ctx)
+        if voice_only and (cut := shortened_rules(state.target, evaluated)):
+            return _failed(state, stage.role, cut)
     except Exception as exc:
         message = _MESSAGE_MODEL_ERROR.format(error=type(exc).__name__)
         error = SlideIssue(code=ISSUE_MODEL_ERROR, message=message)
