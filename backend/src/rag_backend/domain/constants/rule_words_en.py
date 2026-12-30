@@ -200,9 +200,7 @@ ABSOLUTE_WORDS_EN: AbsoluteWords = (
     (
         AbsoluteKind.GUARANTEE,
         (
-            r"(?<!\bthe )(?<!\ba )(?<!\bof )guarantees?",
-            r"guaranteed",
-            r"guaranteeing",
+            r"guarant(?:ee|or|y)\w*",
             r"ensur\w+",
             r"assures?",
             r"certainly",

@@ -85,6 +85,7 @@ _SOFTENED_PT = [
     ("Geralmente não há taxa.", "Não há taxa."),
 ]
 _HARDENED_PT = [
+    ("O plano cobre reparos.", "A garantia cobre reparos."),
     ("A cobertura vale na troca.", "A cobertura sempre vale na troca."),
     ("O contrato prevê o reembolso.", "O contrato garante o reembolso."),
     ("A loja não cobra taxa.", "A loja nunca cobra taxa."),
@@ -158,6 +159,7 @@ _SOFTENED_EN = [
     ("Time stops while they review it.", "Time stops in the review."),
 ]
 _HARDENED_EN = [
+    ("The plan covers repairs.", "A guarantee covers repairs."),
     ("Cover applies.", "Cover always applies."),
     ("The contract provides a refund.", "The contract guarantees a refund."),
     ("The store does not charge.", "The store never charges."),

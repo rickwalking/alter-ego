@@ -243,7 +243,7 @@ ABSOLUTE_WORDS_PT: AbsoluteWords = (
     (
         AbsoluteKind.GUARANTEE,
         (
-            r"garant(?!ias?\b|id)\w+",
+            r"garant(?!id)\w+",
             r"(?:é|são|está|estão|fica|ficam|seja) garantid\w+",
             r"assegur(?!ad)\w+",
             r"com certeza",
