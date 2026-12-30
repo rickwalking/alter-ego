@@ -17,9 +17,11 @@ _RELEASED = {
     "business/v3": "769ecf262935e011e028ac8bd971e2794d87702e7daded2d96ffe4bdae6171a6",
     "business/v4": "1d267051c88f02160d03f08912b03c5c49b1358fe9c71300b00f1e9b05b429e4",
     "business/v5": "a9222f5a0f84933c58c4c1fdd9dd58e9549597fbe161e6e8902f72f9dd5d7b1d",
+    "business/v6": "a7af961e77c7f92de7db8a21520533a6dac80ece83f7962301950d6288396070",
     "legacy": "ce9d8dfcca94433ab90e9473ea49b7f40e481395e03b70361fd8d19b24c3a38d",
     "personal/v1": "551f7e20a574af35d02f9cfd2bf2c51b26f05740c98ae7e0a22cff81475d65ca",
     "studio/v1": "ed2f230c065dede3d0fd579bd91f6cdacda3765c9647daf1c1290f133e57336a",
+    "studio/v2": "f33f7739eef349d51f8d04020ba1170b495caed94be46c159d2c3366cbfe1594",
 }
 _HINT = (
     "These prompt packs differ from their recorded digest. A released pack must not "
@@ -66,6 +68,7 @@ def test_an_edited_prompt_file_is_caught(copied_prompts: Path) -> None:
         "business/v3",
         "business/v4",
         "business/v5",
+        "business/v6",
         "personal/v1",
     }
 

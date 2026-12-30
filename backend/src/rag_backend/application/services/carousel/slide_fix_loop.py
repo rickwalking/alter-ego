@@ -36,6 +36,10 @@ from rag_backend.application.services.carousel.owner_autofix_plan import plan_au
 from rag_backend.application.services.carousel.persona_slide_scoring import (
     voice_text,
 )
+from rag_backend.application.services.carousel.slide_fix_afresh import (
+    changed_facts_issue,
+    told_afresh,
+)
 from rag_backend.application.services.carousel.slide_fix_casing import (
     MarkerClear,
     clear_rewritten_casing_markers,
@@ -82,6 +86,7 @@ from rag_backend.application.services.carousel.slide_fix_types import (
     SlideTarget,
 )
 from rag_backend.domain.constants.slide_fix import (
+    ATTEMPT_CHANGED_FACTS,
     ATTEMPT_FIXED,
     ATTEMPT_MODEL_ERROR,
     ATTEMPT_STILL_FAILING,
@@ -229,15 +234,29 @@ async def _candidate(
     return clear_rewritten_casing_markers(candidate, clear)
 
 
+def _unusable() -> tuple[str, SlideIssue]:
+    return ATTEMPT_UNPARSEABLE, SlideIssue(
+        code=ISSUE_MODEL_UNPARSEABLE, message=_MESSAGE_UNPARSEABLE
+    )
+
+
+def _changed_facts(
+    candidate: dict[str, object], state: _State, ctx: LoopContext
+) -> SlideIssue | None:
+    if not told_afresh(state.target, ctx.tools.prompts):
+        return None
+    return changed_facts_issue(state.target, candidate, ctx.deck.state)
+
+
 async def _one_attempt(state: _State, ctx: LoopContext, stage: FixStage) -> _State:
     """A provider, timeout or scorer failure counts as an attempt."""
     try:
         candidate = await _candidate(state, ctx, stage)
         if candidate is None:
-            unusable = SlideIssue(
-                code=ISSUE_MODEL_UNPARSEABLE, message=_MESSAGE_UNPARSEABLE
-            )
-            return _failed(state, stage.role, (ATTEMPT_UNPARSEABLE, unusable))
+            return _failed(state, stage.role, _unusable())
+        changed = _changed_facts(candidate, state, ctx)
+        if changed is not None:
+            return _failed(state, stage.role, (ATTEMPT_CHANGED_FACTS, changed))
         evaluated = await _evaluate(candidate, state, ctx)
     except Exception as exc:
         message = _MESSAGE_MODEL_ERROR.format(error=type(exc).__name__)

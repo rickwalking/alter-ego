@@ -10,10 +10,12 @@ PROMPT_PACK_BUSINESS_V2 = "business/v2"
 PROMPT_PACK_BUSINESS_V3 = "business/v3"
 PROMPT_PACK_BUSINESS_V4 = "business/v4"
 PROMPT_PACK_BUSINESS_V5 = "business/v5"
+PROMPT_PACK_BUSINESS_V6 = "business/v6"
 PROMPT_PACK_PERSONAL_V1 = "personal/v1"
 PROMPT_PACK_AUTHOR = "author/v1"
 """The personal prompts without the owner's trade; no profile names this pack."""
 PROMPT_PACK_STUDIO_V1 = "studio/v1"
+PROMPT_PACK_STUDIO_V2 = "studio/v2"
 ANY_MODE = "*"
 
 
@@ -46,8 +48,10 @@ __all__ = [
     "PROMPT_PACK_BUSINESS_V3",
     "PROMPT_PACK_BUSINESS_V4",
     "PROMPT_PACK_BUSINESS_V5",
+    "PROMPT_PACK_BUSINESS_V6",
     "PROMPT_PACK_LEGACY",
     "PROMPT_PACK_PERSONAL_V1",
     "PROMPT_PACK_STUDIO_V1",
+    "PROMPT_PACK_STUDIO_V2",
     "PromptCapability",
 ]

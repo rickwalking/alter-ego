@@ -39,7 +39,7 @@ pytestmark = pytest.mark.unit
 
 _ALL_PARTS = AvailableParts(
     modes=frozenset({"educational", "news_analysis", "curiosities"}),
-    prompt_packs=frozenset({"business/v5"}),
+    prompt_packs=frozenset({"business/v6"}),
     templates=frozenset({"etiqueta"}),
     slop_gates=frozenset({"blocking"}),
     compliance_gates=frozenset({"life_insurance/v1"}),

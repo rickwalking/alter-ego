@@ -27,8 +27,8 @@ from rag_backend.domain.constants.prompt_packs import PromptCapability
 from rag_backend.domain.models.prompt_scope import PackVoice, PromptScope
 from rag_backend.modules.business_profile.constants import AVAILABLE_PROMPT_PACKS
 
-_PACK = "business/v5"
-_STUDIO = "studio/v1"
+_PACK = "business/v6"
+_STUDIO = "studio/v2"
 _EDUCATIONAL = ("hook", "overview", "rule", "rule", "rule", "twist", "save", "cta")
 _NEWS = ("hook", "news", "impact", "impact", "impact", "twist", "verdict", "cta")
 _FORBIDDEN = re.compile(
@@ -97,6 +97,13 @@ def _values(capability: PromptCapability, role: str) -> dict[str, object]:
             "title": "Troca",
             "slide_headings": [(1, "A nota sumiu. E agora?")],
             "cta_goal": "follow",
+        }
+    if capability is PromptCapability.VOICE_REWRITE:
+        return {
+            "style_guide": "Frases curtas.",
+            "title": "A troca pede a nota",
+            "facts": ("A nota prova a compra.",),
+            "slide_json": "{}",
         }
     return {
         "slides_json": "[]",

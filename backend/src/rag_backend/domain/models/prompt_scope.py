@@ -13,9 +13,11 @@ from rag_backend.domain.constants.content_mode import (
 )
 from rag_backend.domain.constants.prompt_packs import (
     PROMPT_PACK_AUTHOR,
+    PROMPT_PACK_BUSINESS_V6,
     PROMPT_PACK_LEGACY,
     PROMPT_PACK_PERSONAL_V1,
     PROMPT_PACK_STUDIO_V1,
+    PROMPT_PACK_STUDIO_V2,
 )
 from rag_backend.domain.models.team_notes import NO_NOTES, TeamNotes
 
@@ -25,7 +27,11 @@ _ADDED_PERSONAL_MODES = frozenset({
     CONTENT_MODE_CURIOSITIES,
 })
 
-_PACKS_THAT_SAY_AGAIN = frozenset({PROMPT_PACK_PERSONAL_V1, PROMPT_PACK_STUDIO_V1})
+_PACKS_THAT_TELL_AFRESH = frozenset({PROMPT_PACK_BUSINESS_V6, PROMPT_PACK_STUDIO_V2})
+_PACKS_THAT_SAY_AGAIN = _PACKS_THAT_TELL_AFRESH | {
+    PROMPT_PACK_PERSONAL_V1,
+    PROMPT_PACK_STUDIO_V1,
+}
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -106,6 +112,11 @@ class PromptScope:
     def says_low_slides_again(self) -> bool:
         """Whether a slide under the voice limit is said again before a review."""
         return self.mode_pack in _PACKS_THAT_SAY_AGAIN
+
+    @property
+    def tells_afresh(self) -> bool:
+        """Whether a correction may tell a slide held by its voice alone afresh."""
+        return self.mode_pack in _PACKS_THAT_TELL_AFRESH
 
     def speaks_as(self, persona_name: str) -> bool:
         """Whether that persona's texts and corrections belong in these prompts.

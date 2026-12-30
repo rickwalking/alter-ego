@@ -1,0 +1,71 @@
+Feature: A company's slides reach the voice limit before the review (AE-0807)
+  A slide under the voice limit holds the review. A company gets the same tries as the
+  personal studio, plain titles and a correction that may tell the slide afresh. The judge,
+  the limit and the number of tries stay as they are.
+
+  Scenario: A low slide of a company with a file is said again
+    Given a new carousel of a company that has a profile file
+    And a slide that scores under the voice limit
+    When the texts are ready
+    Then the slide is said again before the review
+    And the new text stays because it scores higher
+
+  Scenario: The tries of a company have a limit
+    Given a slide of a company that no try raises
+    When the texts are ready
+    Then it was tried three times and keeps its text
+
+  Scenario: A try never changes a fact of a company
+    Given a slide of a company with a deadline
+    When a try gives another number
+    Then the slide keeps its text
+
+  Scenario: The try knows the rules of a company
+    Given a company with a file and a company made in the studio
+    When one of their slides is said again
+    Then the prompt asks to keep each condition, exception and deadline
+    And it asks for no "eu" and no promise
+
+  Scenario: The plan asks for titles in everyday words
+    Given a company with a file and a company made in the studio
+    When their slides are planned
+    Then the prompt asks for titles a person would say
+    And it still asks for every condition and source
+
+  Scenario: Only the voice holds the slide
+    Given a slide of a company whose only failed check is the voice
+    When it is corrected
+    Then the prompt asks to tell the whole slide afresh, title included
+    And to keep every fact, condition, exception and deadline
+
+  Scenario: Another rule holds the slide too
+    Given a slide of a company that also breaks another rule
+    When it is corrected
+    Then the prompt still asks to keep its meaning
+    And it does not ask to tell the slide afresh
+
+  Scenario: New carousels of every company use the new texts
+    Given the companies with a file and the companies made in the studio
+    When a carousel is created
+    Then it is stored with the new pack of its kind
+
+  Scenario: Existing carousels do not change
+    Given a carousel stored with an older pack
+    When its prompts are chosen
+    Then they come from that pack
+
+  Scenario: The judge reads what it read before
+    Given the older and the newer pack of each kind of company
+    When a slide is judged
+    Then the voice guide and the judge's prompt are the same
+
+  Scenario: A corrected slide keeps its facts
+    Given a slide of a company held only by its voice
+    When a correction loses a name or a number, or adds one
+    Then the correction is not kept and counts as a try
+    And the next one is told what was lost or added
+
+  Scenario: Planned points with a title and a text are kept
+    Given a plan whose points have a title and a text each
+    When the plan is stored
+    Then each point keeps both

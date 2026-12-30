@@ -1,0 +1,73 @@
+# AE-0807 — A company's slides reach the voice limit before the review
+
+Status: Dev In Progress
+Tier: T2
+Priority: High
+Type: Bug
+Area: Backend
+Owner: Unassigned
+Branch: fix/ae-0807-company-voice
+Created: 2026-12-30
+Updated: 2026-12-30
+
+## Goal
+
+The list slides of a company pass the voice check before a person reviews them about as often as those of the personal studio.
+
+## Problem
+
+The review of a carousel is held when a slide scores under 70 for its voice. The personal studio says such a slide
+again, up to three times, before the review. A company with a profile file does not get these tries: the step needs a
+prompt that its released pack does not have. The titles of the plan are stiff, a later step may not change them, and the
+judge reads them with the text. The automatic correction was told to keep the text and change only some words.
+
+## Scope
+
+- A new pack for companies with a file and one for companies made in the studio.
+- The tries for companies with a file, with the limits on tries that exist.
+- Titles in everyday words from the plan on, in both packs.
+- A correction that may tell a slide held only by its voice afresh, title included, with the same facts.
+
+## Non-Goals
+
+- The judge, its limit and what it reads.
+- More tries or more corrections than today.
+- Carousels that exist: they keep the pack they were created with.
+
+## Acceptance Criteria
+
+- [ ] WHEN a slide of a new company carousel scores under the limit THEN it SHALL be said again before the review, at most three times.
+- [ ] WHEN a new text loses or adds a name or a number THEN the text of before SHALL stay.
+- [ ] WHEN a company's plan is written THEN the prompt SHALL ask for titles in everyday words.
+- [ ] WHEN only the voice holds a slide THEN the correction SHALL be asked to tell it afresh, title included, with every fact, condition and deadline.
+- [ ] WHEN a company is made in the studio THEN it SHALL get the same.
+- [ ] WHEN a carousel exists already THEN its prompts SHALL not change.
+- [ ] WHEN the judge reads a slide THEN its prompt and voice guide SHALL be the ones of before.
+- [ ] Measured before and after with real models, for both kinds of company.
+
+## Gherkin Scenarios
+
+- `backend/tests/features/company_voice_ae0807.feature`
+
+## Implementation Plan
+
+1. Packs `business/v6` and `studio/v2`; the profiles of new carousels name them.
+2. Both packs are among those whose low slides are said again.
+3. Measure with real models and the local test database, read-only.
+
+## Decision Log
+
+- 2026-12-30: companies were skipped because the tries came with the personal modes of AE-0784 and only their pack had the
+  prompt. No decision was found against tries for companies, and AE-0801 gave them to companies made in the studio.
+
+## Progress Log
+
+- 2026-12-30: ticket created.
+
+## Files Touched
+
+Pending.
+
+## Test Evidence
+
+See `.agent/reports/AE-0807.dev-summary.md`.
