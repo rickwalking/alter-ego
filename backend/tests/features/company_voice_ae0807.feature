@@ -32,10 +32,18 @@ Feature: A company's slides reach the voice limit before the review (AE-0807)
     Then the prompt asks for titles a person would say
     And it still asks for every condition and source
 
-  Scenario: The correction is asked for as before
-    Given the older and the newer pack of each kind of company
-    When a slide is corrected
-    Then the prompt is the one of before, which asks to keep the meaning
+  Scenario: A correction makes no statement of its own
+    Given a company with a file and a company made in the studio
+    When one of their slides is corrected
+    Then the prompt asks that an order to the reader stays one
+    And that no text states what the slide and its source do not say
+    And that no legal or contract term is swapped for another
+    And that what one text does not say is never said of another
+
+  Scenario: The correction of a carousel that exists stays as it was
+    Given a carousel with the older pack of its company
+    When one of its slides is corrected
+    Then the prompt is the one of before
 
   Scenario: A try makes no statement of its own
     Given a company with a file and a company made in the studio

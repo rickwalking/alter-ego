@@ -10,7 +10,7 @@ from dataclasses import replace
 
 import pytest
 
-from rag_backend.agents.prompts.pack_manifest import load_pack
+from rag_backend.agents.prompts.pack_manifest import PROMPTS_DIR, load_pack
 from rag_backend.agents.prompts.pack_render import render_scoped
 from rag_backend.application.services.carousel.low_voices import (
     VOICE_TRIES,
@@ -148,14 +148,33 @@ def test_the_plan_asks_for_plain_titles(pack: str, last: str) -> None:
 
 
 @pytest.mark.parametrize("pack", _PACKS)
-async def test_the_correction_is_asked_for_as_before(pack: str) -> None:
-    """Scenario: The correction is asked for as before"""
-    asked = PromptCapability.SLIDE_FIX
-    now = load_pack(pack).find(asked, "educational")
-    assert now == load_pack(_BEFORE[pack]).find(asked, "educational")
+async def test_a_correction_makes_no_statement_of_its_own(pack: str) -> None:
+    """Scenario: A correction makes no statement of its own"""
     rewriter = _Rewriter("no json")
     await fix_slide(_target(_VOICE), _loop(rewriter, pack=pack))
-    assert "keeping its meaning and its role" in _words(rewriter.prompts[0])
+    text = _words(rewriter.prompts[0])
+    assert "keeping its meaning and its role" in text
+    assert (
+        "stays an order to the reader, in the heading, the body and the items" in text
+    )
+    assert "state nothing that the current copy" in text
+    assert "A legal or contract term is never swapped for another" in text
+    assert "Who does not say something stays the same" in text
+    assert "Write statements" not in text
+
+
+@pytest.mark.parametrize("pack", _PACKS)
+def test_the_correction_of_the_older_packs_is_the_one_they_had(pack: str) -> None:
+    """Scenario: The correction of a carousel that exists stays as it was"""
+    asked = PromptCapability.SLIDE_FIX
+    now = load_pack(pack).find(asked, "educational")
+    before = load_pack(_BEFORE[pack]).find(asked, "educational")
+    assert before is not None
+    assert now != before
+    template = (
+        PROMPTS_DIR / before.domain / before.version / "slide_fix.yaml"
+    ).read_text()
+    assert "Write statements." in template
 
 
 @pytest.mark.parametrize("pack", _PACKS)
@@ -171,6 +190,7 @@ def test_a_try_makes_no_statement_of_its_own(pack: str) -> None:
     text = _words(render_scoped(scope, PromptCapability.VOICE_REWRITE, values).text)
     assert "continua uma ordem a quem lê, no title e no body" in text
     assert "não afirma nada que o plano ou o texto de hoje não digam" in text
+    assert '"ajuda a escolher" nunca vira "define a escolha"' in text
 
 
 def test_new_carousels_get_the_new_packs(monkeypatch: pytest.MonkeyPatch) -> None:
