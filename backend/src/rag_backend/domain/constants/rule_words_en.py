@@ -12,15 +12,19 @@ from rag_backend.domain.constants.rule_kinds import (
 _EN_MAY = r"(?:may|can|could|might)"
 _EN_NOT = r"(?:not|n't)"
 _EN_LOOK = (
-    r"(?:check|see|know|ask|find out|verify|confirm|look|tell|learn|understand)\w*"
+    r"(?:check|see|know|ask|find out|verify|confirm|look|tell|learn|understand"
+    r"|show|identif|say)\w*"
 )
+
+_EN_WHERE = r"(?: (?:with|in|on|at)(?: [\w'-]+){1,2})?"
 
 RULE_WORDS_EN: RuleWords = (
     (
         RuleKind.NEUTRAL,
         (
             r"not (?:only|just)\b(?=[^.!?;]*\b(?:but|also)\b)",
-            rf"{_EN_LOOK}(?: (?!what\b|how\b)[\w'-]+){{0,4}} (?:if|when)",
+            rf"{_EN_LOOK}{_EN_WHERE} (?:if|when)",
+            r"ask\w* (?:the|your) [\w'-]+ if",
             r"guaranteed (?:interest|sum)",
         ),
     ),

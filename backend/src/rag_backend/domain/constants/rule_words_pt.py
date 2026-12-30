@@ -12,8 +12,10 @@ from rag_backend.domain.constants.rule_kinds import (
 _PT_MAY = r"(?:pode|podem|poder[áã]o?|poderia|poderiam|possa|possam|p[ôo]de|puderam)"
 _PT_LOOK = (
     r"(?:confir[aáe]\w*|confer\w+|vej[ao]\w*|ver|verifi\w+|chec\w+|chequ\w+|saiba\w*|saber"
-    r"|sabe|pergunt\w+|olh[ae]\w*|descubra\w*|descobrir|entend\w+)"
+    r"|sabe|pergunt\w+|olh[ae]\w*|descubra\w*|descobrir|entend\w+"
+    r"|identific\w+|mostr\w+|indic\w+|diz|dizer|dizem|perceb\w+)"
 )
+_PT_WHERE = r"(?: (?:em|n[oa]s?|com|à|ao|aos|às)(?: [\w-]+){1,2})?"
 _PT_WHOSE = (
     r"(?:não|houver|haver|for|forem|tiver\w*|estiver\w*|quiser\w*|fizer\w*|puder\w*|der"
     r"|o|a|os|as|um|uma|ele|ela|eles|elas|você|ninguém|nenhum\w*|algum\w*|alguém"
@@ -26,7 +28,7 @@ RULE_WORDS_PT: RuleWords = (
         RuleKind.NEUTRAL,
         (
             r"não (?:só|somente|apenas)\b(?=[^.!?;]*\b(?:mas|como|também)\b)",
-            rf"{_PT_LOOK}(?: (?!que\b|como\b)[\w-]+){{0,4}} (?:se|quando)",
+            rf"{_PT_LOOK}{_PT_WHERE} (?:se|quando)",
             r"interesse garantido",
         ),
     ),
@@ -166,7 +168,9 @@ RULE_WORDS_PT: RuleWords = (
             r"poder",
             r"talvez",
             r"prov[aá]ve(?:l|is|lmente)",
-            r"(?:é|são|seja) (?:possível|possíveis|permitid\w+)",
+            r"(?:é|são|seja) permitid\w+",
+            r"possíve(?:l|is)",
+            r"possivelmente",
             r"permit(?:e|em)",
             r"dá para",
         ),
