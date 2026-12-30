@@ -89,6 +89,7 @@ _SOFTENED_PT = [
     ("Geralmente não há taxa.", "Não há taxa."),
 ]
 _HARDENED_PT = [
+    ("O plano cobre reparos.", "O plano cobre reparos garantidos."),
     ("O plano cobre reparos.", "A garantia cobre reparos."),
     ("A cobertura vale na troca.", "A cobertura sempre vale na troca."),
     ("O contrato prevê o reembolso.", "O contrato garante o reembolso."),
