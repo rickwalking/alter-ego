@@ -12,7 +12,7 @@ from dataclasses import dataclass, replace
 
 from langchain_core.language_models import BaseChatModel
 
-from rag_backend.agents.input_sanitizer import sanitize_llm_input
+from rag_backend.agents.input_sanitizer import sanitize_facts, sanitize_llm_input
 from rag_backend.agents.llm_json_retry import (
     AnswerRefusedError,
     JsonRetryPolicy,
@@ -33,14 +33,23 @@ from rag_backend.infrastructure.llm.json_utils import extract_json
 AGENT_TEXT_REVISION = "text_revision"
 AGENT_STORY_CHECK = "story_check"
 ERR_ONE_LANGUAGE = "text_revision_one_language"
-_DOMAIN, _VERSION = "carousel_text_revision", "v1"
-_CHECK_DOMAIN, _CHECK_VERSION = "carousel_story_check", "v1"
+_DOMAIN, _VERSION, _REPAIR_VERSION = "carousel_text_revision", "v2", "v1"
+_CHECK_DOMAIN, _CHECK_VERSION = "carousel_story_check", "v2"
 _NO_TEXT = "-"
 _Places = dict[tuple[int, str, str], SlideText]
 
 
 def _data(text: str, tag: str) -> str:
     return delimited(sanitize_llm_input(text) or _NO_TEXT, tag)
+
+
+def _facts(text: str) -> dict[str, object]:
+    """The facts as data, and whether their end is missing."""
+    facts = sanitize_facts(text)
+    return {
+        "facts": delimited(facts.text or _NO_TEXT, "fatos"),
+        "incomplete": facts.cut,
+    }
 
 
 def _slides(texts: tuple[SlideText, ...]) -> str:
@@ -70,7 +79,7 @@ def text_revision_prompt(request: TextRevisionRequest) -> str:
             "wish": _data(request.wish, "pedido"),
             "earlier": earlier and _data(earlier, "pedidos_anteriores"),
             "topic": _data(request.topic, "tema"),
-            "facts": _data(request.facts, "fatos"),
+            **_facts(request.facts),
             "own_story": request.own_story and _data(request.own_story, "historia"),
             "voice": request.voice and delimited(request.voice, "voz"),
             "open_slides": sorted(request.open_slides),
@@ -88,7 +97,7 @@ def story_check_prompt(story: StoryToCheck) -> str:
         {
             "slides": delimited(_slides(story.texts), "textos"),
             "told": _data("\n\n".join(story.told), "contado"),
-            "facts": _data(story.facts, "fatos"),
+            **_facts(story.facts),
             "voice": story.voice and delimited(story.voice, "autor"),
         },
         version=_CHECK_VERSION,
@@ -127,7 +136,7 @@ def _alone(changes: _Places, texts: _Places) -> list[str]:
 
 def _refusal(places: list[str]) -> AnswerRefusedError:
     text, _model = render_prompt(
-        _DOMAIN, "repair", {"places": places}, version=_VERSION
+        _DOMAIN, "repair", {"places": places}, version=_REPAIR_VERSION
     )
     return AnswerRefusedError(ERR_ONE_LANGUAGE, text.strip())
 

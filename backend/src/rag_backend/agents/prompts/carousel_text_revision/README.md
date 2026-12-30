@@ -9,3 +9,8 @@ prompt pack shares it.
 - `revise.yaml`: the texts with their limits, the wish, the earlier wishes, the facts and the author's own story, each as
   delimited data.
 - `repair.yaml`: sent back when a text changed in one language only.
+
+## v2
+
+- `revise.yaml`: as v1; when the end of the facts was cut off the writer is told, and does not refuse for that. `repair.yaml`
+  stays in v1.

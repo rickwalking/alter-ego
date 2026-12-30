@@ -1,6 +1,6 @@
 # AE-0809 — The research facts reach every checker whole
 
-Status: In Development
+Status: Dev Complete
 Tier: T2
 Priority: High
 Type: Bug
@@ -58,18 +58,26 @@ an angle bracket. It mostly joins words ("Evandro em 1905 e"), but a formula cha
 
 ## Acceptance Criteria
 
-- [ ] WHEN the facts have up to 120,000 characters THEN every checker SHALL read them whole.
-- [ ] WHEN facts are cut THEN it SHALL be logged, and the checker SHALL be told that it reads a part.
-- [ ] WHEN a checker reads a part THEN it SHALL be told not to take a statement out, nor correct it, for being absent.
-- [ ] A checker SHALL be told never to write that a source does not say something.
-- [ ] A wrong deadline SHALL still be corrected, measured with real models.
-- [ ] Injection phrases SHALL still be taken out of facts, and facts SHALL still be marked as data.
-- [ ] Text people type SHALL keep its limit.
-- [ ] The existing timeouts SHALL hold, measured with real models.
+- [x] WHEN the facts have up to 120,000 characters THEN every checker SHALL read them whole.
+- [x] WHEN facts are cut THEN it SHALL be logged, and the checker SHALL be told that it reads a part.
+- [x] WHEN a checker reads a part THEN it SHALL be told not to take a statement out, nor correct it, for being absent.
+- [x] A checker SHALL be told never to write that a source does not say something.
+- [x] A wrong deadline SHALL still be corrected, measured with real models (Kimi, see the dev summary).
+- [x] Injection phrases SHALL still be taken out of facts, and facts SHALL still be marked as data.
+- [x] Text people type SHALL keep its limit.
+- [ ] The existing timeouts SHALL hold, measured with the models of production.
+  The local stack answers with other models; there no check got slower than 51 seconds, of 300 to 360 allowed.
 
 ## Gherkin Scenarios
 
 - `backend/tests/features/facts_not_cut_ae0809.feature`
+
+## Found, not fixed
+
+- The facts hold the summary and the points of a web page, not its text, while the plan is made from the text. So the
+  check takes out true things that only the page says. On one stored story it did so in 5 of 8 runs, before and after
+  this change ("the works stopped", "the dam of the dock company").
+- Corrections stored by carousels made before keep their wording, also the false ones.
 
 ## Decision Log
 
@@ -81,3 +89,4 @@ an angle bracket. It mostly joins words ("Evandro em 1905 e"), but a formula cha
 ## Progress Log
 
 - 2026-12-30: ticket and scenarios written.
+- 2026-12-30: built and measured, see `.agent/reports/AE-0809.dev-summary.md`.

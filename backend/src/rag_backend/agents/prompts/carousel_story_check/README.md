@@ -7,3 +7,8 @@ shares it.
 ## v1
 
 - `check.yaml`: the texts, what the author told, what was asked and the facts, each as delimited data.
+
+## v2
+
+- `check.yaml`: as v1, and no correction says that a source does not say something. When the end of the facts was cut off
+  the reader is told, and a number or a law it does not find there stays.
