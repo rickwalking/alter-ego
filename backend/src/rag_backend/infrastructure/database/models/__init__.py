@@ -49,9 +49,6 @@ from rag_backend.infrastructure.database.models.carousel_image_generation import
 from rag_backend.infrastructure.database.models.carousel_site_removal import (
     CarouselSiteRemovalModel,
 )
-from rag_backend.infrastructure.database.models.company_daily_carousels import (
-    CompanyDailyCarouselsModel,
-)
 from rag_backend.infrastructure.database.models.content_lock import ContentLockModel
 from rag_backend.infrastructure.database.models.conversation import (
     ConversationModel,
@@ -93,6 +90,12 @@ from rag_backend.infrastructure.database.models.source_comment import (
     EditorialCommentModel,
 )
 from rag_backend.infrastructure.database.models.studio_agent import StudioAgentModel
+from rag_backend.infrastructure.database.models.studio_companies import (
+    CompanyInvitationModel,
+    CompanyLimitsModel,
+    CompanyUsageModel,
+    StudioCompanyModel,
+)
 from rag_backend.infrastructure.database.models.user import UserModel
 from rag_backend.infrastructure.database.models.user_company import UserCompanyModel
 from rag_backend.infrastructure.database.models.workflow_audit_log import (
@@ -115,7 +118,9 @@ __all__ = [
     "CarouselProjectModel",
     "CarouselSiteRemovalModel",
     "CarouselSlideModel",
-    "CompanyDailyCarouselsModel",
+    "CompanyInvitationModel",
+    "CompanyLimitsModel",
+    "CompanyUsageModel",
     "ContentLockModel",
     "ContentSourceModel",
     "ContentVersionModel",
@@ -136,6 +141,7 @@ __all__ = [
     "SlidePictureRequestModel",
     "StudioAgentModel",
     "StudioAutopilotDefaultModel",
+    "StudioCompanyModel",
     "UserCompanyModel",
     "UserModel",
     "WorkflowAuditLogModel",

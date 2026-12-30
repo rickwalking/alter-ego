@@ -51,6 +51,8 @@ _PERSONAL_JOBS = (
     "repost",
 )
 _PERSONAL_PATHS = (
+    "/api/admin/companies",
+    "/api/invitations",
     "/api/admin/migration",
     "/api/autopilot",
     "/api/blog-images",

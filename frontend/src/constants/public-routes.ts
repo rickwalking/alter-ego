@@ -16,6 +16,8 @@ export const PUBLIC_ROUTE_PATHS = {
   PRIVACY: "/privacidade",
   /** The privacy policy in English. */
   PRIVACY_EN: "/privacy",
+  /** An invited person sets their studio up here; the token follows the `#`. */
+  INVITATION: "/convite",
   LOGIN: "/login",
   /**
    * Session-expired logout handler. Must NOT live under `/api`: nginx proxies
@@ -33,3 +35,5 @@ export const PRIVACY_POLICY_PATHS: Record<SupportedLocale, string> = {
 
 /** Where a signed-in user without the needed role is sent. */
 export const FORBIDDEN_PATH = "/403";
+/** The same page, for the people of a company the owner paused. */
+export const PAUSED_PATH = `${FORBIDDEN_PATH}?reason=paused`;

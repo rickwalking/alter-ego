@@ -6,8 +6,9 @@ Feature: Companies in one dashboard
 
   Scenario: No companies listed
     Given an installation that lists no companies
-    When a request brings a choice
-    Then the choice is ignored and nothing else changes
+    When a request brings no choice, or the installation's own
+    Then it works as the installation, which is the only choice there is
+    And a company it does not serve is refused
 
   Scenario: A wrong list stops startup
     Given a list with an unknown company, the installation's own, or a draft in production

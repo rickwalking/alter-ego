@@ -5,8 +5,8 @@ from __future__ import annotations
 from rag_backend.modules.business_profile.constants import (
     ERR_AVATAR_MISSING,
     ERR_COMPANY_CHOICE_REFUSED,
-    ERR_COMPANY_DAILY_LIMIT,
     ERR_COMPANY_NOT_SERVED,
+    ERR_COMPANY_PAUSED,
     ERR_FOREIGN_PROFILE,
     ERR_MODE_NOT_OFFERED,
     ERR_NOT_IN_COMPANY,
@@ -83,10 +83,10 @@ class NotInCompanyError(CompanyChoiceError):
     code = ERR_NOT_IN_COMPANY
 
 
-class CompanyDailyLimitError(CarouselProfileError):
-    """The company's users created all the carousels they may in one day."""
+class CompanyPausedError(CompanyChoiceError):
+    """The company's own user, while the owner paused the company."""
 
-    code = ERR_COMPANY_DAILY_LIMIT
+    code = ERR_COMPANY_PAUSED
 
 
 class PublicationRefusedError(CarouselProfileError):
@@ -104,8 +104,8 @@ __all__ = [
     "BusinessProfileError",
     "CarouselProfileError",
     "CompanyChoiceError",
-    "CompanyDailyLimitError",
     "CompanyNotServedError",
+    "CompanyPausedError",
     "ForeignProfileError",
     "MissingAvatarError",
     "ModeNotOfferedError",

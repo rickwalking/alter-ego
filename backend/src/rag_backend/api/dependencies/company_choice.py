@@ -30,12 +30,15 @@ from rag_backend.modules.business_profile import (
     COOKIE_CHOSEN_COMPANY,
     CompanyChoiceError,
     NotInCompanyError,
-    checked_choice,
-    checked_member_company,
     company_chosen,
     company_member,
     names_hidden_carousel,
     serves_companies,
+)
+from rag_backend.modules.studio_companies import (
+    OpenCompany,
+    open_for_admin,
+    open_for_member,
 )
 
 COMPANY_PATHS: tuple[str, ...] = (
@@ -82,14 +85,14 @@ def _under(path: str, prefixes: tuple[str, ...]) -> bool:
     return any(path == one or path.startswith(f"{one}/") for one in prefixes)
 
 
-async def _company(connection: HTTPConnection, key: str) -> str | None:
+async def _company(connection: HTTPConnection, key: str) -> OpenCompany | None:
     """The company to work as; None for the deployment's own profile."""
     user = await user_of_session(connection)
     if user is None:
         return None
     if user.role != UserRole.ADMIN:
         raise CompanyChoiceError
-    company = checked_choice(key)
+    company = await open_for_admin(key)
     if company is not None and _under(connection.url.path, OWNER_PATHS):
         raise NotInCompanyError
     return company
@@ -133,7 +136,8 @@ async def bind_company(connection: HTTPConnection) -> AsyncIterator[None]:
     path = connection.url.path
     member = await _member_company(connection)
     if member is not None and not _under(path, (ACCOUNT_PATH,)):
-        with company_member(checked_member_company(member)):
+        company = await open_for_member(member)
+        with company_member(company.key, company.profile):
             if not _member_reaches(path):
                 raise NotInCompanyError
             await _refuse_other_carousels(path)
@@ -144,7 +148,11 @@ async def bind_company(connection: HTTPConnection) -> AsyncIterator[None]:
     if not key or not reached or not serves_companies():
         yield
         return
-    with company_chosen(await _company(connection, key)):
+    chosen = await _company(connection, key)
+    if chosen is None:
+        yield
+        return
+    with company_chosen(chosen.key, chosen.profile):
         yield
 
 

@@ -32,6 +32,9 @@ from rag_backend.api.middleware.rate_limiting import setup_rate_limiting
 from rag_backend.api.middleware.request_logging import RequestLoggingMiddleware
 from rag_backend.api.middleware.security_headers import SecurityHeadersMiddleware
 from rag_backend.api.middleware.storable_text import StorableTextMiddleware
+from rag_backend.api.middleware.studio_company_handler import (
+    add_studio_company_handler,
+)
 from rag_backend.api.routes import (
     admin,
     admin_migration,
@@ -133,6 +136,12 @@ from rag_backend.modules.dashboard_autopilot.api.router import (
     router as dashboard_autopilot_router,
 )
 from rag_backend.modules.image_bridge.api.router import router as image_bridge_router
+from rag_backend.modules.studio_companies.api.invitation_router import (
+    router as invitation_router,
+)
+from rag_backend.modules.studio_companies.api.router import (
+    router as studio_companies_router,
+)
 from rag_backend.modules.studio_team.api.router import router as studio_team_router
 
 logger = get_logger()
@@ -337,6 +346,8 @@ def _register_routes(app: FastAPI) -> None:
     app.include_router(carousel_retry.router, prefix="/api")
     app.include_router(telegram_webhook_router, prefix="/api")
     app.include_router(business_profile_router, prefix="/api")
+    app.include_router(studio_companies_router, prefix="/api")
+    app.include_router(invitation_router, prefix="/api")
     app.include_router(studio_team_router, prefix="/api")
     app.include_router(dashboard_autopilot_router, prefix="/api")
     app.include_router(image_bridge_router, prefix="/api")
@@ -390,6 +401,7 @@ def create_app() -> FastAPI:
     keep_deployment_routes(app, settings)
     add_carousel_conflict_handler(app)
     add_carousel_profile_handler(app)
+    add_studio_company_handler(app)
     add_coded_error_handler(app)
     add_error_handlers(app)
 

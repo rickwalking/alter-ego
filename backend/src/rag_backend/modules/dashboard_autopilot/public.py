@@ -31,6 +31,7 @@ from rag_backend.modules.dashboard_autopilot.infrastructure.desk import (
     DashboardAutopilotConfig,
     SqlDesks,
 )
+from rag_backend.modules.studio_companies import may_use_autopilot
 
 
 async def dashboard_autopilot_pass(config: DashboardAutopilotConfig) -> int:
@@ -76,7 +77,12 @@ async def read_picture_start(
 async def follow_studio_default(
     session: AsyncSession, carousel: CarouselProject, user_id: str
 ) -> None:
-    """Turn the autopilot on for a new carousel when its own studio asked for that."""
+    """Turn the autopilot on for a new carousel when its own studio asked for that.
+
+    A company the owner does not allow it starts every carousel without it.
+    """
+    if not await may_use_autopilot(session):
+        return
     await autopilot_control(session).follow_default(
         str(carousel.id), carousel_company_key(carousel), user_id
     )

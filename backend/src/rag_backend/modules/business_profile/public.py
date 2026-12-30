@@ -52,13 +52,12 @@ from rag_backend.modules.business_profile.constants import (
     GATE_BLOCKING,
     SEED_SOURCE_TYPE,
 )
-from rag_backend.modules.business_profile.daily_limit import take_daily_carousel
 from rag_backend.modules.business_profile.domain.errors import (
     BusinessProfileError,
     CarouselProfileError,
     CompanyChoiceError,
-    CompanyDailyLimitError,
     CompanyNotServedError,
+    CompanyPausedError,
     ForeignProfileError,
     MissingAvatarError,
     ModeNotOfferedError,
@@ -73,6 +72,11 @@ from rag_backend.modules.business_profile.domain.models import (
     ProfileStatus,
     VoiceMode,
 )
+from rag_backend.modules.business_profile.domain.studio_keys import (
+    is_studio_key,
+    new_studio_key,
+    studio_row_name,
+)
 from rag_backend.modules.business_profile.infrastructure.company_rows import (
     carousels_of,
 )
@@ -85,6 +89,7 @@ from rag_backend.modules.business_profile.tenants import (
     chosen_profile,
     company_opens,
     ensure_company_rows,
+    follow_studio_profile,
     hidden_carousel_ids,
     is_own_persona,
     is_own_rubric,
@@ -113,8 +118,8 @@ __all__ = [
     "BusinessProfileResolver",
     "CarouselProfileError",
     "CompanyChoiceError",
-    "CompanyDailyLimitError",
     "CompanyNotServedError",
+    "CompanyPausedError",
     "ForeignProfileError",
     "LocalizedCta",
     "MissingAvatarError",
@@ -149,13 +154,16 @@ __all__ = [
     "ensure_company_rows",
     "ensure_post_can_publish",
     "ensure_profile_can_publish",
+    "follow_studio_profile",
     "hidden_carousel_ids",
     "is_own_asset",
     "is_own_persona",
     "is_own_rubric",
+    "is_studio_key",
     "is_tenant_carousel",
     "may_publish",
     "names_hidden_carousel",
+    "new_studio_key",
     "own_personas",
     "own_rubrics",
     "persona_name_fits",
@@ -174,7 +182,7 @@ __all__ = [
     "serves_personal_profile",
     "stamp_chosen_profile",
     "stamp_deployed_profile",
-    "take_daily_carousel",
+    "studio_row_name",
     "tenant_rubric_name",
     "validate_business_profile",
     "working_company_key",

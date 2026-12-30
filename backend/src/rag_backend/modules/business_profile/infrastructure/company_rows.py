@@ -9,11 +9,12 @@ from __future__ import annotations
 
 from collections.abc import Collection
 
-from sqlalchemy import ColumnElement, Select, and_, func, not_, or_, select, true
+from sqlalchemy import ColumnElement, Select, and_, func, not_, or_, select
 
 from rag_backend.modules.business_profile.constants import (
     DEFAULT_BUSINESS_PROFILE_KEY,
 )
+from rag_backend.modules.business_profile.domain.studio_keys import STUDIO_ROW_PREFIX
 
 
 def carousels_of(key: str) -> ColumnElement[bool]:
@@ -49,26 +50,28 @@ async def any_outside(ids: Collection[str], key: str) -> bool:
         return await session.scalar(named) is not None
 
 
+def _without(name: ColumnElement[str], names: Collection[str]) -> ColumnElement[bool]:
+    """Neither one of ``names`` nor a row of a company created in the studio."""
+    outside = not_(name.startswith(STUDIO_ROW_PREFIX, autoescape=True))
+    return and_(outside, name.not_in(sorted(names))) if names else outside
+
+
 def personas_without(names: Collection[str]) -> ColumnElement[bool]:
-    """The personas that carry none of ``names``."""
+    """The personas that carry none of ``names`` and are no studio company's."""
     from rag_backend.infrastructure.database.models.persona_rubric import (
         PersonaProfileModel,
     )
 
-    if not names:
-        return true()
-    return func.lower(PersonaProfileModel.name).not_in(sorted(names))
+    return _without(func.lower(PersonaProfileModel.name), names)
 
 
 def rubrics_without(names: Collection[str]) -> ColumnElement[bool]:
-    """The rubrics that carry none of ``names``."""
+    """The rubrics that carry none of ``names`` and are no studio company's."""
     from rag_backend.infrastructure.database.models.persona_rubric import (
         QualityRubricModel,
     )
 
-    if not names:
-        return true()
-    return func.lower(QualityRubricModel.name).not_in(sorted(names))
+    return _without(func.lower(QualityRubricModel.name), names)
 
 
 __all__ = [
