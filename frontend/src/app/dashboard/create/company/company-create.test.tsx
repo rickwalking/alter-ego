@@ -1,6 +1,6 @@
 /**
  * Gherkin: tests/features/studio-per-deployment-ae0657.feature
- * Gherkin: tests/features/company-create-design-ae0804.feature
+ * Gherkin: tests/features/company-create-design-ae0805.feature
  */
 import type { ReactNode } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";

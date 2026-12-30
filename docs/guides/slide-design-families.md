@@ -86,7 +86,7 @@ A family is also drawn for every company, in its colours (see ADR-0040). To make
   `slide.is_logo`.
 - A company has no generated pictures: every composition must hold up without one.
 
-`tests/integration/test_company_slide_designs_ae0804.py` draws each family for companies with coral, navy, very light, very
+`tests/integration/test_company_slide_designs_ae0805.py` draws each family for companies with coral, navy, very light, very
 dark, saturated, grey and single colours, with a long name and notice, and without a logo.
 
 ## What a family does not use

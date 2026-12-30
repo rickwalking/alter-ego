@@ -1,7 +1,7 @@
 """The autopilot and the changes a person makes in the slide editor.
 
 Gherkin: tests/features/dashboard_autopilot_ae0708.feature
-         tests/features/company_slide_designs_ae0804.feature
+         tests/features/company_slide_designs_ae0805.feature
 """
 
 from __future__ import annotations

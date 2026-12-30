@@ -213,7 +213,7 @@ it("names no author on the other slides", async () => {
 });
 
 /**
- * Gherkin: tests/features/company-create-design-ae0804.feature
+ * Gherkin: tests/features/company-create-design-ae0805.feature
  * Scenario: A company's slide without a picture takes a photo
  */
 it("takes a photo, and no asked picture, where none is made", async () => {

@@ -1,6 +1,6 @@
 """A company's carousel as the design families draw it.
 
-Gherkin: tests/features/company_slide_designs_ae0804.feature
+Gherkin: tests/features/company_slide_designs_ae0805.feature
 """
 
 from __future__ import annotations
@@ -31,7 +31,9 @@ from rag_backend.application.services.carousel_template.readable_color import (
 from rag_backend.application.services.carousel_template.theme_mode import (
     relative_luminance,
 )
-from rag_backend.modules.business_profile import BusinessProfile
+from rag_backend.modules.business_profile import BusinessProfile, new_studio_key
+from rag_backend.modules.studio_companies.domain.answers import StudioAnswers
+from rag_backend.modules.studio_companies.domain.profile import studio_profile
 from tests.support.company_families import (
     LONG_NAME,
     MARK_FILE,
@@ -43,6 +45,7 @@ from tests.support.company_families import (
 )
 from tests.support.family_deck import FACE, DeckCase, draw_family, family_project
 from tests.support.served_companies import TEST_COMPANY, serve_companies
+from tests.support.studio_company import ANSWERS
 
 every_family = pytest.mark.parametrize("family", FAMILIES)
 every_language = pytest.mark.parametrize("language", ["pt", "en"])
@@ -373,3 +376,21 @@ def test_a_long_notice_takes_more_room(family: str) -> None:
     (top,) = re.findall(r'class="strip" d="M0 (\d+)', last)
     assert int(top) < 1350 - 54 - 36
     assert FACE not in last
+
+
+# Scenario: A company made in the studio
+@every_family
+@pytest.mark.parametrize("handle", [None, "@padaria.do.ze"])
+def test_a_company_made_in_the_studio(family: str, handle: str | None) -> None:
+    key = new_studio_key()
+    answers = StudioAnswers.model_validate({**ANSWERS, "handle": handle})
+    project = company_project(family, studio_profile(key, answers))
+    page = draw_company(project, DeckCase())
+    last = _last(page)
+    assert answers.name in last
+    assert (str(ANSWERS["handle"]) in last) is (handle is not None)
+    assert key not in page
+    assert not [each for each in _OWNER if each.lower() in page.lower()]
+    assert not set(drawn_colors(FAMILIES[family], project)) & set(
+        FAMILIES[family].palette
+    )

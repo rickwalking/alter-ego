@@ -3,7 +3,7 @@
 Needs the browser once per machine:
 ``uv run playwright install chromium-headless-shell``. No request leaves the machine.
 
-Gherkin: tests/features/company_slide_designs_ae0804.feature
+Gherkin: tests/features/company_slide_designs_ae0805.feature
 """
 
 from __future__ import annotations

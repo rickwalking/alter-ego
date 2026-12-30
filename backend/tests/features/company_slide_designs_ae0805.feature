@@ -87,3 +87,9 @@ Feature: A company draws a carousel with a design family
     When a person adds a text to a slide
     Then it is drawn in the reading font of the family
     And a carousel without an added text stays as it is
+
+  Scenario: A company made in the studio
+    Given a company that was set up in the studio with two colours and a name
+    When a carousel of it is drawn in a design family
+    Then every slide has its colours and the last one its name
+    And its internal key is on no slide

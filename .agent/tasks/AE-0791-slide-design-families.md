@@ -23,7 +23,7 @@ Every carousel has the same anatomy, whatever its subject.
 - AE-0792: the shared part and the street-market poster design.
 - AE-0793: the wall of numbers design.
 - AE-0794: the film subtitle design.
-- AE-0804: the same designs for companies, in their colours.
+- AE-0805: the same designs for companies, in their colours.
 - Four more designs follow in tickets of their own.
 
 ## Non-Goals

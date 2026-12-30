@@ -1,4 +1,4 @@
-# AE-0804 — The new slide designs for companies
+# AE-0805 — The new slide designs for companies
 
 Status: In Development
 Tier: T2
@@ -43,8 +43,8 @@ The API refused a design family on a company's carousel, and the families only k
 
 ## Gherkin Scenarios
 
-- `backend/tests/features/company_slide_designs_ae0804.feature`
-- `frontend/tests/features/company-create-design-ae0804.feature`
+- `backend/tests/features/company_slide_designs_ae0805.feature`
+- `frontend/tests/features/company-create-design-ae0805.feature`
 
 ## Implementation Plan
 
@@ -66,4 +66,4 @@ The API refused a design family on a company's carousel, and the families only k
 
 ## Test Evidence
 
-See `.agent/reports/AE-0804.dev-summary.md`.
+See `.agent/reports/AE-0805.dev-summary.md`.
