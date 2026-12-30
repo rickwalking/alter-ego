@@ -106,6 +106,7 @@ _SAME_PT = [
     ("Confira se a nota chegou.", "Veja a data de chegada da nota."),
     ("O registro ajuda a identificar quando ela para.", "Ele mostra a parada."),
     ("Confira na apólice se há taxa.", "Procure a taxa na apólice."),
+    ("Cada exigência tem uma nota.", "Cada pedido tem uma nota."),
     ("A perda se aplica à taxa.", "A perda atinge a taxa."),
     ("O segurado perde a cobertura.", "O segurado fica sem cobertura."),
     ("O prazo se conta da recusa.", "O prazo começa na recusa."),

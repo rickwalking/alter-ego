@@ -222,15 +222,16 @@ def _with_answer(draft: Draft, answer: str, facts: _Facts) -> _Try:
 def _checked(draft: Draft, said: Draft, facts: _Facts) -> _Try:
     """``said`` when it fits and keeps the facts and the rules.
 
-    A text too long may drop a fact, never a rule.
+    A text too long may drop a fact, never a rule. A try that does not fit is told of
+    the rules it changed too.
     """
+    rules = draft_rule_changes(draft, said) if facts.keeps_rules else NO_CHANGES
     excess = facts.room.excess(said)
     if excess:
-        return _Try(None, _TOO_LONG, texts_json(said), excess=excess)
+        return _Try(None, _TOO_LONG, texts_json(said), rules, excess)
     changes = changed_facts(voice_text(draft), voice_text(said), facts.known)
     if facts.room.excess(draft):
         changes = replace(changes, lost=())
-    rules = draft_rule_changes(draft, said) if facts.keeps_rules else NO_CHANGES
     if changes or rules:
         outcome = _CHANGED_RULES if rules else _CHANGED_FACTS
         return _Try(None, outcome, texts_json(said), changes + rules)

@@ -189,7 +189,7 @@ RULE_WORDS_PT: RuleWords = (
             r"são (?:necessári\w+|precis\w+|exigid\w+)",
             r"(?:tem|têm|terá|terão|tinha) (?:de|que)",
             r"obrig\w+",
-            r"exig(?:e|em|iu|irá|ência|ências)",
+            r"exig(?:e|em|iu|irá)",
             r"requer(?:em)?",
             r"cabe (?:a|ao|aos|à|às)",
         ),

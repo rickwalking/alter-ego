@@ -88,6 +88,15 @@ async def test_a_long_text_may_not_drop_a_rule() -> None:
     assert '"não pode"' in speaker.asked[1].changes.lost[0]
 
 
+async def test_a_long_try_is_told_of_the_rule_it_lost() -> None:
+    """Scenario: A ban that became a check is refused"""
+    speaker = _Speaker(_answer(" ".join([_CHECK] * 12)))
+    command = _command(speaker, prompts=_scope(_PACKS[0]), draft={"draft_text": _BAN})
+    assert await raise_low_voices(command) == {}
+    assert speaker.asked[1].excess
+    assert '"não pode"' in speaker.asked[1].changes.lost[0]
+
+
 async def test_the_personal_studio_does_not_compare_rules() -> None:
     """Scenario: Older packs do not compare rules"""
     speaker = _Speaker(_answer(_CHECK))

@@ -164,7 +164,7 @@ RULE_WORDS_EN: RuleWords = (
             r"must",
             r"(?:has|have|had) to",
             r"needs?",
-            r"(?<!\bbe )requir\w+",
+            r"(?<!\bbe )requir(?:e|es|ed|ing)",
             r"shall",
             r"mandatory",
             r"compulsory",
