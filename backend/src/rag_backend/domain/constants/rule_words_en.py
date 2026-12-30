@@ -30,14 +30,22 @@ RULE_WORDS_EN: RuleWords = (
     ),
     (
         RuleKind.SOMETIMES,
-        (r"not always", r"sometimes", r"often", r"in some cases"),
+        (
+            r"not always",
+            r"sometimes",
+            r"in some cases",
+            r"not (?:all|every|everyone|everybody|everything)",
+        ),
     ),
+    (RuleKind.LIKELY, (r"likely", r"probabl[ey]")),
+    (RuleKind.RARELY, (r"unlikely", r"rarely", r"hardly", r"seldom", r"almost never")),
     (
         RuleKind.USUAL,
         (
             r"in general",
             r"generally",
             r"as a (?:general )?rule",
+            r"often",
             r"usually",
             r"normally",
             r"typically",
@@ -98,6 +106,8 @@ RULE_WORDS_EN: RuleWords = (
         RuleKind.EXCEPTION,
         (r"unless", r"except\w*", r"save for", r"other than", r"apart from"),
     ),
+    (RuleKind.EVEN_IF, (r"even (?:if|when)", r"although", r"even though", r"despite")),
+    (RuleKind.AS_LONG, (r"while", r"until", r"during")),
     (
         RuleKind.CONDITION,
         (
@@ -110,10 +120,27 @@ RULE_WORDS_EN: RuleWords = (
             r"depend\w*",
             r"if",
             r"when",
-            r"while",
-            r"until",
             r"should there be",
         ),
+    ),
+    (
+        RuleKind.VOID,
+        (
+            r"void",
+            r"null",
+            r"invalid",
+            r"unenforceable",
+            rf"(?:is|are|be)(?: |){_EN_NOT} valid",
+            r"(?:has|have) no effect",
+        ),
+    ),
+    (
+        RuleKind.LOSS,
+        (r"los(?:e|es|t)", r"(?:left|is|are) without", r"no longer", r"stops? \w+ing"),
+    ),
+    (
+        RuleKind.EXCLUDED,
+        (r"exclud\w+", rf"do(?:es)?(?: |){_EN_NOT} (?:cover|include)"),
     ),
     (
         RuleKind.NEGATION,
@@ -126,12 +153,7 @@ RULE_WORDS_EN: RuleWords = (
             r"nor",
             r"none",
             r"nobody",
-            r"hardly",
             r"neither",
-            r"los(?:e|es|t)",
-            r"void",
-            r"invalid",
-            r"exclud\w+",
         ),
     ),
     (
@@ -155,8 +177,6 @@ RULE_WORDS_EN: RuleWords = (
             r"perhaps",
             r"maybe",
             r"possibl[ey]",
-            r"(?:un)?likely",
-            r"probabl[ey]",
             r"(?:is|are) (?:allowed|permitted)",
             r"allows?",
             r"permits?",

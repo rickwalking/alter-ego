@@ -61,6 +61,14 @@ _SOFTENED_PT = [
     ("Veja o prazo se houver atraso.", "Veja o prazo em atraso."),
     ("A troca leva 30 dias, com pausas possíveis.", "A troca leva 30 dias e pausas."),
     ("A troca vale se houver nota.", "Pergunte na loja se há nota."),
+    ("Nem todos recebem.", "Ninguém recebe."),
+    ("Não são todos os casos.", "Não é o caso."),
+    ("Vale mesmo se houver atraso.", "Vale se houver atraso."),
+    ("A cobertura para até que você pague.", "A cobertura para se você pagar."),
+    ("A cláusula é nula.", "A cláusula não é comum."),
+    ("O segurado perde a cobertura.", "A cobertura não muda."),
+    ("É provável que haja taxa.", "Talvez haja taxa."),
+    ("A loja raramente cobra.", "A loja não cobra."),
     ("A cláusula é ilegal.", "A cláusula é rara."),
     ("O prazo para enquanto durar a análise.", "O prazo para na análise."),
     ("Geralmente não há taxa.", "Não há taxa."),
@@ -121,6 +129,10 @@ _SOFTENED_EN = [
     ("The insurer won't pay.", "The insurer pays."),
     ("It is illegal to charge.", "Look at the charge."),
     ("It works if there is a receipt.", "Ask the store if there is a receipt."),
+    ("Not all customers qualify.", "No customers qualify."),
+    ("It is paid even if you are late.", "It is paid if you are late."),
+    ("A refund is unlikely.", "A refund is likely."),
+    ("The clause is void.", "The clause is not common."),
     ("The refund is likely.", "The refund comes."),
     ("Hardly any store charges.", "Stores charge."),
     ("Time stops while they review it.", "Time stops in the review."),
@@ -199,6 +211,9 @@ def test_a_rule_does_not_move_to_another_part() -> None:
     after = ["A loja não pode cobrar.", "Taxa: confira o valor."]
     assert changed_rules(before, after, "pt").lost
     assert changed_rules(before, after[:1], "pt").lost
+    always = ["Always renew it.", "Look at the date."]
+    moved = ["Renew it.", "Always look at the date."]
+    assert changed_rules(always, moved, "en").added
 
 
 def test_only_the_word_that_went_is_told() -> None:

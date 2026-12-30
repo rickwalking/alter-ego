@@ -34,14 +34,24 @@ RULE_WORDS_PT: RuleWords = (
     ),
     (
         RuleKind.SOMETIMES,
-        (r"nem sempre", r"às vezes", r"muitas vezes", r"em alguns casos"),
+        (
+            r"nem sempre",
+            r"às vezes",
+            r"em alguns casos",
+            r"nem tod[oa]s?",
+            r"nem tudo",
+            r"não (?:\w+ )?tod[oa]s?",
+        ),
     ),
+    (RuleKind.LIKELY, (r"provavelmente", r"prová(?:vel|veis)")),
+    (RuleKind.RARELY, (r"raramente", r"dificilmente", r"quase nunca", r"improváve\w+")),
     (
         RuleKind.USUAL,
         (
             r"(?:em|via de) regra",
             r"regra geral",
             r"em geral",
+            r"muitas vezes",
             r"geralmente",
             r"normalmente",
             r"habitualmente",
@@ -108,6 +118,11 @@ RULE_WORDS_PT: RuleWords = (
         ),
     ),
     (
+        RuleKind.EVEN_IF,
+        (r"mesmo (?:se|que|quando)", r"ainda que", r"embora", r"apesar de"),
+    ),
+    (RuleKind.AS_LONG, (r"enquanto", r"até que", r"durante")),
+    (
         RuleKind.CONDITION,
         (
             r"(?:desde|contanto) que",
@@ -117,15 +132,37 @@ RULE_WORDS_PT: RuleWords = (
             r"havendo",
             r"(?:^|(?<=[.!?:;,(\n]))\s*se",
             rf"se(?= {_PT_WHOSE}\b)",
-            r"(?:(?<=só )|(?<=somente )|(?<=apenas )|(?<=mesmo )|(?<=exceto )"
+            r"(?:(?<=só )|(?<=somente )|(?<=apenas )|(?<=exceto )"
             r"|(?<=salvo ))se",
-            r"enquanto",
-            r"até que",
             r"(?<!\bo )(?<!\bum )(?<!\bao )(?<!\bdo )(?<!\bno )(?<!\bem )(?<!\bcada )"
             r"(?<!\besse )(?<!\beste )(?<!\bseu )(?<!\bnesse )(?<!\bneste )"
             r"caso(?! d[aeo]s?\b)",
             r"quando",
         ),
+    ),
+    (
+        RuleKind.VOID,
+        (
+            r"nul[oa]s?",
+            r"inválid\w+",
+            r"ineficaz\w*",
+            r"não (?:vale|valem)",
+            r"não t[eê]m (?:mais )?(?:validade|efeito|valor)",
+            r"sem (?:validade|efeito|valor)",
+        ),
+    ),
+    (
+        RuleKind.LOSS,
+        (
+            r"perd(?:e|em|eu|erá|erão)",
+            r"deix(?:a|am|ou|ará|arão) de",
+            r"fic(?:a|am|ará|arão) sem",
+            r"não (?:\w+ ){1,2}mais",
+        ),
+    ),
+    (
+        RuleKind.EXCLUDED,
+        (r"exclu[ií]\w*", r"não (?:cobre|cobrem|inclui|incluem|entra|entram)"),
     ),
     (
         RuleKind.NEGATION,
@@ -138,12 +175,6 @@ RULE_WORDS_PT: RuleWords = (
             r"nenhum\w*",
             r"ninguém",
             r"(?:falta|ausência) de",
-            r"deix(?:a|am|ou|ará|arão) de",
-            r"perd(?:e|em|eu|erá|erão)",
-            r"nul[oa]s?",
-            r"inválid\w+",
-            r"ineficaz\w*",
-            r"exclu[ií]\w*",
         ),
     ),
     (
@@ -167,7 +198,6 @@ RULE_WORDS_PT: RuleWords = (
             _PT_MAY,
             r"poder",
             r"talvez",
-            r"prov[aá]ve(?:l|is|lmente)",
             r"(?:é|são|seja) permitid\w+",
             r"possíve(?:l|is)",
             r"possivelmente",

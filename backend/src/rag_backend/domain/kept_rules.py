@@ -40,9 +40,21 @@ _WORDS: dict[str, tuple[RuleWords, AbsoluteWords]] = {
     LOCALE_PT: (RULE_WORDS_PT, ABSOLUTE_WORDS_PT),
     LOCALE_EN: (RULE_WORDS_EN, ABSOLUTE_WORDS_EN),
 }
-_DENIALS = frozenset({RuleKind.BAN, RuleKind.WAIVED, RuleKind.NEGATION})
+_DENIALS = frozenset({
+    RuleKind.BAN,
+    RuleKind.WAIVED,
+    RuleKind.VOID,
+    RuleKind.LOSS,
+    RuleKind.EXCLUDED,
+    RuleKind.NEGATION,
+})
 _NOT_COMPARED = frozenset({RuleKind.NEUTRAL, RuleKind.NEGATION})
-_FREQUENCY = frozenset({RuleKind.NEUTRAL, RuleKind.SOMETIMES, RuleKind.USUAL})
+_FREQUENCY = frozenset({
+    RuleKind.NEUTRAL,
+    RuleKind.SOMETIMES,
+    RuleKind.USUAL,
+    RuleKind.RARELY,
+})
 _MARKS = re.compile(r"\*\*|</?strong>", re.IGNORECASE)
 _SPACES = re.compile(r"[^\S\n]+")
 _SENTENCE_END = re.compile(r"(?<=[.!?])\s+|\n+")
@@ -152,11 +164,10 @@ def _lost_in(before: str, after: str, words: RuleWords) -> list[_Found]:
     return lost + _missing(_of(old, _DENIALS), _of(new, _DENIALS))
 
 
-def _brought(
-    before: Sequence[str], after: Sequence[str], words: tuple[RuleWords, AbsoluteWords]
+def _brought_in(
+    before: str, after: str, words: tuple[RuleWords, AbsoluteWords]
 ) -> list[_Found]:
-    old = [each for text in before for each in _absolutes_of(text, words)]
-    new = [each for text in after for each in _absolutes_of(text, words)]
+    old, new = _absolutes_of(before, words), _absolutes_of(after, words)
     brought: list[_Found] = []
     for kind in AbsoluteKind:
         had = [each for each in old if each.kind is kind]
@@ -176,14 +187,13 @@ def changed_rules(
     Both are the parts of one slide in the same order, each compared with its own.
     """
     words = _WORDS[locale]
-    old = [_plain(text) for text in before]
-    new = [_plain(text) for text in after]
-    lost = [
-        each
-        for pair in zip_longest(old, new, fillvalue="")
-        for each in _lost_in(*pair, words[0])
-    ]
-    return FactChanges(_told(lost), _told(_brought(old, new, words)))
+    lost: list[_Found] = []
+    brought: list[_Found] = []
+    for old, new in zip_longest(before, after, fillvalue=""):
+        pair = _plain(old), _plain(new)
+        lost += _lost_in(*pair, words[0])
+        brought += _brought_in(*pair, words)
+    return FactChanges(_told(lost), _told(brought))
 
 
 __all__ = ["changed_rules"]
