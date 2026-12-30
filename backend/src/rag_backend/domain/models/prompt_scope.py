@@ -27,8 +27,8 @@ _ADDED_PERSONAL_MODES = frozenset({
     CONTENT_MODE_CURIOSITIES,
 })
 
-_PACKS_THAT_TELL_AFRESH = frozenset({PROMPT_PACK_BUSINESS_V6, PROMPT_PACK_STUDIO_V2})
-_PACKS_THAT_SAY_AGAIN = _PACKS_THAT_TELL_AFRESH | {
+_PACKS_THAT_KEEP_RULES = frozenset({PROMPT_PACK_BUSINESS_V6, PROMPT_PACK_STUDIO_V2})
+_PACKS_THAT_SAY_AGAIN = _PACKS_THAT_KEEP_RULES | {
     PROMPT_PACK_PERSONAL_V1,
     PROMPT_PACK_STUDIO_V1,
 }
@@ -114,9 +114,9 @@ class PromptScope:
         return self.mode_pack in _PACKS_THAT_SAY_AGAIN
 
     @property
-    def tells_afresh(self) -> bool:
-        """Whether a correction may tell a slide held by its voice alone afresh."""
-        return self.mode_pack in _PACKS_THAT_TELL_AFRESH
+    def keeps_rules(self) -> bool:
+        """Whether a slide told again for its voice must keep its facts and rules."""
+        return self.mode_pack in _PACKS_THAT_KEEP_RULES
 
     def speaks_as(self, persona_name: str) -> bool:
         """Whether that persona's texts and corrections belong in these prompts.

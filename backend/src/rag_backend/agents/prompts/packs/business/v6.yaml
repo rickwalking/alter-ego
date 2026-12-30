@@ -9,5 +9,5 @@ prompts:
   - {capability: translation, mode: "*", domain: business, name: translation, version: v1}
   - {capability: persona_enforce, mode: "*", domain: business, name: persona_enforce, version: v3}
   - {capability: persona_evaluate, mode: "*", domain: business, name: persona_evaluate, version: v3}
-  - {capability: slide_fix, mode: "*", domain: business, name: slide_fix, version: v6}
+  - {capability: slide_fix, mode: "*", domain: business, name: slide_fix, version: v3}
   - {capability: voice_rewrite, mode: "*", domain: business, name: voice_rewrite, version: v6}

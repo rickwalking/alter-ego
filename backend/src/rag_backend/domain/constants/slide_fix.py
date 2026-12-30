@@ -38,7 +38,6 @@ VAR_HEADING_MAX = "heading_max_characters"
 VAR_BODY_MAX = "body_max_characters"
 VAR_VOICE_FLOOR = "voice_floor"
 VAR_QUALITY_RUBRIC = "quality_rubric"
-VAR_ONLY_VOICE = "only_voice"
 
 PERSONA_SCORE_SLIDE_KEY = "slide_{index}"
 
@@ -115,7 +114,6 @@ __all__ = [
     "VAR_BODY_MAX",
     "VAR_HEADING_MAX",
     "VAR_ISSUES",
-    "VAR_ONLY_VOICE",
     "VAR_QUALITY_RUBRIC",
     "VAR_ROLE",
     "VAR_SLIDE_INDEX",

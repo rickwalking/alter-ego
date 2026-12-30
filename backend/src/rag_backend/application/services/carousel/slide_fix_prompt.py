@@ -41,7 +41,6 @@ from rag_backend.application.services.carousel.presentation_validation_fields im
     body_budget_for_slide_type,
     heading_budget_for_slide_type,
 )
-from rag_backend.application.services.carousel.slide_fix_afresh import told_afresh
 from rag_backend.application.services.carousel.slide_fix_types import (
     SlideIssue,
     SlideTarget,
@@ -55,7 +54,6 @@ from rag_backend.domain.constants.slide_fix import (
     VAR_BODY_MAX,
     VAR_HEADING_MAX,
     VAR_ISSUES,
-    VAR_ONLY_VOICE,
     VAR_QUALITY_RUBRIC,
     VAR_ROLE,
     VAR_SLIDE_INDEX,
@@ -146,7 +144,6 @@ def render_slide_fix_prompt(
         VAR_ROLE: target.role,
         VAR_SLIDE_JSON: slide_json(target.record),
         VAR_ISSUES: issue_lines(issues),
-        VAR_ONLY_VOICE: told_afresh(target, guide.prompts),
         VAR_STYLE_GUIDE: guide.style_guide,
         VAR_HEADING_MAX: heading_max,
         VAR_BODY_MAX: body_max,

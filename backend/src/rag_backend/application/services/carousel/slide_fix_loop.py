@@ -36,14 +36,14 @@ from rag_backend.application.services.carousel.owner_autofix_plan import plan_au
 from rag_backend.application.services.carousel.persona_slide_scoring import (
     voice_text,
 )
-from rag_backend.application.services.carousel.slide_fix_afresh import (
-    changed_text,
-    shortened_rules,
-    told_afresh,
-)
 from rag_backend.application.services.carousel.slide_fix_casing import (
     MarkerClear,
     clear_rewritten_casing_markers,
+)
+from rag_backend.application.services.carousel.slide_fix_kept import (
+    changed_text,
+    held_by_voice,
+    shortened_rules,
 )
 from rag_backend.application.services.carousel.slide_fix_length import (
     Rewritten,
@@ -246,13 +246,13 @@ async def _one_attempt(state: _State, ctx: LoopContext, stage: FixStage) -> _Sta
         candidate = await _candidate(state, ctx, stage)
         if candidate is None:
             return _failed(state, stage.role, _unusable())
-        afresh = told_afresh(state.target, ctx.tools.prompts)
-        if afresh and (
+        voice_only = held_by_voice(state.target, ctx.tools.prompts)
+        if voice_only and (
             changed := changed_text(state.target, candidate, ctx.deck.state)
         ):
             return _failed(state, stage.role, changed)
         evaluated = await _evaluate(candidate, state, ctx)
-        if afresh and (cut := shortened_rules(state.target, evaluated)):
+        if voice_only and (cut := shortened_rules(state.target, evaluated)):
             return _failed(state, stage.role, cut)
     except Exception as exc:
         message = _MESSAGE_MODEL_ERROR.format(error=type(exc).__name__)

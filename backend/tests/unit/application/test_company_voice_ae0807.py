@@ -19,9 +19,9 @@ from rag_backend.application.services.carousel.low_voices import (
 from rag_backend.application.services.carousel.outline_normalize import (
     normalize_editorial_outline,
 )
-from rag_backend.application.services.carousel.slide_fix_afresh import (
+from rag_backend.application.services.carousel.slide_fix_kept import (
     changed_text,
-    told_afresh,
+    held_by_voice,
 )
 from rag_backend.application.services.carousel.slide_fix_loop import (
     LoopContext,
@@ -48,7 +48,6 @@ from tests.unit.application.test_low_voices_ae0784 import (
     _Speaker,
 )
 from tests.unit.application.test_points_in_voice_ae0790 import (
-    _OTHER,
     _VOICE,
     _context,
     _Judge,
@@ -149,26 +148,29 @@ def test_the_plan_asks_for_plain_titles(pack: str, last: str) -> None:
 
 
 @pytest.mark.parametrize("pack", _PACKS)
-async def test_a_slide_held_by_its_voice_is_told_afresh(pack: str) -> None:
-    """Scenario: Only the voice holds the slide"""
+async def test_the_correction_is_asked_for_as_before(pack: str) -> None:
+    """Scenario: The correction is asked for as before"""
+    asked = PromptCapability.SLIDE_FIX
+    now = load_pack(pack).find(asked, "educational")
+    assert now == load_pack(_BEFORE[pack]).find(asked, "educational")
     rewriter = _Rewriter("no json")
     await fix_slide(_target(_VOICE), _loop(rewriter, pack=pack))
-    asked = _words(rewriter.prompts[0])
-    assert "Tell the whole slide again, the heading included" in asked
-    assert "Every name, number, deadline, condition and exception stays" in asked
-    assert "What is forbidden stays forbidden" in asked
-    assert "An action the reader takes stays an action" in asked
-    assert "A voice_note suggests words" not in asked
+    assert "keeping its meaning and its role" in _words(rewriter.prompts[0])
 
 
 @pytest.mark.parametrize("pack", _PACKS)
-async def test_a_slide_with_another_fault_keeps_its_words(pack: str) -> None:
-    """Scenario: Another rule holds the slide too"""
-    rewriter = _Rewriter("no json")
-    await fix_slide(_target(_VOICE, _OTHER), _loop(rewriter, pack=pack))
-    asked = _words(rewriter.prompts[0])
-    assert "A voice_note suggests words" in asked
-    assert "Tell the whole slide again" not in asked
+def test_a_try_makes_no_statement_of_its_own(pack: str) -> None:
+    """Scenario: A try makes no statement of its own"""
+    values = {
+        "style_guide": "Frases curtas.",
+        "title": "A troca pede a nota",
+        "facts": ("A nota prova a compra.",),
+        "slide_json": "{}",
+    }
+    scope = _scope(pack)
+    text = _words(render_scoped(scope, PromptCapability.VOICE_REWRITE, values).text)
+    assert "O que manda conferir continua mandando conferir" in text
+    assert "não afirma nada que o plano ou o texto de hoje não digam" in text
 
 
 def test_new_carousels_get_the_new_packs(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -184,7 +186,7 @@ async def test_an_older_carousel_is_as_before(pack: str) -> None:
     """Scenario: Existing carousels do not change"""
     scope = _scope(pack)
     assert scope.prompt_files == pack
-    assert not told_afresh(_target(_VOICE), scope)
+    assert not held_by_voice(_target(_VOICE), scope)
     speaker = _Speaker(_answer())
     assert await raise_low_voices(_command(speaker, prompts=scope)) == {}
     assert speaker.asked == []
@@ -234,11 +236,11 @@ def test_a_name_nobody_gave_is_told() -> None:
     assert changed_text(target, target.record, {}) is None
 
 
-def test_a_slide_without_a_fault_is_not_told_afresh() -> None:
+def test_a_slide_without_a_fault_is_not_held_by_its_voice() -> None:
     target = SlideTarget(slide_index=2, record={}, issues=())
     pending = replace(target, issues=(SlideIssue(code="body_too_long", message="m"),))
-    assert not told_afresh(target, _scope(_PACKS[0]))
-    assert not told_afresh(pending, _scope(_PACKS[0]))
+    assert not held_by_voice(target, _scope(_PACKS[0]))
+    assert not held_by_voice(pending, _scope(_PACKS[0]))
 
 
 @pytest.mark.parametrize(

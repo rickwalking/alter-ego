@@ -1,8 +1,7 @@
-"""A slide that only its voice holds is told afresh, with the facts it had.
+"""A slide that only its voice holds is corrected with the facts and rules it had.
 
-Swapping words in a stiff text does not raise its score, so the correction may write new
-sentences and a new title. An attempt that loses a name or a number of the slide, or brings
-one that nobody gave, is not scored: the next one is told which. The same goes for a word that makes a rule, such
+An attempt that loses a name or a number of the slide, or brings one that nobody gave, is
+not scored: the next one is told which. The same goes for a word that makes a rule, such
 as "cannot", "may" or "unless", and for a new "always", "guarantees" or "never".
 """
 
@@ -33,10 +32,10 @@ from rag_backend.domain.models.prompt_scope import PromptScope
 Refusal = tuple[str, SlideIssue]
 
 
-def told_afresh(target: SlideTarget, prompts: PromptScope) -> bool:
-    """Whether the correction of ``target`` may tell the whole slide again."""
+def held_by_voice(target: SlideTarget, prompts: PromptScope) -> bool:
+    """Whether the correction of ``target`` is only about how it sounds."""
     codes = {issue.code for issue in target.issues}
-    return prompts.tells_afresh and codes == {ISSUE_VOICE_SCORE_LOW}
+    return prompts.keeps_rules and codes == {ISSUE_VOICE_SCORE_LOW}
 
 
 def _refusal(attempt: str, changes: FactChanges) -> Refusal | None:
@@ -70,4 +69,4 @@ def shortened_rules(target: SlideTarget, shown: SlideTarget) -> Refusal | None:
     return _refusal(ATTEMPT_CHANGED_RULES, rules)
 
 
-__all__ = ["Refusal", "changed_text", "shortened_rules", "told_afresh"]
+__all__ = ["Refusal", "changed_text", "held_by_voice", "shortened_rules"]

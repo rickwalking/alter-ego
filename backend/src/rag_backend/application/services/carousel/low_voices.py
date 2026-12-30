@@ -257,7 +257,7 @@ async def _said_again(command: LowVoices, deck: _Deck, slide: _Asked) -> _Try:
     draft = _draft(deck, slide.position)
     known = KnownFacts(asked.facts, plan_of(command.outline, _COVER))
     room = _room(command, slide.position, draft)
-    facts = _Facts(known, room, command.prompts.tells_afresh)
+    facts = _Facts(known, room, command.prompts.keeps_rules)
     return _with_answer(draft, answer, facts)
 
 

@@ -1,7 +1,7 @@
 Feature: A company's slides reach the voice limit before the review (AE-0807)
   A slide under the voice limit holds the review. A company gets the same tries as the
-  personal studio, plain titles and a correction that may tell the slide afresh. The judge,
-  the limit and the number of tries stay as they are.
+  personal studio, plain titles, and texts that keep their facts and rules.
+  The judge, the limit, the number of tries and the correction prompt stay as they are.
 
   Scenario: A low slide of a company with a file is said again
     Given a new carousel of a company that has a profile file
@@ -32,17 +32,16 @@ Feature: A company's slides reach the voice limit before the review (AE-0807)
     Then the prompt asks for titles a person would say
     And it still asks for every condition and source
 
-  Scenario: Only the voice holds the slide
-    Given a slide of a company whose only failed check is the voice
-    When it is corrected
-    Then the prompt asks to tell the whole slide afresh, title included
-    And to keep every fact, condition, exception and deadline
+  Scenario: The correction is asked for as before
+    Given the older and the newer pack of each kind of company
+    When a slide is corrected
+    Then the prompt is the one of before, which asks to keep the meaning
 
-  Scenario: Another rule holds the slide too
-    Given a slide of a company that also breaks another rule
-    When it is corrected
-    Then the prompt still asks to keep its meaning
-    And it does not ask to tell the slide afresh
+  Scenario: A try makes no statement of its own
+    Given a company with a file and a company made in the studio
+    When one of their slides is said again
+    Then the prompt asks that an instruction to check something stays one
+    And that the text states nothing the plan and the present text do not say
 
   Scenario: New carousels of every company use the new texts
     Given the companies with a file and the companies made in the studio

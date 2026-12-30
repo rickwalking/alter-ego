@@ -106,7 +106,7 @@ class PersonaEvaluateVariables(PromptVariables):
 
 
 class SlideFixVariables(PromptVariables):
-    """One failing slide to rewrite; ``only_voice`` when nothing else holds it."""
+    """One failing slide to rewrite."""
 
     slide_index: int
     slide_type: SlideToken = ""
@@ -114,7 +114,6 @@ class SlideFixVariables(PromptVariables):
     slide_json: RequiredText
     source: str = ""
     issues: tuple[str, ...]
-    only_voice: bool = False
     style_guide: str = ""
     heading_max_characters: int
     body_max_characters: int
