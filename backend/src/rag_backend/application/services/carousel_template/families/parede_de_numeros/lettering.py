@@ -2,23 +2,17 @@
 
 from __future__ import annotations
 
-from rag_backend.application.services.carousel_template.families.blocks import (
+from rag_backend.application.services.carousel_template.families.kit import (
+    Face,
+    FamilySlide,
     Look,
     Place,
-    label_slot,
-    text_block,
-)
-from rag_backend.application.services.carousel_template.families.contract import (
-    FamilySlide,
-)
-from rag_backend.application.services.carousel_template.families.foot import (
-    floor_of,
-    source_strip,
-)
-from rag_backend.application.services.carousel_template.families.type_fit import (
-    Face,
     SetText,
     Type,
+    floor_of,
+    label_slot,
+    source_strip,
+    text_block,
 )
 
 DISPLAY = Face("Big Shoulders Display", 900, "big-shoulders-display-900.json")

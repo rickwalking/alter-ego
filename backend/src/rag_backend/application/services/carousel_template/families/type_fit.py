@@ -39,16 +39,21 @@ def _widths(filename: str) -> Mapping[str, int]:
 
 @dataclass(frozen=True)
 class Face:
-    """An offered font at one weight, and the file with its measured widths."""
+    """An offered font at one weight, and the file with its measured widths.
+
+    With ``capitals`` the stylesheet of the family sets every letter as a capital.
+    """
 
     family: FamilyName
     weight: int
     widths: str
+    capitals: bool = False
 
     def width(self, text: str) -> float:
         """The width of ``text`` on one line, in type sizes."""
         known = _widths(self.widths)
-        return sum(known.get(each, known[_WIDEST]) for each in text) / _UNITS
+        drawn = text.upper() if self.capitals else text
+        return sum(known.get(each, known[_WIDEST]) for each in drawn) / _UNITS
 
 
 @dataclass(frozen=True)

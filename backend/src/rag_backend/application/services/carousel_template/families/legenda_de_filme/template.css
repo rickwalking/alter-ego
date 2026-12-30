@@ -1,0 +1,50 @@
+.ig-slide-inner{--black:#0d0c0b;--cream:#f6efe2;--yellow:#ffe04a;--dark:#26221d;
+  --ground:var(--black);--text:var(--cream);--accent:var(--yellow);background:var(--ground);color:var(--text)}
+.hole{fill:var(--cream)}.dark{fill:var(--dark)}
+.border{fill:none;stroke:var(--cream)}
+.strip{fill:var(--dark)}
+.source{color:var(--cream);white-space:nowrap}
+.source,.plain,.item-title,.item-body,.spoken{font-family:Cabin,sans-serif;font-weight:600;line-height:1.24}
+.gothic{font-family:"League Gothic",sans-serif;font-weight:400;line-height:1;text-transform:uppercase}
+.title{text-align:center;text-wrap:balance}
+.words{text-align:center;text-wrap:pretty}
+
+.subtitle{text-align:center;text-wrap:balance}
+.spoken,.frames .item-title,.frames .item-body{line-height:1.32;padding:.06em .3em;background:var(--black);
+  -webkit-box-decoration-break:clone;box-decoration-break:clone}
+.spoken{color:var(--accent)}
+.night::after{content:"";position:absolute;inset:0;background:rgba(13,12,11,.68)}
+[data-composition="cartaz"] .night::after{background:rgba(13,12,11,.56)}
+
+.close .slide-artwork img{scale:2.1}
+.take-1 .slide-artwork img{object-position:50% 18%}
+.take-2 .slide-artwork img{object-position:50% 50%;scale:1.7}
+.take-3 .slide-artwork img{object-position:50% 80%}
+.take-4 .slide-artwork img{object-position:50% 40%;scale:2.6}
+
+.points{display:flex;flex-direction:column}
+.feature-item{background:var(--item-bg,none)}
+.frames .feature-item{align-content:end;padding:0 24px 18px;
+  text-align:center;text-wrap:balance}
+.frames .item-title,.frames .item-body{display:inline}
+.frames .item-title{color:var(--accent)}
+.credits .feature-item{display:flex;align-items:center;gap:34px}
+.credits .item-title{flex:0 0 430px;text-align:right;font-family:"League Gothic",sans-serif;font-weight:400;
+  line-height:1;text-transform:uppercase;color:var(--accent)}
+.credits .item-body{flex:1}
+.stacked .feature-item{flex-direction:column;justify-content:center;gap:0;text-align:center;text-wrap:balance}
+.stacked .item-title,.stacked .item-body{flex:none;text-align:center}
+
+.sheet{height:auto}
+.stat-card{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;padding:0 30px;background:var(--item-bg,none)}
+.value{color:var(--accent);white-space:nowrap}
+.said{text-wrap:balance}
+
+[data-composition="fala"] .title{color:var(--accent)}
+.quoted{text-align:center;text-wrap:balance}
+.author{text-align:center;color:var(--accent)}
+
+.name,.handle,.site{white-space:nowrap}
+.closing-avatar{position:absolute;overflow:hidden}
+.closing-avatar img{width:100%;height:100%;object-fit:cover;display:block}

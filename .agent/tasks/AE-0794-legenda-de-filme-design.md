@@ -1,6 +1,6 @@
 # AE-0794 — The film subtitle design
 
-Status: Intake
+Status: In Development
 Tier: T2
 Priority: High
 Type: Feature
@@ -29,15 +29,15 @@ The studio needs designs that differ in composition.
 
 ## Acceptance Criteria
 
-- [ ] WHEN the texts are as long as allowed, in Portuguese or English, with three or four points, with or without a picture THEN every text SHALL fit, be readable and stay on the page.
-- [ ] WHEN a person edits a text, moves a part, colours an item or styles the picture THEN preview and files SHALL agree.
-- [ ] WHEN the last slide is drawn THEN it SHALL be signed by the identity of the carousel, with missing parts left out.
-- [ ] WHEN the create form is open THEN the design SHALL be offered with a picture of its slides.
+- [x] WHEN the texts are as long as allowed, in Portuguese or English, with three or four points, with or without a picture THEN every text SHALL fit, be readable and stay on the page.
+- [x] WHEN a person edits a text, moves a part, colours an item or styles the picture THEN preview and files SHALL agree.
+- [x] WHEN the last slide is drawn THEN it SHALL be signed by the identity of the carousel, with missing parts left out.
+- [x] WHEN the create form is open THEN the design SHALL be offered with a picture of its slides.
 - [ ] Seen on the live site.
 
 ## Gherkin Scenarios
 
-- The scenarios of `backend/tests/features/slide_design_families_ae0792.feature` run for every registered design.
+- The scenarios of `backend/tests/features/slide_design_families_ae0792.feature` run for every registered design. Two of them are only about this one.
 
 ## Implementation Plan
 
@@ -46,10 +46,13 @@ The studio needs designs that differ in composition.
 ## Decision Log
 
 - 2026-12-29: waits until AE-0792 was tried in the browser.
+- 2026-12-29: a subtitle stands on a black ground of its own, as closed captions do, because the photo behind it can have any colour.
+- 2026-12-29: the credits of the last slide give only what the carousel knows about its author; no roles are made up.
 
 ## Progress Log
 
 - 2026-12-29: written.
+- 2026-12-29: built on top of AE-0793; waits for the browser test.
 
 ## Files Touched
 
@@ -57,4 +60,4 @@ The studio needs designs that differ in composition.
 
 ## Test Evidence
 
-None yet.
+See `.agent/reports/AE-0794.dev-summary.md`.

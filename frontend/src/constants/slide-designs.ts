@@ -2,6 +2,7 @@
 export const DESIGN_FAMILY_VALUES = [
   "cartaz_de_feira",
   "parede_de_numeros",
+  "legenda_de_filme",
 ] as const;
 
 export type DesignFamily = (typeof DESIGN_FAMILY_VALUES)[number];
@@ -38,5 +39,10 @@ export const SLIDE_DESIGNS: readonly SlideDesignOption[] = [
     value: "parede_de_numeros",
     labelKey: "parede_de_numeros",
     preview: "/slide-designs/parede-de-numeros.webp",
+  },
+  {
+    value: "legenda_de_filme",
+    labelKey: "legenda_de_filme",
+    preview: "/slide-designs/legenda-de-filme.webp",
   },
 ];

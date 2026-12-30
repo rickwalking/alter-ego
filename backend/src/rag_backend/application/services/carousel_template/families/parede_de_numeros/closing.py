@@ -2,22 +2,20 @@
 
 from __future__ import annotations
 
-import html
-
-from rag_backend.application.services.carousel_template.families.blocks import (
+from rag_backend.application.services.carousel_template.families.kit import (
+    NOBODY,
     SLIDE_HEIGHT,
     SLIDE_WIDTH,
-    Place,
-    credit_place,
-    label_slot,
-)
-from rag_backend.application.services.carousel_template.families.contract import (
     DrawnSlide,
     FamilySlide,
-)
-from rag_backend.application.services.carousel_template.families.type_fit import (
+    Look,
+    Place,
     Room,
+    credit_place,
     fit,
+    label_slot,
+    portrait,
+    signed_line,
 )
 from rag_backend.application.services.carousel_template.identity import (
     SlideIdentity,
@@ -31,8 +29,6 @@ _WIDTH = SLIDE_WIDTH - 2 * MARGIN
 _CHART = 330
 _FACE = Place(SLIDE_WIDTH - 330, SLIDE_HEIGHT - 500, 330, 500)
 """The portrait stands as the last and tallest column."""
-
-_NOBODY = SlideIdentity("", "", None, None)
 
 
 def _signature(identity: SlideIdentity) -> str:
@@ -49,34 +45,21 @@ def _signature(identity: SlideIdentity) -> str:
             continue
         laid = fit(text, style, Room(width, style.largest * 1.3))
         foot -= laid.height
-        place = Place(MARGIN, foot, width).css()
-        markup = (
-            f'<div class="{name}" data-block data-room="{laid.height:.0f}" '
-            f'style="{place};font-size:{laid.size}px">{html.escape(text)}</div>{markup}'
-        )
+        place = Place(MARGIN, foot, width, laid.height)
+        markup = signed_line(text, Look("div", name, laid.size), place) + markup
         foot -= 6
     return markup
 
 
-def _face(identity: SlideIdentity) -> str:
-    if not identity.avatar_src:
-        return ""
-    source = html.escape(identity.avatar_src, quote=True)
-    return (
-        f'<div class="closing-avatar" style="{_FACE.css()}">'
-        f'<img src="{source}" alt="" /></div>'
-    )
-
-
 def draw_closing(slide: FamilySlide) -> DrawnSlide:
     """The question of the last slide and its author, with whatever is known."""
-    identity = slide.identity or _NOBODY
+    identity = slide.identity or NOBODY
     laid = fit(slide.heading, display(250), Room(_WIDTH, 640))
     chart, _ = columns(Chart(SLIDE_HEIGHT, _CHART), None, ("ink", "ink"))
     markup = (
         chart
         + title(slide.heading, laid, Place(MARGIN, TOP, _WIDTH))
-        + _face(identity)
+        + portrait(identity, _FACE)
         + _signature(identity)
         + label_slot(MARGIN, SLIDE_HEIGHT - 64)
     )

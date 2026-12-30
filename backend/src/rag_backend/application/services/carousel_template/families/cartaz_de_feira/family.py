@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from rag_backend.application.services.carousel_template.families.contract import (
+from rag_backend.application.services.carousel_template.families.kit import (
     DrawnSlide,
     FamilySlide,
     SlideFamily,

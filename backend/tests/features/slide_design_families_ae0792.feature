@@ -77,6 +77,16 @@ Feature: Draw a carousel with a design family
     Then the picture is cut to the columns or to the area under the curve
     And without a picture the same shapes are drawn in the colours of the design
 
+  Scenario: A subtitle can be read over any photo
+    Given the film design and a photo that is all white
+    Then every text stands on a ground of its own or on a photo made darker all over
+    And no part of the photo fades into a colour
+
+  Scenario: A photo is shown from more than one distance
+    Given the film design and a slide with a list or with two frames
+    Then each frame shows another piece of the same photo
+    And the author of the photo is named once
+
   Scenario: The family's letters do not come
     When the letters cannot be loaded
     Then no files are made and the reason is said

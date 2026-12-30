@@ -1038,6 +1038,10 @@
         "parede_de_numeros": {
           "name": "Wall of numbers",
           "desc": "The chart fills the slide and the number is the title. For money and comparisons."
+        },
+        "legenda_de_filme": {
+          "name": "Film subtitles",
+          "desc": "Photos from edge to edge with film subtitles and closing credits. For stories."
         }
       }
     }
