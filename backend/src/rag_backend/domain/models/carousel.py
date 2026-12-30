@@ -146,6 +146,8 @@ class CarouselProject:
     - ``author_identity`` is the public identity of the persona this carousel was
       created with; None is one that signs as its studio. ``signature`` is not stored:
       drawing sets it from what a person wrote on the last slide.
+    - ``visual_template`` is the design family a person picked for this carousel; None
+      draws it with the template of its studio, as every carousel before families.
     - ``business_profile_key`` / ``business_profile_snapshot`` are the profile this
       carousel was created with, stamped by the server and never changed (NULL = the
       personal profile, from before profiles existed).
@@ -223,6 +225,7 @@ class CarouselProject:
     business_profile_key: str | None = None
     business_profile_snapshot: dict[str, JsonValue] | None = None
     author_identity: dict[str, JsonValue] | None = None
+    visual_template: str | None = None
     signature: Signature | None = None
     created_at: datetime = field(default_factory=utc_now)
     updated_at: datetime = field(default_factory=utc_now)

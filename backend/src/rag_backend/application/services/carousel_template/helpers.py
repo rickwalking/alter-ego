@@ -45,6 +45,13 @@ def slide_body_html(slide: Mapping[str, object], css_class: str) -> str:
     return f'<p class="{css_class}">{_render_inline(body)}</p>' if body else ""
 
 
+def titled(css_class: str, title: str) -> str:
+    """The title of a point as one ``<div>``, or "" for a point without one."""
+    if not title.strip():
+        return ""
+    return f'<div class="{css_class}">{_render_inline(title)}</div>'
+
+
 def _build_watermark_html(project: CarouselProject) -> str:
     """Return creator watermark HTML if creator metadata is present."""
     name = project.creator_name

@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from enum import StrEnum
+from typing import TYPE_CHECKING
 
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -19,7 +20,15 @@ from rag_backend.modules.business_profile.application.starter_review import (
     StarterMaterial,
     check_topics,
 )
-from rag_backend.modules.business_profile.domain.models import StarterRubric
+from rag_backend.modules.business_profile.domain.models import (
+    BusinessProfile,
+    StarterRubric,
+)
+
+if TYPE_CHECKING:
+    from rag_backend.infrastructure.database.models.persona_rubric import (
+        PersonaProfileModel,
+    )
 
 
 class SeedOutcome(StrEnum):
@@ -41,13 +50,18 @@ class SeedReport:
 
 def _persona_fields(material: StarterMaterial) -> dict[str, object]:
     kit = material.kit
-    fields: dict[str, object] = {
-        "name": material.profile.identity.persona_name,
+    return {
+        **_profile_fields(material.profile),
         "description": kit.persona_description,
         "writing_samples": list(kit.writing_samples),
     }
-    persona = material.profile.persona
-    return fields if persona is None else {**persona.model_dump(mode="json"), **fields}
+
+
+def _profile_fields(profile: BusinessProfile) -> dict[str, object]:
+    """What the profile itself says of its persona."""
+    persona, name = profile.persona, profile.identity.persona_name
+    declared = {} if persona is None else persona.model_dump(mode="json")
+    return {**declared, "name": name}
 
 
 def _rubric_fields(rubric: StarterRubric) -> dict[str, object]:
@@ -93,23 +107,50 @@ class StarterKitSeeder:
         rubric, is_default = await self._rubric(_rubric_fields(material.kit.rubric))
         return SeedReport(persona, rubric, is_default)
 
+    async def store(self, profile: BusinessProfile, rubric: StarterRubric) -> None:
+        """The rows of a company that has no kit: a persona without sample texts."""
+        fields = _profile_fields(profile)
+        await self._persona({
+            **fields,
+            "description": profile.display_name,
+            "writing_samples": [],
+        })
+        await self._rubric(_rubric_fields(rubric))
+
+    async def rewrite(self, profile: BusinessProfile) -> None:
+        """Bring a stored persona in line with its profile, sample texts apart."""
+        row = await self._stored_persona(profile.identity.persona_name)
+        if row is None:
+            return
+        fields = {**_profile_fields(profile), "description": profile.display_name}
+        for name, value in fields.items():
+            setattr(row, name, value)
+        await self._session.flush()
+
     async def _persona(self, fields: dict[str, object]) -> SeedOutcome:
         from rag_backend.infrastructure.database.models.persona_rubric import (
             PersonaProfileModel as Model,
         )
 
-        name = str(fields["name"]).lower()
-        row = await self._session.scalar(
-            select(Model)
-            .where(func.lower(Model.name) == name)
-            .order_by(Model.updated_at.desc())
-            .limit(1)
-        )
+        row = await self._stored_persona(str(fields["name"]))
         if row is not None:
             return _compared(row, fields)
         self._session.add(Model(**fields))
         await self._session.flush()
         return SeedOutcome.CREATED
+
+    async def _stored_persona(self, name: str) -> PersonaProfileModel | None:
+        from rag_backend.infrastructure.database.models.persona_rubric import (
+            PersonaProfileModel as Model,
+        )
+
+        found: PersonaProfileModel | None = await self._session.scalar(
+            select(Model)
+            .where(func.lower(Model.name) == name.lower())
+            .order_by(Model.updated_at.desc())
+            .limit(1)
+        )
+        return found
 
     async def _rubric(self, fields: dict[str, object]) -> tuple[SeedOutcome, bool]:
         """The rubric's outcome, and whether new carousels use it by default.

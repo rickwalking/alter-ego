@@ -21,7 +21,7 @@ COPY_BUDGET_FIT_TIMEOUT_SECONDS: Final[float] = 180.0
 
 COPY_BUDGET_PROMPT_DOMAIN: Final[str] = "carousel_copy_budget"
 COPY_BUDGET_PROMPT_VERSION: Final[str] = "v3"
-COPY_BUDGET_LIMITS_PROMPT_VERSION: Final[str] = "v2"
+COPY_BUDGET_LIMITS_PROMPT_VERSION: Final[str] = "v4"
 COPY_BUDGET_PROMPT_FIT: Final[str] = "fit_fields"
 COPY_BUDGET_PROMPT_LIMITS: Final[str] = "slide_limits"
 

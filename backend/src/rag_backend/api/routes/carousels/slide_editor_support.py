@@ -42,6 +42,9 @@ from rag_backend.application.services.carousel.cover_switch_guard import (
     ReopenRefusedError,
 )
 from rag_backend.application.services.carousel.final_review_scores import is_scored
+from rag_backend.application.services.carousel_template.families.registry import (
+    drawn_template,
+)
 from rag_backend.application.services.carousel_template.identity import slide_identity
 from rag_backend.domain.carousel_files import (
     CarouselFiles,
@@ -72,7 +75,6 @@ from rag_backend.modules.autopilot.public import (
     AutopilotBootstrapDeps,
     bootstrap_module,
 )
-from rag_backend.modules.business_profile import carousel_profile
 from rag_backend.modules.generation_queue.public import StepRuns, step_runs
 from rag_backend.modules.slide_editor.public import (
     CarouselSource,
@@ -319,7 +321,7 @@ def _limits(
 
 def _signature(project: CarouselProject) -> SignatureResponse:
     own = slide_identity(project, Signature())
-    drawn = carousel_profile(project).visual.template != TEMPLATE_ETIQUETA
+    drawn = drawn_template(project) != TEMPLATE_ETIQUETA
     return SignatureResponse(
         name=own.name,
         handle=own.handle,

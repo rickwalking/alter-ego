@@ -14,6 +14,9 @@ gate repair, so both fix the same structural gaps the same way:
   revision or a manual edit swapped, carousel 5344b6c6), else 3 actions from
   its outline key points.
 
+With ``whole_points`` (the model did not write them) a list still short takes the
+slide's key points as they are, without titles.
+
 The EN side gets the PT items it lacks (``mirror_missing_items``); those
 copies are Portuguese, so the caller translates them afterwards.
 """
@@ -35,6 +38,7 @@ from rag_backend.application.services.carousel.owner_autofix_fill import (
     ItemBudget,
     build_items,
     key_point_pairs,
+    whole_items,
 )
 from rag_backend.application.services.carousel.owner_autofix_paths import (
     complete_items,
@@ -82,6 +86,7 @@ class StructureFillContext:
     icons: tuple[str, ...] = ()
     outline: Mapping[int, SlideOutline] = field(default_factory=dict)
     summary_budget: ItemBudget = SUMMARY_BUDGET
+    whole_points: bool = False
 
 
 def summary_budget_of(copy_budgets: Mapping[str, TextBudget]) -> ItemBudget:
@@ -127,11 +132,7 @@ def outline_from_state(state: Mapping[str, object] | None) -> dict[int, SlideOut
 def _summary_pairs(
     payload: Mapping[str, object], index: int, context: StructureFillContext
 ) -> tuple[tuple[str, str], ...]:
-    """The slide's own bold-lead body paragraphs, else its outline key points.
-
-    The leads are whole sentences written for this slide; a key point that
-    splits only by word count is a fragment, so it comes second.
-    """
+    """The slide's own bold-lead body paragraphs, else its outline key points."""
     title_limit = context.summary_budget.title
     leads = bold_lead_pairs(str(payload.get(_BODY) or ""), title_limit)
     if len(leads) >= FILL_MIN_ITEMS:
@@ -166,6 +167,18 @@ def needs_actions(payload: Mapping[str, object], slide_type: str) -> bool:
     if slide_type != SLIDE_TYPE_CLOSING:
         return False
     return complete_items(payload, _ACTIONS) < MIN_CLOSING_ACTIONS
+
+
+def _planned(
+    slide: SlideRef,
+    context: StructureFillContext,
+    items: list[dict[str, object]] | None,
+) -> list[dict[str, object]] | None:
+    """``items``, else the slide's key points whole when nobody else writes them."""
+    if items is not None or not context.whole_points:
+        return items
+    points = context.outline.get(slide.index, SlideOutline()).key_points
+    return whole_items(points, context.icons)
 
 
 def _feature_items(
@@ -224,7 +237,7 @@ def _fill_actions(
         return
     if not needs_actions(payload, slide.slide_type):
         return
-    actions = _action_items(slide, context)
+    actions = _planned(slide, context, _action_items(slide, context))
     if actions is not None:
         payload[_ACTIONS] = actions
 
@@ -234,11 +247,11 @@ def fill_missing_items(
 ) -> None:
     """Fill a PT payload's missing features, summary points and actions in place."""
     if needs_features(payload, slide.slide_type):
-        features = _feature_items(slide, context)
+        features = _planned(slide, context, _feature_items(slide, context))
         if features is not None:
             payload[_FEATURES] = features
     if needs_summary(payload, slide.slide_type):
-        points = _summary_items(payload, slide, context)
+        points = _planned(slide, context, _summary_items(payload, slide, context))
         if points is not None:
             payload[_SUMMARY_POINTS] = points
     _fill_actions(payload, slide, context)

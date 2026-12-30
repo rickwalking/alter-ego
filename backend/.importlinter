@@ -858,3 +858,42 @@ ignore_imports =
     rag_backend.api.routes.rubrics -> rag_backend.infrastructure.database.models
     rag_backend.api.routes.sources -> rag_backend.infrastructure.container
     rag_backend.api.routes.sources -> rag_backend.infrastructure.database.models.source_comment
+
+# Contract: Studio companies module domain exit-gate
+# The studio_companies domain must stay free of frameworks, the global
+# container, and concrete infrastructure (incl. Postgres repos).
+# Currently clean — no ignore_imports; any NEW such import breaks CI.
+[importlinter:contract:studio_companies-application-isolation]
+name = Studio companies domain must not import frameworks, the global container, or infrastructure
+type = forbidden
+allow_indirect_imports = true
+unmatched_ignore_imports_alerting = none
+source_modules =
+    rag_backend.modules.studio_companies.domain
+forbidden_modules =
+    sqlalchemy
+    fastapi
+    rag_backend.infrastructure
+
+# Contract: studio_companies internals are private (import via the facade only)
+[importlinter:contract:studio_companies-public-facade]
+name = studio_companies internals are private (import via the facade only)
+type = forbidden
+allow_indirect_imports = true
+unmatched_ignore_imports_alerting = none
+source_modules =
+    rag_backend.api
+    rag_backend.agents
+    rag_backend.application
+    rag_backend.domain
+    rag_backend.infrastructure
+forbidden_modules =
+    rag_backend.modules.studio_companies.domain
+    rag_backend.modules.studio_companies.infrastructure
+    rag_backend.modules.studio_companies.api
+    rag_backend.modules.studio_companies.companies
+    rag_backend.modules.studio_companies.gate
+    rag_backend.modules.studio_companies.invitations
+    rag_backend.modules.studio_companies.limits
+    rag_backend.modules.studio_companies.overview
+    rag_backend.modules.studio_companies.constants

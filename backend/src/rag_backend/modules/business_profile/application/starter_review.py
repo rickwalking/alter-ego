@@ -93,12 +93,13 @@ def _calls(sentences: CtaSentences, handle: str) -> str:
 
 def _fixed(profile: BusinessProfile) -> Iterator[str]:
     identity, disclaimer = profile.identity, profile.gates.footer_disclaimer
-    yield f"- Quem assina: {identity.creator_name}, @{identity.handle}"
+    handle = identity.handle or ""
+    yield f"- Quem assina: {identity.creator_name}, @{handle}"
     yield f"- Registro na Susep: {identity.broker_registration or _NOT_INFORMED}"
     if disclaimer is not None:
         yield f"- Aviso no rodapé: {disclaimer.pt}"
         yield f"- Aviso em inglês: {disclaimer.en}"
-    cta, handle = profile.editorial.cta, profile.identity.handle
+    cta = profile.editorial.cta
     yield f"- Convites do último slide: {_calls(cta.pt, handle)}"
     yield f"- Convites em inglês: {_calls(cta.en, handle)}"
 

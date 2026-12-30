@@ -48,6 +48,12 @@ PERSONA_UNSCORED_MAX_TICKS = 3
 ISSUE_VOICE_SCORE_LOW = "voice_score_low"
 ISSUE_VOICE_NOTE = "voice_note"
 ISSUE_VOICE_SCORE_MESSAGE = "Voice match score {score:.0f} is under {floor:.0f}"
+ISSUE_VOICE_POINTS = "voice_points"
+ISSUE_VOICE_POINTS_MESSAGE = (
+    "The voice score reads {list_field} together with the body. Return {list_field} in "
+    '"pt" and "en" too. Say each neutral item the way the author talks, as one whole '
+    "sentence no longer than now, with the same facts, names and numbers"
+)
 VOICE_GAIN_WORTH_SAVING = 10.0
 """Points a copy still under the floor must gain to replace the stored text."""
 ISSUE_MODEL_ERROR = "model_error"
@@ -76,6 +82,8 @@ __all__ = [
     "ISSUE_MODEL_ERROR",
     "ISSUE_MODEL_UNPARSEABLE",
     "ISSUE_VOICE_NOTE",
+    "ISSUE_VOICE_POINTS",
+    "ISSUE_VOICE_POINTS_MESSAGE",
     "ISSUE_VOICE_SCORE_LOW",
     "ISSUE_VOICE_SCORE_MESSAGE",
     "LOG_SLIDE_FIX_APPLIED",

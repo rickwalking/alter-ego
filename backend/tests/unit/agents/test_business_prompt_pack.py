@@ -1,12 +1,14 @@
-"""The business pack names no sector and no person.
+"""The business pack, and the one of companies made in the studio, name no sector.
 
-Gherkin: tests/features/business_prompt_pack.feature and
-tests/features/review_as_drawn_ae0706.feature
+Gherkin: tests/features/business_prompt_pack.feature,
+tests/features/review_as_drawn_ae0706.feature and
+tests/features/companies_from_the_studio_ae0801.feature
 """
 
 from __future__ import annotations
 
 import re
+from dataclasses import replace
 
 import pytest
 
@@ -23,8 +25,10 @@ from rag_backend.application.services.carousel.presentation_policy import (
 )
 from rag_backend.domain.constants.prompt_packs import PromptCapability
 from rag_backend.domain.models.prompt_scope import PackVoice, PromptScope
+from rag_backend.modules.business_profile.constants import AVAILABLE_PROMPT_PACKS
 
 _PACK = "business/v5"
+_STUDIO = "studio/v1"
 _EDUCATIONAL = ("hook", "overview", "rule", "rule", "rule", "twist", "save", "cta")
 _NEWS = ("hook", "news", "impact", "impact", "impact", "twist", "verdict", "cta")
 _FORBIDDEN = re.compile(
@@ -100,25 +104,28 @@ def _values(capability: PromptCapability, role: str) -> dict[str, object]:
     }
 
 
-def _render(capability: PromptCapability, role: str = "rule") -> str:
-    scope = PromptScope(pack=_PACK, mode="educational", voice=_RETAIL)
+def _render(capability: PromptCapability, role: str = "rule", pack: str = _PACK) -> str:
+    scope = PromptScope(pack=pack, mode="educational", voice=_RETAIL)
     return render_scoped_prompt(scope, capability, _values(capability, role)).text
 
 
 # Scenario: The pack is not tied to insurance
+# Scenario: No text of a company speaks of another trade
+@pytest.mark.parametrize("pack", [_PACK, _STUDIO])
 @pytest.mark.parametrize("capability", _WRITING)
 def test_every_prompt_is_free_of_sector_and_person(
-    capability: PromptCapability,
+    capability: PromptCapability, pack: str
 ) -> None:
     for role in dict.fromkeys([*_EDUCATIONAL, *_NEWS]):
-        text = _render(capability, role)
+        text = _render(capability, role, pack)
         assert _FORBIDDEN.findall(text) == []
 
 
 # Scenario: The profile speaks in every writing prompt
+@pytest.mark.parametrize("pack", [_PACK, _STUDIO])
 @pytest.mark.parametrize("capability", ["hook", "outline", "content", "caption"])
-def test_the_profile_is_in_every_writing_prompt(capability: str) -> None:
-    text = _render(PromptCapability(capability))
+def test_the_profile_is_in_every_writing_prompt(capability: str, pack: str) -> None:
+    text = _render(PromptCapability(capability), pack=pack)
     assert "<empresa>\nMercado Aurora\n</empresa>" in text
     assert "<proibidas>\npreço imperdível\n</proibidas>" in text
 
@@ -142,6 +149,66 @@ def test_the_instructions_follow_the_pack(phase: str) -> None:
     legacy = CarouselInstructionContextLoader.load(default).instruction
     assert load("legacy") == legacy
     assert _FORBIDDEN.search(legacy)
+
+
+# Scenario: A company made in the studio gets its whole carousel written
+@pytest.mark.parametrize("phase", ["outline", "content"])
+@pytest.mark.parametrize("pack", sorted(AVAILABLE_PROMPT_PACKS))
+def test_every_pack_a_profile_may_name_has_its_instructions(
+    pack: str, phase: str
+) -> None:
+    request = InstructionContextRequest(
+        phase=phase, locale="pt", policy_version="educational_v1", pack=pack
+    )
+    assert (
+        "## Phase skill" in CarouselInstructionContextLoader.load(request).instruction
+    )
+
+
+# Scenario: A low slide of a company made in the studio is said again
+@pytest.mark.parametrize("person", [True, False])
+def test_the_studio_says_a_low_slide_again_in_its_voice(*, person: bool) -> None:
+    voice = replace(_RETAIL, speaks_as_person=person)
+    text = render_scoped_prompt(
+        PromptScope(pack=_STUDIO, mode="educational", voice=voice),
+        PromptCapability.VOICE_REWRITE,
+        {
+            "style_guide": "Frases curtas.",
+            "title": "A troca pede a nota",
+            "facts": ("A nota prova a compra.",),
+            "slide_json": "{}",
+        },
+    ).text
+    assert ("um conselho não vira um hábito" in " ".join(text.split())) is person
+    assert ('A empresa pode dizer "nós"' in text) is not person
+    assert _FORBIDDEN.findall(text) == []
+
+
+# Scenario: Advice does not become a habit of who signs
+def test_a_person_of_the_studio_speaks_to_the_reader() -> None:
+    voice = replace(_RETAIL, speaks_as_person=True)
+    scope = PromptScope(pack=_STUDIO, mode="educational", voice=voice)
+    values = _values(PromptCapability.CONTENT, "rule")
+    text = render_scoped_prompt(scope, PromptCapability.CONTENT, values).text
+    assert 'nunca "eu evito o sol direto"' in text
+
+
+# Scenario: A company made in the studio offers curiosities
+def test_the_studio_pack_knows_the_slides_of_curiosities() -> None:
+    scope = PromptScope(pack=_STUDIO, mode="curiosities", voice=_RETAIL)
+    values = _values(PromptCapability.OUTLINE, "fact")
+    roles = ("hook", "fact", "fact", "fact", "fact", "fact", "recap", "cta")
+    text = render_scoped_prompt(
+        scope, PromptCapability.OUTLINE, {**values, "roles": roles}
+    ).text
+    for expected in ("- fact:", "- recap:", "obrigatório em fact", "source_id"):
+        assert expected in text
+    assert "- save:" not in text
+    fact = _render(PromptCapability.CONTENT, "fact", _STUDIO)
+    recap = _render(PromptCapability.CONTENT, "recap", _STUDIO)
+    assert "o que o torna inesperado" in fact
+    assert "Os fatos para guardar" not in fact
+    assert "Os fatos para guardar" in recap
 
 
 # Scenario: A rule asks for its source

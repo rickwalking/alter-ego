@@ -14,8 +14,8 @@ import { AutopilotSkeleton } from "./studio-team-skeleton";
 
 const SKELETON_LINES = 4;
 
-/** Whether the studio's new carousels start with the autopilot on. */
-export function AutopilotDefaultSwitch(): React.ReactElement {
+/** Whether new carousels start with the autopilot on; nothing where it is not allowed. */
+export function AutopilotDefaultSwitch(): React.ReactElement | null {
   const t = useTranslations("studioTeam.autopilot");
   const id = useId();
   const name = useAgentName()(AUTOPILOT_ROLE);
@@ -31,7 +31,10 @@ export function AutopilotDefaultSwitch(): React.ReactElement {
       </p>
     );
   }
-  const isOn = stored.data.is_on;
+  const { is_on: isOn, is_allowed: isAllowed } = stored.data;
+  if (!isAllowed) {
+    return null;
+  }
   return (
     <div>
       <div className="flex items-start gap-4">

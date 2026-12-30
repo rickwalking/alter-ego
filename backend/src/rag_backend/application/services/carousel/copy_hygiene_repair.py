@@ -9,9 +9,11 @@ the rule (so older contracts are untouched):
   emphasis) are dropped, their text kept; a leading Markdown ``#`` is
   dropped (the whole line when it repeats the slide heading); backticks are
   removed and literal ``\\n`` / ``\\"`` are unescaped;
-- an empty ``****`` is dropped and an odd trailing ``**`` removed;
+- an empty ``****`` is dropped, an odd trailing ``**`` removed, and so are marks
+  around what is left of a phrase;
 - control characters are removed and cp1252 mojibake is decoded back;
 - a doubled word ("o o", "the the") is collapsed;
+- a heading or main text that counts the slide's points gets their true number;
 - in EN, a word capitalized right after a mid-sentence colon is lowercased
   (proper nouns, "I" and acronyms kept).
 
@@ -44,6 +46,9 @@ from rag_backend.application.services.carousel.draft_blob_text import (
     parse_object_text,
     strip_code_fence,
 )
+from rag_backend.application.services.carousel.emphasis_leftovers import (
+    drop_leftover_emphasis,
+)
 from rag_backend.application.services.carousel.owner_autofix_paths import (
     ITEM_LISTS,
     map_texts,
@@ -55,6 +60,9 @@ from rag_backend.application.services.carousel.presentation_content_rules import
 from rag_backend.application.services.carousel.presentation_policy_types import (
     CarouselPresentationPolicy,
 )
+from rag_backend.application.services.carousel.promised_points import (
+    with_true_counts,
+)
 from rag_backend.domain.constants.carousel import LANGUAGE_EN
 from rag_backend.domain.constants.carousel_autofix import KNOWN_PROPER_NOUNS
 from rag_backend.domain.constants.carousel_presentation import (
@@ -63,6 +71,7 @@ from rag_backend.domain.constants.carousel_presentation import (
     VIOLATION_MARKUP_LEAK,
     VIOLATION_REPEATED_TEXT,
     VIOLATION_STRUCTURED_PAYLOAD_IN_COPY,
+    VIOLATION_SUMMARY_POINTS_MISSING,
 )
 
 _HEADING = "heading"
@@ -113,11 +122,12 @@ def repair_markup(text: str) -> str:
 
 
 def repair_emphasis(text: str) -> str:
-    """Drop empty ``****`` and an unpaired last ``**``."""
+    """Drop empty ``****``, an unpaired last ``**`` and marks around leftovers."""
     repaired = text.replace(EMPTY_BOLD, "")
     if repaired.count(BOLD_MARK) % 2 == 1:
         cut = repaired.rfind(BOLD_MARK)
         repaired = repaired[:cut] + repaired[cut + len(BOLD_MARK) :]
+    repaired = drop_leftover_emphasis(repaired)
     return _tidy(repaired) if repaired != text else text
 
 
@@ -289,6 +299,8 @@ def repair_copy_hygiene(
     if locale == LANGUAGE_EN and rule_active(policy, VIOLATION_MARKUP_LEAK, slide_type):
         nouns = policy.proper_nouns
         repaired = map_texts(repaired, lambda text: repair_colon_case_en(text, nouns))
+    if rule_active(policy, VIOLATION_SUMMARY_POINTS_MISSING, slide_type):
+        repaired = with_true_counts(repaired)
     return repaired
 
 

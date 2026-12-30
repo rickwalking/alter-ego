@@ -92,7 +92,7 @@ Feature: Copy-hygiene validators for carousel slides (AE-0401)
   Scenario: A key point is never split on a connector word
     Given the key point "Comece com dois ou três agentes, não dez."
     When it is split into a summary point
-    Then the title is "Comece com dois ou três agentes" and the body "não dez."
+    Then it stays whole, since "não dez." is no sentence
 
   # Addendum 2 (2026-10-16 16:35): the rows render the validated copy.
   Scenario: A long draft_text plus a short localized copy renders the short copy

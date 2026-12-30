@@ -72,7 +72,7 @@ export function CreateTemplateSection({
   return (
     <div style={sectionCardStyle}>
       <div style={sectionHeaderStyle} id={TEMPLATE_HEADING_ID}>
-        <SectionNumber num={2} />
+        <SectionNumber num={3} />
         {t("sectionTemplate")}
       </div>
       <div

@@ -44,6 +44,10 @@ def test_the_one_shot_adds_exactly_the_columns_the_model_maps() -> None:
     assert isinstance(snapshot.type, JSON)
     assert key.nullable and snapshot.nullable
     author = table.columns[columns.AUTHOR_COLUMN]
+    design = table.columns[columns.DESIGN_COLUMN]
+    assert isinstance(design.type, String) and design.nullable
+    ddl = columns.COLUMN_DDL[columns.DESIGN_COLUMN]
+    assert ddl == f"VARCHAR({design.type.length}) NULL"
     persona = PersonaProfileModel.__table__.columns[columns.PERSONA_COLUMN]
     assert all(
         isinstance(each.type, JSON) and each.nullable for each in (author, persona)

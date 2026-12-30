@@ -6,6 +6,8 @@ export const sidebarItemSchema = z.object({
   icon: z.string(),
   badge: z.string().optional(),
   access: z.enum(["admin"]).optional(),
+  /** Only a company created in the studio has the page. */
+  onlyCreated: z.boolean().optional(),
 });
 
 export const sidebarSectionSchema = z.object({

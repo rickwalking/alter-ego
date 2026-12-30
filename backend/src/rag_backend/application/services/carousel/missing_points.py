@@ -29,6 +29,7 @@ from rag_backend.application.services.carousel.presentation_content_rules import
 from rag_backend.application.services.carousel.presentation_policy_types import (
     CarouselPresentationPolicy,
 )
+from rag_backend.application.services.carousel.structure_fill import SlideOutline
 from rag_backend.domain.constants.carousel import (
     LANGUAGE_PT,
     SLIDE_TYPE_CLOSING,
@@ -52,8 +53,9 @@ _ASK = (
     "This text is empty: write the {text} of point {number} of this slide's list. "
     "{purpose} The title is a few words, the body one full sentence that goes with it. "
     "Take it only from what the carousel says, and do not repeat another point. "
-    "Points there already: {there}. The carousel says: {said}"
+    "Points there already: {there}. {planned}The carousel says: {said}"
 )
+_PLANNED = "The points planned for this slide: {points}. "
 _NONE = "none"
 
 
@@ -173,10 +175,20 @@ def _cut(words: str) -> str:
     return words[: _SAID_CHARS + 1].rsplit(" ", 1)[0]
 
 
+def _planned(entry: SlideOutline | None) -> str:
+    points = [" ".join(point.split()) for point in entry.key_points] if entry else []
+    return _PLANNED.format(points="; ".join(points)) if points else ""
+
+
 def missing_point_requests(
-    slides: Sequence[Mapping[str, object]], policy: CarouselPresentationPolicy
+    slides: Sequence[Mapping[str, object]],
+    policy: CarouselPresentationPolicy,
+    outline: Mapping[int, SlideOutline],
 ) -> list[SlideValidationViolation]:
-    """One request for every empty text of a list that has too few points."""
+    """One request for every empty text of a list that has too few points.
+
+    The key points ``outline`` has for the slide go with it: they are what to say.
+    """
     found: list[SlideValidationViolation] = []
     for slide in slides:
         payload = as_dict(slide.get(PRESENTATION_PT_KEY)) or {}
@@ -186,6 +198,7 @@ def missing_point_requests(
             continue
         points = items_of(payload, wanted.name)
         titles = [str(item.get(_TEXTS[0]) or "").strip() for item in points]
+        planned = _planned(outline.get(index))
         there = "; ".join(title for title in titles if title) or _NONE
         found += [
             SlideValidationViolation(
@@ -195,6 +208,7 @@ def missing_point_requests(
                     number=at + 1,
                     purpose=wanted.purpose,
                     there=there,
+                    planned=planned,
                     said=_said(slides),
                 ),
                 slide_index=index,

@@ -12,14 +12,13 @@ import type { Answer, AskInput, Asking, RewordInput } from "./types";
 import { rewordSlide } from "./use-slide-queries";
 
 function problemOf(error: unknown): string {
-  if (
-    error instanceof ApiError &&
-    error.status === HTTP_STATUS.TOO_MANY_REQUESTS
-  ) {
-    return ASK_PROBLEMS.TOO_OFTEN;
-  }
   const code = refusalCode(error);
-  return code !== null && ASK_REFUSALS.has(code) ? code : ASK_PROBLEMS.FAILED;
+  if (code !== null && ASK_REFUSALS.has(code)) {
+    return code;
+  }
+  const isTooOften =
+    error instanceof ApiError && error.status === HTTP_STATUS.TOO_MANY_REQUESTS;
+  return isTooOften ? ASK_PROBLEMS.TOO_OFTEN : ASK_PROBLEMS.FAILED;
 }
 
 function textIn(

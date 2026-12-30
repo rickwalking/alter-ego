@@ -7,6 +7,7 @@ import type {
   BackdropControlsProps,
   PictureControlsProps,
 } from "../types-look";
+import { hasNoOwnPicture } from "../lib/pictures";
 import { AskPicture } from "./ask-picture";
 import { Choice } from "./choice";
 import { ColorField } from "./color-field";
@@ -61,6 +62,7 @@ export function BackdropControls({
       { backdrop: { ...backdrop, ...part } },
       control && `backdrop ${control}`,
     );
+  const onlyPhotos = hasNoOwnPicture(view);
   const Controls =
     backdrop.source === "picture" ? PictureControls : ColorControls;
   return (
@@ -77,13 +79,20 @@ export function BackdropControls({
       />
       {backdrop.source === "picture" ? (
         <>
-          <PicturePicker view={view} backdrop={backdrop} onChange={change} />
-          <AskPicture
-            key={view.slide.index}
+          <PicturePicker
             view={view}
             backdrop={backdrop}
+            inPlaceOfDrawing={onlyPhotos}
             onChange={change}
           />
+          {onlyPhotos ? null : (
+            <AskPicture
+              key={view.slide.index}
+              view={view}
+              backdrop={backdrop}
+              onChange={change}
+            />
+          )}
         </>
       ) : null}
       <Controls backdrop={backdrop} onChange={change} />
