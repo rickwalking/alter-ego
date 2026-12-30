@@ -5,11 +5,15 @@
  * ``useEditorialWorkflowSse`` unchanged.
  */
 import { API_ENDPOINTS } from "@/constants/api";
-import { EDITORIAL_WORKFLOW_SSE_EVENTS } from "@/constants/editorial-workflow";
+import {
+  EDITORIAL_WORKFLOW_SSE_EVENTS,
+  EDITORIAL_WORKFLOW_STATUS,
+} from "@/constants/editorial-workflow";
 import { WORKFLOW_PHASE_STATUS } from "@/constants/workflow";
 import type { EditorialWorkflowState } from "@/modules/editorial/workspace/types-ai";
 import {
   appendUniquePhase,
+  isWorkflowFinished,
   mergeWorkflowState,
   normalizeProgressPayload,
   parseWorkflowEvent,
@@ -63,6 +67,14 @@ export type StreamEventContext = Pick<
 > &
   Pick<WorkflowStreamRefs, "workflowStateRef" | "phaseStatusRef">;
 
+/** Approved, but without the word of the row that it may be published. */
+function lacksRelease(next: EditorialWorkflowState): boolean {
+  return (
+    isWorkflowFinished(next) &&
+    next.workflow_status !== EDITORIAL_WORKFLOW_STATUS.APPROVED_FOR_PUBLISH
+  );
+}
+
 /**
  * The stream's connect-time snapshot reads the raw checkpoint,
  * which still says awaiting_human while a resumed run executes (the DB row says
@@ -70,13 +82,16 @@ export type StreamEventContext = Pick<
  * therefore confirmed against GET workflow/state (the DB-merged source of
  * truth) before it is applied, so a reload mid-run keeps the running banner and
  * hides the actions. A failed run is only told by the row too. A flip to another phase is a real new gate: applied as is.
- * The end of the final review is read the same way: its event has no
- * ``workflow_status``, which says that the files are ready.
+ * The end of the final review is read the same way, whatever was known before: its event
+ * has no ``workflow_status``, without which the page can neither ask nor publish.
  */
 export function needsReadyConfirmation(
   prev: EditorialWorkflowState | null,
   next: EditorialWorkflowState,
 ): boolean {
+  if (lacksRelease(next)) {
+    return true;
+  }
   return (
     prev !== null &&
     ROW_STATUSES.has(prev.phase_status) &&

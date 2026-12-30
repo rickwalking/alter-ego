@@ -13,6 +13,9 @@ import structlog
 
 from rag_backend.agents.content_draft_agent import ContentDraftAgent
 from rag_backend.agents.outline_agent import OutlineAgent
+from rag_backend.application.services.carousel.announced_count import (
+    with_true_announcements,
+)
 from rag_backend.application.services.carousel.bounded_gather import gather_bounded
 from rag_backend.application.services.carousel.content_distinctness import (
     find_duplicate_slide_indices,
@@ -314,6 +317,8 @@ async def generate_slide_drafts(
         params.concurrency,
     )
     redrafted = await _redraft_duplicates(runner, drafts, positions)
+    if params.only_slides is None:
+        redrafted = with_true_announcements(redrafted)
     return _with_quote_cards(redrafted, params.mode)
 
 

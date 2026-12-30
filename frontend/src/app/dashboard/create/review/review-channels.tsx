@@ -84,17 +84,27 @@ function Channels({ page }: Readonly<ReviewChannelsProps>): React.JSX.Element {
   );
 }
 
+interface ReviewChannelsPartProps extends ReviewChannelsProps {
+  ref: React.Ref<HTMLElement>;
+}
+
 /** The approved carousel: where it goes, or its files where nothing is published. */
 export function ReviewChannels({
   page,
-}: Readonly<ReviewChannelsProps>): React.JSX.Element {
+  ref,
+}: Readonly<ReviewChannelsPartProps>): React.JSX.Element {
   const t = useTranslations("reviewPage.channels");
   const allowed = usePublicationAllowed();
   const { state } = page.workflow;
   const files = page.waitingFiles === "owed" ? "filesOld" : "filesReady";
   const reason = state ? approvalReason(resolveRubricScores(state)) : "";
   return (
-    <section aria-label={t("title")} className="space-y-5">
+    <section
+      ref={ref}
+      aria-label={t("title")}
+      tabIndex={-1}
+      className="scroll-mt-20 space-y-5 outline-none"
+    >
       <SideHeading
         title={state ? "approved" : "ready"}
         line={t(allowed ? "choose" : files)}

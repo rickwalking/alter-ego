@@ -48,6 +48,7 @@ from rag_backend.domain.models.research_judgement import (
     SettledResearch,
     WishMet,
 )
+from rag_backend.domain.models.source_page import SourcePage
 from rag_backend.domain.models.text_revision import SlideText
 from rag_backend.domain.models.told_story import StoryToCheck
 from rag_backend.domain.research_corrections import corrections_in, corrections_text
@@ -148,6 +149,7 @@ async def test_a_false_claim_in_the_topic_is_told_and_corrected() -> None:
     assert fields["kept"] == 1
     assert answer_at(fields, PHASE_RESEARCH)["said"] == SAID
     assert "O 14-Bis voou em 1906." in researcher.asked[0].facts
+    assert researcher.asked[0].pages == (SourcePage(1, "Texto", "a.com"),)
     assert researcher.asked[0].wish == ""
 
 
@@ -204,6 +206,7 @@ async def test_the_researcher_says_what_is_missing() -> None:
 
     assert (answer["outcome"], answer["said"]) == ("partly", "Faltam as datas.")
     assert "De novo: Um" in researcher.asked[0].facts
+    assert "Texto" in [page.text for page in researcher.asked[0].pages]
 
 
 async def test_an_unchanged_research_says_why() -> None:

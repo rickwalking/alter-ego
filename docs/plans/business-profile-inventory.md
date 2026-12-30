@@ -21,12 +21,12 @@ added freely; changing or removing a committed one fails the test.
 | `agents/outline_agent.py` | `carousel` outline | the pack of the carousel's profile; `CAROUSEL_PROMPT_VERSION_V3` still names the contract's instructions | legacy | AE-0652 |
 | `agents/cited_outline.py` | `carousel_outline_repair` cited_outline | `_REPAIR_VERSION` (v1); `_REPAIR_VERSION_CHECKED` (v2) with claim rules | core, shared by every pack | none |
 | `agents/outline_revision.py` | `carousel_outline_revision` revise, repair | a constant (v1) | core, shared by every pack | none |
-| `agents/text_revision.py` | `carousel_text_revision` revise (v2), repair (v1) | constants | core, shared by every pack | none |
-| `agents/text_revision.py` | `carousel_story_check` check | a constant (v2) | core, shared by every pack | none |
+| `agents/text_revision.py` | `carousel_text_revision` revise (v3), repair (v1) | constants | core, shared by every pack | none |
+| `agents/text_revision.py` | `carousel_story_check` check | a constant (v3) | core, shared by every pack | none |
 | `agents/picture_wish_reader.py` | `picture_wish` read | a constant (v3) | core, shared by every pack | none |
 | `modules/slide_editor/infrastructure/picture_designer.py` | `picture_wish` slide, edit: one picture asked for in the slide editor | a constant (v3) | core, shared by every pack | none |
 | `application/services/carousel_template/prompts.py` | `image_style` photo_editorial, photo_moment: the look and the scene of a photograph | `IMAGE_STYLE_PROMPT_VERSION` (v1) | core, shared by every pack | none |
-| `agents/research_judge.py` | `research_judge` fit, wish (v1), settle (v2) | constants | core, shared by every pack | none |
+| `agents/research_judge.py` | `research_judge` fit, wish (v1), settle (v3) | constants | core, shared by every pack | none |
 | `agents/pov_outline_mixin.py` | `carousel_pov` and `carousel_pov_news` outline, hook; `carousel` hook | the pack of the carousel's profile | legacy | AE-0652 |
 | `agents/content_draft_agent.py` | `carousel` content; `carousel_pov` and `carousel_pov_news` content | the pack of the carousel's profile | legacy | AE-0652 |
 | `agents/written_points.py` | `carousel_points` request, added after the news content prompt on a slide that shows a list | `POINTS_PROMPT_VERSION` (v3) | legacy pack only: the other prompts ask for their points | none |

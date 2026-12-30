@@ -30,6 +30,8 @@ interface ReviewDecisionsProps {
   filesWait: boolean;
   /** A score holds the approval of a company's carousel. */
   scoresHold: boolean;
+  /** The person approved; the answer is still to come. */
+  onApproved: () => void;
 }
 
 type Waits = Pick<
@@ -136,6 +138,7 @@ function approvalHint(
 export function ReviewDecisions({
   state,
   workflow,
+  onApproved,
   ...waits
 }: Readonly<ReviewDecisionsProps>): React.JSX.Element {
   const t = useTranslations("reviewPage.decisions");
@@ -145,6 +148,15 @@ export function ReviewDecisions({
     workflow.loading && last === each;
   const blocked = approvalGates(state).presentationApproveBlocked;
   const closed = workflow.loading || waits.textsWait;
+  /** A refusal is shown by the page through the error of the workflow. */
+  const approve = (
+    decision: Decision,
+    options?: Parameters<CreateWorkflowApi["approve"]>[0],
+  ): void => {
+    setLast(decision);
+    onApproved();
+    workflow.approve(options).catch(() => undefined);
+  };
   const held = closed || blocked || waits.filesWait;
   return (
     <section aria-label={t("title")} className="space-y-3">
@@ -163,10 +175,7 @@ export function ReviewDecisions({
         fullWidth
         disabled={held}
         loading={isOnItsWay("approve")}
-        onClick={() => {
-          setLast("approve");
-          void workflow.approve();
-        }}
+        onClick={() => approve("approve")}
       >
         {t("approve")}
       </NeonButton>
@@ -177,10 +186,7 @@ export function ReviewDecisions({
         state={state}
         disabled={held}
         sending={isOnItsWay("reason")}
-        onApprove={(approvalReason) => {
-          setLast("reason");
-          void workflow.approve({ approvalReason });
-        }}
+        onApprove={(approvalReason) => approve("reason", { approvalReason })}
       />
     </section>
   );
