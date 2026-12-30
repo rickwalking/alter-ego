@@ -39,6 +39,7 @@ from rag_backend.domain.constants.content_feedback import (
     FEEDBACK_SOURCE_AUTOPILOT,
     STRUCTURED_FEEDBACK_SOURCE_KEY,
 )
+from rag_backend.domain.models.source_page import SourcePage
 from rag_backend.domain.models.text_revision import (
     SlideText,
     TextRevision,
@@ -60,6 +61,7 @@ from tests.unit.agents.content_feedback_flow_ae0405 import (
 pytestmark = [pytest.mark.unit, pytest.mark.asyncio]
 
 _WORK_TARGET = "rag_backend.application.services.carousel.text_wish.tell_work"
+_PAGES_TARGET = "rag_backend.application.services.carousel.text_wish.known_pages"
 _NEW = {"pt": "Qual frase você guardaria?", "en": "Which line would you keep?"}
 _ALL = range(1, 8)
 
@@ -269,3 +271,17 @@ async def test_the_autopilots_note_is_no_wish(drafter: DraftingModel) -> None:
     }
     await review(engine, _wish("slide 2 (pt body): too long", source))
     assert writer.asked == []
+
+
+async def test_the_writer_reads_the_pages(
+    drafter: DraftingModel, told: list[RunWork], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Scenario: A detail that only a page has is read"""
+    pages = (SourcePage(1, "Uma página."),)
+    monkeypatch.setattr(_PAGES_TARGET, lambda _state: pages)
+    writer = _Writer(slides=(7,))
+    engine = await _parked(drafter, writer)
+
+    await review(engine, _wish("Quero uma pergunta nova no slide 7"))
+
+    assert writer.asked[0].pages == pages

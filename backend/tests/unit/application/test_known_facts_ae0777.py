@@ -7,7 +7,11 @@ from __future__ import annotations
 
 import pytest
 
-from rag_backend.application.services.carousel.known_facts import known_facts
+from rag_backend.application.services.carousel.known_facts import (
+    known_facts,
+    known_pages,
+)
+from rag_backend.domain.models.source_page import SourcePage
 from rag_backend.modules.business_profile import SEED_SOURCE_TYPE
 
 pytestmark = pytest.mark.unit
@@ -45,3 +49,25 @@ def test_the_studios_own_sources_are_there_whole() -> None:
         "brief": {"sources": sources},
     }
     assert known_facts(state) == f"- Art. 797.\n\n{law}"
+
+
+# Scenario: The studio's own sources are read once (page_text_for_checkers_ae0810)
+def test_the_pages_are_the_other_sources_with_a_text() -> None:
+    address = "https://wiki.example.org/obras"
+    sources = [
+        {"source_type": SEED_SOURCE_TYPE, "content": "Art. 797."},
+        {"source_type": "web_search", "content": " As obras. ", "url": address},
+        {"source_type": "url", "content": address},
+        {"source_type": "note", "content": f"Veja {address}"},
+        {"source_type": "note", "content": None},
+        {"source_type": "note", "content": "  "},
+    ]
+    assert known_pages({"brief": {"sources": sources}}) == (
+        SourcePage(2, "As obras.", "wiki.example.org"),
+        SourcePage(4, f"Veja {address}"),
+    )
+
+
+@pytest.mark.parametrize("nothing", [None, [], "x"])
+def test_without_a_brief_there_are_no_pages(nothing: object) -> None:
+    assert known_pages({"brief": nothing}) == ()

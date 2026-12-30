@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from rag_backend.domain.models.source_page import SourcePage
+
 
 @dataclass(frozen=True)
 class SlideText:
@@ -26,8 +28,8 @@ class TextRevisionRequest:
     """The texts a person read and what they asked for.
 
     ``open_slides`` are the ones the wish may reach. ``facts`` is what the research
-    found, ``own_story`` what the author told of themselves, and ``voice`` how the
-    author writes.
+    found, ``pages`` what its sources say, ``own_story`` what the author told of
+    themselves, and ``voice`` how the author writes.
     """
 
     topic: str
@@ -38,6 +40,7 @@ class TextRevisionRequest:
     facts: str = ""
     own_story: str = ""
     voice: str = ""
+    pages: tuple[SourcePage, ...] = ()
 
 
 @dataclass(frozen=True)
