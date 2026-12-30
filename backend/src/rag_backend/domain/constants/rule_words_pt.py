@@ -16,9 +16,12 @@ _PT_MAY = (
 _PT_LOOK = (
     r"(?:confir[aáe]\w*|confer\w+|vej[ao]\w*|ver|verifi\w+|chec\w+|chequ\w+|saiba\w*|saber"
     r"|sabe|pergunt\w+|olh[ae]\w*|descubra\w*|descobrir|entend\w+"
-    r"|identific\w+|mostr\w+|indic\w+|diz|dizer|dizem|perceb\w+)"
+    r"|observ\w+|repar[ae]\w*|not[ae]\w*|test[ae]\w*|avali[ae]\w*|identifi[cq]\w+|mostr\w+|indic\w+|diz|dizer|dizem|perceb\w+)"
 )
-_PT_WHERE = r"(?: (?:em|n[oa]s?|com|à|ao|aos|às)(?: [\w-]+){1,2})?"
+_PT_WHERE = (
+    r"(?: (?:(?:em|n[oa]s?|com|à|ao|aos|às)(?: [\w-]+){1,2}|antes(?: de [\w-]+)?|bem"
+    r"|primeiro))?"
+)
 _PT_WHOSE = (
     r"(?:não|houver|haver|for|forem|tiver\w*|estiver\w*|quiser\w*|fizer\w*|puder\w*|der"
     r"|o|a|os|as|um|uma|ele|ela|eles|elas|você|ninguém|nenhum\w*|algum\w*|alguém"
@@ -36,6 +39,7 @@ RULE_WORDS_PT: RuleWords = (
             r"não (?:só|somente|apenas)\b(?=[^.!?;]*\b(?:mas|como|também)\b)",
             rf"{_PT_LOOK}{_PT_WHERE} se",
             r"interesse garantido",
+            r"sem (?:demora|pressa|dúvida)",
         ),
     ),
     (
@@ -58,6 +62,10 @@ RULE_WORDS_PT: RuleWords = (
     (
         RuleKind.USUAL,
         (
+            r"usualmente",
+            r"comumente",
+            r"(?:em|a) princípio",
+            r"tipicamente",
             r"(?:em|via de) regra",
             r"regra geral",
             r"em geral",
@@ -75,6 +83,10 @@ RULE_WORDS_PT: RuleWords = (
     (
         RuleKind.WAIVED,
         (
+            r"isent\w+",
+            r"desobrig\w+",
+            r"liberad[oa]s? d[eo]",
+            r"desnecessári\w+",
             r"(?:não|nem) (?:\w+ )?precis\w+",
             r"(?:não|nem) (?:(?!pod)\w+ ){1,2}"
             r"(?:obrigad\w+|obrigatóri\w+|necessári\w+|precis\w+|exigid\w+)",
@@ -89,6 +101,9 @@ RULE_WORDS_PT: RuleWords = (
     (
         RuleKind.BAN,
         (
+            r"vet(?:a|am|ad[oa]s?)",
+            r"interdit\w+",
+            r"inadmissíve\w+",
             rf"não (?:(?:se|lhe|mais|a|o) )?{_PT_MAY}",
             rf"(?:ninguém|nem|nenhum\w*|nunca|jamais)(?: [\w-]+){{0,7}} {_PT_MAY}",
             rf"{_PT_MAY} (?:nunca|jamais)",
@@ -138,6 +153,10 @@ RULE_WORDS_PT: RuleWords = (
     (
         RuleKind.CONDITION,
         (
+            r"a depender",
+            r"condicionad\w+",
+            r"n[ao]s? hipóteses? (?:de|em)",
+            r"mediante",
             r"(?:desde|contanto) que",
             r"sempre que",
             r"(?:em|no|nos) casos? de",
@@ -196,6 +215,10 @@ RULE_WORDS_PT: RuleWords = (
     (
         RuleKind.MUST,
         (
+            r"indispensáve\w+",
+            r"imprescindíve\w+",
+            r"compulsóri\w+",
+            r"incumbe",
             r"dev(?:e|em|erá|erão|ia|iam|a|am|er)",
             r"precis(?!ão|ões)\w+",
             r"(?:é|são|era|eram|será|serão|seria|seja|sejam) "
@@ -212,6 +235,8 @@ RULE_WORDS_PT: RuleWords = (
     (
         RuleKind.HEDGE,
         (
+            r"eventual\w*",
+            r"capaz(?:es)? de",
             _PT_MAY,
             r"poder",
             r"(?:é|são|seja) permitid\w+",
@@ -239,6 +264,9 @@ ABSOLUTE_WORDS_PT: AbsoluteWords = (
     (
         AbsoluteKind.ALWAYS,
         (
+            r"invariavelmente",
+            r"toda vez(?! que)",
+            r"todas as vezes(?! que)",
             r"sempre(?! que)",
             r"em (?:todos os casos|todo caso|qualquer caso|qualquer situação)",
             r"automaticamente",
@@ -248,6 +276,8 @@ ABSOLUTE_WORDS_PT: AbsoluteWords = (
     (
         AbsoluteKind.GUARANTEE,
         (
+            r"certamente",
+            r"seguramente",
             r"garant\w+",
             r"assegur\w+",
             r"com certeza",

@@ -12,7 +12,7 @@ from rag_backend.domain.constants.rule_kinds import (
 _EN_MAY = r"(?:may|can)"
 _EN_LOOK = (
     r"(?:check|see|know|ask|find out|verify|confirm|look|tell|learn|understand"
-    r"|show|identif|say)\w*"
+    r"|show|identif|say|note|notice|watch|observe|test|find)\w*"
 )
 
 _EN_WHERE = r"(?: (?:with|in|on|at)(?: [\w'-]+){1,2})?"
@@ -25,6 +25,8 @@ RULE_WORDS_EN: RuleWords = (
             rf"{_EN_LOOK}{_EN_WHERE} if",
             r"ask\w* (?:the|your) [\w'-]+ if",
             r"guaranteed (?:interest|sum)",
+            r"without delay",
+            r"no doubt",
         ),
     ),
     (
@@ -45,6 +47,9 @@ RULE_WORDS_EN: RuleWords = (
     (
         RuleKind.USUAL,
         (
+            r"commonly",
+            r"in principle",
+            r"mostly",
             r"in general",
             r"generally",
             r"as a (?:general )?rule",
@@ -60,6 +65,9 @@ RULE_WORDS_EN: RuleWords = (
     (
         RuleKind.WAIVED,
         (
+            r"unnecessary",
+            r"exempt\w*",
+            r"(?:released|relieved|excused|free) from",
             r"(?:not|\w+n't) (?:need\w*|ha(?:s|ve) to|requir\w+|necessary)",
             r"(?:not|\w+n't) (?:mandatory|obliged|obligatory|compulsory)",
             r"needn't",
@@ -72,6 +80,10 @@ RULE_WORDS_EN: RuleWords = (
     (
         RuleKind.BAN,
         (
+            r"disallow\w*",
+            r"outlaw\w*",
+            r"inadmissible",
+            r"preclud\w+",
             r"cannot",
             r"can't",
             r"(?:can|must|shall) not",
@@ -113,8 +125,12 @@ RULE_WORDS_EN: RuleWords = (
     (
         RuleKind.CONDITION,
         (
+            r"on condition",
+            r"conditional\w*",
+            r"assuming",
+            r"providing",
             r"(?:as|so) long as",
-            r"provided",
+            r"provided(?! (?:by|for|in)\b)",
             r"whenever",
             r"in case of",
             r"in the event",
@@ -161,6 +177,10 @@ RULE_WORDS_EN: RuleWords = (
     (
         RuleKind.MUST,
         (
+            r"essential",
+            r"indispensable",
+            r"bound to",
+            r"dut(?:y|ies)",
             r"must",
             r"(?:has|have|had|having|got) to",
             r"need(?:s|ed)?",
@@ -179,6 +199,8 @@ RULE_WORDS_EN: RuleWords = (
     (
         RuleKind.HEDGE,
         (
+            r"able to",
+            r"potential\w*",
             rf"(?<!\bin )(?<!\bof )(?<!\ba ){_EN_MAY}",
             r"possibl[ey]",
             r"(?:allowed|permitted)",
@@ -193,6 +215,10 @@ ABSOLUTE_WORDS_EN: AbsoluteWords = (
     (
         AbsoluteKind.ALWAYS,
         (
+            r"invariably",
+            r"every time",
+            r"at all times",
+            r"without fail",
             r"always",
             r"in (?:all|every|any) cases?",
             r"automatically",
@@ -202,6 +228,9 @@ ABSOLUTE_WORDS_EN: AbsoluteWords = (
     (
         AbsoluteKind.GUARANTEE,
         (
+            r"definitely",
+            r"surely",
+            r"for sure",
             r"guarant(?:ee|or|y)\w*",
             r"ensur\w+",
             r"assures?",
