@@ -2,17 +2,25 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable
-
 from rag_backend.application.services.carousel_template.families.kit import (
+    BLACK,
     READABLE,
     WHITE,
     Brand,
+    Rule,
+    are_alike,
     away_from,
     lighter,
     mixed,
+    most_like,
     moved,
 )
+
+_TINT = 0.78
+"""How much white is in the tint of a dark colour."""
+
+_VIVID, _VIVID_FROM_PAPER = 120, 1.2
+"""How far from the paper a vivid colour is, and the contrast that is enough for it."""
 
 
 def light_paper(brand: Brand) -> str:
@@ -21,11 +29,36 @@ def light_paper(brand: Brand) -> str:
     return moved(paper, WHITE, is_read) if is_read(WHITE) else paper
 
 
-def loud_color(brand: Brand, night: str, is_seen: Callable[[str], bool]) -> str:
-    """The loud colour as the company has it, if ``is_seen`` says it stands out."""
-    offered = (brand.accent, brand.bright, brand.pale)
-    found = next((each for each in offered if is_seen(each)), None)
-    return found or moved(brand.accent, mixed(night, WHITE, 0.6), is_seen)
+def loud_color(brand: Brand, night: str, is_seen: Rule) -> str:
+    """The accent as the company gave it, or what is seen and looks most like it.
+
+    The profile of a company made in the studio holds shades of its accent too, which
+    are for the texts of another design: ``own`` is the one that was chosen.
+    """
+    grey = mixed(night, WHITE, 0.6)
+    others = (brand.accent, brand.bright, brand.pale)
+    shades = (moved(brand.own, towards, is_seen) for towards in (BLACK, grey))
+    seen = [each for each in (*shades, *others) if is_seen(each)]
+    return most_like(brand.own, seen) or moved(brand.accent, grey, is_seen)
 
 
-__all__ = ["light_paper", "loud_color"]
+def seen_between(paper: str, night: str, least: tuple[float, float]) -> Rule:
+    """Whether a colour has the ``least`` contrast with the light and the dark ground.
+
+    A vivid one, as a yellow, is told from white by its hue and needs less.
+    """
+    from_paper, from_night = least
+    is_apart = away_from({paper: from_paper, night: from_night})
+    is_near = away_from({paper: _VIVID_FROM_PAPER, night: from_night})
+    return lambda color: (
+        is_apart(color) or (is_near(color) and not are_alike(color, paper, _VIVID))
+    )
+
+
+def soft_color(brand: Brand, loud: str) -> str:
+    """The soft light colour; a tint of the dark one where it looks like ``loud``."""
+    is_new = not are_alike(brand.pale, loud)
+    return brand.pale if is_new else mixed(brand.deep, WHITE, _TINT)
+
+
+__all__ = ["light_paper", "loud_color", "seen_between", "soft_color"]

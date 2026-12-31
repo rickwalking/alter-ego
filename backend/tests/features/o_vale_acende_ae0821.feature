@@ -16,6 +16,12 @@ Feature: The valley that lights up, a design family (AE-0821)
     Given a company with a dark and a loud colour that can be read on each other
     Then both are in the drawing exactly as the company gave them
 
+  Scenario: The accent that was chosen is the one that is drawn
+    Given a company set up through an invitation, with a mango, a light teal or a yellow accent
+    When its valley, its street or its echo is drawn
+    Then the loud colour is exactly the chosen one, not the darker shade its profile also holds
+    And walls and doors of a soft colour do not look like it
+
   Scenario: A loud colour that hides the houses gives way
     Given a company whose accent is almost the colour of its walls
     Then the drawing takes a colour on which walls and roofs can be seen

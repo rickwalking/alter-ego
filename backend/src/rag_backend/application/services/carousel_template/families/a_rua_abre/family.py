@@ -21,6 +21,8 @@ from rag_backend.application.services.carousel_template.families.kit import (
 from rag_backend.application.services.carousel_template.families.scenery.colors import (
     light_paper,
     loud_color,
+    seen_between,
+    soft_color,
 )
 from rag_backend.application.services.carousel_template.families.scenery.pieces import (
     SCENERY_CSS,
@@ -63,10 +65,10 @@ def _tones(brand: Brand) -> dict[str, str]:
     paper = light_paper(brand)
     deep = moved(brand.deep, BLACK, away_from({paper: READABLE}))
     night = mixed(deep, BLACK, _SHADOW)
-    is_seen = away_from({paper: _FROM_PAPER, night: _FROM_NIGHT})
+    is_seen = seen_between(paper, night, (_FROM_PAPER, _FROM_NIGHT))
     sun = loud_color(brand, night, is_seen)
     plate = moved(sun, WHITE, away_from({BLACK: READABLE + 0.4}))
-    pale = moved(brand.pale, deep, away_from({paper: _PALE_FROM_PAPER}))
+    pale = moved(soft_color(brand, sun), deep, away_from({paper: _PALE_FROM_PAPER}))
     pale = moved(pale, WHITE, away_from({night: READABLE}))
     return {
         "--night": night,

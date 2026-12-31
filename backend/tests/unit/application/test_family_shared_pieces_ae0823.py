@@ -27,6 +27,8 @@ from rag_backend.application.services.carousel_template.families.kit import (
 from rag_backend.application.services.carousel_template.families.scenery.colors import (
     light_paper,
     loud_color,
+    seen_between,
+    soft_color,
 )
 
 _TYPE = Type(Face("Fraunces", 800, "fraunces-800.json"), 1.0, 50, 20)
@@ -77,16 +79,17 @@ def test_a_row_of_numbers_fits_only_with_all_its_texts(cut: int) -> None:
 
 
 # Scenario: The company's own colours light the valley
-def test_the_first_colour_that_is_seen_is_taken_as_it_is() -> None:
+def test_a_colour_that_is_seen_is_taken_as_it_is() -> None:
     offered = (_BRAND.accent, _BRAND.bright, _BRAND.pale)
     for color in offered:
         assert loud_color(_BRAND, BLACK, color.__eq__) == color
-    assert loud_color(_BRAND, BLACK, lambda _: True) == _BRAND.accent
+    assert loud_color(_BRAND, BLACK, lambda _: True) == _BRAND.own
 
 
 # Scenario: A loud colour that hides the houses gives way
 def test_a_loud_colour_nobody_sees_is_moved_until_it_is_seen() -> None:
     dark = replace(_BRAND, accent="#200000", bright="#101010", pale="#001020")
+    dark = replace(dark, own="#200000")
     is_seen = away_from({BLACK: 4})
     found = loud_color(dark, BLACK, is_seen)
     assert is_seen(found)
@@ -102,3 +105,20 @@ def test_paper_is_whitened_only_where_that_saves_the_dark_colour() -> None:
     assert is_read(light_paper(grey))
     too_light = replace(_BRAND, deep="#c0c0c0")
     assert light_paper(too_light) == _BRAND.paper
+
+
+# Scenario: The accent that was chosen is the one that is drawn
+def test_a_vivid_colour_needs_less_contrast_than_a_grey_one() -> None:
+    is_seen = seen_between(WHITE, BLACK, (1.35, 2.4))
+    assert is_seen("#ffe14d")
+    assert not is_seen("#e6e2e2")
+    assert not is_seen("#ffff66")
+    assert not is_seen("#101010")
+
+
+# Scenario: The accent that was chosen is the one that is drawn
+def test_a_soft_colour_like_the_loud_one_gives_way_to_a_tint() -> None:
+    assert soft_color(_BRAND, _BRAND.accent) == _BRAND.pale
+    tint = soft_color(_BRAND, _BRAND.pale)
+    assert tint not in (_BRAND.pale, _BRAND.deep, WHITE)
+    assert away_from({_BRAND.deep: 4.5})(tint)

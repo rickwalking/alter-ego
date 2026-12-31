@@ -20,6 +20,8 @@ from rag_backend.application.services.carousel_template.families.kit import (
 from rag_backend.application.services.carousel_template.families.scenery.colors import (
     light_paper,
     loud_color,
+    seen_between,
+    soft_color,
 )
 from rag_backend.application.services.carousel_template.families.scenery.pieces import (
     SCENERY_CSS,
@@ -67,9 +69,10 @@ def _tones(brand: Brand) -> dict[str, str]:
     """The valley in the colours of a company, each as it is wherever it can be read."""
     paper = light_paper(brand)
     night, deep = _darks(brand, paper)
-    is_seen = away_from({paper: _WALL_FROM_SKY, night: _ROOF_FROM_SKY})
-    sun = loud_color(brand, night, is_seen)
-    pale = moved(brand.pale, deep, away_from({paper: _WALLS_APART}))
+    is_seen = seen_between(paper, night, (_WALL_FROM_SKY, _ROOF_FROM_SKY))
+    is_read = away_from({BLACK: READABLE})
+    sun = loud_color(brand, night, lambda each: is_seen(each) and is_read(each))
+    pale = moved(soft_color(brand, sun), deep, away_from({paper: _WALLS_APART}))
     dark = {night: READABLE, deep: READABLE}
     return {
         "--night": night,
