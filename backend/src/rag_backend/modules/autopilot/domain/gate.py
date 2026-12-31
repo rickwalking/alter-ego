@@ -51,6 +51,7 @@ class ResumeStatus(StrEnum):
     anything. ``REVIEW_HELD``: the approve ran and the carousel waits for its review
     again, because its text did not reach a minimum score. ``EDITS_WAITING``: an
     approve while the slide editor holds changes the approval would leave out.
+    ``CLAIMS_BLOCKED``: the saved text breaks a claim rule of the company.
     """
 
     APPLIED = "applied"
@@ -65,6 +66,7 @@ class ResumeStatus(StrEnum):
     AVATAR_MISSING = "avatar_missing"
     PUBLICATION_REFUSED = "publication_refused"
     REVIEW_HELD = "review_held"
+    CLAIMS_BLOCKED = "claims_blocked"
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -307,6 +309,10 @@ class EditorialDriver(Protocol):
 
     async def resume(self, command: ResumeCommand) -> ResumeResult:
         """Approve or revise once, using ``expected_version``."""
+        ...
+
+    async def final_refusal(self, project_id: str) -> ResumeStatus | None:
+        """Why an approval of the final review would be refused now, or None."""
         ...
 
     async def redrive(self, command: RedriveCommand) -> ResumeResult:

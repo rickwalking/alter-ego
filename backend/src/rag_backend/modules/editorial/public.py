@@ -241,6 +241,9 @@ from rag_backend.modules.editorial.infrastructure.editorial_port_adapters import
     ReviewWorkflowEngine,
     SourceSynthesisEngine,
 )
+from rag_backend.modules.editorial.infrastructure.final_approval_check import (
+    ensure_final_approvable,
+)
 from rag_backend.modules.editorial.infrastructure.found_cover import (
     FoundCoverImage,
     own_photo_cover,
@@ -409,6 +412,7 @@ __all__ = [
     "current_lock_version",
     "delete_cover_images",
     "ensure_deployed_profile",
+    "ensure_final_approvable",
     "inspect_owner_issues",
     "is_carousel_project_lock_held",
     "is_carousel_project_lock_held_session",

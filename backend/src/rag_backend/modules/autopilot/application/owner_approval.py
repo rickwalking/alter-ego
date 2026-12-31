@@ -72,6 +72,20 @@ class FinalReviewApproval:
             return ReviewGate(revision=None, rejected=rejected)
         return ReviewGate(revision=snapshot.lock_version, rejected=rejected)
 
+    async def refusal(self, run: AutopilotRun) -> ResumeStatus | None:
+        """Why an approval would be refused now, or None; nothing is approved.
+
+        Asked at the first tap, before any time to post is offered. The approval asks
+        again, since the carousel may change in between.
+        """
+        project_id = run.carousel_project_id or ""
+        snapshot = await self._snapshot(project_id)
+        if snapshot is not None and snapshot.refusal is not None:
+            return ResumeStatus.PUBLICATION_REFUSED
+        if _is_approved(snapshot):
+            return None
+        return await self.editorial.final_refusal(project_id)
+
     async def approve(
         self, run: AutopilotRun, revision: int | None = None
     ) -> ResumeStatus:

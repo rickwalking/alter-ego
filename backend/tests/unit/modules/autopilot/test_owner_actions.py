@@ -161,10 +161,15 @@ class _Pending:
 class _Editorial:
     resumes: list[ResumeCommand] = field(default_factory=list)
     status: ResumeStatus = ResumeStatus.APPLIED
+    refused: ResumeStatus | None = None
 
     async def read_gate(self, project_id: str) -> GateSnapshot:
         del project_id
         return _snapshot()
+
+    async def final_refusal(self, project_id: str) -> ResumeStatus | None:
+        del project_id
+        return self.refused
 
     async def resume(self, command: ResumeCommand) -> ResumeResult:
         await asyncio.sleep(0)

@@ -10,9 +10,13 @@ carousel the owner had approved in the studio, who publishes it later.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from uuid import UUID
 
 from rag_backend.modules.autopilot.cover_constants import REASON_COVER_SWITCH
-from rag_backend.modules.autopilot.domain.models import AutopilotRunState
+from rag_backend.modules.autopilot.domain.models import (
+    AutopilotRunState,
+    TransitionCommand,
+)
 from rag_backend.modules.autopilot.recovery_constants import REASON_APPROVE_REFUSED
 from rag_backend.modules.autopilot.webhook_constants import (
     REASON_APPROVE_FAILED,
@@ -38,6 +42,12 @@ class OwnerStep:
     expected: AutopilotRunState
     new: AutopilotRunState
     reason: str
+
+    def command(self, run_id: UUID) -> TransitionCommand:
+        """This step for one run."""
+        return TransitionCommand(
+            run_id=run_id, expected=self.expected, new=self.new, reason=self.reason
+        )
 
 
 APPROVE_STEP = OwnerStep(

@@ -26,11 +26,6 @@ from rag_backend.domain.constants import IMAGE_MODEL_OPENAI
 from rag_backend.domain.constants.carousel import CAROUSEL_DEFAULT_SLIDES_CONFIG
 from rag_backend.domain.constants.carousel_cta import DEFAULT_CTA_GOAL
 from rag_backend.domain.constants.carousel_workflow import (
-    ERR_NOTHING_TO_REDRIVE,
-    ERR_RESUME_ALREADY_IN_PROGRESS,
-    ERR_RESUME_CAROUSEL_REJECTED,
-    ERR_RESUME_RENDER_PENDING,
-    ERR_REVISION_CAP_EXCEEDED,
     PHASE_STATUS_AWAITING_HUMAN,
     REVIEW_ACTION_APPROVE,
     STRUCTURED_FEEDBACK_TARGET_PHASE_KEY,
@@ -39,7 +34,6 @@ from rag_backend.domain.constants.content_feedback import (
     FEEDBACK_SOURCE_AUTOPILOT,
     STRUCTURED_FEEDBACK_SOURCE_KEY,
 )
-from rag_backend.domain.constants.optimistic_locking import ERR_VERSION_CONFLICT
 from rag_backend.infrastructure.monitoring_langfuse import (
     WorkflowTraceScope,
     workflow_trace_scope,
@@ -85,9 +79,12 @@ from rag_backend.modules.autopilot.infrastructure.pov_project import (
     start_input_for,
 )
 from rag_backend.modules.autopilot.infrastructure.quote_gate import quote_violations
+from rag_backend.modules.autopilot.infrastructure.resume_refusals import (
+    final_approve_refusal,
+    resume_status,
+)
 from rag_backend.modules.autopilot.parked_constants import PARKED_GRACE_SECONDS
 from rag_backend.modules.business_profile import (
-    MissingAvatarError,
     stamp_deployed_profile,
 )
 from rag_backend.modules.editorial.public import (
@@ -245,8 +242,13 @@ class InProcessEditorialDriver:
         A final approval that ran may leave the carousel at its review, held by its
         scores: that is not an approval, and nothing may be published on it.
         """
-        if await self._leaves_edits_out(command):
-            return ResumeResult(status=ResumeStatus.EDITS_WAITING)
+        is_final = (command.phase, command.action) == (
+            GATE_FINAL_REVIEW,
+            REVIEW_ACTION_APPROVE,
+        )
+        refusal = await self._refusal(command, is_final=is_final)
+        if refusal is not None:
+            return ResumeResult(status=refusal)
         result = await self._run(
             run_automation_phase,
             AutomationRun(
@@ -260,10 +262,6 @@ class InProcessEditorialDriver:
                 structured_feedback=_structured_feedback(command),
             ),
         )
-        is_final = (command.phase, command.action) == (
-            GATE_FINAL_REVIEW,
-            REVIEW_ACTION_APPROVE,
-        )
         if not is_final or result.status is not ResumeStatus.APPLIED:
             return result
         gate = await self.read_gate(command.project_id)
@@ -272,6 +270,34 @@ class InProcessEditorialDriver:
             PHASE_STATUS_AWAITING_HUMAN,
         )
         return ResumeResult(status=ResumeStatus.REVIEW_HELD) if waits else result
+
+    async def final_refusal(self, project_id: str) -> ResumeStatus | None:
+        """Why an approval of the final review would be refused now; changes nothing."""
+        command = ResumeCommand(
+            project_id=project_id,
+            action=REVIEW_ACTION_APPROVE,
+            expected_version=0,
+            feedback="",
+            phase=GATE_FINAL_REVIEW,
+        )
+        return await self._refusal(command, is_final=True)
+
+    async def _refusal(
+        self, command: ResumeCommand, *, is_final: bool
+    ) -> ResumeStatus | None:
+        """What stops this decision before its run starts, or None."""
+        if await self._leaves_edits_out(command):
+            return ResumeStatus.EDITS_WAITING
+        if not is_final:
+            return None
+        run = AutomationRun(
+            engine=self._config.engine_factory(),
+            session=self._config.session,
+            project_id=command.project_id,
+            expected_version=command.expected_version,
+            action=command.action,
+        )
+        return await final_approve_refusal(run)
 
     async def _leaves_edits_out(self, command: ResumeCommand) -> bool:
         """Whether an approve would pass over changes saved in the slide editor."""
@@ -312,7 +338,7 @@ class InProcessEditorialDriver:
             with workflow_trace_scope(_trace_scope(run.project_id)):
                 await operation(run)
         except Exception as exc:
-            status = _resume_status(exc)
+            status = resume_status(exc)
             if status is None:
                 raise
             if status is ResumeStatus.PROVIDER_OUTAGE:
@@ -417,26 +443,6 @@ def _start_status(exc: BaseException) -> StartStatus | None:
     if not is_provider_outage(exc):
         return None
     return StartStatus.PROVIDER_OUTAGE
-
-
-def _resume_status(exc: BaseException) -> ResumeStatus | None:
-    if is_provider_outage(exc):
-        return ResumeStatus.PROVIDER_OUTAGE
-    if isinstance(exc, MissingAvatarError):
-        return ResumeStatus.AVATAR_MISSING
-    if not isinstance(exc, ValueError):
-        return None
-    return _REFUSALS.get(str(exc))
-
-
-_REFUSALS: dict[str, ResumeStatus] = {
-    ERR_VERSION_CONFLICT: ResumeStatus.VERSION_CONFLICT,
-    ERR_REVISION_CAP_EXCEEDED: ResumeStatus.REVISION_CAP,
-    ERR_RESUME_ALREADY_IN_PROGRESS: ResumeStatus.IN_PROGRESS,
-    ERR_RESUME_RENDER_PENDING: ResumeStatus.RENDER_PENDING,
-    ERR_NOTHING_TO_REDRIVE: ResumeStatus.NOT_PARKED,
-    ERR_RESUME_CAROUSEL_REJECTED: ResumeStatus.CAROUSEL_REJECTED,
-}
 
 
 def _aware(value: datetime) -> datetime:

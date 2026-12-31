@@ -63,6 +63,14 @@ TEXT_APPROVE_AVATAR_MISSING = (
 TEXT_APPROVE_PUBLICATION_REFUSED = (
     "Este perfil não pode publicar. Nada foi aprovado nem publicado."
 )
+TEXT_APPROVE_CLAIMS_BLOCKED = (
+    "Não foi possível aprovar: um slide ou a legenda diz algo que as regras da empresa "
+    "não permitem. Corrija o texto no site e aprove de novo. A revisão continua aberta."
+)
+TEXT_APPROVE_REVIEW_HELD = (
+    "Não foi possível aprovar: o texto ficou abaixo da nota mínima. "
+    "Veja as notas no site e ajuste o texto. A revisão continua aberta."
+)
 TEXT_APPROVE_EDITS_WAITING = (
     "Há mudanças no editor de slides que os arquivos ainda não têm. Nada foi aprovado "
     "nem publicado. Abra o editor, salve ou desfaça as mudanças e aprove de novo."
