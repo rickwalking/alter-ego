@@ -22,6 +22,7 @@ from rag_backend.application.services.carousel_template.families.kit import (
 
 from .head import Share, lay_sky
 from .lettering import MARGIN, SMALLEST_TALL, TALL, WIDTH, note, plain, tag, tall
+from .marks import marks_of
 from .ridge import Gap, level_ridge
 from .scene import arch, foot_of, seen_through
 
@@ -97,6 +98,14 @@ class _Rows:
         )
 
 
+def _stands_out(points: Sequence[Point]) -> float:
+    """What signs and accents need beyond the lines of the figures, in type sizes."""
+    said = "".join(each.title for each in points)
+    marks = marks_of(said)
+    spill = 2 * max(marks.above(_LEADING), marks.below(_LEADING))
+    return max(_SIGN if _MONEY in said else 0, spill)
+
+
 def _set(points: Sequence[Point], size: int) -> _Rows:
     """The rows with figures of ``size``, and texts that shrink with them."""
     widest = max((line_width(each.title, TALL, size) for each in points), default=1)
@@ -119,8 +128,7 @@ def _set(points: Sequence[Point], size: int) -> _Rows:
         )
         for each in points
     )
-    signs = _SIGN * size if any(_MONEY in each.title for each in points) else 0
-    return _Rows(rows, _Column(first, wide), signs)
+    return _Rows(rows, _Column(first, wide), size * _stands_out(points))
 
 
 def _rows(points: Sequence[Point], room: float) -> _Rows:

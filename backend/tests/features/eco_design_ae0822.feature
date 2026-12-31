@@ -22,6 +22,11 @@ Feature: The echo design
     Given a text with a short phrase in bold
     Then that phrase stands on the line
 
+  Scenario: Accents have room of their own
+    Given narrow letters with accents or tails, as in PRÊMIO, ÓRGÃOS and AÇÃO
+    Then no accent reaches the text above it, over a title of one line or of two
+    And no tail reaches the accents or the text below it
+
   Scenario: No statement that is only half of the truth
     Given a bold phrase with a denial, a condition, a question, a number or half a word
     Then it does not stand on the line

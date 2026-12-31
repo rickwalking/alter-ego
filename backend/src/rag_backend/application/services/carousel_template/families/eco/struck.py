@@ -37,7 +37,7 @@ def _wall(rule: str, top: float, foot: float) -> str:
         end = start + room * share
         level = Ridge((Node(0, end), Node(SLIDE_WIDTH, end)))
         drawn += standing(
-            rule, Stand(level, MARGIN, SLIDE_WIDTH - MARGIN, start, 0, 26)
+            rule, Stand(level, MARGIN, SLIDE_WIDTH - MARGIN, start, 0, 16)
         )
         start = end + _BETWEEN
     return f'<g class="struck">{drawn}</g>'

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from rag_backend.application.services.carousel_template.families.kit import (
     SLIDE_WIDTH,
@@ -17,6 +17,8 @@ from rag_backend.application.services.carousel_template.families.kit import (
     source_strip,
     text_block,
 )
+
+from .marks import marks_of
 
 FAT = Face("Titan One", 400, "titan-one-400.json")
 TALL = Face("Six Caps", 400, "six-caps-400.json", capitals=True, spacing=0.02)
@@ -89,6 +91,16 @@ def notice(slide: FamilySlide) -> str:
     return notice_strip(slide, plain(SMALLEST_PLAIN), MARGIN)
 
 
+def tall_for(text: str, largest: int, smallest: int = SMALLEST_TALL) -> Type:
+    """The narrow capitals with lines as far apart as the accents of ``text`` need."""
+    return replace(tall(largest, smallest), leading=marks_of(text).leading)
+
+
+def lead_of(text: str) -> dict[str, str]:
+    """The variable with the line height of ``.tall`` for ``text``."""
+    return {"--lead": f"{marks_of(text).leading:g}"}
+
+
 __all__ = [
     "FAT",
     "MARGIN",
@@ -101,11 +113,13 @@ __all__ = [
     "WIDTH",
     "Setting",
     "fat",
+    "lead_of",
     "note",
     "notice",
     "plain",
     "tag",
     "tall",
+    "tall_for",
     "title",
     "words",
 ]

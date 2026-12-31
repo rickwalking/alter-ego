@@ -18,7 +18,20 @@ from rag_backend.application.services.carousel_template.families.kit import (
 )
 
 from .echoes import Fading, Slope, Valley, falling, running
-from .lettering import MARGIN, TALL, TOP, WIDTH, Setting, fat, note, tag, tall, title
+from .lettering import (
+    MARGIN,
+    TALL,
+    TOP,
+    WIDTH,
+    Setting,
+    fat,
+    lead_of,
+    note,
+    tag,
+    tall_for,
+    title,
+)
+from .marks import Marks, marks_of
 from .ridge import Gap, Node, Ridge, level_ridge, ridge_of, shallowest
 from .scene import Lens, arch, bare, low_text, rising, sinking
 from .standing import Stand, standing
@@ -136,7 +149,7 @@ def _narrow(slide: FamilySlide) -> DrawnSlide:
         slide, (shown, laid.drawn(slide.heading), text.drawn(slide.body))
     )
     fits = laid.set.fits and text.laid.fits
-    variables |= {"--wide": f"{laid.wide:g}"}
+    variables |= {"--wide": f"{laid.wide:g}"} | lead_of(slide.heading)
     return DrawnSlide(markup, "estreito", variables, fits)
 
 
@@ -147,7 +160,7 @@ def _tall_title(slide: FamilySlide, ridge: Ridge, low: float) -> _TallTitle:
         whole = line_width(slide.heading, TALL, laid.set.size) * laid.wide
         across = whole / max(1, laid.set.lines) * _UNEVEN
         right = min(MARGIN + across, SLIDE_WIDTH - MARGIN)
-        if TOP + laid.set.height + _NEAR <= ridge.highest(MARGIN, right):
+        if laid.end + _NEAR <= ridge.highest(MARGIN, right):
             break
     return laid
 
@@ -158,20 +171,34 @@ class _TallTitle:
 
     set: SetText
     wide: float
+    marks: Marks
+
+    @property
+    def top(self) -> float:
+        """Where the lines start, so that an accent of the first stays under the top."""
+        return TOP + self.marks.above(self.marks.leading) * self.set.size
+
+    @property
+    def end(self) -> float:
+        under = self.marks.below(self.marks.leading) * self.set.size
+        return self.top + self.set.height + under
 
     def drawn(self, text: str) -> str:
         """The title in the sky."""
-        place = Place(MARGIN, TOP, WIDTH / self.wide)
+        place = Place(MARGIN, self.top, WIDTH / self.wide)
         return Setting(self.set, place, "tall title").drawn(text, "h2")
 
 
 def _widened(text: str, room: float) -> _TallTitle:
     """The title as wide as it can be drawn without becoming much lower."""
-    plain = _TallTitle(fit(text, tall(440), Room(WIDTH, room)), 1)
+    style, marks = tall_for(text, 440), marks_of(text)
+    spill = marks.above(marks.leading) + marks.below(marks.leading)
+    room -= spill * style.largest
+    plain = _TallTitle(fit(text, style, Room(WIDTH, room)), 1, marks)
     for wide in _WIDER:
-        laid = fit(text, tall(440), Room(WIDTH / wide, room))
+        laid = fit(text, style, Room(WIDTH / wide, room))
         if laid.fits and laid.size >= plain.set.size * _NOT_LOWER:
-            return _TallTitle(laid, wide)
+            return _TallTitle(laid, wide, marks)
     return plain
 
 

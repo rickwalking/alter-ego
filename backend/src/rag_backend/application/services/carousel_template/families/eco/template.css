@@ -15,7 +15,7 @@
 .source{color:var(--cream);white-space:nowrap}
 .source,.plain,.item-body{font-family:"Hanken Grotesk",sans-serif;font-weight:600;line-height:1.2}
 .fat,.item-title{font-family:"Titan One",sans-serif;font-weight:400;line-height:.98}
-.tall{font-family:"Six Caps",sans-serif;font-weight:400;line-height:1.22;letter-spacing:.02em;font-kerning:none;text-transform:uppercase}
+.tall{font-family:"Six Caps",sans-serif;font-weight:400;line-height:var(--lead,1.22);letter-spacing:.02em;font-kerning:none;text-transform:uppercase}
 .tall.title{transform:scaleX(var(--wide,1))}
 .title,.quoted{color:var(--text);text-wrap:balance}
 .words,.item-body{text-wrap:pretty}

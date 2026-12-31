@@ -3,20 +3,13 @@
 from __future__ import annotations
 
 import html
-import unicodedata
 from dataclasses import dataclass
 
 from .lettering import TALL
+from .marks import CAPITAL, marks_of
 from .ridge import Ridge
 
 _SIZE = 100
-_CAPITAL, _ACCENT, _TAIL = 0.844, 0.17, 0.205
-"""How tall a capital is, and what an accent adds over it or a tail under it."""
-
-_ABOVE_ALL = 230
-"""Unicode's class of the marks that stand over a letter."""
-
-_UNDER = frozenset("QÇ,;")
 _WIDEST_SHAPE = 1.5
 """How much wider than drawn a letter may be before it looks pressed."""
 
@@ -35,7 +28,7 @@ class Stand:
     right: float
     top: float
     clear: float = _CLEAR
-    over: float = 24
+    over: float = 12
 
     def under(self, left: float, right: float) -> float:
         """How tall a letter between both can be."""
@@ -61,24 +54,17 @@ class _Setting:
     over: float
 
 
-def _parts(letter: str) -> tuple[float, float]:
-    """What a letter has over the capitals and under their foot, in type sizes."""
-    marks = unicodedata.normalize("NFD", letter)[1:]
-    has_accent = any(unicodedata.combining(each) == _ABOVE_ALL for each in marks)
-    return (_ACCENT if has_accent else 0, _TAIL if letter in _UNDER else 0)
-
-
 def _letter(letter: str, box: tuple[float, float, float], place: _Setting) -> str:
     """One letter in ``box``: its left, its top and its height.
 
     An accent may rise over the box as far as the place lets it.
     """
     left, top, height = box
-    over, under = _parts(letter)
-    rise = min(place.over, height * over / _CAPITAL)
+    marks = marks_of(letter)
+    rise = min(place.over, height * marks.over / CAPITAL)
     top, height, wide = top - rise, height + rise, place.wide
-    tall = height / ((over + _CAPITAL + under) * _SIZE)
-    foot = top + (over + _CAPITAL) * _SIZE * tall
+    tall = height / ((marks.over + CAPITAL + marks.under) * _SIZE)
+    foot = top + (marks.over + CAPITAL) * _SIZE * tall
     return (
         f'<text transform="translate({left:.1f} {foot:.1f}) '
         f'scale({wide:.3f} {tall:.3f})">{html.escape(letter)}</text>'
@@ -87,7 +73,7 @@ def _letter(letter: str, box: tuple[float, float, float], place: _Setting) -> st
 
 def _copies(text: str, stand: Stand) -> int:
     """How often the words are said so that no letter is pressed flat."""
-    room, tall = stand.right - stand.left, stand.middle / _CAPITAL
+    room, tall = stand.right - stand.left, stand.middle / CAPITAL
     for times in range(1, len(_FADES)):
         said = " ".join([text] * times)
         if room / max(TALL.width(said) * tall, 1) <= _WIDEST_SHAPE:

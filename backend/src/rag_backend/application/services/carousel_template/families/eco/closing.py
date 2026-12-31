@@ -24,7 +24,20 @@ from rag_backend.application.services.carousel_template.identity import (
     handle_with_at,
 )
 
-from .lettering import MARGIN, TOP, WIDTH, fat, notice, plain, tag, tall, title
+from .lettering import (
+    MARGIN,
+    TALL,
+    TOP,
+    WIDTH,
+    fat,
+    lead_of,
+    notice,
+    plain,
+    tag,
+    tall_for,
+    title,
+)
+from .marks import Marks, marks_of
 from .ridge import Node, Ridge, crossing
 from .scene import foot_of, hill, rising
 
@@ -38,17 +51,18 @@ def _signature(identity: SlideIdentity, foot: float) -> tuple[str, float]:
     lines = (
         ("plain site", identity.website or "", plain(44, 24)),
         ("plain handle", handle_with_at(identity.handle), plain(52, 24)),
-        ("tall name", identity.name, tall(330, 104)),
+        ("tall name", identity.name, tall_for(identity.name, 330, 104)),
     )
     markup, top = "", foot
     for name, text, style in lines:
         if not text:
             continue
         laid = fit(text, style, Room(WIDTH, max(style.largest * 1.2, 0)))
-        top -= laid.height
+        marks = marks_of(text) if style.face == TALL else Marks(0, 0)
+        top -= laid.height + marks.below(style.leading) * laid.size
         place = Place(MARGIN, top, WIDTH, laid.height)
         markup = signed_line(text, Look("div", name, laid.size), place) + markup
-        top -= 8
+        top -= 8 + marks.above(style.leading) * laid.size
     return markup, top
 
 
@@ -89,8 +103,8 @@ def draw_closing(slide: FamilySlide) -> DrawnSlide:
         + tag()
         + notice(slide)
     )
-    credit = credit_place(0, low - 70, 440)
-    return DrawnSlide(markup, "volta", credit, laid.fits)
+    variables = credit_place(0, low - 70, 440) | lead_of(identity.name)
+    return DrawnSlide(markup, "volta", variables, laid.fits)
 
 
 __all__ = ["draw_closing"]
