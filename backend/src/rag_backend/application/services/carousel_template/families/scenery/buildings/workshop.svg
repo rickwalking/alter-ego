@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 560">
+<path class="w o" d="M54 214L640 188L660 554L40 554Z"/>
+<path class="d o" d="M14 232Q60 60 330 44Q602 34 680 196L634 224Q560 100 334 106Q120 116 66 256Z"/>
+<path class="glass o" d="M218 146Q330 106 452 138L456 196L214 206Z"/>
+<path class="ld" stroke-width="9" d="M300 128L298 204M376 126L378 200"/>
+<path class="glass o" d="M96 296L416 282L426 554L88 554Z"/>
+<path class="d o" d="M88 282L424 266L428 340L90 354Z"/>
+<path class="lp" stroke-width="7" d="M108 310L408 297M108 332L408 319"/>
+<path class="d" d="M130 554L136 458Q164 400 210 404H286Q328 408 344 460L380 474L384 554Z"/>
+<path class="glass lamp" d="M182 440L200 422H236V452H180ZM254 422H284Q302 426 312 452H254Z"/>
+<circle class="n o" cx="188" cy="536" r="24"/><circle class="n o" cx="326" cy="536" r="24"/>
+<path class="glass o" d="M478 280L594 274L598 376L476 382Z"/>
+<path class="ld" stroke-width="9" d="M478 330L596 324"/>
+<path class="lp" stroke-width="9" d="M502 292L504 320M532 290L528 320M556 290L572 316"/>
+<path class="d o" d="M478 554V428L584 422L590 554Z"/>
+<circle class="n o" cx="652" cy="500" r="50"/><circle class="p o" cx="652" cy="500" r="20"/>
+<path class="lp" stroke-width="7" d="M620 478Q628 464 642 460M684 520Q678 534 664 540"/>
+</svg>

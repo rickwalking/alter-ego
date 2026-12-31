@@ -32,6 +32,8 @@ FamilyName = Literal[
     "Familjen Grotesk",
     "League Gothic",
     "Cabin",
+    "Fraunces",
+    "Atkinson Hyperlegible",
 ]
 
 
@@ -39,12 +41,16 @@ class FontFamily(NamedTuple):
     """``width`` is how wide it runs at most, against the companies' own font.
 
     Measured in a browser over Portuguese titles and notes, at both of its weights.
+    ``optical`` is the range of type sizes it has letters for, and ``steps`` tells that
+    it has its lightest and heaviest weight and none between them.
     """
 
     lightest: int
     heaviest: int
     italic: bool
     width: float
+    optical: str = ""
+    steps: bool = False
 
 
 FAMILIES: dict[FamilyName, FontFamily] = {
@@ -66,6 +72,8 @@ FAMILIES: dict[FamilyName, FontFamily] = {
     "Familjen Grotesk": FontFamily(400, 700, italic=True, width=1.05),
     "League Gothic": FontFamily(400, 400, italic=False, width=0.63),
     "Cabin": FontFamily(400, 700, italic=True, width=1.0),
+    "Fraunces": FontFamily(100, 900, italic=True, width=1.13, optical="9..144"),
+    "Atkinson Hyperlegible": FontFamily(400, 700, italic=True, width=1.14, steps=True),
 }
 FAMILY_NAMES: tuple[FamilyName, ...] = get_args(FamilyName)
 
@@ -78,12 +86,19 @@ class FontsUnreachableError(RuntimeError):
 
 
 def _axes(family: FontFamily) -> str:
+    """The slants, type sizes and weights to ask for, in the order the address needs."""
     if family.lightest == family.heaviest:
         return ""
-    weights = f"{family.lightest}..{family.heaviest}"
+    weights = [f"{family.lightest}..{family.heaviest}"]
+    if family.steps:
+        weights = [str(family.lightest), str(family.heaviest)]
+    names, drawn = "wght", weights
+    if family.optical:
+        names, drawn = "opsz,wght", [f"{family.optical},{each}" for each in weights]
     if family.italic:
-        return f":ital,wght@0,{weights};1,{weights}"
-    return f":wght@{weights}"
+        names = f"ital,{names}"
+        drawn = [f"{slant},{each}" for slant in (0, 1) for each in drawn]
+    return f":{names}@{';'.join(drawn)}"
 
 
 def font_address(name: FamilyName) -> str:

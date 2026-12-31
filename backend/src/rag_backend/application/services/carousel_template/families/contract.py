@@ -64,6 +64,10 @@ class FamilySlide:
     another; None is one that is no part of that row. ``notice`` is what a company
     has to say on the last slide, and ``is_logo`` tells that its picture is no face.
     ``photo_only`` is a slide nobody makes a picture for: only a photo can go there.
+    ``identity`` is who signs the carousel, on every slide. ``subjects`` are the texts
+    of all slides in the language the carousel was written in, the same in every version
+    of it: what a family draws after them does not change with the language. The first
+    line of each is what the slide says, and every item has a line after it.
     """
 
     kind: SlideKind
@@ -83,6 +87,7 @@ class FamilySlide:
     notice: str = ""
     is_logo: bool = False
     photo_only: bool = False
+    subjects: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)

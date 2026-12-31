@@ -27,6 +27,8 @@ Everything is under `backend/src/rag_backend/application/services/carousel_templ
 | `cartaz_de_feira/` | The street-market poster, the first family |
 | `parede_de_numeros/` | The wall of numbers: a chart as large as the slide, with the photo seen through it |
 | `legenda_de_filme/` | The film with subtitles: photos from edge to edge, and credits at the end |
+| `o_vale_acende/` | The valley that lights up: one drawn landscape through all slides, from dusk to dawn |
+| `scenery/` | The shared drawings: buildings, street things, window things and weather, and the words that choose them |
 
 ## Add a family
 
@@ -75,6 +77,25 @@ No database change is needed.
 - **Vary the composition.** `slide.turn` counts the slides of the same kind before this one; `slide.number` of `slide.total` says how far the deck
   has come.
 - Give each composition a name in `DrawnSlide.composition`.
+
+## Families that draw every slide
+
+A family can draw all of its slides instead of asking for pictures. Add its name to `SCENE_TEMPLATES` in
+`domain/constants/visual_templates.py`: no picture is then generated for it. A photo that a person chooses in the editor is
+still shown, so every composition needs a place for one.
+
+The drawings of `scenery/` are for all such families:
+
+- `pieces.py` names every drawing. Each is a small svg under `buildings/`, `street/`, `sills/` or `far/`, stands on the lower
+  edge of its box and has no colour of its own: its classes (`n`, `d`, `s`, `p`, `c`) take `--night`, `--deep`, `--sun`,
+  `--pale` and `--paper` of the family. Add `SCENERY_CSS` to the css of the family. `placed(piece, Stand(...))` draws one.
+- `choice.py` reads what to draw from words (`subject_words.py`). It asks no model. Give `scene_of` the `slide.subjects`: they
+  are the texts as they were first written, so both languages show the same drawing. Without a word it knows it shows homes
+  and a clear sky. Rain, a flash and a flood come only with a word for them.
+- `sky.py` draws rain, stars, wind and a flash inside the part of the sky that has no text.
+
+A new subject needs a line in `WORLD_WORDS` and its buildings in `WORLD_BUILDINGS`. When a person edits a text, the drawing
+can change with it.
 
 ## For companies
 

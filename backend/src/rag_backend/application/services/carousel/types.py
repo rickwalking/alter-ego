@@ -16,7 +16,7 @@ from __future__ import annotations
 from collections.abc import Iterable, Mapping
 from contextlib import suppress
 from dataclasses import dataclass
-from typing import TypedDict
+from typing import Final, TypedDict
 
 from rag_backend.application.services.carousel.presentation_copy_repair import (
     repair_text_sentence_case_en,
@@ -74,6 +74,10 @@ IMAGE_PRESET_DISPLAY: dict[tuple[str, str], str] = {
 }
 
 
+SUBJECT_KEY: Final = "subject"
+"""In a ``SlideDict``: the texts that decide what is drawn, in any language."""
+
+
 class SlideDict(TypedDict, total=False):
     """Dictionary shape passed to template renderers."""
 
@@ -94,6 +98,7 @@ class SlideDict(TypedDict, total=False):
     visual: dict[str, object] | None
     text_sizes: dict[str, int] | None
     look: SlideLook | None
+    subject: str
 
 
 @dataclass
@@ -112,7 +117,8 @@ class SlideData:
     are the size steps a person gave to texts, by language, and ``look`` is what they
     changed about the slide's background and type. ``added`` are the texts they put on
     the slide beside the template's, ``closing_line`` the one they wrote in the place of
-    the studio's last sentence.
+    the studio's last sentence. ``subject`` are the Portuguese texts of a slide that was
+    turned into English: what is drawn after them stays the same.
     """
 
     slide_number: int
@@ -133,6 +139,32 @@ class SlideData:
     look: dict[str, object] | None = None
     added: list[dict[str, str]] | None = None
     closing_line: str | None = None
+    subject: str | None = None
+
+
+_ITEM_TEXTS = ("title", "value", "label", "body", "detail", "quote")
+
+
+def _on_one_line(texts: Iterable[object]) -> str:
+    return " ".join(" ".join(str(text or "") for text in texts).split())
+
+
+def subject_of(slide: SlideData) -> str:
+    """The texts of ``slide`` as they were written first.
+
+    The first line is what the slide says, and each of its items has a line after it.
+    """
+    if slide.subject is not None:
+        return slide.subject
+    items = [
+        *(slide.summary_points or []),
+        *(slide.features or []),
+        *(slide.stats or []),
+        *([slide.insight] if slide.insight else []),
+    ]
+    lines = [_on_one_line((slide.heading, slide.body, slide.tldr_strip))]
+    lines += [_on_one_line(item.get(name) for name in _ITEM_TEXTS) for item in items]
+    return "\n".join(lines)
 
 
 def slide_count_from_config(slides_config: str) -> int:
@@ -312,6 +344,7 @@ def slides_data_for_language(
                 look=sd.look,
                 added=en_added if isinstance(en_added, list) else sd.added,
                 closing_line=own_closing_line(en.get(CLOSING_LINE_KEY)),
+                subject=subject_of(sd),
             )
         )
     return swapped

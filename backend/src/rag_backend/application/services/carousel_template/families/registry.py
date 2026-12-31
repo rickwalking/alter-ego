@@ -17,11 +17,17 @@ from rag_backend.modules.business_profile import carousel_profile
 
 from .cartaz_de_feira import CARTAZ_DE_FEIRA
 from .legenda_de_filme import LEGENDA_DE_FILME
+from .o_vale_acende import O_VALE_ACENDE
 from .parede_de_numeros import PAREDE_DE_NUMEROS
 
 FAMILIES: dict[str, SlideFamily] = {
     family.name: family
-    for family in (CARTAZ_DE_FEIRA, PAREDE_DE_NUMEROS, LEGENDA_DE_FILME)
+    for family in (
+        CARTAZ_DE_FEIRA,
+        PAREDE_DE_NUMEROS,
+        LEGENDA_DE_FILME,
+        O_VALE_ACENDE,
+    )
 }
 
 
