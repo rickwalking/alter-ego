@@ -27,8 +27,8 @@ from rag_backend.modules.autopilot.domain.carousel_retry import (
 from rag_backend.modules.autopilot.domain.gate import GateSnapshot, ResumeStatus
 from rag_backend.modules.autopilot.domain.models import AutopilotRunState
 from rag_backend.modules.autopilot.domain.ports import CarouselPublishSnapshot
-from rag_backend.modules.autopilot.infrastructure.editorial_driver import (
-    _resume_status,
+from rag_backend.modules.autopilot.infrastructure.resume_refusals import (
+    resume_status,
 )
 from rag_backend.modules.autopilot.recovery_constants import REASON_CAROUSEL_REJECTED
 from rag_backend.modules.autopilot.webhook_constants import (
@@ -236,7 +236,7 @@ class TestApproveOnRejected:
 
     # Scenario: An unattended approve on a rejected carousel is refused
     def test_the_editorial_refusal_maps_to_its_own_status_and_text(self) -> None:
-        status = _resume_status(ValueError("carousel_rejected"))
+        status = resume_status(ValueError("carousel_rejected"))
 
         assert status is ResumeStatus.CAROUSEL_REJECTED
         assert refusal_text(ResumeStatus.CAROUSEL_REJECTED) == (

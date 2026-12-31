@@ -6,10 +6,15 @@ before the webhook's unit of work commits.
 
 from __future__ import annotations
 
+from uuid import UUID
+
 from rag_backend.modules.autopilot.application.deferred_replies import (
     DeferredOwnerMessenger,
 )
-from rag_backend.modules.autopilot.domain.messages import InlineKeyboard
+from rag_backend.modules.autopilot.domain.messages import (
+    InlineKeyboard,
+    review_keyboard,
+)
 from rag_backend.modules.autopilot.domain.owner_ports import (
     CallbackAnswer,
     ForceReplyPrompt,
@@ -17,6 +22,7 @@ from rag_backend.modules.autopilot.domain.owner_ports import (
     OwnerText,
 )
 from rag_backend.modules.autopilot.domain.webhook_update import WebhookUpdate
+from rag_backend.modules.autopilot.webhook_constants import TEXT_APPROVE_FAILED
 
 
 class OwnerReplies:
@@ -29,6 +35,17 @@ class OwnerReplies:
         """Toast ``answer`` and replace the message with ``text``, no buttons."""
         await self.answer(update, answer)
         await self.edit(update, text, None)
+
+    async def refused(self, update: WebhookUpdate, run_id: UUID, text: str) -> None:
+        """Say why nothing was approved; the tapped review keeps its buttons.
+
+        A typed time has no buttons to keep, so it gets the text only.
+        """
+        await self.answer(update, TEXT_APPROVE_FAILED)
+        if not update.callback_id:
+            await self.tell(update, text)
+            return
+        await self.edit(update, text, review_keyboard(run_id))
 
     async def answer(self, update: WebhookUpdate, text: str) -> None:
         """Stop the button spinner. Text updates have nothing to answer."""

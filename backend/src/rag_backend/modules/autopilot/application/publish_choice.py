@@ -45,6 +45,7 @@ from rag_backend.modules.autopilot.application.schedule_steps import (
     SCHEDULED_PUBLISH_NOW_STEP,
     UNSCHEDULE_STEP,
     ApproveRefusal,
+    refusal_text,
     reschedule_command,
     schedule_command,
 )
@@ -58,7 +59,6 @@ from rag_backend.modules.autopilot.domain.messages import (
 from rag_backend.modules.autopilot.domain.models import (
     AutopilotRun,
     AutopilotRunState,
-    TransitionCommand,
 )
 from rag_backend.modules.autopilot.domain.owner_ports import (
     PendingRework,
@@ -162,8 +162,7 @@ class PublishChoiceActions:
         if refusal is not None:
             await self._replies.finish(update, ANSWER_REVIEW_REPLACED, refusal)
             return
-        handler = _HANDLERS[parsed.kind]
-        await handler(self, update, parsed)
+        await _HANDLERS[parsed.kind](self, update, parsed)
 
     async def on_time_text(self, update: WebhookUpdate, pending: PendingRework) -> None:
         """A time typed after ``✏️ Outro horário``; it answers that tap's review."""
@@ -189,7 +188,8 @@ class PublishChoiceActions:
 
         In ``next_slot`` mode, and for every POV run even in ``now`` mode, the best
         recommended slot of the next seven days is scheduled; a reopened run
-        that kept its time keeps it (``KeptSlotApproval``).
+        that kept its time keeps it (``KeptSlotApproval``). What cannot be approved
+        now is refused before a time is offered.
         """
         run = await self._in_state(parsed.run_id, _S.AWAITING_OWNER)
         if run is None:
@@ -203,6 +203,8 @@ class PublishChoiceActions:
             best = await self._picker.best(run)
             choice = _Choice(at=best.at, reason=reason_text(best))
             await self._schedule(update, run, choice)
+            return
+        if await self._cannot_approve(update, run):
             return
         await self._replies.answer(update, ANSWER_CHOOSE)
         await self._replies.edit(
@@ -249,6 +251,8 @@ class PublishChoiceActions:
         run = await self._pickable(parsed.run_id)
         if run is None:
             await self._replies.finish(update, ANSWER_ALREADY, TEXT_ALREADY)
+            return
+        if run.state is _S.AWAITING_OWNER and await self._cannot_approve(update, run):
             return
         await self._replies.answer(update, TEXT_CHOOSE_DAY)
         await self._picker.show_days(update, run)
@@ -311,7 +315,9 @@ class PublishChoiceActions:
         if run.state is not _S.SCHEDULED:
             await self._schedule(update, run, choice)
             return
-        if not await self._reschedule(run.run_id, choice.at):
+        if not await self._deps.runs.transition(
+            reschedule_command(run.run_id, choice.at)
+        ):
             await self._replies.finish(update, ANSWER_ALREADY, TEXT_ALREADY)
             return
         await self._replies.answer(update, ANSWER_SCHEDULED)
@@ -322,7 +328,9 @@ class PublishChoiceActions:
         self, update: WebhookUpdate, run: AutopilotRun, choice: _Choice
     ) -> None:
         """Claim ``scheduled`` first, then approve final review; never release."""
-        if not await self._to_scheduled(run.run_id, choice.at):
+        if not await self._deps.runs.transition(
+            schedule_command(run.run_id, choice.at)
+        ):
             await self._replies.finish(update, ANSWER_ALREADY, TEXT_ALREADY)
             return
         status = await self._deps.approval.approve(run, self._revision)
@@ -340,11 +348,14 @@ class PublishChoiceActions:
     ) -> None:
         """Refused approve: the tapped review stays open (a typed time: text only)."""
         await self._apply(run.run_id, refusal.step)
-        await self._replies.answer(update, TEXT_APPROVE_FAILED)
-        if not update.callback_id:
-            await self._replies.tell(update, refusal.text)
-            return
-        await self._replies.edit(update, refusal.text, review_keyboard(run.run_id))
+        await self._replies.refused(update, run.run_id, refusal.text)
+
+    async def _cannot_approve(self, update: WebhookUpdate, run: AutopilotRun) -> bool:
+        """Say why the review cannot be approved now, before a time is offered."""
+        refusal = await self._deps.approval.refusal(run)
+        if refusal is not None:
+            await self._replies.refused(update, run.run_id, refusal_text(refusal))
+        return refusal is not None
 
     async def _show(
         self, update: WebhookUpdate, text: str, keyboard: InlineKeyboard
@@ -372,18 +383,8 @@ class PublishChoiceActions:
             return None
         return run if run.state in _PICKABLE else None
 
-    async def _reschedule(self, run_id: UUID, at: datetime) -> bool:
-        return await self._deps.runs.transition(reschedule_command(run_id, at))
-
-    async def _to_scheduled(self, run_id: UUID, at: datetime) -> bool:
-        return await self._deps.runs.transition(schedule_command(run_id, at))
-
     async def _apply(self, run_id: UUID, step: OwnerStep) -> bool:
-        return await self._deps.runs.transition(
-            TransitionCommand(
-                run_id=run_id, expected=step.expected, new=step.new, reason=step.reason
-            )
-        )
+        return await self._deps.runs.transition(step.command(run_id))
 
 
 _HANDLERS: dict[str, _Handler] = {
