@@ -43,6 +43,8 @@ _LEAST_THING = 150
 _DOORS = ("paper", "pale", "plate", "paper")
 _HEAD_PAD = 34
 _CLOTH, _IN_TWO_ROWS = 104, 4
+_OVER_KNOB = 136
+"""What a door needs under its head and its text, so that no word is at the knob."""
 _BOARD_PAD, _LEAST_PAD, _ROW_PAD = 64, 50, 22
 """What a board has over and under its texts with the gap below it, and what a row of
 one board for all points has."""
@@ -106,20 +108,25 @@ class _Grid:
 
 
 def _door(box: Box, head: float, at: int) -> str:
-    """One door: its board at the top, its leaf and its knob."""
+    """One door or window: its board at the top and its leaf."""
     colors = f"{_DOORS[at % len(_DOORS)]} edge-line"
     board = Box(box.left + 16, box.top + 16, box.right - 16, box.top + 16 + head)
-    knob = (
+    return panel(box, colors, at) + panel(board, "deep", at + 1)
+
+
+def _knob(box: Box) -> str:
+    return (
         f'<circle class="line" cx="{box.right - 40:.0f}" '
         f'cy="{box.bottom - 60:.0f}" r="15"/>'
     )
-    return panel(box, colors, at) + panel(board, "deep", at + 1) + knob
 
 
 def _doors_of(slide: FamilySlide, grid: _Grid, laid: _Laid) -> tuple[str, str]:
     """The doors and what is written on them."""
     head = laid.title + _HEAD_PAD
-    shapes = "".join(_door(grid.box(at), head, at) for at in range(len(slide.points)))
+    boxes = [grid.box(at) for at in range(len(slide.points))]
+    shapes = "".join(_door(box, head, at) for at, box in enumerate(boxes))
+    shapes += "".join(map(_knob, boxes)) if grid.rows == 1 else ""
     items = "".join(
         f'<div class="feature-item" style="width:{grid.wide:.0f}px;'
         f"height:{grid.tall:.0f}px;padding:16px 36px 0;"
@@ -146,7 +153,7 @@ def _door_grid(slide: FamilySlide, end: float) -> _Grid:
 
 def _laid_in(slide: FamilySlide, grid: _Grid) -> _Laid | None:
     """The points at the largest sizes that every door has room for."""
-    spare = _HEAD_PAD + (90 if grid.rows == 1 else 60)
+    spare = _HEAD_PAD + (_OVER_KNOB if grid.rows == 1 else 60)
     laid = (_laid(slide, grid.wide - 72, sizes) for sizes in _DOOR_SIZES)
     fitting = (
         each for each in laid if each and each.title + each.body + spare <= grid.tall

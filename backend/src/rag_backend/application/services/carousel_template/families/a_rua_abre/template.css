@@ -33,7 +33,7 @@
 .doors .item-title{color:var(--accent,var(--on_deep));display:flex;align-items:center;justify-content:center;text-wrap:balance}
 .doors .item-title{height:var(--head);margin-bottom:var(--under)}
 .boards .feature-item{display:flex;align-items:center}
-.boards .item-title{color:var(--accent,inherit)}
+.boards .item-title{color:var(--accent,inherit);text-wrap:balance}
 .badge{flex:0 0 74px;height:74px;margin-right:24px;border-radius:50%;background:var(--plate);border:7px solid var(--line);
   color:var(--on_sun);display:flex;align-items:center;justify-content:center;font:400 44px/1 "Lilita One",sans-serif}
 .stat-card{display:flex;align-items:center}
