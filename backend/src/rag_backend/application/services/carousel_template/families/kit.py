@@ -46,11 +46,15 @@ from rag_backend.application.services.carousel_template.families.foot import (
     notice_strip,
     source_strip,
 )
+from rag_backend.application.services.carousel_template.families.number_row import (
+    NumberRow,
+)
 from rag_backend.application.services.carousel_template.families.signing import (
     NOBODY,
     logo,
     portrait,
     signed_line,
+    signed_up,
 )
 from rag_backend.application.services.carousel_template.families.spoken import (
     bold_parts,
@@ -88,6 +92,7 @@ __all__ = [
     "FamilySlide",
     "ItemSizes",
     "Look",
+    "NumberRow",
     "Picture",
     "Place",
     "Point",
@@ -121,6 +126,7 @@ __all__ = [
     "plain_text",
     "portrait",
     "signed_line",
+    "signed_up",
     "source_strip",
     "text_block",
 ]

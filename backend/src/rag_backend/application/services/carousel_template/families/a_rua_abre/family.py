@@ -15,9 +15,12 @@ from rag_backend.application.services.carousel_template.families.kit import (
     SlideFamily,
     SlideKind,
     away_from,
-    lighter,
     mixed,
     moved,
+)
+from rag_backend.application.services.carousel_template.families.scenery.colors import (
+    light_paper,
+    loud_color,
 )
 from rag_backend.application.services.carousel_template.families.scenery.pieces import (
     SCENERY_CSS,
@@ -55,26 +58,13 @@ def _ink(deep: str, ground: str) -> str:
     return moved(deep, BLACK, away_from({ground: READABLE}))
 
 
-def _loud(brand: Brand, night: str, paper: str) -> str:
-    """The loud colour as the company has it, if it stands out from the others."""
-    is_seen = away_from({paper: _FROM_PAPER, night: _FROM_NIGHT})
-    offered = (brand.accent, brand.bright, brand.pale)
-    found = next((each for each in offered if is_seen(each)), None)
-    return found or moved(brand.accent, mixed(night, WHITE, 0.6), is_seen)
-
-
-def _paper(brand: Brand) -> str:
-    """The light ground, white enough to read the dark colour as the company has it."""
-    paper, is_read = lighter(brand.paper, 0.86), away_from({brand.deep: READABLE})
-    return moved(paper, WHITE, is_read) if is_read(WHITE) else paper
-
-
 def _tones(brand: Brand) -> dict[str, str]:
     """The street in the colours of a company, each as it is wherever it can be."""
-    paper = _paper(brand)
+    paper = light_paper(brand)
     deep = moved(brand.deep, BLACK, away_from({paper: READABLE}))
     night = mixed(deep, BLACK, _SHADOW)
-    sun = _loud(brand, night, paper)
+    is_seen = away_from({paper: _FROM_PAPER, night: _FROM_NIGHT})
+    sun = loud_color(brand, night, is_seen)
     plate = moved(sun, WHITE, away_from({BLACK: READABLE + 0.4}))
     pale = moved(brand.pale, deep, away_from({paper: _PALE_FROM_PAPER}))
     pale = moved(pale, WHITE, away_from({night: READABLE}))

@@ -42,6 +42,19 @@ def _finished(slide: FamilySlide, parts: tuple[str, ...]) -> str:
     return "".join(parts) + tag() + note(slide)
 
 
+def _titled(slide: FamilySlide, laid: SetText) -> str:
+    """The title at the top, as ``laid``."""
+    return title(slide.heading, laid, Place(MARGIN, TOP, WIDTH))
+
+
+def _behind(slide: FamilySlide, ridge: Ridge, low: float) -> tuple[str, dict[str, str]]:
+    """The photo from ``ridge`` to a hill in front at ``low``, or the ridge alone."""
+    if not slide.picture:
+        return bare(ridge)
+    front = ridge_of(slide.number, [Node(_MIDDLE, low, 0)])
+    return Lens(ridge, front).drawn(slide.picture)
+
+
 def _over_letters(slide: FamilySlide, ridge: Ridge) -> tuple[SetText, Stand]:
     """The title as large as it leaves room for letters under it, and their place."""
     for room in _TITLE_ROOMS:
@@ -59,23 +72,12 @@ def _standing(slide: FamilySlide) -> DrawnSlide:
     ridge = ridge_of(
         slide.number, [Node(_MIDDLE, text.top - _CLEAR - photo - 10, 0.05)]
     )
-    if photo:
-        front = ridge_of(slide.number, [Node(_MIDDLE, text.top - _CLEAR, 0)])
-        shown, variables = Lens(ridge, front).drawn(slide.picture)
-    else:
-        shown, variables = bare(ridge)
+    shown, variables = _behind(slide, ridge, text.top - _CLEAR)
     laid, stand = _over_letters(slide, ridge)
     said = statement(slide) or echo_word(slide)
     fits = laid.fits and text.laid.fits and stand.least >= _LEAST_LETTERS
     shown += drawing(standing(said, stand)) if said and fits else ""
-    markup = _finished(
-        slide,
-        (
-            shown,
-            title(slide.heading, laid, Place(MARGIN, TOP, WIDTH)),
-            text.drawn(slide.body),
-        ),
-    )
+    markup = _finished(slide, (shown, _titled(slide, laid), text.drawn(slide.body)))
     name = "de-pe-virado" if statement(slide) and slide.turn % 2 else "de-pe"
     return DrawnSlide(markup, name, variables, fits and bool(said))
 
@@ -94,14 +96,7 @@ def _valley(slide: FamilySlide) -> DrawnSlide:
         shown, variables = bare(ridge)
         called = drawing(falling(word, Valley(ridge, _MIDDLE, end + 56)))
         shown += called if word else rising(ridge, end)
-    markup = _finished(
-        slide,
-        (
-            shown,
-            title(slide.heading, laid, Place(MARGIN, TOP, WIDTH)),
-            text.drawn(slide.body),
-        ),
-    )
+    markup = _finished(slide, (shown, _titled(slide, laid), text.drawn(slide.body)))
     fits = laid.fits and text.laid.fits and low - end >= _LEAST_VALLEY
     return DrawnSlide(markup, "vale", variables, fits)
 
@@ -116,20 +111,9 @@ def _wave(slide: FamilySlide) -> DrawnSlide:
         slide.number,
         Gap(end + _NEAR, text.top - _CLEAR, middle=max(high, end + _CLEAR)),
     )
-    if slide.picture:
-        front = ridge_of(slide.number, [Node(_MIDDLE, text.top - _CLEAR, 0)])
-        shown, variables = Lens(ridge, front).drawn(slide.picture)
-    else:
-        shown, variables = bare(ridge)
-        shown += sinking(ridge, text.top)
-    markup = _finished(
-        slide,
-        (
-            shown,
-            title(slide.heading, laid, Place(MARGIN, TOP, WIDTH)),
-            text.drawn(slide.body),
-        ),
-    )
+    shown, variables = _behind(slide, ridge, text.top - _CLEAR)
+    shown += "" if slide.picture else sinking(ridge, text.top)
+    markup = _finished(slide, (shown, _titled(slide, laid), text.drawn(slide.body)))
     fits = laid.fits and text.laid.fits and text.top - high >= _CLEAR
     return DrawnSlide(markup, "onda", variables, fits)
 
@@ -142,23 +126,14 @@ def _narrow(slide: FamilySlide) -> DrawnSlide:
     low = text.top - room
     ridge = ridge_of(slide.number, [Node(_MIDDLE, low, -0.1)])
     laid = _tall_title(slide, ridge, low)
-    if slide.picture:
-        front = ridge_of(slide.number, [Node(_MIDDLE, text.top - _CLEAR, 0)])
-        shown, variables = Lens(ridge, front).drawn(slide.picture)
-    else:
-        shown, variables = bare(ridge)
+    shown, variables = _behind(slide, ridge, text.top - _CLEAR)
     if word and not slide.picture:
         along = Slope(ridge, MARGIN - 24, SLIDE_WIDTH - 20)
         shown += drawing(
             running(word, along, Fading(120, 0.74, 5, f"echo-{slide.number}"))
         )
     markup = _finished(
-        slide,
-        (
-            shown,
-            laid.drawn(slide.heading),
-            text.drawn(slide.body),
-        ),
+        slide, (shown, laid.drawn(slide.heading), text.drawn(slide.body))
     )
     fits = laid.set.fits and text.laid.fits
     variables |= {"--wide": f"{laid.wide:g}"}

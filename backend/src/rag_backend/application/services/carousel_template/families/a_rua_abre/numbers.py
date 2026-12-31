@@ -10,10 +10,10 @@ from rag_backend.application.services.carousel_template.families.kit import (
     DrawnSlide,
     FamilySlide,
     Look,
+    NumberRow,
     Place,
     Point,
     Room,
-    SetText,
     first_that_fits,
     fit,
     line,
@@ -30,18 +30,8 @@ _LOWEST = 60
 _COLORS = ("paper", "deep", "plate", "paper")
 
 
-@dataclass(frozen=True)
-class _Row:
+class _Row(NumberRow):
     """A number at its size, with what it counts."""
-
-    point: Point
-    value: SetText
-    label: SetText
-    detail: SetText
-
-    @property
-    def fits(self) -> bool:
-        return self.value.fits and self.label.fits and self.detail.fits
 
     def drawn(self, tall: float, color: str) -> str:
         return (

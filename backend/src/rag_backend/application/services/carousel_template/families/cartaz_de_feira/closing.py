@@ -8,7 +8,6 @@ from rag_backend.application.services.carousel_template.families.kit import (
     SLIDE_WIDTH,
     DrawnSlide,
     FamilySlide,
-    Look,
     Place,
     Room,
     drawing,
@@ -17,7 +16,7 @@ from rag_backend.application.services.carousel_template.families.kit import (
     label_slot,
     logo,
     portrait,
-    signed_line,
+    signed_up,
 )
 from rag_backend.application.services.carousel_template.identity import (
     SlideIdentity,
@@ -43,16 +42,7 @@ def _signature(identity: SlideIdentity, floor: int) -> str:
         ("bold handle", handle_with_at(identity.handle), bold(46, 24)),
         ("brush name", identity.name, brush(120, 40)),
     )
-    markup, foot = "", floor - _FOOT
-    for name, text, style in lines:
-        if not text:
-            continue
-        laid = fit(text, style, Room(width, style.largest * 1.3))
-        foot -= laid.height
-        place = Place(MARGIN, foot, width, laid.height)
-        markup = signed_line(text, Look("div", name, laid.size), place) + markup
-        foot -= 12
-    return markup
+    return signed_up(lines, Place(MARGIN, floor - _FOOT, width), 12)[0]
 
 
 def _face(slide: FamilySlide, identity: SlideIdentity) -> str:

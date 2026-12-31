@@ -11,10 +11,10 @@ from rag_backend.application.services.carousel_template.families.kit import (
     DrawnSlide,
     FamilySlide,
     Look,
+    NumberRow,
     Place,
     Point,
     Room,
-    SetText,
     drawing,
     first_that_fits,
     fit,
@@ -39,18 +39,8 @@ _PHOTO, _PHOTO_ROOM = 250, 360
 _CROOKED = ((6, 0, 0, 5), (0, 7, 5, 0), (4, 2, 0, 6), (0, 4, 6, 1))
 
 
-@dataclass(frozen=True)
-class _Row:
+class _Row(NumberRow):
     """A number at its size, with what it counts."""
-
-    point: Point
-    value: SetText
-    label: SetText
-    detail: SetText
-
-    @property
-    def fits(self) -> bool:
-        return self.value.fits and self.label.fits and self.detail.fits
 
     def drawn(self, tall: float) -> str:
         """The number on its plate and the words beside it."""
