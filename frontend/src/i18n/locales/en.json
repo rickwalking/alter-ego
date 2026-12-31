@@ -1046,6 +1046,10 @@
         "o_vale_acende": {
           "name": "The valley lights up",
           "desc": "A drawn valley that goes from dusk to dawn, with more windows lit on every slide. For any subject."
+        },
+        "a_rua_abre": {
+          "name": "The street opens",
+          "desc": "A drawn street of shops, with the title on the sign and the text in the window. It starts closed and ends open. For any subject."
         }
       }
     }

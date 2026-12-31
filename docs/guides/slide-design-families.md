@@ -28,6 +28,7 @@ Everything is under `backend/src/rag_backend/application/services/carousel_templ
 | `parede_de_numeros/` | The wall of numbers: a chart as large as the slide, with the photo seen through it |
 | `legenda_de_filme/` | The film with subtitles: photos from edge to edge, and credits at the end |
 | `o_vale_acende/` | The valley that lights up: one drawn landscape through all slides, from dusk to dawn |
+| `a_rua_abre/` | The street that opens: a shop front on every slide, the heading as its sign, from a closed shop to an open street |
 | `scenery/` | The shared drawings: buildings, street things, window things and weather, and the words that choose them |
 
 ## Add a family
@@ -96,6 +97,10 @@ The drawings of `scenery/` are for all such families:
 
 A new subject needs a line in `WORLD_WORDS` and its buildings in `WORLD_BUILDINGS`. When a person edits a text, the drawing
 can change with it.
+
+`a_rua_abre/` has its own set of things for shops (`wares/`, chosen in `trades.py`): a word that names a thing comes first,
+then what the carousel is about, then the trades of any street. The only words it adds are "closed" and "open", in both
+languages. Do not add a thing that looks like an amount: a reader takes it for a number of the text.
 
 ## For companies
 

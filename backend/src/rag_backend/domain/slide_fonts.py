@@ -34,6 +34,9 @@ FamilyName = Literal[
     "Cabin",
     "Fraunces",
     "Atkinson Hyperlegible",
+    "Lilita One",
+    "Barlow",
+    "Gochi Hand",
 ]
 
 
@@ -74,6 +77,9 @@ FAMILIES: dict[FamilyName, FontFamily] = {
     "Cabin": FontFamily(400, 700, italic=True, width=1.0),
     "Fraunces": FontFamily(100, 900, italic=True, width=1.13, optical="9..144"),
     "Atkinson Hyperlegible": FontFamily(400, 700, italic=True, width=1.14, steps=True),
+    "Lilita One": FontFamily(400, 400, italic=False, width=1.03),
+    "Barlow": FontFamily(500, 700, italic=True, width=1.07, steps=True),
+    "Gochi Hand": FontFamily(400, 400, italic=False, width=1.03),
 }
 FAMILY_NAMES: tuple[FamilyName, ...] = get_args(FamilyName)
 
