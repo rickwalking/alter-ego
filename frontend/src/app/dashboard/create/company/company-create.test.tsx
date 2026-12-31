@@ -11,6 +11,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import CreateCarouselPage from "@/app/dashboard/create/page";
 import { DeploymentProvider } from "@/components/providers";
 import { API_ENDPOINTS } from "@/constants/api";
+import { SLIDE_DESIGNS } from "@/constants/slide-designs";
 import pt from "@/i18n/locales/pt.json";
 import { ApiError } from "@/lib/api-client";
 import type { BusinessProfile } from "@/schemas/business-profile";
@@ -160,16 +161,18 @@ describe("the create screen of a company", () => {
 
   // Scenario: The usual design is chosen until another one is
   // Scenario: Each family shows a picture of its slides
-  it("offers the usual design first and three families", async () => {
+  it("offers the usual design first and then every family", async () => {
     await renderForm();
     const group = screen.getByRole("group", { name: COPY.design.label });
     const designs = within(group).getAllByRole("radio");
-    expect(designs).toHaveLength(4);
+    expect(designs).toHaveLength(SLIDE_DESIGNS.length);
     expect(designs[0]).toBeChecked();
     expect(designs[0]).toHaveAccessibleName(
       new RegExp(`^${COPY.design.usualName}`),
     );
-    expect(group.querySelectorAll("img")).toHaveLength(3);
+    expect(group.querySelectorAll("img")).toHaveLength(
+      SLIDE_DESIGNS.length - 1,
+    );
     expect(within(group).getByText(COPY.design.hint)).toBeVisible();
   });
 
