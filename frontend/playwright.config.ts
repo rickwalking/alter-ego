@@ -2,7 +2,8 @@ import { defineConfig, devices } from "@playwright/test";
 
 /**
  * The auth-baseline project is deterministic and backend-free: no storageState
- * and no setup dependency, so it never triggers the real-backend admin login.
+ * and no setup dependency, so it never triggers the real-backend admin login. It also
+ * compares the slide editor with the pages the files are made from.
  * The chromium project ignores it and the real-login setup.
  */
 export default defineConfig({
@@ -32,6 +33,7 @@ export default defineConfig({
       testIgnore: [
         /auth\.setup\.ts/,
         /auth-baseline\.spec\.ts/,
+        /editor-colors\.spec\.ts/,
         /home-resilience\.spec\.ts/,
         /booking\.spec\.ts/,
         /partners\.spec\.ts/,
@@ -47,7 +49,7 @@ export default defineConfig({
     },
     {
       name: "auth-baseline",
-      testMatch: /auth-baseline\.spec\.ts/,
+      testMatch: /(auth-baseline|editor-colors)\.spec\.ts/,
       use: {
         ...devices["Desktop Chrome"],
       },

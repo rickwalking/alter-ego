@@ -31,3 +31,9 @@ Feature: Change the colours of a slide in the editor
     Given a text in the editor
     When a person chooses a font and a colour
     Then the text has them before the slide is saved
+
+  Scenario: The slide in the editor has the colours of the files
+    Given a carousel of any design, in the personal studio or in an invited company
+    When its slides are opened in the editor
+    Then every text on the large slide has the colour it has in the files
+    And choosing a colour and taking it back leaves the design's own colours

@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="pt" data-family="o_vale_acende">
+<head>
+<meta charset="UTF-8">
+<title>Bolo de fubá</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,100..900;1,9..144,100..900&amp;display=block" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400;1,700&amp;display=block" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1080px;font-synthesis:none}
+.ig-slide-inner{position:relative;width:1080px;height:1350px;
+  overflow:hidden;isolation:isolate}
+.ig-slide-inner.ig-slide-inner{--px:1px}
+.shapes{position:absolute;inset:0;width:100%;height:100%;display:block}
+[data-block],.place,.tag{position:absolute;transform-origin:0 0}
+.tag{z-index:4;font-family:Arial,sans-serif}
+[data-block] strong,.item-title strong,.item-body strong{font-weight:inherit}
+.slide-artwork{position:absolute;inset:0;overflow:hidden}
+.slide-artwork img{width:100%;height:100%;object-fit:cover;object-position:50% 45%;
+  display:block}
+.slide-artwork .slide-presentation{position:absolute;inset:0;z-index:0}
+[data-whole] .slide-artwork img{object-fit:contain}
+.ig-slide-inner .look-credit{display:var(--credit-show,block)}
+.ig-slide-inner .look-credit,.cover-card-credit{position:absolute;z-index:3;right:auto;
+  left:var(--credit-left,0);top:var(--credit-top,0);max-width:var(--credit-width,620px);
+  padding:5px 14px;background:rgba(0,0,0,.72);color:#fff;
+  font:400 20px/1.25 Arial,sans-serif;
+  white-space:normal;writing-mode:horizontal-tb;transform:none}
+.cover-card-credit{left:0;top:0}
+@media (min-width:2000px){body{width:2160px}.ig-slide-inner{zoom:2}}
+.ig-slide-inner{--night:#0c2430;--deep:#17455a;--sun:#ff8a6b;--pale:#c3dcd9;--paper:#fff4e4;
+  --on-sun:#0c2430;--on-paper:#17455a;--on-night:var(--paper);--on-deep:var(--paper);--glow:#ff9d82;
+  --text:var(--ink);--accent:var(--glow);--whose:var(--ink);background:var(--night);color:var(--text)}
+.night{fill:var(--night)}.deep{fill:var(--deep)}.sun{fill:var(--sun)}.paper{fill:var(--paper)}
+.disc{fill:var(--paper)}
+.river{fill:none;stroke:var(--pale);stroke-linecap:round}
+.strip{fill:var(--night)}
+.source{color:var(--paper);white-space:nowrap}
+.source,.plain,.item-title,.item-body{font-family:"Atkinson Hyperlegible",sans-serif;font-weight:400;line-height:1.18}
+.serif{font-family:Fraunces,serif;font-weight:800;line-height:1.05;letter-spacing:-.01em;
+  font-variation-settings:"opsz" 144}
+.title{text-wrap:balance}
+.words,.extra{text-wrap:pretty}
+[data-block] strong,.item-title strong,.item-body strong{font-weight:700}
+.asks,.extra,.label,.author,.item-title,.whose{font-weight:700}
+.whose{color:var(--whose);text-align:right;white-space:nowrap}
+.asks,.author{color:var(--accent)}
+
+.over{position:absolute;inset:0;pointer-events:none}
+.edge{fill:none;stroke:var(--paper);stroke-width:18;stroke-linejoin:miter}
+.edge.wide{stroke:var(--night);stroke-width:44}
+.edge.small{stroke:var(--night);stroke-width:28}
+.edge.pane{stroke:var(--deep);stroke-width:10}
+.post{stroke:var(--night);stroke-linecap:round}
+.post[data-inner]{stroke:var(--pale)}
+
+.points{display:flex;flex-direction:column}
+.feature-item{display:flex;align-items:center;background:var(--item-bg,none)}
+.stat-card{display:flex;align-items:center;gap:38px;margin-bottom:20px;background:var(--item-bg,none)}
+.plate{flex:0 0 456px;text-align:center;white-space:nowrap}
+.value{color:var(--on-paper);line-height:1}
+.said{flex:1;text-wrap:balance}
+
+.name{color:var(--paper);white-space:nowrap}
+.handle{color:var(--glow);font-weight:700;white-space:nowrap}
+.site{color:var(--paper);white-space:nowrap}
+.closing-avatar{position:absolute;overflow:hidden;border:9px solid var(--night);outline:5px solid var(--pale)}
+.closing-avatar img{width:100%;height:100%;object-fit:cover;display:block}
+.sc .n{fill:var(--night)}.sc .d{fill:var(--deep)}.sc .s{fill:var(--sun)}.sc .p{fill:var(--pale)}.sc .c{fill:var(--paper)}
+.sc .r{fill:var(--roof,var(--night))}
+.sc .w{fill:var(--wall,var(--paper))}
+.sc .o{stroke:var(--night);stroke-width:14;stroke-linejoin:round;stroke-linecap:round}
+.sc .o[stroke-width="6"]{stroke-width:6}.sc .o[stroke-width="8"]{stroke-width:8}.sc .o[stroke-width="9"]{stroke-width:9}
+.sc :is(.ld,.lp,.ln,.ls,.lc){fill:none;stroke-linejoin:round;stroke-linecap:round}
+.sc .ld{stroke:var(--deep)}.sc .lp{stroke:var(--pale)}.sc .ln{stroke:var(--night)}.sc .ls{stroke:var(--sun)}.sc .lc{stroke:var(--paper)}
+.sc .glass{fill:var(--night)}.sc .glass.lit{fill:var(--sun)}
+.sc .a{fill:var(--night)}.sc .b{fill:var(--deep)}.sc :is(.al,.l){fill:none;stroke:var(--night);stroke-linecap:round;stroke-linejoin:round}
+.sc .l{stroke:var(--deep);stroke-width:6}
+.sc .page{fill:var(--night);stroke:var(--deep);stroke-width:7}.sc.on .page{fill:var(--paper);stroke:none}
+.sc.on .a{fill:var(--deep)}.sc.on .b{fill:var(--paper)}.sc.on .al{stroke:var(--deep)}.sc.on .k{stroke:var(--night);stroke-width:6}
+.sc.on .l{stroke:var(--night)}
+.sc .glow{fill:none}.sc .glow.lit{fill:var(--sun)}
+
+.ig-slide-inner{--night:#2c0f28;--deep:#4a1942;--sun:#ff9f1c;--pale:#d7ccd5;--paper:#fbfafb;--on-sun:#4a1942;--on-paper:#4a1942;--glow:#ff9f1c}</style>
+</head>
+<body>
+<div class="ig-post"><div class="ig-slide"><div class="ig-slide-inner" data-art data-composition="casa" style="--ink:var(--on-sun);--credit-show:none"><h2 class="serif title" data-block data-room="113" style="left:70px;top:134px;width:940px;font-size:108px"><slide-text data-edit="heading">Bolo de fubá solou?</slide-text></h2><p class="plain words" data-block data-room="50" style="left:70px;top:269px;width:940px;font-size:42px"><slide-text data-edit="body">Freguesa, aqui ninguém mais erra.</slide-text></p><div class="plain whose" data-block data-room="40" style="left:540px;top:64px;width:470px;font-size:34px">@padaria.do.ze</div><div class="tag" style="left:70px;top:48px"><div class="slide-presentation-copy"></div></div></div></div></div>
+<div class="ig-post"><div class="ig-slide"><div class="ig-slide-inner" data-art data-composition="janelas-fechadas" style="--ink:var(--on-paper);--whose:var(--paper);--credit-show:none"><h2 class="serif title" data-block data-room="82" style="left:70px;top:206px;width:940px;font-size:78px"><slide-text data-edit="heading">Pra não solar</slide-text></h2><div class="points summary" data-block data-room="950" style="left:388px;top:334px;width:622px"><div class="feature-item" style="height:238px"><div><div class="item-title" style="font-size:46px"><slide-text data-edit="summary_points[0].title">Forno</slide-text></div><div class="item-body" style="font-size:44px"><slide-text data-edit="summary_points[0].body">quente antes</slide-text></div></div></div><div class="feature-item" style="height:238px"><div><div class="item-title" style="font-size:46px"><slide-text data-edit="summary_points[1].title">Ovos</slide-text></div><div class="item-body" style="font-size:44px"><slide-text data-edit="summary_points[1].body">fora da geladeira</slide-text></div></div></div><div class="feature-item" style="height:238px"><div><div class="item-title" style="font-size:46px"><slide-text data-edit="summary_points[2].title">Fermento</slide-text></div><div class="item-body" style="font-size:44px"><slide-text data-edit="summary_points[2].body">por último</slide-text></div></div></div><div class="feature-item" style="height:238px"><div><div class="item-title" style="font-size:46px"><slide-text data-edit="summary_points[3].title">Porta</slide-text></div><div class="item-body" style="font-size:44px"><slide-text data-edit="summary_points[3].body">só abre no fim</slide-text></div></div></div></div><div class="plain whose" data-block data-room="40" style="left:540px;top:64px;width:470px;font-size:34px">@padaria.do.ze</div><div class="tag" style="left:70px;top:48px"><div class="slide-presentation-copy"></div></div></div></div></div>
+<div class="ig-post"><div class="ig-slide"><div class="ig-slide-inner" data-art data-composition="casa" style="--ink:var(--on-night);--credit-show:none"><h2 class="serif title" data-block data-room="92" style="left:70px;top:134px;width:940px;font-size:88px"><slide-text data-edit="heading">Medir no olho</slide-text></h2><p class="plain words" data-block data-room="50" style="left:70px;top:248px;width:940px;font-size:42px"><slide-text data-edit="body">Uma colher a mais de fubá já pesa a massa.</slide-text></p><div class="plain whose" data-block data-room="40" style="left:540px;top:64px;width:470px;font-size:34px">@padaria.do.ze</div><div class="tag" style="left:70px;top:48px"><div class="slide-presentation-copy"></div></div></div></div></div>
+<div class="ig-post"><div class="ig-slide"><div class="ig-slide-inner" data-art data-composition="vizinhas" style="--ink:var(--on-night);--credit-show:none"><h2 class="serif title" data-block data-room="92" style="left:70px;top:134px;width:940px;font-size:88px"><slide-text data-edit="heading">Bater demais</slide-text></h2><p class="plain words" data-block data-room="50" style="left:70px;top:248px;width:940px;font-size:42px"><slide-text data-edit="body">Misture só até a farinha sumir.</slide-text></p><div class="plain whose" data-block data-room="40" style="left:540px;top:64px;width:470px;font-size:34px">@padaria.do.ze</div><div class="tag" style="left:70px;top:48px"><div class="slide-presentation-copy"></div></div></div></div></div>
+<div class="ig-post"><div class="ig-slide"><div class="ig-slide-inner" data-art data-composition="encosta" style="--ink:var(--on-deep);--credit-show:none"><h2 class="serif title" data-block data-room="92" style="left:70px;top:134px;width:940px;font-size:88px"><slide-text data-edit="heading">Forno frio</slide-text></h2><p class="plain words" data-block data-room="50" style="left:70px;top:248px;width:940px;font-size:42px"><slide-text data-edit="body">Ligue o forno antes de separar os ovos.</slide-text></p><div class="plain whose" data-block data-room="40" style="left:540px;top:64px;width:470px;font-size:34px">@padaria.do.ze</div><div class="tag" style="left:70px;top:48px"><div class="slide-presentation-copy"></div></div></div></div></div>
+<div class="ig-post"><div class="ig-slide"><div class="ig-slide-inner" data-art data-composition="janelas-abertas" style="--ink:var(--on-paper);--whose:var(--paper);--credit-show:none"><h2 class="serif title" data-block data-room="82" style="left:70px;top:206px;width:940px;font-size:78px"><slide-text data-edit="heading">Faça assim</slide-text></h2><div class="points steps" data-block data-room="950" style="left:388px;top:334px;width:622px"><div class="feature-item" style="height:238px"><div><div class="item-title" style="font-size:46px"><slide-text data-edit="features[0].title">Peneire</slide-text></div><div class="item-body" style="font-size:44px"><slide-text data-edit="features[0].body">Fubá e farinha juntos.</slide-text></div></div></div><div class="feature-item" style="height:238px"><div><div class="item-title" style="font-size:46px"><slide-text data-edit="features[1].title">Misture</slide-text></div><div class="item-body" style="font-size:44px"><slide-text data-edit="features[1].body">Líquidos primeiro.</slide-text></div></div></div><div class="feature-item" style="height:238px"><div><div class="item-title" style="font-size:46px"><slide-text data-edit="features[2].title">Asse</slide-text></div><div class="item-body" style="font-size:44px"><slide-text data-edit="features[2].body">Quarenta minutos a 180.</slide-text></div></div></div><div class="feature-item" style="height:238px"><div><div class="item-title" style="font-size:46px"><slide-text data-edit="features[3].title">Espere</slide-text></div><div class="item-body" style="font-size:44px"><slide-text data-edit="features[3].body">Dez minutos na forma.</slide-text></div></div></div></div><div class="plain whose" data-block data-room="40" style="left:540px;top:64px;width:470px;font-size:34px">@padaria.do.ze</div><div class="tag" style="left:70px;top:48px"><div class="slide-presentation-copy"></div></div></div></div></div>
+<div class="ig-post"><div class="ig-slide"><div class="ig-slide-inner" data-art data-composition="numeros-da-casa" style="--ink:var(--on-sun);--whose:var(--paper);--credit-show:none"><h2 class="serif title" data-block data-room="84" style="left:70px;top:206px;width:940px;font-size:80px"><slide-text data-edit="heading">Quanto rende</slide-text></h2><div class="plates" data-block data-room="926" style="left:70px;top:346px;width:940px"><div class="stat-card" style="height:212px"><div class="plate"><div class="serif value" style="font-size:122px"><slide-text data-edit="stats[0].value">12</slide-text></div></div><div class="said"><div class="plain label" style="font-size:46px"><slide-text data-edit="stats[0].label">fatias</slide-text></div></div></div><div class="stat-card" style="height:212px"><div class="plate"><div class="serif value" style="font-size:122px"><slide-text data-edit="stats[1].value">R$ 9</slide-text></div></div><div class="said"><div class="plain label" style="font-size:46px"><slide-text data-edit="stats[1].label">de custo</slide-text></div></div></div><div class="stat-card" style="height:212px"><div class="plate"><div class="serif value" style="font-size:122px"><slide-text data-edit="stats[2].value">40 min</slide-text></div></div><div class="said"><div class="plain label" style="font-size:46px"><slide-text data-edit="stats[2].label">de forno</slide-text></div></div></div><div class="stat-card" style="height:212px"><div class="plate"><div class="serif value" style="font-size:122px"><slide-text data-edit="stats[3].value">3x</slide-text></div></div><div class="said"><div class="plain label" style="font-size:46px"><slide-text data-edit="stats[3].label">na semana</slide-text></div></div></div></div><div class="plain whose" data-block data-room="40" style="left:540px;top:64px;width:470px;font-size:34px">@padaria.do.ze</div><div class="tag" style="left:70px;top:48px"><div class="slide-presentation-copy"></div></div></div></div></div>
+<div class="ig-post"><div class="ig-slide"><div class="ig-slide-inner" data-art data-composition="no-telhado" style="--ink:var(--on-deep);--credit-show:none"><h2 class="plain title asks" data-block data-room="54" style="left:70px;top:134px;width:940px;font-size:46px"><slide-text data-edit="heading">Quem ensinou</slide-text></h2><blockquote class="serif quoted" data-block data-room="185" style="left:70px;top:216px;width:940px;font-size:88px">“Bolo bom é bolo sem pressa.”</blockquote><p class="plain author" data-block data-room="50" style="left:70px;top:429px;width:940px;font-size:42px">Dona Zefa</p><div class="plain whose" data-block data-room="40" style="left:540px;top:64px;width:470px;font-size:34px">@padaria.do.ze</div><div class="tag" style="left:70px;top:48px"><div class="slide-presentation-copy"></div></div></div></div></div>
+<div class="ig-post"><div class="ig-slide"><div class="ig-slide-inner" data-composition="amanhecer" style="--ink:var(--on-sun);--credit-left:560px;--credit-top:44px;--credit-width:450px"><h2 class="serif title" data-block data-room="269" style="left:70px;top:118px;width:940px;font-size:128px"><slide-text data-edit="closing_line">Qual foi o seu erro?</slide-text></h2><div class="plain handle" data-block data-room="54" style="left:70px;top:1220px;width:336px;font-size:46px">@padaria.do.ze</div><div class="serif name" data-block data-room="202" style="left:70px;top:1004px;width:336px;white-space:normal;text-wrap:balance;font-size:96px">Padaria do Zé</div><div class="tag" style="left:70px;top:40px"><div class="slide-presentation-copy"></div></div></div></div></div>
+</body>
+</html>
