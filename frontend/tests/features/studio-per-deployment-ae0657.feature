@@ -45,6 +45,12 @@ Feature: Studio per deployment
     Then a page leads to the create screen and a file is not found
     And an encoded address does not get around the list
 
+  Scenario: Every studio sees the picture of every design
+    Given a company deployment, or a company on the studio's own address
+    When the create form lists the slide designs
+    Then the picture of each design is served
+    And no other file of the public folder is opened by it
+
   Scenario: A viewer on a company deployment
     Given a signed-in user who may only view
     When they are sent to the create screen
