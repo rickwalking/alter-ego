@@ -13,8 +13,12 @@ from rag_backend.application.services.carousel_template.families.contract import
     Quote,
     SlideKind,
 )
+from rag_backend.application.services.carousel_template.families.eco import ECO
 from rag_backend.application.services.carousel_template.families.eco.hearing import (
     sentences,
+)
+from rag_backend.application.services.carousel_template.families.eco.quoting import (
+    quoted,
 )
 from rag_backend.application.services.carousel_template.families.eco.voice import (
     echo_word,
@@ -198,3 +202,33 @@ def test_bold_words_are_read_without_their_marks() -> None:
         "quatro",
     )
     assert plain_text("Um **dois** três") == "Um dois três"
+
+
+# Scenario: Somebody else's words stand between quotation marks
+@pytest.mark.parametrize(
+    ("words", "drawn"),
+    [
+        ("Eu disse isso.", "\u201cEu disse isso.\u201d"),
+        ("\u201cEu disse isso.\u201d", "\u201cEu disse isso.\u201d"),
+        ('"Eu disse isso".', '"Eu disse isso".'),
+        ("\u00abEu disse\u00bb", "\u00abEu disse\u00bb"),
+        ('"Ele disse "sim" hoje"', '"Ele disse "sim" hoje"'),
+        ('"Sim" ou "não"', '\u201c"Sim" ou "não"\u201d'),
+        ('Ele disse "sim"', '\u201cEle disse "sim"\u201d'),
+        ("\u201cEu disse", "\u201cEu disse\u201d"),
+        ("Eu disse\u201d", "\u201cEu disse\u201d"),
+        ("", ""),
+    ],
+)
+def test_the_words_of_somebody_else_are_marked(words: str, drawn: str) -> None:
+    assert quoted(words) == drawn
+
+
+# Scenario: Somebody else's words stand between quotation marks
+def test_the_quote_slide_shows_the_marks_once() -> None:
+    given = {"pt": "A gente queria.", "en": "\u201cA gente queria.\u201d"}
+    for language, words in given.items():
+        slide = FamilySlide(
+            SlideKind.QUOTE, quote=Quote(words, "Ana"), number=7, language=language
+        )
+        assert ">\u201cA gente queria.\u201d</p>" in ECO.draw(slide).markup

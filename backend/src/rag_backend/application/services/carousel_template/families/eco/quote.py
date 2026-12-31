@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from functools import partial
 
 from rag_backend.application.services.carousel_template.families.kit import (
@@ -18,6 +18,7 @@ from rag_backend.application.services.carousel_template.families.kit import (
 )
 
 from .lettering import MARGIN, TOP, WIDTH, Setting, fat, note, plain, tag, words
+from .quoting import quoted
 from .ridge import Gap, deepest, level_ridge, shallowest
 from .scene import Lens, bare, foot_of, sinking
 
@@ -91,6 +92,7 @@ def _said(quote: Quote, start: float, end: tuple[float, int]) -> tuple[SetText, 
 def _voice(photo: int, slide: FamilySlide) -> DrawnSlide:
     """The words as large as the sky, and under the line their author."""
     quote = slide.quote or Quote("")
+    quote = replace(quote, words=quoted(quote.words))
     around = _around(slide, quote)
     foot = around.top - _CLEAR
     said, low = _said(quote, around.start, (foot - photo, slide.number))

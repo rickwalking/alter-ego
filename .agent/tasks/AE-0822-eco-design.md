@@ -38,6 +38,7 @@ Every design family so far leans on a picture or on numbers. A carousel with one
 - [x] WHEN a text says that a named rule is repealed THEN the rule SHALL be struck out, and WHEN it is denied, planned, partial or only named THEN nothing SHALL be struck out.
 - [x] WHEN a company gave a main and an accent colour that can be read together THEN both SHALL be used exactly as they are.
 - [x] WHEN the texts are as long as allowed, in Portuguese or English, with three or four points, with or without a picture THEN every text SHALL fit, be readable and stay on the page.
+- [x] WHEN a slide has the words of somebody else THEN they SHALL stand between quotation marks, and marks they already have SHALL NOT be doubled.
 - [x] WHEN the last slide is drawn THEN it SHALL be signed by the identity of the carousel, with missing parts left out.
 - [x] WHEN the create form is open THEN the design SHALL be offered with a picture of its slides.
 - [x] WHEN the same carousel is drawn twice THEN both drawings SHALL be the same.

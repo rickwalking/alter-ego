@@ -35,6 +35,11 @@ Feature: The echo design
     Or a text that only names a rule
     Then nothing is struck out
 
+  Scenario: Somebody else's words stand between quotation marks
+    Given a slide with the words of somebody else
+    Then they are drawn between the curly marks that Portuguese and English use
+    And marks that are already around them are not doubled
+
   Scenario: Portuguese and English do not mix
     Given the Portuguese word "no" in a title
     Then it denies nothing, while the English one does
