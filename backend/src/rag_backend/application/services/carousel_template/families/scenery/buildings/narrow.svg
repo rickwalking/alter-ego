@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 604">
+<g transform="translate(-564 -696)">
+<path class="p o" d="M900 744L896 706L950 710L958 780Z"/>
+<path class="d o" d="M580 842L748 712L1050 796L1020 858L752 784L620 898Z"/>
+<path class="w o" d="M640 842L1000 820L1020 1300L624 1300Z"/>
+<path class="glass o" d="M664 876L786 870L790 986L660 992Z"/>
+<path class="ld" d="M668 928L786 922M726 874L726 990" stroke-width="9"/>
+<path class="glass o" d="M846 884L960 878L966 1008L842 1014Z"/>
+<path class="ld" d="M850 944L962 938M904 882L906 1010" stroke-width="9"/>
+<path class="ld" d="M634 1038L1008 1022" stroke-width="12"/>
+<path class="d o" d="M680 1080L800 1074L806 1300L674 1300Z"/>
+<path class="s o" stroke-width="9" d="M716 1108L764 1106L766 1144L714 1146Z"/>
+<path class="glass o" d="M852 1090L964 1086L968 1190L848 1196Z"/>
+<path class="ld" d="M908 1090L908 1192" stroke-width="9"/>
+<path class="d o" d="M838 1206L980 1198L974 1242L846 1248Z"/>
+<path class="lp" d="M866 1206C858 1176 876 1170 880 1190C888 1160 908 1168 900 1200M926 1202C922 1172 944 1166 944 1186C954 1164 968 1176 958 1200" stroke-width="9"/>
+</g></svg>

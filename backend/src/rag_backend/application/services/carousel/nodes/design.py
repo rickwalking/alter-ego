@@ -13,7 +13,11 @@ from pathlib import Path
 from rag_backend.application.services.carousel.theme_resolver import (
     resolve_theme,
 )
-from rag_backend.application.services.carousel.types import SlideData, SlideDict
+from rag_backend.application.services.carousel.types import (
+    SlideData,
+    SlideDict,
+    subject_of,
+)
 from rag_backend.application.services.carousel_template import CarouselTemplateBuilder
 from rag_backend.application.services.carousel_template.families.registry import (
     drawn_template,
@@ -114,6 +118,7 @@ def run_design(
             "visual": s.visual,
             "text_sizes": (s.text_sizes or {}).get(locale),
             "look": looks[s.slide_number],
+            "subject": subject_of(s),
         }
         for s in slides
     ]

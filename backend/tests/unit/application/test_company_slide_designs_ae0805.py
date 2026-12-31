@@ -81,7 +81,7 @@ def test_every_color_is_the_companys(family: str, colors: str) -> None:
     drawn = drawn_colors(FAMILIES[family], project)
     assert set(drawn) == {each for each in given.values() if each.startswith("#")}
     assert not set(drawn) & set(FAMILIES[family].palette)
-    declared = set(re.findall(r"(--\w+):#", FAMILIES[family].css))
+    declared = set(re.findall(r"(--[\w-]+):#", FAMILIES[family].css))
     assert declared == {name for name, value in given.items() if value[0] == "#"}
 
 
@@ -90,7 +90,9 @@ def test_every_color_is_the_companys(family: str, colors: str) -> None:
 def test_letters_and_grounds_are_apart(colors: str) -> None:
     profile = company_profile(colors)
     own = brand.brand_from(profile.visual.palette.values())
-    cartaz, parede, filme = (dict(each.tones(own)) for each in FAMILIES.values())
+    tones = {name: dict(each.tones(own)) for name, each in FAMILIES.items()}
+    cartaz, parede = tones["cartaz_de_feira"], tones["parede_de_numeros"]
+    filme, vale = tones["legenda_de_filme"], tones["o_vale_acende"]
     text = [
         (cartaz["--ink"], cartaz["--y"]),
         (cartaz["--cream"], cartaz["--r"]),
@@ -105,6 +107,12 @@ def test_letters_and_grounds_are_apart(colors: str) -> None:
         (filme["--yellow"], filme["--dark"]),
         (filme["--yellow"], "#3e3d3c"),
         (filme["--cream"], "#3e3d3c"),
+        (vale["--on-sun"], vale["--sun"]),
+        (vale["--on-paper"], vale["--paper"]),
+        (vale["--paper"], vale["--night"]),
+        (vale["--paper"], vale["--deep"]),
+        (vale["--glow"], vale["--night"]),
+        (vale["--glow"], vale["--deep"]),
     ]
     large = [
         (cartaz["--r"], cartaz["--y"]),

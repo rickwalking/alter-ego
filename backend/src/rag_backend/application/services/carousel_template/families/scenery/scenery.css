@@ -1,0 +1,14 @@
+.sc .n{fill:var(--night)}.sc .d{fill:var(--deep)}.sc .s{fill:var(--sun)}.sc .p{fill:var(--pale)}.sc .c{fill:var(--paper)}
+.sc .r{fill:var(--roof,var(--night))}
+.sc .w{fill:var(--wall,var(--paper))}
+.sc .o{stroke:var(--night);stroke-width:14;stroke-linejoin:round;stroke-linecap:round}
+.sc .o[stroke-width="6"]{stroke-width:6}.sc .o[stroke-width="8"]{stroke-width:8}.sc .o[stroke-width="9"]{stroke-width:9}
+.sc :is(.ld,.lp,.ln,.ls,.lc){fill:none;stroke-linejoin:round;stroke-linecap:round}
+.sc .ld{stroke:var(--deep)}.sc .lp{stroke:var(--pale)}.sc .ln{stroke:var(--night)}.sc .ls{stroke:var(--sun)}.sc .lc{stroke:var(--paper)}
+.sc .glass{fill:var(--night)}.sc .glass.lit{fill:var(--sun)}
+.sc .a{fill:var(--night)}.sc .b{fill:var(--deep)}.sc :is(.al,.l){fill:none;stroke:var(--night);stroke-linecap:round;stroke-linejoin:round}
+.sc .l{stroke:var(--deep);stroke-width:6}
+.sc .page{fill:var(--night);stroke:var(--deep);stroke-width:7}.sc.on .page{fill:var(--paper);stroke:none}
+.sc.on .a{fill:var(--deep)}.sc.on .b{fill:var(--paper)}.sc.on .al{stroke:var(--deep)}.sc.on .k{stroke:var(--night);stroke-width:6}
+.sc.on .l{stroke:var(--night)}
+.sc .glow{fill:none}.sc .glow.lit{fill:var(--sun)}

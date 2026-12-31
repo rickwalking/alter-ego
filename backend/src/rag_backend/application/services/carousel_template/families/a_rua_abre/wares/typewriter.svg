@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 360">
+<path class="c o" d="M150 10L346 6L350 134H146Z"/><path class="t" d="M180 44H312M180 68H290M181 92H314"/>
+<path class="d o" d="M66 114L430 108L432 152L64 156Z"/><path class="b" d="M66 134H34M432 130H468"/><path class="l" d="M38 134L22 100"/>
+<path class="s o" d="M88 154L410 150L426 224L472 330L26 336L74 226Z"/>
+<path class="p o" d="M110 172L390 168L396 206L104 210Z"/>
+<g class="d"><circle cx="116" cy="242" r="12"/><circle cx="162" cy="240" r="12"/><circle cx="208" cy="242" r="12"/><circle cx="254" cy="239" r="12"/><circle cx="300" cy="241" r="12"/><circle cx="346" cy="239" r="12"/><circle cx="390" cy="240" r="12"/><circle cx="100" cy="276" r="13"/><circle cx="150" cy="275" r="13"/><circle cx="200" cy="277" r="13"/><circle cx="250" cy="274" r="13"/><circle cx="300" cy="276" r="13"/><circle cx="352" cy="274" r="13"/><circle cx="404" cy="275" r="13"/></g>
+<path class="b" d="M150 310L352 306"/>
+</svg>

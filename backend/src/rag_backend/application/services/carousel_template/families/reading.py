@@ -16,6 +16,7 @@ from rag_backend.application.services.carousel.presentation_policy_types import 
 from rag_backend.application.services.carousel.project_policy import project_policy
 from rag_backend.application.services.carousel.types import (
     MAX_FEATURE_ITEMS,
+    SUBJECT_KEY,
     SlideDict,
 )
 from rag_backend.application.services.carousel_template.families.brand import (
@@ -189,6 +190,7 @@ def _slide(deck: _Deck, slide: SlideDict) -> FamilySlide:
         language=deck.language,
         photo_only=deck.pictured == frozenset(),
         source=_text(cast(Mapping[str, object], slide).get(SOURCE_LINE_KEY)),
+        identity=slide_identity(deck.project),
     )
     if slide["type"] == SLIDE_TYPE_INTRO:
         extra = _text(slide.get("tldr_strip"))
@@ -218,6 +220,7 @@ def family_slides(
         _roles(project, total),
         artwork_slide_numbers(replace(project, slide_count=total)),
     )
+    subjects = tuple(str(slide.get(SUBJECT_KEY) or "") for slide in slides)
     seen: Counter[SlideKind] = Counter()
     argued = 0
     placed = []
@@ -235,6 +238,7 @@ def family_slides(
                 total=total,
                 turn=seen[read.kind],
                 order=order,
+                subjects=subjects,
             )
         )
         seen[read.kind] += 1

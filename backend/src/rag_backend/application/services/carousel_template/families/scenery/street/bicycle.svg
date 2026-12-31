@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 330 200">
+<g fill="none"><circle class="n" cx="70" cy="132" r="62"/><circle class="n" cx="266" cy="132" r="62"/></g>
+<path class="ls" stroke-width="12" d="M8 132A62 62 0 1 0 132 132A62 62 0 1 0 8 132M204 132A62 62 0 1 0 328 132A62 62 0 1 0 204 132M70 132L138 32L194 132L70 132L148 72L232 66L266 132M138 32L198 26M220 8L232 66L262 -4M238 -2L278 2M122 10L158 10M194 132L222 152M194 132L166 112"/>
+<circle class="ls" stroke-width="12" cx="194" cy="132" r="18"/>
+</svg>

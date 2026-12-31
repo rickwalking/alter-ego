@@ -1,0 +1,5 @@
+.ware .s{fill:var(--sun)}.ware .p{fill:var(--pale)}.ware .c{fill:var(--paper)}.ware .d{fill:var(--deep)}
+.ware .o{stroke:var(--deep);stroke-width:12;stroke-linejoin:round;stroke-linecap:round}
+.ware :is(.l,.t,.b,.lc,.lp,.ls){fill:none;stroke:var(--deep);stroke-width:12;stroke-linejoin:round;stroke-linecap:round}
+.ware .t{stroke-width:6}.ware .b{stroke-width:18}
+.ware .lc{stroke:var(--paper);stroke-width:9}.ware .lp{stroke:var(--pale);stroke-width:7}.ware .ls{stroke:var(--sun)}

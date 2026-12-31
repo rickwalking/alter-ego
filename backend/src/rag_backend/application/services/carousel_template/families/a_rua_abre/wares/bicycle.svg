@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 300">
+<circle class="b" cx="116" cy="184" r="104"/><circle class="t" cx="116" cy="184" r="84"/><path class="t" d="M116 102V266M34 184H198M58 126l116 116M174 126l-116 116"/><circle class="b" cx="422" cy="184" r="104"/><circle class="t" cx="422" cy="184" r="84"/><path class="t" d="M422 102V266M340 184H504M364 126l116 116M480 126l-116 116"/>
+<path class="b" d="M116 184L214 66L292 184ZM214 66L342 72L422 184M292 184L342 72M214 66L198 28M342 72L356 22"/>
+<path class="d o" d="M168 20Q196 6 236 22L230 36L176 34Z"/><path class="b" d="M334 26Q360 8 400 24"/>
+<circle class="s o" cx="292" cy="184" r="24"/><path class="l" d="M292 184L318 214M306 216H334"/>
+<circle class="s o" cx="116" cy="184" r="13"/><circle class="s o" cx="422" cy="184" r="13"/>
+</svg>

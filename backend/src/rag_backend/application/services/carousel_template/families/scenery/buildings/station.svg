@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 640">
+<path class="w o" d="M368 210L378 92L520 84L534 210Z"/><path class="d o" d="M340 104L446 14L560 92L532 122L446 62L370 130Z"/>
+<circle class="glass o" cx="450" cy="150" r="42"/><path class="lc" stroke-width="9" d="M450 128V152L468 162"/>
+<path class="w o" d="M112 238L790 214L806 634L98 634Z"/>
+<path class="d o" d="M14 288L90 190L812 164L888 262L846 288L790 224L112 248L58 314Z"/>
+<path class="p o" d="M44 304L856 274L872 316L32 346Z"/>
+<path class="glass o" d="M180 634V452Q184 392 238 390Q294 390 296 448L300 634Z"/>
+<path class="glass o" d="M390 634V444Q396 380 454 378Q514 378 516 440L520 634Z"/>
+<path class="glass o" d="M612 634V438Q616 376 668 374Q724 374 726 432L730 634Z"/>
+<path class="ld" stroke-width="10" d="M182 468L298 463M240 392V466M392 460L516 455M454 380V458M614 452L728 447M670 376V450"/>
+<path class="ld" stroke-width="22" d="M72 350V634M828 324V634"/>
+<path class="ln" stroke-width="9" d="M72 420L126 346M828 396L776 326"/>
+<path class="d o" d="M556 544L770 536L772 566L556 574Z"/><path class="ld" stroke-width="13" d="M582 576V630M746 570V630"/>
+</svg>

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 640">
+<path class="w o" d="M118 246L786 222L798 560L106 568Z"/>
+<path class="d o" d="M36 226L438 30L860 196L866 248L40 278Z"/>
+<path class="w o" d="M204 214L438 98L686 194Z"/>
+<circle class="glass o" cx="440" cy="164" r="28"/>
+<path class="glass o" d="M388 562L394 336L506 330L514 560Z"/><path class="ld" stroke-width="10" d="M396 396L508 391M450 334V560"/>
+<path class="glass o" d="M228 346L304 342L306 494L226 498ZM598 328L674 324L680 476L598 480Z"/>
+<path class="ld" stroke-width="9" d="M228 420L304 416M598 402L678 398"/>
+<path class="p o" d="M134 300L200 297L204 556L130 558ZM322 290L374 288L378 556L320 558ZM528 280L582 277L588 554L530 556ZM704 270L772 266L782 552L708 554Z"/>
+<path class="ld" stroke-width="8" d="M166 326L165 530M348 316L348 530M556 306L560 528M738 296L744 526"/>
+<path class="p o" d="M118 276L786 248L790 288L116 316Z"/>
+<path class="p o" d="M88 556L816 546L822 582L82 590ZM52 588L852 578L858 612L46 622Z"/><path class="d o" d="M20 616L886 606L892 634H14Z"/>
+</svg>
