@@ -8,6 +8,7 @@ from __future__ import annotations
 import re
 from dataclasses import replace
 from itertools import pairwise
+from typing import cast
 
 import pytest
 
@@ -233,3 +234,10 @@ def test_every_slide_names_the_account(handle: str) -> None:
     page = run_design(project, _slides(5), template=CarouselTemplateBuilder())
     slides = page.split('<div class="ig-post">')[1:]
     assert all(f"@{handle}<" in slide for slide in slides)
+
+
+# Scenario: The words choose the drawing
+def test_an_old_item_that_is_a_plain_text_is_read() -> None:
+    stored = cast(list[dict[str, str]], ["Um ponto"])
+    slide = SlideData(1, "closing", "Título", "", features=stored)
+    assert subject_of(slide) == "Título\nUm ponto"

@@ -149,6 +149,13 @@ def _on_one_line(texts: Iterable[object]) -> str:
     return " ".join(" ".join(str(text or "") for text in texts).split())
 
 
+def _item_line(item: object) -> str:
+    """The texts of one item; an old carousel may hold a plain text instead."""
+    if isinstance(item, Mapping):
+        return _on_one_line(item.get(name) for name in _ITEM_TEXTS)
+    return _on_one_line([item])
+
+
 def subject_of(slide: SlideData) -> str:
     """The texts of ``slide`` as they were written first.
 
@@ -156,14 +163,14 @@ def subject_of(slide: SlideData) -> str:
     """
     if slide.subject is not None:
         return slide.subject
-    items = [
+    items: list[object] = [
         *(slide.summary_points or []),
         *(slide.features or []),
         *(slide.stats or []),
         *([slide.insight] if slide.insight else []),
     ]
     lines = [_on_one_line((slide.heading, slide.body, slide.tldr_strip))]
-    lines += [_on_one_line(item.get(name) for name in _ITEM_TEXTS) for item in items]
+    lines += [_item_line(item) for item in items]
     return "\n".join(lines)
 
 
