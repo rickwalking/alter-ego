@@ -42,7 +42,7 @@ def signed_up(
 ) -> tuple[str, float]:
     """The lines of (class, text, type) from the top of ``under`` up, ``gap`` apart.
 
-    Gives where they start too. The first one is the lowest; a missing one takes no room.
+    Gives where they start too. The first is the lowest; a missing one takes no room.
     """
     markup, foot = "", under.top
     for name, text, style in lines:
