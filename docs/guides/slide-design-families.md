@@ -19,8 +19,9 @@ Everything is under `backend/src/rag_backend/application/services/carousel_templ
 | `blocks.py` | Texts, picture, label, photo credit and list items with every attribute the editor reads |
 | `foot.py` | The strip with the source or a company's notice, and where the room of a slide ends |
 | `signing.py` | A line of the signature, and the portrait or the logo of the last slide |
-| `brand.py` | The colours of a company by what they can do, and the tools to keep them readable |
+| `brand.py` | The colours of a company by what they can do, the accent as it was given (`own`), and the tools to keep them readable |
 | `drawn_words.py` | The texts a reader sees, for the final review of a company |
+| `spoken.py` | A text without its marks, and the words its author set in bold |
 | `kit.py` | All of these tools in one place: a family imports from here and from its own folder |
 | `type_fit.py` | The largest type size at which a text fits, from measured letter widths |
 | `registry.py` | The families by name |
@@ -29,6 +30,7 @@ Everything is under `backend/src/rag_backend/application/services/carousel_templ
 | `legenda_de_filme/` | The film with subtitles: photos from edge to edge, and credits at the end |
 | `o_vale_acende/` | The valley that lights up: one drawn landscape through all slides, from dusk to dawn |
 | `a_rua_abre/` | The street that opens: a shop front on every slide, the heading as its sign, from a closed shop to an open street |
+| `eco/` | The echo: a hill line through all slides, with a word of the slide that echoes along it |
 | `scenery/` | The shared drawings: buildings, street things, window things and weather, and the words that choose them |
 
 ## Add a family
@@ -115,6 +117,18 @@ A family is also drawn for every company, in its colours (see ADR-0040). To make
 
 `tests/integration/test_company_slide_designs_ae0805.py` draws each family for companies with coral, navy, very light, very
 dark, saturated, grey and single colours, with a long name and notice, and without a logo.
+
+## Words that are drawn as art
+
+`eco/` draws words of the slide a second time, as large letters. Which ones is decided by the fixed rules of `eco/voice.py`, with
+the word lists of `eco/words.py` for each language. No model is asked, and the same texts always give the same drawing.
+
+- **The echo** is a whole word of the title that the slide says again. It is left out when the title or a clause with the word
+  denies or warns, when it is part of a name, and when it says nothing alone.
+- **The statement** is the first short phrase in bold that says the same on its own: no denial, condition, question or number.
+- **The struck-out rule** needs one verb that ends a rule (such as "revoga" or "repeals"), the named rule, and no doubt.
+
+Without such a word the slide is drawn without an echo. Add a word to a list, with a test, when one is drawn that should not be.
 
 ## What a family does not use
 

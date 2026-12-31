@@ -2877,7 +2877,8 @@
                   "parede_de_numeros",
                   "legenda_de_filme",
                   "o_vale_acende",
-                  "a_rua_abre"
+                  "a_rua_abre",
+                  "eco"
                 ],
                 "type": "string"
               },
@@ -15134,7 +15135,10 @@
                   "Atkinson Hyperlegible",
                   "Lilita One",
                   "Barlow",
-                  "Gochi Hand"
+                  "Gochi Hand",
+                  "Titan One",
+                  "Six Caps",
+                  "Hanken Grotesk"
                 ],
                 "type": "string"
               },

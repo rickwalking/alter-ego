@@ -93,6 +93,7 @@ def test_letters_and_grounds_are_apart(colors: str) -> None:
     tones = {name: dict(each.tones(own)) for name, each in FAMILIES.items()}
     cartaz, parede = tones["cartaz_de_feira"], tones["parede_de_numeros"]
     filme, vale = tones["legenda_de_filme"], tones["o_vale_acende"]
+    eco = tones["eco"]
     text = [
         (cartaz["--ink"], cartaz["--y"]),
         (cartaz["--cream"], cartaz["--r"]),
@@ -113,6 +114,11 @@ def test_letters_and_grounds_are_apart(colors: str) -> None:
         (vale["--paper"], vale["--deep"]),
         (vale["--glow"], vale["--night"]),
         (vale["--glow"], vale["--deep"]),
+        (eco["--ink"], eco["--sky"]),
+        (eco["--sky"], eco["--hill"]),
+        (eco["--sky"], eco["--night"]),
+        (eco["--cream"], eco["--hill"]),
+        (eco["--cream"], eco["--night"]),
     ]
     large = [
         (cartaz["--r"], cartaz["--y"]),

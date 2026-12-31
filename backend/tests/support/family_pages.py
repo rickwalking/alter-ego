@@ -32,6 +32,9 @@ FONT_FILES = {
     "Lilita One": Measured("lilita-one-400.json", 923, 220),
     "Gochi Hand": Measured("gochi-hand-400.json", 770, 410),
     "Barlow": Measured("barlow-700.json", 1000, 200),
+    "Titan One": Measured("titan-one-400.json", 970, 175),
+    "Six Caps": Measured("six-caps-400.json", 1105, 211),
+    "Hanken Grotesk": Measured("hanken-grotesk-600.json", 891, 216),
 }
 """The fonts of the families and the measures that stand in for them."""
 

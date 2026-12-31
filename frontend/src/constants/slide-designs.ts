@@ -5,6 +5,7 @@ export const DESIGN_FAMILY_VALUES = [
   "legenda_de_filme",
   "o_vale_acende",
   "a_rua_abre",
+  "eco",
 ] as const;
 
 export type DesignFamily = (typeof DESIGN_FAMILY_VALUES)[number];
@@ -33,6 +34,21 @@ export const SLIDE_DESIGNS: readonly SlideDesignOption[] = [
     preview: "/slide-designs/studio.webp",
   },
   {
+    value: "o_vale_acende",
+    labelKey: "o_vale_acende",
+    preview: "/slide-designs/o-vale-acende.webp",
+  },
+  {
+    value: "a_rua_abre",
+    labelKey: "a_rua_abre",
+    preview: "/slide-designs/a-rua-abre.webp",
+  },
+  {
+    value: "eco",
+    labelKey: "eco",
+    preview: "/slide-designs/eco.webp",
+  },
+  {
     value: "cartaz_de_feira",
     labelKey: "cartaz_de_feira",
     preview: "/slide-designs/cartaz-de-feira.webp",
@@ -46,15 +62,5 @@ export const SLIDE_DESIGNS: readonly SlideDesignOption[] = [
     value: "legenda_de_filme",
     labelKey: "legenda_de_filme",
     preview: "/slide-designs/legenda-de-filme.webp",
-  },
-  {
-    value: "o_vale_acende",
-    labelKey: "o_vale_acende",
-    preview: "/slide-designs/o-vale-acende.webp",
-  },
-  {
-    value: "a_rua_abre",
-    labelKey: "a_rua_abre",
-    preview: "/slide-designs/a-rua-abre.webp",
   },
 ];

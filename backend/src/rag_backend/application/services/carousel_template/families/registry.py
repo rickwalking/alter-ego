@@ -17,6 +17,7 @@ from rag_backend.modules.business_profile import carousel_profile
 
 from .a_rua_abre import A_RUA_ABRE
 from .cartaz_de_feira import CARTAZ_DE_FEIRA
+from .eco import ECO
 from .legenda_de_filme import LEGENDA_DE_FILME
 from .o_vale_acende import O_VALE_ACENDE
 from .parede_de_numeros import PAREDE_DE_NUMEROS
@@ -29,6 +30,7 @@ FAMILIES: dict[str, SlideFamily] = {
         LEGENDA_DE_FILME,
         O_VALE_ACENDE,
         A_RUA_ABRE,
+        ECO,
     )
 }
 

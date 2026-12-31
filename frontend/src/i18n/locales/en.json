@@ -1050,6 +1050,10 @@
         "a_rua_abre": {
           "name": "The street opens",
           "desc": "A drawn street of shops, with the title on the sign and the text in the window. It starts closed and ends open. For any subject."
+        },
+        "eco": {
+          "name": "Echo",
+          "desc": "Only lettering: a hill line runs through all slides and the key word echoes along it. For one strong idea."
         }
       }
     }
