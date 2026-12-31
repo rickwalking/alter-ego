@@ -69,7 +69,7 @@ def rain(air: Air, busy: Sequence[Busy] = ()) -> str:
     drawn = (
         f"M{x:.0f} {y:.0f}l{-28 - seed % 3 * 5} {72 + seed % 3 * 13}"
         for seed, x, y in _spots(air, 98)
-        if seed % 2 and not any(each.hides(x, y + 80) for each in busy)
+        if seed % 2 and not any(each.hides(x, y) for each in busy)
     )
     return _lines("".join(drawn), 10)
 
