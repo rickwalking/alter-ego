@@ -27,9 +27,17 @@ Feature: The street that opens, a design family (AE-0823)
     Then each opens with a shop of its subject
     And the same words always give the same street
 
-  Scenario: A subject without a shop gets the trades of any street
+  Scenario: A slide that names nothing shows what the carousel is about
+    Given a carousel about insurance with a slide that names no thing
+    Then that slide shows a thing of an office
+
+  Scenario: A subject without a shop gets quiet things
     Given a carousel whose words name no trade
-    Then the shops of any street are drawn, each of them once
+    Then chairs, lamps, plants and papers are drawn, each of them once
+
+  Scenario: Food and drink need a word for them
+    Given a carousel that names nothing to eat or to drink
+    Then no pot, bread, coffee or cup is drawn
 
   Scenario: Both languages show the same street
     Given a carousel in Portuguese and its English version

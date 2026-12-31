@@ -99,8 +99,9 @@ A new subject needs a line in `WORLD_WORDS` and its buildings in `WORLD_BUILDING
 can change with it.
 
 `a_rua_abre/` has its own set of things for shops (`wares/`, chosen in `trades.py`): a word that names a thing comes first,
-then what the carousel is about, then the trades of any street. The only words it adds are "closed" and "open", in both
-languages. Do not add a thing that looks like an amount: a reader takes it for a number of the text.
+then what the carousel is about, then quiet things such as a chair or a lamp. Food and drink need a word for them. The only
+words it adds are "closed" and "open", in both languages. Do not add a thing that looks like an amount: a reader takes it for
+a number of the text.
 
 ## For companies
 

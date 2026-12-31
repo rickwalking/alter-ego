@@ -38,7 +38,7 @@ A hand-made example of this look was approved, but it was made for one carousel,
 
 - [x] WHEN a carousel has five, seven or ten slides (the most there can be) THEN the street SHALL go on over every edge.
 - [x] WHEN a company has a dark and a loud colour that can be read THEN both SHALL be drawn exactly as given.
-- [x] WHEN the texts name a trade or a subject THEN its shops SHALL be drawn; otherwise the trades of any street.
+- [x] WHEN the texts name a trade or a subject THEN its shops SHALL be drawn; otherwise quiet things, never food or drink.
 - [x] WHEN the carousel is drawn in Portuguese or in English THEN the shops SHALL be the same, and the plates in its language.
 - [x] The street SHALL say nothing that is not in the texts, but "closed" and "open".
 - [x] WHEN the texts are as long as allowed, with three or four points, with or without a photo THEN every text SHALL fit and be readable.

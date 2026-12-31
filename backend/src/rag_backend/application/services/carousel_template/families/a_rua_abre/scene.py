@@ -22,7 +22,7 @@ from rag_backend.application.services.carousel_template.families.scenery.pieces 
 from .front import inner, photo
 from .lettering import MARGIN, ground_free, on_the_ground
 from .street import FOOT, street
-from .trades import ware_of
+from .trades import is_about_food, ware_of
 from .wares import Spot, Ware, stand
 
 _ON_PHOTO = 90
@@ -30,6 +30,8 @@ _ON_PHOTO = 90
 
 _NOT_ON_A_SHELF = frozenset({Sill.PERSON, Sill.COINS})
 """Nobody lives on a shelf, and piles of coins would look like amounts."""
+
+_FOOD = frozenset({Sill.PAN, Sill.CUP})
 
 _NEAR = 1284
 """The foot of a thing that stands on the pavement, over the source."""
@@ -60,8 +62,9 @@ def ware_on(slide: FamilySlide) -> Ware:
 
 def small_things(texts: Sequence[str], count: int) -> list[Sill]:
     """What stands on the shelves: what ``texts`` name, or something of any shop."""
-    offered = sills_of([" ".join(texts)] * (count + len(_NOT_ON_A_SHELF)))
-    return [each for each in offered if each not in _NOT_ON_A_SHELF][:count]
+    kept_out = _NOT_ON_A_SHELF if is_about_food(texts) else _NOT_ON_A_SHELF | _FOOD
+    offered = sills_of([" ".join(texts)] * (count + len(kept_out)))
+    return [each for each in offered if each not in kept_out][:count]
 
 
 def on_pavement(slide: FamilySlide, tall: float) -> tuple[str, float, float]:

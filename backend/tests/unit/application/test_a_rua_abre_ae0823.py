@@ -33,7 +33,7 @@ from rag_backend.application.services.carousel_template.families.a_rua_abre.stre
     house_of,
 )
 from rag_backend.application.services.carousel_template.families.a_rua_abre.trades import (
-    STREET,
+    QUIET,
     WARE_WORDS,
     WORLD_WARES,
     ware_of,
@@ -202,19 +202,45 @@ def test_the_first_shop_is_of_the_subject(cover: str, ware: Ware) -> None:
     assert _street(*texts) == _street(*texts)
 
 
-# Scenario: A subject without a shop gets the trades of any street
+# Scenario: A subject without a shop gets quiet things
 @pytest.mark.parametrize("total", [5, 10, 13])
-def test_any_street_has_each_trade_once(total: int) -> None:
+def test_no_subject_gives_quiet_things(total: int) -> None:
     street = _street(*["Uma frase"] * total)
-    once = min(total - 1, len(STREET))
-    assert street[:once] == list(STREET[:once])
+    once = min(total - 1, len(QUIET))
+    assert street[:once] == list(QUIET[:once])
+    assert set(street) <= set(QUIET)
     assert street[-1] == street[0]
 
 
-# Scenario: A subject without a shop gets the trades of any street
+# Scenario: A subject without a shop gets quiet things
 def test_a_street_without_texts_has_shops_too() -> None:
-    assert ware_of((), (1, 1)) == STREET[0]
-    assert ware_of(("Uma frase",), (3, 5)) == STREET[2]
+    assert ware_of((), (1, 1)) == QUIET[0]
+    assert ware_of(("Uma frase",), (3, 5)) == QUIET[2]
+
+
+# Scenario: A slide that names nothing shows what the carousel is about
+def test_a_slide_without_a_word_takes_the_subject_of_the_others() -> None:
+    texts = ("Quem paga as contas?", "O INSS avalia", "Leia a apólice", "Tudo", "Fim")
+    office = {Ware.PAPERS, Ware.TYPEWRITER, Ware.DESK_LAMP, Ware.ARMCHAIR, Ware.BOOKS}
+    assert set(_street(*texts)) <= office
+
+
+# Scenario: Food and drink need a word for them
+@pytest.mark.parametrize("world", [each for each in World if each != World.FOOD])
+def test_no_other_subject_offers_food(world: World) -> None:
+    food = {Ware.POT, Ware.BREAD, Ware.COFFEE}
+    assert not food & {*WORLD_WARES[world], *QUIET}
+    assert not {Sill.PAN, Sill.CUP} & set(small_things(["quando a água sobe"], 4))
+    assert Sill.CUP in small_things(["um café"], 2)
+
+
+# Scenario: The words choose the shops
+def test_a_named_thing_is_kept_for_the_slide_that_names_it() -> None:
+    street = _street("O imposto e o banco", "Tudo", "Abra a loja", "Mais", "O fim")
+    assert street[2] == Ware.REGISTER
+    assert street.count(Ware.REGISTER) == 1
+    again = _street("Assinou o contrato?", "A cláusula", "O contrato", "O fim")
+    assert again[:3].count(Ware.TYPEWRITER) == 1
 
 
 # Scenario: Both languages show the same street
@@ -259,7 +285,7 @@ def test_no_file_and_no_ware_is_left_out() -> None:
     assert {each.stem for each in _FILES.glob("*.svg")} == {each.value for each in Ware}
     assert set(WORLD_WARES) == set(World)
     offered = {ware for street in WORLD_WARES.values() for ware in street}
-    assert offered | set(STREET) | set(WARE_WORDS) == set(Ware)
+    assert offered | set(QUIET) | set(WARE_WORDS) == set(Ware)
 
 
 # Scenario: Every thing of the shops can be drawn

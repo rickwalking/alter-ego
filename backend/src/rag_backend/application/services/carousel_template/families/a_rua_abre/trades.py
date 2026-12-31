@@ -1,15 +1,15 @@
 """Which shop stands on each slide, read from the texts of the carousel.
 
 A plain look-up of words, like the scenery's: the same texts always give the same
-street. What a slide names comes first, then what the whole carousel is about, then a
-street of trades that says nothing about the subject.
+street. What a slide names comes first, then what the whole carousel is about, then
+quiet things that say nothing about the subject. Food and drink need a word for them.
 """
 
 from __future__ import annotations
 
 import re
 from collections import Counter
-from collections.abc import Iterator, Sequence
+from collections.abc import Sequence
 from functools import cache
 
 from rag_backend.application.services.carousel_template.families.scenery import (
@@ -27,22 +27,30 @@ _COVER_WEIGHT = 3
 _ENOUGH = 2
 """One word in passing is not a subject."""
 
-STREET = (
-    Ware.BICYCLE,
-    Ware.TAILOR,
+QUIET = (
     Ware.ARMCHAIR,
-    Ware.POT,
     Ware.DESK_LAMP,
-    Ware.RADIO,
-    Ware.LADDER,
-    Ware.SOFA,
     Ware.GARDEN,
-    Ware.COFFEE,
+    Ware.PAPERS,
+    Ware.SOFA,
+    Ware.BOOKS,
 )
-"""The trades of any street, for a carousel whose subject has no shop."""
+"""What stands in any street, for a carousel whose subject has no shop."""
+
+_INSURANCE = (
+    "seguro|seguros|seguradora*|apolice*|inss|auxilio*|beneficio*|cobertura*|"
+    "indenizac*|previdenc*|incapacidade|insurance|insurer*|coverage|disability"
+)
+_OFFICE = (
+    Ware.PAPERS,
+    Ware.TYPEWRITER,
+    Ware.DESK_LAMP,
+    Ware.ARMCHAIR,
+    Ware.BOOKS,
+)
 
 WORLD_WARES: dict[World, tuple[Ware, ...]] = {
-    World.HOME: STREET,
+    World.HOME: (Ware.SOFA, Ware.GARDEN, Ware.DESK_LAMP, Ware.LADDER),
     World.HEALTH: (
         Ware.PHARMACY,
         Ware.ARMCHAIR,
@@ -51,7 +59,6 @@ WORLD_WARES: dict[World, tuple[Ware, ...]] = {
         Ware.BICYCLE,
         Ware.BOOKS,
         Ware.SOFA,
-        Ware.COFFEE,
     ),
     World.LAW: (
         Ware.TYPEWRITER,
@@ -60,7 +67,6 @@ WORLD_WARES: dict[World, tuple[Ware, ...]] = {
         Ware.DESK_LAMP,
         Ware.PAPERS,
         Ware.ARMCHAIR,
-        Ware.COFFEE,
     ),
     World.FOOD: (Ware.BREAD, Ware.POT, Ware.COFFEE, Ware.GARDEN),
     World.TECH: (
@@ -70,22 +76,21 @@ WORLD_WARES: dict[World, tuple[Ware, ...]] = {
         Ware.DESK_LAMP,
         Ware.BOOKS,
         Ware.TYPEWRITER,
-        Ware.COFFEE,
     ),
     World.LEARNING: (Ware.BOOKS, Ware.GLOBE, Ware.DESK_LAMP, Ware.TYPEWRITER),
-    World.MONEY: (Ware.REGISTER, Ware.BALANCE, Ware.PAPERS, Ware.BOOKS, Ware.COFFEE),
+    World.MONEY: (Ware.REGISTER, Ware.BALANCE, Ware.PAPERS, Ware.BOOKS),
     World.INDUSTRY: (Ware.TOOLBOX, Ware.LADDER, Ware.RADIO, Ware.BICYCLE),
-    World.TRAVEL: (Ware.SUITCASES, Ware.GLOBE, Ware.BICYCLE, Ware.COFFEE),
-    World.COUNTRY: (Ware.GARDEN, Ware.BREAD, Ware.BALANCE, Ware.TOOLBOX),
+    World.TRAVEL: (Ware.SUITCASES, Ware.GLOBE, Ware.BICYCLE),
+    World.COUNTRY: (Ware.GARDEN, Ware.BALANCE, Ware.TOOLBOX),
     World.SELLING: (Ware.REGISTER, Ware.BALANCE, Ware.TAILOR, Ware.PAPERS),
-    World.PRESS: (Ware.PAPERS, Ware.RADIO, Ware.TYPEWRITER, Ware.COFFEE),
+    World.PRESS: (Ware.PAPERS, Ware.RADIO, Ware.TYPEWRITER),
     World.CARS: (Ware.TOOLBOX, Ware.BICYCLE, Ware.LADDER, Ware.RADIO),
 }
 
 WARE_WORDS: dict[Ware, str] = {
     Ware.BICYCLE: "bicicleta*|ciclis*|pedalar|bicycle*|bike|bikes|cycling",
     Ware.TAILOR: "costur*|roupa*|tecido*|alfaiate|moda|sewing|tailor|clothes|fashion",
-    Ware.POT: "cozinh*|panela*|receita*|almoco|jantar|cook*|recipe*|lunch|dinner",
+    Ware.POT: "cozinh*|panela*|almoco|jantar|cook*|recipe*|lunch|dinner",
     Ware.RADIO: "radio|podcast*|musica|music",
     Ware.COMPUTER: "computador*|notebook*|software|programa*|codigo|computer*|"
     "laptop*|code|coding|program*",
@@ -111,36 +116,51 @@ def _count(words: str, text: str) -> int:
     return len(set(re.findall(rf"\b(?:{known})\b", text)))
 
 
-def _world(texts: Sequence[str]) -> World:
-    """What the carousel is about; the homes when it names nothing clearly."""
-    found: Counter[World] = Counter()
-    for at, text in enumerate(texts):
-        weight = 1 if at else _COVER_WEIGHT
-        for world, words in subject_words.WORLD_WORDS.items():
-            found[world] += weight * _count(words, text)
-    best, weight = max(found.items(), key=lambda each: each[1], default=(World.HOME, 0))
-    return best if weight >= _ENOUGH else World.HOME
+def _subject(texts: Sequence[str]) -> tuple[Ware, ...]:
+    """The shops of what the whole carousel is about; none when that is not clear."""
+    words = [
+        *((subject_words.WORLD_WORDS[each], WORLD_WARES[each]) for each in World),
+        (_INSURANCE, _OFFICE),
+    ]
+    found = [
+        sum(
+            _count(known, text) * (1 if at else _COVER_WEIGHT)
+            for at, text in enumerate(texts)
+        )
+        for known, _ in words
+    ]
+    most = max(found)
+    return words[found.index(most)][1] if most >= _ENOUGH else ()
 
 
-def _offered(text: str, world: World) -> Iterator[Ware]:
-    """What suits one slide, the best first."""
-    named = {ware: _count(words, text) for ware, words in WARE_WORDS.items()}
-    yield from sorted((each for each in named if named[each]), key=lambda x: -named[x])
-    yield from WORLD_WARES[world]
-    yield from STREET
+def _named(text: str) -> list[Ware]:
+    """The things that one slide names, the one with most words first."""
+    found = {ware: _count(words, text) for ware, words in WARE_WORDS.items()}
+    return sorted((each for each in found if found[each]), key=lambda x: -found[x])
 
 
 @cache
 def _street(texts: tuple[str, ...], total: int) -> tuple[Ware, ...]:
-    """The shop of every slide, each trade once until all of them were there."""
-    known = [plain(text) for text in texts]
-    world = _world(known)
-    chosen: list[Ware] = []
+    """The shop of every slide, with as many different trades as there are."""
+    known = [plain(text) for text in texts][:total]
+    used: Counter[Ware] = Counter()
+    chosen: dict[int, Ware] = {}
+    for at, text in enumerate(known):
+        if free := [each for each in _named(text) if not used[each]]:
+            chosen[at] = free[0]
+            used[free[0]] += 1
+    offered = (*_subject(known), *QUIET)
     for at in range(total):
-        offered = list(_offered(known[at] if at < len(known) else "", world))
-        free = (each for each in offered if each not in chosen)
-        chosen.append(next(free, STREET[at % len(STREET)]))
-    return (*chosen[:-1], chosen[0])
+        if at not in chosen:
+            chosen[at] = min(offered, key=lambda each: used[each])
+            used[chosen[at]] += 1
+    return (*(chosen[at] for at in range(total - 1)), chosen[0])
+
+
+def is_about_food(texts: Sequence[str]) -> bool:
+    """Whether ``texts`` name something to eat or to drink."""
+    named = {ware for text in texts for ware in _named(plain(text))}
+    return bool(named & {Ware.POT, Ware.BREAD, Ware.COFFEE})
 
 
 def ware_of(texts: Sequence[str], place: tuple[int, int]) -> Ware:
@@ -152,4 +172,4 @@ def ware_of(texts: Sequence[str], place: tuple[int, int]) -> Ware:
     return _street(tuple(texts), max(1, total))[number - 1]
 
 
-__all__ = ["STREET", "WARE_WORDS", "WORLD_WARES", "ware_of"]
+__all__ = ["QUIET", "WARE_WORDS", "WORLD_WARES", "is_about_food", "ware_of"]

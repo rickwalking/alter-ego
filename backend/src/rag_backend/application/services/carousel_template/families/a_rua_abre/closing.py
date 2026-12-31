@@ -179,7 +179,7 @@ def _front(shop: _Shop) -> str:
 
 def _shelves(slide: FamilySlide) -> str:
     """Two small things on the shelves of the first shop, over its large one."""
-    offered = small_things(slide.subjects[:-1], 2)
+    offered = small_things(slide.subjects[:1], 2)
     drawn = ""
     for sill, y in zip(offered, (690, 940), strict=True):
         drawn += placed(sill, Stand(113, y, 1, 1))
