@@ -90,7 +90,10 @@ def test_every_color_is_the_companys(family: str, colors: str) -> None:
 def test_letters_and_grounds_are_apart(colors: str) -> None:
     profile = company_profile(colors)
     own = brand.brand_from(profile.visual.palette.values())
-    cartaz, parede, filme = (dict(each.tones(own)) for each in FAMILIES.values())
+    cartaz, parede, filme, eco = (
+        dict(FAMILIES[name].tones(own))
+        for name in ("cartaz_de_feira", "parede_de_numeros", "legenda_de_filme", "eco")
+    )
     text = [
         (cartaz["--ink"], cartaz["--y"]),
         (cartaz["--cream"], cartaz["--r"]),
@@ -105,6 +108,11 @@ def test_letters_and_grounds_are_apart(colors: str) -> None:
         (filme["--yellow"], filme["--dark"]),
         (filme["--yellow"], "#3e3d3c"),
         (filme["--cream"], "#3e3d3c"),
+        (eco["--ink"], eco["--sky"]),
+        (eco["--sky"], eco["--hill"]),
+        (eco["--sky"], eco["--night"]),
+        (eco["--cream"], eco["--hill"]),
+        (eco["--cream"], eco["--night"]),
     ]
     large = [
         (cartaz["--r"], cartaz["--y"]),

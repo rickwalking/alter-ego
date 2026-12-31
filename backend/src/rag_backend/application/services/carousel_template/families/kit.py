@@ -52,6 +52,10 @@ from rag_backend.application.services.carousel_template.families.signing import 
     portrait,
     signed_line,
 )
+from rag_backend.application.services.carousel_template.families.spoken import (
+    bold_parts,
+    plain_text,
+)
 from rag_backend.application.services.carousel_template.families.type_fit import (
     Face,
     Room,
@@ -64,6 +68,7 @@ from rag_backend.application.services.carousel_template.families.type_fit import
 from rag_backend.application.services.carousel_template.readable_color import (
     READABLE,
     READABLE_LARGE,
+    contrast_of,
     mixed,
 )
 
@@ -93,6 +98,8 @@ __all__ = [
     "SlideKind",
     "Type",
     "away_from",
+    "bold_parts",
+    "contrast_of",
     "credit_place",
     "darker",
     "drawing",
@@ -111,6 +118,7 @@ __all__ = [
     "moved",
     "notice_strip",
     "picture_block",
+    "plain_text",
     "portrait",
     "signed_line",
     "source_strip",

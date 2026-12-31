@@ -27,6 +27,9 @@ FONT_FILES = {
     "Familjen Grotesk": Measured("familjen-grotesk-600.json", 1025, 225),
     "League Gothic": Measured("league-gothic-400.json", 968, 233),
     "Cabin": Measured("cabin-600.json", 965, 250),
+    "Titan One": Measured("titan-one-400.json", 970, 175),
+    "Six Caps": Measured("six-caps-400.json", 1105, 211),
+    "Hanken Grotesk": Measured("hanken-grotesk-600.json", 891, 216),
 }
 """The fonts of the families and the measures that stand in for them."""
 
