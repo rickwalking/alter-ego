@@ -62,6 +62,7 @@ from rag_backend.modules.business_profile.domain.errors import (
     MissingAvatarError,
     ModeNotOfferedError,
     NotInCompanyError,
+    PictureChoiceError,
     PublicationRefusedError,
     UnusableSnapshotError,
 )
@@ -125,6 +126,7 @@ __all__ = [
     "MissingAvatarError",
     "ModeNotOfferedError",
     "NotInCompanyError",
+    "PictureChoiceError",
     "ProfilePersona",
     "ProfileStatus",
     "PublicationRefusal",

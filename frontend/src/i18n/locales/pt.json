@@ -771,7 +771,9 @@
       },
       "savedCoverGone": "Esta capa salva não está mais disponível. Escolha outra.",
       "companyMonthlyLimit": "{limit, plural, =0 {Sua empresa não pode criar carrosséis agora. Fale com quem convidou você.} one {Este mês a empresa já criou 1 carrossel, o limite do mês. No dia 1 você pode criar mais.} other {Este mês a empresa já criou # carrosséis, o limite do mês. No dia 1 você pode criar mais.}}",
-      "companiesLimit": "O estúdio chegou ao limite de hoje. Amanhã você pode criar mais."
+      "companiesLimit": "O estúdio chegou ao limite de hoje. Amanhã você pode criar mais.",
+      "picturesNotAChoice": "Este estúdio sempre usa imagens, então não há o que escolher. Atualize a página.",
+      "designTakesNoPictures": "Este design desenha os próprios slides e não usa imagens geradas. Escolha outro design ou crie sem imagens."
     },
     "topBar": {
       "title": "Criar carrossel",
@@ -2751,6 +2753,39 @@
           "8": "Manda para essa pessoa."
         }
       }
+    },
+    "pictures": {
+      "label": "Imagens dos slides",
+      "hint": "Cada slide ganha a própria imagem, nas cores da empresa. O último fica sem imagem; no design da empresa, as listas também.",
+      "drawnWhole": "Este design desenha cada slide por inteiro, então não usa imagens geradas.",
+      "noneName": "Sem imagens geradas",
+      "noneDescription": "O design usa os próprios desenhos, como sempre. Você pode pôr fotos no editor.",
+      "styles": {
+        "comic_neon": {
+          "name": "Quadrinhos",
+          "description": "Traço de quadrinhos e luzes fortes em fundo escuro."
+        },
+        "hyperreal": {
+          "name": "Graphic novel realista",
+          "description": "Cenas detalhadas, com a força de uma capa de graphic novel."
+        },
+        "cinematic": {
+          "name": "Cena de cinema",
+          "description": "Parece um quadro de filme, com luz dramática."
+        },
+        "neo_anime": {
+          "name": "Anime",
+          "description": "Personagens e cenários de animação japonesa."
+        },
+        "flat_editorial": {
+          "name": "Ilustração editorial",
+          "description": "Formas simples em fundo claro, como numa revista."
+        },
+        "photo_editorial": {
+          "name": "Fotografia editorial",
+          "description": "Parece foto de reportagem, com gente em situações comuns."
+        }
+      }
     }
   },
   "services": {
@@ -3162,7 +3197,10 @@
         "again": "Buscar de novo em {name}",
         "origins": "Fotos de:",
         "openverse": "Busca feita com o Openverse, que não apoia nem certifica este site."
-      }
+      },
+      "pictureTitle": "Imagem",
+      "generated": "Voltar à imagem",
+      "drawingHint": "Este slide mostra o desenho do design, não a imagem gerada."
     },
     "askPicture": {
       "open": "Pedir uma imagem nova",

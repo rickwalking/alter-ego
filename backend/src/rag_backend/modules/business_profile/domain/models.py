@@ -147,14 +147,24 @@ class ProfileFonts(_ProfilePart):
     hand: Text
 
 
+def _unsaid(value: object) -> bool:
+    return value is None
+
+
 class ProfileVisual(_ProfilePart):
-    """The slide template and its brand colors."""
+    """The slide template and its brand colors.
+
+    ``pictures`` says that a template which draws its own objects shows generated
+    pictures in their place. It is chosen for one carousel, and left out of the stored
+    profile of every other.
+    """
 
     template: Text
     theme: Text | None = None
     palette: dict[str, HexColor] = Field(default_factory=dict)
     shades: dict[str, HexColor] = Field(default_factory=dict)
     fonts: ProfileFonts | None = None
+    pictures: Literal["generated"] | None = Field(default=None, exclude_if=_unsaid)
 
 
 class LocalizedText(_ProfilePart):

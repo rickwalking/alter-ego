@@ -29,6 +29,11 @@ SCENE_TEMPLATES: frozenset[str] = frozenset({
 })
 """The families that draw every slide themselves: no picture is generated for them."""
 
+PictureChoice = Literal["drawn", "generated"]
+"""What a company's slides show: the design's own drawings, or generated pictures."""
+
+PICTURES_GENERATED = "generated"
+
 VISUAL_TEMPLATE_CHARS = 40
 
 ETIQUETA_ACCENT = "goiaba"
@@ -59,6 +64,7 @@ __all__ = [
     "ETIQUETA_SHADES",
     "ETIQUETA_TYPE_FAMILY",
     "FAMILY_TEMPLATES",
+    "PICTURES_GENERATED",
     "SCENE_TEMPLATES",
     "TEMPLATE_A_RUA_ABRE",
     "TEMPLATE_CARTAZ_DE_FEIRA",
@@ -70,4 +76,5 @@ __all__ = [
     "TEMPLATE_PAREDE_DE_NUMEROS",
     "VISUAL_TEMPLATE_CHARS",
     "DesignFamily",
+    "PictureChoice",
 ]

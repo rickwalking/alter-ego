@@ -159,6 +159,8 @@ export class SlideEditorApi {
   picturePlaces: number[] = [];
   /** The slides on which the template draws an object. */
   drawings: number[] = [];
+  /** The slides with a generated picture in the place of their drawing. */
+  prints: number[] = [];
   /** The pictures asked for in the editor. */
   requested: PictureRequests = { requests: [], left: 20, style: "comic_neon" };
   /** The slides whose look hides a text. */
@@ -272,6 +274,9 @@ export class SlideEditorApi {
   }
 
   private pictureOf(index: number): string {
+    if (this.prints.includes(index)) {
+      return '<div data-picture="shown"><div class="print-photo" data-art><img alt=""></div></div>';
+    }
     if (this.drawings.includes(index)) {
       return "<svg><g data-art></g></svg>";
     }

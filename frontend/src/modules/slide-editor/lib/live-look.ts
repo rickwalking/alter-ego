@@ -11,6 +11,8 @@ export const PICTURE_PLACES = [
 ].join(", ");
 /** What a company's slide draws where a photo can go. */
 const DRAWN_OBJECT = "[data-art]";
+/** What the slide says when a generated picture takes the place of its drawing. */
+const WITH_PICTURE = "[data-picture]";
 const PREVIEWED = [
   "object-position",
   "transform-origin",
@@ -40,10 +42,16 @@ export function hasPicturePlace(body: string): boolean {
   return page.querySelector(`${PICTURE_PLACES}, ${DRAWN_OBJECT}`) !== null;
 }
 
+/** Whether a generated picture belongs in the place of the slide's drawing. */
+export function printsPicture(body: string): boolean {
+  const page = new DOMParser().parseFromString(body, "text/html");
+  return page.querySelector(WITH_PICTURE) !== null;
+}
+
 /** Whether the slide is made without a picture, so that only a photo can be put there. */
 export function drawsItsOwn(body: string): boolean {
   const page = new DOMParser().parseFromString(body, "text/html");
-  return page.querySelector(DRAWN_OBJECT) !== null;
+  return page.querySelector(DRAWN_OBJECT) !== null && !printsPicture(body);
 }
 
 /** Move and filter the picture at once; the drawing that follows shows the same. */

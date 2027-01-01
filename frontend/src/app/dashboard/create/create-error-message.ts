@@ -38,6 +38,12 @@ const ISSUE_TOO_SHORT = "string_too_short";
 const ISSUE_MISSING = "missing";
 /** The chosen saved cover was hidden or removed since the page loaded. */
 const SAVED_COVER_NOT_FOUND = "saved_cover_not_found";
+/** What the form offered and the studio no longer does, by the API's code. */
+const NOT_OFFERED: Readonly<Record<string, string>> = {
+  [SAVED_COVER_NOT_FOUND]: "errors.savedCoverGone",
+  pictures_not_a_choice_in_this_studio: "errors.picturesNotAChoice",
+  design_takes_no_pictures: "errors.designTakesNoPictures",
+};
 const ISSUE_SEPARATOR = " · ";
 
 /** Request fields the form can name (create.errors.fields.*). */
@@ -87,8 +93,10 @@ export function createErrorMessage(error: unknown, t: Translate): string {
   if (!(error instanceof ApiError)) {
     return t("errors.createFailed");
   }
-  if (error.detail === SAVED_COVER_NOT_FOUND) {
-    return t("errors.savedCoverGone");
+  const notOffered =
+    typeof error.detail === "string" ? NOT_OFFERED[error.detail] : undefined;
+  if (notOffered !== undefined) {
+    return t(notOffered);
   }
   if (error.status === HTTP_STATUS.UNPROCESSABLE_ENTITY) {
     return describeValidation(error.detail, t) ?? t("errors.validation");

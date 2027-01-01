@@ -217,15 +217,17 @@ def hero_image_total(
     the point slides), the same rule the image phase applies.
     """
     from rag_backend.application.services.carousel.image_artwork import (
-        artwork_slide_numbers,
+        list_slides,
+        pictured_slides,
     )
     from rag_backend.application.services.carousel.nodes.images import (
         filter_image_slides,
     )
     from rag_backend.application.services.carousel.types import unpack_extras
 
-    artwork = artwork_slide_numbers(project) if project is not None else None
     data = [unpack_extras(slide) for slide in slides]
+    lists = list_slides(data)
+    artwork = pictured_slides(project, lists) if project is not None else None
     return len(filter_image_slides(data, artwork))
 
 

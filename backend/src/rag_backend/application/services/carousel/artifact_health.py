@@ -20,7 +20,8 @@ from rag_backend.application.services.carousel.artifact_path_resolver import (
     resolve_manifest_path,
 )
 from rag_backend.application.services.carousel.image_artwork import (
-    artwork_slide_numbers,
+    list_slides,
+    pictured_slides,
 )
 from rag_backend.application.services.carousel.image_validation import (
     is_valid_jpeg,
@@ -319,7 +320,7 @@ def _validate_raw_images(
     if not request.project.generate_images:
         return []
     slide_data = [unpack_extras(slide) for slide in request.slides]
-    artwork = artwork_slide_numbers(request.project)
+    artwork = pictured_slides(request.project, list_slides(slide_data))
     errors = [
         _MISSING_IMAGE_PROMPT.format(slide.slide_number)
         for slide in slide_data

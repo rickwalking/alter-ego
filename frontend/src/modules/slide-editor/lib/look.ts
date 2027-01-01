@@ -1,5 +1,6 @@
 import {
   NO_LOOK,
+  type Backdrop,
   type SlideLook,
   type TextStyle,
   type WordStyle,
@@ -199,7 +200,7 @@ export function withWordStyle(
 }
 
 /** The background of `from` around the picture another slide has, in its place. */
-function backdropFor(slide: SlideWork, from: SlideWork): SlideLook["backdrop"] {
+function backdropFor(slide: SlideWork, from: SlideWork): Backdrop {
   const { picture, credit, focus_x, focus_y, zoom } =
     slide.look.backdrop ?? NEW_BACKDROP;
   const backdrop = from.look.backdrop ?? NEW_BACKDROP;
@@ -208,15 +209,19 @@ function backdropFor(slide: SlideWork, from: SlideWork): SlideLook["backdrop"] {
 
 /**
  * The slides with the background, filter, shade and colours of one of them on all. Each keeps
- * the place and size of its own picture; those that change are approved again.
+ * the place and size of its own picture; those that change are approved again. Where there
+ * is no background to choose, each also keeps its picture or the drawing in its place.
  */
 export function withLookOnAll(
   slides: SlideWork[],
   from: SlideWork,
+  hasBackgrounds = true,
 ): SlideWork[] {
   const { shade, colors } = from.look;
   return slides.map((slide) => {
-    const backdrop = backdropFor(slide, from);
+    const taken = backdropFor(slide, from);
+    const { source } = slide.look.backdrop ?? NEW_BACKDROP;
+    const backdrop = hasBackgrounds ? taken : { ...taken, source };
     const look = withParts(slide.look, { backdrop, shade, colors });
     return slide.index === from.index || sameLook(look, slide.look)
       ? slide

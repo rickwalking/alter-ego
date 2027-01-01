@@ -44,6 +44,7 @@ from rag_backend.modules.slide_editor.application.picture_requests import (
 from rag_backend.modules.slide_editor.application.picture_source import (
     ShownPicture,
     refuse_without_pictures,
+    refuse_without_place,
     shown_picture,
     slide_wish,
 )
@@ -239,6 +240,7 @@ __all__ = [
     "refuse_held",
     "refuse_unfinished",
     "refuse_without_pictures",
+    "refuse_without_place",
     "shown_picture",
     "slide_drafts",
     "slide_issues",

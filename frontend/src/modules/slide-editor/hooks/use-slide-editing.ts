@@ -101,9 +101,10 @@ function useLookActions(
     [now, change, save, forgetRefused],
   );
   const restyleAll = useCallback(
-    (from: SlideWork): void => {
+    (from: SlideWork, hasBackgrounds: boolean): void => {
       forgetRefused();
-      change({ slides: withLookOnAll(now(), from), slide: from.index });
+      const slides = withLookOnAll(now(), from, hasBackgrounds);
+      change({ slides, slide: from.index });
       void save();
     },
     [now, change, save, forgetRefused],
