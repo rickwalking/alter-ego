@@ -2762,7 +2762,7 @@
       "noneDescription": "O design usa os próprios desenhos, como sempre. Você pode pôr fotos no editor.",
       "styles": {
         "comic_neon": {
-          "name": "Quadrinhos neon",
+          "name": "Quadrinhos",
           "description": "Traço de quadrinhos e luzes fortes em fundo escuro."
         },
         "hyperreal": {
