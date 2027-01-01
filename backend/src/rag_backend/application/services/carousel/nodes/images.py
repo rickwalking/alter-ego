@@ -24,6 +24,7 @@ from rag_backend.application.services.carousel.editorial_workflow_support import
 from rag_backend.application.services.carousel.image_artwork import (
     list_slides,
     pictured_slides,
+    without_cover_photo,
 )
 from rag_backend.application.services.carousel.image_generation_constants import (
     DEFAULT_IMAGE_CONCURRENCY,
@@ -184,7 +185,8 @@ def filter_image_slides(
 def _slides_to_picture(
     project: CarouselProject, slides: list[SlideData]
 ) -> list[SlideData]:
-    return filter_image_slides(slides, pictured_slides(project, list_slides(slides)))
+    artwork = pictured_slides(project, list_slides(slides))
+    return filter_image_slides(without_cover_photo(project, slides), artwork)
 
 
 def build_initial_status(

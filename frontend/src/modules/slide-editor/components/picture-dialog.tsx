@@ -20,8 +20,9 @@ import { PhotoSearch } from "./photo-search";
 import { PictureList } from "./picture-list";
 
 /** Send a picture from the computer or the phone. */
-function PictureUpload({
+export function PictureUpload({
   busy,
+  disabled = busy,
   onSend,
 }: Readonly<PictureUploadProps>): React.ReactElement {
   const t = useTranslations("slideEditor.pictureChoice");
@@ -31,14 +32,14 @@ function PictureUpload({
       <label
         className={cn(
           "relative inline-flex min-h-11 w-fit shrink-0 items-center rounded-md border border-neon-cyan px-4 font-semibold text-neon-cyan focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-neon-cyan lg:min-h-9",
-          busy ? "opacity-50" : "cursor-pointer hover:bg-neon-cyan-dim",
+          disabled ? "opacity-50" : "cursor-pointer hover:bg-neon-cyan-dim",
         )}
       >
         {t(busy ? "sending" : "upload")}
         <input
           type="file"
           accept={PICTURE_TYPES}
-          disabled={busy}
+          disabled={disabled}
           aria-describedby={hintId}
           className="sr-only"
           onChange={({ target }) => {

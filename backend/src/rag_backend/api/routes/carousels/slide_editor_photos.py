@@ -35,6 +35,7 @@ from rag_backend.modules.business_profile import is_tenant_carousel
 from rag_backend.modules.slide_editor.public import (
     CODE_RIGHTS_NOT_CONFIRMED,
     EditorRefusalError,
+    NewPicture,
     PhotoSearch,
     PhotoShelf,
     PhotoSource,
@@ -65,7 +66,7 @@ class _Desk:
 
 
 @dataclass(frozen=True)
-class _Search:
+class PhotoWanted:
     """Who or what to look for, in which language, and where to go on."""
 
     name: Annotated[str, Query(min_length=2, max_length=_NAME_MAX_CHARS)]
@@ -80,7 +81,7 @@ class _Search:
 
 
 DeskDep = Annotated[_Desk, Depends()]
-SearchDep = Annotated[_Search, Depends()]
+SearchDep = Annotated[PhotoWanted, Depends()]
 
 
 @router.get(_PATH, summary="Find photos of a real person or place")
@@ -90,8 +91,15 @@ async def find_photos(
 ) -> FoundPhotosResponse:
     """Photos of free libraries that may be changed and used by a company."""
     del request
+    return await found_photos(desk.shelf, wanted, asks_for_rights=desk.asks_for_rights)
+
+
+async def found_photos(
+    shelf: PhotoShelf, wanted: PhotoWanted, *, asks_for_rights: bool
+) -> FoundPhotosResponse:
+    """What the libraries have for ``wanted``, in the form the page shows."""
     with named_refusals():
-        found = await desk.shelf.search(wanted.as_search())
+        found = await shelf.search(wanted.as_search())
     return FoundPhotosResponse(
         photos=[
             PhotoChoice(
@@ -105,11 +113,11 @@ async def find_photos(
             for each in found.photos
         ],
         after=found.after,
-        sources=list(desk.shelf.sources),
+        sources=list(shelf.sources),
         silent=[
             SilentPhotoSource(source=each.source, why=each.why) for each in found.silent
         ],
-        asks_for_rights=desk.asks_for_rights,
+        asks_for_rights=asks_for_rights,
     )
 
 
@@ -129,14 +137,31 @@ async def keep_photo(
     """
     del request
     with named_refusals():
-        if desk.asks_for_rights and not body.rights_known:
-            raise EditorRefusalError(CODE_RIGHTS_NOT_CONFIRMED)
-        try:
-            new = await desk.shelf.take(body.source, body.title)
-        except CreatorAssetValidationError as exc:
-            raise HTTPException(status.HTTP_400_BAD_REQUEST, detail=exc.code) from exc
+        if desk.asks_for_rights:
+            refuse_without_rights(rights_known=body.rights_known)
+        new = await taken_photo(desk.shelf, body)
         picture = await asyncio.to_thread(keep_picture, desk.carousel, new)
     return KeptPictureResponse(picture=picture, credit=new.credit)
 
 
-__all__ = ["router"]
+def refuse_without_rights(*, rights_known: bool) -> None:
+    """Refuse a picture nobody answers for."""
+    if not rights_known:
+        raise EditorRefusalError(CODE_RIGHTS_NOT_CONFIRMED)
+
+
+async def taken_photo(shelf: PhotoShelf, body: PhotoRef) -> NewPicture:
+    """The photo with its credit, as its licence is now."""
+    try:
+        return await shelf.take(body.source, body.title)
+    except CreatorAssetValidationError as exc:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, detail=exc.code) from exc
+
+
+__all__ = [
+    "PhotoWanted",
+    "found_photos",
+    "refuse_without_rights",
+    "router",
+    "taken_photo",
+]

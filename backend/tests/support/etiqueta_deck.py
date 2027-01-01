@@ -34,7 +34,7 @@ from tests.support.insurance_deployment import insurance_project
 
 MODE = "educational"
 MARK = "seguros-de-vida-mark.svg"
-_PUBLIC = Path(__file__).resolve().parents[3] / "frontend/public"
+PUBLIC = Path(__file__).resolve().parents[3] / "frontend/public"
 
 
 def visual(key: str, *labels: tuple[str, str]) -> dict[str, object]:
@@ -168,7 +168,7 @@ async def export_deck(page: str, folder: Path, *, hd: bool = False) -> list[str]
     """Export ``page`` as the insurance deployment does, with its slop gate on."""
     images = folder / "images"
     images.mkdir(parents=True, exist_ok=True)
-    (images / MARK).write_bytes((_PUBLIC / MARK).read_bytes())
+    (images / MARK).write_bytes((PUBLIC / MARK).read_bytes())
     visual = deployed_profile().visual
     colors = (*visual.palette.values(), *visual.shades.values())
     config = ExportConfig(hd=hd, template="etiqueta", slop_colors=colors)
@@ -204,6 +204,7 @@ async def export_configs(project: CarouselProject, folder: Path) -> list[ExportC
 
 __all__ = [
     "MARK",
+    "PUBLIC",
     "deck_page",
     "etiqueta_project",
     "export_configs",

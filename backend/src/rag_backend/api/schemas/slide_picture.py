@@ -56,6 +56,12 @@ class KeptPictureResponse(BaseModel):
     credit: PhotoCredit | None = None
 
 
+class KeptCoverResponse(KeptPictureResponse):
+    """A picture kept for a new carousel; ``small`` is an address that holds it."""
+
+    small: str
+
+
 class PhotoChoice(BaseModel):
     """A photo of others that may be used; ``small`` is an address that holds it.
 
@@ -103,6 +109,7 @@ class PhotoRef(BaseModel):
 
 __all__ = [
     "FoundPhotosResponse",
+    "KeptCoverResponse",
     "KeptPictureResponse",
     "PhotoChoice",
     "PhotoRef",

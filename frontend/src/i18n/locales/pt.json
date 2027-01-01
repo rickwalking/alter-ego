@@ -773,7 +773,9 @@
       "companyMonthlyLimit": "{limit, plural, =0 {Sua empresa não pode criar carrosséis agora. Fale com quem convidou você.} one {Este mês a empresa já criou 1 carrossel, o limite do mês. No dia 1 você pode criar mais.} other {Este mês a empresa já criou # carrosséis, o limite do mês. No dia 1 você pode criar mais.}}",
       "companiesLimit": "O estúdio chegou ao limite de hoje. Amanhã você pode criar mais.",
       "picturesNotAChoice": "Este estúdio sempre usa imagens, então não há o que escolher. Atualize a página.",
-      "designTakesNoPictures": "Este design desenha os próprios slides e não usa imagens geradas. Escolha outro design ou crie sem imagens."
+      "designTakesNoPictures": "Este design desenha os próprios slides e não usa imagens geradas. Escolha outro design ou crie sem imagens.",
+      "coverNotAChoice": "Este estúdio escolhe a capa de outro jeito. Recarregue a página e tente de novo.",
+      "coverPhotoGone": "A foto da capa não está mais guardada: ela fica por um dia. Escolha a foto de novo."
     },
     "topBar": {
       "title": "Criar carrossel",
@@ -2786,6 +2788,33 @@
           "description": "Parece foto de reportagem, com gente em situações comuns."
         }
       }
+    },
+    "cover": {
+      "label": "Capa",
+      "hint": "O primeiro slide. Com uma foto, nenhuma imagem é gerada para ele, e você pode trocá-la no editor.",
+      "sources": {
+        "design": {
+          "name": "Como o design faz",
+          "description": "O desenho do design, ou a imagem gerada se você escolheu um estilo."
+        },
+        "person": {
+          "name": "Foto de uma pessoa",
+          "description": "Envie uma foto sua, da equipe ou de quem autorizou.",
+          "title": "Foto de uma pessoa para a capa"
+        },
+        "library": {
+          "name": "Foto de um banco livre",
+          "description": "Procure uma pessoa, um lugar ou um objeto. O autor aparece no slide.",
+          "title": "Foto livre para a capa"
+        }
+      },
+      "choose": "Escolher a foto",
+      "change": "Trocar a foto",
+      "chosen": "A foto escolhida para a capa",
+      "missing": "Falta escolher a foto. Sem ela, deixe a capa como o design faz.",
+      "ready": "Esta foto vai para a capa.",
+      "readyWithAuthor": "Foto de {author}. O nome aparece no slide.",
+      "rights": "Use só uma foto com a autorização de quem aparece nela e de quem a tirou. Para crianças e adolescentes, com a dos responsáveis."
     }
   },
   "services": {
@@ -3200,7 +3229,8 @@
       },
       "pictureTitle": "Imagem",
       "generated": "Voltar à imagem",
-      "drawingHint": "Este slide mostra o desenho do design, não a imagem gerada."
+      "drawingHint": "Este slide mostra o desenho do design, não a imagem gerada.",
+      "coverFailed": "Não foi possível usar esta foto. Tente de novo ou escolha outra."
     },
     "askPicture": {
       "open": "Pedir uma imagem nova",

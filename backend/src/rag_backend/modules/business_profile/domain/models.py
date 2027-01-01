@@ -15,6 +15,7 @@ from typing import Annotated, Literal, Self
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
+from rag_backend.domain.models.slide_look import PhotoCredit, PictureName
 from rag_backend.modules.business_profile.domain.values import (
     AssetName,
     CtaSentence,
@@ -151,12 +152,19 @@ def _unsaid(value: object) -> bool:
     return value is None
 
 
+class CoverPhoto(_ProfilePart):
+    """The photo a person chose for slide 1; ``credit`` when it is one of others."""
+
+    picture: PictureName
+    credit: PhotoCredit | None = Field(default=None, exclude_if=_unsaid)
+
+
 class ProfileVisual(_ProfilePart):
     """The slide template and its brand colors.
 
     ``pictures`` says that a template which draws its own objects shows generated
-    pictures in their place. It is chosen for one carousel, and left out of the stored
-    profile of every other.
+    pictures in their place, and ``cover`` is the photo slide 1 starts with. Both are
+    chosen for one carousel, and left out of the stored profile of every other.
     """
 
     template: Text
@@ -165,6 +173,7 @@ class ProfileVisual(_ProfilePart):
     shades: dict[str, HexColor] = Field(default_factory=dict)
     fonts: ProfileFonts | None = None
     pictures: Literal["generated"] | None = Field(default=None, exclude_if=_unsaid)
+    cover: CoverPhoto | None = Field(default=None, exclude_if=_unsaid)
 
 
 class LocalizedText(_ProfilePart):

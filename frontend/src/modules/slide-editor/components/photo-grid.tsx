@@ -62,8 +62,9 @@ function FoundPhotoItem({
 }
 
 /** What the licence does not cover, and in a company a yes to have understood it. */
-function RightsNote({
+export function RightsNote({
   asks,
+  note,
   known,
   onKnown,
 }: Readonly<RightsNoteProps>): React.ReactElement {
@@ -73,7 +74,7 @@ function RightsNote({
   }
   return (
     <div>
-      <p>{t("rights")}</p>
+      <p>{note ?? t("rights")}</p>
       <label className="flex min-h-11 items-center gap-2 font-semibold lg:min-h-9">
         <input
           type="checkbox"

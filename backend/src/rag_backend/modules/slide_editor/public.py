@@ -12,6 +12,7 @@ from rag_backend.modules.slide_editor.application.checks import (
 from rag_backend.modules.slide_editor.application.closing import (
     following_signature,
 )
+from rag_backend.modules.slide_editor.application.cover_shelf import CoverShelf
 from rag_backend.modules.slide_editor.application.deck import (
     CarouselSource,
     EditorDeck,
@@ -58,6 +59,7 @@ from rag_backend.modules.slide_editor.application.pictures import (
     refuse_gone_pictures,
     small_picture,
     with_credits,
+    write_picture,
 )
 from rag_backend.modules.slide_editor.application.reword import (
     Rewording,
@@ -168,6 +170,7 @@ __all__ = [
     "PICTURE_WISH_MIN_CHARS",
     "TEXT_MAX_CHARS",
     "CarouselSource",
+    "CoverShelf",
     "DraftChangedError",
     "DraftToken",
     "DraftVersion",
@@ -251,4 +254,5 @@ __all__ = [
     "start_rewording",
     "text_limits",
     "with_credits",
+    "write_picture",
 ]

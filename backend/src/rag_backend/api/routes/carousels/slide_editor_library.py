@@ -260,6 +260,11 @@ async def upload_picture(
 ) -> KeptPictureResponse:
     """A JPEG, PNG or WebP of up to 5 MB, written anew without its hidden data."""
     del request
+    return await _kept(carousel, await sent_picture(file))
+
+
+async def sent_picture(file: UploadFile) -> NewPicture:
+    """A picture a person sent, written anew; 400 for anything else."""
     content = await file.read(CREATOR_ASSET_MAX_BYTES + 1)
     mime = normalize_upload_mime(file.content_type)
     sent = CreatorAssetUpload(content, mime, enough=PICTURE_ENOUGH)
@@ -267,9 +272,7 @@ async def upload_picture(
         clean = await asyncio.to_thread(validate_and_normalize_creator_asset, sent)
     except CreatorAssetValidationError as exc:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, detail=exc.code) from exc
-    return await _kept(
-        carousel, NewPicture(clean.webp_bytes, CREATOR_ASSET_FILENAME_SUFFIX)
-    )
+    return NewPicture(clean.webp_bytes, CREATOR_ASSET_FILENAME_SUFFIX)
 
 
-__all__ = ["router"]
+__all__ = ["router", "sent_picture"]

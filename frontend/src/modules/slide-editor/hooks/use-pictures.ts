@@ -29,6 +29,7 @@ import type {
 const CHOICES_KEY = "slide-editor-picture-choices";
 const PHOTOS_KEY = "slide-editor-photos";
 const FILE_FIELD = "file";
+const RIGHTS_FIELD = "rights_known";
 
 /** The pictures of one place, read again each time the list opens. */
 export function usePictureChoices(
@@ -80,18 +81,32 @@ export function useFoundPhotos({
   });
 }
 
+async function upload(
+  projectId: string,
+  file: File,
+  rightsKnown = false,
+): Promise<KeptPicture> {
+  const form = new FormData();
+  form.append(FILE_FIELD, await smallerPhoto(file));
+  if (rightsKnown) {
+    form.append(RIGHTS_FIELD, String(rightsKnown));
+  }
+  return apiUpload(
+    API_ENDPOINTS.SLIDE_EDITOR_PICTURE_UPLOAD(projectId),
+    keptPictureSchema,
+    form,
+  );
+}
+
 async function keep(
   projectId: string,
   wanted: PictureWanted,
 ): Promise<KeptPicture> {
   if (wanted instanceof File) {
-    const form = new FormData();
-    form.append(FILE_FIELD, await smallerPhoto(wanted));
-    return apiUpload(
-      API_ENDPOINTS.SLIDE_EDITOR_PICTURE_UPLOAD(projectId),
-      keptPictureSchema,
-      form,
-    );
+    return upload(projectId, wanted);
+  }
+  if ("file" in wanted) {
+    return upload(projectId, wanted.file, wanted.rightsKnown);
   }
   if ("rightsKnown" in wanted) {
     return apiCall<KeptPicture>(

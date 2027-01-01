@@ -75,6 +75,7 @@ from rag_backend.modules.publishing import (
 )
 from rag_backend.modules.studio_companies import take_carousel
 
+from .company_cover import chosen_cover, copy_cover
 from .content_mode_fields import content_mode_fields
 from .create_hook_photo import bind_hook_photo, check_hook_photo, refuse_library_photo
 from .create_persona import create_persona_id
@@ -136,12 +137,12 @@ async def create_carousel(
     custom-palette UUID) already validated by the schema; a custom palette is resolved
     and snapshotted at generation. New carousels are stamped with their mode's
     presentation policy version (legacy NULL-version rows stay v1), and the wizard's
-    template, persona and quality rubric are stored. The studio's autopilot default
+    template, persona and quality rubric are stored, and a company's cover photo copied. The studio's autopilot default
     applies to it.
     """
     await check_hook_photo(assets, user, request)
     cover = await saved_cover(session, user, request.saved_cover_id)
-    theme = request.theme
+    photo = chosen_cover(request.cover)
     project = CarouselProject(
         topic=request.topic,
         audience=request.audience,
@@ -151,7 +152,7 @@ async def create_carousel(
         generate_images=request.generate_images,
         image_model=request.image_model,
         image_style=request.image_style,
-        theme=theme,
+        theme=request.theme,
         custom_visual_details=request.custom_visual_details,
         presentation_policy_version=create_time_policy_version(request.resolved_mode),
         slide_layout_strategy=request.strategy,
@@ -160,10 +161,11 @@ async def create_carousel(
         rubric_id=await create_rubric_id(session, request),
         **content_mode_fields(request),
     )
-    stamp_chosen_profile(project, request.pictures)
+    stamp_chosen_profile(project, request.pictures, photo)
     freeze_company_theme(project)
     refuse_library_photo(project)
     await take_carousel(session)
+    copy_cover(project, photo)
     created = await repo.create_project(project)
     model = await session.get(CarouselProjectModel, str(created.id))
     if model is not None:

@@ -47,7 +47,7 @@ _NAME = re.compile(
 )
 _FOLDERS = (CHOSEN_PICTURES_DIR, "", EARLIER_PICTURES_DIR)
 _NAME_LENGTH = 32
-_CREDIT_SUFFIX = ".json"
+CREDIT_SUFFIX = ".json"
 _SMALL = (264, 330)
 _SMALL_QUALITY = 70
 _SMALL_URL = "data:image/webp;base64,"
@@ -148,13 +148,18 @@ def keep_picture(project: CarouselProject, new: NewPicture) -> str:
         folder.mkdir(parents=True, exist_ok=True)
     if folder is None or not folder.is_dir():
         raise EditorRefusalError(CODE_WAITING_FOR_PICTURES)
+    return write_picture(folder.parent, new)
+
+
+def write_picture(root: Path, new: NewPicture) -> str:
+    """Write a picture a person chose to the folder ``root``; returns its name."""
     name = hashlib.sha256(new.content).hexdigest()[:_NAME_LENGTH]
     picture = f"{name}{new.suffix}"
-    place = folder.parent / chosen_file(picture)
+    place = root / chosen_file(picture)
     if new.credit is not None:
         credit = new.credit.model_dump_json().encode()
-        _write_once(place.with_suffix(_CREDIT_SUFFIX), credit, folder.parent)
-    _write_once(place, new.content, folder.parent)
+        _write_once(place.with_suffix(CREDIT_SUFFIX), credit, root)
+    _write_once(place, new.content, root)
     return picture
 
 
@@ -166,7 +171,7 @@ def _write_once(place: Path, content: bytes, beside: Path) -> None:
     """
     if place.is_file():
         return
-    place.parent.mkdir(exist_ok=True)
+    place.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=beside) as writing:
         written = Path(writing) / place.name
         written.write_bytes(content)
@@ -178,7 +183,12 @@ def credit_of(project: CarouselProject, name: str) -> PhotoCredit | None:
     file = picture_file(project, name)
     if file is None or file.parent.name != CHOSEN_PICTURES_DIR:
         return None
-    credit = file.with_suffix(_CREDIT_SUFFIX)
+    return credit_beside(file)
+
+
+def credit_beside(file: Path) -> PhotoCredit | None:
+    """The credit kept beside a chosen picture, if it has one."""
+    credit = file.with_suffix(CREDIT_SUFFIX)
     if not credit.is_file():
         return None
     return PhotoCredit.model_validate_json(credit.read_bytes())
@@ -262,9 +272,11 @@ def _small(file: Path, made: int) -> str:
 
 
 __all__ = [
+    "CREDIT_SUFFIX",
     "KeptPicture",
     "NewPicture",
     "carousel_pictures",
+    "credit_beside",
     "credit_of",
     "drawn_picture",
     "keep_picture",
@@ -272,4 +284,5 @@ __all__ = [
     "refuse_gone_pictures",
     "small_picture",
     "with_credits",
+    "write_picture",
 ]

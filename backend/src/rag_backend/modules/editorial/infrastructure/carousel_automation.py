@@ -219,6 +219,7 @@ def hero_image_total(
     from rag_backend.application.services.carousel.image_artwork import (
         list_slides,
         pictured_slides,
+        without_cover_photo,
     )
     from rag_backend.application.services.carousel.nodes.images import (
         filter_image_slides,
@@ -227,8 +228,10 @@ def hero_image_total(
 
     data = [unpack_extras(slide) for slide in slides]
     lists = list_slides(data)
-    artwork = pictured_slides(project, lists) if project is not None else None
-    return len(filter_image_slides(data, artwork))
+    if project is None:
+        return len(filter_image_slides(data))
+    shown = without_cover_photo(project, data)
+    return len(filter_image_slides(shown, pictured_slides(project, lists)))
 
 
 class CarouselAutomationAcl:

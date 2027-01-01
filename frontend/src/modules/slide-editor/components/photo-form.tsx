@@ -7,7 +7,7 @@ import { NeonInput } from "@/components/atoms/neon-input";
 import { PHOTO_NAME } from "../look-constants";
 import type { PhotoFormProps } from "../types-picture";
 
-/** The name of who or what to look for. */
+/** The name of who or what to look for; a form around the dialog stays unsent. */
 export function PhotoForm({
   onSearch,
 }: Readonly<PhotoFormProps>): React.ReactElement {
@@ -22,6 +22,7 @@ export function PhotoForm({
       className="flex flex-col gap-1.5 text-sm"
       onSubmit={(event) => {
         event.preventDefault();
+        event.stopPropagation();
         if (wanted.length >= PHOTO_NAME.min) {
           onSearch(wanted);
         }

@@ -80,6 +80,9 @@ export const PICTURE_SOURCES = [
   "photos",
 ] as const;
 
+/** In the place of a carousel's id: the cover of one that does not exist yet. */
+export const NEW_COVER = "new-cover";
+
 /** The libraries of free photos, beside the places above. */
 export const PHOTO_LIBRARY = "library";
 export const PICTURE_PLACES = [...PICTURE_SOURCES, PHOTO_LIBRARY] as const;

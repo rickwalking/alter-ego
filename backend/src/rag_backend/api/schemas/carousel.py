@@ -34,6 +34,7 @@ from rag_backend.domain.constants.visual_templates import (
     DesignFamily,
     PictureChoice,
 )
+from rag_backend.domain.models.slide_look import PictureName
 
 _ERR_INVALID_IMAGE_MODEL = "image_model must be one of {}, got {!r}"
 _ERR_INVALID_IMAGE_STYLE = "image_style must be one of {}, got {!r}"
@@ -56,7 +57,8 @@ class CarouselProjectCreate(ServerOwnedProfile, ContentModeRequestFields):
     default carousel rubric; null: none). visual_template is the design family that
     draws it; left out or null, the studio's own template does. pictures is what the
     slides of a company show: the drawings of the design (also when left out), or
-    generated pictures in image_style.
+    generated pictures in image_style. cover is the photo a company kept for slide 1;
+    left out or null, the design makes it as always.
     """
 
     topic: str = Field(..., min_length=1, max_length=500)
@@ -75,6 +77,7 @@ class CarouselProjectCreate(ServerOwnedProfile, ContentModeRequestFields):
     rubric_id: UUID | None = None
     visual_template: DesignFamily | None = None
     pictures: PictureChoice | None = None
+    cover: PictureName | None = None
 
     @field_validator("theme")
     @classmethod

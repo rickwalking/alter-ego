@@ -24,6 +24,8 @@ export const pictureChoicesSchema = z.object({
 export const keptPictureSchema = z.object({
   picture: z.string(),
   credit: photoCreditSchema.nullable().default(null),
+  /** An address that holds a small one, for a carousel that does not exist yet. */
+  small: z.string().optional(),
 });
 
 const foundPhotoSchema = z.object({

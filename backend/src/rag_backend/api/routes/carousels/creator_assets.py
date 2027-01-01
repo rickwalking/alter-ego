@@ -126,7 +126,12 @@ def default_output_root(project: CarouselProject) -> Path:
     """Where the project's slides render: its output dir, else the default one."""
     if project.output_dir:
         return Path(project.output_dir).resolve()
-    return (Path(get_settings().carousel_output_dir) / str(project.id)).resolve()
+    return carousels_root() / str(project.id)
+
+
+def carousels_root() -> Path:
+    """The folder with a folder for each carousel."""
+    return Path(get_settings().carousel_output_dir).resolve()
 
 
 def map_validation_error(error: CreatorAssetValidationError) -> HTTPException:
