@@ -113,7 +113,7 @@ A family is also drawn for every company, in its colours (see ADR-0040). To make
   `Brand`. State what is written on what: `moved(brand.strong, BLACK, away_from({sheet: READABLE_LARGE, cream: READABLE}))`.
 - The closing slide ends at `floor_of(slide)`, draws `notice_strip`, and uses `logo` instead of `portrait` when
   `slide.is_logo`.
-- A company has no generated pictures: every composition must hold up without one.
+- A company has no generated pictures unless a person chose them for the carousel (`visual.pictures` in its stored profile): every composition must hold up with and without one.
 
 `tests/integration/test_company_slide_designs_ae0805.py` draws each family for companies with coral, navy, very light, very
 dark, saturated, grey and single colours, with a long name and notice, and without a logo.

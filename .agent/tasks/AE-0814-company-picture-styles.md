@@ -1,6 +1,6 @@
 # AE-0814 — Generated pictures in a chosen style for a company's carousel
 
-Status: In Development
+Status: Review
 Tier: T2
 Priority: High
 Type: Feature
