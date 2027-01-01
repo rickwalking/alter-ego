@@ -25,6 +25,7 @@ FAMILY_TEMPLATES: frozenset[str] = frozenset(get_args(DesignFamily))
 SCENE_TEMPLATES: frozenset[str] = frozenset({
     TEMPLATE_O_VALE_ACENDE,
     TEMPLATE_A_RUA_ABRE,
+    TEMPLATE_ECO,
 })
 """The families that draw every slide themselves: no picture is generated for them."""
 
