@@ -11,6 +11,9 @@ from itertools import pairwise
 
 import pytest
 
+from rag_backend.application.services.carousel.image_artwork import (
+    artwork_slide_numbers,
+)
 from rag_backend.application.services.carousel_template.families.brand import brand_of
 from rag_backend.application.services.carousel_template.families.contract import (
     DrawnSlide,
@@ -44,7 +47,12 @@ from rag_backend.modules.business_profile import new_studio_key
 from rag_backend.modules.studio_companies.domain.answers import StudioAnswers
 from rag_backend.modules.studio_companies.domain.profile import studio_profile
 from tests.support.company_families import company_project
-from tests.support.family_deck import DeckCase, draw_family
+from tests.support.family_deck import (
+    CHOSEN_NAME,
+    DeckCase,
+    draw_family,
+    family_project,
+)
 from tests.support.served_companies import serve_companies
 from tests.support.studio_company import ANSWERS
 
@@ -208,3 +216,16 @@ def test_a_real_deck_names_every_composition() -> None:
     assert names[0] == "chamado"
     assert names[-1] == "volta"
     assert {"camadas", "degraus", "medidas", "voz"} <= set(names)
+
+
+# Scenario: No picture is generated for a design of pure lettering
+def test_no_picture_is_generated_in_the_personal_studio() -> None:
+    assert artwork_slide_numbers(family_project(_ECO)) == frozenset()
+
+
+# Scenario: No picture is generated for a design of pure lettering
+def test_a_chosen_photo_is_still_shown() -> None:
+    look = {"backdrop": {"source": "picture", "picture": CHOSEN_NAME}}
+    page = draw_family(_ECO, replace(DeckCase(), look=look))
+    slides = page.split('<div class="ig-post">')[1:]
+    assert all('class="slide-artwork"' in slide for slide in slides[:-1])

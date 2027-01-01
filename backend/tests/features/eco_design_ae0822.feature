@@ -57,6 +57,11 @@ Feature: The echo design
     Given short and longest texts, in both languages, with and without pictures
     Then every drawn letter lies inside its slide and over no text
 
+  Scenario: No picture is generated for a design of pure lettering
+    Given a carousel with this design
+    Then no slide asks for a generated picture, in the personal studio and for a company
+    And a photo that a person chose in the editor is still shown
+
   Scenario: The colours a company gave
     Given a company made in the studio whose main and accent colour can be read together
     Then both are used exactly as they are
