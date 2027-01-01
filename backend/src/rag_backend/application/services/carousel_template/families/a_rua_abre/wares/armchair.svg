@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 400">
+<path class="s o" d="M56 70Q54 22 104 16L268 10Q314 16 316 64L306 178Q302 208 262 210L98 214Q62 208 60 180Z"/>
+<path class="t" d="M118 44Q188 32 254 42"/>
+<path class="p o" d="M36 122Q12 122 14 148L20 232H52L48 140Q46 124 36 122ZM326 116Q350 116 348 142L342 228H312L314 134Q316 118 326 116Z"/>
+<path class="s o" d="M22 208Q184 172 342 204L326 274Q184 248 38 276Z"/>
+<path class="b" d="M182 264V352M96 372H270M182 340L96 372M182 340L270 372"/>
+<circle class="d" cx="88" cy="380" r="16"/><circle class="d" cx="278" cy="380" r="16"/>
+</svg>

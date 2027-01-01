@@ -61,13 +61,13 @@ describe("the colours of a slide", () => {
     await press("Look");
     color(TEXTS, RED);
     color(ACCENT, BLUE);
-    await waitFor(() => expect(slideStyle("--text")).toBe(RED));
-    expect(slideStyle("--accent")).toBe(BLUE);
-    expect(slideStyle("--item-bg")).toBe("");
+    await waitFor(() => expect(slideStyle("--ink")).toBe(RED));
+    expect(slideStyle("--goiaba-funda")).toBe(BLUE);
+    expect(slideStyle("--boxes")).toBe("");
     await savedAs({ ...NO_COLORS, text: RED, accent: BLUE });
 
     await press(`Remove the color: ${TEXTS}`);
-    await waitFor(() => expect(slideStyle("--text")).toBe(""));
+    await waitFor(() => expect(slideStyle("--ink")).toBe(""));
     await press(`Remove the color: ${ACCENT}`);
     await savedAs(null);
   });

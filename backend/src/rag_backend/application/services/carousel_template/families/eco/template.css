@@ -1,0 +1,41 @@
+.ig-slide-inner{--sky:#f7b2c4;--hill:#7d1a14;--night:#4d0d0b;--echo:#e9a3a0;--cream:#fff3ec;--ink:#5e110d;
+  --ground:var(--sky);--text:var(--ink);--accent:var(--sky);--land:var(--hill);--below:var(--cream);--run:var(--echo);
+  background:var(--ground);color:var(--text)}
+.ground{fill:var(--land)}.night{fill:var(--night)}
+.echo{fill:var(--run)}.call{fill:var(--text)}
+.echo,.call{font-family:"Titan One",sans-serif;font-weight:400}
+.shout{font-kerning:none;font-family:"Six Caps",sans-serif;font-weight:400;font-size:100px}
+.shout{fill:var(--echo)}
+[data-composition="de-pe"] .shout{fill:var(--text)}
+.figure{fill:var(--accent)}
+.wave{fill:none;stroke-width:16;stroke-linecap:round;stroke-linejoin:round}
+.up{stroke:var(--land)}.down{stroke:var(--run)}
+.strike{fill:none;stroke:var(--accent);stroke-width:44;stroke-linecap:round;stroke-linejoin:round}
+.strip{fill:var(--night)}
+.source{color:var(--cream);white-space:nowrap}
+.source,.plain,.item-body{font-family:"Hanken Grotesk",sans-serif;font-weight:600;line-height:1.2}
+.fat,.item-title{font-family:"Titan One",sans-serif;font-weight:400;line-height:.98}
+.tall{font-family:"Six Caps",sans-serif;font-weight:400;line-height:var(--lead,1.22);letter-spacing:.02em;font-kerning:none;text-transform:uppercase}
+.tall.title{transform:scaleX(var(--wide,1))}
+.title,.quoted{color:var(--text);text-wrap:balance}
+.words,.item-body{text-wrap:pretty}
+.low{color:var(--below)}.high{color:var(--text)}
+.cut .slide-artwork{clip-path:var(--shape)}
+
+[data-composition="estreito"],[data-composition="de-pe-virado"],[data-composition="voz"]{--ground:var(--hill);--text:var(--sky);--land:var(--sky);
+  --below:var(--ink);--accent:var(--ink);--run:var(--hill)}
+[data-composition="estreito"] .title{color:var(--cream)}
+[data-composition="riscado"]{--land:var(--night)}
+
+.points,.figures{display:flex;flex-direction:column}
+.feature-item{background:var(--item-bg,none);color:var(--below)}
+.item-title{color:var(--accent)}
+.stat-card{display:flex;align-items:center;background:var(--item-bg,none)}
+.value{transform:scaleX(var(--wide));transform-origin:0 50%;line-height:.96;flex:0 0 var(--first);white-space:nowrap;color:var(--accent)}
+.beside{flex:1;color:var(--below)}
+
+.name,.handle,.site{white-space:nowrap;color:var(--below)}
+.name{color:var(--accent)}
+.closing-avatar{position:absolute;overflow:hidden;border-radius:50%}
+.closing-avatar.logo{border-radius:0}
+.closing-avatar img{width:100%;height:100%;object-fit:cover;display:block}

@@ -11,19 +11,33 @@ import { elementsOf, isAdded } from "./moves";
 
 const SLIDE = ".ig-slide-inner, [data-etiqueta-slide]";
 
-/** What both templates call the colours, so that a change shows before it is saved. */
-const NAMES: Record<keyof SlideColors, string[]> = {
-  text: ["--text", "--ink", "color"],
+type Names = Record<keyof SlideColors, string[]>;
+
+/** The slides of the paper template, which has names of its own for its colours. */
+const ON_PAPER = "[data-etiqueta-slide]";
+
+/**
+ * What the API calls the colours on a slide of the paper template and on every other one,
+ * so that a change shows before it is saved. Only these are ever set or taken away: any
+ * other name in the style of a slide, as the `--ink` of a design, is part of its drawing.
+ */
+const PAPER_NAMES: Names = {
+  text: ["--ink"],
+  accent: ["--goiaba-funda"],
+  boxes: ["--boxes"],
+  ground: ["--ground"],
+};
+const NAMES: Names = {
+  text: ["--text", "color"],
   accent: [
     "--accent",
     "--title-accent",
     "--text-accent",
     "--primary",
     "--number",
-    "--goiaba-funda",
   ],
-  boxes: ["--item-bg", "--boxes"],
-  ground: ["--ground"],
+  boxes: ["--item-bg"],
+  ground: [],
 };
 
 type Drawn = HTMLElement | SVGElement;
@@ -40,7 +54,9 @@ function put(element: Drawn, name: string, value: string | null): void {
 
 function tint(each: Drawn, own: PartColors): void {
   for (const part of ITEM_COLORS) {
-    NAMES[part].forEach((name) => put(each, name, own[part]));
+    [...NAMES[part], ...PAPER_NAMES[part]].forEach((name) =>
+      put(each, name, own[part]),
+    );
   }
 }
 
@@ -67,9 +83,10 @@ export function showColors(page: Document, { look }: DrawingContent): void {
     return;
   }
   const chosen = look.colors ?? NO_COLORS;
-  const parts = Object.keys(NAMES) as (keyof SlideColors)[];
+  const names = slide.matches(ON_PAPER) ? PAPER_NAMES : NAMES;
+  const parts = Object.keys(names) as (keyof SlideColors)[];
   parts.forEach((part) =>
-    NAMES[part].forEach((name) => put(slide, name, chosen[part])),
+    names[part].forEach((name) => put(slide, name, chosen[part])),
   );
   showItems(page, look);
 }

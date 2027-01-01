@@ -1042,6 +1042,18 @@
         "legenda_de_filme": {
           "name": "Legenda de filme",
           "desc": "Fotos de ponta a ponta com legendas de cinema e créditos no final. Para histórias."
+        },
+        "o_vale_acende": {
+          "name": "O vale acende",
+          "desc": "Um vale desenhado que vai do entardecer ao amanhecer e acende uma janela por vez. Para qualquer assunto."
+        },
+        "a_rua_abre": {
+          "name": "A rua abre",
+          "desc": "Uma rua de lojas desenhada, com o título na placa e o texto na vitrine. Começa fechada e termina aberta. Para qualquer assunto."
+        },
+        "eco": {
+          "name": "Eco",
+          "desc": "Só letras: uma linha de morros atravessa os slides e a palavra-chave ecoa nela. Para uma ideia forte."
         }
       }
     }

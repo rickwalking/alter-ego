@@ -191,9 +191,10 @@ class OpenEditor:
         engine = build_editorial_workflow_service(self.request)
         state = await engine.get_workflow_state(str(self.deck.project.id)) or {}
         try:
-            return open_deck(replace(self.deck.source, state=dict(state)))
+            deck = open_deck(replace(self.deck.source, state=dict(state)))
         except EditorRefusalError:
             return None
+        return None if deck.finished else deck
 
 
 def keeps_texts(deck: EditorDeck, runs: StepRuns) -> bool:

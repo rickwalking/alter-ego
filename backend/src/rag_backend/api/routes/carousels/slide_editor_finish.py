@@ -81,8 +81,7 @@ async def finish_slides(
             raise EditorRefusalError(CODE_SLIDES_NOT_APPROVED)
         refuse_unfinished(editor.deck, opened.slides)
         edited = edited_records(editor, opened)
-        if edited:
-            await drafts.finish(opened.token, opened.slides, str(editor.user.id))
+        await _close_draft(editor, opened, edited)
         if editor.deck.finished:
             withdrawn = await _make_files(editor, opened, edited)
             return FinishSlidesResponse(
@@ -90,6 +89,21 @@ async def finish_slides(
             )
     await decide_step(deciding, REVIEW_ACTION_APPROVE, edited)
     return FinishSlidesResponse(outcome="review_continues")
+
+
+async def _close_draft(
+    editor: OpenEditor, opened: OpenDraft, edited: EditedSlides
+) -> None:
+    """Close the draft with its edits, or with the approvals of unchanged slides.
+
+    Those approvals count for this decision only, not for the pictures that a later
+    review may ask for. On a finished carousel no edit means no decision.
+    """
+    user_id = str(editor.user.id)
+    if edited:
+        await editor.drafts.finish(opened.token, opened.slides, user_id)
+    elif not editor.deck.finished:
+        await editor.drafts.hand_over(opened.token, user_id)
 
 
 def _refuse_before_pictures(editor: OpenEditor) -> None:

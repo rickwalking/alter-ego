@@ -12,7 +12,10 @@ from rag_backend.application.services.carousel.presentation_policy_types import 
 )
 from rag_backend.application.services.carousel.project_policy import project_policy
 from rag_backend.domain.constants.presentation_policy import LOOK_FULL_PICTURE
-from rag_backend.domain.constants.visual_templates import TEMPLATE_ETIQUETA
+from rag_backend.domain.constants.visual_templates import (
+    SCENE_TEMPLATES,
+    TEMPLATE_ETIQUETA,
+)
 from rag_backend.domain.models import CarouselProject
 from rag_backend.modules.business_profile import carousel_profile
 
@@ -20,8 +23,10 @@ from rag_backend.modules.business_profile import carousel_profile
 def artwork_slide_numbers(project: CarouselProject) -> frozenset[int] | None:
     """The slide numbers that get artwork, or None for the legacy rule.
 
-    A template that draws its own objects takes no generated artwork.
+    A template or a design family that draws its own objects takes no generated artwork.
     """
+    if project.visual_template in SCENE_TEMPLATES:
+        return frozenset()
     if carousel_profile(project).visual.template == TEMPLATE_ETIQUETA:
         return frozenset()
     try:

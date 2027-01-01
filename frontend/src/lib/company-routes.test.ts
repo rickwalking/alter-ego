@@ -2,6 +2,7 @@
 import { readdirSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { SLIDE_DESIGNS } from "@/constants/slide-designs";
 import {
   companyRoute,
   isCompanyPage,
@@ -19,6 +20,7 @@ const PORTRAITS = [
   "/studio-team/story.webp",
   "/studio-team/writing.webp",
 ];
+const DESIGN_PREVIEWS = SLIDE_DESIGNS.map((design) => design.preview);
 const API_PREFIX = "/api/";
 
 const COMPANY = [
@@ -108,8 +110,37 @@ describe("the pages and files of a company deployment", () => {
       ...slides,
       "/company-icon.svg",
       "/seguros-de-vida-mark.svg",
+      ...[...DESIGN_PREVIEWS].sort(byName),
       ...PORTRAITS,
     ]);
+  });
+
+  // Scenario: Every studio sees the picture of every design
+  it.each(DESIGN_PREVIEWS)("serves the design picture %s", (preview) => {
+    expect(publicFiles()).toContain(preview);
+    expect(companyRoute(preview)).toBeNull();
+    expect(studioHostRoute(preview)).toBe("open");
+  });
+
+  // Scenario: Every studio sees the picture of every design
+  it("opens the same files on the studio's own address", () => {
+    const files = publicFiles();
+    expect(files.filter((file) => studioHostRoute(file) === "open")).toEqual(
+      files.filter((file) => companyRoute(file) === null),
+    );
+  });
+
+  // Scenario: Every studio sees the picture of every design
+  it.each([
+    "/slide-designs/eco.png",
+    "/slide-designs/eco.webp.html",
+    "/slide-designs/more/eco.webp",
+    "/slide-designs/..%2Fabout-pedro.webp",
+    "/slide-designs/../about-pedro.webp",
+    "/more/slide-designs/eco.webp",
+  ])("does not open %s along with the design pictures", (path) => {
+    expect(companyRoute(path)).toBe("missing");
+    expect(studioHostRoute(path)).toBe("missing");
   });
 
   // Scenario: Every studio has the page and its pictures

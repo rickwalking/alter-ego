@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 220">
+<path class="s o" d="M20 186C14 130 40 108 96 104C120 40 170 18 240 20C306 22 336 58 350 104C408 108 444 130 442 186Z"/>
+<path class="glass o" stroke-width="10" d="M130 104Q146 54 214 50L216 104ZM240 50Q300 54 314 104H242Z"/>
+<path class="ld" stroke-width="9" d="M228 110L230 180M250 132H274M40 146H72"/><circle class="c o" stroke-width="9" cx="414" cy="144" r="15"/>
+<circle class="n o" cx="112" cy="180" r="34"/><circle class="p" cx="112" cy="180" r="15"/><circle class="n o" cx="350" cy="180" r="34"/><circle class="p" cx="350" cy="180" r="15"/>
+</svg>

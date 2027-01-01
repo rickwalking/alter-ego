@@ -26,7 +26,7 @@ const COMPANY_PAGES = [
 
 /** The files it has, by exact name. */
 const COMPANY_FILES =
-  /^\/(robots\.txt|company-icon\.svg|seguros-de-vida-mark\.svg|studio-team\/\w+\.webp|business-profiles\/[\w-]+\/\w+\.webp)$/;
+  /^\/(robots\.txt|company-icon\.svg|seguros-de-vida-mark\.svg|studio-team\/\w+\.webp|slide-designs\/[\w-]+\.webp|business-profiles\/[\w-]+\/\w+\.webp)$/;
 
 /**
  * The pages of a company the personal installation serves. The others show the

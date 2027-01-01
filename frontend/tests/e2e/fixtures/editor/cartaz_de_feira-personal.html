@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="pt" data-family="cartaz_de_feira">
+<head>
+<meta charset="UTF-8">
+<title>Bolo de fubá</title>
+<link href="https://fonts.googleapis.com/css2?family=Knewave&amp;display=block" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400..800&amp;display=block" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1080px;font-synthesis:none}
+.ig-slide-inner{position:relative;width:1080px;height:1350px;
+  overflow:hidden;isolation:isolate}
+.ig-slide-inner.ig-slide-inner{--px:1px}
+.shapes{position:absolute;inset:0;width:100%;height:100%;display:block}
+[data-block],.place,.tag{position:absolute;transform-origin:0 0}
+.tag{z-index:4;font-family:Arial,sans-serif}
+[data-block] strong,.item-title strong,.item-body strong{font-weight:inherit}
+.slide-artwork{position:absolute;inset:0;overflow:hidden}
+.slide-artwork img{width:100%;height:100%;object-fit:cover;object-position:50% 45%;
+  display:block}
+.slide-artwork .slide-presentation{position:absolute;inset:0;z-index:0}
+[data-whole] .slide-artwork img{object-fit:contain}
+.ig-slide-inner .look-credit{display:var(--credit-show,block)}
+.ig-slide-inner .look-credit,.cover-card-credit{position:absolute;z-index:3;right:auto;
+  left:var(--credit-left,0);top:var(--credit-top,0);max-width:var(--credit-width,620px);
+  padding:5px 14px;background:rgba(0,0,0,.72);color:#fff;
+  font:400 20px/1.25 Arial,sans-serif;
+  white-space:normal;writing-mode:horizontal-tb;transform:none}
+.cover-card-credit{left:0;top:0}
+@media (min-width:2000px){body{width:2160px}.ig-slide-inner{zoom:2}}
+.ig-slide-inner{--y:#ffd21f;--r:#d3201a;--g:#0f6b3c;--cream:#fff3c9;--ink:#23180f;
+  --ground:var(--y);--text:var(--ink);--accent:var(--r);background:var(--ground);color:var(--text)}
+.yellow{fill:var(--y);color:var(--y)}.red{fill:var(--r);color:var(--r)}
+.strip{fill:var(--ink)}.source{color:var(--cream);white-space:nowrap;
+  font-family:"Baloo 2",sans-serif;font-weight:700;line-height:1.16}
+.green{fill:var(--g);color:var(--g)}
+.shapes .brush{fill:currentColor}
+.brush,.item-title{font-family:Knewave,cursive;font-weight:400;line-height:.95}
+.bold,.item-body{font-family:"Baloo 2",sans-serif;font-weight:700;line-height:1.16}
+.title{text-wrap:balance}
+.words,.item-body{text-wrap:pretty}
+[data-composition="numero"] .shapes .brush{color:var(--accent)}
+
+[data-composition="capa"],[data-composition="capa-preco"]{--ground:var(--y)}
+[data-composition="capa-preco"]{--ground:var(--g)}
+[data-composition="capa-preco"] .title,[data-composition="fecho"] .title{text-align:center}
+[data-composition^="capa"] .words{color:var(--cream)}
+
+[data-composition="numero"]{--ground:var(--r)}
+[data-composition="numero"] .words{color:var(--cream)}
+
+[data-composition="faixa"]{--ground:var(--r);--text:var(--cream);--accent:var(--y)}
+[data-composition="faixa"] .title{color:var(--accent)}
+
+[data-composition="placa"]{--ground:var(--g);--text:var(--cream)}
+[data-composition="placa"] .title{color:var(--ink)}
+
+[data-composition="tabela"]{--ground:var(--g)}
+[data-composition="tabela"] .title{color:var(--accent)}
+[data-composition="tabela"] .words{color:var(--cream)}
+.points{display:flex;flex-direction:column}
+.feature-item{position:relative;background:var(--item-bg,none)}
+.item-body{margin-top:10px}
+.item-body:first-child{margin-top:0}
+.in-a-row .feature-item{display:flex;align-items:baseline;gap:16px;white-space:nowrap}
+.in-a-row .item-title,.in-a-row .item-body{line-height:.8;margin:0;padding:.075em 0}
+.leader{flex:1;min-width:20px;border-bottom:9px dotted var(--accent)}
+
+[data-composition="passos"]{--ground:var(--g);--text:var(--cream);--accent:var(--y)}
+[data-composition="passos"] .title,[data-composition="passos"] .item-title{color:var(--accent)}
+.step{position:absolute;right:calc(100% + 26px);top:50%;translate:0 -50%;color:var(--accent)}
+
+[data-composition="precos"]{--ground:var(--g)}
+.prices{display:flex;flex-direction:column;gap:34px}
+.stat-card{display:flex;gap:20px;align-items:center;
+  background:var(--item-bg,none)}
+.said{flex:none;max-width:410px;width:max-content}
+.value{color:var(--accent);white-space:nowrap}
+
+[data-composition="aspas"]{--ground:var(--r);--text:var(--cream);--accent:var(--y)}
+[data-composition="aspas"] .title{color:var(--accent)}
+
+[data-composition="fecho"]{--ground:var(--g);--text:var(--cream)}
+[data-composition="fecho"] .title{color:var(--accent)}
+.name{color:var(--y);white-space:nowrap}
+.handle,.site{white-space:nowrap}
+.closing-avatar{position:absolute;overflow:hidden}
+.closing-avatar img{width:100%;height:100%;object-fit:cover;display:block}
+</style>
+</head>
+<body>
+<div class="ig-post"><div class="ig-slide"><div class="ig-slide-inner" data-composition="capa"><div class="place" style="left:0px;top:0px;width:1080px;height:781px"><div class="slide-artwork"><img src="images/slide_1.jpg" alt="Bolo de fubá solou?" /><div class="slide-presentation"></div></div></div><h2 class="brush title" data-block data-room="327" style="left:62px;top:831px;width:958px;rotate:-3deg;font-size:172px"><slide-text data-edit="heading">Bolo de fubá solou?</slide-text></h2><p class="bold words" data-block data-room="58" style="left:62px;top:1254px;width:956px;font-size:50px"><slide-text data-edit="body">Freguesa, aqui ninguém mais erra.</slide-text></p><div class="tag" style="left:62px;top:66px"><div class="slide-presentation-copy"></div></div></div></div></div>
+<div class="ig-post"><div class="ig-slide"><div class="ig-slide-inner" data-composition="tabela" style="--credit-left:0px;--credit-top:1288px;--credit-width:620px"><div class="place" style="left:0px;top:944px;width:1080px;height:406px"><div class="slide-artwork"><img src="images/slide_2.jpg" alt="Pra não solar" /><div class="slide-presentation"></div></div></div><h2 class="brush title" data-block data-room="144" style="left:62px;top:120px;width:956px;rotate:-3deg;font-size:152px"><slide-text data-edit="heading">Pra não solar</slide-text></h2><div class="points in-a-row" data-block data-room="601" style="left:62px;top:315px;width:956px;gap:74px"><div class="feature-item"><div class="item-title" style="font-size:96px"><slide-text data-edit="summary_points[0].title">Forno</slide-text></div><i class="leader"></i><div class="item-body" style="font-size:58px"><slide-text data-edit="summary_points[0].body">quente antes</slide-text></div></div><div class="feature-item"><div class="item-title" style="font-size:96px"><slide-text data-edit="summary_points[1].title">Ovos</slide-text></div><i class="leader"></i><div class="item-body" style="font-size:58px"><slide-text data-edit="summary_points[1].body">fora da geladeira</slide-text></div></div><div class="feature-item"><div class="item-title" style="font-size:96px"><slide-text data-edit="summary_points[2].title">Fermento</slide-text></div><i class="leader"></i><div class="item-body" style="font-size:58px"><slide-text data-edit="summary_points[2].body">por último</slide-text></div></div><div class="feature-item"><div class="item-title" style="font-size:96px"><slide-text data-edit="summary_points[3].title">Porta</slide-text></div><i class="leader"></i><div class="item-body" style="font-size:58px"><slide-text data-edit="summary_points[3].body">só abre no fim</slide-text></div></div></div><div class="tag" style="left:62px;top:934px"><div class="slide-presentation-copy"></div></div></div></div></div>
+<div class="ig-post"><div class="ig-slide"><div class="ig-slide-inner" data-composition="numero" style="--credit-left:0px;--credit-top:1288px;--credit-width:620px"><div class="place" style="left:-90px;top:882px;width:690px;height:620px;rotate:-3deg"><div class="slide-artwork"><img src="images/slide_3.jpg" alt="Medir no olho" /><div class="slide-presentation"></div></div></div><p class="bold words" data-block data-room="278" style="left:642px;top:896px;width:390px;font-size:60px"><slide-text data-edit="body">Uma colher a mais de fubá já pesa a massa.</slide-text></p><h2 class="brush title" data-block data-room="327" style="left:432px;top:272px;width:608px;rotate:-3deg;font-size:172px"><slide-text data-edit="heading">Medir no olho</slide-text></h2><div class="tag" style="left:62px;top:790px"><div class="slide-presentation-copy"></div></div></div></div></div>
+<div class="ig-post"><div class="ig-slide"><div class="ig-slide-inner" data-composition="faixa" style="--credit-left:0px;--credit-top:1288px;--credit-width:620px"><div class="place" style="left:0px;top:639px;width:1080px;height:711px"><div class="slide-artwork"><img src="images/slide_4.jpg" alt="Bater demais" /><div class="slide-presentation"></div></div></div><h2 class="brush title" data-block data-room="372" style="left:62px;top:133px;width:956px;rotate:-3deg;font-size:196px"><slide-text data-edit="heading">Bater demais</slide-text></h2><p class="bold words" data-block data-room="67" style="left:62px;top:540px;width:956px;font-size:58px"><slide-text data-edit="body">Misture só até a farinha sumir.</slide-text></p><div class="tag" style="left:62px;top:629px"><div class="slide-presentation-copy"></div></div></div></div></div>
+<div class="ig-post"><div class="ig-slide"><div class="ig-slide-inner" data-composition="placa"><div class="place" style="left:-20px;top:-30px;width:1120px;height:854px"><div class="slide-artwork"><img src="images/slide_5.jpg" alt="Forno frio" /><div class="slide-presentation"></div></div></div><h2 class="brush title" data-block data-room="160" style="left:62px;top:887px;width:900px;rotate:-3deg;font-size:168px"><slide-text data-edit="heading">Forno frio</slide-text></h2><p class="bold words" data-block data-room="139" style="left:62px;top:1121px;width:956px;font-size:60px"><slide-text data-edit="body">Ligue o forno antes de separar os ovos.</slide-text></p><div class="tag" style="left:62px;top:66px"><div class="slide-presentation-copy"></div></div></div></div></div>
+<div class="ig-post"><div class="ig-slide"><div class="ig-slide-inner" data-composition="passos"><div class="place" style="left:0px;top:0px;width:1080px;height:253px"><div class="slide-artwork"><img src="images/slide_6.jpg" alt="Faça assim" /><div class="slide-presentation"></div></div></div><h2 class="brush title" data-block data-room="142" style="left:62px;top:293px;width:956px;rotate:-3deg;font-size:150px"><slide-text data-edit="heading">Faça assim</slide-text></h2><div class="points" data-block data-room="802" style="left:212px;top:486px;width:806px;gap:54px"><div class="feature-item"><b class="brush step" style="font-size:156px">1</b><div class="item-title" style="font-size:92px"><slide-text data-edit="features[0].title">Peneire</slide-text></div><div class="item-body" style="font-size:54px"><slide-text data-edit="features[0].body">Fubá e farinha juntos.</slide-text></div></div><div class="feature-item"><b class="brush step" style="font-size:156px">2</b><div class="item-title" style="font-size:92px"><slide-text data-edit="features[1].title">Misture</slide-text></div><div class="item-body" style="font-size:54px"><slide-text data-edit="features[1].body">Líquidos primeiro.</slide-text></div></div><div class="feature-item"><b class="brush step" style="font-size:156px">3</b><div class="item-title" style="font-size:92px"><slide-text data-edit="features[2].title">Asse</slide-text></div><div class="item-body" style="font-size:54px"><slide-text data-edit="features[2].body">Quarenta minutos a 180.</slide-text></div></div><div class="feature-item"><b class="brush step" style="font-size:156px">4</b><div class="item-title" style="font-size:92px"><slide-text data-edit="features[3].title">Espere</slide-text></div><div class="item-body" style="font-size:54px"><slide-text data-edit="features[3].body">Dez minutos na forma.</slide-text></div></div></div><div class="tag" style="left:62px;top:66px"><div class="slide-presentation-copy"></div></div></div></div></div>
+<div class="ig-post"><div class="ig-slide"><div class="ig-slide-inner" data-composition="precos" style="--credit-show:none"><h2 class="brush title" data-block data-room="133" style="left:62px;top:118px;width:956px;rotate:-3deg;font-size:140px"><slide-text data-edit="heading">Quanto rende</slide-text></h2><div class="prices" data-block data-room="917" style="left:62px;top:303px;width:956px;gap:47px"><div class="stat-card" style="height:217px"><div class="brush value" style="font-size:228px"><slide-text data-edit="stats[0].value">12</slide-text></div><i class="leader"></i><div class="said"><div class="bold" style="font-size:52px"><slide-text data-edit="stats[0].label">fatias</slide-text></div></div></div><div class="stat-card" style="height:209px"><div class="brush value" style="font-size:220px"><slide-text data-edit="stats[1].value">R$ 9</slide-text></div><i class="leader"></i><div class="said"><div class="bold" style="font-size:52px"><slide-text data-edit="stats[1].label">de custo</slide-text></div></div></div><div class="stat-card" style="height:135px"><div class="brush value" style="font-size:142px"><slide-text data-edit="stats[2].value">40 min</slide-text></div><i class="leader"></i><div class="said"><div class="bold" style="font-size:52px"><slide-text data-edit="stats[2].label">de forno</slide-text></div></div></div><div class="stat-card" style="height:217px"><div class="brush value" style="font-size:228px"><slide-text data-edit="stats[3].value">3x</slide-text></div><i class="leader"></i><div class="said"><div class="bold" style="font-size:52px"><slide-text data-edit="stats[3].label">na semana</slide-text></div></div></div></div><div class="tag" style="left:62px;top:1230px"><div class="slide-presentation-copy"></div></div></div></div></div>
+<div class="ig-post"><div class="ig-slide"><div class="ig-slide-inner" data-composition="aspas" style="--credit-show:none"><h2 class="brush title" data-block data-room="106" style="left:62px;top:350px;width:956px;rotate:-3deg;font-size:112px"><slide-text data-edit="heading">Quem ensinou</slide-text></h2><p class="bold words" data-block data-room="297" style="left:62px;top:634px;width:956px;font-size:128px">Bolo bom é bolo sem pressa.</p><p class="bold words" data-block data-room="51" style="left:62px;top:953px;width:956px;font-size:44px">Dona Zefa</p><div class="tag" style="left:62px;top:14px"><div class="slide-presentation-copy"></div></div></div></div></div>
+<div class="ig-post"><div class="ig-slide"><div class="ig-slide-inner" data-composition="fecho"><h2 class="brush title" data-block data-room="559" style="left:137px;top:245px;width:790px;rotate:-3deg;font-size:196px"><slide-text data-edit="closing_line">Qual foi o seu erro?</slide-text></h2><div class="closing-avatar" style="left:705px;top:990px;width:350px;height:350px;clip-path:polygon(175px 0px, 199px 39px, 232px 19px, 244px 55px, 285px 44px, 281px 86px, 316px 94px, 305px 128px, 342px 146px, 313px 175px, 347px 205px, 305px 222px, 319px 258px, 281px 264px, 285px 306px, 244px 295px, 231px 328px, 199px 311px, 175px 345px, 151px 311px, 115px 339px, 106px 295px, 68px 302px, 69px 264px, 26px 261px, 45px 222px, 15px 203px, 37px 175px, 8px 146px, 45px 128px, 23px 88px, 69px 86px, 68px 48px, 106px 55px, 116px 14px, 151px 39px)"><img src="images/face.jpg" alt="" /></div><div class="brush name" data-block data-room="110" style="left:62px;top:1058px;width:566px;font-size:116px">Dona Célia</div><div class="bold handle" data-block data-room="53" style="left:62px;top:1180px;width:566px;font-size:46px">@donacelia.bolos</div><div class="bold site" data-block data-room="46" style="left:62px;top:1246px;width:566px;font-size:40px">exemplo.com.br</div><div class="tag" style="left:62px;top:66px"><div class="slide-presentation-copy"></div></div></div></div></div>
+</body>
+</html>

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 580">
+<path class="glass glow" d="M112 118L10 574H212L160 118Z"/>
+<path class="ln" stroke-width="20" d="M60 574L70 60Q72 22 118 26L142 32"/><path class="ld" stroke-width="7" d="M60 574L70 60Q72 22 118 26L142 32"/><path class="lp" stroke-width="7" d="M66 552L74 80"/>
+<path class="d o" d="M96 88L112 34L168 38L180 92Z"/><path class="glass o" stroke-width="9" d="M108 92H170Q166 122 140 122Q112 122 108 92Z"/>
+</svg>

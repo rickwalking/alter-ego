@@ -2875,7 +2875,10 @@
                 "enum": [
                   "cartaz_de_feira",
                   "parede_de_numeros",
-                  "legenda_de_filme"
+                  "legenda_de_filme",
+                  "o_vale_acende",
+                  "a_rua_abre",
+                  "eco"
                 ],
                 "type": "string"
               },
@@ -15127,7 +15130,15 @@
                   "Big Shoulders Display",
                   "Familjen Grotesk",
                   "League Gothic",
-                  "Cabin"
+                  "Cabin",
+                  "Fraunces",
+                  "Atkinson Hyperlegible",
+                  "Lilita One",
+                  "Barlow",
+                  "Gochi Hand",
+                  "Titan One",
+                  "Six Caps",
+                  "Hanken Grotesk"
                 ],
                 "type": "string"
               },

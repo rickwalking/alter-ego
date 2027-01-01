@@ -24,9 +24,12 @@ from rag_backend.application.services.carousel_template.families.brand import (
     BLACK,
     WHITE,
     Brand,
+    Rule,
+    are_alike,
     away_from,
     darker,
     lighter,
+    most_like,
     moved,
 )
 from rag_backend.application.services.carousel_template.families.contract import (
@@ -46,11 +49,19 @@ from rag_backend.application.services.carousel_template.families.foot import (
     notice_strip,
     source_strip,
 )
+from rag_backend.application.services.carousel_template.families.number_row import (
+    NumberRow,
+)
 from rag_backend.application.services.carousel_template.families.signing import (
     NOBODY,
     logo,
     portrait,
     signed_line,
+    signed_up,
+)
+from rag_backend.application.services.carousel_template.families.spoken import (
+    bold_parts,
+    plain_text,
 )
 from rag_backend.application.services.carousel_template.families.type_fit import (
     Face,
@@ -64,6 +75,7 @@ from rag_backend.application.services.carousel_template.families.type_fit import
 from rag_backend.application.services.carousel_template.readable_color import (
     READABLE,
     READABLE_LARGE,
+    contrast_of,
     mixed,
 )
 
@@ -83,16 +95,21 @@ __all__ = [
     "FamilySlide",
     "ItemSizes",
     "Look",
+    "NumberRow",
     "Picture",
     "Place",
     "Point",
     "Quote",
     "Room",
+    "Rule",
     "SetText",
     "SlideFamily",
     "SlideKind",
     "Type",
+    "are_alike",
     "away_from",
+    "bold_parts",
+    "contrast_of",
     "credit_place",
     "darker",
     "drawing",
@@ -108,11 +125,14 @@ __all__ = [
     "logo",
     "low_credit",
     "mixed",
+    "most_like",
     "moved",
     "notice_strip",
     "picture_block",
+    "plain_text",
     "portrait",
     "signed_line",
+    "signed_up",
     "source_strip",
     "text_block",
 ]

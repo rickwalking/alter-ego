@@ -11,7 +11,7 @@ from __future__ import annotations
 import colorsys
 import math
 from collections.abc import Callable, Iterable, Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from rag_backend.application.services.carousel_template.readable_color import (
     contrast_of,
@@ -20,6 +20,7 @@ from rag_backend.application.services.carousel_template.readable_color import (
 from rag_backend.application.services.carousel_template.theme_mode import (
     relative_luminance,
 )
+from rag_backend.domain.constants.visual_templates import ETIQUETA_ACCENT
 from rag_backend.domain.models import CarouselProject
 from rag_backend.modules.business_profile import carousel_profile
 
@@ -44,7 +45,8 @@ class Brand:
 
     ``deep`` is a dark ground, ``bright`` a loud light one, ``strong`` a loud dark one,
     ``accent`` the same colour where it lies on a dark ground, ``pale`` a soft light one
-    and ``paper`` the lightest.
+    and ``paper`` the lightest. ``own`` is the accent as the company gave it, where its
+    profile says which one that is, else ``bright`` or, for a mere tint, ``accent``.
     """
 
     deep: str
@@ -53,6 +55,7 @@ class Brand:
     accent: str
     pale: str
     paper: str
+    own: str
 
 
 Tones = Callable[[Brand], Mapping[str, str]]
@@ -132,7 +135,8 @@ def brand_from(colors: Iterable[str]) -> Brand:
     accent = min(lit, key=lambda each: (_apart(each, second), each), default=second)
     soft = [each for each in known if each not in {bright, accent}]
     pale = _loudest(soft, _PALE) or mixed(deep, WHITE, _PALE_TINT)
-    return Brand(deep, bright, strong, accent, pale, paper)
+    own = bright if bright in known else accent
+    return Brand(deep, bright, strong, accent, pale, paper, own)
 
 
 def brand_of(project: CarouselProject) -> Brand | None:
@@ -140,7 +144,9 @@ def brand_of(project: CarouselProject) -> Brand | None:
     visual = carousel_profile(project).visual
     if not visual.palette:
         return None
-    return brand_from([*visual.palette.values(), *visual.shades.values()])
+    brand = brand_from([*visual.palette.values(), *visual.shades.values()])
+    given = visual.palette.get(ETIQUETA_ACCENT)
+    return brand if given is None else replace(brand, own=given.lower())
 
 
 def moved(color: str, towards: str, enough: Rule) -> str:
@@ -152,6 +158,16 @@ def moved(color: str, towards: str, enough: Rule) -> str:
 def darker(color: str, most: float) -> str:
     """``color``, at most as light as ``most``."""
     return moved(color, BLACK, lambda each: relative_luminance(each) <= most)
+
+
+def are_alike(first: str, second: str, within: float = _SAME) -> bool:
+    """Whether two colours look like one, or are ``within`` a distance up to 442."""
+    return _apart(first, second) < within
+
+
+def most_like(color: str, others: Iterable[str]) -> str | None:
+    """The one of ``others`` that looks most like ``color``; None without any."""
+    return min(others, key=lambda each: _apart(color, each), default=None)
 
 
 def lighter(color: str, least: float) -> str:
@@ -176,12 +192,15 @@ __all__ = [
     "BLACK",
     "WHITE",
     "Brand",
+    "Rule",
     "Tones",
+    "are_alike",
     "away_from",
     "brand_css",
     "brand_from",
     "brand_of",
     "darker",
     "lighter",
+    "most_like",
     "moved",
 ]
