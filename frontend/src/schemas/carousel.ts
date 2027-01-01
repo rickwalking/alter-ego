@@ -185,6 +185,8 @@ export const carouselCreateRequestSchema = z
     strategy: z.string().max(50).optional(),
     /** A design family; without one the studio design draws the slides. */
     visual_template: z.enum(DESIGN_FAMILY_VALUES).optional(),
+    /** What a company's slides show; its design's own drawings without one. */
+    pictures: z.enum(["drawn", "generated"]).optional(),
     custom_visual_details: z.string().max(500).nullable().optional(),
     /** Content mode and the "Ponto de Vista" inputs (ADR-0021). */
     content_mode: z.enum(CONTENT_MODE_VALUES).optional(),

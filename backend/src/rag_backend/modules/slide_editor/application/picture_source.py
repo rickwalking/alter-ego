@@ -11,6 +11,7 @@ from dataclasses import dataclass
 
 from rag_backend.application.services.carousel.image_artwork import (
     artwork_slide_numbers,
+    would_show_picture,
 )
 from rag_backend.application.services.carousel.picture_wishes import (
     direction_of,
@@ -112,6 +113,16 @@ def refuse_without_pictures(deck: EditorDeck) -> None:
         raise EditorRefusalError(CODE_WAITING_FOR_PICTURES)
 
 
+def refuse_without_place(deck: EditorDeck, slide: SlideWork) -> None:
+    """Refuse a picture for a slide of a list or the last one, which would not show it.
+
+    Only the company's own template has such slides.
+    """
+    shown = (e for e in deck.slide_data([slide]) if e.slide_number == slide.index)
+    if not all(would_show_picture(deck.project, each) for each in shown):
+        raise EditorRefusalError(CODE_DRAWS_ITS_OWN)
+
+
 def slide_wish(deck: EditorDeck, slide: SlideWork, asked: PictureRequest) -> SlideWish:
     """The wish of ``asked`` with everything there is to know about its slide."""
     texts = next(iter(slide.texts.values()), {})
@@ -128,6 +139,7 @@ def slide_wish(deck: EditorDeck, slide: SlideWork, asked: PictureRequest) -> Sli
 __all__ = [
     "ShownPicture",
     "refuse_without_pictures",
+    "refuse_without_place",
     "shown_picture",
     "slide_wish",
 ]

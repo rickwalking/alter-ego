@@ -2671,7 +2671,7 @@
         "type": "object"
       },
       "CarouselProjectCreate": {
-        "description": "Request body that creates a carousel project.\n\ntheme is a root key, \"auto\" or a custom-palette UUID (36 chars), stored as a string\nreference in a varchar(64) column. rubric_id is the quality rubric (left out: the\ndefault carousel rubric; null: none). visual_template is the design family that\ndraws it; left out or null, the studio's own template does.",
+        "description": "Request body that creates a carousel project.\n\ntheme is a root key, \"auto\" or a custom-palette UUID (36 chars), stored as a string\nreference in a varchar(64) column. rubric_id is the quality rubric (left out: the\ndefault carousel rubric; null: none). visual_template is the design family that\ndraws it; left out or null, the studio's own template does. pictures is what the\nslides of a company show: the drawings of the design (also when left out), or\ngenerated pictures in image_style.",
         "properties": {
           "audience": {
             "maxLength": 500,
@@ -2767,6 +2767,21 @@
               }
             ],
             "title": "Persona Id"
+          },
+          "pictures": {
+            "anyOf": [
+              {
+                "enum": [
+                  "drawn",
+                  "generated"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pictures"
           },
           "pov_format": {
             "anyOf": [

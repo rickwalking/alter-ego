@@ -8,6 +8,7 @@ from rag_backend.modules.business_profile import (
     CarouselProfileError,
     CompanyChoiceError,
     ModeNotOfferedError,
+    PictureChoiceError,
     PublicationRefusal,
     PublicationRefusedError,
     audit_refused_request,
@@ -25,7 +26,7 @@ def _subject(request: Request) -> str:
 
 
 def _status(refusal: CarouselProfileError) -> int:
-    if isinstance(refusal, ModeNotOfferedError):
+    if isinstance(refusal, ModeNotOfferedError | PictureChoiceError):
         return status.HTTP_422_UNPROCESSABLE_CONTENT
     if isinstance(refusal, CompanyChoiceError):
         return status.HTTP_403_FORBIDDEN
@@ -33,7 +34,7 @@ def _status(refusal: CarouselProfileError) -> int:
 
 
 async def carousel_profile_handler(request: Request, exc: Exception) -> JSONResponse:
-    """422 for a mode the profile does not offer, 403 for a refused company choice.
+    """422 for what the studio does not offer, 403 for a refused company choice.
 
     Any other refusal is a 409: the carousel is not this deployment's.
 

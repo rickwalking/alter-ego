@@ -1,8 +1,12 @@
 import { fallbackNiche } from "@/app/dashboard/create/helpers";
-import { IMAGE_MODELS, IMAGE_STYLES } from "@/constants/create";
 import { STUDIO_DESIGN, type SlideDesign } from "@/constants/slide-designs";
 import type { BusinessProfile } from "@/schemas/business-profile";
 import type { CarouselCreateRequest } from "@/schemas/carousel";
+import {
+  NO_PICTURES,
+  picturesRequest,
+  type CompanyPictures,
+} from "./company-pictures";
 
 const AUTO_THEME = "auto";
 
@@ -17,6 +21,8 @@ export interface CompanyForm {
   mode: CompanyMode | undefined;
   /** Empty for the company's usual design. */
   design: SlideDesign;
+  /** Empty for the design's own drawings. */
+  pictures: CompanyPictures;
 }
 
 /** The formats the profile offers, in the profile's order. */
@@ -34,6 +40,7 @@ export function initialCompanyForm(profile: BusinessProfile): CompanyForm {
     audience: profile.audience ?? "",
     mode: modes.find((mode) => mode === profile.default_mode) ?? modes[0],
     design: STUDIO_DESIGN,
+    pictures: NO_PICTURES,
   };
 }
 
@@ -55,8 +62,7 @@ export function companyCreateRequest(form: CompanyForm): CarouselCreateRequest {
     audience: form.audience.trim(),
     niche: fallbackNiche(form.topic),
     theme: AUTO_THEME,
-    image_model: IMAGE_MODELS.OPENAI,
-    image_style: IMAGE_STYLES.FLAT_EDITORIAL,
+    ...picturesRequest(form.pictures, form.design),
     content_mode: form.mode,
     ...(form.design !== STUDIO_DESIGN && { visual_template: form.design }),
   };

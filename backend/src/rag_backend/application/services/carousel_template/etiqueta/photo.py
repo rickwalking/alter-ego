@@ -1,10 +1,11 @@
-"""A photo a person chose, as a paper print in the place of the drawn object."""
+"""A chosen photo or a generated picture, as a paper print in the object's place."""
 
 from __future__ import annotations
 
 import html
 from collections.abc import Mapping
 from dataclasses import dataclass
+from pathlib import Path
 
 from rag_backend.application.services.carousel_template.etiqueta.type_fit import (
     BODY_FACE,
@@ -15,6 +16,8 @@ from rag_backend.application.services.carousel_template.moved_parts import drawn
 from rag_backend.application.services.carousel_template.picture_css import (
     picture_rules,
 )
+from rag_backend.domain.constants.carousel import SHARED_IMAGES_DIR_NAME
+from rag_backend.domain.models import CarouselProject
 from rag_backend.domain.models.slide_look import SlideLook
 
 _LEFT, _WIDTH = 84, 912
@@ -24,6 +27,12 @@ _CREDIT_SIZES = (24, 22, 20, 18, 16)
 _FIT = 0.94
 _TURNS = (-1.4, 1.2)
 _PLACE = ".print-photo"
+_GENERATED = SHARED_IMAGES_DIR_NAME + "/slide_{}.jpg"
+
+PICTURE_ATTRIBUTE = "data-picture"
+PICTURE_SHOWN, PICTURE_MISSING, PICTURE_PUT_ASIDE = "shown", "missing", "drawn"
+"""What a slide that is to show a picture does: show it, lack it, or show the drawing
+because a person preferred it."""
 
 PHOTO_RULES = """
 .print{position:absolute;--px:1px}
@@ -44,12 +53,6 @@ class PrintedPhoto:
     turn: float = 0
 
 
-def shows_photo(slide: Mapping[str, object]) -> bool:
-    """Whether a person chose a photo for the slide."""
-    look = drawn_look(slide)
-    return look is not None and look.picture_file is not None
-
-
 def slide_photo(
     slide: Mapping[str, object], number: int, language: str
 ) -> PrintedPhoto | None:
@@ -62,9 +65,38 @@ def slide_photo(
     return PrintedPhoto(look.picture_file, words, _TURNS[number % len(_TURNS)])
 
 
-def photo_style(name: str, look: SlideLook | None) -> str:
+def generated_photo(
+    project: CarouselProject, slide: Mapping[str, object], number: int
+) -> PrintedPhoto | None:
+    """The picture generated for the slide; None until there is one.
+
+    Nor for a slide whose drawing a person preferred.
+    """
+    look = drawn_look(slide)
+    name = _GENERATED.format(number)
+    if look is not None and look.hides_picture:
+        return None
+    if not project.output_dir or not (Path(project.output_dir) / name).is_file():
+        return None
+    return PrintedPhoto(name, turn=_TURNS[number % len(_TURNS)])
+
+
+def picture_mark(slide: Mapping[str, object], photo: PrintedPhoto | None) -> str:
+    """The attribute of a slide that is to show a picture."""
+    look = drawn_look(slide)
+    found = PICTURE_MISSING if photo is None else PICTURE_SHOWN
+    if look is not None and look.hides_picture:
+        found = PICTURE_PUT_ASIDE
+    return f' {PICTURE_ATTRIBUTE}="{found}"'
+
+
+def photo_style(
+    name: str, look: SlideLook | None, photo: PrintedPhoto | None = None
+) -> str:
     """The stylesheet of the photo's place, light and filter on the slide ``name``."""
-    if look is None or look.backdrop is None or look.picture_file is None:
+    if look is None or look.backdrop is None:
+        return ""
+    if look.picture_file is None and photo is None:
         return ""
     rules = picture_rules(name, (_PLACE,), look.backdrop)
     return f"<style>\n{rules}</style>" if rules else ""
@@ -110,9 +142,12 @@ def photo_print(photo: PrintedPhoto, room: tuple[float, float]) -> str:
 
 __all__ = [
     "PHOTO_RULES",
+    "PICTURE_ATTRIBUTE",
+    "PICTURE_MISSING",
     "PrintedPhoto",
+    "generated_photo",
     "photo_print",
     "photo_style",
-    "shows_photo",
+    "picture_mark",
     "slide_photo",
 ]

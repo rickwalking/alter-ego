@@ -12,7 +12,7 @@ from rag_backend.application.services.carousel.artifact_path_safety import (
     resolve_confined_slide_image,
 )
 from rag_backend.application.services.carousel.image_artwork import (
-    artwork_slide_numbers,
+    pictured_slides,
 )
 from rag_backend.application.services.carousel.nodes.images import IMAGE_SLIDE_TYPES
 from rag_backend.application.services.pictures.version import picture_version
@@ -23,6 +23,7 @@ from rag_backend.domain.constants.final_review_checks import (
     BLANK_PICTURE_SAMPLE_PX,
     POINT_PICTURE_BLANK,
 )
+from rag_backend.domain.constants.news_quotes import PRESENTATION_PT_KEY
 from rag_backend.domain.constants.playwright_geometry import (
     VIOLATION_SLIDE_ARTWORK_MISSING,
 )
@@ -33,6 +34,7 @@ from rag_backend.domain.models.slide_look import LOOK_KEY, look_of
 Record = Mapping[str, object]
 _INDEX, _TYPE = "slide_index", "slide_type"
 _SLIDE_FILE = "slide_{}.jpg"
+_LISTS = ("summary_points", "features")
 _GREY = "L"
 _REMEMBERED_PICTURES = 512
 _MESSAGES = {
@@ -57,11 +59,19 @@ def _is_plain(picture_now: tuple[Path, str | None]) -> bool:
     )
 
 
-def _needs_picture(project: CarouselProject, record: Record) -> bool:
-    numbers = artwork_slide_numbers(project)
+def _lists_points(record: Record) -> bool:
+    words = record.get(PRESENTATION_PT_KEY)
+    return isinstance(words, Mapping) and any(words.get(each) for each in _LISTS)
+
+
+def _due(project: CarouselProject, records: Sequence[Record]) -> list[Record]:
+    """The records of the slides that are to show a picture."""
+    indexes = (each.get(_INDEX) for each in records if _lists_points(each))
+    lists = {index for index in indexes if isinstance(index, int)}
+    numbers = pictured_slides(project, lists)
     if numbers is None:
-        return record.get(_TYPE) in IMAGE_SLIDE_TYPES
-    return record.get(_INDEX) in numbers
+        return [each for each in records if each.get(_TYPE) in IMAGE_SLIDE_TYPES]
+    return [each for each in records if each.get(_INDEX) in numbers]
 
 
 def _picture_code(root: Path, record: Record) -> str | None:
@@ -92,7 +102,7 @@ def picture_points(
     carousel has no folder to look in, and ``OSError`` for a file that cannot be read:
     then nothing is known.
     """
-    due = [record for record in records if _needs_picture(project, record)]
+    due = _due(project, records)
     if not due:
         return []
     root = Path(project.output_dir or "")

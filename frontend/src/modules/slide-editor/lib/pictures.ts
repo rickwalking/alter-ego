@@ -1,6 +1,6 @@
 import type { SlidePictures } from "@/schemas/slide-editor";
 import { PICTURES } from "../constants";
-import { drawsItsOwn, hasPicturePlace } from "./live-look";
+import { drawsItsOwn, hasPicturePlace, printsPicture } from "./live-look";
 import type { EditorView, PicturePlace, SlidesStep } from "../types";
 
 /** Whether the pictures are on the way and nobody has to do anything. */
@@ -34,6 +34,11 @@ export function takesPictures(view: EditorView): boolean {
 /** Whether the slide on the page has no picture of its own to go back to. */
 export function hasNoOwnPicture(view: EditorView): boolean {
   return drawsItsOwn(bodyOnPage(view));
+}
+
+/** Whether the slide on the page shows a generated picture or, if wanted, its drawing. */
+export function canGoBackToDrawing(view: EditorView): boolean {
+  return printsPicture(bodyOnPage(view));
 }
 
 /** What the page says in the place of the picture of `slide`; null when it is there. */

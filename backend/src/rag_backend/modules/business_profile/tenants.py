@@ -12,6 +12,7 @@ from collections.abc import Callable, Collection
 from sqlalchemy import ColumnElement, Select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from rag_backend.domain.constants.visual_templates import PictureChoice
 from rag_backend.domain.models import CarouselProject
 from rag_backend.infrastructure.config.settings import Settings
 from rag_backend.modules.business_profile import bootstrap
@@ -22,6 +23,9 @@ from rag_backend.modules.business_profile.application.chosen_company import (
     chosen_company_key,
     chosen_studio_profile,
     works_as_member,
+)
+from rag_backend.modules.business_profile.application.picture_choice import (
+    with_pictures,
 )
 from rag_backend.modules.business_profile.application.resolver import (
     BusinessProfileResolver,
@@ -145,12 +149,16 @@ def refuse_tenant_carousel(carousel: ProfiledCarousel) -> None:
         raise NotInCompanyError
 
 
-def stamp_chosen_profile(project: CarouselProject) -> None:
+def stamp_chosen_profile(
+    project: CarouselProject, pictures: PictureChoice | None = None
+) -> None:
     """Freeze the chosen profile on a new carousel, before it is stored.
 
-    Raises ``ModeNotOfferedError`` when the profile does not publish its mode.
+    Raises ``ModeNotOfferedError`` when the profile does not publish its mode, and a
+    ``PictureChoiceError`` when its slides cannot show the ``pictures`` asked for.
     """
-    bootstrap.carousel_profiles().stamp(project, chosen_profile())
+    profile = with_pictures(chosen_profile(), project, pictures)
+    bootstrap.carousel_profiles().stamp(project, profile)
 
 
 def chosen_carousels() -> ColumnElement[bool]:

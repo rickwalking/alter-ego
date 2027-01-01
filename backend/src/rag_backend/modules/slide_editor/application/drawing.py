@@ -27,6 +27,10 @@ from rag_backend.application.services.carousel_template.css.export_canvas import
 from rag_backend.application.services.carousel_template.css.export_pov import (
     pov_export_css,
 )
+from rag_backend.application.services.carousel_template.etiqueta.photo import (
+    PICTURE_ATTRIBUTE,
+    PICTURE_MISSING,
+)
 from rag_backend.application.services.carousel_template.etiqueta.type_fit import (
     HAND_FACE,
     HEADING_FACE,
@@ -70,6 +74,9 @@ _NEON_SLIDE, _ETIQUETA_SLIDE = ".ig-slide-inner", "[data-etiqueta-slide]"
 _COLOR = re.compile(r"#[0-9a-f]{6}$")
 _HEAD_END = "</head>"
 _PICTURE_SOURCE = re.compile(r'(<img\b[^>]*?\bsrc=")([^"]+)(")')
+_DRAWN_INSTEAD = re.compile(
+    rf'data-etiqueta-slide="(\d+)"[^>]* {PICTURE_ATTRIBUTE}="{PICTURE_MISSING}"'
+)
 _SLIDE_PICTURE = re.compile(rf"{SHARED_IMAGES_DIR_NAME}/slide_(\d+)\.jpg$")
 
 
@@ -131,7 +138,11 @@ class Painter:
                 )
                 page = page.replace(font_data_uri(font), address)
             return Drawing(
-                page, _ETIQUETA_SLIDE, backgrounds=False, palette=self._palette()
+                page,
+                _ETIQUETA_SLIDE,
+                without_picture=tuple(map(int, _DRAWN_INSTEAD.findall(page))),
+                backgrounds=False,
+                palette=self._palette(),
             )
         rules = f"<style>{EXPORT_CANVAS_CSS}{pov_export_css(hd=False)}</style>"
         return Drawing(

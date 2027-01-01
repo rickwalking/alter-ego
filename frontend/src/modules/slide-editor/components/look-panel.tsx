@@ -57,7 +57,7 @@ export function LookPanel({
           <NeonButton
             variant="outline"
             className="h-11 lg:h-9"
-            onClick={() => editing.restyleAll(slide)}
+            onClick={() => editing.restyleAll(slide, hasPicture)}
           >
             {t("useOnAll")}
           </NeonButton>

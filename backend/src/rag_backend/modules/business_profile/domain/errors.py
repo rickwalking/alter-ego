@@ -7,9 +7,11 @@ from rag_backend.modules.business_profile.constants import (
     ERR_COMPANY_CHOICE_REFUSED,
     ERR_COMPANY_NOT_SERVED,
     ERR_COMPANY_PAUSED,
+    ERR_DESIGN_TAKES_NO_PICTURES,
     ERR_FOREIGN_PROFILE,
     ERR_MODE_NOT_OFFERED,
     ERR_NOT_IN_COMPANY,
+    ERR_PICTURES_NOT_A_CHOICE,
     ERR_PUBLICATION_REFUSED,
     ERR_UNUSABLE_SNAPSHOT,
 )
@@ -65,6 +67,22 @@ class ModeNotOfferedError(CarouselProfileError):
     code = ERR_MODE_NOT_OFFERED
 
 
+class PictureChoiceError(CarouselProfileError):
+    """The carousel cannot choose what its slides show."""
+
+
+class PicturesNotAChoiceError(PictureChoiceError):
+    """The studio's template always shows pictures, so there is nothing to choose."""
+
+    code = ERR_PICTURES_NOT_A_CHOICE
+
+
+class DesignTakesNoPicturesError(PictureChoiceError):
+    """The design family draws every slide itself."""
+
+    code = ERR_DESIGN_TAKES_NO_PICTURES
+
+
 class CompanyChoiceError(CarouselProfileError):
     """The request may not work as the company it asks for."""
 
@@ -106,10 +124,13 @@ __all__ = [
     "CompanyChoiceError",
     "CompanyNotServedError",
     "CompanyPausedError",
+    "DesignTakesNoPicturesError",
     "ForeignProfileError",
     "MissingAvatarError",
     "ModeNotOfferedError",
     "NotInCompanyError",
+    "PictureChoiceError",
+    "PicturesNotAChoiceError",
     "PublicationRefusedError",
     "UnusableSnapshotError",
 ]

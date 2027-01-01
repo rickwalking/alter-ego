@@ -771,7 +771,9 @@
       },
       "savedCoverGone": "This saved cover is no longer available. Choose another one.",
       "companyMonthlyLimit": "{limit, plural, =0 {Your company cannot make carousels right now. Talk to whoever invited you.} one {Your company already made 1 carousel this month, the limit of the month. You can make more on the 1st.} other {Your company already made # carousels this month, the limit of the month. You can make more on the 1st.}}",
-      "companiesLimit": "The studio reached today's limit. You can make more tomorrow."
+      "companiesLimit": "The studio reached today's limit. You can make more tomorrow.",
+      "picturesNotAChoice": "This studio always uses pictures, so there is nothing to choose. Reload the page.",
+      "designTakesNoPictures": "This design draws its own slides and uses no generated pictures. Choose another design or create without pictures."
     },
     "topBar": {
       "title": "Create Carousel",
@@ -2719,6 +2721,39 @@
           "8": "Send this to that person."
         }
       }
+    },
+    "pictures": {
+      "label": "Slide pictures",
+      "hint": "Each slide gets its own picture, in the company's colours. The last one has none; in the company's design, neither do lists.",
+      "drawnWhole": "This design draws every slide in full, so it uses no generated pictures.",
+      "noneName": "No generated pictures",
+      "noneDescription": "The design uses its own drawings, as always. You can add photos in the editor.",
+      "styles": {
+        "comic_neon": {
+          "name": "Neon comic",
+          "description": "Comic-book lines and strong lights on a dark ground."
+        },
+        "hyperreal": {
+          "name": "Realistic graphic novel",
+          "description": "Detailed scenes with the force of a graphic novel cover."
+        },
+        "cinematic": {
+          "name": "Film scene",
+          "description": "Looks like a frame of a film, with dramatic light."
+        },
+        "neo_anime": {
+          "name": "Anime",
+          "description": "Characters and places from Japanese animation."
+        },
+        "flat_editorial": {
+          "name": "Editorial illustration",
+          "description": "Simple shapes on a light ground, as in a magazine."
+        },
+        "photo_editorial": {
+          "name": "Editorial photo",
+          "description": "Looks like a press photo, with people in everyday situations."
+        }
+      }
     }
   },
   "privacy": {
@@ -3162,7 +3197,10 @@
         "again": "Ask {name} again",
         "origins": "Photos from:",
         "openverse": "Search made using Openverse, which does not endorse or certify this site."
-      }
+      },
+      "pictureTitle": "Picture",
+      "generated": "Back to the picture",
+      "drawingHint": "This slide shows the design's drawing, not the generated picture."
     },
     "askPicture": {
       "open": "Ask for a new picture",

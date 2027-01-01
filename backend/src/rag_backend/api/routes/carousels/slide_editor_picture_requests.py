@@ -51,6 +51,7 @@ from rag_backend.modules.slide_editor.public import (
     picture_log,
     pictures_left,
     refuse_without_pictures,
+    refuse_without_place,
     shown_picture,
     slide_pictures,
     slide_wish,
@@ -140,6 +141,7 @@ async def ask_picture(
     with named_refusals():
         await asyncio.to_thread(refuse_without_pictures, editor.deck)
         slide = await _slide_of(editor, body.slide_index)
+        refuse_without_place(editor.deck, slide)
         await hold_carousel(db, str(project.id))
         known = await pictures.known()
         shown = await asyncio.to_thread(

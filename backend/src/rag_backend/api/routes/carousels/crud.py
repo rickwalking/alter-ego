@@ -35,6 +35,9 @@ from rag_backend.api.schemas import (
     CarouselProjectListResponse,
     CarouselProjectResponse,
 )
+from rag_backend.application.services.carousel.company_theme import (
+    freeze_company_theme,
+)
 from rag_backend.application.services.carousel.creator_asset_service import (
     CreatorAssetService,
 )
@@ -157,7 +160,8 @@ async def create_carousel(
         rubric_id=await create_rubric_id(session, request),
         **content_mode_fields(request),
     )
-    stamp_chosen_profile(project)
+    stamp_chosen_profile(project, request.pictures)
+    freeze_company_theme(project)
     refuse_library_photo(project)
     await take_carousel(session)
     created = await repo.create_project(project)

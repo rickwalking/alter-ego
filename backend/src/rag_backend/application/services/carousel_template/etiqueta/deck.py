@@ -6,6 +6,9 @@ import html
 from collections.abc import Sequence
 from dataclasses import dataclass, replace
 
+from rag_backend.application.services.carousel.image_artwork import (
+    artwork_slide_numbers,
+)
 from rag_backend.application.services.carousel.presentation_policy_types import (
     PresentationPolicyError,
 )
@@ -57,6 +60,7 @@ _OBJECT, _OBJECT_BELOW, _TAGS, _CHECKLIST, _CTA = (
     "checklist",
     "cta",
 )
+_WITH_OBJECT = frozenset({_OBJECT, _OBJECT_BELOW})
 _COMPOSITION_GROUNDS = {
     _TAGS: (library.LOUCA, library.CEU, library.GOIABA),
     _CHECKLIST: (library.CEU, library.GOIABA, library.LOUCA),
@@ -147,7 +151,7 @@ def _composed(deck: _Deck, slides: Sequence[SlideDict]) -> list[_Plan]:
 
 def _with_object(deck: _Deck, plan: _Plan) -> _Plan:
     """The plan with the object its composition draws, if it draws one."""
-    if plan.composition not in {_OBJECT, _OBJECT_BELOW}:
+    if plan.composition not in _WITH_OBJECT:
         return plan
     request = library.ObjectRequest(plan.role, plan.number, deck.language)
     item = library.chosen_object(plan.slide.get(VISUAL_KEY), request)
@@ -186,13 +190,32 @@ def _default_labels(deck: _Deck) -> tuple[str, ...]:
     return _SEND_TO[deck.language == LANGUAGE_EN]
 
 
-def _labels(deck: _Deck, slide: SlideDict, composition: str) -> tuple[str, ...]:
+def _takes_picture(deck: _Deck, plan: _Plan) -> bool:
+    """Whether a generated picture belongs in the place of the slide's object."""
+    if deck.profile.visual.pictures is None or plan.composition not in _WITH_OBJECT:
+        return False
+    numbers = artwork_slide_numbers(replace(deck.project, slide_count=deck.total))
+    return numbers is None or plan.number in numbers
+
+
+def _photo(deck: _Deck, plan: _Plan) -> photo.PrintedPhoto | None:
+    """What is printed in the place of the object: a chosen photo first."""
+    if plan.composition not in _WITH_OBJECT:
+        return None
+    chosen = photo.slide_photo(plan.slide, plan.number, deck.language)
+    if chosen is not None or not _takes_picture(deck, plan):
+        return chosen
+    return photo.generated_photo(deck.project, plan.slide, plan.number)
+
+
+def _labels(deck: _Deck, plan: _Plan) -> tuple[str, ...]:
     """The handwritten texts the slide's composition draws."""
+    slide, composition = plan.slide, plan.composition
     visual = slide.get(VISUAL_KEY)
     if composition == _CHECKLIST:
         return ()
-    if composition in {_OBJECT, _OBJECT_BELOW}:
-        hidden = photo.shows_photo(slide)
+    if composition in _WITH_OBJECT:
+        hidden = _photo(deck, plan) is not None
         return () if hidden else library.object_labels(visual, deck.language)
     labels = library.label_texts(visual, deck.language)
     if composition == _CTA:
@@ -203,9 +226,9 @@ def _labels(deck: _Deck, slide: SlideDict, composition: str) -> tuple[str, ...]:
     return drawn if any(drawn) else ()
 
 
-def _inner(deck: _Deck, plan: _Plan) -> str:
+def _inner(deck: _Deck, plan: _Plan, shown: photo.PrintedPhoto | None) -> str:
     copy = compositions.copy_of(plan.slide)
-    labels = _labels(deck, plan.slide, plan.composition)
+    labels = _labels(deck, plan)
     if plan.composition == _TAGS:
         return compositions.tags_slide(copy, labels)
     if plan.composition == _CHECKLIST:
@@ -221,15 +244,15 @@ def _inner(deck: _Deck, plan: _Plan) -> str:
             )
         )
     on_top = plan.composition == _OBJECT_BELOW
-    chosen = photo.slide_photo(plan.slide, plan.number, deck.language)
-    if chosen is not None:
-        return compositions.photo_slide(copy, chosen, on_top=on_top)
+    if shown is not None:
+        return compositions.photo_slide(copy, shown, on_top=on_top)
     return compositions.object_slide(copy, plan.item, (deck.language, on_top))
 
 
 def _slide_html(deck: _Deck, plan: _Plan) -> str:
     source = html.escape(_source_line(deck, plan))
-    look = drawn_look(plan.slide)
+    look, shown = drawn_look(plan.slide), _photo(deck, plan)
+    mark = photo.picture_mark(plan.slide, shown) if _takes_picture(deck, plan) else ""
     name = f'[data-etiqueta-slide="{plan.number}"]'
     moves = paper_moves(name, look.moves if look else {})
     colored = item_colors(name, look.parts, on_paper=True) if look else ""
@@ -237,9 +260,9 @@ def _slide_html(deck: _Deck, plan: _Plan) -> str:
     return (
         f'<section class="slide on-{plan.ground}" data-etiqueta-slide="{plan.number}" '
         f'data-composition="{plan.composition}" data-object="{plan.item.key}"'
-        f"{paper_attributes(look)}>"
-        f"{colored_style(colored)}{photo.photo_style(name, look)}"
-        f"{moved_style(moves)}{_inner(deck, plan)}"
+        f"{mark}{paper_attributes(look)}>"
+        f"{colored_style(colored)}{photo.photo_style(name, look, shown)}"
+        f"{moved_style(moves)}{_inner(deck, plan, shown)}"
         f"{added_markup(plan.slide, sized=True)}"
         f'<div class="foot" data-foot><span>{source}</span>'
         f"<span>{counter}</span></div>{GRAIN}</section>"
@@ -251,10 +274,7 @@ def drawn_labels(
 ) -> dict[int, tuple[str, ...]]:
     """Slide number to the handwritten texts its drawing shows."""
     deck = _Deck(project, carousel_profile(project), language, len(slides))
-    return {
-        plan.number: _labels(deck, plan.slide, plan.composition)
-        for plan in _composed(deck, slides)
-    }
+    return {plan.number: _labels(deck, plan) for plan in _composed(deck, slides)}
 
 
 @dataclass(frozen=True)
@@ -267,7 +287,7 @@ class DrawnText:
 
 def _words(deck: _Deck, plan: _Plan) -> DrawnText:
     """The copy and labels of one slide; the last one draws its own sentence."""
-    labels = _labels(deck, plan.slide, plan.composition)
+    labels = _labels(deck, plan)
     added = added_words(plan.slide.get(ADDED_KEY))
     if plan.composition == _CTA:
         sentence = closing_line(plan.slide, deck.project, deck.language)

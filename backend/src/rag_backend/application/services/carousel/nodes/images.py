@@ -22,7 +22,8 @@ from rag_backend.application.services.carousel.editorial_workflow_support import
     publish_workflow_progress,
 )
 from rag_backend.application.services.carousel.image_artwork import (
-    artwork_slide_numbers,
+    list_slides,
+    pictured_slides,
 )
 from rag_backend.application.services.carousel.image_generation_constants import (
     DEFAULT_IMAGE_CONCURRENCY,
@@ -178,6 +179,12 @@ def filter_image_slides(
     if artwork is not None:
         return [s for s in slides if s.slide_number in artwork and s.image_prompt]
     return [s for s in slides if s.slide_type in IMAGE_SLIDE_TYPES and s.image_prompt]
+
+
+def _slides_to_picture(
+    project: CarouselProject, slides: list[SlideData]
+) -> list[SlideData]:
+    return filter_image_slides(slides, pictured_slides(project, list_slides(slides)))
 
 
 def build_initial_status(
@@ -401,9 +408,7 @@ async def _build_image_run_context(
         project.image_model, project.image_style
     )
 
-    slides_with_images = filter_image_slides(
-        config.slides or [], artwork_slide_numbers(project)
-    )
+    slides_with_images = _slides_to_picture(project, config.slides or [])
     total = len(slides_with_images)
     style_label = style_display_name(project.image_model, project.image_style)
     slide_status = build_initial_status(slides_with_images, style_label)

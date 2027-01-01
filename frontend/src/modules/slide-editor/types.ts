@@ -152,7 +152,7 @@ export interface SlideEditing {
   /** Put the background and shade of a slide on every slide. */
   /** One family for every text of every slide; without one, the template's own. */
   fontOnAll: (slide: number, font: SlideFont | undefined) => void;
-  restyleAll: (slide: SlideWork) => void;
+  restyleAll: (slide: SlideWork, hasBackgrounds: boolean) => void;
   approve: (slide: number) => void;
   /** Approve every slide, to be saved next. */
   approveAll: () => void;

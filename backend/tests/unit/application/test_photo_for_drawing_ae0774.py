@@ -20,7 +20,6 @@ from rag_backend.application.services.carousel_template.etiqueta.photo import (
     PrintedPhoto,
     photo_print,
     photo_style,
-    shows_photo,
     slide_photo,
 )
 from rag_backend.domain.models.slide_look import look_of
@@ -165,8 +164,6 @@ def test_neighbours_turn_the_other_way() -> None:
     assert odd == PrintedPhoto(FILE, "Foto: Ana & Rui · CC BY 4.0 (editada)", 1.2)
     assert even is not None
     assert even.turn == -1.4
-    assert shows_photo(slide)
-    assert not shows_photo({})
     assert slide_photo({}, 1, "pt") is None
 
 
