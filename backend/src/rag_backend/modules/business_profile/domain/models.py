@@ -165,6 +165,8 @@ class ProfileVisual(_ProfilePart):
     ``pictures`` says that a template which draws its own objects shows generated
     pictures in their place, and ``cover`` is the photo slide 1 starts with. Both are
     chosen for one carousel, and left out of the stored profile of every other.
+    ``edition`` is how the designs drew a company when its carousel was made. One made
+    before there was a second edition has none, and keeps the look it has.
     """
 
     template: Text
@@ -174,6 +176,7 @@ class ProfileVisual(_ProfilePart):
     fonts: ProfileFonts | None = None
     pictures: Literal["generated"] | None = Field(default=None, exclude_if=_unsaid)
     cover: CoverPhoto | None = Field(default=None, exclude_if=_unsaid)
+    edition: Literal[2] | None = Field(default=None, exclude_if=_unsaid)
 
 
 class LocalizedText(_ProfilePart):

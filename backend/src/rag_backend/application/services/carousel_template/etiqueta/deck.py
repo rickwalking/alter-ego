@@ -20,6 +20,9 @@ from rag_backend.application.services.carousel_template.etiqueta import (
     library,
     photo,
 )
+from rag_backend.application.services.carousel_template.etiqueta.label import (
+    send_field,
+)
 from rag_backend.application.services.carousel_template.etiqueta.styles import (
     GRAIN,
     SHARED_FILTERS,
@@ -94,6 +97,11 @@ class _Deck:
     language: str
     total: int
 
+    @property
+    def is_first_edition(self) -> bool:
+        """Whether the carousel keeps the look from before the designs changed."""
+        return self.profile.visual.edition is None
+
 
 def _roles(project: CarouselProject, total: int) -> dict[int, str]:
     """Slide number to role, from the project's contract sized to this deck."""
@@ -155,7 +163,7 @@ def _with_object(deck: _Deck, plan: _Plan) -> _Plan:
         return plan
     request = library.ObjectRequest(plan.role, plan.number, deck.language)
     item = library.chosen_object(plan.slide.get(VISUAL_KEY), request)
-    return replace(plan, item=item)
+    return replace(plan, item=replace(item, keeps_blank=deck.is_first_edition))
 
 
 def _plan(deck: _Deck, slides: Sequence[SlideDict]) -> list[_Plan]:
@@ -240,7 +248,7 @@ def _inner(deck: _Deck, plan: _Plan, shown: photo.PrintedPhoto | None) -> str:
                 sentence=closing_line(plan.slide, deck.project, deck.language),
                 identity=identity,
                 labels=labels,
-                language=deck.language,
+                field=send_field(labels, deck.language, repeats=deck.is_first_edition),
             )
         )
     on_top = plan.composition == _OBJECT_BELOW

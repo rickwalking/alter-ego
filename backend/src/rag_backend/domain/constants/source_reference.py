@@ -34,6 +34,20 @@ MONTHS_EN = (
     "November",
     "December",
 )
+MONTHS_PT = (
+    "janeiro",
+    "fevereiro",
+    "março",
+    "abril",
+    "maio",
+    "junho",
+    "julho",
+    "agosto",
+    "setembro",
+    "outubro",
+    "novembro",
+    "dezembro",
+)
 COMMON_HOST_PARTS = frozenset({"blog", "news", "docs", "help", "site", "info"})
 _GENERIC = (
     "a acervo an analysis and análise article artigo as author autor base brief "
@@ -54,6 +68,7 @@ __all__ = [
     "GENERIC_SOURCE_WORDS",
     "LOG_PAGE_DETAILS_FAILED",
     "MONTHS_EN",
+    "MONTHS_PT",
     "PAGE_DETAILS_AT_ONCE",
     "PAGE_DETAILS_TIMEOUT_SECONDS",
     "SOURCE_KEY_ADDRESS",

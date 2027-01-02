@@ -44,7 +44,6 @@ from rag_backend.application.services.carousel_template.text_marks import (
     mark_factor,
     mark_width,
 )
-from rag_backend.domain.constants.carousel import LANGUAGE_EN
 
 SLIDE_WIDTH, SLIDE_HEIGHT = 1080, 1350
 _COPY_WIDTH = 912
@@ -351,22 +350,25 @@ def checklist_slide(copy: SlideCopy) -> str:
 
 @dataclass(frozen=True)
 class SignOff:
-    """What the last slide asks, who signs it and what its label says."""
+    """What the last slide asks, who signs it and what its label says.
+
+    ``field`` is the word printed over what is written on the label.
+    """
 
     sentence: str
     identity: SlideIdentity
     labels: tuple[str, ...]
-    language: str
+    field: str = ""
 
 
 def cta_slide(sign: SignOff) -> str:
     """The profile's sentence under one big label, signed with its mark."""
     size = _fit(sign.sentence, _HEADING, Box(_COPY_WIDTH, 290)).size
     esc = html.escape
-    field = ("to" if sign.language == LANGUAGE_EN else "para") if sign.labels else ""
     label = paper_label(
         LabelText(
-            lines=sign.labels[:SIGN_OFF_LINES] or (sign.identity.name,), field=field
+            lines=sign.labels[:SIGN_OFF_LINES] or (sign.identity.name,),
+            field=sign.field,
         ),
         LabelBox(92, 120, 896, 560, -3),
     )

@@ -69,10 +69,15 @@ _ROLE_CYCLE = ("sheet", "folder", "calendar", "notebook")
 
 @dataclass(frozen=True)
 class DrawnObject:
-    """An object of the library and its label texts in one language."""
+    """An object of the library and its label texts in one language.
+
+    ``keeps_blank`` draws a label nobody wrote on, with only its printed name, as the
+    carousels of the first edition have it.
+    """
 
     key: str
     labels: tuple[str, ...] = ()
+    keeps_blank: bool = False
 
 
 @dataclass(frozen=True)
@@ -136,6 +141,8 @@ def draw_object(item: DrawnObject, language: str) -> str:
         )
         text = _at(item.labels, slot["n"])
         if slot["kind"] == _KIND_LABEL:
+            if not text and not item.keeps_blank:
+                return ""
             field = slot.get("en" if language == LANGUAGE_EN else "pt", "")
             return paper_label(
                 LabelText(

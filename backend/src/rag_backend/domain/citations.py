@@ -163,6 +163,25 @@ def keep_known_citations(
     return kept
 
 
+def without_repeated_cover_source(
+    slides: Sequence[dict[str, object]],
+) -> list[dict[str, object]]:
+    """The slides, the first without a source that another one names too.
+
+    The cover speaks for who signs it; the name of somebody else belongs on the slide
+    that gives the fact. A source no other slide names stays.
+    """
+    if not slides:
+        return []
+    first, *rest = slides
+    own = clean_citation(first.get(CITATION_KEY))
+    others = [clean_citation(slide.get(CITATION_KEY)) for slide in rest]
+    named = {each[CITATION_SOURCE_ID] for each in others if each is not None}
+    if own is None or own[CITATION_SOURCE_ID] not in named:
+        return list(slides)
+    return [{key: each for key, each in first.items() if key != CITATION_KEY}, *rest]
+
+
 __all__ = [
     "CITATION_KEY",
     "CITATION_LABEL",
@@ -183,4 +202,5 @@ __all__ = [
     "uncited_positions",
     "usable_label",
     "with_citation",
+    "without_repeated_cover_source",
 ]

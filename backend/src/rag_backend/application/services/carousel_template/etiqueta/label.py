@@ -12,6 +12,7 @@ from rag_backend.application.services.carousel_template.etiqueta.type_fit import
     fit_lines,
     text_width,
 )
+from rag_backend.domain.constants.carousel import LANGUAGE_EN
 
 _INNER = 44
 _INNER_SHARE = 0.12
@@ -22,6 +23,7 @@ _HAND_ROOM = 0.5
 _TWO_LINES = 0.27
 _STRUCK_SHARE = 0.46
 _GAP = 24
+_SAYS_TO = frozenset({"para", "pra", "pro", "to", "for"})
 
 
 @dataclass(frozen=True)
@@ -152,10 +154,22 @@ def paper_label(text: LabelText, box: LabelBox) -> str:
     )
 
 
+def send_field(lines: tuple[str, ...], language: str, *, repeats: bool) -> str:
+    """The word printed over who to send a carousel to; nothing over no name.
+
+    A text that starts with that word itself has it only once, unless it ``repeats``.
+    """
+    first = lines[0].casefold().split(maxsplit=1)[:1] if lines else []
+    if not first or (first[0] in _SAYS_TO and not repeats):
+        return ""
+    return "to" if language == LANGUAGE_EN else "para"
+
+
 __all__ = [
     "LabelBox",
     "LabelText",
     "hand_text",
     "paper_label",
+    "send_field",
     "struck_text",
 ]

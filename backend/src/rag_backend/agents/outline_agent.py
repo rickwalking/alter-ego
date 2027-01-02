@@ -7,7 +7,7 @@ from collections.abc import Callable
 
 from langchain_core.language_models import BaseChatModel
 
-from rag_backend.agents.cited_outline import sized_outline_parser
+from rag_backend.agents.cited_outline import news_sources_prompt, sized_outline_parser
 from rag_backend.agents.input_sanitizer import (
     sanitize_llm_input,
     sanitize_source,
@@ -135,7 +135,9 @@ class OutlineAgent(PovOutlineMixin, OutlineRevisionMixin):
                 "revision_notes": "",
             },
         )
-        full_prompt = f"{instruction.instruction}\n\n{prompt.text}"
+        asked = news_sources_prompt(sizing) if sizing else ""
+        parts = (instruction.instruction, prompt.text, asked)
+        full_prompt = "\n\n".join(part for part in parts if part)
         cached = self._cached_raw(full_prompt, parse)
         if cached is not None:
             return parse(cached)

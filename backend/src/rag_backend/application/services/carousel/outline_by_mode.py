@@ -42,6 +42,7 @@ from rag_backend.domain.citations import (
     citable_ids,
     keep_known_citations,
     numbered_sources,
+    without_repeated_cover_source,
 )
 from rag_backend.domain.constants.carousel import LANGUAGE_PT
 from rag_backend.domain.constants.content_mode import CONTENT_MODE_CURIOSITIES
@@ -54,6 +55,7 @@ from rag_backend.domain.constants.presentation_roles import (
     VIOLATION_CITATION_MISSING,
 )
 from rag_backend.domain.constants.prompt_packs import (
+    PROMPT_PACK_LEGACY,
     PROMPT_PACK_PERSONAL_V1,
     PROMPT_PACK_STUDIO_V1,
     PROMPT_PACK_STUDIO_V2,
@@ -122,6 +124,21 @@ class ModeOutlineRequest:
 
     @property
     def cites_sources(self) -> bool:
+        """True when slides name their sources.
+
+        The contract makes a rule do it. A profile asks it of a news item, where there
+        is a source to name.
+        """
+        wanted = self.brief is not None and self.brief.names_sources
+        return self.must_cite or (wanted and bool(self.citable()))
+
+    def citable(self) -> tuple[str, ...]:
+        """The ids of the sources with a text that can support a fact."""
+        texts = [s.get("content", "") for s in self.workflow_input.sources]
+        return citable_ids(texts)
+
+    @property
+    def must_cite(self) -> bool:
         """True when the contract makes a rule name its source."""
         return (
             self.brief is not None
@@ -137,9 +154,9 @@ class ModeOutlineRequest:
         sources = self.workflow_input.sources
         named = self.brief is not None and _names_origins(self.brief.prompts)
         texts = [with_origin(s) if named else s.get("content", "") for s in sources]
-        if self.cites_sources:
-            return numbered_sources(texts)
-        return texts if named else labelled_texts(sources, LANGUAGE_PT)
+        if not named and not self.must_cite:
+            texts = labelled_texts(sources, LANGUAGE_PT)
+        return numbered_sources(texts) if self.cites_sources else texts
 
 
 def _names_origins(scope: PromptScope) -> bool:
@@ -167,7 +184,7 @@ def known_sources(request: ModeOutlineRequest) -> tuple[str, ...]:
     """The ids the outline may cite; raises when it must cite and has no source."""
     if not request.cites_sources:
         return ()
-    ids = citable_ids([s.get("content", "") for s in request.workflow_input.sources])
+    ids = request.citable()
     if not ids:
         raise ValueError(ERR_SOURCES_REQUIRED)
     return ids
@@ -353,6 +370,8 @@ async def generate_outline_for_mode(
         return outline
     if known:
         outline = keep_known_citations(outline, known)
+    if not request.checks_claims and brief.prompts.pack != PROMPT_PACK_LEGACY:
+        outline = without_repeated_cover_source(outline)
     stamped = normalize_editorial_outline(stamp_outline_roles(outline, brief.policy))
     return attach_hook_and_checks(
         stamped, brief, await _selection(agent, request, brief)

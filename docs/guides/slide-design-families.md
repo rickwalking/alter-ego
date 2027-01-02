@@ -111,6 +111,10 @@ A family is also drawn for every company, in its colours (see ADR-0040). To make
 
 - Every colour in `template.css` is a variable of `.ig-slide-inner`, and `tones` in `family.py` gives each of them from a
   `Brand`. State what is written on what: `moved(brand.strong, BLACK, away_from({sheet: READABLE_LARGE, cream: READABLE}))`.
+- `brand.own` is the accent as the company gave it. Use it for the loud colour, and move it only where a text on it could
+  not be read.
+- A carousel keeps the look it was made with. A new one stores `visual.edition` in its profile; `brand.is_first_edition` is
+  true for one without it. To change how a family that is in use draws a company, keep the earlier tones for those.
 - The closing slide ends at `floor_of(slide)`, draws `notice_strip`, and uses `logo` instead of `portrait` when
   `slide.is_logo`.
 - A company has no generated pictures unless a person chose them for the carousel (`visual.pictures` in its stored profile): every composition must hold up with and without one.

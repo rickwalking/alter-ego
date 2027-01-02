@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Protocol
+from typing import Final, Protocol
 
 from rag_backend.domain.constants.content_mode import DEFAULT_CONTENT_MODE
 from rag_backend.domain.models import CarouselProject
@@ -26,6 +26,17 @@ from rag_backend.modules.business_profile.domain.snapshot import (
     freeze,
     thaw,
 )
+
+_EDITION: Final = 2
+"""How the designs draw a new carousel of a company."""
+
+
+def drawn_anew(profile: BusinessProfile) -> BusinessProfile:
+    """``profile`` for a new carousel; one without colours of its own is left as is."""
+    if not profile.visual.palette:
+        return profile
+    visual = profile.visual.model_copy(update={"edition": _EDITION})
+    return profile.model_copy(update={"visual": visual})
 
 
 class ProfiledCarousel(Protocol):
@@ -58,7 +69,7 @@ class CarouselProfiles:
         ) not in profile.editorial.modes:
             raise ModeNotOfferedError
         project.business_profile_key = profile.key
-        project.business_profile_snapshot = freeze(profile)
+        project.business_profile_snapshot = freeze(drawn_anew(profile))
 
     def read(self, carousel: ProfiledCarousel) -> BusinessProfile:
         """The profile the carousel was created with, refused when not served here.
@@ -103,4 +114,4 @@ class CarouselProfiles:
         return True
 
 
-__all__ = ["CarouselProfiles", "ProfiledCarousel"]
+__all__ = ["CarouselProfiles", "ProfiledCarousel", "drawn_anew"]
