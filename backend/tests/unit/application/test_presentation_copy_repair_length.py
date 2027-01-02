@@ -9,7 +9,6 @@ import pytest
 
 from rag_backend.application.services.carousel.presentation_copy_repair import (
     _strip_heading_from_body,
-    _trim_body_to_budget,
     repair_body_length_and_heading,
 )
 from rag_backend.application.services.carousel.presentation_policy import (
@@ -18,6 +17,9 @@ from rag_backend.application.services.carousel.presentation_policy import (
 from rag_backend.application.services.carousel.presentation_validation import (
     ValidatePayloadCommand,
     validate_slide_payload,
+)
+from rag_backend.application.services.carousel.whole_sentences import (
+    whole_sentences_within,
 )
 from rag_backend.domain.constants.carousel import LANGUAGE_PT
 from rag_backend.domain.constants.carousel_presentation import (
@@ -44,23 +46,24 @@ def policy():
 class TestTrimBodyToBudget:
     def test_keeps_whole_sentences_under_budget(self) -> None:
         """A whole-sentence trim ends on terminal punctuation (no mid-word cut)."""
-        trimmed = _trim_body_to_budget(_THREE_SENTENCES, 220)
+        trimmed = whole_sentences_within(_THREE_SENTENCES, 220)
         assert len(trimmed) <= 220
         assert trimmed.endswith((".", "!", "?"))
         assert "  " not in trimmed
 
-    def test_never_exceeds_budget_even_for_one_giant_sentence(self) -> None:
-        """The input is one 600+ char run with no sentence break; the cut lands on a
-        word boundary, leaving no partial trailing word before the ellipsis.
-        """
-        giant = "palavra " * 80
-        trimmed = _trim_body_to_budget(giant.strip(), 90)
-        assert len(trimmed) <= 90
-        assert trimmed.endswith("…")
-        assert not trimmed[:-1].endswith("palavr")
-
-    def test_short_body_is_returned_unchanged(self) -> None:
-        assert _trim_body_to_budget("Curto e direto.", 220) == "Curto e direto."
+    # Scenario: A single oversized sentence is never cut (AE-0828)
+    def test_one_giant_sentence_is_not_cut(self, policy) -> None:
+        """No sentence fits, so the body stays for the steps that can rewrite it."""
+        giant = ("palavra " * 80).strip()
+        payload = {"slide_type": "content", "heading": "H", "body": giant}
+        found = validate_slide_payload(
+            ValidatePayloadCommand(
+                payload, locale=LANGUAGE_PT, policy=policy, slide_index=3
+            )
+        )
+        assert VIOLATION_BODY_TOO_LONG in {each.code for each in found}
+        repaired = repair_body_length_and_heading(payload, tuple(found), policy)
+        assert repaired["body"] == giant
 
     def test_balances_dangling_markup_after_a_cut(self) -> None:
         body = (
@@ -68,9 +71,8 @@ class TestTrimBodyToBudget:
             "Cada pasta liga ao mesmo repo e evita <strong>stash repetido e "
             "troca de branch que quebra o foco do desenvolvedor distraido</strong>."
         )
-        trimmed = _trim_body_to_budget(body, 70)
-        assert len(trimmed) <= 70
-        assert trimmed.count("<strong>") == trimmed.count("</strong>")
+        trimmed = whole_sentences_within(body, 70)
+        assert trimmed == "Use <strong>git worktree</strong> para isolar contextos."
 
 
 class TestStripHeadingFromBody:

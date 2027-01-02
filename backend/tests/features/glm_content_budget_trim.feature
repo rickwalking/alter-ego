@@ -11,11 +11,11 @@ Feature: Deterministic copy trim for over-budget slide bodies (AE-0286)
     Then the body is shortened to at most the budget
     And it keeps whole sentences where possible (no mid-word cut)
 
-  Scenario: A single oversized sentence falls back to a clean word cut
+  Scenario: A single oversized sentence is never cut (AE-0828)
     Given a body that is one sentence longer than the budget
-    When the repair trims it
-    Then it cuts on a word boundary and ends with an ellipsis
-    And it never exceeds the budget
+    When the repair runs
+    Then the body keeps every word
+    And the validator still reports it as too long
 
   Scenario: Dangling markup is balanced after a cut
     Given a body with an open <strong> tag near the cut point
