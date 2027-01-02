@@ -370,7 +370,45 @@
         "data": "Data"
       }
     },
-    "tryAgain": "Try again"
+    "tryAgain": "Try again",
+    "company": {
+      "about": "Send the company's documents: price lists, manuals, policies, presentations. When someone creates a carousel, the research looks in them for what is about the topic and uses it as a source.",
+      "private": "Only the people of your company and the administrator of the studio see the list. No other company sees or uses what is here. We keep the text of the document, not the file.",
+      "notOfficial": "A company document does not count as an official source. The legal and insurance rules still apply to everything the carousel says.",
+      "list": "Company documents",
+      "count": "{count} of {most}",
+      "pages": "{count, plural, one {# page} other {# pages}}",
+      "ready": "Ready: the next carousels can use it.",
+      "supports": "PDF, TXT or MD, up to {megabytes} MB and {pages} pages",
+      "name": "Document name",
+      "send": "Send document",
+      "reading": "Sending and reading the document. It may take a few seconds.",
+      "sent": "“{name}” is ready to use.",
+      "emptyTitle": "No documents yet",
+      "emptyHint": "Start with a text that answers the most common questions of your customers. Without documents, carousels are researched as always.",
+      "full": "The company has all {count} documents that fit. Remove one to send another.",
+      "failed": "The company's documents could not be loaded.",
+      "retry": "Try again",
+      "refused": {
+        "full": "The company has all {documents} documents that fit. Remove one and send it again.",
+        "tooLarge": "The file is over {megabytes} MB. Send a smaller one or split it into parts.",
+        "kind": "The content is not a PDF or a text, or does not match the file name. Save it again as PDF, TXT or MD (in UTF-8).",
+        "tooLong": "The document is too long: {pages} pages or 200 thousand characters fit. Split it and send one part at a time.",
+        "unreadable": "This PDF could not be opened. It may have a password, be damaged or take too long to read. Save it again without a password and try once more.",
+        "noText": "There is no text in this document. If it was scanned, send a version whose text can be selected.",
+        "tooOften": "Too many documents in a short time. Wait a minute and try again.",
+        "otherStudio": "This window is no longer in the company's studio. Open the company's studio and try again.",
+        "unknown": "The document could not be sent. Try again."
+      },
+      "remove": {
+        "title": "Remove document",
+        "body": "Remove “{name}”? Its text is deleted and this cannot be undone. Carousels already made keep their texts.",
+        "confirm": "Remove",
+        "cancel": "Cancel",
+        "error": "The document could not be removed.",
+        "inUse": "The document could not be removed."
+      }
+    }
   },
   "blog": {
     "title": "Blog",
@@ -2826,6 +2864,12 @@
       "failed": "The company's rubrics could not be read. You can create with the studio's.",
       "retry": "Try again",
       "link": "See and create rubrics (opens in a new tab)"
+    },
+    "documents": {
+      "label": "Use the company's documents",
+      "on": "{count, plural, one {The research looks for the topic in the company's document.} other {The research looks for the topic in the company's # documents.}}",
+      "off": "This carousel is researched without the company's documents.",
+      "link": "See and send documents (opens in another tab)"
     }
   },
   "privacy": {

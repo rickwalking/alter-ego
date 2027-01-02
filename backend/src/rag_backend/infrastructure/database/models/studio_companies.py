@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from datetime import date, datetime
 
-from sqlalchemy import JSON, Boolean, Date, DateTime, ForeignKey, Integer, String
+from sqlalchemy import JSON, Boolean, Date, DateTime, ForeignKey, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column
 from sqlalchemy.sql import func
 
@@ -20,6 +20,7 @@ _KIND_LENGTH = 24
 _NAME_LENGTH = 60
 _EMAIL_LENGTH = 255
 _HASH_LENGTH = 64
+_TITLE_LENGTH = 120
 
 
 class StudioCompanyModel(Base):
@@ -112,7 +113,30 @@ class CompanyRubricModel(Base):
     )
 
 
+class CompanyDocumentModel(Base):
+    """The text of a document a company sent; the file itself is not kept.
+
+    The row is the only copy a search reads, so deleting it removes the document.
+    """
+
+    __tablename__ = "company_documents"
+
+    id: Mapped[str] = mapped_column(String(_ID_LENGTH), primary_key=True)
+    company_key: Mapped[str] = mapped_column(
+        String(_KEY_LENGTH), nullable=False, index=True
+    )
+    title: Mapped[str] = mapped_column(String(_TITLE_LENGTH), nullable=False)
+    kind: Mapped[str] = mapped_column(String(_KIND_LENGTH), nullable=False)
+    pages: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    characters: Mapped[int] = mapped_column(Integer, nullable=False)
+    text: Mapped[str] = mapped_column(Text, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+
+
 __all__ = [
+    "CompanyDocumentModel",
     "CompanyInvitationModel",
     "CompanyLimitsModel",
     "CompanyRubricModel",

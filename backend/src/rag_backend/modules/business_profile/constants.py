@@ -26,6 +26,7 @@ GATE_BLOCKING = "blocking"
 COMPLIANCE_NONE = "none"
 COMPLIANCE_LIFE_INSURANCE = "life_insurance/v1"
 SEED_SOURCE_TYPE = "profile_seed"
+DOCUMENTS_UNUSED = "unused"
 
 AVAILABLE_MODES: frozenset[str] = CONTENT_MODES
 AVAILABLE_PROMPT_PACKS: frozenset[str] = frozenset({

@@ -33,6 +33,10 @@ from rag_backend.domain.citations import (
     clean_citation,
     source_ids,
 )
+from rag_backend.domain.company_documents import (
+    is_company_document,
+    official_texts,
+)
 from rag_backend.domain.constants.carousel import LANGUAGE_EN, LANGUAGE_PT
 from rag_backend.domain.constants.carousel_presentation import (
     SEVERITY_BLOCKER,
@@ -98,7 +102,10 @@ def _strings(value: object) -> Iterator[str]:
 
 
 def _state_sources(state: Mapping[str, object]) -> dict[str, str]:
-    """The stored source texts under the ids a citation uses."""
+    """The stored source texts under the ids a citation uses.
+
+    A document of the company itself is no official source and backs nothing.
+    """
     brief = as_dict(state.get("brief")) or {}
     raw = brief.get("sources")
     given = (
@@ -106,8 +113,17 @@ def _state_sources(state: Mapping[str, object]) -> dict[str, str]:
         if isinstance(raw, list)
         else []
     )
-    texts = [str(each.get("content") or "") for each in given]
+    texts = official_texts(given)
     return dict(zip(source_ids(len(texts)), texts, strict=True))
+
+
+def citable_sources(
+    state: Mapping[str, object], sources: Sequence[dict[str, str]]
+) -> list[dict[str, str]]:
+    """The sources a slide may cite: no document of the company, when it checks claims."""
+    if not checks_claims(state):
+        return list(sources)
+    return [each for each in sources if not is_company_document(each)]
 
 
 def with_cited_sources(
@@ -348,6 +364,7 @@ def cited_passages(state: Mapping[str, object], slides: Sequence[object]) -> str
 __all__ = [
     "add_claims",
     "checks_claims",
+    "citable_sources",
     "cited_passages",
     "claims_block_approval",
     "post_violations",

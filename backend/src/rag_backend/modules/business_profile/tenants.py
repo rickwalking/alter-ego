@@ -37,6 +37,7 @@ from rag_backend.modules.business_profile.application.starter_review import (
 )
 from rag_backend.modules.business_profile.constants import (
     DEFAULT_BUSINESS_PROFILE_KEY,
+    DOCUMENTS_UNUSED,
     ERR_NO_STARTER_KIT,
     ERR_TENANT_NAMES,
 )
@@ -170,6 +171,32 @@ def stamp_chosen_profile(
     """
     profile = with_cover(with_pictures(chosen_profile(), project, pictures), cover)
     bootstrap.carousel_profiles().stamp(project, profile)
+
+
+def leave_documents_out(project: CarouselProject) -> None:
+    """Note on a new carousel that the company's documents are not for it.
+
+    The personal studio has no such documents, so nothing is noted there.
+    """
+    if not is_tenant_carousel(project):
+        return
+    profiles = bootstrap.carousel_profiles()
+    profile = profiles.read(project)
+    sources = profile.sources.model_copy(update={"documents": DOCUMENTS_UNUSED})
+    profiles.stamp(project, profile.model_copy(update={"sources": sources}))
+
+
+def documents_company(carousel: ProfiledCarousel) -> str | None:
+    """The company whose documents the carousel may use, as both were stored.
+
+    None for a carousel of the personal studio, and for one created without them.
+    """
+    if not is_tenant_carousel(carousel):
+        return None
+    profile = bootstrap.carousel_profiles().read(carousel)
+    if profile.sources.documents == DOCUMENTS_UNUSED:
+        return None
+    return carousel_company_key(carousel)
 
 
 def refuse_cover_choice() -> None:
@@ -309,11 +336,13 @@ __all__ = [
     "chosen_carousels",
     "chosen_profile",
     "company_opens",
+    "documents_company",
     "ensure_company_rows",
     "follow_studio_profile",
     "hidden_carousel_ids",
     "is_own_persona",
     "is_tenant_carousel",
+    "leave_documents_out",
     "may_name_own_rubric",
     "names_hidden_carousel",
     "offered_rubrics",

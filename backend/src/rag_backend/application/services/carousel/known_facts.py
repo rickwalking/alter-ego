@@ -9,6 +9,7 @@ from __future__ import annotations
 import re
 from collections.abc import Iterator, Mapping
 
+from rag_backend.domain.company_documents import DOCUMENT_SITE, is_company_document
 from rag_backend.domain.constants.workflow_state_fields import (
     STATE_FIELD_RESEARCH_FINDINGS,
 )
@@ -73,7 +74,8 @@ def known_pages(state: Mapping[str, object]) -> tuple[SourcePage, ...]:
         if own or not text or _ONLY_AN_ADDRESS.fullmatch(text):
             continue
         reference = reference_of(source)
-        pages.append(SourcePage(number, text, reference.site if reference else ""))
+        site = DOCUMENT_SITE if is_company_document(source) else ""
+        pages.append(SourcePage(number, text, reference.site if reference else site))
     return tuple(pages)
 
 

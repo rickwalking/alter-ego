@@ -133,12 +133,21 @@ class SeedSource(_ProfilePart):
     url: HttpsUrl
 
 
+def _unsaid(value: object) -> bool:
+    return value is None
+
+
 class ProfileSources(_ProfilePart):
-    """Where factual claims may come from."""
+    """Where factual claims may come from.
+
+    ``documents`` is set for one carousel, when its person wants it written without the
+    documents of the company, and left out of the stored profile of every other.
+    """
 
     require_citation_per_claim: bool = False
     allowed_domains: tuple[HostName, ...] = ()
     seed: tuple[SeedSource, ...] = ()
+    documents: Literal["unused"] | None = Field(default=None, exclude_if=_unsaid)
 
 
 class ProfileFonts(_ProfilePart):
@@ -146,10 +155,6 @@ class ProfileFonts(_ProfilePart):
 
     type: Text
     hand: Text
-
-
-def _unsaid(value: object) -> bool:
-    return value is None
 
 
 class CoverPhoto(_ProfilePart):
