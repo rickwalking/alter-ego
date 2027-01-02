@@ -17,7 +17,7 @@ Parity with the old Chromium navigation (QA r3 Q5):
 * An answer other than 2xx raises it too: the text of an error page is not a source.
 * Requests carry a realistic browser User-Agent, Accept and Accept-Language.
 * The charset is the header's, else the page's ``<meta charset>`` /
-  ``http-equiv``, else UTF-8 with undecodable bytes replaced.
+  ``http-equiv``, else UTF-8, else Windows-1252.
 * JavaScript never runs: a page that builds its text with JavaScript comes
   back as its static HTML. This is accepted.
 
@@ -66,6 +66,7 @@ from rag_backend.domain.constants.url_safety import (
     RESEARCH_TEXT_MEDIA_TYPES,
     RESOURCE_HINT_PATTERN,
     TEXT_ENCODING_FALLBACK,
+    TEXT_ENCODING_OLD_PAGES,
 )
 
 logger = structlog.get_logger()
@@ -164,12 +165,24 @@ def strip_resource_hints(html: str) -> str:
 
 
 def _decode(raw: bytes, header_charset: str | None) -> str:
-    """Header charset, else the page's ``<meta>``, else UTF-8 (replacing)."""
+    """Header charset, else the page's ``<meta>``, else a guess."""
     for label in (header_charset, _meta_charset(raw)):
         codec = _codec(label)
         if codec is not None:
             return raw.decode(codec, errors=DECODE_ERRORS)
-    return raw.decode(TEXT_ENCODING_FALLBACK, errors=DECODE_ERRORS)
+    return _without_label(raw)
+
+
+def _without_label(raw: bytes) -> str:
+    """A page that does not say its charset and is no UTF-8 is an old Western one.
+
+    The cut at the byte cap may split the last sign, which is no reason to doubt UTF-8.
+    """
+    try:
+        decoder = codecs.getincrementaldecoder(TEXT_ENCODING_FALLBACK)()
+        return decoder.decode(raw, final=len(raw) < RESEARCH_FETCH_MAX_BYTES)
+    except UnicodeDecodeError:
+        return raw.decode(TEXT_ENCODING_OLD_PAGES, errors=DECODE_ERRORS)
 
 
 def _meta_charset(raw: bytes) -> str | None:

@@ -24,7 +24,9 @@ class Home:
 class ResearchToJudge:
     """The topic and its sources; ``wish`` is what a person wrote about them.
 
-    Without a ``home``, sources from any country count the same.
+    Without a ``home``, sources from any country count the same. ``business`` is what
+    the company that signs the carousel does; with it, the judge also says who stands
+    behind each source.
     """
 
     topic: str
@@ -32,14 +34,23 @@ class ResearchToJudge:
     sources: list[dict[str, str]] = field(default_factory=list)
     wish: str = ""
     home: Home | None = None
+    business: str = ""
 
 
 @dataclass(frozen=True)
 class SourceFit:
-    """The 0-based sources about the topic, and searches that could find more."""
+    """The 0-based sources about the topic, and searches that could find more.
+
+    For a company, ``primary``, ``neutral`` and ``rivals`` say who stands behind them,
+    and ``is_ruled`` that a law, a public body or an official count decides the topic.
+    """
 
     about: frozenset[int]
     questions: tuple[str, ...] = ()
+    primary: frozenset[int] = frozenset()
+    neutral: frozenset[int] = frozenset()
+    rivals: frozenset[int] = frozenset()
+    is_ruled: bool = False
 
 
 @dataclass(frozen=True)

@@ -34,7 +34,7 @@ T = TypeVar("T")
 
 AGENT_RESEARCH_JUDGE = "research_judge"
 _DOMAIN, _VERSION, _SETTLE_VERSION = "research_judge", "v1", "v3"
-_HOME_VERSION = "v4"
+_HOME_VERSION, _BUSINESS_VERSION = "v4", "v5"
 _TAGS = MaterialTags(facts="facts", page="page")
 _BEGINNING_CHARS = 700
 _QUESTION_CHARS = 120
@@ -60,12 +60,16 @@ def _variables(request: ResearchToJudge) -> dict[str, object]:
         "brief": _data(request.brief, "brief"),
         "sources": _listed(request.sources),
         "max_questions": MAX_RESEARCH_QUESTIONS,
-        **(asdict(request.home) if request.home else {}),
+        **(asdict(request.home) if request.home else {"country": "", "language": ""}),
     }
 
 
 def _version(request: ResearchToJudge) -> str:
     return _HOME_VERSION if request.home else _VERSION
+
+
+def _fit_version(request: ResearchToJudge) -> str:
+    return _BUSINESS_VERSION if request.business else _version(request)
 
 
 def _object(raw: str) -> dict[str, object]:
@@ -95,6 +99,18 @@ def _questions(raw: object) -> tuple[str, ...]:
     cleaned = [" ".join(text.replace('"', " ").split()) for text in texts]
     short = [text[:_QUESTION_CHARS] for text in cleaned if text]
     return tuple(dict.fromkeys(short))[:MAX_RESEARCH_QUESTIONS]
+
+
+def _fit(raw: str, count: int) -> SourceFit:
+    data = _object(raw)
+    return SourceFit(
+        about=_positions(data.get("about"), count),
+        questions=_questions(data.get("questions")),
+        primary=_positions(data.get("primary") or [], count),
+        neutral=_positions(data.get("neutral") or [], count),
+        rivals=_positions(data.get("rivals") or [], count),
+        is_ruled=data.get("ruled") is True,
+    )
 
 
 def _corrections(raw: object) -> tuple[str, ...]:
@@ -128,21 +144,20 @@ class ResearchJudge:
         self._llm = llm
 
     async def fit(self, request: ResearchToJudge) -> SourceFit:
-        """Which sources are about the topic."""
+        """Which sources are about the topic and, for a company, who stands behind them."""
         prompt, _model = render_prompt(
             _DOMAIN,
             "fit",
             {
                 **_variables(request),
                 "wish": request.wish and _data(request.wish, "wish"),
+                "business": _data(request.business, "company"),
             },
-            version=_version(request),
+            version=_fit_version(request),
         )
 
         def parse(raw: str) -> SourceFit:
-            data = _object(raw)
-            about = _positions(data.get("about"), len(request.sources))
-            return SourceFit(about, _questions(data.get("questions")))
+            return _fit(raw, len(request.sources))
 
         fit, _raw = await ainvoke_json(self._llm, prompt, _policy(parse))
         return fit

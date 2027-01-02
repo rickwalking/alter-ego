@@ -35,6 +35,7 @@ from rag_backend.domain.models.blog_generation import OutlinePoint, WriterBrief
 from rag_backend.domain.models.carousel import CarouselSlide
 from rag_backend.domain.models.persona import PersonaProfile
 from rag_backend.domain.source_reference import reference_of
+from rag_backend.domain.source_standing import RIVAL_ORIGIN, is_rival
 
 _FINDING_SUMMARY = "summary"
 _FINDING_KEY_POINTS = "key_points"
@@ -72,7 +73,8 @@ def _finding_text(finding: Mapping[str, object]) -> str:
     page = {**finding, SOURCE_KEY_TITLE: finding.get(_FINDING_SOURCE)}
     reference = reference_of(page)
     if parts and reference is not None:
-        line = reference.line(LANGUAGE_PT, full=True)
+        known = reference.line(LANGUAGE_PT, full=True)
+        line = RIVAL_ORIGIN if is_rival(finding) else known
         parts.append(_REFERENCE.format(reference=line))
     return _KEY_POINT_JOIN.join(parts)
 
