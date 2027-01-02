@@ -6,6 +6,7 @@ Gherkin: tests/features/slide_reword_ae0709.feature
 from __future__ import annotations
 
 from typing import cast
+from unittest.mock import AsyncMock
 
 import pytest
 from httpx import Response
@@ -13,7 +14,7 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from rag_backend.api.dependencies.slide_reword import slide_writer
-from rag_backend.api.routes.carousels import slide_editor_reword
+from rag_backend.api.routes.carousels import slide_editor_reword, slide_editor_support
 from rag_backend.domain.constants.carousel_workflow import (
     PHASE_DESIGN,
     PHASE_STATUS_IN_PROGRESS,
@@ -149,6 +150,7 @@ async def test_a_published_text_is_not_suggested(
         project.is_public = True
         project.workflow_status = "approved_for_publish"
         await session.commit()
+    monkeypatch.setattr(slide_editor_support, "is_scored", AsyncMock(return_value=True))
     assert (await page.load())["texts_final"] is True
     writer = ScriptedWriter(as_answer("Something else", "Outra coisa"))
     use_model(monkeypatch, writer.model)

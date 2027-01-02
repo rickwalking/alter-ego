@@ -45,15 +45,15 @@ Found by an adversarial test of the studio:
 
 ## Acceptance Criteria
 
-- [ ] WHEN an agent answers at length THEN the whole answer SHALL be shown; one beyond the limit SHALL end after a whole word with an ellipsis.
-- [ ] WHEN the writer suggests other words for a text that exists in both languages THEN the suggestion SHALL show both, and using it SHALL be one step to undo.
-- [ ] WHEN the other language stays as it is THEN the suggestion SHALL say so.
-- [ ] WHEN a request names slides that did not change THEN the answer SHALL name them.
-- [ ] WHEN the pictures are ready THEN a change of the texts SHALL still be possible to ask for, with the changes made in the editor kept.
-- [ ] WHEN a person wants another layout THEN the page SHALL say that the designer does not change it, and where the person can.
-- [ ] WHEN a slide was approved THEN the next slide without an approval SHALL be shown; a refused approval SHALL stay on its slide.
-- [ ] WHEN a run wrote other texts THEN the editor SHALL show them without a reload, and SHALL NOT drop unsaved changes.
-- [ ] WHEN the designs are listed on a phone THEN each SHALL take little room, with its preview, and be reachable by keyboard.
+- [x] WHEN an agent answers at length THEN the whole answer SHALL be shown; one beyond the limit SHALL end after a whole word with an ellipsis.
+- [x] WHEN the writer suggests other words for a text that exists in both languages THEN the suggestion SHALL show both, and using it SHALL be one step to undo.
+- [x] WHEN the other language stays as it is THEN the suggestion SHALL say so.
+- [x] WHEN a request names slides that did not change THEN the answer SHALL name them.
+- [x] WHEN the pictures are ready THEN a change of the texts SHALL still be possible to ask for, with the changes made in the editor kept.
+- [x] WHEN a person wants another layout THEN the page SHALL say that the designer does not change it, and where the person can.
+- [x] WHEN a slide was approved THEN the next slide without an approval SHALL be shown; a refused approval SHALL stay on its slide.
+- [x] WHEN a run wrote other texts THEN the editor SHALL show them without a reload, and SHALL NOT drop unsaved changes.
+- [x] WHEN the designs are listed on a phone THEN each SHALL take little room, with its preview, and be reachable by keyboard.
 
 ## Gherkin Scenarios
 
