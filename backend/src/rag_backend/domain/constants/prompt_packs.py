@@ -16,6 +16,7 @@ PROMPT_PACK_AUTHOR = "author/v1"
 """The personal prompts without the owner's trade; no profile names this pack."""
 PROMPT_PACK_STUDIO_V1 = "studio/v1"
 PROMPT_PACK_STUDIO_V2 = "studio/v2"
+PROMPT_PACK_STUDIO_V3 = "studio/v3"
 ANY_MODE = "*"
 
 
@@ -53,5 +54,6 @@ __all__ = [
     "PROMPT_PACK_PERSONAL_V1",
     "PROMPT_PACK_STUDIO_V1",
     "PROMPT_PACK_STUDIO_V2",
+    "PROMPT_PACK_STUDIO_V3",
     "PromptCapability",
 ]

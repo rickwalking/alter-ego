@@ -34,6 +34,8 @@ from rag_backend.application.services.carousel.research_corrections import (
 )
 from rag_backend.application.services.carousel.research_home import home_of
 from rag_backend.application.services.carousel.research_reading import (
+    MOST_OPENED,
+    ToRead,
     read_pages,
     wanted_of,
 )
@@ -173,9 +175,10 @@ async def _company_found(
     if fit is None:
         return first_pages(asked.sources, most)
     pages = [each for each in pages_about(asked.sources, fit) if is_from_web(each)]
-    best = Choice(most, asked.home).better_than_rivals(pages)
+    choice = Choice(max(most, MOST_OPENED), asked.home)
     wanted = wanted_of(asked.topic, asked.wish, pages)
-    read = await read_pages(researcher, request.research_tool, (best, wanted))
+    to_read = ToRead(choice.better_than_rivals(pages), wanted, most)
+    read = await read_pages(researcher, request.research_tool, to_read)
     given = enumerate(asked.sources)
     return [*read, *(s for at, s in given if at in fit.about and not is_from_web(s))]
 

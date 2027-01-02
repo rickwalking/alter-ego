@@ -13,6 +13,7 @@ from rag_backend.domain.constants.prompt_packs import (
     PROMPT_PACK_LEGACY,
     PROMPT_PACK_STUDIO_V1,
     PROMPT_PACK_STUDIO_V2,
+    PROMPT_PACK_STUDIO_V3,
 )
 from rag_backend.domain.constants.visual_templates import (
     TEMPLATE_ETIQUETA,
@@ -39,6 +40,7 @@ AVAILABLE_PROMPT_PACKS: frozenset[str] = frozenset({
     PROMPT_PACK_BUSINESS_V6,
     PROMPT_PACK_STUDIO_V1,
     PROMPT_PACK_STUDIO_V2,
+    PROMPT_PACK_STUDIO_V3,
 })
 AVAILABLE_TEMPLATES: frozenset[str] = frozenset({
     TEMPLATE_NEON_SHELL,
