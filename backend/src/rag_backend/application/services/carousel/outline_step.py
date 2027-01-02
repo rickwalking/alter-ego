@@ -71,6 +71,7 @@ from rag_backend.domain.round_answer import (
     with_answer,
 )
 from rag_backend.domain.run_work import WORK_PLANNING, RunWork, tell_work
+from rag_backend.domain.source_standing import without_rival_names
 
 _REST_STAYS = re.compile(
     r"\b(?:n[ãa]o\s+(?:mex|mud|alter|toqu|troqu)\w*|mantenha|manter|mant[ée]m|deix[ae]\w*"
@@ -274,8 +275,9 @@ async def plan_outline(
         planned, updates = await _revised(step, state, slides)
     else:
         planned, updates = await _planned(step, state), {}
-    updates[STATE_FIELD_OUTLINE] = with_document_names(
-        planned, step.workflow_input.sources
+    sources = step.workflow_input.sources
+    updates[STATE_FIELD_OUTLINE] = without_rival_names(
+        with_document_names(planned, sources), sources
     )
     if state.get(STATE_FIELD_OUTLINE_IN_REVISION):
         updates[STATE_FIELD_OUTLINE_IN_REVISION] = []

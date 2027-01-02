@@ -214,7 +214,7 @@ async def test_the_production_client_sends_browser_headers() -> None:
             "café",
         ),
         ("café".encode(), "text/html", "café"),
-        (b"caf\xe9", "text/html", "caf�"),
+        (b"caf\xe9", "text/html", "café"),
         (b'<meta charset="no-such-codec">caf\xe9', "text/html", None),
     ],
 )
@@ -224,9 +224,19 @@ async def test_the_page_charset_is_honoured(
     document = await _fetcher(_body(content, content_type)).fetch(f"{_BASE}/c")
 
     if expected is None:
-        assert document.html.endswith("caf�")
+        assert document.html.endswith("café")
         return
     assert document.html == expected
+
+
+# Scenario: The page of an old site (official_sources_ae0829.feature)
+async def test_a_sign_cut_at_the_limit_does_not_change_the_charset(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    content = "ação".encode()[:-1] + "ç".encode()
+    monkeypatch.setattr(research_fetch, "RESEARCH_FETCH_MAX_BYTES", len(content) - 1)
+    document = await _fetcher(_body(content, "text/html")).fetch(f"{_BASE}/c")
+    assert document.html == "açã"
 
 
 # Scenario: Resource hints in the page never reach the network

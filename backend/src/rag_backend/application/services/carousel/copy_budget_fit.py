@@ -22,7 +22,8 @@ A rejected answer leaves the field as it was. An accepted answer that is still
 over budget is kept as the best effort (the shortest accepted text) and asked
 again on the next attempt. Nothing is ever cut mechanically; what still does
 not fit goes to the normal validation, which is not loosened. Never raises: a
-failing model leaves the copy as it was.
+failing model leaves the copy as it was. An answer without texts to read uses up
+its attempt; a model that fails is not asked again.
 """
 
 from __future__ import annotations
@@ -58,6 +59,9 @@ from rag_backend.application.services.carousel.copy_budget_limits import (
 )
 from rag_backend.application.services.carousel.copy_hygiene_text import (
     wrong_language_detail,
+)
+from rag_backend.application.services.carousel.fix_answers import (
+    UnreadableFixesError,
 )
 from rag_backend.application.services.carousel.localized_slide_builder import (
     PRESENTATION_EN_KEY,
@@ -286,19 +290,21 @@ def _try_answer(
 async def _ask(
     command: BudgetFitCommand, targets: tuple[FitTarget, ...]
 ) -> dict[str, str] | None:
-    """Ask the model once; any provider or parse failure keeps the copy."""
+    """Ask the model once; {} for an answer without texts, None when the model fails."""
     try:
         return await asyncio.wait_for(
             command.fitter.fit(FitRequest(targets, command.style_guide)),
             timeout=COPY_BUDGET_FIT_TIMEOUT_SECONDS,
         )
     except Exception as exc:
+        unreadable = isinstance(exc, UnreadableFixesError)
         logger.warning(
             LOG_COPY_BUDGET_FIT_MODEL_FAILED,
             project_id=command.project_id,
             error=type(exc).__name__,
+            answer=str(exc) if unreadable else "",
         )
-        return None
+        return {} if unreadable else None
 
 
 def _apply_answers(

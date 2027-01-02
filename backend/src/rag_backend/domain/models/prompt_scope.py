@@ -18,6 +18,7 @@ from rag_backend.domain.constants.prompt_packs import (
     PROMPT_PACK_PERSONAL_V1,
     PROMPT_PACK_STUDIO_V1,
     PROMPT_PACK_STUDIO_V2,
+    PROMPT_PACK_STUDIO_V3,
 )
 from rag_backend.domain.models.team_notes import NO_NOTES, TeamNotes
 
@@ -27,7 +28,11 @@ _ADDED_PERSONAL_MODES = frozenset({
     CONTENT_MODE_CURIOSITIES,
 })
 
-_PACKS_THAT_KEEP_RULES = frozenset({PROMPT_PACK_BUSINESS_V6, PROMPT_PACK_STUDIO_V2})
+_PACKS_THAT_KEEP_RULES = frozenset({
+    PROMPT_PACK_BUSINESS_V6,
+    PROMPT_PACK_STUDIO_V2,
+    PROMPT_PACK_STUDIO_V3,
+})
 _PACKS_THAT_SAY_AGAIN = _PACKS_THAT_KEEP_RULES | {
     PROMPT_PACK_PERSONAL_V1,
     PROMPT_PACK_STUDIO_V1,

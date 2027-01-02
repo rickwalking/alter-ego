@@ -8,7 +8,7 @@ before anybody sums it up. When the reading fails, the pages stay as the search 
 from __future__ import annotations
 
 from collections.abc import Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Protocol
 
 import structlog
@@ -29,10 +29,23 @@ from rag_backend.application.services.carousel.research_home import (
     home_first,
     home_of,
 )
+from rag_backend.application.services.carousel.research_reading import (
+    MOST_OPENED,
+    ToRead,
+    read_pages,
+    wanted_of,
+)
+from rag_backend.application.services.carousel.research_standing import (
+    Choice,
+    business_of,
+    pages_about,
+    questions_left,
+)
 from rag_backend.domain.company_documents import is_company_document
 from rag_backend.domain.constants.carousel_workflow import PHASE_RESEARCH
 from rag_backend.domain.constants.research_enrichment import (
     MAX_WEB_SEARCH_RESULTS,
+    SEARCHED_PAGES,
     SOURCE_TYPE_WEB_SEARCH,
 )
 from rag_backend.domain.models.research_judgement import (
@@ -111,14 +124,26 @@ def new_pages(
 
 
 async def search(
-    researcher: Researcher, tool: ResearchTool | None, questions: Sequence[str]
+    researcher: Researcher, wanted: ResearchEnrichmentParams, questions: Sequence[str]
 ) -> list[dict[str, str]]:
-    """The pages the web has for each question."""
+    """The pages the web has for each question, searched as ``wanted`` says."""
     pages: list[dict[str, str]] = []
     for question in questions:
-        params = ResearchEnrichmentParams(topic=question, research_tool=tool)
+        params = replace(wanted, topic=question)
         pages.extend(await researcher.enrich_research_sources([], params))
     return pages
+
+
+def how_to_search(tool: ResearchTool | None, business: str) -> ResearchEnrichmentParams:
+    """A company's research looks at every page of a search and keeps the best ones.
+
+    Who published a page is asked later, of the pages that stay.
+    """
+    if not business:
+        return ResearchEnrichmentParams(topic="", research_tool=tool)
+    return ResearchEnrichmentParams(
+        topic="", research_tool=tool, most=SEARCHED_PAGES, details=False
+    )
 
 
 async def judged(researcher: Researcher, request: ResearchToJudge) -> SourceFit | None:
@@ -130,13 +155,14 @@ async def judged(researcher: Researcher, request: ResearchToJudge) -> SourceFit 
         return None
 
 
-def _is_from_web(source: dict[str, str]) -> bool:
+def is_from_web(source: dict[str, str]) -> bool:
+    """Whether a search found the page."""
     return source.get("source_type") == SOURCE_TYPE_WEB_SEARCH
 
 
 def _was_looked_up(source: dict[str, str]) -> bool:
     """Whether a search found it, and not a person who gave it for this carousel."""
-    return _is_from_web(source) or is_company_document(source)
+    return is_from_web(source) or is_company_document(source)
 
 
 @dataclass(frozen=True)
@@ -156,7 +182,7 @@ class _Reading:
 
     def pages(self) -> int:
         """How many web pages are about the topic."""
-        return sum(1 for each in self.kept() if _is_from_web(each))
+        return sum(1 for each in self.kept() if is_from_web(each))
 
 
 async def _more(
@@ -164,12 +190,13 @@ async def _more(
 ) -> list[dict[str, str]]:
     """Pages about the topic from the researcher's own questions."""
     policy = await start_claims_policy(request.db, request.project_id)
-    found = await search(researcher, request.research_tool, reading.fit.questions)
+    how = how_to_search(request.research_tool, "")
+    found = await search(researcher, how, reading.fit.questions)
     known = [address_of(source) for source in reading.sources]
     pages = [
         page
         for page in new_pages(known, policy.with_own_sources(found))
-        if _is_from_web(page)
+        if is_from_web(page)
     ]
     if not pages:
         return []
@@ -187,9 +214,8 @@ async def _gathered(
     researcher: Researcher, request: FirstResearch, policy: ClaimsPolicy
 ) -> list[dict[str, str]]:
     given = request.workflow_input
-    params = ResearchEnrichmentParams(
-        topic=given.topic, research_tool=request.research_tool
-    )
+    how = how_to_search(request.research_tool, business_of(policy))
+    params = replace(how, topic=given.topic)
     read = await researcher.enrich_research_sources(
         policy.allowed(given.sources), params
     )
@@ -197,6 +223,40 @@ async def _gathered(
         request.db, policy, Wanted(given.topic, given.brief)
     )
     return [*policy.with_own_sources(read), *documents]
+
+
+async def _company_pages(
+    researcher: Researcher,
+    request: FirstResearch,
+    seen: tuple[ResearchToJudge, SourceFit],
+) -> list[dict[str, str]]:
+    """The web pages a company's carousel rests on, the best ones read."""
+    asked, fit = seen
+    policy = await start_claims_policy(request.db, request.project_id)
+    marked = pages_about(asked.sources, fit)
+    pages = [page for page in marked if is_from_web(page)]
+    if questions := questions_left(fit, pages):
+        how = how_to_search(request.research_tool, asked.business)
+        found = await search(researcher, how, questions)
+        known = [address_of(source) for source in asked.sources]
+        new = new_pages(known, policy.with_own_sources(found))
+        new = [page for page in new if is_from_web(page)]
+        more = await judged(researcher, replace(asked, sources=new)) if new else None
+        pages += pages_about(new, more) if more else []
+    to_read = ToRead(
+        Choice(MOST_OPENED, asked.home).best(pages),
+        wanted_of(asked.topic, asked.brief, pages),
+        MAX_WEB_SEARCH_RESULTS,
+    )
+    return await read_pages(researcher, request.research_tool, to_read)
+
+
+def first_pages(
+    sources: list[dict[str, str]], most: int = MAX_WEB_SEARCH_RESULTS
+) -> list[dict[str, str]]:
+    """What a search nobody judged leaves: its first pages, as it ranked them."""
+    web = [each for each in sources if is_from_web(each)][:most]
+    return [each for each in sources if not is_from_web(each) or each in web]
 
 
 async def first_research(researcher: Researcher, request: FirstResearch) -> Researched:
@@ -209,21 +269,28 @@ async def first_research(researcher: Researcher, request: FirstResearch) -> Rese
     sources = await _gathered(researcher, request, policy)
     given = request.workflow_input
     asked = ResearchToJudge(
-        topic=given.topic, brief=given.brief, sources=sources, home=home_of(policy)
+        topic=given.topic,
+        brief=given.brief,
+        sources=sources,
+        home=home_of(policy),
+        business=business_of(policy),
     )
     tool = request.research_tool
     fit = await judged(researcher, asked) if tool is not None else None
     if fit is None:
-        return Researched(sources, policy.state_fields())
+        return Researched(first_pages(sources), policy.state_fields())
     reading = _Reading(sources, fit)
-    more: list[dict[str, str]] = []
-    if reading.pages() < MAX_WEB_SEARCH_RESULTS:
+    kept, more = reading.kept(), list[dict[str, str]]()
+    if asked.business:
+        kept = [each for each in kept if not is_from_web(each)]
+        more = await _company_pages(researcher, request, (asked, fit))
+    elif reading.pages() < MAX_WEB_SEARCH_RESULTS:
         more = await _more(researcher, request, reading)
     fields = policy.state_fields()
     if not fit.about and not more:
         answer = RoundAnswer(outcome=RoundOutcome.OFF_TOPIC)
         fields.update(with_answer({}, PHASE_RESEARCH, answer))
-    return Researched([*reading.kept(), *more], fields)
+    return Researched([*kept, *more], fields)
 
 
 __all__ = [
@@ -231,7 +298,10 @@ __all__ = [
     "Researched",
     "Researcher",
     "address_of",
+    "first_pages",
     "first_research",
+    "how_to_search",
+    "is_from_web",
     "judged",
     "new_pages",
     "search",

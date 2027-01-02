@@ -69,6 +69,10 @@ No database change is needed.
 - **Large drawn letters are measured by their ink.** A number drawn as svg text is refused when its letters pass the edge,
   not when the taller box of its line does. The test fonts have the line heights of the real ones: give yours in
   `tests/support/family_pages.py`.
+- **Hold what the contract allows.** The longest slide of each type, with three and with four points, must fit in both
+  languages (`tests/unit/application/test_text_fits_design_ae0830.py`, which reads the limits from the contracts and tries
+  every family in the registry). Add a closer composition after the others, so that carousels that had room keep theirs.
+  Compare a sum of shared-out gaps with a little room for rounding.
 - **Say when it does not fit.** `DrawnSlide.fits` is False when a text is too long even at its smallest size. Offer other
   compositions first with `first_that_fits`: a smaller title, then no picture. Texts follow each other down the slide, so one
   that is too long leaves at the foot and never lies on another panel.

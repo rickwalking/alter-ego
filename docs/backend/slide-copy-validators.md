@@ -83,8 +83,22 @@ Other fixes from the same run:
 
 - The proper-noun vocabulary learns multi-word names whole ("Claude Code", "Grok Bot"), so
   "the code" or "the bot" is no longer reported as a lowercased proper noun.
-- The POV hook sub-line budget is one line, 40 characters (`pov_hook_v1` `intro_subtitle`), so
-  the hook copy never covers the owner's face. The model fix uses it as the hook's target.
+- The POV hook sub-line budget is one line (`intro_subtitle`: 40 characters in `pov_hook_v1`, 52 in
+  `pov_hook_v2`, measured on the 1080 px cover), so the hook copy never covers the owner's face. The
+  model fix uses it as the hook's target.
+
+## No text is cut inside a sentence (AE-0828)
+
+A text over its budget first goes to the fast model (`copy_budget_fit`). What is still too long keeps the
+whole sentences that fit (`whole_sentences.py`). When none fits:
+
+- a cover shows no small text, in both languages (`cover_text.py`), if its contract exempts `intro` from
+  `body_empty`, as the contracts of new carousels do;
+- any other slide keeps its text and is reported as `body_too_long`.
+
+`POST .../repair` never shortens, because a person may have written the text, and a content step that runs again
+on stored drafts leaves the slides a person wrote alone. `copy_budget_fit_model_failed` has the field `answer`:
+`no_json` or `no_fixes` when the model answered without texts to read. That answer is asked for once more.
 
 ## Autopilot autofix
 

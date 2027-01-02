@@ -33,18 +33,33 @@ from rag_backend.application.services.carousel.research_corrections import (
     settled,
 )
 from rag_backend.application.services.carousel.research_home import home_of
+from rag_backend.application.services.carousel.research_reading import (
+    MOST_OPENED,
+    ToRead,
+    read_pages,
+    wanted_of,
+)
 from rag_backend.application.services.carousel.research_sources import (
     Researcher,
     address_of,
+    first_pages,
+    how_to_search,
+    is_from_web,
     judged,
     new_pages,
     search,
+)
+from rag_backend.application.services.carousel.research_standing import (
+    Choice,
+    business_of,
+    pages_about,
 )
 from rag_backend.domain.constants.carousel_workflow import (
     PHASE_RESEARCH,
     REVIEW_ACTION_REVISE,
     STRUCTURED_FEEDBACK_REMOVED_SOURCES_KEY,
 )
+from rag_backend.domain.constants.research_enrichment import MAX_WEB_SEARCH_RESULTS
 from rag_backend.domain.models.research_judgement import (
     ResearchToJudge,
     ResearchToSettle,
@@ -151,6 +166,23 @@ class _Known:
         return rest, len(out)
 
 
+async def _company_found(
+    researcher: Researcher, request: MoreResearch, seen: tuple[ResearchToJudge, int]
+) -> list[dict[str, str]]:
+    """The documents about the questions and the best pages, no rival beside another."""
+    asked, most = seen
+    fit = await judged(researcher, asked)
+    if fit is None:
+        return first_pages(asked.sources, most)
+    pages = [each for each in pages_about(asked.sources, fit) if is_from_web(each)]
+    choice = Choice(max(most, MOST_OPENED), asked.home)
+    wanted = wanted_of(asked.topic, asked.wish, pages)
+    to_read = ToRead(choice.better_than_rivals(pages), wanted, most)
+    read = await read_pages(researcher, request.research_tool, to_read)
+    given = enumerate(asked.sources)
+    return [*read, *(s for at, s in given if at in fit.about and not is_from_web(s))]
+
+
 async def _found(
     researcher: Researcher, request: MoreResearch, step: tuple[_Known, ResearchWish]
 ) -> list[dict[str, str]]:
@@ -162,9 +194,8 @@ async def _found(
     if not wish.questions:
         return []
     policy = await start_claims_policy(request.db, request.project_id)
-    pages = policy.with_own_sources(
-        await search(researcher, request.research_tool, wish.questions)
-    )
+    how = how_to_search(request.research_tool, business_of(policy))
+    pages = policy.with_own_sources(await search(researcher, how, wish.questions))
     seen = [*known.gone, *map(address_of, known.sources)]
     documents = await documents_about(
         request.db,
@@ -174,16 +205,18 @@ async def _found(
     pages = [*new_pages(seen, pages), *documents]
     if not pages:
         return []
-    fit = await judged(
-        researcher,
-        ResearchToJudge(
-            topic=known.text("topic"),
-            brief=known.text(_BRIEF),
-            sources=pages,
-            wish=request.feedback or "",
-            home=home_of(policy),
-        ),
+    asked = ResearchToJudge(
+        topic=known.text("topic"),
+        brief=known.text(_BRIEF),
+        sources=pages,
+        wish=request.feedback or "",
+        home=home_of(policy),
+        business=business_of(policy),
     )
+    if asked.business:
+        most = MAX_WEB_SEARCH_RESULTS * len(wish.questions)
+        return await _company_found(researcher, request, (asked, most))
+    fit = await judged(researcher, asked)
     if fit is None:
         return pages
     return [page for position, page in enumerate(pages) if position in fit.about]

@@ -25,6 +25,9 @@ _STEPS = Shape(
     "steps", MARGIN + _FIGURES, WIDTH - _FIGURES, sizes=(100, 54), grows=True
 )
 _LAYERS = Shape("layers", MARGIN, WIDTH, sizes=(96, 54), pad=44, most=90)
+_CLOSE = Shape("layers", MARGIN, WIDTH, sizes=(54, 44), pad=22, most=40)
+"""For four long points: less is free in each of them."""
+
 _CLEAR = 34
 _CAPITAL = 0.844
 _PHOTO = 210
@@ -65,7 +68,7 @@ def _layers(items: Items, top: float) -> str:
 
 def _listed(shape: Shape, photo: int, slide: FamilySlide) -> DrawnSlide:
     """The list in the ground, as high as it needs, under what is said in the sky."""
-    foot = foot_of(slide) + (shape.pad / 2 if shape is _LAYERS else 0)
+    foot = foot_of(slide) + (shape.pad / 2 if shape is not _STEPS else 0)
     head, room = lay_sky(slide, Share(foot, least_items(slide.points, shape), photo))
     items = lay_items(slide.points, shape, room)
     top = foot - items.height
@@ -88,7 +91,7 @@ def draw_points(slide: FamilySlide) -> DrawnSlide:
     shape = _STEPS if slide.turn % 2 else _LAYERS
     photos = (_PHOTO, 0) if slide.picture else (0,)
     ways = [partial(_listed, shape, photo) for photo in photos]
-    return first_that_fits(slide, ways)
+    return first_that_fits(slide, [*ways, partial(_listed, _CLOSE, 0)])
 
 
 __all__ = ["draw_points"]

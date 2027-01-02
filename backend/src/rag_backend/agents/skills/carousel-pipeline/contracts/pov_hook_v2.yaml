@@ -181,8 +181,9 @@ casing:
       exempt_slide_types: []
     - code: body_not_sentence_case_en
       exempt_slide_types: []
+    # A cover may go without its small text: no text is better than half a sentence.
     - code: body_empty
-      exempt_slide_types: [cta]
+      exempt_slide_types: [intro, cta]
     - code: proper_noun_casing
       exempt_slide_types: []
     # the hook's sub-hook and the CTA are fragments, not sentences.
@@ -326,10 +327,10 @@ copy_budgets:
   intro_heading:
     max_characters: 60
     max_lines: 3
-  # Optional one-line sub-hook: at most one line (~40 chars) so the
-  # hook copy never covers the owner's face on the photo.
+  # Optional one-line sub-hook: one line of the 1080 px cover takes 53 to 59 characters
+  # of common text, and a second line would come nearer to the face in the photo.
   intro_subtitle:
-    max_characters: 40
+    max_characters: 52
     max_lines: 1
   summary_heading:
     max_characters: 64

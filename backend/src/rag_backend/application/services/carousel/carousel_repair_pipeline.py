@@ -102,11 +102,14 @@ async def compute_localized_repairs(
     *,
     policy_version: str | None = None,
 ) -> RepairComputation:
-    """Validate, bounded-repair, and re-validate a localized-slides list."""
+    """Validate, bounded-repair, and re-validate a localized-slides list.
+
+    A long text stays: nothing tells here whether a person wrote it. It is reported.
+    """
     active_version = policy_version or DEFAULT_PRESENTATION_POLICY_VERSION
     before = validate_localized_slides(localized_slides, policy_version=active_version)
     repaired = await repair_localized_slides(
-        localized_slides, policy_version=active_version
+        localized_slides, policy_version=active_version, shortens=False
     )
     after = validate_localized_slides(repaired, policy_version=active_version)
     return RepairComputation(
