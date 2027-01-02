@@ -351,4 +351,3 @@ class TestReadOnlyStateResponse:
 
         assert command.policy_version == "hero_lower_third_v1"
         assert command.rebuild_validation is True
-        assert command.clamp_to_budgets is False

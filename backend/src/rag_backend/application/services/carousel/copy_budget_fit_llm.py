@@ -19,11 +19,11 @@ from langchain_core.language_models import BaseChatModel, LanguageModelInput
 from langchain_core.messages import BaseMessage, HumanMessage
 from langchain_core.runnables import Runnable, RunnableConfig
 
-from rag_backend.application.services.carousel.content_gate_repair import parse_fixes
 from rag_backend.application.services.carousel.content_gate_repair_targets import (
     FieldRepairTarget,
 )
 from rag_backend.application.services.carousel.copy_budget_limits import FieldLimit
+from rag_backend.application.services.carousel.fix_answers import parse_fixes
 from rag_backend.application.services.carousel_template.prompts import (
     build_copy_budget_fit_prompt,
 )
