@@ -3585,6 +3585,7 @@
       "point": "Point {number}",
       "add": "Add a point",
       "full": "The slide shows up to {most} points.",
+      "bothLanguages": "A point is in Portuguese and in English: write its text in both. Deleting it removes it from both.",
       "icon": "Change the icon of point {number}",
       "up": "Move point {number} up",
       "down": "Move point {number} down",

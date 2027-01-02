@@ -47,3 +47,9 @@ Feature: The points of a slide in the editor
     When its points are moved, deleted and added
     Then every label stays with its point, and a new one starts without
     And a person can write it, and sees when it is too long
+
+  Scenario: A point that waits for its other language
+    Given a point that was added and written in one language
+    When a person adds a point in the other language
+    Then the point that waits there opens, and there is no second one
+    And the page says that a point belongs to both languages

@@ -143,8 +143,14 @@ class CommonsPhotos:
         self._web = PhotoWeb(_NAME, _HOSTS, {"User-Agent": agent}, _SECONDS)
 
     async def search(self, words: PhotoWords, offset: int) -> FoundPhotos:
-        """The photos found for ``words``, also in English, as many are named in it."""
-        asked = dict.fromkeys(map(_searched, (words.own, words.in_english)))
+        """The photos found for ``words``, also in English, as many are named in it.
+
+        A name is looked for as it is and in English in turn. Of a thing the English
+        ones come first: "casa" finds places called Casa, "house" finds houses.
+        """
+        asked = dict.fromkeys(
+            map(_searched, (words.abroad, words.in_english, words.own))
+        )
         async with self._web.client() as client:
             answers = await asyncio.gather(
                 *(self._found(client, each, offset) for each in asked if each),
@@ -154,7 +160,8 @@ class CommonsPhotos:
         failed = [each for each in answers if isinstance(each, BaseException)]
         if failed and not came:
             raise failed[0]
-        mixed = chain.from_iterable(zip_longest(*(each.photos for each in came)))
+        found = [each.photos for each in came]
+        mixed = chain.from_iterable(zip_longest(*found) if words.is_name else found)
         once = {photo.title: photo for photo in mixed if photo is not None}
         seen = await self._web.with_small([
             (photo, photo.file.address) for photo in once.values()

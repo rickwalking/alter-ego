@@ -68,6 +68,19 @@ export function emptyPoint(
   );
 }
 
+/** The first point without any text in a language: the other one may have it. */
+export function unwrittenPoint(
+  slide: SlideWork,
+  list: string,
+  language: string,
+): number | null {
+  const own = slide.texts[language] ?? {};
+  const at = pointsOf(slide, list).findIndex((_point, each) =>
+    POINT_TEXTS.every((text) => !own[pointPath(list, each, text)]?.trim()),
+  );
+  return at === -1 ? null : at;
+}
+
 /** What is kept by path, where every point takes along what it had. */
 function carried<Value>(
   own: Record<string, Value>,

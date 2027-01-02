@@ -6,6 +6,7 @@ Wikipedia learns the words and the address of this installation, like Commons.
 from __future__ import annotations
 
 import re
+from collections import Counter
 from typing import NotRequired
 
 import httpx
@@ -22,6 +23,17 @@ _SECONDS = 3.0
 _BRACKETS = re.compile(r"\s*\([^)]*\)|\s*,.*")
 _SIGNS = re.compile(r"[|#<>\[\]{}]")
 _MOST_WORDS = 6
+_LIST = "disambiguation"
+_MEANINGS = "20"
+_ASKED = {
+    "action": "query",
+    "format": "json",
+    "formatversion": "2",
+    "prop": "langlinks|pageprops",
+    "ppprop": _LIST,
+    "lllang": "en",
+    "lllimit": "50",
+}
 
 
 class _Link(TypedDict):
@@ -31,6 +43,7 @@ class _Link(TypedDict):
 class _Page(TypedDict):
     title: str
     langlinks: NotRequired[list[_Link]]
+    pageprops: NotRequired[dict[str, str]]
 
 
 _Move = TypedDict("_Move", {"from": str, "to": str})
@@ -79,6 +92,22 @@ class _Articles:
         later = main_words(page["title"])[1:] if page else []
         return any(each[:1].isupper() for each in later)
 
+    def is_subject(self, words: str) -> bool:
+        """Whether an article is about it, not a list of what bears the name."""
+        page = self._of(words)
+        return page is not None and _LIST not in page.get("pageprops", {})
+
+    def is_list(self, words: str) -> bool:
+        """Whether its article only lists what bears the name."""
+        page = self._of(words)
+        return page is not None and _LIST in page.get("pageprops", {})
+
+    def shared_english(self, start: str) -> str | None:
+        """The English word that two articles whose titles begin so have in common."""
+        titles = [each for each in self._pages if each.startswith(start)]
+        words = Counter(each for title in titles if (each := self.english(title)))
+        return next((word for word, times in words.most_common(1) if times > 1), None)
+
 
 class EnglishWords:
     """Finds the English for what a person typed."""
@@ -94,31 +123,43 @@ class EnglishWords:
         each_word = [_first_up(each) for each in main_words(own)[:_MOST_WORDS]]
         whole = list(dict.fromkeys((_first_up(own), own.title())))
         titles = list(dict.fromkeys((*whole, *each_word)))
-        asked = {
-            "action": "query",
-            "format": "json",
-            "formatversion": "2",
-            "redirects": "1",
-            "prop": "langlinks",
-            "lllang": "en",
-            "lllimit": "50",
-            "titles": "|".join(titles),
-        }
-        try:
-            answer = await self._web.ask(
-                httpx.Request("GET", WIKIPEDIA, params=asked), _ANSWER
-            )
-        except EditorRefusalError:
-            return PhotoWords(typed)
-        articles = _Articles((answer or _Answer()).get("query", _Query()))
+        articles = await self._articles({"redirects": "1", "titles": "|".join(titles)})
         for title in whole:
             if (english := articles.english(title)) is not None:
-                return PhotoWords(typed, english, is_name=articles.is_name(title))
+                return PhotoWords(
+                    typed,
+                    english,
+                    is_name=articles.is_name(title),
+                    is_certain=articles.is_subject(title),
+                )
+        if articles.is_list(whole[0]):
+            return await self._shared(typed, whole[0])
         parts = [articles.english(each) for each in each_word]
         found = [part for part in parts if part is not None]
         if len(found) < len(each_word) or not found:
             return PhotoWords(typed)
-        return PhotoWords(typed, " ".join(found))
+        certain = all(map(articles.is_subject, each_word))
+        return PhotoWords(typed, " ".join(found), is_certain=certain)
+
+    async def _shared(self, typed: str, title: str) -> PhotoWords:
+        """The English that the meanings of a word share: "Work" for "Trabalho"."""
+        start = f"{title} ("
+        articles = await self._articles({
+            "generator": "prefixsearch",
+            "gpssearch": start,
+            "gpslimit": _MEANINGS,
+        })
+        english = articles.shared_english(start)
+        return PhotoWords(typed, english, is_certain=english is not None)
+
+    async def _articles(self, asked: dict[str, str]) -> _Articles:
+        """The articles asked for; none when Wikipedia does not answer."""
+        request = httpx.Request("GET", WIKIPEDIA, params=_ASKED | asked)
+        try:
+            answer = await self._web.ask(request, _ANSWER)
+        except EditorRefusalError:
+            answer = None
+        return _Articles((answer or _Answer()).get("query", _Query()))
 
 
 __all__ = ["WIKIPEDIA", "EnglishWords"]

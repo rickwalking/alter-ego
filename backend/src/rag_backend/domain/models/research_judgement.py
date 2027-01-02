@@ -12,14 +12,26 @@ MAX_CORRECTIONS = 8
 CORRECTION_MAX_CHARS = 300
 
 
+@dataclass(frozen=True)
+class Home:
+    """Where the readers of a carousel live, and the language they read."""
+
+    country: str
+    language: str
+
+
 @dataclass(frozen=True, kw_only=True)
 class ResearchToJudge:
-    """The topic and its sources; ``wish`` is what a person wrote about them."""
+    """The topic and its sources; ``wish`` is what a person wrote about them.
+
+    Without a ``home``, sources from any country count the same.
+    """
 
     topic: str
     brief: str
     sources: list[dict[str, str]] = field(default_factory=list)
     wish: str = ""
+    home: Home | None = None
 
 
 @dataclass(frozen=True)
@@ -81,6 +93,7 @@ __all__ = [
     "CORRECTION_MAX_CHARS",
     "MAX_CORRECTIONS",
     "MAX_RESEARCH_QUESTIONS",
+    "Home",
     "ResearchToJudge",
     "ResearchToSettle",
     "ResearchWish",

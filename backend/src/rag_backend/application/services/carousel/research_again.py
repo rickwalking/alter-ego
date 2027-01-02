@@ -32,6 +32,7 @@ from rag_backend.application.services.carousel.research_corrections import (
     pages_of,
     settled,
 )
+from rag_backend.application.services.carousel.research_home import home_of
 from rag_backend.application.services.carousel.research_sources import (
     Researcher,
     address_of,
@@ -180,6 +181,7 @@ async def _found(
             brief=known.text(_BRIEF),
             sources=pages,
             wish=request.feedback or "",
+            home=home_of(policy),
         ),
     )
     if fit is None:
@@ -260,12 +262,14 @@ async def _wish(
     """What to do: the sources a person clicked away, or what they wrote."""
     if request.removed:
         return ResearchWish(remove=frozenset(each - 1 for each in request.removed))
+    policy = await start_claims_policy(request.db, request.project_id)
     return await researcher.read_research_wish(
         ResearchToJudge(
             topic=known.text("topic"),
             brief=known.text(_BRIEF),
             sources=known.sources,
             wish=(request.feedback or "").strip(),
+            home=home_of(policy),
         )
     )
 

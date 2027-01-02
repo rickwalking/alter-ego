@@ -3585,6 +3585,7 @@
       "point": "Ponto {number}",
       "add": "Adicionar ponto",
       "full": "O slide mostra até {most} pontos.",
+      "bothLanguages": "Um ponto existe em português e em inglês: escreva o texto nos dois. Apagar tira dos dois.",
       "icon": "Trocar o ícone do ponto {number}",
       "up": "Subir o ponto {number}",
       "down": "Descer o ponto {number}",
