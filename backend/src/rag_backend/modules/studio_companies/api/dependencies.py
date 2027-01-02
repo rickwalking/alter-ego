@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from typing import Annotated
+from uuid import UUID
 
 from fastapi import Depends
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -16,6 +17,7 @@ from rag_backend.api.dependencies.auth import (
 from rag_backend.api.dependencies.identity import get_identity_service
 from rag_backend.domain.models import User
 from rag_backend.modules.identity import IdentityServices, UserRepository
+from rag_backend.modules.studio_companies.rubrics import company_at_work
 
 Session = Annotated[AsyncSession, Depends(get_request_session)]
 
@@ -38,4 +40,19 @@ class Joining:
     identity: Annotated[IdentityServices, Depends(get_identity_service)]
 
 
-__all__ = ["Inviting", "Joining", "Session"]
+@dataclass(frozen=True)
+class RubricWork:
+    """The company whose rubrics are read or added to."""
+
+    session: Session
+    company: Annotated[str, Depends(company_at_work)]
+
+
+@dataclass(frozen=True)
+class OneRubric(RubricWork):
+    """One rubric of the company, by the id in the path."""
+
+    rubric_id: UUID
+
+
+__all__ = ["Inviting", "Joining", "OneRubric", "RubricWork", "Session"]

@@ -36,6 +36,11 @@ export function hasNoOwnPicture(view: EditorView): boolean {
   return drawsItsOwn(bodyOnPage(view));
 }
 
+/** Whether the slide on the page is left without any picture once the chosen one is off. */
+export function hasNothingUnder(view: EditorView): boolean {
+  return view.drawing?.withoutOwnPicture.includes(view.slide.index) ?? false;
+}
+
 /** Whether the slide on the page shows a generated picture or, if wanted, its drawing. */
 export function canGoBackToDrawing(view: EditorView): boolean {
   return printsPicture(bodyOnPage(view));

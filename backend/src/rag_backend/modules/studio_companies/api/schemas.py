@@ -2,12 +2,31 @@
 
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import UTC, datetime
 from typing import Annotated, Self
+from uuid import NAMESPACE_URL, uuid5
 
-from pydantic import BaseModel, EmailStr, Field, StringConstraints
+from pydantic import (
+    AfterValidator,
+    BaseModel,
+    EmailStr,
+    Field,
+    StringConstraints,
+)
 
+from rag_backend.api.schemas.persona_rubric import QualityRubricResponse
 from rag_backend.domain.constants import MIN_PASSWORD_LENGTH
+from rag_backend.domain.constants.carousel_rubric import (
+    RUBRIC_CRITERION_NAME_MAX_CHARS,
+    RUBRIC_CRITERION_TEXT_MAX_CHARS,
+    RUBRIC_MAX_CRITERIA,
+    RUBRIC_NAME_MAX_CHARS,
+)
+from rag_backend.modules.business_profile import (
+    BusinessProfile,
+    rubric_fields,
+    starting_rubric,
+)
 from rag_backend.modules.studio_companies.domain.answers import StudioAnswers
 from rag_backend.modules.studio_companies.domain.limits import Limits, Used
 from rag_backend.modules.studio_companies.invitations import NewLink
@@ -16,6 +35,7 @@ from rag_backend.modules.studio_companies.overview import (
     SeenCompany,
     WaitingCompany,
 )
+from rag_backend.modules.studio_companies.rubrics import WantedCriterion, WantedRubric
 
 _NAME = StringConstraints(strip_whitespace=True, min_length=2, max_length=60)
 _TOKEN = StringConstraints(min_length=20, max_length=100)
@@ -153,11 +173,99 @@ class AcceptedInvitationResponse(BaseModel):
     email: str
 
 
+def _one_line(text: str) -> str:
+    """A prompt prints each text on a line of its own, so none may start another."""
+    return " ".join(text.split())
+
+
+_Name = Annotated[
+    str,
+    StringConstraints(strip_whitespace=True, min_length=1),
+    AfterValidator(_one_line),
+]
+_Text = Annotated[
+    str,
+    Field(max_length=RUBRIC_CRITERION_TEXT_MAX_CHARS),
+    AfterValidator(_one_line),
+]
+_Share = Annotated[float, Field(ge=0.0, le=1.0, allow_inf_nan=False)]
+
+
+class CompanyCriterionInput(BaseModel):
+    """One thing to score from 0 to 100; ``prompt_template`` tells the judge how."""
+
+    name: Annotated[_Name, Field(max_length=RUBRIC_CRITERION_NAME_MAX_CHARS)]
+    description: _Text = ""
+    weight: _Share
+    min_threshold: _Share
+    prompt_template: _Text = ""
+
+
+class CompanyRubricInput(BaseModel):
+    """A rubric of a company. It is for carousels and is never the usual one."""
+
+    name: Annotated[_Name, Field(max_length=RUBRIC_NAME_MAX_CHARS)]
+    description: _Text | None = None
+    criteria: list[CompanyCriterionInput] = Field(
+        ..., min_length=1, max_length=RUBRIC_MAX_CRITERIA
+    )
+
+    def wanted(self) -> WantedRubric:
+        """The same, for the module."""
+        return WantedRubric(
+            name=self.name,
+            description=self.description,
+            criteria=tuple(
+                WantedCriterion(
+                    name=each.name,
+                    description=each.description,
+                    guidance=each.prompt_template,
+                    weight=each.weight,
+                    min_threshold=each.min_threshold,
+                )
+                for each in self.criteria
+            ),
+        )
+
+
+class CompanyRubricsResponse(BaseModel):
+    """The rubric of the studio first, as the default one, then the company's own."""
+
+    items: list[QualityRubricResponse]
+    total: int
+
+    @classmethod
+    def of(cls, items: list[QualityRubricResponse]) -> Self:
+        """The list and how many there are."""
+        return cls(items=items, total=len(items))
+
+
+def not_stored_yet(profile: BusinessProfile) -> list[QualityRubricResponse]:
+    """The rubric the company starts with, before its first carousel stores it."""
+    first = starting_rubric(profile)
+    if first is None:
+        return []
+    now = datetime.now(UTC)
+    return [
+        QualityRubricResponse.model_validate({
+            **rubric_fields(first),
+            "id": uuid5(NAMESPACE_URL, first.name),
+            "is_default": True,
+            "created_at": now,
+            "updated_at": now,
+            "version": 1,
+        })
+    ]
+
+
 __all__ = [
     "AcceptInvitationRequest",
     "AcceptedInvitationResponse",
     "CompaniesResponse",
     "CompanyChoiceResponse",
+    "CompanyCriterionInput",
+    "CompanyRubricInput",
+    "CompanyRubricsResponse",
     "InvitationLinkResponse",
     "InvitationResponse",
     "InviteRequest",
@@ -165,4 +273,5 @@ __all__ = [
     "SeenCompanyResponse",
     "UsedResponse",
     "WaitingCompanyResponse",
+    "not_stored_yet",
 ]

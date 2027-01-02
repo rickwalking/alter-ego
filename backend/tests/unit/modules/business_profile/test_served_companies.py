@@ -46,13 +46,13 @@ from rag_backend.modules.business_profile import (
     company_chosen,
     deployed_profile,
     ensure_profile_can_publish,
+    may_name_own_rubric,
     may_publish,
     persona_name_fits,
     refuse_tenant_carousel,
-    rubric_name_fits,
     stamp_chosen_profile,
     stamp_deployed_profile,
-    tenant_rubric_name,
+    starting_rubric,
 )
 from rag_backend.modules.business_profile.infrastructure.starter_kit_files import (
     STARTER_KITS_DIR,
@@ -269,13 +269,15 @@ def test_names_tell_whose_persona_and_rubric_it_is(
     serve_companies(monkeypatch)
     with company_chosen(TEST_COMPANY):
         company = chosen_profile()
-    persona, rubric = company.identity.persona_name, tenant_rubric_name(company)
+    persona, rubric = company.identity.persona_name, starting_rubric(company)
     assert rubric is not None
-    for fits, name in ((persona_name_fits, persona), (rubric_name_fits, rubric)):
-        assert fits(name.upper(), TEST_COMPANY)
-        assert not fits(name, "pedro")
-        assert fits("Pedro Marins", "pedro")
-        assert not fits("Pedro Marins", TEST_COMPANY)
+    assert persona_name_fits(persona.upper(), TEST_COMPANY)
+    assert not persona_name_fits(persona, "pedro")
+    assert persona_name_fits("Pedro Marins", "pedro")
+    assert not persona_name_fits("Pedro Marins", TEST_COMPANY)
+    assert not may_name_own_rubric(f" {rubric.name.upper()} ")
+    assert not may_name_own_rubric("Studio C-anything")
+    assert may_name_own_rubric("Pedro Marins")
 
 
 def _flat(document: object, prefix: str = "") -> dict[str, object]:

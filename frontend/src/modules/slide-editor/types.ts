@@ -95,6 +95,8 @@ export interface DrawnDeck {
   height: number;
   /** The slides whose picture is not made. */
   withoutPicture: number[];
+  /** The slides with nothing under the picture somebody chose. */
+  withoutOwnPicture: number[];
   /** Whether a slide can get another background, shade, label and letter weight. */
   backgrounds: boolean;
   /** The colours of the template. */

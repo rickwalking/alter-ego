@@ -24,6 +24,9 @@ from rag_backend.modules.business_profile.domain.models import (
     BusinessProfile,
     StarterRubric,
 )
+from rag_backend.modules.business_profile.infrastructure.company_rows import (
+    rubric_started_with,
+)
 
 if TYPE_CHECKING:
     from rag_backend.infrastructure.database.models.persona_rubric import (
@@ -64,7 +67,8 @@ def _profile_fields(profile: BusinessProfile) -> dict[str, object]:
     return {**declared, "name": name}
 
 
-def _rubric_fields(rubric: StarterRubric) -> dict[str, object]:
+def rubric_fields(rubric: StarterRubric) -> dict[str, object]:
+    """What a stored rubric holds of a starter one."""
     return {
         "name": rubric.name,
         "description": rubric.description,
@@ -104,7 +108,7 @@ class StarterKitSeeder:
         """Create what is missing; raises when a topic has no stored source."""
         check_topics(material)
         persona = await self._persona(_persona_fields(material))
-        rubric, is_default = await self._rubric(_rubric_fields(material.kit.rubric))
+        rubric, is_default = await self._rubric(rubric_fields(material.kit.rubric))
         return SeedReport(persona, rubric, is_default)
 
     async def store(self, profile: BusinessProfile, rubric: StarterRubric) -> None:
@@ -115,7 +119,7 @@ class StarterKitSeeder:
             "description": profile.display_name,
             "writing_samples": [],
         })
-        await self._rubric(_rubric_fields(rubric))
+        await self._rubric(rubric_fields(rubric))
 
     async def rewrite(self, profile: BusinessProfile) -> None:
         """Bring a stored persona in line with its profile, sample texts apart."""
@@ -163,7 +167,7 @@ class StarterKitSeeder:
 
         row = await self._session.scalar(
             select(Model)
-            .where(Model.name == fields["name"])
+            .where(rubric_started_with(str(fields["name"])))
             .order_by(Model.created_at)
             .limit(1)
         )
@@ -180,4 +184,4 @@ class StarterKitSeeder:
         return SeedOutcome.CREATED, is_default
 
 
-__all__ = ["SeedOutcome", "SeedReport", "StarterKitSeeder"]
+__all__ = ["SeedOutcome", "SeedReport", "StarterKitSeeder", "rubric_fields"]

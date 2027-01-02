@@ -775,7 +775,8 @@
       "picturesNotAChoice": "This studio always uses pictures, so there is nothing to choose. Reload the page.",
       "designTakesNoPictures": "This design draws its own slides and uses no generated pictures. Choose another design or create without pictures.",
       "coverNotAChoice": "This studio chooses its cover another way. Reload the page and try again.",
-      "coverPhotoGone": "The cover photo is no longer kept: it stays for a day. Choose the photo again."
+      "coverPhotoGone": "The cover photo is no longer kept: it stays for a day. Choose the photo again.",
+      "rubricGone": "The chosen rubric was changed or deleted. Choose another one."
     },
     "topBar": {
       "title": "Create Carousel",
@@ -1502,7 +1503,9 @@
       "delete": "Delete",
       "editLabel": "Edit rubric {name}",
       "deleteLabel": "Delete rubric {name}",
-      "noCriteria": "This rubric has no criteria yet."
+      "noCriteria": "This rubric has no criteria yet.",
+      "copy": "Copy",
+      "copyLabel": "Copy rubric {name}"
     },
     "form": {
       "createTitle": "New rubric",
@@ -1544,7 +1547,10 @@
         "invalid": "This value is not valid.",
         "save": "The rubric could not be saved. Check the fields and try again.",
         "criterionName": "Enter the criterion's name.",
-        "criteriaRequired": "Add at least one criterion."
+        "criteriaRequired": "Add at least one criterion.",
+        "textLimit": "Use at most 1000 characters.",
+        "criterionNameLimit": "Enter a name of 1 to 200 characters.",
+        "criteriaLimit": "A rubric has 1 to 12 criteria."
       }
     },
     "contentType": {
@@ -1569,6 +1575,33 @@
       "cancel": "Cancel",
       "error": "The rubric could not be deleted.",
       "inUse": "This rubric is still used by carousels or evaluations, so it cannot be deleted."
+    },
+    "company": {
+      "studioName": "The studio's rubric",
+      "copyName": "Copy of {name}",
+      "rules": "The legal and insurance rules are not part of a rubric. What may not be promised, the required texts and, when the company needs it, the insurer's approval always count, with any rubric. So does the lowest score for the company's voice.",
+      "about": "A rubric says what counts in the score of a carousel's text. The studio's is used when nobody chooses another one while creating.",
+      "earlier": "Carousels already created with this rubric keep the criteria they had.",
+      "weight": "Weight (0 to 1)",
+      "weightHint": "How much this criterion counts in the score of the carousel.",
+      "minThreshold": "Lowest score (0 to 1)",
+      "minThresholdHint": "0.7 asks for at least 70 out of 100.",
+      "promptTemplate": "How to score it",
+      "promptHint": "Say what deserves a high score and what deserves a low one.",
+      "refused": {
+        "gone": "This rubric was changed or deleted in another window. What you wrote is still here: save again to keep it as a new rubric.",
+        "limit": "The company has all the rubrics it may have. Delete one you no longer use and save again.",
+        "otherStudio": "This window is no longer in the company's studio. Copy what you wrote, open the company's studio and try again.",
+        "tooOften": "Too many requests in a short time. Wait a minute and try again."
+      },
+      "delete": {
+        "title": "Delete rubric",
+        "body": "Delete “{name}”? It leaves the list and this cannot be undone. Carousels already created with it keep the criteria they had.",
+        "confirm": "Delete",
+        "cancel": "Cancel",
+        "error": "The rubric could not be deleted.",
+        "inUse": "The rubric could not be deleted."
+      }
     }
   },
   "publish": {
@@ -2783,6 +2816,16 @@
       "ready": "This photo goes on the cover.",
       "readyWithAuthor": "Photo by {author}. The name is shown on the slide.",
       "rights": "Only use a photo with the permission of whoever is on it and of whoever took it. For children and teenagers, with that of those responsible for them."
+    },
+    "rubric": {
+      "label": "Rubric",
+      "hint": "What counts in the score of the text. The legal and insurance rules count with any of them.",
+      "studioName": "The studio's rubric",
+      "studioDescription": "The usual one.",
+      "ownDescription": "{count, plural, one {# criterion} other {# criteria}}.",
+      "failed": "The company's rubrics could not be read. You can create with the studio's.",
+      "retry": "Try again",
+      "link": "See and create rubrics (opens in a new tab)"
     }
   },
   "privacy": {
@@ -3230,7 +3273,9 @@
       "pictureTitle": "Picture",
       "generated": "Back to the picture",
       "drawingHint": "This slide shows the design's drawing, not the generated picture.",
-      "coverFailed": "This photo could not be used. Try again or choose another one."
+      "coverFailed": "This photo could not be used. Try again or choose another one.",
+      "takeOff": "Take the photo off",
+      "takeOffHint": "The slide then has no picture: none was generated for it. After that, ask for a new picture or choose another one."
     },
     "askPicture": {
       "open": "Ask for a new picture",

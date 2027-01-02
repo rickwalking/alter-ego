@@ -9,6 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from rag_backend.api.dependencies.database import get_db
 from rag_backend.api.dependencies.roles import EditorUser
+from rag_backend.api.middleware.coded_error_handler import CodedHTTPException
 from rag_backend.api.middleware.rate_limiting import limiter
 from rag_backend.api.routes.rubric_usage import rubric_in_use_detail
 from rag_backend.api.schemas.persona_rubric import (
@@ -22,6 +23,7 @@ from rag_backend.api.schemas.persona_rubric import (
 from rag_backend.application.services.quality_evaluation_service import (
     QualityEvaluationService,
 )
+from rag_backend.domain.constants.carousel_rubric import ERR_RUBRIC_NAME_TAKEN
 from rag_backend.domain.constants.rate_limits import RATE_LIMIT_AI_ENDPOINTS
 from rag_backend.domain.models import UserRole
 from rag_backend.domain.models.rubric import QualityRubric
@@ -31,10 +33,11 @@ from rag_backend.infrastructure.database.models import (
     QualityRubricModel,
     RubricEvaluationScoreModel,
 )
-from rag_backend.modules.business_profile import is_own_rubric, own_rubrics
+from rag_backend.modules.business_profile import may_name_own_rubric, own_rubrics
 from rag_backend.modules.editorial.public import CarouselRubricAcl
 
 MIN_PASSING_SCORE = 70.0
+_NAME_TAKEN = "A company's studio uses this name. Choose another one."
 
 router = APIRouter(tags=["rubrics"])
 
@@ -48,6 +51,31 @@ def _to_domain_rubric(model: QualityRubricModel) -> QualityRubric:
         applicable_content_types=model.applicable_content_types or [],
         is_default=model.is_default,
     )
+
+
+async def _own_rubric(db: AsyncSession, rubric_id: UUID) -> QualityRubricModel:
+    """The rubric, unless it is a company's: that answers like an unknown one."""
+    found: QualityRubricModel | None = await db.scalar(
+        select(QualityRubricModel).where(
+            QualityRubricModel.id == str(rubric_id), own_rubrics()
+        )
+    )
+    if found is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Rubric not found: {rubric_id}",
+        )
+    return found
+
+
+def _refuse_company_name(name: str | None) -> None:
+    """A company finds the rubric it starts with by its name, so nobody else has it."""
+    if name is not None and not may_name_own_rubric(name):
+        raise CodedHTTPException(
+            status.HTTP_422_UNPROCESSABLE_CONTENT,
+            _NAME_TAKEN,
+            ERR_RUBRIC_NAME_TAKEN,
+        )
 
 
 def _build_quality_service() -> QualityEvaluationService:
@@ -67,6 +95,7 @@ async def create_rubric(
     current_user: EditorUser,
 ) -> QualityRubricResponse:
     """Create a new quality rubric."""
+    _refuse_company_name(data.name)
     criteria_data = [
         c.model_dump() if hasattr(c, "model_dump") else c for c in data.criteria
     ]
@@ -115,12 +144,7 @@ async def get_rubric(
     current_user: EditorUser,
 ) -> QualityRubricResponse:
     """Get a specific quality rubric."""
-    rubric = await db.get(QualityRubricModel, str(rubric_id))
-    if not rubric or not is_own_rubric(rubric.name):
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail=f"Rubric not found: {rubric_id}",
-        )
+    rubric = await _own_rubric(db, rubric_id)
     return rubric
 
 
@@ -140,13 +164,9 @@ async def update_rubric(
     Carousel scores record the version they were given under, so an edited
     rubric never re-reads an old score.
     """
-    rubric = await db.get(QualityRubricModel, str(rubric_id))
-    if not rubric or not is_own_rubric(rubric.name):
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail=f"Rubric not found: {rubric_id}",
-        )
+    rubric = await _own_rubric(db, rubric_id)
 
+    _refuse_company_name(data.name)
     update_data = data.model_dump(exclude_unset=True)
     for key, value in update_data.items():
         setattr(rubric, key, value)
@@ -174,12 +194,7 @@ async def delete_rubric(
     carousel points at a missing rubric. The 409 names the caller's own carousels
     and counts the others (an admin sees them all).
     """
-    rubric = await db.get(QualityRubricModel, str(rubric_id))
-    if not rubric or not is_own_rubric(rubric.name):
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail=f"Rubric not found: {rubric_id}",
-        )
+    rubric = await _own_rubric(db, rubric_id)
 
     using = await CarouselRubricAcl(db).carousels_using(str(rubric_id))
     if using:
@@ -216,12 +231,7 @@ async def evaluate_content(
     current_user: EditorUser,
 ) -> RubricEvaluationResponse:
     """Evaluate content against a rubric using QualityAgent."""
-    rubric = await db.get(QualityRubricModel, str(rubric_id))
-    if not rubric or not is_own_rubric(rubric.name):
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail=f"Rubric not found: {rubric_id}",
-        )
+    rubric = await _own_rubric(db, rubric_id)
 
     service = _build_quality_service()
     domain_rubric = _to_domain_rubric(rubric)

@@ -34,9 +34,9 @@ from rag_backend.domain.models.carousel_rubric import (
 from rag_backend.domain.models.rubric import RubricCriterion
 from rag_backend.domain.rubric_scoring import normalize_criteria
 from rag_backend.modules.business_profile import (
-    chosen_profile,
+    offered_rubrics,
     own_rubrics,
-    rubric_name_fits,
+    rubric_started_with,
 )
 
 
@@ -71,15 +71,22 @@ class CarouselRubricAcl:
         self._session = session
 
     async def rubric_for_create(self, rubric_id: str | None) -> str | None:
-        """The rubric id a new carousel stores; ``RubricChoiceError`` when invalid."""
+        """The rubric id a new carousel stores; ``RubricChoiceError`` when invalid.
+
+        The row stays until the carousel is stored, also when somebody removes it now.
+        """
         from rag_backend.infrastructure.database.models.persona_rubric import (
             QualityRubricModel,
         )
 
         if rubric_id is None:
             return await self._default_rubric_id()
-        model = await self._session.get(QualityRubricModel, rubric_id)
-        if model is None or not rubric_name_fits(str(model.name), chosen_profile().key):
+        model = await self._session.scalar(
+            select(QualityRubricModel)
+            .where(QualityRubricModel.id == rubric_id, offered_rubrics())
+            .with_for_update(read=True, key_share=True, of=QualityRubricModel)
+        )
+        if model is None:
             raise RubricChoiceError(ERR_RUBRIC_NOT_FOUND)
         if not _applies_to_carousels(model.applicable_content_types):
             raise RubricChoiceError(ERR_RUBRIC_NOT_FOR_CAROUSELS)
@@ -101,14 +108,14 @@ class CarouselRubricAcl:
         return None
 
     async def rubric_named(self, name: str) -> str | None:
-        """The oldest rubric called ``name``, or none."""
+        """The oldest rubric called ``name`` that no company made, or none."""
         from rag_backend.infrastructure.database.models.persona_rubric import (
             QualityRubricModel,
         )
 
         found = await self._session.scalar(
             select(QualityRubricModel.id)
-            .where(QualityRubricModel.name == name)
+            .where(rubric_started_with(name))
             .order_by(QualityRubricModel.created_at)
             .limit(1)
         )

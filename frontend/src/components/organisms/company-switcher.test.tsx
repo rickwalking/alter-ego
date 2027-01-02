@@ -196,6 +196,7 @@ describe("the company switcher", () => {
     expect(links.map((link) => link.getAttribute("href"))).toEqual([
       "/dashboard/create",
       "/dashboard/workflow",
+      "/dashboard/rubrics",
     ]);
   });
 
@@ -207,7 +208,7 @@ describe("the company switcher", () => {
       "href",
       "/dashboard/studio",
     );
-    expect(nav.getAllByRole("link")).toHaveLength(3);
+    expect(nav.getAllByRole("link")).toHaveLength(4);
   });
 });
 

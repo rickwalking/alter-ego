@@ -13,6 +13,7 @@ from rag_backend.modules.studio_companies.domain.errors import (
     LimitReachedError,
     NoAnswersError,
     PeopleLimitError,
+    RubricUnknownError,
     StudioCompanyError,
 )
 from rag_backend.modules.studio_companies.gate import open_for_admin, open_for_member
@@ -33,6 +34,7 @@ __all__ = [
     "NoAnswersError",
     "OpenCompany",
     "PeopleLimitError",
+    "RubricUnknownError",
     "StudioCompanyError",
     "ensure_autopilot",
     "may_use_autopilot",

@@ -71,7 +71,10 @@ def render_rubric_criteria(rubric: CarouselRubric) -> str:
     text, _config = render_prompt(
         RUBRIC_PROMPT_DOMAIN,
         RUBRIC_PROMPT_CRITERIA,
-        variables={"rubric_name": rubric.name, "criteria": rubric_prompt_rows(rubric)},
+        variables={
+            "rubric_name": sanitize_llm_input(rubric.name),
+            "criteria": rubric_prompt_rows(rubric),
+        },
         version=RUBRIC_PROMPT_VERSION,
     )
     return text.strip()

@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { NeonButton } from "@/components/atoms/neon-button";
 import { createErrorMessage } from "@/app/dashboard/create/create-error-message";
 import { DASHBOARD_ROUTES } from "@/constants/dashboard-routes";
+import { useDeployment } from "@/components/providers";
 import { useCreateCarousel } from "@/modules/editorial";
 import { AutopilotDefaultSwitch } from "@/modules/studio-team";
 import type { BusinessProfile } from "@/schemas/business-profile";
@@ -21,6 +22,7 @@ import { CompanyDesignField } from "./company-design-field";
 import { CompanyModeField } from "./company-mode-field";
 import { CompanyPicturesField } from "./company-pictures-field";
 import { CompanyProfileFacts } from "./company-profile-facts";
+import { CompanyRubricField } from "./company-rubric-field";
 import { CompanyTextField } from "./company-text-field";
 
 interface CompanyFormController {
@@ -68,6 +70,7 @@ export function CompanyCreateForm({
   profile,
 }: Readonly<{ profile: BusinessProfile }>): React.ReactElement {
   const t = useTranslations("companyCreate");
+  const { company } = useDeployment();
   const { form, error, isPending, change, submit } = useCompanyForm(profile);
   return (
     <form
@@ -109,6 +112,12 @@ export function CompanyCreateForm({
         value={form.cover}
         onChange={(cover) => change({ cover })}
       />
+      {company === null ? null : (
+        <CompanyRubricField
+          value={form.rubric}
+          onChange={(rubric) => change({ rubric })}
+        />
+      )}
       <CompanyProfileFacts profile={profile} design={form.design} />
       <AutopilotDefaultSwitch />
       {error && (

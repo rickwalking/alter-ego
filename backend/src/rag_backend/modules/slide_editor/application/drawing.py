@@ -11,6 +11,7 @@ from pathlib import Path, PurePosixPath
 from rag_backend.application.services.carousel.carousel_export_assets import (
     avatar_source,
 )
+from rag_backend.application.services.carousel.image_artwork import COVER_SLIDE
 from rag_backend.application.services.carousel.nodes.design import run_design
 from rag_backend.application.services.carousel.nodes.export import rewrite_asset_paths
 from rag_backend.application.services.carousel.theme_resolver import resolve_theme
@@ -84,7 +85,9 @@ _SLIDE_PICTURE = re.compile(rf"{SHARED_IMAGES_DIR_NAME}/slide_(\d+)\.jpg$")
 class Drawing:
     """A page with every slide, and how to find a slide in it.
 
-    ``without_picture`` names the slides whose picture is not made. ``backgrounds``
+    ``without_picture`` names the slides whose picture is not made, and
+    ``without_own_picture`` those with no picture to go back to when somebody takes the
+    chosen one off: none is made for a cover a company chose. ``backgrounds``
     tells whether a slide can get another background, shade, label and letter weight: a
     template that draws its own objects and measures its type has its own. ``palette``
     are the colours the template uses, to choose from.
@@ -95,6 +98,7 @@ class Drawing:
     page_width: int = EXPORT_PAGE_WIDTH
     page_height: int = EXPORT_PAGE_HEIGHT
     without_picture: tuple[int, ...] = ()
+    without_own_picture: tuple[int, ...] = ()
     backgrounds: bool = True
     palette: tuple[str, ...] = ()
 
@@ -118,6 +122,27 @@ class Painter:
         The page's fonts are files too: a page of the site loads no font written inside
         a stylesheet.
         """
+        drawn = self._drawn(slides, language, files_url)
+        numbers = (slide.index for slide in slides)
+        return replace(
+            drawn, without_own_picture=tuple(filter(self._has_no_own, numbers))
+        )
+
+    def _has_no_own(self, slide: int) -> bool:
+        """Whether nothing is under the picture chosen for the slide.
+
+        The first slide of other carousels has a photo or a cover from elsewhere.
+        """
+        project = self.deck.project
+        chosen = carousel_profile(project).visual.cover is not None
+        if slide == COVER_SLIDE and (not chosen or project.slide_cover is not None):
+            return False
+        name = f"{SHARED_IMAGES_DIR_NAME}/slide_{slide}.jpg"
+        return drawing_file(project, name) is None
+
+    def _drawn(
+        self, slides: Sequence[SlideWork], language: str, files_url: str
+    ) -> Drawing:
         works = {slide.index: slide for slide in slides}
         marked = [
             replace(data, text_sizes=_all_texts(works[data.slide_number]))

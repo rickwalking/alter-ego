@@ -16,6 +16,9 @@ import {
 
 const AUTO_THEME = "auto";
 
+/** The rubric every carousel of the company starts with. */
+export const STUDIO_RUBRIC = "";
+
 /** The formats this form can create: the others need inputs it does not ask for. */
 const FORM_MODES = ["educational", "news_analysis", "curiosities"] as const;
 
@@ -30,6 +33,8 @@ export interface CompanyForm {
   /** Empty for the design's own drawings. */
   pictures: CompanyPictures;
   cover: CompanyCover;
+  /** The id of one of the company's own; empty for the studio's. */
+  rubric: string;
 }
 
 /** The formats the profile offers, in the profile's order. */
@@ -49,6 +54,7 @@ export function initialCompanyForm(profile: BusinessProfile): CompanyForm {
     design: STUDIO_DESIGN,
     pictures: NO_PICTURES,
     cover: USUAL_COVER,
+    rubric: STUDIO_RUBRIC,
   };
 }
 
@@ -62,8 +68,8 @@ export function canCreate(form: CompanyForm): boolean {
 }
 
 /**
- * The create request. It names no persona or rubric: the server then uses the
- * company's own.
+ * The create request. It names no persona, and a rubric only when one of the
+ * company's own is chosen: the server then uses the ones the company started with.
  */
 export function companyCreateRequest(form: CompanyForm): CarouselCreateRequest {
   return {
@@ -74,6 +80,7 @@ export function companyCreateRequest(form: CompanyForm): CarouselCreateRequest {
     ...picturesRequest(form.pictures, form.design),
     ...coverRequest(form.cover),
     content_mode: form.mode,
+    ...(form.rubric !== STUDIO_RUBRIC && { rubric_id: form.rubric }),
     ...(form.design !== STUDIO_DESIGN && { visual_template: form.design }),
   };
 }

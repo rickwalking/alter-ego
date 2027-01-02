@@ -1,16 +1,17 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { NeonButton } from "@/components/atoms/neon-button";
+import type { NeonDeleteConfirmProps } from "@/components/molecules/neon-delete-confirm";
 import { NeonEntityWorkspace } from "@/components/molecules/neon-entity-workspace";
 import { NeonTopBar } from "@/components/organisms/neon-top-bar";
-import { NEON_RED } from "@/constants/neon";
 import { useEntityEditor } from "@/lib/use-entity-editor";
 import { RubricForm } from "@/app/dashboard/rubrics/rubric-form";
-import { RubricPanel } from "@/app/dashboard/rubrics/rubric-panel";
-import { RubricsSkeleton } from "@/app/dashboard/rubrics/rubrics-skeleton";
-import { RubricsEmptyState } from "@/app/dashboard/rubrics/rubrics-empty-state";
-import { mapQualityRubricToPanelData } from "@/modules/editorial-operations";
+import { CompanyRubricNote } from "@/app/dashboard/rubrics/company-rubric-note";
+import { RubricList } from "@/app/dashboard/rubrics/rubric-list";
+import { useCompanyRubrics } from "@/app/dashboard/rubrics/use-company-rubrics";
+import { useOfCompany } from "@/app/dashboard/rubrics/use-of-company";
 import {
   useRubrics,
   type QualityRubric,
@@ -38,55 +39,22 @@ function PlusIcon(): React.ReactElement {
   );
 }
 
-interface RubricListProps {
-  rubrics: QualityRubric[];
-  loading: boolean;
-  failed: boolean;
-  onCreate: () => void;
-  onEdit: (rubric: QualityRubric) => void;
-  onDelete: (rubric: QualityRubric) => void;
+interface RubricsScreenProps {
+  collection: Pick<
+    ReturnType<typeof useCompanyRubrics>,
+    "rubrics" | "loading" | "error" | "create" | "update" | "delete"
+  >;
+  deleteT: NeonDeleteConfirmProps["t"];
+  /** What is said over the list. */
+  about?: ReactNode;
 }
 
-function RubricList({
-  rubrics,
-  loading,
-  failed,
-  onCreate,
-  onEdit,
-  onDelete,
-}: Readonly<RubricListProps>): React.ReactElement {
+function RubricsScreen({
+  collection,
+  deleteT,
+  about,
+}: Readonly<RubricsScreenProps>): React.ReactElement {
   const t = useTranslations("rubrics.page");
-  if (loading) {
-    return <RubricsSkeleton />;
-  }
-  if (failed) {
-    return (
-      <p role="alert" className="text-center py-8" style={{ color: NEON_RED }}>
-        {t("loadError")}
-      </p>
-    );
-  }
-  if (rubrics.length === 0) {
-    return <RubricsEmptyState onCreate={onCreate} />;
-  }
-  return (
-    <>
-      {rubrics.map((rubric) => (
-        <RubricPanel
-          key={rubric.id}
-          rubric={mapQualityRubricToPanelData(rubric)}
-          onEdit={() => onEdit(rubric)}
-          onDelete={rubric.is_default ? undefined : () => onDelete(rubric)}
-        />
-      ))}
-    </>
-  );
-}
-
-export default function RubricsPage(): React.ReactElement {
-  const t = useTranslations("rubrics.page");
-  const tDelete = useTranslations("rubrics.delete");
-  const collection = useRubrics();
   const editor = useEntityEditor<QualityRubric, QualityRubricCreatePayload>(
     collection,
   );
@@ -115,20 +83,61 @@ export default function RubricsPage(): React.ReactElement {
       <div className={PAGE_CONTENT_CLASS}>
         <NeonEntityWorkspace
           editor={editor}
-          deleteT={tDelete}
+          deleteT={deleteT}
           list={
-            <RubricList
-              rubrics={collection.rubrics}
-              loading={collection.loading}
-              failed={collection.error !== null}
-              {...editor.listActions}
-            />
+            <>
+              {about}
+              <RubricList
+                rubrics={collection.rubrics}
+                loading={collection.loading}
+                failed={collection.error !== null}
+                {...editor.listActions}
+              />
+            </>
           }
           renderForm={(rubric) => (
-            <RubricForm rubric={rubric} {...editor.formActions} />
+            <RubricForm
+              rubric={rubric}
+              copied={editor.copied}
+              {...editor.formActions}
+            />
           )}
         />
       </div>
     </div>
   );
+}
+
+/** The owner's own rubrics. */
+function PersonalRubrics(): React.ReactElement {
+  const deleteT = useTranslations("rubrics.delete");
+  return <RubricsScreen collection={useRubrics()} deleteT={deleteT} />;
+}
+
+/** The studio's rubric and the company's own. */
+function CompanyRubrics(): React.ReactElement {
+  const tCompany = useTranslations("rubrics.company");
+  const deleteT = useTranslations("rubrics.company.delete");
+  const { rubrics, ...collection } = useCompanyRubrics();
+  const named = rubrics.map((rubric) =>
+    rubric.is_default ? { ...rubric, name: tCompany("studioName") } : rubric,
+  );
+  return (
+    <RubricsScreen
+      collection={{ ...collection, rubrics: named }}
+      deleteT={deleteT}
+      about={
+        <>
+          <p className="mb-2 max-w-3xl text-sm text-text-muted">
+            {tCompany("about")}
+          </p>
+          <CompanyRubricNote />
+        </>
+      }
+    />
+  );
+}
+
+export default function RubricsPage(): React.ReactElement {
+  return useOfCompany() ? <CompanyRubrics /> : <PersonalRubrics />;
 }

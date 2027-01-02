@@ -72,3 +72,9 @@ Feature: A company chooses the cover of one carousel
     Given a company's carousel with generated pictures and a chosen cover
     Then nothing is reported as missing while the photo is there
     But the first slide is named when its file is gone
+
+  Scenario: No picture lies under a chosen cover
+    Given a carousel with generated pictures and a chosen cover
+    When its slides are drawn for the editor
+    Then the first slide is named as one without a picture of its own, also while the photo is on it
+    And a slide whose picture was made is not

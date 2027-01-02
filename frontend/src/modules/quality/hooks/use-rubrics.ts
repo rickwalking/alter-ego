@@ -21,14 +21,22 @@ type RubricsCollection = Omit<
   "items"
 > & { rubrics: QualityRubric[] };
 
+/** Whose rubrics: the owner's own studio, or the company at work. */
+const PATHS = {
+  personal: "rubrics",
+  company: "business-profile/rubrics",
+} as const;
+
 /** The rubrics collection (list, create, update, delete). */
-export function useRubrics(): RubricsCollection {
+export function useRubrics(
+  whose: keyof typeof PATHS = "personal",
+): RubricsCollection {
   const { items, ...rest } = useResourceCollection<
     QualityRubric,
     QualityRubricCreatePayload,
     QualityRubricUpdatePayload
   >({
-    path: "rubrics",
+    path: PATHS[whose],
     noun: "rubric",
   });
   return { rubrics: items, ...rest };

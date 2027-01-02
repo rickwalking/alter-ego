@@ -15,7 +15,7 @@ from rag_backend.domain.constants.carousel_rubric import ERR_RUBRIC_NOT_FOUND
 from rag_backend.modules.business_profile import (
     chosen_profile,
     ensure_company_rows,
-    tenant_rubric_name,
+    starting_rubric,
 )
 from rag_backend.modules.editorial.public import CarouselRubricAcl, RubricChoiceError
 
@@ -27,16 +27,17 @@ async def create_rubric_id(
 ) -> str | None:
     """The rubric id to store; 404 for an unknown rubric, 422 for a non-carousel one.
 
-    A company served besides the deployment's own has one rubric, stored on first use.
+    A company served besides the deployment's own starts with one rubric, stored on first
+    use, and may choose one it made.
     """
     if _RUBRIC_FIELD in request.model_fields_set and request.rubric_id is None:
         return None
     chosen = str(request.rubric_id) if request.rubric_id is not None else None
     try:
-        own = tenant_rubric_name(chosen_profile())
-        if own is not None and chosen is None:
+        first = starting_rubric(chosen_profile())
+        if first is not None and chosen is None:
             await ensure_company_rows(session)
-            return await CarouselRubricAcl(session).rubric_named(own)
+            return await CarouselRubricAcl(session).rubric_named(first.name)
         return await CarouselRubricAcl(session).rubric_for_create(chosen)
     except RubricChoiceError as exc:
         code = str(exc)

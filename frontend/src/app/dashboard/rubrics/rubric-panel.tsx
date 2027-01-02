@@ -15,7 +15,10 @@ const TOUCH_TARGET = "min-h-11 min-w-11";
 
 interface RubricPanelProps {
   rubric: RubricData;
-  onEdit: () => void;
+  /** Omitted for what the page may not change. */
+  onEdit?: () => void;
+  /** Starts a new rubric from this one. */
+  onCopy?: () => void;
   /** Omitted for the default rubric, which the API refuses to delete. */
   onDelete?: () => void;
 }
@@ -40,20 +43,34 @@ function RubricTags({
 function RubricActions({
   rubric,
   onEdit,
+  onCopy,
   onDelete,
 }: Readonly<RubricPanelProps>): React.ReactElement {
   const t = useTranslations("rubrics.panel");
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <NeonButton
-        variant="ghost"
-        size="sm"
-        className={TOUCH_TARGET}
-        aria-label={t("editLabel", { name: rubric.title })}
-        onClick={onEdit}
-      >
-        {t("edit")}
-      </NeonButton>
+      {onEdit && (
+        <NeonButton
+          variant="ghost"
+          size="sm"
+          className={TOUCH_TARGET}
+          aria-label={t("editLabel", { name: rubric.title })}
+          onClick={onEdit}
+        >
+          {t("edit")}
+        </NeonButton>
+      )}
+      {onCopy && (
+        <NeonButton
+          variant="ghost"
+          size="sm"
+          className={TOUCH_TARGET}
+          aria-label={t("copyLabel", { name: rubric.title })}
+          onClick={onCopy}
+        >
+          {t("copy")}
+        </NeonButton>
+      )}
       {onDelete && (
         <NeonButton
           variant="ghost"

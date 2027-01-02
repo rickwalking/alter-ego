@@ -276,7 +276,8 @@ class SlideDrawingResponse(BaseModel):
 
     ``slide_selector`` finds the slides in it, in order. The page is meant for a frame
     of ``page_width`` by ``page_height`` without scripts. ``without_picture`` names the
-    slides whose picture is not made. Without ``backgrounds`` a slide has
+    slides whose picture is not made, ``without_own_picture`` those with none under the
+    one somebody chose. Without ``backgrounds`` a slide has
     no picture, shade, label or letter weight to change. ``palette`` are the colours of
     the template.
     """
@@ -287,6 +288,7 @@ class SlideDrawingResponse(BaseModel):
     page_width: int
     page_height: int
     without_picture: list[int] = Field(default_factory=list)
+    without_own_picture: list[int] = Field(default_factory=list)
     backgrounds: bool = True
     palette: list[str] = Field(default_factory=list)
 

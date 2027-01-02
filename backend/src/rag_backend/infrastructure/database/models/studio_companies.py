@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from datetime import date, datetime
 
-from sqlalchemy import JSON, Boolean, Date, DateTime, Integer, String
+from sqlalchemy import JSON, Boolean, Date, DateTime, ForeignKey, Integer, String
 from sqlalchemy.orm import Mapped, mapped_column
 from sqlalchemy.sql import func
 
@@ -92,9 +92,30 @@ class CompanyUsageModel(Base):
     used: Mapped[int] = mapped_column(Integer, nullable=False)
 
 
+class CompanyRubricModel(Base):
+    """The company a quality rubric belongs to, whatever the name of the rubric says.
+
+    The rubric of the owner, and the one a company starts with, have no row. A retired
+    one is kept for the carousels that were created with it, and is not offered again.
+    """
+
+    __tablename__ = "company_rubrics"
+
+    rubric_id: Mapped[str] = mapped_column(
+        String(_ID_LENGTH), ForeignKey("quality_rubrics.id"), primary_key=True
+    )
+    company_key: Mapped[str] = mapped_column(
+        String(_KEY_LENGTH), nullable=False, index=True
+    )
+    retired_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+
+
 __all__ = [
     "CompanyInvitationModel",
     "CompanyLimitsModel",
+    "CompanyRubricModel",
     "CompanyUsageModel",
     "StudioCompanyModel",
 ]

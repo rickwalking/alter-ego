@@ -15,13 +15,17 @@ import type {
   QualityRubricCreatePayload,
 } from "@/modules/quality";
 import { RUBRIC_NAME_MAX } from "@/schemas/rubric";
+import { CompanyRubricNote } from "./company-rubric-note";
 import { RubricContentTypesField } from "./rubric-content-types-field";
 import { RubricCriteriaList } from "./rubric-criteria-list";
+import { useOfCompany } from "./use-of-company";
 import { useRubricForm } from "./use-rubric-form";
 
 export interface RubricFormProps {
   /** The rubric being edited; omitted when creating one. */
   rubric?: QualityRubric;
+  /** What a new rubric starts from. */
+  copied?: QualityRubric;
   /** Persist the payload; a rejection keeps the form open with the reason. */
   onSave: (payload: QualityRubricCreatePayload) => Promise<void>;
   /** Leave the form without saving. */
@@ -59,11 +63,23 @@ function LeaveDialog({
  */
 export function RubricForm({
   rubric,
+  copied,
   onSave,
   onCancel,
 }: Readonly<RubricFormProps>): React.ReactElement {
   const t = useTranslations("rubrics.form");
-  const form = useRubricForm(rubric);
+  const tCompany = useTranslations("rubrics.company");
+  const form = useRubricForm(
+    rubric ??
+      (copied && {
+        ...copied,
+        name: tCompany("copyName", { name: copied.name }).slice(
+          0,
+          RUBRIC_NAME_MAX,
+        ),
+      }),
+  );
+  const ofCompany = useOfCompany();
   const { formRef, showErrors, saving, serverError, handleSubmit, errorOf } =
     useGuardedForm({ form, onSave, onCancel, t });
   const leave = useLeaveConfirm(formRef, form.dirty, onCancel);
@@ -76,6 +92,7 @@ export function RubricForm({
         title={rubric ? t("editTitle") : t("createTitle")}
         onSubmit={handleSubmit}
       >
+        {ofCompany && <CompanyRubricNote changing={rubric !== undefined} />}
         <NeonNameField
           id="rubric-name"
           label={t("name")}
@@ -90,13 +107,16 @@ export function RubricForm({
           label={t("description")}
           placeholder={t("descriptionPlaceholder")}
           value={form.state.description}
+          error={errorOf("description")}
           onChange={form.setDescription}
         />
-        <RubricContentTypesField
-          selected={form.state.applicable_content_types}
-          error={errorOf("applicable_content_types")}
-          onToggle={form.toggleContentType}
-        />
+        {!ofCompany && (
+          <RubricContentTypesField
+            selected={form.state.applicable_content_types}
+            error={errorOf("applicable_content_types")}
+            onToggle={form.toggleContentType}
+          />
+        )}
         <RubricCriteriaList form={form} errorOf={errorOf} />
         <NeonFormFooter
           serverError={serverError}

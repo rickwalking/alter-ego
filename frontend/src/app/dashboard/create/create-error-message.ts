@@ -44,6 +44,7 @@ const NOT_OFFERED: Readonly<Record<string, string>> = {
   pictures_not_a_choice_in_this_studio: "errors.picturesNotAChoice",
   design_takes_no_pictures: "errors.designTakesNoPictures",
   cover_not_a_choice_in_this_studio: "errors.coverNotAChoice",
+  rubric_not_found: "errors.rubricGone",
   cover_picture_gone: "errors.coverPhotoGone",
 };
 const ISSUE_SEPARATOR = " · ";

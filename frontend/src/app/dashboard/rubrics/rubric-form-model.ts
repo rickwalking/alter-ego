@@ -7,6 +7,7 @@ import {
   EVALUATION_METHODS,
   RUBRIC_CONTENT_TYPES,
   SCORING_SCALES,
+  companyRubricFormSchema,
   rubricFormSchema,
   type EvaluationMethod,
   type ScoringScale,
@@ -47,6 +48,15 @@ const FIELD_ERROR_KEYS: Record<string, string> = {
   "criteria.min_threshold": "errors.unitInterval",
   "criteria.evaluation_method": "errors.choice",
   "criteria.scoring_scale": "errors.choice",
+};
+/** The fields of a company's rubric also have limits. */
+const COMPANY_FIELD_ERROR_KEYS: Record<string, string> = {
+  ...FIELD_ERROR_KEYS,
+  description: "errors.textLimit",
+  criteria: "errors.criteriaLimit",
+  "criteria.name": "errors.criterionNameLimit",
+  "criteria.description": "errors.textLimit",
+  "criteria.prompt_template": "errors.textLimit",
 };
 const GENERIC_FIELD_ERROR = "errors.invalid";
 
@@ -123,12 +133,17 @@ function errorKeyOf(path: readonly PropertyKey[]): string {
 }
 
 /** Validate with the backend-mirroring schema; errors keyed by field path. */
-export function validateRubricForm(state: RubricFormState): RubricFormErrors {
-  const result = rubricFormSchema.safeParse(toCandidate(state));
+export function validateRubricForm(
+  state: RubricFormState,
+  ofCompany = false,
+): RubricFormErrors {
+  const schema = ofCompany ? companyRubricFormSchema : rubricFormSchema;
+  const keys = ofCompany ? COMPANY_FIELD_ERROR_KEYS : FIELD_ERROR_KEYS;
+  const result = schema.safeParse(toCandidate(state));
   if (result.success) return {};
   return fieldErrorsOf(
     result.error.issues,
-    (path) => FIELD_ERROR_KEYS[errorKeyOf(path)],
+    (path) => keys[errorKeyOf(path)],
     GENERIC_FIELD_ERROR,
   );
 }

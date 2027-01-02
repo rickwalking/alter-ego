@@ -17,7 +17,7 @@ export interface EntityEditorWrites<P> {
 
 type EditorView<T> =
   | { kind: "list" }
-  | { kind: "create" }
+  | { kind: "create"; copied?: T }
   | { kind: "edit"; item: T };
 
 const LIST_VIEW = { kind: "list" } as const;
@@ -33,11 +33,14 @@ export interface EntityEditor<T extends EditableEntity, P> {
   showingList: boolean;
   /** The item open in the form; undefined while creating. */
   editing: T | undefined;
+  /** The item a new one starts from; undefined for an empty form. */
+  copied: T | undefined;
   /** Remounts the form whenever a different item (or a new one) opens. */
   formKey: string;
   listActions: {
     onCreate: () => void;
     onEdit: (item: T) => void;
+    onCopy: (item: T) => void;
     onDelete: (item: T) => void;
   };
   formActions: {
@@ -63,6 +66,29 @@ function useDeleteConfirmation<T extends EditableEntity>(
   };
 }
 
+/** The item open in the form, or the one a new item starts from. */
+function openItems<T>(view: EditorView<T>): {
+  editing: T | undefined;
+  copied: T | undefined;
+} {
+  return {
+    editing: view.kind === "edit" ? view.item : undefined,
+    copied: view.kind === "create" ? view.copied : undefined,
+  };
+}
+
+function listActionsOf<T extends EditableEntity>(
+  setView: (view: EditorView<T>) => void,
+  onDelete: (item: T) => void,
+): EntityEditor<T, never>["listActions"] {
+  return {
+    onCreate: () => setView({ kind: "create" }),
+    onEdit: (item) => setView({ kind: "edit", item }),
+    onCopy: (copied) => setView({ kind: "create", copied }),
+    onDelete,
+  };
+}
+
 /**
  * The list ⇄ create/edit form switch and the delete confirmation of a
  * dashboard collection page: a save returns to the list, a delete closes
@@ -73,7 +99,7 @@ export function useEntityEditor<T extends EditableEntity, P>(
 ): EntityEditor<T, P> {
   const [view, setView] = useState<EditorView<T>>(LIST_VIEW);
   const { open, ...deleteActions } = useDeleteConfirmation<T>(writes.delete);
-  const editing = view.kind === "edit" ? view.item : undefined;
+  const { editing, copied } = openItems(view);
   const showList = (): void => setView(LIST_VIEW);
 
   const save = async (payload: P): Promise<void> => {
@@ -88,12 +114,9 @@ export function useEntityEditor<T extends EditableEntity, P>(
   return {
     showingList: view.kind === "list",
     editing,
+    copied,
     formKey: editing?.id ?? view.kind,
-    listActions: {
-      onCreate: () => setView({ kind: "create" }),
-      onEdit: (item) => setView({ kind: "edit", item }),
-      onDelete: open,
-    },
+    listActions: listActionsOf(setView, open),
     formActions: { onSave: save, onCancel: showList },
     deleteActions,
   };

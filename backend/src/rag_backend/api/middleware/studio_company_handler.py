@@ -8,6 +8,7 @@ from rag_backend.modules.studio_companies import (
     CompanyUnknownError,
     InvitationNotValidError,
     LimitReachedError,
+    RubricUnknownError,
     StudioCompanyError,
 )
 
@@ -16,6 +17,7 @@ _STATUSES: tuple[tuple[type[StudioCompanyError], int], ...] = (
     (LimitReachedError, status.HTTP_429_TOO_MANY_REQUESTS),
     (InvitationNotValidError, status.HTTP_404_NOT_FOUND),
     (CompanyUnknownError, status.HTTP_404_NOT_FOUND),
+    (RubricUnknownError, status.HTTP_404_NOT_FOUND),
 )
 
 

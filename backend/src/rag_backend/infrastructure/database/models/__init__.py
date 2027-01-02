@@ -93,6 +93,7 @@ from rag_backend.infrastructure.database.models.studio_agent import StudioAgentM
 from rag_backend.infrastructure.database.models.studio_companies import (
     CompanyInvitationModel,
     CompanyLimitsModel,
+    CompanyRubricModel,
     CompanyUsageModel,
     StudioCompanyModel,
 )
@@ -120,6 +121,7 @@ __all__ = [
     "CarouselSlideModel",
     "CompanyInvitationModel",
     "CompanyLimitsModel",
+    "CompanyRubricModel",
     "CompanyUsageModel",
     "ContentLockModel",
     "ContentSourceModel",

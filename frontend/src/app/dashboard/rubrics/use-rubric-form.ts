@@ -5,6 +5,7 @@ import type {
   QualityRubric,
   QualityRubricCreatePayload,
 } from "@/modules/quality";
+import { useOfCompany } from "./use-of-company";
 import {
   initialRubricFormState,
   moveItem,
@@ -92,7 +93,11 @@ export function useRubricForm(rubric?: QualityRubric): UseRubricFormResult {
   const [initial] = useState(() => initialRubricFormState(rubric));
   const [state, setState] = useState<RubricFormState>(initial);
   const [addedId, setAddedId] = useState<string | null>(null);
-  const errors = useMemo(() => validateRubricForm(state), [state]);
+  const ofCompany = useOfCompany();
+  const errors = useMemo(
+    () => validateRubricForm(state, ofCompany),
+    [state, ofCompany],
+  );
   const dirty = useMemo(
     () => JSON.stringify(state) !== JSON.stringify(initial),
     [state, initial],
