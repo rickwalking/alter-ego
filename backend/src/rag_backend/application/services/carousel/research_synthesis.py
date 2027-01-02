@@ -19,6 +19,7 @@ from rag_backend.domain.constants.source_reference import (
 )
 from rag_backend.domain.run_work import WORK_SUMMING_UP, RunWork, site_of, tell_work
 from rag_backend.domain.source_reference import reference_of
+from rag_backend.domain.source_standing import STANDING_KEY
 from rag_backend.modules.business_profile import SEED_SOURCE_TYPE
 
 _SOURCE_TYPE = "source_type"
@@ -53,6 +54,7 @@ def _known_facts(source: Mapping[str, str]) -> dict[str, object]:
         SOURCE_KEY_PUBLISHER: reference.publisher,
         SOURCE_KEY_AUTHOR: reference.author,
         SOURCE_KEY_PUBLISHED: reference.published,
+        STANDING_KEY: source.get(STANDING_KEY),
     }
     return {key: value for key, value in facts.items() if value}
 

@@ -51,9 +51,7 @@ from rag_backend.application.services.carousel.content_gate_repair_targets impor
     fill_slide_structure,
     plan_targets,
 )
-from rag_backend.application.services.carousel.draft_blob_text import (
-    parse_object_text,
-)
+from rag_backend.application.services.carousel.fix_answers import parse_fixes
 from rag_backend.application.services.carousel.missing_points import (
     missing_point_requests,
     with_empty_points,
@@ -89,9 +87,7 @@ from rag_backend.domain.constants.content_gate_repair import (
     GATE_REPAIR_FIELD_SLIDE,
     GATE_REPAIR_FIELD_SLIDE_HEADING,
     GATE_REPAIR_FIELD_TEXT,
-    GATE_REPAIR_JSON_FIXES_KEY,
     GATE_REPAIR_JSON_ID_KEY,
-    GATE_REPAIR_JSON_TEXT_KEY,
     GATE_REPAIR_MAX_ROUNDS,
     GATE_REPAIR_TIMEOUT_SECONDS,
     GATE_REPAIR_VAR_FIELDS_JSON,
@@ -173,23 +169,6 @@ def render_field_repair_prompt(request: FieldRepairRequest) -> str:
         GATE_REPAIR_VAR_FIELDS_JSON: json.dumps(fields, ensure_ascii=False, indent=2),
         GATE_REPAIR_VAR_STYLE_GUIDE: request.style_guide,
     })
-
-
-def parse_fixes(answer: str) -> dict[str, str]:
-    """``{"fixes": [{"id", "text"}]}`` as id -> text (fence-aware)."""
-    parsed = parse_object_text(answer)
-    raw = parsed.get(GATE_REPAIR_JSON_FIXES_KEY) if parsed is not None else None
-    if not isinstance(raw, list):
-        raise TypeError(GATE_REPAIR_JSON_FIXES_KEY)
-    fixes: dict[str, str] = {}
-    for item in raw:
-        if not isinstance(item, Mapping):
-            continue
-        target_id = item.get(GATE_REPAIR_JSON_ID_KEY)
-        text = item.get(GATE_REPAIR_JSON_TEXT_KEY)
-        if isinstance(target_id, str) and isinstance(text, str):
-            fixes[target_id] = text.strip()
-    return fixes
 
 
 class LlmGateFieldRepairer:

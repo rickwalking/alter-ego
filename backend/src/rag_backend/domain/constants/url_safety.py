@@ -88,7 +88,10 @@ META_CHARSET_PATTERN = r"""<meta\b[^>]*?charset\s*=\s*["']?\s*([A-Za-z0-9._:-]+)
 META_CHARSET_SCAN_BYTES = 4096
 META_SCAN_ENCODING = "ascii"
 DECODE_ERRORS = "replace"
+TEXT_ENCODING_OLD_PAGES = "windows-1252"
 RESEARCH_TEXT_MAX_CHARS = 10_000
+RESEARCH_WHOLE_MAX_CHARS = 400_000
+"""A whole law, to look for the parts about a subject in."""
 LOG_PAGE_CUT = "research_page_cut"
 
 CHROMIUM_DISABLE_DNS_PREFETCH = "--dns-prefetch-disable"

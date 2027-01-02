@@ -167,8 +167,9 @@ casing:
       exempt_slide_types: []
     - code: body_not_sentence_case_en
       exempt_slide_types: []
+    # A cover may go without its small text: no text is better than half a sentence.
     - code: body_empty
-      exempt_slide_types: [cta]
+      exempt_slide_types: [intro, cta]
     - code: proper_noun_casing
       exempt_slide_types: []
     # the hook's sub-hook and the CTA are fragments, not sentences.

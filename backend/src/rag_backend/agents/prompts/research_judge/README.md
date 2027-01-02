@@ -24,3 +24,10 @@ shares it.
 - `fit.yaml` and `wish.yaml`: as v1, for a carousel of a company. They name the country and the language of its readers: a
   page about the rules, prices or products of another country does not count, and the searches are in that language. The
   personal studio stays on v1. `settle.yaml` stays in v3.
+
+## v5
+
+- `fit.yaml`: as v4, for a carousel a company signs as a company. It also says who publishes each source: whoever makes the
+  rule or the count, a neutral reporter, or somebody the reader could buy from instead. It knows what the company does from
+  its profile and names no sector. The first search looks for the law or the public body that decides the topic. `wish.yaml`
+  stays in v4, and a studio that speaks as a person stays on v4 or v1.

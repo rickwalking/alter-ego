@@ -5,6 +5,10 @@ from dataclasses import dataclass
 from typing import Protocol, TypedDict, runtime_checkable
 from uuid import UUID
 
+from rag_backend.domain.constants.research_enrichment import (
+    MAX_WEB_SEARCH_RESULTS,
+)
+from rag_backend.domain.constants.url_safety import RESEARCH_TEXT_MAX_CHARS
 from rag_backend.domain.constants.visual_templates import TEMPLATE_NEON_SHELL
 from rag_backend.domain.models import CarouselProject, ResearchSourceType
 from rag_backend.domain.models.cover_generation import CoverEditJob
@@ -111,7 +115,9 @@ class CarouselExportService(Protocol):
 class ResearchTool(Protocol):
     """Protocol for web research operations."""
 
-    async def scrape_url(self, url: str) -> str: ...
+    async def scrape_url(
+        self, url: str, most: int = RESEARCH_TEXT_MAX_CHARS
+    ) -> str: ...
 
     async def search_web(
         self, query: str, _source_types: list[ResearchSourceType]
@@ -134,10 +140,17 @@ class ResearchEnrichmentParams:
     disables enrichment entirely (CI, tests, or the
     ``research_enrichment_enabled`` kill switch) — sources pass through
     unchanged.
+
+    An empty ``topic`` searches nothing and only reads the given sources. ``most`` is
+    how many pages of the search are kept. ``details`` also asks each page who published
+    it. ``read_most`` is how many characters of a page are read.
     """
 
     topic: str
     research_tool: ResearchTool | None
+    most: int = MAX_WEB_SEARCH_RESULTS
+    details: bool = True
+    read_most: int = RESEARCH_TEXT_MAX_CHARS
 
 
 class CarouselRefinementService(Protocol):

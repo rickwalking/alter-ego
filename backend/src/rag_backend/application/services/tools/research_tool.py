@@ -14,6 +14,7 @@ from rag_backend.application.services.tools.research_route_guard import (
 from rag_backend.domain.constants.research_enrichment import (
     REGION_BRAZIL,
     REGION_DEFAULT,
+    SEARCHED_PAGES,
     WEB_ADDRESS_PREFIXES,
     WEB_SEARCH_ENGINES,
 )
@@ -32,13 +33,11 @@ from rag_backend.domain.text_language import shows_portuguese_only
 logger = structlog.get_logger(__name__)
 
 
-def _readable_part(url: str, text: str) -> str:
+def _readable_part(url: str, text: str, most: int) -> str:
     """The beginning of a page's text, up to the limit of one page; a cut is logged."""
-    if len(text) > RESEARCH_TEXT_MAX_CHARS:
-        logger.warning(
-            LOG_PAGE_CUT, url=url, characters=len(text), kept=RESEARCH_TEXT_MAX_CHARS
-        )
-    return text[:RESEARCH_TEXT_MAX_CHARS]
+    if len(text) > most:
+        logger.warning(LOG_PAGE_CUT, url=url, characters=len(text), kept=most)
+    return text[:most]
 
 
 def _region_of(query: str) -> str:
@@ -55,7 +54,7 @@ def _pages(query: str, engines: tuple[str, ...]) -> list[dict[str, str]]:
             ddgs.text(
                 query,
                 region=_region_of(query),
-                max_results=10,
+                max_results=SEARCHED_PAGES,
                 backend=",".join(engines),
             )
         )
@@ -96,8 +95,8 @@ class PlaywrightResearchTool(ResearchTool):
     """Playwright-based web research implementation."""
 
     @staticmethod
-    async def scrape_url(url: str) -> str:
-        """Scrape and extract content from a URL.
+    async def scrape_url(url: str, most: int = RESEARCH_TEXT_MAX_CHARS) -> str:
+        """Scrape and extract up to ``most`` characters from a URL.
 
         The document is fetched with redirects off and every hop checked
         before it is requested (QA r2 R2). Chromium only renders that HTML,
@@ -113,7 +112,7 @@ class PlaywrightResearchTool(ResearchTool):
 
         document = await fetch_public_document(url)
         if document.media_type == MEDIA_TYPE_TEXT_PLAIN:
-            return _readable_part(url, document.html)
+            return _readable_part(url, document.html, most)
         async with async_playwright() as p:
             browser = await p.chromium.launch(
                 headless=True, args=[CHROMIUM_DISABLE_DNS_PREFETCH]
@@ -127,7 +126,7 @@ class PlaywrightResearchTool(ResearchTool):
                     timeout=15000,
                 )
                 content = await page.inner_text("body")
-                return _readable_part(url, content)
+                return _readable_part(url, content, most)
             finally:
                 await browser.close()
 
