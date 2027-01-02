@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { NeonButton } from "@/components/atoms/neon-button";
 import { DASHBOARD_ROUTES } from "@/constants/dashboard-routes";
@@ -42,6 +42,17 @@ function EditorUnavailable({
   );
 }
 
+/** Reads the slides again when the page around the editor says the carousel moved. */
+function useReadAtTurn(turn: string | undefined, read: () => void): void {
+  const seen = useRef(turn);
+  useEffect(() => {
+    if (seen.current !== turn) {
+      seen.current = turn;
+      read();
+    }
+  }, [turn, read]);
+}
+
 /** Opens the slides of a carousel to edit them as they look. */
 export function SlideEditorPage({
   projectId,
@@ -54,6 +65,7 @@ export function SlideEditorPage({
     made: null,
   });
   const ask = useCallback(() => void refetch(), [refetch]);
+  useReadAtTurn(step?.turn, ask);
   const reload = useCallback(
     (made: FilesMade | null): void => {
       void refetch().then(() =>

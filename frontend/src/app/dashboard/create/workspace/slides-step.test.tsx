@@ -91,16 +91,21 @@ const pictures = (
   detail = "",
 ): SlidePictures => ({ state, reason, detail, low_voice: [] });
 
-async function open(workflow: CreateWorkflowApi): Promise<void> {
+const step = (workflow: CreateWorkflowApi): React.ReactElement => (
+  <SlidesStep
+    projectId={EDITED_PROJECT}
+    workflow={workflow}
+    fontClassName="font"
+  />
+);
+
+async function open(
+  workflow: CreateWorkflowApi,
+): Promise<ReturnType<typeof renderWithProviders>> {
   api.serve();
-  renderWithProviders(
-    <SlidesStep
-      projectId={EDITED_PROJECT}
-      workflow={workflow}
-      fontClassName="font"
-    />,
-  );
+  const page = renderWithProviders(step(workflow));
   await screen.findByTitle(/type on a text to change it/);
+  return page;
 }
 
 const button = (name: string | RegExp): HTMLElement =>
@@ -184,6 +189,53 @@ describe("the pictures on the way", () => {
     expect(screen.getByTestId("run-facts")).toHaveTextContent(
       "Slide 2 changed",
     );
+  });
+
+  // Scenario: Slides that were named and stayed
+  it("tells which slides that were named did not change", async () => {
+    const answer = { outcome: "partly", said: "I changed slide 1." };
+    await open(
+      workflowOf(
+        carousel({
+          current_phase: EDITORIAL_PHASES.CONTENT,
+          round_answers: {
+            content: {
+              ...answer,
+              added: 0,
+              removed: 0,
+              slides: [1],
+              stayed: [2, 4],
+            },
+          },
+        } as Partial<EditorialWorkflowState>),
+      ),
+    );
+    expect(screen.getByTestId("run-facts")).toHaveTextContent(
+      "Slide 1 changed · Slides 2, 4 did not change",
+    );
+  });
+
+  // Scenario: New texts show by themselves
+  it("shows new texts once the change is done, without a reload", async () => {
+    const asked = workflowOf(
+      carousel({ current_phase: EDITORIAL_PHASES.CONTENT, lock_version: 1 }),
+    );
+    const { rerender } = await open(asked);
+    api.basedOn = "second";
+    api.saveElsewhere(1, "Reescrito");
+    rerender(
+      step(
+        workflowOf(
+          carousel({
+            current_phase: EDITORIAL_PHASES.CONTENT,
+            lock_version: 2,
+          }),
+        ),
+      ),
+    );
+    expect(
+      await screen.findByRole("button", { name: /^Title\s*Reescrito/ }),
+    ).toBeVisible();
   });
 
   // Scenario: The writer changes texts while a person waits
@@ -331,6 +383,17 @@ describe("a change to the texts", () => {
     });
   });
 
+  // Scenario: Other texts while the pictures are ready
+  it("goes back to the texts while the pictures are ready", async () => {
+    const workflow = tools(carousel());
+    expect(screen.getByText(/finished pictures stay/)).toBeInTheDocument();
+    await userEvent.type(screen.getByRole("textbox"), "new title on slide 2");
+    await userEvent.click(button("Ask for the change"));
+    expect(workflow.revise).toHaveBeenCalledWith("new title on slide 2", {
+      targetPhase: EDITORIAL_PHASES.CONTENT,
+    });
+  });
+
   // Scenario: The slides stay open to look at after the step
   // Scenario: Review prompts on the slides step before approving
   it("is not offered later, and what the pictures were asked for stays", () => {
@@ -358,13 +421,21 @@ describe("other pictures", () => {
     tools(carousel());
     expect(screen.getByText(hint)).toBeInTheDocument();
     expect(screen.queryByRole("checkbox")).toBeNull();
-    expect(screen.queryByRole("button")).toBeNull();
+  });
+
+  // Scenario: Who changes the layout
+  it("come without another layout, and the page says who changes it", () => {
+    tools(carousel({ takes_artwork: false }));
+    expect(
+      screen.getByText(
+        /does not change the layout of the slides\. In the editor you can/,
+      ),
+    ).toBeInTheDocument();
   });
 
   // Scenario: A template that draws its own pictures offers none
   it("are not offered when the template draws them", () => {
     tools(carousel({ takes_artwork: false }));
     expect(screen.queryByText(hint)).toBeNull();
-    expect(screen.queryByRole("button")).toBeNull();
   });
 });

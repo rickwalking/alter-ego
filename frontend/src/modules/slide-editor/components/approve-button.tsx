@@ -1,12 +1,13 @@
 "use client";
 
-import { useId } from "react";
+import { useEffect, useId, useRef } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { NeonButton } from "@/components/atoms/neon-button";
 import { STAGE } from "../constants";
 import { holdsOf } from "../lib/holds";
 import { pictureOf } from "../lib/pictures";
-import type { EditorPartProps } from "../types";
+import { nextToApprove } from "../lib/slides";
+import type { EditorPartProps, EditorView } from "../types";
 
 /** What the approval of the slide waits for, with the slides that hold its picture. */
 function useWaitsFor({ editing, pictures }: EditorPartProps["view"]): string {
@@ -22,6 +23,43 @@ function useWaitsFor({ editing, pictures }: EditorPartProps["view"]): string {
   return t("approveHeld", { count: slides.length, slides: named });
 }
 
+/**
+ * Approves the slide, and goes on to the next one that waits once it is saved. The page
+ * stays when a check held the slide, or when the person went somewhere else meanwhile.
+ */
+function useApprove(view: EditorView): {
+  approve: () => Promise<void>;
+  button: React.RefObject<HTMLButtonElement | null>;
+} {
+  const latest = useRef(view);
+  const button = useRef<HTMLButtonElement>(null);
+  const goesOn = useRef(false);
+  const { current } = view;
+  useEffect(() => {
+    latest.current = view;
+  }, [view]);
+  useEffect(() => {
+    if (goesOn.current) {
+      goesOn.current = false;
+      button.current?.focus({ preventScroll: true });
+    }
+  }, [current]);
+  const approve = async (): Promise<void> => {
+    const { editing, slide } = view;
+    editing.approve(slide.index);
+    const saved = await editing.save();
+    const now = latest.current;
+    const next = nextToApprove(now.slides, slide.index);
+    const stays = now.slide.index !== slide.index || now.readOnly;
+    if (!saved || editing.heldSlide() !== null || stays || next === null) {
+      return;
+    }
+    goesOn.current = true;
+    now.show(next);
+  };
+  return { approve, button };
+}
+
 /** Approve the slide on the page; a finished carousel is only saved. */
 export function ApproveButton({
   view,
@@ -29,6 +67,7 @@ export function ApproveButton({
   const t = useTranslations("slideEditor.stage");
   const waitsFor = useWaitsFor(view);
   const reason = useId();
+  const { approve, button } = useApprove(view);
   const { slide, editing } = view;
   if (view.readOnly || editing.server.stage === STAGE.FINISHED) {
     return null;
@@ -44,10 +83,11 @@ export function ApproveButton({
   return (
     <>
       <NeonButton
+        ref={button}
         className="h-11 lg:h-10"
         disabled={noPicture}
         aria-describedby={noPicture ? reason : undefined}
-        onClick={() => editing.approve(slide.index)}
+        onClick={() => void approve()}
       >
         {t("approve")}
       </NeonButton>

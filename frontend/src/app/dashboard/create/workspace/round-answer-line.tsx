@@ -30,10 +30,12 @@ export function RoundAnswerLine({
   if (!answer) {
     return null;
   }
-  const { slides, added, removed } = answer;
+  const { slides, stayed = [], added, removed } = answer;
   const facts = [
     slides.length > 0 &&
       t("slides", { count: slides.length, list: slides.join(", ") }),
+    stayed.length > 0 &&
+      t("stayed", { count: stayed.length, list: stayed.join(", ") }),
     added > 0 && t("added", { count: added }),
     removed > 0 && t("removed", { count: removed }),
   ].filter((fact) => fact !== false);

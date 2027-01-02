@@ -59,9 +59,12 @@ function useSlideActions(
     },
     [change, save, forgetRefused],
   );
-  const replace = useCallback(
-    (place: TextPlace, text: string): void =>
-      apply(withText(now(), place, text), place.slide),
+  const replace = useCallback<SlideActions["replace"]>(
+    (place, text, other) => {
+      const slides = withText(now(), place, text);
+      const there = other && { ...place, language: other.language };
+      apply(there ? withText(slides, there, other.text) : slides, place.slide);
+    },
     [apply, now],
   );
   const resize = useCallback(

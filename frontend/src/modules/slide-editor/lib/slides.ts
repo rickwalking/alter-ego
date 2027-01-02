@@ -226,6 +226,18 @@ export function withApproval(
   return withSlide(slides, index, (each) => ({ ...each, approved }));
 }
 
+/** The slide to approve after `index`: the next one that waits, or the first. */
+export function nextToApprove(
+  slides: SlideWork[],
+  index: number,
+): number | null {
+  const waiting = slides.filter(
+    (slide) => !slide.approved && slide.index !== index,
+  );
+  const next = waiting.find((slide) => slide.index > index) ?? waiting[0];
+  return next?.index ?? null;
+}
+
 /** Saving a finished carousel approves what was changed in it. */
 export function withAllApproved(slides: SlideWork[]): SlideWork[] {
   return slides.map((slide) => ({ ...slide, approved: true }));

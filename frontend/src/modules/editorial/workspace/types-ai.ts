@@ -139,6 +139,8 @@ export interface RoundAnswer {
   said: string;
   /** Slides that changed. */
   slides: number[];
+  /** Slides the person named and that did not change. */
+  stayed?: number[];
   /** Sources that are new. */
   added: number;
   /** Sources that were taken out. */

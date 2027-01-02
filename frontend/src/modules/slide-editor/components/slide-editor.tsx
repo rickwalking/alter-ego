@@ -16,18 +16,24 @@ import { SidePanel } from "./side-panel";
 import { SlideRail } from "./slide-rail";
 import { SlideStage } from "./slide-stage";
 
-/** After a run the slides open again; a change that waited is saved first. */
-function useRunEnd(
-  running: boolean,
+/**
+ * After a run the slides open again, and also when they are others than the ones on the
+ * page though no run was seen. A change that waited is saved first.
+ */
+function useNewSlides(
+  { running, initial }: Pick<SlideEditorProps, "running" | "initial">,
   editing: SlideEditing,
   onReload: (made: FilesMade | null) => void,
 ): void {
-  const before = useRef(running);
+  const before = useRef({ running, read: initial.based_on });
   const { status, save } = editing;
+  const read = initial.based_on;
+  const onPage = editing.server.based_on;
   useEffect(() => {
-    const ended = before.current && !running;
-    before.current = running;
-    if (!ended) {
+    const ended = before.current.running && !running;
+    const isOther = read !== before.current.read && read !== onPage;
+    before.current = { running, read: running ? before.current.read : read };
+    if (running || !(ended || isOther)) {
       return;
     }
     if (status === SAVE_STATUS.SAVED) {
@@ -35,7 +41,7 @@ function useRunEnd(
     } else {
       void save();
     }
-  }, [running, status, save, onReload]);
+  }, [running, read, onPage, status, save, onReload]);
 }
 
 /** Tells the page around the editor when a run or the pictures got further. */
@@ -95,7 +101,7 @@ export function SlideEditor({
     onDecided: step?.onDecided,
   });
   const isStep = step !== undefined;
-  useRunEnd(running, editing, onReload);
+  useNewSlides({ running, initial }, editing, onReload);
   useTellMoves({ running, pictures }, step?.onDecided);
   if (locked !== finish.finishing) {
     setLocked(finish.finishing);

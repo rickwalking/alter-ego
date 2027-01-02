@@ -197,8 +197,9 @@ describe("finishing", () => {
   it("goes back to the carousel while its review goes on", async () => {
     await open();
     await press("Approve slide");
-    await press("Next slide");
+    await screen.findByRole("button", { name: "Slide 1: Approved" });
     expect(finishButton()).toBeDisabled();
+    await screen.findByRole("button", { name: "Approve slide" });
     await press("Approve slide");
     await press("Finish and continue");
     await waitFor(() =>

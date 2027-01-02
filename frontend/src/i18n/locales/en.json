@@ -1013,6 +1013,7 @@
         "off_topic": "I did not understand the request. The pictures stay as they were."
       },
       "slides": "{count, plural, one {Slide {list} changed} other {Slides {list} changed}}",
+      "stayed": "{count, plural, one {Slide {list} did not change} other {Slides {list} did not change}}",
       "added": "{count, plural, one {# new source} other {# new sources}}",
       "removed": "{count, plural, one {# source removed} other {# sources removed}}"
     },
@@ -1022,10 +1023,12 @@
         "texts": {
           "label": "Ask for a change to the texts",
           "hint": "Say what to change and on which slide. Only what you ask for changes, in both languages, and what you wrote by hand stays. To start over, ask for another version of all texts.",
+          "withPictures": "The finished pictures stay, unless you ask for all texts to be written again. After the change, check and approve the slides again.",
           "send": "Ask for the change"
         }
       },
       "otherPicture": "Want another picture? Open the slide, go to Look, and change the picture or ask {name} for a new one.",
+      "layout": "{name} draws the pictures and does not change the layout of the slides. In the editor you can move the texts and change size, font, colours and background. The design is chosen when you create the carousel.",
       "designer": "the designer"
     },
     "design": {
@@ -3368,6 +3371,15 @@
       "before": "Now:",
       "after": "Suggested:",
       "use": "Use this",
+      "useBoth": "Use in both languages",
+      "languages": {
+        "pt": "In Portuguese",
+        "en": "In English"
+      },
+      "otherStays": {
+        "pt": "The Portuguese text stays as it is. Check whether it needs the same change.",
+        "en": "The English text stays as it is. Check whether it needs the same change."
+      },
       "keep": "Keep mine",
       "again": "Try again",
       "problems": {

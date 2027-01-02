@@ -60,6 +60,13 @@ function WhoWorks({
   return <AgentLine role="design" line={t("picturesReady", { count })} plain />;
 }
 
+/** Changes whenever the carousel goes on or a run begins or ends. */
+function turnOf(state: CreateWorkflowApi["state"]): string {
+  return [state?.current_phase, state?.phase_status, state?.lock_version].join(
+    ":",
+  );
+}
+
 /** The slides as they look, with who works on them above. */
 export function SlidesStep({
   projectId,
@@ -90,6 +97,7 @@ export function SlidesStep({
           step={{
             status: <WhoWorks workflow={workflow} />,
             drawing,
+            turn: turnOf(state),
             onDecided: onMoved,
           }}
         />

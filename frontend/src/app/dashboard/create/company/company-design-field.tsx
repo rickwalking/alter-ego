@@ -7,11 +7,17 @@ import {
   type SlideDesign,
   type SlideDesignOption,
 } from "@/constants/slide-designs";
+import { cn } from "@/lib/utils";
 
 const FAMILIES = SLIDE_DESIGNS.filter(({ value }) => value !== STUDIO_DESIGN);
 
+const LARGE_PREVIEW_CLASS = "col-span-2 col-start-2 mt-2 w-full max-w-[360px]";
+/** On a phone only the chosen design is shown large, so that all of them fit. */
+const SMALL_PREVIEW_CLASS =
+  "w-24 sm:col-span-2 sm:col-start-2 sm:mt-2 sm:w-full sm:max-w-[360px]";
+
 const CHOICE_CLASS =
-  "grid cursor-pointer grid-cols-[20px_1fr] gap-x-3 rounded-md p-3 hover:bg-bg-elevated has-checked:bg-bg-elevated has-focus-visible:outline-2 has-focus-visible:outline-neon-cyan";
+  "relative grid cursor-pointer grid-cols-[20px_1fr_auto] gap-x-3 rounded-md px-3 py-2 sm:py-3 hover:bg-bg-elevated has-checked:bg-bg-elevated has-focus-visible:outline-2 has-focus-visible:outline-neon-cyan";
 
 interface DesignChoiceProps {
   option?: SlideDesignOption;
@@ -40,18 +46,28 @@ function DesignChoice({
       />
       <span>
         <span className="block font-semibold">{name}</span>
-        <span className="block text-sm text-text-muted">{description}</span>
-        {option ? (
-          <Image
-            src={option.preview}
-            alt=""
-            width={SLIDE_DESIGN_PREVIEW.WIDTH}
-            height={SLIDE_DESIGN_PREVIEW.HEIGHT}
-            className="mt-2 h-auto w-full max-w-[360px] rounded"
-            unoptimized
-          />
-        ) : null}
+        <span
+          className={cn(
+            "block text-sm text-text-muted",
+            !checked && "max-sm:sr-only",
+          )}
+        >
+          {description}
+        </span>
       </span>
+      {option ? (
+        <Image
+          src={option.preview}
+          alt=""
+          width={SLIDE_DESIGN_PREVIEW.WIDTH}
+          height={SLIDE_DESIGN_PREVIEW.HEIGHT}
+          className={cn(
+            "h-auto rounded",
+            checked ? LARGE_PREVIEW_CLASS : SMALL_PREVIEW_CLASS,
+          )}
+          unoptimized
+        />
+      ) : null}
     </label>
   );
 }

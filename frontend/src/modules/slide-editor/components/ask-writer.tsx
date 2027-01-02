@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { AgentFace, useAgentName } from "@/modules/studio-team";
 import { WISHES } from "../constants";
+import { otherLanguageOf } from "../lib/languages";
 import { useAskWriter } from "../hooks/use-ask-writer";
 import type { TextInPlaceProps } from "../types";
 import { AskForm } from "./ask-form";
@@ -55,6 +56,8 @@ export function AskWriter({
       {suggestion ? (
         <WriterSuggestion
           suggestion={suggestion}
+          language={place.language}
+          otherLanguage={otherLanguageOf(view.editing, place)}
           onUse={() => {
             use();
             setFeedback("");

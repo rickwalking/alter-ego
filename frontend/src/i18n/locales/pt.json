@@ -1013,6 +1013,7 @@
         "off_topic": "Não entendi o pedido. As imagens ficaram como estavam."
       },
       "slides": "{count, plural, one {Mudou o slide {list}} other {Mudaram os slides {list}}}",
+      "stayed": "{count, plural, one {O slide {list} não mudou} other {Os slides {list} não mudaram}}",
       "added": "{count, plural, one {# fonte nova} other {# fontes novas}}",
       "removed": "{count, plural, one {# fonte tirada} other {# fontes tiradas}}"
     },
@@ -1022,10 +1023,12 @@
         "texts": {
           "label": "Pedir uma mudança nos textos",
           "hint": "Diga o que mudar e em qual slide. Só muda o que você pedir, nos dois idiomas, e o que você escreveu à mão fica. Para ter tudo de novo, peça outra versão de todos os textos.",
+          "withPictures": "As imagens prontas ficam, a não ser que você peça todos os textos de novo. Depois da mudança, confira e aprove os slides outra vez.",
           "send": "Pedir a mudança"
         }
       },
       "otherPicture": "Quer outra imagem? Abra o slide, vá em Visual e troque a imagem ou peça uma nova a {name}.",
+      "layout": "{name} desenha as imagens e não muda o layout dos slides. No editor, você pode mover os textos e mudar tamanho, letra, cores e fundo. O design se escolhe ao criar o carrossel.",
       "designer": "quem desenha"
     },
     "design": {
@@ -3368,6 +3371,15 @@
       "before": "Agora:",
       "after": "Sugestão:",
       "use": "Usar esta",
+      "useBoth": "Usar nos dois idiomas",
+      "languages": {
+        "pt": "Em português",
+        "en": "Em inglês"
+      },
+      "otherStays": {
+        "pt": "O texto em português fica como está. Confira se ele precisa da mesma mudança.",
+        "en": "O texto em inglês fica como está. Confira se ele precisa da mesma mudança."
+      },
       "keep": "Manter a minha",
       "again": "Tentar de novo",
       "problems": {

@@ -144,6 +144,16 @@ export const slideSuggestionSchema = z.object({
   before: z.string(),
   after: z.string(),
   text: z.string(),
+  /** The same change in the other language; null when that text stays as it is. */
+  other: z
+    .object({
+      language: z.string(),
+      before: z.string(),
+      after: z.string(),
+      text: z.string(),
+    })
+    .nullable()
+    .default(null),
 });
 
 /** The `detail` of a refused request. */

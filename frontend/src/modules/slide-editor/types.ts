@@ -145,8 +145,12 @@ export interface SlideEditing {
   canUndo: boolean;
   canRedo: boolean;
   type: (place: TextPlace, text: string) => void;
-  /** Put a text in place of another, as one step to undo. */
-  replace: (place: TextPlace, text: string) => void;
+  /** Put a text in place of another, and `other` in its language, as one step to undo. */
+  replace: (
+    place: TextPlace,
+    text: string,
+    other?: SlideSuggestion["other"],
+  ) => void;
   resize: (place: TextPlace, step: number) => void;
   /** Other points for a list, or the same ones in another order or with other icons. */
   arrange: (points: Rearranged) => void;
@@ -179,6 +183,8 @@ export interface SlidesStep {
   status: React.ReactNode;
   /** The slides whose picture is being drawn right now. */
   drawing: readonly number[];
+  /** Where the carousel stands; when it changes, the slides are read again. */
+  turn: string;
   /** Something was decided or got further: the page has to look at the carousel again. */
   onDecided: () => void;
 }
@@ -336,8 +342,18 @@ export interface AskFormProps {
   onWholeText: () => void;
 }
 
+export interface SuggestedWordsProps {
+  words: Pick<SlideSuggestion, "before" | "after">;
+  language: string;
+  /** Whether the language is said, because there are two. */
+  named: boolean;
+}
+
 export interface SuggestionProps {
   suggestion: SlideSuggestion;
+  language: string;
+  /** The language that has the same text and can take the change; null without one. */
+  otherLanguage: string | null;
   onUse: () => void;
   onKeep: () => void;
   onAgain: () => void;

@@ -97,6 +97,20 @@ beforeEach(() => {
 });
 
 describe("The design of a new carousel", () => {
+  // Scenario: The designs on a phone
+  it("describes only the chosen design on a phone, by keyboard too", async () => {
+    const user = renderForm();
+    const words = screen.getByText(COPY.options.cartaz_de_feira.desc);
+    expect(words).toHaveClass("max-sm:sr-only");
+    poster().focus();
+    await user.keyboard("{Enter}");
+    expect(poster()).toBeChecked();
+    expect(words).not.toHaveClass("max-sm:sr-only");
+    expect(screen.getByText(COPY.options.studio.desc)).toHaveClass(
+      "max-sm:sr-only",
+    );
+  });
+
   // Scenario: The studio design is chosen until another one is
   it("starts with the studio design and names none", async () => {
     const user = renderForm();
