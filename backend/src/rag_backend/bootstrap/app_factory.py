@@ -82,6 +82,7 @@ from rag_backend.bootstrap.autopilot_worker_factory import (
     build_autopilot_worker_steps,
 )
 from rag_backend.bootstrap.blog_generation import build_blog_generation_reaper
+from rag_backend.bootstrap.company_channels import company_channels_running
 from rag_backend.bootstrap.deployment_isolation import (
     deployment_jobs,
     keep_deployment_routes,
@@ -132,6 +133,7 @@ from rag_backend.modules.autopilot.webhook_constants import APP_STATE_ENGINE
 from rag_backend.modules.business_profile.api.router import (
     router as business_profile_router,
 )
+from rag_backend.modules.company_channels.api.setup import add_company_channels
 from rag_backend.modules.dashboard_autopilot.api.router import (
     router as dashboard_autopilot_router,
 )
@@ -214,6 +216,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         monitor_task = start_queue_monitor(settings, worker_stop)
         app.state.workflow_worker_stop = worker_stop
         app.state.workflow_worker_task = worker_task
+        await stack.enter_async_context(company_channels_running(settings))
 
         yield
 
@@ -398,6 +401,7 @@ def create_app() -> FastAPI:
         )
 
     _register_routes(app)
+    add_company_channels(app)
     keep_deployment_routes(app, settings)
     add_carousel_conflict_handler(app)
     add_carousel_profile_handler(app)

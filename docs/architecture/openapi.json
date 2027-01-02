@@ -76,6 +76,25 @@
         "title": "AccessibilityCheckResponse",
         "type": "object"
       },
+      "AccountResponse": {
+        "description": "The account a token is for.",
+        "properties": {
+          "account_id": {
+            "title": "Account Id",
+            "type": "string"
+          },
+          "account_name": {
+            "title": "Account Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "account_id",
+          "account_name"
+        ],
+        "title": "AccountResponse",
+        "type": "object"
+      },
       "AcquireLockRequest": {
         "description": "Request to acquire an edit lock.",
         "properties": {
@@ -183,6 +202,20 @@
           "style"
         ],
         "title": "AskPictureBody",
+        "type": "object"
+      },
+      "AutomaticRequest": {
+        "description": "Whether approved carousels go out by themselves.",
+        "properties": {
+          "automatic": {
+            "title": "Automatic",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "automatic"
+        ],
+        "title": "AutomaticRequest",
         "type": "object"
       },
       "AutopilotState": {
@@ -4566,6 +4599,123 @@
           "total"
         ],
         "title": "CompanyRubricsResponse",
+        "type": "object"
+      },
+      "ConnectRequest": {
+        "description": "The token again, and the id of the account the check showed.",
+        "properties": {
+          "account_id": {
+            "default": "",
+            "title": "Account Id",
+            "type": "string"
+          },
+          "token": {
+            "default": "",
+            "format": "password",
+            "title": "Token",
+            "type": "string",
+            "writeOnly": true
+          }
+        },
+        "title": "ConnectRequest",
+        "type": "object"
+      },
+      "ConnectionResponse": {
+        "description": "The connection of the company at work; without one only ``connected``.\n\n``refusal`` says why the company may not publish at all, connected or not.",
+        "properties": {
+          "account_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Account Name"
+          },
+          "automatic": {
+            "default": false,
+            "title": "Automatic",
+            "type": "boolean"
+          },
+          "connected": {
+            "title": "Connected",
+            "type": "boolean"
+          },
+          "connected_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Connected At"
+          },
+          "connected_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Connected By"
+          },
+          "expires_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expires At"
+          },
+          "problem": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Problem"
+          },
+          "refusal": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Refusal"
+          },
+          "renewal_problem": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Renewal Problem"
+          }
+        },
+        "required": [
+          "connected"
+        ],
+        "title": "ConnectionResponse",
         "type": "object"
       },
       "ContentCalendarResponse": {
@@ -11349,6 +11499,102 @@
         "title": "PublicIdentityResponse",
         "type": "object"
       },
+      "PublicationResponse": {
+        "description": "Where a carousel is on the company's Instagram, and why it cannot go out.",
+        "properties": {
+          "account_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Account Name"
+          },
+          "automatic": {
+            "default": false,
+            "title": "Automatic",
+            "type": "boolean"
+          },
+          "due_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due At"
+          },
+          "permalink": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Permalink"
+          },
+          "problem": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Problem"
+          },
+          "published_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published At"
+          },
+          "refusal": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Refusal"
+          },
+          "scheduled": {
+            "default": false,
+            "title": "Scheduled",
+            "type": "boolean"
+          },
+          "state": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "State"
+          }
+        },
+        "title": "PublicationResponse",
+        "type": "object"
+      },
       "QualityRubricCreate": {
         "description": "Schema for creating a quality rubric.",
         "properties": {
@@ -13426,6 +13672,21 @@
         "title": "SchedulePublishRequest",
         "type": "object"
       },
+      "ScheduleRequest": {
+        "description": "When a carousel goes out, with its time zone.",
+        "properties": {
+          "at": {
+            "format": "date-time",
+            "title": "At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "at"
+        ],
+        "title": "ScheduleRequest",
+        "type": "object"
+      },
       "ScoutFailedBody": {
         "additionalProperties": false,
         "description": "Why the scout stopped. The text is delivered, not interpreted.",
@@ -15494,6 +15755,20 @@
           }
         },
         "title": "TextStyle",
+        "type": "object"
+      },
+      "TokenRequest": {
+        "description": "A token to check.\n\nA wrong one is refused later, with a code: the answer of a failed validation\nrepeats what was sent.",
+        "properties": {
+          "token": {
+            "default": "",
+            "format": "password",
+            "title": "Token",
+            "type": "string",
+            "writeOnly": true
+          }
+        },
+        "title": "TokenRequest",
         "type": "object"
       },
       "TokenResponse": {
@@ -20073,6 +20348,182 @@
         ]
       }
     },
+    "/api/business-profile/instagram": {
+      "delete": {
+        "description": "The token is deleted and what waits for it does not go out.",
+        "operationId": "disconnect_account_api_business_profile_instagram_delete",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Disconnect the account",
+        "tags": [
+          "company-channels"
+        ]
+      },
+      "get": {
+        "description": "The account, who connected it, and whether it still works.",
+        "operationId": "read_connection_api_business_profile_instagram_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectionResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "The Instagram connection of the company",
+        "tags": [
+          "company-channels"
+        ]
+      },
+      "put": {
+        "description": "The token is checked again and stored encrypted.",
+        "operationId": "connect_account_api_business_profile_instagram_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConnectRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectionResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "The token cannot be used, or is for another account"
+          },
+          "503": {
+            "description": "Instagram does not answer, or channels are off here"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Connect the account, or replace the connection",
+        "tags": [
+          "company-channels"
+        ]
+      }
+    },
+    "/api/business-profile/instagram/automatic": {
+      "put": {
+        "description": "What is approved already does not go out by itself.",
+        "operationId": "set_automatic_api_business_profile_instagram_automatic_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AutomaticRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectionResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Publish by itself after the approval",
+        "tags": [
+          "company-channels"
+        ]
+      }
+    },
+    "/api/business-profile/instagram/check": {
+      "post": {
+        "description": "Nothing is stored.",
+        "operationId": "check_token_api_business_profile_instagram_check_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TokenRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "The token cannot be used; the code says why"
+          },
+          "503": {
+            "description": "Instagram does not answer, or channels are off here"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Ask Instagram which account a token is for",
+        "tags": [
+          "company-channels"
+        ]
+      }
+    },
     "/api/business-profile/rubrics": {
       "get": {
         "description": "The rubric of the studio, then the company's own, the oldest first.",
@@ -21547,6 +21998,205 @@
         "summary": "Generate Caption",
         "tags": [
           "carousels"
+        ]
+      }
+    },
+    "/api/carousels/{project_id}/company-instagram": {
+      "delete": {
+        "description": "It can be published later, and does not go out by itself.",
+        "operationId": "cancel_publication_api_carousels__project_id__company_instagram_delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicationResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Take back what waits",
+        "tags": [
+          "company-channels"
+        ]
+      },
+      "get": {
+        "description": "Whether it is out, waits or failed, and what is in its way.",
+        "operationId": "read_publication_api_carousels__project_id__company_instagram_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicationResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "The carousel on the company's Instagram",
+        "tags": [
+          "company-channels"
+        ]
+      },
+      "post": {
+        "description": "It is posted by the worker within a minute, once however often this is sent.",
+        "operationId": "publish_carousel_api_carousels__project_id__company_instagram_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicationResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "409": {
+            "description": "It cannot go out; the code says why"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Publish the carousel now",
+        "tags": [
+          "company-channels"
+        ]
+      },
+      "put": {
+        "description": "Also moves one that waits.",
+        "operationId": "schedule_carousel_api_carousels__project_id__company_instagram_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScheduleRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicationResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "409": {
+            "description": "It cannot go out; the code says why"
+          },
+          "422": {
+            "description": "The time is past or too far ahead"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Publish the carousel at a time",
+        "tags": [
+          "company-channels"
         ]
       }
     },
@@ -28683,6 +29333,60 @@
         "summary": "Get a published blog post (public)",
         "tags": [
           "public_blog_posts"
+        ]
+      }
+    },
+    "/api/publication-pictures/{key}/{name}": {
+      "get": {
+        "description": "Open to whoever has the address, which only Instagram is given.",
+        "operationId": "read_publication_picture_api_publication_pictures__key___name__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "pattern": "^slide_\\d{1,2}\\.jpg$",
+              "title": "Name",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "No such picture, or not now"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "A slide for Instagram, while its post is being made",
+        "tags": [
+          "company-channels"
         ]
       }
     },

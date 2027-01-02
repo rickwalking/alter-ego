@@ -80,7 +80,7 @@ def test_the_profile_speaks_of_its_own_subject(speaker: str, mode: VoiceMode) ->
     assert profile.editorial.audience == ANSWERS["audience"]
     assert ANSWERS["about"] in profile.model_dump_json()
     assert _ANOTHER_TRADE.findall(profile.model_dump_json()) == []
-    assert not profile.publication.enabled
+    assert profile.publication.enabled
 
 
 # Scenario: Answers that cannot be used

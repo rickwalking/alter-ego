@@ -897,3 +897,46 @@ forbidden_modules =
     rag_backend.modules.studio_companies.limits
     rag_backend.modules.studio_companies.overview
     rag_backend.modules.studio_companies.constants
+
+# Contract: Company channels module domain exit-gate
+# The company_channels domain must stay free of frameworks, the global
+# container, and concrete infrastructure (incl. Postgres repos).
+# Currently clean — no ignore_imports; any NEW such import breaks CI.
+[importlinter:contract:company_channels-application-isolation]
+name = Company channels domain must not import frameworks, the global container, or infrastructure
+type = forbidden
+allow_indirect_imports = true
+unmatched_ignore_imports_alerting = none
+source_modules =
+    rag_backend.modules.company_channels.domain
+forbidden_modules =
+    sqlalchemy
+    fastapi
+    rag_backend.infrastructure
+
+# Contract: company_channels internals are private (import via the facade only)
+[importlinter:contract:company_channels-public-facade]
+name = company_channels internals are private (import via the facade only)
+type = forbidden
+allow_indirect_imports = true
+unmatched_ignore_imports_alerting = none
+source_modules =
+    rag_backend.api
+    rag_backend.agents
+    rag_backend.application
+    rag_backend.domain
+    rag_backend.infrastructure
+forbidden_modules =
+    rag_backend.modules.company_channels.domain
+    rag_backend.modules.company_channels.infrastructure
+    rag_backend.modules.company_channels.api
+    rag_backend.modules.company_channels.automatic
+    rag_backend.modules.company_channels.connections
+    rag_backend.modules.company_channels.constants
+    rag_backend.modules.company_channels.outcomes
+    rag_backend.modules.company_channels.pictures
+    rag_backend.modules.company_channels.posting
+    rag_backend.modules.company_channels.publications
+    rag_backend.modules.company_channels.readiness
+    rag_backend.modules.company_channels.renewals
+    rag_backend.modules.company_channels.worker

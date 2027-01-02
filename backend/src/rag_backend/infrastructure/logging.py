@@ -12,6 +12,8 @@ from typing_extensions import override
 from rag_backend.domain.constants.log_redaction import (
     GRAPH_QUERY_CREDENTIAL_PATTERN,
     GRAPH_QUERY_CREDENTIAL_REPLACEMENT,
+    INSTAGRAM_ACCESS_PATTERN,
+    INSTAGRAM_ACCESS_REPLACEMENT,
     NOISY_HTTP_LOGGERS,
     TELEGRAM_BOT_PATH_PATTERN,
     TELEGRAM_BOT_PATH_REPLACEMENT,
@@ -20,6 +22,7 @@ from rag_backend.domain.constants.log_redaction import (
 _REDACTIONS: tuple[tuple[re.Pattern[str], str], ...] = (
     (re.compile(TELEGRAM_BOT_PATH_PATTERN), TELEGRAM_BOT_PATH_REPLACEMENT),
     (re.compile(GRAPH_QUERY_CREDENTIAL_PATTERN), GRAPH_QUERY_CREDENTIAL_REPLACEMENT),
+    (re.compile(INSTAGRAM_ACCESS_PATTERN), INSTAGRAM_ACCESS_REPLACEMENT),
 )
 
 
@@ -29,7 +32,7 @@ def get_logger() -> structlog.BoundLogger:
 
 
 def redact_secrets(text: str) -> str:
-    """Replace Telegram bot tokens and ``access_token`` query values."""
+    """Replace Telegram bot tokens, ``access_token`` values and Instagram tokens."""
     for pattern, replacement in _REDACTIONS:
         text = pattern.sub(replacement, text)
     return text

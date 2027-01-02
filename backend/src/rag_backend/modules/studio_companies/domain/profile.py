@@ -57,7 +57,8 @@ _VOICES = {
 def studio_profile(key: str, answers: StudioAnswers) -> BusinessProfile:
     """The profile new carousels of the company are stored with.
 
-    Nothing of it is published: a company created here only makes and downloads.
+    It may publish, but only on a channel the company connected itself: every other way
+    out asks the deployment's own profile, which is never this one.
     """
     colors, speaker = slide_colors(answers.colors), answers.speaker
     handle = answers.handle
@@ -99,7 +100,7 @@ def studio_profile(key: str, answers: StudioAnswers) -> BusinessProfile:
             "fonts": {"type": "Gabarito", "hand": "Gochi Hand"},
         },
         "gates": {"slop": "blocking", "compliance": "none"},
-        "publication": {"enabled": False},
+        "publication": {"enabled": True},
     })
 
 
