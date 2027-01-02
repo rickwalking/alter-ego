@@ -1,6 +1,7 @@
 import type {
   Companies,
   CompanyLimits,
+  InsuranceAnswers,
   Invitation,
   InvitationLink,
   SeenCompany,
@@ -81,8 +82,32 @@ export interface NewInvitation {
   limits: CompanyLimits;
 }
 
+/** A fact an insurance company has to state. */
+export type InsuranceFact = Exclude<
+  keyof InsuranceAnswers,
+  "sells" | "asked_again"
+>;
+
+export interface InsuranceFieldsProps {
+  insurance: InsuranceAnswers | null;
+  /** Ask plainly once more, because a no does not fit the rest. */
+  asksAgain: boolean;
+  onChange: (insurance: InsuranceAnswers) => void;
+}
+
+export interface InsuranceFactsProps {
+  insurance: InsuranceAnswers;
+  onChange: (insurance: InsuranceAnswers) => void;
+}
+
+export interface StudioSettingsPageProps {
+  /** Somebody was sent here to answer the insurance question again. */
+  asksAgain?: boolean;
+}
+
 export interface StudioFieldsProps {
   answers: StudioAnswers;
+  asksAgain?: boolean;
   onChange: (answers: StudioAnswers) => void;
 }
 
@@ -93,6 +118,7 @@ export interface TextAnswerProps {
   length: { min: number; max: number };
   hint?: string;
   required?: boolean;
+  pattern?: string;
   onChange: (value: string) => void;
 }
 
@@ -111,6 +137,7 @@ export interface GuestSetupProps {
 }
 
 export interface StudioSettingsFormProps {
+  asksAgain: boolean;
   stored: StudioAnswers;
 }
 

@@ -151,6 +151,8 @@ export const API_ENDPOINTS = {
   COMPANY_INSTAGRAM_AUTOMATIC: "/api/business-profile/instagram/automatic",
   CAROUSEL_COMPANY_INSTAGRAM: (id: string) =>
     `/api/carousels/${id}/company-instagram`,
+  CAROUSEL_INSURER_APPROVAL: (id: string) =>
+    `/api/carousels/${id}/company-instagram/insurer-approval`,
   COMPANIES: "/api/admin/companies",
   COMPANY_LIMITS: (key: string) => `/api/admin/companies/${key}/limits`,
   COMPANY_INVITATION: (key: string) => `/api/admin/companies/${key}/invitation`,

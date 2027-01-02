@@ -21,6 +21,8 @@ export const DASHBOARD_ROUTES = {
   ANALYTICS: "/dashboard/analytics",
   /** What a company was set up with; only its own studio has the page. */
   STUDIO: "/dashboard/studio",
+  /** The same, asking once more whether the studio sells insurance. */
+  STUDIO_INSURANCE: "/dashboard/studio?insurance=again",
   /** The Instagram account of the company at work. */
   INSTAGRAM: "/dashboard/instagram",
   ACCOUNT_PASSWORD: "/dashboard/account/password",

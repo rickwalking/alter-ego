@@ -17,6 +17,8 @@ const READY = {
   account_name: "padaria.do.ze",
   automatic: false,
   refusal: null,
+  missing: [],
+  insured: null,
   state: null,
   scheduled: false,
   due_at: null,
@@ -48,7 +50,12 @@ function show(unsaved = false): void {
       messages={pt}
     >
       <QueryClientProvider client={client}>
-        <CarouselInstagramBlock projectId="p-1" unsaved={unsaved} />
+        <CarouselInstagramBlock
+          projectId="p-1"
+          unsaved={unsaved}
+          cover={null}
+          caption="Legenda"
+        />
       </QueryClientProvider>
     </NextIntlClientProvider>,
   );
@@ -82,6 +89,7 @@ describe("a carousel on the company's Instagram", () => {
     show();
     expect(await screen.findByText(/^Vai para @padaria\.do\.ze/)).toBeVisible();
     fireEvent.click(button(COPY.now));
+    fireEvent.click(button(pt.companyInstagram.confirm.yes));
     expect(await screen.findByText(COPY.publishing)).toBeVisible();
     stored = { ...READY, state: "published", permalink: POST };
     await vi.advanceTimersByTimeAsync(5000);

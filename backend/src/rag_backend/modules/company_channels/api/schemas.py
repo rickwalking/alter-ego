@@ -167,9 +167,12 @@ class GivenApprovalResponse:
 
 @dataclass(frozen=True)
 class InsuredResponse:
-    """What was checked of a carousel with claim rules, for the insurer's approval."""
+    """What was checked of a carousel with claim rules, and who has to approve it."""
 
     content: str
+    insurer: str | None
+    approver_name: str | None
+    approver_role: str | None
     refused: list[RefusedTextResponse]
     approval: GivenApprovalResponse | None
 
@@ -181,6 +184,9 @@ class InsuredResponse:
         row = found.approval
         return cls(
             content=found.content_hash,
+            insurer=found.approver.insurer,
+            approver_name=found.approver.name,
+            approver_role=found.approver.role,
             refused=[RefusedTextResponse.of(each) for each in found.refused],
             approval=None
             if row is None

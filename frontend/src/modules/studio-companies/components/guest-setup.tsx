@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { PasswordInput } from "@/components/admin/password-input";
 import { NeonButton } from "@/components/atoms/neon-button";
 import { NeonFormField } from "@/components/molecules/neon-form-field";
-import { EMPTY_ANSWERS, PASSWORD_LENGTH } from "../constants";
+import { ASK_AGAIN, EMPTY_ANSWERS, PASSWORD_LENGTH } from "../constants";
 import { useSetUp } from "../hooks/use-guest";
 import { problemOf } from "../lib/problem";
 import type { GuestSetupProps } from "../types";
@@ -49,7 +49,11 @@ export function GuestSetup({
               : t("introNobody")}
           </p>
         </div>
-        <StudioFields answers={answers} onChange={setAnswers} />
+        <StudioFields
+          answers={answers}
+          asksAgain={setUp.isError && problemOf(setUp.error) === ASK_AGAIN}
+          onChange={setAnswers}
+        />
         <NeonFormField
           required={false}
           label={t("password")}

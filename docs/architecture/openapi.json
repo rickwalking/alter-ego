@@ -8895,7 +8895,7 @@
         "type": "object"
       },
       "InsuredResponse": {
-        "description": "What was checked of a carousel with claim rules, for the insurer's approval.",
+        "description": "What was checked of a carousel with claim rules, and who has to approve it.",
         "properties": {
           "approval": {
             "anyOf": [
@@ -8907,9 +8907,42 @@
               }
             ]
           },
+          "approver_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approver Name"
+          },
+          "approver_role": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approver Role"
+          },
           "content": {
             "title": "Content",
             "type": "string"
+          },
+          "insurer": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Insurer"
           },
           "refused": {
             "items": {
@@ -8921,6 +8954,9 @@
         },
         "required": [
           "content",
+          "insurer",
+          "approver_name",
+          "approver_role",
           "refused",
           "approval"
         ],

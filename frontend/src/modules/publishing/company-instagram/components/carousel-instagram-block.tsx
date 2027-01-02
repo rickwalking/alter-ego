@@ -22,11 +22,14 @@ import {
 } from "../refusals";
 import type {
   CarouselInstagramProps,
-  CodeProps,
+  CompanyRefusalProps,
   PublicationActionsProps,
   PublicationProps,
 } from "../types";
+import { CompanyRefusal } from "./company-refusal";
+import { InsurerApproval } from "./insurer-approval";
 import { PublicationActions } from "./publication-actions";
+import { RefusedTexts } from "./refused-texts";
 
 /** Out, on its way, planned, or why the last attempt failed. */
 function PublicationStatus({
@@ -68,14 +71,15 @@ function PublicationStatus({
 }
 
 /** What is in the way, and the page that solves it, if one does. */
-function InTheWay({ code }: Readonly<CodeProps>): React.ReactElement {
+function InTheWay({
+  code,
+  missing,
+}: Readonly<CompanyRefusalProps>): React.ReactElement {
   const t = useTranslations("companyInstagram");
   const isConnection = code === NOT_CONNECTED || TOKEN_PROBLEMS.has(code);
   return (
     <>
-      <p role="note" className="text-sm">
-        {t(`problems.${problemKey(code)}`)}
-      </p>
+      <CompanyRefusal code={code} missing={missing} />
       {isConnection && (
         <ChannelLink href={DASHBOARD_ROUTES.INSTAGRAM} external={false}>
           {t("carousel.connect")}
@@ -89,16 +93,30 @@ function InTheWay({ code }: Readonly<CodeProps>): React.ReactElement {
 function NextStep(
   props: Readonly<PublicationActionsProps>,
 ): React.ReactElement | null {
-  const { publication } = props;
+  const { publication, projectId, unsaved } = props;
+  const { refusal, missing, insured, state, automatic } = publication;
   const isOver =
     publication.state === "published" ||
     publication.state === "publishing" ||
     publication.problem === PERHAPS_PUBLISHED;
   if (isOver) return null;
-  return publication.refusal ? (
-    <InTheWay code={publication.refusal} />
-  ) : (
-    <PublicationActions {...props} />
+  return (
+    <>
+      {refusal ? (
+        <InTheWay code={refusal} missing={missing} />
+      ) : (
+        <PublicationActions {...props} />
+      )}
+      {insured && <RefusedTexts insured={insured} />}
+      {insured?.refused.length === 0 && (
+        <InsurerApproval
+          projectId={projectId}
+          insured={insured}
+          unsaved={unsaved}
+          publishes={automatic && state === null}
+        />
+      )}
+    </>
   );
 }
 
@@ -106,6 +124,8 @@ function NextStep(
 export function CarouselInstagramBlock({
   projectId,
   unsaved,
+  cover,
+  caption,
 }: Readonly<CarouselInstagramProps>): React.ReactElement {
   const t = useTranslations("companyInstagram");
   const { data, isPending, isFetching, refetch } =
@@ -126,6 +146,8 @@ export function CarouselInstagramBlock({
             projectId={projectId}
             publication={data}
             unsaved={unsaved}
+            cover={cover}
+            caption={caption}
           />
         </>
       )}

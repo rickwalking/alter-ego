@@ -17,6 +17,35 @@ export const companyInstagramSchema = z.object({
   problem: z.string().nullable(),
   renewal_problem: z.string().nullable(),
   refusal: z.string().nullable(),
+  missing: z.array(z.string()),
+});
+
+const refusedTextSchema = z.object({
+  code: z.string(),
+  slide: z.number().nullable(),
+  language: z.string().nullable(),
+  field: z.string().nullable(),
+  words: z.string(),
+});
+
+const insurerApprovalSchema = z.object({
+  insurer: z.string(),
+  approver_name: z.string(),
+  approver_role: z.string(),
+  approved_on: z.string(),
+  recorded_by: z.string(),
+  recorded_at: z.string(),
+  current: z.boolean(),
+});
+
+/** What was checked of an insurance company's carousel, and who has to approve it. */
+const insuredSchema = z.object({
+  content: z.string(),
+  insurer: z.string().nullable(),
+  approver_name: z.string().nullable(),
+  approver_role: z.string().nullable(),
+  refused: z.array(refusedTextSchema),
+  approval: insurerApprovalSchema.nullable(),
 });
 
 /** `GET /api/carousels/{id}/company-instagram`. */
@@ -24,6 +53,8 @@ export const companyPublicationSchema = z.object({
   account_name: z.string().nullable(),
   automatic: z.boolean(),
   refusal: z.string().nullable(),
+  missing: z.array(z.string()),
+  insured: insuredSchema.nullable(),
   state: z
     .enum(["waiting", "publishing", "published", "failed", "left_out"])
     .nullable(),
@@ -34,6 +65,9 @@ export const companyPublicationSchema = z.object({
   published_at: z.string().nullable(),
 });
 
+export type RefusedText = z.infer<typeof refusedTextSchema>;
+export type InsurerApproval = z.infer<typeof insurerApprovalSchema>;
+export type Insured = z.infer<typeof insuredSchema>;
 export type InstagramAccount = z.infer<typeof instagramAccountSchema>;
 export type CompanyInstagram = z.infer<typeof companyInstagramSchema>;
 export type CompanyPublication = z.infer<typeof companyPublicationSchema>;

@@ -6,6 +6,7 @@ import {
   companyPublicationSchema,
   type CompanyPublication,
 } from "@/schemas/company-instagram";
+import type { GivenInsurerApproval } from "../types";
 
 const KEY = "company-publication";
 const LOOK_AGAIN_SECONDS = 5;
@@ -47,6 +48,24 @@ function usePublicationChange(projectId: string, method: string) {
         API_ENDPOINTS.CAROUSEL_COMPANY_INSTAGRAM(projectId),
         companyPublicationSchema,
         { method, body: at && JSON.stringify({ at }) },
+      ),
+    onSuccess: (publication) => queries.setQueryData(queryKey, publication),
+    onError: () => queries.invalidateQueries({ queryKey }),
+  });
+}
+
+/** Say that the insurer approved this content, or take that back with null. */
+export function useInsurerApproval(projectId: string) {
+  const queries = useQueryClient();
+  const queryKey = [KEY, projectId];
+  return useMutation({
+    mutationFn: (given: GivenInsurerApproval | null) =>
+      apiCall(
+        API_ENDPOINTS.CAROUSEL_INSURER_APPROVAL(projectId),
+        companyPublicationSchema,
+        given === null
+          ? { method: HTTP_METHODS.DELETE }
+          : { method: HTTP_METHODS.POST, body: JSON.stringify(given) },
       ),
     onSuccess: (publication) => queries.setQueryData(queryKey, publication),
     onError: () => queries.invalidateQueries({ queryKey }),

@@ -1,5 +1,9 @@
-import type { CompanyLimits, StudioAnswers } from "@/schemas/studio-companies";
-import type { AmountField, LimitsPreset } from "./types";
+import type {
+  CompanyLimits,
+  InsuranceAnswers,
+  StudioAnswers,
+} from "@/schemas/studio-companies";
+import type { AmountField, InsuranceFact, LimitsPreset } from "./types";
 
 /** The key of the row that holds the ceiling of every company together. */
 export const ALL_COMPANIES = "all";
@@ -60,13 +64,37 @@ export const EMPTY_ANSWERS: StudioAnswers = {
   audience: "",
   speaker: "company",
   colors: { main: "#264653", accent: "#e76f51" },
+  insurance: null,
 };
+
+/** A first no; a yes starts from it too. */
+export const NO_INSURANCE: InsuranceAnswers = {
+  sells: false,
+  asked_again: false,
+  registration: null,
+  insurer: null,
+  approver_name: null,
+  approver_role: null,
+};
+
+/** The facts without which an insurance company does not publish. */
+export const INSURANCE_FACTS: readonly InsuranceFact[] = [
+  "registration",
+  "insurer",
+  "approver_name",
+  "approver_role",
+];
+
+/** The API asks the insurance question again: a no does not fit the other answers. */
+export const ASK_AGAIN = "company_insurance_ask_again";
 
 /** What the API takes for each answer. */
 export const ANSWER_LENGTH = {
   name: { min: 2, max: 60 },
   line: { min: 3, max: 300 },
   handle: { min: 0, max: 31 },
+  fact: { min: 3, max: 120 },
+  registration: { min: 3, max: 40 },
 } as const;
 
 export const PASSWORD_LENGTH = { min: 12, max: 128 } as const;
@@ -75,4 +103,5 @@ export const PASSWORD_LENGTH = { min: 12, max: 128 } as const;
 export const INVITATION_PROBLEMS: ReadonlySet<string> = new Set([
   "invitation_not_valid",
   "user_email_exists",
+  ASK_AGAIN,
 ]);

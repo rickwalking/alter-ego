@@ -39,6 +39,7 @@ from rag_backend.infrastructure.logging import get_logger
 from rag_backend.modules.business_profile import (
     ERR_CLAIMS_UNCHECKED,
     BusinessProfile,
+    InsurerApprover,
     carousel_profile,
 )
 from rag_backend.modules.company_channels.constants import (
@@ -84,6 +85,7 @@ class Insured:
     content_hash: str
     refused: tuple[SlideValidationViolation, ...]
     approval: InsurerApprovalModel | None
+    approver: InsurerApprover
 
     @property
     def refusal(self) -> str | None:
@@ -179,7 +181,8 @@ class LastLook:
             )
             raise NotPublishableError(ERR_CLAIMS_UNCHECKED) from None
         approval = await standing_approval(self.session, saved.company.key, project_id)
-        return Insured(content, refused, approval)
+        approver = saved.company.gates.approver or InsurerApprover()
+        return Insured(content, refused, approval, approver)
 
     async def ensure(self, saved: SavedCarousel) -> Insured:
         """The same, raising ``InsuredRefusedError`` unless the carousel may go out."""

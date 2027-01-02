@@ -2911,7 +2911,8 @@
       "off": "Este carrossel é pesquisado sem os documentos da empresa.",
       "link": "Ver e enviar documentos (abre em outra aba)"
     },
-    "publicationOwn": "Na revisão final você baixa os arquivos e, se a conta da empresa estiver conectada, publica no Instagram."
+    "publicationOwn": "Na revisão final você baixa os arquivos e, se a conta da empresa estiver conectada, publica no Instagram.",
+    "publicationChecked": "Na revisão final você baixa os arquivos. Para publicar no Instagram, os textos passam pelas regras de seguros e a seguradora precisa aprovar o carrossel."
   },
   "services": {
     "items": {
@@ -4139,7 +4140,8 @@
         "user_email_exists": "Este email já tem uma conta aqui. Fale com quem convidou você.",
         "wrongAnswer": "Confira as respostas: o nome precisa de 2 letras, as outras de 3, e o @ só aceita letras, números, ponto e sublinhado.",
         "tooOften": "Muitas tentativas em pouco tempo. Espere um minuto e tente de novo.",
-        "failed": "Não funcionou. Suas respostas continuam aqui: tente de novo."
+        "failed": "Não funcionou. Suas respostas continuam aqui: tente de novo.",
+        "company_insurance_ask_again": "Falta confirmar a pergunta sobre seguros. Suas respostas continuam aqui."
       }
     },
     "settings": {
@@ -4147,7 +4149,23 @@
       "intro": "O que você mudar vale para os próximos carrosséis. Os que já existem ficam como estão.",
       "save": "Salvar",
       "saved": "Salvo. Vale para os próximos carrosséis.",
-      "failed": "Não foi salvo. Confira as respostas e tente de novo."
+      "failed": "Não foi salvo. Confira as respostas e tente de novo.",
+      "askedAgain": "Não foi salvo. Confirme a pergunta sobre seguros."
+    },
+    "insurance": {
+      "question": "A empresa vende ou anuncia seguros?",
+      "hint": "Corretoras, seguradoras e quem indica seguros respondem sim.",
+      "again": "Você respondeu não, mas o que escreveu fala de seguros. Confirme: a empresa vende ou anuncia algum seguro, mesmo por indicação?",
+      "yes": "Sim",
+      "no": "Não",
+      "rules": "Seus carrosséis seguem as regras de seguros, usam fontes oficiais e levam um aviso no último slide. Para publicar, a seguradora aprova cada carrossel, e estes dados precisam estar completos. Dá para preencher depois.",
+      "registrationHint": "Ex.: o número do registro da corretora.",
+      "facts": {
+        "registration": "Registro na Susep",
+        "insurer": "Seguradora que aprova",
+        "approver_name": "Nome de quem aprova na seguradora",
+        "approver_role": "Cargo de quem aprova"
+      }
     }
   },
   "meetTheTeam": {
@@ -4280,7 +4298,11 @@
       "about": "Ligado, todo carrossel sai no Instagram logo que alguém da empresa o aprova na revisão final, com a legenda salva. Ninguém confirma de novo.",
       "before": "O que já está aprovado hoje não sai sozinho. Para escolher dia e hora, deixe desligado e agende na página de cada carrossel.",
       "on": "Ligado: aprovar também publica.",
-      "off": "Desligado: nada sai sem alguém pedir."
+      "off": "Desligado: nada sai sem alguém pedir.",
+      "question": "Publicar sozinho em @{name}?",
+      "consequence": "Todo carrossel aprovado a partir de agora fica público no Instagram sem outra pergunta. O estúdio não consegue apagar um post depois.",
+      "turnOn": "Ligar",
+      "keepOff": "Deixar desligado"
     },
     "limits": {
       "title": "Limites do Instagram",
@@ -4314,7 +4336,8 @@
       "planHint": "Horário de Brasília, no máximo 30 dias à frente.",
       "planConfirm": "Agendar neste horário",
       "close": "Voltar",
-      "connect": "Ir para a conexão"
+      "connect": "Ir para a conexão",
+      "studio": "Ir para as configurações do estúdio"
     },
     "problems": {
       "instagram_token_of_another_kind": "Este texto não é um token do Instagram. Copie o texto inteiro, que começa com IG, da página do produto Instagram no seu app. Um token do Facebook não serve.",
@@ -4340,10 +4363,53 @@
       "instagram_refused_the_pictures": "O Instagram não conseguiu usar as imagens. Refaça os arquivos e tente de novo.",
       "perhaps_published": "O Instagram diz que publicou, mas não achamos o post. Abra a conta no Instagram e confira. Para não sair duas vezes, o estúdio não publica este carrossel de novo.",
       "company_closed": "O estúdio estava pausado na hora de publicar.",
-      "company_claims_need_a_check": "Ainda não dá para publicar daqui. Empresas de seguros precisam de uma última conferência das afirmações e da aprovação da seguradora logo antes de publicar, e ela ainda não existe no estúdio. Você pode baixar os arquivos e publicar pela conta da empresa.",
+      "company_claims_need_a_check": "Não deu para conferir as afirmações deste carrossel, então nada sai. Tente mais tarde. Se continuar, fale com quem administra o estúdio.",
       "carousel_made_before_publishing": "Este carrossel foi feito antes de o estúdio publicar no Instagram, então não pode sair daqui. Baixe os arquivos e publique pela conta da empresa. Os próximos carrosséis já podem.",
       "tooOften": "Muitas tentativas em pouco tempo. Espere um minuto e tente de novo.",
-      "unknown": "Algo deu errado. Atualize a página e tente de novo."
+      "unknown": "Algo deu errado. Atualize a página e tente de novo.",
+      "company_claims_refused": "Há textos que as regras de seguros não deixam publicar. Mude os textos abaixo, salve e peça a aprovação da seguradora de novo.",
+      "company_insurance_unanswered": "Falta responder se a empresa vende ou anuncia seguros. Responda nas configurações do estúdio para poder publicar.",
+      "company_insurance_ask_again": "A empresa disse que não vende seguros, mas este conteúdo fala de seguros. Responda de novo nas configurações do estúdio para poder publicar.",
+      "company_insurance_facts_missing": "Empresas de seguros só publicam com todos os dados que as regras pedem. Falta:",
+      "carousel_made_without_insurance_rules": "Este carrossel foi feito sem as regras de seguros, então não pode sair daqui. Faça um novo: ele já nasce com elas.",
+      "insurer_approval_missing": "Falta a aprovação da seguradora para este carrossel.",
+      "insurer_approval_outdated": "O conteúdo ou os dados da empresa mudaram depois da aprovação da seguradora. Peça a aprovação de novo.",
+      "insurer_approval_of_other_content": "O conteúdo mudou depois que você abriu esta página. Confira como ele está agora antes de registrar.",
+      "insurer_approval_date_in_future": "O dia da aprovação ainda não chegou. Confira a data."
+    },
+    "facts": {
+      "registration": "o registro na Susep",
+      "insurer": "o nome da seguradora",
+      "approver_name": "o nome de quem aprova na seguradora",
+      "approver_role": "o cargo de quem aprova",
+      "standard_texts": "a aprovação dos textos padrão da empresa, feita por quem administra o estúdio"
+    },
+    "refused": {
+      "label": "Textos recusados",
+      "slidePt": "Slide {number}, em português",
+      "slideEn": "Slide {number}, em inglês",
+      "caption": "Legenda",
+      "linkedinPt": "Texto do LinkedIn em português",
+      "linkedinEn": "Texto do LinkedIn em inglês",
+      "text": "Texto"
+    },
+    "approval": {
+      "title": "Aprovação da seguradora",
+      "covers": "Vale para os slides em português e em inglês, com as imagens, os textos e o rodapé, e para a legenda. Se algo mudar depois, é preciso aprovar de novo.",
+      "day": "Dia da aprovação",
+      "sure": "Tenho a aprovação de {name} ({role}, {insurer}) para este carrossel como ele está agora.",
+      "publishes": "A publicação automática está ligada: registrar a aprovação também publica o carrossel.",
+      "record": "Registrar a aprovação",
+      "given": "Aprovado por {name} ({role}, {insurer}) em {day}.",
+      "recordedBy": "Registrado por {name}.",
+      "withdraw": "Retirar a aprovação"
+    },
+    "confirm": {
+      "title": "Publicar em @{name}?",
+      "cover": "Capa do carrossel",
+      "consequence": "O post fica público no Instagram em cerca de um minuto. O estúdio não consegue apagá-lo depois: só pelo aplicativo do Instagram.",
+      "yes": "Publicar",
+      "no": "Voltar"
     }
   }
 }

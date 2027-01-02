@@ -113,7 +113,7 @@ async def withdraw_insurer_approval(
     project_id: UUID, work: Work
 ) -> PublicationResponse:
     """What waits does not go out without another one."""
-    await work.approvals.withdraw(work.person, str(project_id))
+    await work.approvals.take_back(work.person, str(project_id))
     await work.session.commit()
     return PublicationResponse.of(await work.publications.view(str(project_id)))
 

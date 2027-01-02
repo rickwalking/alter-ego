@@ -93,6 +93,7 @@ async def test_goes_out_once(
     before = await seen(client, company.headers, carousel)
     assert (before["refusal"], before["insured"]["approval"]) == (_MISSING, None)
     assert before["insured"]["refused"] == []
+    assert before["insured"]["approver_name"] == FACTS["approver_name"]
     kept = await record(client, company.headers, carousel)
     assert kept.status_code == 201, kept.text
     given = kept.json()["insured"]["approval"]

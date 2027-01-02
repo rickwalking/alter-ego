@@ -27,6 +27,15 @@ const TOLD: ReadonlySet<string> = new Set([
   "perhaps_published",
   "company_closed",
   "company_claims_need_a_check",
+  "company_claims_refused",
+  "company_insurance_unanswered",
+  "company_insurance_ask_again",
+  "company_insurance_facts_missing",
+  "carousel_made_without_insurance_rules",
+  "insurer_approval_missing",
+  "insurer_approval_outdated",
+  "insurer_approval_of_other_content",
+  "insurer_approval_date_in_future",
   "carousel_made_before_publishing",
 ]);
 const TOO_OFTEN = "tooOften";
@@ -37,9 +46,25 @@ export const TOKEN_PROBLEMS: ReadonlySet<string> = new Set([
   "instagram_token_expired_or_invalid",
   "instagram_permission_missing",
 ]);
+/** What the company solves in the settings of its studio. */
+export const STUDIO_PROBLEMS: ReadonlySet<string> = new Set([
+  "company_insurance_unanswered",
+  "company_insurance_ask_again",
+  "company_insurance_facts_missing",
+]);
+export const INSURANCE_AGAIN = "company_insurance_ask_again";
 export const NOT_CONNECTED = "instagram_not_connected";
 /** The post may be out, so asking again is not offered. */
 export const PERHAPS_PUBLISHED = "perhaps_published";
+
+/** The facts of an insurance company that `companyInstagram.facts` has a name for. */
+export const FACTS = [
+  "registration",
+  "insurer",
+  "approver_name",
+  "approver_role",
+  "standard_texts",
+] as const;
 
 /** The key in `companyInstagram.problems` for a code. */
 export function problemKey(code: string): string {

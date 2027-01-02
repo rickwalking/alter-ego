@@ -88,7 +88,7 @@ class InsurerApprovals:
         )
         await self.session.flush()
 
-    async def withdraw(self, person: User, project_id: str) -> None:
+    async def take_back(self, person: User, project_id: str) -> None:
         """Mark it as taken back; the caller commits."""
         await company_carousel(self.session, self.company, project_id)
         row = await standing_approval(self.session, self.company, project_id)

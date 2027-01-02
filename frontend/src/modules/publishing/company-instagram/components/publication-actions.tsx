@@ -9,6 +9,7 @@ import {
 } from "../hooks/use-company-publication";
 import { errorKey } from "../refusals";
 import type { PublicationActionsProps } from "../types";
+import { ConfirmPublication } from "./confirm-publication";
 import { PlanForm } from "./plan-form";
 import { PublicationButtons } from "./publication-buttons";
 
@@ -17,9 +18,12 @@ export function PublicationActions({
   projectId,
   publication,
   unsaved,
+  cover,
+  caption,
 }: Readonly<PublicationActionsProps>): React.ReactElement {
   const problems = useTranslations("companyInstagram.problems");
   const [plans, setPlans] = useState(false);
+  const [asks, setAsks] = useState(false);
   const now = usePublishNow(projectId);
   const plan = usePlanPublication(projectId);
   const cancel = useCancelPublication(projectId);
@@ -44,15 +48,25 @@ export function PublicationActions({
           publication={publication}
           unsaved={unsaved}
           pending={now.isPending ? "now" : cancels}
-          onNow={() => {
-            start();
-            now.mutate(undefined);
-          }}
+          onNow={() => setAsks(true)}
           onPlan={() => setPlans(true)}
           onCancel={() => {
             start();
             cancel.mutate(undefined);
           }}
+        />
+      )}
+      {asks && (
+        <ConfirmPublication
+          account={publication.account_name ?? ""}
+          cover={cover}
+          caption={caption}
+          onConfirm={() => {
+            setAsks(false);
+            start();
+            now.mutate(undefined);
+          }}
+          onClose={() => setAsks(false)}
         />
       )}
       {error && (
