@@ -130,6 +130,8 @@ export function ReviewChannels({
             <CarouselInstagramBlock
               projectId={page.project.id}
               unsaved={page.texts.waiting}
+              cover={page.cover}
+              caption={page.texts.editor.saved.caption}
             />
           )}
         </>

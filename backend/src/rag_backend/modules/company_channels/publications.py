@@ -30,6 +30,7 @@ from rag_backend.modules.company_channels.constants import (
 )
 from rag_backend.modules.company_channels.domain.errors import (
     ChannelError,
+    FactsMissingError,
     NotConnectedError,
     NotPublishableError,
     TimeRefusedError,
@@ -42,6 +43,11 @@ from rag_backend.modules.company_channels.infrastructure.publication_rows import
     still_open,
 )
 from rag_backend.modules.company_channels.infrastructure.vault import Slot
+from rag_backend.modules.company_channels.insured import (
+    Insured,
+    InsuredRefusedError,
+    WorkflowStates,
+)
 from rag_backend.modules.company_channels.readiness import (
     company_carousel,
     content_to_publish,
@@ -61,6 +67,8 @@ class CarouselOnChannel:
     channel: CompanyChannelModel | None
     publication: CompanyPublicationModel | None
     refusal: str | None
+    missing: tuple[str, ...] = ()
+    insured: Insured | None = None
 
 
 @dataclass(frozen=True)
@@ -69,6 +77,7 @@ class CompanyPublications:
 
     session: AsyncSession
     company: str
+    states: WorkflowStates | None = None
     channel: str = CHANNEL_INSTAGRAM
 
     @property
@@ -78,9 +87,16 @@ class CompanyPublications:
 
     async def view(self, project_id: str) -> CarouselOnChannel:
         """Where the carousel is, and what is in its way."""
-        refusal = None
+        refusal: str | None = None
+        insured: Insured | None = None
+        missing: tuple[str, ...] = ()
         try:
-            await self._ensure_ready(project_id)
+            insured = await self._ensure_content(project_id)
+            await self._ensure_connected()
+        except InsuredRefusedError as exc:
+            refusal, insured = exc.code, exc.insured
+        except FactsMissingError as exc:
+            refusal, missing = exc.code, exc.missing
         except NotPublishableError as exc:
             refusal = exc.code
         except NotConnectedError as exc:
@@ -89,6 +105,8 @@ class CompanyPublications:
             channel=await channel_of(self.session, self.slot),
             publication=await publication_of(self.session, project_id, self.channel),
             refusal=refusal,
+            missing=missing,
+            insured=insured,
         )
 
     async def publish_now(self, person: User, project_id: str) -> None:
@@ -121,10 +139,12 @@ class CompanyPublications:
         }
         await self._change(project_id, values)
 
-    async def _ensure_ready(self, project_id: str) -> None:
-        """Look at the carousel first and at the connection last, as people fix them."""
+    async def _ensure_content(self, project_id: str) -> Insured | None:
         carousel = await company_carousel(self.session, self.company, project_id)
-        await content_to_publish(self.session, carousel)
+        content = await content_to_publish(self.session, carousel, self.states)
+        return content.insured
+
+    async def _ensure_connected(self) -> None:
         row = await channel_of(self.session, self.slot)
         if row is None:
             raise NotConnectedError
@@ -132,7 +152,8 @@ class CompanyPublications:
             raise NotPublishableError(row.problem)
 
     async def _ask(self, person: User, project_id: str, at: datetime | None) -> None:
-        await self._ensure_ready(project_id)
+        await self._ensure_content(project_id)
+        await self._ensure_connected()
         values: dict[str, object] = {
             "state": STATE_WAITING,
             "origin": ORIGIN_PERSON,

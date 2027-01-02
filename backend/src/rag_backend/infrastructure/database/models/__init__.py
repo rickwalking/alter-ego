@@ -52,6 +52,7 @@ from rag_backend.infrastructure.database.models.carousel_site_removal import (
 from rag_backend.infrastructure.database.models.company_channels import (
     CompanyChannelModel,
     CompanyPublicationModel,
+    InsurerApprovalModel,
 )
 from rag_backend.infrastructure.database.models.content_lock import ContentLockModel
 from rag_backend.infrastructure.database.models.conversation import (
@@ -138,6 +139,7 @@ __all__ = [
     "DocumentModel",
     "EditorialCommentModel",
     "EventOutboxModel",
+    "InsurerApprovalModel",
     "MessageModel",
     "NotificationModel",
     "PaletteModel",

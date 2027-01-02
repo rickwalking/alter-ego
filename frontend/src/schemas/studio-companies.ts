@@ -63,6 +63,17 @@ export const invitationSchema = z.object({
 
 export const acceptedInvitationSchema = z.object({ email: z.string() });
 
+/** Whether the studio sells insurance, and the facts that needs. */
+const insuranceAnswersSchema = z.object({
+  sells: z.boolean(),
+  /** The no was repeated after the plain second question. */
+  asked_again: z.boolean(),
+  registration: z.string().nullable(),
+  insurer: z.string().nullable(),
+  approver_name: z.string().nullable(),
+  approver_role: z.string().nullable(),
+});
+
 /** `GET /api/business-profile/answers`: what a studio is set up with. */
 export const studioAnswersSchema = z.object({
   name: z.string(),
@@ -71,6 +82,8 @@ export const studioAnswersSchema = z.object({
   audience: z.string(),
   speaker: z.enum(["company", "person"]),
   colors: z.object({ main: z.string(), accent: z.string() }),
+  /** Null in a studio from before the question. */
+  insurance: insuranceAnswersSchema.nullable(),
 });
 
 export type CompanyLimits = z.infer<typeof companyLimitsSchema>;
@@ -80,4 +93,5 @@ export type Companies = z.infer<typeof companiesSchema>;
 export type InvitationLink = z.infer<typeof invitationLinkSchema>;
 export type Invitation = z.infer<typeof invitationSchema>;
 export type AcceptedInvitation = z.infer<typeof acceptedInvitationSchema>;
+export type InsuranceAnswers = z.infer<typeof insuranceAnswersSchema>;
 export type StudioAnswers = z.infer<typeof studioAnswersSchema>;

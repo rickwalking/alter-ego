@@ -4,7 +4,7 @@ import { API_ENDPOINTS } from "@/constants/api";
 import en from "@/i18n/locales/en.json";
 import { ApiError } from "@/lib/api-client";
 import { fireEvent, render, screen, waitFor } from "@/test/utils";
-import { COLOR_PAIRS } from "./constants";
+import { COLOR_PAIRS, NO_INSURANCE } from "./constants";
 import { GuestPage, StudioSettingsPage } from "./index";
 import { sentBody } from "./test-data";
 
@@ -37,6 +37,7 @@ const ANSWERS = {
   audience: "quem vai fazer uma festa",
   speaker: "person",
   colors: COLOR_PAIRS[1],
+  insurance: NO_INSURANCE,
 };
 const assign = vi.fn<(url: string) => void>();
 
@@ -57,6 +58,7 @@ function answerAll(password: string): void {
   write(T.setup.about, ANSWERS.about);
   write(T.setup.audience, ANSWERS.audience);
   write(T.setup.speaker, "person");
+  fireEvent.click(screen.getByRole("radio", { name: T.insurance.no }));
   fireEvent.click(screen.getByRole("button", { name: "Colors 2" }));
   write(T.guest.password, password);
   fireEvent.click(screen.getByRole("button", { name: T.guest.submit }));

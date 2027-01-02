@@ -63,7 +63,7 @@ _OURS, _OTHER = token_of("padaria"), token_of("outra")
 _YOUNGER = token_of("nova")
 _ACCOUNT, _SECOND = "17841111111111111", "17842222222222222"
 _AUTOMATIC = f"{CONNECTION}/automatic"
-_CLAIMS = "company_claims_need_a_check"
+_CLAIMS = "company_insurance_facts_missing"
 _MADE_BEFORE = "carousel_made_before_publishing"
 
 Edit = Callable[[BusinessProfile], BusinessProfile]

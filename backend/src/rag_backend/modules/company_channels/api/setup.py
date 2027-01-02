@@ -12,11 +12,19 @@ from rag_backend.modules.company_channels.domain.errors import (
     ChannelError,
     ChannelSilentError,
     ChannelsOffError,
+    ProofKindError,
+    ProofRefusedError,
+    ProofTooLargeError,
+    ProofUnknownError,
     TimeRefusedError,
 )
 
 _STATUSES: tuple[tuple[type[ChannelError], int], ...] = (
     (CarouselUnknownError, status.HTTP_404_NOT_FOUND),
+    (ProofUnknownError, status.HTTP_404_NOT_FOUND),
+    (ProofTooLargeError, status.HTTP_413_CONTENT_TOO_LARGE),
+    (ProofKindError, status.HTTP_415_UNSUPPORTED_MEDIA_TYPE),
+    (ProofRefusedError, status.HTTP_422_UNPROCESSABLE_CONTENT),
     (AccountRefusedError, status.HTTP_422_UNPROCESSABLE_CONTENT),
     (TimeRefusedError, status.HTTP_422_UNPROCESSABLE_CONTENT),
     (ChannelSilentError, status.HTTP_503_SERVICE_UNAVAILABLE),

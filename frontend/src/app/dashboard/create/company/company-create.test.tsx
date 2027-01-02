@@ -103,9 +103,10 @@ describe("the create screen of a company", () => {
   });
 
   // Scenario: A company that may not publish
+  // Scenario: Where the work of an insurance company ends
   it.each([
     ["none", "publicationOwn"],
-    ["life_insurance", "publicationOff"],
+    ["life_insurance", "publicationChecked"],
   ] as const)(
     "tells a company with %s where its work ends",
     async (compliance, text) => {

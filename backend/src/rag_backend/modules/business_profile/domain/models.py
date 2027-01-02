@@ -191,12 +191,33 @@ class LocalizedText(_ProfilePart):
     en: Text
 
 
+class InsuranceAnswer(StrEnum):
+    """What a studio company without claim rules said about selling insurance."""
+
+    UNANSWERED = "unanswered"
+    NO = "no"
+    NO_AGAIN = "no_again"
+
+
+class InsurerApprover(_ProfilePart):
+    """Who approves the company's texts at the insurer; what nobody stated is None."""
+
+    insurer: Text | None = None
+    name: Text | None = None
+    role: Text | None = None
+
+
 class ProfileGates(_ProfilePart):
-    """Checks a carousel must pass before approval."""
+    """Checks a carousel must pass before approval.
+
+    ``insurance`` and ``approver`` are left out of the stored profile where unsaid.
+    """
 
     slop: Text
     compliance: Text
     footer_disclaimer: LocalizedText | None = None
+    insurance: InsuranceAnswer | None = Field(default=None, exclude_if=_unsaid)
+    approver: InsurerApprover | None = Field(default=None, exclude_if=_unsaid)
 
 
 class ProfilePublication(_ProfilePart):
@@ -308,6 +329,8 @@ __all__ = [
     "ApprovalState",
     "BusinessProfile",
     "CtaSentences",
+    "InsuranceAnswer",
+    "InsurerApprover",
     "LocalizedCta",
     "LocalizedText",
     "ProfileEditorial",

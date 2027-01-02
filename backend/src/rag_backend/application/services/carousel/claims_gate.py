@@ -7,6 +7,7 @@ old result, and no score can make up for a broken rule.
 
 from __future__ import annotations
 
+import re
 from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import replace
 
@@ -70,6 +71,7 @@ from rag_backend.domain.life_insurance_claims import (
 from rag_backend.domain.models.carousel_presentation import (
     SlideValidationViolation,
 )
+from rag_backend.domain.models.slide_look import LOOK_KEY, hand_texts
 from rag_backend.domain.slide_objects import VISUAL_KEY, VISUAL_LABELS, label_texts
 
 _CHECKED_PHASES = frozenset({
@@ -85,6 +87,7 @@ _POST_FIELDS = (
     STATE_FIELD_LINKEDIN_POST_PT,
     STATE_FIELD_LINKEDIN_POST_EN,
 )
+_QUOTED = re.compile(r'"(.+)"')
 _PASSAGE = "Slide {number} ({label}): {passage}"
 _OWN_CODES = ("claim_", SLOP_PREFIX)
 
@@ -148,6 +151,12 @@ def _violation(
     )
 
 
+def refused_words(violation: SlideValidationViolation) -> str:
+    """The words a rule refused, out of the message of the finding."""
+    quoted = _QUOTED.search(violation.message)
+    return quoted[1] if quoted else violation.message.partition(": ")[2]
+
+
 def checks_claims(state: Mapping[str, object]) -> bool:
     """Whether the carousel's profile has claim rules, not only the slop gate."""
     return bool(frozen_rules(state).get(CLAIM_RULES_SET))
@@ -180,7 +189,14 @@ def _claims_in(
             )
             found.extend(
                 _violation(each, number, (locale, None))
-                for each in claim_findings(claims, sources, forbidden)
+                for each in (
+                    *claim_findings(claims, sources, forbidden),
+                    *claim_findings(
+                        SlideClaims(hand_texts(slide.get(LOOK_KEY), locale)),
+                        sources,
+                        forbidden_phrases(state),
+                    ),
+                )
             )
     return found
 
@@ -368,6 +384,7 @@ __all__ = [
     "cited_passages",
     "claims_block_approval",
     "post_violations",
+    "refused_words",
     "report_with_claims",
     "slide_source",
     "slide_violations",

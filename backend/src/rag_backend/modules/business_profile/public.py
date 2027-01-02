@@ -53,6 +53,8 @@ from rag_backend.modules.business_profile.constants import (
     COMPLIANCE_LIFE_INSURANCE,
     COOKIE_CHOSEN_COMPANY,
     DEFAULT_BUSINESS_PROFILE_KEY,
+    ERR_CLAIMS_UNCHECKED,
+    ERR_INSURANCE_AGAIN,
     GATE_BLOCKING,
     SEED_SOURCE_TYPE,
 )
@@ -64,6 +66,7 @@ from rag_backend.modules.business_profile.domain.errors import (
     CompanyPausedError,
     CoverGoneError,
     ForeignProfileError,
+    InsuranceFactsMissingError,
     MissingAvatarError,
     ModeNotOfferedError,
     NotInCompanyError,
@@ -71,9 +74,15 @@ from rag_backend.modules.business_profile.domain.errors import (
     PublicationRefusedError,
     UnusableSnapshotError,
 )
+from rag_backend.modules.business_profile.domain.insurance_words import (
+    is_named_for_insurance,
+    speaks_of_insurance,
+)
 from rag_backend.modules.business_profile.domain.models import (
     BusinessProfile,
     CoverPhoto,
+    InsuranceAnswer,
+    InsurerApprover,
     LocalizedCta,
     ProfilePersona,
     ProfileStatus,
@@ -91,6 +100,10 @@ from rag_backend.modules.business_profile.infrastructure.company_rows import (
 )
 from rag_backend.modules.business_profile.infrastructure.starter_seed import (
     rubric_fields,
+)
+from rag_backend.modules.business_profile.insurance import (
+    InsuranceRules,
+    insurance_rules,
 )
 from rag_backend.modules.business_profile.tenants import (
     carousel_company_key,
@@ -126,6 +139,8 @@ __all__ = [
     "COMPLIANCE_LIFE_INSURANCE",
     "COOKIE_CHOSEN_COMPANY",
     "DEFAULT_BUSINESS_PROFILE_KEY",
+    "ERR_CLAIMS_UNCHECKED",
+    "ERR_INSURANCE_AGAIN",
     "GATE_BLOCKING",
     "SEED_SOURCE_TYPE",
     "BusinessProfile",
@@ -138,6 +153,10 @@ __all__ = [
     "CoverGoneError",
     "CoverPhoto",
     "ForeignProfileError",
+    "InsuranceAnswer",
+    "InsuranceFactsMissingError",
+    "InsuranceRules",
+    "InsurerApprover",
     "LocalizedCta",
     "MissingAvatarError",
     "ModeNotOfferedError",
@@ -177,6 +196,8 @@ __all__ = [
     "ensure_profile_can_publish",
     "follow_studio_profile",
     "hidden_carousel_ids",
+    "insurance_rules",
+    "is_named_for_insurance",
     "is_own_asset",
     "is_own_persona",
     "is_studio_key",
@@ -206,6 +227,7 @@ __all__ = [
     "served_companies",
     "serves_companies",
     "serves_personal_profile",
+    "speaks_of_insurance",
     "stamp_chosen_profile",
     "stamp_deployed_profile",
     "starting_rubric",

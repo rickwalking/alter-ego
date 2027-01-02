@@ -62,8 +62,35 @@ class NotPublishableError(ChannelError):
     """The carousel cannot go out now; the code says why."""
 
 
+class FactsMissingError(NotPublishableError):
+    """``missing`` names the facts an insurance company still has to state."""
+
+    def __init__(self, code: str, missing: tuple[str, ...]) -> None:
+        self.missing = missing
+        super().__init__(code)
+
+
 class TimeRefusedError(ChannelError):
     """The time is past or too far ahead."""
+
+
+class ProofRefusedError(ChannelError):
+    """The file cannot be the proof of an approval; the code says why."""
+
+
+class ProofTooLargeError(ProofRefusedError):
+    """It is larger than one may be."""
+
+
+class ProofKindError(ProofRefusedError):
+    """Its content is damaged or of a kind that is not taken."""
+
+
+class ProofUnknownError(ChannelError):
+    """The company at work has no such file on this carousel."""
+
+    def __init__(self) -> None:
+        super().__init__(ERR_NOT_FOUND)
 
 
 __all__ = [
@@ -72,8 +99,13 @@ __all__ = [
     "ChannelError",
     "ChannelSilentError",
     "ChannelsOffError",
+    "FactsMissingError",
     "NotACompanyStudioError",
     "NotConnectedError",
     "NotPublishableError",
+    "ProofKindError",
+    "ProofRefusedError",
+    "ProofTooLargeError",
+    "ProofUnknownError",
     "TimeRefusedError",
 ]

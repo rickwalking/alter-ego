@@ -35,6 +35,14 @@ ANSWERS: dict[str, object] = {
     "audience": "Quem quer começar a fazer pão",
     "speaker": "company",
     "colors": {"main": "#7a2e1d", "accent": "#f0a58a"},
+    "insurance": {
+        "sells": False,
+        "asked_again": False,
+        "registration": None,
+        "insurer": None,
+        "approver_name": None,
+        "approver_role": None,
+    },
 }
 
 
