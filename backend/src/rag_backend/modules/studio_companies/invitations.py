@@ -24,6 +24,7 @@ from rag_backend.modules.studio_companies.domain.errors import (
     InvitationNotValidError,
 )
 from rag_backend.modules.studio_companies.domain.limits import Limits
+from rag_backend.modules.studio_companies.domain.profile import ensure_answer_fits
 from rag_backend.modules.studio_companies.infrastructure.rows import store_limits
 
 if TYPE_CHECKING:
@@ -135,8 +136,9 @@ async def set_up(session: AsyncSession, token: str, answers: StudioAnswers) -> s
     """Use the link up and store the studio; its key. The caller commits.
 
     The link is marked in one statement, so of two people who open it at once only one
-    gets the studio.
+    gets the studio. An answer that has to be asked again leaves the link unused.
     """
+    ensure_answer_fits(answers)
     from rag_backend.infrastructure.database.models import (
         CompanyInvitationModel as Row,
     )

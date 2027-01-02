@@ -930,9 +930,11 @@ forbidden_modules =
     rag_backend.modules.company_channels.domain
     rag_backend.modules.company_channels.infrastructure
     rag_backend.modules.company_channels.api
+    rag_backend.modules.company_channels.approvals
     rag_backend.modules.company_channels.automatic
     rag_backend.modules.company_channels.connections
     rag_backend.modules.company_channels.constants
+    rag_backend.modules.company_channels.insured
     rag_backend.modules.company_channels.outcomes
     rag_backend.modules.company_channels.pictures
     rag_backend.modules.company_channels.posting

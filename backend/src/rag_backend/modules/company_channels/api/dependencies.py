@@ -5,7 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Annotated
 
-from fastapi import Depends
+from fastapi import Depends, Request
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from rag_backend.api.dependencies.auth import (
@@ -15,8 +15,13 @@ from rag_backend.api.dependencies.auth import (
 from rag_backend.domain.models import User
 from rag_backend.infrastructure.config.settings import Settings, get_settings
 from rag_backend.modules.business_profile import chosen_company_key
+from rag_backend.modules.company_channels.approvals import InsurerApprovals
 from rag_backend.modules.company_channels.connections import CompanyInstagram
+from rag_backend.modules.company_channels.constants import (
+    APP_STATE_WORKFLOW_STATES,
+)
 from rag_backend.modules.company_channels.domain.errors import NotACompanyStudioError
+from rag_backend.modules.company_channels.insured import WorkflowStates
 from rag_backend.modules.company_channels.publications import CompanyPublications
 
 
@@ -26,6 +31,14 @@ def company_at_work() -> str:
     if key is None:
         raise NotACompanyStudioError
     return key
+
+
+def workflow_states(request: Request) -> WorkflowStates | None:
+    """What reads how a carousel was made; None on a server that cannot."""
+    found: WorkflowStates | None = getattr(
+        request.app.state, APP_STATE_WORKFLOW_STATES, None
+    )
+    return found
 
 
 Session = Annotated[AsyncSession, Depends(get_request_session)]
@@ -40,6 +53,7 @@ class ChannelWork:
     session: Session
     company: Company
     settings: Annotated[Settings, Depends(get_settings)]
+    states: Annotated[WorkflowStates | None, Depends(workflow_states)]
 
     @property
     def instagram(self) -> CompanyInstagram:
@@ -49,7 +63,12 @@ class ChannelWork:
     @property
     def publications(self) -> CompanyPublications:
         """What the company publishes there."""
-        return CompanyPublications(self.session, self.company)
+        return CompanyPublications(self.session, self.company, self.states)
+
+    @property
+    def approvals(self) -> InsurerApprovals:
+        """What the insurer approved of it."""
+        return InsurerApprovals(self.session, self.company, self.states)
 
 
 Work = Annotated[ChannelWork, Depends()]

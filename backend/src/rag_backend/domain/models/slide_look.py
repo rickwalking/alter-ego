@@ -327,6 +327,16 @@ def look_of(raw: object) -> SlideLook | None:
     return None if stored is None else SlideLook.model_validate(stored)
 
 
+def hand_texts(raw: object, language: str) -> tuple[str, ...]:
+    """The words a person put on the slide with its look: the label and who signs."""
+    look = look_of(raw)
+    if look is None:
+        return ()
+    label = look.label or Label()
+    signed = look.signature or Signature()
+    return label.en if language == "en" else label.pt, signed.name or ""
+
+
 def picture_of(raw: object) -> str | None:
     """The name of the picture a look chose, shown now or not; None without one."""
     look = look_of(raw)
@@ -363,6 +373,7 @@ __all__ = [
     "WordStyle",
     "chosen_file",
     "clean_look",
+    "hand_texts",
     "look_of",
     "picture_of",
     "with_styling",

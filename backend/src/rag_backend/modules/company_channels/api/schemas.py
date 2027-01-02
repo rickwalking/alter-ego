@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, replace
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from typing import TYPE_CHECKING, Self
 
 from pydantic import AwareDatetime, SecretStr
 
+from rag_backend.application.services.carousel.claims_gate import refused_words
+from rag_backend.domain.models.carousel_presentation import SlideValidationViolation
 from rag_backend.modules.company_channels.constants import ERR_ACCESS_ENDED
 from rag_backend.modules.company_channels.infrastructure.channel_rows import (
     aware,
@@ -16,10 +18,20 @@ from rag_backend.modules.company_channels.infrastructure.channel_rows import (
 from rag_backend.modules.company_channels.infrastructure.instagram_account import (
     InstagramAccount,
 )
+from rag_backend.modules.company_channels.insured import Insured
 from rag_backend.modules.company_channels.publications import CarouselOnChannel
 
 if TYPE_CHECKING:
     from rag_backend.infrastructure.database.models import CompanyChannelModel
+
+
+@dataclass(frozen=True)
+class CompanyRefusal:
+    """Why the company may not publish at all, and which facts it has to state."""
+
+    code: str | None = None
+    missing: tuple[str, ...] = ()
+
 
 _NOTHING = SecretStr("")
 
@@ -57,6 +69,14 @@ class ScheduleRequest:
 
 
 @dataclass(frozen=True)
+class InsurerApprovalRequest:
+    """The ``content`` the page showed, and the day the insurer approved it."""
+
+    content: str
+    approved_on: date
+
+
+@dataclass(frozen=True)
 class AccountResponse:
     """The account a token is for."""
 
@@ -85,12 +105,13 @@ class ConnectionResponse:
     problem: str | None = None
     renewal_problem: str | None = None
     refusal: str | None = None
+    missing: tuple[str, ...] = ()
 
     @classmethod
-    def of(cls, row: CompanyChannelModel | None, refusal: str | None) -> Self:
+    def of(cls, row: CompanyChannelModel | None, refused: CompanyRefusal) -> Self:
         """From the stored connection, whose token is not read."""
         if row is None:
-            return cls(connected=False, refusal=refusal)
+            return cls(connected=False, refusal=refused.code, missing=refused.missing)
         over = aware(row.expires_at) <= datetime.now(UTC)
         return cls(
             connected=True,
@@ -101,7 +122,77 @@ class ConnectionResponse:
             automatic=row.automatic,
             problem=row.problem or (ERR_ACCESS_ENDED if over else None),
             renewal_problem=row.renewal_problem,
-            refusal=refusal,
+            refusal=refused.code,
+            missing=refused.missing,
+        )
+
+
+@dataclass(frozen=True)
+class RefusedTextResponse:
+    """A text the rules refuse: the rule, where it stands and its words.
+
+    Without a ``slide`` it is the caption or a post, which ``field`` names.
+    """
+
+    code: str
+    slide: int | None
+    language: str | None
+    field: str | None
+    words: str
+
+    @classmethod
+    def of(cls, found: SlideValidationViolation) -> Self:
+        """From what the rules said."""
+        return cls(
+            code=found.code,
+            slide=found.slide_index,
+            language=found.locale,
+            field=found.field,
+            words=refused_words(found),
+        )
+
+
+@dataclass(frozen=True)
+class GivenApprovalResponse:
+    """An approval somebody recorded; ``current`` unless the content changed since."""
+
+    insurer: str
+    approver_name: str
+    approver_role: str
+    approved_on: date
+    recorded_by: str
+    recorded_at: datetime
+    current: bool
+
+
+@dataclass(frozen=True)
+class InsuredResponse:
+    """What was checked of a carousel with claim rules, for the insurer's approval."""
+
+    content: str
+    refused: list[RefusedTextResponse]
+    approval: GivenApprovalResponse | None
+
+    @classmethod
+    def of(cls, found: Insured | None) -> Self | None:
+        """From the last look; None for a carousel whose claims nobody checks."""
+        if found is None:
+            return None
+        row = found.approval
+        return cls(
+            content=found.content_hash,
+            refused=[RefusedTextResponse.of(each) for each in found.refused],
+            approval=None
+            if row is None
+            else GivenApprovalResponse(
+                insurer=row.insurer,
+                approver_name=row.approver_name,
+                approver_role=row.approver_role,
+                approved_on=row.approved_on,
+                recorded_by=row.recorded_by_name,
+                recorded_at=aware(row.recorded_at),
+                current=row.content_hash == found.content_hash,
+            ),
         )
 
 
@@ -112,6 +203,8 @@ class PublicationResponse:
     account_name: str | None = None
     automatic: bool = False
     refusal: str | None = None
+    missing: tuple[str, ...] = ()
+    insured: InsuredResponse | None = None
     state: str | None = None
     scheduled: bool = False
     due_at: datetime | None = None
@@ -127,6 +220,8 @@ class PublicationResponse:
             account_name=None if channel is None else channel.account_name,
             automatic=channel is not None and channel.automatic,
             refusal=seen.refusal,
+            missing=seen.missing,
+            insured=InsuredResponse.of(seen.insured),
         )
         row = seen.publication
         if row is None:
@@ -145,8 +240,10 @@ class PublicationResponse:
 __all__ = [
     "AccountResponse",
     "AutomaticRequest",
+    "CompanyRefusal",
     "ConnectRequest",
     "ConnectionResponse",
+    "InsurerApprovalRequest",
     "PublicationResponse",
     "ScheduleRequest",
     "TokenRequest",

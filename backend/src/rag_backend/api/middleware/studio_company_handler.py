@@ -10,6 +10,7 @@ from rag_backend.modules.studio_companies import (
     DocumentRefusedError,
     DocumentTooLargeError,
     DocumentUnknownError,
+    InsuranceAskAgainError,
     InvitationNotValidError,
     LimitReachedError,
     RubricUnknownError,
@@ -25,6 +26,7 @@ _STATUSES: tuple[tuple[type[StudioCompanyError], int], ...] = (
     (DocumentUnknownError, status.HTTP_404_NOT_FOUND),
     (DocumentTooLargeError, status.HTTP_413_CONTENT_TOO_LARGE),
     (DocumentKindError, status.HTTP_415_UNSUPPORTED_MEDIA_TYPE),
+    (InsuranceAskAgainError, status.HTTP_422_UNPROCESSABLE_CONTENT),
     (DocumentRefusedError, status.HTTP_422_UNPROCESSABLE_CONTENT),
 )
 

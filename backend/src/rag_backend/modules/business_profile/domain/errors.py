@@ -10,6 +10,7 @@ from rag_backend.modules.business_profile.constants import (
     ERR_COVER_GONE,
     ERR_COVER_NOT_A_CHOICE,
     ERR_DESIGN_TAKES_NO_PICTURES,
+    ERR_FACTS_MISSING,
     ERR_FOREIGN_PROFILE,
     ERR_MODE_NOT_OFFERED,
     ERR_NOT_IN_COMPANY,
@@ -132,6 +133,14 @@ class PublicationRefusedError(CarouselProfileError):
         super().__init__()
 
 
+class InsuranceFactsMissingError(PublicationRefusedError):
+    """A company with claim rules did not state all it needs; ``missing`` names it."""
+
+    def __init__(self, missing: tuple[str, ...]) -> None:
+        self.missing = missing
+        super().__init__(ERR_FACTS_MISSING)
+
+
 __all__ = [
     "BusinessProfileError",
     "CarouselProfileError",
@@ -142,6 +151,7 @@ __all__ = [
     "CoverNotAChoiceError",
     "DesignTakesNoPicturesError",
     "ForeignProfileError",
+    "InsuranceFactsMissingError",
     "MissingAvatarError",
     "ModeNotOfferedError",
     "NotInCompanyError",

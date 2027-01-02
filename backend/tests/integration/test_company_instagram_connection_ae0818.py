@@ -271,9 +271,9 @@ async def test_insurer_connects_and_cannot_switch_on(
     instagram.account(_OURS, _ACCOUNT, "corretora")
     answer = await connect(client, headers, _OURS, _ACCOUNT)
     assert answer.status_code == 200, answer.text
-    assert answer.json()["refusal"] == "company_claims_need_a_check"
+    assert answer.json()["refusal"] == "company_insurance_facts_missing"
     switch = await client.put(_AUTOMATIC, json={"automatic": True}, headers=headers)
-    assert _said(switch) == (409, "company_claims_need_a_check")
+    assert _said(switch) == (409, "company_insurance_facts_missing")
     off = await client.put(_AUTOMATIC, json={"automatic": False}, headers=headers)
     assert off.json()["automatic"] is False
 

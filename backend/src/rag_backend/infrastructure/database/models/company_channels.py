@@ -1,13 +1,13 @@
 """SQLAlchemy models of the channels a company connected and of what it publishes there.
 
-Both tables name the channel, so another one needs no new table.
+The first two tables name the channel, so another one needs no new table.
 """
 
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import date, datetime
 
-from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, String, Text
+from sqlalchemy import Boolean, Date, DateTime, ForeignKey, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column
 from sqlalchemy.sql import func
 
@@ -116,4 +116,37 @@ class CompanyPublicationModel(Base):
     )
 
 
-__all__ = ["CompanyChannelModel", "CompanyPublicationModel"]
+class InsurerApprovalModel(Base):
+    """One approval of the insurer for one exact content of a carousel.
+
+    ``content_hash`` is of everything that goes out, so a changed text or picture leaves
+    it behind. Rows are kept: a new approval is a new row, and one taken back is marked.
+    """
+
+    __tablename__ = "company_insurer_approvals"
+
+    id: Mapped[str] = mapped_column(String(_ID_LENGTH), primary_key=True)
+    carousel_project_id: Mapped[str] = mapped_column(
+        String(_ID_LENGTH),
+        ForeignKey("carousel_projects.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    company_key: Mapped[str] = mapped_column(String(_KEY_LENGTH), nullable=False)
+    content_hash: Mapped[str] = mapped_column(String(_HASH_LENGTH), nullable=False)
+    insurer: Mapped[str] = mapped_column(String(_NAME_LENGTH), nullable=False)
+    approver_name: Mapped[str] = mapped_column(String(_NAME_LENGTH), nullable=False)
+    approver_role: Mapped[str] = mapped_column(String(_NAME_LENGTH), nullable=False)
+    approved_on: Mapped[date] = mapped_column(Date, nullable=False)
+    recorded_by: Mapped[str] = mapped_column(String(_ID_LENGTH), nullable=False)
+    recorded_by_name: Mapped[str] = mapped_column(String(_NAME_LENGTH), nullable=False)
+    recorded_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False
+    )
+    withdrawn_by: Mapped[str | None] = mapped_column(String(_ID_LENGTH), nullable=True)
+    withdrawn_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+
+
+__all__ = ["CompanyChannelModel", "CompanyPublicationModel", "InsurerApprovalModel"]

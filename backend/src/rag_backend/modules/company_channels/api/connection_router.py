@@ -10,6 +10,7 @@ from fastapi import APIRouter, Request, status
 
 from rag_backend.api.middleware.rate_limiting import limiter
 from rag_backend.modules.business_profile import (
+    InsuranceFactsMissingError,
     PublicationRefusedError,
     chosen_profile,
     ensure_company_may_publish,
@@ -18,6 +19,7 @@ from rag_backend.modules.company_channels.api.dependencies import Work
 from rag_backend.modules.company_channels.api.schemas import (
     AccountResponse,
     AutomaticRequest,
+    CompanyRefusal,
     ConnectionResponse,
     ConnectRequest,
     TokenRequest,
@@ -36,13 +38,15 @@ router = APIRouter(tags=[COMPANY_CHANNELS_TAG])
 
 
 async def _shown(work: Work) -> ConnectionResponse:
-    refusal = None
+    refused = CompanyRefusal()
     try:
         ensure_company_may_publish(chosen_profile())
+    except InsuranceFactsMissingError as exc:
+        refused = CompanyRefusal(exc.code, exc.missing)
     except PublicationRefusedError as exc:
-        refusal = exc.code
+        refused = CompanyRefusal(exc.code)
     row = await channel_of(work.session, work.instagram.slot)
-    return ConnectionResponse.of(row, refusal)
+    return ConnectionResponse.of(row, refused)
 
 
 @router.get(PATH_CONNECTION, summary="The Instagram connection of the company")

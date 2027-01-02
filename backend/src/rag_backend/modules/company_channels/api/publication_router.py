@@ -14,11 +14,14 @@ from rag_backend.api.middleware.rate_limiting import limiter
 from rag_backend.domain.constants.rate_limits import RATE_LIMIT_PICTURES
 from rag_backend.modules.company_channels.api.dependencies import Session, Work
 from rag_backend.modules.company_channels.api.schemas import (
+    InsurerApprovalRequest,
     PublicationResponse,
     ScheduleRequest,
 )
+from rag_backend.modules.company_channels.approvals import GivenApproval
 from rag_backend.modules.company_channels.constants import (
     COMPANY_CHANNELS_TAG,
+    PATH_INSURER_APPROVAL,
     PATH_PICTURE,
     PATH_PUBLICATION,
     PICTURE_NAME,
@@ -82,6 +85,35 @@ async def schedule_carousel(
 async def cancel_publication(project_id: UUID, work: Work) -> PublicationResponse:
     """It can be published later, and does not go out by itself."""
     await work.publications.cancel(str(project_id))
+    await work.session.commit()
+    return PublicationResponse.of(await work.publications.view(str(project_id)))
+
+
+@router.post(
+    PATH_INSURER_APPROVAL,
+    status_code=status.HTTP_201_CREATED,
+    summary="Record that the insurer approved the carousel as it is",
+    responses={
+        409: {"description": "The content is another one, or a text is refused"},
+        422: {"description": "The day is in the future"},
+    },
+)
+async def record_insurer_approval(
+    project_id: UUID, given: InsurerApprovalRequest, work: Work
+) -> PublicationResponse:
+    """It counts for this exact content: another text or picture needs another."""
+    approval = GivenApproval(given.content, given.approved_on)
+    await work.approvals.record(work.person, str(project_id), approval)
+    await work.session.commit()
+    return PublicationResponse.of(await work.publications.view(str(project_id)))
+
+
+@router.delete(PATH_INSURER_APPROVAL, summary="Take the insurer's approval back")
+async def withdraw_insurer_approval(
+    project_id: UUID, work: Work
+) -> PublicationResponse:
+    """What waits does not go out without another one."""
+    await work.approvals.withdraw(work.person, str(project_id))
     await work.session.commit()
     return PublicationResponse.of(await work.publications.view(str(project_id)))
 

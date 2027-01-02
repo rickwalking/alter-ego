@@ -62,6 +62,14 @@ class NotPublishableError(ChannelError):
     """The carousel cannot go out now; the code says why."""
 
 
+class FactsMissingError(NotPublishableError):
+    """``missing`` names the facts an insurance company still has to state."""
+
+    def __init__(self, code: str, missing: tuple[str, ...]) -> None:
+        self.missing = missing
+        super().__init__(code)
+
+
 class TimeRefusedError(ChannelError):
     """The time is past or too far ahead."""
 
@@ -72,6 +80,7 @@ __all__ = [
     "ChannelError",
     "ChannelSilentError",
     "ChannelsOffError",
+    "FactsMissingError",
     "NotACompanyStudioError",
     "NotConnectedError",
     "NotPublishableError",
