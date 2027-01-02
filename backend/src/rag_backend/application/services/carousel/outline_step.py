@@ -51,6 +51,7 @@ from rag_backend.application.services.carousel.presentation_policy import (
 )
 from rag_backend.application.services.carousel.recent_hooks import load_recent_hooks
 from rag_backend.application.services.carousel.types import LEGACY_SLIDE_COUNT
+from rag_backend.domain.company_documents import with_document_names
 from rag_backend.domain.constants.carousel_workflow import PHASE_OUTLINE
 from rag_backend.domain.constants.pov_prompts import OUTLINE_FIELD_HOOK_CANDIDATES
 from rag_backend.domain.constants.workflow_state_fields import (
@@ -119,7 +120,6 @@ def _request(
         workflow_input=given, brief=brief, checks_claims=checks_claims(state)
     )
     roles = brief.policy.slides if brief is not None and brief.has_roles else ()
-    texts = [source.get("content", "") for source in given.sources]
     return OutlineRevisionRequest(
         topic=given.topic,
         audience=given.audience,
@@ -130,7 +130,7 @@ def _request(
         sources=mode.source_texts(),
         roles=tuple(slide.role or "" for slide in roles),
         known_sources=known_sources(mode),
-        checked_sources=tuple(texts) if mode.checks_claims else (),
+        checked_sources=tuple(mode.citable_texts()) if mode.checks_claims else (),
         policy_context=(
             render_presentation_policy_context(brief.policy) if brief else ""
         ),
@@ -194,7 +194,8 @@ async def _forget_picked_opening(step: OutlineStep, project_id: str) -> None:
 
 async def _revised(
     step: OutlineStep, state: Mapping[str, object], slides: list[dict[str, object]]
-) -> dict[str, object]:
+) -> tuple[list[dict[str, object]], dict[str, object]]:
+    """The changed plan, and what the planner answers about it."""
     await tell_work(RunWork(WORK_PLANNING))
     request = _request(step, state, slides)
     revision = _kept_as_asked(request, await step.agent.revise_outline(request))
@@ -215,10 +216,7 @@ async def _revised(
         slides=revision.changed,
         notes=len(active_feedback_notes(state, PHASE_OUTLINE)),
     )
-    return {
-        STATE_FIELD_OUTLINE: outline,
-        **with_answer(state, PHASE_OUTLINE, answer),
-    }
+    return outline, with_answer(state, PHASE_OUTLINE, answer)
 
 
 async def _planned(
@@ -257,9 +255,12 @@ async def plan_outline(
     slides = _in_revision(state, expected)
     notes = len(active_feedback_notes(state, PHASE_OUTLINE))
     if slides and notes > notes_answered(state, PHASE_OUTLINE):
-        updates = await _revised(step, state, slides)
+        planned, updates = await _revised(step, state, slides)
     else:
-        updates = {STATE_FIELD_OUTLINE: await _planned(step, state)}
+        planned, updates = await _planned(step, state), {}
+    updates[STATE_FIELD_OUTLINE] = with_document_names(
+        planned, step.workflow_input.sources
+    )
     if state.get(STATE_FIELD_OUTLINE_IN_REVISION):
         updates[STATE_FIELD_OUTLINE_IN_REVISION] = []
     return updates

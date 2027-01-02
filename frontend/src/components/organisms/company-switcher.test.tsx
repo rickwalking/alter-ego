@@ -197,6 +197,7 @@ describe("the company switcher", () => {
       "/dashboard/create",
       "/dashboard/workflow",
       "/dashboard/rubrics",
+      "/dashboard/knowledge",
     ]);
   });
 
@@ -208,7 +209,7 @@ describe("the company switcher", () => {
       "href",
       "/dashboard/studio",
     );
-    expect(nav.getAllByRole("link")).toHaveLength(4);
+    expect(nav.getAllByRole("link")).toHaveLength(5);
   });
 });
 

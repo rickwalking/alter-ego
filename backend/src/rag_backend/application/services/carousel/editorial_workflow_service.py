@@ -199,7 +199,7 @@ class EditorialWorkflowService:
             )
             enriched_sources = research.sources
             await ensure_citable_sources(
-                db, project_id, replace(workflow_input, sources=enriched_sources)
+                db, project_id, replace(workflow_input, sources=research.citable())
             )
             brief = await load_content_mode_brief(db, project_id)
             research_findings = await self._orchestrator.synthesize_research(

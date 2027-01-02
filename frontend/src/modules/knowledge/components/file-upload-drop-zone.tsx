@@ -54,8 +54,10 @@ export function SelectedFileSummary({
 
 export function EmptyDropPrompt({
   onBrowse,
+  supports,
 }: Readonly<{
   onBrowse: () => void;
+  supports?: string;
 }>): React.ReactElement {
   const t = useTranslations("knowledge.upload");
   return (
@@ -76,7 +78,7 @@ export function EmptyDropPrompt({
           </button>
         </p>
         <p className="text-sm text-[var(--color-muted-foreground)] mt-1">
-          {t("supports")}
+          {supports ?? t("supports")}
         </p>
       </div>
     </div>
@@ -86,6 +88,7 @@ export function EmptyDropPrompt({
 export function UploadDropZone({
   form,
   typeValid,
+  supports,
 }: Readonly<DropZoneProps>): React.ReactElement {
   const t = useTranslations("knowledge.upload");
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -120,7 +123,10 @@ export function UploadDropZone({
           onRemove={form.clearFile}
         />
       ) : (
-        <EmptyDropPrompt onBrowse={() => fileInputRef.current?.click()} />
+        <EmptyDropPrompt
+          onBrowse={() => fileInputRef.current?.click()}
+          supports={supports}
+        />
       )}
     </div>
   );
