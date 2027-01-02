@@ -58,8 +58,12 @@ from tests.unit.application.test_points_in_voice_ae0790 import (
 
 pytestmark = pytest.mark.unit
 
-_PACKS = ("business/v6", "studio/v2")
-_BEFORE = {"business/v6": "business/v5", "studio/v2": "studio/v1"}
+_PACKS = ("business/v6", "studio/v2", "studio/v3")
+_BEFORE = {
+    "business/v6": "business/v5",
+    "studio/v2": "studio/v1",
+    "studio/v3": "studio/v1",
+}
 _READ_BY_THE_JUDGE = (
     PromptCapability.PERSONA_ENFORCE,
     PromptCapability.PERSONA_EVALUATE,
@@ -198,7 +202,7 @@ def test_new_carousels_get_the_new_packs(monkeypatch: pytest.MonkeyPatch) -> Non
     serve_insurance(monkeypatch)
     made = studio_profile(new_studio_key(), StudioAnswers.model_validate(ANSWERS))
     assert deployed_profile().editorial.prompt_pack == "business/v6"
-    assert made.editorial.prompt_pack == "studio/v2"
+    assert made.editorial.prompt_pack == "studio/v3"
 
 
 @pytest.mark.parametrize("pack", ["business/v5", "business/v3"])

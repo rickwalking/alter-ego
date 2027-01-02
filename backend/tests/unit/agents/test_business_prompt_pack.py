@@ -28,7 +28,7 @@ from rag_backend.domain.models.prompt_scope import PackVoice, PromptScope
 from rag_backend.modules.business_profile.constants import AVAILABLE_PROMPT_PACKS
 
 _PACK = "business/v6"
-_STUDIO = "studio/v2"
+_STUDIO = "studio/v3"
 _EDUCATIONAL = ("hook", "overview", "rule", "rule", "rule", "twist", "save", "cta")
 _NEWS = ("hook", "news", "impact", "impact", "impact", "twist", "verdict", "cta")
 _FORBIDDEN = re.compile(

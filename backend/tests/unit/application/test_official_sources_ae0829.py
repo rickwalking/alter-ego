@@ -250,11 +250,11 @@ async def test_the_rule_is_read(monkeypatch: pytest.MonkeyPatch) -> None:
     _signed_by(monkeypatch, _company())
     web = _Web(prazo=("lei", "jornal"))
     rule, news = await _first(_Researcher(), web)
-    assert web.opened == ["https://lei.example.com/"]
+    assert web.opened == ["https://lei.example.com/", "https://jornal.example.com/"]
     assert rule["content"].startswith("lei fala do prazo")
     assert rule["content"].endswith(_ARTICLE)
     assert rule["source_type"] == news["source_type"] == "web_search"
-    assert _ARTICLE not in news["content"]
+    assert news["content"].endswith(_ARTICLE)
 
 
 async def test_a_page_that_does_not_open_keeps_its_lines(

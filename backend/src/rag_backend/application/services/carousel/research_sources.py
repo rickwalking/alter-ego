@@ -30,6 +30,8 @@ from rag_backend.application.services.carousel.research_home import (
     home_of,
 )
 from rag_backend.application.services.carousel.research_reading import (
+    MOST_OPENED,
+    ToRead,
     read_pages,
     wanted_of,
 )
@@ -241,9 +243,12 @@ async def _company_pages(
         new = [page for page in new if is_from_web(page)]
         more = await judged(researcher, replace(asked, sources=new)) if new else None
         pages += pages_about(new, more) if more else []
-    best = Choice(MAX_WEB_SEARCH_RESULTS, asked.home).best(pages)
-    wanted = wanted_of(asked.topic, asked.brief, pages)
-    return await read_pages(researcher, request.research_tool, (best, wanted))
+    to_read = ToRead(
+        Choice(MOST_OPENED, asked.home).best(pages),
+        wanted_of(asked.topic, asked.brief, pages),
+        MAX_WEB_SEARCH_RESULTS,
+    )
+    return await read_pages(researcher, request.research_tool, to_read)
 
 
 def first_pages(
