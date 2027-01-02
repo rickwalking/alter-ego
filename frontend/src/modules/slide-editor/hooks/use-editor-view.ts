@@ -7,7 +7,13 @@ import { undoOnKey } from "../lib/live-texts";
 import { areComing } from "../lib/pictures";
 import { wholeWords } from "../lib/selection";
 import { slideAt } from "../lib/slides";
-import type { EditorView, SlideEditing, TextPart, TextRange } from "../types";
+import type {
+  EditorView,
+  PlaceSeen,
+  SlideEditing,
+  TextPart,
+  TextRange,
+} from "../types";
 import { useDrawing } from "./use-slide-queries";
 import { useSlidesWork } from "./use-slides-work";
 import type { EditorViewInput } from "./types";
@@ -25,10 +31,24 @@ type Steps = Pick<EditorView, "undo" | "redo">;
 type Place = Pick<EditorView, "current" | "language" | "selected" | "version"> &
   Pick<EditorView, "show" | "setLanguage" | "select" | "seeVersion">;
 
+/** Where to open: where the person was, as far as it still exists, or the start. */
+function firstPlace(
+  { server: { languages }, slides }: SlideEditing,
+  start: PlaceSeen | null,
+): PlaceSeen {
+  const known = slides.find(({ index }) => index === start?.slide) ?? slides[0];
+  const same = languages.find((each) => each === start?.language);
+  return {
+    slide: known?.index ?? 1,
+    language: same ?? languages[0] ?? LANGUAGE_PT,
+  };
+}
+
 /** The slide, language, text and version a person looks at. */
-function usePlace({ server, slides }: SlideEditing): Place {
-  const [current, setCurrent] = useState(slides[0]?.index ?? 1);
-  const [language, setLanguage] = useState(server.languages[0] ?? LANGUAGE_PT);
+function usePlace(editing: SlideEditing, start: PlaceSeen | null): Place {
+  const [first] = useState(() => firstPlace(editing, start));
+  const [current, setCurrent] = useState(first.slide);
+  const [language, setLanguage] = useState(first.language);
   const [selected, select] = useState<string | null>(null);
   const [version, setVersion] = useState<SlideVersionSlides | null>(null);
   const show = useCallback((slide: number): void => {
@@ -104,7 +124,7 @@ function useSteps(
 /** What is on the page, and how to go somewhere else in it. */
 export function useEditorView(input: EditorViewInput): EditorView {
   const { projectId, editing, readOnly, pictures, beingDrawn } = input;
-  const place = usePlace(editing);
+  const place = usePlace(editing, input.start);
   const { current, version, show } = place;
   const locked = readOnly || version !== null;
   const reveal = useCallback(

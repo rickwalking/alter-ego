@@ -18,7 +18,7 @@ import {
 } from "./create-workflow-panel-state";
 import { WorkflowErrorAlert } from "./create-workflow-panel-parts";
 import { pictureNumbers } from "./live-pictures";
-import { OtherPicture } from "./other-picture";
+import { LayoutLine, OtherPicture } from "./other-picture";
 
 const FIELD_ID = "slides-feedback";
 const SEND = "send";
@@ -40,6 +40,7 @@ function picturesAreMade(state: EditorialWorkflowState | null): boolean {
 interface AnotherVersionProps {
   workflow: CreateWorkflowApi;
   form: WorkflowFeedback;
+  hint: string;
   onSend: () => void;
 }
 
@@ -47,6 +48,7 @@ interface AnotherVersionProps {
 function AnotherVersion({
   workflow,
   form,
+  hint,
   onSend,
 }: Readonly<AnotherVersionProps>): React.JSX.Element {
   const t = useTranslations("create.slidesStep.again.texts");
@@ -68,7 +70,7 @@ function AnotherVersion({
           {t("label")}
         </label>
         <p id={`${FIELD_ID}-hint`} className="text-text-muted">
-          {t("hint")}
+          {hint}
         </p>
       </div>
       <NeonTextarea
@@ -98,13 +100,19 @@ function AnotherVersion({
   );
 }
 
-/** Ask for all texts to be written again. */
+/** Ask for a change to the texts; the pictures there are stay. */
 function OtherTexts({ workflow }: Readonly<WorkflowProps>): React.JSX.Element {
+  const t = useTranslations("create.slidesStep.again.texts");
   const form = useWorkflowFeedback(workflow.state, workflow.revise);
+  const hints = [
+    t("hint"),
+    picturesAreMade(workflow.state) && t("withPictures"),
+  ];
   return (
     <AnotherVersion
       workflow={workflow}
       form={form}
+      hint={hints.filter(Boolean).join(" ")}
       onSend={form.handleRevise}
     />
   );
@@ -122,12 +130,13 @@ export function SlidesStepTools({
   return (
     <div className="space-y-4 text-sm">
       <WorkflowErrorAlert error={workflow.error} />
-      {live && !atPictures ? (
+      {live ? (
         <div className="rounded-lg p-5" style={{ background: BG_CARD }}>
           <OtherTexts workflow={workflow} />
         </div>
       ) : null}
       {live && hasPictures ? <OtherPicture /> : null}
+      {live ? <LayoutLine /> : null}
       {live && awaitingHumanReview && !atPictures ? (
         <AutoRepairButton
           projectId={projectId}

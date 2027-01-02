@@ -13,9 +13,9 @@ from rag_backend.api.middleware.rate_limiting import limiter
 from tests.unit.llm_fakes_ae0391 import CallLog, FakeChat
 
 
-def as_answer(words: str) -> str:
-    """The answer the prompt asks for."""
-    return json.dumps({"words": words}, ensure_ascii=False)
+def as_answer(words: str, other: str = "") -> str:
+    """The answer the prompt asks for; ``other`` is the text in the other language."""
+    return json.dumps({"words": words, "other": other}, ensure_ascii=False)
 
 
 class ScriptedWriter:

@@ -177,13 +177,16 @@ class PhaseFeedbackHistoryEntryResponse(BaseModel):
 class RoundAnswerResponse(BaseModel):
     """What the agent of a step did with the newest feedback.
 
-    ``said`` is in the agent's own words and may be empty. ``slides`` changed;
-    ``added`` and ``removed`` count sources.
+    ``said`` is in the agent's own words and may be empty. ``slides`` changed,
+    ``stayed`` were named in the feedback and did not, and ``unknown`` are named numbers
+    that no slide has; ``added`` and ``removed`` count sources.
     """
 
     outcome: RoundOutcome
     said: str = ""
     slides: list[int] = Field(default_factory=list)
+    stayed: list[int] = Field(default_factory=list)
+    unknown: list[int] = Field(default_factory=list)
     added: int = 0
     removed: int = 0
 

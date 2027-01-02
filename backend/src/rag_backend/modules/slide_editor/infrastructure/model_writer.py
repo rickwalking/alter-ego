@@ -34,8 +34,10 @@ from rag_backend.modules.slide_editor.application.reword import (
     RewordRequest,
     WriterTask,
     WriterUnavailableError,
+    Written,
 )
 from rag_backend.modules.slide_editor.constants import (
+    LANGUAGE_NAMES,
     REWORD_MODEL_SECONDS,
     REWORD_PATIENCE_SECONDS,
     Wish,
@@ -43,12 +45,11 @@ from rag_backend.modules.slide_editor.constants import (
 
 logger = structlog.get_logger(__name__)
 
-_DOMAIN, _NAME, _VERSION = "slide_reword", "reword", "v2"
+_DOMAIN, _NAME, _VERSION = "slide_reword", "reword", "v3"
 _TRACE_PHASE = "slide_reword"
 _TRACE_AGENT = "slide_writer"
 _LOG_MODEL_FAILED = "slide_reword_model_failed"
-_ANSWER = "words"
-_LANGUAGES = {"pt": "Brazilian Portuguese", "en": "English"}
+_WORDS, _OTHER = "words", "other"
 _WISHES = {
     Wish.SHORTER: "Fewer words, same meaning. The new words must be shorter.",
     Wish.SIMPLER: "Everyday words somebody without training in the subject knows.",
@@ -90,6 +91,18 @@ def _wanted(request: RewordRequest) -> str:
     return _data(_WISHES.get(request.wish, request.feedback), "request")
 
 
+def _in_other_language(task: WriterTask) -> dict[str, object]:
+    """The same text in the other language, for the prompt; empty without one."""
+    other = task.other
+    if other is None:
+        return {"other_text": "", "other_language": "", "other_max_characters": 0}
+    return {
+        "other_text": _data(other.text, "other_text"),
+        "other_language": LANGUAGE_NAMES[other.language],
+        "other_max_characters": other.max_characters,
+    }
+
+
 def reword_prompt(
     task: WriterTask, brief: WriterBrief
 ) -> tuple[str, dict[str, object]]:
@@ -105,19 +118,24 @@ def reword_prompt(
             "request": _wanted(task.request),
             "voice": brief.voice and delimited(brief.voice, "voice"),
             "problems": task.problems and _data("\n".join(task.problems), "problems"),
-            "language": _LANGUAGES[task.request.language],
+            "language": LANGUAGE_NAMES[task.request.language],
             "max_characters": task.max_characters,
             "has_bold": task.has_bold,
+            **_in_other_language(task),
         },
         version=_VERSION,
     )
     return with_note(brief.note, prompt), settings
 
 
-def _new_words(answer: str) -> str:
-    """The words of the answer; empty when it is not the object that was asked."""
-    words = (parse_object_text(answer) or {}).get(_ANSWER)
-    return words if isinstance(words, str) else ""
+def _written(answer: str) -> Written:
+    """The texts of the answer; empty when it is not the object that was asked."""
+    found = parse_object_text(answer) or {}
+    words, other = found.get(_WORDS), found.get(_OTHER)
+    return Written(
+        words if isinstance(words, str) else "",
+        other if isinstance(other, str) else "",
+    )
 
 
 @dataclass(frozen=True)
@@ -127,7 +145,7 @@ class ModelWriter:
     model: BaseChatModel
     brief: WriterBrief
 
-    async def write(self, task: WriterTask) -> str:
+    async def write(self, task: WriterTask) -> Written:
         """The new words of the first model that answers."""
         prompt, settings = reword_prompt(task, self.brief)
         with self.brief.trace():
@@ -135,7 +153,7 @@ class ModelWriter:
                 partial(_answer, model, prompt, settings) for model in self._models()
             ])
         if answer:
-            return _new_words(answer)
+            return _written(answer)
         raise WriterUnavailableError
 
     def _models(self) -> Iterator[BaseChatModel]:

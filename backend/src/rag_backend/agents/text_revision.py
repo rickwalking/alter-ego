@@ -33,8 +33,8 @@ from rag_backend.infrastructure.llm.json_utils import extract_json
 
 AGENT_TEXT_REVISION = "text_revision"
 AGENT_STORY_CHECK = "story_check"
-ERR_ONE_LANGUAGE = "text_revision_one_language"
-_DOMAIN, _VERSION, _REPAIR_VERSION = "carousel_text_revision", "v3", "v1"
+ERR_INCOMPLETE = "text_revision_incomplete"
+_DOMAIN, _VERSION = "carousel_text_revision", "v4"
 _CHECK_DOMAIN, _CHECK_VERSION = "carousel_story_check", "v3"
 _NO_TEXT = "-"
 _TAGS = MaterialTags(facts="fatos", page="pagina")
@@ -76,6 +76,8 @@ def text_revision_prompt(request: TextRevisionRequest) -> str:
             "own_story": request.own_story and _data(request.own_story, "historia"),
             "voice": request.voice and delimited(request.voice, "voz"),
             "open_slides": sorted(request.open_slides),
+            "named": sorted(request.named),
+            "unknown": request.unknown,
         },
         version=_VERSION,
     )
@@ -127,17 +129,42 @@ def _alone(changes: _Places, texts: _Places) -> list[str]:
     ]
 
 
-def _refusal(places: list[str]) -> AnswerRefusedError:
-    text, _model = render_prompt(
-        _DOMAIN, "repair", {"places": places}, version=_REPAIR_VERSION
+def _left_out(
+    request: TextRevisionRequest, answer: Mapping[str, object], changes: _Places
+) -> list[int]:
+    """The named slides the answer neither changes nor mentions as left.
+
+    An answer without any change speaks for all of them.
+    """
+    if not changes or answer.get("anew") is True:
+        return []
+    raw = answer.get("stayed")
+    told = raw if isinstance(raw, list) else []
+    changed = {slide for slide, _language, _path in changes}
+    return sorted(
+        each for each in request.named if each not in changed and each not in told
     )
-    return AnswerRefusedError(ERR_ONE_LANGUAGE, text.strip())
+
+
+def _refuse_incomplete(
+    request: TextRevisionRequest, answer: Mapping[str, object], changes: _Places
+) -> None:
+    """Send back one language alone that is not meant, and slides left out."""
+    texts = {each.place: each for each in request.texts}
+    alone = [] if answer.get("one_language") is True else _alone(changes, texts)
+    left_out = _left_out(request, answer, changes)
+    if not alone and not left_out:
+        return
+    text, _model = render_prompt(
+        _DOMAIN, "repair", {"places": alone, "left_out": left_out}, version=_VERSION
+    )
+    raise AnswerRefusedError(ERR_INCOMPLETE, text.strip())
 
 
 def parse_text_revision(
     request: TextRevisionRequest, raw: str, *, strict: bool = True
 ) -> TextRevision:
-    """The round's changes; refuses one language alone unless the answer means it."""
+    """The round's changes; a strict reading refuses an answer that is incomplete."""
     try:
         data = extract_json(raw)
     except json.JSONDecodeError as exc:
@@ -150,9 +177,8 @@ def parse_text_revision(
     }
     found = (_changed(each, texts) for each in answered)
     changes = {each.place: each for each in found if each is not None}
-    alone = _alone(changes, texts)
-    if strict and alone and data.get("one_language") is not True:
-        raise _refusal(alone)
+    if strict:
+        _refuse_incomplete(request, data, changes)
     said = data.get("said")
     return TextRevision(
         changes=tuple(changes.values()),
@@ -172,7 +198,8 @@ class TextRevisionAgent:
     async def revise_texts(self, request: TextRevisionRequest) -> TextRevision:
         """Change the texts the way the person asked.
 
-        An answer in one language only is sent back once, then taken as it is.
+        An answer in one language only, or one that leaves out a named slide without
+        saying so, is sent back once, then taken as it is.
         """
         return await self._answered(
             request, text_revision_prompt(request), AGENT_TEXT_REVISION

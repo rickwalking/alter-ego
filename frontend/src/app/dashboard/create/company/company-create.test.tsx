@@ -190,6 +190,21 @@ describe("the create screen of a company", () => {
     expect(within(group).getByText(COPY.design.hint)).toBeVisible();
   });
 
+  // Scenario: The designs on a phone
+  it("shows only the chosen design large on a phone", async () => {
+    await renderForm();
+    const small = "max-sm:sr-only";
+    const wall = screen.getByRole("radio", { name: /^Parede de números/ });
+    const words = within(wall.closest("label") as HTMLElement).getByText(
+      pt.create.design.options.parede_de_numeros.desc,
+    );
+    expect(words).toHaveClass(small);
+    wall.focus();
+    await userEvent.keyboard(" ");
+    expect(wall).toBeChecked();
+    expect(words).not.toHaveClass(small);
+  });
+
   // Scenario: The chosen family goes with the carousel
   // Scenario: Going back to the usual design
   // Scenario: The profile's look is said only where it is used

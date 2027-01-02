@@ -29,6 +29,7 @@ from rag_backend.domain.constants.carousel_workflow import (
     PHASE_IMAGES,
     REVIEW_ACTION_REVISE,
     STRUCTURED_FEEDBACK_PICTURE_SLIDES_KEY,
+    STRUCTURED_FEEDBACK_TARGET_PHASE_KEY,
 )
 from rag_backend.domain.constants.workflow_state_fields import (
     STATE_FIELD_IMAGE_ASSETS,
@@ -59,7 +60,8 @@ def _slides_with_pictures(state: Mapping[str, object]) -> frozenset[int]:
     return frozenset(int(number) for number in numbers if number.isdigit())
 
 
-def _slides_of(state: Mapping[str, object]) -> dict[int, str]:
+def _headings(state: Mapping[str, object]) -> dict[int, str]:
+    """The heading of every slide of the carousel."""
     raw = state.get(STATE_FIELD_LOCALIZED_SLIDES)
     slides = (
         [each for each in raw if isinstance(each, dict)]
@@ -72,7 +74,12 @@ def _slides_of(state: Mapping[str, object]) -> dict[int, str]:
         texts = slide.get("presentation_pt")
         heading = texts.get("heading") if isinstance(texts, dict) else ""
         found[number if isinstance(number, int) else position] = str(heading or "")
-    drawn = _slides_with_pictures(state)
+    return found
+
+
+def _slides_of(state: Mapping[str, object]) -> dict[int, str]:
+    """The headings of the slides that have a picture."""
+    found, drawn = _headings(state), _slides_with_pictures(state)
     return {n: heading for n, heading in found.items() if not drawn or n in drawn}
 
 
@@ -118,18 +125,32 @@ async def _read(reader: WishReader, request: PictureWishToRead) -> PictureWish:
     return _for_the_ticked(request, read) if request.chosen else read
 
 
-def _answer(wish: PictureWish) -> RoundAnswer:
-    if not wish.pictures:
-        return RoundAnswer(outcome=RoundOutcome.QUESTION, said=wish.said)
-    outcome = RoundOutcome.PARTLY if wish.said else RoundOutcome.CHANGED
+def _answer(wish: PictureWish, unknown: tuple[int, ...]) -> RoundAnswer:
+    outcome = RoundOutcome.QUESTION
+    if wish.pictures:
+        partly = bool(wish.said or unknown)
+        outcome = RoundOutcome.PARTLY if partly else RoundOutcome.CHANGED
     return RoundAnswer(
-        outcome=outcome, said=wish.said, slides=tuple(sorted(wish.pictures))
+        outcome=outcome,
+        said=wish.said,
+        slides=tuple(sorted(wish.pictures)),
+        unknown=unknown,
     )
 
 
 def _ticked(params: ResumeWorkflowInput) -> frozenset[int]:
     raw = (params.structured_feedback or {}).get(STRUCTURED_FEEDBACK_PICTURE_SLIDES_KEY)
     return frozenset(raw) if isinstance(raw, list) else frozenset()
+
+
+def _wish_of(params: ResumeWorkflowInput) -> str:
+    """What is asked of the pictures; empty for a decision or a wish about the texts."""
+    target = (params.structured_feedback or {}).get(
+        STRUCTURED_FEEDBACK_TARGET_PHASE_KEY, PHASE_IMAGES
+    )
+    if params.action != REVIEW_ACTION_REVISE or target != PHASE_IMAGES:
+        return ""
+    return (params.feedback or "").strip()
 
 
 class DrawnProject(Protocol):
@@ -154,9 +175,9 @@ async def decide_pictures(
     Any other decision ends the round.
     """
     params, prior = decision
-    note = (params.feedback or "").strip()
+    note = _wish_of(params)
     details = project.custom_visual_details
-    if params.action != REVIEW_ACTION_REVISE or not note:
+    if not note:
         if round_of(details) is not None:
             project.custom_visual_details = with_round(details, None)
         return with_answer(prior, PHASE_IMAGES, None)
@@ -173,7 +194,8 @@ async def decide_pictures(
     wish = PictureWish() if nothing_to_draw else await _read(reader, request)
     drawn = PictureRound.of(wish.pictures)
     project.custom_visual_details = with_round(with_wishes(details, wish), drawn)
-    return with_answer(prior, PHASE_IMAGES, _answer(wish))
+    unknown = read_named_slides([note]).missing(_headings(prior))
+    return with_answer(prior, PHASE_IMAGES, _answer(wish, unknown))
 
 
 __all__ = ["DrawnProject", "WishReader", "decide_pictures", "reviews_pictures"]

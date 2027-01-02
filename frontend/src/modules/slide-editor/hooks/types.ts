@@ -12,6 +12,7 @@ import type {
   Change,
   EditorView,
   History,
+  PlaceSeen,
   SaveStatus,
   SlideEditing,
   TextPlace,
@@ -73,6 +74,8 @@ export interface SlideEditingInput {
 export interface EditorViewInput {
   projectId: string;
   editing: SlideEditing;
+  /** Where the person was before the slides opened again. */
+  start: PlaceSeen | null;
   readOnly: boolean;
   pictures: SlidePictures | null;
   beingDrawn: readonly number[];
@@ -136,11 +139,17 @@ export interface AskInput {
   place: TextPlace;
 }
 
+/** A text a suggestion would replace, as it was when it was asked for. */
+export interface KnownText {
+  place: TextPlace;
+  text: string;
+}
+
 /** What came of the last request. */
 export interface Answer {
   suggestion: SlideSuggestion | null;
-  /** The text it was asked about. */
-  about: string;
+  /** The texts it is about, one for each language it changes. */
+  about: KnownText[];
   /** Why there is none, as a key of `slideEditor.ask.problems`. */
   problem: string | null;
 }

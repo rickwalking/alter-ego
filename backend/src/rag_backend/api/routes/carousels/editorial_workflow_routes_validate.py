@@ -64,6 +64,7 @@ from rag_backend.domain.constants.carousel_workflow import (
     ERR_SEND_BACK_TARGET_NOT_ALLOWED,
     ERR_STRUCTURED_FEEDBACK_FINAL_REVIEW_ONLY,
     ERR_UNSUPPORTED_REVIEW_ACTION,
+    IMAGES_SEND_BACK_PHASES,
     PHASE_DESIGN,
     PHASE_FINAL_REVIEW,
     PHASE_IMAGES,
@@ -93,6 +94,11 @@ from rag_backend.modules.editorial.public import (
     CarouselProjectWriteOwner,
     is_carousel_project_lock_held_session,
 )
+
+_SEND_BACK_PHASES = {
+    PHASE_DESIGN: DESIGN_SEND_BACK_PHASES,
+    PHASE_IMAGES: IMAGES_SEND_BACK_PHASES,
+}
 
 _APPROVAL_REFUSALS = frozenset({
     ERR_PERSONA_SCORE_TOO_LOW,
@@ -353,11 +359,11 @@ def _ensure_target_phase_allowed(target_phase: str, checkpoint_phase: str) -> No
     """Reject a send-back target the checkpoint phase does not accept."""
     if checkpoint_phase == PHASE_FINAL_REVIEW:
         return
-    if checkpoint_phase == PHASE_DESIGN:
-        if target_phase in DESIGN_SEND_BACK_PHASES:
-            return
+    allowed = _SEND_BACK_PHASES.get(checkpoint_phase)
+    if allowed is None:
+        raise _refused(ERR_STRUCTURED_FEEDBACK_FINAL_REVIEW_ONLY)
+    if target_phase not in allowed:
         raise _refused(ERR_SEND_BACK_TARGET_NOT_ALLOWED)
-    raise _refused(ERR_STRUCTURED_FEEDBACK_FINAL_REVIEW_ONLY)
 
 
 async def ensure_structured_feedback_allowed(
@@ -368,8 +374,8 @@ async def ensure_structured_feedback_allowed(
     """Reject structured feedback fields submitted outside their allowed phase.
 
     ``edited_localized_slides`` is accepted at every review after the outline;
-    ``target_phase`` at design (content only) and final_review; ``edited_text``
-    at final_review only; ``removed_sources`` at the research review only;
+    ``target_phase`` at design and images (content only) and final_review;
+    ``edited_text`` at final_review only; ``removed_sources`` at the research review only;
     ``picture_slides`` at the review of the pictures only.
     """
     feedback = body.structured_feedback

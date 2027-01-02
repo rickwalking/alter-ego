@@ -138,6 +138,10 @@ describe("undo and redo", () => {
   // Scenario: Undo and redo
   // Scenario: Larger and smaller
   it("covers a text, a size and an approval", async () => {
+    api.slides = api.slides.map((one) => ({
+      ...one,
+      approved: one.index === 2,
+    }));
     await open();
     expect(button("Undo")).toBeDisabled();
     await openText();

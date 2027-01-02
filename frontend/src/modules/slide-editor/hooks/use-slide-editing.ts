@@ -23,7 +23,7 @@ import type { Autosave, SlideEditingInput, SlideHistory } from "./types";
 
 type SlideActions = Pick<
   SlideEditing,
-  "type" | "replace" | "resize" | "arrange" | "approve"
+  "type" | "replace" | "resize" | "arrange" | "approve" | "reopen"
 >;
 type LookActions = Pick<SlideEditing, "restyle" | "restyleAll" | "fontOnAll">;
 type DeckActions = Pick<
@@ -59,9 +59,12 @@ function useSlideActions(
     },
     [change, save, forgetRefused],
   );
-  const replace = useCallback(
-    (place: TextPlace, text: string): void =>
-      apply(withText(now(), place, text), place.slide),
+  const replace = useCallback<SlideActions["replace"]>(
+    (place, text, other) => {
+      const slides = withText(now(), place, text);
+      const there = other && { ...place, language: other.language };
+      apply(there ? withText(slides, there, other.text) : slides, place.slide);
+    },
     [apply, now],
   );
   const resize = useCallback(
@@ -78,7 +81,11 @@ function useSlideActions(
     (slide: number): void => apply(withApproval(now(), slide, true), slide),
     [apply, now],
   );
-  return { type, replace, resize, arrange, approve };
+  const reopen = useCallback(
+    (slide: number): void => apply(withApproval(now(), slide, false), slide),
+    [apply, now],
+  );
+  return { type, replace, resize, arrange, approve, reopen };
 }
 
 /** Changes of how slides look; moving one slider is one step to undo. */

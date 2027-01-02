@@ -74,10 +74,13 @@ export function useWorkflowLifecycle(
   }, [workflowStatus, onPublished]);
 }
 
-/**
- * The step a wish goes back to; the current one when nothing is named. At the design
- * step only new texts can answer it.
- */
+/** The steps after the texts at which a wish below the editor is about the texts. */
+const PHASES_BACK_TO_TEXTS: ReadonlySet<string | undefined> = new Set([
+  EDITORIAL_PHASES.DESIGN,
+  EDITORIAL_PHASES.IMAGES,
+]);
+
+/** The step a wish goes back to; the current one when nothing is named. */
 function revisedPhase(
   phase: string | undefined,
   chosen: FinalReviewSendBackPhase,
@@ -85,9 +88,7 @@ function revisedPhase(
   if (phase === EDITORIAL_PHASES.FINAL_REVIEW) {
     return chosen;
   }
-  return phase === EDITORIAL_PHASES.DESIGN
-    ? EDITORIAL_PHASES.CONTENT
-    : undefined;
+  return PHASES_BACK_TO_TEXTS.has(phase) ? EDITORIAL_PHASES.CONTENT : undefined;
 }
 
 export function useWorkflowFeedback(

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { NeonButton } from "@/components/atoms/neon-button";
 import { DASHBOARD_ROUTES } from "@/constants/dashboard-routes";
@@ -13,6 +13,7 @@ import type {
   EditorUnavailableProps,
   FilesMade,
   OpenedEditor,
+  PlaceSeen,
   SlideEditorPageProps,
 } from "../types";
 import { EditorSkeleton } from "./editor-skeleton";
@@ -42,6 +43,17 @@ function EditorUnavailable({
   );
 }
 
+/** Reads the slides again when the page around the editor says the carousel moved. */
+function useReadAtTurn(turn: string | undefined, read: () => void): void {
+  const seen = useRef(turn);
+  useEffect(() => {
+    if (seen.current !== turn) {
+      seen.current = turn;
+      read();
+    }
+  }, [turn, read]);
+}
+
 /** Opens the slides of a carousel to edit them as they look. */
 export function SlideEditorPage({
   projectId,
@@ -52,12 +64,22 @@ export function SlideEditorPage({
   const [opened, setOpened] = useState<OpenedEditor>({
     times: 0,
     made: null,
+    place: null,
   });
+  const seen = useRef<PlaceSeen | null>(null);
+  const keepPlace = useCallback((place: PlaceSeen): void => {
+    seen.current = place;
+  }, []);
   const ask = useCallback(() => void refetch(), [refetch]);
+  useReadAtTurn(step?.turn, ask);
   const reload = useCallback(
     (made: FilesMade | null): void => {
       void refetch().then(() =>
-        setOpened(({ times }) => ({ times: times + 1, made })),
+        setOpened(({ times }) => ({
+          times: times + 1,
+          made,
+          place: seen.current,
+        })),
       );
     },
     [refetch],
@@ -82,6 +104,8 @@ export function SlideEditorPage({
             filesPending={data.files_pending}
             files={data.files}
             made={opened.made}
+            place={opened.place}
+            onPlace={keepPlace}
             onBusy={ask}
             onReload={reload}
           />

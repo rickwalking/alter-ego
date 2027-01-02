@@ -34,6 +34,7 @@ from rag_backend.modules.slide_editor.public import (
     WriterBrief,
     WriterTask,
     WriterUnavailableError,
+    Written,
     accept,
     open_deck,
     start_rewording,
@@ -57,9 +58,10 @@ class Answers:
         self.words = list(words)
         self.tasks: list[WriterTask] = []
 
-    async def write(self, task: WriterTask) -> str:
+    async def write(self, task: WriterTask) -> Written:
         self.tasks.append(task)
-        return self.words.pop(0) if len(self.words) > 1 else self.words[0]
+        words = self.words.pop(0) if len(self.words) > 1 else self.words[0]
+        return Written(words)
 
 
 @pytest.fixture
@@ -100,7 +102,8 @@ async def _ask(
 # Scenario: Only the selected words change
 async def test_only_the_selected_words_change(deck: EditorDeck) -> None:
     found, writer = await _ask(_start(deck, "é livre"), ["é\n só  sua."])
-    assert found == Suggestion("é livre", "é só sua", _BODY.replace("livre", "só sua"))
+    text = _BODY.replace("livre", "só sua")
+    assert found == Suggestion("pt", "é livre", "é só sua", text)
     (task,) = writer.tasks
     limit = text_limits(deck)[3]["pt"]["body"].max_characters
     assert task.max_characters == limit - (len(_BODY) - len("é livre"))
@@ -217,7 +220,7 @@ def test_the_voice_and_the_note_are_given_only_when_there_are_any() -> None:
 # Scenario: The writer has room to think before it answers
 async def test_the_model_gets_room_to_think() -> None:
     model = FakeChat(reply=lambda _prompt: as_answer("Tua"))
-    assert await ModelWriter(model, _BRIEF).write(_task("warmer")) == "Tua"
+    assert await ModelWriter(model, _BRIEF).write(_task("warmer")) == Written("Tua")
     (sent,) = model.log.kwargs
     assert sent["max_tokens"] == 32000
 
@@ -238,14 +241,14 @@ async def test_the_fallback_answers_and_without_one_nobody_does(
     failing = FakeChat(error=RuntimeError("down"))
     second = ScriptedWriter(as_answer("Tua"))
     model = WithFallback(error=RuntimeError("down"), other=second.model)
-    assert await ModelWriter(model, _BRIEF).write(_task("warmer")) == "Tua"
+    assert await ModelWriter(model, _BRIEF).write(_task("warmer")) == Written("Tua")
     for alone in (failing, WithFallback(reply=lambda _prompt: " ", other=failing)):
         with pytest.raises(WriterUnavailableError):
             await ModelWriter(alone, _BRIEF).write(_task("warmer"))
 
     monkeypatch.setattr(model_writer, "REWORD_MODEL_SECONDS", 0.01)
     slow = WithFallback(delay=5, other=second.model)
-    assert await ModelWriter(slow, _BRIEF).write(_task("warmer")) == "Tua"
+    assert await ModelWriter(slow, _BRIEF).write(_task("warmer")) == Written("Tua")
 
 
 # Scenario: The second model helps when the first is slow
@@ -263,7 +266,7 @@ async def test_a_slow_model_gets_help(
         delay=first, reply=lambda _prompt: as_answer("Tua"), other=other
     )
     async with asyncio.timeout(3):
-        assert await ModelWriter(model, _BRIEF).write(_task("warmer")) == words
+        assert await ModelWriter(model, _BRIEF).write(_task("warmer")) == Written(words)
     await asyncio.sleep(0.05)
     assert (model.log.in_flight, other.log.in_flight) == (0, 0)
     assert len(other.log.models) == (0 if first == 0 else 1)
@@ -272,7 +275,7 @@ async def test_a_slow_model_gets_help(
 @pytest.mark.parametrize("answer", ["Claro! Tua", '{"text": "Tua"}', '{"words": 3}'])
 async def test_an_answer_in_another_form_has_no_words(answer: str) -> None:
     writer = ModelWriter(ScriptedWriter(answer).model, _BRIEF)
-    assert await writer.write(_task("warmer")) == ""
+    assert await writer.write(_task("warmer")) == Written("")
 
 
 @pytest.mark.parametrize(

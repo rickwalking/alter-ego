@@ -27,15 +27,18 @@ class SlideText:
 class TextRevisionRequest:
     """The texts a person read and what they asked for.
 
-    ``open_slides`` are the ones the wish may reach. ``facts`` is what the research
-    found, ``pages`` what its sources say, ``own_story`` what the author told of
-    themselves, and ``voice`` how the author writes.
+    ``open_slides`` are the ones the wish may reach, and ``named`` the ones it names to
+    be changed; ``unknown`` are numbers it names that no slide has. ``facts`` is what
+    the research found, ``pages`` what its sources say, ``own_story`` what the author
+    told of themselves, and ``voice`` how the author writes.
     """
 
     topic: str
     texts: tuple[SlideText, ...]
     wish: str
     open_slides: frozenset[int]
+    named: frozenset[int] = frozenset()
+    unknown: tuple[int, ...] = ()
     earlier: tuple[str, ...] = ()
     facts: str = ""
     own_story: str = ""

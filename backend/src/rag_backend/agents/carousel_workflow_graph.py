@@ -27,6 +27,7 @@ from rag_backend.application.services.carousel.workflow_state import (
 from rag_backend.domain.constants.carousel_workflow import (
     DESIGN_SEND_BACK_PHASES,
     FINAL_REVIEW_SEND_BACK_PHASES,
+    IMAGES_SEND_BACK_PHASES,
     PHASE_APPROVED_HOLD,
     PHASE_BRIEF,
     PHASE_CONTENT,
@@ -119,6 +120,15 @@ def route_after_design(state: CarouselWorkflowState) -> str:
     if isinstance(target, str) and target in DESIGN_SEND_BACK_PHASES:
         return target
     return _ROUTE_RETRY
+
+
+def route_after_images(state: CarouselWorkflowState) -> str:
+    """Route the review of the pictures, which may send the texts back to the writer."""
+    route = route_after_gate(state, "images_approved")
+    target = state.get(SEND_BACK_TARGET_PHASE_KEY)
+    if route != _ROUTE_RETRY or not isinstance(target, str):
+        return route
+    return target if target in IMAGES_SEND_BACK_PHASES else route
 
 
 def route_after_final_review(state: CarouselWorkflowState) -> str:
@@ -214,11 +224,12 @@ def build_carousel_workflow_graph() -> StateGraph:
     )
     graph.add_conditional_edges(
         PHASE_IMAGES,
-        lambda state: route_after_gate(state, "images_approved"),
+        route_after_images,
         {
             _ROUTE_APPROVED: PHASE_FINAL_REVIEW,
             _ROUTE_RETRY: PHASE_IMAGES,
             _ROUTE_FAILED: END,
+            PHASE_CONTENT: PHASE_CONTENT,
         },
     )
     graph.add_conditional_edges(
@@ -254,5 +265,6 @@ __all__ = [
     "build_carousel_workflow_graph",
     "needs_gate_reopen",
     "route_after_design",
+    "route_after_images",
     "undecided_gate_updates",
 ]

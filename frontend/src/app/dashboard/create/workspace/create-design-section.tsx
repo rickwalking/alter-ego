@@ -21,6 +21,7 @@ import {
   usualImagePreset,
   type CreateCarouselFormState,
 } from "@/app/dashboard/create/types";
+import { cn } from "@/lib/utils";
 import { SectionNumber } from "./section-number";
 import {
   INPUT_FOCUS_CLASS,
@@ -30,6 +31,8 @@ import {
 
 const DESIGN_HEADING_ID = "create-design-heading";
 const DESIGN_SECTION_NUMBER = 2;
+/** On a phone only the chosen design is shown large, so that all of them fit. */
+const SMALL_PREVIEW_CLASS = "w-24 shrink-0 sm:mb-2 sm:w-full";
 
 export interface CreateDesignSectionProps {
   form: CreateCarouselFormState;
@@ -80,7 +83,11 @@ function DesignCard({
       role="radio"
       aria-checked={selected}
       onClick={onSelect}
-      className={INPUT_FOCUS_CLASS}
+      className={cn(
+        INPUT_FOCUS_CLASS,
+        "relative",
+        !selected && "max-sm:flex max-sm:items-center max-sm:gap-3",
+      )}
       style={cardStyle(selected)}
     >
       <Image
@@ -88,13 +95,19 @@ function DesignCard({
         alt=""
         width={SLIDE_DESIGN_PREVIEW.WIDTH}
         height={SLIDE_DESIGN_PREVIEW.HEIGHT}
-        className="mb-2 h-auto w-full rounded"
+        className={cn(
+          "h-auto rounded",
+          selected ? "mb-2 w-full" : SMALL_PREVIEW_CLASS,
+        )}
         unoptimized
       />
       <span className="block text-xs font-semibold" style={{ color: TEXT }}>
         {t(`${option.labelKey}.name`)}
       </span>
-      <span className="mt-1 block text-xs" style={{ color: TEXT_MUTED }}>
+      <span
+        className={cn("mt-1 block text-xs", !selected && "max-sm:sr-only")}
+        style={{ color: TEXT_MUTED }}
+      >
         {t(`${option.labelKey}.desc`)}
       </span>
     </button>

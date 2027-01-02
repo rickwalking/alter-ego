@@ -182,6 +182,8 @@ export class SlideEditorApi {
   /** What the writer was asked, and the words they answer with. */
   asked: RewordRequest[] = [];
   suggested = "Outras palavras";
+  /** The whole text they answer with for the other language; null for none. */
+  suggestedOther: string | null = null;
 
   approveAll(): void {
     this.slides = this.slides.map((one) => ({ ...one, approved: true }));
@@ -271,7 +273,18 @@ export class SlideEditorApi {
       before: words,
       after: this.suggested,
       text: `${before ?? ""}${this.suggested}${after ?? ""}`,
+      other: this.otherOf(body),
     });
+  }
+
+  /** The same text in the other language, with its change. */
+  private otherOf({ language, path, slide_index }: RewordRequest): unknown {
+    const text = this.suggestedOther;
+    const other = language === "pt" ? "en" : "pt";
+    const before = this.slides.find((one) => one.index === slide_index)?.texts[
+      other
+    ]?.[path];
+    return text && { language: other, before, after: text, text };
   }
 
   private pictureOf(index: number): string {
