@@ -57,6 +57,7 @@ from rag_backend.modules.company_channels.infrastructure.publication_rows import
     publication_of,
 )
 from rag_backend.modules.company_channels.infrastructure.vault import vault_of
+from rag_backend.modules.company_channels.insured import WorkflowStates
 from rag_backend.modules.company_channels.outcomes import Outcomes
 from rag_backend.modules.company_channels.pictures import addresses, hash_of, new_key
 from rag_backend.modules.company_channels.readiness import (
@@ -87,6 +88,7 @@ class CompanyPosts:
 
     sessions: async_sessionmaker[AsyncSession]
     settings: Settings
+    states: WorkflowStates | None = None
 
     async def run_due(self) -> int:
         """Post everything that is due; one failure never stops another."""
@@ -162,7 +164,7 @@ class CompanyPosts:
     async def _content(self, claim: Claim) -> Content:
         async with self.sessions() as session:
             row = await company_carousel(session, claim.slot.company, claim.project_id)
-            return await content_to_publish(session, row)
+            return await content_to_publish(session, row, self.states)
 
     async def _stored(self, claim: Claim, account_id: str) -> _Stored | None:
         """What an earlier attempt opened on the same account."""

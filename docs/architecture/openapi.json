@@ -1647,6 +1647,38 @@
         "title": "Body_post_source_video_api_autopilot_assets_video_post",
         "type": "object"
       },
+      "Body_record_insurer_approval_api_carousels__project_id__company_instagram_insurer_approval_post": {
+        "properties": {
+          "approved_on": {
+            "format": "date",
+            "title": "Approved On",
+            "type": "string"
+          },
+          "content": {
+            "maxLength": 64,
+            "title": "Content",
+            "type": "string"
+          },
+          "proof": {
+            "anyOf": [
+              {
+                "contentMediaType": "application/octet-stream",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Proof"
+          }
+        },
+        "required": [
+          "content",
+          "approved_on"
+        ],
+        "title": "Body_record_insurer_approval_api_carousels__project_id__company_instagram_insurer_approval_post",
+        "type": "object"
+      },
       "Body_send_company_document_api_business_profile_documents_post": {
         "properties": {
           "file": {
@@ -4678,6 +4710,14 @@
             ],
             "title": "Expires At"
           },
+          "missing": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Missing",
+            "type": "array"
+          },
           "problem": {
             "anyOf": [
               {
@@ -7638,6 +7678,68 @@
         "title": "GenerationRunResponse",
         "type": "object"
       },
+      "GivenApprovalResponse": {
+        "description": "An approval somebody recorded.\n\n``current`` unless the content changed since or its ``proof`` cannot be read.",
+        "properties": {
+          "approved_on": {
+            "format": "date",
+            "title": "Approved On",
+            "type": "string"
+          },
+          "approver_name": {
+            "title": "Approver Name",
+            "type": "string"
+          },
+          "approver_role": {
+            "title": "Approver Role",
+            "type": "string"
+          },
+          "current": {
+            "title": "Current",
+            "type": "boolean"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "insurer": {
+            "title": "Insurer",
+            "type": "string"
+          },
+          "proof": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ProofResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "recorded_at": {
+            "format": "date-time",
+            "title": "Recorded At",
+            "type": "string"
+          },
+          "recorded_by": {
+            "title": "Recorded By",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "proof",
+          "insurer",
+          "approver_name",
+          "approver_role",
+          "approved_on",
+          "recorded_by",
+          "recorded_at",
+          "current"
+        ],
+        "title": "GivenApprovalResponse",
+        "type": "object"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -8766,6 +8868,147 @@
           "days"
         ],
         "title": "InstagramSlotsResponse",
+        "type": "object"
+      },
+      "InsuranceAnswers": {
+        "additionalProperties": false,
+        "description": "Whether the company sells or advertises insurance, and the facts that needs.\n\n``asked_again`` says that a no was repeated after the plain second question. A fact\nmay be left open; until all are there, the company does not publish.",
+        "properties": {
+          "approver_name": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "minLength": 3,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approver Name"
+          },
+          "approver_role": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "minLength": 3,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approver Role"
+          },
+          "asked_again": {
+            "default": false,
+            "title": "Asked Again",
+            "type": "boolean"
+          },
+          "insurer": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "minLength": 3,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Insurer"
+          },
+          "registration": {
+            "anyOf": [
+              {
+                "maxLength": 40,
+                "pattern": "\\d{3}",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Registration"
+          },
+          "sells": {
+            "title": "Sells",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "sells"
+        ],
+        "title": "InsuranceAnswers",
+        "type": "object"
+      },
+      "InsuredResponse": {
+        "description": "What was checked of a carousel with claim rules, and who has to approve it.",
+        "properties": {
+          "approval": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/GivenApprovalResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "approver_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approver Name"
+          },
+          "approver_role": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approver Role"
+          },
+          "content": {
+            "title": "Content",
+            "type": "string"
+          },
+          "insurer": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Insurer"
+          },
+          "refused": {
+            "items": {
+              "$ref": "#/components/schemas/RefusedTextResponse"
+            },
+            "title": "Refused",
+            "type": "array"
+          }
+        },
+        "required": [
+          "content",
+          "insurer",
+          "approver_name",
+          "approver_role",
+          "refused",
+          "approval"
+        ],
+        "title": "InsuredResponse",
         "type": "object"
       },
       "InvitationLinkResponse": {
@@ -11143,6 +11386,25 @@
         "title": "ProfileStatus",
         "type": "string"
       },
+      "ProofResponse": {
+        "description": "The file of an approval; nobody here read it.",
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "size": {
+            "title": "Size",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "name",
+          "size"
+        ],
+        "title": "ProofResponse",
+        "type": "object"
+      },
       "PublicBlogPostListResponse": {
         "description": "Public listing envelope.",
         "properties": {
@@ -11562,6 +11824,24 @@
               }
             ],
             "title": "Due At"
+          },
+          "insured": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/InsuredResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "missing": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Missing",
+            "type": "array"
           },
           "permalink": {
             "anyOf": [
@@ -12672,6 +12952,61 @@
           "errors"
         ],
         "title": "RefreshDesignTokensResponse",
+        "type": "object"
+      },
+      "RefusedTextResponse": {
+        "description": "A text the rules refuse: the rule, where it stands and its words.\n\nWithout a ``slide`` it is the caption or a post, which ``field`` names.",
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "field": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Field"
+          },
+          "language": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Language"
+          },
+          "slide": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Slide"
+          },
+          "words": {
+            "title": "Words",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "slide",
+          "language",
+          "field",
+          "words"
+        ],
+        "title": "RefusedTextResponse",
         "type": "object"
       },
       "RejectedTopic": {
@@ -15556,7 +15891,7 @@
       },
       "StudioAnswers": {
         "additionalProperties": false,
-        "description": "The studio in the words of whoever set it up.",
+        "description": "The studio in the words of whoever set it up.\n\n``insurance`` is None in a studio from before the question.",
         "properties": {
           "about": {
             "maxLength": 300,
@@ -15584,6 +15919,16 @@
               }
             ],
             "title": "Handle"
+          },
+          "insurance": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/InsuranceAnswers"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "name": {
             "maxLength": 60,
@@ -22252,6 +22597,169 @@
           }
         ],
         "summary": "Publish the carousel at a time",
+        "tags": [
+          "company-channels"
+        ]
+      }
+    },
+    "/api/carousels/{project_id}/company-instagram/insurer-approval": {
+      "delete": {
+        "description": "What waits does not go out without another one.",
+        "operationId": "withdraw_insurer_approval_api_carousels__project_id__company_instagram_insurer_approval_delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicationResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Take the insurer's approval back",
+        "tags": [
+          "company-channels"
+        ]
+      },
+      "post": {
+        "description": "It counts for this exact content. Nobody here checks what the file says.",
+        "operationId": "record_insurer_approval_api_carousels__project_id__company_instagram_insurer_approval_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_record_insurer_approval_api_carousels__project_id__company_instagram_insurer_approval_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicationResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "409": {
+            "description": "Another content, a refused text, or too many approvals"
+          },
+          "413": {
+            "description": "The file is too large"
+          },
+          "415": {
+            "description": "Not a PDF, a PNG or a JPEG, whatever its name says"
+          },
+          "422": {
+            "description": "The file is missing, or the day is in the future"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Record that the insurer approved the carousel as it is, with the proof",
+        "tags": [
+          "company-channels"
+        ]
+      }
+    },
+    "/api/carousels/{project_id}/company-instagram/insurer-approval/{approval_id}/proof": {
+      "get": {
+        "description": "Always a download: a file somebody sent is never shown as a page here.",
+        "operationId": "download_insurer_proof_api_carousels__project_id__company_instagram_insurer_approval__approval_id__proof_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "approval_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Approval Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "The company has no such file"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Download the proof of an approval",
         "tags": [
           "company-channels"
         ]

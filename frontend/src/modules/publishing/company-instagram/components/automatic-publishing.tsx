@@ -1,7 +1,9 @@
 "use client";
 
+import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { NeonSwitch } from "@/components/atoms/neon-switch";
+import { NeonConfirmDialog } from "@/components/molecules/neon-confirm-dialog";
 import { useAutomaticPublishing } from "../hooks/use-company-instagram";
 import { errorKey } from "../refusals";
 import type { ConnectionProps } from "../types";
@@ -15,6 +17,7 @@ export function AutomaticPublishing({
   const t = useTranslations("companyInstagram.automatic");
   const problems = useTranslations("companyInstagram.problems");
   const change = useAutomaticPublishing();
+  const [asks, setAsks] = useState(false);
   return (
     <section
       aria-labelledby="automatic-publishing"
@@ -30,7 +33,7 @@ export function AutomaticPublishing({
           checked={connection.automatic}
           busy={change.isPending}
           disabled={connection.refusal !== null && !connection.automatic}
-          onChange={(on) => change.mutate(on)}
+          onChange={(on) => (on ? setAsks(true) : change.mutate(false))}
         />
       </div>
       <div
@@ -43,6 +46,21 @@ export function AutomaticPublishing({
       <p role="status" className="text-sm font-semibold">
         {t(connection.automatic ? "on" : "off")}
       </p>
+      {asks && (
+        <NeonConfirmDialog
+          title={t("question", { name: connection.account_name ?? "" })}
+          body={t("consequence")}
+          confirmLabel={t("turnOn")}
+          cancelLabel={t("keepOff")}
+          errorFallback={problems("unknown")}
+          onConfirm={() => {
+            setAsks(false);
+            change.mutate(true);
+            return Promise.resolve();
+          }}
+          onClose={() => setAsks(false)}
+        />
+      )}
       {change.error && (
         <p role="alert" className="text-sm text-neon-red">
           {problems(errorKey(change.error))}

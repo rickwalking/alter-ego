@@ -1,13 +1,22 @@
 """SQLAlchemy models of the channels a company connected and of what it publishes there.
 
-Both tables name the channel, so another one needs no new table.
+The first two tables name the channel, so another one needs no new table.
 """
 
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import date, datetime
 
-from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, String, Text
+from sqlalchemy import (
+    Boolean,
+    Date,
+    DateTime,
+    ForeignKey,
+    Integer,
+    LargeBinary,
+    String,
+    Text,
+)
 from sqlalchemy.orm import Mapped, mapped_column
 from sqlalchemy.sql import func
 
@@ -20,6 +29,7 @@ _ACCOUNT_LENGTH = 64
 _NAME_LENGTH = 255
 _CODE_LENGTH = 64
 _HASH_LENGTH = 64
+_KIND_LENGTH = 32
 
 
 class CompanyChannelModel(Base):
@@ -116,4 +126,43 @@ class CompanyPublicationModel(Base):
     )
 
 
-__all__ = ["CompanyChannelModel", "CompanyPublicationModel"]
+class InsurerApprovalModel(Base):
+    """One approval of the insurer for one exact content of a carousel.
+
+    ``content_hash`` is of everything that goes out, so a changed text or picture leaves
+    it behind. Rows are kept: a new approval is a new row, and one taken back is marked.
+    ``proof`` is the insurer's answer as it was sent. It is not loaded with the row.
+    """
+
+    __tablename__ = "company_insurer_approvals"
+
+    id: Mapped[str] = mapped_column(String(_ID_LENGTH), primary_key=True)
+    carousel_project_id: Mapped[str] = mapped_column(
+        String(_ID_LENGTH),
+        ForeignKey("carousel_projects.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    company_key: Mapped[str] = mapped_column(String(_KEY_LENGTH), nullable=False)
+    content_hash: Mapped[str] = mapped_column(String(_HASH_LENGTH), nullable=False)
+    insurer: Mapped[str] = mapped_column(String(_NAME_LENGTH), nullable=False)
+    approver_name: Mapped[str] = mapped_column(String(_NAME_LENGTH), nullable=False)
+    approver_role: Mapped[str] = mapped_column(String(_NAME_LENGTH), nullable=False)
+    approved_on: Mapped[date] = mapped_column(Date, nullable=False)
+    recorded_by: Mapped[str] = mapped_column(String(_ID_LENGTH), nullable=False)
+    recorded_by_name: Mapped[str] = mapped_column(String(_NAME_LENGTH), nullable=False)
+    recorded_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False
+    )
+    proof: Mapped[bytes] = mapped_column(LargeBinary, nullable=False, deferred=True)
+    proof_sha256: Mapped[str] = mapped_column(String(_HASH_LENGTH), nullable=False)
+    proof_size: Mapped[int] = mapped_column(Integer, nullable=False)
+    proof_kind: Mapped[str] = mapped_column(String(_KIND_LENGTH), nullable=False)
+    proof_name: Mapped[str] = mapped_column(String(_NAME_LENGTH), nullable=False)
+    withdrawn_by: Mapped[str | None] = mapped_column(String(_ID_LENGTH), nullable=True)
+    withdrawn_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+
+
+__all__ = ["CompanyChannelModel", "CompanyPublicationModel", "InsurerApprovalModel"]

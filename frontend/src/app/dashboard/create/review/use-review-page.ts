@@ -39,6 +39,8 @@ export interface ReviewPageData {
   /** What stands in for files that are not there; null when they are. */
   waitingFiles: WaitingFiles | null;
   files: CarouselFiles;
+  /** The first slide in Portuguese, which is what Instagram gets. */
+  cover: string | null;
   language: ViewerLanguage;
   setLanguage: (language: ViewerLanguage) => void;
   selected: number;
@@ -93,6 +95,13 @@ function useFilesUnderWay(
   }, [waits, refetchProject]);
 }
 
+/** The address of the first slide Instagram gets. */
+function instagramCover(
+  made: Omit<Parameters<typeof carouselFiles>[0], "language">,
+): string | null {
+  return carouselFiles({ ...made, language: "pt" }).slides[0]?.url ?? null;
+}
+
 export function useReviewPage({
   project,
   workflow,
@@ -114,18 +123,16 @@ export function useReviewPage({
   const texts = useReviewTexts(project, state, refreshAll);
   const slides = state ? resolveLocalizedSlides(state) : [];
   const again = useSlidesMadeAgain(project.id);
-  const files = carouselFiles({
-    project,
-    language,
-    slideNumbers: slides.map((slide) => slide.slide_index),
-    version,
-  });
+  const slideNumbers = slides.map((slide) => slide.slide_index);
+  const made = { project, slideNumbers, version };
+  const files = carouselFiles({ ...made, language });
   return {
     project,
     workflow,
     known,
     waitingFiles: waiting,
     files,
+    cover: instagramCover(made),
     updating: slidesBeingMade(
       files.slides.map((slide) => slide.number),
       { ...again, all: again.all || areFilesUnderWay(project, state) },

@@ -6,9 +6,9 @@ import { NeonSkeleton } from "@/components/atoms/neon-skeleton";
 import { LoadProblem } from "@/components/molecules/load-problem";
 import { NeonTopBar } from "@/components/organisms/neon-top-bar";
 import { useCompanyInstagram } from "../hooks/use-company-instagram";
-import { problemKey } from "../refusals";
 import type { ConnectionProps } from "../types";
 import { AutomaticPublishing } from "./automatic-publishing";
+import { CompanyRefusal } from "./company-refusal";
 import { ConnectForm } from "./connect-form";
 import { ConnectionFacts } from "./connection-facts";
 import { ConnectionWarning } from "./connection-notice";
@@ -26,9 +26,12 @@ function Connection({
   return (
     <div className="flex max-w-2xl flex-col gap-8">
       {connection.refusal !== null && (
-        <p role="note" className="max-w-[65ch] text-sm">
-          {t(`problems.${problemKey(connection.refusal)}`)}
-        </p>
+        <div className="flex flex-col items-start gap-2">
+          <CompanyRefusal
+            code={connection.refusal}
+            missing={connection.missing}
+          />
+        </div>
       )}
       {connection.connected && (
         <>

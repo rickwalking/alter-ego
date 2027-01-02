@@ -9,7 +9,8 @@ from __future__ import annotations
 import asyncio
 import hashlib
 import json
-from dataclasses import dataclass
+from collections.abc import Iterator
+from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
 from sqlalchemy import select
@@ -28,37 +29,51 @@ from rag_backend.domain.constants.instagram_publish import (
 )
 from rag_backend.domain.models import CarouselProject, CarouselSlide
 from rag_backend.modules.business_profile import (
+    ERR_INSURANCE_AGAIN,
+    InsuranceAnswer,
+    InsuranceFactsMissingError,
     PublicationRefusedError,
     chosen_profile,
     ensure_carousel_may_go_out,
+    speaks_of_insurance,
 )
 from rag_backend.modules.company_channels.constants import (
     ERR_FILES_NOT_READY,
     ERR_NO_CAPTION,
     ERR_NOT_APPROVED,
     ERR_SLIDE_COUNT,
+    SLIDE_FILE,
 )
 from rag_backend.modules.company_channels.domain.errors import (
     CarouselUnknownError,
+    FactsMissingError,
     NotPublishableError,
 )
 from rag_backend.modules.company_channels.infrastructure.publication_rows import (
     is_approved,
 )
+from rag_backend.modules.company_channels.insured import (
+    Insured,
+    LastLook,
+    SavedCarousel,
+    WorkflowStates,
+)
 
 if TYPE_CHECKING:
     from rag_backend.infrastructure.database.models import CarouselProjectModel
 
-SLIDE_FILE = "slide_{number}.jpg"
-
 
 @dataclass(frozen=True)
 class Content:
-    """What a post is made of; the fingerprint changes when any of it does."""
+    """What a post is made of; the fingerprint changes when any of it does.
+
+    ``insured`` is the last look at a carousel whose claims are checked.
+    """
 
     caption: str
     slides: tuple[int, ...]
     fingerprint: str
+    insured: Insured | None = field(default=None, compare=False)
 
 
 async def company_carousel(
@@ -74,14 +89,20 @@ async def company_carousel(
 
 
 async def content_to_publish(
-    session: AsyncSession, carousel: CarouselProjectModel
+    session: AsyncSession,
+    carousel: CarouselProjectModel,
+    states: WorkflowStates | None,
 ) -> Content:
     """What goes out of ``carousel``, as the company at work.
 
-    Raises ``NotPublishableError`` with the first thing that is in the way.
+    Raises ``NotPublishableError`` with the first thing that is in the way. ``states``
+    is where the sources of the claims are read; without it no claim can be checked.
     """
+    company = chosen_profile()
     try:
-        ensure_carousel_may_go_out(carousel, chosen_profile())
+        is_checked = ensure_carousel_may_go_out(carousel, company)
+    except InsuranceFactsMissingError as exc:
+        raise FactsMissingError(exc.code, exc.missing) from None
     except PublicationRefusedError as exc:
         raise NotPublishableError(exc.code) from None
     if not is_approved(carousel):
@@ -99,8 +120,36 @@ async def content_to_publish(
     project = carousel.to_entity()
     if not await asyncio.to_thread(_files_are_there, project, slides):
         raise NotPublishableError(ERR_FILES_NOT_READY)
-    parts = json.dumps([caption, carousel.artifact_version, numbers])
-    return Content(caption, numbers, hashlib.sha256(parts.encode()).hexdigest())
+    saved = SavedCarousel(project, slides, company)
+    insured = await LastLook(session, states).ensure(saved) if is_checked else None
+    _ensure_answer_holds(saved)
+    approved = None if insured is None else insured.content_hash
+    parts = json.dumps([caption, carousel.artifact_version, numbers, approved])
+    fingerprint = hashlib.sha256(parts.encode()).hexdigest()
+    return Content(caption, numbers, fingerprint, insured)
+
+
+def _ensure_answer_holds(saved: SavedCarousel) -> None:
+    """Ask a company again that sells no insurance and publishes a text that does."""
+    if saved.company.gates.insurance is not InsuranceAnswer.NO:
+        return
+    project = saved.project
+    words = (project.topic, project.niche, project.caption or "", *_words(saved))
+    if speaks_of_insurance(words):
+        raise NotPublishableError(ERR_INSURANCE_AGAIN)
+
+
+def _words(saved: SavedCarousel) -> Iterator[str]:
+    """Every text of the slides, in both languages."""
+    waiting: list[object] = [saved.records]
+    while waiting:
+        each = waiting.pop()
+        if isinstance(each, str):
+            yield each
+        elif isinstance(each, dict):
+            waiting.extend(each.values())
+        elif isinstance(each, list):
+            waiting.extend(each)
 
 
 async def _slides(session: AsyncSession, project_id: str) -> list[CarouselSlide]:
@@ -126,4 +175,4 @@ def _files_are_there(project: CarouselProject, slides: list[CarouselSlide]) -> b
     )
 
 
-__all__ = ["SLIDE_FILE", "Content", "company_carousel", "content_to_publish"]
+__all__ = ["Content", "company_carousel", "content_to_publish"]

@@ -2,40 +2,18 @@
 
 import { useId } from "react";
 import { useTranslations } from "next-intl";
-import { NeonInput } from "@/components/atoms/neon-input";
 import { NeonSelect } from "@/components/atoms/neon-select";
 import { NeonFormField } from "@/components/molecules/neon-form-field";
 import { ANSWER_LENGTH } from "../constants";
-import type { StudioFieldsProps, TextAnswerProps } from "../types";
+import type { StudioFieldsProps } from "../types";
 import { ColorField } from "./color-field";
-
-/** One answer written in a line. */
-function TextAnswer({
-  id,
-  label,
-  value,
-  length,
-  hint,
-  required = true,
-  onChange,
-}: Readonly<TextAnswerProps>): React.ReactElement {
-  return (
-    <NeonFormField required={false} label={label} name={id} hint={hint}>
-      <NeonInput
-        id={id}
-        required={required}
-        minLength={length.min}
-        maxLength={length.max}
-        value={value}
-        onChange={({ target }) => onChange(target.value)}
-      />
-    </NeonFormField>
-  );
-}
+import { InsuranceFields } from "./insurance-fields";
+import { TextAnswer } from "./text-answer";
 
 /** The questions that set a studio up, for a guest and for whoever changes them later. */
 export function StudioFields({
   answers,
+  asksAgain = false,
   onChange,
 }: Readonly<StudioFieldsProps>): React.ReactElement {
   const t = useTranslations("studioCompanies.setup");
@@ -76,6 +54,11 @@ export function StudioFields({
         value={audience}
         length={ANSWER_LENGTH.line}
         onChange={(next) => onChange({ ...answers, audience: next })}
+      />
+      <InsuranceFields
+        insurance={answers.insurance}
+        asksAgain={asksAgain}
+        onChange={(insurance) => onChange({ ...answers, insurance })}
       />
       <NeonFormField
         required={false}

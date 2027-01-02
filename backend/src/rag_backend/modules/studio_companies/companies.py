@@ -22,7 +22,10 @@ from rag_backend.modules.studio_companies.domain.errors import (
     NoAnswersError,
     PeopleLimitError,
 )
-from rag_backend.modules.studio_companies.domain.profile import studio_profile
+from rag_backend.modules.studio_companies.domain.profile import (
+    ensure_answer_fits,
+    studio_profile,
+)
 from rag_backend.modules.studio_companies.infrastructure.rows import (
     answers_of,
     people_of,
@@ -112,6 +115,7 @@ async def change_answers(
     row = await stored_company(session, key)
     if row is None:
         raise NoAnswersError
+    ensure_answer_fits(answers)
     row.answers = answers.model_dump(mode="json")
     await follow_studio_profile(session, studio_profile(key, answers))
     await session.flush()

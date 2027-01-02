@@ -94,10 +94,10 @@ describe("a company made in the studio", () => {
 
   it("opens the settings only for such a company", async () => {
     company.header = CREATED;
-    await StudioPage();
+    await StudioPage({ searchParams: Promise.resolve({}) });
     expect(redirect).not.toHaveBeenCalled();
     company.header = null;
-    await StudioPage();
+    await StudioPage({ searchParams: Promise.resolve({}) });
     expect(redirect).toHaveBeenCalledWith("/dashboard/create");
   });
 

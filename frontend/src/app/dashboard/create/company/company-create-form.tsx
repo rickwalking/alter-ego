@@ -73,7 +73,10 @@ export function CompanyCreateForm({
 }: Readonly<{ profile: BusinessProfile }>): React.ReactElement {
   const t = useTranslations("companyCreate");
   const { company } = useDeployment();
-  const ownChannel = company !== null && profile.compliance === NO_COMPLIANCE;
+  const ownText =
+    profile.compliance === NO_COMPLIANCE
+      ? "publicationOwn"
+      : "publicationChecked";
   const { form, error, isPending, change, submit } = useCompanyForm(profile);
   return (
     <form
@@ -145,7 +148,7 @@ export function CompanyCreateForm({
         </NeonButton>
         {!profile.publication_enabled && (
           <p className="max-w-[38ch] text-sm text-text-muted">
-            {t(ownChannel ? "publicationOwn" : "publicationOff")}
+            {t(company === null ? "publicationOff" : ownText)}
           </p>
         )}
       </div>

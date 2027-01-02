@@ -18,6 +18,7 @@ from rag_backend.modules.company_channels.constants import (
     LOG_STEP_FAILED,
     TICK_SECONDS,
 )
+from rag_backend.modules.company_channels.insured import WorkflowStates
 from rag_backend.modules.company_channels.posting import CompanyPosts
 from rag_backend.modules.company_channels.renewals import CompanyRenewals
 
@@ -27,12 +28,17 @@ Step = Callable[[], Awaitable[object]]
 
 
 def channel_steps(
-    sessions: async_sessionmaker[AsyncSession], settings: Settings
+    sessions: async_sessionmaker[AsyncSession],
+    settings: Settings,
+    states: WorkflowStates | None = None,
 ) -> tuple[Step, ...]:
-    """What one round does, in order."""
+    """What one round does, in order.
+
+    ``states`` reads the sources of the claims; without it no insurer publishes.
+    """
     return (
-        AutomaticPublishing(sessions).run,
-        CompanyPosts(sessions, settings).run_due,
+        AutomaticPublishing(sessions, states).run,
+        CompanyPosts(sessions, settings, states).run_due,
         CompanyRenewals.over_http(sessions, settings).run,
     )
 

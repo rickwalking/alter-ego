@@ -82,7 +82,10 @@ from rag_backend.bootstrap.autopilot_worker_factory import (
     build_autopilot_worker_steps,
 )
 from rag_backend.bootstrap.blog_generation import build_blog_generation_reaper
-from rag_backend.bootstrap.company_channels import company_channels_running
+from rag_backend.bootstrap.company_channels import (
+    company_channels_running,
+    read_workflow_states,
+)
 from rag_backend.bootstrap.deployment_isolation import (
     deployment_jobs,
     keep_deployment_routes,
@@ -216,7 +219,9 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         monitor_task = start_queue_monitor(settings, worker_stop)
         app.state.workflow_worker_stop = worker_stop
         app.state.workflow_worker_task = worker_task
-        await stack.enter_async_context(company_channels_running(settings))
+        await stack.enter_async_context(
+            company_channels_running(settings, read_workflow_states(app))
+        )
 
         yield
 

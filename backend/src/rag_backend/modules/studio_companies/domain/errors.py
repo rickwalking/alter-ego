@@ -13,6 +13,7 @@ from rag_backend.modules.studio_companies.constants import (
     ERR_DOCUMENT_UNKNOWN,
     ERR_DOCUMENT_UNREADABLE,
     ERR_DOCUMENTS,
+    ERR_INSURANCE_ASK_AGAIN,
     ERR_INVITATION,
     ERR_NO_ANSWERS,
     ERR_NO_AUTOPILOT,
@@ -38,6 +39,12 @@ class LimitReachedError(StudioCompanyError):
         self.code = code
         self.limit = limit
         super().__init__()
+
+
+class InsuranceAskAgainError(StudioCompanyError):
+    """The company says it sells no insurance, and its own words say it does."""
+
+    code = ERR_INSURANCE_ASK_AGAIN
 
 
 class PeopleLimitError(StudioCompanyError):
@@ -152,6 +159,7 @@ __all__ = [
     "DocumentUnknownError",
     "DocumentUnreadableError",
     "DocumentWithoutTextError",
+    "InsuranceAskAgainError",
     "InvitationNotValidError",
     "LimitReachedError",
     "NoAnswersError",

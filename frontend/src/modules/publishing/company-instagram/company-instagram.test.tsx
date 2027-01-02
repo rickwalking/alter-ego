@@ -32,6 +32,7 @@ const NONE = {
   problem: null,
   renewal_problem: null,
   refusal: null,
+  missing: [],
 };
 const inDays = (days: number): string =>
   new Date(Date.now() + days * DAY).toISOString();
@@ -230,6 +231,7 @@ describe("the page of the connection", () => {
   });
 
   // Scenario: Automatic publishing
+  // Scenario: Ask before it publishes by itself
   it("is off until the company turns it on", async () => {
     stored = connection();
     show();
@@ -242,6 +244,14 @@ describe("the page of the connection", () => {
     ])
       expect(screen.getByText(text)).toBeVisible();
     await userEvent.click(control);
+    expect(
+      await screen.findByText("Publicar sozinho em @padaria.do.ze?"),
+    ).toBeVisible();
+    expect(screen.getByText(COPY.automatic.consequence)).toBeVisible();
+    await userEvent.click(button(COPY.automatic.keepOff));
+    expect(control).not.toBeChecked();
+    await userEvent.click(control);
+    await userEvent.click(button(COPY.automatic.turnOn));
     expect(await screen.findByText(COPY.automatic.on)).toBeVisible();
     refuses = { status: 409, code: "instagram_not_connected" };
     await userEvent.click(control);
