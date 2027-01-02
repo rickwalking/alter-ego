@@ -41,18 +41,18 @@ class Joining:
 
 
 @dataclass(frozen=True)
-class RubricWork:
-    """The company whose rubrics are read or added to."""
+class CompanyWork:
+    """The company whose own rubrics or documents are read or added to."""
 
     session: Session
     company: Annotated[str, Depends(company_at_work)]
 
 
 @dataclass(frozen=True)
-class OneRubric(RubricWork):
+class OneRubric(CompanyWork):
     """One rubric of the company, by the id in the path."""
 
     rubric_id: UUID
 
 
-__all__ = ["Inviting", "Joining", "OneRubric", "RubricWork", "Session"]
+__all__ = ["CompanyWork", "Inviting", "Joining", "OneRubric", "Session"]

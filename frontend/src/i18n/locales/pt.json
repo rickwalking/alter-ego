@@ -370,7 +370,45 @@
         "data": "Dados"
       }
     },
-    "tryAgain": "Tentar de novo"
+    "tryAgain": "Tentar de novo",
+    "company": {
+      "about": "Envie os documentos da empresa: tabelas, manuais, políticas, apresentações. Quando alguém cria um carrossel, a pesquisa procura neles o que fala do tema e usa como fonte.",
+      "private": "Só as pessoas da sua empresa e quem administra o estúdio veem a lista. Nenhuma outra empresa vê ou usa o que está aqui. Guardamos o texto do documento, não o arquivo.",
+      "notOfficial": "Um documento da empresa não vale como fonte oficial. As regras legais e de seguros continuam valendo para tudo o que o carrossel diz.",
+      "list": "Documentos da empresa",
+      "count": "{count} de {most}",
+      "pages": "{count, plural, one {# página} other {# páginas}}",
+      "ready": "Pronto: os próximos carrosséis já podem usar.",
+      "supports": "PDF, TXT ou MD, até {megabytes} MB e {pages} páginas",
+      "name": "Nome do documento",
+      "send": "Enviar documento",
+      "reading": "Enviando e lendo o documento. Pode levar alguns segundos.",
+      "sent": "“{name}” está pronto para uso.",
+      "emptyTitle": "Nenhum documento ainda",
+      "emptyHint": "Comece por um texto que responde às perguntas mais comuns dos clientes. Sem documentos, os carrosséis são pesquisados como sempre.",
+      "full": "A empresa já tem os {count} documentos que cabem. Remova um para enviar outro.",
+      "failed": "Não foi possível carregar os documentos da empresa.",
+      "retry": "Tentar de novo",
+      "refused": {
+        "full": "A empresa já tem os {documents} documentos que cabem. Remova um e envie de novo.",
+        "tooLarge": "O arquivo passa de {megabytes} MB. Envie um menor ou divida em partes.",
+        "kind": "O conteúdo não é de um PDF nem de um texto, ou não combina com o nome do arquivo. Salve de novo como PDF, TXT ou MD (em UTF-8).",
+        "tooLong": "O documento é longo demais: cabem {pages} páginas ou 200 mil letras. Divida em partes e envie uma de cada vez.",
+        "unreadable": "Não foi possível abrir este PDF. Ele pode ter senha, estar com defeito ou demorar demais para ler. Salve de novo, sem senha, e tente outra vez.",
+        "noText": "Não há texto neste documento. Se ele foi escaneado, envie uma versão em que dá para selecionar o texto.",
+        "tooOften": "Muitos envios em pouco tempo. Espere um minuto e tente de novo.",
+        "otherStudio": "Esta janela não está mais no estúdio da empresa. Abra o estúdio da empresa e tente de novo.",
+        "unknown": "Não foi possível enviar o documento. Tente de novo."
+      },
+      "remove": {
+        "title": "Remover documento",
+        "body": "Remover “{name}”? O texto dele é apagado e não dá para desfazer. Os carrosséis já feitos continuam com os textos que têm.",
+        "confirm": "Remover",
+        "cancel": "Cancelar",
+        "error": "Não foi possível remover o documento.",
+        "inUse": "Não foi possível remover o documento."
+      }
+    }
   },
   "blog": {
     "title": "Blog",
@@ -2861,6 +2899,12 @@
       "failed": "Não foi possível ler as rubricas da empresa. Dá para criar com a do estúdio.",
       "retry": "Tentar de novo",
       "link": "Ver e criar rubricas (abre em outra aba)"
+    },
+    "documents": {
+      "label": "Usar os documentos da empresa",
+      "on": "{count, plural, one {A pesquisa procura o tema no documento da empresa.} other {A pesquisa procura o tema nos # documentos da empresa.}}",
+      "off": "Este carrossel é pesquisado sem os documentos da empresa.",
+      "link": "Ver e enviar documentos (abre em outra aba)"
     }
   },
   "services": {

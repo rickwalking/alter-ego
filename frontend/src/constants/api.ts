@@ -144,6 +144,8 @@ export const API_ENDPOINTS = {
   BUSINESS_PROFILE: "/api/business-profile",
   BUSINESS_PROFILE_CHOICES: "/api/business-profile/choices",
   BUSINESS_PROFILE_ANSWERS: "/api/business-profile/answers",
+  COMPANY_DOCUMENTS: "/api/business-profile/documents",
+  COMPANY_DOCUMENT: (id: string) => `/api/business-profile/documents/${id}`,
   COMPANIES: "/api/admin/companies",
   COMPANY_LIMITS: (key: string) => `/api/admin/companies/${key}/limits`,
   COMPANY_INVITATION: (key: string) => `/api/admin/companies/${key}/invitation`,

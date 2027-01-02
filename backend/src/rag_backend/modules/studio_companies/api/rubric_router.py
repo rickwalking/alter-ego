@@ -16,8 +16,8 @@ from rag_backend.api.middleware.rate_limiting import limiter
 from rag_backend.api.schemas.persona_rubric import QualityRubricResponse
 from rag_backend.modules.business_profile import chosen_profile, starting_rubric
 from rag_backend.modules.studio_companies.api.dependencies import (
+    CompanyWork,
     OneRubric,
-    RubricWork,
     Session,
 )
 from rag_backend.modules.studio_companies.api.schemas import (
@@ -44,7 +44,7 @@ from rag_backend.modules.studio_companies.rubrics import (
 router = APIRouter(
     tags=[STUDIO_COMPANIES_TAG], dependencies=[Depends(require_editor_or_admin)]
 )
-Work = Annotated[RubricWork, Depends()]
+Work = Annotated[CompanyWork, Depends()]
 One = Annotated[OneRubric, Depends()]
 
 

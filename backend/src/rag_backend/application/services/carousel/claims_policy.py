@@ -25,6 +25,7 @@ from rag_backend.modules.business_profile import (
     GATE_BLOCKING,
     BusinessProfile,
     carousel_profile,
+    documents_company,
     seed_sources,
 )
 
@@ -94,9 +95,13 @@ def allowed_sources(
 
 @dataclass(frozen=True)
 class ClaimsPolicy:
-    """The source and claim rules of one carousel's profile; none without a profile."""
+    """The source and claim rules of one carousel's profile; none without a profile.
+
+    ``company`` is the one whose own documents the stored carousel may use, if any.
+    """
 
     profile: BusinessProfile | None = None
+    company: str | None = None
 
     def allowed(self, given: Sequence[dict[str, str]]) -> list[dict[str, str]]:
         """The given sources this carousel may read.
@@ -126,7 +131,9 @@ class ClaimsPolicy:
 async def start_claims_policy(db: AsyncSession | None, project_id: str) -> ClaimsPolicy:
     """The policy of the carousel's own profile, as stored when it was created."""
     project = None if db is None else await load_carousel_project(db, project_id)
-    return ClaimsPolicy(None if project is None else carousel_profile(project))
+    if project is None:
+        return ClaimsPolicy()
+    return ClaimsPolicy(carousel_profile(project), documents_company(project))
 
 
 __all__ = ["ClaimsPolicy", "allowed_sources", "claim_rules_of", "start_claims_policy"]

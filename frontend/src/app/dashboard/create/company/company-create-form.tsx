@@ -19,6 +19,7 @@ import {
 } from "./company-form";
 import { CompanyCoverField } from "./company-cover-field";
 import { CompanyDesignField } from "./company-design-field";
+import { CompanyDocumentsField } from "./company-documents-field";
 import { CompanyModeField } from "./company-mode-field";
 import { CompanyPicturesField } from "./company-pictures-field";
 import { CompanyProfileFacts } from "./company-profile-facts";
@@ -113,10 +114,16 @@ export function CompanyCreateForm({
         onChange={(cover) => change({ cover })}
       />
       {company === null ? null : (
-        <CompanyRubricField
-          value={form.rubric}
-          onChange={(rubric) => change({ rubric })}
-        />
+        <>
+          <CompanyDocumentsField
+            value={form.documents}
+            onChange={(documents) => change({ documents })}
+          />
+          <CompanyRubricField
+            value={form.rubric}
+            onChange={(rubric) => change({ rubric })}
+          />
+        </>
       )}
       <CompanyProfileFacts profile={profile} design={form.design} />
       <AutopilotDefaultSwitch />

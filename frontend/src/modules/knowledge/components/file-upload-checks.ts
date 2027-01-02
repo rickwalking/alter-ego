@@ -9,7 +9,7 @@ const ALLOWED_UPLOAD_TYPES = [
 const ALLOWED_UPLOAD_EXTENSION = /\.(pdf|txt|md|markdown)$/i;
 
 const BYTES_PER_KB = 1024;
-const BYTES_PER_MB = BYTES_PER_KB * BYTES_PER_KB;
+export const BYTES_PER_MB = BYTES_PER_KB * BYTES_PER_KB;
 
 export function formatFileSize(bytes: number): string {
   if (bytes < BYTES_PER_KB) return `${bytes} B`;

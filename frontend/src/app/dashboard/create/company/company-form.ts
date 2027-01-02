@@ -35,6 +35,8 @@ export interface CompanyForm {
   cover: CompanyCover;
   /** The id of one of the company's own; empty for the studio's. */
   rubric: string;
+  /** Whether the company's documents are sources, when it has any. */
+  documents: boolean;
 }
 
 /** The formats the profile offers, in the profile's order. */
@@ -55,6 +57,7 @@ export function initialCompanyForm(profile: BusinessProfile): CompanyForm {
     pictures: NO_PICTURES,
     cover: USUAL_COVER,
     rubric: STUDIO_RUBRIC,
+    documents: true,
   };
 }
 
@@ -68,8 +71,9 @@ export function canCreate(form: CompanyForm): boolean {
 }
 
 /**
- * The create request. It names no persona, and a rubric only when one of the
- * company's own is chosen: the server then uses the ones the company started with.
+ * The create request. It names no persona, a rubric only when one of the company's
+ * own is chosen, and the documents only when they are turned off: the server then
+ * does what the company started with.
  */
 export function companyCreateRequest(form: CompanyForm): CarouselCreateRequest {
   return {
@@ -81,6 +85,7 @@ export function companyCreateRequest(form: CompanyForm): CarouselCreateRequest {
     ...coverRequest(form.cover),
     content_mode: form.mode,
     ...(form.rubric !== STUDIO_RUBRIC && { rubric_id: form.rubric }),
+    ...(!form.documents && { company_documents: false }),
     ...(form.design !== STUDIO_DESIGN && { visual_template: form.design }),
   };
 }

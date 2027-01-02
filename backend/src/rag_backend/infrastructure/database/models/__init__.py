@@ -91,6 +91,7 @@ from rag_backend.infrastructure.database.models.source_comment import (
 )
 from rag_backend.infrastructure.database.models.studio_agent import StudioAgentModel
 from rag_backend.infrastructure.database.models.studio_companies import (
+    CompanyDocumentModel,
     CompanyInvitationModel,
     CompanyLimitsModel,
     CompanyRubricModel,
@@ -119,6 +120,7 @@ __all__ = [
     "CarouselProjectModel",
     "CarouselSiteRemovalModel",
     "CarouselSlideModel",
+    "CompanyDocumentModel",
     "CompanyInvitationModel",
     "CompanyLimitsModel",
     "CompanyRubricModel",

@@ -16,6 +16,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from rag_backend.application.services.carousel.claims_policy import (
     start_claims_policy,
 )
+from rag_backend.application.services.carousel.company_knowledge import (
+    documents_about,
+)
 from rag_backend.application.services.carousel.content_mode_brief import (
     load_content_mode_brief,
     prompts_of,
@@ -52,6 +55,7 @@ from rag_backend.domain.protocols import ResearchTool
 from rag_backend.domain.research_corrections import CORRECTIONS_KEY, corrections_in
 from rag_backend.domain.round_answer import RoundAnswer, RoundOutcome, with_answer
 from rag_backend.modules.business_profile import SEED_SOURCE_TYPE
+from rag_backend.modules.studio_companies import Wanted
 
 _FINDINGS, _BRIEF, _SOURCES = "research_findings", "brief", "sources"
 _REMOVED = "removed_sources"
@@ -149,7 +153,10 @@ class _Known:
 async def _found(
     researcher: Researcher, request: MoreResearch, step: tuple[_Known, ResearchWish]
 ) -> list[dict[str, str]]:
-    """New pages about what the person asked for, from the sites the company allows."""
+    """What is new about the person's questions.
+
+    Pages come from the sites the company allows, and passages from its own documents.
+    """
     known, wish = step
     if not wish.questions:
         return []
@@ -158,7 +165,12 @@ async def _found(
         await search(researcher, request.research_tool, wish.questions)
     )
     seen = [*known.gone, *map(address_of, known.sources)]
-    pages = new_pages(seen, pages)
+    documents = await documents_about(
+        request.db,
+        policy,
+        Wanted("\n".join(wish.questions), known=tuple(seen)),
+    )
+    pages = [*new_pages(seen, pages), *documents]
     if not pages:
         return []
     fit = await judged(
