@@ -38,7 +38,7 @@ function Recorded({
         <a
           download
           href={API_ENDPOINTS.CAROUSEL_INSURER_PROOF(projectId, approval.id)}
-          className="inline-flex min-h-11 items-center break-all text-neon-cyan underline underline-offset-4"
+          className="inline-flex min-h-11 items-center wrap-anywhere text-neon-cyan underline underline-offset-4"
         >
           {t("download", { name: approval.proof.name })}
         </a>
