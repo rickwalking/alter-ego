@@ -1614,6 +1614,26 @@
         "title": "Body_post_source_video_api_autopilot_assets_video_post",
         "type": "object"
       },
+      "Body_send_company_document_api_business_profile_documents_post": {
+        "properties": {
+          "file": {
+            "contentMediaType": "application/octet-stream",
+            "title": "File",
+            "type": "string"
+          },
+          "title": {
+            "default": "",
+            "maxLength": 120,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "file"
+        ],
+        "title": "Body_send_company_document_api_business_profile_documents_post",
+        "type": "object"
+      },
       "Body_upload_cover_photo_api_carousels_new_cover_editor_picture_choices_upload_post": {
         "properties": {
           "file": {
@@ -2690,13 +2710,18 @@
         "type": "object"
       },
       "CarouselProjectCreate": {
-        "description": "Request body that creates a carousel project.\n\ntheme is a root key, \"auto\" or a custom-palette UUID (36 chars), stored as a string\nreference in a varchar(64) column. rubric_id is the quality rubric (left out: the\ndefault carousel rubric; null: none). visual_template is the design family that\ndraws it; left out or null, the studio's own template does. pictures is what the\nslides of a company show: the drawings of the design (also when left out), or\ngenerated pictures in image_style. cover is the photo a company kept for slide 1;\nleft out or null, the design makes it as always.",
+        "description": "Request body that creates a carousel project.\n\ntheme is a root key, \"auto\" or a custom-palette UUID (36 chars), stored as a string\nreference in a varchar(64) column. rubric_id is the quality rubric (left out: the\ndefault carousel rubric; null: none). visual_template is the design family that\ndraws it; left out or null, the studio's own template does. pictures is what the\nslides of a company show: the drawings of the design (also when left out), or\ngenerated pictures in image_style. cover is the photo a company kept for slide 1;\nleft out or null, the design makes it as always. company_documents is whether the\nresearch may use the documents of the company; the personal studio has none.",
         "properties": {
           "audience": {
             "maxLength": 500,
             "minLength": 1,
             "title": "Audience",
             "type": "string"
+          },
+          "company_documents": {
+            "default": true,
+            "title": "Company Documents",
+            "type": "boolean"
           },
           "content_mode": {
             "anyOf": [
@@ -4404,6 +4429,85 @@
         "title": "CompanyCriterionInput",
         "type": "object"
       },
+      "CompanyDocumentResponse": {
+        "description": "One document, without its text. It is stored only when it can be used.",
+        "properties": {
+          "characters": {
+            "title": "Characters",
+            "type": "integer"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "pages": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pages"
+          },
+          "state": {
+            "const": "ready",
+            "default": "ready",
+            "title": "State",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "kind",
+          "pages",
+          "characters",
+          "created_at"
+        ],
+        "title": "CompanyDocumentResponse",
+        "type": "object"
+      },
+      "CompanyDocumentsResponse": {
+        "description": "The documents of the company and its limits.",
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/CompanyDocumentResponse"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "limits": {
+            "$ref": "#/components/schemas/DocumentLimitsResponse"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "limits"
+        ],
+        "title": "CompanyDocumentsResponse",
+        "type": "object"
+      },
       "CompanyRubricInput": {
         "description": "A rubric of a company. It is for carousels and is never the usual one.",
         "properties": {
@@ -5708,6 +5812,28 @@
           "content"
         ],
         "title": "DocumentCreate",
+        "type": "object"
+      },
+      "DocumentLimitsResponse": {
+        "description": "How many documents a company may have, and how large each may be.",
+        "properties": {
+          "documents": {
+            "default": 20,
+            "title": "Documents",
+            "type": "integer"
+          },
+          "megabytes": {
+            "default": 5,
+            "title": "Megabytes",
+            "type": "integer"
+          },
+          "pages": {
+            "default": 200,
+            "title": "Pages",
+            "type": "integer"
+          }
+        },
+        "title": "DocumentLimitsResponse",
         "type": "object"
       },
       "DocumentListResponse": {
@@ -19821,6 +19947,128 @@
         ],
         "summary": "List the companies an administrator can choose",
         "tags": [
+          "studio-companies"
+        ]
+      }
+    },
+    "/api/business-profile/documents": {
+      "get": {
+        "description": "The newest first, with how many and how large they may be.",
+        "operationId": "list_company_documents_api_business_profile_documents_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompanyDocumentsResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "The documents of the company",
+        "tags": [
+          "studio-companies",
+          "studio-companies"
+        ]
+      },
+      "post": {
+        "description": "Its text counts for carousels researched from now on. The file is not kept.",
+        "operationId": "send_company_document_api_business_profile_documents_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_send_company_document_api_business_profile_documents_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompanyDocumentResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "409": {
+            "description": "The company has all it may have"
+          },
+          "413": {
+            "description": "The file is too large"
+          },
+          "415": {
+            "description": "Not a PDF or a text file, whatever its name says"
+          },
+          "422": {
+            "description": "It is too long, or no text can be read in it"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Send a document of the company",
+        "tags": [
+          "studio-companies",
+          "studio-companies"
+        ]
+      }
+    },
+    "/api/business-profile/documents/{document_id}": {
+      "delete": {
+        "description": "Its text is deleted; carousels made before keep what they say.",
+        "operationId": "remove_company_document_api_business_profile_documents__document_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "document_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Document Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "The company has no such document"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Remove a document of the company",
+        "tags": [
+          "studio-companies",
           "studio-companies"
         ]
       }

@@ -11,6 +11,12 @@ export interface UploadDocumentInput {
   onProgress?: (progress: number) => void;
 }
 
+/** What a company sends: a file, and the name to list it with. */
+export interface NewCompanyDocument {
+  file: File;
+  title: string;
+}
+
 /** State + handlers of the knowledge upload form. */
 export interface FileUploadForm {
   isDragging: boolean;

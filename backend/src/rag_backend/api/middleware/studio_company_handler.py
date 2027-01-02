@@ -6,6 +6,10 @@ from fastapi.responses import JSONResponse
 from rag_backend.api.middleware.coded_error_handler import CODE_FIELD, DETAIL_FIELD
 from rag_backend.modules.studio_companies import (
     CompanyUnknownError,
+    DocumentKindError,
+    DocumentRefusedError,
+    DocumentTooLargeError,
+    DocumentUnknownError,
     InvitationNotValidError,
     LimitReachedError,
     RubricUnknownError,
@@ -18,6 +22,10 @@ _STATUSES: tuple[tuple[type[StudioCompanyError], int], ...] = (
     (InvitationNotValidError, status.HTTP_404_NOT_FOUND),
     (CompanyUnknownError, status.HTTP_404_NOT_FOUND),
     (RubricUnknownError, status.HTTP_404_NOT_FOUND),
+    (DocumentUnknownError, status.HTTP_404_NOT_FOUND),
+    (DocumentTooLargeError, status.HTTP_413_CONTENT_TOO_LARGE),
+    (DocumentKindError, status.HTTP_415_UNSUPPORTED_MEDIA_TYPE),
+    (DocumentRefusedError, status.HTTP_422_UNPROCESSABLE_CONTENT),
 )
 
 

@@ -14,9 +14,23 @@ import {
   type Document,
 } from "@/schemas/knowledge";
 import type {
+  CompanyDocument,
+  CompanyDocuments,
+} from "@/schemas/company-documents";
+import type {
   DocumentScopeChoice,
   ScopeFilterValue,
 } from "@/constants/knowledge";
+
+/** What sending a document of a company needs. */
+export interface CompanyDocumentUploadProps {
+  limits: CompanyDocuments["limits"];
+  onSent: (title: string) => void;
+}
+
+export interface CompanyDocumentListProps {
+  documents: readonly CompanyDocument[];
+}
 
 export interface DocumentListSkeletonProps {
   /** Also the tabs over the list, while the page itself is on its way. */
@@ -48,6 +62,7 @@ export interface DocumentDeleteButtonProps {
   /** Some document is being deleted now. */
   blocked: boolean;
   onDelete: () => void;
+  className?: string;
 }
 
 export interface DeleteProblemProps {
@@ -177,8 +192,13 @@ export interface ScopeSwitchProps {
 
 /** The upload drop target. */
 export interface DropZoneProps {
-  form: FileUploadForm;
+  form: Pick<
+    FileUploadForm,
+    "isDragging" | "selectedFile" | "dropZone" | "onFileInput" | "clearFile"
+  > & { upload: Pick<FileUploadForm["upload"], "isPending"> };
   typeValid: boolean;
+  /** What may be sent, when it is not what the personal page takes. */
+  supports?: string;
 }
 
 /** One row of the carousel-sources tab. */

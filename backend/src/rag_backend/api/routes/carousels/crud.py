@@ -61,6 +61,7 @@ from rag_backend.infrastructure.database.config import get_session
 from rag_backend.infrastructure.database.models.carousel import CarouselProjectModel
 from rag_backend.modules.business_profile import (
     ensure_profile_can_publish,
+    leave_documents_out,
     stamp_chosen_profile,
     works_as_member,
 )
@@ -162,6 +163,8 @@ async def create_carousel(
         **content_mode_fields(request),
     )
     stamp_chosen_profile(project, request.pictures, photo)
+    if not request.company_documents:
+        leave_documents_out(project)
     freeze_company_theme(project)
     refuse_library_photo(project)
     await take_carousel(session)

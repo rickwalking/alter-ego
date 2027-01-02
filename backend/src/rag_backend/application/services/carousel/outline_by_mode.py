@@ -44,6 +44,7 @@ from rag_backend.domain.citations import (
     numbered_sources,
     without_repeated_cover_source,
 )
+from rag_backend.domain.company_documents import official_texts
 from rag_backend.domain.constants.carousel import LANGUAGE_PT
 from rag_backend.domain.constants.content_mode import CONTENT_MODE_CURIOSITIES
 from rag_backend.domain.constants.pov_prompts import (
@@ -134,8 +135,7 @@ class ModeOutlineRequest:
 
     def citable(self) -> tuple[str, ...]:
         """The ids of the sources with a text that can support a fact."""
-        texts = [s.get("content", "") for s in self.workflow_input.sources]
-        return citable_ids(texts)
+        return citable_ids(self.citable_texts())
 
     @property
     def must_cite(self) -> bool:
@@ -144,6 +144,16 @@ class ModeOutlineRequest:
             self.brief is not None
             and VIOLATION_CITATION_MISSING in self.brief.policy.rule_severities
         )
+
+    def citable_texts(self) -> list[str]:
+        """The texts a slide may cite, each in its place.
+
+        Where claims are checked, a document of the company itself is none of them.
+        """
+        sources = self.workflow_input.sources
+        if self.checks_claims:
+            return official_texts(sources)
+        return [source.get("content", "") for source in sources]
 
     def source_texts(self) -> list[str]:
         """The source documents' text, under their ids when slides must cite them.
@@ -206,7 +216,7 @@ async def ensure_citable_sources(
 def _sizing(
     brief: ContentModeBrief, request: ModeOutlineRequest, known: tuple[str, ...]
 ) -> SlidePolicyContext:
-    checked = request.workflow_input.sources if request.checks_claims else []
+    checked = request.citable_texts() if request.checks_claims else []
     return SlidePolicyContext(
         policy_version=brief.policy.version,
         slide_count=brief.policy.slide_count,
@@ -214,7 +224,7 @@ def _sizing(
         roles=tuple(slide.role or "" for slide in brief.policy.slides),
         prompts=brief.prompts,
         known_sources=known,
-        checked_sources=tuple(s.get("content", "") for s in checked),
+        checked_sources=tuple(checked),
     )
 
 

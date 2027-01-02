@@ -201,6 +201,8 @@ export const carouselCreateRequestSchema = z
     cta_goal: z.enum(["follow", "send", "comment"]).optional(),
     persona_id: z.uuid().nullable().optional(),
     rubric_id: z.uuid().nullable().optional(),
+    /** False when a company's carousel is to be made without its documents. */
+    company_documents: z.boolean().optional(),
     /** Required by the API when content_mode is "pov" or "pov_news". */
     hook_asset_id: z.uuid().optional(),
     /** POV only: a saved cover shown on slide 1 instead of the photo. */

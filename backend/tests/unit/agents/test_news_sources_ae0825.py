@@ -24,10 +24,12 @@ from rag_backend.application.services.carousel.nodes.design import run_design
 from rag_backend.application.services.carousel.outline_by_mode import (
     ModeOutlineRequest,
     generate_outline_for_mode,
+    known_sources,
 )
 from rag_backend.application.services.carousel.types import SlideData
 from rag_backend.application.services.carousel_template import CarouselTemplateBuilder
 from rag_backend.domain.citations import without_repeated_cover_source
+from rag_backend.domain.company_documents import document_source
 from rag_backend.infrastructure.cache.ai_response_cache import get_ai_response_cache
 from tests.support.company_families import company_profile, company_project
 from tests.support.family_deck import family_project
@@ -124,6 +126,16 @@ async def test_news_without_sources_is_planned(sources: list[dict[str, str]]) ->
     assert len(outline) == _COUNT
     assert len(prompts) == 1
     assert _ASKED not in prompts[0]
+
+
+# Scenario: News without a source to name is still planned
+@pytest.mark.parametrize("checks_claims", [True, False])
+def test_a_document_of_the_company_backs_no_checked_news(checks_claims: bool) -> None:
+    documents = [document_source("Manual", ["A franquia é de 10%."])]
+    request = _request(_brief(), documents)
+    request = replace(request, checks_claims=checks_claims)
+    assert request.cites_sources is not checks_claims
+    assert known_sources(request) == (() if checks_claims else ("S1",))
 
 
 # Scenario: News of the personal studio is planned as before
