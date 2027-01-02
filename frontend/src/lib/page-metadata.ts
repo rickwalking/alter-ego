@@ -44,6 +44,7 @@ export type PageTitleKey =
   | "palettes"
   | "personas"
   | "knowledge"
+  | "instagram"
   | "workflow"
   | "queue"
   | "blogPosts"

@@ -69,6 +69,8 @@ export function CompanyKnowledge(): React.ReactElement {
       <div className="mb-8 flex max-w-[65ch] flex-col gap-2 text-sm text-text-muted">
         <p>{t("about")}</p>
         <p>{t("private")}</p>
+        <p>{t("sentToAi")}</p>
+        <p className="font-semibold text-text-primary">{t("noPersonalData")}</p>
         <p>{t("notOfficial")}</p>
       </div>
       {content}

@@ -45,6 +45,10 @@ from rag_backend.modules.business_profile.company_assets import (
     same_company,
     working_company_key,
 )
+from rag_backend.modules.business_profile.company_publication import (
+    ensure_carousel_may_go_out,
+    ensure_company_may_publish,
+)
 from rag_backend.modules.business_profile.constants import (
     COMPLIANCE_LIFE_INSURANCE,
     COOKIE_CHOSEN_COMPANY,
@@ -166,6 +170,8 @@ __all__ = [
     "deployed_profile",
     "deployed_starter_material",
     "documents_company",
+    "ensure_carousel_may_go_out",
+    "ensure_company_may_publish",
     "ensure_company_rows",
     "ensure_post_can_publish",
     "ensure_profile_can_publish",

@@ -1,9 +1,10 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { usePersonalDeployment } from "@/components/providers";
+import { useDeployment, usePersonalDeployment } from "@/components/providers";
 import { usePublicationAllowed } from "@/modules/business-profile";
 import {
+  CarouselInstagramBlock,
   ChannelBlock,
   FilesBlock,
   InstagramBlock,
@@ -95,6 +96,7 @@ export function ReviewChannels({
 }: Readonly<ReviewChannelsPartProps>): React.JSX.Element {
   const t = useTranslations("reviewPage.channels");
   const allowed = usePublicationAllowed();
+  const { company } = useDeployment();
   const { state } = page.workflow;
   const files = page.waitingFiles === "owed" ? "filesOld" : "filesReady";
   const reason = state ? approvalReason(resolveRubricScores(state)) : "";
@@ -120,9 +122,16 @@ export function ReviewChannels({
       ) : (
         <>
           <Files page={page} main />
-          <ChannelBlock title={t("off.title")}>
-            <p className="text-sm text-text-muted">{t("off.body")}</p>
-          </ChannelBlock>
+          {company === null ? (
+            <ChannelBlock title={t("off.title")}>
+              <p className="text-sm text-text-muted">{t("off.body")}</p>
+            </ChannelBlock>
+          ) : (
+            <CarouselInstagramBlock
+              projectId={page.project.id}
+              unsaved={page.texts.waiting}
+            />
+          )}
         </>
       )}
       <p className="text-sm text-text-muted">

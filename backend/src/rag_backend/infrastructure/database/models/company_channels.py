@@ -1,0 +1,119 @@
+"""SQLAlchemy models of the channels a company connected and of what it publishes there.
+
+Both tables name the channel, so another one needs no new table.
+"""
+
+from __future__ import annotations
+
+from datetime import datetime
+
+from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, String, Text
+from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.sql import func
+
+from rag_backend.infrastructure.database.config import Base
+
+_KEY_LENGTH = 64
+_CHANNEL_LENGTH = 24
+_ID_LENGTH = 36
+_ACCOUNT_LENGTH = 64
+_NAME_LENGTH = 255
+_CODE_LENGTH = 64
+_HASH_LENGTH = 64
+
+
+class CompanyChannelModel(Base):
+    """The account a company connected on one channel, with its token sealed.
+
+    ``problem`` is set when the channel refused the token, and ``renewal_problem`` when
+    only the last renewal failed and the token may still work.
+    """
+
+    __tablename__ = "company_channels"
+
+    company_key: Mapped[str] = mapped_column(String(_KEY_LENGTH), primary_key=True)
+    channel: Mapped[str] = mapped_column(String(_CHANNEL_LENGTH), primary_key=True)
+    sealed_token: Mapped[str] = mapped_column(Text, nullable=False)
+    account_id: Mapped[str] = mapped_column(String(_ACCOUNT_LENGTH), nullable=False)
+    account_name: Mapped[str] = mapped_column(String(_NAME_LENGTH), nullable=False)
+    connected_by: Mapped[str] = mapped_column(String(_ID_LENGTH), nullable=False)
+    connected_by_name: Mapped[str] = mapped_column(String(_NAME_LENGTH), nullable=False)
+    connected_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False
+    )
+    expires_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False
+    )
+    renewed_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    renewal_tried_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    renewal_problem: Mapped[str | None] = mapped_column(
+        String(_CODE_LENGTH), nullable=True
+    )
+    problem: Mapped[str | None] = mapped_column(String(_CODE_LENGTH), nullable=True)
+    automatic: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+
+
+class CompanyPublicationModel(Base):
+    """One carousel on one channel: asked for, on its way, out, failed or left out.
+
+    The primary key allows one post for a carousel. ``container_id`` is stored before the
+    post is made, so a later attempt finishes the same one. ``pictures_key`` is the hash
+    of the address the channel fetches the slides from, and is there only meanwhile.
+    """
+
+    __tablename__ = "company_publications"
+
+    carousel_project_id: Mapped[str] = mapped_column(
+        String(_ID_LENGTH),
+        ForeignKey("carousel_projects.id", ondelete="CASCADE"),
+        primary_key=True,
+    )
+    channel: Mapped[str] = mapped_column(String(_CHANNEL_LENGTH), primary_key=True)
+    company_key: Mapped[str] = mapped_column(
+        String(_KEY_LENGTH), nullable=False, index=True
+    )
+    state: Mapped[str] = mapped_column(String(_CHANNEL_LENGTH), nullable=False)
+    origin: Mapped[str] = mapped_column(String(_CHANNEL_LENGTH), nullable=False)
+    asked_by: Mapped[str | None] = mapped_column(String(_ID_LENGTH), nullable=True)
+    due_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    scheduled: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    attempts: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    problem: Mapped[str | None] = mapped_column(String(_CODE_LENGTH), nullable=True)
+    claimed_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    account_id: Mapped[str | None] = mapped_column(
+        String(_ACCOUNT_LENGTH), nullable=True
+    )
+    content_hash: Mapped[str | None] = mapped_column(
+        String(_HASH_LENGTH), nullable=True
+    )
+    container_id: Mapped[str | None] = mapped_column(
+        String(_ACCOUNT_LENGTH), nullable=True
+    )
+    container_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    pictures_key: Mapped[str | None] = mapped_column(
+        String(_HASH_LENGTH), nullable=True, unique=True
+    )
+    pictures_until: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    post_id: Mapped[str | None] = mapped_column(String(_ACCOUNT_LENGTH), nullable=True)
+    permalink: Mapped[str | None] = mapped_column(Text, nullable=True)
+    published_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+
+
+__all__ = ["CompanyChannelModel", "CompanyPublicationModel"]

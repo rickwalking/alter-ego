@@ -34,6 +34,7 @@ vi.mock("@/modules/editorial", () => ({
   useCreateCarousel: () => ({ mutateAsync: m.create, isPending: false }),
 }));
 vi.mock("@/modules/studio-team", () => ({
+  AgentFace: () => null,
   AutopilotDefaultSwitch: () => <div>autopilot default</div>,
 }));
 vi.mock("@/app/dashboard/create/personal-create", () => ({
@@ -42,7 +43,7 @@ vi.mock("@/app/dashboard/create/personal-create", () => ({
 
 const COPY = pt.companyCreate;
 
-function renderPage(personal = false): void {
+function renderPage(personal = false, company: string | null = null): void {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   });
@@ -50,7 +51,7 @@ function renderPage(personal = false): void {
     children,
   }: Readonly<{ children: ReactNode }>): React.ReactElement => (
     <NextIntlClientProvider locale="pt" messages={pt}>
-      <DeploymentProvider personal={personal}>
+      <DeploymentProvider personal={personal} company={company}>
         <QueryClientProvider client={client}>{children}</QueryClientProvider>
       </DeploymentProvider>
     </NextIntlClientProvider>
@@ -100,6 +101,19 @@ describe("the create screen of a company", () => {
     expect(screen.getByText(/Gabarito, Gochi Hand/)).toBeVisible();
     expect(screen.getByText(COPY.publicationOff)).toBeVisible();
   });
+
+  // Scenario: A company that may not publish
+  it.each([
+    ["none", "publicationOwn"],
+    ["life_insurance", "publicationOff"],
+  ] as const)(
+    "tells a company with %s where its work ends",
+    async (compliance, text) => {
+      m.apiCall.mockResolvedValue({ ...INSURANCE_PROFILE, compliance });
+      renderPage(false, "c-1");
+      expect(await screen.findByText(COPY[text])).toBeVisible();
+    },
+  );
 
   it("describes a profile without rules, sources or a known template", async () => {
     await renderForm({

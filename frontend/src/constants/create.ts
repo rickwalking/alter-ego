@@ -247,3 +247,6 @@ export const POV_TEMPLATES: readonly [PovTemplate, ...PovTemplate[]] = [
   { icon: "⚠️", format: "erros_e_mitos", strategy: "hero_content" },
   { icon: "⚖️", format: "comparacao", strategy: "feature_grid" },
 ] as const;
+
+/** A business profile whose claims nobody checks. */
+export const NO_COMPLIANCE = "none";

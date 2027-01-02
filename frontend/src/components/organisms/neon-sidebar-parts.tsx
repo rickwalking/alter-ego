@@ -105,7 +105,7 @@ export function servedCompanySections(
         (item) =>
           isServedCompanyPage(item.href) && (!item.onlyCreated || created),
       )
-      .map((item) => ({ ...item, onlyCreated: false })),
+      .map((item) => ({ ...item, onlyCreated: false, onlyCompany: false })),
   }));
 }
 
@@ -124,6 +124,7 @@ export function visibleSidebarSections(
       items: section.items.filter(
         (item) =>
           !item.onlyCreated &&
+          !item.onlyCompany &&
           (!item.access || isAdmin) &&
           (personal || isCompanyPage(item.href)),
       ),

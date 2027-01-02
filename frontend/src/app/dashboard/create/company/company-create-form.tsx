@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { NeonButton } from "@/components/atoms/neon-button";
 import { createErrorMessage } from "@/app/dashboard/create/create-error-message";
+import { NO_COMPLIANCE } from "@/constants/create";
 import { DASHBOARD_ROUTES } from "@/constants/dashboard-routes";
 import { useDeployment } from "@/components/providers";
 import { useCreateCarousel } from "@/modules/editorial";
@@ -72,6 +73,7 @@ export function CompanyCreateForm({
 }: Readonly<{ profile: BusinessProfile }>): React.ReactElement {
   const t = useTranslations("companyCreate");
   const { company } = useDeployment();
+  const ownChannel = company !== null && profile.compliance === NO_COMPLIANCE;
   const { form, error, isPending, change, submit } = useCompanyForm(profile);
   return (
     <form
@@ -143,7 +145,7 @@ export function CompanyCreateForm({
         </NeonButton>
         {!profile.publication_enabled && (
           <p className="max-w-[38ch] text-sm text-text-muted">
-            {t("publicationOff")}
+            {t(ownChannel ? "publicationOwn" : "publicationOff")}
           </p>
         )}
       </div>

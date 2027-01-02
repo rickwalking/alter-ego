@@ -54,6 +54,12 @@ export const DASHBOARD_SIDEBAR_SECTIONS: SidebarSection[] = [
         onlyCreated: true,
       },
       {
+        href: DASHBOARD_ROUTES.INSTAGRAM,
+        labelKey: "instagram",
+        icon: "M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5zM16 11.4A4 4 0 1 1 12.6 8 4 4 0 0 1 16 11.4zM17.5 6.5h.01",
+        onlyCompany: true,
+      },
+      {
         href: "/dashboard/calendar",
         labelKey: "calendar",
         icon: "M3 4h18v18H3zM16 2v4M8 2v4M3 10h18",
