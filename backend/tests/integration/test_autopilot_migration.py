@@ -35,6 +35,7 @@ _BOOSTS_REVISION = "a8b9c0d1e2f3"
 _FLAG_REVISION = "b9c0d1e2f3a4"
 _TOKEN_VERSION_REVISION = "c0d1e2f3a4b5"
 ALEMBIC_HEAD = "d7f1b3a9c5e2"
+_COMPANY_RUBRICS_REVISION = "c5e8a2d7f940"
 _FOUND_COVERS_REVISION = "a3d5c7e9f1b2"
 _VISUAL_TEMPLATE_REVISION = "b4e0a2d7f385"
 _STUDIO_COMPANIES_REVISION = "b6f2d8a1c394"
@@ -118,7 +119,10 @@ def test_autopilot_revision_is_the_only_head() -> None:
     _command, cfg, script_cls = _alembic_config()
     script = script_cls.from_config(cfg)
     assert list(script.get_heads()) == [ALEMBIC_HEAD]
-    company_rubrics = script.get_revision(ALEMBIC_HEAD)
+    company_documents = script.get_revision(ALEMBIC_HEAD)
+    assert company_documents is not None
+    assert company_documents.down_revision == _COMPANY_RUBRICS_REVISION
+    company_rubrics = script.get_revision(_COMPANY_RUBRICS_REVISION)
     assert company_rubrics is not None
     assert company_rubrics.down_revision == _FOUND_COVERS_REVISION
     found_covers = script.get_revision(_FOUND_COVERS_REVISION)
