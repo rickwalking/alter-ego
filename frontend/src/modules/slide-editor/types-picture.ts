@@ -39,6 +39,15 @@ export interface PictureDialogProps {
   onKept: (kept: KeptPicture) => void;
 }
 
+export interface PictureWindowProps {
+  title: string;
+  open: boolean;
+  /** Without it, large enough to look through many pictures. */
+  size?: "md" | "wide";
+  onClose: () => void;
+  children: React.ReactNode;
+}
+
 export interface PictureModalProps extends PictureDialogProps {
   title: string;
   open: boolean;
@@ -70,6 +79,8 @@ export interface PictureSkeletonProps {
 
 export interface PictureUploadProps {
   busy: boolean;
+  /** Nothing can be sent yet, because the rights are not clear. */
+  disabled?: boolean;
   onSend: (file: File) => void;
 }
 
@@ -80,8 +91,14 @@ export interface TakenPhoto {
   rightsKnown: boolean;
 }
 
+/** A photo from the computer or the phone that the person answers for. */
+export interface SentPhoto {
+  file: File;
+  rightsKnown: boolean;
+}
+
 /** What a carousel can be asked to keep. */
-export type PictureWanted = PictureChoice | File | TakenPhoto;
+export type PictureWanted = PictureChoice | File | SentPhoto | TakenPhoto;
 
 export interface PhotoSearchProps {
   projectId: string;
@@ -133,6 +150,8 @@ export interface PhotoGridProps extends Pick<
 export interface RightsNoteProps {
   /** Whether the person has to say that they understood. */
   asks: boolean;
+  /** What to say about the rights; without it, what a free licence leaves open. */
+  note?: string;
   known: boolean;
   onKnown: (known: boolean) => void;
 }
@@ -142,8 +161,24 @@ export interface KeepingPicture {
   busy: boolean;
   problem: PictureProblem | null;
   choose: (choice: PictureChoice) => void;
-  send: (file: File) => void;
+  send: (file: File | SentPhoto) => void;
   take: (photo: TakenPhoto) => void;
+}
+
+/** Where the cover of a new carousel can come from. */
+export type CoverPhotoSource = "person" | "library";
+
+export interface CoverPhotoProps {
+  source: CoverPhotoSource;
+  /** What to say about the rights of whoever is on a photo the person sends. */
+  rights: string;
+  onKept: (kept: KeptPicture) => void;
+}
+
+export interface CoverPhotoModalProps extends CoverPhotoProps {
+  title: string;
+  open: boolean;
+  onClose: () => void;
 }
 
 export type RequestProblem =

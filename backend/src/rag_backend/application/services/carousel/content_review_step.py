@@ -13,6 +13,7 @@ from dataclasses import dataclass
 from langchain_core.language_models import BaseChatModel
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from rag_backend.application.services.carousel.chosen_cover import put_cover_on
 from rag_backend.application.services.carousel.content_fail_closed import (
     FailClosedReviewCommand,
     SlideDraftRetryFn,
@@ -128,7 +129,9 @@ async def review_content(
     updates.update(review)
     if context.scope is not None:
         updates.update(keep_unscoped_slides(phase.state, updates, context.scope))
-    if STATE_FIELD_SLIDE_DRAFTS in review:
+    redrafted = STATE_FIELD_SLIDE_DRAFTS in review
+    await put_cover_on(db, phase.state, updates)
+    if redrafted:
         await sync_rows_to_localized(db, context.project_id, updates)
 
 

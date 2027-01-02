@@ -3,22 +3,22 @@
 import { useTranslations } from "next-intl";
 import { NeonButton } from "@/components/atoms/neon-button";
 import { NeonModal } from "@/components/molecules/neon-modal";
-import type { PictureModalProps } from "../types-picture";
+import type { PictureModalProps, PictureWindowProps } from "../types-picture";
 import { PictureDialog } from "./picture-dialog";
 
-/** The pictures to choose from, over the page; it closes with the choice. */
-export function PictureModal({
+/** A dialog about pictures, over the page. */
+export function PictureWindow({
   title,
   open,
+  size = "wide",
   onClose,
-  onKept,
-  ...dialog
-}: Readonly<PictureModalProps>): React.ReactElement {
+  children,
+}: Readonly<PictureWindowProps>): React.ReactElement {
   const t = useTranslations("slideEditor.pictureChoice");
   return (
     <NeonModal
       open={open}
-      size="wide"
+      size={size}
       onClose={onClose}
       title={title}
       closeLabel={t("close")}
@@ -30,6 +30,21 @@ export function PictureModal({
         </div>
       }
     >
+      {children}
+    </NeonModal>
+  );
+}
+
+/** The pictures to choose from; it closes with the choice. */
+export function PictureModal({
+  title,
+  open,
+  onClose,
+  onKept,
+  ...dialog
+}: Readonly<PictureModalProps>): React.ReactElement {
+  return (
+    <PictureWindow title={title} open={open} onClose={onClose}>
       <PictureDialog
         {...dialog}
         onKept={(kept) => {
@@ -37,6 +52,6 @@ export function PictureModal({
           onKept(kept);
         }}
       />
-    </NeonModal>
+    </PictureWindow>
   );
 }

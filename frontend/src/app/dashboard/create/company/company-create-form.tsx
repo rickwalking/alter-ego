@@ -16,6 +16,7 @@ import {
   initialCompanyForm,
   type CompanyForm,
 } from "./company-form";
+import { CompanyCoverField } from "./company-cover-field";
 import { CompanyDesignField } from "./company-design-field";
 import { CompanyModeField } from "./company-mode-field";
 import { CompanyPicturesField } from "./company-pictures-field";
@@ -103,6 +104,10 @@ export function CompanyCreateForm({
         design={form.design}
         value={form.pictures}
         onChange={(pictures) => change({ pictures })}
+      />
+      <CompanyCoverField
+        value={form.cover}
+        onChange={(cover) => change({ cover })}
       />
       <CompanyProfileFacts profile={profile} design={form.design} />
       <AutopilotDefaultSwitch />

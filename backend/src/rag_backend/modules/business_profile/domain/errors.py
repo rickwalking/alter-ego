@@ -7,6 +7,8 @@ from rag_backend.modules.business_profile.constants import (
     ERR_COMPANY_CHOICE_REFUSED,
     ERR_COMPANY_NOT_SERVED,
     ERR_COMPANY_PAUSED,
+    ERR_COVER_GONE,
+    ERR_COVER_NOT_A_CHOICE,
     ERR_DESIGN_TAKES_NO_PICTURES,
     ERR_FOREIGN_PROFILE,
     ERR_MODE_NOT_OFFERED,
@@ -83,6 +85,18 @@ class DesignTakesNoPicturesError(PictureChoiceError):
     code = ERR_DESIGN_TAKES_NO_PICTURES
 
 
+class CoverNotAChoiceError(PictureChoiceError):
+    """The studio makes its covers another way, so there is nothing to choose."""
+
+    code = ERR_COVER_NOT_A_CHOICE
+
+
+class CoverGoneError(PictureChoiceError):
+    """The company keeps no such picture for a new carousel, or not any more."""
+
+    code = ERR_COVER_GONE
+
+
 class CompanyChoiceError(CarouselProfileError):
     """The request may not work as the company it asks for."""
 
@@ -124,6 +138,8 @@ __all__ = [
     "CompanyChoiceError",
     "CompanyNotServedError",
     "CompanyPausedError",
+    "CoverGoneError",
+    "CoverNotAChoiceError",
     "DesignTakesNoPicturesError",
     "ForeignProfileError",
     "MissingAvatarError",

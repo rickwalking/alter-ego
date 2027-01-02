@@ -3,6 +3,12 @@ import { STUDIO_DESIGN, type SlideDesign } from "@/constants/slide-designs";
 import type { BusinessProfile } from "@/schemas/business-profile";
 import type { CarouselCreateRequest } from "@/schemas/carousel";
 import {
+  coverRequest,
+  isCoverReady,
+  USUAL_COVER,
+  type CompanyCover,
+} from "./company-cover";
+import {
   NO_PICTURES,
   picturesRequest,
   type CompanyPictures,
@@ -23,6 +29,7 @@ export interface CompanyForm {
   design: SlideDesign;
   /** Empty for the design's own drawings. */
   pictures: CompanyPictures;
+  cover: CompanyCover;
 }
 
 /** The formats the profile offers, in the profile's order. */
@@ -41,6 +48,7 @@ export function initialCompanyForm(profile: BusinessProfile): CompanyForm {
     mode: modes.find((mode) => mode === profile.default_mode) ?? modes[0],
     design: STUDIO_DESIGN,
     pictures: NO_PICTURES,
+    cover: USUAL_COVER,
   };
 }
 
@@ -48,7 +56,8 @@ export function canCreate(form: CompanyForm): boolean {
   return (
     form.mode !== undefined &&
     form.topic.trim() !== "" &&
-    form.audience.trim() !== ""
+    form.audience.trim() !== "" &&
+    isCoverReady(form.cover)
   );
 }
 
@@ -63,6 +72,7 @@ export function companyCreateRequest(form: CompanyForm): CarouselCreateRequest {
     niche: fallbackNiche(form.topic),
     theme: AUTO_THEME,
     ...picturesRequest(form.pictures, form.design),
+    ...coverRequest(form.cover),
     content_mode: form.mode,
     ...(form.design !== STUDIO_DESIGN && { visual_template: form.design }),
   };

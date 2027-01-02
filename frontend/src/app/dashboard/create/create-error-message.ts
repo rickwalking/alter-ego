@@ -43,6 +43,8 @@ const NOT_OFFERED: Readonly<Record<string, string>> = {
   [SAVED_COVER_NOT_FOUND]: "errors.savedCoverGone",
   pictures_not_a_choice_in_this_studio: "errors.picturesNotAChoice",
   design_takes_no_pictures: "errors.designTakesNoPictures",
+  cover_not_a_choice_in_this_studio: "errors.coverNotAChoice",
+  cover_picture_gone: "errors.coverPhotoGone",
 };
 const ISSUE_SEPARATOR = " · ";
 

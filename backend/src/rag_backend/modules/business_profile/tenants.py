@@ -25,6 +25,8 @@ from rag_backend.modules.business_profile.application.chosen_company import (
     works_as_member,
 )
 from rag_backend.modules.business_profile.application.picture_choice import (
+    refuse_without_cover_choice,
+    with_cover,
     with_pictures,
 )
 from rag_backend.modules.business_profile.application.resolver import (
@@ -43,7 +45,10 @@ from rag_backend.modules.business_profile.domain.errors import (
     CompanyNotServedError,
     NotInCompanyError,
 )
-from rag_backend.modules.business_profile.domain.models import BusinessProfile
+from rag_backend.modules.business_profile.domain.models import (
+    BusinessProfile,
+    CoverPhoto,
+)
 from rag_backend.modules.business_profile.domain.studio_keys import (
     is_studio_key,
     studio_key_of_row,
@@ -150,15 +155,23 @@ def refuse_tenant_carousel(carousel: ProfiledCarousel) -> None:
 
 
 def stamp_chosen_profile(
-    project: CarouselProject, pictures: PictureChoice | None = None
+    project: CarouselProject,
+    pictures: PictureChoice | None = None,
+    cover: CoverPhoto | None = None,
 ) -> None:
     """Freeze the chosen profile on a new carousel, before it is stored.
 
     Raises ``ModeNotOfferedError`` when the profile does not publish its mode, and a
-    ``PictureChoiceError`` when its slides cannot show the ``pictures`` asked for.
+    ``PictureChoiceError`` when its slides cannot show the ``pictures`` asked for or
+    its studio takes no ``cover``.
     """
-    profile = with_pictures(chosen_profile(), project, pictures)
+    profile = with_cover(with_pictures(chosen_profile(), project, pictures), cover)
     bootstrap.carousel_profiles().stamp(project, profile)
+
+
+def refuse_cover_choice() -> None:
+    """Raise ``CoverNotAChoiceError`` where this request cannot choose a cover."""
+    refuse_without_cover_choice(chosen_profile())
 
 
 def chosen_carousels() -> ColumnElement[bool]:
@@ -303,6 +316,7 @@ __all__ = [
     "own_personas",
     "own_rubrics",
     "persona_name_fits",
+    "refuse_cover_choice",
     "refuse_tenant_carousel",
     "rubric_name_fits",
     "served_companies",

@@ -20,7 +20,10 @@ from rag_backend.domain.constants.visual_templates import (
     TEMPLATE_ETIQUETA,
 )
 from rag_backend.domain.models import CarouselProject
+from rag_backend.domain.models.slide_look import look_of
 from rag_backend.modules.business_profile import carousel_profile
+
+COVER_SLIDE = 1
 
 
 def artwork_slide_numbers(project: CarouselProject) -> frozenset[int] | None:
@@ -72,6 +75,24 @@ def pictured_slides(
     return numbers - frozenset(lists)
 
 
+def without_cover_photo(
+    project: CarouselProject, slides: Iterable[SlideData]
+) -> list[SlideData]:
+    """``slides`` without a cover that shows the photo a company chose for it.
+
+    No picture is made for it. Other carousels keep all of their slides.
+    """
+    if carousel_profile(project).visual.cover is None:
+        return list(slides)
+    return [
+        each
+        for each in slides
+        if each.slide_number != COVER_SLIDE
+        or (look := look_of(each.look)) is None
+        or look.picture_file is None
+    ]
+
+
 def would_show_picture(project: CarouselProject, slide: SlideData) -> bool:
     """Whether a picture made for ``slide`` has a place on it."""
     if not _prints_pictures(project):
@@ -97,9 +118,11 @@ def takes_full_pictures(project: CarouselProject) -> bool:
 
 
 __all__ = [
+    "COVER_SLIDE",
     "artwork_slide_numbers",
     "list_slides",
     "pictured_slides",
     "takes_full_pictures",
+    "without_cover_photo",
     "would_show_picture",
 ]
