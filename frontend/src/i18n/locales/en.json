@@ -4375,7 +4375,12 @@
       "insurer_approval_missing": "The insurer's approval of this carousel is missing.",
       "insurer_approval_outdated": "The content or the company's facts changed after the insurer's approval. Ask for the approval again.",
       "insurer_approval_of_other_content": "The content changed after you opened this page. Look at it as it is now before you record the approval.",
-      "insurer_approval_date_in_future": "The day of the approval is still to come. Check the date."
+      "insurer_approval_date_in_future": "The day of the approval is still to come. Check the date.",
+      "insurer_approval_too_many": "This carousel already has 10 recorded approvals, the most it may have. Make a new carousel to ask for another.",
+      "insurer_proof_missing": "The proof of the approval is missing. Attach the file.",
+      "insurer_proof_too_large": "The file is larger than 5 MB. Attach a smaller one.",
+      "insurer_proof_of_another_kind": "The file is not a whole PDF, PNG or JPEG. Attach another one.",
+      "insurer_proof_unreadable": "The proof of the approval cannot be read any more. Record the approval again with the file."
     },
     "facts": {
       "registration": "the Susep registration",
@@ -4402,7 +4407,8 @@
       "record": "Record the approval",
       "given": "Approved by {name} ({role}, {insurer}) on {day}.",
       "recordedBy": "Recorded by {name}.",
-      "withdraw": "Take the approval back"
+      "withdraw": "Take the approval back",
+      "download": "Download the proof: {name}"
     },
     "confirm": {
       "title": "Publish on @{name}?",
@@ -4410,6 +4416,13 @@
       "consequence": "The post becomes public on Instagram in about a minute. The studio cannot take it back: only the Instagram app can delete it.",
       "yes": "Publish",
       "no": "Back"
+    },
+    "proof": {
+      "label": "Proof of the approval",
+      "choose": "Attach file",
+      "change": "Change file",
+      "accepts": "The insurer's answer as a PDF, PNG or JPEG of up to 5 MB. An email can be saved as a PDF or as a screenshot.",
+      "privacy": "Leave out personal data of customers. The file is kept as it was sent, only for people who may see this carousel, and the studio does not check what it says."
     }
   }
 }

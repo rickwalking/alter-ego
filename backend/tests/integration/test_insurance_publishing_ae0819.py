@@ -36,6 +36,7 @@ from tests.support.fake_instagram import FakeInstagram, instagram, token_of
 from tests.support.insured_studio import (
     FACTS,
     TOKEN,
+    Given,
     MadeWith,
     answer,
     approval_url,
@@ -143,7 +144,7 @@ async def test_a_slide_that_promises(
     assert (2, language, True) in place
     assert _said(await publish(client, company.headers, carousel)) == (409, _REFUSED)
     content = found["insured"]["content"]
-    again = await record(client, company.headers, carousel, content)
+    again = await record(client, company.headers, carousel, Given(content))
     assert _said(again) == (409, _REFUSED)
     assert not instagram.writes()
 
@@ -245,13 +246,10 @@ async def test_an_old_page(
     company, carousel = await insured(client, instagram, channels)
     shown = (await seen(client, company.headers, carousel))["insured"]["content"]
     await change_carousel(carousel, caption="Outra legenda")
-    late = await record(client, company.headers, carousel, shown)
+    late = await record(client, company.headers, carousel, Given(shown))
     assert _said(late) == (409, "insurer_approval_of_other_content")
-    future = await client.post(
-        approval_url(carousel),
-        json={"content": shown, "approved_on": later(days=3)[:10]},
-        headers=company.headers,
-    )
+    tomorrow = Given(shown, later(days=3)[:10])
+    future = await record(client, company.headers, carousel, tomorrow)
     assert _said(future) == (422, "insurer_approval_date_in_future")
 
 
@@ -322,7 +320,7 @@ async def test_a_missing_fact(
     assert _said(await publish(client, company.headers, carousel)) == (409, _FACTS)
     shown = (await client.get(CONNECTION, headers=company.headers)).json()
     assert (shown["refusal"], shown["missing"]) == (_FACTS, [fact])
-    refused = await record(client, company.headers, carousel, "x")
+    refused = await record(client, company.headers, carousel, Given("x"))
     assert _said(refused) == (409, _FACTS)
 
 
@@ -348,10 +346,9 @@ async def test_another_company(
     await record(client, company.headers, carousel)
     other = (await studio_company(client)).headers
     url = approval_url(carousel)
-    body = {"content": "x", "approved_on": "2026-12-30"}
     tried = [
         await client.get(publication_url(carousel), headers=other),
-        await client.post(url, json=body, headers=other),
+        await record(client, other, carousel, Given("x")),
         await client.delete(url, headers=other),
     ]
     assert [each.status_code for each in tried] == [404, 404, 404]
@@ -365,7 +362,7 @@ async def test_a_company_without_claims_needs_none(
     company = await connected(client, instagram, token_of("padaria"), "2")
     carousel = await finished(client, company.headers, channels)
     assert (await seen(client, company.headers, carousel))["insured"] is None
-    needless = await record(client, company.headers, carousel, "x")
+    needless = await record(client, company.headers, carousel, Given("x"))
     assert _said(needless) == (409, "insurer_approval_not_needed")
 
 

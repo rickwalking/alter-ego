@@ -45,12 +45,14 @@ from rag_backend.modules.business_profile import (
 from rag_backend.modules.company_channels.constants import (
     ERR_APPROVAL_OUTDATED,
     ERR_INSURER_APPROVAL,
+    ERR_PROOF_GONE,
     ERR_TEXTS_REFUSED,
     LOG_CHECK_FAILED,
     SLIDE_FILE,
 )
 from rag_backend.modules.company_channels.domain.errors import NotPublishableError
 from rag_backend.modules.company_channels.infrastructure.approval_rows import (
+    readable_proof,
     standing_approval,
 )
 
@@ -86,6 +88,7 @@ class Insured:
     refused: tuple[SlideValidationViolation, ...]
     approval: InsurerApprovalModel | None
     approver: InsurerApprover
+    has_proof: bool = False
 
     @property
     def refusal(self) -> str | None:
@@ -96,6 +99,8 @@ class Insured:
             return ERR_INSURER_APPROVAL
         if self.approval.content_hash != self.content_hash:
             return ERR_APPROVAL_OUTDATED
+        if not self.has_proof:
+            return ERR_PROOF_GONE
         return None
 
 
@@ -182,7 +187,11 @@ class LastLook:
             raise NotPublishableError(ERR_CLAIMS_UNCHECKED) from None
         approval = await standing_approval(self.session, saved.company.key, project_id)
         approver = saved.company.gates.approver or InsurerApprover()
-        return Insured(content, refused, approval, approver)
+        has_proof = (
+            approval is not None
+            and await readable_proof(self.session, approval) is not None
+        )
+        return Insured(content, refused, approval, approver, has_proof)
 
     async def ensure(self, saved: SavedCarousel) -> Insured:
         """The same, raising ``InsuredRefusedError`` unless the carousel may go out."""

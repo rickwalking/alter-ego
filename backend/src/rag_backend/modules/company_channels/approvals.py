@@ -1,7 +1,7 @@
 """Record that the insurer approved one exact content of a carousel, or take it back.
 
 The studio cannot ask the insurer. It stores who of the company says so, whom of the
-insurer they name, and the day, tied to the content as it was.
+insurer they name, the day, and the file that shows it, tied to the content as it was.
 """
 
 from __future__ import annotations
@@ -26,9 +26,12 @@ from rag_backend.modules.company_channels.constants import (
 from rag_backend.modules.company_channels.domain.errors import (
     ChannelError,
     NotPublishableError,
+    ProofUnknownError,
     TimeRefusedError,
 )
 from rag_backend.modules.company_channels.infrastructure.approval_rows import (
+    ensure_room,
+    readable_proof,
     standing_approval,
     withdraw_approvals,
 )
@@ -36,6 +39,11 @@ from rag_backend.modules.company_channels.insured import (
     Insured,
     InsuredRefusedError,
     WorkflowStates,
+)
+from rag_backend.modules.company_channels.proofs import (
+    Proof,
+    SentProof,
+    check_proof,
 )
 from rag_backend.modules.company_channels.readiness import (
     company_carousel,
@@ -45,10 +53,11 @@ from rag_backend.modules.company_channels.readiness import (
 
 @dataclass(frozen=True)
 class GivenApproval:
-    """The content the page showed, and the day the insurer approved it."""
+    """The content the page showed, the day of the approval, and what shows it."""
 
     content: str
     approved_on: date
+    proof: SentProof | None
 
 
 @dataclass(frozen=True)
@@ -65,11 +74,13 @@ class InsurerApprovals:
 
         if given.approved_on > datetime.now(ZoneInfo(APPROVAL_TIMEZONE)).date():
             raise TimeRefusedError(ERR_APPROVAL_DATE)
+        proof = await check_proof(given.proof)
         insured = await self._look(project_id)
         if insured.refused:
             raise InsuredRefusedError(ERR_TEXTS_REFUSED, insured)
         if insured.content_hash != given.content:
             raise NotPublishableError(ERR_OTHER_CONTENT)
+        await ensure_room(self.session, project_id)
         approver = chosen_profile().gates.approver or InsurerApprover()
         self.session.add(
             InsurerApprovalModel(
@@ -84,6 +95,11 @@ class InsurerApprovals:
                 recorded_by=str(person.id),
                 recorded_by_name=person.full_name,
                 recorded_at=datetime.now(UTC),
+                proof=proof.raw,
+                proof_sha256=proof.sha256,
+                proof_size=len(proof.raw),
+                proof_kind=proof.kind,
+                proof_name=proof.name,
             )
         )
         await self.session.flush()
@@ -95,6 +111,22 @@ class InsurerApprovals:
         if row is None:
             raise ChannelError(ERR_INSURER_APPROVAL)
         await withdraw_approvals(self.session, row, str(person.id))
+
+    async def open_proof(self, project_id: str, approval_id: str) -> Proof:
+        """The file of an approval of this carousel, also of one that counts no more."""
+        from rag_backend.infrastructure.database.models import InsurerApprovalModel
+
+        await company_carousel(self.session, self.company, project_id)
+        row = await self.session.get(InsurerApprovalModel, approval_id)
+        if row is None or (row.company_key, row.carousel_project_id) != (
+            self.company,
+            project_id,
+        ):
+            raise ProofUnknownError
+        raw = await readable_proof(self.session, row)
+        if raw is None:
+            raise ProofUnknownError
+        return Proof(raw, row.proof_sha256, row.proof_kind, row.proof_name)
 
     async def _look(self, project_id: str) -> Insured:
         carousel = await company_carousel(self.session, self.company, project_id)

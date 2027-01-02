@@ -57,6 +57,7 @@
   "GET /api/carousels/{project_id}/blog",
   "GET /api/carousels/{project_id}/blog/{lang}",
   "GET /api/carousels/{project_id}/company-instagram",
+  "GET /api/carousels/{project_id}/company-instagram/insurer-approval/{approval_id}/proof",
   "GET /api/carousels/{project_id}/copy/versions",
   "GET /api/carousels/{project_id}/cover-generations",
   "GET /api/carousels/{project_id}/cover-options",

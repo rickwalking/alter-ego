@@ -81,3 +81,30 @@ Feature: A company that sells insurance publishes only what was checked and appr
     Given a carousel made without the insurance rules
     When the company says later that it sells insurance
     Then that carousel is not published, and the next ones can be
+
+  Scenario: The proof of the approval
+    Given the insurer's answer as a PDF, a PNG or a JPEG of at most 5 MB
+    When a person records the approval with it
+    Then the file is kept as it came, with its hash, its size, its kind and a cleaned name
+
+  Scenario: No proof, or a file that is none
+    When the file is missing, empty, too large, damaged or of another kind, whatever its name says
+    Then nothing is recorded, and the answer says why
+
+  Scenario: Open the proof
+    When a person who may see the carousel opens the proof
+    Then it is sent as a download that is not kept and not shown as a page
+    And it stays there when the approval is taken back or counts no more
+
+  Scenario: The proof of another company
+    When a person of another company, or nobody signed in, opens the proof
+    Then there is no such file for them
+
+  Scenario: The proof is gone
+    Given a recorded approval whose file cannot be read any more, or is another one
+    Then the approval does not count, and a post that waits is refused with that reason
+
+  Scenario: Recorded too often
+    Given a carousel with all the approvals it may have
+    When a person records another
+    Then it is refused, and the approval that counts stays

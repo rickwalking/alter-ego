@@ -34,7 +34,24 @@ export interface InsurerApprovalProps extends InsuredProps {
 
 export interface GivenInsurerApproval {
   content: string;
-  approved_on: string;
+  approvedOn: string;
+  proof: File;
+}
+
+export interface RecordedProps extends InsuredProps {
+  projectId: string;
+}
+
+export interface ApprovalFormProps extends InsuredProps {
+  unsaved: boolean;
+  publishes: boolean;
+  pending: boolean;
+  onRecord: (given: GivenInsurerApproval) => void;
+}
+
+export interface ProofFieldProps {
+  file: File | null;
+  onChange: (file: File | null) => void;
 }
 
 /** What goes out, as the question before it shows it. */

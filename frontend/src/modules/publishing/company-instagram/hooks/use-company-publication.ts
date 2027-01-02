@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { API_ENDPOINTS, HTTP_METHODS } from "@/constants/api";
 import { MS_PER_SECOND } from "@/constants/time";
-import { apiCall } from "@/lib/api-client";
+import { apiCall, apiUpload } from "@/lib/api-client";
 import {
   companyPublicationSchema,
   type CompanyPublication,
@@ -59,14 +59,18 @@ export function useInsurerApproval(projectId: string) {
   const queries = useQueryClient();
   const queryKey = [KEY, projectId];
   return useMutation({
-    mutationFn: (given: GivenInsurerApproval | null) =>
-      apiCall(
-        API_ENDPOINTS.CAROUSEL_INSURER_APPROVAL(projectId),
-        companyPublicationSchema,
-        given === null
-          ? { method: HTTP_METHODS.DELETE }
-          : { method: HTTP_METHODS.POST, body: JSON.stringify(given) },
-      ),
+    mutationFn: (given: GivenInsurerApproval | null) => {
+      const url = API_ENDPOINTS.CAROUSEL_INSURER_APPROVAL(projectId);
+      if (given === null)
+        return apiCall(url, companyPublicationSchema, {
+          method: HTTP_METHODS.DELETE,
+        });
+      const form = new FormData();
+      form.append("content", given.content);
+      form.append("approved_on", given.approvedOn);
+      form.append("proof", given.proof);
+      return apiUpload(url, companyPublicationSchema, form);
+    },
     onSuccess: (publication) => queries.setQueryData(queryKey, publication),
     onError: () => queries.invalidateQueries({ queryKey }),
   });

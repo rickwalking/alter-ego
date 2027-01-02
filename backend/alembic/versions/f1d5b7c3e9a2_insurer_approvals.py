@@ -49,6 +49,11 @@ def upgrade() -> None:
         sa.Column("recorded_by", sa.String(36), nullable=False),
         sa.Column("recorded_by_name", sa.String(255), nullable=False),
         sa.Column("recorded_at", sa.DateTime(timezone=True), nullable=False),
+        sa.Column("proof", sa.LargeBinary(), nullable=False),
+        sa.Column("proof_sha256", sa.String(64), nullable=False),
+        sa.Column("proof_size", sa.Integer(), nullable=False),
+        sa.Column("proof_kind", sa.String(32), nullable=False),
+        sa.Column("proof_name", sa.String(255), nullable=False),
         sa.Column("withdrawn_by", sa.String(36), nullable=True),
         sa.Column("withdrawn_at", sa.DateTime(timezone=True), nullable=True),
     )

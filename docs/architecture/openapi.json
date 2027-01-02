@@ -1647,6 +1647,38 @@
         "title": "Body_post_source_video_api_autopilot_assets_video_post",
         "type": "object"
       },
+      "Body_record_insurer_approval_api_carousels__project_id__company_instagram_insurer_approval_post": {
+        "properties": {
+          "approved_on": {
+            "format": "date",
+            "title": "Approved On",
+            "type": "string"
+          },
+          "content": {
+            "maxLength": 64,
+            "title": "Content",
+            "type": "string"
+          },
+          "proof": {
+            "anyOf": [
+              {
+                "contentMediaType": "application/octet-stream",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Proof"
+          }
+        },
+        "required": [
+          "content",
+          "approved_on"
+        ],
+        "title": "Body_record_insurer_approval_api_carousels__project_id__company_instagram_insurer_approval_post",
+        "type": "object"
+      },
       "Body_send_company_document_api_business_profile_documents_post": {
         "properties": {
           "file": {
@@ -7647,7 +7679,7 @@
         "type": "object"
       },
       "GivenApprovalResponse": {
-        "description": "An approval somebody recorded; ``current`` unless the content changed since.",
+        "description": "An approval somebody recorded.\n\n``current`` unless the content changed since or its ``proof`` cannot be read.",
         "properties": {
           "approved_on": {
             "format": "date",
@@ -7666,9 +7698,23 @@
             "title": "Current",
             "type": "boolean"
           },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
           "insurer": {
             "title": "Insurer",
             "type": "string"
+          },
+          "proof": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ProofResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "recorded_at": {
             "format": "date-time",
@@ -7681,6 +7727,8 @@
           }
         },
         "required": [
+          "id",
+          "proof",
           "insurer",
           "approver_name",
           "approver_role",
@@ -8961,26 +9009,6 @@
           "approval"
         ],
         "title": "InsuredResponse",
-        "type": "object"
-      },
-      "InsurerApprovalRequest": {
-        "description": "The ``content`` the page showed, and the day the insurer approved it.",
-        "properties": {
-          "approved_on": {
-            "format": "date",
-            "title": "Approved On",
-            "type": "string"
-          },
-          "content": {
-            "title": "Content",
-            "type": "string"
-          }
-        },
-        "required": [
-          "content",
-          "approved_on"
-        ],
-        "title": "InsurerApprovalRequest",
         "type": "object"
       },
       "InvitationLinkResponse": {
@@ -11357,6 +11385,25 @@
         ],
         "title": "ProfileStatus",
         "type": "string"
+      },
+      "ProofResponse": {
+        "description": "The file of an approval; nobody here read it.",
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "size": {
+            "title": "Size",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "name",
+          "size"
+        ],
+        "title": "ProofResponse",
+        "type": "object"
       },
       "PublicBlogPostListResponse": {
         "description": "Public listing envelope.",
@@ -22604,7 +22651,7 @@
         ]
       },
       "post": {
-        "description": "It counts for this exact content: another text or picture needs another.",
+        "description": "It counts for this exact content. Nobody here checks what the file says.",
         "operationId": "record_insurer_approval_api_carousels__project_id__company_instagram_insurer_approval_post",
         "parameters": [
           {
@@ -22620,9 +22667,9 @@
         ],
         "requestBody": {
           "content": {
-            "application/json": {
+            "multipart/form-data": {
               "schema": {
-                "$ref": "#/components/schemas/InsurerApprovalRequest"
+                "$ref": "#/components/schemas/Body_record_insurer_approval_api_carousels__project_id__company_instagram_insurer_approval_post"
               }
             }
           },
@@ -22640,10 +22687,16 @@
             "description": "Successful Response"
           },
           "409": {
-            "description": "The content is another one, or a text is refused"
+            "description": "Another content, a refused text, or too many approvals"
+          },
+          "413": {
+            "description": "The file is too large"
+          },
+          "415": {
+            "description": "Not a PDF, a PNG or a JPEG, whatever its name says"
           },
           "422": {
-            "description": "The day is in the future"
+            "description": "The file is missing, or the day is in the future"
           }
         },
         "security": [
@@ -22651,7 +22704,62 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Record that the insurer approved the carousel as it is",
+        "summary": "Record that the insurer approved the carousel as it is, with the proof",
+        "tags": [
+          "company-channels"
+        ]
+      }
+    },
+    "/api/carousels/{project_id}/company-instagram/insurer-approval/{approval_id}/proof": {
+      "get": {
+        "description": "Always a download: a file somebody sent is never shown as a page here.",
+        "operationId": "download_insurer_proof_api_carousels__project_id__company_instagram_insurer_approval__approval_id__proof_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "approval_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Approval Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "The company has no such file"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Download the proof of an approval",
         "tags": [
           "company-channels"
         ]

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import date
+from dataclasses import dataclass
 from pathlib import Path
 
 import pytest
@@ -26,7 +26,8 @@ FACTS: dict[str, object] = {
     "approver_role": "Compliance",
 }
 TOKEN, ACCOUNT = token_of("corretora"), "17843333333333333"
-_APPROVED_ON = date(2026, 12, 30)
+_APPROVED_ON = "2026-12-30"
+PROOF = b"%PDF-1.7\n1 0 obj\n<<>>\nendobj\n%%EOF\n"
 
 
 class MadeWith:
@@ -82,17 +83,32 @@ async def seen(client: AsyncClient, headers: dict[str, str], carousel: str) -> J
     return dict(found.json())
 
 
+@dataclass(frozen=True)
+class Given:
+    """What the form sends; ``content`` is what the page shows unless it says so."""
+
+    content: str | None = None
+    approved_on: str = _APPROVED_ON
+    proof: tuple[str, bytes] | None = ("E-mail da seguradora.pdf", PROOF)
+
+
 async def record(
     client: AsyncClient,
     headers: dict[str, str],
     carousel: str,
-    content: str | None = None,
+    given: Given | None = None,
 ) -> Response:
-    """Say that the insurer approved what the page shows, or ``content``."""
+    """Say that the insurer approved it."""
+    sent = given or Given()
+    content = sent.content
     if content is None:
         content = (await seen(client, headers, carousel))["insured"]["content"]
-    body = {"content": content, "approved_on": _APPROVED_ON.isoformat()}
-    return await client.post(approval_url(carousel), json=body, headers=headers)
+    return await client.post(
+        approval_url(carousel),
+        data={"content": content, "approved_on": sent.approved_on},
+        files={} if sent.proof is None else {"proof": sent.proof},
+        headers=headers,
+    )
 
 
 def approval_url(carousel: str) -> str:
@@ -108,7 +124,9 @@ __all__ = [
     "ACCOUNT",
     "ANSWERS_URL",
     "FACTS",
+    "PROOF",
     "TOKEN",
+    "Given",
     "MadeWith",
     "answer",
     "approval_url",

@@ -36,10 +36,29 @@ const TOLD: ReadonlySet<string> = new Set([
   "insurer_approval_outdated",
   "insurer_approval_of_other_content",
   "insurer_approval_date_in_future",
+  "insurer_approval_too_many",
+  "insurer_proof_missing",
+  "insurer_proof_too_large",
+  "insurer_proof_of_another_kind",
+  "insurer_proof_unreadable",
   "carousel_made_before_publishing",
 ]);
 const TOO_OFTEN = "tooOften";
 const UNKNOWN = "unknown";
+
+/** What the API takes as the proof of an approval. */
+export const PROOF_KINDS = ["application/pdf", "image/png", "image/jpeg"];
+const PROOF_MEGABYTES = 5;
+const BYTES_PER_MEGABYTE = 1_048_576;
+
+/** Why a file cannot be the proof, before it is sent; null when it may. */
+export function proofProblem(file: File): string | null {
+  if (file.size > PROOF_MEGABYTES * BYTES_PER_MEGABYTE)
+    return "insurer_proof_too_large";
+  return PROOF_KINDS.includes(file.type)
+    ? null
+    : "insurer_proof_of_another_kind";
+}
 
 /** What only a new token solves. */
 export const TOKEN_PROBLEMS: ReadonlySet<string> = new Set([

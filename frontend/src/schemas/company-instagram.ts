@@ -29,6 +29,9 @@ const refusedTextSchema = z.object({
 });
 
 const insurerApprovalSchema = z.object({
+  id: z.string(),
+  /** The file that shows it; null when it cannot be read any more. */
+  proof: z.object({ name: z.string(), size: z.number() }).nullable(),
   insurer: z.string(),
   approver_name: z.string(),
   approver_role: z.string(),

@@ -153,6 +153,8 @@ export const API_ENDPOINTS = {
     `/api/carousels/${id}/company-instagram`,
   CAROUSEL_INSURER_APPROVAL: (id: string) =>
     `/api/carousels/${id}/company-instagram/insurer-approval`,
+  CAROUSEL_INSURER_PROOF: (id: string, approval: string) =>
+    `/api/carousels/${id}/company-instagram/insurer-approval/${approval}/proof`,
   COMPANIES: "/api/admin/companies",
   COMPANY_LIMITS: (key: string) => `/api/admin/companies/${key}/limits`,
   COMPANY_INVITATION: (key: string) => `/api/admin/companies/${key}/invitation`,

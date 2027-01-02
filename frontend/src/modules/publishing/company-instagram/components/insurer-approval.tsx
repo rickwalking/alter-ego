@@ -1,17 +1,18 @@
 "use client";
 
-import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { NeonButton } from "@/components/atoms/neon-button";
-import { NeonInput } from "@/components/atoms/neon-input";
+import { API_ENDPOINTS } from "@/constants/api";
 import { useInsurerApproval } from "../hooks/use-company-publication";
 import { errorKey } from "../refusals";
-import type { InsuredProps, InsurerApprovalProps } from "../types";
+import type { InsurerApprovalProps, RecordedProps } from "../types";
+import { ApprovalForm } from "./approval-form";
 
 /** The approval somebody recorded, and whether it still counts. */
 function Recorded({
+  projectId,
   insured,
-}: Readonly<InsuredProps>): React.ReactElement | null {
+}: Readonly<RecordedProps>): React.ReactElement | null {
   const t = useTranslations("companyInstagram.approval");
   const locale = useLocale();
   const { approval } = insured;
@@ -33,6 +34,15 @@ function Recorded({
       <p className="text-text-muted">
         {t("recordedBy", { name: approval.recorded_by })}
       </p>
+      {approval.proof && (
+        <a
+          download
+          href={API_ENDPOINTS.CAROUSEL_INSURER_PROOF(projectId, approval.id)}
+          className="inline-flex min-h-11 items-center break-all text-neon-cyan underline underline-offset-4"
+        >
+          {t("download", { name: approval.proof.name })}
+        </a>
+      )}
     </div>
   );
 }
@@ -46,8 +56,6 @@ export function InsurerApproval({
 }: Readonly<InsurerApprovalProps>): React.ReactElement {
   const t = useTranslations("companyInstagram.approval");
   const problems = useTranslations("companyInstagram.problems");
-  const [day, setDay] = useState("");
-  const [sure, setSure] = useState(false);
   const change = useInsurerApproval(projectId);
   const isGiven = insured.approval?.current === true;
   return (
@@ -58,7 +66,7 @@ export function InsurerApproval({
       <h3 className="text-sm font-semibold">{t("title")}</h3>
       {isGiven ? (
         <>
-          <Recorded insured={insured} />
+          <Recorded projectId={projectId} insured={insured} />
           <div>
             <NeonButton
               variant="ghost"
@@ -71,55 +79,16 @@ export function InsurerApproval({
           </div>
         </>
       ) : (
-        <form
-          method="post"
-          className="flex flex-col gap-3"
-          onSubmit={(event) => {
-            event.preventDefault();
-            change.mutate(
-              { content: insured.content, approved_on: day },
-              { onSettled: () => setSure(false) },
-            );
-          }}
-        >
-          <p className="text-sm text-text-muted">{t("covers")}</p>
-          <label className="flex flex-col gap-1 text-sm">
-            {t("day")}
-            <NeonInput
-              type="date"
-              required
-              className="h-11 w-44"
-              value={day}
-              onChange={({ target }) => setDay(target.value)}
-            />
-          </label>
-          <label className="flex min-h-11 cursor-pointer items-start gap-3 text-sm">
-            <input
-              type="checkbox"
-              checked={sure}
-              onChange={({ target }) => setSure(target.checked)}
-              className="mt-0.5 h-4 w-4 shrink-0 accent-neon-cyan"
-            />
-            {t("sure", {
-              name: insured.approver_name ?? "",
-              role: insured.approver_role ?? "",
-              insurer: insured.insurer ?? "",
-            })}
-          </label>
-          {publishes && (
-            <p className="text-sm text-neon-amber">{t("publishes")}</p>
-          )}
-          <div>
-            <NeonButton
-              type="submit"
-              className="min-h-11"
-              loading={change.isPending}
-              disabled={!sure || day === "" || unsaved}
-            >
-              {t("record")}
-            </NeonButton>
-          </div>
-        </form>
+        <>
+          <Recorded projectId={projectId} insured={insured} />
+          <ApprovalForm
+            insured={insured}
+            unsaved={unsaved}
+            publishes={publishes}
+            pending={change.isPending}
+            onRecord={(given) => change.mutate(given)}
+          />
+        </>
       )}
       {change.error && (
         <p role="alert" className="text-sm text-neon-red">

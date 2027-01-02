@@ -4375,7 +4375,12 @@
       "insurer_approval_missing": "Falta a aprovação da seguradora para este carrossel.",
       "insurer_approval_outdated": "O conteúdo ou os dados da empresa mudaram depois da aprovação da seguradora. Peça a aprovação de novo.",
       "insurer_approval_of_other_content": "O conteúdo mudou depois que você abriu esta página. Confira como ele está agora antes de registrar.",
-      "insurer_approval_date_in_future": "O dia da aprovação ainda não chegou. Confira a data."
+      "insurer_approval_date_in_future": "O dia da aprovação ainda não chegou. Confira a data.",
+      "insurer_approval_too_many": "Este carrossel já tem 10 aprovações registradas, o máximo. Faça um novo carrossel para pedir outra.",
+      "insurer_proof_missing": "Falta o comprovante da aprovação. Anexe o arquivo.",
+      "insurer_proof_too_large": "O arquivo passa de 5 MB. Anexe um menor.",
+      "insurer_proof_of_another_kind": "O arquivo não é um PDF, PNG ou JPEG inteiro. Anexe outro.",
+      "insurer_proof_unreadable": "O comprovante da aprovação não pode mais ser lido. Registre a aprovação de novo com o arquivo."
     },
     "facts": {
       "registration": "o registro na Susep",
@@ -4402,7 +4407,8 @@
       "record": "Registrar a aprovação",
       "given": "Aprovado por {name} ({role}, {insurer}) em {day}.",
       "recordedBy": "Registrado por {name}.",
-      "withdraw": "Retirar a aprovação"
+      "withdraw": "Retirar a aprovação",
+      "download": "Baixar o comprovante: {name}"
     },
     "confirm": {
       "title": "Publicar em @{name}?",
@@ -4410,6 +4416,13 @@
       "consequence": "O post fica público no Instagram em cerca de um minuto. O estúdio não consegue apagá-lo depois: só pelo aplicativo do Instagram.",
       "yes": "Publicar",
       "no": "Voltar"
+    },
+    "proof": {
+      "label": "Comprovante da aprovação",
+      "choose": "Anexar arquivo",
+      "change": "Trocar arquivo",
+      "accepts": "A resposta da seguradora em PDF, PNG ou JPEG, com até 5 MB. Um e-mail pode ser salvo como PDF ou em uma captura de tela.",
+      "privacy": "Não inclua dados pessoais de clientes. O arquivo fica guardado como foi enviado, só para quem pode ver este carrossel, e o estúdio não confere o que ele diz."
     }
   }
 }

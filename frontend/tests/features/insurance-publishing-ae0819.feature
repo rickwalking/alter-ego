@@ -18,8 +18,18 @@ Feature: An insurance company publishes what was checked, and nobody publishes b
   Scenario: Record the insurer's approval
     Given a carousel nobody at the insurer approved yet
     Then the page says who has to approve it and what the approval covers
-    When the person enters the day, confirms and records it
+    When the person enters the day, attaches the proof, confirms and records it
     Then the content the page showed is approved and can be published
+
+  Scenario: The proof of the approval
+    Given the form of the approval
+    Then it says which files are taken, how to save an email as one, and to leave out data of customers
+    And it does not say that the studio checked the file
+    And a recorded approval leads to its file
+
+  Scenario: A file that cannot be the proof
+    When the file is missing, too large or of another kind
+    Then the page says so, and nothing is recorded
 
   Scenario: The approval does not count any more
     Given an approval, and a content that changed after it

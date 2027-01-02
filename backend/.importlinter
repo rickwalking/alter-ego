@@ -938,6 +938,7 @@ forbidden_modules =
     rag_backend.modules.company_channels.outcomes
     rag_backend.modules.company_channels.pictures
     rag_backend.modules.company_channels.posting
+    rag_backend.modules.company_channels.proofs
     rag_backend.modules.company_channels.publications
     rag_backend.modules.company_channels.readiness
     rag_backend.modules.company_channels.renewals

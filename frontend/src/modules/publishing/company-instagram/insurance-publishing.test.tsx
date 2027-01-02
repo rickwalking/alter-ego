@@ -16,6 +16,8 @@ const COPY = pt.companyInstagram;
 const URL = "*/api/carousels/p-1/company-instagram";
 const CREATED = "c-000000000001";
 const APPROVAL = {
+  id: "a-1",
+  proof: { name: "email.pdf", size: 9 },
   insurer: "Seguradora de Teste",
   approver_name: "Pessoa de Teste",
   approver_role: "Compliance",
@@ -61,6 +63,15 @@ let published: number;
 const button = (name: string): HTMLElement =>
   screen.getByRole("button", { name });
 
+const file = (type: string): File =>
+  new File(["conteúdo"], "email.pdf", { type });
+
+function attach(chosen: File): void {
+  fireEvent.change(screen.getByLabelText(COPY.proof.label, { exact: false }), {
+    target: { files: [chosen] },
+  });
+}
+
 function show(company = CREATED): void {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false } },
@@ -97,7 +108,12 @@ beforeEach(() => {
       return HttpResponse.json(stored, { status: 202 });
     }),
     http.post(`${URL}/insurer-approval`, async ({ request }) => {
-      recorded.push(await request.json());
+      const form = await request.formData();
+      recorded.push([
+        form.get("content"),
+        form.get("approved_on"),
+        form.has("proof"),
+      ]);
       stored = APPROVED;
       return HttpResponse.json(stored, { status: 201 });
     }),
@@ -193,16 +209,46 @@ describe("the carousel of an insurance company", () => {
         name: /Pessoa de Teste \(Compliance, Seguradora de Teste\)/,
       }),
     );
+    expect(button(COPY.approval.record)).toBeDisabled();
+    attach(file("application/pdf"));
+    expect(screen.getByText("email.pdf")).toBeVisible();
     await userEvent.click(button(COPY.approval.record));
     expect(
       await screen.findByText(
         "Aprovado por Pessoa de Teste (Compliance, Seguradora de Teste) em 2 de janeiro de 2027.",
       ),
     ).toBeVisible();
-    expect(recorded).toEqual([
-      { content: "hash-1", approved_on: "2027-01-02" },
-    ]);
+    expect(recorded).toEqual([["hash-1", "2027-01-02", true]]);
+    expect(
+      screen.getByRole("link", { name: "Baixar o comprovante: email.pdf" }),
+    ).toHaveAttribute(
+      "href",
+      "/api/carousels/p-1/company-instagram/insurer-approval/a-1/proof",
+    );
     expect(button(COPY.carousel.now)).toBeEnabled();
+  });
+
+  // Scenario: The proof of the approval
+  // Scenario: A file that cannot be the proof
+  it("says what is taken, and refuses another file", async () => {
+    stored = WAITS;
+    show();
+    expect(await screen.findByText(COPY.proof.accepts)).toBeVisible();
+    expect(screen.getByText(COPY.proof.privacy)).toBeVisible();
+    attach(file("application/pdf"));
+    attach(file("text/html"));
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      COPY.problems.insurer_proof_of_another_kind,
+    );
+    expect(screen.queryByText("email.pdf")).toBeNull();
+    const large = file("image/jpeg");
+    Object.defineProperty(large, "size", { value: 5 * 1024 * 1024 + 1 });
+    attach(large);
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      COPY.problems.insurer_proof_too_large,
+    );
+    attach(file("image/jpeg"));
+    expect(screen.queryByRole("alert")).toBeNull();
   });
 
   // Scenario: The approval does not count any more
@@ -227,6 +273,7 @@ describe("the carousel of an insurance company", () => {
     fireEvent.change(screen.getByLabelText(COPY.approval.day), {
       target: { value: "2027-01-02" },
     });
+    attach(file("image/png"));
     await userEvent.click(screen.getByRole("checkbox"));
     await userEvent.click(button(COPY.approval.record));
     expect(await screen.findByRole("alert")).toHaveTextContent(

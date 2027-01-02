@@ -69,14 +69,6 @@ class ScheduleRequest:
 
 
 @dataclass(frozen=True)
-class InsurerApprovalRequest:
-    """The ``content`` the page showed, and the day the insurer approved it."""
-
-    content: str
-    approved_on: date
-
-
-@dataclass(frozen=True)
 class AccountResponse:
     """The account a token is for."""
 
@@ -153,9 +145,22 @@ class RefusedTextResponse:
 
 
 @dataclass(frozen=True)
-class GivenApprovalResponse:
-    """An approval somebody recorded; ``current`` unless the content changed since."""
+class ProofResponse:
+    """The file of an approval; nobody here read it."""
 
+    name: str
+    size: int
+
+
+@dataclass(frozen=True)
+class GivenApprovalResponse:
+    """An approval somebody recorded.
+
+    ``current`` unless the content changed since or its ``proof`` cannot be read.
+    """
+
+    id: str
+    proof: ProofResponse | None
     insurer: str
     approver_name: str
     approver_role: str
@@ -191,13 +196,17 @@ class InsuredResponse:
             approval=None
             if row is None
             else GivenApprovalResponse(
+                id=row.id,
+                proof=ProofResponse(row.proof_name, row.proof_size)
+                if found.has_proof
+                else None,
                 insurer=row.insurer,
                 approver_name=row.approver_name,
                 approver_role=row.approver_role,
                 approved_on=row.approved_on,
                 recorded_by=row.recorded_by_name,
                 recorded_at=aware(row.recorded_at),
-                current=row.content_hash == found.content_hash,
+                current=found.has_proof and row.content_hash == found.content_hash,
             ),
         )
 
@@ -249,7 +258,6 @@ __all__ = [
     "CompanyRefusal",
     "ConnectRequest",
     "ConnectionResponse",
-    "InsurerApprovalRequest",
     "PublicationResponse",
     "ScheduleRequest",
     "TokenRequest",

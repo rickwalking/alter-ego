@@ -7,7 +7,16 @@ from __future__ import annotations
 
 from datetime import date, datetime
 
-from sqlalchemy import Boolean, Date, DateTime, ForeignKey, Integer, String, Text
+from sqlalchemy import (
+    Boolean,
+    Date,
+    DateTime,
+    ForeignKey,
+    Integer,
+    LargeBinary,
+    String,
+    Text,
+)
 from sqlalchemy.orm import Mapped, mapped_column
 from sqlalchemy.sql import func
 
@@ -20,6 +29,7 @@ _ACCOUNT_LENGTH = 64
 _NAME_LENGTH = 255
 _CODE_LENGTH = 64
 _HASH_LENGTH = 64
+_KIND_LENGTH = 32
 
 
 class CompanyChannelModel(Base):
@@ -121,6 +131,7 @@ class InsurerApprovalModel(Base):
 
     ``content_hash`` is of everything that goes out, so a changed text or picture leaves
     it behind. Rows are kept: a new approval is a new row, and one taken back is marked.
+    ``proof`` is the insurer's answer as it was sent. It is not loaded with the row.
     """
 
     __tablename__ = "company_insurer_approvals"
@@ -143,6 +154,11 @@ class InsurerApprovalModel(Base):
     recorded_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False
     )
+    proof: Mapped[bytes] = mapped_column(LargeBinary, nullable=False, deferred=True)
+    proof_sha256: Mapped[str] = mapped_column(String(_HASH_LENGTH), nullable=False)
+    proof_size: Mapped[int] = mapped_column(Integer, nullable=False)
+    proof_kind: Mapped[str] = mapped_column(String(_KIND_LENGTH), nullable=False)
+    proof_name: Mapped[str] = mapped_column(String(_NAME_LENGTH), nullable=False)
     withdrawn_by: Mapped[str | None] = mapped_column(String(_ID_LENGTH), nullable=True)
     withdrawn_at: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True), nullable=True

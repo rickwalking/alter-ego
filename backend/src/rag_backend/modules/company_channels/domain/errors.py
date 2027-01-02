@@ -74,6 +74,25 @@ class TimeRefusedError(ChannelError):
     """The time is past or too far ahead."""
 
 
+class ProofRefusedError(ChannelError):
+    """The file cannot be the proof of an approval; the code says why."""
+
+
+class ProofTooLargeError(ProofRefusedError):
+    """It is larger than one may be."""
+
+
+class ProofKindError(ProofRefusedError):
+    """Its content is damaged or of a kind that is not taken."""
+
+
+class ProofUnknownError(ChannelError):
+    """The company at work has no such file on this carousel."""
+
+    def __init__(self) -> None:
+        super().__init__(ERR_NOT_FOUND)
+
+
 __all__ = [
     "AccountRefusedError",
     "CarouselUnknownError",
@@ -84,5 +103,9 @@ __all__ = [
     "NotACompanyStudioError",
     "NotConnectedError",
     "NotPublishableError",
+    "ProofKindError",
+    "ProofRefusedError",
+    "ProofTooLargeError",
+    "ProofUnknownError",
     "TimeRefusedError",
 ]
