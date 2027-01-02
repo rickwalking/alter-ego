@@ -103,6 +103,16 @@ async def test_the_rest_of_the_plan_is_identical() -> None:
     assert updates["outline_in_revision"] == []
 
 
+async def test_the_named_slides_that_stayed_are_told() -> None:
+    # Scenario: The planner names the slides that stayed
+    updates = await plan_outline(_step(_Planner(2)), _state("Mude os slides 2 e 4"))
+    answer = answer_at(updates, PHASE_OUTLINE)
+    assert (answer["slides"], answer["stayed"]) == ([2], [4])
+    assert answer["outcome"] == RoundOutcome.PARTLY
+    updates = await plan_outline(_step(_Planner()), _state("Mude os slides 2 e 4"))
+    assert answer_at(updates, PHASE_OUTLINE)["stayed"] == []
+
+
 @pytest.mark.parametrize(
     ("wish", "changed"),
     [

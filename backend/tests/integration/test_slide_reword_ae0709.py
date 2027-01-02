@@ -95,7 +95,12 @@ async def test_a_suggestion_changes_only_the_words_and_saves_nothing(
     answer = await _ask(page, first)
     assert answer.status_code == 200, answer.text
     changed = f"Outra coisa{title.removeprefix(first)}"
-    assert answer.json() == {"before": first, "after": "Outra coisa", "text": changed}
+    assert answer.json() == {
+        "before": first,
+        "after": "Outra coisa",
+        "text": changed,
+        "other": None,
+    }
     assert await _stored_rows() == 0
     before = page.seen
     assert await page.load() == before

@@ -5,6 +5,7 @@ Gherkin: tests/features/picture_scope_ae0747.feature
 
 from __future__ import annotations
 
+from dataclasses import replace
 from pathlib import Path
 from unittest.mock import AsyncMock
 
@@ -284,3 +285,19 @@ def test_the_lines_of_the_details() -> None:
 def test_an_older_line_for_several_slides_is_read() -> None:
     details = "Escuro\n@slides 3,7: sem texto\n@slides 7: gente"
     assert wishes_of(details) == {3: "sem texto", 7: "sem texto. gente"}
+
+
+# Scenario: The texts are changed while the pictures are reviewed
+async def test_a_wish_for_other_texts_is_not_read_as_one_for_pictures(
+    ready: tuple[_Studio, CarouselProject],
+) -> None:
+    _, project = ready
+    await _decided(project, _revise("slide 2 azul"), PictureWish(pictures={2: "azul"}))
+    assert round_of(project.custom_visual_details) is not None
+    sent_back = replace(
+        _revise("Outro título no slide 3"),
+        structured_feedback={"target_phase": "content"},
+    )
+    assert await _decided(project, sent_back) == {}
+    assert round_of(project.custom_visual_details) is None
+    assert wishes_of(project.custom_visual_details) == {2: "azul"}

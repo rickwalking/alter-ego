@@ -224,6 +224,18 @@ async def test_nothing_changed_and_nothing_said(drafter: DraftingModel) -> None:
     assert _outcome(await state_of(engine)) == RoundOutcome.UNCHANGED
 
 
+async def test_named_slides_that_stayed_are_told(drafter: DraftingModel) -> None:
+    """Scenario: A named slide that did not change is told"""
+    writer = _Writer(slides=(2,))
+    engine = await _parked(drafter, writer)
+    await review(engine, _wish("Corrija os slides 2, 4 e 5. Não mexa no slide 3."))
+    answer = answer_at(await state_of(engine), PHASE_CONTENT)
+    assert writer.asked[0].named == {2, 4, 5}
+    assert list(answer["slides"]) == [2]
+    assert list(answer["stayed"]) == [4, 5]
+    assert answer["outcome"] == RoundOutcome.PARTLY
+
+
 async def test_a_part_that_was_not_done(drafter: DraftingModel) -> None:
     """Scenario: A part that was not done is told"""
     engine = await _parked(drafter, _Writer(slides=(2,), refused=True))

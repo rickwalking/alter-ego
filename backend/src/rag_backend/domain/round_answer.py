@@ -11,9 +11,10 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from enum import StrEnum
 
+from rag_backend.domain.agent_words import whole_words
+
 STATE_FIELD_ROUND_ANSWERS = "round_answers"
 _OUTCOME, _SAID, _NOTES = "outcome", "said", "notes"
-SAID_MAX_CHARS = 600
 
 
 class RoundOutcome(StrEnum):
@@ -34,12 +35,14 @@ class RoundOutcome(StrEnum):
 class RoundAnswer:
     """One answer: counted facts, and the agent's own words when it has any.
 
-    ``slides`` are the ones that changed; ``added`` and ``removed`` count sources.
+    ``slides`` are the ones that changed, ``stayed`` the ones the person named and that
+    did not; ``added`` and ``removed`` count sources.
     """
 
     outcome: RoundOutcome
     said: str = ""
     slides: tuple[int, ...] = ()
+    stayed: tuple[int, ...] = ()
     added: int = 0
     removed: int = 0
     notes: int = 0
@@ -48,8 +51,9 @@ class RoundAnswer:
         """The answer as JSON."""
         return {
             _OUTCOME: self.outcome.value,
-            _SAID: self.said[:SAID_MAX_CHARS],
+            _SAID: whole_words(self.said),
             "slides": list(self.slides),
+            "stayed": list(self.stayed),
             "added": self.added,
             "removed": self.removed,
             _NOTES: self.notes,
@@ -92,7 +96,6 @@ def with_answer(
 
 
 __all__ = [
-    "SAID_MAX_CHARS",
     "STATE_FIELD_ROUND_ANSWERS",
     "RoundAnswer",
     "RoundOutcome",

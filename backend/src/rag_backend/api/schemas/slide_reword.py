@@ -70,8 +70,8 @@ class RewordSlideRequest(DraftTokenBody):
             raise ValueError(_ERR_FEEDBACK)
         return self
 
-    def to_request(self) -> RewordRequest:
-        """The request in the editor's own terms."""
+    def to_request(self, fixed: frozenset[str] = frozenset()) -> RewordRequest:
+        """The request in the editor's own terms; ``fixed`` languages do not change."""
         chosen = self.selection
         return RewordRequest(
             slide_index=self.slide_index,
@@ -80,26 +80,41 @@ class RewordSlideRequest(DraftTokenBody):
             selection=Selection(chosen.start, chosen.end, chosen.words),
             wish=self.wish,
             feedback=self.feedback,
+            fixed=fixed,
         )
+
+
+class OtherLanguageSuggestion(BaseModel):
+    """The same change in the whole text of the other language."""
+
+    language: Language
+    before: str
+    after: str
+    text: str
 
 
 class SlideSuggestionResponse(BaseModel):
     """Other words for a place; nothing is saved.
 
     ``before`` and ``after`` show bold between two asterisks. ``text`` is the whole
-    text with the new words, to be saved like any edit when they are accepted.
+    text with the new words, to be saved like any edit when they are accepted. ``other``
+    is to be saved with it, and null when the other language stays as it is.
     """
 
     before: str
     after: str
     text: str
+    other: OtherLanguageSuggestion | None = None
 
     @classmethod
     def of(cls, suggestion: Suggestion) -> Self:
         """The response for ``suggestion``."""
-        return cls(
-            before=suggestion.before, after=suggestion.after, text=suggestion.text
-        )
+        return cls.model_validate(suggestion, from_attributes=True)
 
 
-__all__ = ["RewordSlideRequest", "SelectionBody", "SlideSuggestionResponse"]
+__all__ = [
+    "OtherLanguageSuggestion",
+    "RewordSlideRequest",
+    "SelectionBody",
+    "SlideSuggestionResponse",
+]

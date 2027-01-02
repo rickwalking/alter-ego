@@ -6,6 +6,7 @@ Gherkin: tests/features/text_changes_ae0777.feature
 from __future__ import annotations
 
 import json
+from dataclasses import replace
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
@@ -86,6 +87,31 @@ def test_one_language_alone_is_refused() -> None:
     assert _changed(_parsed(changes=_BOTH[:1], one_language=True)) == {
         (2, "pt", "body"): "Outro texto."
     }
+
+
+# Scenario: The writer is asked once about a slide it left out
+def test_a_named_slide_left_out_is_asked_about() -> None:
+    request = replace(_REQUEST, named=frozenset({2, 3}))
+    with pytest.raises(AnswerRefusedError) as refused:
+        _parsed(request, changes=_BOTH)
+    assert "3" in refused.value.repair
+    assert "slide 2" not in refused.value.repair
+    raw = json.dumps({"changes": _BOTH})
+    assert len(parse_text_revision(request, raw, strict=False).changes) == 2
+
+
+@pytest.mark.parametrize(
+    "answer", [{"changes": _BOTH, "stayed": [3]}, {"changes": []}, {"anew": True}]
+)
+def test_an_answer_that_speaks_for_every_slide_is_taken(
+    answer: dict[str, object],
+) -> None:
+    request = replace(_REQUEST, named=frozenset({2, 3}))
+    _parsed(request, **{"changes": _BOTH, **answer})
+
+
+def test_the_prompt_names_the_slides_of_the_wish() -> None:
+    assert "2, 3" in text_revision_prompt(replace(_REQUEST, named=frozenset({3, 2})))
 
 
 def test_a_text_without_another_language_may_change_alone() -> None:

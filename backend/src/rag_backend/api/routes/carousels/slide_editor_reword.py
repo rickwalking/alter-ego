@@ -22,6 +22,7 @@ from rag_backend.api.schemas.slide_reword import (
     RewordSlideRequest,
     SlideSuggestionResponse,
 )
+from rag_backend.domain.constants.carousel import LANGUAGE_PT
 from rag_backend.domain.constants.rate_limits import (
     RATE_LIMIT_SLIDE_REWORD,
     RATE_LIMIT_USER_STATE,
@@ -66,7 +67,9 @@ async def reword_slide(
         opened = await editor.drafts.open()
         if opened.token != body.to_token():
             raise DraftChangedError
-        rewording = start_rewording(editor.deck, opened.slides, body.to_request())
+        fixed = frozenset({LANGUAGE_PT} if editor.mark.texts_final else ())
+        asked = body.to_request(fixed)
+        rewording = start_rewording(editor.deck, opened.slides, asked)
         writer = await slide_writer(
             editor.db, str(editor.deck.project.id), str(editor.user.id)
         )

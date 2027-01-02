@@ -29,6 +29,7 @@ from rag_backend.domain.constants.carousel_workflow import (
     PHASE_IMAGES,
     REVIEW_ACTION_REVISE,
     STRUCTURED_FEEDBACK_PICTURE_SLIDES_KEY,
+    STRUCTURED_FEEDBACK_TARGET_PHASE_KEY,
 )
 from rag_backend.domain.constants.workflow_state_fields import (
     STATE_FIELD_IMAGE_ASSETS,
@@ -132,6 +133,16 @@ def _ticked(params: ResumeWorkflowInput) -> frozenset[int]:
     return frozenset(raw) if isinstance(raw, list) else frozenset()
 
 
+def _wish_of(params: ResumeWorkflowInput) -> str:
+    """What is asked of the pictures; empty for a decision or a wish about the texts."""
+    target = (params.structured_feedback or {}).get(
+        STRUCTURED_FEEDBACK_TARGET_PHASE_KEY, PHASE_IMAGES
+    )
+    if params.action != REVIEW_ACTION_REVISE or target != PHASE_IMAGES:
+        return ""
+    return (params.feedback or "").strip()
+
+
 class DrawnProject(Protocol):
     """The row that holds what the pictures are drawn with."""
 
@@ -154,9 +165,9 @@ async def decide_pictures(
     Any other decision ends the round.
     """
     params, prior = decision
-    note = (params.feedback or "").strip()
+    note = _wish_of(params)
     details = project.custom_visual_details
-    if params.action != REVIEW_ACTION_REVISE or not note:
+    if not note:
         if round_of(details) is not None:
             project.custom_visual_details = with_round(details, None)
         return with_answer(prior, PHASE_IMAGES, None)

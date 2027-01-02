@@ -35,7 +35,11 @@ def _shown(state: dict[str, object]) -> dict[str, object]:
 @pytest.mark.unit
 def test_the_answer_of_each_step_is_shown() -> None:
     answer = RoundAnswer(
-        outcome=RoundOutcome.PARTLY, said="Mudei o 2.", slides=(2,), notes=1
+        outcome=RoundOutcome.PARTLY,
+        said="Mudei o 2.",
+        slides=(2,),
+        stayed=(4,),
+        notes=1,
     )
     state = {"project_id": "p", **with_answer({}, PHASE_OUTLINE, answer)}
 
@@ -44,6 +48,7 @@ def test_the_answer_of_each_step_is_shown() -> None:
             "outcome": "partly",
             "said": "Mudei o 2.",
             "slides": [2],
+            "stayed": [4],
             "added": 0,
             "removed": 0,
         }
