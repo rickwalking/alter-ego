@@ -66,7 +66,6 @@ export const companyPublicationSchema = z.object({
 });
 
 export type RefusedText = z.infer<typeof refusedTextSchema>;
-export type InsurerApproval = z.infer<typeof insurerApprovalSchema>;
 export type Insured = z.infer<typeof insuredSchema>;
 export type InstagramAccount = z.infer<typeof instagramAccountSchema>;
 export type CompanyInstagram = z.infer<typeof companyInstagramSchema>;

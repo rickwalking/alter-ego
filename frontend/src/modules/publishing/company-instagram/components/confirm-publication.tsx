@@ -34,7 +34,7 @@ export function ConfirmPublication({
                 className="aspect-[4/5] w-24 shrink-0 rounded object-cover"
               />
             )}
-            <span className="line-clamp-5 min-w-0 whitespace-pre-line break-words text-text-primary">
+            <span className="line-clamp-5 min-w-0 self-start whitespace-pre-line break-words text-text-primary">
               {caption}
             </span>
           </span>

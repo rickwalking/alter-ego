@@ -1,12 +1,12 @@
 # AE-0819 — Check claims and the insurer's approval right before publishing
 
-Status: Intake
+Status: In Development
 Tier: T2
 Priority: Medium
 Type: Feature
-Area: Backend
+Area: Backend, Frontend
 Owner: Unassigned
-Branch: TBD
+Branch: feat/ae-0819-insurance-publishing
 Created: 2027-01-02
 Updated: 2027-01-02
 
@@ -24,6 +24,8 @@ AE-0818 lets a company connect its account. A company with claim rules is refuse
 - The insurer's approval tied to the exact content: another content needs another approval.
 - The refusal in plain words, with the place in the text.
 - Then, and only then, the door for these companies in `ensure_company_may_publish`.
+- The question about insurance when a studio is set up, and the facts it needs.
+- A question before a carousel becomes public on the company's account.
 
 ## Non-Goals
 
@@ -32,32 +34,48 @@ AE-0818 lets a company connect its account. A company with claim rules is refuse
 
 ## Acceptance Criteria
 
-- [ ] WHEN a saved text breaks a claim rule THEN the carousel SHALL NOT be published, and the page SHALL say where.
-- [ ] WHEN the content changed after the insurer's approval THEN the carousel SHALL NOT be published until it is approved again.
-- [ ] WHEN the check cannot be done THEN nothing SHALL be published.
-- [ ] WHEN a post is planned or automatic THEN the same checks SHALL run at the moment it goes out.
-- [ ] WHEN both hold THEN a company with claim rules SHALL publish like the others.
+- [x] WHEN a saved text breaks a claim rule THEN the carousel SHALL NOT be published, and the page SHALL say where.
+- [x] WHEN the content changed after the insurer's approval THEN the carousel SHALL NOT be published until it is approved again.
+- [x] WHEN the check cannot be done THEN nothing SHALL be published.
+- [x] WHEN a post is planned or automatic THEN the same checks SHALL run at the moment it goes out.
+- [x] WHEN both hold THEN a company with claim rules SHALL publish like the others.
+- [x] WHEN a picture or the cover changed after the approval THEN another approval SHALL be needed.
+- [x] WHEN a fact of an insurance company is missing THEN it SHALL be refused, and the page SHALL name the fact.
+- [x] WHEN a studio is set up THEN it SHALL be asked whether it sells or advertises insurance, and a yes SHALL give it the insurance rules.
+- [x] WHEN a no does not fit the description or a carousel THEN the question SHALL be asked again.
+- [x] WHEN a studio never answered THEN it SHALL NOT publish.
+- [x] WHEN a person publishes now, tries again, or turns automatic publishing on THEN the page SHALL ask first.
 
 ## Gherkin Scenarios
 
-- To be written first, as `backend/tests/features/publication_recheck_ae0819.feature`.
+- `backend/tests/features/insurance_publishing_ae0819.feature`
+- `frontend/tests/features/insurance-publishing-ae0819.feature`
 
 ## Implementation Plan
 
-- To be planned. The place for the check is `modules/company_channels/readiness.py`, which already looks at a fingerprint of the content right before the post.
+- `modules/company_channels/readiness.py` looks at the content when a person asks, when the worker starts a post and right before the last call. The check of the claims and the approval is part of it (`insured.py`).
+- The studio's answer becomes the profile (`studio_companies/domain/profile.py`).
 
 ## Decision Log
 
 - 2027-01-02: split from AE-0818. Until this is done, companies with claim rules may connect and not publish.
+- 2027-01-02: `review_hash` of the starter kit covers the standard texts of a listed company, in both languages, and no carousel. It stays as one of the facts such a company needs; the approval of a carousel is a new table.
+- 2027-01-02: one approval covers the drawn slides and their texts in both languages, the caption and the facts of the company. It does not cover the LinkedIn texts, the blog post and the PDF, which do not go out here. The claim rules do read the LinkedIn texts.
+- 2027-01-02: a person of the company records the approval and names who gave it. The studio cannot verify it.
+- 2027-01-02: an automatic post waits for the approval; recording it then publishes, and the page says so before.
+- 2027-01-02: the label and the signature a person puts on a slide were not read by the claim rules. Now they are, in the final review too.
+- 2027-01-02: an insurance studio keeps the texts of the prompts for studios and gets the rules, sources, banned phrases and footer of the shipped insurance profile.
 
 ## Progress Log
 
-- 2027-01-02: written, not started.
+- 2027-01-02: written.
+- 2027-01-02: built.
 
 ## Files Touched
 
-- None yet.
+- `backend/src/rag_backend/modules/{company_channels,business_profile,studio_companies}`, `claims_gate.py`, `slide_look.py`, one migration
+- `frontend/src/modules/{publishing/company-instagram,studio-companies}`, the review page, the texts
 
 ## Test Evidence
 
-- None yet.
+- `.agent/reports/AE-0819.dev-summary.md`

@@ -46,8 +46,10 @@ one app the single point where all companies stop.
   connection it has nothing to give. There is no fallback to turn off.
 - `ensure_profile_can_publish`, the guard of the owner's way out, still refuses every company's carousel. The new guard,
   `ensure_carousel_may_go_out`, opens only for a company's own carousel, and says nothing about the channel.
-- A company whose profile checks claims or needs an insurer's approval may connect and not publish, until the saved texts
-  are checked again right before publishing (AE-0819).
+- A company whose profile checks claims or needs an insurer's approval publishes when the
+  rules, which are code, find nothing in the saved texts and a person of the company recorded the insurer's approval of
+  exactly this content (`company_insurer_approvals`). Both are looked at again right before the post, and a check that
+  cannot be done refuses it. A studio that never said whether it sells insurance does not publish (AE-0819).
 - Instagram fetches the pictures from an address with a key of 256 random bits, which works for an hour at most and only
   while that approved carousel is being published. Only the hash of the key is stored. The carousel does not become public.
 - The worker is a loop in the backend, like the autopilot's. A row is claimed before anything is sent, so two processes
