@@ -5,10 +5,15 @@ HTTP routers stay off the facade, as in the other modules.
 """
 
 from rag_backend.modules.studio_companies.companies import OpenCompany, room_for_person
+from rag_backend.modules.studio_companies.documents import company_passages
 from rag_backend.modules.studio_companies.domain.errors import (
     AutopilotNotAllowedError,
     CompanyEnteredError,
     CompanyUnknownError,
+    DocumentKindError,
+    DocumentRefusedError,
+    DocumentTooLargeError,
+    DocumentUnknownError,
     InvitationNotValidError,
     LimitReachedError,
     NoAnswersError,
@@ -16,6 +21,7 @@ from rag_backend.modules.studio_companies.domain.errors import (
     RubricUnknownError,
     StudioCompanyError,
 )
+from rag_backend.modules.studio_companies.domain.passages import Wanted
 from rag_backend.modules.studio_companies.gate import open_for_admin, open_for_member
 from rag_backend.modules.studio_companies.limits import (
     ensure_autopilot,
@@ -29,6 +35,10 @@ __all__ = [
     "AutopilotNotAllowedError",
     "CompanyEnteredError",
     "CompanyUnknownError",
+    "DocumentKindError",
+    "DocumentRefusedError",
+    "DocumentTooLargeError",
+    "DocumentUnknownError",
     "InvitationNotValidError",
     "LimitReachedError",
     "NoAnswersError",
@@ -36,6 +46,8 @@ __all__ = [
     "PeopleLimitError",
     "RubricUnknownError",
     "StudioCompanyError",
+    "Wanted",
+    "company_passages",
     "ensure_autopilot",
     "may_use_autopilot",
     "open_for_admin",

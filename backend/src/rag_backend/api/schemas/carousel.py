@@ -58,7 +58,8 @@ class CarouselProjectCreate(ServerOwnedProfile, ContentModeRequestFields):
     draws it; left out or null, the studio's own template does. pictures is what the
     slides of a company show: the drawings of the design (also when left out), or
     generated pictures in image_style. cover is the photo a company kept for slide 1;
-    left out or null, the design makes it as always.
+    left out or null, the design makes it as always. company_documents is whether the
+    research may use the documents of the company; the personal studio has none.
     """
 
     topic: str = Field(..., min_length=1, max_length=500)
@@ -78,6 +79,7 @@ class CarouselProjectCreate(ServerOwnedProfile, ContentModeRequestFields):
     visual_template: DesignFamily | None = None
     pictures: PictureChoice | None = None
     cover: PictureName | None = None
+    company_documents: bool = True
 
     @field_validator("theme")
     @classmethod

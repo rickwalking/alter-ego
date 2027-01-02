@@ -6,6 +6,13 @@ from rag_backend.domain.constants.carousel_rubric import ERR_RUBRIC_NOT_FOUND
 from rag_backend.modules.studio_companies.constants import (
     ERR_COMPANY_ENTERED,
     ERR_COMPANY_UNKNOWN,
+    ERR_DOCUMENT_KIND,
+    ERR_DOCUMENT_NO_TEXT,
+    ERR_DOCUMENT_TOO_LARGE,
+    ERR_DOCUMENT_TOO_LONG,
+    ERR_DOCUMENT_UNKNOWN,
+    ERR_DOCUMENT_UNREADABLE,
+    ERR_DOCUMENTS,
     ERR_INVITATION,
     ERR_NO_ANSWERS,
     ERR_NO_AUTOPILOT,
@@ -87,10 +94,64 @@ class RubricLimitError(StudioCompanyError):
     code = ERR_RUBRICS
 
 
+class DocumentLimitError(StudioCompanyError):
+    """The company has all the documents it may have."""
+
+    code = ERR_DOCUMENTS
+
+
+class DocumentUnknownError(StudioCompanyError):
+    """The company has no such document."""
+
+    code = ERR_DOCUMENT_UNKNOWN
+
+
+class DocumentRefusedError(StudioCompanyError):
+    """The file cannot become a document; each kind of reason has its own code."""
+
+
+class DocumentTooLargeError(DocumentRefusedError):
+    """The file has more bytes than fit."""
+
+    code = ERR_DOCUMENT_TOO_LARGE
+
+
+class DocumentKindError(DocumentRefusedError):
+    """The content is of no accepted kind, or not what the name says."""
+
+    code = ERR_DOCUMENT_KIND
+
+
+class DocumentTooLongError(DocumentRefusedError):
+    """It has more pages or more text than fit."""
+
+    code = ERR_DOCUMENT_TOO_LONG
+
+
+class DocumentUnreadableError(DocumentRefusedError):
+    """It is broken, locked, or takes too long to read."""
+
+    code = ERR_DOCUMENT_UNREADABLE
+
+
+class DocumentWithoutTextError(DocumentRefusedError):
+    """It was read and has no words, like a scanned page."""
+
+    code = ERR_DOCUMENT_NO_TEXT
+
+
 __all__ = [
     "AutopilotNotAllowedError",
     "CompanyEnteredError",
     "CompanyUnknownError",
+    "DocumentKindError",
+    "DocumentLimitError",
+    "DocumentRefusedError",
+    "DocumentTooLargeError",
+    "DocumentTooLongError",
+    "DocumentUnknownError",
+    "DocumentUnreadableError",
+    "DocumentWithoutTextError",
     "InvitationNotValidError",
     "LimitReachedError",
     "NoAnswersError",
