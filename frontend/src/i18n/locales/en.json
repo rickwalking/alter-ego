@@ -2869,7 +2869,7 @@
       "label": "Use the company's documents",
       "on": "{count, plural, one {The research looks for the topic in the company's document.} other {The research looks for the topic in the company's # documents.}}",
       "off": "This carousel is researched without the company's documents.",
-      "link": "See and send documents (opens in another tab)"
+      "link": "See and send documents (opens in a new tab)"
     }
   },
   "privacy": {

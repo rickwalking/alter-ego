@@ -11,13 +11,9 @@ import {
   companyDocumentsSchema,
   type CompanyDocument,
 } from "@/schemas/company-documents";
+import type { NewCompanyDocument } from "./types";
 
 const KEY = ["company-documents"] as const;
-
-interface NewDocument {
-  file: File;
-  title: string;
-}
 
 /**
  * The documents of the company at work. They are read again on the way back to the
@@ -37,7 +33,10 @@ export function useCompanyDocuments() {
 export function useSendCompanyDocument() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ file, title }: NewDocument): Promise<CompanyDocument> => {
+    mutationFn: ({
+      file,
+      title,
+    }: NewCompanyDocument): Promise<CompanyDocument> => {
       const form = new FormData();
       form.append("file", file);
       form.append("title", title);

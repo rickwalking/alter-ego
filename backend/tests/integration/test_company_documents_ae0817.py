@@ -10,7 +10,6 @@ from uuid import uuid4
 
 import pytest
 from httpx import AsyncClient, Response
-from rag_backend.domain.models import Document
 from sqlalchemy import select
 
 from rag_backend.api.middleware.rate_limiting import limiter
@@ -22,7 +21,7 @@ from rag_backend.application.services.carousel.research_sources import (
     first_research,
 )
 from rag_backend.domain.company_documents import is_company_document
-from rag_backend.domain.models import UserRole
+from rag_backend.domain.models import Document, UserRole
 from rag_backend.domain.models.research_judgement import (
     ResearchToJudge,
     ResearchWish,

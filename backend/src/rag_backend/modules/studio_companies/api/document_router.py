@@ -17,7 +17,7 @@ from fastapi import APIRouter, Depends, Form, Request, UploadFile, status
 from rag_backend.api.dependencies.auth import require_editor_or_admin
 from rag_backend.api.middleware.rate_limiting import limiter
 from rag_backend.modules.studio_companies.api.dependencies import CompanyWork
-from rag_backend.modules.studio_companies.api.document_schemas import (
+from rag_backend.modules.studio_companies.api.schemas import (
     CompanyDocumentResponse,
     CompanyDocumentsResponse,
 )
