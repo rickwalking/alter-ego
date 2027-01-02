@@ -206,14 +206,15 @@ def test_a_missing_contract_has_no_look() -> None:
     assert not takes_full_pictures(_project("news_analysis", 7, "unknown_v9"))
 
 
-def test_the_contracts_differ_only_in_pictures_and_look() -> None:
+def test_the_contracts_differ_only_in_pictures_look_and_cover_text() -> None:
     folder = Path("src/rag_backend/agents/skills/carousel-pipeline/contracts")
     later = {"news_analysis": 7, "pov": 9, "educational": 8}
     for mode, earlier in EARLIER.items():
         new = project_policy(_project(mode, later[mode]))
         old = project_policy(_project(mode, later[mode], earlier))
         assert (folder / f"{new.version}.yaml").is_file()
-        assert new.copy_budgets == old.copy_budgets
+        cover = {"intro_subtitle": new.copy_budgets["intro_subtitle"]}
+        assert new.copy_budgets == {**old.copy_budgets, **cover}
         assert new.rule_severities == old.rule_severities
         assert [slide.role for slide in new.slides] == [s.role for s in old.slides]
 

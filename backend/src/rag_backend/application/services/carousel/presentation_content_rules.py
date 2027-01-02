@@ -4,9 +4,9 @@ Each rule mirrors one objective item of the contract's ``quality_rubric`` and is
 active only when the loaded policy declares a severity for its code (v2+), so a
 v1 project keeps its legacy semantics:
 
-- ``body_empty``: the slide renders only its heading. Intro needs a body;
-  content needs a body or a filled features list; summary/closing need a body
-  or their items. The CTA is exempt through the policy's casing exemptions.
+- ``body_empty``: the slide renders only its heading. Content needs a body or a
+  filled features list; summary/closing need a body or their items. The CTA, and
+  the intro of the newer contracts, are exempt through the policy's exemptions.
 - ``closing_actions_missing``: a closing slide has fewer than 3 complete actions.
 - ``summary_points_missing``: a summary slide has fewer than 3 complete points.
 - ``points_count_false``: a heading or main text says how many points there are, and
@@ -41,6 +41,7 @@ from rag_backend.domain.constants.carousel import (
     LANGUAGE_EN,
     SLIDE_TYPE_CLOSING,
     SLIDE_TYPE_CONTENT,
+    SLIDE_TYPE_INTRO,
     SLIDE_TYPE_SUMMARY,
 )
 from rag_backend.domain.constants.carousel_presentation import (
@@ -156,6 +157,13 @@ def rule_active(policy: CarouselPresentationPolicy, code: str, slide_type: str) 
         return False
     rule = policy.casing_rule(code)
     return rule is None or rule.applies_to(slide_type)
+
+
+def may_lack_body(policy: CarouselPresentationPolicy, slide_type: str) -> bool:
+    """Whether this slide is drawn without a body: a cover, if its contract says so."""
+    return slide_type == SLIDE_TYPE_INTRO and not rule_active(
+        policy, VIOLATION_BODY_EMPTY, slide_type
+    )
 
 
 def _violation(

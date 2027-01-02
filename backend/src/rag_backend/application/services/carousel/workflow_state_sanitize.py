@@ -6,25 +6,14 @@ import json
 from collections.abc import Mapping
 from dataclasses import dataclass
 
-from rag_backend.application.services.carousel.malformed_draft_builders import (
-    _truncate_visible_copy,
-)
 from rag_backend.application.services.carousel.outline_normalize import (
     OUTLINE_FIELD_KEY_POINTS,
     OUTLINE_FIELD_TITLE,
     OUTLINE_FIELD_TLDR,
     normalize_editorial_outline,
 )
-from rag_backend.application.services.carousel.presentation_policy import (
-    CarouselPresentationPolicy,
-    load_presentation_policy,
-)
 from rag_backend.application.services.carousel.presentation_review import (
     build_presentation_review_updates,
-)
-from rag_backend.application.services.carousel.presentation_validation_fields import (
-    body_budget_for_slide_type,
-    heading_budget_for_slide_type,
 )
 from rag_backend.application.services.carousel.visible_copy_sanitize import (
     sanitize_visible_copy,
@@ -43,7 +32,6 @@ _STATE_POLICY_VERSION = "presentation_policy_version"
 _PRESENTATION_PT_KEY = "presentation_pt"
 _PRESENTATION_EN_KEY = "presentation_en"
 _DRAFT_TEXT_KEY = "draft_text"
-_SLIDE_TYPE_KEY = "slide_type"
 _STRUCTURED_LIST_FIELDS = ("features", "summary_points", "actions", ADDED_KEY)
 _STRUCTURED_ITEM_TEXT_FIELDS = ("title", "body")
 _PRESENTATION_TEXT_FIELDS = (
@@ -55,80 +43,34 @@ _PRESENTATION_TEXT_FIELDS = (
     "creator_website",
     CLOSING_LINE_KEY,
 )
-_NO_BUDGET = ""
-_BUDGET_KEY_SUMMARY_POINT_TITLE = "summary_point_title"
-_BUDGET_KEY_SUMMARY_POINT_BODY = "summary_point_body"
-_BUDGET_KEY_FEATURE_TITLE = "feature_title"
-_BUDGET_KEY_FEATURE_BODY = "feature_body"
-_BUDGET_KEY_CLOSING_ACTION_TITLE = "closing_action_title"
-_BUDGET_KEY_CLOSING_ACTION_BODY = "closing_action_body"
-_STRUCTURED_BUDGET_KEYS: dict[str, tuple[str, str]] = {
-    "summary_points": (_BUDGET_KEY_SUMMARY_POINT_TITLE, _BUDGET_KEY_SUMMARY_POINT_BODY),
-    "features": (_BUDGET_KEY_FEATURE_TITLE, _BUDGET_KEY_FEATURE_BODY),
-    "actions": (_BUDGET_KEY_CLOSING_ACTION_TITLE, _BUDGET_KEY_CLOSING_ACTION_BODY),
-    ADDED_KEY: (_NO_BUDGET, _NO_BUDGET),
-}
 
 
-def _sanitize_structured_items(
-    items: object,
-    *,
-    list_field: str,
-    policy: CarouselPresentationPolicy | None,
-) -> list[dict[str, object]]:
-    """Clean item copy; ``policy=None`` keeps the full text (no budget clamp)."""
+def _sanitize_structured_items(items: object) -> list[dict[str, object]]:
+    """Item copy cleaned and whole."""
     if not isinstance(items, list):
         return []
-    title_key, body_key = _STRUCTURED_BUDGET_KEYS[list_field]
-    title_budget = policy.copy_budgets.get(title_key) if policy else None
-    body_budget = policy.copy_budgets.get(body_key) if policy else None
-    sanitized: list[dict[str, object]] = []
-    for item in items:
-        if not isinstance(item, Mapping):
-            continue
-        row = dict(item)
-        title = sanitize_visible_copy(row.get("title"))
-        body = sanitize_visible_copy(row.get("body"))
-        if title_budget is not None:
-            title = _truncate_visible_copy(title, title_budget.max_characters)
-        if body_budget is not None:
-            body = _truncate_visible_copy(body, body_budget.max_characters)
-        row["title"] = title
-        row["body"] = body
-        sanitized.append(row)
-    return sanitized
+    return [
+        {
+            **item,
+            **{
+                field: sanitize_visible_copy(item.get(field))
+                for field in _STRUCTURED_ITEM_TEXT_FIELDS
+            },
+        }
+        for item in items
+        if isinstance(item, Mapping)
+    ]
 
 
-def _sanitize_presentation_payload(
-    payload: Mapping[str, object],
-    *,
-    policy: CarouselPresentationPolicy | None,
-) -> dict[str, object]:
-    """Clean payload copy; ``policy=None`` keeps the full text (no budget clamp)."""
-    slide_type = str(payload.get(_SLIDE_TYPE_KEY) or payload.get("type") or "")
+def _sanitize_presentation_payload(payload: Mapping[str, object]) -> dict[str, object]:
+    """Payload copy cleaned and whole."""
     result = dict(payload)
-    heading_budget = (
-        heading_budget_for_slide_type(slide_type, policy) if policy else None
-    )
-    body_budget = body_budget_for_slide_type(slide_type, policy) if policy else None
-
     for field in _PRESENTATION_TEXT_FIELDS:
-        if field not in result:
-            continue
-        cleaned = sanitize_visible_copy(result.get(field))
-        if field == "heading" and heading_budget is not None:
-            cleaned = _truncate_visible_copy(cleaned, heading_budget.max_characters)
-        if field == "body" and body_budget is not None:
-            cleaned = _truncate_visible_copy(cleaned, body_budget.max_characters)
-        result[field] = cleaned
-
+        if field in result:
+            result[field] = sanitize_visible_copy(result.get(field))
     for list_field in _STRUCTURED_LIST_FIELDS:
         if list_field in result:
-            result[list_field] = _sanitize_structured_items(
-                result.get(list_field),
-                list_field=list_field,
-                policy=policy,
-            )
+            result[list_field] = _sanitize_structured_items(result.get(list_field))
     return result
 
 
@@ -166,17 +108,11 @@ def sanitize_outline_slides(
 
 def sanitize_slide_drafts(
     slide_drafts: list[dict[str, object]],
-    *,
-    policy_version: str = DEFAULT_PRESENTATION_POLICY_VERSION,
-    clamp_to_budgets: bool = True,
 ) -> list[dict[str, object]]:
-    """Sanitize visible copy in slide drafts and fit text to presentation budgets.
+    """Visible copy of slide drafts, cleaned and never cut.
 
-    ``clamp_to_budgets=False`` (read paths) cleans the copy but never
-    cuts it: the state GET clamped every draft to the v1 budgets, so the UI
-    showed (and sent back) text cut mid-sentence.
+    A text over its limit is shortened by the step that rewrites it, or is reported.
     """
-    policy = load_presentation_policy(policy_version) if clamp_to_budgets else None
     sanitized: list[dict[str, object]] = []
     for slide in slide_drafts:
         if not isinstance(slide, dict):
@@ -189,13 +125,11 @@ def sanitize_slide_drafts(
         presentation_en = updated.get(_PRESENTATION_EN_KEY)
         if isinstance(presentation_pt, Mapping):
             updated[_PRESENTATION_PT_KEY] = _sanitize_presentation_payload(
-                presentation_pt,
-                policy=policy,
+                presentation_pt
             )
         if isinstance(presentation_en, Mapping):
             updated[_PRESENTATION_EN_KEY] = _sanitize_presentation_payload(
-                presentation_en,
-                policy=policy,
+                presentation_en
             )
         pt_body = updated.get(_PRESENTATION_PT_KEY)
         if isinstance(pt_body, Mapping):
@@ -214,16 +148,12 @@ def _artifacts_changed(before: object, after: object) -> bool:
 
 @dataclass(frozen=True)
 class SanitizeWorkflowStateCommand:
-    """Inputs for sanitizing workflow outline and slide draft artifacts.
-
-    Read paths set ``clamp_to_budgets`` to False to keep the stored copy whole.
-    """
+    """Inputs for sanitizing workflow outline and slide draft artifacts."""
 
     state: Mapping[str, object]
     locale: str = LANGUAGE_PT
     policy_version: str = DEFAULT_PRESENTATION_POLICY_VERSION
     rebuild_validation: bool = True
-    clamp_to_budgets: bool = True
 
 
 def sanitize_workflow_state_artifacts(
@@ -244,11 +174,7 @@ def sanitize_workflow_state_artifacts(
     if isinstance(raw_drafts, list):
         draft_dicts = [slide for slide in raw_drafts if isinstance(slide, dict)]
         if draft_dicts:
-            updated[_STATE_SLIDE_DRAFTS] = sanitize_slide_drafts(
-                draft_dicts,
-                policy_version=command.policy_version,
-                clamp_to_budgets=command.clamp_to_budgets,
-            )
+            updated[_STATE_SLIDE_DRAFTS] = sanitize_slide_drafts(draft_dicts)
             if command.rebuild_validation:
                 updated.update(
                     build_presentation_review_updates(
@@ -264,12 +190,11 @@ def read_only_sanitize_command(
 ) -> SanitizeWorkflowStateCommand:
     """The sanitize command of a READ path (the workflow state GET).
 
-    The GET used the defaults: every read re-clamped the drafts to the v1
-    budgets, rebuilt ``localized_slides`` and the validation report from those
-    drafts (dropping repaired and hand-edited copy, EN falling back to PT) and
-    relabelled the project v1. A read now keeps the stored localized slides,
-    report and policy version; only a legacy state without localized slides
-    gets them built, under the project's own policy version.
+    The GET used the defaults: every read rebuilt ``localized_slides`` and the
+    validation report from the drafts (dropping repaired and hand-edited copy, EN
+    falling back to PT) and relabelled the project v1. A read now keeps the stored
+    localized slides, report and policy version; only a legacy state without
+    localized slides gets them built, under the project's own policy version.
     """
     stored_version = state.get(_STATE_POLICY_VERSION)
     policy_version = (
@@ -281,7 +206,6 @@ def read_only_sanitize_command(
         state=state,
         policy_version=policy_version,
         rebuild_validation=not state.get(_STATE_LOCALIZED_SLIDES),
-        clamp_to_budgets=False,
     )
 
 

@@ -22,6 +22,7 @@ _RELEASED = {
     "personal/v1": "551f7e20a574af35d02f9cfd2bf2c51b26f05740c98ae7e0a22cff81475d65ca",
     "studio/v1": "ed2f230c065dede3d0fd579bd91f6cdacda3765c9647daf1c1290f133e57336a",
     "studio/v2": "21c16afd0127e6a7234cc1319d3ae5fbb450c01e997c868f39a382d3eff8811e",
+    "studio/v3": "bc0d7920e24565ed4a583824769597f8f84b25214b5fad28d1b565cfb156ca72",
 }
 _HINT = (
     "These prompt packs differ from their recorded digest. A released pack must not "

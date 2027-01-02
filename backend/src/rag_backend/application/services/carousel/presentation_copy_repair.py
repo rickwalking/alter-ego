@@ -1,9 +1,9 @@
 """Deterministic presentation copy repair for one bounded attempt per locale.
 
 The sentence-case repair skips over HTML tags so it uppercases the first visible letter,
-not a character inside a tag name. The word-boundary fallback keeps a character of
-headroom so the trailing ellipsis (and stripping trailing punctuation) can never push
-the result back over budget.
+not a character inside a tag name. A body over its budget keeps the whole sentences that
+fit. No text is ever cut inside a sentence: without one that fits, a cover goes without
+its small text where its contract allows that, and any other slide stays as it is.
 """
 
 from __future__ import annotations
@@ -19,6 +19,9 @@ from rag_backend.application.services.carousel.owner_autofix_paths import map_te
 from rag_backend.application.services.carousel.owner_autofix_text import (
     normalize_emphasis,
 )
+from rag_backend.application.services.carousel.presentation_content_rules import (
+    may_lack_body,
+)
 from rag_backend.application.services.carousel.presentation_policy import (
     CarouselPresentationPolicy,
 )
@@ -31,6 +34,9 @@ from rag_backend.application.services.carousel.sentence_case import (
 from rag_backend.application.services.carousel.slide_scaffold_recovery import (
     recover_scaffold_body,
     strip_scaffold_labels,
+)
+from rag_backend.application.services.carousel.whole_sentences import (
+    whole_sentences_within,
 )
 from rag_backend.domain.constants.carousel import LANGUAGE_EN
 from rag_backend.domain.constants.carousel_presentation import (
@@ -142,58 +148,8 @@ def _repair_text_field(
     payload[field] = repaired
 
 
-_SENTENCE_BOUNDARY = re.compile(r"(?<=[.!?])\s+")
-_ELLIPSIS = "…"
-_FALLBACK_HEADROOM = 1
 _HEADING_TAIL_WORDS = 3
 _HEADING_TAIL_MARKS = (",", ".", "!", "?", "…")
-
-
-def _balance_inline_markup(text: str) -> str:
-    """Close inline markup left unbalanced by a cut (no dangling ** or <strong>)."""
-    if text.count("**") % 2 == 1:
-        cut = text.rfind("**")
-        text = (text[:cut] + text[cut + 2 :]).rstrip()
-    for open_tag, close_tag in (("<strong>", "</strong>"), ("<b>", "</b>")):
-        unclosed = text.count(open_tag) - text.count(close_tag)
-        if unclosed > 0:
-            text += close_tag * unclosed
-    return text
-
-
-def _trim_body_to_budget(text: str, max_characters: int) -> str:
-    """Shorten body copy to fit ``max_characters`` without producing nonsense.
-
-    Prefers keeping whole sentences (complete, on-topic, balanced markup). Only
-    when a single sentence already exceeds the budget does it fall back to a
-    word-boundary cut with an ellipsis. Never cuts mid-word; never exceeds budget.
-
-    When no whole sentence fits, whole words are kept up to the budget, inline markup is
-    dropped so nothing is left dangling, and the cut is marked with an ellipsis.
-    """
-    text = text.strip()
-    if len(text) <= max_characters:
-        return text
-    kept = ""
-    for sentence in _SENTENCE_BOUNDARY.split(text):
-        candidate = f"{kept} {sentence}".strip() if kept else sentence.strip()
-        if len(candidate) <= max_characters:
-            kept = candidate
-        else:
-            break
-    if kept:
-        return _balance_inline_markup(kept)
-    limit = max_characters - _FALLBACK_HEADROOM
-    truncated = ""
-    for word in text.split():
-        candidate = f"{truncated} {word}".strip() if truncated else word
-        if len(candidate) <= limit:
-            truncated = candidate
-        else:
-            break
-    plain = re.sub(r"<[^>]+>", "", truncated).replace("**", "").rstrip(" \t,;:-")
-    result = (plain + _ELLIPSIS) if plain else text[:max_characters]
-    return result[:max_characters]
 
 
 def _plain(text: str) -> str:
@@ -299,10 +255,11 @@ def repair_body_length_and_heading(
     violations: tuple[SlideValidationViolation, ...],
     policy: CarouselPresentationPolicy,
 ) -> dict[str, object]:
-    """Strip a repeated heading then trim an over-budget body (in that order).
+    """Strip a repeated heading, then keep the sentences of a long body that fit.
 
     Needs the policy because the per-slide-type body budget lives on it. Returns
-    the payload unchanged when there is no body or no length/heading violation.
+    the payload unchanged when there is no body or no length/heading violation. A long
+    body without a sentence that fits is left out of a cover, and kept elsewhere.
     """
     repaired = dict(payload)
     body = repaired.get("body")
@@ -317,7 +274,9 @@ def repair_body_length_and_heading(
         slide_type = str(repaired.get("slide_type") or repaired.get("type") or "")
         budget = body_budget_for_slide_type(slide_type, policy)
         if budget is not None:
-            body = _trim_body_to_budget(body, budget.max_characters)
+            kept = whole_sentences_within(body, budget.max_characters)
+            if kept or may_lack_body(policy, slide_type):
+                body = kept
     repaired["body"] = body
     return repaired
 

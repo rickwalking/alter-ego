@@ -86,6 +86,24 @@ def written_by_person(state: Mapping[str, object]) -> frozenset[str]:
     )
 
 
+def slides_to_rework(state: Mapping[str, object]) -> frozenset[int] | None:
+    """The slides a step may shorten when it runs again on stored drafts.
+
+    Not the ones a person wrote; None when there is none of those: the whole deck.
+    """
+    theirs = written_by_person(state)
+    if not theirs:
+        return None
+    slides = state.get(WORKFLOW_STATE_LOCALIZED_SLIDES_KEY)
+    return frozenset(
+        index
+        for slide in (slides if isinstance(slides, list) else [])
+        if isinstance(slide, Mapping)
+        and isinstance(index := slide.get(STATE_FIELD_SLIDE_INDEX), int)
+        and PERSONA_SCORE_SLIDE_KEY.format(index=index) not in theirs
+    )
+
+
 def without_words(state: Mapping[str, object]) -> frozenset[str]:
     """The score keys of the last slides that draw no word written for them."""
     slides = resolve_presentation_review_from_state(state).get(
@@ -188,6 +206,7 @@ __all__ = [
     "not_judged",
     "page_scores",
     "person_marks",
+    "slides_to_rework",
     "slides_under_minimum",
     "without_words",
     "written_by_person",
