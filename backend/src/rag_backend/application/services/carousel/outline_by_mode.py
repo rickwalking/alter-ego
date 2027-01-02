@@ -78,12 +78,14 @@ from rag_backend.domain.models.prompt_scope import PromptScope
 from rag_backend.domain.post_sites import shares_posts
 from rag_backend.domain.run_work import WORK_PLANNING, RunWork, site_of, tell_work
 from rag_backend.domain.source_reference import labelled_texts
+from rag_backend.domain.source_standing import RIVAL_ORIGIN, is_rival
 
 logger = structlog.get_logger(__name__)
 
 LOG_HOOK_CANDIDATES_FAILED = "pov_hook_candidates_failed"
 _EARLY_SLIDES = 2
 _ORIGIN = "Origem: {} | {}\n{}"
+_LAST_CHOICE = "só se nenhuma outra fonte disser"
 _LAST_RESORT = "(vídeo ou rede social: último recurso)"
 
 
@@ -186,6 +188,8 @@ def with_origin(source: Mapping[str, str]) -> str:
     text, site = source.get("content", ""), site_of(source.get("url", ""))
     if not text or site is None:
         return text
+    if is_rival(source):
+        return _ORIGIN.format(RIVAL_ORIGIN, _LAST_CHOICE, text)
     where = f"{site} {_LAST_RESORT}" if shares_posts(site) else site
     return _ORIGIN.format(source.get("title", "").strip() or site, where, text)
 

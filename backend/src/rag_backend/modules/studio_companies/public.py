@@ -21,7 +21,11 @@ from rag_backend.modules.studio_companies.domain.errors import (
     RubricUnknownError,
     StudioCompanyError,
 )
-from rag_backend.modules.studio_companies.domain.passages import Wanted
+from rag_backend.modules.studio_companies.domain.passages import (
+    StoredText,
+    Wanted,
+    find_passages,
+)
 from rag_backend.modules.studio_companies.gate import open_for_admin, open_for_member
 from rag_backend.modules.studio_companies.limits import (
     ensure_autopilot,
@@ -45,10 +49,12 @@ __all__ = [
     "OpenCompany",
     "PeopleLimitError",
     "RubricUnknownError",
+    "StoredText",
     "StudioCompanyError",
     "Wanted",
     "company_passages",
     "ensure_autopilot",
+    "find_passages",
     "may_use_autopilot",
     "open_for_admin",
     "open_for_member",

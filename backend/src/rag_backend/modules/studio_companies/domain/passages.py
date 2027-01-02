@@ -132,11 +132,11 @@ def _best(parts: Sequence[_Part], wanted: Wanted) -> list[_Part]:
 
 
 def find_passages(
-    documents: Sequence[StoredText], wanted: Wanted
+    documents: Sequence[StoredText], wanted: Wanted, most: int = MOST_PASSAGES
 ) -> tuple[FoundText, ...]:
     """The best parts about ``wanted``, by document; empty when none has its words."""
     taken: dict[int, list[_Part]] = {}
-    for part in _best(_parts(documents, wanted.known), wanted)[:MOST_PASSAGES]:
+    for part in _best(_parts(documents, wanted.known), wanted)[:most]:
         if part.document in taken or len(taken) < MOST_DOCUMENTS:
             taken.setdefault(part.document, []).append(part)
     return tuple(

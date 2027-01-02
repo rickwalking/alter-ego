@@ -29,11 +29,14 @@ def home_first(
     pages: Sequence[dict[str, str]], home: Home | None
 ) -> list[dict[str, str]]:
     """``pages`` with those in English last, for readers of another language."""
-    return sorted(pages, key=lambda page: home is not None and _is_english(page))
+    return sorted(pages, key=lambda page: is_abroad(page, home))
 
 
-def _is_english(page: dict[str, str]) -> bool:
-    return reads_as_english(f"{page.get('title', '')}. {page.get('content', '')}")
+def is_abroad(page: dict[str, str], home: Home | None) -> bool:
+    """Whether ``page`` is in English and its readers read another language."""
+    return home is not None and reads_as_english(
+        f"{page.get('title', '')}. {page.get('content', '')}"
+    )
 
 
-__all__ = ["home_first", "home_of"]
+__all__ = ["home_first", "home_of", "is_abroad"]

@@ -20,6 +20,8 @@ from __future__ import annotations
 
 import asyncio
 import re
+from dataclasses import dataclass
+from typing import Protocol
 
 from rag_backend.agents.input_sanitizer import sanitize_web_content
 from rag_backend.agents.research_page_details import with_page_details
@@ -45,6 +47,7 @@ from rag_backend.domain.constants.research_enrichment import (
     MAX_WEB_SEARCH_RESULTS,
     SOURCE_TYPE_WEB_SEARCH,
 )
+from rag_backend.domain.constants.url_safety import RESEARCH_TEXT_MAX_CHARS
 from rag_backend.domain.protocols import ResearchEnrichmentParams, ResearchTool
 from rag_backend.domain.run_work import (
     WORK_READING,
@@ -60,6 +63,28 @@ logger = get_logger()
 _BARE_URL_RE = re.compile(r"^https?://\S+$")
 
 
+class _PageReader(Protocol):
+    """Whoever gives the text of a page."""
+
+    async def scrape_url(self, url: str) -> str: ...
+
+
+@dataclass(frozen=True)
+class _ReadsMore:
+    """The research tool, told to read more of each page than it does by itself."""
+
+    tool: ResearchTool
+    most: int
+
+    async def scrape_url(self, url: str) -> str:
+        return await self.tool.scrape_url(url, self.most)
+
+
+def _reader(tool: ResearchTool, params: ResearchEnrichmentParams) -> _PageReader:
+    usual = params.read_most == RESEARCH_TEXT_MAX_CHARS
+    return tool if usual else _ReadsMore(tool, params.read_most)
+
+
 async def enrich_sources(
     sources: list[dict[str, str]],
     params: ResearchEnrichmentParams,
@@ -67,9 +92,14 @@ async def enrich_sources(
     """Navigate URL sources and append topic search hits, deterministically."""
     if params.research_tool is None:
         return sources
-    enriched = await _scrape_url_sources(sources, params.research_tool)
-    await tell_work(RunWork(WORK_SEARCHING))
-    enriched.extend(await _search_topic_sources(params.research_tool, params.topic))
+    enriched = await _scrape_url_sources(sources, _reader(params.research_tool, params))
+    if params.topic:
+        await tell_work(RunWork(WORK_SEARCHING))
+        enriched.extend(
+            await _search_topic_sources(params.research_tool, params.topic, params.most)
+        )
+    if not params.details:
+        return enriched
     return await with_page_details(enriched, params.research_tool)
 
 
@@ -109,7 +139,7 @@ async def _select_scrape_jobs(sources: list[dict[str, str]]) -> list[int]:
 
 async def _scrape_url_sources(
     sources: list[dict[str, str]],
-    research_tool: ResearchTool,
+    research_tool: _PageReader,
 ) -> list[dict[str, str]]:
     """Replace navigable sources' content with scraped page text, bounded.
 
@@ -136,7 +166,7 @@ def _is_block_page(text: str) -> bool:
 
 async def _scrape_one(
     url: str,
-    research_tool: ResearchTool,
+    research_tool: _PageReader,
     semaphore: asyncio.Semaphore,
 ) -> str | None:
     """Scrape one URL; ``None`` keeps the original content (graceful path)."""
@@ -157,6 +187,7 @@ async def _scrape_one(
 async def _search_topic_sources(
     research_tool: ResearchTool,
     topic: str,
+    most: int = MAX_WEB_SEARCH_RESULTS,
 ) -> list[dict[str, str]]:
     """Search the topic and shape the top relevant hits as ``web_search`` sources.
 
@@ -170,7 +201,7 @@ async def _search_topic_sources(
         logger.warning("research_search_failed", topic=topic, error=str(exc))
         return []
     found = [_relevant_source(hit, query) for hit in hits]
-    sources = [source for source in found if source][:MAX_WEB_SEARCH_RESULTS]
+    sources = [source for source in found if source][:most]
     await tell_work(
         RunWork(WORK_SEARCHING, done=len(sources), dropped=len(hits) - len(sources))
     )

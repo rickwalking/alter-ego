@@ -16,6 +16,7 @@ from rag_backend.domain.constants.workflow_state_fields import (
 from rag_backend.domain.models.source_page import SourcePage
 from rag_backend.domain.research_corrections import corrections_text
 from rag_backend.domain.source_reference import reference_of
+from rag_backend.domain.source_standing import RIVAL_ORIGIN, is_rival
 from rag_backend.modules.business_profile import SEED_SOURCE_TYPE
 
 _POINTS, _SUMMARY = "key_points", "summary"
@@ -61,6 +62,13 @@ def known_facts(state: Mapping[str, object]) -> str:
     return "\n\n".join(text for text in parts if text)
 
 
+def _note(source: Mapping[str, object]) -> str:
+    """What to read instead of a site, for a source that must not pass as official."""
+    if is_company_document(source):
+        return DOCUMENT_SITE
+    return RIVAL_ORIGIN if is_rival(source) else ""
+
+
 def known_pages(state: Mapping[str, object]) -> tuple[SourcePage, ...]:
     """The text of every source but the studio's own, which the facts hold whole.
 
@@ -73,8 +81,8 @@ def known_pages(state: Mapping[str, object]) -> tuple[SourcePage, ...]:
         own = source.get(_SOURCE_TYPE) == SEED_SOURCE_TYPE
         if own or not text or _ONLY_AN_ADDRESS.fullmatch(text):
             continue
-        reference = reference_of(source)
-        site = DOCUMENT_SITE if is_company_document(source) else ""
+        reference = None if is_rival(source) else reference_of(source)
+        site = _note(source)
         pages.append(SourcePage(number, text, reference.site if reference else site))
     return tuple(pages)
 

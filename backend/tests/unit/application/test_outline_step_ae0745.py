@@ -38,6 +38,7 @@ from rag_backend.domain.models.outline_revision import (
     OutlineRevisionRequest,
 )
 from rag_backend.domain.round_answer import RoundOutcome, answer_at, outcome_at
+from rag_backend.domain.source_standing import RIVAL_LABEL
 
 pytestmark = pytest.mark.unit
 
@@ -259,3 +260,19 @@ def test_a_refused_plan_is_kept_aside_only_with_a_new_wish() -> None:
     state["round_answers"] = {PHASE_OUTLINE: {"outcome": "changed", "notes": 1}}
     dropped = dropped_outline_updates(state, refused)
     assert dropped == {"outline": [], "outline_in_revision": []}
+
+
+async def test_a_slide_of_the_plan_names_no_seller() -> None:
+    seller = {"content": "Troca em 7 dias.", "source_type": "web_search"}
+    given = EditorialWorkflowStartInput(
+        topic="Troca",
+        audience="a",
+        brief="b",
+        sources=[{**seller, "standing": "rival"}],
+    )
+    plan = _plan()
+    plan[1]["citation"] = {"source_id": "S1", "label": "Loja Concorrente"}
+    updates = await plan_outline(
+        _step(_Planner(3), workflow_input=given), _state("Mude o slide 3", plan=plan)
+    )
+    assert updates["outline"][1]["citation"]["label"] == RIVAL_LABEL
