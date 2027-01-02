@@ -189,6 +189,7 @@ describe("the company switcher", () => {
   );
 
   // Scenario: The pages of a company
+  // Scenario: The way to the connection
   it("lists only the pages a company has", async () => {
     show(CHOSEN);
     const nav = within(await screen.findByRole("navigation"));
@@ -196,6 +197,7 @@ describe("the company switcher", () => {
     expect(links.map((link) => link.getAttribute("href"))).toEqual([
       "/dashboard/create",
       "/dashboard/workflow",
+      "/dashboard/instagram",
       "/dashboard/rubrics",
       "/dashboard/knowledge",
     ]);
@@ -209,7 +211,7 @@ describe("the company switcher", () => {
       "href",
       "/dashboard/studio",
     );
-    expect(nav.getAllByRole("link")).toHaveLength(5);
+    expect(nav.getAllByRole("link")).toHaveLength(6);
   });
 });
 

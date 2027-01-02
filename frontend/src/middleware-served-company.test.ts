@@ -51,6 +51,7 @@ describe("a chosen company in the middleware", () => {
     "/dashboard/workflow",
     "/dashboard/rubrics",
     "/dashboard/knowledge",
+    "/dashboard/instagram",
     "/dashboard/account/password",
   ])("hands the checked choice to %s", async (path) => {
     const response = await visit(path, "admin");

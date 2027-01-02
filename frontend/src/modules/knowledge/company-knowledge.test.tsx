@@ -1,4 +1,4 @@
-/** Gherkin: tests/features/company-knowledge-ae0817.feature */
+/** Gherkin: tests/features/company-knowledge-ae0817.feature, company-instagram-ae0818.feature */
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import userEvent from "@testing-library/user-event";
@@ -108,6 +108,21 @@ beforeEach(() => {
 });
 
 describe("the documents of a company", () => {
+  // Scenario: The wording about documents
+  it.each([
+    ["pt", pt, /nomes, CPF, dados de saúde/],
+    ["en", en, /names, CPF numbers, health data/],
+  ] as const)(
+    "says what leaves the studio in %s",
+    async (locale, texts, asks) => {
+      show("c-1", locale);
+      expect(
+        await screen.findByText(texts.knowledge.company.sentToAi),
+      ).toBeVisible();
+      expect(screen.getByText(asks)).toBeVisible();
+    },
+  );
+
   // Scenario: The page of a company
   it("lists them and says what they are for", async () => {
     show();

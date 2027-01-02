@@ -146,6 +146,11 @@ export const API_ENDPOINTS = {
   BUSINESS_PROFILE_ANSWERS: "/api/business-profile/answers",
   COMPANY_DOCUMENTS: "/api/business-profile/documents",
   COMPANY_DOCUMENT: (id: string) => `/api/business-profile/documents/${id}`,
+  COMPANY_INSTAGRAM: "/api/business-profile/instagram",
+  COMPANY_INSTAGRAM_CHECK: "/api/business-profile/instagram/check",
+  COMPANY_INSTAGRAM_AUTOMATIC: "/api/business-profile/instagram/automatic",
+  CAROUSEL_COMPANY_INSTAGRAM: (id: string) =>
+    `/api/carousels/${id}/company-instagram`,
   COMPANIES: "/api/admin/companies",
   COMPANY_LIMITS: (key: string) => `/api/admin/companies/${key}/limits`,
   COMPANY_INVITATION: (key: string) => `/api/admin/companies/${key}/invitation`,

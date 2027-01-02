@@ -54,7 +54,8 @@
       "adminUsers": "Usuários",
       "queue": "Fila",
       "companies": "Empresas",
-      "studio": "Seu estúdio"
+      "studio": "Seu estúdio",
+      "instagram": "Instagram"
     },
     "logout": "Sair",
     "login": "Entrar",
@@ -374,6 +375,8 @@
     "company": {
       "about": "Envie os documentos da empresa: tabelas, manuais, políticas, apresentações. Quando alguém cria um carrossel, a pesquisa procura neles o que fala do tema e usa como fonte.",
       "private": "Só as pessoas da sua empresa e quem administra o estúdio veem a lista. Nenhuma outra empresa vê ou usa o que está aqui. Guardamos o texto do documento, não o arquivo.",
+      "sentToAi": "Os trechos que um carrossel usa são enviados ao serviço de IA que escreve os textos.",
+      "noPersonalData": "Não envie dados pessoais de clientes: nomes, CPF, dados de saúde ou apólices de pessoas reais.",
       "notOfficial": "Um documento da empresa não vale como fonte oficial. As regras legais e de seguros continuam valendo para tudo o que o carrossel diz.",
       "list": "Documentos da empresa",
       "count": "{count} de {most}",
@@ -2592,7 +2595,8 @@
     "companies": "Empresas",
     "invitation": "Monte o seu estúdio",
     "studio": "Seu estúdio",
-    "meetTheTeam": "Conheça a equipe"
+    "meetTheTeam": "Conheça a equipe",
+    "instagram": "Instagram da empresa"
   },
   "personas": {
     "page": {
@@ -2902,7 +2906,8 @@
       "on": "{count, plural, one {A pesquisa procura o tema no documento da empresa.} other {A pesquisa procura o tema nos # documentos da empresa.}}",
       "off": "Este carrossel é pesquisado sem os documentos da empresa.",
       "link": "Ver e enviar documentos (abre em outra aba)"
-    }
+    },
+    "publicationOwn": "Na revisão final você baixa os arquivos e, se a conta da empresa estiver conectada, publica no Instagram."
   },
   "services": {
     "items": {
@@ -3944,7 +3949,9 @@
     "versions": "Não foi possível carregar as versões.",
     "companies": "Não foi possível carregar as empresas.",
     "studio": "Não foi possível carregar o seu estúdio.",
-    "team": "Não foi possível carregar os nomes da equipe."
+    "team": "Não foi possível carregar os nomes da equipe.",
+    "companyInstagram": "Não foi possível carregar a conexão com o Instagram.",
+    "companyPublication": "Não foi possível ver como está a publicação no Instagram."
   },
   "studioCompanies": {
     "list": {
@@ -4199,6 +4206,127 @@
       "create": "Criar um carrossel",
       "rename": "Mudar os nomes da equipe",
       "renameHint": "Os nomes valem só para este estúdio. Dá para mudar quando quiser."
+    }
+  },
+  "companyInstagram": {
+    "title": "Instagram da empresa",
+    "about": "Conecte a conta da empresa para publicar os carrosséis aprovados sem baixar nada. A conta, o app da Meta e o token são da empresa: nenhuma outra empresa usa a sua conexão, e você pode tirá-la quando quiser.",
+    "guide": {
+      "title": "Como conseguir o token",
+      "intro": "O token é um texto longo que deixa este estúdio publicar na conta. Quem o cria é a própria empresa, no site da Meta para desenvolvedores.",
+      "account": {
+        "title": "Confira a conta",
+        "body": "No aplicativo do Instagram, a conta precisa ser profissional (Empresa ou Criador de conteúdo) e pública. Conta pessoal não serve."
+      },
+      "app": {
+        "title": "Crie um app da Meta",
+        "body": "Entre no site da Meta para desenvolvedores com o seu Facebook e clique em Criar app. Escolha o caso de uso Outro (Other) e depois o tipo Empresa (Business). Dê um nome e um e-mail. O portfólio empresarial pode ficar para depois."
+      },
+      "product": {
+        "title": "Ligue o Instagram ao app",
+        "body": "No painel do app, procure o produto Instagram e clique em Configurar (Set up). Abre a página de configuração da API com login do Instagram."
+      },
+      "people": {
+        "title": "Adicione a conta da empresa",
+        "body": "Nessa página, adicione a conta do Instagram e entre nela quando a Meta pedir. Se ela não aparecer, procure em Funções do app (App Roles)."
+      },
+      "token": {
+        "title": "Gere e copie o token",
+        "body": "Ao lado da conta, clique em Gerar token (Generate token), entre no Instagram e aceite as permissões, também a de publicar conteúdo. Copie o texto inteiro. Ele começa com IG."
+      },
+      "changes": "A Meta muda os nomes dos menus de vez em quando, e eles podem aparecer em inglês. Se algo estiver diferente, siga o guia oficial.",
+      "open": "Abrir o site da Meta",
+      "official": "Ver o guia oficial (em inglês)"
+    },
+    "connect": {
+      "label": "Token do Instagram",
+      "hint": "Trate o token como uma senha. Cole só aqui e não mande para ninguém, nem para quem administra o estúdio. Ele é guardado cifrado e não aparece de novo.",
+      "check": "Conferir token",
+      "cancel": "Voltar",
+      "found": "Este token é da conta <b>@{name}</b>. É a conta certa?",
+      "confirm": "Conectar esta conta",
+      "other": "Usar outro token"
+    },
+    "connection": {
+      "title": "Conta conectada",
+      "by": "Conectada por {name} em {day}.",
+      "until": "A permissão vale até {day}. O estúdio tenta renovar sozinho antes disso.",
+      "replace": "Trocar a conexão",
+      "disconnect": "Desconectar",
+      "question": "Desconectar o Instagram?",
+      "consequence": "O estúdio apaga o token de @{name}, e o que está agendado não sai. O que já foi publicado continua no Instagram.",
+      "keep": "Manter",
+      "failed": "Não foi possível desconectar. Tente de novo."
+    },
+    "automatic": {
+      "title": "Publicar sozinho depois da aprovação",
+      "about": "Ligado, todo carrossel sai no Instagram logo que alguém da empresa o aprova na revisão final, com a legenda salva. Ninguém confirma de novo.",
+      "before": "O que já está aprovado hoje não sai sozinho. Para escolher dia e hora, deixe desligado e agende na página de cada carrossel.",
+      "on": "Ligado: aprovar também publica.",
+      "off": "Desligado: nada sai sem alguém pedir."
+    },
+    "limits": {
+      "title": "Limites do Instagram",
+      "posts": "O Instagram limita quantas publicações uma conta faz por aplicativos em 24 horas. As páginas da Meta falam em 50 e em 100. Se o limite acabar, o estúdio avisa e você tenta no dia seguinte.",
+      "slides": "Um carrossel precisa ter de 2 a 10 imagens.",
+      "pictures": "Na hora de publicar, o Instagram busca as imagens em um endereço secreto do estúdio, que funciona por no máximo uma hora."
+    },
+    "attention": {
+      "label": "Aviso sobre o Instagram",
+      "ends": "{days, plural, one {A conexão com o Instagram vale só mais # dia} other {A conexão com o Instagram vale só mais # dias}}. Gere outro token e troque a conexão.",
+      "renewal": "Não deu para renovar a conexão com o Instagram hoje. Ela ainda funciona, e o estúdio tenta de novo amanhã.",
+      "open": "Ver a conexão"
+    },
+    "carousel": {
+      "title": "Instagram da empresa",
+      "account": "Vai para @{name}, com a legenda em português que está salva.",
+      "loading": "Carregando a publicação",
+      "published": "Publicado no Instagram",
+      "see": "Ver post",
+      "publishing": "Publicando no Instagram. Leva cerca de um minuto, e você pode sair desta página.",
+      "triesAgain": "O Instagram não respondeu. O estúdio tenta de novo em alguns minutos, sem publicar duas vezes.",
+      "planned": "Agendado para {when} (horário de Brasília)",
+      "failed": "Não foi publicado.",
+      "now": "Publicar agora",
+      "again": "Tentar de novo",
+      "plan": "Agendar",
+      "move": "Mudar horário",
+      "cancel": "Cancelar publicação",
+      "day": "Dia",
+      "time": "Hora",
+      "planHint": "Horário de Brasília, no máximo 30 dias à frente.",
+      "planConfirm": "Agendar neste horário",
+      "close": "Voltar",
+      "connect": "Ir para a conexão"
+    },
+    "problems": {
+      "instagram_token_of_another_kind": "Este texto não é um token do Instagram. Copie o texto inteiro, que começa com IG, da página do produto Instagram no seu app. Um token do Facebook não serve.",
+      "instagram_token_expired_or_invalid": "O Instagram não aceita este token. Ele venceu, foi cancelado ou não foi copiado inteiro. Gere outro e conecte de novo.",
+      "instagram_permission_missing": "Falta a permissão para publicar. Gere outro token e aceite todas as permissões, também a de publicar conteúdo.",
+      "instagram_account_is_personal": "Esta conta é pessoal, e o Instagram só deixa publicar em contas profissionais. Mude a conta para Empresa ou Criador de conteúdo no aplicativo e gere outro token.",
+      "instagram_not_answering": "O Instagram não respondeu. Espere alguns minutos e tente de novo.",
+      "instagram_refused": "O Instagram recusou o pedido e não disse um motivo que conhecemos. Abra a conta no aplicativo, veja se há algum aviso e tente de novo.",
+      "instagram_account_is_not_the_one_shown": "Este token é de outra conta, diferente da que apareceu aqui. Confira o token de novo.",
+      "instagram_account_of_another_studio": "Esta conta já pertence a outro estúdio desta instalação. Use a conta da sua empresa.",
+      "company_channels_not_available": "A conexão com o Instagram não está disponível nesta instalação. Fale com quem administra o estúdio.",
+      "instagram_not_connected": "A empresa ainda não conectou uma conta do Instagram. Conecte uma para publicar daqui, ou baixe os arquivos.",
+      "carousel_not_approved": "O carrossel não está aprovado. Aprove na revisão final para publicar.",
+      "carousel_files_not_ready": "Os arquivos ainda não estão prontos. Espere terminar ou refaça os arquivos.",
+      "carousel_without_caption": "Falta a legenda. Escreva e salve a legenda em português para publicar.",
+      "instagram_slide_count": "O Instagram aceita de 2 a 10 imagens em um carrossel.",
+      "already_published": "Este carrossel já foi publicado.",
+      "being_published": "Este carrossel está sendo publicado agora.",
+      "nothing_waits_to_be_published": "Não há publicação para cancelar.",
+      "publish_time_past": "Esse horário já passou. Escolha um horário futuro.",
+      "publish_time_too_far": "No máximo 30 dias à frente. Escolha uma data mais próxima.",
+      "instagram_daily_limit": "A conta chegou ao limite de publicações do Instagram em 24 horas. Tente de novo amanhã.",
+      "instagram_refused_the_pictures": "O Instagram não conseguiu usar as imagens. Refaça os arquivos e tente de novo.",
+      "perhaps_published": "O Instagram diz que publicou, mas não achamos o post. Abra a conta no Instagram e confira. Para não sair duas vezes, o estúdio não publica este carrossel de novo.",
+      "company_closed": "O estúdio estava pausado na hora de publicar.",
+      "company_claims_need_a_check": "Ainda não dá para publicar daqui. Empresas de seguros precisam de uma última conferência das afirmações e da aprovação da seguradora logo antes de publicar, e ela ainda não existe no estúdio. Você pode baixar os arquivos e publicar pela conta da empresa.",
+      "carousel_made_before_publishing": "Este carrossel foi feito antes de o estúdio publicar no Instagram, então não pode sair daqui. Baixe os arquivos e publique pela conta da empresa. Os próximos carrosséis já podem.",
+      "tooOften": "Muitas tentativas em pouco tempo. Espere um minuto e tente de novo.",
+      "unknown": "Algo deu errado. Atualize a página e tente de novo."
     }
   }
 }

@@ -118,6 +118,9 @@ export {
   type RepublishCarouselResponse,
 } from "./distribution/hooks/use-republish-carousel";
 
+export { CompanyInstagramPage } from "./company-instagram/components/company-instagram-page";
+export { CompanyInstagramNotice } from "./company-instagram/components/connection-notice";
+export { CarouselInstagramBlock } from "./company-instagram/components/carousel-instagram-block";
 export {
   ChannelBlock,
   ChannelStatus,

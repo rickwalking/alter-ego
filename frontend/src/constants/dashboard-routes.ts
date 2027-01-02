@@ -21,5 +21,7 @@ export const DASHBOARD_ROUTES = {
   ANALYTICS: "/dashboard/analytics",
   /** What a company was set up with; only its own studio has the page. */
   STUDIO: "/dashboard/studio",
+  /** The Instagram account of the company at work. */
+  INSTAGRAM: "/dashboard/instagram",
   ACCOUNT_PASSWORD: "/dashboard/account/password",
 } as const;
