@@ -108,9 +108,6 @@ from rag_backend.domain.constants.content_feedback import (
     FEEDBACK_STATUS_UNCHANGED,
 )
 from rag_backend.domain.constants.content_gate_repair import LOG_CONTENT_FIX_REVISION
-from rag_backend.domain.constants.presentation_policy import (
-    DEFAULT_PRESENTATION_POLICY_VERSION,
-)
 from rag_backend.domain.constants.prompt_packs import PROMPT_PACK_LEGACY
 from rag_backend.domain.constants.workflow_state_fields import (
     STATE_FIELD_DESIGN_RECOVERY_HINT,
@@ -128,6 +125,7 @@ from rag_backend.infrastructure.external.openai_embeddings import (  # type: ign
 )
 
 from .carousel_rubric_step import CarouselRubricStep, RubricScoreInput
+from .claims_approval import slides_to_rework
 from .claims_gate import (
     add_claims,
     cited_passages,
@@ -579,10 +577,11 @@ class PhaseArtifactRunner:
                 )
             )
         )
-        distribution = await self._build_distribution_if_needed(
-            state, outline, (slide_drafts, updates)
+        updates.update(
+            await self._build_distribution_if_needed(
+                state, outline, (slide_drafts, updates)
+            )
         )
-        updates.update(distribution)
         updates.update(await self._apply_content_design(state, outline))
         from rag_backend.application.services.carousel.workflow_state_sanitize import (
             SanitizeWorkflowStateCommand,
@@ -599,8 +598,6 @@ class PhaseArtifactRunner:
                     or state.get("slide_drafts")
                     or [],
                 },
-                policy_version=_state_policy_version(state)
-                or DEFAULT_PRESENTATION_POLICY_VERSION,
                 rebuild_validation=False,
             ),
         )
@@ -608,6 +605,7 @@ class PhaseArtifactRunner:
             updates["outline"] = sanitized_state["outline"]
         if isinstance(sanitized_state.get("slide_drafts"), list):
             updates["slide_drafts"] = sanitized_state["slide_drafts"]
+        scope = regen.scope if regenerated else slides_to_rework(state)
         fit = await run_content_budget_step(
             self._budget_fitter,
             ContentBudgetContext(
@@ -618,7 +616,7 @@ class PhaseArtifactRunner:
                 persona=resolved.persona,
                 hook_text=regen.mode.hook_text if regen.mode else "",
                 outline=outline,
-                scope=regen.scope,
+                scope=scope,
                 scorer=partial(self._score_content_drafts, resolved),
             ),
         )
@@ -634,7 +632,7 @@ class PhaseArtifactRunner:
                 translate_slides=RedraftTranslator(
                     self._llm, self._translation_answers, regen.mode
                 ),
-                scope=regen.scope if regenerated else None,
+                scope=scope,
             ),
         )
         updates.update(

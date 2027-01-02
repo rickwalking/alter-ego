@@ -10,6 +10,9 @@ from dataclasses import dataclass
 from rag_backend.application.services.carousel.copy_hygiene_repair import (
     repair_copy_hygiene,
 )
+from rag_backend.application.services.carousel.cover_text import (
+    with_whole_cover_text,
+)
 from rag_backend.application.services.carousel.localized_slide_builder import (
     PRESENTATION_EN_KEY,
     PRESENTATION_PT_KEY,
@@ -35,6 +38,10 @@ from rag_backend.application.services.carousel.presentation_validation import (
     validate_slide_payload,
 )
 from rag_backend.domain.constants.carousel import LANGUAGE_EN, LANGUAGE_PT
+from rag_backend.domain.constants.carousel_presentation import (
+    VIOLATION_BODY_TOO_LONG,
+    VIOLATION_DRAFTING_SCAFFOLD_PRESENT,
+)
 from rag_backend.domain.constants.presentation_policy import (
     DEFAULT_PRESENTATION_POLICY_VERSION,
 )
@@ -49,15 +56,20 @@ class LocaleRepairParams:
     locale: str
     policy: CarouselPresentationPolicy
     slide_index: int | None
+    shortens: bool = True
 
 
 SLIDE_INDEX_KEY = "slide_index"
 
 
 def _deterministic_repair_for_policy(
-    policy: CarouselPresentationPolicy,
+    policy: CarouselPresentationPolicy, *, shortens: bool
 ) -> RepairFn:
-    """Bind the policy so the deterministic repair can trim bodies to budget."""
+    """Bind the policy, which knows how long a body may be.
+
+    Without ``shortens`` a long body stays as it is: a person may have written it. One
+    with the labels of a draft was written by a model, so it is shortened all the same.
+    """
 
     async def _repair(
         payload: Mapping[str, object],
@@ -69,6 +81,7 @@ def _deterministic_repair_for_policy(
         casing repair runs last and is a no-op on v1 policies.
         """
         await asyncio.sleep(0)
+        by_model = VIOLATION_DRAFTING_SCAFFOLD_PRESENT in {v.code for v in violations}
         repaired = repair_copy_hygiene(payload, locale, policy)
         if repaired != dict(payload):
             violations = tuple(
@@ -77,6 +90,10 @@ def _deterministic_repair_for_policy(
                 )
             )
         repaired = deterministic_repair_slide_payload(repaired, violations, locale)
+        if not (shortens or by_model):
+            violations = tuple(
+                each for each in violations if each.code != VIOLATION_BODY_TOO_LONG
+            )
         repaired = repair_body_length_and_heading(repaired, violations, policy)
         return repair_casing(repaired, locale, policy)
 
@@ -106,7 +123,9 @@ async def attempt_locale_repair(
                 payload=params.payload,
                 violations=violations,
             ),
-            repair_fn=_deterministic_repair_for_policy(params.policy),
+            repair_fn=_deterministic_repair_for_policy(
+                params.policy, shortens=params.shortens
+            ),
             policy=params.policy,
         )
     )
@@ -119,8 +138,13 @@ async def repair_localized_slides(
     localized_slides: list[dict[str, object]],
     *,
     policy_version: str | None = None,
+    shortens: bool = True,
 ) -> list[dict[str, object]]:
-    """Run bounded repair through run_bounded_repair for workflow orchestration."""
+    """Run bounded repair through run_bounded_repair for workflow orchestration.
+
+    ``shortens`` is for texts a model just wrote. It keeps the whole sentences that fit,
+    and a cover without one shows no small text.
+    """
     active_version = policy_version or DEFAULT_PRESENTATION_POLICY_VERSION
     policy = load_presentation_policy(active_version)
     repaired_slides: list[dict[str, object]] = []
@@ -141,10 +165,13 @@ async def repair_localized_slides(
                     locale=locale,
                     policy=policy,
                     slide_index=slide_index,
+                    shortens=shortens,
                 ),
             )
             if repaired_payload is not None:
                 repaired_slide[locale_key] = repaired_payload
+        if shortens:
+            repaired_slide = with_whole_cover_text(slide, repaired_slide, policy)
         repaired_slides.append(repaired_slide)
     return repaired_slides
 
