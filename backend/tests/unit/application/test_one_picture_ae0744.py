@@ -37,11 +37,37 @@ ONLY_SEVEN = (
         ("Don't touch slides 1-3; redo image 4", {4}, {1, 2, 3}),
         ("não mexa em nada, só no slide n. 5", {5}, set()),
         ("Slide 2 mais curto. Não mexa no slide 2 em inglês", {2}, set()),
+        ("Slide 99: apague. Slide 2: deixe como está.", {99}, {2}),
+        ("Slide 2: deixe como está, slide 3: mais curto", {3}, {2}),
+        ("Slide 2: mantenha e o slide 3 mais curto", {3}, {2}),
+        ("Slide 2: leave it as it is, but slide 3 shorter", {3}, {2}),
+        ("Slide 2: não mude", set(), {2}),
+        ("Slide 2: mantenha o título e mude o texto", {2}, set()),
+        ("Fix slide 3, don't change slide 4", {3}, {4}),
+        ("Mude o slide 3, mantenha o slide 4", {3}, {4}),
+        ("slide 100 e slide 2024", {100}, set()),
     ],
 )
 def test_the_slides_of_a_note(note: str, wanted: set[int], kept: set[int]) -> None:
     named = read_named_slides([note])
     assert (named.wanted, named.kept) == (wanted, kept)
+
+
+# Scenario: A number that no slide has is told
+@pytest.mark.parametrize(
+    ("note", "missing"),
+    [
+        ("Slide 99: apague", (99,)),
+        ("Não mexa no slide 12, mude os slides 2 e 9", (9, 12)),
+        ("Encurte os slides 5-40", (40,)),
+        ("Mude o slide 8", ()),
+        ("A foto 16 do álbum, em 2030", ()),
+        ("Encurte 50% do slide 3", ()),
+        ("Slide 7, 150 caracteres", ()),
+    ],
+)
+def test_numbers_no_slide_has(note: str, missing: tuple[int, ...]) -> None:
+    assert read_named_slides([note]).missing(range(1, 9)) == missing
 
 
 # Scenario: A revision of the texts leaves alone what it is told to

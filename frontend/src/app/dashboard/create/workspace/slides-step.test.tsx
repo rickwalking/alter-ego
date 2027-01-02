@@ -215,6 +215,28 @@ describe("the pictures on the way", () => {
     );
   });
 
+  // Scenario: A slide that does not exist
+  it.each([
+    [[], [99], "There is no slide 99 in this carousel"],
+    [
+      [1],
+      [12, 99],
+      "Slide 1 changed · There are no slides 12, 99 in this carousel",
+    ],
+  ])("with %j changed it tells about %j", async (slides, unknown, told) => {
+    const answer = { outcome: "partly", said: "", added: 0, removed: 0 };
+    const content = { ...answer, slides, stayed: [], unknown };
+    await open(
+      workflowOf(
+        carousel({
+          current_phase: EDITORIAL_PHASES.CONTENT,
+          round_answers: { content },
+        } as Partial<EditorialWorkflowState>),
+      ),
+    );
+    expect(screen.getByTestId("run-facts")).toHaveTextContent(told);
+  });
+
   // Scenario: New texts show by themselves
   it("shows new texts once the change is done, without a reload", async () => {
     const asked = workflowOf(

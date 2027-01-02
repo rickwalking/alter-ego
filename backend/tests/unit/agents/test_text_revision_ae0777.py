@@ -114,6 +114,28 @@ def test_the_prompt_names_the_slides_of_the_wish() -> None:
     assert "2, 3" in text_revision_prompt(replace(_REQUEST, named=frozenset({3, 2})))
 
 
+# Scenario: A number that no slide has is told
+def test_the_prompt_names_the_slides_that_do_not_exist() -> None:
+    told = "números que este carrossel não tem: 99."
+    assert told in text_revision_prompt(replace(_REQUEST, unknown=(99,)))
+    assert "não tem:" not in text_revision_prompt(_REQUEST)
+
+
+# Scenario: A point that is taken out of a list that needs it
+# Scenario: Nothing supports another point
+def test_the_prompt_says_how_a_needed_point_is_replaced() -> None:
+    prompt = " ".join(text_revision_prompt(_REQUEST).split())
+    for rule in (
+        "pelo menos três pontos",
+        "troque esse ponto por outro, diferente dos que ficam",
+        "que os textos dos slides ou os fatos já sustentam",
+        "Não invente nada para preencher",
+        "Se nada sustenta outro ponto, deixe a lista como está, recuse e diga",
+        "Nunca diga o mesmo ponto duas vezes na mesma lista",
+    ):
+        assert rule in prompt
+
+
 def test_a_text_without_another_language_may_change_alone() -> None:
     title = _entry("Novo título", slide=3, field="heading")
     assert len(_parsed(changes=[title]).changes) == 1

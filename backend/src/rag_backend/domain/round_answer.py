@@ -36,13 +36,15 @@ class RoundAnswer:
     """One answer: counted facts, and the agent's own words when it has any.
 
     ``slides`` are the ones that changed, ``stayed`` the ones the person named and that
-    did not; ``added`` and ``removed`` count sources.
+    did not, ``unknown`` the numbers they named that no slide has; ``added`` and
+    ``removed`` count sources.
     """
 
     outcome: RoundOutcome
     said: str = ""
     slides: tuple[int, ...] = ()
     stayed: tuple[int, ...] = ()
+    unknown: tuple[int, ...] = ()
     added: int = 0
     removed: int = 0
     notes: int = 0
@@ -54,6 +56,7 @@ class RoundAnswer:
             _SAID: whole_words(self.said),
             "slides": list(self.slides),
             "stayed": list(self.stayed),
+            "unknown": list(self.unknown),
             "added": self.added,
             "removed": self.removed,
             _NOTES: self.notes,

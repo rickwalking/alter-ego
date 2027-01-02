@@ -13,6 +13,7 @@ import type {
   EditorUnavailableProps,
   FilesMade,
   OpenedEditor,
+  PlaceSeen,
   SlideEditorPageProps,
 } from "../types";
 import { EditorSkeleton } from "./editor-skeleton";
@@ -63,13 +64,22 @@ export function SlideEditorPage({
   const [opened, setOpened] = useState<OpenedEditor>({
     times: 0,
     made: null,
+    place: null,
   });
+  const seen = useRef<PlaceSeen | null>(null);
+  const keepPlace = useCallback((place: PlaceSeen): void => {
+    seen.current = place;
+  }, []);
   const ask = useCallback(() => void refetch(), [refetch]);
   useReadAtTurn(step?.turn, ask);
   const reload = useCallback(
     (made: FilesMade | null): void => {
       void refetch().then(() =>
-        setOpened(({ times }) => ({ times: times + 1, made })),
+        setOpened(({ times }) => ({
+          times: times + 1,
+          made,
+          place: seen.current,
+        })),
       );
     },
     [refetch],
@@ -94,6 +104,8 @@ export function SlideEditorPage({
             filesPending={data.files_pending}
             files={data.files}
             made={opened.made}
+            place={opened.place}
+            onPlace={keepPlace}
             onBusy={ask}
             onReload={reload}
           />

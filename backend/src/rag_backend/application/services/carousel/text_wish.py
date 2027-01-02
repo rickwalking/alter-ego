@@ -172,6 +172,7 @@ def _request(
         earlier=tuple(wishes[:-1]),
         open_slides=open_slides,
         named=named,
+        unknown=read_named_slides([wishes[-1]]).missing(each.slide for each in texts),
         facts=known_facts(state),
         pages=known_pages(state),
         own_story="\n".join(each for each in told if each),
@@ -206,21 +207,25 @@ def _with_true_sources(revision: TextRevision, book: SourceBook | None) -> TextR
     return replace(revision, changes=changes)
 
 
-def _answer(revision: TextRevision, named: frozenset[int]) -> RoundAnswer:
-    """What came of it, with the named slides that did not change.
+def _answer(revision: TextRevision, request: TextRevisionRequest) -> RoundAnswer:
+    """What came of it, with the named slides that did not change or do not exist.
 
     Words without a change or a refusal ask the person back.
     """
     slides = tuple(sorted({each.slide for each in revision.changes}))
-    stayed = tuple(sorted(named.difference(slides))) if slides else ()
+    stayed = tuple(sorted(request.named.difference(slides))) if slides else ()
     if slides:
-        partly = revision.refused or bool(stayed)
+        partly = revision.refused or bool(stayed or request.unknown)
         outcome = RoundOutcome.PARTLY if partly else RoundOutcome.CHANGED
     else:
         asks = bool(revision.said) and not revision.refused
         outcome = RoundOutcome.QUESTION if asks else RoundOutcome.UNCHANGED
     return RoundAnswer(
-        outcome=outcome, said=revision.said, slides=slides, stayed=stayed
+        outcome=outcome,
+        said=revision.said,
+        slides=slides,
+        stayed=stayed,
+        unknown=request.unknown,
     )
 
 
@@ -251,7 +256,7 @@ async def texts_as_asked(
     updates = apply_localized_slide_edits(state, edited) if edited else {}
     return {
         **updates,
-        **with_answer(state, PHASE_CONTENT, _answer(revision, request.named)),
+        **with_answer(state, PHASE_CONTENT, _answer(revision, request)),
     }
 
 

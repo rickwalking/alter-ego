@@ -1052,6 +1052,7 @@
       },
       "slides": "{count, plural, one {Slide {list} changed} other {Slides {list} changed}}",
       "stayed": "{count, plural, one {Slide {list} did not change} other {Slides {list} did not change}}",
+      "unknown": "{count, plural, one {There is no slide {list} in this carousel} other {There are no slides {list} in this carousel}}",
       "added": "{count, plural, one {# new source} other {# new sources}}",
       "removed": "{count, plural, one {# source removed} other {# sources removed}}"
     },
@@ -3426,7 +3427,10 @@
       },
       "keep": "Keep mine",
       "again": "Try again",
+      "approved": "This slide is approved. To ask {name} for a change, reopen the slide. It then has to be approved again.",
+      "reopen": "Reopen slide",
       "problems": {
+        "slide_locked": "This slide is approved, and your text is as it was. Reopen the slide and ask again.",
         "no_suggestion": "{name} found no wording that passes the checks. Say it in another way, or select other words.",
         "words_changed": "The text changed meanwhile. Select the words and ask again.",
         "no_words_selected": "There are no words in the selection. Select some and ask again.",

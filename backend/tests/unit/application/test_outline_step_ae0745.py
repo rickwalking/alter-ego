@@ -113,6 +113,16 @@ async def test_the_named_slides_that_stayed_are_told() -> None:
     assert answer_at(updates, PHASE_OUTLINE)["stayed"] == []
 
 
+async def test_a_number_that_no_slide_of_the_plan_has_is_told() -> None:
+    # Scenario: A number that no slide has is told
+    updates = await plan_outline(
+        _step(_Planner(2)), _state("Mude o slide 2 e apague o slide 99")
+    )
+    answer = answer_at(updates, PHASE_OUTLINE)
+    assert (answer["stayed"], answer["unknown"]) == ([], [99])
+    assert answer["outcome"] == RoundOutcome.PARTLY
+
+
 @pytest.mark.parametrize(
     ("wish", "changed"),
     [

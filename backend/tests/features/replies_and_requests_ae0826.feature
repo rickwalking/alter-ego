@@ -61,3 +61,29 @@ Feature: An agent's whole answer, and a request that is met or answered
     Given a carousel whose pictures are ready
     When it is sent back to its research
     Then the request is refused
+
+  Scenario: A number that no slide has is told
+    Given a carousel of eight slides
+    When a request names slide 99
+    Then the answer says that there is no slide 99
+    And it says so too when nothing changed
+    And the writer is told not to change another slide instead
+
+  Scenario: A slide to be left as it is counts as no failure
+    Given a request that says "slide 2: leave it as it is"
+    When the other parts of the request are done
+    Then slide 2 is as it was
+    And the answer does not name slide 2 as one that did not change
+
+  Scenario: A point that is taken out of a list that needs it
+    Given a summary with the three points it needs
+    When a person asks the writer to take one out
+    Then another point that the texts and sources support takes its place
+    And no two points say the same
+    And the answer says that the slide needs three points
+
+  Scenario: Nothing supports another point
+    Given a summary with the three points it needs
+    When nothing in the texts and sources supports another point
+    Then the list stays as it is
+    And the answer says that the slide needs that number of points

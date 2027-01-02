@@ -108,6 +108,29 @@ describe("new texts from a change asked for elsewhere", () => {
     expect(await title("Reescrito")).toBeVisible();
   });
 
+  // Scenario: New texts leave the person where they were
+  it("open on the slide and the language the person had", async () => {
+    const { rerender } = await open("content:awaiting:1");
+    await userEvent.click(screen.getByRole("button", { name: /^Slide 2/ }));
+    await userEvent.click(screen.getByRole("button", { name: "en" }));
+    await title("O que a lei diz EN");
+    api.basedOn = "second";
+    api.saveElsewhere(2, "Reescrito");
+    rerender(page("content:awaiting:2"));
+    expect(await title("Reescrito EN")).toBeVisible();
+  });
+
+  // Scenario: The slide the person had open is gone
+  it("open on the first slide when that one is gone", async () => {
+    const { rerender } = await open("content:awaiting:1");
+    await userEvent.click(screen.getByRole("button", { name: /^Slide 2/ }));
+    await title("O que a lei diz");
+    rewrite();
+    api.slides.pop();
+    rerender(page("content:awaiting:2"));
+    expect(await title("Reescrito")).toBeVisible();
+  });
+
   it("are not asked for while the carousel stands still", async () => {
     const { rerender } = await open("content:awaiting:1");
     rewrite();

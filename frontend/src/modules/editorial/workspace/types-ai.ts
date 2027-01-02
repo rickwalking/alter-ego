@@ -141,6 +141,8 @@ export interface RoundAnswer {
   slides: number[];
   /** Slides the person named and that did not change. */
   stayed?: number[];
+  /** Numbers the person named that no slide has. */
+  unknown?: number[];
   /** Sources that are new. */
   added: number;
   /** Sources that were taken out. */

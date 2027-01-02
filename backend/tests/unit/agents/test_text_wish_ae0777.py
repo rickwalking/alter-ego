@@ -236,6 +236,34 @@ async def test_named_slides_that_stayed_are_told(drafter: DraftingModel) -> None
     assert answer["outcome"] == RoundOutcome.PARTLY
 
 
+async def test_a_slide_that_does_not_exist_is_told(drafter: DraftingModel) -> None:
+    """Scenario: A number that no slide has is told
+
+    Scenario: A slide to be left as it is counts as no failure
+    """
+    writer = _Writer(slides=(4,), said="")
+    engine = await _parked(drafter, writer)
+    wish = "Slide 99: apague. Slide 2: deixe como está. Slide 4: mais curto."
+    await review(engine, _wish(wish))
+    answer = answer_at(await state_of(engine), PHASE_CONTENT)
+    assert (writer.asked[0].named, writer.asked[0].unknown) == ({4}, (99,))
+    assert [list(answer[key]) for key in ("slides", "stayed", "unknown")] == [
+        [4],
+        [],
+        [99],
+    ]
+    assert answer["outcome"] == RoundOutcome.PARTLY
+
+
+async def test_it_is_told_when_nothing_changed(drafter: DraftingModel) -> None:
+    """Scenario: A number that no slide has is told"""
+    engine = await _parked(drafter, _Writer(said=""))
+    await review(engine, _wish("Slide 99: apague"))
+    answer = answer_at(await state_of(engine), PHASE_CONTENT)
+    assert list(answer["unknown"]) == [99]
+    assert answer["outcome"] == RoundOutcome.UNCHANGED
+
+
 async def test_a_part_that_was_not_done(drafter: DraftingModel) -> None:
     """Scenario: A part that was not done is told"""
     engine = await _parked(drafter, _Writer(slides=(2,), refused=True))

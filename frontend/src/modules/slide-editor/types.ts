@@ -160,6 +160,8 @@ export interface SlideEditing {
   fontOnAll: (slide: number, font: SlideFont | undefined) => void;
   restyleAll: (slide: SlideWork, hasBackgrounds: boolean) => void;
   approve: (slide: number) => void;
+  /** Take back the approval of a slide, so that it can be changed. */
+  reopen: (slide: number) => void;
   /** Approve every slide, to be saved next. */
   approveAll: () => void;
   /** The slide the checks held at the last save, if any. */
@@ -216,6 +218,14 @@ export type FilesMade = Exclude<FinishSlides["outcome"], "review_continues">;
 export interface OpenedEditor {
   times: number;
   made: FilesMade | null;
+  /** Where the person was before the slides opened again. */
+  place: PlaceSeen | null;
+}
+
+/** The slide and language a person looks at. */
+export interface PlaceSeen {
+  slide: number;
+  language: string;
 }
 
 export interface SlideEditorProps {
@@ -231,6 +241,9 @@ export interface SlideEditorProps {
   files: SlideEditorState["files"];
   /** What finishing did just before this editor opened again. */
   made: FilesMade | null;
+  /** Where to open; a place that is gone counts as none. */
+  place: PlaceSeen | null;
+  onPlace: (place: PlaceSeen) => void;
   /** Ask whether a run is on. */
   onBusy: () => void;
   /** Open the slides again as they are saved. */
@@ -329,6 +342,20 @@ export interface TextPanelProps extends EditorPartProps {
 
 export interface TextInPlaceProps extends EditorPartProps {
   place: TextPlace;
+}
+
+export interface AskNewsProps {
+  /** Who is asked. */
+  name: string;
+  asking: boolean;
+  /** A key of `slideEditor.ask.problems`. */
+  problem: string | null;
+}
+
+export interface AskReopenProps {
+  /** Who would be asked. */
+  name: string;
+  onReopen: () => void;
 }
 
 export interface AskFormProps {

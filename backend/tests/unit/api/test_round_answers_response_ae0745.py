@@ -39,6 +39,7 @@ def test_the_answer_of_each_step_is_shown() -> None:
         said="Mudei o 2.",
         slides=(2,),
         stayed=(4,),
+        unknown=(99,),
         notes=1,
     )
     state = {"project_id": "p", **with_answer({}, PHASE_OUTLINE, answer)}
@@ -49,6 +50,7 @@ def test_the_answer_of_each_step_is_shown() -> None:
             "said": "Mudei o 2.",
             "slides": [2],
             "stayed": [4],
+            "unknown": [99],
             "added": 0,
             "removed": 0,
         }

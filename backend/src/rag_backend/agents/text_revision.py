@@ -77,6 +77,7 @@ def text_revision_prompt(request: TextRevisionRequest) -> str:
             "voice": request.voice and delimited(request.voice, "voz"),
             "open_slides": sorted(request.open_slides),
             "named": sorted(request.named),
+            "unknown": request.unknown,
         },
         version=_VERSION,
     )

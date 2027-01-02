@@ -232,6 +232,18 @@ async def test_without_the_designer_the_numbers_count(
         assert known == {3: "sem texto. slide 3 azul"}
 
 
+async def test_a_number_that_no_slide_has_is_told() -> None:
+    """A slide without a picture exists, slide 99 does not."""
+    project = CarouselProject(topic="T", audience="A", niche="N")
+    for pictures, outcome in (({2: "azul"}, "partly"), ({}, "question")):
+        designer = _Designer(PictureWish(pictures=pictures))
+        given = (_revise("2, slide 9 e slide 99 azuis"), STATE)
+        answer = (await decide_pictures(designer, given, project))["round_answers"]
+        assert isinstance(answer, dict)
+        told = answer["images"]
+        assert (told["unknown"], told["outcome"]) == ([99], outcome)
+
+
 async def test_the_designer_sees_only_slides_with_a_picture() -> None:
     project = CarouselProject(topic="T", audience="A", niche="N")
     project.custom_visual_details = "Escuro. Sem texto.\n@slides 3: gato\n@round a: 3"

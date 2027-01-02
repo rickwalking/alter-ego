@@ -56,3 +56,35 @@ Feature: Requests and approvals in the slides step
     Then each design has its name and a small preview
     And the chosen one shows its description and a large preview
     And every design can be chosen by keyboard
+
+  Scenario: Asking about a text of an approved slide
+    Given an approved slide
+    When the person opens one of its texts
+    Then the page says that the slide has to be reopened before asking
+    And it offers to reopen it
+    And once it is open the person can ask for a change
+
+  Scenario: Asking about a text of a finished carousel
+    Given a finished carousel
+    When the person opens a text
+    Then they can ask for a change at once
+
+  Scenario: The slide was approved by someone else meanwhile
+    Given a slide that is open on the page
+    When a request about it is refused because it is approved
+    Then the page says that it is approved and has to be reopened
+
+  Scenario: New texts leave the person where they were
+    Given the editor open on another slide than the first
+    When new texts arrive
+    Then the same slide is shown in the same language
+
+  Scenario: The slide the person had open is gone
+    Given the editor open on the last slide
+    When the new texts have no such slide
+    Then the first slide is shown
+
+  Scenario: A slide that does not exist
+    Given a request that names a slide the carousel does not have
+    When the answer is shown
+    Then it says that there is no such slide

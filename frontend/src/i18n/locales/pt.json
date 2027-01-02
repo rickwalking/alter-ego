@@ -1052,6 +1052,7 @@
       },
       "slides": "{count, plural, one {Mudou o slide {list}} other {Mudaram os slides {list}}}",
       "stayed": "{count, plural, one {O slide {list} não mudou} other {Os slides {list} não mudaram}}",
+      "unknown": "{count, plural, one {Não há slide {list} neste carrossel} other {Não há slides {list} neste carrossel}}",
       "added": "{count, plural, one {# fonte nova} other {# fontes novas}}",
       "removed": "{count, plural, one {# fonte tirada} other {# fontes tiradas}}"
     },
@@ -3426,7 +3427,10 @@
       },
       "keep": "Manter a minha",
       "again": "Tentar de novo",
+      "approved": "Este slide está aprovado. Para pedir uma mudança a {name}, reabra o slide. Depois ele precisa ser aprovado de novo.",
+      "reopen": "Reabrir o slide",
       "problems": {
+        "slide_locked": "Este slide está aprovado, e seu texto continua como estava. Reabra o slide e peça de novo.",
         "no_suggestion": "{name} não encontrou um texto que passe nas verificações. Peça de outro jeito ou selecione outras palavras.",
         "words_changed": "O texto mudou nesse meio-tempo. Selecione as palavras e peça de novo.",
         "no_words_selected": "Não há palavras na seleção. Selecione algumas e peça de novo.",

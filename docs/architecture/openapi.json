@@ -13009,7 +13009,7 @@
         "type": "object"
       },
       "RoundAnswerResponse": {
-        "description": "What the agent of a step did with the newest feedback.\n\n``said`` is in the agent's own words and may be empty. ``slides`` changed,\n``stayed`` were named in the feedback and did not; ``added`` and ``removed`` count\nsources.",
+        "description": "What the agent of a step did with the newest feedback.\n\n``said`` is in the agent's own words and may be empty. ``slides`` changed,\n``stayed`` were named in the feedback and did not, and ``unknown`` are named numbers\nthat no slide has; ``added`` and ``removed`` count sources.",
         "properties": {
           "added": {
             "default": 0,
@@ -13041,6 +13041,13 @@
               "type": "integer"
             },
             "title": "Stayed",
+            "type": "array"
+          },
+          "unknown": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Unknown",
             "type": "array"
           }
         },

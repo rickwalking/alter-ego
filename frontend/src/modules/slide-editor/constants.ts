@@ -70,6 +70,7 @@ export const ASK_PROBLEMS = {
 /** The refusals `slideEditor.ask.problems` explains. */
 export const ASK_REFUSALS: ReadonlySet<string> = new Set([
   ASK_PROBLEMS.WORDS_CHANGED,
+  "slide_locked",
   "no_words_selected",
   "no_suggestion",
   "writer_unavailable",

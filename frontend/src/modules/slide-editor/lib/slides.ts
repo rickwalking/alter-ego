@@ -1,6 +1,6 @@
 import type { SlideEditorState, SlideWork } from "@/schemas/slide-editor";
-import { ADDED_LIST, LANGUAGE_PT } from "../constants";
-import type { LookChange, TextPlace } from "../types";
+import { ADDED_LIST, LANGUAGE_PT, STAGE } from "../constants";
+import type { LookChange, SlideEditing, TextPlace } from "../types";
 import type { Rearranged } from "../types";
 import { sameLook } from "./look";
 import { withMovedWords } from "./moved-words";
@@ -224,6 +224,14 @@ export function withApproval(
   approved: boolean,
 ): SlideWork[] {
   return withSlide(slides, index, (each) => ({ ...each, approved }));
+}
+
+/** Whether a slide has to be reopened before it changes; a finished carousel needs none. */
+export function isClosed(
+  { server }: Pick<SlideEditing, "server">,
+  slide: SlideWork,
+): boolean {
+  return server.stage !== STAGE.FINISHED && slide.approved;
 }
 
 /** The slide to approve after `index`: the next one that waits, or the first. */

@@ -69,6 +69,8 @@ export function SlideEditor({
   filesPending,
   files,
   made,
+  place,
+  onPlace,
   onBusy,
   onReload,
 }: Readonly<SlideEditorProps>): React.ReactElement {
@@ -78,6 +80,7 @@ export function SlideEditor({
   const view = useEditorView({
     projectId,
     editing,
+    start: place,
     readOnly: running || locked,
     pictures,
     beingDrawn: step?.drawing ?? NONE_DRAWN,
@@ -101,6 +104,11 @@ export function SlideEditor({
     onDecided: step?.onDecided,
   });
   const isStep = step !== undefined;
+  const { current, language } = view;
+  useEffect(
+    () => onPlace({ slide: current, language }),
+    [current, language, onPlace],
+  );
   useNewSlides({ running, initial }, editing, onReload);
   useTellMoves({ running, pictures }, step?.onDecided);
   if (locked !== finish.finishing) {

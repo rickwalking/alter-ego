@@ -3,12 +3,13 @@
 import { useMemo } from "react";
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
-import { ADDED_LIST, CLOSING_LINE, SOURCE_LINE, STAGE } from "../constants";
+import { ADDED_LIST, CLOSING_LINE, SOURCE_LINE } from "../constants";
 import { useTextName } from "../hooks/use-text-name";
 import { drawnPaths } from "../lib/drawing";
 import { toTyped } from "../lib/inline-text";
 import { listOf } from "../lib/points";
 import type { SlideWork } from "@/schemas/slide-editor";
+import { isClosed } from "../lib/slides";
 import type { EditorView, SidePanelProps, TextRowProps } from "../types";
 import type { DrawnText } from "../types-points";
 import { AddedTexts } from "./added-texts";
@@ -77,8 +78,7 @@ function hintOf(view: EditorView): string {
   if (textsLocked) {
     return "hintPublished";
   }
-  const reviewed = editing.server.stage !== STAGE.FINISHED && slide.approved;
-  return reviewed ? "hintApproved" : "hint";
+  return isClosed(editing, slide) ? "hintApproved" : "hint";
 }
 
 /** Every text of the slide, to be changed without the drawing. */

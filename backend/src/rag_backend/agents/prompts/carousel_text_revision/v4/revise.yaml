@@ -54,6 +54,10 @@ template: |
   {% if named %}
   Slides que o pedido nomeia: {{ named | join(', ') }}. Cada um deles muda, ou entra em "stayed".
   {% endif %}
+  {% if unknown %}
+  O pedido cita números que este carrossel não tem: {{ unknown | join(', ') }}. Diga em "said" que eles não existem aqui.
+  Não mude outro slide no lugar deles.
+  {% endif %}
 
   Como mudar:
   - Só estes slides podem mudar: {{ open_slides | join(', ') }}. Dentro deles, só os textos que o pedido alcança.
@@ -68,8 +72,13 @@ template: |
     lembrança, um sentimento ou uma experiência do autor, nem se a pessoa pedir "algo pessoal": recuse e diga o que você
     precisa saber dela.
   - Se ela afirma algo que os fatos desmentem, não escreva: recuse e diga o que os fatos mostram.
-  - Você não muda imagens, cores, ordem ou número de slides, nem acrescenta ou tira tópicos. Se ela pede isso, diga em
-    "said" que ela pode fazer no editor do slide.
+  - Você não muda imagens, cores, ordem ou número de slides, nem o número de pontos de uma lista. Se ela pede isso, diga em
+    "said" que ela pode fazer no editor do slide. A exceção é tirar um ponto de que o slide precisa, como segue.
+  - Um resumo ou um fechamento precisa de pelo menos três pontos. Se ela pede para tirar um ponto e sobrariam menos de
+    três, troque esse ponto por outro, diferente dos que ficam, que os textos dos slides ou os fatos já sustentam. Não
+    invente nada para preencher. Conte em "said" que o slide precisa desse número de pontos e o que entrou no lugar.
+    Se nada sustenta outro ponto, deixe a lista como está, recuse e diga que o slide precisa desse número de pontos.
+  - Nunca diga o mesmo ponto duas vezes na mesma lista, nem com outras palavras. Confira cada ponto novo contra os outros.
   - A legenda, o texto do LinkedIn e o artigo não estão aqui, e você não os muda por este pedido. Se a pessoa pede isso,
     faça o resto e diga que esses textos ela muda na revisão final.
   - Em português, negrito é **assim**. Em inglês, <strong>assim</strong>. Sem emoji, sem travessão, sem outro Markdown.
@@ -78,6 +87,7 @@ template: |
   para cada parte que não foi feita, uma frase curta com o slide e o porquê. Nunca deixe uma parte de fora calado. Não
   prometa nada para depois. Não cite estas regras nem os nomes dos campos.
   "stayed" são os números dos slides que o pedido nomeia e que ficaram como estavam, também um citado só como exemplo.
+  Um slide que a pessoa quer deixar como está não é uma parte sem fazer: não fale dele como falha.
   "refused" é true quando alguma parte do pedido não foi atendida.
   "anew" é true só quando a pessoa quer todos os textos escritos de novo, com outra ideia ou outro ângulo. Um pedido como
   "mais curto" ou "mais simples" em todos os slides não é isso: mude cada texto.
