@@ -7,9 +7,9 @@ reads the profile stored on it.
 
 from __future__ import annotations
 
-from collections.abc import Callable, Collection
+from collections.abc import Collection
 
-from sqlalchemy import ColumnElement, Select
+from sqlalchemy import ColumnElement, Select, or_
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from rag_backend.domain.constants.visual_templates import PictureChoice
@@ -48,17 +48,20 @@ from rag_backend.modules.business_profile.domain.errors import (
 from rag_backend.modules.business_profile.domain.models import (
     BusinessProfile,
     CoverPhoto,
+    StarterRubric,
 )
 from rag_backend.modules.business_profile.domain.studio_keys import (
+    STUDIO_ROW_PREFIX,
     is_studio_key,
     studio_key_of_row,
-    studio_row_name,
 )
 from rag_backend.modules.business_profile.infrastructure.company_rows import (
     any_outside,
     carousels_of,
     ids_outside,
     personas_without,
+    rubric_started_with,
+    rubrics_made_by,
     rubrics_without,
 )
 from rag_backend.modules.business_profile.infrastructure.starter_kit_files import (
@@ -235,28 +238,30 @@ def own_rubrics() -> ColumnElement[bool]:
     return rubrics_without(_rubric_names(bootstrap.current_resolver()))
 
 
-def tenant_rubric_name(profile: BusinessProfile) -> str | None:
-    """The name of a served company's rubric; None for the deployment's own profile."""
+def starting_rubric(profile: BusinessProfile) -> StarterRubric | None:
+    """What a served company starts with; None for the deployment's own profile."""
     if is_studio_key(profile.key):
-        return studio_row_name(profile.key)
+        return studio_rubric(profile.key)
     material = _materials(bootstrap.current_resolver()).get(profile.key)
-    return None if material is None else material.kit.rubric.name
+    return None if material is None else material.kit.rubric
 
 
-def _owner(
-    names: Callable[[BusinessProfileResolver], dict[str, str]], name: str
-) -> str:
-    """The key of the profile a persona or rubric called ``name`` belongs to."""
-    studio = studio_key_of_row(name)
-    if studio is not None:
-        return studio
-    resolver = bootstrap.current_resolver()
-    return names(resolver).get(name.lower(), resolver.choice.key)
+def offered_rubrics() -> ColumnElement[bool]:
+    """The SQL condition for the rubrics a carousel of this request may be made with."""
+    profile = chosen_profile()
+    first = starting_rubric(profile)
+    if first is None:
+        return own_rubrics()
+    return or_(rubric_started_with(first.name), rubrics_made_by(profile.key))
 
 
 def persona_name_fits(name: str, key: str) -> bool:
     """Whether the persona called ``name`` may be used by the profile ``key``."""
-    return _owner(_persona_names, name) == key
+    studio = studio_key_of_row(name)
+    if studio is not None:
+        return studio == key
+    resolver = bootstrap.current_resolver()
+    return _persona_names(resolver).get(name.lower(), resolver.choice.key) == key
 
 
 def is_own_persona(name: str) -> bool:
@@ -264,14 +269,12 @@ def is_own_persona(name: str) -> bool:
     return persona_name_fits(name, bootstrap.current_resolver().choice.key)
 
 
-def is_own_rubric(name: str) -> bool:
-    """Whether the rubric called ``name`` is not a served company's."""
-    return rubric_name_fits(name, bootstrap.current_resolver().choice.key)
-
-
-def rubric_name_fits(name: str, key: str) -> bool:
-    """Whether the rubric called ``name`` may be used by the profile ``key``."""
-    return _owner(_rubric_names, name) == key
+def may_name_own_rubric(name: str) -> bool:
+    """Whether the owner may call a rubric ``name``: no company starts with one."""
+    asked = name.strip().lower()
+    if asked.startswith(STUDIO_ROW_PREFIX):
+        return False
+    return asked not in _rubric_names(bootstrap.current_resolver())
 
 
 async def ensure_company_rows(session: AsyncSession) -> None:
@@ -310,18 +313,18 @@ __all__ = [
     "follow_studio_profile",
     "hidden_carousel_ids",
     "is_own_persona",
-    "is_own_rubric",
     "is_tenant_carousel",
+    "may_name_own_rubric",
     "names_hidden_carousel",
+    "offered_rubrics",
     "own_personas",
     "own_rubrics",
     "persona_name_fits",
     "refuse_cover_choice",
     "refuse_tenant_carousel",
-    "rubric_name_fits",
     "served_companies",
     "serves_companies",
     "stamp_chosen_profile",
-    "tenant_rubric_name",
+    "starting_rubric",
     "works_as_company",
 ]

@@ -775,7 +775,8 @@
       "picturesNotAChoice": "Este estúdio sempre usa imagens, então não há o que escolher. Atualize a página.",
       "designTakesNoPictures": "Este design desenha os próprios slides e não usa imagens geradas. Escolha outro design ou crie sem imagens.",
       "coverNotAChoice": "Este estúdio escolhe a capa de outro jeito. Recarregue a página e tente de novo.",
-      "coverPhotoGone": "A foto da capa não está mais guardada: ela fica por um dia. Escolha a foto de novo."
+      "coverPhotoGone": "A foto da capa não está mais guardada: ela fica por um dia. Escolha a foto de novo.",
+      "rubricGone": "A rubrica escolhida foi mudada ou excluída. Escolha outra."
     },
     "topBar": {
       "title": "Criar carrossel",
@@ -1502,7 +1503,9 @@
       "delete": "Excluir",
       "editLabel": "Editar a rubrica {name}",
       "deleteLabel": "Excluir a rubrica {name}",
-      "noCriteria": "Esta rubrica ainda não tem critérios."
+      "noCriteria": "Esta rubrica ainda não tem critérios.",
+      "copy": "Copiar",
+      "copyLabel": "Copiar a rubrica {name}"
     },
     "form": {
       "createTitle": "Nova rubrica",
@@ -1544,7 +1547,10 @@
         "invalid": "Este valor não é válido.",
         "save": "Não foi possível salvar a rubrica. Confira os campos e tente de novo.",
         "criterionName": "Informe o nome do critério.",
-        "criteriaRequired": "Adicione ao menos um critério."
+        "criteriaRequired": "Adicione ao menos um critério.",
+        "textLimit": "Use no máximo 1000 caracteres.",
+        "criterionNameLimit": "Informe um nome de 1 a 200 caracteres.",
+        "criteriaLimit": "Uma rubrica tem de 1 a 12 critérios."
       }
     },
     "contentType": {
@@ -1569,6 +1575,33 @@
       "cancel": "Cancelar",
       "error": "Não foi possível excluir a rubrica.",
       "inUse": "Esta rubrica ainda é usada por carrosséis ou avaliações, então não pode ser excluída."
+    },
+    "company": {
+      "studioName": "Rubrica do estúdio",
+      "copyName": "Cópia de {name}",
+      "rules": "As regras legais e de seguros não fazem parte de uma rubrica. O que não pode ser prometido, os textos obrigatórios e, quando a empresa precisa dela, a aprovação da seguradora valem sempre, com qualquer rubrica. A nota mínima da voz da empresa também.",
+      "about": "Uma rubrica diz o que conta na nota do texto de um carrossel. A do estúdio vale quando ninguém escolhe outra ao criar.",
+      "earlier": "Os carrosséis já criados com esta rubrica continuam com os critérios que tinham.",
+      "weight": "Peso (0 a 1)",
+      "weightHint": "Quanto este critério conta na nota do carrossel.",
+      "minThreshold": "Nota mínima (0 a 1)",
+      "minThresholdHint": "0,7 pede pelo menos 70 de 100.",
+      "promptTemplate": "Como dar a nota",
+      "promptHint": "Diga o que merece uma nota alta e o que merece uma baixa.",
+      "refused": {
+        "gone": "Esta rubrica foi mudada ou excluída em outra janela. O que você escreveu está aqui: salve de novo para guardar como uma rubrica nova.",
+        "limit": "A empresa já tem todas as rubricas que pode ter. Exclua uma que não usa mais e salve de novo.",
+        "otherStudio": "Esta janela não está mais no estúdio da empresa. Copie o que escreveu, abra o estúdio da empresa e tente de novo.",
+        "tooOften": "Muitos pedidos em pouco tempo. Espere um minuto e tente de novo."
+      },
+      "delete": {
+        "title": "Excluir rubrica",
+        "body": "Excluir “{name}”? Ela sai da lista e não dá para desfazer. Os carrosséis já criados com ela continuam com os critérios que tinham.",
+        "confirm": "Excluir",
+        "cancel": "Cancelar",
+        "error": "Não foi possível excluir a rubrica.",
+        "inUse": "Não foi possível excluir a rubrica."
+      }
     }
   },
   "publish": {
@@ -2815,6 +2848,16 @@
       "ready": "Esta foto vai para a capa.",
       "readyWithAuthor": "Foto de {author}. O nome aparece no slide.",
       "rights": "Use só uma foto com a autorização de quem aparece nela e de quem a tirou. Para crianças e adolescentes, com a dos responsáveis."
+    },
+    "rubric": {
+      "label": "Rubrica",
+      "hint": "O que conta na nota do texto. As regras legais e de seguros valem com qualquer uma.",
+      "studioName": "Rubrica do estúdio",
+      "studioDescription": "A de sempre.",
+      "ownDescription": "{count, plural, one {# critério} other {# critérios}}.",
+      "failed": "Não foi possível ler as rubricas da empresa. Dá para criar com a do estúdio.",
+      "retry": "Tentar de novo",
+      "link": "Ver e criar rubricas (abre em outra aba)"
     }
   },
   "services": {
@@ -3230,7 +3273,9 @@
       "pictureTitle": "Imagem",
       "generated": "Voltar à imagem",
       "drawingHint": "Este slide mostra o desenho do design, não a imagem gerada.",
-      "coverFailed": "Não foi possível usar esta foto. Tente de novo ou escolha outra."
+      "coverFailed": "Não foi possível usar esta foto. Tente de novo ou escolha outra.",
+      "takeOff": "Tirar a foto",
+      "takeOffHint": "O slide fica sem imagem: nenhuma foi gerada para ele. Depois, peça uma imagem nova ou escolha outra."
     },
     "askPicture": {
       "open": "Pedir uma imagem nova",

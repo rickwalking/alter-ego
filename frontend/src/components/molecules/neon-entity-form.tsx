@@ -80,6 +80,7 @@ export interface NeonDescriptionFieldProps {
   label: string;
   placeholder: string;
   value: string;
+  error?: string;
   onChange: (value: string) => void;
 }
 
@@ -89,14 +90,16 @@ export function NeonDescriptionField({
   label,
   placeholder,
   value,
+  error,
   onChange,
 }: Readonly<NeonDescriptionFieldProps>): React.ReactElement {
   return (
-    <NeonLabelledField id={id} label={label}>
+    <NeonLabelledField id={id} label={label} error={error}>
       <NeonTextarea
         id={id}
         value={value}
         placeholder={placeholder}
+        {...invalidProps(id, error)}
         onChange={(e) => onChange(e.target.value)}
       />
     </NeonLabelledField>

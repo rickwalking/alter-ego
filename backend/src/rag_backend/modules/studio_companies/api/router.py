@@ -19,6 +19,9 @@ from rag_backend.api.middleware.coded_error_handler import CodedHTTPException
 from rag_backend.api.middleware.rate_limiting import limiter
 from rag_backend.modules.business_profile import chosen_profile
 from rag_backend.modules.studio_companies.api.dependencies import Inviting, Session
+from rag_backend.modules.studio_companies.api.rubric_router import (
+    router as rubric_router,
+)
 from rag_backend.modules.studio_companies.api.schemas import (
     CompaniesResponse,
     CompanyChoiceResponse,
@@ -50,6 +53,7 @@ from rag_backend.modules.studio_companies.invitations import (
 from rag_backend.modules.studio_companies.overview import overview, set_limits
 
 router = APIRouter(tags=[STUDIO_COMPANIES_TAG])
+router.include_router(rubric_router)
 
 
 @router.get(

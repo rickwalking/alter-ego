@@ -254,6 +254,33 @@ it("goes back to the original picture and keeps the filter", async () => {
   expect(lookOf(2)?.backdrop?.picture).toBe(KEPT);
 });
 
+/** company-rubrics-ae0816.feature, Scenario: A chosen cover photo is taken off in the editor */
+it("does not promise an original picture where none was made", async () => {
+  api.withoutOwnPicture = [1];
+  api.slides = api.slides.map((slide) => ({
+    ...slide,
+    look: { ...slide.look, backdrop: { ...NEW_BACKDROP, picture: KEPT } },
+  }));
+  await open();
+  const takeOff = await screen.findByRole("button", {
+    name: "Take the photo off",
+  });
+  expect(takeOff).toHaveAccessibleDescription(
+    /no picture.*ask for a new picture or choose another/,
+  );
+  expect(button("Change the picture")).toBeInTheDocument();
+  expect(screen.queryByText("Back to the original picture")).toBeNull();
+  await userEvent.click(takeOff);
+  await savedPicture(null);
+  expect(
+    screen.queryByRole("button", { name: "Take the photo off" }),
+  ).toBeNull();
+  fireEvent.click(button(/^Slide 2/));
+  expect(
+    await screen.findByRole("button", { name: "Back to the original picture" }),
+  ).toBeInTheDocument();
+});
+
 // Scenario: No place for a picture
 it("offers no picture where the slide shows none", async () => {
   api.picturePlaces = [2];

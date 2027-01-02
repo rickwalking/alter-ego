@@ -3,7 +3,9 @@
 import { useTranslations } from "next-intl";
 import { NeonButton } from "@/components/atoms/neon-button";
 import { NEON_RED } from "@/constants/neon";
+import { COMPANY_CRITERIA_MAX } from "@/schemas/rubric";
 import { RubricCriterionFields } from "./rubric-criterion-fields";
+import { useOfCompany } from "./use-of-company";
 import type { UseRubricFormResult } from "./use-rubric-form";
 
 interface RubricCriteriaListProps {
@@ -19,6 +21,7 @@ export function RubricCriteriaList({
 }: Readonly<RubricCriteriaListProps>): React.ReactElement {
   const t = useTranslations("rubrics.form");
   const { criteria } = form.state;
+  const full = useOfCompany() && criteria.length >= COMPANY_CRITERIA_MAX;
   const listError = errorOf("criteria");
   return (
     <section
@@ -50,9 +53,13 @@ export function RubricCriteriaList({
         />
       ))}
       <div>
-        <NeonButton variant="secondary" size="sm" onClick={form.addCriterion}>
-          {t("addCriterion")}
-        </NeonButton>
+        {full ? (
+          <p className="text-xs text-text-muted">{t("errors.criteriaLimit")}</p>
+        ) : (
+          <NeonButton variant="secondary" size="sm" onClick={form.addCriterion}>
+            {t("addCriterion")}
+          </NeonButton>
+        )}
       </div>
     </section>
   );

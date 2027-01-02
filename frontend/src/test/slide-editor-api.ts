@@ -137,6 +137,7 @@ export class SlideEditorApi {
   /** Slides the files do not show as they are saved. */
   ownChanged: number[] = [];
   withoutPicture: number[] = [];
+  withoutOwnPicture: number[] = [];
   backgrounds = true;
   /** Whether the template draws an icon beside each point. */
   drawsIcons = true;
@@ -350,6 +351,7 @@ export class SlideEditorApi {
                 page_width: 1400,
                 page_height: 1800,
                 without_picture: this.withoutPicture,
+                without_own_picture: this.withoutOwnPicture,
                 backgrounds: this.backgrounds,
                 palette: this.palette,
               }),

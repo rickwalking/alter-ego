@@ -108,6 +108,7 @@ export const slideDrawingSchema = z.object({
   page_width: z.number(),
   page_height: z.number(),
   without_picture: z.array(z.number()).default([]),
+  without_own_picture: z.array(z.number()).default([]),
   backgrounds: z.boolean().default(true),
   /** The colours of the template. */
   palette: z.array(z.string()).default([]),

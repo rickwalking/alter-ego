@@ -2,13 +2,16 @@
 
 from __future__ import annotations
 
+from rag_backend.domain.constants.carousel_rubric import ERR_RUBRIC_NOT_FOUND
 from rag_backend.modules.studio_companies.constants import (
     ERR_COMPANY_ENTERED,
     ERR_COMPANY_UNKNOWN,
     ERR_INVITATION,
     ERR_NO_ANSWERS,
     ERR_NO_AUTOPILOT,
+    ERR_NOT_A_COMPANY,
     ERR_PEOPLE,
+    ERR_RUBRICS,
 )
 
 
@@ -66,6 +69,24 @@ class NoAnswersError(StudioCompanyError):
     code = ERR_NO_ANSWERS
 
 
+class NotACompanyError(StudioCompanyError):
+    """The request works as the owner's own studio, which has its rubrics elsewhere."""
+
+    code = ERR_NOT_A_COMPANY
+
+
+class RubricUnknownError(StudioCompanyError):
+    """The company made no such rubric, or does not offer it any more."""
+
+    code = ERR_RUBRIC_NOT_FOUND
+
+
+class RubricLimitError(StudioCompanyError):
+    """The company has all the rubrics it may have."""
+
+    code = ERR_RUBRICS
+
+
 __all__ = [
     "AutopilotNotAllowedError",
     "CompanyEnteredError",
@@ -73,6 +94,9 @@ __all__ = [
     "InvitationNotValidError",
     "LimitReachedError",
     "NoAnswersError",
+    "NotACompanyError",
     "PeopleLimitError",
+    "RubricLimitError",
+    "RubricUnknownError",
     "StudioCompanyError",
 ]

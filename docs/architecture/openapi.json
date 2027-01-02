@@ -4362,6 +4362,108 @@
         "title": "CompanyChoiceResponse",
         "type": "object"
       },
+      "CompanyCriterionInput": {
+        "description": "One thing to score from 0 to 100; ``prompt_template`` tells the judge how.",
+        "properties": {
+          "description": {
+            "default": "",
+            "maxLength": 1000,
+            "title": "Description",
+            "type": "string"
+          },
+          "min_threshold": {
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Min Threshold",
+            "type": "number"
+          },
+          "name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "prompt_template": {
+            "default": "",
+            "maxLength": 1000,
+            "title": "Prompt Template",
+            "type": "string"
+          },
+          "weight": {
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Weight",
+            "type": "number"
+          }
+        },
+        "required": [
+          "name",
+          "weight",
+          "min_threshold"
+        ],
+        "title": "CompanyCriterionInput",
+        "type": "object"
+      },
+      "CompanyRubricInput": {
+        "description": "A rubric of a company. It is for carousels and is never the usual one.",
+        "properties": {
+          "criteria": {
+            "items": {
+              "$ref": "#/components/schemas/CompanyCriterionInput"
+            },
+            "maxItems": 12,
+            "minItems": 1,
+            "title": "Criteria",
+            "type": "array"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "name": {
+            "maxLength": 255,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "criteria"
+        ],
+        "title": "CompanyRubricInput",
+        "type": "object"
+      },
+      "CompanyRubricsResponse": {
+        "description": "The rubric of the studio first, as the default one, then the company's own.",
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/QualityRubricResponse"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ],
+        "title": "CompanyRubricsResponse",
+        "type": "object"
+      },
       "ContentCalendarResponse": {
         "description": "Calendar view response.",
         "properties": {
@@ -13707,7 +13809,7 @@
         "type": "object"
       },
       "SlideDrawingResponse": {
-        "description": "A page with every slide drawn as in the final files.\n\n``slide_selector`` finds the slides in it, in order. The page is meant for a frame\nof ``page_width`` by ``page_height`` without scripts. ``without_picture`` names the\nslides whose picture is not made. Without ``backgrounds`` a slide has\nno picture, shade, label or letter weight to change. ``palette`` are the colours of\nthe template.",
+        "description": "A page with every slide drawn as in the final files.\n\n``slide_selector`` finds the slides in it, in order. The page is meant for a frame\nof ``page_width`` by ``page_height`` without scripts. ``without_picture`` names the\nslides whose picture is not made, ``without_own_picture`` those with none under the\none somebody chose. Without ``backgrounds`` a slide has\nno picture, shade, label or letter weight to change. ``palette`` are the colours of\nthe template.",
         "properties": {
           "backgrounds": {
             "default": true,
@@ -13740,6 +13842,13 @@
           "slide_selector": {
             "title": "Slide Selector",
             "type": "string"
+          },
+          "without_own_picture": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Without Own Picture",
+            "type": "array"
           },
           "without_picture": {
             "items": {
@@ -19712,6 +19821,190 @@
         ],
         "summary": "List the companies an administrator can choose",
         "tags": [
+          "studio-companies"
+        ]
+      }
+    },
+    "/api/business-profile/rubrics": {
+      "get": {
+        "description": "The rubric of the studio, then the company's own, the oldest first.",
+        "operationId": "list_company_rubrics_api_business_profile_rubrics_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompanyRubricsResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "The rubrics of the company",
+        "tags": [
+          "studio-companies",
+          "studio-companies"
+        ]
+      },
+      "post": {
+        "description": "It counts for the carousels created with it, never for others.",
+        "operationId": "add_company_rubric_api_business_profile_rubrics_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CompanyRubricInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QualityRubricResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "409": {
+            "description": "The company has all it may have"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Add a rubric of the company",
+        "tags": [
+          "studio-companies",
+          "studio-companies"
+        ]
+      }
+    },
+    "/api/business-profile/rubrics/{rubric_id}": {
+      "delete": {
+        "description": "It is not offered any more; carousels that use it keep it.",
+        "operationId": "remove_company_rubric_api_business_profile_rubrics__rubric_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "rubric_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Rubric Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "The company has no such rubric"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Remove a rubric of the company",
+        "tags": [
+          "studio-companies",
+          "studio-companies"
+        ]
+      },
+      "put": {
+        "description": "Carousels that use it keep the one before, and the answer then has a new id.",
+        "operationId": "change_company_rubric_api_business_profile_rubrics__rubric_id__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "rubric_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Rubric Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CompanyRubricInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QualityRubricResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "The company has no such rubric"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Change a rubric of the company",
+        "tags": [
+          "studio-companies",
           "studio-companies"
         ]
       }

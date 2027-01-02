@@ -1,14 +1,47 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import { useTranslations } from "next-intl";
 import { NeonButton } from "@/components/atoms/neon-button";
-import { takesPictures } from "../lib/pictures";
+import { hasNothingUnder, takesPictures } from "../lib/pictures";
 import { NEW_PLACE } from "../look-constants";
 import type { PicturePickerProps } from "../types-picture";
 import { PictureModal } from "./picture-modal";
 
-/** Another picture for this slide, or its own one again. */
+/** Takes the chosen picture off, and says what the slide then shows. */
+function TakeOff({
+  view,
+  inPlaceOfDrawing,
+  onTakeOff,
+}: Readonly<
+  Pick<PicturePickerProps, "view" | "inPlaceOfDrawing"> & {
+    onTakeOff: () => void;
+  }
+>): React.ReactElement {
+  const t = useTranslations("slideEditor.pictureChoice");
+  const hintId = useId();
+  const nothingUnder = !inPlaceOfDrawing && hasNothingUnder(view);
+  const ownKey = nothingUnder ? "takeOff" : "own";
+  return (
+    <>
+      <NeonButton
+        variant="ghost"
+        className="h-11 lg:h-9"
+        aria-describedby={nothingUnder ? hintId : undefined}
+        onClick={onTakeOff}
+      >
+        {t(inPlaceOfDrawing ? "drawing" : ownKey)}
+      </NeonButton>
+      {nothingUnder ? (
+        <p id={hintId} className="text-xs text-text-muted">
+          {t("takeOffHint")}
+        </p>
+      ) : null}
+    </>
+  );
+}
+
+/** Another picture for this slide, or its own one again when there is one. */
 export function PicturePicker({
   view,
   backdrop,
@@ -33,13 +66,11 @@ export function PicturePicker({
         {t(openKey)}
       </NeonButton>
       {backdrop.picture === null ? null : (
-        <NeonButton
-          variant="ghost"
-          className="h-11 lg:h-9"
-          onClick={() => onChange({ ...NEW_PLACE, picture: null })}
-        >
-          {t(inPlaceOfDrawing ? "drawing" : "own")}
-        </NeonButton>
+        <TakeOff
+          view={view}
+          inPlaceOfDrawing={inPlaceOfDrawing}
+          onTakeOff={() => onChange({ ...NEW_PLACE, picture: null })}
+        />
       )}
       <PictureModal
         projectId={view.projectId}

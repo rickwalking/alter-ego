@@ -14,9 +14,14 @@ from PIL import Image
 from sqlalchemy import func, select
 
 from rag_backend.domain.constants.visual_templates import SCENE_TEMPLATES
+from rag_backend.domain.models.slide_look import chosen_file
 from rag_backend.infrastructure.database.config import get_session_maker
 from rag_backend.infrastructure.database.models.carousel import CarouselProjectModel
-from rag_backend.modules.business_profile import company_chosen, stamp_chosen_profile
+from rag_backend.modules.business_profile import (
+    CoverPhoto,
+    company_chosen,
+    stamp_chosen_profile,
+)
 from tests.integration.test_asked_pictures_ae0754 import (
     Designer,
     _ask,
@@ -28,6 +33,7 @@ from tests.integration.test_asked_pictures_ae0754 import (
 from tests.support.company_deck import company_slides
 from tests.support.company_users import admin_headers, company_user, signed_in
 from tests.support.etiqueta_deck import export_deck, page_for
+from tests.support.finished_carousel import draw_scene
 from tests.support.new_company import NEW_COMPANY
 from tests.support.pictured_company import (
     WITH_OBJECT,
@@ -124,14 +130,14 @@ async def test_what_is_not_offered_is_refused(
     assert await _refused(client, TEST_COMPANY, {"pictures": "painted"})
 
 
-async def _with_pictures(page: Page) -> None:
-    """Store the choice with the carousel of ``page``."""
+async def _with_pictures(page: Page, cover: CoverPhoto | None = None) -> None:
+    """Store the choice with the carousel of ``page``, and the cover if one is chosen."""
     async with get_session_maker()() as session:
         row = await session.get(CarouselProjectModel, page.project_id)
         assert row is not None
         project = row.to_entity()
         with company_chosen(TEST_COMPANY):
-            stamp_chosen_profile(project, "generated")
+            stamp_chosen_profile(project, "generated", cover)
         row.business_profile_snapshot = project.business_profile_snapshot
         await session.commit()
 
@@ -157,6 +163,29 @@ async def test_the_editor_names_the_missing_picture(studio: Studio) -> None:
     saved = await page.put({"index": 3, "look": {"backdrop": {"source": "flat"}}})
     assert saved.status_code == 200, saved.text
     assert (await _drawing(page))["without_picture"] == []
+
+
+# Feature: company_cover_choice_ae0815.feature
+# Scenario: No picture lies under a chosen cover
+async def test_no_picture_lies_under_a_chosen_cover(studio: Studio) -> None:
+    page = await studio.page(TEST_COMPANY, finished=True)
+    put_scenes(studio.folder, 3, 4, 5, 6)
+    await _with_pictures(page)
+    assert (await _drawing(page))["without_own_picture"] == [2, 7, 8]
+    name = "a" * 32 + ".jpg"
+    await _with_pictures(page, CoverPhoto(picture=name))
+    assert (await _drawing(page))["without_own_picture"] == [1, 2, 7, 8]
+    chosen = studio.folder / chosen_file(name)
+    chosen.parent.mkdir(parents=True, exist_ok=True)
+    draw_scene(chosen)
+    await page.load()
+    saved = await page.put({"index": 1, "look": {"backdrop": {"picture": name}}})
+    assert saved.status_code == 200, saved.text
+    drawing = await _drawing(page)
+    assert drawing["without_own_picture"] == [1, 2, 7, 8]
+    assert 1 not in cast(list[int], drawing["without_picture"])
+    put_scenes(studio.folder, 1)
+    assert (await _drawing(page))["without_own_picture"] == [2, 7, 8]
 
 
 # Scenario: Another picture is asked for in the editor
