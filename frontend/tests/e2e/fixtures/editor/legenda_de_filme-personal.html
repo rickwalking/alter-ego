@@ -29,11 +29,15 @@ body{width:1080px;font-synthesis:none}
 .cover-card-credit{left:0;top:0}
 @media (min-width:2000px){body{width:2160px}.ig-slide-inner{zoom:2}}
 .ig-slide-inner{--black:#0d0c0b;--cream:#f6efe2;--yellow:#ffe04a;--dark:#26221d;
+  --lines:#f6efe2;--card:#0d0c0b;--on-card:#f6efe2;--foot:#26221d;--on-foot:#f6efe2;
   --ground:var(--black);--text:var(--cream);--accent:var(--yellow);background:var(--ground);color:var(--text)}
-.hole{fill:var(--cream)}.dark{fill:var(--dark)}
-.border{fill:none;stroke:var(--cream)}
-.strip{fill:var(--dark)}
-.source{color:var(--cream);white-space:nowrap}
+.hole{fill:var(--lines)}.dark{fill:var(--dark)}
+.border{fill:none;stroke:var(--lines)}
+.strip{fill:var(--foot)}
+.ig-slide-inner[data-composition="letreiro"],.ig-slide-inner[data-composition="elenco"],
+.ig-slide-inner[data-composition="cartaz"]:not(:has(.slide-artwork)){--ground:var(--card);--text:var(--on-card);
+  --lines:var(--on-card);--foot:var(--dark);--on-foot:var(--cream)}
+.source{color:var(--on-foot);white-space:nowrap}
 .source,.plain,.item-title,.item-body,.spoken{font-family:Cabin,sans-serif;font-weight:600;line-height:1.24}
 .gothic{font-family:"League Gothic",sans-serif;font-weight:400;line-height:1;text-transform:uppercase}
 .title{text-align:center;text-wrap:balance}

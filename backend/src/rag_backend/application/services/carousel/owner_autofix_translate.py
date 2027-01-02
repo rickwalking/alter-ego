@@ -40,6 +40,7 @@ from rag_backend.domain.constants.carousel_autofix import (
     AUTOFIX_TRANSLATE_TIMEOUT_SECONDS,
     LOG_AUTOFIX_TRANSLATE_FAILED,
 )
+from rag_backend.domain.english_dates import with_clear_dates
 
 logger = structlog.get_logger()
 
@@ -113,9 +114,9 @@ class RetranslateResult:
 def _accepted(
     texts: Mapping[str, str], targets: tuple[RetranslateTarget, ...]
 ) -> dict[str, str]:
-    wanted = {target.target_id for target in targets}
+    wanted = {target.target_id: target.source for target in targets}
     return {
-        target_id: text
+        target_id: with_clear_dates(text, wanted[target_id])
         for target_id, text in texts.items()
         if target_id in wanted and text and not looks_portuguese(text)
     }
