@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 from collections.abc import Callable
+from dataclasses import asdict
 from typing import TypeVar
 
 from langchain_core.language_models import BaseChatModel
@@ -33,6 +34,7 @@ T = TypeVar("T")
 
 AGENT_RESEARCH_JUDGE = "research_judge"
 _DOMAIN, _VERSION, _SETTLE_VERSION = "research_judge", "v1", "v3"
+_HOME_VERSION = "v4"
 _TAGS = MaterialTags(facts="facts", page="page")
 _BEGINNING_CHARS = 700
 _QUESTION_CHARS = 120
@@ -58,7 +60,12 @@ def _variables(request: ResearchToJudge) -> dict[str, object]:
         "brief": _data(request.brief, "brief"),
         "sources": _listed(request.sources),
         "max_questions": MAX_RESEARCH_QUESTIONS,
+        **(asdict(request.home) if request.home else {}),
     }
+
+
+def _version(request: ResearchToJudge) -> str:
+    return _HOME_VERSION if request.home else _VERSION
 
 
 def _object(raw: str) -> dict[str, object]:
@@ -129,7 +136,7 @@ class ResearchJudge:
                 **_variables(request),
                 "wish": request.wish and _data(request.wish, "wish"),
             },
-            version=_VERSION,
+            version=_version(request),
         )
 
         def parse(raw: str) -> SourceFit:
@@ -146,7 +153,7 @@ class ResearchJudge:
             _DOMAIN,
             "wish",
             {**_variables(request), "feedback": _data(request.wish, "feedback")},
-            version=_VERSION,
+            version=_version(request),
         )
 
         def parse(raw: str) -> ResearchWish:

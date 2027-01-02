@@ -12,6 +12,8 @@ from rag_backend.application.services.tools.research_route_guard import (
     block_all_requests,
 )
 from rag_backend.domain.constants.research_enrichment import (
+    REGION_BRAZIL,
+    REGION_DEFAULT,
     WEB_ADDRESS_PREFIXES,
     WEB_SEARCH_ENGINES,
 )
@@ -25,6 +27,7 @@ from rag_backend.domain.constants.url_safety import (
 from rag_backend.domain.models import ResearchSourceType
 from rag_backend.domain.page_details import PageDetails, read_page_details
 from rag_backend.domain.protocols import ResearchTool
+from rag_backend.domain.text_language import shows_portuguese_only
 
 logger = structlog.get_logger(__name__)
 
@@ -38,12 +41,24 @@ def _readable_part(url: str, text: str) -> str:
     return text[:RESEARCH_TEXT_MAX_CHARS]
 
 
+def _region_of(query: str) -> str:
+    """Where to search from; the library would search every query from the USA."""
+    return REGION_BRAZIL if shows_portuguese_only(query) else REGION_DEFAULT
+
+
 def _pages(query: str, engines: tuple[str, ...]) -> list[dict[str, str]]:
     """The pages the engines give, leaving out a row without a full web address."""
     from ddgs import DDGS
 
     with DDGS() as ddgs:
-        raw = list(ddgs.text(query, max_results=10, backend=",".join(engines)))
+        raw = list(
+            ddgs.text(
+                query,
+                region=_region_of(query),
+                max_results=10,
+                backend=",".join(engines),
+            )
+        )
     return [
         {
             "url": row["href"],

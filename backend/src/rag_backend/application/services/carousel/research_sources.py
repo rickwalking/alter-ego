@@ -21,6 +21,10 @@ from rag_backend.application.services.carousel.claims_policy import (
 from rag_backend.application.services.carousel.editorial_workflow_support import (
     EditorialWorkflowStartInput,
 )
+from rag_backend.application.services.carousel.research_home import (
+    home_first,
+    home_of,
+)
 from rag_backend.domain.constants.carousel_workflow import PHASE_RESEARCH
 from rag_backend.domain.constants.research_enrichment import (
     MAX_WEB_SEARCH_RESULTS,
@@ -154,14 +158,14 @@ async def _more(
     ]
     if not pages:
         return []
-    given = request.workflow_input
+    given, home = request.workflow_input, home_of(policy)
     fit = await judged(
         researcher,
-        ResearchToJudge(topic=given.topic, brief=given.brief, sources=pages),
+        ResearchToJudge(topic=given.topic, brief=given.brief, sources=pages, home=home),
     )
     about = fit.about if fit else frozenset()
     kept = [page for position, page in enumerate(pages) if position in about]
-    return kept[: MAX_WEB_SEARCH_RESULTS - reading.pages()]
+    return home_first(kept, home)[: MAX_WEB_SEARCH_RESULTS - reading.pages()]
 
 
 async def _gathered(
@@ -186,7 +190,9 @@ async def first_research(researcher: Researcher, request: FirstResearch) -> Rese
     policy = await start_claims_policy(request.db, request.project_id)
     sources = await _gathered(researcher, request, policy)
     given = request.workflow_input
-    asked = ResearchToJudge(topic=given.topic, brief=given.brief, sources=sources)
+    asked = ResearchToJudge(
+        topic=given.topic, brief=given.brief, sources=sources, home=home_of(policy)
+    )
     tool = request.research_tool
     fit = await judged(researcher, asked) if tool is not None else None
     if fit is None:

@@ -31,6 +31,7 @@ class _Link(TypedDict):
 class _Page(TypedDict):
     title: str
     langlinks: NotRequired[list[_Link]]
+    pageprops: NotRequired[dict[str, str]]
 
 
 _Move = TypedDict("_Move", {"from": str, "to": str})
@@ -79,6 +80,11 @@ class _Articles:
         later = main_words(page["title"])[1:] if page else []
         return any(each[:1].isupper() for each in later)
 
+    def is_subject(self, words: str) -> bool:
+        """Whether an article is about it, not a list of what bears the name."""
+        page = self._of(words)
+        return page is not None and "disambiguation" not in page.get("pageprops", {})
+
 
 class EnglishWords:
     """Finds the English for what a person typed."""
@@ -99,7 +105,8 @@ class EnglishWords:
             "format": "json",
             "formatversion": "2",
             "redirects": "1",
-            "prop": "langlinks",
+            "prop": "langlinks|pageprops",
+            "ppprop": "disambiguation",
             "lllang": "en",
             "lllimit": "50",
             "titles": "|".join(titles),
@@ -113,12 +120,18 @@ class EnglishWords:
         articles = _Articles((answer or _Answer()).get("query", _Query()))
         for title in whole:
             if (english := articles.english(title)) is not None:
-                return PhotoWords(typed, english, is_name=articles.is_name(title))
+                return PhotoWords(
+                    typed,
+                    english,
+                    is_name=articles.is_name(title),
+                    is_certain=articles.is_subject(title),
+                )
         parts = [articles.english(each) for each in each_word]
         found = [part for part in parts if part is not None]
         if len(found) < len(each_word) or not found:
             return PhotoWords(typed)
-        return PhotoWords(typed, " ".join(found))
+        certain = all(map(articles.is_subject, each_word))
+        return PhotoWords(typed, " ".join(found), is_certain=certain)
 
 
 __all__ = ["WIKIPEDIA", "EnglishWords"]

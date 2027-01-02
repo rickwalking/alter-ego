@@ -96,10 +96,14 @@ class MixedPhotos:
 
 @dataclass(frozen=True)
 class PhotoSearch:
-    """What a person looks for; ``after`` as the last answer said it."""
+    """What a person looks for; ``after`` as the last answer said it.
+
+    ``portuguese`` is None when nobody knows the language of the words: a person may
+    type Portuguese on a page in English.
+    """
 
     typed: str
-    portuguese: bool = True
+    portuguese: bool | None = True
     source: PhotoSource | None = None
     after: str | None = None
 
@@ -218,13 +222,15 @@ class PhotoShelf:
         return {each: said[each] for each in asked if each in said}
 
     async def _words(self, wanted: PhotoSearch) -> PhotoWords:
-        if not wanted.portuguese:
+        if wanted.portuguese is False:
             return PhotoWords(wanted.typed, is_portuguese=False)
         known = self._memory.words(wanted.typed)
         if known is None:
             known = await self._translate(wanted.typed)
             if known.english is not None:
                 self._memory.keep_words(known)
+        if wanted.portuguese is None and not known.was_portuguese:
+            return PhotoWords(wanted.typed, is_portuguese=False)
         return known
 
     async def _page(

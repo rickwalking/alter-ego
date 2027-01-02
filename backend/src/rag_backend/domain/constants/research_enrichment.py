@@ -22,6 +22,10 @@ The groups are asked in order, and the next one only when the one before gave no
 Yandex goes first and alone: it is the one that answers the live server every time.
 Mojeek does not answer there, and asked together with Yandex it uses up the time both
 share.
+
+A query in Portuguese is searched from Brazil and every other one from
+``REGION_DEFAULT``, as the library does by itself. Yandex takes no region and goes by
+the words alone.
 """
 
 MAX_URL_SOURCES_SCRAPED = 5
@@ -31,6 +35,8 @@ WEB_SEARCH_ENGINES = (
     ("yandex",),
     ("wikipedia", "grokipedia", "brave", "duckduckgo", "mojeek"),
 )
+REGION_BRAZIL = "br-pt"
+REGION_DEFAULT = "us-en"
 WEB_ADDRESS_PREFIXES = ("http://", "https://")
 
 SOURCE_TYPE_WEB_SEARCH = "web_search"
@@ -66,6 +72,8 @@ __all__ = [
     "MIN_KEYWORD_CHARS",
     "MIN_LANGUAGE_FILTER_WORDS",
     "MIN_LATIN_LETTER_RATIO",
+    "REGION_BRAZIL",
+    "REGION_DEFAULT",
     "SOURCE_TYPE_WEB_SEARCH",
     "WEB_ADDRESS_PREFIXES",
     "WEB_SEARCH_ENGINES",

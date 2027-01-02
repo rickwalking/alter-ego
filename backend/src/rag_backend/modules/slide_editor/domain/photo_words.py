@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import re
 import unicodedata
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 _WORD = re.compile(r"\w+")
 _SMALL_WORDS = frozenset({
@@ -28,6 +28,14 @@ class PhotoWords:
     english: str | None = None
     is_name: bool = False
     is_portuguese: bool = True
+    is_certain: bool = field(default=False, compare=False)
+    """Whether an article in Portuguese is about it, not a list of namesakes."""
+
+    @property
+    def was_portuguese(self) -> bool:
+        """Whether the words are Portuguese for something English calls otherwise."""
+        english = self.english or self.own
+        return self.is_certain and english.casefold() != self.own.casefold()
 
     @property
     def abroad(self) -> str:

@@ -13,6 +13,7 @@ from typing import Protocol
 
 from langchain_core.language_models import BaseChatModel
 
+from rag_backend.agents.hook_answers import within_limits
 from rag_backend.agents.input_sanitizer import (
     sanitize_llm_input,
     sanitize_source,
@@ -150,7 +151,7 @@ class PovOutlineMixin:
                 self.llm,
                 prompt.text,
                 JsonRetryPolicy(
-                    parse=parse_hook_candidates,
+                    parse=within_limits(parse_hook_candidates),
                     agent=AGENT_POV_HOOK,
                     model_id=self.model_id,
                 ),
@@ -177,7 +178,7 @@ class PovOutlineMixin:
                 self.llm,
                 prompt.text,
                 JsonRetryPolicy(
-                    parse=parse_hook_candidates,
+                    parse=within_limits(parse_hook_candidates),
                     agent=AGENT_RADAR_HOOK,
                     model_id=self.model_id,
                 ),
