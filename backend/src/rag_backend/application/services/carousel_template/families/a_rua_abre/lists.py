@@ -49,6 +49,9 @@ _BOARD_PAD, _LEAST_PAD, _ROW_PAD = 64, 50, 22
 """What a board has over and under its texts with the gap below it, and what a row of
 one board for all points has."""
 
+_LEAST_ROW_PAD = 12
+"""The same where the texts are so long that each point has a row of its own height."""
+
 _APART = 14
 
 
@@ -182,13 +185,15 @@ class _Tried:
     """One way to share the slide between the sign, what is behind, and the boards.
 
     ``title`` is what the heading may be high, ``behind`` what stays free over the
-    boards. A way that ``is_one`` has one board for all points and small texts.
+    boards. A way that ``is_one`` has one board for all points and small texts. One that
+    ``is_close`` gives each point the room it needs, not the same to all.
     """
 
     title: float
     behind: float = 0
     is_one: bool = False
     is_numbered: bool = False
+    is_close: bool = False
 
     @property
     def reading(self) -> int:
@@ -214,15 +219,24 @@ class _Boards:
     row: float
     laid: _Laid
     way: _Tried
+    own: tuple[float, ...] = ()
+
+    def tall_of(self, at: int) -> float:
+        """What point ``at`` takes."""
+        return self.own[at] if self.own else self.row
+
+    def start_of(self, at: int) -> float:
+        """Where point ``at`` starts."""
+        return self.top + (sum(self.own[:at]) if self.own else at * self.row)
 
     @property
     def tall(self) -> float:
-        return self.row * len(self.slide.points)
+        return sum(self.own) or self.row * len(self.slide.points)
 
     def _one(self) -> str:
         """One board with a line between two points."""
         rules = "".join(
-            f"M118 {self.top + at * self.row:.0f}H962"
+            f"M118 {self.start_of(at):.0f}H962"
             for at in range(1, len(self.slide.points))
         )
         whole = Box(84, self.top - 8, 996, self.top + self.tall + 8)
@@ -246,7 +260,8 @@ class _Boards:
         apart = 0 if self.way.is_one else _APART
         numbered = self.way.is_numbered
         items = "".join(
-            f'<div class="feature-item" style="height:{self.row - apart:.0f}px;'
+            '<div class="feature-item" '
+            f'style="height:{self.tall_of(at - 1) - apart:.0f}px;'
             f'margin-bottom:{apart}px;width:912px;padding:0 34px">'
             + (f'<div class="badge">{at}</div>' if numbered else "")
             + f"<div>{listed(point, self.laid.sizes, {})}</div></div>"
@@ -270,6 +285,20 @@ def _boards_in(slide: FamilySlide, top: float, way: _Tried) -> _Boards | None:
     return None
 
 
+def _close_boards(slide: FamilySlide, top: float, way: _Tried) -> _Boards | None:
+    """One board on which each point takes what its own texts need."""
+    found = [
+        _laid(replace(slide, points=(each,)), 844, _SIZES[-1]) for each in slide.points
+    ]
+    laid = [each for each in found if each is not None]
+    free = FOOT - 14 - top - sum(each.item for each in laid)
+    pad = min(_ROW_PAD, free / max(1, len(laid)))
+    if len(laid) < len(found) or not laid or pad < _LEAST_ROW_PAD:
+        return None
+    own = tuple(each.item + pad for each in laid)
+    return _Boards(slide, FOOT - 14 - sum(own), max(own), laid[0], way, own)
+
+
 def _behind(slide: FamilySlide, top: float, end: float) -> str:
     """The open shop, and its thing where it is seen between ``top`` and the boards."""
     free = end - inner(top).top
@@ -285,7 +314,8 @@ def _boards(slide: FamilySlide, way: _Tried) -> DrawnSlide:
     """Boards before the open shop, whose thing is seen over them."""
     sign = sign_over(slide, Room(way.title, 460), reading=way.reading)
     first = sign.end + way.gap
-    found = _boards_in(slide, first + way.behind, way)
+    lay = _close_boards if way.is_close else _boards_in
+    found = lay(slide, first + way.behind, way)
     none = _Laid(ItemSizes(SMALLEST, SMALLEST), 0, 0, 0)
     boards = found or _Boards(slide, first, 60, none, way)
     top = min(sign.end + OPENING_GAP, boards.top - 34)
@@ -314,7 +344,8 @@ def _board_ways(slide: FamilySlide) -> list[_Tried]:
             for title, is_seen in ((230, is_numbered), (120, is_numbered), (120, False))
         ]
     tight = _Tried(120, is_one=True, is_numbered=is_numbered)
-    return [*ways, tight, replace(tight, is_numbered=False)]
+    bare = replace(tight, is_numbered=False)
+    return [*ways, tight, bare, replace(bare, is_close=True)]
 
 
 def draw_points(slide: FamilySlide) -> DrawnSlide:

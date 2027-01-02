@@ -210,10 +210,15 @@ def _plain(slide: FamilySlide) -> DrawnSlide:
 _TURNS = (_standing, _narrow, _valley)
 
 
+def _plain_wave(slide: FamilySlide) -> DrawnSlide:
+    """The title across the sky, where it is too long for the narrow capitals."""
+    return _wave(replace(slide, picture=None))
+
+
 def draw_text(slide: FamilySlide) -> DrawnSlide:
     """A slide with a title and a text: what it says decides, and then its turn."""
     turn = slide.turn % len(_TURNS)
-    ways = [_TURNS[turn], *([_wave] if turn == 0 else []), _plain]
+    ways = [_TURNS[turn], *([_wave] if turn == 0 else []), _plain, _plain_wave]
     if statement(slide):
         ways.insert(0, _standing)
     if struck_rule(slide):

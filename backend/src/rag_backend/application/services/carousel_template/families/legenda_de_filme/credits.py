@@ -34,10 +34,14 @@ _LEAST_GAP, _LARGEST_GAP = 22, 74
 
 @dataclass(frozen=True)
 class _Style:
-    """How tall the strip of the photo is, and whether a name stands over its text."""
+    """How tall the strip of the photo is, and whether a name stands over its text.
+
+    ``slack`` is how far the points may be over their room.
+    """
 
     strip: int
     is_stacked: bool = False
+    slack: float = 0
 
     def line(self, point: Point, part: float) -> Line:
         """A point at ``part`` of the way from the largest sizes to the smallest."""
@@ -113,21 +117,30 @@ def _credits(style: _Style, slide: FamilySlide) -> DrawnSlide:
         + label_slot(0, 64 if strip else 0)
         + note(own)
     )
-    fits = head.fits and points.height <= room and all(e.fits for e in points.lines)
+    is_in = points.height <= room + style.slack
+    fits = head.fits and is_in and all(each.fits for each in points.lines)
     credit = credit_place(0, 0, 620) if strip else dict(NO_CREDIT)
     return DrawnSlide(markup, "creditos", credit, fits)
 
 
+_ROUNDING = 0.5
+"""The gaps share out the free room, and their sum can be a hair over it."""
+
+_STYLES = (
+    _Style(330),
+    _Style(200),
+    _Style(200, is_stacked=True),
+    _Style(0),
+    _Style(0, is_stacked=True),
+)
 CREDITS = tuple(
     partial(_credits, style)
-    for style in (
-        _Style(330),
-        _Style(200),
-        _Style(200, is_stacked=True),
-        _Style(0),
-        _Style(0, is_stacked=True),
-    )
+    for style in (*_STYLES, *(replace(each, slack=_ROUNDING) for each in _STYLES))
 )
-"""The ways to draw a list like this, from the largest photo to none."""
+"""The ways to draw a list like this, from the largest photo to none.
+
+They are tried without the rounding first, so that a carousel made before it was allowed
+for keeps the one it has.
+"""
 
 __all__ = ["CREDITS"]

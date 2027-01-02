@@ -23,6 +23,7 @@ from rag_backend.application.services.carousel_template.families.kit import (
     picture_block,
 )
 
+from .close_list import close_table
 from .lettering import (
     HIGH_TAG,
     MARGIN,
@@ -255,7 +256,7 @@ def _bare_steps(slide: FamilySlide) -> DrawnSlide:
     return _steps(replace(slide, picture=None))
 
 
-_TURNS = ((_table,), (_steps, _bare_steps))
+_TURNS = ((_table, close_table), (_steps, _bare_steps, close_table))
 
 
 def draw_points(slide: FamilySlide) -> DrawnSlide:

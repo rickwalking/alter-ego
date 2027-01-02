@@ -13,6 +13,7 @@ from rag_backend.application.services.carousel_template.families.kit import (
     Place,
     Room,
     drawing,
+    first_that_fits,
     fit,
     listed,
 )
@@ -150,8 +151,8 @@ def _photo(rows: _Rows) -> Shown:
     return panes(rows.slide, holes, "paper")
 
 
-def draw_points(slide: FamilySlide) -> DrawnSlide:
-    """The list; its windows are dark on the first one and lit on those after it."""
+def _front(slide: FamilySlide) -> DrawnSlide:
+    """The front of the house with its windows, or with a photo behind them."""
     words, rows = _shared(slide, FOOT - (_CREDIT_ROOM if slide.picture else 12))
     are_lit = slide.turn > 0 or slide.number * 2 > slide.total
     if slide.picture and rows.side and slide.points:
@@ -169,6 +170,18 @@ def draw_points(slide: FamilySlide) -> DrawnSlide:
     name = "janelas-abertas" if are_lit else "janelas-fechadas"
     ink = {"--ink": "var(--on-paper)", "--whose": "var(--paper)"}
     return DrawnSlide(markup, name, ink | shown.credit, words.fits and rows.fits)
+
+
+def draw_points(slide: FamilySlide) -> DrawnSlide:
+    """The list; its windows are dark on the first one and lit on those after it.
+
+    The photo gives way to texts that need the room of its author.
+    """
+    return first_that_fits(slide, (_front, _without_photo))
+
+
+def _without_photo(slide: FamilySlide) -> DrawnSlide:
+    return _front(replace(slide, picture=None))
 
 
 __all__ = ["SMALLEST_PLAIN", "draw_points"]
