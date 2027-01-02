@@ -80,18 +80,17 @@ async def test_every_text_is_read(
 # Scenario: An added text that leaves the slide is reported
 # Scenario: An added text that cannot be seen is reported
 @pytest.mark.parametrize(
-    ("place", "color", "misplaced", "unreadable"),
+    ("place", "color", "expected"),
     [
-        ({"x": 0, "y": 900}, "#ffffff", False, False),
-        ({"x": 800, "y": 900}, "#ffffff", True, False),
-        ({"x": 0, "y": 900}, "#4a1942", False, True),
+        ({"x": 0, "y": 900}, "#ffffff", (False, False)),
+        ({"x": 800, "y": 900}, "#ffffff", (True, False)),
+        ({"x": 0, "y": 900}, "#4a1942", (False, True)),
     ],
 )
 async def test_an_added_text_is_judged_where_it_lies(
     place: dict[str, int],
     color: str,
-    misplaced: bool,
-    unreadable: bool,
+    expected: tuple[bool, bool],
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -112,4 +111,4 @@ async def test_an_added_text_is_judged_where_it_lies(
         found = bool(await misplaced_slides(page, _SLIDE))
         styled = reading.StyledPage(html, recolored=[1], moved=[1], config=config)
         hidden = bool(await reading._judged(page, styled, _SLIDE))
-    assert (found, hidden) == (misplaced, unreadable)
+    assert (found, hidden) == expected

@@ -8,7 +8,7 @@ from __future__ import annotations
 import json
 from collections.abc import Iterator
 from dataclasses import replace
-from unittest.mock import AsyncMock, MagicMock
+from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
@@ -88,8 +88,8 @@ async def _planned(
     """The plan, and each prompt it took."""
     llm = MagicMock(ainvoke=AsyncMock(side_effect=answers))
     agent = OutlineAgent(llm)
-    agent.radar_hook_candidates = AsyncMock(return_value=[])  # type: ignore[method-assign]
-    outline = await generate_outline_for_mode(agent, request)
+    with patch.object(agent, "radar_hook_candidates", AsyncMock(return_value=[])):
+        outline = await generate_outline_for_mode(agent, request)
     sent = [call.args[0] for call in llm.ainvoke.await_args_list]
     return outline, [
         each if isinstance(each, str) else str(each[-1].content) for each in sent
