@@ -52,3 +52,34 @@ Feature: Research, openings and photos that fit a Brazilian company
     When photos of a thing are looked for in Portuguese
     Then the photos found with its English word come before the others
     And a name of a person or place keeps both in turn
+
+  Scenario: A library of one field in the search over all libraries
+    Given a library about space and one about art beside the general ones
+    When photos are looked for in all libraries at once
+    Then a photo of theirs comes among the first only when its title or one of its keywords is the subject
+    And the ones that merely have the word come after those of the general libraries
+
+  Scenario: A library of one field chosen by hand
+    When photos are looked for in the library about space alone
+    Then all it found is shown, in its own order
+
+  Scenario: Photos with only the Portuguese word
+    Given a word that English calls otherwise
+    When photos are looked for in all libraries at once
+    Then those with only the Portuguese word come after all those with the English one
+    And a name of a person or place is found under either
+
+  Scenario: Many photos of one numbered series
+    Given a library that finds many photos whose names differ only by a number
+    When photos are looked for in all libraries at once
+    Then the first two come in their turn and the rest after the others that fit as well
+
+  Scenario: A picture that somebody imagined
+    When a library says that a picture is the concept of an artist
+    Then it comes after the photos
+
+  Scenario: A Portuguese word with several meanings
+    Given a word whose article only lists its meanings
+    When the articles of two meanings have the same English word
+    Then that word is used
+    And without such a word the Portuguese one is used alone

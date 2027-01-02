@@ -14,7 +14,7 @@ from __future__ import annotations
 import asyncio
 import re
 import time
-from collections import Counter, OrderedDict
+from collections import OrderedDict
 from collections.abc import Awaitable, Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 
@@ -23,11 +23,12 @@ from rag_backend.application.services.carousel.creator_asset_validation import (
     validate_and_normalize_creator_asset,
 )
 from rag_backend.domain.constants.creator_asset import CREATOR_ASSET_FILENAME_SUFFIX
-from rag_backend.modules.slide_editor.application.photo_print import (
-    SmallPhoto,
-    are_one_photo,
-    small_photo,
+from rag_backend.modules.slide_editor.application.photo_order import (
+    ShownPhoto,
+    in_order,
+    is_drawn,
 )
+from rag_backend.modules.slide_editor.application.photo_print import small_photo
 from rag_backend.modules.slide_editor.application.photos import (
     FoundPhotos,
     PhotoLibrary,
@@ -41,24 +42,13 @@ from rag_backend.modules.slide_editor.constants import (
     PICTURE_ENOUGH,
 )
 from rag_backend.modules.slide_editor.domain.models import EditorRefusalError
-from rag_backend.modules.slide_editor.domain.photo import Photo, PhotoSource
+from rag_backend.modules.slide_editor.domain.photo import PhotoSource
 from rag_backend.modules.slide_editor.domain.photo_words import PhotoWords
 
 _PATIENCE_SECONDS = 12.0
 _KEPT_SECONDS = 86_400.0
 _REST_SECONDS = 3_600.0
 _KEPT_SEARCHES = 120
-_PACE = {PhotoSource.NASA: 3, PhotoSource.CLEVELAND: 3}
-"""A library about one field comes up more seldom than one about everything."""
-_DRAWN = re.compile(
-    r"\b(?:icon|logo|symbol|diagram|map|chart|graph|timeline|infographic|advert|stamp"
-    r"|coat of arms|bras[aã]o|[ií]cone|mapa|gr[aá]fico|diagrama)s?\b",
-    re.IGNORECASE,
-)
-_DRAWN_TYPE = "image/png"
-"""Cameras do not write it: most of these files are drawings and screens."""
-_SAME_NAME = 2
-"""How many photos of one library may have the same name: series look alike."""
 _asking: set[asyncio.Task[_Page | str]] = set()
 """Holds the questions under way, so that none is lost before its answer."""
 _PLACE = re.compile(r"([a-z]+):(\d{1,6})")
@@ -66,15 +56,6 @@ _PLACE = re.compile(r"([a-z]+):(\d{1,6})")
 Translate = Callable[[str], Awaitable[PhotoWords]]
 Places = Mapping[PhotoSource, int]
 _Key = tuple[PhotoSource, str, int]
-
-
-@dataclass(frozen=True)
-class ShownPhoto:
-    """A photo with the library it is from and a small copy to look at."""
-
-    source: PhotoSource
-    photo: Photo
-    small: SmallPhoto
 
 
 @dataclass(frozen=True)
@@ -211,7 +192,9 @@ class PhotoShelf:
             for each in silent
             if each.why == CODE_PHOTOS_UNREACHABLE
         }
-        return MixedPhotos(_mixed(pages, words), _written(after), silent)
+        found = {source: page.photos for source, page in pages.items()}
+        photos = in_order(found, words, is_mixed=wanted.source is None)
+        return MixedPhotos(photos, _written(after), silent)
 
     def _places(self, wanted: PhotoSearch) -> dict[PhotoSource, int]:
         """Where each library goes on; one that is not named has no more photos."""
@@ -270,48 +253,6 @@ def _shown(source: PhotoSource, found: FoundPhotos) -> _Page:
         if (small := small_photo(photo.small)) is not None
     ]
     return _Page(photos, found.next_offset)
-
-
-def _mixed(
-    pages: Mapping[PhotoSource, _Page], words: PhotoWords
-) -> tuple[ShownPhoto, ...]:
-    """The libraries in turn, photos that say the words first, each photo once."""
-    ranked = sorted(
-        (
-            (_is_beside(shown.photo, words), rank * _PACE.get(source, 1), order, shown)
-            for order, (source, page) in enumerate(pages.items())
-            for rank, shown in enumerate(_without_series(page.photos))
-        ),
-        key=lambda each: each[:3],
-    )
-    kept: list[ShownPhoto] = []
-    for *_, shown in ranked:
-        if not any(
-            are_one_photo(shown.small.print, other.small.print) for other in kept
-        ):
-            kept.append(shown)
-    return tuple(kept)
-
-
-def _is_beside(photo: Photo, words: PhotoWords) -> bool:
-    """Whether a photo may not be what was looked for, or is only a sign for it."""
-    return is_drawn(photo) or not words.are_in(photo.about)
-
-
-def is_drawn(photo: Photo) -> bool:
-    """Whether its type or its name says that it is a drawing, a chart or a sign."""
-    return photo.file.mime == _DRAWN_TYPE or _DRAWN.search(photo.name) is not None
-
-
-def _without_series(photos: Sequence[ShownPhoto]) -> list[ShownPhoto]:
-    """The first photos of each name."""
-    seen: Counter[str] = Counter()
-    kept: list[ShownPhoto] = []
-    for shown in photos:
-        seen[shown.photo.name] += 1
-        if seen[shown.photo.name] <= _SAME_NAME:
-            kept.append(shown)
-    return kept
 
 
 def _written(after: Places) -> str | None:

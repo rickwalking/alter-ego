@@ -52,6 +52,27 @@ class PhotoWords:
         there = _plain(about)
         return any(_all_in(each, there) for each in (self.own, self.english) if each)
 
+    def are_only_own_in(self, about: str) -> bool:
+        """Whether ``about`` has the Portuguese word, but not the good English one."""
+        if self.is_name or not self.was_portuguese:
+            return False
+        return not _all_in(self.in_english, _plain(about))
+
+    def are_subject_of(self, about: str) -> bool:
+        """Whether a line of ``about``, a title or a keyword, is the subject itself.
+
+        "House" is the subject of "The House", not of "House Hearing". Several lines
+        may say it together. A name says enough wherever it stands.
+        """
+        if self.is_name and _all_in(self.own, _plain(about)):
+            return True
+        lines = [_plain(line) for line in about.splitlines()]
+        return any(
+            _all_in(each, _only(_plain(each), lines))
+            for each in (self.own, self.english)
+            if each
+        )
+
 
 def main_words(text: str) -> list[str]:
     """The words of ``text`` that say what it is about."""
@@ -69,6 +90,16 @@ def _all_in(wanted: str, there: list[str]) -> bool:
     return bool(words) and all(
         any(_same(word, each) for each in there) for word in words
     )
+
+
+def _only(wanted: list[str], lines: list[list[str]]) -> list[str]:
+    """The words of the lines that say nothing but ``wanted``."""
+    return [
+        word
+        for line in lines
+        if all(any(_same(each, word) for each in wanted) for word in line)
+        for word in line
+    ]
 
 
 def _same(word: str, other: str) -> bool:
