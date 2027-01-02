@@ -62,7 +62,12 @@ ROLE_SLIDE_TYPES: dict[str, frozenset[str]] = {
     ROLE_RECAP: frozenset({SLIDE_TYPE_SUMMARY}),
 }
 KNOWN_ROLES: frozenset[str] = frozenset(ROLE_SLIDE_TYPES)
-CITED_ROLES: frozenset[str] = frozenset({ROLE_RULE, ROLE_TWIST, ROLE_FACT})
+CITED_ROLES: frozenset[str] = frozenset({
+    ROLE_RULE,
+    ROLE_TWIST,
+    ROLE_FACT,
+    ROLE_NEWS,
+})
 CHECKLIST_ROLES: frozenset[str] = frozenset({ROLE_SAVE, ROLE_RECAP})
 POINT_LIST_OF_ROLE: dict[str, str] = {
     ROLE_OVERVIEW: "summary_points",

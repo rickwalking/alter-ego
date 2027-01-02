@@ -79,6 +79,7 @@ from rag_backend.domain.constants.workflow_state_fields import (
     STATE_FIELD_SLIDE_INDEX,
     STATE_FIELD_SLIDE_TYPE,
 )
+from rag_backend.domain.english_dates import text_of, with_clear_dates
 from rag_backend.domain.models.carousel_presentation import SlideValidationViolation
 
 _HEADING = "heading"
@@ -353,6 +354,20 @@ def _accepted(target: FieldRepairTarget, text: str) -> bool:
     return target.locale != LANGUAGE_EN or not looks_portuguese(text)
 
 
+def _dated(
+    slides: list[dict[str, object]], target: FieldRepairTarget, text: str
+) -> str:
+    """An English answer with its dates as the Portuguese slide means them."""
+    if target.locale != LANGUAGE_EN:
+        return text
+    texts = {
+        slide.get(STATE_FIELD_SLIDE_INDEX): text_of(slide.get(PRESENTATION_PT_KEY))
+        for slide in slides
+    }
+    own = texts.get(target.slide_index, "")
+    return with_clear_dates(text, own, "\n".join(texts.values()))
+
+
 def apply_fixes(
     slides: list[dict[str, object]],
     targets: tuple[FieldRepairTarget, ...],
@@ -361,7 +376,7 @@ def apply_fixes(
     """Slides with the answered texts patched in by path (asked ids only)."""
     by_slide: dict[int, list[tuple[FieldRepairTarget, str]]] = {}
     for target in targets:
-        text = texts.get(target.target_id, "").strip()
+        text = _dated(slides, target, texts.get(target.target_id, "").strip())
         if _accepted(target, text):
             by_slide.setdefault(target.slide_index, []).append((target, text))
     patched: list[dict[str, object]] = []

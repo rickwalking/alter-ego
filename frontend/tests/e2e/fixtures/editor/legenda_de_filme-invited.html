@@ -29,11 +29,15 @@ body{width:1080px;font-synthesis:none}
 .cover-card-credit{left:0;top:0}
 @media (min-width:2000px){body{width:2160px}.ig-slide-inner{zoom:2}}
 .ig-slide-inner{--black:#0d0c0b;--cream:#f6efe2;--yellow:#ffe04a;--dark:#26221d;
+  --lines:#f6efe2;--card:#0d0c0b;--on-card:#f6efe2;--foot:#26221d;--on-foot:#f6efe2;
   --ground:var(--black);--text:var(--cream);--accent:var(--yellow);background:var(--ground);color:var(--text)}
-.hole{fill:var(--cream)}.dark{fill:var(--dark)}
-.border{fill:none;stroke:var(--cream)}
-.strip{fill:var(--dark)}
-.source{color:var(--cream);white-space:nowrap}
+.hole{fill:var(--lines)}.dark{fill:var(--dark)}
+.border{fill:none;stroke:var(--lines)}
+.strip{fill:var(--foot)}
+.ig-slide-inner[data-composition="letreiro"],.ig-slide-inner[data-composition="elenco"],
+.ig-slide-inner[data-composition="cartaz"]:not(:has(.slide-artwork)){--ground:var(--card);--text:var(--on-card);
+  --lines:var(--on-card);--foot:var(--dark);--on-foot:var(--cream)}
+.source{color:var(--on-foot);white-space:nowrap}
 .source,.plain,.item-title,.item-body,.spoken{font-family:Cabin,sans-serif;font-weight:600;line-height:1.24}
 .gothic{font-family:"League Gothic",sans-serif;font-weight:400;line-height:1;text-transform:uppercase}
 .title{text-align:center;text-wrap:balance}
@@ -79,7 +83,7 @@ body{width:1080px;font-synthesis:none}
 .closing-avatar{position:absolute;overflow:hidden}
 .closing-avatar img{width:100%;height:100%;object-fit:cover;display:block}
 
-.ig-slide-inner{--black:#2f102a;--cream:#fbfafb;--yellow:#e0a567;--dark:#44283f;--shade:0.8}</style>
+.ig-slide-inner{--black:#2f102a;--cream:#fbfafb;--yellow:#ff9f1c;--dark:#44283f;--lines:#ff9f1c;--card:#ff9f1c;--on-card:#2f102a;--foot:#ff9f1c;--on-foot:#2f102a;--shade:0.8}</style>
 </head>
 <body>
 <div class="ig-post"><div class="ig-slide"><div class="ig-slide-inner" data-art data-composition="cartaz" style="--credit-left:0px;--credit-top:1288px;--credit-width:620px"><h2 class="gothic title" data-block data-room="460" style="left:114px;top:291px;width:852px;font-size:230px"><slide-text data-edit="heading">Bolo de fubá solou?</slide-text></h2><div class="subtitle" data-block data-room="158" style="left:114px;top:1042px;width:852px;padding:0 21px"><span class="spoken" style="font-size:60px"><slide-text data-edit="body">Freguesa, aqui ninguém mais erra.</slide-text></span></div><div class="tag" style="left:0px;top:1224px"><div class="slide-presentation-copy"></div></div></div></div></div>

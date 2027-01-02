@@ -9894,6 +9894,39 @@
         "title": "ObservedXPost",
         "type": "object"
       },
+      "OtherLanguageSuggestion": {
+        "description": "The same change in the whole text of the other language.",
+        "properties": {
+          "after": {
+            "title": "After",
+            "type": "string"
+          },
+          "before": {
+            "title": "Before",
+            "type": "string"
+          },
+          "language": {
+            "enum": [
+              "pt",
+              "en"
+            ],
+            "title": "Language",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "language",
+          "before",
+          "after",
+          "text"
+        ],
+        "title": "OtherLanguageSuggestion",
+        "type": "object"
+      },
       "PaletteCandidateResponse": {
         "description": "One AA-checked candidate that pre-fills the create form.",
         "properties": {
@@ -13222,7 +13255,7 @@
         "type": "object"
       },
       "RoundAnswerResponse": {
-        "description": "What the agent of a step did with the newest feedback.\n\n``said`` is in the agent's own words and may be empty. ``slides`` changed;\n``added`` and ``removed`` count sources.",
+        "description": "What the agent of a step did with the newest feedback.\n\n``said`` is in the agent's own words and may be empty. ``slides`` changed,\n``stayed`` were named in the feedback and did not, and ``unknown`` are named numbers\nthat no slide has; ``added`` and ``removed`` count sources.",
         "properties": {
           "added": {
             "default": 0,
@@ -13247,6 +13280,20 @@
               "type": "integer"
             },
             "title": "Slides",
+            "type": "array"
+          },
+          "stayed": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Stayed",
+            "type": "array"
+          },
+          "unknown": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Unknown",
             "type": "array"
           }
         },
@@ -14875,7 +14922,7 @@
         "type": "object"
       },
       "SlideSuggestionResponse": {
-        "description": "Other words for a place; nothing is saved.\n\n``before`` and ``after`` show bold between two asterisks. ``text`` is the whole\ntext with the new words, to be saved like any edit when they are accepted.",
+        "description": "Other words for a place; nothing is saved.\n\n``before`` and ``after`` show bold between two asterisks. ``text`` is the whole\ntext with the new words, to be saved like any edit when they are accepted. ``other``\nis to be saved with it, and null when the other language stays as it is.",
         "properties": {
           "after": {
             "title": "After",
@@ -14884,6 +14931,16 @@
           "before": {
             "title": "Before",
             "type": "string"
+          },
+          "other": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OtherLanguageSuggestion"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "text": {
             "title": "Text",

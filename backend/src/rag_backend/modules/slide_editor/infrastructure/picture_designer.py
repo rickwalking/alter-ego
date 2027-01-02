@@ -34,6 +34,7 @@ from rag_backend.application.services.carousel.types import SlideData
 from rag_backend.application.services.image_prompt_sanitizer import (
     sanitize_image_prompt,
 )
+from rag_backend.domain.agent_words import whole_words
 from rag_backend.domain.constants import IMAGE_MODEL_OPENAI, SHARED_IMAGES_DIR_NAME
 from rag_backend.domain.constants.ai_agents import ERR_INVALID_JSON
 from rag_backend.domain.constants.image_style_prompts import STYLE_NAMES
@@ -66,7 +67,6 @@ _TRACE_PHASE = "slide_picture"
 _NO_TEXT = "-"
 _ASK = "ask"
 _MAX_SCENE_CHARS = 1500
-_MAX_SAID_CHARS = 600
 _WIDE_SIZE = "1536x1024"
 _ATTEMPTS = 5
 _JPEG = ".jpg"
@@ -93,9 +93,9 @@ def wish_prompt(wish: SlideWish) -> str:
     return prompt
 
 
-def _text(raw: object, longest: int) -> str:
+def _text(raw: object) -> str:
     text = " ".join(raw.split()) if isinstance(raw, str) else ""
-    return sanitize_llm_input(text)[:longest]
+    return sanitize_llm_input(text)
 
 
 def parse_reading(raw: str) -> WishReading:
@@ -106,8 +106,8 @@ def parse_reading(raw: str) -> WishReading:
         raise ValueError(ERR_INVALID_JSON) from exc
     if not isinstance(data, Mapping):
         raise TypeError(ERR_INVALID_JSON)
-    mode, scene = data.get("mode"), _text(data.get("scene"), _MAX_SCENE_CHARS)
-    said = _text(data.get("said"), _MAX_SAID_CHARS)
+    mode, scene = data.get("mode"), _text(data.get("scene"))[:_MAX_SCENE_CHARS]
+    said = whole_words(_text(data.get("said")))
     if mode == _ASK and said:
         return WishReading(None, said=said)
     if mode not in set(PictureMode) or not scene:

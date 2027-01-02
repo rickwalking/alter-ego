@@ -149,6 +149,17 @@ class TestStructuredFeedbackGate:
             await ensure_structured_feedback_allowed(service, "project-1", request)
         assert exc.value.detail == ERR_SEND_BACK_TARGET_NOT_ALLOWED
 
+    async def test_pictures_go_back_to_the_texts_only(self) -> None:
+        """Scenario: The pictures go back to the texts only"""
+        service = _service(PHASE_IMAGES)
+        texts = _request(EditorialStructuredFeedback(target_phase=PHASE_CONTENT))
+        await ensure_structured_feedback_allowed(service, "project-1", texts)
+
+        plan = _request(EditorialStructuredFeedback(target_phase=PHASE_OUTLINE))
+        with pytest.raises(HTTPException) as exc:
+            await ensure_structured_feedback_allowed(service, "project-1", plan)
+        assert exc.value.detail == ERR_SEND_BACK_TARGET_NOT_ALLOWED
+
     async def test_target_phase_rejected_at_content_checkpoint(self) -> None:
         """target_phase stays rejected at phases without send-back support."""
         service = _service(PHASE_CONTENT)

@@ -5,6 +5,7 @@ Gherkin: tests/features/picture_scope_ae0747.feature
 
 from __future__ import annotations
 
+from dataclasses import replace
 from pathlib import Path
 from unittest.mock import AsyncMock
 
@@ -231,6 +232,18 @@ async def test_without_the_designer_the_numbers_count(
         assert known == {3: "sem texto. slide 3 azul"}
 
 
+async def test_a_number_that_no_slide_has_is_told() -> None:
+    """A slide without a picture exists, slide 99 does not."""
+    project = CarouselProject(topic="T", audience="A", niche="N")
+    for pictures, outcome in (({2: "azul"}, "partly"), ({}, "question")):
+        designer = _Designer(PictureWish(pictures=pictures))
+        given = (_revise("2, slide 9 e slide 99 azuis"), STATE)
+        answer = (await decide_pictures(designer, given, project))["round_answers"]
+        assert isinstance(answer, dict)
+        told = answer["images"]
+        assert (told["unknown"], told["outcome"]) == ([99], outcome)
+
+
 async def test_the_designer_sees_only_slides_with_a_picture() -> None:
     project = CarouselProject(topic="T", audience="A", niche="N")
     project.custom_visual_details = "Escuro. Sem texto.\n@slides 3: gato\n@round a: 3"
@@ -284,3 +297,19 @@ def test_the_lines_of_the_details() -> None:
 def test_an_older_line_for_several_slides_is_read() -> None:
     details = "Escuro\n@slides 3,7: sem texto\n@slides 7: gente"
     assert wishes_of(details) == {3: "sem texto", 7: "sem texto. gente"}
+
+
+# Scenario: The texts are changed while the pictures are reviewed
+async def test_a_wish_for_other_texts_is_not_read_as_one_for_pictures(
+    ready: tuple[_Studio, CarouselProject],
+) -> None:
+    _, project = ready
+    await _decided(project, _revise("slide 2 azul"), PictureWish(pictures={2: "azul"}))
+    assert round_of(project.custom_visual_details) is not None
+    sent_back = replace(
+        _revise("Outro título no slide 3"),
+        structured_feedback={"target_phase": "content"},
+    )
+    assert await _decided(project, sent_back) == {}
+    assert round_of(project.custom_visual_details) is None
+    assert wishes_of(project.custom_visual_details) == {2: "azul"}

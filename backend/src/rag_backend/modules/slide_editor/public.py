@@ -68,6 +68,7 @@ from rag_backend.modules.slide_editor.application.reword import (
     Writer,
     WriterTask,
     WriterUnavailableError,
+    Written,
     start_rewording,
 )
 from rag_backend.modules.slide_editor.application.work import (
@@ -214,6 +215,7 @@ __all__ = [
     "WriterBrief",
     "WriterTask",
     "WriterUnavailableError",
+    "Written",
     "accept",
     "banned_in_own_words",
     "carousel_pictures",

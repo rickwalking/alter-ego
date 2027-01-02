@@ -62,6 +62,7 @@ async function open(step?: SlidesStep): Promise<void> {
 const stepDrawing = (drawing: readonly number[]): SlidesStep => ({
   status: null,
   drawing,
+  turn: "",
   onDecided: vi.fn(),
 });
 

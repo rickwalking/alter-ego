@@ -63,6 +63,7 @@ from rag_backend.domain.constants.presentation_policy import (
     CREATE_TIME_PRESENTATION_POLICY_VERSION,
 )
 from rag_backend.domain.copy_sanitize import sanitize_model_copy
+from rag_backend.domain.english_dates import clear_dates_in, text_of
 from rag_backend.domain.models import CarouselProject
 from rag_backend.domain.models.prompt_scope import (
     LEGACY_SCOPE,
@@ -287,7 +288,22 @@ async def _generate_en_translations(
             translations = await ask(prompt.text, _parse_translation_answer)
     except TypeError as exc:
         raise ValueError(ERR_EN_TRANSLATION_PARSE_FAILED) from exc
-    return _with_pt_structure(translations, slide_drafts)
+    return _with_clear_dates(_with_pt_structure(translations, slide_drafts), payload)
+
+
+def _with_clear_dates(
+    translations: dict[int, dict[str, object]], payload: list[dict[str, object]]
+) -> dict[int, dict[str, object]]:
+    """Each date as one day for every reader, as the Portuguese slides give it."""
+    own = {item[SLIDE_INDEX_KEY]: text_of(item) for item in payload}
+    deck = "\n".join(own.values())
+    return {
+        index: {
+            key: clear_dates_in(value, own.get(index, ""), deck)
+            for key, value in translation.items()
+        }
+        for index, translation in translations.items()
+    }
 
 
 def _parse_translation_answer(raw: str) -> dict[int, dict[str, object]]:

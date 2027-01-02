@@ -47,6 +47,8 @@ class Brand:
     ``accent`` the same colour where it lies on a dark ground, ``pale`` a soft light one
     and ``paper`` the lightest. ``own`` is the accent as the company gave it, where its
     profile says which one that is, else ``bright`` or, for a mere tint, ``accent``.
+    ``is_first_edition`` is a carousel made before the designs were drawn anew: it keeps
+    the colours it was made with.
     """
 
     deep: str
@@ -56,6 +58,7 @@ class Brand:
     pale: str
     paper: str
     own: str
+    is_first_edition: bool = False
 
 
 Tones = Callable[[Brand], Mapping[str, str]]
@@ -146,7 +149,8 @@ def brand_of(project: CarouselProject) -> Brand | None:
         return None
     brand = brand_from([*visual.palette.values(), *visual.shades.values()])
     given = visual.palette.get(ETIQUETA_ACCENT)
-    return brand if given is None else replace(brand, own=given.lower())
+    own = brand.own if given is None else given.lower()
+    return replace(brand, own=own, is_first_edition=visual.edition is None)
 
 
 def moved(color: str, towards: str, enough: Rule) -> str:

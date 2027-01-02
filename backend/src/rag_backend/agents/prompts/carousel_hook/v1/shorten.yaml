@@ -1,0 +1,26 @@
+---
+name: carousel_hook_shorten
+version: "1.0.0"
+description: "Sent back when most openings for slide 1 are over the limits"
+
+template: |
+  Estes ganchos passam do limite e não podem ser usados:
+  {% for hook in hooks %}
+  - {{ hook }}
+  {% endfor %}
+
+  Escreva cada um de novo com no máximo {{ max_words }} palavras e {{ max_characters }} caracteres, contando os espaços. Uma
+  palavra é o que fica entre dois espaços. Mantenha a ideia, o idioma e os fatos, sem acrescentar nada. Se um fato depende
+  de uma condição, a condição fica. Não corte a frase no meio: diga a mesma coisa com menos palavras.
+  Os ganchos que já cabem ficam como estão.
+
+  Responda de novo SOMENTE com o JSON inteiro, no mesmo formato de antes.
+
+model:
+  temperature: 0.3
+  max_tokens: 1024
+
+metadata:
+  author: "content-team"
+  created_at: "2027-01-01"
+  tags: ["carousel", "hook", "repair"]

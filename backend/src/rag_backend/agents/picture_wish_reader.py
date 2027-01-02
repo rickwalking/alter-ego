@@ -11,6 +11,7 @@ from rag_backend.agents.input_sanitizer import sanitize_llm_input
 from rag_backend.agents.llm_json_retry import JsonRetryPolicy, ainvoke_json
 from rag_backend.agents.prompts.delimiting import delimited
 from rag_backend.agents.prompts.registry import render_prompt
+from rag_backend.domain.agent_words import whole_words
 from rag_backend.domain.constants.ai_agents import ERR_INVALID_JSON
 from rag_backend.domain.models.picture_wish import (
     MAX_PICTURE_WISH_CHARS,
@@ -53,9 +54,12 @@ def _variables(request: PictureWishToRead) -> dict[str, object]:
     }
 
 
+def _clean(raw: object) -> str:
+    return sanitize_llm_input(" ".join(raw.split()) if isinstance(raw, str) else "")
+
+
 def _text(raw: object) -> str:
-    text = " ".join(raw.split()) if isinstance(raw, str) else ""
-    return sanitize_llm_input(text)[:MAX_PICTURE_WISH_CHARS]
+    return _clean(raw)[:MAX_PICTURE_WISH_CHARS]
 
 
 def _numbers(raw: object, known: Collection[int]) -> frozenset[int]:
@@ -107,7 +111,7 @@ def parse_picture_wish(raw: str, request: PictureWishToRead) -> PictureWish:
     }
     return PictureWish(
         pictures=_pictures(data, request.slides),
-        said=_text(data.get("said")),
+        said=whole_words(_clean(data.get("said"))),
         misplaced=misplaced,
     )
 

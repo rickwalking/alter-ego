@@ -18,3 +18,9 @@ shares it.
 
 - `settle.yaml`: as v2, with the texts of the sources next to the facts that sum them up. Each one is data of its own, under
   its number and its site. A correction wins over a page, and what a page tells in the first person is not the author's.
+
+## v4
+
+- `fit.yaml` and `wish.yaml`: as v1, for a carousel of a company. They name the country and the language of its readers: a
+  page about the rules, prices or products of another country does not count, and the searches are in that language. The
+  personal studio stays on v1. `settle.yaml` stays in v3.

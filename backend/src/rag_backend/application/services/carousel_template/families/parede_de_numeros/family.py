@@ -42,14 +42,30 @@ def _draw(slide: FamilySlide) -> DrawnSlide:
     return _DRAWN_BY[slide.kind](slide)
 
 
+_ON_WALL, _BARS_APART = 7, 1.4
+"""The least contrast of the soft shapes with the wall, and with the loud one."""
+
+
+def _soft(pale: str, wall: str, loud: str) -> str:
+    """The soft colour, lighter than the loud one, or darker beside an almost white."""
+    is_seen = away_from({wall: _ON_WALL, loud: _BARS_APART})
+    found = moved(pale, WHITE, is_seen)
+    return found if is_seen(found) else moved(pale, wall, is_seen)
+
+
 def _tones(brand: Brand) -> dict[str, str]:
-    """A deep wall, soft and loud shapes on it, and letters for each of them."""
+    """A deep wall, soft and loud shapes on it, and letters for each of them.
+
+    The loud shapes are the accent just as it is, wherever it can be read.
+    """
     wall, ink = darker(brand.deep, 0.035), darker(brand.deep, 0.01)
     beside = {wall: READABLE_LARGE, ink: READABLE}
-    loud = moved(darker(brand.accent, 0.6), WHITE, away_from(beside))
+    given = darker(brand.accent, 0.6) if brand.is_first_edition else brand.own
+    loud = moved(given, WHITE, away_from(beside))
+    first = moved(brand.pale, WHITE, away_from({wall: _ON_WALL, loud: _BARS_APART}))
     return {
         "--green": wall,
-        "--mint": moved(brand.pale, WHITE, away_from({wall: 7, loud: 1.4})),
+        "--mint": first if brand.is_first_edition else _soft(brand.pale, wall, loud),
         "--hot": loud,
         "--cream": lighter(brand.paper, 0.86),
         "--ink": ink,

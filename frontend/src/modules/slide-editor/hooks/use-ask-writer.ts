@@ -8,7 +8,7 @@ import { isBusy, isDraftChanged, refusalCode } from "../lib/refusal";
 import { storedWords, type StoredWords } from "../lib/selection";
 import { slideAt } from "../lib/slides";
 import type { TextPart, TextPlace } from "../types";
-import type { Answer, AskInput, Asking, RewordInput } from "./types";
+import type { Answer, AskInput, Asking, KnownText, RewordInput } from "./types";
 import { rewordSlide } from "./use-slide-queries";
 
 function problemOf(error: unknown): string {
@@ -57,6 +57,8 @@ function useExplain({ view }: AskInput): (error: unknown) => string | null {
   );
 }
 
+const NOTHING: Answer = { suggestion: null, about: [], problem: null };
+
 /** What the writer answers about the text as it is saved; null when it is not. */
 async function answerOf(
   { view, place }: AskInput,
@@ -67,21 +69,26 @@ async function answerOf(
   if (seen === null) {
     return null;
   }
-  const about = textIn(seen.slides, place);
-  const selection = savedWords(about, view.part);
+  const known = (language: string): KnownText => {
+    const there = { ...place, language };
+    return { place: there, text: textIn(seen.slides, there) };
+  };
+  const selection = savedWords(known(language).text, view.part);
   if (selection === null) {
-    return { suggestion: null, about, problem: ASK_PROBLEMS.WORDS_CHANGED };
+    return { ...NOTHING, problem: ASK_PROBLEMS.WORDS_CHANGED };
   }
   const asked = { seen, slide_index: slide, language, path, selection };
   const suggestion = await rewordSlide(view.projectId, { ...asked, ...wanted });
+  const { other } = suggestion;
+  const about = [language, ...(other ? [other.language] : [])].map(known);
   return { suggestion, about, problem: null };
 }
 
-const NOTHING: Answer = { suggestion: null, about: "", problem: null };
-
-/** The answer as it can still be used on the text there is now. */
-function onText(answer: Answer, now: string): Answer {
-  const moved = answer.suggestion !== null && answer.about !== now;
+/** The answer as it can still be used on the texts there are now. */
+function onTexts(answer: Answer, slides: SlideWork[]): Answer {
+  const moved = answer.about.some(
+    ({ place, text }) => textIn(slides, place) !== text,
+  );
   return moved ? { ...NOTHING, problem: ASK_PROBLEMS.WORDS_CHANGED } : answer;
 }
 
@@ -92,7 +99,7 @@ export function useAskWriter(input: AskInput): Asking {
   const [asking, setAsking] = useState(false);
   const [answer, setAnswer] = useState(NOTHING);
   const explain = useExplain(input);
-  const { suggestion, problem } = onText(answer, textIn(editing.slides, place));
+  const { suggestion, problem } = onTexts(answer, editing.slides);
 
   const ask: Asking["ask"] = async (wish, feedback) => {
     setAsking(true);
@@ -113,7 +120,7 @@ export function useAskWriter(input: AskInput): Asking {
     ask,
     use: () => {
       if (suggestion) {
-        editing.replace(place, suggestion.text);
+        editing.replace(place, suggestion.text, suggestion.other);
         setAnswer(NOTHING);
       }
     },

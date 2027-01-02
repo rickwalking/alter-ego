@@ -11,6 +11,9 @@ from rag_backend.application.services.carousel.nodes.design import run_design
 from rag_backend.application.services.carousel_template import CarouselTemplateBuilder
 from rag_backend.domain.models import CarouselProject
 from rag_backend.modules.business_profile import BusinessProfile
+from rag_backend.modules.business_profile.application.carousel_profile import (
+    drawn_anew,
+)
 from rag_backend.modules.business_profile.domain.snapshot import freeze
 from rag_backend.modules.business_profile.infrastructure.yaml_repository import (
     PROFILES_DIR,
@@ -58,14 +61,14 @@ def with_notice(profile: BusinessProfile, text: str | None) -> BusinessProfile:
 def company_project(
     family: str | None, profile: BusinessProfile, **fields: object
 ) -> CarouselProject:
-    """A carousel stored with ``profile``; the company has to be served."""
+    """A new carousel stored with ``profile``; the company has to be served."""
     values = {
         "creator_name": None,
         "creator_handle": None,
         "creator_avatar_url": None,
         "content_mode": "educational",
         "business_profile_key": profile.key,
-        "business_profile_snapshot": freeze(profile),
+        "business_profile_snapshot": freeze(drawn_anew(profile)),
         "visual_template": family,
     }
     return replace(family_project(""), **(values | fields))

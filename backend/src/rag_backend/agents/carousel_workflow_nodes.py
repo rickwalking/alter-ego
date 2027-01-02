@@ -24,6 +24,7 @@ from rag_backend.application.services.carousel.workflow_state import (
 from rag_backend.domain.constants.carousel_workflow import (
     CAROUSEL_WORKFLOW_PHASES,
     DESIGN_SEND_BACK_PHASES,
+    IMAGES_SEND_BACK_PHASES,
     INTERRUPT_TYPE_CONTENT_REVIEW,
     INTERRUPT_TYPE_DESIGN_REVIEW,
     INTERRUPT_TYPE_FINAL_REVIEW,
@@ -385,6 +386,7 @@ def images_phase(
             payload_builder=lambda merged: {
                 "image_assets": merged.get("image_assets") or [],
             },
+            send_back_phases=IMAGES_SEND_BACK_PHASES,
         ),
     )
 

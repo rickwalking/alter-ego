@@ -1,0 +1,25 @@
+---
+name: carousel_news_sources
+version: "1.0.0"
+description: "The source of each fact of a news carousel, for a studio whose slides show it"
+
+template: |
+  Este carrossel mostra de onde vêm os fatos. Além dos campos pedidos acima, o objeto de um slide pode ter mais um:
+  "citation": {"source_id": "S1", "label": "..."}
+
+  - Obrigatório em {{ cited_roles | join(' e ') }}.
+  - Também em todo slide do meio que diz uma data, um número, uma regra ou o que alguém disse ou decidiu.
+  - Nunca em hook nem em cta.
+  - source_id é um destes, o da fonte que traz o fato: {{ known_sources | join(', ') }}.
+  - label é quem publicou, em até {{ label_max_chars }} caracteres, como está no começo da fonte: o nome do órgão, do
+    jornal ou do site, ou a lei com o artigo. Nunca o assunto do slide.
+  - Se duas fontes trazem o mesmo fato, cite a mais direta: a lei ou o órgão que decidiu, depois a imprensa, e só no
+    fim uma empresa que comenta o assunto.
+  - Um fato que nenhuma fonte da lista traz não entra no carrossel.
+
+model: {}
+
+metadata:
+  author: "content-team"
+  created_at: "2027-01-01"
+  tags: ["carousel", "outline", "news", "sources"]

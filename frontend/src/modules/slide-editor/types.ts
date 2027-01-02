@@ -145,8 +145,12 @@ export interface SlideEditing {
   canUndo: boolean;
   canRedo: boolean;
   type: (place: TextPlace, text: string) => void;
-  /** Put a text in place of another, as one step to undo. */
-  replace: (place: TextPlace, text: string) => void;
+  /** Put a text in place of another, and `other` in its language, as one step to undo. */
+  replace: (
+    place: TextPlace,
+    text: string,
+    other?: SlideSuggestion["other"],
+  ) => void;
   resize: (place: TextPlace, step: number) => void;
   /** Other points for a list, or the same ones in another order or with other icons. */
   arrange: (points: Rearranged) => void;
@@ -156,6 +160,8 @@ export interface SlideEditing {
   fontOnAll: (slide: number, font: SlideFont | undefined) => void;
   restyleAll: (slide: SlideWork, hasBackgrounds: boolean) => void;
   approve: (slide: number) => void;
+  /** Take back the approval of a slide, so that it can be changed. */
+  reopen: (slide: number) => void;
   /** Approve every slide, to be saved next. */
   approveAll: () => void;
   /** The slide the checks held at the last save, if any. */
@@ -179,6 +185,8 @@ export interface SlidesStep {
   status: React.ReactNode;
   /** The slides whose picture is being drawn right now. */
   drawing: readonly number[];
+  /** Where the carousel stands; when it changes, the slides are read again. */
+  turn: string;
   /** Something was decided or got further: the page has to look at the carousel again. */
   onDecided: () => void;
 }
@@ -210,6 +218,14 @@ export type FilesMade = Exclude<FinishSlides["outcome"], "review_continues">;
 export interface OpenedEditor {
   times: number;
   made: FilesMade | null;
+  /** Where the person was before the slides opened again. */
+  place: PlaceSeen | null;
+}
+
+/** The slide and language a person looks at. */
+export interface PlaceSeen {
+  slide: number;
+  language: string;
 }
 
 export interface SlideEditorProps {
@@ -225,6 +241,9 @@ export interface SlideEditorProps {
   files: SlideEditorState["files"];
   /** What finishing did just before this editor opened again. */
   made: FilesMade | null;
+  /** Where to open; a place that is gone counts as none. */
+  place: PlaceSeen | null;
+  onPlace: (place: PlaceSeen) => void;
   /** Ask whether a run is on. */
   onBusy: () => void;
   /** Open the slides again as they are saved. */
@@ -325,6 +344,20 @@ export interface TextInPlaceProps extends EditorPartProps {
   place: TextPlace;
 }
 
+export interface AskNewsProps {
+  /** Who is asked. */
+  name: string;
+  asking: boolean;
+  /** A key of `slideEditor.ask.problems`. */
+  problem: string | null;
+}
+
+export interface AskReopenProps {
+  /** Who would be asked. */
+  name: string;
+  onReopen: () => void;
+}
+
 export interface AskFormProps {
   name: string;
   part: TextPart | null;
@@ -336,8 +369,18 @@ export interface AskFormProps {
   onWholeText: () => void;
 }
 
+export interface SuggestedWordsProps {
+  words: Pick<SlideSuggestion, "before" | "after">;
+  language: string;
+  /** Whether the language is said, because there are two. */
+  named: boolean;
+}
+
 export interface SuggestionProps {
   suggestion: SlideSuggestion;
+  language: string;
+  /** The language that has the same text and can take the change; null without one. */
+  otherLanguage: string | null;
   onUse: () => void;
   onKeep: () => void;
   onAgain: () => void;

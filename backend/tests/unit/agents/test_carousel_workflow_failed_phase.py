@@ -17,6 +17,7 @@ from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 
+import pytest
 from langgraph.checkpoint.sqlite.aio import AsyncSqliteSaver
 from langgraph.graph import END
 
@@ -26,6 +27,7 @@ from rag_backend.agents.carousel_workflow_graph import (
     needs_gate_reopen,
     route_after_design,
     route_after_gate,
+    route_after_images,
 )
 from rag_backend.agents.carousel_workflow_nodes import content_phase_async
 from rag_backend.application.services.carousel.workflow_state import (
@@ -96,6 +98,23 @@ class TestFailedRouting:
         assert route_after_gate(_state(content_approved=False), "content_approved") == (
             "retry"
         )
+
+    @pytest.mark.parametrize(
+        ("target", "state", "route"),
+        [
+            (PHASE_CONTENT, {}, PHASE_CONTENT),
+            (PHASE_OUTLINE, {}, "retry"),
+            ("", {}, "retry"),
+            (None, {}, "retry"),
+            (PHASE_CONTENT, {"images_approved": True}, "approved"),
+        ],
+    )
+    def test_the_review_of_the_pictures(
+        self, target: str | None, state: dict[str, object], route: str
+    ) -> None:
+        # Scenario: The pictures go back to the texts only
+        given = _state(**{"send_back_target_phase": target, **state})
+        assert route_after_images(given) == route
 
     def test_every_gated_phase_maps_failed_to_end(self) -> None:
         # Scenario: the graph wires the failed route to END on every gate

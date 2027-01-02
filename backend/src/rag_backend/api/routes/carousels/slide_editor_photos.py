@@ -75,8 +75,8 @@ class PhotoWanted:
     after: Annotated[str | None, Query(pattern=_AFTER_PATTERN)] = None
 
     def as_search(self) -> PhotoSearch:
-        """The same for the libraries."""
-        portuguese = self.language == LANGUAGE_PT
+        """The same for the libraries; on a page in English the words may be either."""
+        portuguese = True if self.language == LANGUAGE_PT else None
         return PhotoSearch(self.name, portuguese, self.source, self.after)
 
 

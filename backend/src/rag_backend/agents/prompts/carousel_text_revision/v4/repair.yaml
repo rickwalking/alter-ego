@@ -1,0 +1,26 @@
+---
+name: carousel_text_revision_repair
+version: "4.0.0"
+description: "Ask for the other language of a text that changed alone, and for the named slides left out in silence"
+
+template: |
+  {% if places %}
+  Estes textos mudaram só num idioma: {{ places | join('; ') }}.
+  Os dois idiomas têm de dizer a mesma coisa. Mude o mesmo texto nos dois idiomas. Se a pessoa falou de um idioma só,
+  responda "one_language": true.
+  {% endif %}
+  {% if left_out %}
+  A pessoa nomeou estes slides, e eles não mudaram nem estão em "stayed": {{ left_out | join(', ') }}.
+  Leia de novo o que ela pediu para cada um. Faça a mudança, ou ponha o número em "stayed" e diga em "said" por que ele
+  ficou como estava.
+  {% endif %}
+  Responda de novo com o objeto JSON inteiro, com todas as mudanças da resposta anterior que continuam certas.
+
+model:
+  temperature: 0.3
+  max_tokens: 32000
+
+metadata:
+  author: "content-team"
+  created_at: "2027-01-01"
+  tags: ["carousel", "content", "revision"]

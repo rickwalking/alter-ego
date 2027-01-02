@@ -144,6 +144,7 @@ EDITED_SLIDES_ALLOWED_PHASES: frozenset[str] = frozenset({
 })
 
 DESIGN_SEND_BACK_PHASES: frozenset[str] = frozenset({PHASE_CONTENT})
+IMAGES_SEND_BACK_PHASES: frozenset[str] = frozenset({PHASE_CONTENT})
 
 DESIGN_VALIDATION_RECOVERY_HINT = "design_validation_blocked_edit_or_send_back"
 

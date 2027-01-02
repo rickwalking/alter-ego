@@ -18,6 +18,7 @@ from rag_backend.domain.citations import (
     source_ids,
     uncited_positions,
 )
+from rag_backend.domain.constants.presentation_roles import CITED_ROLES, ROLE_NEWS
 from rag_backend.domain.life_insurance_claims import citation_holds
 from rag_backend.domain.models.pov_prompts import SlidePolicyContext
 
@@ -25,6 +26,7 @@ _REPAIR_DOMAIN = "carousel_outline_repair"
 _REPAIR_NAME = "cited_outline"
 _REPAIR_VERSION = "v1"
 _REPAIR_VERSION_CHECKED = "v2"
+_NEWS_DOMAIN, _NEWS_NAME, _NEWS_VERSION = "carousel_news_sources", "cite", "v1"
 
 OutlineParser = Callable[[str], list[dict[str, object]]]
 
@@ -85,4 +87,22 @@ def _repair(
     return text.strip()
 
 
-__all__ = ["sized_outline_parser"]
+def news_sources_prompt(sizing: SlidePolicyContext) -> str:
+    """What a news outline is asked besides, where its slides show their sources."""
+    if ROLE_NEWS not in sizing.roles or not sizing.known_sources:
+        return ""
+    roles = [each for each in dict.fromkeys(sizing.roles) if each in CITED_ROLES]
+    text, _model = render_prompt(
+        _NEWS_DOMAIN,
+        _NEWS_NAME,
+        {
+            "cited_roles": roles,
+            "known_sources": list(sizing.known_sources),
+            "label_max_chars": CITATION_LABEL_MAX_CHARS,
+        },
+        version=_NEWS_VERSION,
+    )
+    return text.strip()
+
+
+__all__ = ["news_sources_prompt", "sized_outline_parser"]

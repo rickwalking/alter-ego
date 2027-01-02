@@ -5,6 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from rag_backend.application.services.carousel_template.families.kit import (
+    BLACK,
     READABLE,
     WHITE,
     Brand,
@@ -17,6 +18,9 @@ from rag_backend.application.services.carousel_template.families.kit import (
     lighter,
     mixed,
     moved,
+)
+from rag_backend.application.services.carousel_template.readable_color import (
+    contrast_of,
 )
 from rag_backend.domain.constants import ENCODING_UTF8
 from rag_backend.domain.constants.visual_templates import TEMPLATE_LEGENDA_DE_FILME
@@ -46,18 +50,37 @@ _SHADE, _LIGHTEST_PHOTO = "0.8", "#3e3d3c"
 """How dark a photo is made for a company, and what is left of a white one."""
 
 
-def _tones(brand: Brand) -> dict[str, str]:
-    """The night of the film in the deep colour, and subtitles in the loud one.
+def _ink(ground: str, inks: tuple[str, ...]) -> str:
+    """The first of ``inks`` that is read on ``ground``, else the clearest of them."""
+    is_read = away_from({ground: READABLE})
+    clearest = max(inks, key=lambda each: contrast_of(each, ground))
+    return next((each for each in inks if is_read(each)), clearest)
 
-    A photo is made darker than the family does: not every colour is as light as its
-    yellow.
+
+def _tones(brand: Brand) -> dict[str, str]:
+    """The night of the film in the deep colour, and light in the loud one.
+
+    The title cards, the holes of the film and the strip with the source are the accent
+    just as it is. A photo is made darker than the family does: not every colour is as
+    light as its yellow.
     """
-    night = darker(brand.deep, 0.012)
+    night, cream = darker(brand.deep, 0.012), lighter(brand.paper, 0.8)
+    dark = mixed(night, WHITE, 0.1)
+    loud, card, on_card = brand.own, brand.own, ""
+    lines, foot = loud, loud
+    if brand.is_first_edition:
+        loud, card, on_card, lines, foot = brand.accent, night, cream, cream, dark
+    on_card = on_card or _ink(card, (night, cream, WHITE, BLACK))
     return {
         "--black": night,
-        "--cream": lighter(brand.paper, 0.8),
-        "--yellow": moved(brand.accent, WHITE, away_from({_LIGHTEST_PHOTO: READABLE})),
-        "--dark": mixed(night, WHITE, 0.1),
+        "--cream": cream,
+        "--yellow": moved(loud, WHITE, away_from({_LIGHTEST_PHOTO: READABLE})),
+        "--dark": dark,
+        "--lines": lines,
+        "--card": card,
+        "--on-card": on_card,
+        "--foot": foot,
+        "--on-foot": on_card,
         "--shade": _SHADE,
     }
 

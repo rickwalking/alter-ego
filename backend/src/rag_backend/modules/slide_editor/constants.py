@@ -97,6 +97,9 @@ REWORD_PATIENCE_SECONDS = 8.0
 
 REWORD_TOTAL_SECONDS = 90.0
 
+LANGUAGE_NAMES = {"pt": "Brazilian Portuguese", "en": "English"}
+"""What the languages of a carousel are called in a prompt."""
+
 PICTURE_WISH_MIN_CHARS = 3
 PICTURE_WISH_MAX_CHARS = 600
 
@@ -190,6 +193,7 @@ __all__ = [
     "CODE_WRITER_UNAVAILABLE",
     "DRAWN_POINTS",
     "FEEDBACK_MAX_CHARS",
+    "LANGUAGE_NAMES",
     "MAX_LIST_POINTS",
     "MAX_TEXTS_PER_LANGUAGE",
     "MAX_VERSIONS",

@@ -26,6 +26,7 @@ from rag_backend.application.services.carousel_template.identity import slide_id
 from rag_backend.application.services.carousel_template.prompts import project_prompts
 from rag_backend.domain.constants.carousel import LANGUAGE_PT
 from rag_backend.domain.constants.content_mode import (
+    CONTENT_MODE_NEWS_ANALYSIS,
     DEFAULT_CONTENT_MODE,
     DEFAULT_POV_FORMAT,
 )
@@ -34,6 +35,7 @@ from rag_backend.domain.content_mode import is_pov_family
 from rag_backend.domain.models import CarouselProject
 from rag_backend.domain.models.news_quote import NewsQuote
 from rag_backend.domain.models.prompt_scope import LEGACY_SCOPE, PromptScope
+from rag_backend.modules.business_profile import carousel_profile
 from rag_backend.modules.studio_team import carousel_notes
 
 logger = structlog.get_logger(__name__)
@@ -50,7 +52,8 @@ class ContentModeBrief:
     addresses of its topic;
     scope is the pack of the project's business profile, with its voice and how the
     studio asked its team to work;
-    cited_sources are the texts a slide may cite, by id, when its claims are checked.
+    cited_sources are the texts a slide may cite, by id, when its claims are checked;
+    names_sources tells that the profile wants the source of a news item on its slides.
     """
 
     content_mode: str
@@ -65,6 +68,7 @@ class ContentModeBrief:
     news_sources: tuple[str, ...] = ()
     scope: PromptScope = LEGACY_SCOPE
     cited_sources: Mapping[str, str] = field(default_factory=dict)
+    names_sources: bool = False
 
     @property
     def is_pov(self) -> bool:
@@ -94,6 +98,14 @@ def prompts_of(brief: ContentModeBrief | None) -> PromptScope:
     return brief.prompts if brief else LEGACY_SCOPE
 
 
+def _names_sources(project: CarouselProject) -> bool:
+    """Whether a news carousel of this profile shows where its facts are from."""
+    mode = project.content_mode or DEFAULT_CONTENT_MODE
+    if mode != CONTENT_MODE_NEWS_ANALYSIS:
+        return False
+    return carousel_profile(project).sources.require_citation_per_claim
+
+
 def brief_for_project(project: CarouselProject) -> ContentModeBrief:
     """Build the brief from a loaded project (sizes its contract)."""
     return ContentModeBrief(
@@ -110,6 +122,7 @@ def brief_for_project(project: CarouselProject) -> ContentModeBrief:
         quotes=project.pov_quotes,
         news_sources=project.pov_sources,
         scope=project_prompts(project),
+        names_sources=_names_sources(project),
     )
 
 

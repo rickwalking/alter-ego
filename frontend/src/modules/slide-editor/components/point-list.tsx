@@ -11,6 +11,7 @@ import {
   POINT_TEXTS,
   pointPath,
   pointsOf,
+  unwrittenPoint,
 } from "../lib/points";
 import type { PointListProps } from "../types-points";
 import { AddButton } from "./add-button";
@@ -34,7 +35,12 @@ export function PointList({
   const points = pointsOf(slide, list);
   const { place, focusNext } = useFocusOnNew(points.length);
   const fixed = readOnly || editing.server.texts_final;
+  const unwritten = unwrittenPoint(slide, list, view.language);
   const add = (): void => {
+    if (unwritten !== null) {
+      view.select(pointPath(list, unwritten));
+      return;
+    }
     editing.arrange({ slide: slide.index, list, points: oneMore(points) });
     focusNext();
     view.select(pointPath(list, points.length));
@@ -57,9 +63,13 @@ export function PointList({
       ))}
       {fixed ? null : (
         <div>
-          <AddButton disabled={points.length >= MOST_POINTS} onAdd={add}>
+          <AddButton
+            disabled={points.length >= MOST_POINTS && unwritten === null}
+            onAdd={add}
+          >
             {t("add")}
           </AddButton>
+          <p className="mt-1 text-xs text-text-muted">{t("bothLanguages")}</p>
           {points.length >= MOST_POINTS ? (
             <p className="mt-1 text-xs text-text-muted">
               {t("full", { most: MOST_POINTS })}

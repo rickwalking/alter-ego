@@ -100,6 +100,26 @@ describe("the points of a slide", () => {
     expect(screen.getByText("The slide shows up to 4 points.")).toBeVisible();
   });
 
+  // Scenario: A point that waits for its other language
+  it("are written in the other language instead of added again", async () => {
+    await open("A", "B");
+    await press("Add a point");
+    await userEvent.type(
+      await screen.findByRole("textbox", { name: "Text" }),
+      "C",
+    );
+    await saved(["A", "B", "C"]);
+    await press("en");
+    await press("Add a point");
+    await userEvent.type(
+      await screen.findByRole("textbox", { name: "Text" }),
+      "C EN",
+    );
+    await saved(["A EN", "B EN", "C EN"], "en");
+    expect(titles()).toEqual(["A", "B", "C"]);
+    expect(screen.getByText(/write its text in both/)).toBeVisible();
+  });
+
   // Scenario: A summary without points
   it("start with one where there was none", async () => {
     await open();

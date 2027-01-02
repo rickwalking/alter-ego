@@ -6,6 +6,7 @@ Gherkin: tests/features/slide_reword_ae0709.feature
 from __future__ import annotations
 
 from typing import cast
+from unittest.mock import AsyncMock
 
 import pytest
 from httpx import Response
@@ -13,7 +14,7 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from rag_backend.api.dependencies.slide_reword import slide_writer
-from rag_backend.api.routes.carousels import slide_editor_reword
+from rag_backend.api.routes.carousels import slide_editor_reword, slide_editor_support
 from rag_backend.domain.constants.carousel_workflow import (
     PHASE_DESIGN,
     PHASE_STATUS_IN_PROGRESS,
@@ -28,6 +29,7 @@ from rag_backend.infrastructure.database.models import (
     SlideDraftModel,
     SlideDraftVersionModel,
 )
+from rag_backend.infrastructure.database.models.carousel import CarouselProjectModel
 from rag_backend.modules.slide_editor.public import Writer
 from tests.langfuse_trace_fakes import install_trace_collector
 from tests.support.new_company import NEW_COMPANY
@@ -41,7 +43,14 @@ from tests.support.slide_editor_pages import (
     studio,
     workflow,
 )
-from tests.support.slide_reword import Script, script, selecting, use_model
+from tests.support.slide_reword import (
+    Script,
+    ScriptedWriter,
+    as_answer,
+    script,
+    selecting,
+    use_model,
+)
 from tests.unit.llm_fakes_ae0391 import FakeChat
 
 __all__ = ["companies", "script", "studio", "workflow"]
@@ -95,7 +104,12 @@ async def test_a_suggestion_changes_only_the_words_and_saves_nothing(
     answer = await _ask(page, first)
     assert answer.status_code == 200, answer.text
     changed = f"Outra coisa{title.removeprefix(first)}"
-    assert answer.json() == {"before": first, "after": "Outra coisa", "text": changed}
+    assert answer.json() == {
+        "before": first,
+        "after": "Outra coisa",
+        "text": changed,
+        "other": None,
+    }
     assert await _stored_rows() == 0
     before = page.seen
     assert await page.load() == before
@@ -104,6 +118,48 @@ async def test_a_suggestion_changes_only_the_words_and_saves_nothing(
     saved = await page.put({"index": 3, "texts": {"pt": {"heading": changed}}})
     assert saved.status_code == 200, saved.text
     assert _text(page) == changed
+
+
+# Scenario: A change of one text comes in both languages
+async def test_a_change_comes_in_both_languages(
+    studio: Studio, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    page = await studio.page(TEST_COMPANY)
+    english = _text(page, "en")
+    writer = ScriptedWriter(as_answer("Outra coisa", "Something else"))
+    use_model(monkeypatch, writer.model)
+    answer = await _ask(page, _text(page))
+    assert answer.status_code == 200, answer.text
+    assert english in writer.prompts[0]
+    assert answer.json()["other"] == {
+        "language": "en",
+        "before": english,
+        "after": "Something else",
+        "text": "Something else",
+    }
+
+
+# Scenario: Published texts do not change through the other language
+async def test_a_published_text_is_not_suggested(
+    studio: Studio, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    page = await studio.page(TEST_COMPANY, finished=True)
+    async with get_session_maker()() as session:
+        project = await session.get(CarouselProjectModel, page.project_id)
+        assert project is not None
+        project.is_public = True
+        project.workflow_status = "approved_for_publish"
+        await session.commit()
+    monkeypatch.setattr(slide_editor_support, "is_scored", AsyncMock(return_value=True))
+    assert (await page.load())["texts_final"] is True
+    writer = ScriptedWriter(as_answer("Something else", "Outra coisa"))
+    use_model(monkeypatch, writer.model)
+    english = _text(page, "en")
+    selection = selecting(english, english)
+    answer = await _ask(page, _text(page), language="en", selection=selection)
+    assert answer.status_code == 200, answer.text
+    assert answer.json()["other"] is None
+    assert "other_text" not in writer.prompts[0]
 
 
 # Scenario: A suggestion that breaks a rule is not offered

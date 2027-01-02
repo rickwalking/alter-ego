@@ -154,12 +154,24 @@ def _kept_as_asked(
     return replace(revision, slides=slides, changed=changed)
 
 
-def _outcome(revision: OutlineRevision) -> RoundOutcome:
-    """What came of it. Words without a change or a refusal ask the person back."""
+def _stayed(
+    request: OutlineRevisionRequest, revision: OutlineRevision
+) -> tuple[int, ...]:
+    """The slides the wish names to be changed and that did not change."""
+    if not revision.changed:
+        return ()
+    every = range(1, len(request.slides) + 1)
+    named = read_named_slides([request.wish]).wanted.intersection(every)
+    return tuple(sorted(named.difference(revision.changed)))
+
+
+def _outcome(revision: OutlineRevision, undone: tuple[int, ...]) -> RoundOutcome:
+    """What came of it; ``undone`` are named slides without a change. Words without a change or a refusal ask the person back."""
     if not revision.changed:
         asks = bool(revision.said) and not revision.refused
         return RoundOutcome.QUESTION if asks else RoundOutcome.UNCHANGED
-    return RoundOutcome.PARTLY if revision.refused else RoundOutcome.CHANGED
+    partly = revision.refused or bool(undone)
+    return RoundOutcome.PARTLY if partly else RoundOutcome.CHANGED
 
 
 def _new_opening(
@@ -210,10 +222,14 @@ async def _revised(
     if first.get(OUTLINE_FIELD_TITLE) != now.get(OUTLINE_FIELD_TITLE):
         outline = _new_opening(step, first, outline)
         await _forget_picked_opening(step, str(state.get(STATE_FIELD_PROJECT_ID, "")))
+    stayed = _stayed(request, revision)
+    unknown = read_named_slides([request.wish]).missing(range(1, len(slides) + 1))
     answer = RoundAnswer(
-        outcome=_outcome(revision),
+        outcome=_outcome(revision, stayed + unknown),
         said=revision.said,
         slides=revision.changed,
+        stayed=stayed,
+        unknown=unknown,
         notes=len(active_feedback_notes(state, PHASE_OUTLINE)),
     )
     return outline, with_answer(state, PHASE_OUTLINE, answer)
