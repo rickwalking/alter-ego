@@ -28,6 +28,7 @@ from rag_backend.infrastructure.database.models import (
     SlideDraftModel,
     SlideDraftVersionModel,
 )
+from rag_backend.infrastructure.database.models.carousel import CarouselProjectModel
 from rag_backend.modules.slide_editor.public import Writer
 from tests.langfuse_trace_fakes import install_trace_collector
 from tests.support.new_company import NEW_COMPANY
@@ -41,7 +42,14 @@ from tests.support.slide_editor_pages import (
     studio,
     workflow,
 )
-from tests.support.slide_reword import Script, script, selecting, use_model
+from tests.support.slide_reword import (
+    Script,
+    ScriptedWriter,
+    as_answer,
+    script,
+    selecting,
+    use_model,
+)
 from tests.unit.llm_fakes_ae0391 import FakeChat
 
 __all__ = ["companies", "script", "studio", "workflow"]
@@ -109,6 +117,47 @@ async def test_a_suggestion_changes_only_the_words_and_saves_nothing(
     saved = await page.put({"index": 3, "texts": {"pt": {"heading": changed}}})
     assert saved.status_code == 200, saved.text
     assert _text(page) == changed
+
+
+# Scenario: A change of one text comes in both languages
+async def test_a_change_comes_in_both_languages(
+    studio: Studio, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    page = await studio.page(TEST_COMPANY)
+    english = _text(page, "en")
+    writer = ScriptedWriter(as_answer("Outra coisa", "Something else"))
+    use_model(monkeypatch, writer.model)
+    answer = await _ask(page, _text(page))
+    assert answer.status_code == 200, answer.text
+    assert english in writer.prompts[0]
+    assert answer.json()["other"] == {
+        "language": "en",
+        "before": english,
+        "after": "Something else",
+        "text": "Something else",
+    }
+
+
+# Scenario: Published texts do not change through the other language
+async def test_a_published_text_is_not_suggested(
+    studio: Studio, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    page = await studio.page(TEST_COMPANY, finished=True)
+    async with get_session_maker()() as session:
+        project = await session.get(CarouselProjectModel, page.project_id)
+        assert project is not None
+        project.is_public = True
+        project.workflow_status = "approved_for_publish"
+        await session.commit()
+    assert (await page.load())["texts_final"] is True
+    writer = ScriptedWriter(as_answer("Something else", "Outra coisa"))
+    use_model(monkeypatch, writer.model)
+    english = _text(page, "en")
+    selection = selecting(english, english)
+    answer = await _ask(page, _text(page), language="en", selection=selection)
+    assert answer.status_code == 200, answer.text
+    assert answer.json()["other"] is None
+    assert "other_text" not in writer.prompts[0]
 
 
 # Scenario: A suggestion that breaks a rule is not offered

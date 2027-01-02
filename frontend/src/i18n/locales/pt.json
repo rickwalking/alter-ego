@@ -1028,7 +1028,7 @@
         }
       },
       "otherPicture": "Quer outra imagem? Abra o slide, vá em Visual e troque a imagem ou peça uma nova a {name}.",
-      "layout": "{name} desenha as imagens e não muda o layout dos slides. No editor, você pode mover os textos e mudar tamanho, letra, cores e fundo. O design se escolhe ao criar o carrossel.",
+      "layout": "Outro layout não se pede a {name}, que só faz as imagens. No editor, você pode mover os textos e mudar tamanho, letra, cores e fundo. O design se escolhe ao criar o carrossel.",
       "designer": "quem desenha"
     },
     "design": {

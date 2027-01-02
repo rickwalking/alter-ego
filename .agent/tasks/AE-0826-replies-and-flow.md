@@ -72,7 +72,7 @@ Found by an adversarial test of the studio:
 
 ## Progress Log
 
-- 2027-01-01: each fault repeated in a test before it was fixed.
+- 2027-01-01: each fault traced in the code; the new tests fail on the code before the change.
 
 ## Files Touched
 

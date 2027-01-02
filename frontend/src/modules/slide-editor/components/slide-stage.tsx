@@ -15,6 +15,9 @@ import { ApproveButton } from "./approve-button";
 import { SlideFrame } from "./slide-frame";
 import { StageWorkSign } from "./work-sign";
 
+/** However much is said above it, the slide stays large enough to read. */
+const ROOM_BESIDE_WORDS = "min-h-[44dvh] lg:min-h-80";
+
 /** Where the picture will be, while it is on the way. */
 function PictureSign({
   view,
@@ -85,14 +88,19 @@ export function SlideStage({
     <section
       aria-label={t("label")}
       className={cn(
-        "flex min-w-0 flex-col gap-2 p-2 max-lg:shrink-0 lg:flex-1 lg:gap-4 lg:p-5",
-        status === undefined ? "max-lg:h-[42dvh]" : "max-lg:h-[64dvh]",
+        "flex min-w-0 flex-col gap-2 p-2 max-lg:shrink-0 lg:flex-1 lg:gap-4 lg:overflow-y-auto lg:p-5",
+        status === undefined ? "max-lg:h-[42dvh]" : "max-lg:min-h-[64dvh]",
       )}
     >
-      {status}
+      {status === undefined ? null : (
+        <div className="shrink-0 empty:hidden">{status}</div>
+      )}
       <div
         ref={ref}
-        className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden"
+        className={cn(
+          "relative flex grow basis-[0px] items-center justify-center overflow-hidden",
+          status === undefined ? "min-h-0" : ROOM_BESIDE_WORDS,
+        )}
       >
         {drawing ? (
           <SlideFrame

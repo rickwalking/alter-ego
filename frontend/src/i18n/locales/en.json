@@ -1028,7 +1028,7 @@
         }
       },
       "otherPicture": "Want another picture? Open the slide, go to Look, and change the picture or ask {name} for a new one.",
-      "layout": "{name} draws the pictures and does not change the layout of the slides. In the editor you can move the texts and change size, font, colours and background. The design is chosen when you create the carousel.",
+      "layout": "You cannot ask {name} for another layout, only for pictures. In the editor you can move the texts and change size, font, colours and background. The design is chosen when you create the carousel.",
       "designer": "the designer"
     },
     "design": {

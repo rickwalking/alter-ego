@@ -428,7 +428,7 @@ describe("other pictures", () => {
     tools(carousel({ takes_artwork: false }));
     expect(
       screen.getByText(
-        /does not change the layout of the slides\. In the editor you can/,
+        /for another layout, only for pictures\. In the editor you can/,
       ),
     ).toBeInTheDocument();
   });

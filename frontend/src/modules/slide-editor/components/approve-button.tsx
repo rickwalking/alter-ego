@@ -50,7 +50,8 @@ function useApprove(view: EditorView): {
     const saved = await editing.save();
     const now = latest.current;
     const next = nextToApprove(now.slides, slide.index);
-    const stays = now.slide.index !== slide.index || now.readOnly;
+    const isHere = now.slide.index === slide.index && now.slide.approved;
+    const stays = !isHere || now.readOnly;
     if (!saved || editing.heldSlide() !== null || stays || next === null) {
       return;
     }
