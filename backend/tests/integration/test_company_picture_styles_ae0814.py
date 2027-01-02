@@ -165,9 +165,9 @@ async def test_the_editor_names_the_missing_picture(studio: Studio) -> None:
     assert (await _drawing(page))["without_picture"] == []
 
 
-# Feature: company_cover_choice_ae0815.feature
 # Scenario: No picture lies under a chosen cover
 async def test_no_picture_lies_under_a_chosen_cover(studio: Studio) -> None:
+    """The scenario is in ``company_cover_choice_ae0815.feature``."""
     page = await studio.page(TEST_COMPANY, finished=True)
     put_scenes(studio.folder, 3, 4, 5, 6)
     await _with_pictures(page)

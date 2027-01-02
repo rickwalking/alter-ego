@@ -71,14 +71,16 @@ class CarouselRubricAcl:
         self._session = session
 
     async def rubric_for_create(self, rubric_id: str | None) -> str | None:
-        """The rubric id a new carousel stores; ``RubricChoiceError`` when invalid."""
+        """The rubric id a new carousel stores; ``RubricChoiceError`` when invalid.
+
+        The row stays until the carousel is stored, also when somebody removes it now.
+        """
         from rag_backend.infrastructure.database.models.persona_rubric import (
             QualityRubricModel,
         )
 
         if rubric_id is None:
             return await self._default_rubric_id()
-        # The row stays until the carousel is stored, also when somebody removes it now.
         model = await self._session.scalar(
             select(QualityRubricModel)
             .where(QualityRubricModel.id == rubric_id, offered_rubrics())

@@ -252,3 +252,33 @@ describe("the rubrics of a company", () => {
     expect(sent).toEqual([]);
   });
 });
+
+// Scenario: The personal page stays as it is
+it("keeps the owner's page, its fields and its requests", async () => {
+  const asked: string[] = [];
+  server.use(
+    http.get("*/api/rubrics", ({ request }) => {
+      asked.push(new URL(request.url).pathname);
+      return HttpResponse.json({ items: [STUDIO], total: 1 });
+    }),
+  );
+  render(
+    <NextIntlClientProvider locale="pt" messages={pt}>
+      <DeploymentProvider personal>
+        <RubricsPage />
+      </DeploymentProvider>
+    </NextIntlClientProvider>,
+  );
+  await screen.findByRole("heading", { name: STUDIO.name });
+  expect(asked).toEqual(["/api/rubrics"]);
+  expect(screen.queryByRole("note")).toBeNull();
+  expect(
+    screen.queryByRole("button", { name: label(PANEL.copyLabel, STUDIO.name) }),
+  ).toBeNull();
+  await press(label(PANEL.editLabel, STUDIO.name));
+  expect(screen.getByText(FORM.contentTypes)).toBeVisible();
+  expect(screen.getByLabelText(FORM.evaluationMethod)).toBeVisible();
+  expect(screen.getByLabelText(FORM.scoringScale)).toBeVisible();
+  expect(screen.getByLabelText(FORM.promptTemplate)).toBeVisible();
+  expect(screen.queryByRole("note")).toBeNull();
+});
